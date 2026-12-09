@@ -30,11 +30,11 @@
       tab2: {
         reset: () => { },
         steps: [
-          w5('wt', 1, '溶解度的分母只有水：每 100 g 水最多溶 36 g 糖', 'The denominator of solubility is only the water: at most 36 g of sugar per 100 g of water'),
-          w5('wt', 2, '整杯糖水是 136 g：水 100 g 加糖 36 g', 'The whole solution is 136 g: 100 g of water plus 36 g of sugar'),
+          w5('wt', 1, '空燒杯放上秤先歸零，沿玻璃棒倒 100 g 水，再加 36 g 糖攪拌到剛好飽和：溶解度的分母只有水，每 100 g 水最多溶 36 g 糖', 'Put the empty beaker on the scale and tare it, pour 100 g of water along the glass rod, then stir in 36 g of sugar until just saturated: the denominator of solubility is only the water, at most 36 g per 100 g of water'),
+          w5('wt', 2, '秤上讀數 136 g 就是整杯糖水：水 100 g 加糖 36 g', 'The scale reads 136 g, the whole solution: 100 g of water plus 36 g of sugar'),
           w5('wt', 3, '飽和濃度的分母是整杯溶液：36 除以 136', 'The saturated concentration divides by the whole solution: 36 / 136'),
           w5('wt', 4, '約 26.5%，不是 36%', 'About 26.5%, not 36%'),
-          w5('wt', 5, '水減半，糖也減半，濃度還是 26.5%', 'Half the water, half the sugar: the percentage stays 26.5%')
+          w5('wt', 5, '換一杯：空燒杯放上秤再歸零一次，倒 50 g 水、加 18 g 糖剛好飽和，濃度還是 26.5%', 'New cup: tare the empty beaker again, pour 50 g of water, add 18 g of sugar to saturate; the percentage stays 26.5%')
         ]
       },
       tab3: {
