@@ -738,6 +738,7 @@
 <link rel="stylesheet" href="assets/biology/lesson_quiz_static_1026_v1.css?v=20261028-q1">
 <link rel="stylesheet" href="assets/lesson_ui_organics_1207_v1.css?v=20261207-c">
 <link rel="stylesheet" href="assets/conc_ui_1207_v1.css?v=20261208-f">
+<link rel="stylesheet" href="conc3_anim_1209_v1.css?v=20261209-a">
 </head>
 <body>
 <a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
@@ -795,6 +796,14 @@
                 </div>
             </div>
             <h2 data-zh="💥 學生最大盲區：【溶解度】絕對不是【溶解量】！" data-en="💥 Biggest Blind Spot: [Solubility] is NOT [Dissolved Amount]!">💥 學生最大盲區：【溶解度】絕對不是【溶解量】！</h2>
+            <div class="stage-container"><canvas id="cvs-sol" width="960" height="540" aria-label="溶解度、溶解量與燒杯中糖的步驟動畫"></canvas></div>
+            <div class="step-row">
+                <button class="step-btn active" id="btn-sol-1" type="button" onclick="W5.go('sol',1)" data-zh="1 加 15 g：全溶" data-en="1 15 g: all dissolves">1 加 15 g：全溶</button>
+                <button class="step-btn" id="btn-sol-2" type="button" onclick="W5.go('sol',2)" data-zh="2 加 36 g：剛好飽和" data-en="2 36 g: just saturated">2 加 36 g：剛好飽和</button>
+                <button class="step-btn" id="btn-sol-3" type="button" onclick="W5.go('sol',3)" data-zh="3 加 50 g：剩 14 g" data-en="3 50 g: 14 g left">3 加 50 g：剩 14 g</button>
+                <button class="step-btn" id="btn-sol-4" type="button" onclick="W5.go('sol',4)" data-zh="4 水減半：上限變 18 g" data-en="4 Half the water: limit 18 g">4 水減半：上限變 18 g</button>
+                <button class="step-btn" id="btn-sol-5" type="button" onclick="W5.go('sol',5)" data-zh="5 上限 vs 實際量" data-en="5 Limit vs actual">5 上限 vs 實際量</button>
+            </div>
             <div class="concept-box">
                 <span data-zh="💡 <strong class='hl-yellow'>極限比例 vs. 實際公克數（一秒辨析！）：</strong><br>👉 <strong class='hl-green'>溶解度 (Solubility)：</strong> 是這杯水的<strong class='hl-yellow'>「極限比例（上限）」</strong>！通常以 <code>g / 100g 水</code> 表示。代表在定溫下，每 100g 的水最多能吃下多少克的溶質。<br>👉 <strong class='hl-pink'>溶解量 (Dissolved Amount)：</strong> 是這杯水肚子裡<strong class='hl-pink'>「實際溶解了多少公克 (g)」</strong>！<br>🚨 <strong class='hl-orange'>核心鐵則：</strong> <span class='hl-yellow'>水量不同，能消化的「溶解量」就不同！</span>如果只有 50g 的水，飽和時的「溶解量」會減半；但這杯水的「溶解度」依然不變！" data-en="💡 <strong class='hl-yellow'>Limit Ratio vs. Actual Grams:</strong><br>👉 <strong class='hl-green'>Solubility:</strong> It's the <strong class='hl-yellow'>'limit ratio (maximum)'</strong> of this water! Usually expressed as <code>g / 100g water</code>. It represents the max grams of solute 100g of water can take.<br>👉 <strong class='hl-pink'>Dissolved Amount:</strong> It's the <strong class='hl-pink'>'actual grams (g) dissolved'</strong> inside this water's belly!<br>🚨 <strong class='hl-orange'>Core Rule:</strong> <span class='hl-yellow'>Different water amounts can digest different 'dissolved amounts'!</span> If there's only 50g of water, the 'dissolved amount' at saturation halves; but 'solubility' remains unchanged!">💡 <strong class="hl-yellow">極限比例 vs. 實際公克數（一秒辨析！）：</strong><br>👉 <strong class="hl-green">溶解度 (Solubility)：</strong> 是這杯水的<strong class="hl-yellow">「極限比例（上限）」</strong>！通常以 <code>g / 100g 水</code> 表示。代表在定溫下，每 100g 的水最多能吃下多少克的溶質。<br>👉 <strong class="hl-pink">溶解量 (Dissolved Amount)：</strong> 是這杯水肚子裡<strong class="hl-pink">「實際溶解了多少公克 (g)」</strong>！<br>🚨 <strong class="hl-orange">核心鐵則：</strong> <span class="hl-yellow">水量不同，能消化的「溶解量」就不同！</span>如果只有 50g 的水，飽和時的「溶解量」會減半；但這杯水的「溶解度」依然不變！</span>
             </div>
@@ -857,6 +866,14 @@
                 </div>
             </div>
             <h2 data-zh="⚖️ 為什麼總被搞混？【溶解度】vs. 【飽和濃度】名詞大辨析！" data-en="⚖️ Why the confusion? [Solubility] vs [Saturation %] Analysis!">⚖️ 為什麼總被搞混？【溶解度】vs. 【飽和濃度】名詞大辨析！</h2>
+            <div class="stage-container"><canvas id="cvs-wt" width="960" height="540" aria-label="溶解度與飽和濃度的分母比較動畫"></canvas></div>
+            <div class="step-row">
+                <button class="step-btn active" id="btn-wt-1" type="button" onclick="W5.go('wt',1)" data-zh="1 溶解度：分母是水" data-en="1 Solubility: water only">1 溶解度：分母是水</button>
+                <button class="step-btn" id="btn-wt-2" type="button" onclick="W5.go('wt',2)" data-zh="2 溶液總重 136 g" data-en="2 Solution = 136 g">2 溶液總重 136 g</button>
+                <button class="step-btn" id="btn-wt-3" type="button" onclick="W5.go('wt',3)" data-zh="3 飽和濃度：36 ÷ 136" data-en="3 36 ÷ 136">3 飽和濃度：36 ÷ 136</button>
+                <button class="step-btn" id="btn-wt-4" type="button" onclick="W5.go('wt',4)" data-zh="4 ≈ 26.5%，不是 36%" data-en="4 ≈ 26.5%, not 36%">4 ≈ 26.5%，不是 36%</button>
+                <button class="step-btn" id="btn-wt-5" type="button" onclick="W5.go('wt',5)" data-zh="5 水減半，濃度不變" data-en="5 Half water, same %">5 水減半，濃度不變</button>
+            </div>
             <div class="concept-box">
                 <span data-zh="💡 <strong class='hl-yellow'>為什麼學生會把它們混為一談？</strong><br>因為當我們要算「飽和濃度」時，分子一定會帶入「最大極限的溶解度數值」！<br>🚨 <strong class='hl-pink'>但是兩者的定義和分母根本不一樣：</strong><br>👉 <strong class='hl-green'>溶解度：</strong> 分母<strong class='hl-yellow'>「永遠只是水 (純溶劑 100g)」</strong>！表示為 <code>36g / 100g 水</code>。<br>👉 <strong class='hl-pink'>飽和濃度：</strong> 分母<strong class='hl-pink'>「必須是：水 ＋ 溶質 (整杯溶液總重)」</strong>！表示為百分比 <code>wt%</code>！" data-en="💡 <strong class='hl-yellow'>Why do students confuse them?</strong><br>Because when calculating 'Saturation Concentration', we must use the 'max limit solubility value' in the numerator!<br>🚨 <strong class='hl-pink'>BUT their definitions and denominators are completely different:</strong><br>👉 <strong class='hl-green'>Solubility:</strong> Denominator is <strong class='hl-yellow'>'ALWAYS just water (pure solvent 100g)'</strong>! Expressed as <code>36g / 100g water</code>.<br>👉 <strong class='hl-pink'>Saturation %:</strong> Denominator <strong class='hl-pink'>'MUST BE: Water + Solute (Total Solution Mass)'</strong>! Expressed as a percentage <code>wt%</code>!">💡 <strong class="hl-yellow">為什麼學生會把它們混為一談？</strong><br>因為當我們要算「飽和濃度」時，分子一定會帶入「最大極限的溶解度數值」！<br>🚨 <strong class="hl-pink">但是兩者的定義和分母根本不一樣：</strong><br>👉 <strong class="hl-green">溶解度：</strong> 分母<strong class="hl-yellow">「永遠只是水 (純溶劑 100g)」</strong>！表示為 <code>36g / 100g 水</code>。<br>👉 <strong class="hl-pink">飽和濃度：</strong> 分母<strong class="hl-pink">「必須是：水 ＋ 溶質 (整杯溶液總重)」</strong>！表示為百分比 <code>wt%</code>！</span>
             </div>
@@ -911,6 +928,14 @@
                 </div>
             </div>
             <h2 data-zh="📈 溫度對溶解度的影響：固體曲線 vs. 氣體曲線" data-en="📈 Temp Effect on Solubility: Solid vs Gas Curves">📈 溫度對溶解度的影響：固體曲線 vs. 氣體曲線</h2>
+            <div class="stage-container"><canvas id="cvs-curve" width="960" height="540" aria-label="固體與氣體溶解度隨溫度變化的曲線動畫"></canvas></div>
+            <div class="step-row">
+                <button class="step-btn active" id="btn-curve-1" type="button" onclick="W5.go('curve',1)" data-zh="1 硝酸鉀：越熱越多" data-en="1 KNO₃: hotter, more">1 硝酸鉀：越熱越多</button>
+                <button class="step-btn" id="btn-curve-2" type="button" onclick="W5.go('curve',2)" data-zh="2 食鹽：幾乎不變" data-en="2 NaCl: barely changes">2 食鹽：幾乎不變</button>
+                <button class="step-btn" id="btn-curve-3" type="button" onclick="W5.go('curve',3)" data-zh="3 氫氧化鈣：越熱越少" data-en="3 Ca(OH)₂: hotter, less">3 氫氧化鈣：越熱越少</button>
+                <button class="step-btn" id="btn-curve-4" type="button" onclick="W5.go('curve',4)" data-zh="4 氣體：越熱越少" data-en="4 Gas: hotter, less">4 氣體：越熱越少</button>
+                <button class="step-btn" id="btn-curve-5" type="button" onclick="W5.go('curve',5)" data-zh="5 四條曲線總整理" data-en="5 All four curves">5 四條曲線總整理</button>
+            </div>
             <div class="concept-box">
                 <span data-zh="💡 <strong class='hl-yellow'>溫度改變時，水胃口的大小也會跟著變！</strong><br>👉 <strong class='hl-green'>大部分固體 (如硝酸鉀)：</strong> 溫度愈高，水分子運動愈劇烈，<span class='hl-yellow'>溶解度大幅上升！</span><br>👉 <strong class='hl-blue'>少數固體 (如食鹽)：</strong> 溫度變化對溶解度的影響<span class='hl-green'>極小（曲線幾乎是水平線）</span>。<br>👉 <strong class='hl-pink'>極少數固體與「所有氣體」 (如氫氧化鈣、CO₂)：</strong> 溫度愈高，反而<span class='hl-pink'>溶解度下降（熱水藏不住氣體！）</span>。" data-en="💡 <strong class='hl-yellow'>As temperature changes, water's 'appetite' changes too!</strong><br>👉 <strong class='hl-green'>Most Solids (e.g., KNO3):</strong> Higher temp = more vigorous water molecules = <span class='hl-yellow'>Solubility drastically increases!</span><br>👉 <strong class='hl-blue'>Few Solids (e.g., NaCl):</strong> Temp changes have <span class='hl-green'>minimal effect (curve is almost horizontal)</span>.<br>👉 <strong class='hl-pink'>Very few solids & 'All Gases' (e.g., Ca(OH)2, CO2):</strong> Higher temp = <span class='hl-pink'>Solubility decreases (Hot water can't hold gas!)</span>.">💡 <strong class="hl-yellow">溫度改變時，水胃口的大小也會跟著變！</strong><br>👉 <strong class="hl-green">大部分固體 (如硝酸鉀)：</strong> 溫度愈高，水分子運動愈劇烈，<span class="hl-yellow">溶解度大幅上升！</span><br>👉 <strong class="hl-blue">少數固體 (如食鹽)：</strong> 溫度變化對溶解度的影響<span class="hl-green">極小（曲線幾乎是水平線）</span>。<br>👉 <strong class="hl-pink">極少數固體與「所有氣體」 (如氫氧化鈣、CO₂)：</strong> 溫度愈高，反而<span class="hl-pink">溶解度下降（熱水藏不住氣體！）</span>。</span>
             </div>
@@ -944,6 +969,14 @@
                 </div>
             </div>
             <h2 data-zh="❄️ 段考魔王題破解：熱水降溫，【結晶析出】計算機！" data-en="❄️ Exam Boss Crack: Hot Water Cooling, [Crystallization] Calc!">❄️ 段考魔王題破解：熱水降溫，【結晶析出】計算機！</h2>
+            <div class="stage-container"><canvas id="cvs-cryst" width="960" height="540" aria-label="硝酸鉀降溫析出晶體的步驟動畫"></canvas></div>
+            <div class="step-row">
+                <button class="step-btn active" id="btn-cryst-1" type="button" onclick="W5.go('cryst',1)" data-zh="1 60°C：110 g 全溶" data-en="1 60 °C: 110 g dissolved">1 60°C：110 g 全溶</button>
+                <button class="step-btn" id="btn-cryst-2" type="button" onclick="W5.go('cryst',2)" data-zh="2 降到 20°C：上限剩 30 g" data-en="2 20 °C: limit only 30 g">2 降到 20°C：上限剩 30 g</button>
+                <button class="step-btn" id="btn-cryst-3" type="button" onclick="W5.go('cryst',3)" data-zh="3 多出 80 g 變晶體" data-en="3 Extra 80 g crystallizes">3 多出 80 g 變晶體</button>
+                <button class="step-btn" id="btn-cryst-4" type="button" onclick="W5.go('cryst',4)" data-zh="4 水加倍：析出 160 g" data-en="4 Double water: 160 g">4 水加倍：析出 160 g</button>
+                <button class="step-btn" id="btn-cryst-5" type="button" onclick="W5.go('cryst',5)" data-zh="5 速算公式" data-en="5 Quick formula">5 速算公式</button>
+            </div>
             <div class="concept-box">
                 <span data-zh="💡 <strong class='hl-yellow'>為什麼熱水變冷時，會有晶體「吐出來（析出）」？</strong><br>因為像硝酸鉀這種物質，在高溫時胃口超大（能溶很多），一旦降溫變冷，水的胃口瞬間變小！原本融化在肚子裡的溶質<span class='hl-pink'>「超過了低溫時的極限」</span>，多出來的部分只好重新變成固體晶體沉澱在杯底！" data-en="💡 <strong class='hl-yellow'>Why do crystals 'spit out (precipitate)' when hot water cools?</strong><br>Substances like KNO3 have huge 'appetites' (solubility) at high temps. Upon cooling, water's appetite shrinks instantly! The dissolved solute <span class='hl-pink'>'exceeds the low-temp limit'</span>, so the excess must turn back into solid crystals at the bottom!">💡 <strong class="hl-yellow">為什麼熱水變冷時，會有晶體「吐出來（析出）」？</strong><br>因為像硝酸鉀這種物質，在高溫時胃口超大（能溶很多），一旦降溫變冷，水的胃口瞬間變小！原本融化在肚子裡的溶質<span class="hl-pink">「超過了低溫時的極限」</span>，多出來的部分只好重新變成固體晶體沉澱在杯底！</span>
             </div>
@@ -1017,6 +1050,14 @@
                 </div>
             </div>
             <h2 data-zh="🍾 氣體的溶解度：為什麼汽水打開會狂冒泡？" data-en="🍾 Gas Solubility: Why does soda fizz crazily when opened?">🍾 氣體的溶解度：為什麼汽水打開會狂冒泡？</h2>
+            <div class="stage-container"><canvas id="cvs-gas" width="960" height="540" aria-label="汽水開瓶與潛水夫病的氣體溶解度動畫"></canvas></div>
+            <div class="step-row">
+                <button class="step-btn active" id="btn-gas-1" type="button" onclick="W5.go('gas',1)" data-zh="1 開瓶前：高壓溶解" data-en="1 Sealed: high pressure">1 開瓶前：高壓溶解</button>
+                <button class="step-btn" id="btn-gas-2" type="button" onclick="W5.go('gas',2)" data-zh="2 開瓶：壓力驟降" data-en="2 Opened: pressure drops">2 開瓶：壓力驟降</button>
+                <button class="step-btn" id="btn-gas-3" type="button" onclick="W5.go('gas',3)" data-zh="3 變熱：氣體跑出" data-en="3 Warmer: gas escapes">3 變熱：氣體跑出</button>
+                <button class="step-btn" id="btn-gas-4" type="button" onclick="W5.go('gas',4)" data-zh="4 深潛：氮氣溶進血液" data-en="4 Deep dive: N₂ dissolves">4 深潛：氮氣溶進血液</button>
+                <button class="step-btn" id="btn-gas-5" type="button" onclick="W5.go('gas',5)" data-zh="5 急速上浮：氣泡堵血管" data-en="5 Rapid ascent: bubbles">5 急速上浮：氣泡堵血管</button>
+            </div>
             <div class="concept-box">
                 <span data-zh="💡 <strong class='hl-yellow'>氣體的胃口跟固體完全相反！雙重影響鐵則：</strong><br>1️⃣ <strong class='hl-pink'>溫度愈高，溶解度愈「低」：</strong> 熱水煮沸時，水裡的溶氧跟氣體都會被趕出來冒氣泡！<br>2️⃣ <strong class='hl-green'>壓力愈大，溶解度愈「高」：</strong> 氣體就像彈簧，壓力越大越能把它們硬壓進水分子裡！" data-en="💡 <strong class='hl-yellow'>Gas 'appetite' is the exact opposite of solids! Dual-effect rule:</strong><br>1️⃣ <strong class='hl-pink'>Higher temp = 'Lower' solubility:</strong> When water boils, dissolved oxygen and gases are driven out as bubbles!<br>2️⃣ <strong class='hl-green'>Higher pressure = 'Higher' solubility:</strong> Gases are like springs; higher pressure forces more of them into water molecules!">💡 <strong class="hl-yellow">氣體的胃口跟固體完全相反！雙重影響鐵則：</strong><br>1️⃣ <strong class="hl-pink">溫度愈高，溶解度愈「低」：</strong> 熱水煮沸時，水裡的溶氧跟氣體都會被趕出來冒氣泡！<br>2️⃣ <strong class="hl-green">壓力愈大，溶解度愈「高」：</strong> 氣體就像彈簧，壓力越大越能把它們硬壓進水分子裡！</span>
             </div>
@@ -1571,6 +1612,12 @@
 <script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
 <script defer src="assets/quiz/quiz_concerntration_3_1028_v1.js?v=20261028-q1"></script>
 <script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
+<script defer src="work_5_kit_1103_v1.js?v=20261103-a"></script>
+<script defer src="chem3_common_1203_v1.js"></script>
+<script defer src="chem3_labkit_1203_v1.js?v=20261206-c2e"></script>
+<script defer src="assets/chem_glass25d_1207_v1.js"></script>
+<script defer src="assets/chem_dropper_1207_v1.js"></script>
+<script defer src="conc3_anim_boot_1209_v1.js?v=20261209-a"></script>
 <script src="concerntration_3_tour_1207_v1.js?v=20261208-a"></script>
 <script src="assets/electrolyte_modes_1207_v1.js?v=20261207-c"></script>
 <script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
