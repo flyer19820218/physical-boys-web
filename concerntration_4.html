@@ -661,6 +661,7 @@
 <link rel="stylesheet" href="assets/biology/lesson_quiz_static_1026_v1.css?v=20261028-q1">
 <link rel="stylesheet" href="assets/lesson_ui_organics_1207_v1.css?v=20261207-c">
 <link rel="stylesheet" href="assets/conc_ui_1207_v1.css?v=20261208-f">
+<link rel="stylesheet" href="conc4_anim_1210_v1.css?v=20261210-a">
 </head>
 <body>
 <a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
@@ -714,6 +715,14 @@
                     <div class="hook-text"><span data-zh="我們每天呼吸的空氣，看起來什麼都沒有。" data-en="The air we breathe every day looks like nothing at all.">我們每天呼吸的空氣，看起來什麼都沒有。</span><span data-zh="其實它是好幾種氣體混在一起的混合物。" data-en="In fact it is a mixture of several gases.">其實它是好幾種氣體混在一起的混合物。</span><b data-zh="如果把空氣畫成圓餅圖，哪一種氣體占最大的一塊？" data-en="Drawn as a pie chart, which gas takes the biggest slice?">如果把空氣畫成圓餅圖，哪一種氣體占最大的一塊？</b></div>
                 </div>
             </div>
+            <div class="stage-container"><canvas id="cvs-air" width="960" height="540" role="img" aria-label="空氣組成步驟動畫"></canvas></div>
+            <div class="step-row">
+                <button class="step-btn active" id="btn-air-1" type="button" onclick="W5.go('air',1)" data-zh="1 看不見的空氣" data-en="1 Invisible air">1 看不見的空氣</button>
+                <button class="step-btn" id="btn-air-2" type="button" onclick="W5.go('air',2)" data-zh="2 一百份裡各占幾份" data-en="2 Out of 100 parts">2 一百份裡各占幾份</button>
+                <button class="step-btn" id="btn-air-3" type="button" onclick="W5.go('air',3)" data-zh="3 安定的氮氣" data-en="3 Stable nitrogen">3 安定的氮氣</button>
+                <button class="step-btn" id="btn-air-4" type="button" onclick="W5.go('air',4)" data-zh="4 活潑的氧氣" data-en="4 Reactive oxygen">4 活潑的氧氣</button>
+                <button class="step-btn" id="btn-air-5" type="button" onclick="W5.go('air',5)" data-zh="5 剩下的 1%" data-en="5 The last 1%">5 剩下的 1%</button>
+            </div>
             <h2 data-zh="🌍 空氣的組成與特性" data-en="🌍 Composition and Properties of Air">🌍 空氣的組成與特性</h2>
             <div class="concept-box">
                 <span data-zh="💡 <strong class='hl-yellow'>空氣的本質</strong><br>空氣是無色、無臭、無味的氣體，屬於一種<span class='hl-green'>混合物</span>。<br>👉 <strong class='hl-blue'>主要成分比例：</strong> 體積佔比最高的前兩名為<strong class='hl-yellow'>氮氣 (<span class='math-font'>N<sub>2</sub></span>) 78.1%</strong> 與 <strong class='hl-green'>氧氣 (<span class='math-font'>O<sub>2</sub></span>) 20.9%</strong>，兩者總和將近空氣體積的 99%。" data-en="💡 <strong class='hl-yellow'>Nature of Air</strong><br>Air is a colorless, odorless, and tasteless gas, classified as a <span class='hl-green'>mixture</span>.<br>👉 <strong class='hl-blue'>Main Composition Ratio:</strong> The top two by volume are <strong class='hl-yellow'>Nitrogen (<span class='math-font'>N<sub>2</sub></span>) 78.1%</strong> and <strong class='hl-green'>Oxygen (<span class='math-font'>O<sub>2</sub></span>) 20.9%</strong>, together making up nearly 99% of air volume.">💡 <strong class="hl-yellow">空氣的本質</strong><br>空氣是無色、無臭、無味的氣體，屬於一種<span class="hl-green">混合物</span>。<br>👉 <strong class="hl-blue">主要成分比例：</strong> 體積佔比最高的前兩名為<strong class="hl-yellow">氮氣 (<span class="math-font">N<sub>2</sub></span>) 78.1%</strong> 與 <strong class="hl-green">氧氣 (<span class="math-font">O<sub>2</sub></span>) 20.9%</strong>，兩者總和將近空氣體積的 99%。</span>
@@ -741,7 +750,7 @@
                 <p data-zh="先看完整圓餅圖，再點擊氣體按鈕檢視各成分特性：" data-en="Read the full pie chart first, then select a gas to inspect its properties:">先看完整圓餅圖，再點擊氣體按鈕檢視各成分特性：</p>
                 <div class="air-chart-layout">
                     <div class="air-pie-shell">
-                        <div id="airPie" class="air-pie" data-active="n2" role="img" aria-label="空氣體積組成圓餅圖：氮氣 78.1%、氧氣 20.9%、惰性氣體 0.9%、二氧化碳與水氣 0.1%"></div>
+                        <div id="airPie" class="air-pie" data-active="n2" role="img" aria-label="空氣體積組成圓餅圖：氮氣 78.1%、氧氣 20.9%、惰性氣體 0.9%、二氧化碳等 0.1%"></div>
                         <div class="air-pie-caption" data-zh="空氣體積組成" data-en="Air by volume">空氣體積組成</div>
                     </div>
                     <div id="airLegend" class="air-legend" aria-label="空氣組成圖例">
@@ -762,7 +771,7 @@
                         </div>
                         <div class="air-legend-item" data-gas="co2" style="--legend-color: var(--chalk-pink);">
                             <span class="air-legend-swatch"></span>
-                            <span class="air-legend-name" data-zh="二氧化碳與水氣" data-en="CO₂ & water vapor">二氧化碳與水氣</span>
+                            <span class="air-legend-name" data-zh="二氧化碳等" data-en="CO₂ & others">二氧化碳等</span>
                             <span class="air-legend-value">0.1%</span>
                         </div>
                     </div>
@@ -771,7 +780,7 @@
                     <button class="btn btn-blue active" id="btn-air-n2" onclick="showAir('n2', this)" data-zh="氮氣 (78.1%)" data-en="Nitrogen (78.1%)">氮氣 (78.1%)</button>
                     <button class="btn btn-green" id="btn-air-o2" onclick="showAir('o2', this)" data-zh="氧氣 (20.9%)" data-en="Oxygen (20.9%)">氧氣 (20.9%)</button>
                     <button class="btn btn-orange" id="btn-air-ar" onclick="showAir('ar', this)" data-zh="惰性氣體 (0.9%)" data-en="Noble Gases (0.9%)">惰性氣體 (0.9%)</button>
-                    <button class="btn btn-pink" id="btn-air-co2" onclick="showAir('co2', this)" data-zh="二氧化碳與水氣 (0.1%)" data-en="CO₂ & Water Vapor (0.1%)">二氧化碳與水氣 (0.1%)</button>
+                    <button class="btn btn-pink" id="btn-air-co2" onclick="showAir('co2', this)" data-zh="二氧化碳等 (0.1%)" data-en="CO₂ & others (0.1%)">二氧化碳等 (0.1%)</button>
                 </div>
                 <div id="airBox" style="background: var(--bg-card); padding: 1.5rem; border-radius: 12px; border: 2px dashed var(--chalk-yellow); text-align: left; max-width: 750px; margin: 20px auto 0 auto; font-size: 1.25rem;">
                     <!-- JS 動態寫入 -->
@@ -980,8 +989,8 @@
             if (pie) {
                 pie.dataset.active = type;
                 pie.setAttribute('aria-label', tr(
-                    '空氣體積組成圓餅圖：氮氣 78.1%、氧氣 20.9%、惰性氣體 0.9%、二氧化碳與水氣 0.1%',
-                    'Pie chart of air by volume: nitrogen 78.1%, oxygen 20.9%, noble gases 0.9%, carbon dioxide and water vapor 0.1%'
+                    '空氣體積組成圓餅圖：氮氣 78.1%、氧氣 20.9%、惰性氣體 0.9%、二氧化碳等 0.1%',
+                    'Pie chart of air by volume: nitrogen 78.1%, oxygen 20.9%, noble gases 0.9%, carbon dioxide and other gases 0.1%'
                 ));
             }
             document.querySelectorAll('#airLegend .air-legend-item').forEach(item => {
@@ -1026,12 +1035,12 @@
                 box.style.borderColor = "var(--chalk-orange)";
             } else if(type === 'co2') {
                 box.innerHTML = tr(`
-                    🟣 <strong class="hl-pink">二氧化碳 (<span class="math-font">CO<sub>2</sub></span>) 與變動氣體</strong><br>
-                    含量隨環境改變。水氣與氣候變化相關；二氧化碳與溫室效應密切相關。<br>
+                    🟣 <strong class="hl-pink">二氧化碳 (<span class="math-font">CO<sub>2</sub></span>) 等氣體 —— 佔 0.1%</strong><br>
+                    含量隨環境改變；二氧化碳與溫室效應密切相關。水氣不算在上面的比例裡，含量隨天氣、地點改變。<br>
                     👉 <strong class="hl-yellow">應用：</strong> 植物光合作用原料、滅火器、乾冰製造。
                 `, `
-                    🟣 <strong class="hl-pink">Carbon Dioxide (<span class="math-font">CO<sub>2</sub></span>) & Variable Gases</strong><br>
-                    Amount varies by environment. Moisture links to weather; CO₂ to greenhouse effect.<br>
+                    🟣 <strong class="hl-pink">Carbon Dioxide (<span class="math-font">CO<sub>2</sub></span>) & others —— 0.1%</strong><br>
+                    Amount varies by environment; CO₂ links to the greenhouse effect. Water vapor is not counted in these percentages and changes with weather and place.<br>
                     👉 <strong class="hl-yellow">Uses:</strong> Photosynthesis raw material, fire extinguishers, dry ice.
                 `);
                 box.style.borderColor = "var(--chalk-pink)";
@@ -2188,11 +2197,15 @@
 <script defer src="assets/chem_glass25d_1207_v1.js?v=20261208-a"></script>
 <script defer src="assets/chem_pour_rod_1207_v1.js?v=20261208-a"></script>
 <script defer src="conc4_gas_glass_1207_v1.js?v=20261208-a"></script>
+<script defer src="work_5_kit_1103_v1.js?v=20261103-a"></script>
+<script defer src="chem3_common_1203_v1.js?v=20261209-sp"></script>
+<script defer src="conc4_air_1210_v1.js?v=20261210-a"></script>
+<script defer src="conc4_anim_boot_1210_v1.js?v=20261210-a"></script>
 <script defer src="assets/quiz_last_1207_v1.js?v=20261207-a"></script>
 <script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
 <script defer src="assets/quiz/quiz_concerntration_4_1028_v1.js?v=20261028-q1"></script>
 <script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
-<script src="concerntration_4_tour_1207_v1.js?v=20261208-b"></script>
+<script src="concerntration_4_tour_1207_v1.js?v=20261210-a"></script>
 <script src="assets/electrolyte_modes_1207_v1.js?v=20261207-c"></script>
 <script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
 <script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>

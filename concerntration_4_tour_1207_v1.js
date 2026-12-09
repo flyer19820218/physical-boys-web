@@ -17,13 +17,15 @@
     current: () => { const t = document.querySelector('.tab-content.active'); return t ? t.id : 'tab1'; },
     tabs: {
       tab1: {
-        reset: air('n2'),
+        reset: () => { showAir('n2', $('btn-air-n2')); if (window.W5 && W5.info('air') && window.EL_TOUR.current() === 'tab1') W5.start('air'); },
         steps: [
-          { zh: '空氣是混合物：氮氣最多，其次是氧氣', en: 'Air is a mixture: nitrogen is the most abundant, then oxygen', wait: 5, scroll: '.concept-box' },
-          { zh: '氮氣約 78.1%：性質安定，不可燃也不助燃', en: 'Nitrogen, about 78.1%: stable, neither burns nor supports burning', act: air('n2'), wait: 6, scroll: '#airBox' },
-          { zh: '氧氣約 20.9%：具有助燃性', en: 'Oxygen, about 20.9%: supports burning', act: air('o2'), wait: 6, scroll: '#airBox' },
-          { zh: '惰性氣體約 0.9%：化學性質很穩定', en: 'Noble gases, about 0.9%: chemically very stable', act: air('ar'), wait: 6, scroll: '#airBox' },
-          { zh: '二氧化碳與水氣約 0.1%：含量會隨環境改變', en: 'CO₂ and water vapor, about 0.1%: the amount varies with the environment', act: air('co2'), wait: 6, scroll: '#airBox' }
+          ...[['看不見的空氣，放大看是很多種分子', 'Magnify invisible air: many kinds of molecules'],
+              ['一百份體積裡：氮氣約 78 份、氧氣約 21 份、其他約 1 份', 'In 100 parts by volume: about 78 nitrogen, 21 oxygen, 1 other'],
+              ['氮氣性質安定，可用來充填食品包裝', 'Nitrogen is stable, so it fills food packages'],
+              ['氧氣性質活潑：燃燒、生鏽、呼吸都需要它', 'Oxygen is reactive: burning, rusting and breathing need it'],
+              ['剩下約 1%：氬氣、二氧化碳等；水氣會隨天氣改變', 'The last 1%: argon, CO₂ and more; water vapor varies with the weather']]
+            .map((t, i) => ({ zh: t[0], en: t[1], act: () => W5.go('air', i + 1), until: () => W5.isPaused('air'), wait: 3, scroll: '#cvs-air' })),
+          { zh: '再看一次圓餅圖：氮氣占最大的一塊', en: 'Check the pie chart: nitrogen takes the biggest slice', act: air('n2'), wait: 6, scroll: '#airPie' }
         ]
       },
       tab2: {

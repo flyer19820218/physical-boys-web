@@ -1,0 +1,27 @@
+/* conc4_anim_boot_1210_v1.js ｜ concerntration_4 步驟動畫（W5）的頁面層接線
+ * 分頁 → 動畫名稱（之後各分頁做好一支就加一行）。學生操作＝W5.mode 'step'（一步播完停住）。
+ * 只做：切分頁時啟動該分頁動畫、停掉其他；進頁面時啟動目前分頁動畫。不改動畫、不開新 rAF。 */
+(function () {
+  'use strict';
+  const MAP = { tab1: 'air' };
+  function activeTab() { const t = document.querySelector('.tab-content.active'); return t ? t.id : 'tab1'; }
+  function startFor(id) {
+    const name = MAP[id];
+    if (!window.W5) return;
+    if (!name || !W5.info(name)) { W5.stopAll(); return; }
+    W5.start(name);
+  }
+  function boot() {
+    if (!window.W5) return;
+    W5.mode = 'step';
+    const orig = window.switchTab;
+    if (typeof orig === 'function' && !orig.__c4wrapped) {
+      const wrapped = function (id) { const r = orig.apply(this, arguments); startFor(id); return r; };
+      wrapped.__c4wrapped = true;
+      window.switchTab = wrapped;
+    }
+    startFor(activeTab());
+  }
+  window.c4AnimStart = startFor;
+  if (document.readyState === 'complete') boot(); else window.addEventListener('load', boot);
+})();
