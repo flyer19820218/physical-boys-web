@@ -553,126 +553,9 @@
         .hook-title { color: #55e9ff; font-size: 26px; font-weight: 700; margin-bottom: 5px; }
         .hook-text { color: #f2ecd9; font-size: 22px; font-weight: 700; line-height: 1.55; }
 
-        /* 第一分頁：固定 2.5D 燒杯母版＋小型溶質粒子動畫。 */
-        .solubility-visual {
-            max-width: 820px;
-            margin: 20px auto 8px;
-            padding: 18px 20px 20px;
-            border: 2px solid rgba(85,233,255,.28);
-            border-radius: 18px;
-            background: #0b1a15;
-            overflow: hidden;
-        }
-        .sol-state-heading {
-            min-height: 38px;
-            color: #4ade80;
-            font-size: 24px;
-            font-weight: 700;
-            text-align: center;
-        }
-        .sol-beaker-layout {
-            position: relative;
-            isolation: isolate;
-            display: grid;
-            grid-template-columns: minmax(170px, 1fr) 300px minmax(170px, 1fr);
-            align-items: center;
-            gap: 18px;
-            min-height: 320px;
-        }
-        .sol-side-card {
-            position: relative;
-            z-index: 1;
-            padding: 16px;
-            border: 2px solid rgba(242,236,217,.20);
-            border-radius: 14px;
-            background: rgba(18,48,40,.90);
-            text-align: center;
-        }
-        .sol-side-card .sol-k { display: block; color: #a9c6bc; font-size: 19px; }
-        .sol-side-card .sol-v { display: block; color: #fde047; font: 700 25px 'JetBrains Mono', monospace; margin-top: 5px; }
-        .sol-beaker-wrap {
-            position: relative;
-            z-index: 1;
-            width: 300px;
-            height: 300px;
-            margin: 0 auto;
-            filter: drop-shadow(0 2px 1px rgba(4,42,37,.62)) drop-shadow(0 16px 14px rgba(3,17,13,.36));
-        }
-        .sol-beaker-wrap::after {
-            content: "";
-            position: absolute;
-            left: 50%;
-            bottom: 12px;
-            width: 205px;
-            height: 28px;
-            transform: translateX(-50%);
-            border-radius: 50%;
-            background: rgba(0,0,0,.28);
-            filter: blur(7px);
-            z-index: 0;
-        }
-        .sol-liquid {
-            position: absolute;
-            left: 27%;
-            right: 27.5%;
-            bottom: 32px;
-            height: 144px;
-            z-index: 1;
-            clip-path: polygon(0 0,100% 0,94% 100%,6% 100%);
-            background: linear-gradient(to right, rgba(56,189,248,.28), rgba(125,211,252,.12) 52%, rgba(56,189,248,.26));
-            border-top: 3px solid rgba(85,233,255,.88);
-            box-shadow: inset 0 -24px 28px rgba(14,116,144,.22);
-        }
-        .sol-liquid::before {
-            content: "";
-            position: absolute;
-            left: 0;
-            right: 0;
-            top: -8px;
-            height: 16px;
-            border: 2px solid rgba(177,247,255,.75);
-            border-radius: 50%;
-            background: rgba(85,233,255,.18);
-            z-index: 3;
-            pointer-events: none;
-        }
-        .solute-particle {
-            position: absolute;
-            left: 0;
-            top: 0;
-            z-index: 2;
-            width: 5px;
-            height: 5px;
-            border-radius: 50%;
-            background: radial-gradient(circle at 35% 30%, #fecaca 0 18%, #ef4444 42%, #991b1b 100%);
-            box-shadow: 0 0 3px rgba(239,68,68,.58);
-            will-change: transform;
-            pointer-events: none;
-        }
-        .sol-crystal-layer {
-            position: absolute;
-            left: 31%;
-            width: 38%;
-            height: 62px;
-            bottom: 34px;
-            z-index: 2;
-        }
-        .sol-crystal {
-            position: absolute;
-            background: #ea580c;
-            border: 1.5px solid #7c2d12;
-            box-shadow: 2px -2px 0 rgba(251,146,60,.82), 3px -1px 0 rgba(124,45,18,.58);
-        }
-        .sol-beaker-img {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-            z-index: 3;
-            pointer-events: none;
-        }
-        .sol-model-note { color: #b6cbc3; font-size: 18px; text-align: center; }
+        /* 第一分頁動手做（conc3_lab_sol_1209_v1.js）：頁面舊的通用 canvas／.result-box 規則（750px、外框、外距）不套到實驗台 */
+        #lab-sol canvas { max-width: none; aspect-ratio: 960 / 540; border: 0; border-radius: 0; margin: 0; box-shadow: none; background: #0d201a; }
+        #lab-sol .result-box { max-width: none; margin: 10px 0 0; padding: 12px 18px; line-height: 1.6; }
 
         /* V5 字級補正 */
         html, body { font-size: 22px; }
@@ -686,10 +569,6 @@
             .grid-2 { grid-template-columns: 1fr; }
             header h1 { font-size: 40px; }
             .tab-btn { min-width: 140px; font-size: 20px; }
-            .sol-beaker-layout { grid-template-columns: 1fr 270px 1fr; gap: 10px; }
-            .sol-beaker-wrap { width: 270px; height: 270px; }
-            .sol-liquid { bottom: 29px; height: 130px; }
-            .sol-crystal-layer { bottom: 31px; }
         }
         @media (max-width: 600px) {
             .lang-label { display: none; }
@@ -698,10 +577,6 @@
             .math-eq { width: auto; margin-right: 10px; }
             header h1 { font-size: 34px; }
             .xiaozhen-hook { align-items: flex-start; padding: 16px; gap: 14px; }
-            .sol-beaker-layout { grid-template-columns: 1fr; }
-            .sol-side-card { order: 2; }
-            .sol-beaker-wrap { order: 1; width: min(250px, 100%); height: auto; aspect-ratio: 1; }
-            .solute-particle { width: 4px; height: 4px; }
         }
     
     /* 🏠 首頁懸浮按鈕（V5：全站導覽，2026-09-25 新增） */
@@ -806,40 +681,6 @@
             </div>
             <div class="concept-box">
                 <span data-zh="💡 <strong class='hl-yellow'>極限比例 vs. 實際公克數（一秒辨析！）：</strong><br>👉 <strong class='hl-green'>溶解度 (Solubility)：</strong> 是這杯水的<strong class='hl-yellow'>「極限比例（上限）」</strong>！通常以 <code>g / 100g 水</code> 表示。代表在定溫下，每 100g 的水最多能吃下多少克的溶質。<br>👉 <strong class='hl-pink'>溶解量 (Dissolved Amount)：</strong> 是這杯水肚子裡<strong class='hl-pink'>「實際溶解了多少公克 (g)」</strong>！<br>🚨 <strong class='hl-orange'>核心鐵則：</strong> <span class='hl-yellow'>水量不同，能消化的「溶解量」就不同！</span>如果只有 50g 的水，飽和時的「溶解量」會減半；但這杯水的「溶解度」依然不變！" data-en="💡 <strong class='hl-yellow'>Limit Ratio vs. Actual Grams:</strong><br>👉 <strong class='hl-green'>Solubility:</strong> It's the <strong class='hl-yellow'>'limit ratio (maximum)'</strong> of this water! Usually expressed as <code>g / 100g water</code>. It represents the max grams of solute 100g of water can take.<br>👉 <strong class='hl-pink'>Dissolved Amount:</strong> It's the <strong class='hl-pink'>'actual grams (g) dissolved'</strong> inside this water's belly!<br>🚨 <strong class='hl-orange'>Core Rule:</strong> <span class='hl-yellow'>Different water amounts can digest different 'dissolved amounts'!</span> If there's only 50g of water, the 'dissolved amount' at saturation halves; but 'solubility' remains unchanged!">💡 <strong class="hl-yellow">極限比例 vs. 實際公克數（一秒辨析！）：</strong><br>👉 <strong class="hl-green">溶解度 (Solubility)：</strong> 是這杯水的<strong class="hl-yellow">「極限比例（上限）」</strong>！通常以 <code>g / 100g 水</code> 表示。代表在定溫下，每 100g 的水最多能吃下多少克的溶質。<br>👉 <strong class="hl-pink">溶解量 (Dissolved Amount)：</strong> 是這杯水肚子裡<strong class="hl-pink">「實際溶解了多少公克 (g)」</strong>！<br>🚨 <strong class="hl-orange">核心鐵則：</strong> <span class="hl-yellow">水量不同，能消化的「溶解量」就不同！</span>如果只有 50g 的水，飽和時的「溶解量」會減半；但這杯水的「溶解度」依然不變！</span>
-            </div>
-
-            <div class="interactive-area">
-                <h3 style="margin-top:0;" data-zh="☕ 互動黑板實驗：定溫 20°C 下，假設 100g 水的糖溶解度為 36g / 100g 水" data-en="☕ Interactive Exp: At 20°C, assume sugar solubility in 100g water is 36g / 100g water">☕ 互動黑板實驗：定溫 20°C 下，假設 100g 水的糖溶解度為 36g / 100g 水</h3>
-                <p data-zh="請點擊下方加入不同重量的糖，觀察「極限比例」與「實際公克數」的清晰差異：" data-en="Click below to add different weights of sugar, observing the clear difference between 'limit ratio' and 'actual grams':">請點擊下方加入不同重量的糖，觀察「極限比例」與「實際公克數」的清晰差異：</p>
-                <div style="margin: 15px 0;">
-                    <button class="btn btn-blue" id="btn-sol-15" onclick="testSolubility(15, this)" data-zh="加入 15g 糖 (未飽和)" data-en="Add 15g Sugar (Unsaturated)">加入 15g 糖 (未飽和)</button>
-                    <button class="btn btn-green" id="btn-sol-36" onclick="testSolubility(36, this)" data-zh="加入 36g 糖 (剛好飽和！)" data-en="Add 36g Sugar (Just Saturated!)">加入 36g 糖 (剛好飽和！)</button>
-                    <button class="btn btn-pink" id="btn-sol-50" onclick="testSolubility(50, this)" data-zh="加入 50g 糖 (飽和＋未溶糖！)" data-en="Add 50g Sugar (Saturated + Undissolved)">加入 50g 糖 (飽和＋未溶糖！)</button>
-                </div>
-                <div class="solubility-visual" id="solubilityVisual" aria-live="polite">
-                    <div class="sol-state-heading" id="solStateHeading">未飽和：15g 糖全部溶解</div>
-                    <div class="sol-beaker-layout">
-                        <div class="sol-side-card">
-                            <span class="sol-k" data-zh="溶解度｜固定上限比例" data-en="Solubility | fixed limit ratio">溶解度｜固定上限比例</span>
-                            <span class="sol-v">36g / 100g 水</span>
-                        </div>
-                        <div class="sol-beaker-wrap" aria-label="2.5D 糖水燒杯模型">
-                            <div class="sol-liquid" id="solLiquid"></div>
-                            <div class="sol-crystal-layer" id="solCrystalLayer" aria-hidden="true"></div>
-                            <img class="sol-beaker-img" src="assets/chemistry/equipment/beaker.svg" alt="帶尖脣的 2.5D 燒杯">
-                        </div>
-                        <div class="sol-side-card">
-                            <span class="sol-k" data-zh="實際溶解量" data-en="Actual dissolved amount">實際溶解量</span>
-                            <span class="sol-v" id="solActualValue">15g</span>
-                            <span class="sol-k" data-zh="杯底未溶解" data-en="Undissolved at bottom">杯底未溶解</span>
-                            <span class="sol-v" id="solRemainValue">0g</span>
-                        </div>
-                    </div>
-                    <div class="sol-model-note" data-zh="※ 紅點代表已溶解、持續無規則熱運動的溶質粒子；點數只用來比較濃度，不代表實際粒子數或比例。另外，真實蔗糖的溶解度遠大於 36g，這裡為方便計算而假設。" data-en="※ Red dots represent dissolved solute particles in continuous random thermal motion. Dot counts compare concentration only; they are not the actual particle count or scale. Also, real sucrose dissolves far more than 36 g per 100 g water; 36 g is assumed here for easy calculation.">※ 紅點代表已溶解、持續無規則熱運動的溶質粒子；點數只用來比較濃度，不代表實際粒子數或比例。另外，真實蔗糖的溶解度遠大於 36g，這裡為方便計算而假設。</div>
-                </div>
-                <div id="solText1" class="result-box" style="border-color: var(--chalk-white);">
-                    <!-- JS 動態寫入 -->
-                </div>
             </div>
 
             <div class="grid-2">
@@ -1082,10 +923,6 @@
     <script>
         // --- 核心變數與雙語邏輯 ---
         let currentLang = 'zh';
-        let currentSolSugarAmount = 15;
-        let soluteMotionFrame = null;
-        let soluteMotionLast = 0;
-        let soluteParticles = [];
 
         function tr(zh, en) {
             return currentLang === 'en' ? en : zh;
@@ -1103,8 +940,7 @@
                 el.innerHTML = el.getAttribute(`data-${lang}`);
             });
 
-            // 觸發重新渲染以更新動態文字
-            testSolubility(currentSolSugarAmount);
+            // 觸發重新渲染以更新動態文字（tab1 改成 Canvas 動畫，下一格自動重畫）
             updateTempCurve();
             updateCrystalCalc();
         }
@@ -1271,180 +1107,13 @@
                 .find(btn => btn.getAttribute('onclick')?.includes(`'${tabId}'`));
             activeButton?.classList.add('active');
 
-            if(tabId === 'tab1') testSolubility(currentSolSugarAmount);
             if(tabId === 'tab3') updateTempCurve();
             if(tabId === 'tab4') updateCrystalCalc();
         }
 
-        // --- 2. 第一分頁：溶解度 vs 溶解量（2.5D 燒杯＋溶質無規則熱運動） ---
-        function syncSoluteParticles(actualDissolved) {
-            const liquid = document.getElementById('solLiquid');
-            if(!liquid) return;
-
-            // 15g → 8 顆、36g → 18 顆；只表達相對濃度，不代表真實粒子數。
-            const targetCount = Math.max(1, Math.round(actualDissolved / 2));
-            if(soluteParticles.length !== targetCount) {
-                liquid.querySelectorAll('.solute-particle').forEach(node => node.remove());
-                soluteParticles = Array.from({length: targetCount}, (_, index) => {
-                    const node = document.createElement('span');
-                    node.className = 'solute-particle';
-                    node.setAttribute('aria-hidden', 'true');
-                    liquid.appendChild(node);
-                    const angle = ((index * 137.5) % 360) * Math.PI / 180;
-                    const speed = .025 + (index % 4) * .006;
-                    return {
-                        node,
-                        x: .12 + ((index * .61803398875) % 1) * .76,
-                        y: .10 + ((index * .41421356237) % 1) * .78,
-                        vx: Math.cos(angle) * speed,
-                        vy: Math.sin(angle) * speed,
-                        turnIn: .14 + (index % 5) * .07
-                    };
-                });
-            }
-
-            if(!soluteMotionFrame && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-                soluteMotionLast = performance.now();
-                soluteMotionFrame = requestAnimationFrame(animateSoluteParticles);
-            } else {
-                positionSoluteParticles();
-            }
-        }
-
-        function positionSoluteParticles() {
-            const liquid = document.getElementById('solLiquid');
-            if(!liquid) return;
-            const width = liquid.clientWidth;
-            const height = liquid.clientHeight;
-            soluteParticles.forEach(particle => {
-                particle.node.style.transform = `translate(${particle.x * width}px, ${particle.y * height}px)`;
-            });
-        }
-
-        function animateSoluteParticles(timestamp) {
-            soluteMotionFrame = null;
-            const tab1 = document.getElementById('tab1');
-            const liquid = document.getElementById('solLiquid');
-            if(!tab1?.classList.contains('active') || !liquid) return;
-
-            const dt = Math.min((timestamp - soluteMotionLast) / 1000, .04) || .016;
-            soluteMotionLast = timestamp;
-            const width = Math.max(1, liquid.clientWidth);
-            const height = Math.max(1, liquid.clientHeight);
-
-            soluteParticles.forEach(particle => {
-                particle.turnIn -= dt;
-                if(particle.turnIn <= 0) {
-                    const angle = Math.random() * Math.PI * 2;
-                    const speed = .024 + Math.random() * .026;
-                    particle.vx = particle.vx * .28 + Math.cos(angle) * speed * .72;
-                    particle.vy = particle.vy * .28 + Math.sin(angle) * speed * .72;
-                    particle.turnIn = .14 + Math.random() * .34;
-                }
-
-                particle.x += particle.vx * dt;
-                particle.y += particle.vy * dt;
-
-                const radiusX = 3 / width;
-                const radiusY = 3 / height;
-                const sideInset = .05 + particle.y * .025;
-                const minX = sideInset + radiusX;
-                const maxX = 1 - sideInset - radiusX;
-                const minY = .07 + radiusY;
-                const maxY = .91 - radiusY;
-                if(particle.x < minX || particle.x > maxX) {
-                    particle.x = Math.min(maxX, Math.max(minX, particle.x));
-                    particle.vx *= -1;
-                }
-                if(particle.y < minY || particle.y > maxY) {
-                    particle.y = Math.min(maxY, Math.max(minY, particle.y));
-                    particle.vy *= -1;
-                }
-
-                particle.node.style.transform = `translate(${particle.x * width}px, ${particle.y * height}px)`;
-            });
-
-            soluteMotionFrame = requestAnimationFrame(animateSoluteParticles);
-        }
-
-        function testSolubility(addedMass, btnEl) {
-            currentSolSugarAmount = addedMass;
-            document.querySelectorAll('#tab1 .btn').forEach(b => b.classList.remove('active'));
-            const activeButton = btnEl || document.getElementById(`btn-sol-${addedMass}`);
-            if(activeButton) activeButton.classList.add('active');
-
-            const visual = document.getElementById('solubilityVisual');
-            const textEl = document.getElementById('solText1');
-            if(!visual || !textEl) return;
-
-            const actualDissolved = Math.min(addedMass, 36);
-            const ppt = Math.max(0, addedMass - 36);
-            const liquid = document.getElementById('solLiquid');
-            const crystalLayer = document.getElementById('solCrystalLayer');
-            const heading = document.getElementById('solStateHeading');
-            document.getElementById('solActualValue').textContent = `${actualDissolved}g`;
-            document.getElementById('solRemainValue').textContent = `${ppt}g`;
-            syncSoluteParticles(actualDissolved);
-            crystalLayer.replaceChildren();
-            const sugarGrainLayout = [
-                {left:16, top:38, size:12, rotate:-7},
-                {left:34, top:41, size:14, rotate:4},
-                {left:54, top:36, size:12, rotate:-3},
-                {left:72, top:42, size:13, rotate:8},
-                {left:25, top:22, size:11, rotate:6},
-                {left:46, top:18, size:13, rotate:-8},
-                {left:66, top:24, size:11, rotate:3},
-                {left:39, top:4, size:10, rotate:10}
-            ];
-            for(const grain of (ppt > 0 ? sugarGrainLayout : [])) {
-                const crystal=document.createElement('span');
-                crystal.className='sol-crystal';
-                crystal.style.left=`${grain.left}%`;
-                crystal.style.top=`${grain.top}px`;
-                crystal.style.width=`${grain.size}px`;
-                crystal.style.height=`${grain.size}px`;
-                crystal.style.transform=`rotate(${grain.rotate}deg)`;
-                crystalLayer.appendChild(crystal);
-            }
-
-            if(addedMass === 15) {
-                heading.style.color='#4ade80';
-                heading.textContent=tr('未飽和：15g 糖全部溶解，但溶解度仍是 36g / 100g 水','Unsaturated: all 15g dissolves, while solubility remains 36g per 100g water');
-                textEl.innerHTML = tr(
-                    `🟢 <strong class="hl-green">未飽和狀態分析：</strong><br>
-                    100g 水在 20°C 時的溶解上限是 36g；加入 15g 糖後，糖全部溶解。<br>
-                    👉 <strong class="hl-yellow">粒子模型：</strong> 此時【實際溶解量 ＝ 15g】，紅色溶質粒子較少，並在水中持續做無規則熱運動。`,
-                    
-                    `🟢 <strong class="hl-green">Unsaturated State Analysis:</strong><br>
-                    The solubility limit in 100g of water at 20°C is 36g. All 15g of added sugar dissolves.<br>
-                    👉 <strong class="hl-yellow">Particle Model:</strong> [Actual Dissolved = 15g]. Fewer red solute particles move randomly through the water.`
-                );
-            } else if(addedMass === 36) {
-                heading.style.color='#fde047';
-                heading.textContent=tr('恰好飽和：實際溶解量 36g，正好碰到溶解度上限','Just saturated: 36g actually dissolves, exactly reaching the solubility limit');
-                textEl.innerHTML = tr(
-                    `🟡 <strong class="hl-yellow">恰好飽和狀態分析：</strong><br>
-                    加入 36g 糖，剛好達到 100g 水在 20°C 時的溶解上限。<br>
-                    👉 <strong class="hl-yellow">粒子模型：</strong> 此時【實際溶解量 ＝ 36g】，紅色溶質粒子的密度達到本頁模型的最高值；再加糖就會留下未溶固體。`,
-
-                    `🟡 <strong class="hl-yellow">Exactly Saturated State Analysis:</strong><br>
-                    Adding 36g of sugar exactly reaches the solubility limit in 100g of water at 20°C.<br>
-                    👉 <strong class="hl-yellow">Particle Model:</strong> [Actual Dissolved = 36g]. Red solute-particle density reaches this model's maximum; additional sugar remains undissolved.`
-                );
-            } else {
-                heading.style.color='#f472b6';
-                heading.textContent=tr(`飽和＋未溶糖：只溶解 36g，杯底留下 ${ppt}g`,`Saturated + undissolved sugar: only 36g dissolves; ${ppt}g remains at the bottom`);
-                textEl.innerHTML = tr(
-                    `🔴 <strong class="hl-pink">飽和並有未溶糖 (段考陷阱！)：</strong><br>
-                    加入 50g 糖，但 100g 水最多只能溶解 36g；多出的 <strong class="hl-yellow">14g 仍以正方形未溶糖模型留在杯底</strong>。<br>
-                    👉 <strong class="hl-pink">核心規則：</strong>【實際溶解量仍是 36g】，所以紅點數量與【剛好加入 36g】完全相同，兩杯溶液的濃度也相同。`,
-
-                    `🔴 <strong class="hl-pink">Saturated with Undissolved Sugar (Exam Trap!):</strong><br>
-                    Of 50g added sugar, only 36g can dissolve in 100g of water. The extra <strong class="hl-yellow">14g remains at the bottom as square undissolved-sugar symbols</strong>.<br>
-                    👉 <strong class="hl-pink">Core Rule:</strong> [Actual Dissolved remains 36g], so the red-dot count matches the 36g state exactly; both solutions have the same concentration.`
-                );
-            }
-        }
+        // --- 2. 第一分頁：溶解度 vs 溶解量 → 改成 W5 步驟動畫（conc3_sol_1209_v1.js）＋動手做（conc3_lab_sol_1209_v1.js）---
+        // 暫時墊片：concerntration_3_tour_1207_v1.js（老師講解劇本）還會呼叫 testSolubility，改劇本前先留空函式避免報錯。
+        window.testSolubility = function () {};
 
         // --- 3. 第二分頁：重量百分比上下分式計算 ---
         function updateWtCalc() {
@@ -1617,6 +1286,8 @@
 <script defer src="chem3_labkit_1203_v1.js?v=20261206-c2e"></script>
 <script defer src="assets/chem_glass25d_1207_v1.js"></script>
 <script defer src="assets/chem_dropper_1207_v1.js"></script>
+<script defer src="conc3_sol_1209_v1.js?v=20261209-a"></script>
+<script defer src="conc3_lab_sol_1209_v1.js?v=20261209-a"></script>
 <script defer src="conc3_anim_boot_1209_v1.js?v=20261209-a"></script>
 <script src="concerntration_3_tour_1207_v1.js?v=20261208-a"></script>
 <script src="assets/electrolyte_modes_1207_v1.js?v=20261207-c"></script>
