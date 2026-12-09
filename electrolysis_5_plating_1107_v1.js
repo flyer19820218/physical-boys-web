@@ -189,10 +189,10 @@
   // ───────── 圖形：燒杯、溶液 ─────────
   function beakerPath(ctx) {
     ctx.beginPath();
-    ctx.moveTo(BX0 - 8, BRIM - 6); ctx.quadraticCurveTo(BX0, BRIM - 4, BX0, BRIM + 8);
+    const sp_ = Math.max(12, Math.min(30, (BX1 - BX0) * 0.065)); ctx.moveTo(BX0 + sp_ * 0.9, BRIM - 2); ctx.bezierCurveTo(BX0 + sp_ * 0.3, BRIM - 2, BX0 - sp_ * 0.55, BRIM - 1, BX0 - sp_, BRIM + sp_ * 0.4); ctx.bezierCurveTo(BX0 - sp_ * 0.55, BRIM + sp_ * 0.62, BX0 - sp_ * 0.1, BRIM + sp_ * 0.8, BX0, BRIM + sp_ * 1.3);
     ctx.lineTo(BX0, BBOT - 16); ctx.quadraticCurveTo(BX0, BBOT, BX0 + 16, BBOT);
     ctx.lineTo(BX1 - 16, BBOT); ctx.quadraticCurveTo(BX1, BBOT, BX1, BBOT - 16);
-    ctx.lineTo(BX1, BRIM + 8); ctx.quadraticCurveTo(BX1, BRIM - 4, BX1 + 8, BRIM - 6);
+    ctx.lineTo(BX1, BRIM - 2);
   }
   function innerClip(ctx, yTop) {
     ctx.beginPath();

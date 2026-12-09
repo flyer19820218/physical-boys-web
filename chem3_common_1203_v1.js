@@ -378,7 +378,7 @@
       c.restore();
     }
     c.strokeStyle = GLASS; c.lineWidth = 2.8;
-    c.beginPath(); c.moveTo(x0 - 6, topY - 2); c.lineTo(x0, topY + 5); c.lineTo(x0, botY - 7); c.arcTo(x0, botY, x0 + 8, botY, 7);
+    c.beginPath(); const sp_ = Math.max(10, Math.min(28, (x1 - x0) * 0.065)); c.moveTo(x0 + sp_ * 0.9, topY - 2); c.bezierCurveTo(x0 + sp_ * 0.3, topY - 2, x0 - sp_ * 0.55, topY - 1, x0 - sp_, topY + sp_ * 0.4); c.bezierCurveTo(x0 - sp_ * 0.55, topY + sp_ * 0.62, x0 - sp_ * 0.1, topY + sp_ * 0.8, x0, topY + sp_ * 1.3); c.lineTo(x0, botY - 7); c.arcTo(x0, botY, x0 + 8, botY, 7);
     c.lineTo(x1 - 8, botY); c.arcTo(x1, botY, x1, botY - 7, 7); c.lineTo(x1, topY); c.stroke();
     if (o.ticks !== false) {
       c.strokeStyle = 'rgba(225,245,255,0.42)'; c.lineWidth = 1.6;

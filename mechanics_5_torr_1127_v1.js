@@ -132,7 +132,7 @@
       c.strokeStyle = '#f6f9fa'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(bx - 20, lv); c.lineTo(bx + 120, lv); c.stroke();
       c.restore();
       c.strokeStyle = 'rgba(11,26,21,0.6)'; c.lineWidth = 7; c.lineJoin = 'round';
-      c.beginPath(); c.moveTo(-6, -4); c.lineTo(0, 0); c.lineTo(0, 64); c.lineTo(56, 64); c.lineTo(56, -4); c.stroke();
+      c.beginPath(); { const sp_ = Math.max(8, Math.min(24, 56 * 0.1)); c.moveTo(0 + sp_ * 0.9, 0 - 2); c.bezierCurveTo(0 + sp_ * 0.3, 0 - 2, 0 - sp_ * 0.55, 0 - 1, 0 - sp_, 0 + sp_ * 0.4); c.bezierCurveTo(0 - sp_ * 0.55, 0 + sp_ * 0.62, 0 - sp_ * 0.1, 0 + sp_ * 0.8, 0, 0 + sp_ * 1.3); } c.lineTo(0, 64); c.lineTo(56, 64); c.lineTo(56, -4); c.stroke();
       c.strokeStyle = 'rgba(200,236,255,0.92)'; c.lineWidth = 4; c.stroke();
       c.restore();
     });

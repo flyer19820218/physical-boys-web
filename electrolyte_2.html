@@ -1181,7 +1181,7 @@
             safetyCtx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
             safetyCtx.lineWidth = 6;
             safetyCtx.beginPath();
-            safetyCtx.moveTo(cx - width/2, cy - height/2);
+            { const sx = cx - width/2, sy = cy - height/2; const sp_ = Math.max(16, Math.min(36, width * 0.065)); safetyCtx.moveTo(sx + sp_ * 0.9, sy - 2); safetyCtx.bezierCurveTo(sx + sp_ * 0.3, sy - 2, sx - sp_ * 0.55, sy - 1, sx - sp_, sy + sp_ * 0.4); safetyCtx.bezierCurveTo(sx - sp_ * 0.55, sy + sp_ * 0.62, sx - sp_ * 0.1, sy + sp_ * 0.8, sx, sy + sp_ * 1.3); }
             safetyCtx.lineTo(cx - width/2, cy + height/2);
             safetyCtx.lineTo(cx + width/2, cy + height/2);
             safetyCtx.lineTo(cx + width/2, cy - height/2);
@@ -2507,7 +2507,7 @@
     const L = x - w / 2, R = x + w / 2, B = top + h;
     if (part === 'back') { c.fillStyle = 'rgba(190,230,245,0.07)'; c.fillRect(L, top, w, h); return; }
     c.strokeStyle = 'rgba(220,240,255,0.8)'; c.lineWidth = 3;
-    c.beginPath(); c.moveTo(L - 6, top); c.lineTo(L, top + 6); c.lineTo(L, B - 6); c.quadraticCurveTo(L, B, L + 8, B); c.lineTo(R - 8, B); c.quadraticCurveTo(R, B, R, B - 6); c.lineTo(R, top); c.stroke();
+    c.beginPath(); const sp_ = Math.max(10, Math.min(28, w * 0.065)); c.moveTo(L + sp_ * 0.9, top - 2); c.bezierCurveTo(L + sp_ * 0.3, top - 2, L - sp_ * 0.55, top - 1, L - sp_, top + sp_ * 0.4); c.bezierCurveTo(L - sp_ * 0.55, top + sp_ * 0.62, L - sp_ * 0.1, top + sp_ * 0.8, L, top + sp_ * 1.3); c.lineTo(L, B - 6); c.quadraticCurveTo(L, B, L + 8, B); c.lineTo(R - 8, B); c.quadraticCurveTo(R, B, R, B - 6); c.lineTo(R, top); c.stroke();
     c.fillStyle = 'rgba(255,255,255,0.18)'; c.fillRect(L + 10, top + 16, 6, h - 40);
   }
   function sfThermo(c, x, top, bot, T) {

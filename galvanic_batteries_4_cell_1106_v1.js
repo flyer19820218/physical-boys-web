@@ -314,10 +314,10 @@
   function beakerPath(ctx, c) {
     const x0 = c.x0, x1 = c.x1;
     ctx.beginPath();
-    ctx.moveTo(x0 - 8, BRIM - 6); ctx.quadraticCurveTo(x0, BRIM - 4, x0, BRIM + 8);
+    const sp_ = Math.max(12, Math.min(30, (x1 - x0) * 0.065)); ctx.moveTo(x0 + sp_ * 0.9, BRIM - 2); ctx.bezierCurveTo(x0 + sp_ * 0.3, BRIM - 2, x0 - sp_ * 0.55, BRIM - 1, x0 - sp_, BRIM + sp_ * 0.4); ctx.bezierCurveTo(x0 - sp_ * 0.55, BRIM + sp_ * 0.62, x0 - sp_ * 0.1, BRIM + sp_ * 0.8, x0, BRIM + sp_ * 1.3);
     ctx.lineTo(x0, BBOT - 16); ctx.quadraticCurveTo(x0, BBOT, x0 + 16, BBOT);
     ctx.lineTo(x1 - 16, BBOT); ctx.quadraticCurveTo(x1, BBOT, x1, BBOT - 16);
-    ctx.lineTo(x1, BRIM + 8); ctx.quadraticCurveTo(x1, BRIM - 4, x1 + 8, BRIM - 6);
+    ctx.lineTo(x1, BRIM - 2);
   }
   function innerClip(ctx, c, yTop) {
     const x0 = c.x0, x1 = c.x1;

@@ -99,7 +99,7 @@
       c.restore();
       /* 杯身（玻璃）＋杯嘴 */
       c.strokeStyle = 'rgba(225,242,250,0.9)'; c.lineWidth = 3; c.lineJoin = 'round'; c.lineCap = 'round';
-      c.beginPath(); c.moveTo(-5, -4); c.quadraticCurveTo(0, -1, 0, 4); c.lineTo(0, BH); c.lineTo(BW, BH); c.lineTo(BW, 0); c.stroke();
+      c.beginPath(); { const sp_ = Math.max(8, Math.min(24, BW * 0.1)); c.moveTo(0 + sp_ * 0.9, 0 - 2); c.bezierCurveTo(0 + sp_ * 0.3, 0 - 2, 0 - sp_ * 0.55, 0 - 1, 0 - sp_, 0 + sp_ * 0.4); c.bezierCurveTo(0 - sp_ * 0.55, 0 + sp_ * 0.62, 0 - sp_ * 0.1, 0 + sp_ * 0.8, 0, 0 + sp_ * 1.3); } c.lineTo(0, BH); c.lineTo(BW, BH); c.lineTo(BW, 0); c.stroke();
       c.strokeStyle = 'rgba(225,242,250,0.5)'; c.lineWidth = 1.5;
       for (let k = 1; k <= 3; k++) { c.beginPath(); c.moveTo(BW, BH - k * 12); c.lineTo(BW - 9, BH - k * 12); c.stroke(); }
       c.restore();
