@@ -2,11 +2,11 @@
 // 改版時請同步更新 index.html（首頁）、本檔與下面兩個 import 的 ?v= 版本字串。
 import { createUI } from './ui.js?v=20261117e';
 import { createSchedule } from './schedule.js?v=20261117e';
-import { startLaunch, WARP_MS } from './launch.js?v=20261030a';
-import { createSfx } from './sfx.js?v=20261030a';
-import { loadNarration } from './narration.js?v=20261030a';
+import { startLaunch, WARP_MS } from './launch.js?v=202612090854';
+import { createSfx } from './sfx.js?v=202612090854';
+import { loadNarration } from './narration.js?v=202612090854';
 
-const VERSION = '20261030a';
+const VERSION = '202612090854';
 
 const CONFIG = {
   // 舊版清單（原本的首頁）。伽利略星球已經是 index.html。
