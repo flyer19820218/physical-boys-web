@@ -238,15 +238,6 @@
             line-height: 1.8;
         }
 
-        .interactive-area {
-            background-color: rgba(0, 0, 0, 0.35);
-            border: var(--border-style);
-            padding: 24px;
-            border-radius: 12px;
-            margin-top: 1.5rem;
-            text-align: center;
-        }
-
         /* 練習區塊 (問題/提示/解答 三部曲) */
         .practice-box {
             margin-top: 1.5rem;
@@ -382,15 +373,6 @@
             max-width: 750px;
             margin: 15px auto 0 auto;
             line-height: 1.8;
-        }
-
-        .control-group {
-            margin: 1rem 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-wrap: wrap;
-            gap: 1rem;
         }
 
         input[type="range"] {
@@ -539,6 +521,13 @@
         #lab-curve .result-box { max-width: none; margin: 10px 0 0; padding: 12px 18px; line-height: 1.6; }
         #lab-curve .result-box div, #lab-curve .result-box span { font-size: 22px; }   /* 頁首通用規則把 div／span 設成 20px，結果框維持 22px */
         #lab-curve .result-box .lw-big { font-size: 25px; }
+        /* 第四分頁動手做（conc3_lab_cryst_1209_v1.js）：同上，排除頁面舊的通用 canvas／.result-box 規則；推導算式用 .fraction 上下分式 */
+        #lab-cryst canvas { max-width: none; aspect-ratio: 960 / 540; border: 0; border-radius: 0; margin: 0; box-shadow: none; background: #0d201a; }
+        #lab-cryst .result-box { max-width: none; margin: 10px 0 0; padding: 12px 18px; line-height: 1.6; }
+        #lab-cryst .result-box div, #lab-cryst .result-box span, #lab-cryst .result-box b { font-size: 22px; }   /* 頁首通用規則把 div／span 設成 20px，結果框維持 22px */
+        #lab-cryst .result-box .lw-big { font-size: 25px; }
+        #lab-cryst .cr-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 8px 0; font-family: "JetBrains Mono", "Noto Sans TC", monospace; }
+        #lab-cryst .cr-row .fraction { margin: 0; padding: 0 6px; }
 
         /* V5 字級補正 */
         html, body { font-size: 22px; }
@@ -803,47 +792,6 @@
                     <span>× <strong class="hl-green" data-zh="題目給的實際純水量 (g)" data-en="Actual Pure Water Mass from Question (g)">題目給的實際純水量 (g)</strong></span>
                 </div>
             </div>
-
-            <div class="interactive-area">
-                <h3 style="margin-top:0;" data-zh="🧮 互動結晶實驗室：硝酸鉀溶液降溫模擬" data-en="🧮 Interactive Crystal Lab: KNO3 Cooling Simulation">🧮 互動結晶實驗室：硝酸鉀溶液降溫模擬</h3>
-                <p data-zh="已知硝酸鉀在 <strong class='hl-pink'>60°C 時溶解度為 110g</strong>；而在 <strong class='hl-blue'>20°C 時溶解度降為 30g</strong> (每100g水)。<br>請拖曳題目給的「實際純水量」，觀察降溫到 20°C 時會吐出多少橘紅色晶體：" data-en="Given KNO3 solubility is <strong class='hl-pink'>110g at 60°C</strong>; drops to <strong class='hl-blue'>30g at 20°C</strong> (per 100g water).<br>Drag the 'actual pure water mass' to see how many orange-red crystals precipitate when cooled to 20°C:">已知硝酸鉀在 <strong class="hl-pink">60°C 時溶解度為 110g</strong>；而在 <strong class="hl-blue">20°C 時溶解度降為 30g</strong> (每100g水)。<br>請拖曳題目給的「實際純水量」，觀察降溫到 20°C 時會吐出多少橘紅色晶體：</p>
-                
-                <div class="control-group">
-                    <label style="color: var(--chalk-green);"><span data-zh="💧 題目給的實際純水量：" data-en="💧 Actual Pure Water Mass:">💧 題目給的實際純水量：</span><strong id="valWaterMass" style="font-size:1.6rem;">100</strong> g</label>
-                    <input type="range" id="rangeWaterMass" min="50" max="300" step="50" value="100" oninput="updateCrystalCalc()">
-                </div>
-
-                <div class="math-box" style="border-color: var(--chalk-pink);">
-                    <div style="font-weight: bold; color: var(--chalk-white); margin-bottom: 5px;" data-zh="📝 實戰計算推導過程：" data-en="📝 Practical Calculation Derivation:">
-                        📝 實戰計算推導過程：
-                    </div>
-                    <div class="math-row">
-                        <span class="math-eq">＝</span>
-                        <span class="fraction">
-                            <span class="num hl-pink">( 110 g － 30 g )</span>
-                            <span class="den hl-blue" data-zh="100 g 水" data-en="100 g Water">100 g 水</span>
-                        </span>
-                        <span>× <strong class="hl-green" id="showWaterMass">100</strong> <span data-zh="g 水" data-en="g Water">g 水</span></span>
-                    </div>
-                    <div class="math-row">
-                        <span class="math-eq">＝</span>
-                        <span class="fraction">
-                            <span class="num hl-yellow" data-zh="胃口差額 80 g" data-en="Appetite Diff 80 g">胃口差額 80 g</span>
-                            <span class="den hl-blue" data-zh="100 g 水" data-en="100 g Water">100 g 水</span>
-                        </span>
-                        <span>× <strong class="hl-green" id="showWaterMass2">100</strong> <span data-zh="g 水" data-en="g Water">g 水</span></span>
-                    </div>
-                    <div class="math-row" style="margin-top: 15px;">
-                        <span class="math-eq">＝</span>
-                        <strong class="hl-yellow" style="font-size: 2.6rem; margin-left: 10px;" id="showCrystalResult">
-                            <!-- JS Dynamic -->
-                        </strong>
-                    </div>
-                    <p style="color: var(--chalk-green); font-size: 1.15rem; margin-top: 15px; text-align: center;" data-zh="✔ 結論：水量如果變成 2 倍 (200g)，吐出來的晶體自然也會變成 2 倍！看比例最快！" data-en="✔ Conclusion: If water mass doubles (200g), precipitated crystals naturally double too! Proportions are fastest!">
-                        ✔ 結論：水量如果變成 2 倍 (200g)，吐出來的晶體自然也會變成 2 倍！看比例最快！
-                    </p>
-                </div>
-            </div>
         </section>
 
         <!-- ================= 第五分頁：氣體溶解度與壓力 ================= -->
@@ -905,8 +853,7 @@
                 el.innerHTML = el.getAttribute(`data-${lang}`);
             });
 
-            // 觸發重新渲染以更新動態文字（tab1～3 改成 Canvas 動畫，下一格自動重畫）
-            updateCrystalCalc();
+            // tab1～tab4 都改成 Canvas 動畫＋動手做，下一格自動重畫（動手做由各自的 setLang 包裝重畫）
         }
 
 
@@ -934,26 +881,11 @@
         const SOL_YMAX = 180;
 
         // 第三分頁的舊曲線畫布已換成 W5 步驟動畫（conc3_curve_1209_v1.js）＋動手做（conc3_lab_curve_1209_v1.js）。
-        // 上面三個常數保留：tab4 的 updateCrystalCalc 還在用 SOL_DATA.kno3；新動畫與動手做也讀同一份資料。
-        // 暫時墊片：concerntration_3_tour_1207_v1.js（老師講解劇本）還會呼叫 updateTempCurve，改劇本前先留空函式避免報錯。
+        // 第四分頁的舊滑桿＋推導區也換成 W5 步驟動畫（conc3_cryst_1209_v1.js）＋動手做（conc3_lab_cryst_1209_v1.js）。
+        // 上面三個常數保留：conc3_curve_1209_v1.js 會讀 SOL_TEMPS／SOL_DATA（沒有時才用檔內備份值），tab3 曲線與 tab4 的 110 g、30 g 都是這份資料。
+        // 暫時墊片：concerntration_3_tour_1207_v1.js（老師講解劇本）還會呼叫 updateTempCurve、updateCrystalCalc，改劇本前先留空函式避免報錯。
         window.updateTempCurve = function () {};
-
-        function updateCrystalCalc() {
-            const range = document.getElementById('rangeWaterMass');
-            if (!range) return;
-            const water = parseInt(range.value, 10);
-
-            /* 情境固定為：硝酸鉀飽和溶液由 60°C 降到 20°C
-               60°C 溶解度 110 g／100 g 水，20°C 溶解度 30 g／100 g 水 → 胃口差額 80 g */
-            const DIFF = SOL_DATA.kno3.g[6] - SOL_DATA.kno3.g[2];   // 110 - 30 = 80
-            const crystal = DIFF / 100 * water;
-
-            const put = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-            put('valWaterMass', water);
-            put('showWaterMass', water);
-            put('showWaterMass2', water);
-            put('showCrystalResult', (Math.round(crystal * 10) / 10) + ' g');
-        }
+        window.updateCrystalCalc = function () {};
 
         // --- 1. 分頁切換 ---
         function switchTab(tabId, button) {
@@ -965,7 +897,6 @@
                 .find(btn => btn.getAttribute('onclick')?.includes(`'${tabId}'`));
             activeButton?.classList.add('active');
 
-            if(tabId === 'tab4') updateCrystalCalc();
         }
 
         // --- 2. 第一分頁：溶解度 vs 溶解量 → 改成 W5 步驟動畫（conc3_sol_1209_v1.js）＋動手做（conc3_lab_sol_1209_v1.js）---
@@ -1148,6 +1079,8 @@
 <script defer src="conc3_wt_1209_v1.js?v=20261209-a"></script>
 <script defer src="conc3_curve_1209_v1.js?v=20261209-a"></script>
 <script defer src="conc3_lab_curve_1209_v1.js?v=20261209-a"></script>
+<script defer src="conc3_cryst_1209_v1.js?v=20261209-a"></script>
+<script defer src="conc3_lab_cryst_1209_v1.js?v=20261209-a"></script>
 <script defer src="conc3_anim_boot_1209_v1.js?v=20261209-a"></script>
 <script src="concerntration_3_tour_1207_v1.js?v=20261208-a"></script>
 <script src="assets/electrolyte_modes_1207_v1.js?v=20261207-c"></script>
