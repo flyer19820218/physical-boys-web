@@ -213,7 +213,10 @@
     const side = () => { c.beginPath(); c.moveTo(x0, top); c.lineTo(x0, bot); c.ellipse(x, bot, w / 2, ry, 0, Math.PI, 0, true); c.lineTo(x1, top); c.ellipse(x, top, w / 2, ry, 0, 0, Math.PI, true); c.closePath(); };
     /* 1. 後壁 */
     c.fillStyle = cylGrad(c, x0, x1, kind === 'jar' ? '160,210,225' : '170,215,235', kind === 'jar' ? 0.2 : 0.15); side(); c.fill();
-    c.strokeStyle = 'rgba(200,235,248,0.5)'; c.lineWidth = 1.6; ell(c, x, top, w / 2, ry, Math.PI, TAU); c.stroke();
+    const hasSpout = kind === 'beaker' && o.spout !== false;
+    const SP_B = Math.PI + 0.9;                 /* 尖脣上緣與後緣圓弧相接的角度（左後方）*/
+    const SP_F = Math.PI - 1.0;                 /* 尖脣下緣與前緣圓弧相接的角度（左前方，切線較平緩才接得順）*/
+    c.strokeStyle = 'rgba(200,235,248,0.5)'; c.lineWidth = 1.6; ell(c, x, top, w / 2, ry, hasSpout ? SP_B : Math.PI, TAU); c.stroke();
     /* 瓶底（厚玻璃） */
     c.fillStyle = 'rgba(190,230,245,0.18)'; ell(c, x, bot - 3, w / 2 - wall, ry * 0.9); c.fill();
     /* 2. 瓶內氣體 */
@@ -239,7 +242,7 @@
     if (o.inner) { c.save(); side(); c.clip(); o.inner(c, g); c.restore(); }
     /* 5. 前壁 */
     c.strokeStyle = GLASS_EDGE; c.lineWidth = kind === 'jar' ? 3 : 2.3;
-    c.beginPath(); c.moveTo(x0, top); c.lineTo(x0, bot); c.ellipse(x, bot, w / 2, ry, 0, Math.PI, 0, true); c.lineTo(x1, top); c.stroke();
+    c.beginPath(); c.moveTo(x0, hasSpout ? top + ry * 0.62 : top); c.lineTo(x0, bot); c.ellipse(x, bot, w / 2, ry, 0, Math.PI, 0, true); c.lineTo(x1, top); c.stroke();
     if (kind === 'jar') {
       /* 厚壁內線 */
       c.strokeStyle = 'rgba(214,240,250,0.35)'; c.lineWidth = 1.2;
@@ -254,13 +257,33 @@
       c.strokeStyle = 'rgba(235,248,255,0.55)'; c.lineWidth = 1.4;
       for (let i = 1; i <= 4; i++) { const ty = bot - h * 0.18 * i; c.beginPath(); c.ellipse(x, ty, w / 2, ry, 0, Math.PI * 0.6, Math.PI * 0.75); c.stroke(); }
     }
-    /* 杯口前半圈＋厚唇（燒杯有尖嘴） */
+    /* 杯口前半圈＋厚唇（燒杯有尖嘴）
+       尖脣畫法（照實物燒杯）：杯口橢圓的左端被拉成一個尖角，尖端比杯壁多伸出約 12% 杯寬、略低於橢圓中心；
+       上緣從後緣圓弧平順地帶到尖端，下緣短短地收回前緣圓弧；杯口前緣有一圈厚唇（兩條平行線）。 */
+    const rx = w / 2, frontTo = hasSpout ? SP_F : Math.PI;
     c.strokeStyle = GLASS_EDGE; c.lineWidth = kind === 'jar' ? 4 : 2.8;
-    ell(c, x, top, w / 2, ry, 0, Math.PI); c.stroke();
+    ell(c, x, top, rx, ry, 0, frontTo); c.stroke();
     if (kind === 'jar') { c.strokeStyle = 'rgba(225,240,245,0.45)'; c.lineWidth = 6; ell(c, x, top, w / 2 - 1, ry, 0, Math.PI); c.stroke(); }
-    if (kind === 'beaker' && o.spout !== false) {
-      c.strokeStyle = GLASS_EDGE; c.lineWidth = 2.6;
-      c.beginPath(); c.moveTo(x0 + 2, top + 2); c.quadraticCurveTo(x0 - 6, top - 2, x0 - 9, top - 6); c.stroke();
+    if (kind === 'beaker') {
+      /* 厚唇：前緣內側再一圈細線（實物杯口是外翻的厚邊） */
+      const lipD = Math.max(2, ry * 0.2);
+      c.strokeStyle = 'rgba(235,248,255,0.42)'; c.lineWidth = 1.2;
+      ell(c, x, top + lipD, rx - 1.5, ry * 0.97, 0.12, frontTo - 0.04); c.stroke();
+    }
+    if (hasSpout) {
+      const pt = a => ({ x: x + rx * Math.cos(a), y: top + ry * Math.sin(a) });
+      const B = pt(SP_B), F = pt(SP_F);
+      const T = { x: x0 - w * 0.12, y: top + ry * 0.45 };                /* 尖端 */
+      const path = () => {
+        c.beginPath(); c.moveTo(B.x, B.y);
+        c.bezierCurveTo(x - rx * 0.86, top - ry * 0.52, x0 - w * 0.07, top + ry * 0.1, T.x, T.y);   /* 上緣：順著後緣往左下帶到尖端 */
+        /* 下緣：從尖端往右下收，沿前緣圓弧的切線方向接回（接點切線＝(-sinθ·rx, cosθ·ry)） */
+        const sn = Math.sin(SP_F), cs = Math.cos(SP_F);
+        c.bezierCurveTo(T.x + w * 0.06, T.y + ry * 0.22, F.x + 0.32 * (-sn * rx), F.y + 0.32 * (cs * ry), F.x, F.y);
+      };
+      c.strokeStyle = GLASS_EDGE; c.lineWidth = 2.5; path(); c.stroke();
+      /* 尖端的一點高光 */
+      c.fillStyle = 'rgba(255,255,255,0.55)'; c.beginPath(); c.arc(T.x + 2.2, T.y - 0.6, Math.max(1, w * 0.012), 0, TAU); c.fill();
     }
     /* 玻璃片蓋子（集氣瓶） */
     if (o.lid != null) {
