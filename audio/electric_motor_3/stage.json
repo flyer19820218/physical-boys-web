@@ -1,0 +1,525 @@
+{
+  "page": "electric_motor_3.html",
+  "cuts": {
+    "電池裝反倒退？": {
+      "tab": "tab-palm",
+      "sub": "palm-intro"
+    },
+    "電線會互相吸？": {
+      "tab": "tab-force-examples",
+      "sub": "example-wires"
+    },
+    "金屬環黏死？": {
+      "tab": "tab-motor-struct",
+      "sub": null
+    },
+    "死角為何不卡？": {
+      "tab": "tab-motor-anim",
+      "sub": "anim-torque"
+    },
+    "怎麼轉更快？": {
+      "tab": "tab-motor-power",
+      "sub": null
+    },
+    "極光能量哪來？": {
+      "tab": "tab-gifted",
+      "sub": "example-aurora"
+    }
+  },
+  "at": {
+    "05": {
+      "tab": "tab-palm",
+      "sub": "palm-intro",
+      "step": 1
+    },
+    "06": {
+      "tab": "tab-palm",
+      "sub": "palm-intro",
+      "step": 2
+    },
+    "07": {
+      "tab": "tab-palm",
+      "sub": "palm-intro",
+      "step": 3
+    },
+    "09": {
+      "tab": "tab-palm",
+      "sub": "palm-intro",
+      "step": 1
+    },
+    "12": {
+      "tab": "tab-palm",
+      "sub": "palm-rule",
+      "step": 1
+    },
+    "14": {
+      "tab": "tab-palm",
+      "sub": "palm-rule",
+      "step": 2
+    },
+    "16": {
+      "tab": "tab-palm",
+      "sub": "palm-rule",
+      "step": 3
+    },
+    "18": {
+      "tab": "tab-palm",
+      "sub": "palm-rule",
+      "step": 3
+    },
+    "19": {
+      "tab": "tab-palm",
+      "sub": "palm-intro",
+      "step": 4
+    },
+    "22": {
+      "tab": "tab-palm",
+      "sub": "palm-rule",
+      "step": 4
+    },
+    "23": {
+      "tab": "tab-palm",
+      "sub": "palm-rule",
+      "step": 4
+    },
+    "24": {
+      "tab": "tab-palm",
+      "sub": "palm-rule",
+      "step": 4
+    },
+    "25": {
+      "tab": "tab-palm",
+      "sub": "palm-rule",
+      "step": 4
+    },
+    "26": {
+      "tab": "tab-palm",
+      "sub": "palm-rule",
+      "step": 4
+    },
+    "27": {
+      "tab": "tab-palm",
+      "sub": "palm-rule",
+      "step": 5
+    },
+    "28": {
+      "tab": "tab-force-examples",
+      "sub": "example-wires",
+      "step": 1
+    },
+    "29": {
+      "tab": "tab-force-examples",
+      "sub": "example-wires",
+      "step": 1
+    },
+    "30": {
+      "tab": "tab-force-examples",
+      "sub": "example-wires",
+      "step": 2
+    },
+    "31": {
+      "tab": "tab-force-examples",
+      "sub": "example-wires",
+      "step": 2
+    },
+    "32": {
+      "tab": "tab-force-examples",
+      "sub": "example-wires",
+      "step": 2
+    },
+    "33": {
+      "tab": "tab-force-examples",
+      "sub": "example-wires",
+      "step": 2
+    },
+    "34": {
+      "tab": "tab-force-examples",
+      "sub": "example-wires",
+      "step": 3
+    },
+    "35": {
+      "tab": "tab-force-examples",
+      "sub": "example-wires",
+      "step": 3
+    },
+    "36": {
+      "tab": "tab-force-examples",
+      "sub": "example-wires",
+      "step": 4
+    },
+    "37": {
+      "tab": "tab-force-examples",
+      "sub": "example-wires",
+      "step": 5
+    },
+    "38": {
+      "tab": "tab-force-examples",
+      "sub": "example-wires",
+      "step": 5
+    },
+    "39": {
+      "tab": "tab-force-examples",
+      "sub": "example-wires",
+      "step": 5
+    },
+    "40": {
+      "tab": "tab-force-examples",
+      "sub": "example-wires",
+      "step": 5
+    },
+    "41": {
+      "tab": "tab-force-examples",
+      "sub": "example-wires",
+      "step": 5
+    },
+    "42": {
+      "tab": "tab-force-examples",
+      "sub": "example-wires",
+      "step": 5
+    },
+    "43": {
+      "tab": "tab-force-examples",
+      "sub": "example-wires",
+      "step": 5
+    },
+    "44": {
+      "tab": "tab-force-examples",
+      "sub": "example-wires",
+      "step": 5
+    },
+    "45": {
+      "tab": "tab-force-examples",
+      "sub": "example-electron",
+      "step": 1
+    },
+    "46": {
+      "tab": "tab-force-examples",
+      "sub": "example-electron",
+      "step": 1
+    },
+    "47": {
+      "tab": "tab-force-examples",
+      "sub": "example-electron",
+      "step": 2
+    },
+    "48": {
+      "tab": "tab-force-examples",
+      "sub": "example-electron",
+      "step": 2
+    },
+    "49": {
+      "tab": "tab-force-examples",
+      "sub": "example-electron",
+      "step": 2
+    },
+    "50": {
+      "tab": "tab-force-examples",
+      "sub": "example-electron",
+      "step": 2
+    },
+    "51": {
+      "tab": "tab-force-examples",
+      "sub": "example-electron",
+      "step": 3
+    },
+    "52": {
+      "tab": "tab-force-examples",
+      "sub": "example-electron",
+      "step": 3
+    },
+    "53": {
+      "tab": "tab-force-examples",
+      "sub": "example-electron",
+      "step": 3
+    },
+    "54": {
+      "tab": "tab-force-examples",
+      "sub": "example-electron",
+      "step": 3
+    },
+    "55": {
+      "tab": "tab-force-examples",
+      "sub": "example-electron",
+      "step": 5
+    },
+    "56": {
+      "tab": "tab-force-examples",
+      "sub": "example-electron",
+      "step": 5
+    },
+    "57": {
+      "tab": "tab-force-examples",
+      "sub": "example-wires",
+      "step": 3
+    },
+    "58": {
+      "tab": "tab-motor-struct",
+      "sub": null,
+      "step": 1
+    },
+    "59": {
+      "tab": "tab-motor-struct",
+      "sub": null,
+      "step": 1
+    },
+    "60": {
+      "tab": "tab-motor-struct",
+      "sub": null,
+      "step": 1
+    },
+    "61": {
+      "tab": "tab-motor-struct",
+      "sub": null,
+      "step": 1
+    },
+    "62": {
+      "tab": "tab-motor-struct",
+      "sub": null,
+      "step": 2
+    },
+    "63": {
+      "tab": "tab-motor-struct",
+      "sub": null,
+      "step": 3
+    },
+    "64": {
+      "tab": "tab-motor-struct",
+      "sub": null,
+      "step": 3
+    },
+    "65": {
+      "tab": "tab-motor-struct",
+      "sub": null,
+      "step": 4
+    },
+    "66": {
+      "tab": "tab-motor-struct",
+      "sub": null,
+      "step": 4
+    },
+    "67": {
+      "tab": "tab-motor-struct",
+      "sub": null,
+      "step": 4
+    },
+    "68": {
+      "tab": "tab-motor-struct",
+      "sub": null,
+      "step": 5
+    },
+    "69": {
+      "tab": "tab-motor-struct",
+      "sub": null,
+      "step": 5
+    },
+    "70": {
+      "tab": "tab-motor-struct",
+      "sub": null,
+      "step": 5
+    },
+    "71": {
+      "tab": "tab-motor-struct",
+      "sub": null,
+      "step": 5
+    },
+    "72": {
+      "tab": "tab-motor-struct",
+      "sub": null,
+      "step": 5
+    },
+    "73": {
+      "tab": "tab-motor-struct",
+      "sub": null,
+      "step": 5
+    },
+    "74": {
+      "tab": "tab-motor-anim",
+      "sub": "anim-torque",
+      "step": 1
+    },
+    "75": {
+      "tab": "tab-motor-anim",
+      "sub": "anim-torque",
+      "step": 3
+    },
+    "76": {
+      "tab": "tab-motor-anim",
+      "sub": "anim-torque",
+      "step": 4
+    },
+    "77": {
+      "tab": "tab-motor-anim",
+      "sub": "anim-gap",
+      "step": 1
+    },
+    "78": {
+      "tab": "tab-motor-anim",
+      "sub": "anim-gap",
+      "step": 2
+    },
+    "79": {
+      "tab": "tab-motor-anim",
+      "sub": "anim-gap",
+      "step": 3
+    },
+    "80": {
+      "tab": "tab-motor-anim",
+      "sub": "anim-gap",
+      "step": 4
+    },
+    "81": {
+      "tab": "tab-motor-anim",
+      "sub": "anim-gap",
+      "step": 5
+    },
+    "82": {
+      "tab": "tab-motor-anim",
+      "sub": "anim-gap",
+      "step": 5
+    },
+    "83": {
+      "tab": "tab-motor-power",
+      "sub": null,
+      "step": 1
+    },
+    "84": {
+      "tab": "tab-motor-power",
+      "sub": null,
+      "step": 1
+    },
+    "85": {
+      "tab": "tab-motor-power",
+      "sub": null,
+      "step": 1
+    },
+    "86": {
+      "tab": "tab-motor-power",
+      "sub": null,
+      "step": 2
+    },
+    "87": {
+      "tab": "tab-motor-power",
+      "sub": null,
+      "step": 3
+    },
+    "88": {
+      "tab": "tab-motor-power",
+      "sub": null,
+      "step": 4
+    },
+    "89": {
+      "tab": "tab-motor-power",
+      "sub": null,
+      "step": 5
+    },
+    "90": {
+      "tab": "tab-motor-power",
+      "sub": null,
+      "step": 5
+    },
+    "91": {
+      "tab": "tab-motor-power",
+      "sub": null,
+      "step": 5
+    },
+    "92": {
+      "tab": "tab-gifted",
+      "sub": "example-aurora",
+      "step": 1
+    },
+    "93": {
+      "tab": "tab-gifted",
+      "sub": "example-aurora",
+      "step": 1
+    },
+    "94": {
+      "tab": "tab-gifted",
+      "sub": "example-aurora",
+      "step": 2
+    },
+    "95": {
+      "tab": "tab-gifted",
+      "sub": "example-aurora",
+      "step": 3
+    },
+    "96": {
+      "tab": "tab-gifted",
+      "sub": "example-aurora",
+      "step": 3
+    },
+    "97": {
+      "tab": "tab-gifted",
+      "sub": "example-aurora",
+      "step": 3
+    },
+    "98": {
+      "tab": "tab-gifted",
+      "sub": "example-daynight",
+      "step": 3
+    },
+    "99": {
+      "tab": "tab-gifted",
+      "sub": "example-daynight",
+      "step": 3
+    },
+    "100": {
+      "tab": "tab-gifted",
+      "sub": "example-energy",
+      "step": 1
+    },
+    "101": {
+      "tab": "tab-gifted",
+      "sub": "example-energy",
+      "step": 2
+    },
+    "102": {
+      "tab": "tab-gifted",
+      "sub": "example-energy",
+      "step": 4
+    },
+    "103": {
+      "tab": "tab-gifted",
+      "sub": "example-energy",
+      "step": 5
+    },
+    "104": {
+      "tab": "tab-gifted",
+      "sub": "example-energy",
+      "step": 5
+    },
+    "105": {
+      "tab": "tab-gifted",
+      "sub": "example-energy",
+      "step": 5
+    }
+  },
+  "subs": {
+    "09": "磁場的方向，規定是由 N 極指向 S 極。",
+    "10": "N 極、S 極，就是前面學過的那 2 種磁極吧？",
+    "11": "對，念的時候唸 N 極、S 極就好，畫面上會自動換成字母。",
+    "01": "同學們好，歡迎來到磁力與電動機，這是電與磁單元的第 3 課。",
+    "07": "電流、磁場、磁力，3 個方向要分清楚！",
+    "18": "所以右手開掌定則，就是一隻手同時幫我們看 3 個方向。",
+    "26": "電流和磁場任何一個反向，受力就反向；2 個都反向，受力就回來了。",
+    "29": "2 根電線靠太近，會自己吸在一起或彈開？難道電線裡藏著磁鐵嗎？",
+    "31": "我們來看 2 條平行、同方向的電流。甲導線通電後，周圍會產生磁場，這個磁場會穿過乙導線所在的位置。",
+    "36": "2 條導線互相產生磁場，也互相受到磁力，這就是作用力與反作用力。結果是 2 條導線彼此靠近，互相吸引。",
+    "42": "對，甲受力也會反過來，朝遠離乙的方向。2 條導線就會互相排斥。",
+    "57": "別忘了，甲、乙 2 條導線都會產生磁場，也都會受力。這就是作用力與反作用力。",
+    "60": "沒錯，它主要由 4 個核心零件組成。",
+    "61": "第 1 是場磁鐵，固定在兩側，提供穩定、均勻的磁場。",
+    "62": "第 2 是電樞，也就是放在磁場中的矩形線圈。通電後左右兩邊受到反向的磁力，產生旋轉力矩。",
+    "63": "第 3 是半圓形的集電環，有什麼用？",
+    "65": "第 4 是電刷，固定不動的石墨塊，把外部電流輕輕刷進旋轉中的集電環。",
+    "71": "如果換成 2 個完整的圓環，轉過半圈，力就會變成反向，互相抵消。",
+    "80": "線圈瞬間斷電，受力為 0。但線圈已經在轉了，它會靠著慣性衝過這個死角。",
+    "86": "第 1，增加電流。換上電壓更高的電池，磁力就跟著變大。",
+    "87": "第 2，增加線圈匝數。纏更多圈導線，相當於好幾倍的受力同時推動電樞。",
+    "88": "第 3，增強場磁鐵。換上強力釹鐵硼磁鐵，外加磁場就更強。",
+    "89": "3 個一起加，會怎樣？",
+    "90": "請你在下方的強化台，把 3 個參數都拉到最大。"
+  },
+  "pins": {
+    "同向電流相吸：兩條導線互相作用": "同向電流相吸：2 條導線互相作用"
+  }
+}

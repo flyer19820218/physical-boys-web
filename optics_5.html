@@ -2,7 +2,7 @@
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title data-zh="國中自然 光學｜光與顏色的世界 黑板模擬器" data-en="Optics | Light & Colors Simulator">國中自然 光學｜光與顏色的世界 黑板模擬器</title>
   <link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <style>
@@ -265,11 +265,73 @@
       .home-fab { top: 8px; left: 8px; width: 42px; height: 42px; }
       .home-fab svg { width: 20px; height: 20px; }
     }
-  </style>
+
+    /* ===== 學生操作／老師講解（外層加法） ===== */
+    :root { --chalk-cyan: #55e9ff; }
+    #modeBar { margin: 0 0 16px; }
+    #modeBar .mode-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    #modeBar .mb { font-family: 'Noto Sans TC', sans-serif; font-size: 20px; font-weight: 700; min-height: 52px; padding: 8px 22px; border-radius: 999px; cursor: pointer; background: transparent; color: var(--chalk-cyan); border: 2px solid var(--chalk-cyan); }
+    #modeBar .mb:hover, #modeBar .mb.active { background: var(--chalk-cyan); color: var(--board-dark); }
+    #teachBar { display: none; margin: 0 0 14px; padding: 10px 14px; border: 2px solid var(--chalk-cyan); border-radius: 12px; background: rgba(0,0,0,.28); }
+    body.mode-teacher #teachBar { display: block; }
+    #teachBar .tb-scenes { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+    #teachBar .tb-scenes button, #teachBar .tb-ctl button { font-family: 'Noto Sans TC', sans-serif; font-size: 17px; font-weight: 700; min-height: 44px; padding: 6px 14px; border-radius: 10px; cursor: pointer; background: transparent; color: var(--chalk); border: 2px solid var(--chalk-dim); }
+    #teachBar .tb-scenes button.on { background: var(--chalk-yellow); color: var(--board-dark); border-color: var(--chalk-yellow); }
+    #teachBar .tb-ctl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    #teachBar .tb-ctl button:hover { background: var(--chalk-cyan); color: var(--board-dark); }
+    #teachBar .tb-msg { flex: 1 1 260px; font-size: 20px; color: var(--chalk); min-width: 0; }
+    #teachBar .tb-prog { height: 6px; margin-top: 8px; border-radius: 3px; background: rgba(255,255,255,.14); overflow: hidden; }
+    #teachBar .tb-prog i { display: block; height: 100%; width: 0; background: var(--chalk-yellow); }
+    @media (max-width: 620px) { #modeBar .mb { font-size: 17px; padding: 6px 14px; min-height: 44px; } }
+  
+    /* ── 頁首統一格式（2026-11-17，與 magnetism_1 相同）：單元鈕＝大卡片列（鉤子＋學科小字），放在畫布外；下面接曉臻 Hook ── */
+    header p { color: #b8c9c1; font-size: 24px; font-weight: 700; max-width: 900px; }
+    .mode-switch { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin: 0 0 22px; }
+    .mode-switch button {
+      min-height: 136px; padding: 20px 12px; gap: 6px; line-height: 1.4;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+      background: rgba(255,255,255,.05); color: #b8c9c1;
+      border: 2px dashed rgba(242,236,217,.28); border-radius: 10px; font-weight: 700; cursor: pointer;
+    }
+    .mode-switch button > span:first-child { font-size: 22px; font-weight: 700; line-height: 1.38; }
+    .mode-switch button span.sub { font-size: 17px; font-weight: 700; line-height: 1.3; opacity: .82; }
+    .mode-switch button:hover { background: rgba(255,255,255,.1); color: #fff; border-color: #fff; }
+    .mode-switch button.active, .mode-switch button.lab-tab.active {
+      background: var(--chalk-yellow); color: var(--board-dark); border: 3px solid var(--chalk-yellow);
+      box-shadow: 0 0 20px rgba(255,224,102,.5);
+    }
+    .mode-switch button.active span, .mode-switch button.active span.sub { color: var(--board-dark); }
+    .mode-switch button.active span.sub { opacity: .78; }
+    .mode-switch button.gifted-tab.active { background: #c084fc; border-color: #e9d5ff; box-shadow: 0 0 30px rgba(192,132,252,.72); }
+    /* 模式鈕列與提示文字（與 magnetism_1 相同） */
+    #modeBar .mode-row { justify-content: center; }
+    #modeBar .mb { font-size: 21px; padding: 8px 26px; background: transparent; color: #c0d0c8; border: 2px dashed rgba(242,236,217,.35); transition: all .2s; }
+    #modeBar .mb:hover:not(.active) { background: rgba(255,255,255,.06); color: #fff; }
+    #modeBar .mb.active { background: var(--chalk-yellow); color: var(--board-dark); border: 2px solid var(--chalk-yellow); box-shadow: 0 0 14px rgba(255,224,102,.35); }
+    .mode-hint { font-size: 17px; color: #b8c9c1; text-align: center; line-height: 1.5; max-width: 900px; margin: 0 auto 20px; }
+    .mode-switch:has(> button:nth-child(5):last-child) { grid-template-columns: repeat(5, 1fr); }
+    .mode-switch:has(> button:nth-child(6)) { grid-template-columns: repeat(3, 1fr); }
+    /* Hook 對話框（與 magnetism_1 相同） */
+    .hook-box { --chalk-teal: #55e9ff; --bg-panel: #173b31; }
+    .hook-box { display: flex; align-items: center; gap: 18px; margin-bottom: 22px; padding: 18px 22px; border: 2px solid rgba(77,210,255,.4); border-left: 6px solid var(--chalk-teal); border-radius: 12px;
+      background: linear-gradient(rgba(77,210,255,.08), rgba(77,210,255,.08)), var(--bg-panel); }
+    .xiaozhen-logo { width: 88px; height: 88px; flex: 0 0 88px; overflow: hidden; border: 4px solid #55e9ff; border-radius: 50%; padding: 0; }
+    .xiaozhen-logo img { width: 100%; height: 100%; object-fit: cover; }
+    .hook-title { font-size: 26px; font-weight: 700; color: #55e9ff; margin-bottom: 6px; }
+    .hook-text { font-size: 22px; line-height: 1.75; color: #f2ecd9; }
+    .hook-text b { color: var(--chalk-yellow); }
+    @media (max-width: 900px) { .mode-switch:has(> button:nth-child(5)) { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 900px) { .mode-switch button { min-height: 118px; } }
+    @media (max-width: 480px) { .mode-switch button { min-height: 96px; } .mode-switch { grid-template-columns: 1fr 1fr; } }
+</style>
 <link rel="stylesheet" href="assets/home_nav_1011_v1.css">
+<link rel="stylesheet" href="assets/back_nav_1025_v1.css">
+<link rel="stylesheet" href="assets/biology/lesson_quiz_static_1026_v1.css?v=20261028-q1">
+<style id="xz-avatar-fix">.xiaozhen-logo{overflow:hidden;padding:0;font-size:0;display:flex;align-items:center;justify-content:center}.xiaozhen-logo img{width:100%;height:100%;object-fit:cover;object-position:center 20%;display:block}</style>
 </head>
 <body class="intro-locked">
 <a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
+<a href="index.html#physics" class="back-fab" aria-label="回單元總覽" title="回單元總覽 Back to overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></a>
 
 
   <div id="introScreen" class="intro-screen" role="button" tabindex="0" aria-label="進入光與顏色課程"></div>
@@ -285,37 +347,64 @@
 
   <div class="wrap">
     <header>
-      <div class="eyebrow">Optics Chapter 4-5</div>
-      <h1 data-zh="光學五：光與顏色的世界" data-en="Optics 5: The World of Light & Colors">光學五：光與顏色的世界</h1>
+      <h1 data-zh="光與顏色的世界" data-en="The World of Light & Colors">光與顏色的世界</h1>
       <p data-zh="從彩虹、手機像素、演唱會燈光到試衣間，化身顏色偵探，破解光線如何決定我們看見的顏色。" data-en="From rainbows and phone pixels to concert lights and fitting rooms, become a color detective and discover how light determines what we see.">從彩虹、手機像素、演唱會燈光到試衣間，化身顏色偵探，破解光線如何決定我們看見的顏色。</p>
     </header>
 
-    <div class="board">
-      <h2 data-zh="選擇互動教學模式" data-en="Select Interactive Mode">選擇互動教學模式</h2>
+    <div id="modeBar"><div class="mode-row">
+      <button class="mb active" id="mode-student" type="button" data-zh="✋ 學生操作" data-en="✋ Student Mode">✋ 學生操作</button>
+      <button class="mb" id="mode-teacher" type="button" data-zh="👩‍🏫 老師講解" data-en="👩‍🏫 Teacher Mode">👩‍🏫 老師講解</button>
+    </div></div>
+    <div class="mode-hint" data-zh="老師講解：按下去就從這個分頁的第一段開始，自動一段接一段連續播放，可暫停、重播，也可以點步驟編號跳到那一步。學生操作：每段動畫循環播放，想重看就按步驟編號。" data-en="Teacher: starts from the first scene of this tab and plays on by itself. You can pause, replay, or press a step number to jump. Student: each scene loops; press a step number to replay it.">老師講解：按下去就從這個分頁的第一段開始，自動一段接一段連續播放，可暫停、重播，也可以點步驟編號跳到那一步。學生操作：每段動畫循環播放，想重看就按步驟編號。</div>
+
       <div class="mode-switch">
-        <button class="active" data-mode="prism">
+        <button class="active" data-mode="prism" data-tab="prism">
           <span data-zh="🌈 彩虹解碼站" data-en="🌈 Rainbow Decoder">🌈 彩虹解碼站</span>
           <span class="sub" data-zh="把一道白光拆成完整色帶" data-en="Split one white beam into a spectrum">把一道白光拆成完整色帶</span>
         </button>
-        <button data-mode="rgb">
+        <button data-mode="rgb" data-tab="rgb">
           <span data-zh="📱 手機像素調色台" data-en="📱 Phone Pixel Mixer">📱 手機像素調色台</span>
           <span class="sub" data-zh="放大 RGB 子像素，接受調色任務" data-en="Zoom into RGB subpixels and mix a target">放大 RGB 子像素，接受調色任務</span>
         </button>
-        <button data-mode="object_color">
+        <button data-mode="object_color" data-tab="object_color">
           <span data-zh="👕 試衣間燈光偵探" data-en="👕 Fitting-Room Light Detective">👕 試衣間燈光偵探</span>
           <span class="sub" data-zh="同一件衣服，換盞燈就變色？" data-en="Can one shirt change under another lamp?">同一件衣服，換盞燈就變色？</span>
         </button>
-        <button data-mode="quiz_love">
+        <button data-mode="quiz_love" data-tab="quiz_love">
           <span data-zh="🎭 顏色消失密室" data-en="🎭 Vanishing-Color Escape Room">🎭 顏色消失密室</span>
           <span class="sub" data-zh="找出能讓紅愛心隱形的兩盞燈" data-en="Find two lights that hide the red heart">找出能讓紅愛心隱形的兩盞燈</span>
         </button>
-        <button class="gifted-tab" data-mode="rainbow_lab">
+        <button class="gifted-tab" data-mode="rainbow_lab" data-tab="rainbow_lab">
           <span data-zh="🔮 資優補充：虹與霓" data-en="🔮 Advanced: Primary & Secondary Rainbows">🔮 資優補充：虹與霓</span>
           <span class="sub" data-zh="追蹤雨滴內一次與兩次反射" data-en="Trace one and two reflections inside a raindrop">追蹤雨滴內一次與兩次反射</span>
         </button>
       </div>
 
+      <div id="teachBar" aria-label="老師講解控制列">
+        <div class="tb-scenes">
+          <button type="button" data-sub="prism" data-zh="🌈 彩虹解碼站" data-en="🌈 Rainbow Decoder">🌈 彩虹解碼站</button>
+          <button type="button" data-sub="rgb" data-zh="📱 手機像素" data-en="📱 Phone Pixels">📱 手機像素</button>
+          <button type="button" data-sub="object_color" data-zh="👕 試衣間燈光" data-en="👕 Fitting Room">👕 試衣間燈光</button>
+          <button type="button" data-sub="quiz_love" data-zh="🎭 顏色消失" data-en="🎭 Vanishing Color">🎭 顏色消失</button>
+          <button type="button" data-sub="rainbow_trace" data-zh="🔮 雨滴光路" data-en="🔮 Drop Rays">🔮 雨滴光路</button>
+          <button type="button" data-sub="rainbow_radar" data-zh="🔮 角度雷達" data-en="🔮 Angle Radar">🔮 角度雷達</button>
+          <button type="button" data-sub="rainbow_identity" data-zh="🔮 雙重身分" data-en="🔮 Two Roles">🔮 雙重身分</button>
+          <button type="button" data-sub="rainbow_circle" data-zh="🔮 找回圓" data-en="🔮 Full Circle">🔮 找回圓</button>
+        </div>
+        <div class="tb-ctl">
+          <button type="button" id="tb-play" aria-label="暫停／繼續">⏸</button>
+          <button type="button" id="tb-restart" aria-label="從頭重播" data-zh="↺ 從頭" data-en="↺ Restart">↺ 從頭</button>
+          <button type="button" id="tb-prev" aria-label="上一步">◀</button>
+          <button type="button" id="tb-next" aria-label="下一步">▶</button>
+          <div class="tb-msg" id="tb-msg"></div>
+        </div>
+        <div class="tb-prog"><i id="tb-fill"></i></div>
+      </div>
+
       <div class="hook-box" id="hookBox" aria-live="polite"></div>
+
+    <div class="board">
+
       <div class="principle-box" id="principleBox" aria-live="polite"></div>
       <div class="mission-box" id="missionBox" aria-live="polite"></div>
 
@@ -394,7 +483,7 @@
         },
         rainbow_lab: {
           zh: '彩虹其實是一個圓！更神奇的是：你霓上的某一顆水滴，可能正是別人虹上的一顆水滴。水滴沒有改變，是觀察位置決定哪一道光進入誰的眼睛。',
-          en: 'A rainbow is actually a circle—and one drop in your secondary bow may be part of someone else’s primary bow. The drop did not change; observer position decides which ray reaches which eye.'
+          en: 'A rainbow is actually a circle—and one drop in your secondary bow may be part of someone else\'s primary bow. The drop did not change; observer position decides which ray reaches which eye.'
         }
       };
 
@@ -443,7 +532,7 @@
           titleZh: '資優科學原理｜「虹」和「霓」到底差在哪裡？',
           titleEn: 'Advanced Principle | What Separates a Primary from a Secondary Rainbow?',
           textZh: '每一顆被陽光照到、近似球形的水滴，都會讓光折射、在滴內反射、分色，並把光送往許多方向；但在虹、霓的特定角度附近，許多光線會集中到相近方向。對某位觀察者而言，只有落在他的角度圓錐上的那一組水滴，才把明顯的彩色亮帶送進眼睛。',
-          textEn: 'Every sunlit, nearly spherical drop refracts, internally reflects, disperses, and sends light in many directions. Near the rainbow angles, many paths bunch into similar directions. For one observer, only drops on that observer’s angular cone send a strong colored band into the eye.',
+          textEn: 'Every sunlit, nearly spherical drop refracts, internally reflects, disperses, and sends light in many directions. Near the rainbow angles, many paths bunch into similar directions. For one observer, only drops on that observer\'s angular cone send a strong colored band into the eye.',
           coreZh: '虹約 40°～42°且較亮；霓約 50°～54°且較暗。同一顆水滴能同時送出一次與兩次反射的光，因此站位不同的人，可能分別從它看見虹光與霓光。',
           coreEn: 'The primary is about 40°–42° and brighter; the secondary is about 50°–54° and fainter. One drop can send both one- and two-reflection rays, so observers in different positions may receive different bow orders from it.',
           flowZh: ['每滴都折射、反射、分色', '一次反射送出虹光', '兩次反射送出霓光', '眼睛位置決定收到哪一道'],
@@ -475,7 +564,7 @@
         rainbow_lab: {
           icon: '💧',
           zh: '資優任務｜先沿著箭頭追蹤雨滴內的光路，再用角度探測器找亮帶；切換小晴、小宇，觀察「同一滴水的雙重身分」與水滴圈如何改變；最後把地面彩虹變成飛機上可能看見的完整圓。',
-          en: 'Advanced mission | Follow the arrows through the drop, find the bright angles, then switch Xiaoqing and Xiaoyu to reveal one drop’s two roles and the changing droplet cone. Finish by recovering the full circle from an aircraft.'
+          en: 'Advanced mission | Follow the arrows through the drop, find the bright angles, then switch Xiaoqing and Xiaoyu to reveal one drop\'s two roles and the changing droplet cone. Finish by recovering the full circle from an aircraft.'
         }
       };
 
@@ -503,7 +592,7 @@
         const hook = hooks[currentMode];
         const principle = principles[currentMode];
         const mission = missions[currentMode];
-        hookBox.innerHTML = `<div class="xiaozhen-logo" aria-hidden="true">👩🏻‍🏫</div><div class="hook-content"><div class="hook-title">${tr('曉臻老師說：', 'Teacher Xiaozhen says:')}</div><div class="hook-text">${tr(hook.zh, hook.en)}</div></div>`;
+        hookBox.innerHTML = `<div class="xiaozhen-logo" aria-hidden="true"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div><div class="hook-content"><div class="hook-title">${tr('曉臻老師說：', 'Teacher Xiaozhen says:')}</div><div class="hook-text">${tr(hook.zh, hook.en)}</div></div>`;
         const flow = currentLang === 'en' ? principle.flowEn : principle.flowZh;
         principleBox.innerHTML = `<div class="principle-title">${tr(principle.titleZh, principle.titleEn)}</div><div class="principle-text">${tr(principle.textZh, principle.textEn)}<br><span class="principle-core">${tr(principle.coreZh, principle.coreEn)}</span></div><div class="principle-flow">${flow.map(step => `<div class="principle-step">${step}</div>`).join('')}</div>`;
         missionBox.innerHTML = `<div class="mission-icon" aria-hidden="true">${mission.icon}</div><div class="mission-content"><div class="mission-title">${tr('今天的顏色偵探任務', "Today's Color Detective Mission")}</div><div class="mission-text">${tr(mission.zh, mission.en)}</div></div>`;
@@ -521,6 +610,7 @@
         });
 
         initUI();
+        if (window.OPT5 && window.OPT5.teacherShow) window.OPT5.teacherShow();
       };
 
       function createSvgEl(tag, attrs) {
@@ -1322,7 +1412,7 @@
           answer.innerHTML = angleMatches
             ? `<b>${tr('角度探測成功：', 'Angle lock acquired:')}</b>${tr(`你選的 ${p.scanAngle.toFixed(1)}° 落在 ${minAngle.toFixed(1)}°～${maxAngle.toFixed(1)}° 亮帶內；這個角度附近的光線會集中到相近方向。`, `Your ${p.scanAngle.toFixed(1)}° scan lies inside the ${minAngle.toFixed(1)}°–${maxAngle.toFixed(1)}° bright band, where many ray paths bunch into similar directions.`)}<br><b>${tr('每滴都會，不是每滴都被你看見：', 'Every drop does it, but you do not see every drop:')}</b>${tr(`所有小水滴都在讓陽光折射、反射、分色；畫面亮起的水滴，只是剛好把所選彩虹送進${observerName}眼睛的那一組。`, `All drops refract, reflect, and disperse sunlight. The lit markers are just the set sending the selected bow into ${observerName}'s eye.`)}<br><b>${tr('換人為什麼會換一圈？', 'Why does changing observer change the ring?')}</b>${tr('以每個人的眼睛為頂點，同樣角度繞反太陽方向形成各自的圓錐；人一移動，圓錐跟著移動，貢獻彩虹的水滴便主要換成另一組。這不是固定距離的一個水滴圓環，而是角度圓錐投影到天空後看成的圓。', 'Each eye is the tip of its own angular cone. Move the observer and the cone moves, so a mostly different set of drops contributes. It is not one ring of drops at a fixed distance, but the sky projection of an angular cone.')}`
             : `<b>${tr('角度還沒對準：', 'Angle not locked yet:')}</b>${tr(`你選的 ${p.scanAngle.toFixed(1)}° 不在 ${minAngle.toFixed(1)}°～${maxAngle.toFixed(1)}° 亮帶內。繼續拖曳，直到探測器變綠。`, `Your ${p.scanAngle.toFixed(1)}° scan is outside the ${minAngle.toFixed(1)}°–${maxAngle.toFixed(1)}° bright band. Keep dragging until the detector turns green.`)}<br><b>${tr('別誤會暗的地方：', 'Do not misread the dark region:')}</b>${tr('水滴沒有停止折射與反射；只是這個方向沒有那麼多虹或霓的光線集中進眼睛。角度要從反太陽方向量，不是從地面量。', 'The droplets have not stopped refracting or reflecting; fewer primary- or secondary-bow rays concentrate toward the eye in that direction. Measure from the antisolar direction, not the ground.')}`;
-          answer.innerHTML += `<br><b>${tr('同一滴水的雙重身分：', 'One drop, two roles:')}</b>${tr('同一顆雨滴可以把一次反射的虹光送進一雙眼睛，同時把兩次反射的霓光送往另一雙眼睛。所以你霓上的某些水滴，可能在別人眼中成為虹上的水滴；不是整條霓直接變成別人的整條虹。', 'One drop can send a one-reflection primary ray into one pair of eyes while sending a two-reflection secondary ray toward another pair. So some drops in your secondary bow may appear in another observer’s primary bow; your entire secondary does not simply become their entire primary.')}`;
+          answer.innerHTML += `<br><b>${tr('同一滴水的雙重身分：', 'One drop, two roles:')}</b>${tr('同一顆雨滴可以把一次反射的虹光送進一雙眼睛，同時把兩次反射的霓光送往另一雙眼睛。所以你霓上的某些水滴，可能在別人眼中成為虹上的水滴；不是整條霓直接變成別人的整條虹。', 'One drop can send a one-reflection primary ray into one pair of eyes while sending a two-reflection secondary ray toward another pair. So some drops in your secondary bow may appear in another observer\'s primary bow; your entire secondary does not simply become their entire primary.')}`;
           visualContainer.appendChild(answer);
 
           addStat('雨滴內部反射', 'Internal Reflections', isPrimary ? tr('1 次', '1') : tr('2 次', '2'));
@@ -1467,9 +1557,156 @@
         });
       });
 
+      // ===== OPT5：老師講解 ＋ 有聲講解共用的介面（外層加法，不改任何繪圖或物理） =====
+      const OPT5_TAB = { prism: 'prism', rgb: 'rgb', object_color: 'object_color', quiz_love: 'quiz_love', rainbow_trace: 'rainbow_lab', rainbow_radar: 'rainbow_lab', rainbow_identity: 'rainbow_lab', rainbow_circle: 'rainbow_lab' };
+      const OPT5_ORDER = ['prism', 'rgb', 'object_color', 'quiz_love', 'rainbow_trace', 'rainbow_radar', 'rainbow_identity', 'rainbow_circle'];
+      const RB = (o) => Object.assign({ bow: 'primary', progress: 100, scanAngle: 42, viewpoint: 'ground', observer: 'a', sunAltitude: 12 }, o);
+      const OC = (light, objType, objColor) => ({ light, objType, objColor });
+      // 每個場景的步驟＝一組完整參數（數字會平滑移動；字串直接套用）。zh／en 是老師講解列顯示的短句。
+      const OPT5_SCENES = {
+        prism: { steps: [
+          { set: { angle: 15 }, zh: '白光進三稜鏡，分成一條色帶', en: 'White light splits into a spectrum' },
+          { set: { angle: 0 }, zh: '入射角變小，色帶變窄', en: 'Smaller angle, narrower band' },
+          { set: { angle: 30 }, zh: '入射角變大，色帶展得更開', en: 'Larger angle, wider band' } ] },
+        rgb: { steps: [
+          { set: { r: 0, g: 0, b: 0, target: 'white' }, zh: '三個小點都不亮：黑色', en: 'All subpixels off: black' },
+          { set: { r: 255, g: 0, b: 0, target: 'yellow' }, zh: '只亮紅色子像素', en: 'Only the red subpixel' },
+          { set: { r: 0, g: 255, b: 0, target: 'yellow' }, zh: '只亮綠色子像素', en: 'Only the green subpixel' },
+          { set: { r: 0, g: 0, b: 255, target: 'yellow' }, zh: '只亮藍色子像素', en: 'Only the blue subpixel' },
+          { set: { r: 255, g: 255, b: 0, target: 'yellow' }, zh: '紅＋綠＝黃', en: 'Red + Green = Yellow' },
+          { set: { r: 255, g: 0, b: 255, target: 'magenta' }, zh: '紅＋藍＝洋紅', en: 'Red + Blue = Magenta' },
+          { set: { r: 0, g: 255, b: 255, target: 'cyan' }, zh: '藍＋綠＝青', en: 'Blue + Green = Cyan' },
+          { set: { r: 255, g: 255, b: 255, target: 'white' }, zh: '三色都亮：白光', en: 'All three: white' },
+          { set: { r: 255, g: 0, b: 0, target: 'orange' }, zh: '目標橘色：先把紅光開到最亮', en: 'Target orange: red at full first' },
+          { set: { r: 255, g: 120, b: 0, target: 'orange' }, zh: '調整亮度比例：橘色', en: 'Adjust the ratio: orange' } ] },
+        object_color: { steps: [
+          { set: OC('white', 'opaque', 'red'), zh: '白光照紅衣：看到紅色', en: 'White light on red shirt: red' },
+          { set: OC('green', 'opaque', 'red'), zh: '綠光照紅衣：接近黑色', en: 'Green light on red shirt: black' },
+          { set: OC('red', 'opaque', 'red'), zh: '紅光照紅衣：看到紅色', en: 'Red light on red shirt: red' },
+          { set: OC('blue', 'opaque', 'white'), zh: '藍光照白衣：看到藍色', en: 'Blue light on white shirt: blue' },
+          { set: OC('white', 'opaque', 'black'), zh: '黑衣：什麼光都吸收', en: 'Black shirt absorbs all light' },
+          { set: OC('red', 'opaque', 'black'), zh: '黑衣換紅光：還是黑色', en: 'Black shirt in red light: still black' },
+          { set: OC('blue', 'opaque', 'black'), zh: '黑衣換藍光：還是黑色', en: 'Black shirt in blue light: still black' },
+          { set: OC('white', 'transparent', 'red'), zh: '白光過紅色濾片：只剩紅光', en: 'White light through red filter: red only' },
+          { set: OC('green', 'transparent', 'red'), zh: '綠光過紅色濾片：過不去', en: 'Green light through red filter: blocked' } ] },
+        quiz_love: { steps: [
+          { set: { light: 'white' }, zh: '白光：愛心是紅色', en: 'White light: red heart' },
+          { set: { light: 'red' }, zh: '紅光：愛心還在', en: 'Red light: heart still visible' },
+          { set: { light: 'green' }, zh: '綠光：愛心隱形', en: 'Green light: heart vanishes' },
+          { set: { light: 'blue' }, zh: '藍光：愛心也隱形', en: 'Blue light: heart vanishes too' } ] },
+        rainbow_trace: { steps: [
+          { set: RB({ progress: 0 }), zh: '虹：陽光進入雨滴', en: 'Primary: sunlight enters the drop' },
+          { set: RB({ progress: 30 }), ms: 2200, zh: '折射進入雨滴，走向另一邊', en: 'Refracts in and crosses the drop' },
+          { set: RB({ progress: 100 }), ms: 3200, zh: '沿箭頭追光：一次內部反射', en: 'Follow the ray: one internal reflection' },
+          { set: RB({ bow: 'secondary', progress: 0, scanAngle: 51 }), zh: '霓：兩次內部反射', en: 'Secondary: two internal reflections' },
+          { set: RB({ bow: 'secondary', progress: 100, scanAngle: 51 }), ms: 3600, zh: '紫光角度更大，色序反轉', en: 'Violet angle is larger: order reversed' } ] },
+        rainbow_radar: { steps: [
+          { set: RB({ scanAngle: 30 }), zh: '角度不在亮帶：錯過', en: 'Outside the bright band' },
+          { set: RB({ scanAngle: 42 }), zh: '虹約 42°：色光集中進眼睛', en: 'Primary ~42°: light reaches the eye' },
+          { set: RB({ bow: 'secondary', scanAngle: 51 }), zh: '霓約 51°：比較暗', en: 'Secondary ~51°: fainter' },
+          { set: RB({ bow: 'secondary', scanAngle: 46 }), zh: '虹與霓之間：亞歷山大暗帶', en: "Between the bows: Alexander's band" } ] },
+        rainbow_identity: { steps: [
+          { set: RB({ observer: 'a' }), zh: '小晴看到虹，這滴水也送光給小宇', en: 'Xiaoqing sees the primary bow' },
+          { set: RB({ observer: 'b' }), zh: '換成小宇的角度', en: "Xiaoyu's angle" },
+          { set: RB({ bow: 'secondary', scanAngle: 51, observer: 'a' }), zh: '小晴的霓：可能用到小宇的虹那滴水', en: "Xiaoqing's secondary" },
+          { set: RB({ bow: 'secondary', scanAngle: 51, observer: 'b' }), zh: '同一滴水，不同站位，角色不同', en: 'Same drop, different roles' } ] },
+        rainbow_circle: { steps: [
+          { set: RB({ sunAltitude: 12 }), zh: '地面只看到弧', en: 'On the ground only an arc' },
+          { set: RB({ sunAltitude: 30 }), zh: '太陽升高，弧變低', en: 'Higher Sun, lower arc' },
+          { set: RB({ sunAltitude: 45 }), zh: '太陽太高：彩虹沉下去', en: 'Sun too high: bow hidden' },
+          { set: RB({ viewpoint: 'aircraft' }), zh: '飛機上可能看到完整圓', en: 'From an aircraft: a full circle' } ] }
+      };
+      let opt5Tween = 0;
+      function opt5Sync(p) {
+        const put = (id, v, unit) => { const i = document.getElementById('inp_' + id), l = document.getElementById('val_' + id); if (i) i.value = v; if (l) l.textContent = unit ? v + ' ' + unit : String(v); };
+        if (currentMode === 'prism') put('angle', p.angle, '°');
+        if (currentMode === 'rgb') { put('r', p.r, ''); put('g', p.g, ''); put('b', p.b, ''); }
+        if (currentMode === 'rainbow_lab') { put('rainbowScanAngle', p.scanAngle, '°'); put('rainbowSunAltitude', p.sunAltitude, '°'); put('rainbowProgress', Math.round(p.progress), '%'); }
+      }
+      function opt5Set(sub, step, ms) {
+        const sc = OPT5_SCENES[sub]; if (!sc) return;
+        const st = sc.steps[Math.max(0, Math.min(sc.steps.length - 1, (step || 1) - 1))];
+        const tab = OPT5_TAB[sub];
+        stopRainbowAnimation();
+        opt5Tween++;
+        if (currentMode !== tab) {
+          currentMode = tab;
+          document.querySelectorAll('.mode-switch button').forEach(b => b.classList.toggle('active', b.dataset.mode === tab));
+          initUI();
+        }
+        const p = params[tab];
+        const from = {}, to = {}; let strChanged = false;
+        Object.keys(st.set).forEach(k => {
+          if (typeof st.set[k] === 'number') { from[k] = p[k]; to[k] = st.set[k]; }
+          else if (p[k] !== st.set[k]) { p[k] = st.set[k]; strChanged = true; }
+        });
+        if (strChanged) renderControls();
+        const tok = ++opt5Tween;
+        const apply = (vals) => { Object.keys(vals).forEach(k => p[k] = vals[k]); opt5Sync(p); updateSimulation(); };
+        if (!ms || strChanged) { apply(to); return; }
+        const t0 = performance.now();
+        (function tick(now) {
+          if (tok !== opt5Tween) return;
+          const f = Math.min(1, (now - t0) / ms), e = f < .5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2;
+          const cur = {};
+          Object.keys(to).forEach(k => { const v = from[k] + (to[k] - from[k]) * e; cur[k] = k === 'scanAngle' ? Math.round(v * 10) / 10 : Math.round(v); });
+          if (f >= 1) Object.keys(to).forEach(k => cur[k] = to[k]);
+          apply(cur);
+          if (f < 1) requestAnimationFrame(tick);
+        })(t0);
+        if (!Object.keys(to).length) updateSimulation();
+      }
+      window.OPT5 = { scenes: OPT5_SCENES, order: OPT5_ORDER, tab: OPT5_TAB, go: opt5Set, state: () => JSON.parse(JSON.stringify({ mode: currentMode, params })), cancel: () => { opt5Tween++; } };
+
+      // 老師講解：從頭連播所有場景（可暫停／重播／上下一步／點場景跳轉）
+      (function teacherMode() {
+        const HOLD = 4200, MOVE = 1300;
+        const flat = []; OPT5_ORDER.forEach(sub => OPT5_SCENES[sub].steps.forEach((st, i) => flat.push({ sub, step: i + 1, st })));
+        let pos = 0, playing = false, timer = 0, startAt = 0, raf = 0;
+        const body = document.body, msg = document.getElementById('tb-msg'), fill = document.getElementById('tb-fill'), playBtn = document.getElementById('tb-play');
+        function show() {
+          const it = flat[pos], n = OPT5_SCENES[it.sub].steps.length;
+          msg.textContent = tr(it.st.zh, it.st.en) + '（' + it.step + '／' + n + '）';
+          document.querySelectorAll('#teachBar .tb-scenes button').forEach(b => b.classList.toggle('on', b.dataset.sub === it.sub));
+        }
+        function goPos(i, anim) { pos = Math.max(0, Math.min(flat.length - 1, i)); opt5Set(flat[pos].sub, flat[pos].step, anim ? (flat[pos].st.ms || MOVE) : 0); show(); startAt = performance.now(); }
+        function schedule() {
+          clearTimeout(timer);
+          if (!playing) return;
+          timer = setTimeout(() => { if (pos >= flat.length - 1) { playing = false; playBtn.textContent = '▶'; return; } goPos(pos + 1, true); schedule(); }, HOLD + (flat[pos].st.ms || 0));
+        }
+        function loop() {
+          raf = requestAnimationFrame(loop);
+          const f = playing ? Math.min(1, (performance.now() - startAt) / HOLD) : 0;
+          fill.style.width = (((pos + (playing ? f : 0)) / flat.length) * 100) + '%';
+        }
+        function enter() { body.classList.add('mode-teacher'); goPos(0, false); playing = true; playBtn.textContent = '⏸'; schedule(); if (!raf) loop(); }
+        function leave() { body.classList.remove('mode-teacher'); playing = false; clearTimeout(timer); opt5Tween++; }
+        document.getElementById('mode-teacher').addEventListener('click', () => { document.getElementById('mode-student').classList.remove('active'); document.getElementById('mode-teacher').classList.add('active'); enter(); });
+        document.getElementById('mode-student').addEventListener('click', () => { document.getElementById('mode-teacher').classList.remove('active'); document.getElementById('mode-student').classList.add('active'); leave(); });
+        playBtn.addEventListener('click', () => { if (!playing && pos >= flat.length - 1) goPos(0, false); playing = !playing; playBtn.textContent = playing ? '⏸' : '▶'; startAt = performance.now(); schedule(); });
+        document.getElementById('tb-restart').addEventListener('click', () => { goPos(0, true); playing = true; playBtn.textContent = '⏸'; schedule(); });
+        document.getElementById('tb-prev').addEventListener('click', () => { goPos(pos - 1, true); schedule(); });
+        document.getElementById('tb-next').addEventListener('click', () => { goPos(pos + 1, true); schedule(); });
+        document.querySelectorAll('#teachBar .tb-scenes button').forEach(b => b.addEventListener('click', () => { goPos(flat.findIndex(x => x.sub === b.dataset.sub), true); schedule(); }));
+        // 老師拖動畫面時先暫停自動播放，避免搶著動
+        visualContainer.addEventListener('pointerdown', () => { if (body.classList.contains('mode-teacher') && playing) { playing = false; playBtn.textContent = '▶'; clearTimeout(timer); opt5Tween++; } });
+        // 使用者手動換模式分頁：離開自動導覽的位置，改由使用者主導
+        document.querySelectorAll('.mode-switch > button').forEach(b => b.addEventListener('click', () => { if (body.classList.contains('mode-teacher')) { playing = false; playBtn.textContent = '▶'; clearTimeout(timer); opt5Tween++; } }));
+        window.OPT5.teacherShow = show;
+      })();
+
       initUI();
       setLang('zh');
     })();
   </script>
+<script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
+<script defer src="assets/quiz/mcq_tabs_1028_v1.js?v=20261028-q1"></script>
+<script defer src="assets/quiz/quiz_optics_5_1028_v1.js?v=20261028-q1"></script>
+<script defer src="optics_5_voice_v1.js?v=20261121-auto"></script>
+<script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
+<script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
+<script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
+<script defer src="assets/visit_counter_1206_v1.js?v=20261207-b"></script>
 </body>
 </html>

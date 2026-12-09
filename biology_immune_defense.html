@@ -9,9 +9,32 @@
   <link rel="stylesheet" href="assets/biology/ch4_refinement_1009_v1.css">
   <link rel="stylesheet" href="assets/biology/chapter4_short_headers_1012_v1.css?v=20261013-numberless-v1">
 <link rel="stylesheet" href="assets/home_nav_1011_v1.css">
+<link rel="stylesheet" href="assets/back_nav_1025_v1.css">
+<link rel="stylesheet" href="assets/biology/genetics_quiz_1020_v1.css">
+<style>
+  .mode-bar{display:flex;flex-direction:column;align-items:center;gap:8px;margin:10px 0 14px}
+  .mode-row{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+  .mode-pill{min-height:48px;padding:8px 22px;border-radius:999px;border:2px dashed #55e9ff;background:transparent;color:#f2ecd9;font-family:inherit;font-size:20px;font-weight:700;line-height:1.3;cursor:pointer;touch-action:manipulation}
+  .mode-pill.active{background:#fde047;border:2px solid #fde047;color:#11261f;box-shadow:0 0 18px rgba(253,224,71,.45)}
+  .mode-hint{font-size:17px;color:#b8c9c1;text-align:center;max-width:820px;line-height:1.6}
+  body .hero{text-align:center}
+  body .hero #subtitle{margin-left:auto;margin-right:auto}
+  body.mode-teacher #controls{display:none}
+  .teach-bar{margin:0 0 12px;padding:10px 12px;border:2px solid #55e9ff;border-radius:12px;background:rgba(85,233,255,.08)}
+  .teach-bar[hidden]{display:none}
+  .teach-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .teach-row button,.teach-step{min-height:40px;padding:6px 14px;border-radius:999px;border:2px solid #55e9ff;background:transparent;color:#55e9ff;font-family:inherit;font-size:16px;font-weight:700;line-height:1.3;cursor:pointer}
+  .teach-step{border-style:dashed;color:#f2ecd9;border-color:#f2ecd9}
+  .teach-step.on{background:#fde047;border:2px solid #fde047;color:#11261f}
+  .teach-tab{margin-left:auto;font-size:17px;color:#f2ecd9}
+  .teach-steps{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+  .teach-track{height:6px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden}
+  .teach-fill{height:100%;width:0;background:#fde047}
+</style>
 </head>
 <body class="home-nav-added bio-v5-short-header">
 <a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
+<a href="index.html#biology" class="back-fab" aria-label="回單元總覽" title="回單元總覽 Back to overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></a>
   <button id="introScreen" class="intro-screen living-cover" type="button" aria-label="開啟互動教材">
     <img class="cover-backdrop" src="assets/covers/biology_immune_1014_v1.png" alt="" aria-hidden="true">
     <span class="cover-camera"><img class="cover-image" src="assets/covers/biology_immune_1014_v1.png" alt="" fetchpriority="high" decoding="async"></span>
@@ -20,6 +43,15 @@
     <button type="button" class="lang-btn active" data-lang="zh" aria-pressed="true">中文</button>
     <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
   </div>
+  <div id="keyMap" hidden>
+    <span data-tab="barrier"></span><span data-tab="phagocytosis"></span><span data-tab="inflammation"></span><span data-tab="antibody"></span><span data-tab="memory"></span>
+    <span data-sub="intact"></span><span data-sub="wound"></span><span data-sub="mucosa"></span>
+    <span data-sub="s0"></span><span data-sub="s1"></span><span data-sub="s2"></span><span data-sub="s3"></span><span data-sub="s4"></span><span data-sub="s5"></span>
+    <span data-sub="base"></span><span data-sub="dil"></span><span data-sub="perm"></span><span data-sub="rec"></span><span data-sub="all"></span>
+    <span data-sub="sym0"></span><span data-sub="sym1"></span><span data-sub="sym2"></span><span data-sub="sym3"></span>
+    <span data-sub="tips"></span><span data-sub="ibind"></span><span data-sub="bind"></span><span data-sub="assist"></span>
+    <span data-sub="first"></span><span data-sub="recall"></span><span data-sub="other"></span>
+  </div>
   <main class="wrap">
     <header class="hero">
       <a id="backLink" class="back-link" href="index.html" hidden aria-hidden="true" tabindex="-1" data-legacy-home-link>← 返回自然科學</a>
@@ -27,6 +59,13 @@
       <h1 id="title">人體的防禦作用</h1>
       <p id="subtitle">從皮膜屏障到專一性防禦與免疫記憶</p>
     </header>
+    <div class="mode-bar" id="modeBar" role="group" aria-label="使用模式">
+      <div class="mode-row">
+        <button class="mode-pill active" id="mode-student" type="button" aria-pressed="true" data-zh="✋ 學生操作" data-en="✋ Student: hands-on">✋ 學生操作</button>
+        <button class="mode-pill" id="mode-teacher" type="button" aria-pressed="false" data-zh="👩‍🏫 老師講解" data-en="👩‍🏫 Teacher: guided tour">👩‍🏫 老師講解</button>
+      </div>
+      <div class="mode-hint" data-zh="老師講解：按下去就從第一個畫面開始連續播放，可暫停、重播，也可以點上方的步驟跳到那一步。學生操作：維持原本的互動，可自己按控制鈕。" data-en="Teacher: press it and the lesson plays through from the first picture; pause, replay, or tap a step to jump. Student: the original hands-on controls.">老師講解：按下去就從第一個畫面開始連續播放，可暫停、重播，也可以點上方的步驟跳到那一步。學生操作：維持原本的互動，可自己按控制鈕。</div>
+    </div>
     <nav id="lessonTabs" class="tabs" aria-label="學習主題"></nav>
     <div class="hook-box">
       <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
@@ -73,8 +112,17 @@
       <p data-zh="本單元的封面與所有教學圖都是本站以程式原創繪製的卡通示意圖，沒有使用課本或 AI 圖片。細胞與病原體的表情只是擬人化裝飾：白血球用細胞膜包圍病原體，不是用嘴吃；抗體是蛋白質，所以沒有畫臉。圖中大小與速度都不是實際比例。" data-en="The cover and every lesson picture in this unit are original cartoons drawn in code; no textbook or AI images are used. Faces on cells and microbes are decoration only: white blood cells engulf with membrane, not a mouth, and antibodies are proteins, so they have no faces. Sizes and speeds are not to scale.">本單元的封面與所有教學圖都是本站以程式原創繪製的卡通示意圖，沒有使用課本或 AI 圖片。細胞與病原體的表情只是擬人化裝飾：白血球用細胞膜包圍病原體，不是用嘴吃；抗體是蛋白質，所以沒有畫臉。圖中大小與速度都不是實際比例。</p>
     </details>
   </main>
-  <script src="assets/biology/ch4_cinematic_cover_1009_v1.js?v=20261009-leaf3"></script>
-  <script src="assets/biology/living_book_1008_v1.js?v=20261013-numberless-v1"></script>
-  <script src="assets/biology/immune_defense_1014_v1.js?v=20261014-cartoon-v1"></script>
+  <script src="assets/biology/ch4_cinematic_cover_1009_v1.js?v=20261029-opt"></script>
+  <script src="assets/biology/living_book_1008_v1.js?v=20261029-opt"></script>
+  <script src="assets/biology/immune_defense_1014_v1.js?v=20261029-opt"></script>
+  <script src="assets/biology/lesson_quiz_inject_1026_v1.js?v=20261029-opt"></script>
+  <script src="assets/biology/quiz_immune_defense_1026_v1.js?v=20261029-opt"></script>
+  <script src="assets/biology/genetics_quiz_1020_v1.js?v=20261029-opt"></script>
+<script src="assets/biology/immune_defense_teach_1118_v1.js?v=20261118-t1"></script>
+<script defer src="biology_immune_defense_voice_v1.js?v=20261121-auto"></script>
+<script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
+<script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
+<script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
+<script defer src="assets/visit_counter_1206_v1.js?v=20261207-b"></script>
 </body>
 </html>

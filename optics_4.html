@@ -2,7 +2,7 @@
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title data-zh="國中自然 光學四｜透鏡成像與視力矯正" data-en="Optics 4 | Lens Imaging & Vision Correction">國中自然 光學四｜透鏡成像與視力矯正</title>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
@@ -177,6 +177,7 @@
       box-shadow: 0 0 15px rgba(85, 233, 255, .35);
       font-size: 38px;
     }
+    .xiaozhen-logo img, .lab-mission-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .hook-content { flex: 1; min-width: 0; line-height: 1.6; }
     .hook-title { margin-bottom: 4px; color: var(--chalk-cyan); font-family: 'JetBrains Mono', monospace; font-size: 22px; font-weight: 900; }
     .hook-text { color: var(--chalk); font-size: 20px; font-weight: 700; }
@@ -200,6 +201,24 @@
       font-size: 28px; margin: 0 0 16px; font-weight: 700;
       color: var(--chalk-yellow); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
     }
+
+    /* ===== 學生操作／老師講解（外層加法） ===== */
+    #modeBar { margin: 0 0 16px; }
+    #modeBar .mode-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    #modeBar .mb { font-family: 'Noto Sans TC', sans-serif; font-size: 20px; font-weight: 700; min-height: 52px; padding: 8px 22px; border-radius: 999px; cursor: pointer; background: transparent; color: var(--chalk-cyan); border: 2px solid var(--chalk-cyan); touch-action: manipulation; }
+    #modeBar .mb:hover, #modeBar .mb.active { background: var(--chalk-cyan); color: var(--board-dark); }
+    #teachBar { display: none; margin: 0 0 14px; padding: 10px 14px; border: 2px solid var(--chalk-cyan); border-radius: 12px; background: rgba(0,0,0,.28); }
+    body.mode-teacher #teachBar { display: block; }
+    #teachBar .tb-scenes { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+    #teachBar .tb-scenes button, #teachBar .tb-ctl button { font-family: 'Noto Sans TC', sans-serif; font-size: 17px; font-weight: 700; min-height: 44px; padding: 6px 14px; border-radius: 10px; cursor: pointer; background: rgba(0,0,0,.4); color: var(--chalk-cyan); border: 2px solid rgba(85,233,255,.5); touch-action: manipulation; }
+    #teachBar .tb-scenes button.on { background: var(--chalk-yellow); color: var(--board-dark); border-color: var(--chalk-yellow); }
+    #teachBar .tb-ctl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    #teachBar .tb-ctl button:hover { background: var(--chalk-cyan); color: var(--board-dark); }
+    #teachBar .tb-msg { flex: 1 1 260px; font-size: 20px; color: var(--chalk); min-width: 0; }
+    #teachBar .tb-prog { height: 6px; margin-top: 8px; border-radius: 3px; background: rgba(255,255,255,.14); overflow: hidden; }
+    #teachBar .tb-prog i { display: block; height: 100%; width: 0; background: var(--chalk-yellow); }
+    @media (max-width: 620px) { #modeBar .mb { font-size: 17px; padding: 6px 14px; min-height: 44px; } }
+
 
     .mode-switch { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 20px; }
     .mode-switch button {
@@ -523,11 +542,54 @@
       .home-fab { top: 8px; left: 8px; width: 42px; height: 42px; }
       .home-fab svg { width: 20px; height: 20px; }
     }
-  </style>
+  
+    /* ── 頁首統一格式（2026-11-17，與 magnetism_1 相同）：單元鈕＝大卡片列（鉤子＋學科小字），放在畫布外；下面接曉臻 Hook ── */
+    header p { color: #b8c9c1; font-size: 24px; font-weight: 700; max-width: 900px; }
+    .mode-switch { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin: 0 0 22px; }
+    .mode-switch button {
+      min-height: 136px; padding: 20px 12px; gap: 6px; line-height: 1.4;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+      background: rgba(255,255,255,.05); color: #b8c9c1;
+      border: 2px dashed rgba(242,236,217,.28); border-radius: 10px; font-weight: 700; cursor: pointer;
+    }
+    .mode-switch button > span:first-child { font-size: 22px; font-weight: 700; line-height: 1.38; }
+    .mode-switch button span.sub { font-size: 17px; font-weight: 700; line-height: 1.3; opacity: .82; }
+    .mode-switch button:hover { background: rgba(255,255,255,.1); color: #fff; border-color: #fff; }
+    .mode-switch button.active, .mode-switch button.lab-tab.active {
+      background: var(--chalk-yellow); color: var(--board-dark); border: 3px solid var(--chalk-yellow);
+      box-shadow: 0 0 20px rgba(255,224,102,.5);
+    }
+    .mode-switch button.active span, .mode-switch button.active span.sub { color: var(--board-dark); }
+    .mode-switch button.active span.sub { opacity: .78; }
+    .mode-switch button.gifted-tab.active { background: #c084fc; border-color: #e9d5ff; box-shadow: 0 0 30px rgba(192,132,252,.72); }
+    .mode-switch:has(> button:nth-child(5):last-child) { grid-template-columns: repeat(5, 1fr); }
+    .mode-switch:has(> button:nth-child(6)) { grid-template-columns: repeat(3, 1fr); }
+    /* Hook 對話框（與 magnetism_1 相同） */
+    .hook-box { --chalk-teal: #55e9ff; --bg-panel: #173b31; }
+    .hook-box { display: flex; align-items: center; gap: 18px; margin-bottom: 22px; padding: 18px 22px; border: 2px solid rgba(77,210,255,.4); border-left: 6px solid var(--chalk-teal); border-radius: 12px;
+      background: linear-gradient(rgba(77,210,255,.08), rgba(77,210,255,.08)), var(--bg-panel); }
+    .xiaozhen-logo { width: 88px; height: 88px; flex: 0 0 88px; overflow: hidden; border: 4px solid #55e9ff; border-radius: 50%; padding: 0; }
+    .xiaozhen-logo img { width: 100%; height: 100%; object-fit: cover; }
+    .hook-title { font-size: 26px; font-weight: 700; color: #55e9ff; margin-bottom: 6px; }
+    .hook-text { font-size: 22px; line-height: 1.75; color: #f2ecd9; }
+    .hook-text b { color: var(--chalk-yellow); }
+    #modeBar .mode-row { justify-content: center; }
+    #modeBar .mb { font-size: 21px; padding: 8px 26px; background: transparent; color: #c0d0c8; border: 2px dashed rgba(242,236,217,.35); transition: all .2s; }
+    #modeBar .mb:hover:not(.active) { background: rgba(255,255,255,.06); color: #fff; }
+    #modeBar .mb.active { background: var(--chalk-yellow); color: var(--board-dark); border: 2px solid var(--chalk-yellow); box-shadow: 0 0 14px rgba(255,224,102,.35); }
+    .mode-hint { font-size: 17px; color: #b8c9c1; text-align: center; line-height: 1.5; max-width: 900px; margin: 0 auto 20px; }
+    @media (max-width: 900px) { .mode-switch:has(> button:nth-child(5)) { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 900px) { .mode-switch button { min-height: 118px; } }
+    @media (max-width: 480px) { .mode-switch button { min-height: 96px; } .mode-switch { grid-template-columns: 1fr 1fr; } }
+</style>
 <link rel="stylesheet" href="assets/home_nav_1011_v1.css">
+<link rel="stylesheet" href="assets/back_nav_1025_v1.css">
+<link rel="stylesheet" href="assets/biology/lesson_quiz_static_1026_v1.css?v=20261028-q1">
+<style id="xz-avatar-fix">.xiaozhen-logo{overflow:hidden;padding:0;font-size:0;display:flex;align-items:center;justify-content:center}.xiaozhen-logo img{width:100%;height:100%;object-fit:cover;object-position:center 20%;display:block}</style>
 </head>
 <body class="intro-locked">
 <a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
+<a href="index.html#physics" class="back-fab" aria-label="回單元總覽" title="回單元總覽 Back to overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></a>
 
 
   <!-- V5 電影式開場：無提示文字，點擊／觸碰後進入 -->
@@ -544,41 +606,67 @@
 
   <div class="wrap">
     <header>
-      <div class="eyebrow">Optics Chapter 4-4</div>
-      <h1 data-zh="光學四：透鏡成像與視力矯正" data-en="Optics 4: Lens Imaging & Vision Correction">光學四：透鏡成像與視力矯正</h1>
+      <h1 data-zh="透鏡成像與視力矯正" data-en="Lens Imaging & Vision Correction">透鏡成像與視力矯正</h1>
       <p data-zh="從會聚與發散，到凸透鏡成像與近視、遠視矯正；親手移動光線，看懂焦點如何決定我們看見的世界。" data-en="From convergence and divergence to lens imaging and vision correction—move the rays and see how focal points shape what we see.">從會聚與發散，到凸透鏡成像與近視、遠視矯正；親手移動光線，看懂焦點如何決定我們看見的世界。</p>
     </header>
+
+
+    <div id="modeBar"><div class="mode-row">
+      <button class="mb active" id="mode-student" type="button" data-zh="✋ 學生操作" data-en="✋ Student Mode">✋ 學生操作</button>
+      <button class="mb" id="mode-teacher" type="button" data-zh="👩‍🏫 老師講解" data-en="👩‍🏫 Teacher Mode">👩‍🏫 老師講解</button>
+    </div></div>
+    <div class="mode-hint" data-zh="老師講解：按下去就從這個分頁的第一段開始，自動一段接一段連續播放，可暫停、重播，也可以點步驟編號跳到那一步。學生操作：每段動畫循環播放，想重看就按步驟編號。" data-en="Teacher: starts from the first scene of this tab and plays on by itself. You can pause, replay, or press a step number to jump. Student: each scene loops; press a step number to replay it.">老師講解：按下去就從這個分頁的第一段開始，自動一段接一段連續播放，可暫停、重播，也可以點步驟編號跳到那一步。學生操作：每段動畫循環播放，想重看就按步驟編號。</div>
+
+      <div class="mode-switch">
+        <button class="active" data-mode="intro" data-tab="intro">
+          <span data-zh="🔍 透鏡為什麼會聚或發散？" data-en="🔍 Why Do Lenses Converge or Diverge?">🔍 透鏡為什麼會聚或發散？</span>
+          <span class="sub" data-zh="先從形狀看懂兩大透鏡家族" data-en="Start with the shapes of the two lens families">先從形狀看懂兩大透鏡家族</span>
+        </button>
+        <button data-mode="convex" data-tab="convex">
+          <span data-zh="📽️ 凸透鏡把像成在哪裡？" data-en="📽️ Where Does a Convex Lens Form Images?">📽️ 凸透鏡把像成在哪裡？</span>
+          <span class="sub" data-zh="移動物體，觀察實像與虛像" data-en="Move the object and compare real and virtual images">移動物體，觀察實像與虛像</span>
+        </button>
+        <button class="lab-tab" data-mode="lab3d" data-tab="lab3d">
+          <span data-zh="🟣 3D 凸透鏡 LED 實驗室" data-en="🟣 3D Convex-Lens LED Lab">🟣 3D 凸透鏡 LED 實驗室</span>
+          <span class="sub" data-zh="360° 操作 LED 看板，親眼看見實像" data-en="Move a 360° LED board and watch a real image form">360° 操作 LED 看板，親眼看見實像</span>
+        </button>
+        <button data-mode="hyperopia" data-tab="hyperopia">
+          <span data-zh="👓 遠視為什麼需要凸透鏡？" data-en="👓 Why Does Hyperopia Need a Convex Lens?">👓 遠視為什麼需要凸透鏡？</span>
+          <span class="sub" data-zh="把視網膜後方的焦點拉回來" data-en="Bring the focal point back from behind the retina">把視網膜後方的焦點拉回來</span>
+        </button>
+        <button data-mode="concave" data-tab="concave">
+          <span data-zh="🔦 凹透鏡為什麼只成虛像？" data-en="🔦 Why Does a Concave Lens Form Only Virtual Images?">🔦 凹透鏡為什麼只成虛像？</span>
+          <span class="sub" data-zh="追蹤發散光線的反向延長線" data-en="Trace the backward extensions of diverging rays">追蹤發散光線的反向延長線</span>
+        </button>
+        <button data-mode="myopia" data-tab="myopia">
+          <span data-zh="👁️ 近視為什麼需要凹透鏡？" data-en="👁️ Why Does Myopia Need a Concave Lens?">👁️ 近視為什麼需要凹透鏡？</span>
+          <span class="sub" data-zh="把視網膜前方的焦點往後推" data-en="Push the focal point back onto the retina">把視網膜前方的焦點往後推</span>
+        </button>
+      </div>
 
     <!-- V5：沿用 optics_2／optics_3 的曉臻老師 Hook 位置與結構 -->
     <div class="hook-box" id="hookBox" aria-live="polite"></div>
 
     <div class="board">
-      <h2 data-zh="選擇互動教學模式" data-en="Select Interactive Mode">選擇互動教學模式</h2>
-      <div class="mode-switch">
-        <button class="active" data-mode="intro">
-          <span data-zh="🔍 透鏡為什麼會聚或發散？" data-en="🔍 Why Do Lenses Converge or Diverge?">🔍 透鏡為什麼會聚或發散？</span>
-          <span class="sub" data-zh="先從形狀看懂兩大透鏡家族" data-en="Start with the shapes of the two lens families">先從形狀看懂兩大透鏡家族</span>
-        </button>
-        <button data-mode="convex">
-          <span data-zh="📽️ 凸透鏡把像成在哪裡？" data-en="📽️ Where Does a Convex Lens Form Images?">📽️ 凸透鏡把像成在哪裡？</span>
-          <span class="sub" data-zh="移動物體，觀察實像與虛像" data-en="Move the object and compare real and virtual images">移動物體，觀察實像與虛像</span>
-        </button>
-        <button class="lab-tab" data-mode="lab3d">
-          <span data-zh="🟣 3D 凸透鏡 LED 實驗室" data-en="🟣 3D Convex-Lens LED Lab">🟣 3D 凸透鏡 LED 實驗室</span>
-          <span class="sub" data-zh="360° 操作 LED 看板，親眼看見實像" data-en="Move a 360° LED board and watch a real image form">360° 操作 LED 看板，親眼看見實像</span>
-        </button>
-        <button data-mode="hyperopia">
-          <span data-zh="👓 遠視為什麼需要凸透鏡？" data-en="👓 Why Does Hyperopia Need a Convex Lens?">👓 遠視為什麼需要凸透鏡？</span>
-          <span class="sub" data-zh="把視網膜後方的焦點拉回來" data-en="Bring the focal point back from behind the retina">把視網膜後方的焦點拉回來</span>
-        </button>
-        <button data-mode="concave">
-          <span data-zh="🔦 凹透鏡為什麼只成虛像？" data-en="🔦 Why Does a Concave Lens Form Only Virtual Images?">🔦 凹透鏡為什麼只成虛像？</span>
-          <span class="sub" data-zh="追蹤發散光線的反向延長線" data-en="Trace the backward extensions of diverging rays">追蹤發散光線的反向延長線</span>
-        </button>
-        <button data-mode="myopia">
-          <span data-zh="👁️ 近視為什麼需要凹透鏡？" data-en="👁️ Why Does Myopia Need a Concave Lens?">👁️ 近視為什麼需要凹透鏡？</span>
-          <span class="sub" data-zh="把視網膜前方的焦點往後推" data-en="Push the focal point back onto the retina">把視網膜前方的焦點往後推</span>
-        </button>
+
+
+      <div id="teachBar" aria-label="老師講解控制列">
+        <div class="tb-scenes">
+          <button type="button" data-sub="intro" data-zh="🔍 透鏡形狀" data-en="🔍 Lens Shapes">🔍 透鏡形狀</button>
+          <button type="button" data-sub="convex" data-zh="📽️ 凸透鏡成像" data-en="📽️ Convex Images">📽️ 凸透鏡成像</button>
+          <button type="button" data-sub="lab3d" data-zh="🟣 3D 實驗室" data-en="🟣 3D Lab">🟣 3D 實驗室</button>
+          <button type="button" data-sub="hyperopia" data-zh="👓 遠視矯正" data-en="👓 Hyperopia">👓 遠視矯正</button>
+          <button type="button" data-sub="concave" data-zh="🔦 凹透鏡成像" data-en="🔦 Concave Images">🔦 凹透鏡成像</button>
+          <button type="button" data-sub="myopia" data-zh="👁️ 近視矯正" data-en="👁️ Myopia">👁️ 近視矯正</button>
+        </div>
+        <div class="tb-ctl">
+          <button type="button" id="tb-play" aria-label="暫停／繼續">⏸</button>
+          <button type="button" id="tb-restart" aria-label="從頭重播" data-zh="↺ 從頭" data-en="↺ Restart">↺ 從頭</button>
+          <button type="button" id="tb-prev" aria-label="上一步">◀</button>
+          <button type="button" id="tb-next" aria-label="下一步">▶</button>
+          <div class="tb-msg" id="tb-msg"></div>
+        </div>
+        <div class="tb-prog"><i id="tb-fill"></i></div>
       </div>
 
       <div id="classicStage">
@@ -602,7 +690,7 @@
           </div>
 
           <div class="lab-mission-box">
-            <div class="lab-mission-avatar" aria-hidden="true">👩🏻‍🏫</div>
+            <div class="lab-mission-avatar" aria-hidden="true"><img src="assets/characters/xiaozhen/teaching.png" alt=""></div>
             <div class="lab-mission-content">
               <div class="lab-mission-title" data-zh="曉臻老師的 3D 光學任務" data-en="Teacher Xiaozhen's 3D Optics Missions">曉臻老師的 3D 光學任務</div>
               <p class="lab-mission-intro" data-zh="先輸入你的名字，再切換下方工具拖曳看板。完成三個任務，就能親手驗證凸透鏡的成像規律！" data-en="Type your name, then switch tools and drag the board. Complete all three missions to verify the imaging rules of a convex lens!">先輸入你的名字，再切換下方工具拖曳看板。完成三個任務，就能親手驗證凸透鏡的成像規律！</p>
@@ -612,8 +700,8 @@
                   <span data-zh="輸入名字，按「旋轉 LED 看板」拖動，確認文字和所有燈珠永遠一起轉。" data-en="Type your name, choose Rotate LED Board, and verify that the message and every LED always rotate together.">輸入名字，按「旋轉 LED 看板」拖動，確認文字和所有燈珠永遠一起轉。</span>
                 </div>
                 <div class="lab-mission-item">
-                  <strong data-zh="任務 2｜找出等大實像" data-en="Mission 2 | Find a Same-Size Image">任務 2｜找出等大實像</strong>
-                  <span data-zh="先按「重置實驗」，再按「前進／後退」把物距調到 30.0 cm（2f），觀察另一側是否形成倒立等大實像。" data-en="First choose Reset Lab, then choose Move Forward / Back and set u to 30.0 cm (2f). Check whether an inverted same-size real image forms.">先按「重置實驗」，再按「前進／後退」把物距調到 30.0 cm（2f），觀察另一側是否形成倒立等大實像。</span>
+                  <strong data-zh="任務 2｜找出相等實像" data-en="Mission 2 | Find a Same-Size Image">任務 2｜找出相等實像</strong>
+                  <span data-zh="先按「重置實驗」，再按「前進／後退」把物距調到 30.0 cm（2f），觀察另一側是否形成倒立相等實像。" data-en="First choose Reset Lab, then choose Move Forward / Back and set u to 30.0 cm (2f). Check whether an inverted same-size real image forms.">先按「重置實驗」，再按「前進／後退」把物距調到 30.0 cm（2f），觀察另一側是否形成倒立相等實像。</span>
                 </div>
                 <div class="lab-mission-item">
                   <strong data-zh="任務 3｜讓實像變大" data-en="Mission 3 | Magnify the Real Image">任務 3｜讓實像變大</strong>
@@ -667,7 +755,7 @@
             <div class="lab-stat"><div class="k" data-zh="物距 u" data-en="Object u">物距 u</div><div class="v" id="labStatU">2.00 f</div></div>
             <div class="lab-stat"><div class="k" data-zh="像距 v" data-en="Image v">像距 v</div><div class="v" id="labStatV">2.00 f</div></div>
             <div class="lab-stat"><div class="k" data-zh="放大率 m" data-en="Magnification m">放大率 m</div><div class="v" id="labStatM">−1.00</div></div>
-            <div class="lab-stat"><div class="k" data-zh="成像性質" data-en="Image type">成像性質</div><div class="v" id="labStatType">倒立等大實像</div></div>
+            <div class="lab-stat"><div class="k" data-zh="成像性質" data-en="Image type">成像性質</div><div class="v" id="labStatType">倒立相等實像</div></div>
           </div>
         </div>
       </section>
@@ -747,7 +835,7 @@
           en: 'Myopia is not a failure to see—the rays simply focus too early. How does a concave lens spread them first and move the focus back onto the retina?'
         },
         lab3d: {
-          zh: '今天你是 3D 光學實驗員！先點亮自己的名字，再讓 LED 看板前進、後退與旋轉，找出「倒立等大」和「倒立放大」實像。',
+          zh: '今天你是 3D 光學實驗員！先點亮自己的名字，再讓 LED 看板前進、後退與旋轉，找出「倒立相等」和「倒立放大」實像。',
           en: 'Today you are a 3D optics scientist! Light up your name, then move and rotate the LED board to find same-size and magnified inverted real images.'
         }
       };
@@ -758,7 +846,7 @@
         if (!hookBox || !hook) return;
         const title = currentLang === 'en' ? 'Teacher Xiaozhen says:' : '曉臻老師說：';
         const text = currentLang === 'en' ? hook.en : hook.zh;
-        hookBox.innerHTML = `<div class="xiaozhen-logo" aria-hidden="true">👩🏻‍🏫</div><div class="hook-content"><div class="hook-title">${title}</div><div class="hook-text">${text}</div></div>`;
+        hookBox.innerHTML = `<div class="xiaozhen-logo" aria-hidden="true"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div><div class="hook-content"><div class="hook-title">${title}</div><div class="hook-text">${text}</div></div>`;
       }
 
       const V_WIDTH = 1000;
@@ -784,6 +872,7 @@
         });
 
         initUI();
+        if (window.OPT4 && window.OPT4.teacherShow) window.OPT4.teacherShow();
       };
 
       function createSvgEl(tag, attrs) {
@@ -810,6 +899,17 @@
         if(style) t.style.cssText = style;
         t.textContent = txt;
         parent.appendChild(t);
+        // 文字超出畫布時，水平平移回畫布內（只在超出時才動，不影響原本位置）
+        try {
+          const svg = t.ownerSVGElement;
+          if (svg && svg.id === 'visualSvg') {
+            const bb = t.getBBox(), W = svg.viewBox.baseVal.width, M = 12;
+            let dx = 0;
+            if (bb.x < M) dx = M - bb.x;
+            else if (bb.x + bb.width > W - M) dx = (W - M) - (bb.x + bb.width);
+            if (dx) t.setAttribute('x', (parseFloat(t.getAttribute('x')) || 0) + dx);
+          }
+        } catch (e) {}
       }
 
       function drawRay(parent, x1, y1, x2, y2, color, strokeWidth, isDashed = false, drawArrowHead = true) {
@@ -868,6 +968,7 @@
       // 3D 光學透鏡互動實驗室（新增模型，不改動既有 2D SVG）
       // ─────────────────────────────────────────────────────────────
       const LAB_F = 150;
+      const LAB_PERSPECTIVE = 0.2; // 透視強度：1＝真透視、0＝正交（完全平行）；0.2 保留一點近大遠小，看板與像的上下邊才會接近平行
       const labState = {
         text: '光',
         u: 300,
@@ -945,9 +1046,12 @@
         const depth = labDot(relative, forward);
         if (depth <= 20) return null;
         const focal = Math.min(labView.width, labView.height) * 1.34;
+        // 弱透視：以瞄準點的深度為基準，只保留 LAB_PERSPECTIVE 比例的近大遠小
+        const refDepth = labDot(labSub(target, camera), forward);
+        const viewDepth = refDepth + LAB_PERSPECTIVE * (depth - refDepth);
         return {
-          x: labView.width / 2 + (labDot(relative, right) * focal) / depth,
-          y: labView.height / 2 - (labDot(relative, up) * focal) / depth,
+          x: labView.width / 2 + (labDot(relative, right) * focal) / viewDepth,
+          y: labView.height / 2 - (labDot(relative, up) * focal) / viewDepth,
           depth
         };
       }
@@ -1204,7 +1308,7 @@
         const { v, m } = labOptics();
         const ratioU = labState.u / LAB_F;
         const ratioV = v / LAB_F;
-        let imageTypeZh = '倒立等大實像';
+        let imageTypeZh = '倒立相等實像';
         let imageTypeEn = 'Inverted same-size real';
         if (ratioU > 2.04) {
           imageTypeZh = '倒立縮小實像';
@@ -1548,7 +1652,7 @@
           const obj_x = CX - u;
           const obj_top_y = CY - OBJ_H;
 
-          // 光軸與透鏡
+          // 主軸與透鏡
           drawLayer.appendChild(createSvgEl('line', { x1: 20, y1: CY, x2: V_WIDTH - 20, y2: CY, stroke: 'rgba(255,255,255,0.6)', 'stroke-width': 2 }));
           drawLens(drawLayer, CX, CY, 150, 18, m);
 
@@ -1640,7 +1744,7 @@
                 addText(drawLayer, img_x, img_top_y + 25, tr('實像', 'Real'), 'middle', '#4dd2ff', 18, 'bold');
               }
 
-              let imgTypeZh = "倒立等大實像"; let imgTypeEn = "Inverted Same-size Real";
+              let imgTypeZh = "倒立相等實像"; let imgTypeEn = "Inverted Same-size Real";
               if (m_mag > 1.05) { imgTypeZh = "倒立放大實像"; imgTypeEn = "Inverted Magnified Real"; }
               else if (m_mag < 0.95) { imgTypeZh = "倒立縮小實像"; imgTypeEn = "Inverted Reduced Real"; }
 
@@ -1748,7 +1852,7 @@
           drawLayer.appendChild(createSvgEl('circle', { cx: focusX, cy: CY, r: 8, fill: focusColor }));
           
           if (power > 0.95) {
-            addText(drawLayer, RETINA_X - 60, CY + 175, tr("🎯 焦點精準落在視網膜上！(視力清晰)", "🎯 Focused perfectly on retina! (Clear vision)"), 'center', focusColor, 22, 'bold');
+            addText(drawLayer, RETINA_X - 60, CY + 175, tr("🎯 焦點精準落在視網膜上！(視力清晰)", "🎯 Focused perfectly on retina! (Clear vision)"), 'middle', focusColor, 22, 'bold');
           } else if (m === 'myopia') {
             addText(drawLayer, focusX, CY + 50, tr("⚠️ 焦點在視網膜「前方」(遠處模糊)", "⚠️ Focused IN FRONT of retina (Blurry far)"), 'middle', focusColor, 20, 'bold');
           } else {
@@ -1788,10 +1892,131 @@
         });
       });
 
+      // ===== OPT4：老師講解 ＋ 有聲講解共用的介面（外層加法，不改任何繪圖或物理） =====
+      // 場景 sub＝模式名（intro、convex、lab3d、hyperopia、concave、myopia），tab 同名。每個步驟是一組完整參數，跳句時可以直接還原。
+      const OPT4_ORDER = ['intro', 'convex', 'lab3d', 'hyperopia', 'concave', 'myopia'];
+      const OPT4_YAW0 = Math.PI / 2.18;
+      const OPT4_SCENES = {
+        intro: { steps: [
+          { set: {}, hold: 7000, zh: '中間厚的是凸透鏡，會聚光線；中間薄的是凹透鏡，發散光線', en: 'Thick middle: convex, converges. Thin middle: concave, diverges' } ] },
+        convex: { steps: [
+          { set: { uRatio: 3.0 }, zh: '物體在三倍焦距：倒立縮小實像', en: 'Object at 3f: inverted reduced real image' },
+          { set: { uRatio: 2.0 }, zh: '兩倍焦距：倒立相等實像', en: 'At 2f: inverted same-size real image' },
+          { set: { uRatio: 1.5 }, zh: '一點五倍焦距：倒立放大實像', en: 'At 1.5f: inverted magnified real image' },
+          { set: { uRatio: 1.0 }, zh: '剛好在焦點：折射光平行，不成像', en: 'At f: parallel rays, no image' },
+          { set: { uRatio: 0.5 }, zh: '焦點內：正立放大虛像（放大鏡）', en: 'Inside f: upright magnified virtual image' } ] },
+        lab3d: { steps: [
+          { set: { u: 300, roll: 0, tilt: 0, yaw: OPT4_YAW0, pitch: 0.24, text: '光', tool: 'orbit' }, zh: '物距兩倍焦距：倒立相等實像', en: 'Object at 2f: inverted same-size image' },
+          { set: { u: 300, roll: 0, tilt: 0, yaw: OPT4_YAW0 + 0.9, pitch: 0.32, text: '光', tool: 'orbit' }, zh: '環視到斜前方：看清楚像是倒的', en: 'Orbit to the front: the image is inverted' },
+          { set: { u: 300, roll: 1.05, tilt: 0.3, yaw: OPT4_YAW0, pitch: 0.24, text: '光', tool: 'rotate' }, zh: '旋轉看板：文字和燈珠一起轉', en: 'Rotate the board: text and LEDs turn together' },
+          { set: { u: 450, roll: 0, tilt: 0, yaw: OPT4_YAW0, pitch: 0.24, text: '光', tool: 'move' }, zh: '往後拉到三倍焦距：像縮小、靠近焦點', en: 'Pull back to 3f: image shrinks, nears focus' },
+          { set: { u: 230, roll: 0, tilt: 0, yaw: OPT4_YAW0, pitch: 0.24, text: '光', tool: 'move' }, zh: '靠近焦點：像變遠、變大', en: 'Near the focus: image moves away and grows' },
+          { set: { u: 230, roll: 0, tilt: 0, yaw: OPT4_YAW0 + 0.9, pitch: 0.32, text: '光', tool: 'orbit' }, zh: '環視：從側面看像的位置與大小', en: 'Orbit: view the image from the side' } ] },
+        hyperopia: { steps: [
+          { set: { power: 0 }, zh: '遠視沒戴眼鏡：焦點在視網膜後方', en: 'Hyperopia, no glasses: focus behind the retina' },
+          { set: { power: 50 }, zh: '加凸透鏡：焦點往前移', en: 'Add a convex lens: focus moves forward' },
+          { set: { power: 100 }, zh: '度數剛好：焦點落在視網膜上', en: 'Right power: focus lands on the retina' } ] },
+        concave: { steps: [
+          { set: { uRatio: 3.0 }, zh: '物體在遠處：鏡前正立縮小虛像', en: 'Far object: upright reduced virtual image' },
+          { set: { uRatio: 2.0 }, zh: '物體靠近：像變大一點，仍是縮小虛像', en: 'Closer: a bit larger, still reduced virtual' },
+          { set: { uRatio: 1.0 }, zh: '物體在焦距處：還是正立縮小虛像', en: 'At f: still upright reduced virtual' },
+          { set: { uRatio: 0.5 }, zh: '物體貼近透鏡：像依然縮小', en: 'Very close: image still reduced' } ] },
+        myopia: { steps: [
+          { set: { power: 0 }, zh: '近視沒戴眼鏡：焦點在視網膜前方', en: 'Myopia, no glasses: focus in front of the retina' },
+          { set: { power: 50 }, zh: '加凹透鏡：光先發散，焦點往後移', en: 'Add a concave lens: focus moves back' },
+          { set: { power: 100 }, zh: '度數剛好：焦點落在視網膜上', en: 'Right power: focus lands on the retina' } ] }
+      };
+      let opt4Tween = 0;
+      function opt4Sync(sub) { // 讓畫面上的滑桿／數字跟著參數走（只改顯示，不動原本的繪圖）
+        if (sub === 'convex' || sub === 'concave') {
+          const v = Math.round(params[sub].uRatio * 10) / 10, inp = document.getElementById('inp_uRatio'), lab = document.getElementById('val_uRatio');
+          if (inp) inp.value = v; if (lab) lab.textContent = v + ' f';
+        } else if (sub === 'hyperopia' || sub === 'myopia') {
+          const v = Math.round(params[sub].power), inp = document.getElementById('inp_power'), lab = document.getElementById('val_power');
+          if (inp) inp.value = v; if (lab) lab.textContent = v + ' %';
+        } else if (sub === 'lab3d') {
+          labSyncInputs();
+        }
+      }
+      function opt4Set(sub, step, ms) {
+        const sc = OPT4_SCENES[sub]; if (!sc) return;
+        const st = sc.steps[Math.max(0, Math.min(sc.steps.length - 1, (step || 1) - 1))];
+        if (currentMode !== sub) {
+          currentMode = sub;
+          document.querySelectorAll('.mode-switch > button').forEach(b => b.classList.toggle('active', b.dataset.mode === sub));
+          initUI();
+        }
+        const p = sub === 'lab3d' ? labState : params[sub];
+        const from = {}, to = {};
+        Object.keys(st.set).forEach(k => {
+          if (k === 'tool') { labState.tool = st.set.tool; document.querySelectorAll('.lab-tool-btn').forEach(b => b.classList.toggle('active', b.dataset.labTool === st.set.tool)); }
+          else if (typeof st.set[k] === 'number') { from[k] = p[k]; to[k] = st.set[k]; }
+          else { p[k] = st.set[k]; }
+        });
+        const tok = ++opt4Tween;
+        const apply = (e) => { Object.keys(to).forEach(k => p[k] = from[k] + (to[k] - from[k]) * e); opt4Sync(sub); if (sub !== 'lab3d' && sub !== 'intro') updateSimulation(); };
+        if (!ms) { apply(1); return; }
+        const t0 = performance.now();
+        (function tick(now) {
+          if (tok !== opt4Tween) return;
+          const f = Math.min(1, (now - t0) / ms), e = f < .5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2;
+          apply(e);
+          if (f < 1) requestAnimationFrame(tick);
+        })(t0);
+      }
+      window.OPT4 = { scenes: OPT4_SCENES, order: OPT4_ORDER, go: opt4Set, state: () => JSON.parse(JSON.stringify({ mode: currentMode, params, lab: { u: labState.u, roll: labState.roll, tilt: labState.tilt, yaw: labState.yaw, pitch: labState.pitch, tool: labState.tool } })), cancel: () => { opt4Tween++; } };
+
+      // 老師講解：從頭連播所有場景（可暫停／重播／上下一步／點場景跳轉）
+      (function teacherMode() {
+        const HOLD = 4200, MOVE = 1300;
+        const flat = []; OPT4_ORDER.forEach(sub => OPT4_SCENES[sub].steps.forEach((st, i) => flat.push({ sub, step: i + 1, st })));
+        let pos = 0, playing = false, timer = 0, startAt = 0, raf = 0;
+        const body = document.body, msg = document.getElementById('tb-msg'), fill = document.getElementById('tb-fill'), playBtn = document.getElementById('tb-play');
+        const holdOf = () => flat[pos].st.hold || HOLD;
+        function show() {
+          const it = flat[pos], n = OPT4_SCENES[it.sub].steps.length;
+          msg.textContent = tr(it.st.zh, it.st.en) + '（' + it.step + '／' + n + '）';
+          document.querySelectorAll('#teachBar .tb-scenes button').forEach(b => b.classList.toggle('on', b.dataset.sub === it.sub));
+        }
+        function goPos(i, anim) { pos = Math.max(0, Math.min(flat.length - 1, i)); opt4Set(flat[pos].sub, flat[pos].step, anim ? MOVE : 0); show(); startAt = performance.now(); }
+        function schedule() {
+          clearTimeout(timer);
+          if (!playing) return;
+          timer = setTimeout(() => { if (pos >= flat.length - 1) { playing = false; playBtn.textContent = '▶'; return; } goPos(pos + 1, true); schedule(); }, holdOf());
+        }
+        function loop() {
+          raf = requestAnimationFrame(loop);
+          const f = playing ? Math.min(1, (performance.now() - startAt) / holdOf()) : 0;
+          fill.style.width = (((pos + (playing ? f : 0)) / flat.length) * 100) + '%';
+        }
+        function enter() { body.classList.add('mode-teacher'); goPos(0, false); playing = true; playBtn.textContent = '⏸'; schedule(); if (!raf) loop(); }
+        function leave() { body.classList.remove('mode-teacher'); playing = false; clearTimeout(timer); opt4Tween++; }
+        document.getElementById('mode-teacher').addEventListener('click', () => { document.getElementById('mode-student').classList.remove('active'); document.getElementById('mode-teacher').classList.add('active'); enter(); });
+        document.getElementById('mode-student').addEventListener('click', () => { document.getElementById('mode-teacher').classList.remove('active'); document.getElementById('mode-student').classList.add('active'); leave(); });
+        playBtn.addEventListener('click', () => { if (!playing && pos >= flat.length - 1) goPos(0, false); playing = !playing; playBtn.textContent = playing ? '⏸' : '▶'; startAt = performance.now(); schedule(); });
+        document.getElementById('tb-restart').addEventListener('click', () => { goPos(0, true); playing = true; playBtn.textContent = '⏸'; schedule(); });
+        document.getElementById('tb-prev').addEventListener('click', () => { goPos(pos - 1, true); schedule(); });
+        document.getElementById('tb-next').addEventListener('click', () => { goPos(pos + 1, true); schedule(); });
+        document.querySelectorAll('#teachBar .tb-scenes button').forEach(b => b.addEventListener('click', () => { goPos(flat.findIndex(x => x.sub === b.dataset.sub), true); schedule(); }));
+        // 老師自己動手（拖畫面、動滑桿、點預設鈕）時先暫停自動播放，避免搶著動
+        const pauseAuto = () => { if (body.classList.contains('mode-teacher') && playing) { playing = false; playBtn.textContent = '▶'; clearTimeout(timer); opt4Tween++; } };
+        ['visualSvg', 'lab3dCanvas', 'controlsBox', 'presetsBox'].forEach(id => { const e = document.getElementById(id); if (e) e.addEventListener('pointerdown', pauseAuto); });
+        document.querySelectorAll('.mode-switch > button').forEach(b => b.addEventListener('click', pauseAuto));
+        window.OPT4.teacherShow = show;
+      })();
+
       setupLab3D();
       initUI();
       setLang('zh');
     })();
   </script>
+<script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
+<script defer src="assets/quiz/mcq_tabs_1028_v1.js?v=20261028-q1"></script>
+<script defer src="assets/quiz/quiz_optics_4_1028_v1.js?v=20261028-q1"></script>
+<script defer src="optics_4_voice_v1.js?v=20261121-auto"></script>
+<script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
+<script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
+<script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
+<script defer src="assets/visit_counter_1206_v1.js?v=20261207-b"></script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
@@ -725,11 +725,23 @@
       .home-fab { top: 8px; left: 8px; width: 42px; height: 42px; }
       .home-fab svg { width: 20px; height: 20px; }
     }
-  </style>
+  
+/* 手機整頁直線防護（iOS）：觸控裝置（手機、平板）拿掉整頁點點背景，並關掉 fixed 浮動鈕的毛玻璃；桌面不受影響。 */
+@media (hover: none) and (pointer: coarse) {
+  html, body { background-image: none !important; }
+  .home-fab, .back-fab, a.home-fab, a.back-fab, .floating-lang-container, .language-switcher,
+  #pt-fab, #pt-bar, #pt-menu { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+}
+</style>
 <link rel="stylesheet" href="assets/home_nav_1011_v1.css">
+<link rel="stylesheet" href="assets/back_nav_1025_v1.css">
+<link rel="stylesheet" href="assets/biology/lesson_quiz_static_1026_v1.css?v=20261028-q1">
+<link rel="stylesheet" href="assets/lesson_ui_organics_1207_v1.css?v=20261207-c">
+<link rel="stylesheet" href="assets/conc_ui_1207_v1.css?v=20261208-f">
 </head>
 <body>
 <a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
+<a href="index.html#chemistry" class="back-fab" aria-label="回單元總覽" title="回單元總覽 Back to overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></a>
 
 
     <div id="introScreen" class="intro-screen" aria-hidden="true"></div>
@@ -746,31 +758,49 @@
     <div class="wrap">
         <header>
             <h1 data-zh="溶解度與飽和濃度" data-en="Solubility & Saturation Concentration">溶解度與飽和濃度</h1>
-            <p data-zh="國中化學核心單元：最大溶解極限與降溫結晶計算" data-en="Core Unit: Max Solubility & Cooling Crystallization">國中化學核心單元：最大溶解極限與降溫結晶計算</p>
+            <p data-zh="從 15g 與 36g 的糖到汽水冒泡：溶解度、飽和濃度和結晶怎麼算" data-en="From 15 g and 36 g of sugar to fizzy soda: solubility, saturation and crystallization">從 15g 與 36g 的糖到汽水冒泡：溶解度、飽和濃度和結晶怎麼算</p>
         </header>
 
         <!-- 導覽分頁 -->
         <nav class="nav-tabs">
-            <button class="tab-btn active" onclick="switchTab('tab1', this)" data-zh="溶解度 vs 溶解量" data-en="Solubility vs Dissolved Amt">溶解度 vs 溶解量</button>
-            <button class="tab-btn" onclick="switchTab('tab2', this)" data-zh="溶解度 vs 飽和濃度" data-en="Solubility vs Saturation %">溶解度 vs 飽和濃度</button>
-            <button class="tab-btn" onclick="switchTab('tab3', this)" data-zh="溫度與溶解度曲線" data-en="Temp & Solubility Curves">溫度與溶解度曲線</button>
-            <button class="tab-btn" onclick="switchTab('tab4', this)" data-zh="結晶析出計算" data-en="Crystallization Calc">結晶析出計算</button>
-            <button class="tab-btn" onclick="switchTab('tab5', this)" data-zh="氣體與壓力" data-en="Gases & Pressure">氣體與壓力</button>
+            <button class="tab-btn active" onclick="switchTab('tab1', this)">
+                <span class="tab-hook" data-zh="15g 和 36g 糖，<wbr>差在哪？" data-en="15 g vs. 36 g of sugar: what differs?">15g 和 36g 糖，<wbr>差在哪？</span>
+                <span class="tab-sub" data-zh="溶解度 vs 溶解量" data-en="Solubility vs Dissolved Amt">溶解度 vs 溶解量</span>
+            </button>
+            <button class="tab-btn" onclick="switchTab('tab2', this)">
+                <span class="tab-hook" data-zh="36g 糖，<wbr>為什麼不是<wbr>36%？" data-en="Why isn&#x27;t 36 g in 100 g water 36%?">36g 糖，<wbr>為什麼不是<wbr>36%？</span>
+                <span class="tab-sub" data-zh="溶解度 vs 飽和濃度" data-en="Solubility vs Saturation %">溶解度 vs 飽和濃度</span>
+            </button>
+            <button class="tab-btn" onclick="switchTab('tab3', this)">
+                <span class="tab-hook" data-zh="水越熱，<wbr>什麼都溶得更多？" data-en="Does hotter water dissolve more of everything?">水越熱，<wbr>什麼都溶得更多？</span>
+                <span class="tab-sub" data-zh="溫度與溶解度曲線" data-en="Temp &amp; Solubility Curves">溫度與溶解度曲線</span>
+            </button>
+            <button class="tab-btn" onclick="switchTab('tab4', this)">
+                <span class="tab-hook" data-zh="冷卻後，<wbr>杯底為何冒晶體？" data-en="Why do crystals appear on cooling?">冷卻後，<wbr>杯底為何冒晶體？</span>
+                <span class="tab-sub" data-zh="結晶析出計算" data-en="Crystallization Calc">結晶析出計算</span>
+            </button>
+            <button class="tab-btn" onclick="switchTab('tab5', this)">
+                <span class="tab-hook" data-zh="汽水一開瓶，<wbr>氣泡哪來的？" data-en="Where do soda bubbles come from?">汽水一開瓶，<wbr>氣泡哪來的？</span>
+                <span class="tab-sub" data-zh="氣體與壓力" data-en="Gases &amp; Pressure">氣體與壓力</span>
+            </button>
         </nav>
 
         <!-- ================= 第一分頁：溶解度 vs 溶解量 ================= -->
         <section id="tab1" class="tab-content active">
-            <h2 data-zh="💥 學生最大盲區：【溶解度】絕對不是【溶解量】！" data-en="💥 Biggest Blind Spot: [Solubility] is NOT [Dissolved Amount]!">💥 學生最大盲區：【溶解度】絕對不是【溶解量】！</h2>
-            <div class="hook-box xiaozhen-hook">
+                        <div class="hook-box">
                 <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
-                <div><div class="hook-title" data-zh="曉臻老師說：" data-en="Ms. Xiaozhen asks:">曉臻老師說：</div><div class="hook-text" data-zh="同樣放進 100g 水裡，15g 糖和 36g 糖最後都看不見；為什麼一個只是溶解量，另一個卻代表溶解度的上限？" data-en="In the same 100g of water, both 15g and 36g of sugar disappear from view. Why is one merely a dissolved amount while the other marks the solubility limit?">同樣放進 100g 水裡，15g 糖和 36g 糖最後都看不見；為什麼一個只是溶解量，另一個卻代表溶解度的上限？</div></div>
+                <div class="hook-content">
+                    <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+                    <div class="hook-text"><span data-zh="同樣放進 100g 水裡，15g 糖和 36g 糖，最後看起來都消失了。" data-en="Put 15 g or 36 g of sugar into 100 g of water and both seem to vanish.">同樣放進 100g 水裡，15g 糖和 36g 糖，最後看起來都消失了。</span><b data-zh="為什麼一個只是溶解量，另一個卻是溶解度的上限？" data-en="Why is one just a dissolved amount while the other marks the solubility limit?">為什麼一個只是溶解量，另一個卻是溶解度的上限？</b></div>
+                </div>
             </div>
+            <h2 data-zh="💥 學生最大盲區：【溶解度】絕對不是【溶解量】！" data-en="💥 Biggest Blind Spot: [Solubility] is NOT [Dissolved Amount]!">💥 學生最大盲區：【溶解度】絕對不是【溶解量】！</h2>
             <div class="concept-box">
                 <span data-zh="💡 <strong class='hl-yellow'>極限比例 vs. 實際公克數（一秒辨析！）：</strong><br>👉 <strong class='hl-green'>溶解度 (Solubility)：</strong> 是這杯水的<strong class='hl-yellow'>「極限比例（上限）」</strong>！通常以 <code>g / 100g 水</code> 表示。代表在定溫下，每 100g 的水最多能吃下多少克的溶質。<br>👉 <strong class='hl-pink'>溶解量 (Dissolved Amount)：</strong> 是這杯水肚子裡<strong class='hl-pink'>「實際溶解了多少公克 (g)」</strong>！<br>🚨 <strong class='hl-orange'>核心鐵則：</strong> <span class='hl-yellow'>水量不同，能消化的「溶解量」就不同！</span>如果只有 50g 的水，飽和時的「溶解量」會減半；但這杯水的「溶解度」依然不變！" data-en="💡 <strong class='hl-yellow'>Limit Ratio vs. Actual Grams:</strong><br>👉 <strong class='hl-green'>Solubility:</strong> It's the <strong class='hl-yellow'>'limit ratio (maximum)'</strong> of this water! Usually expressed as <code>g / 100g water</code>. It represents the max grams of solute 100g of water can take.<br>👉 <strong class='hl-pink'>Dissolved Amount:</strong> It's the <strong class='hl-pink'>'actual grams (g) dissolved'</strong> inside this water's belly!<br>🚨 <strong class='hl-orange'>Core Rule:</strong> <span class='hl-yellow'>Different water amounts can digest different 'dissolved amounts'!</span> If there's only 50g of water, the 'dissolved amount' at saturation halves; but 'solubility' remains unchanged!">💡 <strong class="hl-yellow">極限比例 vs. 實際公克數（一秒辨析！）：</strong><br>👉 <strong class="hl-green">溶解度 (Solubility)：</strong> 是這杯水的<strong class="hl-yellow">「極限比例（上限）」</strong>！通常以 <code>g / 100g 水</code> 表示。代表在定溫下，每 100g 的水最多能吃下多少克的溶質。<br>👉 <strong class="hl-pink">溶解量 (Dissolved Amount)：</strong> 是這杯水肚子裡<strong class="hl-pink">「實際溶解了多少公克 (g)」</strong>！<br>🚨 <strong class="hl-orange">核心鐵則：</strong> <span class="hl-yellow">水量不同，能消化的「溶解量」就不同！</span>如果只有 50g 的水，飽和時的「溶解量」會減半；但這杯水的「溶解度」依然不變！</span>
             </div>
 
             <div class="interactive-area">
-                <h3 style="margin-top:0;" data-zh="☕ 互動黑板實驗：定溫 20°C 下，100g 水的糖溶解度為 36g / 100g 水" data-en="☕ Interactive Exp: At 20°C, Sugar solubility in 100g water is 36g / 100g water">☕ 互動黑板實驗：定溫 20°C 下，100g 水的糖溶解度為 36g / 100g 水</h3>
+                <h3 style="margin-top:0;" data-zh="☕ 互動黑板實驗：定溫 20°C 下，假設 100g 水的糖溶解度為 36g / 100g 水" data-en="☕ Interactive Exp: At 20°C, assume sugar solubility in 100g water is 36g / 100g water">☕ 互動黑板實驗：定溫 20°C 下，假設 100g 水的糖溶解度為 36g / 100g 水</h3>
                 <p data-zh="請點擊下方加入不同重量的糖，觀察「極限比例」與「實際公克數」的清晰差異：" data-en="Click below to add different weights of sugar, observing the clear difference between 'limit ratio' and 'actual grams':">請點擊下方加入不同重量的糖，觀察「極限比例」與「實際公克數」的清晰差異：</p>
                 <div style="margin: 15px 0;">
                     <button class="btn btn-blue" id="btn-sol-15" onclick="testSolubility(15, this)" data-zh="加入 15g 糖 (未飽和)" data-en="Add 15g Sugar (Unsaturated)">加入 15g 糖 (未飽和)</button>
@@ -796,7 +826,7 @@
                             <span class="sol-v" id="solRemainValue">0g</span>
                         </div>
                     </div>
-                    <div class="sol-model-note" data-zh="※ 紅點代表已溶解、持續無規則熱運動的溶質粒子；點數只用來比較濃度，不代表實際粒子數或比例。" data-en="※ Red dots represent dissolved solute particles in continuous random thermal motion. Dot counts compare concentration only; they are not the actual particle count or scale.">※ 紅點代表已溶解、持續無規則熱運動的溶質粒子；點數只用來比較濃度，不代表實際粒子數或比例。</div>
+                    <div class="sol-model-note" data-zh="※ 紅點代表已溶解、持續無規則熱運動的溶質粒子；點數只用來比較濃度，不代表實際粒子數或比例。另外，真實蔗糖的溶解度遠大於 36g，這裡為方便計算而假設。" data-en="※ Red dots represent dissolved solute particles in continuous random thermal motion. Dot counts compare concentration only; they are not the actual particle count or scale. Also, real sucrose dissolves far more than 36 g per 100 g water; 36 g is assumed here for easy calculation.">※ 紅點代表已溶解、持續無規則熱運動的溶質粒子；點數只用來比較濃度，不代表實際粒子數或比例。另外，真實蔗糖的溶解度遠大於 36g，這裡為方便計算而假設。</div>
                 </div>
                 <div id="solText1" class="result-box" style="border-color: var(--chalk-white);">
                     <!-- JS 動態寫入 -->
@@ -819,11 +849,14 @@
 
         <!-- ================= 第二分頁：溶解度 vs 飽和濃度 ================= -->
         <section id="tab2" class="tab-content">
-            <h2 data-zh="⚖️ 為什麼總被搞混？【溶解度】vs. 【飽和濃度】名詞大辨析！" data-en="⚖️ Why the confusion? [Solubility] vs [Saturation %] Analysis!">⚖️ 為什麼總被搞混？【溶解度】vs. 【飽和濃度】名詞大辨析！</h2>
-            <div class="hook-box xiaozhen-hook">
+                        <div class="hook-box">
                 <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
-                <div><div class="hook-title" data-zh="曉臻老師說：" data-en="Ms. Xiaozhen asks:">曉臻老師說：</div><div class="hook-text" data-zh="36g 糖能溶進 100g 水，為什麼飽和重量百分濃度不是 36%？關鍵藏在分母到底是『水』還是『整杯溶液』。" data-en="If 36g of sugar dissolves in 100g of water, why isn't the saturated mass percentage 36%? The key is whether the denominator is the water or the entire solution.">36g 糖能溶進 100g 水，為什麼飽和重量百分濃度不是 36%？關鍵藏在分母到底是「水」還是「整杯溶液」。</div></div>
+                <div class="hook-content">
+                    <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+                    <div class="hook-text"><span data-zh="36g 糖能溶進 100g 水，很多人就以為飽和濃度是 36%。" data-en="Since 36 g of sugar dissolves in 100 g of water, many people think the saturated concentration is 36%.">36g 糖能溶進 100g 水，很多人就以為飽和濃度是 36%。</span><b data-zh="分母到底該寫「水」還是「整杯溶液」？" data-en="Should the denominator be the water or the whole solution?">分母到底該寫「水」還是「整杯溶液」？</b></div>
+                </div>
             </div>
+            <h2 data-zh="⚖️ 為什麼總被搞混？【溶解度】vs. 【飽和濃度】名詞大辨析！" data-en="⚖️ Why the confusion? [Solubility] vs [Saturation %] Analysis!">⚖️ 為什麼總被搞混？【溶解度】vs. 【飽和濃度】名詞大辨析！</h2>
             <div class="concept-box">
                 <span data-zh="💡 <strong class='hl-yellow'>為什麼學生會把它們混為一談？</strong><br>因為當我們要算「飽和濃度」時，分子一定會帶入「最大極限的溶解度數值」！<br>🚨 <strong class='hl-pink'>但是兩者的定義和分母根本不一樣：</strong><br>👉 <strong class='hl-green'>溶解度：</strong> 分母<strong class='hl-yellow'>「永遠只是水 (純溶劑 100g)」</strong>！表示為 <code>36g / 100g 水</code>。<br>👉 <strong class='hl-pink'>飽和濃度：</strong> 分母<strong class='hl-pink'>「必須是：水 ＋ 溶質 (整杯溶液總重)」</strong>！表示為百分比 <code>wt%</code>！" data-en="💡 <strong class='hl-yellow'>Why do students confuse them?</strong><br>Because when calculating 'Saturation Concentration', we must use the 'max limit solubility value' in the numerator!<br>🚨 <strong class='hl-pink'>BUT their definitions and denominators are completely different:</strong><br>👉 <strong class='hl-green'>Solubility:</strong> Denominator is <strong class='hl-yellow'>'ALWAYS just water (pure solvent 100g)'</strong>! Expressed as <code>36g / 100g water</code>.<br>👉 <strong class='hl-pink'>Saturation %:</strong> Denominator <strong class='hl-pink'>'MUST BE: Water + Solute (Total Solution Mass)'</strong>! Expressed as a percentage <code>wt%</code>!">💡 <strong class="hl-yellow">為什麼學生會把它們混為一談？</strong><br>因為當我們要算「飽和濃度」時，分子一定會帶入「最大極限的溶解度數值」！<br>🚨 <strong class="hl-pink">但是兩者的定義和分母根本不一樣：</strong><br>👉 <strong class="hl-green">溶解度：</strong> 分母<strong class="hl-yellow">「永遠只是水 (純溶劑 100g)」</strong>！表示為 <code>36g / 100g 水</code>。<br>👉 <strong class="hl-pink">飽和濃度：</strong> 分母<strong class="hl-pink">「必須是：水 ＋ 溶質 (整杯溶液總重)」</strong>！表示為百分比 <code>wt%</code>！</span>
             </div>
@@ -866,40 +899,18 @@
             </div>
 
             <!-- 🌟 練習區塊：問題 / 提示 / 解答 三部曲 -->
-            <div class="practice-box">
-                <div class="practice-tabs">
-                    <button class="practice-btn active" onclick="switchPractice(this, 'question')" data-zh="❓ 問題" data-en="❓ Question">❓ 問題</button>
-                    <button class="practice-btn" onclick="switchPractice(this, 'hint')" data-zh="💡 提示" data-en="💡 Hint">💡 提示</button>
-                    <button class="practice-btn" onclick="switchPractice(this, 'answer')" data-zh="✅ 解答" data-en="✅ Answer">✅ 解答</button>
-                </div>
-                <div class="practice-step active" data-content="question">
-                    <h3 data-zh="問題" data-en="Question">問題</h3>
-                    <p data-zh="在 20°C 時，將 36g 糖溶於 100g 水中剛好達到飽和。請問這杯糖水的「溶解度」和「重量百分濃度」分別是多少？如果水量減半成 50g，溶解度會改變嗎？" data-en="At 20°C, 36g of sugar saturates 100g of water. What is the 'Solubility' and 'Mass Percentage' of this sugar water? If water is halved to 50g, does solubility change?">
-                        在 20°C 時，將 36g 糖溶於 100g 水中剛好達到飽和。請問這杯糖水的「溶解度」和「重量百分濃度」分別是多少？如果水量減半成 50g，溶解度會改變嗎？
-                    </p>
-                </div>
-                <div class="practice-step" data-content="hint">
-                    <h3 data-zh="提示" data-en="Hint">提示</h3>
-                    <p data-zh="1. 溶解度分母是「純水」，濃度分母是「全體溶液」。 <br>2. 溶解度是一種「極限比例標示」，就像最高速限一樣，不會因為車子（水量）變少而改變。" data-en="1. Solubility denominator is 'pure water', concentration denominator is 'total solution'. <br>2. Solubility is a 'limit ratio', like a speed limit, it doesn't change with less water.">
-                        1. 溶解度分母是「純水」，濃度分母是「全體溶液」。 <br>2. 溶解度是一種「極限比例標示」，就像最高速限一樣，不會因為車子（水量）變少而改變。
-                    </p>
-                </div>
-                <div class="practice-step" data-content="answer">
-                    <h3 data-zh="解答" data-en="Answer">解答</h3>
-                    <p data-zh="1. <strong class='hl-green'>溶解度：</strong>36g / 100g 水。<br>2. <strong class='hl-pink'>濃度：</strong>36 ÷ (36+100) × 100% ＝ 26.5%（不是36%！）。<br>3. <strong class='hl-blue'>水量減半：</strong>最多溶解 18g 糖，但溶解度「不變」（仍維持 36g / 100g 水）！" data-en="1. <strong class='hl-green'>Solubility:</strong> 36g / 100g water.<br>2. <strong class='hl-pink'>Concentration:</strong> 36 ÷ (36+100) × 100% = 26.5% (NOT 36%!).<br>3. <strong class='hl-blue'>Halved water:</strong> Dissolves max 18g sugar, but solubility 'unchanged' (remains 36g / 100g water)!">
-                        1. <strong class="hl-green">溶解度：</strong>36g / 100g 水。<br>2. <strong class="hl-pink">濃度：</strong>36 ÷ (36+100) × 100% ＝ 26.5%（不是36%！）。<br>3. <strong class="hl-blue">水量減半：</strong>最多溶解 18g 糖，但溶解度「不變」（仍維持 36g / 100g 水）！
-                    </p>
-                </div>
-            </div>
         </section>
 
         <!-- ================= 第三分頁：溫度與溶解度曲線 ================= -->
         <section id="tab3" class="tab-content">
-            <h2 data-zh="📈 溫度對溶解度的影響：固體曲線 vs. 氣體曲線" data-en="📈 Temp Effect on Solubility: Solid vs Gas Curves">📈 溫度對溶解度的影響：固體曲線 vs. 氣體曲線</h2>
-            <div class="hook-box xiaozhen-hook">
+                        <div class="hook-box">
                 <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
-                <div><div class="hook-title" data-zh="曉臻老師說：" data-en="Ms. Xiaozhen asks:">曉臻老師說：</div><div class="hook-text" data-zh="熱水通常比較能溶解固體，但汽水變熱了反而更容易沒氣；所以溫度升高，所有物質的溶解度都會增加嗎？" data-en="Hot water usually dissolves more solids, yet warm soda loses its fizz more easily. Does higher temperature increase the solubility of every substance?">熱水通常比較能溶解固體，但汽水變熱了反而更容易沒氣；所以溫度升高，所有物質的溶解度都會增加嗎？</div></div>
+                <div class="hook-content">
+                    <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+                    <div class="hook-text"><span data-zh="糖和硝酸鉀通常是水越熱溶得越多。" data-en="Sugar and potassium nitrate usually dissolve more in hotter water.">糖和硝酸鉀通常是水越熱溶得越多。</span><span data-zh="但汽水放熱了，反而更容易沒氣。" data-en="Yet a warm soda goes flat more easily.">但汽水放熱了，反而更容易沒氣。</span><b data-zh="溫度升高，是不是所有物質的溶解度都會增加？" data-en="Does a higher temperature raise the solubility of every substance?">溫度升高，是不是所有物質的溶解度都會增加？</b></div>
+                </div>
             </div>
+            <h2 data-zh="📈 溫度對溶解度的影響：固體曲線 vs. 氣體曲線" data-en="📈 Temp Effect on Solubility: Solid vs Gas Curves">📈 溫度對溶解度的影響：固體曲線 vs. 氣體曲線</h2>
             <div class="concept-box">
                 <span data-zh="💡 <strong class='hl-yellow'>溫度改變時，水胃口的大小也會跟著變！</strong><br>👉 <strong class='hl-green'>大部分固體 (如硝酸鉀)：</strong> 溫度愈高，水分子運動愈劇烈，<span class='hl-yellow'>溶解度大幅上升！</span><br>👉 <strong class='hl-blue'>少數固體 (如食鹽)：</strong> 溫度變化對溶解度的影響<span class='hl-green'>極小（曲線幾乎是水平線）</span>。<br>👉 <strong class='hl-pink'>極少數固體與「所有氣體」 (如氫氧化鈣、CO₂)：</strong> 溫度愈高，反而<span class='hl-pink'>溶解度下降（熱水藏不住氣體！）</span>。" data-en="💡 <strong class='hl-yellow'>As temperature changes, water's 'appetite' changes too!</strong><br>👉 <strong class='hl-green'>Most Solids (e.g., KNO3):</strong> Higher temp = more vigorous water molecules = <span class='hl-yellow'>Solubility drastically increases!</span><br>👉 <strong class='hl-blue'>Few Solids (e.g., NaCl):</strong> Temp changes have <span class='hl-green'>minimal effect (curve is almost horizontal)</span>.<br>👉 <strong class='hl-pink'>Very few solids & 'All Gases' (e.g., Ca(OH)2, CO2):</strong> Higher temp = <span class='hl-pink'>Solubility decreases (Hot water can't hold gas!)</span>.">💡 <strong class="hl-yellow">溫度改變時，水胃口的大小也會跟著變！</strong><br>👉 <strong class="hl-green">大部分固體 (如硝酸鉀)：</strong> 溫度愈高，水分子運動愈劇烈，<span class="hl-yellow">溶解度大幅上升！</span><br>👉 <strong class="hl-blue">少數固體 (如食鹽)：</strong> 溫度變化對溶解度的影響<span class="hl-green">極小（曲線幾乎是水平線）</span>。<br>👉 <strong class="hl-pink">極少數固體與「所有氣體」 (如氫氧化鈣、CO₂)：</strong> 溫度愈高，反而<span class="hl-pink">溶解度下降（熱水藏不住氣體！）</span>。</span>
             </div>
@@ -925,11 +936,14 @@
 
         <!-- ================= 第四分頁：降溫結晶析出計算 ================= -->
         <section id="tab4" class="tab-content">
-            <h2 data-zh="❄️ 段考魔王題破解：熱水降溫，【結晶析出】計算機！" data-en="❄️ Exam Boss Crack: Hot Water Cooling, [Crystallization] Calc!">❄️ 段考魔王題破解：熱水降溫，【結晶析出】計算機！</h2>
-            <div class="hook-box xiaozhen-hook">
+                        <div class="hook-box">
                 <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
-                <div><div class="hook-title" data-zh="曉臻老師說：" data-en="Ms. Xiaozhen asks:">曉臻老師說：</div><div class="hook-text" data-zh="熱的時候明明全部溶解，冷卻後杯底卻冒出晶體；這些晶體從哪裡來，又該用哪兩個溶解度相減？" data-en="Everything dissolved while hot, but crystals appear at the bottom after cooling. Where did they come from, and which two solubilities should be subtracted?">熱的時候明明全部溶解，冷卻後杯底卻冒出晶體；這些晶體從哪裡來，又該用哪兩個溶解度相減？</div></div>
+                <div class="hook-content">
+                    <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+                    <div class="hook-text"><span data-zh="熱水裡的硝酸鉀全部溶解了，放涼以後杯底卻冒出晶體。" data-en="Potassium nitrate fully dissolves in hot water, but crystals appear at the bottom as it cools.">熱水裡的硝酸鉀全部溶解了，放涼以後杯底卻冒出晶體。</span><b data-zh="這些晶體從哪裡來？該用哪兩個溶解度相減？" data-en="Where do the crystals come from, and which two solubilities do we subtract?">這些晶體從哪裡來？該用哪兩個溶解度相減？</b></div>
+                </div>
             </div>
+            <h2 data-zh="❄️ 段考魔王題破解：熱水降溫，【結晶析出】計算機！" data-en="❄️ Exam Boss Crack: Hot Water Cooling, [Crystallization] Calc!">❄️ 段考魔王題破解：熱水降溫，【結晶析出】計算機！</h2>
             <div class="concept-box">
                 <span data-zh="💡 <strong class='hl-yellow'>為什麼熱水變冷時，會有晶體「吐出來（析出）」？</strong><br>因為像硝酸鉀這種物質，在高溫時胃口超大（能溶很多），一旦降溫變冷，水的胃口瞬間變小！原本融化在肚子裡的溶質<span class='hl-pink'>「超過了低溫時的極限」</span>，多出來的部分只好重新變成固體晶體沉澱在杯底！" data-en="💡 <strong class='hl-yellow'>Why do crystals 'spit out (precipitate)' when hot water cools?</strong><br>Substances like KNO3 have huge 'appetites' (solubility) at high temps. Upon cooling, water's appetite shrinks instantly! The dissolved solute <span class='hl-pink'>'exceeds the low-temp limit'</span>, so the excess must turn back into solid crystals at the bottom!">💡 <strong class="hl-yellow">為什麼熱水變冷時，會有晶體「吐出來（析出）」？</strong><br>因為像硝酸鉀這種物質，在高溫時胃口超大（能溶很多），一旦降溫變冷，水的胃口瞬間變小！原本融化在肚子裡的溶質<span class="hl-pink">「超過了低溫時的極限」</span>，多出來的部分只好重新變成固體晶體沉澱在杯底！</span>
             </div>
@@ -995,11 +1009,14 @@
 
         <!-- ================= 第五分頁：氣體溶解度與壓力 ================= -->
         <section id="tab5" class="tab-content">
-            <h2 data-zh="🍾 氣體的溶解度：為什麼汽水打開會狂冒泡？" data-en="🍾 Gas Solubility: Why does soda fizz crazily when opened?">🍾 氣體的溶解度：為什麼汽水打開會狂冒泡？</h2>
-            <div class="hook-box xiaozhen-hook">
+                        <div class="hook-box">
                 <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
-                <div><div class="hook-title" data-zh="曉臻老師說：" data-en="Ms. Xiaozhen asks:">曉臻老師說：</div><div class="hook-text" data-zh="汽水還沒開瓶時幾乎看不到氣泡，『啵』一聲後卻大量冒出；二氧化碳原本躲在哪裡，壓力又改變了什麼？" data-en="A sealed soda shows almost no bubbles, but after the pop, bubbles rush out. Where was the carbon dioxide hiding, and what did the pressure change?">汽水還沒開瓶時幾乎看不到氣泡，「啵」一聲後卻大量冒出；二氧化碳原本躲在哪裡，壓力又改變了什麼？</div></div>
+                <div class="hook-content">
+                    <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+                    <div class="hook-text"><span data-zh="沒開瓶的汽水幾乎看不到氣泡，「啵」一聲打開後，氣泡卻大量湧出。" data-en="A sealed soda shows almost no bubbles, but after the &quot;pop&quot; bubbles rush out.">沒開瓶的汽水幾乎看不到氣泡，「啵」一聲打開後，氣泡卻大量湧出。</span><b data-zh="二氧化碳原本藏在哪裡，壓力改變了什麼？" data-en="Where was the carbon dioxide hiding, and what did the pressure change?">二氧化碳原本藏在哪裡，壓力改變了什麼？</b></div>
+                </div>
             </div>
+            <h2 data-zh="🍾 氣體的溶解度：為什麼汽水打開會狂冒泡？" data-en="🍾 Gas Solubility: Why does soda fizz crazily when opened?">🍾 氣體的溶解度：為什麼汽水打開會狂冒泡？</h2>
             <div class="concept-box">
                 <span data-zh="💡 <strong class='hl-yellow'>氣體的胃口跟固體完全相反！雙重影響鐵則：</strong><br>1️⃣ <strong class='hl-pink'>溫度愈高，溶解度愈「低」：</strong> 熱水煮沸時，水裡的溶氧跟氣體都會被趕出來冒氣泡！<br>2️⃣ <strong class='hl-green'>壓力愈大，溶解度愈「高」：</strong> 氣體就像彈簧，壓力越大越能把它們硬壓進水分子裡！" data-en="💡 <strong class='hl-yellow'>Gas 'appetite' is the exact opposite of solids! Dual-effect rule:</strong><br>1️⃣ <strong class='hl-pink'>Higher temp = 'Lower' solubility:</strong> When water boils, dissolved oxygen and gases are driven out as bubbles!<br>2️⃣ <strong class='hl-green'>Higher pressure = 'Higher' solubility:</strong> Gases are like springs; higher pressure forces more of them into water molecules!">💡 <strong class="hl-yellow">氣體的胃口跟固體完全相反！雙重影響鐵則：</strong><br>1️⃣ <strong class="hl-pink">溫度愈高，溶解度愈「低」：</strong> 熱水煮沸時，水裡的溶氧跟氣體都會被趕出來冒氣泡！<br>2️⃣ <strong class="hl-green">壓力愈大，溶解度愈「高」：</strong> 氣體就像彈簧，壓力越大越能把它們硬壓進水分子裡！</span>
             </div>
@@ -1018,32 +1035,6 @@
             </div>
 
             <!-- 🌟 練習區塊：問題 / 提示 / 解答 三部曲 -->
-            <div class="practice-box">
-                <div class="practice-tabs">
-                    <button class="practice-btn active" onclick="switchPractice(this, 'question')" data-zh="❓ 問題" data-en="❓ Question">❓ 問題</button>
-                    <button class="practice-btn" onclick="switchPractice(this, 'hint')" data-zh="💡 提示" data-en="💡 Hint">💡 提示</button>
-                    <button class="practice-btn" onclick="switchPractice(this, 'answer')" data-zh="✅ 解答" data-en="✅ Answer">✅ 解答</button>
-                </div>
-                <div class="practice-step active" data-content="question">
-                    <h3 data-zh="問題" data-en="Question">問題</h3>
-                    <p data-zh="如果工廠想要製造出氣泡感超強、溶有最多二氧化碳的超級汽水，應該在什麼環境（溫度與壓力）下灌裝？" data-en="If a factory wants to produce super-fizzy soda with the maximum dissolved CO2, under what environment (temp & pressure) should it be bottled?">
-                        如果工廠想要製造出氣泡感超強、溶有最多二氧化碳的超級汽水，應該在什麼環境（溫度與壓力）下灌裝？
-                    </p>
-                </div>
-                <div class="practice-step" data-content="hint">
-                    <h3 data-zh="提示" data-en="Hint">提示</h3>
-                    <p data-zh="氣體分子像彈簧，且很怕熱。想想看怎麼把它們「壓」進水裡，又讓它們「不想跑出來」？" data-en="Gas molecules are like springs and hate heat. How do you 'press' them into water and make them 'stay'?">
-                        氣體分子像彈簧，且很怕熱。想想看怎麼把它們「壓」進水裡，又讓它們「不想跑出來」？
-                    </p>
-                </div>
-                <div class="practice-step" data-content="answer">
-                    <h3 data-zh="解答" data-en="Answer">解答</h3>
-                    <p data-zh="<strong class='hl-yellow'>低溫 ＋ 高壓</strong> 環境！<br>低溫讓氣體安分不想跑，高壓把它們強力壓緊水裡，這就是汽水灌裝的黃金守則！" data-en="<strong class='hl-yellow'>Low Temp + High Pressure</strong>!<br>Low temp keeps gas calm, high pressure forces them tightly into water. This is the golden rule for soda bottling!">
-                        <strong class="hl-yellow">低溫 ＋ 高壓</strong> 環境！<br>低溫讓氣體安分不想跑，高壓把它們強力壓緊水裡，這就是汽水灌裝的黃金守則！
-                    </p>
-                </div>
-            </div>
-
         </section>
     </div>
 
@@ -1242,16 +1233,6 @@
             if(tabId === 'tab1') testSolubility(currentSolSugarAmount);
             if(tabId === 'tab3') updateTempCurve();
             if(tabId === 'tab4') updateCrystalCalc();
-        }
-
-        // --- 🌟 三部曲 Practice Box 核心切換邏輯 (使用最穩定的行內綁定) ---
-        function switchPractice(btn, step) {
-            const box = btn.closest('.practice-box');
-            if (!box) return;
-            box.querySelectorAll('.practice-btn').forEach(b => b.classList.remove('active'));
-            box.querySelectorAll('.practice-step').forEach(s => s.classList.remove('active'));
-            btn.classList.add('active');
-            box.querySelector(`[data-content="${step}"]`).classList.add('active');
         }
 
         // --- 2. 第一分頁：溶解度 vs 溶解量（2.5D 燒杯＋溶質無規則熱運動） ---
@@ -1586,5 +1567,14 @@
             switchTab('tab1');
         };
     </script>
+<script defer src="assets/quiz_last_1207_v1.js?v=20261207-a"></script>
+<script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
+<script defer src="assets/quiz/quiz_concerntration_3_1028_v1.js?v=20261028-q1"></script>
+<script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
+<script src="concerntration_3_tour_1207_v1.js?v=20261208-a"></script>
+<script src="assets/electrolyte_modes_1207_v1.js?v=20261207-c"></script>
+<script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
+<script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
+<script defer src="assets/visit_counter_1206_v1.js?v=20261207-b"></script>
 </body>
 </html>

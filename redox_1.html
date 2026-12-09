@@ -2,7 +2,7 @@
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title data-zh="第五單元：狹義的氧化還原與活性" data-en="Unit 5: Oxidation-Reduction & Activity">第五單元：狹義的氧化還原與活性</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -769,9 +769,16 @@
 
   </style>
 <link rel="stylesheet" href="assets/home_nav_1011_v1.css">
+<link rel="stylesheet" href="assets/back_nav_1025_v1.css">
+<link rel="stylesheet" href="assets/biology/lesson_quiz_static_1026_v1.css?v=20261028-q1">
+<script src="assets/chem_glass25d_1207_v1.js?v=20261207-c"></script>
+<script src="assets/chem_dropper_1207_v1.js?v=20261207-a"></script>
+<script src="assets/chem_pour_rod_1207_v1.js?v=20261207-a"></script>
+<link rel="stylesheet" href="assets/lesson_ui_organics_1207_v1.css?v=20261207-c">
 </head>
 <body>
 <a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
+<a href="index.html#chemistry" class="back-fab" aria-label="回單元總覽" title="回單元總覽 Back to overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></a>
 <!-- 第六定律：單元封面（靜態圖，點一下進教材；畫面上不得有任何文字） -->
 <div class="intro-screen" id="introScreen" onclick="introClick()" role="button" tabindex="0"
      aria-label="點一下進入教材"></div>
@@ -799,7 +806,7 @@
                 <span class="tab-sub" data-zh="燃燒理論與氧化定義" data-en="Combustion Theory &amp; Oxidation">燃燒理論與氧化定義</span>
             </button>
             <button class="tab-btn" type="button" onclick="switchTab('lab')">
-                <span class="tab-main" data-zh="🔥 親手燒燒看" data-en="🔥 Burn it yourself">🔥 親手燒燒看</span>
+                <span class="tab-main" data-zh="六種元素，燒起來一樣嗎？" data-en="Do six elements burn alike?">六種元素，燒起來一樣嗎？</span>
                 <span class="tab-sub" data-zh="6 元素燃燒實驗室" data-en="6-Element Burn Lab">6 元素燃燒實驗室</span>
             </button>
             <button class="tab-btn" type="button" onclick="switchTab('rules')">
@@ -818,7 +825,7 @@
                 <div class="hook-box">
                     <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
                     <div class="hook-content">
-                        <div class="hook-title" data-zh="曉臻老師的疑問" data-en="Ms. Xiaozhen wonders">曉臻老師的疑問</div>
+                        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
                         <div class="hook-text"><span data-zh="一張紙燒完只剩一小撮灰，變輕了；一團鋼絲絨燒完，卻變重了！三百年前的科學家就是被這件事考倒的——" data-en="A sheet of paper burns down to a pinch of ash — lighter. A tuft of steel wool burns — and gets heavier! This puzzle stumped scientists 300 years ago — ">一張紙燒完只剩一小撮灰，變輕了；一團鋼絲絨燒完，卻變重了！三百年前的科學家就是被這件事考倒的——</span><b data-zh="燃燒到底是「失去」了什麼，還是「得到」了什麼？" data-en="does burning lose something, or gain something?">燃燒到底是「失去」了什麼，還是「得到」了什麼？</b><br><span data-zh="先把兩份一模一樣的東西放上天平，燒掉其中一份看看。" data-en="Put two identical samples on a balance and burn one of them.">先把兩份一模一樣的東西放上天平，燒掉其中一份看看。</span></div>
                     </div>
                 </div>
@@ -874,26 +881,6 @@
                     <p style="margin-top: 15px;" data-zh="氧化與還原必然<strong class='hl-orange'>相伴發生</strong>，有人得到氧，就必定有人失去氧。" data-en="Oxidation and reduction ALWAYS <strong class='hl-orange'>occur together</strong>; if one gains oxygen, another must lose it.">氧化與還原必然<strong class="hl-orange">相伴發生</strong>，有人得到氧，就必定有人失去氧。</p>
                 </div>
 
-                <!-- 🌟 問題/提示/解答 三部曲 -->
-                <div class="practice-box">
-                    <div class="practice-tabs">
-                        <button class="practice-btn active" onclick="switchPractice(this, 'q1')" data-zh="❓ 觀念測驗" data-en="❓ Quiz">❓ 觀念測驗</button>
-                        <button class="practice-btn" onclick="switchPractice(this, 'h1')" data-zh="💡 提示" data-en="💡 Hint">💡 提示</button>
-                        <button class="practice-btn" onclick="switchPractice(this, 'a1')" data-zh="✅ 解答" data-en="✅ Answer">✅ 解答</button>
-                    </div>
-                    <div class="practice-step active" data-content="q1">
-                        <h3 data-zh="題目" data-en="Question">題目</h3>
-                        <p data-zh="為什麼拉瓦節說物體燃燒不是「失去燃素」？他觀察到了什麼關鍵現象？" data-en="Why did Lavoisier state that burning is not 'losing phlogiston'? What key phenomenon did he observe?">為什麼拉瓦節說物體燃燒不是「失去燃素」？他觀察到了什麼關鍵現象？</p>
-                    </div>
-                    <div class="practice-step" data-content="h1">
-                        <h3 data-zh="提示" data-en="Hint">提示</h3>
-                        <p data-zh="請回想一下，金屬（例如鐵或鎂）燃燒之後，它的總質量會變輕還是變重呢？" data-en="Think about this: after a metal (like iron or magnesium) burns, does its total mass become lighter or heavier?">請回想一下，金屬（例如鐵或鎂）燃燒之後，它的總質量會變輕還是變重呢？</p>
-                    </div>
-                    <div class="practice-step" data-content="a1">
-                        <h3 data-zh="解答" data-en="Answer">解答</h3>
-                        <p data-zh="因為他發現金屬燃燒後<strong class='hl-pink'>質量反而增加了</strong>！這證明了金屬不是散失物質，而是結合了空氣中的「氧氣」，這就是現代化學中的<strong class='hl-yellow'>氧化反應</strong>。" data-en="Because he discovered that the metal's <strong class='hl-pink'>mass actually increased</strong> after burning! This proved it wasn't losing matter, but combining with 'oxygen' in the air—this is <strong class='hl-yellow'>oxidation</strong>.">因為他發現金屬燃燒後<strong class="hl-pink">質量反而增加了</strong>！這證明了金屬不是散失物質，而是結合了空氣中的「氧氣」，這就是現代化學中的<strong class="hl-yellow">氧化反應</strong>。</p>
-                    </div>
-                </div>
             </div>
         </section>
 
@@ -971,7 +958,7 @@
                 <div class="hook-box">
                     <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
                     <div class="hook-content">
-                        <div class="hook-title" data-zh="曉臻老師的挑戰" data-en="Ms. Xiaozhen's challenge">曉臻老師的挑戰</div>
+                        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
                         <div class="hook-text"><span data-zh="六支試管排在桌上：有的變紅、有的變藍紫、有的一點都沒變色，看起來毫無規律——" data-en="Six test tubes on the bench: some turned red, one turned blue-purple, some didn't change at all. No pattern at first glance — ">六支試管排在桌上：有的變紅、有的變藍紫、有的一點都沒變色，看起來毫無規律——</span><b data-zh="可是只要問一句「燒的是金屬還是非金屬？」，答案就自己排好隊了。" data-en="but ask one question — was it a metal or a non-metal? — and the answers line themselves up.">可是只要問一句「燒的是金屬還是非金屬？」，答案就自己排好隊了。</b><br><span data-zh="把試管依酸鹼排排看。" data-en="Sort the test tubes by acidity.">把試管依酸鹼排排看。</span></div>
                     </div>
                 </div>
@@ -986,12 +973,12 @@
                         </tr>
                         <tr>
                             <td class="math-text" style="color: var(--chalk-blue);">Mg</td>
-                            <td data-zh="0.3秒極速爆燃強光" data-en="0.3s explosive flash">0.3秒極速爆燃強光</td>
+                            <td data-zh="發出刺眼的白光" data-en="Blinding white light">發出刺眼的白光</td>
                             <td style="color: #8a2be2; font-weight: bold;" data-zh="藍紫色 (鹼性)" data-en="Blue-Purple (Alkaline)">藍紫色 (鹼性)</td>
                         </tr>
                         <tr>
                             <td class="math-text" style="color: var(--chalk-blue);">Zn</td>
-                            <td data-zh="黃綠色 (表面保護膜)" data-en="Yellow-Green (Protective film)">黃綠色 (表面保護膜)</td>
+                            <td data-zh="微弱的藍綠色火焰" data-en="Faint blue-green flame">微弱的藍綠色火焰</td>
                             <td style="color: var(--chalk-green); font-weight: bold;" data-zh="綠色 (中性, 難溶)" data-en="Green (Neutral, Insoluble)">綠色 (中性, 難溶)</td>
                         </tr>
                         <tr>
@@ -1011,7 +998,7 @@
                         </tr>
                         <tr>
                             <td class="math-text" style="color: #f2d675;">C</td>
-                            <td data-zh="金黃色，無色無味" data-en="Golden, odorless">金黃色，無色無味</td>
+                            <td data-zh="燒得紅熱發紅光，產生無色無味的氣體" data-en="Glows red-hot; colorless, odorless gas">燒得紅熱發紅光，產生無色無味的氣體</td>
                             <td style="color: var(--chalk-orange); font-weight: bold;" data-zh="黃紅色 (酸性)" data-en="Yellow-Red (Acidic)">黃紅色 (酸性)</td>
                         </tr>
                     </table>
@@ -1042,26 +1029,6 @@
                     </div>
                 </div>
 
-                <!-- 🌟 問題/提示/解答 三部曲 -->
-                <div class="practice-box">
-                    <div class="practice-tabs">
-                        <button class="practice-btn active" onclick="switchPractice(this, 'q2')" data-zh="❓ 段考實戰題" data-en="❓ Exam Quiz">❓ 段考實戰題</button>
-                        <button class="practice-btn" onclick="switchPractice(this, 'h2')" data-zh="💡 提示" data-en="💡 Hint">💡 提示</button>
-                        <button class="practice-btn" onclick="switchPractice(this, 'a2')" data-zh="✅ 解答" data-en="✅ Answer">✅ 解答</button>
-                    </div>
-                    <div class="practice-step active" data-content="q2">
-                        <h3 data-zh="題目" data-en="Question">題目</h3>
-                        <p data-zh="燃燒一顆未知的黑色粉末，將燃燒產生的氣體收集並溶於水中。滴入廣用指示劑後，水溶液會呈現什麼顏色？" data-en="Burn an unknown black powder, collect the gas, and dissolve it in water. After adding universal indicator, what color will the solution be?">燃燒一顆未知的黑色粉末，將燃燒產生的氣體收集並溶於水中。滴入廣用指示劑後，水溶液會呈現什麼顏色？</p>
-                    </div>
-                    <div class="practice-step" data-content="h2">
-                        <h3 data-zh="提示" data-en="Hint">提示</h3>
-                        <p data-zh="黑色的粉末通常是碳（非金屬）。非金屬氧化物溶於水，會呈現酸性還是鹼性呢？" data-en="The black powder is usually Carbon (non-metal). Do non-metal oxides dissolved in water become acidic or alkaline?">黑色的粉末通常是碳（非金屬）。非金屬氧化物溶於水，會呈現酸性還是鹼性呢？</p>
-                    </div>
-                    <div class="practice-step" data-content="a2">
-                        <h3 data-zh="解答" data-en="Answer">解答</h3>
-                        <p data-zh="黑色粉末為碳，碳燃燒產生二氧化碳。非金屬氧化物溶於水會產生微酸性的碳酸，因此廣用指示劑會呈現<strong class='hl-orange'>黃色或紅色 (酸性)</strong>。" data-en="The black powder is Carbon, which burns into CO₂. Non-metal oxides dissolve to form slightly acidic solutions (carbonic acid), so the indicator will turn <strong class='hl-orange'>Yellow or Red (Acidic)</strong>.">黑色粉末為碳，碳燃燒產生二氧化碳。非金屬氧化物溶於水會產生微酸性的碳酸，因此廣用指示劑會呈現<strong class="hl-orange">黃色或紅色 (酸性)</strong>。</p>
-                    </div>
-                </div>
             </div>
         </section>
 
@@ -1125,26 +1092,6 @@
                     <p style="font-size: 18px; color: var(--chalk-muted); text-align: center;" data-zh="* 碳與氫為非金屬，但常作為比較基準放入表中。" data-en="* Carbon and Hydrogen are non-metals, often included as comparison baselines.">* 碳與氫為非金屬，但常作為比較基準放入表中。</p>
                 </div>
 
-                <!-- 🌟 問題/提示/解答 三部曲 -->
-                <div class="practice-box">
-                    <div class="practice-tabs">
-                        <button class="practice-btn active" onclick="switchPractice(this, 'q3')" data-zh="❓ 觀念應用" data-en="❓ Quiz">❓ 觀念應用</button>
-                        <button class="practice-btn" onclick="switchPractice(this, 'h3')" data-zh="💡 提示" data-en="💡 Hint">💡 提示</button>
-                        <button class="practice-btn" onclick="switchPractice(this, 'a3')" data-zh="✅ 解答" data-en="✅ Answer">✅ 解答</button>
-                    </div>
-                    <div class="practice-step active" data-content="q3">
-                        <h3 data-zh="題目" data-en="Question">題目</h3>
-                        <p data-zh="為什麼博物館裡常見商朝的「青銅器（銅）」與「黃金」飾品，卻很少見到明朝的「鐵器」？" data-en="Why do museums have ancient 'Bronze (Cu)' and 'Gold' artifacts, but rarely 'Iron' tools from later periods?">為什麼博物館裡常見商朝的「青銅器（銅）」與「黃金」飾品，卻很少見到明朝的「鐵器」？</p>
-                    </div>
-                    <div class="practice-step" data-content="h3">
-                        <h3 data-zh="提示" data-en="Hint">提示</h3>
-                        <p data-zh="請對比「鐵 (Fe)」、「銅 (Cu)」與「金 (Au)」在金屬活性順序表中的相對位置。" data-en="Compare the relative positions of 'Iron (Fe)', 'Copper (Cu)', and 'Gold (Au)' in the Metal Activity Series.">請對比「鐵 (Fe)」、「銅 (Cu)」與「金 (Au)」在金屬活性順序表中的相對位置。</p>
-                    </div>
-                    <div class="practice-step" data-content="a3">
-                        <h3 data-zh="解答" data-en="Answer">解答</h3>
-                        <p data-zh="因為<strong class='hl-white'>鐵的活性大於銅與金</strong>。活性越大的金屬越容易和空氣中的氧結合發生化學變化（生鏽），長期暴露在空氣中早就腐蝕殆盡了！而銅與金活性極小，性質十分安定。" data-en="Because <strong class='hl-white'>Iron is more active than Copper and Gold</strong>. Highly active metals easily react with oxygen (rusting). Long-term air exposure causes them to completely corrode away, while Cu and Au are highly stable.">因為<strong class="hl-white">鐵的活性大於銅與金</strong>。活性越大的金屬越容易和空氣中的氧結合發生化學變化（生鏽），長期暴露在空氣中早就腐蝕殆盡了！而銅與金活性極小，性質十分安定。</p>
-                    </div>
-                </div>
 
             </div>
         </section>
@@ -1172,23 +1119,7 @@
                 el.innerHTML = el.getAttribute(`data-${lang}`);
             });
 
-            // 觸發重新渲染以更新實驗室動態文字
-            if (activeTabId === 'lab') {
-                updateDescription(
-                    elementsData[currentElement].name(), 
-                    elementsData[currentElement][currentState === 'idle' ? 'initDesc' : (currentState === 'testing' ? 'testDesc' : 'burnDesc')](), 
-                    elementsData[currentElement][currentState === 'testing' ? 'testEq' : 'burnEq']()
-                );
-                if (currentState === 'burned') {
-                    if (currentElement === 'Zn' && pokeCount === 0) {
-                        updateDescription(
-                            tr(`鋅 (Zn) 燃燒狀態`, `Combustion of Zinc (Zn)`), 
-                            elementsData[currentElement].burnDesc(), 
-                            elementsData[currentElement].burnEq()
-                        );
-                    }
-                }
-            }
+            // 實驗台的動態文字由外層包裝的 setLang → v5Redraw() → labRefresh() 重畫
         }
 
         // ==============================================
@@ -1205,26 +1136,9 @@
             const targetBtn = document.querySelector(`.nav-tabs .tab-btn[onclick*="${tabId}"]`);
             if(targetBtn) targetBtn.classList.add('active');
             
-            if(tabId === 'lab') {
-                if(currentState === 'idle') drawIdle();
-                else if(!isAnimating) {
-                    animId = requestAnimationFrame(animateLab);
-                }
-            } else {
-                cancelAnimationFrame(animId);
-            }
         }
 
         // --- Practice Box 核心切換邏輯 ---
-        function switchPractice(btn, step) {
-            const box = btn.closest('.practice-box');
-            if (!box) return;
-            box.querySelectorAll('.practice-btn').forEach(b => b.classList.remove('active'));
-            box.querySelectorAll('.practice-step').forEach(s => s.classList.remove('active'));
-            btn.classList.add('active');
-            box.querySelector(`[data-content="${step}"]`).classList.add('active');
-        }
-
         // ==============================================
         // 虛擬實驗室資料定義 (支援雙語函數)
         // ==============================================
@@ -1232,8 +1146,8 @@
             'Mg': { 
                 name: () => tr('鎂 (Mg) 的燃燒實驗', 'Combustion of Magnesium (Mg)'), 
                 initDesc: () => tr('準備將鎂粉放入燃燒匙中加熱。請點擊「🔥 點火燃燒」。', 'Prepare to heat magnesium powder in the spoon. Click "🔥 Ignite".'),
-                burnDesc: () => tr('【閃光爆彈】短短 0.3 秒的劇烈爆燃！向四周噴射出刺眼強光，並在桌面上<strong class="hl-white">灑滿白色的氧化鎂粉末</strong>！', '[Flash Bomb] A violent 0.3s deflagration! Blinding light scatters <strong class="hl-white">white MgO powder</strong> on the table!'), 
-                testDesc: () => tr('氧化鎂微溶於水。滴入廣用指示劑後，水溶液呈現<strong style="color:#8a2be2;">藍紫色 (鹼性)</strong>。', 'MgO is slightly soluble. With universal indicator, the solution turns <strong style="color:#8a2be2;">blue-purple (Alkaline)</strong>.'),
+                burnDesc: () => tr('鎂粉在外焰中燃燒，發出<strong class="hl-white">刺眼的白光</strong>，冒出白煙，生成<strong class="hl-white">白色的氧化鎂粉末</strong>。', 'Magnesium powder burns in the outer flame with a <strong class="hl-white">blinding white light</strong> and white smoke, leaving <strong class="hl-white">white MgO powder</strong>.'), 
+                testDesc: () => tr('氧化鎂略溶於水。滴入廣用指示劑後，水溶液呈現<strong style="color:#8a2be2;">藍紫色 (鹼性)</strong>。', 'MgO is slightly soluble. With universal indicator, the solution turns <strong style="color:#8a2be2;">blue-purple (Alkaline)</strong>.'),
                 burnEq: () => '<span class="nowrap math-text">2 Mg + O<sub>2</sub> &rarr; 2 MgO</span>',
                 testEq: () => '<span class="nowrap math-text">MgO + H<sub>2</sub>O &rarr; Mg(OH)<sub>2</sub></span>',
                 phColor: '#8a2be2', phLabel: () => tr('鹼性', 'Alkaline')
@@ -1241,7 +1155,7 @@
             'Zn': { 
                 name: () => tr('鋅 (Zn) 的燃燒實驗', 'Combustion of Zinc (Zn)'), 
                 initDesc: () => tr('準備將鋅粉放入燃燒匙中加熱。請點擊「🔥 點火燃燒」。', 'Prepare to heat zinc powder in the spoon. Click "🔥 Ignite".'),
-                burnDesc: () => tr('鋅燃燒不易，僅產生黃綠色的微弱小火焰。表面會迅速形成緻密的<strong class="hl-white">氧化鋅保護膜</strong>，阻止內部繼續氧化而熄滅。', 'Zinc burns poorly, producing a weak yellow-green flame. A dense <strong class="hl-white">ZnO protective film</strong> forms rapidly, stopping further oxidation.'), 
+                burnDesc: () => tr('鋅粉在外焰中加熱後燃燒，發出<strong style="color:#7fe0c8;">微弱的藍綠色火焰</strong>，生成<strong class="hl-white">白色的氧化鋅</strong>（熱的時候略帶黃色，冷了變白）。', 'Zinc powder burns in the outer flame with a <strong style="color:#7fe0c8;">faint blue-green flame</strong>, forming <strong class="hl-white">white ZnO</strong> (slightly yellow while hot, white when cool).'), 
                 testDesc: () => tr('氧化鋅幾乎難溶於水。滴入廣用指示劑後，水溶液維持原本的<strong style="color: var(--chalk-green);">綠色 (中性)</strong>。', 'ZnO is highly insoluble. With universal indicator, the solution remains <strong style="color: var(--chalk-green);">green (Neutral)</strong>.'),
                 burnEq: () => '<span class="nowrap math-text">2 Zn + O<sub>2</sub> &rarr; 2 ZnO</span>',
                 testEq: () => tr('<span style="color: var(--chalk-muted);">難溶於水，不發生反應</span>', '<span style="color: var(--chalk-muted);">Insoluble, no reaction</span>'),
@@ -1277,33 +1191,15 @@
             'C': { 
                 name: () => tr('碳 (C) 的燃燒實驗', 'Combustion of Carbon (C)'), 
                 initDesc: () => tr('準備將黑色的碳粉放入燃燒匙中加熱。請點擊「🔥 點火燃燒」。', 'Prepare to heat black carbon powder in the spoon. Click "🔥 Ignite".'),
-                burnDesc: () => tr('碳粉燃燒產生金黃色火焰，並生成無色無味的<strong style="color:#f2d675;">二氧化碳氣體</strong>。', 'Carbon burns with a golden-yellow flame, producing odorless, colorless <strong style="color:#f2d675;">CO₂ gas</strong>.'), 
-                testDesc: () => tr('二氧化碳微溶於水生成碳酸。水溶液呈現<strong class="hl-orange">黃紅色 (酸性)</strong>。', 'CO₂ is slightly soluble, forming carbonic acid. The solution turns <strong class="hl-orange">yellow-red (Acidic)</strong>.'),
+                burnDesc: () => tr('碳粉在外焰中燒得紅熱、發出紅光（沒有明顯的火焰），生成無色無味的<strong style="color:#f2d675;">二氧化碳氣體</strong>。', 'Carbon powder glows red-hot in the outer flame, giving off red light (no obvious flame), and forms colorless, odorless <strong style="color:#f2d675;">CO₂ gas</strong>.'), 
+                testDesc: () => tr('二氧化碳溶於水生成碳酸。水溶液呈現<strong class="hl-orange">黃紅色 (酸性)</strong>。', 'CO₂ is slightly soluble, forming carbonic acid. The solution turns <strong class="hl-orange">yellow-red (Acidic)</strong>.'),
                 burnEq: () => '<span class="nowrap math-text">C + O<sub>2</sub> &rarr; CO<sub>2</sub></span>',
                 testEq: () => '<span class="nowrap math-text">CO<sub>2</sub> + H<sub>2</sub>O &rarr; H<sub>2</sub>CO<sub>3</sub></span>',
                 phColor: '#fb923c', phLabel: () => tr('酸性', 'Acidic')
             }
         };
 
-        // === Canvas 虛擬實驗室邏輯 ===
-        const canvas = document.getElementById('chemCanvas');
-        const ctx = canvas ? canvas.getContext('2d') : null;
-        let animId;
-        let currentElement = 'Mg';
-        let currentState = 'idle'; // idle, burning, burned, testing
-        let frameCount = 0;
-        let burnTimer = 0;
-        let pokeCount = 0; 
-        let isAnimating = false;
-        
-        // 鎂 20 幀 (0.3秒)，其他 180 幀 (3秒)
-        const getBurnDuration = (el) => el === 'Mg' ? 20 : 180;
-
-        let particles = [];
-        let smokeParticles = [];
-        let sparks = []; 
-        let groundPowder = []; // 落地粉末陣列
-
+        // 舊版「燃燒畫布」（#chemCanvas，頁面上已不存在）的整段程式已移除；新實驗台在下方 LAB。
         // 🌟 初始化，設定預設翻譯文字
         window.onload = function() {
             setLang('zh');
@@ -1319,533 +1215,6 @@
             document.getElementById('exp-title').innerHTML = title;
             document.getElementById('exp-desc').innerHTML = desc;
             document.getElementById('exp-equation').innerHTML = eq;
-        }
-
-        function selectElement(el) {
-            if(currentState === 'burning' || currentState === 'testing') return; 
-            currentElement = el;
-            pokeCount = 0;
-            groundPowder = []; // 切換元素時清空滿地粉末
-            document.querySelectorAll('.element-btn').forEach(btn => btn.classList.remove('active'));
-            event.currentTarget.classList.add('active');
-            
-            document.getElementById('btn-burn').disabled = false;
-            document.getElementById('btn-test').disabled = true;
-            document.getElementById('btn-poke').style.display = 'none';
-            currentState = 'idle';
-
-            updateDescription(
-                elementsData[el].name(), 
-                elementsData[el].initDesc(), 
-                tr('<span style="color: var(--chalk-muted); font-size: 18px;">化學反應式將顯示於此</span>', '<span style="color: var(--chalk-muted); font-size: 18px;">Chemical equation will appear here</span>')
-            );
-            cancelAnimationFrame(animId);
-            if(ctx) { 
-                ctx.globalCompositeOperation = 'source-over'; 
-                ctx.globalAlpha = 1.0; 
-                ctx.shadowBlur = 0; 
-            }
-            drawIdle();
-        }
-
-        function startAction(action) {
-            const btnBurn = document.getElementById('btn-burn');
-            const btnTest = document.getElementById('btn-test');
-            const btnPoke = document.getElementById('btn-poke');
-
-            cancelAnimationFrame(animId); 
-            particles = [];
-            smokeParticles = [];
-            sparks = [];
-            frameCount = 0;
-            
-            if(ctx) {
-                ctx.globalCompositeOperation = 'source-over';
-                ctx.globalAlpha = 1.0;
-                ctx.shadowBlur = 0;
-            }
-
-            if (action === 'burn') {
-                burnTimer = 0;
-                groundPowder = []; // 點燃時清空上次粉末
-                currentState = 'burning';
-                btnBurn.disabled = true;
-                btnTest.disabled = true; 
-                btnPoke.style.display = 'none';
-                
-                updateDescription(
-                    elementsData[currentElement].name(), 
-                    elementsData[currentElement].burnDesc(), 
-                    elementsData[currentElement].burnEq()
-                );
-                
-                if(currentElement === 'P') initSmoke();
-                if(currentElement !== 'Mg' && currentElement !== 'Cu') initParticles();
-                
-                isAnimating = true;
-                animId = requestAnimationFrame(animateLab);
-
-            } else if (action === 'poke') {
-                pokeCount++;
-                burnTimer = 0;
-                currentState = 'burning';
-                btnPoke.style.display = 'none';
-                btnTest.disabled = true;
-                
-                updateDescription(
-                    tr(`鋅 (Zn) 翻開後繼續燃燒`, `Zinc (Zn) Burns After Poking`), 
-                    tr(`用探針劃破表面的氧化鋅保護膜後，內部未氧化的鋅接觸到新鮮氧氣，<strong style="color:var(--chalk-yellow);">再次引燃黃綠色的小火焰！</strong>這證明了保護膜確實能阻擋反應。`, `After piercing the ZnO film with a probe, the unoxidized zinc inside contacts fresh O₂, <strong style="color:var(--chalk-yellow);">re-igniting the yellow-green flame!</strong> This proves the protective film stops the reaction.`), 
-                    `<span class="nowrap math-text">2 Zn + O<sub>2</sub> &rarr; 2 ZnO</span>`
-                );
-                
-                initParticles();
-                isAnimating = true;
-                animId = requestAnimationFrame(animateLab);
-
-            } else if (action === 'test') {
-                currentState = 'testing';
-                btnTest.disabled = true;
-                btnPoke.style.display = 'none';
-                
-                updateDescription(
-                    tr(`${elementsData[currentElement].name()} 的水溶液`, `Aqueous Solution of ${elementsData[currentElement].name()}`), 
-                    elementsData[currentElement].testDesc(), 
-                    elementsData[currentElement].testEq()
-                );
-                isAnimating = true;
-                animId = requestAnimationFrame(animateLab);
-            }
-        }
-
-        function resetLab() {
-            currentState = 'idle';
-            document.getElementById('btn-burn').disabled = false;
-            document.getElementById('btn-test').disabled = true;
-            document.getElementById('btn-poke').style.display = 'none';
-            pokeCount = 0;
-            groundPowder = []; // 重置時清空滿地粉末
-            
-            if(ctx) {
-                ctx.globalCompositeOperation = 'source-over';
-                ctx.globalAlpha = 1.0;
-                ctx.shadowBlur = 0;
-            }
-            
-            updateDescription(
-                elementsData[currentElement].name(), 
-                elementsData[currentElement].initDesc(), 
-                tr('<span style="color: var(--chalk-muted); font-size: 18px;">化學反應式將顯示於此</span>', '<span style="color: var(--chalk-muted); font-size: 18px;">Chemical equation will appear here</span>')
-            );
-            cancelAnimationFrame(animId);
-            drawIdle();
-        }
-
-        // --- 繪圖工具 (物理座標皆基於 width=750, height=400) ---
-        function drawLamp(showFlame) {
-            let cx = canvas.width / 2; // 375
-            let cy = canvas.height - 30; // 370
-            
-            ctx.fillStyle = '#AAAAAA';
-            ctx.fillRect(cx - 40, cy - 20, 80, 20);
-            ctx.fillRect(cx - 30, cy - 60, 60, 40);
-            ctx.fillStyle = '#DDDDDD';
-            ctx.fillRect(cx - 10, cy - 75, 20, 15); 
-            
-            if(showFlame) {
-                ctx.beginPath();
-                ctx.fillStyle = 'rgba(255, 165, 0, 0.8)';
-                let tipOffset = Math.random() * 15;
-                ctx.moveTo(cx - 8, cy - 75);
-                ctx.quadraticCurveTo(cx - 15, cy - 100, cx, cy - 120 - tipOffset);
-                ctx.quadraticCurveTo(cx + 15, cy - 100, cx + 8, cy - 75);
-                ctx.fill();
-
-                ctx.beginPath();
-                ctx.fillStyle = 'rgba(255, 255, 0, 0.9)';
-                ctx.moveTo(cx - 5, cy - 75);
-                ctx.quadraticCurveTo(cx - 8, cy - 90, cx, cy - 100 - tipOffset*0.5);
-                ctx.quadraticCurveTo(cx + 8, cy - 90, cx + 5, cy - 75);
-                ctx.fill();
-            }
-        }
-
-        function drawSpoon(powderColor) {
-            let cx = canvas.width / 2;
-            let cy = canvas.height - 30;
-            
-            ctx.strokeStyle = '#FFFFFF';
-            ctx.lineWidth = 4;
-            ctx.beginPath();
-            ctx.moveTo(cx + 80, cy - 150);
-            ctx.lineTo(cx + 15, cy - 120);
-            ctx.lineTo(cx - 15, cy - 120);
-            ctx.stroke();
-            
-            ctx.strokeStyle = '#FFFFFF';
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.arc(cx, cy - 125, 14, 0, Math.PI, false);
-            ctx.stroke();
-
-            if(powderColor) {
-                ctx.fillStyle = powderColor;
-                ctx.beginPath();
-                ctx.arc(cx, cy - 125, 13, 0, Math.PI, false); 
-                ctx.fill();
-            }
-        }
-
-        function drawSparkle(ctx, x, y, size, alpha) {
-            ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
-            ctx.beginPath();
-            ctx.moveTo(x, y - size);
-            ctx.quadraticCurveTo(x, y, x + size*0.1, y - size*0.1);
-            ctx.quadraticCurveTo(x, y, x + size, y);
-            ctx.quadraticCurveTo(x, y, x + size*0.1, y + size*0.1);
-            ctx.quadraticCurveTo(x, y, x, y + size);
-            ctx.quadraticCurveTo(x, y, x - size*0.1, y + size*0.1);
-            ctx.quadraticCurveTo(x, y, x - size, y);
-            ctx.quadraticCurveTo(x, y, x - size*0.1, y - size*0.1);
-            ctx.closePath();
-            ctx.fill();
-        }
-
-        function drawGroundPowder() {
-            if (!ctx || groundPowder.length === 0) return;
-            ctx.fillStyle = '#FFFFFF';
-            for(let p of groundPowder) {
-                ctx.beginPath();
-                ctx.arc(p.x, p.y, p.size, 0, Math.PI*2);
-                ctx.fill();
-            }
-        }
-
-        function getInitialPowderColor() {
-            if(currentElement === 'S') return '#f2d675'; 
-            if(currentElement === 'P') return '#8B0000'; 
-            if(currentElement === 'C') return '#111111'; 
-            if(currentElement === 'Cu') return '#B87333'; 
-            return '#AAAAAA'; 
-        }
-
-        function getBurnedPowderColor() {
-            if(currentElement === 'Mg') return '#FFFFFF'; 
-            if(currentElement === 'Zn') return '#FFFFE0'; 
-            if(currentElement === 'Cu') return '#111111'; 
-            return null; 
-        }
-
-        function drawIdle() {
-            if(!ctx) return;
-            ctx.fillStyle = '#0b1813';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-            drawLamp(false);
-            drawSpoon(getInitialPowderColor());
-        }
-
-        function initParticles() {
-            let spoonY = canvas.height - 155;
-            for(let i=0; i<60; i++) {
-                particles.push({
-                    x: canvas.width/2 + (Math.random()-0.5)*20,
-                    y: spoonY,
-                    vx: (Math.random()-0.5)*2,
-                    vy: -Math.random()*4 - 2,
-                    life: Math.random()*30 + 20,
-                    maxLife: 50,
-                    size: Math.random()*6 + 2
-                });
-            }
-        }
-
-        function initSmoke() {
-            let spoonY = canvas.height - 155;
-            for(let i=0; i<30; i++) {
-                smokeParticles.push({
-                    x: canvas.width/2 + (Math.random()-0.5)*30,
-                    y: spoonY - 10,
-                    vx: (Math.random()-0.5)*2,
-                    vy: -Math.random()*2 - 1,
-                    life: Math.random()*60 + 40,
-                    maxLife: 100,
-                    size: Math.random()*10 + 5
-                });
-            }
-        }
-
-        // 動畫主迴圈
-        function animateLab() {
-            if(!ctx) return;
-            ctx.fillStyle = '#0b1813';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-            
-            frameCount++;
-            isAnimating = false;
-            let duration = getBurnDuration(currentElement);
-
-            if (currentState === 'burning') {
-                isAnimating = true;
-                burnTimer++;
-
-                if (currentElement === 'Mg') {
-                    ctx.globalCompositeOperation = 'lighter';
-                    if (Math.random() > 0.4) {
-                        ctx.fillStyle = `rgba(255, 255, 255, ${Math.random() * 0.3})`;
-                        ctx.fillRect(0, 0, canvas.width, canvas.height);
-                    }
-                }
-
-                drawLamp(true);
-                drawSpoon(getInitialPowderColor());
-                drawGroundPowder(); // 畫累積在底部的粉末
-
-                let spoonX = canvas.width/2;
-                let spoonY = canvas.height - 155; 
-
-                // 1. 鎂 (Mg) 0.3秒極速閃光彈
-                if (currentElement === 'Mg') {
-                    ctx.globalCompositeOperation = 'lighter';
-                    
-                    // 只有在前 20 幀內狂噴火花
-                    if (burnTimer <= duration) {
-                        for(let i=0; i<60; i++) { 
-                            sparks.push({
-                                x: spoonX,
-                                y: spoonY, 
-                                vx: (Math.random() - 0.5) * 80, // 初速大幅提升
-                                vy: (Math.random() - 1.2) * 60, 
-                                life: 1.0,
-                                decay: Math.random() * 0.08 + 0.04,
-                                size: Math.random() * 3 + 1 
-                            });
-                        }
-                        
-                        // 核心八角強光
-                        let intensity = Math.abs(Math.sin(frameCount * 0.5));
-                        let coreSize = 90 + intensity * 50; 
-                        
-                        ctx.shadowColor = '#FFFFFF';
-                        ctx.shadowBlur = 60; 
-                        drawSparkle(ctx, spoonX, spoonY, coreSize, 1.0);
-                        
-                        ctx.save();
-                        ctx.translate(spoonX, spoonY);
-                        ctx.rotate(Math.PI / 4);
-                        drawSparkle(ctx, 0, 0, coreSize * 0.8, 0.8);
-                        ctx.restore();
-
-                        // 中心純白高光核
-                        ctx.fillStyle = '#FFFFFF';
-                        ctx.beginPath();
-                        ctx.arc(spoonX, spoonY, 20 + intensity * 8, 0, Math.PI*2);
-                        ctx.fill();
-                    }
-
-                    // 更新火花與落地轉換
-                    ctx.shadowColor = '#FFFFFF';
-                    ctx.shadowBlur = 10; 
-                    for(let i = sparks.length - 1; i >= 0; i--) {
-                        let s = sparks[i];
-                        s.x += s.vx;
-                        s.y += s.vy;
-                        s.vy += 3.0; // 強重力
-                        s.life -= s.decay;
-
-                        if(s.y >= canvas.height - 5) {
-                            // 撞到底部，變成粉末留存
-                            groundPowder.push({
-                                x: Math.max(10, Math.min(canvas.width - 10, s.x)),
-                                y: canvas.height - Math.random() * 10,
-                                size: s.size * 1.5
-                            });
-                            sparks.splice(i, 1);
-                        } else if(s.life <= 0) {
-                            sparks.splice(i, 1);
-                        } else {
-                            ctx.fillStyle = `rgba(255, 255, 255, ${s.life})`;
-                            ctx.beginPath();
-                            ctx.arc(s.x, s.y, s.size, 0, Math.PI*2);
-                            ctx.fill();
-                        }
-                    }
-                    ctx.shadowBlur = 0; 
-                    ctx.globalCompositeOperation = 'source-over';
-                } 
-                
-                // 2. 紅磷 (P) 白煙
-                if (currentElement === 'P') {
-                    for(let i=0; i<smokeParticles.length; i++) {
-                        let p = smokeParticles[i];
-                        p.x += p.vx;
-                        p.y += p.vy;
-                        p.size += 0.2;
-                        p.life--;
-                        if(p.life > 0) {
-                            ctx.globalAlpha = (p.life / p.maxLife) * 0.6;
-                            ctx.fillStyle = '#FFFFFF';
-                            ctx.beginPath();
-                            ctx.arc(p.x, p.y, p.size, 0, Math.PI*2);
-                            ctx.fill();
-                        } else {
-                            p.x = spoonX + (Math.random()-0.5)*30;
-                            p.y = spoonY - 10;
-                            p.life = Math.random()*60 + 40;
-                        }
-                    }
-                    ctx.globalAlpha = 1;
-                }
-
-                // 3. 一般火焰特效
-                if (currentElement !== 'Mg' && currentElement !== 'Cu') {
-                    let fColor = '#ffffe0'; 
-                    let pSize = Math.random() * 6 + 2;
-                    let pVy = -Math.random() * 4 - 2;
-
-                    if(currentElement === 'S') fColor = 'rgba(138, 43, 226, 0.8)'; 
-                    if(currentElement === 'C') fColor = 'rgba(255, 215, 0, 0.8)'; 
-                    if(currentElement === 'Zn') {
-                        fColor = 'rgba(154, 205, 50, 0.6)'; 
-                        pSize = Math.random() * 3 + 1;
-                        pVy = -Math.random() * 2 - 1;
-                    }
-                    
-                    ctx.globalCompositeOperation = 'lighter';
-                    for(let i=0; i<particles.length; i++) {
-                        let p = particles[i];
-                        p.x += p.vx;
-                        p.y += p.vy;
-                        p.life--;
-                        
-                        if(p.life > 0) {
-                            ctx.globalAlpha = p.life / p.maxLife;
-                            ctx.fillStyle = fColor;
-                            ctx.beginPath();
-                            ctx.arc(p.x, p.y, p.size, 0, Math.PI*2);
-                            ctx.fill();
-                        } else {
-                            p.x = spoonX + (Math.random()-0.5)*20;
-                            p.y = spoonY;
-                            p.size = pSize;
-                            p.vy = pVy;
-                            p.life = Math.random()*30 + 20;
-                        }
-                    }
-                    ctx.globalCompositeOperation = 'source-over';
-                    ctx.globalAlpha = 1;
-                }
-
-                if (burnTimer > duration) {
-                    currentState = 'burned';
-                    document.getElementById('btn-test').disabled = false;
-                    if(currentElement === 'Zn' && pokeCount === 0) {
-                        document.getElementById('btn-poke').style.display = 'inline-block';
-                    }
-                }
-
-            } else if (currentState === 'burned') {
-                drawLamp(false); 
-                drawSpoon(getBurnedPowderColor()); 
-                drawGroundPowder();
-
-                let hasActiveSparks = sparks.length > 0;
-                if (hasActiveSparks) isAnimating = true;
-
-                // 讓鎂燃燒後的火花繼續落地
-                if (currentElement === 'Mg' && hasActiveSparks) {
-                    ctx.globalCompositeOperation = 'lighter';
-                    ctx.shadowColor = '#FFFFFF';
-                    ctx.shadowBlur = 10; 
-                    for(let i = sparks.length - 1; i >= 0; i--) {
-                        let s = sparks[i];
-                        s.x += s.vx;
-                        s.y += s.vy;
-                        s.vy += 3.0; 
-                        s.life -= s.decay;
-
-                        if(s.y >= canvas.height - 5) {
-                            groundPowder.push({
-                                x: Math.max(10, Math.min(canvas.width - 10, s.x)),
-                                y: canvas.height - Math.random() * 10,
-                                size: s.size * 1.5
-                            });
-                            sparks.splice(i, 1);
-                        } else if(s.life <= 0) {
-                            sparks.splice(i, 1);
-                        } else {
-                            ctx.fillStyle = `rgba(255, 255, 255, ${s.life})`;
-                            ctx.beginPath();
-                            ctx.arc(s.x, s.y, s.size, 0, Math.PI*2);
-                            ctx.fill();
-                        }
-                    }
-                    ctx.shadowBlur = 0; 
-                    ctx.globalCompositeOperation = 'source-over';
-                }
-
-                if (!hasActiveSparks) {
-                    ctx.fillStyle = '#4ade80';
-                    ctx.font = 'bold 20px "Noto Sans TC", sans-serif';
-                    ctx.textAlign = 'center';
-                    if(currentElement === 'Zn' && pokeCount === 0) {
-                        ctx.fillText(tr('燃燒停止，表面形成保護膜。可點擊「🪡 探針翻開」', 'Burning stopped, protective film formed. Click "🪡 Poke Open"'), canvas.width/2, 40);
-                    } else {
-                        ctx.fillText(tr('燃燒結束，請點擊「💧 溶於水測試」', 'Burning finished. Click "💧 Dissolve Test"'), canvas.width/2, 40);
-                    }
-                }
-
-            } else if (currentState === 'testing') {
-                isAnimating = true;
-                let progress = Math.min(frameCount / 100, 1); 
-                
-                drawGroundPowder(); // 水測試時粉末依然在
-
-                let targetHex = '#4ade80'; // 預設綠色中性
-                if(currentElement === 'Mg') targetHex = '#8a2be2'; 
-                if(currentElement === 'S') targetHex = '#FF0000'; 
-                if(currentElement === 'P' || currentElement === 'C') targetHex = '#FFA500'; 
-
-                let r2=74, g2=222, b2=128; // green
-                if(targetHex === '#8a2be2') { r2=138; g2=43; b2=226; }
-                if(targetHex === '#FF0000') { r2=255; g2=0; b2=0; }
-                if(targetHex === '#FFA500') { r2=255; g2=165; b2=0; }
-
-                let curR = Math.floor(74 + (r2 - 74) * progress);
-                let curG = Math.floor(222 + (g2 - 222) * progress);
-                let curB = Math.floor(128 + (b2 - 128) * progress);
-
-                ctx.strokeStyle = 'rgba(255, 255, 255, 0.6)';
-                ctx.lineWidth = 4;
-                ctx.beginPath();
-                ctx.moveTo(canvas.width/2 - 60, canvas.height/2 - 30);
-                ctx.lineTo(canvas.width/2 - 60, canvas.height - 20);
-                ctx.lineTo(canvas.width/2 + 60, canvas.height - 20);
-                ctx.lineTo(canvas.width/2 + 60, canvas.height/2 - 30);
-                ctx.stroke();
-
-                ctx.fillStyle = `rgba(${curR}, ${curG}, ${curB}, 0.7)`;
-                ctx.fillRect(canvas.width/2 - 58, canvas.height/2 + 10, 116, canvas.height/2 - 32);
-                
-                ctx.fillStyle = `rgb(${curR}, ${curG}, ${curB})`; 
-                ctx.fillRect(canvas.width/2 - 10, canvas.height/2 + 20, 20, canvas.height/2 - 50);
-                ctx.fillStyle = '#f2d675'; 
-                ctx.fillRect(canvas.width/2 - 10, canvas.height/2 - 20, 20, 40);
-
-                ctx.fillStyle = '#FFFFFF';
-                ctx.font = 'bold 22px "Noto Sans TC", sans-serif';
-                ctx.textAlign = 'center';
-                if(progress < 1) {
-                    ctx.fillText(tr('將產物放入水中並滴入指示劑...', 'Placing product in water with indicator...'), canvas.width/2, 40);
-                } else {
-                    ctx.fillStyle = targetHex;
-                    let label = elementsData[currentElement].phLabel();
-                    ctx.fillText(tr(`廣用試紙變色，呈現 ${label}`, `Universal indicator turns ${label}`), canvas.width/2, 40);
-                    isAnimating = false; 
-                }
-            }
-
-            if (isAnimating) {
-                animId = requestAnimationFrame(animateLab);
-            }
         }
 
   /* ==================================================================
@@ -1967,33 +1336,36 @@
   }
 
   /* ==================================================================
-     分頁二：真實燃燒實驗台（960 × 560）
+     分頁二：真實燃燒實驗台（960 × 560）— 2.5D 器材版（2026-12-07）
      照台灣國中的做法，六種元素同一套流程：
-       戴護目鏡 → 廣口瓶先裝 1～2 公分的水＋廣用指示劑（中性＝綠）
-       → 火柴點燃酒精燈 → 外焰加熱燃燒匙
+       戴護目鏡 → 廣口瓶沿玻璃棒倒入 1～2 公分的水＋滴管滴入廣用指示劑（中性＝綠）
+       → 火柴點燃酒精燈 → 燃燒匙放在外焰加熱
        → 伸入廣口瓶（非金屬趁燒著伸進去、在瓶裡燒到熄；金屬燒完後讓產物落進水裡）
        → 取出燃燒匙、蓋玻片、搖一搖 → 對照比色卡 → 記進紀錄表
-     說明文字、反應式一律沿用原檔 elementsData（一字不改）。
+     器材用共用庫 ChemGlass（jar／beaker／lamp／flame／stand／bench）、ChemDropper、ChemPour。
+     老師講解劇本：LAB.busy＝動畫播放中（false 才能再按 labGo）；LAB.phase === 'result'＝這個元素做完。
      ================================================================== */
   const LB = {
     W: 960, H: 560, BENCH: 432,
-    REST: { x: 120, y: 404 }, HEAT: { x: 300, y: 250 },
-    JAR_X: 560, JAR_TOP: 212, JAR_IN: { x: 542, y: 330 }, JAR_UP: { x: 542, y: 168 },
-    BEAK_X: 760,
-    DROP_X: 880, LAMP_X: 300, WICK_Y: 316, JAR_WATER: 26,
-    ROD_DX: 18, ROD_LEN: 190, DISC_UP: 118
+    REST: { x: 120, y: 401 }, HEAT: { x: 300, y: 259 },
+    JAR_X: 560, JAR_TOP: 212, JAR_W: 130, JAR_H: 203, JAR_NECK: 86, JAR_IN: { x: 536, y: 332 }, JAR_UP: { x: 536, y: 178 },
+    BEAK_X: 770, BEAK_W: 96, BEAK_H: 112, BEAK_LV: 0.6,
+    DROP_X: 884, DROP_TX: 584, DROP_TIP: 190, LAMP_X: 300, LAMP_S: 1.15, WICK_Y: 326, JAR_WATER: 26,
+    ROD_DX: 24, ROD_LEN: 178, DISC_UP: 122, DISC_RX: 60, STAND_X: 64, CLAMP_Y: 250, CAP_X: 196, MATCH_X: 420,
+    POUR_FROM: { x: 700, y: 58 }, BOWL: 1.3, ROD: { tx: 524, ty: 176, bx: 548, by: 408 }
   };
   const LAB_EL = {
-    Mg: { metal: true,  powder: '#b9bec4', burnt: '#f4f3ec', heat: 1.3, burn: 1.7, liq: '#7b4fe0', sw: 5 },
-    Zn: { metal: true,  powder: '#9aa3ab', burnt: '#f1ead0', heat: 1.5, burn: 3.0, liq: '#3fb56b', sw: 3,
-          fl: { h: 26, w: 11, o: [165, 225, 70], i: [228, 255, 170] } },
-    Cu: { metal: true,  powder: '#b8703f', burnt: '#1f1b1a', heat: 0.5, burn: 3.0, liq: '#3fb56b', sw: 3 },
-    S:  { metal: false, powder: '#f2d24b', melt: '#c9781c', heat: 1.2, liq: '#e8413c', sw: 0,
-          fl: { h: 34, w: 13, o: [110, 92, 255], i: [178, 165, 255] } },
-    P:  { metal: false, powder: '#8e2a22', heat: 0.8, liq: '#f5962a', sw: 1, smoke: true,
-          fl: { h: 50, w: 17, o: [255, 214, 110], i: [255, 252, 228] } },
-    C:  { metal: false, powder: '#2a2521', heat: 1.4, liq: '#f5962a', sw: 1, ember: true,
-          fl: { h: 40, w: 15, o: [255, 186, 42], i: [255, 236, 150] } }
+    Mg: { metal: true,  powder: '#b9bec4', burnt: '#f6f5ef', heat: 1.3, burn: 1.8, liq: '#7b4fe0', sw: 5 },
+    Zn: { metal: true,  powder: '#9aa3ab', burnt: '#f4f2ea', heat: 1.6, burn: 3.0, liq: '#3fb56b', sw: 3,
+          fl: { h: 24, w: 10, o: [80, 215, 185], i: [190, 255, 232], a: 0.62 } },
+    Cu: { metal: true,  powder: '#b8703f', burnt: '#1f1b1a', heat: 0.6, burn: 3.0, liq: '#3fb56b', sw: 3 },
+    S:  { metal: false, powder: '#f2d24b', melt: '#8a4a14', heat: 1.8, liq: '#e8413c', sw: 0, gas: '214,206,255', gasMax: 0.55,
+          fl: { h: 30, w: 12, o: [140, 120, 255], i: [200, 190, 255], a: 0.85 },
+          jfl: { h: 44, w: 16, o: [118, 86, 255], i: [190, 176, 255], a: 1 } },
+    P:  { metal: false, powder: '#8e2a22', heat: 0.8, liq: '#ef6a2e', sw: 1, smoke: true, gas: '246,246,240', gasMax: 0.95,
+          fl: { h: 52, w: 18, o: [255, 214, 110], i: [255, 252, 232], a: 1 } },
+    C:  { metal: false, powder: '#2a2521', heat: 1.6, liq: '#f4a62a', sw: 1, ember: true,
+          fl: { h: 11, w: 6, o: [255, 140, 50], i: [255, 210, 140], a: 0.3 } }
   };
   const LAB_ORDER = ['Mg', 'Zn', 'Cu', 'S', 'P', 'C'];
   const LAB_NAME = {
@@ -2002,9 +1374,9 @@
   };
   /* 紀錄表：火焰特徵、指示劑顏色沿用原檔「實驗現象總整理」表格的字 */
   const LAB_NOTE = {
-    Mg: { ph: ['0.3秒極速爆燃強光', '0.3s explosive flash'], pr: ['氧化鎂 MgO<br>（白色粉末）', 'MgO<br>(white powder)'],
+    Mg: { ph: ['發出刺眼的白光', 'Blinding white light'], pr: ['氧化鎂 MgO<br>（白色粉末）', 'MgO<br>(white powder)'],
           co: ['藍紫色', 'Blue-purple'], ac: ['鹼性', 'Alkaline'], k: 'base' },
-    Zn: { ph: ['黃綠色 (表面保護膜)', 'Yellow-Green (Protective film)'], pr: ['氧化鋅 ZnO', 'ZnO'],
+    Zn: { ph: ['微弱的藍綠色火焰', 'Faint blue-green flame'], pr: ['氧化鋅 ZnO<br>（白色）', 'ZnO<br>(white)'],
           co: ['綠色', 'Green'], ac: ['中性<br>（難溶）', 'Neutral<br>(insoluble)'], k: 'neu' },
     Cu: { ph: ['不燃燒，表面變黑', 'No flame, surface turns black'], pr: ['氧化銅 CuO<br>（黑色）', 'CuO<br>(black)'],
           co: ['綠色', 'Green'], ac: ['中性<br>（難溶）', 'Neutral<br>(insoluble)'], k: 'neu' },
@@ -2012,22 +1384,24 @@
           co: ['紅色', 'Red'], ac: ['酸性', 'Acidic'], k: 'acid' },
     P:  { ph: ['黃白色，大量白煙', 'Yellow-White, dense white smoke'], pr: ['五氧化二磷 P<sub>2</sub>O<sub>5</sub><br>（白煙）', 'P<sub>2</sub>O<sub>5</sub><br>(white smoke)'],
           co: ['黃紅色', 'Yellow-red'], ac: ['酸性', 'Acidic'], k: 'acid' },
-    C:  { ph: ['金黃色，無色無味', 'Golden, odorless'], pr: ['二氧化碳 CO<sub>2</sub>', 'CO<sub>2</sub>'],
+    C:  { ph: ['燒得紅熱發紅光，產生無色無味的氣體', 'Glows red-hot; colorless, odorless gas'], pr: ['二氧化碳 CO<sub>2</sub>', 'CO<sub>2</sub>'],
           co: ['黃紅色', 'Yellow-red'], ac: ['酸性', 'Acidic'], k: 'acid' }
   };
   const CHART = ['#e8413c', '#f5962a', '#f3d53a', '#3fb56b', '#3b8fe0', '#7b4fe0', '#a03bc9'];
-  const CARD = { x: 668, y: 18, w: 268, h: 100 };
+  const CARD = { x: 600, y: 12, w: 344, h: 134 };
   const LAB_IND = '#3fb56b';   /* 廣用指示劑在中性水裡的綠 */
+  const LAB_WATER = '#aad7f2'; /* 清水 */
 
   const LAB = {
-    el: 'Mg', goggles: false, lamp: false, prepped: false, phase: 'ready', q: [], cur: null,
+    el: 'Mg', goggles: false, lamp: false, prepped: false, phase: 'ready', q: [], cur: null, busy: false,
     spoon: { x: LB.REST.x, y: LB.REST.y, rot: 0 }, pState: 'raw', heatT: 0, fl: 0,
-    cap: 0, match: -1, gog: 0, plate: 1, jarWater: 0, jarRot: 0, probe: -1,
-    beaker: { x: LB.BEAK_X, y: LB.BENCH, rot: 0, level: 62 },
-    dropper: { x: LB.DROP_X, y: 0, sq: 0, out: 0 },
+    cap: 0, match: -1, gog: 0, plate: 1, jarWater: 0, jarRot: 0, jarDX: 0, probe: -1,
+    beaker: { x: LB.BEAK_X, y: LB.BENCH, rot: 0, level: LB.BEAK_LV, a: 1 },
+    dropper: { x: LB.DROP_X, y: 0, sq: 0, out: 0, q: -1 },
     liq: { ind: 0, indB: [], mix: 0, tgtB: [] },
     smoke: [], sparks: [], falling: [], settled: [], bench: [], drops: [],
     flash: 0, pokes: 0, drag: null, hover: null, tipKey: null,
+    mgT: 0, znT: 0, znHot: 0, cuT: 0, gasA: 0, jarK: 0, pour: null,
     notes: {}, fresh: null, last: 0
   };
   LAB_ORDER.forEach(e => LAB.notes[e] = { b: false, t: false });
@@ -2038,7 +1412,12 @@
   function labRGB(hex) { const n = parseInt(hex.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
   function labMix(h1, h2, p) {
     const a = labRGB(h1), b = labRGB(h2);
-    return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * p)).join(',')})`;
+    /* 回傳 #rrggbb，才能再拿去混色 */
+    return '#' + a.map((v, i) => Math.round(v + (b[i] - v) * p)).map(v => labClamp(v, 0, 255).toString(16).padStart(2, '0')).join('');
+  }
+  function labMixRGB(h1, h2, p) {
+    const a = labRGB(h1), b = labRGB(h2);
+    return a.map((v, i) => Math.round(v + (b[i] - v) * labClamp(p, 0, 1))).join(',');
   }
   function labNow() { return performance.now() / 1000; }
 
@@ -2061,6 +1440,14 @@
     c.drawImage(labSprite(col), x - r, y - r, r * 2, r * 2);
     c.globalAlpha = 1;
   }
+  function labBlobE(c, col, x, y, rx, ry, a) {
+    if (rx <= 0 || ry <= 0 || a <= 0) return;
+    c.globalAlpha = labClamp(a, 0, 1);
+    c.drawImage(labSprite(col), x - rx, y - ry, rx * 2, ry * 2);
+    c.globalAlpha = 1;
+  }
+  /* 固定亂數（粉末顆粒每一格都畫在同樣的位置） */
+  const LAB_GR = (() => { let s = 7; const r = () => (s = (s * 9301 + 49297) % 233280) / 233280; return Array.from({ length: 22 }, () => ({ u: r() * 2 - 1, v: r(), r: 0.8 + r() * 1.2, k: r() })); })();
 
   /* ══════════ 背景：牆面＋實驗桌（快取起來，每格只貼一次） ══════════ */
   let LAB_BG = null;
@@ -2069,36 +1456,33 @@
     const s = document.createElement('canvas'); s.width = LB.W; s.height = LB.H;
     const c = s.getContext('2d');
     let g = c.createLinearGradient(0, 0, 0, LB.BENCH);
-    g.addColorStop(0, '#0f2620'); g.addColorStop(1, '#16372d');
+    g.addColorStop(0, '#0f2620'); g.addColorStop(1, '#17332a');
     c.fillStyle = g; c.fillRect(0, 0, LB.W, LB.BENCH);
     c.strokeStyle = 'rgba(246,243,234,0.035)'; c.lineWidth = 1;
     for (let y = 48; y < LB.BENCH - 10; y += 48) { c.beginPath(); c.moveTo(0, y + 0.5); c.lineTo(LB.W, y + 0.5); c.stroke(); }
     for (let row = 0; row * 48 < LB.BENCH; row++)
       for (let x = (row % 2) * 48; x < LB.W; x += 96) { c.beginPath(); c.moveTo(x + 0.5, row * 48); c.lineTo(x + 0.5, row * 48 + 48); c.stroke(); }
-    /* 桌面（上緣亮、往前變暗）＋桌前緣 */
-    g = c.createLinearGradient(0, 418, 0, 446);
-    g.addColorStop(0, '#3d5a51'); g.addColorStop(1, '#2a433c');
-    c.fillStyle = g; c.fillRect(0, 418, LB.W, 28);
-    c.fillStyle = 'rgba(246,243,234,0.18)'; c.fillRect(0, 418, LB.W, 2);
-    g = c.createLinearGradient(0, 446, 0, LB.H);
-    g.addColorStop(0, '#1d302b'); g.addColorStop(1, '#122520');
-    c.fillStyle = g; c.fillRect(0, 446, LB.W, LB.H - 446);
-    c.fillStyle = 'rgba(0,0,0,0.25)'; c.fillRect(0, 446, LB.W, 4);
+    /* 牆腳的陰影 */
+    g = c.createLinearGradient(0, LB.BENCH - 40, 0, LB.BENCH);
+    g.addColorStop(0, 'rgba(6,16,12,0)'); g.addColorStop(1, 'rgba(6,16,12,0.35)');
+    c.fillStyle = g; c.fillRect(0, LB.BENCH - 40, LB.W, 40);
+    ChemGlass.bench(c, LB.BENCH, LB.W, LB.H);
     /* 四角壓暗 */
-    g = c.createRadialGradient(LB.W / 2, 260, 200, LB.W / 2, 260, 640);
-    g.addColorStop(0, 'rgba(8,20,16,0)'); g.addColorStop(1, 'rgba(8,20,16,0.55)');
+    g = c.createRadialGradient(LB.W / 2, 260, 220, LB.W / 2, 260, 660);
+    g.addColorStop(0, 'rgba(6,16,12,0)'); g.addColorStop(1, 'rgba(6,16,12,0.5)');
     c.fillStyle = g; c.fillRect(0, 0, LB.W, LB.H);
     return (LAB_BG = s);
   }
 
-  /* ══════════ 器材 ══════════ */
-  function labFlame(c, x, y, h, w, o, i, k, t, seed) {
+  /* ══════════ 火焰（元素自己的火焰；酒精燈用 ChemGlass.flame） ══════════ */
+  function labFlame(c, x, y, h, w, o, i, k, t, seed, alpha) {
     if (k <= 0.01) return;
-    const hh = h * k * (1 + 0.07 * Math.sin(t * 13 + seed) + 0.05 * Math.sin(t * 29 + seed * 2));
+    const al = alpha == null ? 1 : alpha;
+    const hh = h * k * (1 + 0.08 * Math.sin(t * 13 + seed) + 0.05 * Math.sin(t * 29 + seed * 2));
     const sway = (Math.sin(t * 7 + seed) * 0.28 + Math.sin(t * 17 + seed) * 0.12) * w;
     const ww = w * (0.75 + 0.25 * k);
     c.save(); c.globalCompositeOperation = 'lighter';
-    labBlob(c, `#${o.map(v => v.toString(16).padStart(2, '0')).join('')}`, x, y - hh * 0.45, hh * 1.05, 0.22 * k);
+    labBlob(c, `#${o.map(v => v.toString(16).padStart(2, '0')).join('')}`, x, y - hh * 0.45, hh * 1.1, 0.24 * k * al);
     const shape = (sc, col, a) => {
       const H = hh * sc, W = ww * sc;
       const g = c.createLinearGradient(0, y, 0, y - H);
@@ -2113,342 +1497,445 @@
       c.quadraticCurveTo(x, y + W * 0.35, x - W * 0.55, y);
       c.fill();
     };
-    shape(1, o, 0.62 * k);
-    shape(0.62, i, 0.9 * k);
+    shape(1, o, 0.62 * k * al);
+    shape(0.62, i, 0.9 * k * al);
     c.restore();
   }
 
-  function labLamp(c, t) {
-    const X = LB.LAMP_X, B = LB.BENCH;
-    /* 玻璃瓶身：平底、圓肚 */
-    c.save();
-    c.beginPath();
-    c.moveTo(X - 48, B);
-    c.bezierCurveTo(X - 70, B - 8, X - 70, B - 58, X - 26, B - 76);
-    c.lineTo(X - 17, B - 92); c.lineTo(X + 17, B - 92); c.lineTo(X + 26, B - 76);
-    c.bezierCurveTo(X + 70, B - 58, X + 70, B - 8, X + 48, B);
-    c.closePath();
-    c.fillStyle = 'rgba(190,225,240,0.13)'; c.fill();
-    c.save(); c.clip();
-    /* 酒精 */
-    const lv = B - 36;
-    const g = c.createLinearGradient(0, lv, 0, B);
-    g.addColorStop(0, 'rgba(150,210,255,0.42)'); g.addColorStop(1, 'rgba(90,160,230,0.35)');
-    c.fillStyle = g; c.fillRect(X - 80, lv, 160, 40);
-    c.fillStyle = 'rgba(220,240,255,0.5)'; c.fillRect(X - 80, lv, 160, 2);
-    c.restore();
-    c.strokeStyle = 'rgba(220,240,255,0.7)'; c.lineWidth = 2.5; c.stroke();
-    c.fillStyle = 'rgba(255,255,255,0.28)';
-    c.beginPath(); c.ellipse(X - 38, B - 40, 7, 20, 0.35, 0, Math.PI * 2); c.fill();
-    c.restore();
-    /* 燈芯管、燈芯 */
-    c.fillStyle = '#9aa6a8'; c.fillRect(X - 15, B - 102, 30, 12);
-    c.fillStyle = 'rgba(255,255,255,0.35)'; c.fillRect(X - 15, B - 102, 30, 3);
-    c.fillStyle = LAB.lamp || LAB.match > 0.6 ? '#3a2f25' : '#efe8d6';
-    c.fillRect(X - 4, LB.WICK_Y, 8, B - 102 - LB.WICK_Y);
-    /* 酒精燈的火：焰心藍、內焰淡、外焰橘黃 */
+  /* ══════════ 器材 ══════════ */
+  function labLampK() {
     const k = LAB.lamp ? 1 : (LAB.match > 0.62 ? labClamp((LAB.match - 0.62) / 0.2, 0, 1) : 0);
-    const kk = LAB.capping !== undefined ? k * (1 - LAB.capping) : k;
-    if (kk > 0) {
-      labFlame(c, X, LB.WICK_Y + 2, 92, 17, [255, 168, 60], [255, 236, 170], kk, t, 1.3);
-      c.save(); c.globalCompositeOperation = 'lighter';
-      const cg = c.createLinearGradient(0, LB.WICK_Y + 2, 0, LB.WICK_Y - 34 * kk);
-      cg.addColorStop(0, `rgba(70,120,255,${0.85 * kk})`); cg.addColorStop(1, 'rgba(70,120,255,0)');
-      c.fillStyle = cg;
-      c.beginPath(); c.ellipse(X, LB.WICK_Y - 12 * kk, 6, 18 * kk, 0, 0, Math.PI * 2); c.fill();
-      c.restore();
-    }
+    return LAB.capping !== undefined ? k * (1 - LAB.capping) : k;
   }
-  /* 燈帽：玻璃小罩；cap = 0 蓋在燈上、1 放在桌上 */
+  function labLamp(c, t) {
+    ChemGlass.lamp(c, { x: LB.LAMP_X, y: LB.BENCH, s: LB.LAMP_S, lit: labLampK(), cap: 0, t });
+  }
+  /* 燈帽：cap = 0 蓋在燈上、1 放在桌上（畫法同 ChemGlass.lamp 的燈帽） */
   function labCapDraw(c) {
-    const p = labEase(labClamp(LAB.cap, 0, 1));
-    const x = labLerp(LB.LAMP_X, 214, p), yb = labLerp(LB.BENCH - 86, LB.BENCH, p);
-    const lift = Math.sin(Math.PI * p) * 70;
-    const X = x, Y = yb - lift;
-    c.beginPath();
-    c.moveTo(X - 21, Y); c.lineTo(X - 21, Y - 24);
-    c.quadraticCurveTo(X - 21, Y - 44, X, Y - 44);
-    c.quadraticCurveTo(X + 21, Y - 44, X + 21, Y - 24);
-    c.lineTo(X + 21, Y); c.closePath();
-    c.fillStyle = 'rgba(190,225,240,0.2)'; c.fill();
-    c.strokeStyle = 'rgba(220,240,255,0.75)'; c.lineWidth = 2.2; c.stroke();
-    c.fillStyle = 'rgba(255,255,255,0.3)'; c.fillRect(X - 14, Y - 32, 4, 22);
+    const p = labEase(labClamp(LAB.cap, 0, 1)), s = LB.LAMP_S;
+    const x = labLerp(LB.LAMP_X, LB.CAP_X, p), yb = labLerp(LB.BENCH - 66 * s, LB.BENCH, p) - Math.sin(Math.PI * p) * 70;
+    if (p > 0.85) ChemGlass.shadow(c, x, LB.BENCH + 1, 50, (p - 0.85) / 0.15 * 0.8);
+    c.save(); c.translate(x, yb + 66 * s); c.scale(s, s);
+    const cg = c.createLinearGradient(-17, 0, 17, 0);
+    cg.addColorStop(0, 'rgba(160,215,230,0.55)'); cg.addColorStop(0.4, 'rgba(235,250,255,0.3)'); cg.addColorStop(1, 'rgba(120,190,210,0.55)');
+    c.fillStyle = cg; c.strokeStyle = 'rgba(214,240,250,0.92)'; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(-17, -66); c.lineTo(-16, -96); c.quadraticCurveTo(-15, -112, 0, -113); c.quadraticCurveTo(15, -112, 16, -96); c.lineTo(17, -66); c.closePath(); c.fill(); c.stroke();
+    c.strokeStyle = 'rgba(214,240,250,0.7)'; c.lineWidth = 1.4;
+    c.beginPath(); c.ellipse(0, -66, 17, 3.5, 0, 0, Math.PI); c.stroke();
+    c.fillStyle = 'rgba(255,255,255,0.4)'; c.fillRect(-11, -100, 3, 28);
+    c.restore();
   }
   function labMatchbox(c) {
-    const x = 392, y = LB.BENCH;
-    c.fillStyle = '#6b4a2b'; c.fillRect(x - 24, y - 16, 48, 16);
-    c.fillStyle = '#b8453a'; c.fillRect(x - 24, y - 16, 48, 5);
-    c.fillStyle = '#e9dfc8'; c.fillRect(x - 12, y - 10, 24, 6);
+    const x = LB.MATCH_X, y = LB.BENCH;
+    ChemGlass.shadow(c, x, y + 2, 76, 0.8);
+    /* 抽屜拉開一點，看得到火柴頭 */
+    c.fillStyle = '#d9c9a4';
+    c.beginPath(); c.moveTo(x - 26, y - 18); c.lineTo(x + 2, y - 18); c.lineTo(x + 8, y - 26); c.lineTo(x - 20, y - 26); c.closePath(); c.fill();
+    for (let k = 0; k < 5; k++) { c.fillStyle = '#b8322a'; c.beginPath(); c.ellipse(x - 20 + k * 5, y - 22, 2.4, 1.8, 0, 0, Math.PI * 2); c.fill(); }
+    /* 盒蓋：上面＋正面 */
+    c.fillStyle = '#c94a3a';
+    c.beginPath(); c.moveTo(x - 6, y - 18); c.lineTo(x + 28, y - 18); c.lineTo(x + 34, y - 26); c.lineTo(x, y - 26); c.closePath(); c.fill();
+    const g = c.createLinearGradient(0, y - 18, 0, y);
+    g.addColorStop(0, '#a83a2e'); g.addColorStop(1, '#7a271f');
+    c.fillStyle = g; c.fillRect(x - 28, y - 18, 56, 18);
+    c.fillStyle = '#5a3a26'; c.fillRect(x + 28, y - 18, 0.1, 18);
+    c.fillStyle = '#4a2f20'; c.beginPath(); c.moveTo(x + 28, y - 18); c.lineTo(x + 34, y - 26); c.lineTo(x + 34, y - 8); c.lineTo(x + 28, y); c.closePath(); c.fill();
+    c.fillStyle = '#f0e2c0'; e_rr(c, x - 18, y - 13, 30, 9, 2); c.fill();
+    c.fillStyle = '#c94a3a'; c.beginPath(); c.arc(x - 3, y - 8.5, 3, 0, Math.PI * 2); c.fill();
+    c.fillStyle = 'rgba(255,255,255,0.18)'; c.fillRect(x - 28, y - 18, 56, 2);
   }
   function labMatchDraw(c, t) {
     const m = LAB.match; if (m < 0) return;
+    const W = LB.WICK_Y;
     let x, y, a = 1;
-    if (m < 0.25) { const p = labEase(m / 0.25); x = labLerp(392, 360, p); y = labLerp(LB.BENCH - 12, 300, p); }
-    else if (m < 0.62) { const p = labEase((m - 0.25) / 0.37); x = labLerp(360, LB.LAMP_X + 10, p); y = labLerp(300, LB.WICK_Y - 4, p); }
-    else { const p = labEase((m - 0.62) / 0.38); x = labLerp(LB.LAMP_X + 10, 400, p); y = labLerp(LB.WICK_Y - 4, 250, p); a = 1 - p; }
-    c.save(); c.globalAlpha = a;
-    c.strokeStyle = '#d8b27a'; c.lineWidth = 4;
-    c.beginPath(); c.moveTo(x, y); c.lineTo(x + 30, y + 26); c.stroke();
+    if (m < 0.25) { const p = labEase(m / 0.25); x = labLerp(LB.MATCH_X - 10, LB.MATCH_X - 40, p); y = labLerp(LB.BENCH - 24, W - 40, p); }
+    else if (m < 0.62) { const p = labEase((m - 0.25) / 0.37); x = labLerp(LB.MATCH_X - 40, LB.LAMP_X + 10, p); y = labLerp(W - 40, W - 4, p); }
+    else { const p = labEase((m - 0.62) / 0.38); x = labLerp(LB.LAMP_X + 10, LB.MATCH_X, p); y = labLerp(W - 4, W - 70, p); a = 1 - p; }
+    c.save(); c.globalAlpha = a; c.lineCap = 'round';
+    c.strokeStyle = '#a7834f'; c.lineWidth = 4.5;
+    c.beginPath(); c.moveTo(x, y); c.lineTo(x + 34, y + 30); c.stroke();
+    c.strokeStyle = '#e3c48e'; c.lineWidth = 1.6;
+    c.beginPath(); c.moveTo(x + 1, y - 1); c.lineTo(x + 34, y + 28); c.stroke();
     c.fillStyle = m > 0.62 ? '#2b2522' : '#b8322a';
-    c.beginPath(); c.ellipse(x, y, 5, 4, 0.7, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.ellipse(x, y, 5.5, 4.2, 0.72, 0, Math.PI * 2); c.fill();
     if (m > 0.18 && m < 0.8) labFlame(c, x - 1, y - 2, 26, 7, [255, 170, 60], [255, 240, 190], 1, t, 3.1);
     c.restore();
   }
 
-  /* 燃燒匙：碗口朝上、桿子在右、桿上有一片蓋片（伸進集氣瓶時剛好蓋住瓶口） */
-  function labSpoon(c, t) {
-    const S = LAB.spoon, E = LAB_EL[LAB.el];
-    c.save();
-    c.translate(S.x, S.y); c.rotate(S.rot);
-    c.strokeStyle = '#c9cdd1'; c.lineWidth = 4; c.lineCap = 'round';
-    c.beginPath(); c.moveTo(15, 0); c.lineTo(LB.ROD_DX, -8); c.lineTo(LB.ROD_DX, -LB.ROD_LEN); c.stroke();
-    c.lineWidth = 6; c.strokeStyle = '#7d8a8f';
-    c.beginPath(); c.moveTo(LB.ROD_DX - 16, -LB.ROD_LEN); c.lineTo(LB.ROD_DX + 16, -LB.ROD_LEN); c.stroke();
-    /* 蓋片 */
-    c.fillStyle = '#8f9a9e';
-    c.fillRect(LB.ROD_DX - 48, -LB.DISC_UP - 4, 96, 7);
-    c.fillStyle = 'rgba(255,255,255,0.35)'; c.fillRect(LB.ROD_DX - 48, -LB.DISC_UP - 4, 96, 2);
-    /* 碗 */
-    const glow = LAB.heatT;
-    if (glow > 0.05 && LAB.pState !== 'spent') labBlob(c, '#ff6a1a', 0, 4, 30, 0.35 * glow);
-    c.fillStyle = labMix('#9ea5aa', '#ff7a3a', 0.45 * glow);
-    c.beginPath(); c.arc(0, 0, 15, 0, Math.PI); c.closePath(); c.fill();
-    c.strokeStyle = '#dde1e4'; c.lineWidth = 2;
-    c.beginPath(); c.arc(0, 0, 15, 0, Math.PI); c.stroke();
+  /* ── 燃燒匙（2.5D）：長柄＋蓋片圓盤＋小勺。原點＝勺口中心，柄在勺子右邊 ROD_DX 處往上 ── */
+  function labRodSeg(c, x, y0, y1) {
+    if (y1 >= y0) return;
+    const g = c.createLinearGradient(x - 2.6, 0, x + 2.6, 0);
+    g.addColorStop(0, '#5f6a70'); g.addColorStop(0.35, '#eef3f5'); g.addColorStop(1, '#58636a');
+    c.fillStyle = g; c.fillRect(x - 2.6, y1, 5.2, y0 - y1);
+  }
+  function labSpoonDraw(c, t, part) {
+    const S = LAB.spoon, X = S.x, Y = S.y, rx = X + LB.ROD_DX, dY = Y - LB.DISC_UP, top = Y - LB.ROD_LEN;
+    if (part !== 'upper') {
+      /* 柄的下段＋彎到勺子的接頭 */
+      labRodSeg(c, rx, Y - 10, dY);
+      c.strokeStyle = '#8c979d'; c.lineWidth = 4.4; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(X + 17, Y - 1); c.quadraticCurveTo(rx, Y - 2, rx, Y - 12); c.stroke();
+      labBowl(c, t);
+      labElementFlame(c, t);
+    }
+    if (part !== 'lower') {
+      /* 蓋片圓盤：有厚度的金屬圓片，剛好蓋住瓶口 */
+      const R = LB.DISC_RX, ry = R * 0.13, th = 4;
+      const sg = c.createLinearGradient(rx - R, 0, rx + R, 0);
+      sg.addColorStop(0, '#4f5a60'); sg.addColorStop(0.3, '#b9c3c8'); sg.addColorStop(0.55, '#7d888e'); sg.addColorStop(1, '#465056');
+      c.fillStyle = sg;
+      c.beginPath(); c.ellipse(rx, dY, R, ry, 0, 0, Math.PI); c.lineTo(rx - R, dY - th); c.ellipse(rx, dY - th, R, ry, 0, Math.PI, 0, true); c.closePath(); c.fill();
+      const tg = c.createLinearGradient(rx - R, dY - th - ry, rx + R * 0.6, dY - th + ry);
+      tg.addColorStop(0, '#c9d2d6'); tg.addColorStop(0.5, '#98a3a9'); tg.addColorStop(1, '#6f7a80');
+      c.fillStyle = tg; c.beginPath(); c.ellipse(rx, dY - th, R, ry, 0, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = 'rgba(255,255,255,0.45)'; c.lineWidth = 1.2;
+      c.beginPath(); c.ellipse(rx, dY - th, R - 3, ry - 1.5, 0, Math.PI * 1.1, Math.PI * 1.6); c.stroke();
+      /* 柄的上段（穿過圓盤）＋頂端的握環 */
+      labRodSeg(c, rx, dY - th, top + 8);
+      c.strokeStyle = '#c4ccd0'; c.lineWidth = 3.2;
+      c.beginPath(); c.ellipse(rx, top + 1, 7, 8, 0, 0, Math.PI * 2); c.stroke();
+      c.strokeStyle = 'rgba(255,255,255,0.5)'; c.lineWidth = 1;
+      c.beginPath(); c.ellipse(rx, top + 1, 7, 8, 0, Math.PI * 1.1, Math.PI * 1.5); c.stroke();
+    }
+  }
+  /* 小勺：勺口橢圓＋半球形勺身；勺裡的藥品有體積（隆起的小丘、顆粒） */
+  function labBowl(c, t) {
+    const S = LAB.spoon, E = LAB_EL[LAB.el], glow = LAB.pState === 'spent' ? LAB.heatT * 0.5 : LAB.heatT;
+    c.save(); c.translate(S.x, S.y); c.rotate(S.rot); c.scale(LB.BOWL, LB.BOWL);
+    if (glow > 0.05) { c.save(); c.globalCompositeOperation = 'lighter'; labBlob(c, '#ff6a1a', 0, 4, 30, 0.3 * glow); c.restore(); }
+    c.fillStyle = '#3d4448'; c.beginPath(); c.ellipse(0, 0, 15, 5, 0, 0, Math.PI * 2); c.fill();
     labPowder(c, t, E);
+    const g = c.createLinearGradient(-15, 0, 15, 0);
+    const hot = 0.55 * glow;
+    g.addColorStop(0, labMix('#5d676c', '#a0401c', hot)); g.addColorStop(0.32, labMix('#e6ecee', '#ffb070', hot));
+    g.addColorStop(0.6, labMix('#9aa4a9', '#d26a30', hot)); g.addColorStop(1, labMix('#4d575c', '#8a3416', hot));
+    c.fillStyle = g;
+    c.beginPath(); c.ellipse(0, 0, 15, 13, 0, Math.PI, 0, true); c.ellipse(0, 0, 15, 5, 0, 0, Math.PI, false); c.closePath(); c.fill();
+    c.strokeStyle = 'rgba(240,246,248,0.85)'; c.lineWidth = 1.4;
+    c.beginPath(); c.ellipse(0, 0, 15, 5, 0, 0, Math.PI); c.stroke();
+    c.strokeStyle = 'rgba(200,210,214,0.6)'; c.lineWidth = 1;
+    c.beginPath(); c.ellipse(0, 0, 15, 5, 0, Math.PI, Math.PI * 2); c.stroke();
     c.restore();
   }
+  function labMound(c, col, h, shade) {
+    const g = c.createRadialGradient(-4, -h * 0.9, 1, 0, 0, 16);
+    g.addColorStop(0, labMix(col, '#ffffff', 0.35 * shade)); g.addColorStop(0.6, col); g.addColorStop(1, labMix(col, '#101812', 0.35 * shade));
+    c.fillStyle = g;
+    c.beginPath(); c.moveTo(-13, 0); c.bezierCurveTo(-9, -h * 1.15, 9, -h * 1.15, 13, 0); c.ellipse(0, 0, 13, 4.3, 0, 0, Math.PI); c.closePath(); c.fill();
+  }
+  function labGrains(c, h, colA, colB, n) {
+    for (let k = 0; k < (n || LAB_GR.length); k++) {
+      const q = LAB_GR[k], x = q.u * 11, top = -h * (1 - (x / 13) * (x / 13)) * 0.95;
+      const y = labLerp(top + 1.5, 2.5, q.v);
+      c.fillStyle = q.k < 0.5 ? colA : colB;
+      c.beginPath(); c.arc(x, y, q.r, 0, Math.PI * 2); c.fill();
+    }
+  }
   function labPowder(c, t, E) {
-    const st = LAB.pState;
+    const st = LAB.pState, el = LAB.el;
     if (st === 'empty') return;
-    let col = E.powder, mound = true;
     if (st === 'spent') {
-      col = LAB.el === 'P' ? '#6d2620' : (LAB.el === 'S' ? '#8a5a1e' : '#6a6560');
-      c.fillStyle = col; c.beginPath(); c.ellipse(0, 3, 9, 2.5, 0, 0, Math.PI * 2); c.fill(); return;
+      c.fillStyle = el === 'P' ? '#6d2620' : (el === 'S' ? '#6a3c14' : '#77726a');
+      c.beginPath(); c.ellipse(0, 1.5, 10, 3, 0, 0, Math.PI * 2); c.fill(); return;
     }
-    if (LAB.el === 'S' && LAB.heatT > 0) { col = labMix(E.powder, E.melt, LAB.heatT); mound = LAB.heatT < 0.55; }
-    if (LAB.el === 'Cu') col = labMix(E.powder, E.burnt, LAB.cuT || 0);
-    if (st === 'burnt' || st === 'crust') col = E.burnt || col;
-    c.fillStyle = col;
-    c.beginPath();
-    if (mound) { c.moveTo(-13, 1); c.quadraticCurveTo(0, -12, 13, 1); c.arc(0, 0, 13, 0, Math.PI); }
-    else { c.moveTo(-13, 1); c.lineTo(13, 1); c.arc(0, 0, 13, 0, Math.PI); }
-    c.closePath(); c.fill();
-    if (st === 'crust') {
-      c.fillStyle = 'rgba(255,250,225,0.9)';
-      c.beginPath(); c.moveTo(-12, 0); c.quadraticCurveTo(0, -11, 12, 0); c.lineTo(12, 2); c.quadraticCurveTo(0, -8, -12, 2); c.closePath(); c.fill();
+    if (el === 'S') LAB.sMelt = Math.max(LAB.sMelt || 0, LAB.heatT);
+    if (el === 'S' && LAB.sMelt <= 0.05) { labMound(c, E.powder, 8, 1); labGrains(c, 8, '#fff08a', '#c9a52a'); return; }
+    if (el === 'S') {
+      /* 硫：先熔化成褐色液體（小丘塌下去 → 平的液面） */
+      const m = labClamp(LAB.sMelt / 0.85, 0, 1), col = labMix(E.powder, E.melt, m);
+      if (m < 1) { labMound(c, col, 8 * (1 - m) + 0.5, 1); labGrains(c, 8 * (1 - m) + 0.5, labMix('#fff08a', E.melt, m), labMix('#c9a52a', E.melt, m), Math.round(22 * (1 - m))); }
+      c.fillStyle = col; c.globalAlpha = m;
+      c.beginPath(); c.ellipse(0, 0.5, 13, 4.3, 0, 0, Math.PI * 2); c.fill();
+      c.fillStyle = 'rgba(255,230,190,0.35)'; c.beginPath(); c.ellipse(-4, -0.5, 6, 1.4, 0, 0, Math.PI * 2); c.fill();
+      if (LAB.fl > 0.1) { /* 沸騰的小泡 */
+        c.strokeStyle = 'rgba(255,220,170,0.6)'; c.lineWidth = 0.8;
+        for (let k = 0; k < 3; k++) { const q = (t * 1.3 + k / 3) % 1; c.beginPath(); c.arc(-7 + k * 7, 0.5, 1 + q * 1.5, 0, Math.PI * 2); c.stroke(); }
+      }
+      c.globalAlpha = 1;
+      return;
     }
-    if (!mound) { c.fillStyle = 'rgba(255,255,255,0.35)'; c.fillRect(-8, -1, 10, 2); }
-    /* 燒紅：碳、銅會發紅光 */
-    if ((LAB.el === 'C' || LAB.el === 'Cu') && LAB.heatT > 0.2 && st !== 'burnt') {
+    if (el === 'Mg') {
+      const m = labClamp(LAB.mgT * 1.3, 0, 1), h = 8 + 2.5 * m;   /* 氧化鎂蓬鬆，體積變大 */
+      labMound(c, labMix(E.powder, E.burnt, m), h, 1 - 0.6 * m);
+      labGrains(c, h, labMix('#8d949a', '#ffffff', m), labMix('#dfe3e6', '#e9e7dc', m));
+      return;
+    }
+    if (el === 'Zn') {
+      const m = labClamp(LAB.znT, 0, 1), prod = labMix(E.burnt, '#f2df8c', LAB.znHot * 0.75);
+      const col = labMix(E.powder, prod, m);
+      labMound(c, col, 8, 1);
+      labGrains(c, 8, labMix('#78828a', prod, m), labMix('#c3cad0', '#ffffff', m * 0.6));
+      return;
+    }
+    if (el === 'Cu') {
+      const m = labClamp(LAB.cuT, 0, 1), col = labMix(E.powder, E.burnt, m);
+      labMound(c, col, 7.5, 1);
+      labGrains(c, 7.5, labMix('#d48a52', '#2c2523', m), labMix('#8a4c26', '#121010', m));
+      if (LAB.heatT > 0.2) {  /* 暗紅色的熱光 */
+        c.save(); c.globalCompositeOperation = 'lighter';
+        for (let k = 0; k < 6; k++) { const a = 0.5 + 0.5 * Math.sin(t * 3 + k * 2.1); labBlob(c, '#b8301a', -9 + k * 3.6, -2 - (k % 3) * 1.6, 6, 0.35 * LAB.heatT * a); }
+        c.restore();
+      }
+      return;
+    }
+    if (el === 'C') {
+      /* 碳：燒得紅熱、發出紅光 */
+      const g = labClamp(Math.max(LAB.heatT * 0.55, LAB.cGlow || 0), 0, 1);
+      labMound(c, labMix(E.powder, '#7a1c10', g), 8, 1);
+      labGrains(c, 8, labMix('#141110', '#ff5a20', g), labMix('#3a3430', '#ffb060', g * 0.8));
+      if (g > 0.05) {
+        c.save(); c.globalCompositeOperation = 'lighter';
+        for (let k = 0; k < 8; k++) { const a = 0.55 + 0.45 * Math.sin(t * 5 + k * 2.3); labBlob(c, '#ff4a14', -10 + k * 2.9, -2 - (k % 3) * 2.2, 5.5, 0.6 * g * a); }
+        labBlob(c, '#ff3a10', 0, -3, 34, 0.32 * g);
+        c.restore();
+      }
+      return;
+    }
+    /* 紅磷 */
+    labMound(c, E.powder, 8, 1);
+    labGrains(c, 8, '#6a1c16', '#b4453a');
+  }
+
+  function labElementFlame(c, t) {
+    const E = LAB_EL[LAB.el], S = LAB.spoon;
+    if (LAB.el === 'Mg' && LAB.flash > 0.01) {
+      /* 鎂：刺眼的白光（白熾的光團＋外圈光暈） */
+      const f = LAB.flash;
       c.save(); c.globalCompositeOperation = 'lighter';
-      for (let k = 0; k < 7; k++) {
-        const a = 0.5 + 0.5 * Math.sin(t * 6 + k * 2.1);
-        labBlob(c, '#ff5a1a', -10 + k * 3.3, -2 - (k % 3) * 2, 5, 0.55 * LAB.heatT * a);
+      labBlob(c, '#fffdf2', S.x, S.y - 8, 90, 0.5 * f);
+      labBlob(c, '#ffffff', S.x, S.y - 6, 40, f);
+      labBlob(c, '#ffffff', S.x, S.y - 4, 22, f);
+      labFlame(c, S.x, S.y - 2, 40, 15, [255, 255, 250], [255, 255, 255], f, t, 2.4, 1);
+      c.restore();
+      return;
+    }
+    if (LAB.el === 'C' && (LAB.cGlow || 0) > 0.05) {
+      /* 碳：紅熱的光照亮四周（在瓶裡的氧氣中更亮） */
+      c.save(); c.globalCompositeOperation = 'lighter';
+      labBlob(c, '#ff3a10', S.x, S.y - 4, 40 + 30 * (LAB.jarK || 0), (0.25 + 0.2 * (LAB.jarK || 0)) * LAB.cGlow);
+      c.restore();
+    }
+    if (!E.fl || LAB.fl <= 0.01) return;
+    const F = (E.jfl && LAB.jarK > 0) ? E.jfl : E.fl, k = LAB.jarK || 0;
+    const h = E.jfl ? labLerp(E.fl.h, E.jfl.h, k) : F.h, w = E.jfl ? labLerp(E.fl.w, E.jfl.w, k) : F.w;
+    const o = E.jfl ? E.fl.o.map((v, i) => Math.round(labLerp(v, E.jfl.o[i], k))) : F.o;
+    const ii = E.jfl ? E.fl.i.map((v, i) => Math.round(labLerp(v, E.jfl.i[i], k))) : F.i;
+    const a = E.jfl ? labLerp(E.fl.a, E.jfl.a, k) : F.a;
+    if (E.jfl && k > 0.05) { c.save(); c.globalCompositeOperation = 'lighter'; labBlob(c, '#6a50ff', S.x, S.y - 18, 60, 0.3 * k * LAB.fl); c.restore(); }
+    labFlame(c, S.x, S.y - 6, h, w, o, ii, LAB.fl, t, 5.2, a);
+  }
+  /* 燃燒匙在酒精燈外焰裡：火焰被勺子擋住，從勺子兩側往上捲 */
+  function labFlameWrap(c, t) {
+    const k = labLampK(), S = LAB.spoon;
+    if (k < 0.05 || Math.abs(S.x - LB.LAMP_X) > 26 || S.y < LB.WICK_Y - 95 || S.y > LB.WICK_Y - 30) return;
+    c.save(); c.globalCompositeOperation = 'lighter';
+    c.translate(S.x, S.y); c.scale(LB.BOWL, LB.BOWL); c.translate(-S.x, -S.y);
+    const sw = Math.sin(t * 9) * 2;
+    [-1, 1].forEach(s => {
+      const g = c.createLinearGradient(0, S.y + 14, 0, S.y - 22);
+      g.addColorStop(0, `rgba(255,165,65,${0.75 * k})`); g.addColorStop(0.6, `rgba(255,190,90,${0.35 * k})`); g.addColorStop(1, 'rgba(255,200,110,0)');
+      c.fillStyle = g;
+      c.beginPath(); c.moveTo(S.x + s * 7, S.y + 15);
+      c.quadraticCurveTo(S.x + s * 23, S.y + 9, S.x + s * 20 + sw, S.y - 8);
+      c.quadraticCurveTo(S.x + s * 15 + sw, S.y - 22, S.x + s * 8 + sw * 1.5, S.y - 32);
+      c.quadraticCurveTo(S.x + s * 16, S.y - 6, S.x + s * 2, S.y + 13);
+      c.closePath(); c.fill();
+    });
+    labBlob(c, '#ff9a3c', S.x, S.y + 4, 26, 0.35 * k);
+    c.restore();
+  }
+
+  /* ── 廣口瓶：ChemGlass.wideJar（寬瓶身、圓肩、窄瓶頸）；瓶底的水＋指示劑、落下的產物、瓶內的煙都畫在瓶子裡面 ── */
+  function labJarSurf() { return LB.BENCH - LB.JAR_W * 0.13 - 4 - LAB.jarWater; }
+  function labLiqRGB() {
+    const Q = LAB.liq, tgt = LAB_EL[LAB.el].liq;
+    const h = '#' + labRGB(LAB_IND).map(v => v.toString(16).padStart(2, '0')).join('');
+    if (Q.mix <= 0) return labMixRGB(LAB_WATER, h, Q.ind);
+    return labMixRGB(h, tgt, Q.mix);
+  }
+  function labSpoonNearJar() {
+    const S = LAB.spoon;
+    return Math.abs(S.x + LB.ROD_DX - LB.JAR_X) < 40 && S.y > LB.JAR_UP.y - 30;
+  }
+  function labJarDraw(c, t) {
+    const near = labSpoonNearJar(), E = LAB_EL[LAB.el];
+    c.save(); c.translate(LAB.jarDX || 0, 0);
+    ChemGlass.wideJar(c, {
+      x: LB.JAR_X, y: LB.BENCH, w: LB.JAR_W, h: LB.JAR_H, neck: LB.JAR_NECK, level: LAB.jarWater / (LB.JAR_H - 14),
+      col: labLiqRGB(), colA: 0.6, gas: E.gas, gasA: LAB.gasA,
+      inner: (cc, g) => labJarInner(cc, t, g, near)
+    });
+    c.restore();
+    if (near) {
+      /* 瓶口以上的部分畫在玻璃前面（瓶口以下由 inner 畫在玻璃後面） */
+      c.save(); c.beginPath(); c.rect(0, 0, LB.W, LB.JAR_TOP); c.clip();
+      labSpoonDraw(c, t, 'lower');
+      c.restore();
+      labSpoonDraw(c, t, 'upper');
+    }
+    labPlateDraw(c);
+  }
+  function labJarInner(c, t, g, near) {
+    const Q = LAB.liq, now = labNow(), tgt = LAB_EL[LAB.el].liq, X = LB.JAR_X;
+    /* 1. 水裡的顏色從碰到的地方擴散開來 */
+    if (LAB.jarWater > 0.5) {
+      const sY = g.surfY, rx = g.w / 2 - 3;
+      c.save();
+      c.beginPath(); c.moveTo(g.x0, sY); c.ellipse(X, sY, rx, g.ry * 0.92, 0, Math.PI, Math.PI * 2); c.lineTo(g.x1, g.bot + g.ry); c.lineTo(g.x0, g.bot + g.ry); c.closePath(); c.clip();
+      const sameCol = tgt === LAB_IND;
+      const blooms = (col, list, fade) => list.forEach(bl => {
+        const age = now - bl.t0; if (age < 0) return;
+        const R = Math.min(64, 6 + age * 34), a = 0.9 * (1 - fade) * Math.min(1, age * 4) * (bl.k || 1);
+        const dy = Math.min(14, age * 9);
+        labBlobE(c, col, bl.x + Math.sin(age * 2 + bl.s) * 5, bl.y + dy, R, R * 0.45, a);
+        labBlobE(c, col, bl.x - 10 + Math.cos(age * 1.6 + bl.s) * 7, bl.y + dy + 6, R * 0.7, R * 0.32, a * 0.8);
+      });
+      blooms(LAB_IND, Q.indB, Q.ind);
+      if (LAB.cloud) { c.fillStyle = `rgba(245,245,240,${0.22 * LAB.cloud})`; c.fillRect(g.x0, sY - g.ry, g.w, 80); }
+      if (!sameCol) blooms(tgt, Q.tgtB, Q.mix);
+      c.restore();
+    }
+    /* 2. 沉在瓶底的產物、正在落下的產物 */
+    LAB.settled.forEach(p => { c.globalAlpha = labClamp(p.a, 0, 1); c.fillStyle = p.col; c.beginPath(); c.ellipse(p.x, p.y, p.r, p.r * 0.6, 0, 0, Math.PI * 2); c.fill(); });
+    LAB.falling.forEach(f => { c.globalAlpha = labClamp(f.a, 0, 1); c.fillStyle = f.col; c.beginPath(); c.arc(f.x, f.y, f.r, 0, Math.PI * 2); c.fill(); });
+    c.globalAlpha = 1;
+    /* 3. 伸進瓶裡的燃燒匙（瓶口以下）＋火焰 */
+    if (near) labSpoonDraw(c, t, 'lower');
+    /* 4. 瓶裡的煙 */
+    LAB.smoke.forEach(s => { if (s.inJar) labBlob(c, s.col, s.x, s.y, s.r, s.a); });
+    /* 5. 二氧化硫的刺激性氣味：小波浪線 */
+    if (LAB.el === 'S' && LAB.gasA > 0.08) {
+      c.save(); c.strokeStyle = `rgba(240,236,170,${0.8 * Math.min(1, LAB.gasA * 1.8)})`; c.lineWidth = 2; c.lineCap = 'round';
+      for (let k = 0; k < 3; k++) {
+        const q = (t * 0.25 + k / 3) % 1, x0 = X - 40 + k * 34, y0 = labLerp(g.surfY - 30, LB.JAR_TOP + 40, q);
+        c.globalAlpha = Math.sin(Math.PI * q);
+        c.beginPath();
+        for (let i = 0; i <= 16; i++) { const yy = y0 - i * 2.2, xx = x0 + Math.sin(i * 0.8 + t * 4 + k) * 4; i ? c.lineTo(xx, yy) : c.moveTo(xx, yy); }
+        c.stroke();
       }
       c.restore();
     }
   }
-
-  function labJar(c, part) {
-    const X = LB.JAR_X, T = LB.JAR_TOP, B = LB.BENCH, L = X - 62, R = X + 62;
-    c.save();
-    c.translate(X, B); c.rotate(LAB.jarRot); c.translate(-X, -B);
-    if (part === 'back') {
-      c.fillStyle = 'rgba(190,230,245,0.07)'; c.fillRect(L, T, R - L, B - T);
-      /* 瓶底 1～2 公分的水（加了廣用指示劑） */
-      if (LAB.jarWater > 0.5) labLiquid(c, 'jar', L + 4, B - 8 - LAB.jarWater, R - L - 8, LAB.jarWater);
-      /* 落進水裡的產物 */
-      LAB.settled.forEach(p => { c.globalAlpha = labClamp(p.a, 0, 1); c.fillStyle = p.col; c.beginPath(); c.arc(p.x, p.y, p.r, 0, Math.PI * 2); c.fill(); });
-      c.globalAlpha = 1;
-      /* 瓶子裡的煙：只畫在瓶子裡面 */
-      const js = LAB.smoke.filter(s => s.inJar);
-      if (js.length) {
-        c.save(); c.beginPath(); c.rect(L + 2, T + 2, R - L - 4, B - T - 10 - LAB.jarWater); c.clip();
-        js.forEach(s => labBlob(c, s.col, s.x, s.y, s.r, s.a));
-        c.restore();
-      }
-    } else {
-      c.strokeStyle = 'rgba(220,240,255,0.72)'; c.lineWidth = 2.5;
-      c.beginPath(); c.moveTo(L, T); c.lineTo(L, B - 4); c.quadraticCurveTo(L, B, L + 6, B); c.lineTo(R - 6, B); c.quadraticCurveTo(R, B, R, B - 4); c.lineTo(R, T); c.stroke();
-      c.fillStyle = 'rgba(220,240,255,0.22)'; c.fillRect(L + 1, B - 8, R - L - 2, 7);
-      c.fillStyle = 'rgba(220,240,255,0.55)'; c.fillRect(L - 3, T - 2, 10, 6); c.fillRect(R - 7, T - 2, 10, 6);
-      c.fillStyle = 'rgba(255,255,255,0.22)'; c.fillRect(L + 9, T + 14, 5, B - T - 40);
-      c.fillStyle = 'rgba(255,255,255,0.1)'; c.fillRect(R - 16, T + 24, 3, B - T - 60);
-      /* 玻璃片：0＝蓋在瓶口；0～0.5 往右滑開；0.5～1 拿起來放到一旁 */
-      const pl = labClamp(LAB.plate, 0, 1);
-      if (pl < 0.999) {
-        const off = labEase(Math.min(1, pl / 0.5)) * 60, up = pl > 0.5 ? labEase((pl - 0.5) / 0.5) * 50 : 0;
-        c.globalAlpha = pl > 0.5 ? 1 - (pl - 0.5) / 0.5 : 1;
-        c.fillStyle = 'rgba(200,235,250,0.3)'; c.fillRect(X - 76 + off, T - 9 - up, 152, 7);
-        c.strokeStyle = 'rgba(230,245,255,0.8)'; c.lineWidth = 1.5; c.strokeRect(X - 76 + off, T - 9 - up, 152, 7);
-        c.globalAlpha = 1;
-      }
-    }
+  /* 玻璃片：0＝蓋在瓶口；0～0.5 往右滑開；0.5～1 拿起來放到一旁 */
+  function labPlateDraw(c) {
+    const pl = labClamp(LAB.plate, 0, 1); if (pl >= 0.999) return;
+    /* 玻璃片要整片蓋住瓶口（瓶唇橢圓前後緣都蓋到） */
+    const X = LB.JAR_X + (LAB.jarDX || 0), top = LB.JAR_TOP, ry = LB.JAR_W * 0.13 * (LB.JAR_NECK + 10) / LB.JAR_W, pw = LB.JAR_NECK + 50;
+    const back = top - ry - 6, front = top + ry + 5, sk = 8;
+    const off = labEase(Math.min(1, pl / 0.5)) * 70, up = pl > 0.5 ? labEase((pl - 0.5) / 0.5) * 40 : 0;
+    c.save(); c.globalAlpha = pl > 0.5 ? 1 - (pl - 0.5) / 0.5 : 1; c.translate(off, -up);
+    c.fillStyle = 'rgba(205,238,250,0.3)'; c.strokeStyle = 'rgba(225,245,252,0.9)'; c.lineWidth = 1.6;
+    c.beginPath(); c.moveTo(X - pw / 2 + sk, back); c.lineTo(X + pw / 2 + sk, back); c.lineTo(X + pw / 2 - sk, front); c.lineTo(X - pw / 2 - sk, front); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = 'rgba(205,238,250,0.55)'; c.fillRect(X - pw / 2 - sk, front, pw, 4);
+    c.strokeStyle = 'rgba(225,245,252,0.8)'; c.lineWidth = 1.2; c.strokeRect(X - pw / 2 - sk, front, pw, 4);
+    c.fillStyle = 'rgba(255,255,255,0.45)'; c.fillRect(X - pw / 2 + 16, back + 3, pw * 0.3, 1.5);
     c.restore();
   }
 
-  /* 燒杯：可以被拿起來倒水（x, y 是底部中心；rot 以左上角的杯嘴為軸） */
-  function labBeakerPoly(inner) {
-    const b = LAB.beaker, ox = b.x - 48, oy = b.y - 110, c = Math.cos(b.rot), sn = Math.sin(b.rot);
-    const pts = inner ? [[2, 0], [94, 0], [94, 106], [2, 106]] : [[0, 0], [96, 0], [96, 110], [0, 110]];
-    return pts.map(([x, y]) => ({ x: ox + x * c - y * sn, y: oy + x * sn + y * c }));
+  /* ── 燒杯（清水）：ChemGlass.beaker；倒水時改用 ChemPour.pourAlongRod 沿玻璃棒倒 ── */
+  function labBeakerDraw(c, t) {
+    const b = LAB.beaker; if (b.a <= 0.01) return;
+    ChemGlass.beaker(c, { x: b.x, y: b.y, w: LB.BEAK_W, h: LB.BEAK_H, level: b.level, col: '170,215,242', colA: 0.5, a: b.a });
   }
-  /* 多邊形在水面 y = s 以下的面積（Sutherland–Hodgman 裁切） */
-  function labAreaBelow(poly, s) {
-    const out = [];
-    for (let i = 0; i < poly.length; i++) {
-      const A = poly[i], B = poly[(i + 1) % poly.length], ia = A.y >= s, ib = B.y >= s;
-      if (ia) out.push(A);
-      if (ia !== ib) { const k = (s - A.y) / (B.y - A.y); out.push({ x: A.x + (B.x - A.x) * k, y: s }); }
-    }
-    let a = 0;
-    for (let i = 0; i < out.length; i++) { const A = out[i], B = out[(i + 1) % out.length]; a += A.x * B.y - B.x * A.y; }
-    return Math.abs(a) / 2;
+  function labPourDraw(c, t) {
+    const P = LAB.pour; if (!P) return;
+    ChemPour.pourAlongRod(c, {
+      rod: LB.ROD, u: 0.06, R: LB.BEAK_W / 2, H: LB.BEAK_H - 8, f0: 0.58, f1: 0.32, pour: P.pour, app: P.app,
+      from: LB.POUR_FROM, surfY: labJarSurf(), col: 'rgba(170,215,242,0.62)', t, rodA: P.rodA
+    });
   }
-  /* 水面高度：水量守恆（杯子傾斜時水面仍保持水平；超過杯嘴就從杯嘴流出去） */
-  function labBeakerSurface() {
-    const b = LAB.beaker, poly = labBeakerPoly(true);
-    if (Math.abs(b.rot) < 1e-3) return b.y - 110 + 106 - b.level;
-    const target = 92 * b.level;
-    let lo = Math.min(...poly.map(p => p.y)), hi = Math.max(...poly.map(p => p.y));
-    for (let k = 0; k < 32; k++) { const m = (lo + hi) / 2; if (labAreaBelow(poly, m) > target) lo = m; else hi = m; }
-    return Math.max((lo + hi) / 2, b.y - 110 + 1);
-  }
-  function labBeaker(c, t) {
-    const b = LAB.beaker, poly = labBeakerPoly(true), s = labBeakerSurface();
-    c.save();
-    c.beginPath(); poly.forEach((p, i) => i ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y)); c.closePath(); c.clip();
-    const xs = poly.map(p => p.x), ys = poly.map(p => p.y);
-    const x0 = Math.min(...xs) - 2, x1 = Math.max(...xs) + 2, y1 = Math.max(...ys) + 2;
-    if (y1 > s) labLiquid(c, 'beaker', x0, s, x1 - x0, y1 - s);
-    c.restore();
-    c.save();
-    c.translate(b.x - 48, b.y - 110); c.rotate(b.rot);
-    c.fillStyle = 'rgba(190,230,245,0.08)'; c.fillRect(0, 0, 96, 110);
-    c.beginPath();
-    c.moveTo(-7, -5); c.lineTo(0, 0); c.lineTo(0, 106); c.quadraticCurveTo(0, 110, 4, 110);
-    c.lineTo(92, 110); c.quadraticCurveTo(96, 110, 96, 106); c.lineTo(96, 0);
-    c.strokeStyle = 'rgba(220,240,255,0.75)'; c.lineWidth = 2.5; c.stroke();
-    c.strokeStyle = 'rgba(230,245,255,0.5)'; c.lineWidth = 1.5;
-    for (let k = 1; k <= 4; k++) { c.beginPath(); c.moveTo(78, 106 - k * 20); c.lineTo(90, 106 - k * 20); c.stroke(); }
-    c.fillStyle = 'rgba(255,255,255,0.22)'; c.fillRect(8, 12, 4, 80);
-    c.restore();
-  }
-
-  /* 溶液：清水 → 滴入廣用指示劑（中性＝綠）→ 產物溶進去，從碰到的地方開始變色，搖一搖後整瓶均勻 */
-  function labLiquid(c, where, x, y, w, h) {
-    c.save();
-    c.fillStyle = 'rgba(170,215,255,0.26)'; c.fillRect(x, y, w, h);
-    if (where === 'jar') {
-      const Q = LAB.liq, now = labNow(), tgt = LAB_EL[LAB.el].liq;
-      c.beginPath(); c.rect(x, y, w, h); c.clip();
-      const layer = (col, mix, blooms, fade) => {
-        const [r, g, b] = labRGB(col);
-        if (mix > 0) { c.fillStyle = `rgba(${r},${g},${b},${0.72 * mix})`; c.fillRect(x, y, w, h); }
-        blooms.forEach(bl => {
-          const age = now - bl.t0; if (age < 0) return;
-          const R = Math.min(70, 8 + age * 40), a = 0.85 * (1 - fade) * Math.min(1, age * 4) * (bl.k || 1);
-          labBlob(c, col, bl.x + Math.sin(age * 2 + bl.s) * 6, bl.y + Math.min(12, age * 8), R, a);
-          labBlob(c, col, bl.x - 12 + Math.cos(age * 1.6 + bl.s) * 8, bl.y + Math.min(14, age * 10), R * 0.7, a * 0.8);
-        });
-      };
-      const sameCol = tgt === LAB_IND;
-      layer(LAB_IND, Q.ind * (sameCol ? 1 : 1 - Q.mix), Q.indB, Math.max(Q.ind, sameCol ? 0 : Q.mix));
-      if (LAB.cloud) { c.fillStyle = `rgba(245,245,240,${0.2 * LAB.cloud})`; c.fillRect(x, y, w, h); }
-      if (!sameCol) layer(tgt, Q.mix, Q.tgtB, Q.mix);
-    }
-    c.fillStyle = 'rgba(230,245,255,0.55)'; c.fillRect(x, y, w, 2);
-    c.restore();
-  }
-
+  /* ── 廣用指示劑：棕色滴瓶＋ChemDropper 滴管 ── */
   function labDropperBottle(c) {
     const X = LB.DROP_X, B = LB.BENCH;
+    ChemGlass.shadow(c, X, B + 1, 62, 0.8);
     const g = c.createLinearGradient(X - 22, 0, X + 22, 0);
-    g.addColorStop(0, '#4a2a12'); g.addColorStop(0.35, '#7a4a22'); g.addColorStop(1, '#3a200e');
+    g.addColorStop(0, '#3a1c0a'); g.addColorStop(0.3, '#8a5428'); g.addColorStop(0.42, '#c08550'); g.addColorStop(0.6, '#6a3a18'); g.addColorStop(1, '#2e1608');
     c.fillStyle = g;
-    c.beginPath(); c.moveTo(X - 22, B); c.lineTo(X - 22, B - 52); c.quadraticCurveTo(X - 22, B - 62, X - 10, B - 64);
-    c.lineTo(X - 8, B - 72); c.lineTo(X + 8, B - 72); c.lineTo(X + 10, B - 64); c.quadraticCurveTo(X + 22, B - 62, X + 22, B - 52); c.lineTo(X + 22, B); c.closePath(); c.fill();
-    c.fillStyle = '#efe8d6'; c.fillRect(X - 16, B - 42, 32, 20);
-    /* 標籤上畫一小條色帶，代表廣用指示劑 */
-    for (let k = 0; k < 7; k++) { c.fillStyle = CHART[k]; c.fillRect(X - 14 + k * 4, B - 36, 4, 8); }
+    c.beginPath(); c.moveTo(X - 22, B - 4); c.lineTo(X - 22, B - 50); c.quadraticCurveTo(X - 22, B - 62, X - 9, B - 64);
+    c.lineTo(X - 9, B - 72); c.lineTo(X + 9, B - 72); c.lineTo(X + 9, B - 64); c.quadraticCurveTo(X + 22, B - 62, X + 22, B - 50); c.lineTo(X + 22, B - 4);
+    c.ellipse(X, B - 4, 22, 4, 0, 0, Math.PI); c.closePath(); c.fill();
+    c.fillStyle = '#5a3216'; c.beginPath(); c.ellipse(X, B - 72, 9, 2.4, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#efe8d6'; c.fillRect(X - 17, B - 42, 34, 22);
+    for (let k = 0; k < 7; k++) { c.fillStyle = CHART[k]; c.fillRect(X - 15 + k * 4.3, B - 36, 4.3, 9); }
+    c.fillStyle = 'rgba(255,255,255,0.3)'; c.fillRect(X - 15, B - 58, 3, 50);
   }
-  function labDropper(c) {
-    const d = LAB.dropper;
-    const x = d.out ? d.x : LB.DROP_X, y = d.out ? d.y : LB.BENCH - 70;
-    c.save();
-    c.fillStyle = 'rgba(210,235,250,0.45)'; c.fillRect(x - 3, y, 6, 56);
-    c.strokeStyle = 'rgba(230,245,255,0.8)'; c.lineWidth = 1.2; c.strokeRect(x - 3, y, 6, 56);
-    const sq = d.sq;
-    c.fillStyle = '#8a2f2a';
-    c.beginPath(); c.ellipse(x, y - 14 + sq * 3, 9 + sq * 3, 16 - sq * 5, 0, 0, Math.PI * 2); c.fill();
-    c.fillStyle = 'rgba(255,255,255,0.25)'; c.beginPath(); c.ellipse(x - 3, y - 18, 2.5, 6, 0, 0, Math.PI * 2); c.fill();
-    c.fillStyle = '#6e2420'; c.fillRect(x - 7, y - 2, 14, 5);
-    c.restore();
+  function labDropperDraw(c, t) {
+    const d = LAB.dropper, out = d.out;
+    const x = out ? d.x : LB.DROP_X, tip = out ? d.y : LB.BENCH - 12;
+    ChemDropper.draw(c, { x, y: tip, len: 60, scale: 1.2, fill: 0.45, col: 'rgba(52,160,96,0.85)', squeeze: d.sq });
+    if (out && d.q >= 0) ChemDropper.drip(c, { x, tipY: tip, surfY: labJarSurf(), q: d.q, col: 'rgba(52,170,100,0.95)', r: 4.2 });
   }
 
   function labGoggles(c, t) {
-    const hx = 95, hy = 70;
+    const hx = 95, hy = 62;
     c.fillStyle = '#9aa6a8'; c.beginPath(); c.arc(hx, hy, 4, 0, Math.PI * 2); c.fill();
+    c.fillStyle = 'rgba(255,255,255,0.4)'; c.beginPath(); c.arc(hx - 1, hy - 1, 1.5, 0, Math.PI * 2); c.fill();
     if (LAB.goggles && LAB.gog >= 1) return;
     const p = labEase(labClamp(LAB.gog, 0, 1));
-    const x = hx, y = hy + 40 - p * 90, a = 1 - p;
+    const x = hx, y = hy + 44 - p * 90, a = 1 - p;
     c.save(); c.globalAlpha = a;
-    c.strokeStyle = '#4a5a5f'; c.lineWidth = 5;
-    c.beginPath(); c.moveTo(hx, hy); c.quadraticCurveTo(x - 58, y - 30, x - 52, y); c.stroke();
-    c.beginPath(); c.moveTo(hx, hy); c.quadraticCurveTo(x + 58, y - 30, x + 52, y); c.stroke();
-    c.fillStyle = 'rgba(120,200,235,0.35)'; c.strokeStyle = '#dfe6e8'; c.lineWidth = 3;
-    c.beginPath(); c.ellipse(x - 24, y + 4, 24, 17, 0, 0, Math.PI * 2); c.fill(); c.stroke();
-    c.beginPath(); c.ellipse(x + 24, y + 4, 24, 17, 0, 0, Math.PI * 2); c.fill(); c.stroke();
-    c.fillStyle = 'rgba(255,255,255,0.45)';
-    c.beginPath(); c.ellipse(x - 31, y - 2, 6, 3, -0.4, 0, Math.PI * 2); c.fill();
-    c.beginPath(); c.ellipse(x + 17, y - 2, 6, 3, -0.4, 0, Math.PI * 2); c.fill();
+    /* 鬆緊帶 */
+    c.strokeStyle = '#2f5d6a'; c.lineWidth = 7; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(x - 50, y); c.quadraticCurveTo(x - 46, y - 40, hx, hy); c.quadraticCurveTo(x + 46, y - 40, x + 50, y); c.stroke();
+    c.strokeStyle = 'rgba(255,255,255,0.25)'; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(x - 49, y - 3); c.quadraticCurveTo(x - 45, y - 40, hx, hy - 2); c.stroke();
+    /* 鏡框（連成一體）＋鏡片 */
+    const fr = () => { c.beginPath(); c.moveTo(x - 52, y - 10); c.quadraticCurveTo(x - 52, y - 22, x - 36, y - 22); c.lineTo(x + 36, y - 22); c.quadraticCurveTo(x + 52, y - 22, x + 52, y - 10); c.lineTo(x + 52, y + 8); c.quadraticCurveTo(x + 52, y + 24, x + 34, y + 24); c.quadraticCurveTo(x + 14, y + 24, x + 8, y + 12); c.quadraticCurveTo(x, y + 6, x - 8, y + 12); c.quadraticCurveTo(x - 14, y + 24, x - 34, y + 24); c.quadraticCurveTo(x - 52, y + 24, x - 52, y + 8); c.closePath(); };
+    const fg = c.createLinearGradient(0, y - 22, 0, y + 24);
+    fg.addColorStop(0, '#5fb0c4'); fg.addColorStop(1, '#2c6676');
+    c.fillStyle = fg; fr(); c.fill();
+    const lg = c.createLinearGradient(x - 46, y - 16, x + 46, y + 18);
+    lg.addColorStop(0, 'rgba(210,240,250,0.85)'); lg.addColorStop(0.5, 'rgba(140,200,225,0.7)'); lg.addColorStop(1, 'rgba(90,160,190,0.8)');
+    c.fillStyle = lg;
+    c.beginPath(); c.moveTo(x - 45, y - 8); c.quadraticCurveTo(x - 45, y - 15, x - 33, y - 15); c.lineTo(x + 33, y - 15); c.quadraticCurveTo(x + 45, y - 15, x + 45, y - 8); c.lineTo(x + 45, y + 6); c.quadraticCurveTo(x + 45, y + 17, x + 33, y + 17); c.quadraticCurveTo(x + 17, y + 17, x + 11, y + 7); c.quadraticCurveTo(x, y, x - 11, y + 7); c.quadraticCurveTo(x - 17, y + 17, x - 33, y + 17); c.quadraticCurveTo(x - 45, y + 17, x - 45, y + 6); c.closePath(); c.fill();
+    c.fillStyle = 'rgba(255,255,255,0.7)';
+    c.beginPath(); c.ellipse(x - 30, y - 8, 9, 3, -0.25, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.ellipse(x + 20, y - 9, 6, 2, -0.25, 0, Math.PI * 2); c.fill();
+    /* 通氣孔 */
+    c.fillStyle = '#1f4a56';
+    for (let k = 0; k < 3; k++) { c.beginPath(); c.arc(x - 26 + k * 6, y - 18.5, 1.3, 0, Math.PI * 2); c.fill(); c.beginPath(); c.arc(x + 14 + k * 6, y - 18.5, 1.3, 0, Math.PI * 2); c.fill(); }
     c.restore();
   }
 
   function labChart(c, t) {
     const { x, y, w, h } = CARD;
     c.save();
-    c.fillStyle = 'rgba(0,0,0,0.3)'; e_rr(c, x + 3, y + 4, w, h, 8); c.fill();
-    c.fillStyle = '#ece6d4'; e_rr(c, x, y, w, h, 8); c.fill();
-    c.fillStyle = '#9aa6a8'; c.beginPath(); c.arc(x + w / 2, y + 7, 3.5, 0, Math.PI * 2); c.fill();
-    e_txt(c, tr('廣用指示劑比色卡', 'Universal indicator chart'), x + w / 2, y + 30, '#23332e', 17, 'center', w - 20);
+    c.fillStyle = 'rgba(6,16,12,0.35)'; e_rr(c, x + 4, y + 5, w, h, 10); c.fill();
+    const g = c.createLinearGradient(0, y, 0, y + h);
+    g.addColorStop(0, '#f3eedf'); g.addColorStop(1, '#e2dac4');
+    c.fillStyle = g; e_rr(c, x, y, w, h, 10); c.fill();
+    c.strokeStyle = 'rgba(120,110,80,0.35)'; c.lineWidth = 1.5; e_rr(c, x + 0.75, y + 0.75, w - 1.5, h - 1.5, 10); c.stroke();
+    c.fillStyle = '#9aa6a8'; c.beginPath(); c.arc(x + w / 2, y + 8, 3.5, 0, Math.PI * 2); c.fill();
+    e_txt(c, tr('廣用指示劑比色卡', 'Universal indicator chart'), x + w / 2, y + 36, '#23332e', 22, 'center', w - 24);
     const res = LAB.phase === 'result' ? LAB_EL[LAB.el].sw : -1;
     for (let k = 0; k < 7; k++) {
-      const sx = x + 10 + k * 36, sy = y + 40;
-      c.fillStyle = CHART[k]; e_rr(c, sx, sy, 32, 28, 5); c.fill();
+      const sx = x + 14 + k * 46, sy = y + 48;
+      c.fillStyle = CHART[k]; e_rr(c, sx, sy, 40, 34, 6); c.fill();
+      c.fillStyle = 'rgba(255,255,255,0.25)'; e_rr(c, sx + 3, sy + 3, 34, 8, 4); c.fill();
       if (k === res) {
         const a = 0.6 + 0.4 * Math.sin(t * 5);
-        c.strokeStyle = `rgba(35,51,46,${a})`; c.lineWidth = 4; e_rr(c, sx - 3, sy - 3, 38, 34, 7); c.stroke();
+        c.strokeStyle = `rgba(35,51,46,${a})`; c.lineWidth = 4; e_rr(c, sx - 4, sy - 4, 48, 42, 8); c.stroke();
       }
     }
-    e_txt(c, tr('酸性', 'Acidic'), x + 10 + 36, y + 90, '#b3261e', 16, 'center');
-    e_txt(c, tr('中性', 'Neutral'), x + 10 + 3 * 36 + 16, y + 90, '#1e7a45', 16, 'center');
-    e_txt(c, tr('鹼性', 'Alkaline'), x + 10 + 5 * 36 + 34, y + 90, '#5a33b8', 16, 'center');
+    e_txt(c, tr('酸性', 'Acidic'), x + 14 + 46 + 20, y + 118, '#b3261e', 22, 'center');
+    e_txt(c, tr('中性', 'Neutral'), x + 14 + 3 * 46 + 20, y + 118, '#1e7a45', 22, 'center');
+    e_txt(c, tr('鹼性', 'Alkaline'), x + 14 + 5.5 * 46 + 20, y + 118, '#5a33b8', 22, 'center');
     c.restore();
   }
 
-  /* 鐵架：底座＋直柱＋夾子，夾住燃燒匙的桿子 */
+  /* 鐵架（ChemGlass.stand）：夾子夾住放回原位的燃燒匙柄 */
   function labStand(c) {
-    const x = LB.REST.x + LB.ROD_DX, B = LB.BENCH, px = x + 44, cy = LB.REST.y - 168;
-    c.fillStyle = '#4c5a5e'; e_rr(c, px - 40, B - 10, 80, 10, 3); c.fill();
-    c.fillStyle = '#7d8a8f'; c.fillRect(px - 3, cy - 40, 6, B - 10 - cy + 40);
-    c.fillStyle = 'rgba(255,255,255,0.25)'; c.fillRect(px - 3, cy - 40, 2, B - 10 - cy + 40);
-    c.fillStyle = '#8f9a9e'; c.fillRect(x + 4, cy - 3, px - x - 4, 6);
-    c.strokeStyle = '#8f9a9e'; c.lineWidth = 3;
-    c.beginPath(); c.arc(x, cy, 6, 0, Math.PI * 2); c.stroke();
-    c.fillStyle = '#5b442c'; c.fillRect(px - 8, cy - 7, 16, 14);
+    ChemGlass.stand(c, { x: LB.STAND_X, y: LB.BENCH, h: 215, clampY: LB.CLAMP_Y, clampX: LB.REST.x + LB.ROD_DX - 6 });
   }
-  function labProbe(c) {
-    const p = LAB.probe; if (p < 0) return;
-    const S = LAB.spoon;
-    let k;
-    if (p < 0.3) k = labEase(p / 0.3); else if (p < 0.8) k = 1 - 0.35 * Math.abs(Math.sin((p - 0.3) / 0.5 * Math.PI * 2)); else k = 1 - labEase((p - 0.8) / 0.2);
-    const tx = S.x + 2, ty = S.y - 2;
-    const x = labLerp(tx + 150, tx, k), y = labLerp(ty - 120, ty, k);
-    c.strokeStyle = '#d6dadd'; c.lineWidth = 3;
-    c.beginPath(); c.moveTo(x, y); c.lineTo(x + 70, y - 56); c.stroke();
-    c.fillStyle = '#4a5a5f'; c.save(); c.translate(x + 70, y - 56); c.rotate(-0.67); c.fillRect(0, -5, 40, 10); c.restore();
+  function labClampJaw(c) {
+    const x = LB.REST.x + LB.ROD_DX, y = LB.CLAMP_Y;
+    const held = Math.hypot(LAB.spoon.x - LB.REST.x, LAB.spoon.y - LB.REST.y) < 3;
+    c.save();
+    c.strokeStyle = '#c4ccd0'; c.lineWidth = 3;
+    c.beginPath(); c.ellipse(x, y, held ? 6 : 8, 4, 0, 0, Math.PI * 2); c.stroke();
+    c.fillStyle = '#8a5a34'; c.fillRect(x - 12, y - 3, 4, 6);
+    c.restore();
   }
 
   /* ══════════ 粒子：煙、火花、落粉 ══════════ */
@@ -2462,7 +1949,7 @@
   }
   function labStep(dt) {
     const k = labClamp(dt * 60, 0, 3);
-    const J = { l: LB.JAR_X - 58, r: LB.JAR_X + 58, t: LB.JAR_TOP + 6, b: LB.BENCH - 8 - LAB.jarWater };
+    const J = { l: LB.JAR_X - 58, r: LB.JAR_X + 58, t: LB.JAR_TOP + 4, b: labJarSurf() };
     for (let i = LAB.smoke.length - 1; i >= 0; i--) {
       const s = LAB.smoke[i];
       s.life += dt;
@@ -2476,6 +1963,9 @@
         if (LAB.dissolve !== undefined) s.a = Math.max(0, s.a - dt * 0.55);
         if (s.a <= 0.01) LAB.smoke.splice(i, 1);
       } else {
+        /* 往上飄的煙碰到燃燒匙的蓋片，會從圓盤邊緣繞上去 */
+        const S = LAB.spoon, dx = s.x - (S.x + LB.ROD_DX), dY = S.y - LB.DISC_UP;
+        if (s.vy < 0 && Math.abs(dx) < LB.DISC_RX && s.y > dY - 2 && s.y < dY + 16) { s.vx = labClamp(s.vx + Math.sign(dx || 1) * 0.12 * k, -1.4, 1.4); s.vy *= 0.88; }
         s.x += s.vx * k; s.y += s.vy * k; s.r += 0.25 * k;
         if (s.life > s.max || s.y < -40) LAB.smoke.splice(i, 1);
       }
@@ -2484,54 +1974,38 @@
       const s = LAB.sparks[i];
       s.px = s.x; s.py = s.y;
       s.x += s.vx * k; s.y += s.vy * k; s.vy += (s.g || 0.45) * k; s.life -= s.decay * k;
-      if (s.y >= LB.BENCH - 2 && s.land) {
-        if (LAB.bench.length < 220) LAB.bench.push({ x: labClamp(s.x, 8, LB.W - 8), y: LB.BENCH - 3 + Math.random() * 10, r: 1.2 + Math.random() * 1.8 });
-        LAB.sparks.splice(i, 1);
-      } else if (s.life <= 0) LAB.sparks.splice(i, 1);
+      if (s.life <= 0 || s.y > LB.BENCH) LAB.sparks.splice(i, 1);
     }
     /* 落進廣口瓶的產物：碰到水面後慢慢沉底（鎂的氧化鎂有一部分溶掉，碰到的地方開始變色） */
-    const jS = LB.BENCH - 8 - LAB.jarWater, jB = LB.BENCH - 10;
+    const jS = labJarSurf(), jB = LB.BENCH - LB.JAR_W * 0.13;
     for (let i = LAB.falling.length - 1; i >= 0; i--) {
       const f = LAB.falling[i];
       if (f.y < jS) { f.vy += 0.35 * k; f.y += f.vy * k; f.x += f.vx * k; }
       else {
         if (!f.wet) {
           f.wet = true;
-          if (LAB.el === 'Mg' && LAB.liq.tgtB.length < 10) LAB.liq.tgtB.push({ x: f.x, y: jS + 4, t0: labNow(), s: Math.random() * 6, k: 0.7 });
+          if (LAB.el === 'Mg' && LAB.liq.tgtB.length < 10) LAB.liq.tgtB.push({ x: f.x, y: jS + 3, t0: labNow(), s: Math.random() * 6, k: 0.75 });
         }
         f.vy = 0.4 + f.r * 0.08; f.y += f.vy * k * 0.5; f.x += Math.sin(f.y * 0.2 + i) * 0.2;
       }
-      f.x = labClamp(f.x, LB.JAR_X - 56, LB.JAR_X + 56);
+      f.x = labClamp(f.x, LB.JAR_X - 54, LB.JAR_X + 54);
       if (f.wet && LAB.el === 'Mg') { f.a -= 0.008 * k; LAB.cloud = Math.min(1, (LAB.cloud || 0) + 0.003 * k); }
-      if (f.y >= jB - f.r || f.a <= 0) {
-        if (f.a > 0) LAB.settled.push({ x: f.x, y: jB - Math.random() * 3, r: f.r, col: f.col, a: f.a });
+      if (f.y >= f.floor || f.a <= 0) {
+        if (f.a > 0) LAB.settled.push({ x: f.x, y: f.floor, r: f.r, col: f.col, a: f.a });
         LAB.falling.splice(i, 1);
       }
     }
-    for (let i = LAB.drops.length - 1; i >= 0; i--) {
-      const d = LAB.drops[i];
-      d.vy += 0.5 * k; d.y += d.vy * k;
-      if (d.y >= d.to) {
-        LAB.liq.indB.push({ x: d.x, y: d.to + 4, t0: labNow(), s: Math.random() * 6 });
-        LAB.drops.splice(i, 1);
-      }
-    }
   }
-  function labParticles(c, t, list) {
+  function labParticles(c) {
     c.save();
-    list.forEach(s => {
-      const fade = s.inJar ? s.a : s.a * (1 - s.life / s.max);
-      labBlob(c, s.col, s.x, s.y, s.r, fade);
-    });
+    LAB.smoke.forEach(s => { if (!s.inJar) labBlob(c, s.col, s.x, s.y, s.r, s.a * (1 - s.life / s.max)); });
     c.globalCompositeOperation = 'lighter';
     LAB.sparks.forEach(s => {
       c.strokeStyle = s.col.replace('A', Math.max(0, s.life).toFixed(2));
-      c.lineWidth = s.w || 2;
+      c.lineWidth = s.w || 2; c.lineCap = 'round';
       c.beginPath(); c.moveTo(s.px === undefined ? s.x : s.px, s.py === undefined ? s.y : s.py); c.lineTo(s.x, s.y); c.stroke();
     });
     c.restore();
-    LAB.falling.forEach(f => { c.globalAlpha = labClamp(f.a, 0, 1); c.fillStyle = f.col; c.beginPath(); c.arc(f.x, f.y, f.r, 0, Math.PI * 2); c.fill(); });
-    c.globalAlpha = 1;
   }
 
   /* ══════════ 主畫面 ══════════ */
@@ -2548,81 +2022,61 @@
     c.clearRect(0, 0, LB.W, LB.H);
     c.drawImage(labBackground(), 0, 0);
     /* 酒精燈照亮牆面 */
-    if (LAB.lamp || LAB.match > 0.62) {
+    const lk = labLampK();
+    if (lk > 0.02) {
       c.save(); c.globalCompositeOperation = 'lighter';
-      labBlob(c, '#ff9a3c', LB.LAMP_X, 250, 210, 0.13 + 0.02 * Math.sin(t * 11));
+      labBlob(c, '#ff9a3c', LB.LAMP_X, 270, 210, (0.12 + 0.02 * Math.sin(t * 11)) * lk);
       c.restore();
     }
     labChart(c, t);
     labGoggles(c, t);
     labStand(c);
-    LAB.bench.forEach(p => { c.fillStyle = '#f4f3ec'; c.beginPath(); c.arc(p.x, p.y, p.r, 0, Math.PI * 2); c.fill(); });
     labMatchbox(c);
-
-    const inJar = LAB.spoon.y > LB.JAR_TOP + 10 && Math.abs(LAB.spoon.x + LB.ROD_DX - LB.JAR_X) < 40;
-    labJar(c, 'back');
-    if (inJar) { labSpoon(c, t); labElementFlame(c, t); }
-    labJar(c, 'front');
-
-    if (!LAB.beakerFront) labBeaker(c, t);
+    labBeakerDraw(c, t);
+    if (!LAB.dropper.out) labDropperDraw(c, t);
     labDropperBottle(c);
     labLamp(c, t);
     labCapDraw(c);
-    if (!inJar) { labSpoon(c, t); labElementFlame(c, t); }
-    if (LAB.beakerFront) labBeaker(c, t);
-    if (LAB.stream) labStream(c, t);
-    labDropper(c);
-    LAB.drops.forEach(d => labBlob(c, '#3fae6a', d.x, d.y, 5, 1));
+    labJarDraw(c, t);
+    if (!labSpoonNearJar()) { labSpoonDraw(c, t, 'lower'); labSpoonDraw(c, t, 'upper'); }
+    labClampJaw(c);
+    labFlameWrap(c, t);
+    labPourDraw(c, t);
+    if (LAB.dropper.out) labDropperDraw(c, t);
     labMatchDraw(c, t);
-    labProbe(c);
-    labParticles(c, t, LAB.smoke.filter(s => !s.inJar));
+    labParticles(c);
 
-    /* 鎂：一次 0.3 秒的強光（單次閃光，不做連續頻閃） */
+    /* 鎂：持續約 1.8 秒的強烈白光，畫面短暫泛白（平滑起伏，不做頻閃） */
     if (LAB.flash > 0) {
       c.save(); c.globalCompositeOperation = 'lighter';
-      c.fillStyle = `rgba(255,255,255,${0.78 * LAB.flash})`; c.fillRect(0, 0, LB.W, LB.H);
-      labBlob(c, '#ffffff', LAB.spoon.x, LAB.spoon.y - 6, 260 * LAB.flash + 40, LAB.flash);
+      c.fillStyle = `rgba(255,255,250,${LAB.wash || 0})`; c.fillRect(0, 0, LB.W, LB.H);
+      labBlob(c, '#ffffff', LAB.spoon.x, LAB.spoon.y - 6, 230, 0.4 * LAB.flash);
       c.restore();
     }
     labTargets(c, t);
     labLabels(c);
   }
 
-  function labElementFlame(c, t) {
-    const E = LAB_EL[LAB.el], S = LAB.spoon;
-    if (!E.fl || LAB.fl <= 0.01) return;
-    labFlame(c, S.x, S.y - 2, E.fl.h, E.fl.w, E.fl.o, E.fl.i, LAB.fl, t, 5.2);
-  }
-
-  function labStream(c, t) {
-    const s = LAB.stream;
-    c.save();
-    c.strokeStyle = 'rgba(170,215,255,0.55)'; c.lineWidth = 5 * s.k; c.lineCap = 'round';
-    c.beginPath(); c.moveTo(s.x, s.y);
-    c.quadraticCurveTo(s.x - 6, (s.y + s.to) / 2, s.x - 4 + Math.sin(t * 20) * 1.2, s.to); c.stroke();
-    c.restore();
-  }
-
   function labLabels(c) {
-    const y = 500, col = '#cfdad5';
-    e_txt(c, tr('燃燒匙', 'Spoon'), LB.REST.x + 10, y, col, 18, 'center');
-    e_txt(c, tr('酒精燈', 'Alcohol lamp'), LB.LAMP_X, y, col, 18, 'center');
-    e_txt(c, tr('火柴', 'Matches'), 402, y, col, 18, 'center');
-    e_txt(c, tr('廣口瓶', 'Wide-mouth jar'), LB.JAR_X, y, col, 18, 'center');
-    e_txt(c, tr('燒杯（水）', 'Beaker (water)'), LB.BEAK_X, y, col, 18, 'center');
-    e_txt(c, tr('指示劑', 'Indicator'), LB.DROP_X + 4, y, col, 18, 'center');
-    if (!(LAB.goggles && LAB.gog >= 1)) e_txt(c, tr('護目鏡', 'Goggles'), 95, 162, col, 17, 'center');
+    const col = '#f6f3ea', y1 = 486, y2 = 528;
+    e_label(c, tr('燃燒匙', 'Spoon'), LB.REST.x, y1, col, 22, 'center');
+    e_label(c, tr('酒精燈', 'Alcohol lamp'), LB.LAMP_X, y1, col, 22, 'center');
+    e_label(c, tr('火柴', 'Matches'), LB.MATCH_X, y2, col, 22, 'center');
+    e_label(c, tr('廣口瓶', 'Wide-mouth jar'), LB.JAR_X, y1, col, 22, 'center');
+    e_label(c, tr('燒杯（水）', 'Beaker (water)'), LB.BEAK_X, y1, col, 22, 'center');
+    e_label(c, tr('指示劑', 'Indicator'), LB.DROP_X, y2, col, 22, 'center');
+    if (!(LAB.goggles && LAB.gog >= 1)) e_label(c, tr('護目鏡', 'Goggles'), 95, 168, col, 22, 'center');
   }
 
   /* ══════════ 可以點、可以拖的地方 ══════════ */
   const LAB_ZONE = {
-    gog: { x: 30, y: 44, w: 130, h: 92 },
-    lamp: { x: 225, y: 280, w: 150, h: 152 },
+    gog: { x: 30, y: 40, w: 130, h: 100 },
+    lamp: { x: 225, y: 290, w: 150, h: 142 },
     spoon: () => { const S = LAB.spoon; return { x: S.x - 30, y: S.y - LB.ROD_LEN - 6, w: 80, h: LB.ROD_LEN + 30 }; },
-    heat: { x: 240, y: 190, w: 120, h: 110 },
-    jar: { x: 490, y: 180, w: 140, h: 252 },
-    beaker: { x: 700, y: 300, w: 124, h: 132 },
-    drop: { x: 850, y: 300, w: 70, h: 132 }
+    heat: { x: 240, y: 200, w: 120, h: 110 },
+    jar: { x: 488, y: 186, w: 144, h: 246 },
+    beaker: { x: 712, y: 296, w: 116, h: 136 },
+    drop: { x: 852, y: 300, w: 64, h: 132 }
   };
   function labZ(n) { const z = LAB_ZONE[n]; return typeof z === 'function' ? z() : z; }
   function labIn(z, x, y) { return x >= z.x && x <= z.x + z.w && y >= z.y && y <= z.y + z.h; }
@@ -2702,6 +2156,7 @@
   }
   function labAdvance(t) {
     LAB.cur = LAB.q.shift() || null;
+    LAB.busy = !!LAB.cur;
     if (!LAB.cur) {
       const d = LAB.done; LAB.done = null;
       if (d) d();
@@ -2732,33 +2187,36 @@
     }
   });
 
-  /* 燃燒中每一格要做的事（火花、煙、閃光） */
+  /* 燃燒中每一格要做的事（煙、火星、瓶內氣體） */
   function labLive(t, dt) {
-    const E = LAB_EL[LAB.el], S = LAB.spoon, n = LAB.cur ? LAB.cur.n : '';
-    const burning = ['burn', 'reburn', 'jarBurn', 'ignite', 'toJar', 'plateOff'].includes(n) || (LAB.phase === 'ignited' && !LAB_EL[LAB.el].metal);
-    if (!burning || LAB.fl <= 0.05) return;
-    const inJar = n === 'jarBurn';
-    if (LAB.el === 'P' && Math.random() < 0.7) {
-      if (!inJar) labPuff(S.x, S.y - 20, 1, { r: 9, a: 0.4, up: 1.2, life: 2.4 });
-      else if (LAB.smoke.filter(s => s.inJar).length < 90) labPuff(S.x, S.y - 20, 1, { inJar: true, r: 10, a: 0.2, vx: 2.6, up: 0.1 });
+    const E = LAB_EL[LAB.el], S = LAB.spoon, n = LAB.cur ? LAB.cur.n : '', el = LAB.el;
+    /* 氧化鋅：熱的時候略帶黃色，離開火焰後慢慢冷卻變白 */
+    if (LAB.znHot > 0 && n !== 'burn') LAB.znHot = Math.max(0, LAB.znHot - dt * 0.45);
+    if (el === 'Zn' && n === 'burn' && Math.random() < 0.1) labPuff(S.x, S.y - 14, 1, { r: 5, a: 0.22, up: 0.8, life: 1.6 });
+    if (E.metal || LAB.fl <= 0.05) return;
+    const inJar = labSpoonNearJar() && S.y > LB.JAR_TOP + 30;
+    if (el === 'P' && Math.random() < 0.75) {
+      if (!inJar) labPuff(S.x + (Math.random() - 0.5) * 8, S.y - 24, 1, { r: 9, a: 0.45, up: 1.2, life: 2.4, spread: 14 });
+      else if (LAB.smoke.filter(s => s.inJar).length < 110) labPuff(S.x, S.y - 20, 1, { inJar: true, r: 11, a: 0.24, vx: 2.6, up: 0.1 });
     }
-    if (LAB.el === 'C' && Math.random() < 0.35) LAB.sparks.push({ x: S.x + (Math.random() - 0.5) * 16, y: S.y - 4, vx: (Math.random() - 0.5) * 1.6, vy: -2 - Math.random() * 2.5, g: 0.05, life: 1, decay: 0.03, col: 'rgba(255,170,60,A)', w: 2 });
-    if (LAB.el === 'Zn' && Math.random() < 0.12) labPuff(S.x, S.y - 12, 1, { r: 5, a: 0.25, up: 0.8, life: 1.6 });
-    if (LAB.el === 'S' && Math.random() < 0.08) labPuff(S.x, S.y - 30, 1, inJar ? { inJar: true, r: 8, a: 0.06, vx: 0.8, up: 0.4 } : { r: 7, a: 0.08, up: 0.9, life: 1.8 });
+    if (el === 'S' && Math.random() < 0.06 && !inJar) labPuff(S.x, S.y - 30, 1, { r: 7, a: 0.08, up: 0.9, life: 1.8, col: '#e6e2ff' });
+    if (el === 'C' && Math.random() < (inJar ? 0.3 : 0.15)) LAB.sparks.push({ x: S.x + (Math.random() - 0.5) * 16, y: S.y - 5, vx: (Math.random() - 0.5) * 1.2, vy: -1.2 - Math.random() * 1.8, g: 0.03, life: 1, decay: 0.035, col: 'rgba(255,120,40,A)', w: 1.8 });
   }
 
-  function labMgFlash(p) {
-    /* 前 0.3 秒是爆燃強光（佔 1.7 秒的 0.18），之後是白煙與落下的白色粉末 */
-    const T = p * LAB_EL.Mg.burn, S = LAB.spoon;
-    LAB.flash = T < 0.03 ? T / 0.03 : (T < 0.3 ? 1 - 0.25 * (T - 0.03) / 0.27 : Math.max(0, 0.75 - (T - 0.3) * 2.2));
-    if (T < 0.3) {
-      for (let k = 0; k < 7; k++) {
-        const a = -Math.PI * Math.random(), v = 5 + Math.random() * 9;
-        LAB.sparks.push({ x: S.x, y: S.y - 4, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2, life: 1, decay: 0.012 + Math.random() * 0.02, col: 'rgba(255,255,255,A)', w: 2.2, land: true });
-      }
-      LAB.pState = 'burnt';
+  /* 鎂：約 1.8 秒的強烈白光（亮起 → 持續 → 熄），一路冒白煙，勺裡的鎂粉漸漸變成白色的氧化鎂 */
+  function labMgBurn(p) {
+    const S = LAB.spoon, T = p * LAB_EL.Mg.burn, D = LAB_EL.Mg.burn;
+    const up = labClamp(T / 0.18, 0, 1), down = labClamp((D - T) / 0.35, 0, 1);
+    LAB.flash = labEase(up) * labEase(down) * (0.92 + 0.08 * Math.sin(T * 7));
+    /* 畫面泛白只在剛點著的一瞬間最強，之後退成淡淡的白 */
+    LAB.wash = labEase(up) * labEase(down) * (0.1 + 0.26 * Math.max(0, 1 - T / 0.7));
+    LAB.mgT = p;
+    LAB.heatT = 1;
+    if (Math.random() < 0.55) labPuff(S.x, S.y - 12, 1, { r: 10, a: 0.5, up: 1.1, spread: 22, life: 2.8 });
+    if (Math.random() < 0.5) {
+      const a = -Math.PI * (0.15 + 0.7 * Math.random()), v = 2 + Math.random() * 3;
+      LAB.sparks.push({ x: S.x, y: S.y - 6, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 0.12, life: 1, decay: 0.05 + Math.random() * 0.04, col: 'rgba(255,255,245,A)', w: 2 });
     }
-    if (T > 0.1 && T < 1.2 && Math.random() < 0.5) labPuff(S.x, S.y - 10, 1, { r: 10, a: 0.45, up: 1.1, spread: 24, life: 2.6 });
   }
 
   /* ══════════ 按鈕／點擊 → 下一步 ══════════ */
@@ -2780,41 +2238,41 @@
     if (n === 'goggles') {
       labRun([{ n: 'gog', d: 0.8, u: p => { LAB.gog = p; }, e: () => { LAB.goggles = true; } }]);
     } else if (n === 'prep') {
-      /* 廣口瓶：倒入 1～2 公分高的水 → 滴入廣用指示劑（中性＝綠）→ 蓋上玻璃片備用 */
-      const b = LAB.beaker, d = LAB.dropper, pivot = { x: LB.JAR_X + 40, y: LB.JAR_TOP - 16 };
-      const tx = LB.JAR_X - 8, ty = LB.JAR_TOP - 76;
+      /* 廣口瓶：拿起燒杯 → 沿玻璃棒倒入 1～2 公分高的水 → 滴管垂直懸在瓶口滴入廣用指示劑（中性＝綠）→ 蓋上玻璃片備用 */
+      const b = LAB.beaker, d = LAB.dropper, F = LB.POUR_FROM, ry = LB.BEAK_W * 0.13;
+      const upY = F.y + LB.BEAK_H + ry, restTip = LB.BENCH - 12, hiTip = 150, tx = LB.DROP_TX;
+      const dropPath = (p, rev) => {
+        const q = rev ? 1 - p : p;
+        if (q < 0.35) { const e = labEase(q / 0.35); d.x = LB.DROP_X; d.y = labLerp(restTip, hiTip, e); }
+        else if (q < 0.8) { const e = labEase((q - 0.35) / 0.45); d.x = labLerp(LB.DROP_X, tx, e); d.y = hiTip; }
+        else { const e = labEase((q - 0.8) / 0.2); d.x = tx; d.y = labLerp(hiTip, LB.DROP_TIP, e); }
+      };
       labRun([
-        { n: 'lift', d: 0.8, s: () => { LAB.beakerFront = true; },
-          u: p => { const e = labEase(p); b.x = labLerp(LB.BEAK_X, pivot.x + 48, e); b.y = labLerp(LB.BENCH, pivot.y + 110, e) - Math.sin(Math.PI * p) * 40; } },
-        { n: 'tilt', d: 0.5, u: p => { b.rot = -1.02 * labEase(p); } },
-        { n: 'pourJar', d: 1.1,
-          u: p => {
-            b.rot = -1.02 - 0.08 * p;
-            b.level = labLerp(62, 40, p);
-            LAB.jarWater = labLerp(0, LB.JAR_WATER, p);
-            LAB.stream = { x: pivot.x - 8, y: pivot.y + 6, to: LB.BENCH - 8 - LAB.jarWater, k: Math.min(1, p * 5, (1 - p) * 5) };
-          }, e: () => { LAB.stream = null; LAB.jarWater = LB.JAR_WATER; } },
-        { n: 'untilt', d: 0.45, u: p => { b.rot = labLerp(-1.1, 0, labEase(p)); } },
-        { n: 'back', d: 0.8, u: p => { const e = labEase(p); b.x = labLerp(pivot.x + 48, LB.BEAK_X, e); b.y = labLerp(pivot.y + 110, LB.BENCH, e) - Math.sin(Math.PI * p) * 40; },
-          e: () => { b.x = LB.BEAK_X; b.y = LB.BENCH; b.rot = 0; LAB.beakerFront = false; } },
-        { n: 'dropUp', d: 0.9, s: () => { d.out = 1; },
-          u: p => { const e = labEase(p); d.x = labLerp(LB.DROP_X, tx, e); d.y = labLerp(LB.BENCH - 70, ty, e) - Math.sin(Math.PI * p) * 60; } },
-        { n: 'drops', d: 1.4,
+        { n: 'lift', d: 0.9, u: p => { const e = labEase(p); b.x = labLerp(LB.BEAK_X, F.x, e); b.y = labLerp(LB.BENCH, upY, e); } },
+        { n: 'tilt', d: 1.0, s: () => { LAB.pour = { app: 0, pour: 0, rodA: 0 }; },
+          u: p => { LAB.pour.app = labEase(p); LAB.pour.rodA = Math.min(1, p * 2.5); b.a = 1 - Math.min(1, p * 2.5); } },
+        { n: 'pourJar', d: 1.8,
+          u: p => { LAB.pour.pour = p; LAB.jarWater = LB.JAR_WATER * labClamp((p - 0.04) / 0.96, 0, 1); },
+          e: () => { LAB.jarWater = LB.JAR_WATER; b.level = 0.34; } },
+        { n: 'untilt', d: 0.9, u: p => { LAB.pour.app = 1 - labEase(p); LAB.pour.rodA = 1 - p; b.a = labClamp((p - 0.6) / 0.4, 0, 1); },
+          e: () => { LAB.pour = null; b.a = 1; } },
+        { n: 'back', d: 0.9, u: p => { const e = labEase(p); b.x = labLerp(F.x, LB.BEAK_X, e); b.y = labLerp(upY, LB.BENCH, e); },
+          e: () => { b.x = LB.BEAK_X; b.y = LB.BENCH; b.rot = 0; } },
+        { n: 'dropUp', d: 1.4, s: () => { d.out = 1; d.q = -1; }, u: p => dropPath(p, false) },
+        { n: 'drops', d: 2.4,
           u: (p, q) => {
             q.k = q.k || 0;
-            const beat = [0.12, 0.45, 0.78];
-            d.sq = Math.max(...beat.map(v => Math.max(0, 1 - Math.abs(p - v) / 0.1)));
-            if (q.k < 3 && p >= beat[q.k]) { LAB.drops.push({ x: tx + (q.k - 1) * 3, y: ty + 58, vy: 0, to: LB.BENCH - 8 - LAB.jarWater }); q.k++; }
-          } },
+            const f = p * 3, i = Math.min(2, Math.floor(f)), qq = f - i;
+            d.q = qq; d.sq = ChemDropper.squeezeAt(qq);
+            if (q.k <= i && qq >= ChemDropper.SPLASH) { LAB.liq.indB.push({ x: tx + (i - 1) * 4, y: labJarSurf() + 3, t0: labNow(), s: Math.random() * 6 }); q.k = i + 1; }
+          }, e: () => { d.q = -1; d.sq = 0; } },
         { n: 'indMix', d: 1.1, u: p => { LAB.liq.ind = labEase(p); } },
-        { n: 'dropBack', d: 0.9, s: q => { q.f = { x: d.x, y: d.y }; },
-          u: (p, q) => { const e = labEase(p); d.x = labLerp(q.f.x, LB.DROP_X, e); d.y = labLerp(q.f.y, LB.BENCH - 70, e) - Math.sin(Math.PI * p) * 50; },
-          e: () => { d.out = 0; d.sq = 0; } },
-        { n: 'plateOn', d: 0.45, u: p => { LAB.plate = 1 - p; }, e: () => { LAB.plate = 0; LAB.prepped = true; } }
+        { n: 'dropBack', d: 1.4, u: p => dropPath(p, true), e: () => { d.out = 0; d.sq = 0; } },
+        { n: 'plateOn', d: 0.5, u: p => { LAB.plate = 1 - p; }, e: () => { LAB.plate = 0; LAB.prepped = true; } }
       ]);
     } else if (n === 'light') {
       labRun([
-        { n: 'capOff', d: 0.6, u: p => { LAB.cap = p; } },
+        { n: 'capOff', d: 0.7, u: p => { LAB.cap = p; } },
         { n: 'match', d: 1.6, u: p => { LAB.match = p; }, e: () => { LAB.match = -1; LAB.lamp = true; } }
       ]);
     } else if (n === 'heat') {
@@ -2823,23 +2281,28 @@
         { n: 'heating', d: E.heat, u: p => { LAB.heatT = p; if (LAB.el === 'Cu') LAB.cuT = 0.15 * p; } }
       ];
       if (M) {
-        /* 金屬在火焰上燒：鎂 0.3 秒爆燃、鋅結保護膜、銅只變黑 */
+        /* 金屬在外焰上燒：鎂發出約 1.8 秒的刺眼白光；鋅發出微弱的藍綠色火焰；銅不起火，只是越燒越黑 */
         seq.push({
           n: 'burn', d: E.burn,
           s: () => { LAB.phase = 'burning'; labNoteMark('b'); labDesc(); },
           u: p => {
-            if (LAB.el === 'Mg') labMgFlash(p);
-            if (LAB.el === 'Zn') { LAB.fl = p < 0.1 ? p / 0.1 : (p > 0.75 ? (1 - p) / 0.25 : 1); if (p > 0.55) LAB.pState = 'crust'; }
+            if (LAB.el === 'Mg') labMgBurn(p);
+            if (LAB.el === 'Zn') { LAB.fl = p < 0.12 ? p / 0.12 : (p > 0.8 ? (1 - p) / 0.2 : 1); LAB.znT = labClamp(p * 1.15, 0, 1); LAB.znHot = 1; }
             if (LAB.el === 'Cu') { LAB.cuT = 0.15 + 0.85 * p; LAB.heatT = 1; }
           },
-          e: () => { LAB.flash = 0; LAB.fl = 0; LAB.phase = LAB.el === 'Zn' ? 'filmed' : 'burned'; if (LAB.el === 'Cu') LAB.pState = 'burnt'; LAB.heatT = LAB.el === 'Cu' ? 0.6 : 0.3; }
+          e: () => {
+            LAB.flash = 0; LAB.wash = 0; LAB.fl = 0; LAB.phase = 'burned'; LAB.pState = 'burnt';
+            if (LAB.el === 'Mg') LAB.mgT = 1;
+            if (LAB.el === 'Zn') LAB.znT = 1;
+            LAB.heatT = LAB.el === 'Cu' ? 0.6 : 0.3;
+          }
         });
       } else {
-        /* 非金屬：點著了就要趕快伸進廣口瓶 */
+        /* 非金屬：點著了（碳是燒到紅熱）就要趕快伸進廣口瓶 */
         seq.push({
-          n: 'ignite', d: 0.5,
+          n: 'ignite', d: 0.6,
           s: () => { LAB.phase = 'burning'; labNoteMark('b'); labDesc(); },
-          u: p => { LAB.fl = p; },
+          u: p => { LAB.fl = p; if (LAB.el === 'C') LAB.cGlow = 0.55 + 0.25 * p; },
           e: () => { LAB.fl = 1; LAB.phase = 'ignited'; }
         });
       }
@@ -2849,50 +2312,57 @@
       const seq = [
         { n: 'plateOff', d: 0.5, u: p => { LAB.plate = p; }, e: () => { LAB.plate = 1; } },
         Object.assign({ n: 'toJar', d: 0.8 }, moveSpoon(LB.JAR_UP, 40)),
-        Object.assign({ n: 'toJar', d: 0.6 }, moveSpoon(LB.JAR_IN, 0))
+        Object.assign({ n: 'toJar', d: 0.7 }, moveSpoon(LB.JAR_IN, 0))
       ];
       if (M) {
         /* 金屬燒完的氧化物：輕敲燃燒匙，讓產物落進瓶底的水裡 */
-        const cols = { Mg: '#f4f3ec', Zn: '#f1ead0', Cu: '#221d1c' };
+        const cols = { Mg: '#f6f5ef', Zn: '#f4f2ea', Cu: '#221d1c' };
         seq.push({ n: 'tap', d: 1.6, s: q => { q.x0 = LAB.spoon.x; LAB.heatT = 0; },
           u: (p, q) => {
             LAB.spoon.x = q.x0 + (p < 0.75 ? Math.sin(p * Math.PI * 14) * 2.5 : 0);
             if (p > 0.1 && p < 0.7 && Math.random() < 0.7) {
-              const S = LAB.spoon;
-              for (let k = 0; k < 2; k++) LAB.falling.push({ x: S.x + (Math.random() - 0.5) * 18, y: S.y + 8, vx: (Math.random() - 0.5) * 0.4, vy: 0.3, r: 1.5 + Math.random() * 2, col: cols[LAB.el], a: 1 });
+              const S = LAB.spoon, jB = LB.BENCH - LB.JAR_W * 0.13;
+              for (let k = 0; k < 2; k++) {
+                const x = S.x + (Math.random() - 0.5) * 18;
+                LAB.falling.push({ x, y: S.y + 8, vx: (Math.random() - 0.5) * 0.5, vy: 0.3, r: 1.5 + Math.random() * 2, col: cols[LAB.el], a: 1, floor: jB - 5 + Math.random() * 12 });
+              }
             }
             if (p > 0.6) LAB.pState = 'empty';
           },
           e: q => { LAB.spoon.x = q.x0; LAB.phase = 'jarOut'; } });
       } else {
-        /* 非金屬在瓶子裡燒：蓋片封住瓶口，氧氣不夠火就熄；產生的氣體開始溶進水面 */
-        seq.push({ n: 'jarBurn', d: 3.2,
+        /* 非金屬在瓶子裡燒：瓶裡的氧氣讓它燒得更旺；蓋片封住瓶口，氧氣用完火就熄；生成的氣體開始溶進水面 */
+        seq.push({ n: 'jarBurn', d: 3.6,
           u: (p, q) => {
-            LAB.fl = p < 0.65 ? 1 : Math.max(0, 1 - (p - 0.65) / 0.35);
+            LAB.jarK = labClamp(p * 4, 0, 1);
+            LAB.fl = p < 0.7 ? 1 : Math.max(0, 1 - (p - 0.7) / 0.3);
+            if (LAB.el === 'C') LAB.cGlow = p < 0.6 ? labLerp(0.8, 1, labClamp(p * 4, 0, 1)) : labLerp(1, 0.15, (p - 0.6) / 0.4);
             LAB.heatT = 1 - 0.7 * p;
+            if (E.gas) LAB.gasA = E.gasMax * labClamp(p * 1.5, 0, 1);
             LAB.liq.mix = 0.15 * labClamp((p - 0.35) / 0.65, 0, 1);
-            if (!q.b && p > 0.4) {
+            if (!q.b && p > 0.35) {
               q.b = 1;
-              const sy = LB.BENCH - 8 - LAB.jarWater + 3;
-              for (let k = 0; k < 3; k++) LAB.liq.tgtB.push({ x: LB.JAR_X - 36 + k * 36, y: sy, t0: labNow() + k * 0.3, s: Math.random() * 6, k: 0.45 });
+              const sy = labJarSurf() + 3;
+              for (let k = 0; k < 4; k++) LAB.liq.tgtB.push({ x: LB.JAR_X - 42 + k * 28, y: sy, t0: labNow() + k * 0.3, s: Math.random() * 6, k: 0.5 });
             }
           },
-          e: () => { LAB.fl = 0; LAB.heatT = 0; LAB.pState = 'spent'; LAB.phase = 'jarOut'; } });
+          e: () => { LAB.fl = 0; LAB.jarK = 0; LAB.cGlow = 0; LAB.heatT = 0; LAB.pState = 'spent'; LAB.phase = 'jarOut'; } });
       }
       labRun(seq);
     } else if (n === 'shake') {
-      /* 取出燃燒匙 → 蓋上玻璃片 → 搖一搖，讓產物溶進水裡 */
+      /* 取出燃燒匙 → 蓋上玻璃片 → 在桌上搖一搖（瓶子左右晃，液面保持水平），讓產物溶進水裡 */
       labRun([
         Object.assign({ n: 'spoonOut', d: 0.6 }, moveSpoon(LB.JAR_UP, 0)),
-        Object.assign({ n: 'spoonOut', d: 0.9 }, moveSpoon(LB.REST, 60)),
         { n: 'plateOn', d: 0.45, u: p => { LAB.plate = 1 - p; }, e: () => { LAB.plate = 0; } },
-        { n: 'shake', d: 1.8, s: () => { LAB.dissolve = 0; },
-          u: p => {
-            LAB.jarRot = Math.sin(p * Math.PI * 6) * 0.07 * Math.sin(Math.PI * p);
+        Object.assign({ n: 'spoonOut', d: 1.0 }, moveSpoon(LB.REST, 110)),
+        { n: 'shake', d: 2.0, s: q => { LAB.dissolve = 0; q.g0 = LAB.gasA; },
+          u: (p, q) => {
+            LAB.jarDX = Math.sin(p * Math.PI * 8) * 7 * Math.sin(Math.PI * p);
             LAB.liq.mix = Math.max(LAB.liq.mix, labEase(p));
+            LAB.gasA = q.g0 * (1 - labEase(p));
             if (LAB.el === 'Mg') LAB.settled.forEach(sd => { sd.a = Math.min(sd.a, 1 - 0.8 * p); });
           },
-          e: () => { LAB.jarRot = 0; } },
+          e: () => { LAB.jarDX = 0; LAB.jarRot = 0; LAB.gasA = 0; } },
         { n: 'read', d: 0.3, e: () => { LAB.phase = 'result'; labNoteMark('t'); labDesc(); } }
       ]);
     } else if (n === 'next') {
@@ -2901,16 +2371,8 @@
       labPick(nxt);
     }
   }
-  function labPoke() {
-    if (LAB.cur || LAB.phase !== 'filmed' || LAB.pokes) return;
-    LAB.pokes = 1;
-    labRun([
-      { n: 'poke', d: 1.2, u: p => { LAB.probe = p; if (p > 0.45) LAB.pState = 'burnt'; }, e: () => { LAB.probe = -1; } },
-      { n: 'reburn', d: 3.0, s: () => labDesc(),
-        u: p => { LAB.fl = p < 0.1 ? p / 0.1 : (p > 0.75 ? (1 - p) / 0.25 : 1); if (p > 0.6) LAB.pState = 'crust'; },
-        e: () => { LAB.fl = 0; LAB.phase = 'burned'; } }
-    ]);
-  }
+  /* 舊版「探針翻開」已拿掉（鋅會直接燒完）；保留空函式，舊的呼叫不會報錯 */
+  function labPoke() {}
   function labLampOff() {
     if (LAB.cur || !LAB.lamp || !['ready', 'result', 'jarOut'].includes(LAB.phase)) return;
     labRun([{ n: 'capOn', d: 0.8, u: p => { LAB.cap = 1 - p; LAB.capping = labClamp((p - 0.55) / 0.4, 0, 1); },
@@ -2919,14 +2381,15 @@
   function labReset() {
     if (LAB.cur) return;
     Object.assign(LAB, {
-      phase: 'ready', q: [], cur: null, pState: 'raw', heatT: 0, fl: 0, cuT: 0, plate: 1, jarWater: 0, jarRot: 0, probe: -1,
+      phase: 'ready', q: [], cur: null, busy: false, pState: 'raw', heatT: 0, fl: 0, cuT: 0, plate: 1, jarWater: 0, jarRot: 0, jarDX: 0, probe: -1,
       prepped: false, liq: { ind: 0, indB: [], mix: 0, tgtB: [] },
-      smoke: [], sparks: [], falling: [], settled: [], bench: [], drops: [], flash: 0, pokes: 0,
+      smoke: [], sparks: [], falling: [], settled: [], bench: [], drops: [], flash: 0, wash: 0, pokes: 0,
+      mgT: 0, znT: 0, znHot: 0, cGlow: 0, sMelt: 0, gasA: 0, jarK: 0, pour: null,
       cloud: 0, dissolve: undefined, stream: null, beakerFront: false, tipKey: null
     });
     LAB.spoon = { x: LB.REST.x, y: LB.REST.y, rot: 0 };
-    LAB.beaker = { x: LB.BEAK_X, y: LB.BENCH, rot: 0, level: 62 };
-    LAB.dropper = { x: LB.DROP_X, y: 0, sq: 0, out: 0 };
+    LAB.beaker = { x: LB.BEAK_X, y: LB.BENCH, rot: 0, level: LB.BEAK_LV, a: 1 };
+    LAB.dropper = { x: LB.DROP_X, y: 0, sq: 0, out: 0, q: -1 };
     labDesc();
     labUI();
   }
@@ -2940,15 +2403,10 @@
   /* ══════════ 文字：說明黑板、步驟、提示、紀錄表 ══════════ */
   const LAB_PLACEHOLDER = () => tr('<span style="color: var(--chalk-muted); font-size: 18px;">化學反應式將顯示於此</span>', '<span style="color: var(--chalk-muted); font-size: 18px;">Chemical equation will appear here</span>');
   function labDesc() {
-    const D = elementsData[LAB.el], ph = LAB.phase, n = LAB.cur ? LAB.cur.n : '';
+    const D = elementsData[LAB.el], ph = LAB.phase;
     const nm = LAB_NAME[LAB.el][currentLang === 'en' ? 1 : 0];
     if (ph === 'result') {
       updateDescription(tr(`${nm} 燃燒產物的水溶液`, `${nm}: product dissolved in water`), D.testDesc(), D.testEq());
-    } else if (LAB.pokes && LAB.el === 'Zn') {
-      updateDescription(
-        tr(`鋅 (Zn) 翻開後繼續燃燒`, `Zinc (Zn) Burns After Poking`),
-        tr(`用探針劃破表面的氧化鋅保護膜後，內部未氧化的鋅接觸到新鮮氧氣，<strong style="color:var(--chalk-yellow);">再次引燃黃綠色的小火焰！</strong>這證明了保護膜確實能阻擋反應。`, `After piercing the ZnO film with a probe, the unoxidized zinc inside contacts fresh O₂, <strong style="color:var(--chalk-yellow);">re-igniting the yellow-green flame!</strong> This proves the protective film stops the reaction.`),
-        `<span class="nowrap math-text">2 Zn + O<sub>2</sub> &rarr; 2 ZnO</span>`);
     } else if (LAB.notes[LAB.el].b && ph !== 'ready' && ph !== 'heating') {
       updateDescription(D.name(), D.burnDesc(), D.burnEq());
     } else {
@@ -2995,7 +2453,7 @@
     if (!LAB.goggles) return 0;
     if (ph === 'ready') return !LAB.prepped ? 1 : (LAB.lamp ? 3 : 2);
     if (ph === 'heating' || ph === 'burning') return 3;
-    if (['ignited', 'filmed', 'burned'].includes(ph)) return ['poke', 'reburn'].includes(n) ? 3 : 4;
+    if (['ignited', 'filmed', 'burned'].includes(ph)) return 4;
     if (ph === 'jarOut') return 5;
     if (ph === 'result') return 7;
     return 0;
@@ -3007,23 +2465,33 @@
     const all = LAB_ORDER.every(e => LAB.notes[e].t);
     if (LAB.tipKey === 'capped') return ['safety', '酒精燈一定要用<b>燈帽蓋熄</b>，絕對不可以用嘴吹熄。', 'Always put out an alcohol lamp with its <b>cap</b> — never blow it out.'];
     if (!LAB.goggles && !n) return ['safety', '做燃燒實驗之前，先<b>戴上護目鏡</b>。鎂燃燒的強光很刺眼，千萬不要直視火焰。點牆上的護目鏡，或按下面的按鈕。', 'Before any burning experiment, <b>put on your goggles</b>. Burning magnesium gives off blinding light — never stare at it. Tap the goggles on the wall, or press the button.'];
-    if (LAB_PREP_N.includes(n)) return ['experimenting', '在廣口瓶裡倒入約 <b>1～2 公分高的水</b>……', 'Pouring about <b>1–2 cm of water</b> into the wide-mouth jar…'];
+    if (LAB_PREP_N.includes(n)) return ['experimenting', '拿起燒杯，<b>沿著玻璃棒</b>在廣口瓶裡倒入約 <b>1～2 公分高的水</b>……', 'Pick up the beaker and pour about <b>1–2 cm of water</b> into the jar <b>along a glass rod</b>…'];
     if (LAB_DROP_N.includes(n) || (n === 'plateOn' && !LAB.prepped)) return ['experimenting', '滴入幾滴<b>廣用指示劑</b>。水是中性的，所以呈現<b>綠色</b>。蓋上玻璃片備用——等一下燒完，看它會不會變色！', 'Add a few drops of <b>universal indicator</b>. Water is neutral, so it turns <b>green</b>. Cover it with the glass plate — after burning, see if the color changes!'];
     if (ph === 'ready' && !LAB.prepped) return ['experimenting', '先準備廣口瓶：倒入約 <b>1～2 公分高的水</b>，再滴入幾滴<b>廣用指示劑</b>。點燒杯開始。', 'First prepare the wide-mouth jar: pour in about <b>1–2 cm of water</b>, then add a few drops of <b>universal indicator</b>. Tap the beaker to start.'];
     if (n === 'capOff' || n === 'match' || (ph === 'ready' && !LAB.lamp)) return ['safety', '用<b>火柴</b>點燃酒精燈。絕對不可以拿點著的酒精燈去對火——酒精灑出來會起火。點酒精燈開始。', 'Light the alcohol lamp with a <b>match</b>. Never light it from another burning lamp — spilled alcohol catches fire. Tap the lamp to start.'];
     if (ph === 'ready') return ['experimenting', '把燃燒匙放到火焰的<b>外焰</b>加熱——外焰的溫度最高。點發光的燃燒匙，或直接把它拖進火焰裡。', 'Hold the spoon in the <b>outer flame</b> — the hottest part. Tap the glowing spoon, or drag it into the flame.'];
+    if (n === 'heating' && LAB.el === 'S') return ['experimenting', '黃色的硫粉受熱，先<b>熔化成褐色的液體</b>……', 'The yellow sulfur powder <b>melts into a brown liquid</b> first…'];
+    if (n === 'heating' && LAB.el === 'C') return ['experimenting', '黑色的碳粉慢慢<b>燒得發紅</b>……', 'The black carbon powder slowly <b>starts to glow red</b>…'];
     if (n === 'toHeat' || n === 'heating') return ['experimenting', '加熱中……仔細盯著燃燒匙裡的藥品，看它會發生什麼變化。', 'Heating… watch the powder in the spoon closely.'];
     if (n === 'burn') return LAB.el === 'Cu'
-      ? ['surprised', '咦？銅<b>沒有火焰</b>，只是越燒越黑。', 'Huh? Copper gives <b>no flame</b> — it just gets blacker and blacker.']
-      : ['surprised', '仔細觀察：<b>火焰是什麼顏色？燒出來的產物長什麼樣子？</b>', 'Look closely: <b>what color is the flame? What does the product look like?</b>'];
-    if (n === 'poke' || n === 'reburn') return ['surprised', '保護膜一破，裡面的鋅碰到新鮮的氧氣，<b>又燒起來了</b>！', 'Once the film breaks, the zinc inside meets fresh oxygen and <b>burns again</b>!'];
-    if (ph === 'filmed' && !n) return ['surprised', '火自己熄了，可是鋅還沒燒完！表面那層<b>保護膜</b>擋住了氧氣。按「🪡 探針翻開」戳破它，或直接把燃燒匙伸進廣口瓶。', 'The flame died, but the zinc isn\'t used up! A <b>protective film</b> blocks the oxygen. Press “🪡 Poke Open” to break it, or lower the spoon into the jar.'];
-    if (n === 'ignite' || (ph === 'ignited' && !n)) return ['experimenting', '點著了！趁它還在燒，<b>趕快伸進廣口瓶</b>，燒出來的氣體才會留在瓶子裡。點廣口瓶，或把燃燒匙拖進瓶裡。', 'It\'s lit! While it\'s still burning, <b>quickly lower it into the jar</b> so the gas stays inside. Tap the jar, or drag the spoon into it.'];
+      ? ['surprised', '咦？銅<b>沒有火焰</b>，只是表面由紅棕色<b>越燒越黑</b>，還透出暗紅色的熱光。', 'Huh? Copper gives <b>no flame</b> — its red-brown surface just <b>turns black</b>, with a dull red glow.']
+      : LAB.el === 'Mg'
+        ? ['surprised', '好亮！鎂燃燒發出<b>刺眼的白光</b>、冒出白煙——千萬不要直視！燒完剩下<b>白色的粉末</b>。', 'So bright! Burning magnesium gives off a <b>blinding white light</b> and white smoke — never stare at it! It leaves a <b>white powder</b>.']
+        : ['surprised', '鋅粉燒起來了，火焰很<b>微弱、帶一點藍綠色</b>。產物熱的時候略帶黃色，<b>冷了會變白</b>。', 'The zinc powder is burning with a <b>faint blue-green flame</b>. The product is slightly yellow while hot and <b>turns white as it cools</b>.'];
+    if (n === 'ignite' || (ph === 'ignited' && !n)) return LAB.el === 'S'
+      ? ['experimenting', '熔化的硫燒起來了，火焰是<b>淡藍紫色</b>。趁它還在燒，<b>趕快伸進廣口瓶</b>！點廣口瓶，或把燃燒匙拖進瓶裡。', 'The molten sulfur catches fire with a <b>pale blue-violet flame</b>. While it burns, <b>quickly lower it into the jar</b>! Tap the jar, or drag the spoon into it.']
+      : LAB.el === 'P'
+        ? ['experimenting', '紅磷燒起來了：<b>黃白色火焰</b>，冒出大量<b>白煙</b>！趁它還在燒，<b>趕快伸進廣口瓶</b>。點廣口瓶，或把燃燒匙拖進瓶裡。', 'Red phosphorus is burning: a <b>yellow-white flame</b> and lots of <b>white smoke</b>! <b>Quickly lower it into the jar</b>. Tap the jar, or drag the spoon into it.']
+        : ['experimenting', '碳粉<b>燒得紅熱、發出紅光</b>，幾乎看不到火焰。趁它還紅熱，<b>伸進廣口瓶</b>！點廣口瓶，或把燃燒匙拖進瓶裡。', 'The carbon <b>glows red-hot</b> — there\'s hardly any flame. While it\'s still glowing, <b>lower it into the jar</b>! Tap the jar, or drag the spoon into it.'];
     if (ph === 'burned' && !n) return ['experimenting', '燒完了。把燃燒匙伸進廣口瓶，<b>讓燒出來的產物落進水裡</b>。點廣口瓶，或把燃燒匙拖進瓶裡。', 'Done burning. Lower the spoon into the jar and <b>let the product drop into the water</b>. Tap the jar, or drag the spoon into it.'];
     if (n === 'plateOff' || n === 'toJar') return M
       ? ['experimenting', '拿開玻璃片，把燃燒匙伸進廣口瓶……', 'Slide the glass plate off and lower the spoon into the jar…']
-      : ['surprised', '燃燒匙上的蓋片把瓶口蓋住了。等瓶子裡的<b>氧氣不夠</b>，火就會自己熄滅。', 'The lid on the spoon seals the jar. Once there\'s <b>not enough oxygen</b> left inside, the flame goes out by itself.'];
-    if (n === 'jarBurn') return ['surprised', '瓶子裡的<b>氧氣不夠</b>了，火就會自己熄滅。看看水面——顏色是不是開始變了？', 'Once there\'s <b>not enough oxygen</b> in the jar, the flame goes out. Watch the water surface — is the color starting to change?'];
+      : ['surprised', '燃燒匙上的<b>蓋片</b>剛好蓋住瓶口。等瓶子裡的<b>氧氣不夠</b>，火就會自己熄滅。', 'The <b>lid disc</b> on the spoon covers the jar mouth. Once there\'s <b>not enough oxygen</b> left inside, it goes out by itself.'];
+    if (n === 'jarBurn') return LAB.el === 'S'
+      ? ['surprised', '在瓶子裡，火焰變成<b>明亮的藍紫色</b>！生成的二氧化硫有<b>刺激性臭味</b>（不可以直接聞）。看看水面——顏色開始變了嗎？', 'Inside the jar the flame turns a <b>bright blue-violet</b>! The SO₂ it makes has a <b>pungent smell</b> (never sniff it directly). Watch the water — is the color changing?']
+      : LAB.el === 'P'
+        ? ['surprised', '濃密的<b>白煙</b>充滿了整個廣口瓶！氧氣用完，火就熄了。', 'Dense <b>white smoke</b> fills the whole jar! When the oxygen runs out, the flame goes out.']
+        : ['surprised', '在瓶子裡，碳燒得<b>更紅更亮</b>；生成的二氧化碳<b>無色無味</b>，看不見。氧氣用完，紅光就暗下來了。', 'Inside the jar the carbon glows <b>even brighter</b>; the CO₂ it makes is <b>colorless and odorless</b>, so you can\'t see it. When the oxygen runs out, the glow fades.'];
     if (n === 'tap') return LAB.el === 'Mg'
       ? ['surprised', '白色的氧化鎂落進水裡，碰到水的地方<b>開始變色</b>了！', 'The white MgO drops into the water — the color <b>starts changing</b> where it lands!']
       : ['surprised', '產物沉到瓶底——它<b>幾乎不溶於水</b>。顏色有變嗎？', 'The product sinks to the bottom — it <b>hardly dissolves</b>. Does the color change?'];
@@ -3062,7 +2530,7 @@
     go.textContent = label;
     go.disabled = busy || !n;
     const poke = document.getElementById('lab-poke');
-    poke.style.display = LAB.phase === 'filmed' && !LAB.pokes && !busy ? '' : 'none';
+    if (poke) poke.style.display = 'none';   /* 探針翻開已拿掉，按鈕永遠隱藏 */
     const off = document.getElementById('lab-off');
     off.style.display = LAB.lamp && !busy && ['ready', 'result', 'jarOut'].includes(LAB.phase) ? '' : 'none';
     document.getElementById('lab-reset').disabled = busy;
@@ -3083,23 +2551,77 @@
        紙：燒完剩灰、二氧化碳和水蒸氣跑掉 → 左盤上升
        鋼絲絨：鐵和氧結合成氧化鐵 → 左盤下沉（燃素說解釋不了）
      ================================================================== */
-  const BAL = { s: 'paper', guess: null, t0: null, done: false, th: 0, vth: 0, last: 0, sm: [], sp: [] };
-  const BP = { W: 960, H: 460, PX: 480, PY: 112, ARM: 250, HANG: 150, BENCH: 410 };
+  /* BAL.busy：點火到天平擺動停住期間為 true；BAL.done：整段動畫（含擺動停住）播完為 true，balReset() 後為 false（老師講解劇本用） */
+  const BAL = { s: 'paper', guess: null, t0: null, done: false, busy: false, th: 0, vth: 0, last: 0, sm: [], sp: [], ox: [], fl: [], wake: true, doneT: 0, wc: null };
+  const BP = { W: 960, H: 460, PX: 480, PY: 112, ARM: 250, HANG: 150, BENCH: 396, RX: 82, RY: 15 };
   const BAL_DUR = { paper: 3.6, wool: 4.2 };
   const BAL_FINAL = { paper: -0.12, wool: 0.085 };   /* 弧度：負＝左盤上升 */
 
   /* 固定亂數：兩盤的樣品要長得一模一樣 */
   function balRand(seed) { let s = seed; return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
-  const BAL_WAD = (() => { const r = balRand(7); return Array.from({ length: 13 }, (_, i) => 0.78 + r() * 0.34); })();
+  const BAL_WAD = (() => { const r = balRand(7); return Array.from({ length: 26 }, () => 0.8 + r() * 0.3); })();
+  const BAL_CREASE = (() => { const r = balRand(19); return Array.from({ length: 5 }, () => [r() * 1.6 - 0.8, r() * 1.2 - 0.7, r() * 1.6 - 0.8, r() * 1.2 - 0.5, r() * 1.6 - 0.8, r() * 1.0 - 0.3]); })();
+  /* 鋼絲絨：一團捲曲的細鐵絲（每條是一小段橢圓弧），z 小的在後面先畫 */
   const BAL_WOOL = (() => {
-    const r = balRand(11);
-    return Array.from({ length: 80 }, () => ({ x: (r() - 0.5) * 92, y: (r() - 0.5) * 40, rad: 7 + r() * 15, a0: r() * 6.28, sw: 1.6 + r() * 2.8, hi: r() < 0.35 }));
+    const r = balRand(11), out = [];
+    for (let i = 0; i < 210; i++) {
+      const x = (r() * 2 - 1) * 50;
+      const rx = 5 + r() * 11, ry = 3 + r() * 6;
+      const top = Math.max(ry + 3, 46 * Math.sqrt(Math.max(0, 1 - (x / 56) ** 2)));
+      const y = -(ry + 1) - r() * (top - ry - 1);
+      out.push({ x, y, rx, ry, rot: r() * 3.14, a0: r() * 6.28, sw: 2 + r() * 3.2, z: r(), w: 0.6 + r() * 0.7, hi: r() < 0.25, ig: 0.03 + (x + 52) / 104 * 0.6 + r() * 0.06 });
+    }
+    return out.sort((a, b) => a.z - b.z);
   })();
+  const balSmooth = p => p * p * (3 - 2 * p);
+  function balHex(h) { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+  function balMixHex(a, b, p) {
+    const A = balHex(a), B = balHex(b);
+    return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * labClamp(p, 0, 1)).toString(16).padStart(2, '0')).join('');
+  }
+  /* 柔邊光點（煙、光暈） */
+  const BAL_SPR = {};
+  function balBlob(c, col, x, y, rx, ry, a) {
+    if (rx <= 0 || ry <= 0 || a <= 0.003) return;
+    let s = BAL_SPR[col];
+    if (!s) {
+      s = document.createElement('canvas'); s.width = s.height = 64;
+      const g = s.getContext('2d'), [r, gg, b] = balHex(col);
+      const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+      gr.addColorStop(0, `rgba(${r},${gg},${b},1)`); gr.addColorStop(0.45, `rgba(${r},${gg},${b},0.55)`); gr.addColorStop(1, `rgba(${r},${gg},${b},0)`);
+      g.fillStyle = gr; g.fillRect(0, 0, 64, 64); BAL_SPR[col] = s;
+    }
+    c.globalAlpha = labClamp(a, 0, 1);
+    c.drawImage(s, x - rx, y - ry, rx * 2, ry * 2);
+    c.globalAlpha = 1;
+  }
+  /* 火焰（外焰橘、內焰黃白），(x,y)＝火焰根部 */
+  function balFlame(c, x, y, h, w, k, t, seed) {
+    if (k <= 0.02) return;
+    const hh = h * k * (1 + 0.1 * Math.sin(t * 13 + seed) + 0.06 * Math.sin(t * 31 + seed * 2));
+    const sway = (Math.sin(t * 7 + seed) * 0.3 + Math.sin(t * 19 + seed) * 0.14) * w;
+    c.save(); c.globalCompositeOperation = 'lighter';
+    balBlob(c, '#ff9a3c', x, y - hh * 0.45, hh * 0.9, hh * 1.05, 0.22 * k);
+    const shape = (sc, col, a) => {
+      const H = hh * sc, W = w * sc;
+      const g = c.createLinearGradient(0, y, 0, y - H);
+      g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(0.65, `rgba(${col},${a * 0.75})`); g.addColorStop(1, `rgba(${col},0)`);
+      c.fillStyle = g;
+      c.beginPath(); c.moveTo(x - W * 0.55, y);
+      c.bezierCurveTo(x - W * 1.05, y - H * 0.35, x - W * 0.35 + sway * 0.5, y - H * 0.7, x + sway * sc, y - H);
+      c.bezierCurveTo(x + W * 0.35 + sway * 0.5, y - H * 0.7, x + W * 1.05, y - H * 0.35, x + W * 0.55, y);
+      c.quadraticCurveTo(x, y + W * 0.35, x - W * 0.55, y); c.fill();
+    };
+    shape(1, '255,140,40', 0.62 * k);
+    shape(0.62, '255,232,150', 0.9 * k);
+    c.restore();
+  }
 
   function balPick(s) {
     BAL.s = s;
     ['paper', 'wool'].forEach(k => document.getElementById('bal-s-' + k).classList.toggle('active', k === s));
     balReset();
+    BAL.wake = true;          /* 換了樣品：天平輕輕晃一下再停 */
   }
   function balGuess(g) {
     if (BAL.t0 !== null) return;
@@ -3110,176 +2632,449 @@
   function balGo() {
     if (BAL.t0 !== null) return;
     if (!BAL.guess) { BAL.nag = true; balHTML(); return; }
-    BAL.t0 = labNow(); BAL.done = false; BAL.nag = false;
+    BAL.t0 = labNow(); BAL.done = false; BAL.busy = true; BAL.nag = false; BAL.wake = false;
     balHTML();
   }
   function balReset() {
-    Object.assign(BAL, { guess: null, t0: null, done: false, th: 0, vth: 0, sm: [], sp: [], nag: false });
+    Object.assign(BAL, { guess: null, t0: null, done: false, busy: false, th: 0, vth: 0, sm: [], sp: [], ox: [], fl: [], nag: false, doneT: 0 });
     ['up', 'same', 'down'].forEach(k => document.getElementById('bal-g-' + k).classList.remove('active'));
     balHTML();
   }
-  /* 燃燒進度：0～0.2 火柴伸過去、之後才真的燒 */
+  /* 燃燒進度：m＝火柴（0～0.5 伸過去、0.5 碰到、之後退出畫面）；q＝燃燒 0～1 */
   function balProg(t) {
-    if (BAL.t0 === null) return { m: -1, q: 0 };
+    if (BAL.t0 === null) return { m: -1, q: 0, T: 0 };
     const T = t - BAL.t0, D = BAL_DUR[BAL.s];
     return { m: Math.min(1, T / 1.6), q: labClamp((T - 0.8) / D, 0, 1), T };
+  }
+
+  /* ── 背景（牆＋實驗桌）快取 ── */
+  let BAL_BG = null;
+  function balBackground() {
+    if (BAL_BG) return BAL_BG;
+    const s = document.createElement('canvas'); s.width = BP.W; s.height = BP.H;
+    const c = s.getContext('2d');
+    let g = c.createLinearGradient(0, 0, 0, BP.BENCH);
+    g.addColorStop(0, '#0f2620'); g.addColorStop(1, '#17332a');
+    c.fillStyle = g; c.fillRect(0, 0, BP.W, BP.BENCH);
+    c.strokeStyle = 'rgba(246,243,234,0.035)'; c.lineWidth = 1;
+    for (let y = 48; y < BP.BENCH - 10; y += 48) { c.beginPath(); c.moveTo(0, y + 0.5); c.lineTo(BP.W, y + 0.5); c.stroke(); }
+    for (let row = 0; row * 48 < BP.BENCH; row++)
+      for (let x = (row % 2) * 48; x < BP.W; x += 96) { c.beginPath(); c.moveTo(x + 0.5, row * 48); c.lineTo(x + 0.5, Math.min(BP.BENCH, row * 48 + 48)); c.stroke(); }
+    g = c.createLinearGradient(0, BP.BENCH - 40, 0, BP.BENCH);
+    g.addColorStop(0, 'rgba(6,16,12,0)'); g.addColorStop(1, 'rgba(6,16,12,0.35)');
+    c.fillStyle = g; c.fillRect(0, BP.BENCH - 40, BP.W, 40);
+    ChemGlass.bench(c, BP.BENCH, BP.W, BP.H);
+    g = c.createRadialGradient(BP.W / 2, 240, 220, BP.W / 2, 240, 640);
+    g.addColorStop(0, 'rgba(6,16,12,0)'); g.addColorStop(1, 'rgba(6,16,12,0.45)');
+    c.fillStyle = g; c.fillRect(0, 0, BP.W, BP.H);
+    return (BAL_BG = s);
   }
 
   function balDraw() {
     const cv = document.getElementById('balCanvas'); if (!cv) return;
     const c = cv.getContext('2d');
-    const t = labNow(), dt = BAL.last ? Math.min(0.05, t - BAL.last) : 0.016; BAL.last = t;
+    const t = labNow(), gap = BAL.last ? t - BAL.last : 1, dt = labClamp(gap, 0, 0.05); BAL.last = t;
+    /* 進場：剛切到這一頁（或剛換樣品）而且還沒點火 → 天平輕輕晃一下（約 1.5 秒內停） */
+    if (gap > 0.3) BAL.wake = true;
+    const ie = document.getElementById('introScreen'), covered = ie && !ie.classList.contains('exiting');
+    if (BAL.wake && !covered) { BAL.wake = false; if (BAL.t0 === null) BAL.vth += 0.26; }
     const P = balProg(t);
-    /* 質量變化 → 目標角度 → 彈簧阻尼（天平會晃一下才停） */
-    const target = BAL_FINAL[BAL.s] * (P.q <= 0 ? 0 : (P.q * P.q * (3 - 2 * P.q)));
-    BAL.vth += (38 * (target - BAL.th) - 5.5 * BAL.vth) * dt;
-    BAL.th += BAL.vth * dt;
-    if (P.q >= 1 && !BAL.done && Math.abs(BAL.vth) < 0.004 && t - BAL.t0 > BAL_DUR[BAL.s] + 1.6) { BAL.done = true; balHTML(); }
+    /* 質量變化 → 目標角度 → 阻尼擺動（彈簧＋阻尼，分小步積分才穩） */
+    const mk = P.q <= 0 ? 0 : balSmooth(labClamp((P.q - 0.08) / 0.8, 0, 1));
+    const target = BAL_FINAL[BAL.s] * mk;
+    const n = Math.max(1, Math.ceil(dt / 0.008)), h = dt / n;
+    for (let i = 0; i < n; i++) { BAL.vth += (38 * (target - BAL.th) - 4.6 * BAL.vth) * h; BAL.th += BAL.vth * h; }
+    if (BAL.t0 !== null && P.q >= 1 && !BAL.done && Math.abs(BAL.vth) < 0.004 && Math.abs(BAL.th - BAL_FINAL[BAL.s]) < 0.004 && P.T > BAL_DUR[BAL.s] + 1.6) {
+      BAL.done = true; BAL.busy = false; BAL.doneT = t; balHTML();
+    }
 
     c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
-    c.clearRect(0, 0, BP.W, BP.H);
-    let g = c.createLinearGradient(0, 0, 0, BP.BENCH);
-    g.addColorStop(0, '#0f2620'); g.addColorStop(1, '#16372d');
-    c.fillStyle = g; c.fillRect(0, 0, BP.W, BP.BENCH);
-    g = c.createLinearGradient(0, BP.BENCH - 8, 0, BP.BENCH + 18);
-    g.addColorStop(0, '#3d5a51'); g.addColorStop(1, '#2a433c');
-    c.fillStyle = g; c.fillRect(0, BP.BENCH - 8, BP.W, 26);
-    c.fillStyle = '#16282a'; c.fillRect(0, BP.BENCH + 18, BP.W, BP.H - BP.BENCH - 18);
+    c.drawImage(balBackground(), 0, 0);
 
     const th = BAL.th, cs = Math.cos(th), sn = Math.sin(th);
     const L = { x: BP.PX - BP.ARM * cs, y: BP.PY + BP.ARM * sn }, R = { x: BP.PX + BP.ARM * cs, y: BP.PY - BP.ARM * sn };
-    /* 底座、柱子 */
-    g = c.createLinearGradient(BP.PX - 90, 0, BP.PX + 90, 0);
-    g.addColorStop(0, '#6d5a3a'); g.addColorStop(0.5, '#a88c5a'); g.addColorStop(1, '#5c4a2f');
-    c.fillStyle = g; e_rr(c, BP.PX - 100, BP.BENCH - 22, 200, 22, 6); c.fill();
-    g = c.createLinearGradient(BP.PX - 9, 0, BP.PX + 9, 0);
-    g.addColorStop(0, '#8a7446'); g.addColorStop(0.5, '#e0c78a'); g.addColorStop(1, '#7a6440');
-    c.fillStyle = g; c.fillRect(BP.PX - 9, BP.PY, 18, BP.BENCH - 22 - BP.PY);
-    /* 刻度板 */
-    c.save();
-    c.fillStyle = '#ece6d4';
-    c.beginPath(); c.arc(BP.PX, BP.PY, 172, Math.PI / 2 - 0.26, Math.PI / 2 + 0.26); c.arc(BP.PX, BP.PY, 140, Math.PI / 2 + 0.26, Math.PI / 2 - 0.26, true); c.closePath(); c.fill();
-    c.strokeStyle = '#23332e'; c.lineWidth = 2;
-    for (let k = -5; k <= 5; k++) {
-      const a = Math.PI / 2 + k * 0.045, r1 = k === 0 ? 146 : 156;
-      c.beginPath(); c.moveTo(BP.PX + Math.cos(a) * r1, BP.PY + Math.sin(a) * r1); c.lineTo(BP.PX + Math.cos(a) * 168, BP.PY + Math.sin(a) * 168); c.stroke();
-    }
-    c.restore();
-    /* 指針（跟著橫桿一起轉） */
-    c.strokeStyle = '#ff6b61'; c.lineWidth = 4; c.lineCap = 'round';
-    c.beginPath(); c.moveTo(BP.PX, BP.PY); c.lineTo(BP.PX + sn * 166, BP.PY + cs * 166); c.stroke();
-    /* 橫桿 */
-    c.save(); c.translate(BP.PX, BP.PY); c.rotate(-th);
-    g = c.createLinearGradient(0, -7, 0, 7);
-    g.addColorStop(0, '#f0d99a'); g.addColorStop(0.5, '#c9a95e'); g.addColorStop(1, '#8a7040');
-    c.fillStyle = g; e_rr(c, -BP.ARM - 8, -6, BP.ARM * 2 + 16, 12, 5); c.fill();
-    c.restore();
-    c.fillStyle = '#e0c78a'; c.beginPath(); c.arc(BP.PX, BP.PY, 12, 0, Math.PI * 2); c.fill();
-    c.fillStyle = '#6d5a3a'; c.beginPath(); c.arc(BP.PX, BP.PY, 4, 0, Math.PI * 2); c.fill();
-
+    /* 桌面陰影：底座＋兩個秤盤投下的淡影 */
+    ChemGlass.shadow(c, BP.PX, BP.BENCH + 14, 330, 1);
+    ChemGlass.shadow(c, L.x, BP.BENCH + 12, 170, 0.35 + (L.y - BP.PY) * 0.004);
+    ChemGlass.shadow(c, R.x, BP.BENCH + 12, 170, 0.35 + (R.y - BP.PY) * 0.004);
+    balStand(c);
+    balDial(c);
+    balPanBack(c, L); balPanBack(c, R);
+    balBeam(c, th);
     balPan(c, L, true, P, t);
     balPan(c, R, false, P, t);
     balMatch(c, L, P, t);
     balParticles(c, dt);
+    balLabels(c, L, R, P, t);
+  }
 
+  /* ── 底座（兩層圓盤）＋立柱＋頂端叉架 ── */
+  function balDisc(c, x, yTop, rx, ry, hgt, side, top) {
+    let g = c.createLinearGradient(x - rx, 0, x + rx, 0);
+    g.addColorStop(0, side[0]); g.addColorStop(0.26, side[1]); g.addColorStop(0.5, side[2]); g.addColorStop(1, side[0]);
+    c.fillStyle = g;
+    c.beginPath(); c.moveTo(x - rx, yTop); c.lineTo(x - rx, yTop + hgt);
+    c.ellipse(x, yTop + hgt, rx, ry, 0, Math.PI, 0, true);
+    c.lineTo(x + rx, yTop); c.closePath(); c.fill();
+    g = c.createLinearGradient(x - rx, yTop - ry, x + rx * 0.6, yTop + ry);
+    g.addColorStop(0, top[0]); g.addColorStop(1, top[1]);
+    c.fillStyle = g; c.beginPath(); c.ellipse(x, yTop, rx, ry, 0, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = 'rgba(255,240,205,0.45)'; c.lineWidth = 1.5;
+    c.beginPath(); c.ellipse(x, yTop, rx - 1, ry - 0.5, 0, 0.1, Math.PI - 0.1); c.stroke();
+  }
+  function balBrassH(c, x0, x1) {
+    const g = c.createLinearGradient(x0, 0, x1, 0);
+    g.addColorStop(0, '#6b5226'); g.addColorStop(0.28, '#f6dc96'); g.addColorStop(0.45, '#cfa955'); g.addColorStop(0.8, '#9a7838'); g.addColorStop(1, '#5c4520');
+    return g;
+  }
+  function balStand(c) {
+    const X = BP.PX, base = BP.BENCH + 14;
+    balDisc(c, X, base - 32, 132, 16, 16, ['#1d2a26', '#5a6d66', '#34433e'], ['#4a5b55', '#26332f']);
+    /* 調水平螺絲 */
+    [-104, 104].forEach(dx => {
+      c.fillStyle = balBrassH(c, X + dx - 7, X + dx + 7);
+      e_rr(c, X + dx - 7, base - 12, 14, 9, 3); c.fill();
+    });
+    balDisc(c, X, base - 46, 62, 9, 12, ['#6b5226', '#f2d58c', '#b8913f'], ['#f0d68e', '#a07c37']);
+    /* 立柱 */
+    const top = BP.PY - 4, bot = base - 46;
+    c.fillStyle = balBrassH(c, X - 10, X + 10); c.fillRect(X - 10, top, 20, bot - top);
+    [bot - 8, BP.PY + 70].forEach(y => {           /* 套環 */
+      c.fillStyle = balBrassH(c, X - 14, X + 14); c.fillRect(X - 14, y - 5, 28, 10);
+      c.fillStyle = '#f7e2a4'; c.beginPath(); c.ellipse(X, y - 5, 14, 3, 0, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = 'rgba(70,52,20,0.6)'; c.lineWidth = 1; c.beginPath(); c.ellipse(X, y + 5, 14, 3, 0, 0, Math.PI); c.stroke();
+    });
+    /* 叉架（刀口座） */
+    c.fillStyle = balBrassH(c, X - 20, X + 20); e_rr(c, X - 20, BP.PY - 14, 40, 40, 5); c.fill();
+    c.fillStyle = 'rgba(40,28,10,0.55)'; c.fillRect(X - 8, BP.PY - 14, 16, 22);
+  }
+  /* ── 指針刻度盤 ── */
+  function balDial(c) {
+    const X = BP.PX, Y = BP.PY, a0 = Math.PI / 2 - 0.3, a1 = Math.PI / 2 + 0.3;
+    const arc = (dx, dy) => { c.beginPath(); c.arc(X + dx, Y + dy, 176, a0, a1); c.arc(X + dx, Y + dy, 142, a1, a0, true); c.closePath(); };
+    c.fillStyle = 'rgba(6,16,12,0.45)'; arc(3, 4); c.fill();
+    const g = c.createLinearGradient(0, Y + 140, 0, Y + 178);
+    g.addColorStop(0, '#fbf7ea'); g.addColorStop(1, '#d9d0b6');
+    c.fillStyle = g; arc(0, 0); c.fill();
+    c.strokeStyle = '#a5823d'; c.lineWidth = 2.5; arc(0, 0); c.stroke();
+    for (let k = -6; k <= 6; k++) {
+      const a = Math.PI / 2 + k * 0.045, r1 = k === 0 ? 146 : (k % 2 ? 160 : 154);
+      c.strokeStyle = '#2c3a35'; c.lineWidth = k === 0 ? 3.4 : 1.8;
+      c.beginPath(); c.moveTo(X + Math.cos(a) * r1, Y + Math.sin(a) * r1); c.lineTo(X + Math.cos(a) * 172, Y + Math.sin(a) * 172); c.stroke();
+    }
+  }
+  /* ── 橫樑＋指針（跟著一起轉） ── */
+  function balBeam(c, th) {
+    const A = BP.ARM;
+    c.save(); c.translate(BP.PX, BP.PY); c.rotate(-th);
+    /* 指針：鋼針、針尖珊瑚紅 */
+    let g = c.createLinearGradient(-3, 0, 3, 0);
+    g.addColorStop(0, '#6f777c'); g.addColorStop(0.4, '#f1f4f5'); g.addColorStop(1, '#5d6569');
+    c.fillStyle = g;
+    c.beginPath(); c.moveTo(-4, 10); c.lineTo(4, 10); c.lineTo(1.2, 150); c.lineTo(-1.2, 150); c.closePath(); c.fill();
+    c.fillStyle = '#ff6b4a'; c.beginPath(); c.moveTo(-1.6, 148); c.lineTo(1.6, 148); c.lineTo(0, 170); c.closePath(); c.fill();
+    /* 橫樑：中間粗兩端細的黃銅圓棒 */
+    g = c.createLinearGradient(0, -9, 0, 9);
+    g.addColorStop(0, '#fff0bd'); g.addColorStop(0.28, '#e9c877'); g.addColorStop(0.6, '#b38b3f'); g.addColorStop(1, '#5f4720');
+    c.fillStyle = g;
+    c.beginPath(); c.moveTo(-A - 4, -4.5); c.lineTo(0, -9); c.lineTo(A + 4, -4.5);
+    c.arc(A + 4, 0, 4.5, -Math.PI / 2, Math.PI / 2); c.lineTo(0, 9); c.lineTo(-A - 4, 4.5);
+    c.arc(-A - 4, 0, 4.5, Math.PI / 2, Math.PI * 1.5); c.closePath(); c.fill();
+    c.strokeStyle = 'rgba(255,250,225,0.75)'; c.lineWidth = 1.4;
+    c.beginPath(); c.moveTo(-A, -2.6); c.lineTo(0, -5.5); c.lineTo(A, -2.6); c.stroke();
+    /* 兩端掛鉤座 */
+    [-A, A].forEach(x => {
+      c.fillStyle = balBrassH(c, x - 7, x + 7); c.beginPath(); c.arc(x, 0, 7, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#4a3818'; c.beginPath(); c.arc(x, 0, 2.6, 0, Math.PI * 2); c.fill();
+    });
+    c.restore();
+    /* 中心刀口蓋 */
+    g = c.createRadialGradient(BP.PX - 4, BP.PY - 5, 1, BP.PX, BP.PY, 14);
+    g.addColorStop(0, '#fff3c8'); g.addColorStop(0.5, '#d8b263'); g.addColorStop(1, '#7a5c26');
+    c.fillStyle = g; c.beginPath(); c.arc(BP.PX, BP.PY, 13, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#5a4219'; c.beginPath(); c.arc(BP.PX, BP.PY, 3.5, 0, Math.PI * 2); c.fill();
+  }
+  /* ── 秤盤：掛鉤＋三條吊線（兩條在後、一條在前）＋淺碟 ── */
+  const BAL_STR = [Math.PI * 7 / 6, Math.PI * 11 / 6, Math.PI / 2];
+  function balStrings(c, H, list) {
+    const x = H.x, y = H.y + BP.HANG, hy = H.y + 20;
+    c.strokeStyle = 'rgba(214,222,226,0.9)'; c.lineWidth = 1.4;
+    list.forEach(a => { c.beginPath(); c.moveTo(x, hy); c.lineTo(x + Math.cos(a) * (BP.RX - 3), y + Math.sin(a) * (BP.RY - 1)); c.stroke(); });
+  }
+  function balPanBack(c, H) {
+    /* S 形掛鉤 */
+    c.strokeStyle = '#c9a95e'; c.lineWidth = 2.4; c.lineCap = 'round';
+    c.beginPath(); c.arc(H.x, H.y + 5, 4, -Math.PI / 2, Math.PI / 2); c.arc(H.x, H.y + 15, 5, -Math.PI / 2, Math.PI / 2, true); c.stroke();
+    balStrings(c, H, BAL_STR.slice(0, 2));
+  }
+  function balPan(c, H, left, P, t) {
+    const x = H.x, y = H.y + BP.HANG, RX = BP.RX, RY = BP.RY;
+    /* 碟身外側（看得到的是前半的下緣） */
+    let g = c.createLinearGradient(x - RX, 0, x + RX, 0);
+    g.addColorStop(0, '#4b5357'); g.addColorStop(0.28, '#eef2f3'); g.addColorStop(0.5, '#a3acb1'); g.addColorStop(1, '#465054');
+    c.fillStyle = g; c.beginPath(); c.ellipse(x, y + 2, RX, RY + 10, 0, 0, Math.PI); c.closePath(); c.fill();
+    /* 碟內 */
+    g = c.createRadialGradient(x + 12, y + 5, 4, x, y, RX);
+    g.addColorStop(0, '#e9ecee'); g.addColorStop(0.7, '#b4bcc0'); g.addColorStop(1, '#7c868b');
+    c.fillStyle = g; c.beginPath(); c.ellipse(x, y, RX, RY, 0, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = 'rgba(40,52,56,0.55)'; c.lineWidth = 1.5; c.beginPath(); c.ellipse(x, y + 1, RX - 3, RY - 2, 0, Math.PI, Math.PI * 2); c.stroke();
+    /* 樣品 */
+    const q = left ? P.q : 0, burning = left && P.q > 0;
+    if (BAL.s === 'paper') balPaper(c, x, y, q, burning, t);
+    else balWool(c, x, y, q, burning, t, left);
+    /* 前緣 */
+    c.strokeStyle = 'rgba(248,251,252,0.95)'; c.lineWidth = 2.6;
+    c.beginPath(); c.ellipse(x, y, RX, RY, 0, 0.05, Math.PI - 0.05); c.stroke();
+    c.strokeStyle = 'rgba(60,70,74,0.7)'; c.lineWidth = 1;
+    c.beginPath(); c.ellipse(x, y + 2, RX, RY, 0, 0.15, Math.PI - 0.15); c.stroke();
+    balStrings(c, H, BAL_STR.slice(2));
+  }
+  /* ── 紙團：火焰沿邊蔓延，白→焦黃→焦黑、捲曲縮小，最後剩一小撮灰 ── */
+  function balPaper(c, x, y, q, burning, t) {
+    const base = y + 5;
+    const uf = burning ? -1.15 + 2.6 * q : -9;                    /* 燃燒前緣（-1 左緣 → 1 右緣） */
+    const shrink = burning ? 1 - 0.62 * balSmooth(labClamp((q - 0.2) / 0.68, 0, 1)) : 1;
+    const ash = burning ? balSmooth(labClamp((q - 0.8) / 0.18, 0, 1)) : 0;
+    const RXw = 44 * shrink, RYw = 22 * shrink, cx = x, cy = base - RYw;
+    /* 灰 */
+    if (ash > 0) {
+      c.save(); c.globalAlpha = ash;
+      [[-12, 0, 13, 4.5, '#6f6c66'], [6, -1, 14, 5, '#86837b'], [16, 1, 8, 3, '#5d5a55'], [-2, -3, 9, 3.5, '#a29f97']].forEach(([dx, dy, a, b, col]) => {
+        c.fillStyle = col; c.beginPath(); c.ellipse(x + dx, base - 3 + dy, a, b, 0, 0, Math.PI * 2); c.fill();
+      });
+      c.fillStyle = '#d6d3ca'; [[-8, -4], [3, -6], [12, -3], [-15, -1]].forEach(([dx, dy]) => { c.beginPath(); c.arc(x + dx, base - 3 + dy, 1.4, 0, Math.PI * 2); c.fill(); });
+      c.fillStyle = '#2d2926'; c.beginPath(); c.ellipse(x - 4, base - 6, 5, 2, 0.4, 0, Math.PI * 2); c.fill();
+      c.restore();
+      if (ash >= 1) return;
+    }
+    c.save(); c.globalAlpha = 1 - ash;
+    const N = BAL_WAD.length, pts = [];
+    for (let i = 0; i < N; i++) {
+      const a = i / N * Math.PI * 2, ux = Math.cos(a);
+      const b = burning ? labClamp((uf - ux) / 0.9, 0, 1) : 0;
+      const r = BAL_WAD[i] * (1 - 0.32 * b + 0.14 * b * Math.sin(i * 2.3 + 1)) * (1 - 0.35 * ash);
+      pts.push([cx + ux * RXw * r, cy + Math.sin(a) * RYw * r]);
+    }
+    const path = () => { c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); };
+    let g = c.createRadialGradient(cx - RXw * 0.3, cy - RYw * 0.45, 2, cx, cy, RXw * 1.1);
+    g.addColorStop(0, '#fffdf6'); g.addColorStop(0.6, '#ebe4d2'); g.addColorStop(1, '#b9b09a');
+    c.fillStyle = g; path(); c.fill();
+    c.save(); path(); c.clip();
+    c.lineWidth = 1.2;
+    BAL_CREASE.forEach(([a, b, d, e, f, h]) => {
+      c.strokeStyle = 'rgba(150,138,112,0.4)';
+      c.beginPath(); c.moveTo(cx + a * RXw, cy + b * RYw); c.lineTo(cx + d * RXw, cy + e * RYw); c.lineTo(cx + f * RXw, cy + h * RYw); c.stroke();
+      c.strokeStyle = 'rgba(255,255,255,0.55)';
+      c.beginPath(); c.moveTo(cx + a * RXw, cy + b * RYw - 1.2); c.lineTo(cx + d * RXw, cy + e * RYw - 1.2); c.stroke();
+    });
+    if (burning) {
+      /* 焦痕：前緣後面依序 焦黑 → 焦褐 → 焦黃 */
+      const x0 = cx - RXw * 1.2, x1 = cx + RXw * 1.2, f = (uf + 1.2) / 2.4;
+      g = c.createLinearGradient(x0, 0, x1, 0);
+      const stops = [[0, 'rgba(30,26,23,1)'], [f - 0.24, 'rgba(38,32,28,1)'], [f - 0.11, 'rgba(92,60,32,1)'], [f - 0.04, 'rgba(196,146,70,0.95)'], [f, 'rgba(232,204,140,0.55)'], [f + 0.06, 'rgba(240,226,190,0)'], [1, 'rgba(240,226,190,0)']];
+      let last = 0;
+      stops.forEach(([o, col]) => { last = Math.max(last, labClamp(o, 0, 1)); g.addColorStop(last, col); });
+      c.fillStyle = g; c.fillRect(x0, cy - RYw * 1.5, x1 - x0, RYw * 3);
+      /* 黑灰上殘留的紅色餘燼 */
+      c.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 9; i++) {
+        const u = -0.9 + i * 0.22, ex = cx + u * RXw * 0.85, ey = cy + Math.sin(i * 2.1) * RYw * 0.5;
+        const life = labClamp((uf - u) / 0.3, 0, 1) * (1 - labClamp((uf - u - 0.4) / 0.8, 0, 1));
+        if (life > 0) balBlob(c, '#ff5a1e', ex, ey, 5, 4, life * (0.5 + 0.4 * Math.sin(t * 9 + i * 1.7)));
+      }
+      /* 前緣發光線 */
+      const fx = cx + uf * RXw;
+      if (uf > -1.05 && uf < 1.05) for (let k = -2; k <= 2; k++) balBlob(c, '#ffb347', fx + Math.sin(t * 11 + k) * 2, cy + k * RYw * 0.35, 7, 9, 0.55);
+      c.globalCompositeOperation = 'source-over';
+    }
+    c.restore();
+    c.strokeStyle = burning && uf > 0.6 ? 'rgba(30,26,23,0.6)' : 'rgba(150,138,112,0.55)'; c.lineWidth = 1; path(); c.stroke();
+    c.restore();
+    if (!burning) return;
+    /* 火焰：沿著燒到的那一段邊緣 */
+    const k2 = labClamp(q / 0.06, 0, 1) * (1 - labClamp((q - 0.66) / 0.2, 0, 1));
+    const topY = u => cy - RYw * 0.92 * Math.sqrt(Math.max(0, 1 - u * u));
+    for (let j = 0; j < 5; j++) {
+      const u = labClamp(uf, -0.95, 0.95) - j * 0.26;
+      if (u < -0.98) continue;
+      const kk = k2 * (j === 0 ? 0.8 : 1 - j * 0.12);
+      balFlame(c, cx + u * RXw, topY(u) + 4, 54 + 12 * Math.sin(j * 1.9), 13, kk, t, j * 1.7 + 0.4);
+    }
+    /* 熱氣上升（扭動的淡線） */
+    if (k2 > 0.05) {
+      c.save(); c.strokeStyle = `rgba(255,236,200,${0.14 * k2})`; c.lineWidth = 2;
+      for (let j = 0; j < 3; j++) {
+        const hx = cx - 18 + j * 18 + uf * 8;
+        c.beginPath();
+        for (let s = 0; s <= 10; s++) { const yy = cy - 60 - s * 9; const xx = hx + Math.sin(s * 0.9 - t * 6 + j) * (3 + s * 0.6); s ? c.lineTo(xx, yy) : c.moveTo(xx, yy); }
+        c.stroke();
+      }
+      c.restore();
+    }
+    /* 煙（二氧化碳＋水蒸氣跑進空氣；畫成灰白煙） */
+    const rate = (k2 > 0.05 ? 16 * k2 : 0) + (q > 0.6 && q < 0.98 ? 3 : 0);
+    if (Math.random() < rate * (BAL.dtS || 0.016)) {
+      const u = labClamp(uf, -0.9, 0.9) - Math.random() * 0.5;
+      BAL.sm.push({ x: cx + u * RXw, y: topY(u) - 30, vx: 6 + Math.random() * 10, vy: -42 - Math.random() * 22, r: 9 + Math.random() * 6, life: 0, max: 2.6 + Math.random(), col: Math.random() < 0.5 ? '#d8d5cc' : '#b9b6ae' });
+    }
+  }
+  /* ── 鋼絲絨：細鐵絲團；點燃後紅熱火星沿細絲蔓延，燒完變暗灰黑（氧化鐵） ── */
+  function balWool(c, x, y, q, burning, t, left) {
+    const base = y + 5;
+    const front = (q - 0.06) / 0.6;                  /* 0～1：紅熱前緣走到哪 */
+    const done = burning ? balSmooth(labClamp(q / 0.95, 0, 1)) : 0;
+    if (left) BAL.wc = { x: x - 52 + labClamp(front, 0, 1) * 104, y: base - 22 };
+    /* 底下一層淡淡的「團」，看起來有份量 */
+    const mass = burning ? balMixHex('#8d959a', '#3b3633', done) : '#8d959a';
+    balBlob(c, mass, x, base - 21, 56, 25, 0.55);
+    c.save(); c.lineCap = 'round';
+    const hot = [];
+    BAL_WOOL.forEach(s => {
+      const sx = x + s.x, sy = base + s.y;
+      const hgt = burning ? labClamp((q - s.ig) / 0.05, 0, 1) : 0;
+      const cool = burning ? labClamp((q - s.ig - 0.05) / 0.22, 0, 1) : 0;
+      const baseCol = s.hi ? '#eef1f3' : balMixHex('#6d757b', '#c9cfd3', s.z);
+      const ox = s.hi ? '#55504c' : balMixHex('#2b2826', '#45403c', s.z);
+      c.strokeStyle = balMixHex(baseCol, ox, hgt); c.lineWidth = s.w;
+      c.beginPath(); c.ellipse(sx, sy, s.rx, s.ry, s.rot, s.a0, s.a0 + s.sw); c.stroke();
+      const glow = hgt * (1 - cool);
+      if (glow > 0.03) hot.push([s, sx, sy, glow]);
+    });
+    if (hot.length) {
+      c.globalCompositeOperation = 'lighter';
+      const fx = x - 52 + labClamp(front, 0, 1) * 104;
+      balBlob(c, '#ff6a1a', fx, base - 22, 46, 34, 0.32 * labClamp(hot.length / 25, 0, 1));
+      hot.forEach(([s, sx, sy, gl]) => {
+        c.strokeStyle = `rgba(255,110,30,${0.85 * gl})`; c.lineWidth = s.w + 1.6;
+        c.beginPath(); c.ellipse(sx, sy, s.rx, s.ry, s.rot, s.a0, s.a0 + s.sw); c.stroke();
+        if (gl > 0.45) {
+          c.strokeStyle = `rgba(255,226,150,${gl})`; c.lineWidth = s.w * 0.8;
+          c.beginPath(); c.ellipse(sx, sy, s.rx, s.ry, s.rot, s.a0, s.a0 + s.sw); c.stroke();
+        }
+      });
+      c.globalCompositeOperation = 'source-over';
+      /* 迸出小火星 */
+      const dt = BAL.dtS || 0.016;
+      let nSp = 45 * dt * labClamp(hot.length / 12, 0.3, 1);
+      while (nSp > 0) {
+        if (Math.random() < nSp) {
+          const [s, sx, sy] = hot[Math.floor(Math.random() * hot.length)];
+          const a = s.a0 + s.sw * Math.random();
+          BAL.sp.push({ x: sx + Math.cos(a) * s.rx * 0.8, y: sy + Math.sin(a) * s.ry * 0.8, vx: (Math.random() - 0.5) * 170, vy: -50 - Math.random() * 170, life: 0.3 + Math.random() * 0.45 });
+        }
+        nSp -= 1;
+      }
+    }
+    c.restore();
+    /* 空氣中的氧分子被吸向紅熱的鋼絲絨 */
+    if (left && burning && q > 0.03 && q < 0.92 && Math.random() < 7 * (BAL.dtS || 0.016)) {
+      const a = -Math.PI * (0.08 + 0.84 * Math.random()), Rr = 150 + Math.random() * 70;
+      BAL.ox.push({ x: labClamp(x + Math.cos(a) * Rr * 1.2, 16, BP.W - 16), y: base - 22 + Math.sin(a) * Rr * 0.85, age: 0, rot: Math.random() * 3, dx: (Math.random() - 0.5) * 60 });
+    }
+  }
+  function balO2(c, x, y, rot, a) {
+    const dx = Math.cos(rot) * 4.6, dy = Math.sin(rot) * 4.6;
+    c.globalAlpha = a;
+    [[-dx, -dy], [dx, dy]].forEach(([ox, oy]) => {
+      const g = c.createRadialGradient(x + ox - 2, y + oy - 2, 0.5, x + ox, y + oy, 6.5);
+      g.addColorStop(0, '#e6faff'); g.addColorStop(0.45, '#4dd2ff'); g.addColorStop(1, '#1a7fa6');
+      c.fillStyle = g; c.beginPath(); c.arc(x + ox, y + oy, 6.5, 0, Math.PI * 2); c.fill();
+    });
+    c.globalAlpha = 1;
+  }
+  /* ── 長火柴：從畫面左下方沿著自己的方向伸進來，點到左盤樣品的左緣後退出 ── */
+  function balMatch(c, L, P, t) {
+    if (P.m < 0 || P.m >= 1) return;
+    const panY = L.y + BP.HANG;
+    const tx = L.x - (BAL.s === 'paper' ? 42 : 50), ty = panY - (BAL.s === 'paper' ? 14 : 16);
+    const k = P.m < 0.5 ? labEase(P.m / 0.5) : 1 - labEase((P.m - 0.5) / 0.5);
+    const dx = -0.963, dy = 0.27, off = (1 - k) * 330;
+    const hx = tx + dx * off, hy = ty + dy * off, ex = hx + dx * 300, ey = hy + dy * 300;
+    c.save(); c.lineCap = 'round';
+    c.strokeStyle = '#9c7848'; c.lineWidth = 8; c.beginPath(); c.moveTo(hx, hy); c.lineTo(ex, ey); c.stroke();
+    c.strokeStyle = '#e3c590'; c.lineWidth = 4; c.beginPath(); c.moveTo(hx - dy * 1.5, hy - 1.5); c.lineTo(ex - dy * 1.5, ey - 1.5); c.stroke();
+    c.strokeStyle = 'rgba(60,40,20,0.5)'; c.lineWidth = 3; c.beginPath(); c.moveTo(hx, hy); c.lineTo(hx + dx * 26, hy + dy * 26); c.stroke();
+    c.translate(hx, hy); c.rotate(Math.atan2(dy, dx));
+    c.fillStyle = '#3a2620'; c.beginPath(); c.ellipse(-2, 0, 9, 6, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = 'rgba(255,140,80,0.5)'; c.beginPath(); c.ellipse(-3, -2, 4, 2, 0, 0, Math.PI * 2); c.fill();
+    c.restore();
+    balFlame(c, hx + 1, hy + 2, 34, 9, 1, t, 2.2);
+    if (Math.abs(P.m - 0.5) < 0.08) { c.save(); c.globalCompositeOperation = 'lighter'; balBlob(c, '#ffcc66', tx, ty - 6, 34, 30, 0.5 * (1 - Math.abs(P.m - 0.5) / 0.08)); c.restore(); }
+  }
+  function balParticles(c, dt) {
+    BAL.dtS = dt;
+    /* 煙 */
+    for (let i = BAL.sm.length - 1; i >= 0; i--) {
+      const s = BAL.sm[i]; s.life += dt; s.x += s.vx * dt; s.y += s.vy * dt; s.r += 13 * dt; s.vy *= 1 - 0.25 * dt;
+      if (s.life > s.max || s.y < -40) { BAL.sm.splice(i, 1); continue; }
+      const a = 0.42 * Math.min(1, s.life / 0.3) * (1 - s.life / s.max);
+      balBlob(c, s.col, s.x + Math.sin(s.life * 2 + i) * 6, s.y, s.r, s.r * 0.9, a);
+    }
+    c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
+    /* 火星 */
+    for (let i = BAL.sp.length - 1; i >= 0; i--) {
+      const s = BAL.sp[i], px = s.x, py = s.y;
+      s.x += s.vx * dt; s.y += s.vy * dt; s.vy += 420 * dt; s.life -= dt;
+      if (s.life <= 0) { BAL.sp.splice(i, 1); continue; }
+      const a = Math.min(1, s.life * 2.2);
+      c.strokeStyle = `rgba(255,200,110,${a})`; c.lineWidth = 1.8;
+      c.beginPath(); c.moveTo(px - s.vx * 0.02, py - s.vy * 0.02); c.lineTo(s.x, s.y); c.stroke();
+    }
+    /* 氧分子撞上鋼絲絨的小閃光 */
+    for (let i = BAL.fl.length - 1; i >= 0; i--) {
+      const f = BAL.fl[i]; f.life -= dt;
+      if (f.life <= 0) { BAL.fl.splice(i, 1); continue; }
+      balBlob(c, '#7fe3ff', f.x, f.y, 14, 14, f.life * 2);
+    }
+    c.restore();
+    /* 氧分子：被吸向紅熱的前緣，越靠近越快 */
+    for (let i = BAL.ox.length - 1; i >= 0; i--) {
+      const o = BAL.ox[i], w = BAL.wc; o.age += dt; o.rot += dt * 1.5;
+      if (!w) { BAL.ox.splice(i, 1); continue; }
+      const tx = w.x + o.dx * Math.max(0, 1 - o.age), ty = w.y, ddx = tx - o.x, ddy = ty - o.y, d = Math.hypot(ddx, ddy);
+      const sp = 60 + 220 * Math.min(1, o.age / 1.2);
+      if (d < 16) { BAL.ox.splice(i, 1); BAL.fl.push({ x: o.x, y: o.y, life: 0.3 }); continue; }
+      o.x += ddx / d * Math.min(d, sp * dt); o.y += ddy / d * Math.min(d, sp * dt);
+      balO2(c, o.x, o.y, o.rot, Math.min(1, o.age / 0.3) * 0.95);
+    }
+  }
+  /* ── 畫布文字：提醒點哪一盤、煙／氧的說明、結果標籤、盤名 ── */
+  function balTag(c, s, x, y, col, a) {
+    if (a <= 0) return;
+    c.save(); c.globalAlpha = a;
+    e_plate(c, s, x, y, 22, 'center', 7);
+    c.strokeStyle = col; c.lineWidth = 2;
+    const w = e_w(c, s, 22); e_rr(c, x - w / 2 - 7, y - 22 * 0.86 - 3.5, w + 14, 22 * 1.15 + 7, 6); c.stroke();
+    e_txt(c, s, x, y, col, 22, 'center');
+    c.restore();
+  }
+  function balLabels(c, L, R, P, t) {
+    const yL = L.y + BP.HANG, yR = R.y + BP.HANG;
     /* 還沒點火：左盤外圈閃一閃，提醒「燒的是這一盤」 */
     if (BAL.t0 === null) {
       const a = 0.45 + 0.4 * Math.sin(t * 4);
       c.save(); c.setLineDash([9, 7]); c.lineDashOffset = -t * 30;
       c.strokeStyle = `rgba(255,224,102,${a})`; c.lineWidth = 3;
-      e_rr(c, L.x - 100, L.y + BP.HANG - 84, 200, 116, 14); c.stroke();
+      c.beginPath(); c.ellipse(L.x, yL - 12, 104, 54, 0, 0, Math.PI * 2); c.stroke();
       c.restore();
     }
-    e_txt(c, tr('左盤：點火燃燒', 'Left pan: burned'), L.x < 330 ? 230 : L.x, BP.BENCH + 42, '#ffe066', 20, 'center');
-    e_txt(c, tr('右盤：不點火（對照）', 'Right pan: not burned (control)'), 730, BP.BENCH + 42, '#cfdad5', 20, 'center');
-  }
-  function balPan(c, H, left, P, t) {
-    const y = H.y + BP.HANG, x = H.x;
-    c.strokeStyle = 'rgba(214,218,221,0.85)'; c.lineWidth = 1.6;
-    [[-78, 0], [78, 0], [-30, 2], [30, 2]].forEach(([dx]) => { c.beginPath(); c.moveTo(H.x, H.y + 6); c.lineTo(x + dx, y); c.stroke(); });
-    c.fillStyle = '#c9cdd1'; c.beginPath(); c.arc(H.x, H.y + 6, 5, 0, Math.PI * 2); c.fill();
-    /* 樣品 */
-    const q = left ? P.q : 0, burning = left && P.q > 0;
-    if (BAL.s === 'paper') balPaper(c, x, y, q, burning, t, left);
-    else balWool(c, x, y, q, burning, t, left);
-    /* 盤子（畫在樣品前面，樣品像是坐在盤裡） */
-    const g = c.createLinearGradient(0, y - 4, 0, y + 18);
-    g.addColorStop(0, '#e3e6e8'); g.addColorStop(1, '#8f989d');
-    c.fillStyle = g;
-    c.beginPath(); c.moveTo(x - 86, y); c.quadraticCurveTo(x, y + 30, x + 86, y); c.lineTo(x + 82, y - 3); c.lineTo(x - 82, y - 3); c.closePath(); c.fill();
-  }
-  function balPaper(c, x, y, q, burning, t, left) {
-    const k = burning ? Math.max(0.22, 1 - 0.82 * q) : 1;
-    const cx = x, cy = y - 20 * k - 2, rx = 44 * k, ry = 24 * k;
-    if (q >= 0.98 && burning) {
-      c.fillStyle = '#6b6b66';
-      [[-16, 0, 11, 4], [4, -2, 13, 5], [18, 1, 8, 3], [-4, 2, 9, 3]].forEach(([dx, dy, a, b]) => { c.beginPath(); c.ellipse(x + dx, y - 3 + dy, a, b, 0, 0, Math.PI * 2); c.fill(); });
-      return;
+    /* 燃燒中／燒完：說明到底是什麼跑掉、什麼加上去 */
+    if (P.q > 0.12) {
+      const a = labClamp((P.q - 0.12) / 0.15, 0, 1);
+      if (BAL.s === 'paper') balTag(c, tr('↑ 二氧化碳＋水蒸氣（跑進空氣）', '↑ CO₂ + water vapor (escape into the air)'), 300, 40, '#dfe8e4', a);
+      else balTag(c, tr('O₂ 氧氣結合上去 ↓', 'O₂ from the air joins the iron ↓'), 290, 40, '#4dd2ff', a);
     }
-    c.beginPath();
-    BAL_WAD.forEach((f, i) => {
-      const a = i / BAL_WAD.length * Math.PI * 2;
-      const px = cx + Math.cos(a) * rx * f, py = cy + Math.sin(a) * ry * f;
-      i ? c.lineTo(px, py) : c.moveTo(px, py);
-    });
-    c.closePath();
-    c.fillStyle = burning ? labMix('#f1ece0', q < 0.5 ? '#2a2420' : '#55524d', Math.min(1, q * 1.8)) : '#f1ece0';
-    c.fill();
-    c.strokeStyle = 'rgba(160,150,130,0.7)'; c.lineWidth = 1.2;
-    c.beginPath(); c.moveTo(cx - rx * 0.6, cy - ry * 0.2); c.lineTo(cx - rx * 0.1, cy + ry * 0.3); c.lineTo(cx + rx * 0.5, cy - ry * 0.3); c.stroke();
-    if (burning && q < 0.95) {
-      const k2 = Math.sin(Math.PI * Math.min(1, q * 1.15));
-      for (let i = 0; i < 4; i++) labFlame(c, cx - rx * 0.6 + i * rx * 0.4, cy - ry * 0.3, 44, 12, [255, 160, 50], [255, 235, 160], k2 * (0.7 + 0.3 * Math.sin(i * 2 + t * 3)), t, i * 1.7);
-      if (Math.random() < 0.5) BAL.sm.push({ x: cx + (Math.random() - 0.5) * rx, y: cy - 30, vy: -1 - Math.random(), r: 8 + Math.random() * 6, life: 0, max: 2.4, col: '#8d8d88' });
+    /* 結果 */
+    if (BAL.done) {
+      const a = labClamp((t - BAL.doneT) / 0.4, 0, 1);
+      if (BAL.s === 'paper') balTag(c, tr('變輕 ↑', 'Lighter ↑'), L.x, yL - 66, '#4dd2ff', a);
+      else balTag(c, tr('變重 ↓', 'Heavier ↓'), L.x, yL - 70, '#ff8040', a);
+      balTag(c, tr('沒燒（不變）', 'Not burned (unchanged)'), R.x, yR - 70, '#cfdad5', a);
     }
-  }
-  function balWool(c, x, y, q, burning, t, left) {
-    const cx = x, cy = y - 28, front = cx - 56 + q * 118;
-    c.save(); c.lineCap = 'round';
-    BAL_WOOL.forEach(s => {
-      const sx = cx + s.x, sy = cy + s.y;
-      let col = s.hi ? '#e3e6e8' : '#aeb4ba';
-      if (burning) {
-        if (sx < front - 14) col = s.hi ? '#4a4f5a' : '#33373f';
-        else if (sx < front + 6) col = '#ff9a3c';
-      }
-      c.strokeStyle = col; c.lineWidth = s.hi ? 1 : 1.5;
-      c.beginPath(); c.arc(sx, sy, s.rad, s.a0, s.a0 + s.sw); c.stroke();
-    });
-    c.restore();
-    if (burning && q > 0 && q < 1) {
-      c.save(); c.globalCompositeOperation = 'lighter';
-      for (let k = 0; k < 5; k++) labBlob(c, '#ff7a1a', front + (Math.random() - 0.5) * 10, cy + (k - 2) * 9, 14, 0.5);
-      c.restore();
-      if (Math.random() < 0.8) BAL.sp.push({ x: front, y: cy + (Math.random() - 0.5) * 30, vx: (Math.random() - 0.3) * 4, vy: -1.5 - Math.random() * 3, life: 1 });
-    }
-  }
-  function balMatch(c, L, P, t) {
-    if (P.m < 0 || P.m >= 1) return;
-    const tx = L.x - 30, ty = L.y + BP.HANG - 40;
-    let k = P.m < 0.5 ? labEase(P.m / 0.5) : 1 - labEase((P.m - 0.5) / 0.5);
-    const x = labLerp(tx - 170, tx, k), y = labLerp(ty - 150, ty, k);
-    c.strokeStyle = '#d8b27a'; c.lineWidth = 4; c.lineCap = 'round';
-    c.beginPath(); c.moveTo(x, y); c.lineTo(x - 34, y - 30); c.stroke();
-    c.fillStyle = '#2b2522'; c.beginPath(); c.arc(x, y, 4.5, 0, Math.PI * 2); c.fill();
-    labFlame(c, x, y, 26, 7, [255, 170, 60], [255, 240, 190], 1, t, 2.2);
-  }
-  function balParticles(c, dt) {
-    const k = labClamp(dt * 60, 0, 3);
-    for (let i = BAL.sm.length - 1; i >= 0; i--) {
-      const s = BAL.sm[i]; s.life += dt; s.y += s.vy * k; s.r += 0.3 * k;
-      if (s.life > s.max) { BAL.sm.splice(i, 1); continue; }
-      labBlob(c, s.col, s.x + Math.sin(s.life * 2) * 6, s.y, s.r, 0.35 * (1 - s.life / s.max));
-    }
-    c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
-    for (let i = BAL.sp.length - 1; i >= 0; i--) {
-      const s = BAL.sp[i], px = s.x, py = s.y;
-      s.x += s.vx * k; s.y += s.vy * k; s.vy += 0.25 * k; s.life -= 0.05 * k;
-      if (s.life <= 0) { BAL.sp.splice(i, 1); continue; }
-      c.strokeStyle = `rgba(255,190,90,${s.life})`; c.lineWidth = 2;
-      c.beginPath(); c.moveTo(px, py); c.lineTo(s.x, s.y); c.stroke();
-    }
-    c.restore();
+    e_plate(c, tr('左盤：點火燃燒', 'Left pan: burned'), 230, 446, 22, 'center', 5);
+    e_txt(c, tr('左盤：點火燃燒', 'Left pan: burned'), 230, 446, '#ffe066', 22, 'center');
+    e_plate(c, tr('右盤：不點火（對照）', 'Right pan: not burned (control)'), 730, 446, 22, 'center', 5);
+    e_txt(c, tr('右盤：不點火（對照）', 'Right pan: not burned (control)'), 730, 446, '#cfdad5', 22, 'center');
   }
   function balHTML() {
     const st = document.getElementById('bal-status'); if (!st) return;
@@ -3306,28 +3101,105 @@
      分頁三：試管排排站 —— 六支溶液依酸鹼排好，金屬／非金屬就分開了
      顏色沿用分頁二的比色卡：S 紅、P 與 C 黃紅、Zn 與 Cu 綠、Mg 藍紫
      ================================================================== */
-  const TUBE = { mode: 'mix', t0: -9, from: {}, last: 0 };
+  /* TUBE.busy：進場或排序／亂排動畫進行中為 true，播完變 false（老師講解劇本用）；TUBE.endT＝目前動畫預計結束的時間（labNow 秒） */
+  const TUBE = { mode: 'mix', t0: -9, from: {}, last: 0, busy: false, endT: -9, hole: null, moves: [], base: null, intro: -9 };
+  /* 廣用指示劑的顏色（'r,g,b'，給 ChemGlass.tube）；col 是標籤／色帶用的 hex；sed＝管底沉澱 */
   const TUBE_INFO = {
-    S: { col: '#e8413c', f: 'SO2', m: false }, P: { col: '#f5962a', f: 'P2O5', m: false }, C: { col: '#f5962a', f: 'CO2', m: false },
-    Zn: { col: '#3fb56b', f: 'ZnO', m: true }, Cu: { col: '#3fb56b', f: 'CuO', m: true }, Mg: { col: '#7b4fe0', f: 'MgO', m: true }
+    S: { col: '#e8413c', rgb: '228,58,52', f: 'SO2', m: false },
+    P: { col: '#ee6a30', rgb: '236,98,44', f: 'P2O5', m: false },
+    C: { col: '#f5a62a', rgb: '244,168,44', f: 'CO2', m: false },
+    Zn: { col: '#3fb56b', rgb: '62,178,104', f: 'ZnO', m: true, sed: { c: '236,238,230', h: 0.3 } },
+    Cu: { col: '#3fb56b', rgb: '62,178,104', f: 'CuO', m: true, sed: { c: '34,40,37', h: 0.3 } },
+    Mg: { col: '#7b4fe0', rgb: '118,82,224', f: 'MgO', m: true, sed: { c: '236,238,230', h: 0.64 } }
   };
+  const TUBE_NAME = { S: ['硫 S', 'Sulfur S'], P: ['紅磷 P', 'Phos. P'], C: ['碳 C', 'Carbon C'], Zn: ['鋅 Zn', 'Zinc Zn'], Cu: ['銅 Cu', 'Copper Cu'], Mg: ['鎂 Mg', 'Magn. Mg'] };
   const TUBE_ORDER = { mix: ['Mg', 'S', 'Cu', 'C', 'Zn', 'P'], sort: ['S', 'P', 'C', 'Zn', 'Cu', 'Mg'] };
-  const TUBE_X = i => 140 + i * 136;
+  /* 試管架有 7 個孔，中間（第 4 孔）是空的備用孔：一次只搬一支，就靠這個空孔換位置 */
+  const TUBE_SPARE = 3;
+  const TUBE_HX = h => 120 + h * 120;                         // 第 h 孔的 x
+  const TUBE_SLOT_HOLE = s => s < TUBE_SPARE ? s : s + 1;      // 第 s 支（排列順序）插在哪一孔
+  const TUBE_X = i => TUBE_HX(TUBE_SLOT_HOLE(Math.floor(i))) + (i % 1) * 120;   // 舊介面：第 i 個位置的 x
+  const TG = { mouth: 163, len: 165, r: 17, fill: 0.4, lift: 132, holeY: 213, topB: 204, topF: 222, frontB: 236, baseB: 318, baseF: 336, baseBot: 350, rx: 23, ry: 6 };
+  const tubeEaseOut = p => 1 - Math.pow(1 - p, 3);
+
+  /* 用空孔把試管一支一支搬到目標孔，回傳搬動清單 [{e, a, b}] */
+  function tubePlan(hole, order) {
+    const pos = Object.assign({}, hole), tgt = {};
+    order.forEach((e, s) => { tgt[e] = TUBE_SLOT_HOLE(s); });
+    const out = [];
+    for (let guard = 0; guard < 20; guard++) {
+      const used = Object.values(pos);
+      let empty = 0; while (used.includes(empty)) empty++;
+      const wrong = Object.keys(pos).filter(e => pos[e] !== tgt[e]);
+      if (!wrong.length) break;
+      let e;
+      if (empty !== TUBE_SPARE) e = Object.keys(tgt).find(k => tgt[k] === empty);
+      else e = wrong.sort((a, b) => Math.abs(pos[a] - TUBE_SPARE) - Math.abs(pos[b] - TUBE_SPARE))[0];
+      out.push({ e, a: pos[e], b: empty }); pos[e] = empty;
+    }
+    return out;
+  }
+  function tubeHoleNow() {
+    const h = {};
+    TUBE_ORDER[TUBE.mode].forEach((e, s) => { h[e] = TUBE_SLOT_HOLE(s); });
+    return h;
+  }
   function tubeMode(m) {
     if (m === TUBE.mode) return;
     const now = labNow();
-    Object.keys(TUBE_INFO).forEach(e => { TUBE.from[e] = tubePos(e, now); });
+    if (!TUBE.hole) TUBE.hole = tubeHoleNow();
+    /* 動畫還沒播完又按：直接跳到上一個動作的結果，再開始新的 */
+    if (TUBE.moves.length) { TUBE.moves.forEach(mv => { TUBE.hole[mv.e] = mv.b; }); TUBE.moves = []; }
+    TUBE.intro = -9;
+    Object.keys(TUBE_INFO).forEach(e => { TUBE.from[e] = { x: TUBE_HX(TUBE.hole[e]), lift: 0, p: 1 }; });
     TUBE.mode = m; TUBE.t0 = now;
-    if (m === 'mix') { const a = TUBE_ORDER.mix; do { a.sort(() => Math.random() - 0.5); } while (a.join() === TUBE_ORDER.sort.join()); }
+    if (m === 'mix') {
+      const a = TUBE_ORDER.mix;
+      do { a.sort(() => Math.random() - 0.5); } while (a.join() === TUBE_ORDER.sort.join() || tubePlan(TUBE.hole, a).length > 7);
+    }
+    /* 排時間表：提起 → 沿弧線移過去 → 插回；下一支在上一支「往下插」時開始提起 */
+    const plan = tubePlan(TUBE.hole, TUBE_ORDER[m]);
+    TUBE.base = Object.assign({}, TUBE.hole);
+    let t = now + 0.1;
+    const UP = 0.34, DOWN = 0.36;
+    plan.forEach(mv => {
+      const tr_ = 0.32 + Math.abs(mv.b - mv.a) * 0.09;
+      mv.tl = t; mv.tt = t + UP; mv.td = mv.tt + tr_; mv.te = mv.td + DOWN;
+      t = mv.td;
+    });
+    TUBE.moves = plan;
+    TUBE.endT = plan.length ? plan[plan.length - 1].te : now;
+    TUBE.busy = true;
     ['mix', 'sort'].forEach(k => document.getElementById('tube-' + k).classList.toggle('active', k === m));
     tubeHTML();
   }
+  /* 某支試管此刻的位置：x、lift（往上提多少 px）、ang（擺動傾角）、p（0～1，1＝插好） */
   function tubePos(e, now) {
-    const tx = TUBE_X(TUBE_ORDER[TUBE.mode].indexOf(e));
-    const i = TUBE_ORDER[TUBE.mode].indexOf(e);
-    const p = labClamp((now - TUBE.t0 - i * 0.12) / 1.2, 0, 1);
-    const f = TUBE.from[e] ? TUBE.from[e].x : tx;
-    return { x: labLerp(f, tx, labEase(p)), lift: Math.sin(Math.PI * p) * 70, p };
+    if (!TUBE.hole) TUBE.hole = tubeHoleNow();
+    let h = TUBE.base && TUBE.moves.length ? TUBE.base[e] : TUBE.hole[e];
+    for (const mv of TUBE.moves) {
+      if (mv.e !== e) continue;
+      if (now >= mv.te) { h = mv.b; continue; }
+      if (now < mv.tl) break;
+      const x0 = TUBE_HX(mv.a), x1 = TUBE_HX(mv.b), dir = Math.sign(x1 - x0);
+      if (now < mv.tt) {
+        const q = (now - mv.tl) / (mv.tt - mv.tl);
+        return { x: x0, lift: TG.lift * labEase(q), ang: 0, p: 0, move: true, la: 1 - q };
+      }
+      if (now < mv.td) {
+        const q = (now - mv.tt) / (mv.td - mv.tt);
+        return { x: labLerp(x0, x1, labEase(q)), lift: TG.lift + Math.sin(Math.PI * q) * 16, ang: dir * 0.13 * Math.sin(2 * Math.PI * q), p: 0, move: true, la: 0 };
+      }
+      const q = (now - mv.td) / (mv.te - mv.td);
+      return { x: x1, lift: TG.lift * (1 - tubeEaseOut(q)), ang: -dir * 0.035 * Math.sin(Math.PI * q) * (1 - q), p: q, move: true, la: q };
+    }
+    /* 進場：由左到右一支一支從上方插進孔裡 */
+    const k = h > TUBE_SPARE ? h - 1 : h, ti = TUBE.intro + 0.05 + k * 0.28;
+    if (now < ti + 0.75) {
+      const q = labClamp((now - ti) / 0.75, 0, 1);
+      return { x: TUBE_HX(h), lift: 380 * (1 - tubeEaseOut(q)), ang: 0, p: q, intro: true };
+    }
+    return { x: TUBE_HX(h), lift: 0, ang: 0, p: 1 };
   }
   /* 化學式：數字自動變下標 */
   function tubeFormula(c, s, x, y, size, color) {
@@ -3345,69 +3217,193 @@
       cx += c.measureText(p).width;
     });
   }
+
+  /* ── 2.5D 木頭試管架：拆成「試管後面」和「試管前面」兩層，畫一次存起來 ── */
+  let TUBE_RACK = null;
+  function tubeWood(c, x, y, w, h, top, bot, seed, vertical) {
+    c.save();
+    c.beginPath(); c.rect(x, y, w, h); c.clip();
+    const g = vertical ? c.createLinearGradient(x, 0, x + w, 0) : c.createLinearGradient(0, y, 0, y + h);
+    g.addColorStop(0, top); g.addColorStop(1, bot);
+    c.fillStyle = g; c.fillRect(x, y, w, h);
+    c.strokeStyle = 'rgba(60,34,16,0.28)'; c.lineWidth = 1;
+    const n = vertical ? Math.max(2, Math.round(w / 5)) : Math.max(2, Math.round(h / 4));
+    for (let i = 0; i < n; i++) {
+      c.beginPath();
+      if (vertical) {
+        const xx = x + (i + 0.5) * w / n;
+        for (let yy = y; yy <= y + h; yy += 8) { const v = xx + Math.sin(yy * 0.05 + seed + i * 2.1) * 1.2; yy === y ? c.moveTo(v, yy) : c.lineTo(v, yy); }
+      } else {
+        const yy = y + (i + 0.5) * h / n;
+        for (let xx = x; xx <= x + w; xx += 12) { const v = yy + Math.sin(xx * 0.021 + seed + i * 1.9) * 1.1 + Math.sin(xx * 0.004 + i) * 0.8; xx === x ? c.moveTo(xx, v) : c.lineTo(xx, v); }
+      }
+      c.stroke();
+    }
+    /* 幾個木節 */
+    c.strokeStyle = 'rgba(70,40,18,0.3)';
+    for (let i = 0; i < 3; i++) {
+      const kx = vertical ? x + w / 2 : x + ((seed * 97 + i * 331) % Math.max(40, w - 40)) + 20, ky = vertical ? y + 30 + i * 40 : y + h * 0.5;
+      c.beginPath(); c.ellipse(kx, ky, vertical ? 1.6 : 9, vertical ? 6 : Math.max(1.2, h * 0.18), 0, 0, Math.PI * 2); c.stroke();
+    }
+    c.restore();
+  }
+  function tubeRackBuild() {
+    const mk = () => { const s = document.createElement('canvas'); s.width = 960; s.height = 520; return s; };
+    const back = mk(), front = mk(), b = back.getContext('2d'), f = front.getContext('2d');
+    const L = 52, R = 908, H = TG;
+    /* 實驗桌 */
+    let g = b.createLinearGradient(0, 296, 0, 366);
+    g.addColorStop(0, '#4a3420'); g.addColorStop(1, '#6b4a2e');
+    b.fillStyle = g; b.fillRect(0, 296, 960, 70);
+    b.strokeStyle = 'rgba(30,18,10,0.3)'; b.lineWidth = 1;
+    for (let i = 0; i < 5; i++) { const yy = 304 + i * 13; b.beginPath(); for (let x = 0; x <= 960; x += 40) { const v = yy + Math.sin(x * 0.011 + i * 1.7) * 1.8; x ? b.lineTo(x, v) : b.moveTo(x, v); } b.stroke(); }
+    b.fillStyle = 'rgba(255,226,180,0.18)'; b.fillRect(0, 296, 960, 2);
+    g = b.createLinearGradient(0, 366, 0, 380); g.addColorStop(0, '#5a3d25'); g.addColorStop(1, '#2f2014');
+    b.fillStyle = g; b.fillRect(0, 366, 960, 14);
+    b.fillStyle = 'rgba(255,226,180,0.25)'; b.fillRect(0, 366, 960, 1.5);
+    /* 試管架在桌面的影子 */
+    b.save(); b.translate(480, 352); b.scale(1, 0.12);
+    g = b.createRadialGradient(0, 0, 0, 0, 0, 480); g.addColorStop(0, 'rgba(6,16,12,0.55)'); g.addColorStop(1, 'rgba(6,16,12,0)');
+    b.fillStyle = g; b.beginPath(); b.arc(0, 0, 480, 0, Math.PI * 2); b.fill(); b.restore();
+    /* 底板：上面（看得到一點深度）＋前面（厚度） */
+    tubeWood(b, L, H.baseB, R - L, H.baseF - H.baseB, '#a77a4c', '#c19463', 1.3);
+    tubeWood(b, L, H.baseF, R - L, H.baseBot - H.baseF, '#8a5f37', '#6a4527', 2.2);
+    b.fillStyle = 'rgba(255,230,190,0.35)'; b.fillRect(L, H.baseF, R - L, 1.5);
+    /* 每個孔正下方，底板上有個淺淺的凹座 */
+    for (let h = 0; h < 7; h++) { b.fillStyle = 'rgba(70,42,20,0.35)'; b.beginPath(); b.ellipse(TUBE_HX(h), H.mouth + H.len - 1, 14, 4, 0, 0, Math.PI * 2); b.fill(); }
+    /* 兩端的側板（有厚度：前面＋內側面） */
+    const post = (x, side) => {
+      tubeWood(b, x, H.topB - 4, 20, H.baseBot - H.topB + 4, '#9a6d40', '#7a5230', 3.7 + x, true);
+      b.fillStyle = side; b.beginPath();
+      if (x < 480) { b.moveTo(x + 20, H.topB - 4); b.lineTo(x + 30, H.topB - 12); b.lineTo(x + 30, H.baseB - 6); b.lineTo(x + 20, H.baseB); }
+      else { b.moveTo(x, H.topB - 4); b.lineTo(x - 10, H.topB - 12); b.lineTo(x - 10, H.baseB - 6); b.lineTo(x, H.baseB); }
+      b.closePath(); b.fill();
+      b.fillStyle = '#c99c69'; b.beginPath(); b.moveTo(x, H.topB - 4); b.lineTo(x + 20, H.topB - 4);
+      if (x < 480) { b.lineTo(x + 30, H.topB - 12); b.lineTo(x + 10, H.topB - 12); } else { b.lineTo(x + 10, H.topB - 12); b.lineTo(x - 10, H.topB - 12); }
+      b.closePath(); b.fill();
+    };
+    post(L - 6, 'rgba(90,58,30,0.95)'); post(R - 14, 'rgba(90,58,30,0.95)');
+    /* 上層板的上面（含 7 個孔）：孔裡是暗的，孔的後半圈邊緣在試管後面 */
+    tubeWood(b, L, H.topB, R - L, H.topF - H.topB, '#b98a58', '#cfa271', 4.1);
+    for (let h = 0; h < 7; h++) {
+      const x = TUBE_HX(h);
+      g = b.createLinearGradient(0, H.holeY - H.ry, 0, H.holeY + H.ry);
+      g.addColorStop(0, '#2a180c'); g.addColorStop(1, '#4b2f18');
+      b.fillStyle = g; b.beginPath(); b.ellipse(x, H.holeY, H.rx, H.ry, 0, 0, Math.PI * 2); b.fill();
+      b.strokeStyle = 'rgba(70,40,18,0.8)'; b.lineWidth = 1.5; b.beginPath(); b.ellipse(x, H.holeY, H.rx, H.ry, 0, Math.PI, Math.PI * 2); b.stroke();
+    }
+    /* —— 前層：孔前半圈以外的上面、前面板（擋住插在孔裡的那一段試管） —— */
+    f.save();
+    f.beginPath(); f.rect(L, H.holeY, R - L, H.topF - H.holeY);
+    for (let h = 0; h < 7; h++) f.ellipse(TUBE_HX(h), H.holeY, H.rx, H.ry, 0, 0, Math.PI * 2);
+    f.clip('evenodd');
+    tubeWood(f, L, H.topB, R - L, H.topF - H.topB, '#b98a58', '#cfa271', 4.1);
+    f.restore();
+    for (let h = 0; h < 7; h++) {
+      const x = TUBE_HX(h);
+      f.strokeStyle = 'rgba(255,236,200,0.55)'; f.lineWidth = 1.6; f.beginPath(); f.ellipse(x, H.holeY, H.rx, H.ry, 0, 0.1, Math.PI - 0.1); f.stroke();
+    }
+    tubeWood(f, L, H.topF, R - L, H.frontB - H.topF, '#8f633a', '#6f4a2a', 5.3);
+    f.fillStyle = 'rgba(255,230,190,0.4)'; f.fillRect(L, H.topF, R - L, 1.5);
+    f.fillStyle = 'rgba(6,16,12,0.25)'; f.fillRect(L, H.frontB - 2, R - L, 2);
+    /* 前層也要蓋住側板與上層板接縫 */
+    TUBE_RACK = { back, front };
+  }
+
   function tubeDraw() {
     const cv = document.getElementById('tubeCanvas'); if (!cv) return;
     const c = cv.getContext('2d'), now = labNow();
+    /* 剛切進這個分頁：如果沒有正在搬試管，就播一次進場 */
+    if (now - TUBE.last > 0.5 && !TUBE.moves.some(mv => now < mv.te)) {
+      if (TUBE.moves.length) { TUBE.moves.forEach(mv => { TUBE.hole[mv.e] = mv.b; }); TUBE.moves = []; }
+      TUBE.intro = now; TUBE.endT = now + 0.05 + 5 * 0.28 + 0.75;
+    }
+    TUBE.last = now;
+    if (TUBE.moves.length && now >= TUBE.moves[TUBE.moves.length - 1].te) { TUBE.moves.forEach(mv => { TUBE.hole[mv.e] = mv.b; }); TUBE.moves = []; }
+    TUBE.busy = now < TUBE.endT;
+    if (!TUBE_RACK) tubeRackBuild();
     c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
     c.clearRect(0, 0, 960, 520);
     let g = c.createLinearGradient(0, 0, 0, 520);
     g.addColorStop(0, '#0f2620'); g.addColorStop(1, '#16372d');
     c.fillStyle = g; c.fillRect(0, 0, 960, 520);
-    const sorted = TUBE.mode === 'sort', done = sorted && now - TUBE.t0 > 1.9;
-    const A = done ? labClamp((now - TUBE.t0 - 1.9) / 0.6, 0, 1) : 0;
-    /* 酸鹼軸（排好之後才浮出來） */
-    if (A > 0) {
-      c.save(); c.globalAlpha = A;
-      g = c.createLinearGradient(90, 0, 870, 0);
-      g.addColorStop(0, '#e8413c'); g.addColorStop(0.3, '#f5962a'); g.addColorStop(0.55, '#3fb56b'); g.addColorStop(1, '#7b4fe0');
-      c.fillStyle = g; e_rr(c, 90, 50, 780, 14, 7); c.fill();
-      e_txt(c, tr('← 酸性', '← Acidic'), 90, 38, '#ff6b61', 20, 'left');
-      e_txt(c, tr('中性', 'Neutral'), TUBE_X(3.5), 38, '#4ade80', 20, 'center');
-      e_txt(c, tr('鹼性 →', 'Alkaline →'), 870, 38, '#b69cff', 20, 'right');
-      c.restore();
-    }
-    /* 試管架（後面那片） */
-    c.fillStyle = '#6d5236'; c.fillRect(60, 150, 840, 14);
-    c.fillStyle = '#5b442c'; c.fillRect(60, 330, 840, 16);
-    c.fillStyle = '#4a3723'; c.fillRect(70, 150, 12, 196); c.fillRect(878, 150, 12, 196);
-    Object.keys(TUBE_INFO).forEach(e => {
-      const I = TUBE_INFO[e], P = tubePos(e, now), x = P.x, top = 96 - P.lift, bot = 316 - P.lift;
-      /* 溶液 */
-      c.save();
-      c.beginPath(); c.moveTo(x - 18, top); c.lineTo(x - 18, bot - 18); c.arc(x, bot - 18, 18, Math.PI, 0, true); c.lineTo(x + 18, top); c.closePath();
-      c.clip();
-      const lv = top + 100;
-      g = c.createLinearGradient(x - 18, 0, x + 18, 0);
-      g.addColorStop(0, e_lighten(I.col, 0.15)); g.addColorStop(0.5, I.col); g.addColorStop(1, e_darken(I.col, 0.25));
-      c.fillStyle = g; c.fillRect(x - 20, lv, 40, bot - lv + 2);
-      c.fillStyle = 'rgba(255,255,255,0.35)'; c.fillRect(x - 18, lv, 36, 3);
-      c.restore();
-      /* 玻璃 */
-      c.strokeStyle = 'rgba(220,240,255,0.8)'; c.lineWidth = 2.5;
-      c.beginPath(); c.moveTo(x - 18, top); c.lineTo(x - 18, bot - 18); c.arc(x, bot - 18, 18, Math.PI, 0, true); c.lineTo(x + 18, top); c.stroke();
-      c.fillStyle = 'rgba(220,240,255,0.55)'; c.fillRect(x - 22, top - 3, 44, 5);
-      const gl = 0.5 + 0.5 * Math.sin(now * 1.5 + x * 0.02);
-      c.fillStyle = `rgba(255,255,255,${0.12 + 0.18 * gl})`; c.fillRect(x - 12, top + 14, 4, bot - top - 50);
-      /* 標籤 */
-      const nm = { S: ['硫 S', 'Sulfur S'], P: ['紅磷 P', 'Phos. P'], C: ['碳 C', 'Carbon C'], Zn: ['鋅 Zn', 'Zinc Zn'], Cu: ['銅 Cu', 'Copper Cu'], Mg: ['鎂 Mg', 'Magn. Mg'] }[e];
-      e_txt(c, tr(nm[0], nm[1]), x, 382, I.m ? '#38bdf8' : '#f2d675', 20, 'center', 128);
-      tubeFormula(c, I.f, x, 412, 22, '#f6f3ea');
+    const done = TUBE.mode === 'sort' && !TUBE.busy;
+    const A = done ? labClamp((now - TUBE.endT) / 0.6, 0, 1) : 0;
+    c.drawImage(TUBE_RACK.back, 0, 0);
+
+    const keys = Object.keys(TUBE_INFO), P = {};
+    keys.forEach(e => { P[e] = tubePos(e, now); });
+    /* 插在孔裡的試管在底板上的影子（提起來就淡掉） */
+    keys.forEach(e => {
+      const p = P[e], k = labClamp(1 - p.lift / 90, 0, 1);
+      if (k > 0.02) ChemGlass.shadow(c, p.x + 3, TG.mouth + TG.len + 1, 46, 0.9 * k);
     });
-    /* 試管架前面那條橫木 */
-    c.fillStyle = '#8a6a45'; c.fillRect(60, 250, 840, 12);
+    /* 先畫在孔裡的，再畫提在空中的 */
+    keys.slice().sort((a, b) => P[a].lift - P[b].lift).forEach(e => {
+      const I = TUBE_INFO[e], p = P[e];
+      ChemGlass.tube(c, {
+        x: p.x, y: TG.mouth - p.lift, len: TG.len, r: TG.r, ang: p.ang, fill: TG.fill, col: I.rgb, colA: 0.82, t: now,
+        inner: I.sed ? (cc, gg) => tubeSediment(cc, gg, I.sed, p.ang) : null
+      });
+    });
+    c.drawImage(TUBE_RACK.front, 0, 0);
+
+    /* 標籤：元素（中英）＋氧化物化學式（搬動中先淡出，插好再出現，才不會壓到別支的標籤） */
+    keys.forEach(e => {
+      const I = TUBE_INFO[e], p = P[e];
+      const al = p.intro ? labClamp(p.p * 1.6 - 0.4, 0, 1) : (p.move ? p.la : 1);
+      if (al <= 0.01) return;
+      c.save(); c.globalAlpha = al;
+      e_txt(c, tr(TUBE_NAME[e][0], TUBE_NAME[e][1]), p.x, 410, I.m ? '#4dd2ff' : '#ffe066', 22, 'center', 112);
+      tubeFormula(c, I.f, p.x, 442, 24, '#f6f3ea');
+      c.restore();
+    });
+
     if (A > 0) {
       c.save(); c.globalAlpha = A;
-      const br = (i0, i1, col, txt, sub) => {
-        const x0 = TUBE_X(i0) - 50, x1 = TUBE_X(i1) + 50;
-        c.strokeStyle = col; c.lineWidth = 3;
-        c.beginPath(); c.moveTo(x0, 428); c.lineTo(x0, 438); c.lineTo(x1, 438); c.lineTo(x1, 428); c.stroke();
-        e_txt(c, txt, (x0 + x1) / 2, 466, col, 21, 'center', x1 - x0);
-        if (sub) sub.forEach(([xx, s, cc]) => e_txt(c, s, xx, 496, cc, 18, 'center', 250));
+      /* pH 色帶（廣用指示劑：紅 → 綠 → 紫） */
+      const x0 = 70, x1 = 890, y0 = 458;
+      g = c.createLinearGradient(x0, 0, x1, 0);
+      g.addColorStop(0, '#e8413c'); g.addColorStop(0.18, '#ee6a30'); g.addColorStop(0.32, '#f5c52a'); g.addColorStop(0.55, '#3fb56b');
+      g.addColorStop(0.8, '#3f7fe0'); g.addColorStop(1, '#7b4fe0');
+      const wpx = (x1 - x0) * A;
+      c.save(); c.beginPath(); c.rect(x0, y0 - 4, wpx, 26); c.clip();
+      c.fillStyle = g; e_rr(c, x0, y0, x1 - x0, 16, 8); c.fill();
+      c.fillStyle = 'rgba(255,255,255,0.28)'; e_rr(c, x0 + 6, y0 + 2, x1 - x0 - 12, 4, 2); c.fill();
+      c.restore();
+      e_txt(c, tr('← 酸性', '← Acidic'), x0, 502, '#ff6b61', 22, 'left');
+      e_txt(c, tr('中性', 'Neutral'), (TUBE_HX(4) + TUBE_HX(5)) / 2, 502, '#33cc99', 22, 'center');
+      e_txt(c, tr('鹼性 →', 'Alkaline →'), x1, 502, '#b69cff', 22, 'right');
+      /* 上方分組括號 */
+      const br = (h0, h1, col, txt) => {
+        const bx0 = TUBE_HX(h0) - 44, bx1 = TUBE_HX(h1) + 44;
+        c.strokeStyle = col; c.lineWidth = 3; c.lineJoin = 'round';
+        c.beginPath(); c.moveTo(bx0, 124); c.lineTo(bx0, 110); c.lineTo(bx1, 110); c.lineTo(bx1, 124); c.stroke();
+        e_txt(c, txt, (bx0 + bx1) / 2, 32, col, 22, 'center', bx1 - bx0);
       };
-      br(0, 2, '#f2d675', tr('非金屬的氧化物', 'Non-metal oxides'), [[TUBE_X(1), tr('溶於水 → 酸性', 'dissolve → acidic'), '#ff6b61']]);
-      br(3, 5, '#38bdf8', tr('金屬的氧化物', 'Metal oxides'), [[TUBE_X(3.5), tr('難溶於水 → 中性', 'insoluble → neutral'), '#4ade80'], [TUBE_X(5), tr('溶於水 → 鹼性', 'dissolves → alkaline'), '#b69cff']]);
+      br(0, 2, '#ffe066', tr('非金屬的氧化物', 'Non-metal oxides'));
+      e_txt(c, tr('溶於水 → 酸性', 'dissolve → acidic'), TUBE_HX(1), 68, '#ff6b61', 22, 'center', 320);
+      br(4, 6, '#4dd2ff', tr('金屬的氧化物', 'Metal oxides'));
+      e_txt(c, tr('難溶於水 → 中性', 'insoluble → neutral'), (TUBE_HX(4) + TUBE_HX(5)) / 2, 66, '#33cc99', 22, 'center', 250);
+      e_txt(c, tr('溶於水 → 鹼性', 'dissolves → alkaline'), 948, 98, '#b69cff', 22, 'right', 280);
       c.restore();
     }
+  }
+  /* 管底沉澱（ZnO 白、CuO 黑、MgO 少量白）：跟著試管一起傾斜，畫在液體裡 */
+  function tubeSediment(c, g, sed, ang) {
+    const b = g.P(g.len - g.R, 0), ri = g.ri, top = ri * sed.h;
+    c.save(); c.translate(b.x, b.y); c.rotate(ang || 0);
+    c.fillStyle = 'rgba(' + sed.c + ',0.92)';
+    c.beginPath(); c.moveTo(-ri - 2, top + 3);
+    for (let i = 0; i <= 8; i++) { const u = -ri + (i / 8) * ri * 2; c.lineTo(u, top + 2 - Math.cos((u / ri) * Math.PI / 2) * 3 + ((i * 37) % 5) * 0.35); }
+    c.lineTo(ri + 2, ri + 4); c.lineTo(-ri - 2, ri + 4); c.closePath(); c.fill();
+    /* 顆粒感 */
+    for (let i = 0; i < 9; i++) {
+      const u = (((i * 53) % 19) / 19 - 0.5) * ri * 1.5, v = top + 4 + ((i * 29) % 7) * 0.9;
+      c.fillStyle = i % 2 ? 'rgba(255,255,255,0.35)' : 'rgba(6,16,12,0.22)';
+      c.fillRect(u, v, 1.6, 1.6);
+    }
+    c.restore();
   }
   function tubeHTML() {
     const st = document.getElementById('tube-status'); if (!st) return;
@@ -3617,5 +3613,13 @@
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { LAB_BG = null; v5Redraw(); });
   });
     </script>
+<script src="redox_1_tour_1207_v1.js?v=20261207-b"></script>
+<script src="assets/electrolyte_modes_1207_v1.js?v=20261207-c"></script>
+<script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
+<script defer src="assets/quiz/quiz_redox_1_1028_v1.js?v=20261207-q2"></script>
+<script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
+<script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
+<script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
+<script defer src="assets/visit_counter_1206_v1.js?v=20261207-b"></script>
 </body>
 </html>

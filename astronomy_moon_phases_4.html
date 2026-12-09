@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="description" content="國中自然 日地月相對運動：月相盈虧、日食、月食、5° 軌道傾角、潮汐週期與大小潮。">
 <title data-zh="月相、日月食與潮汐" data-en="Moon Phases, Eclipses and Tides">月相、日月食與潮汐</title>
 <style>
@@ -721,7 +721,7 @@
   .wb-status .math-text { font-size: inherit; }
   .wb-status sub, .wb-status sup { font-size: 0.7em; }
   .ctrl-slider { display: flex; align-items: center; gap: 12px; width: 100%; max-width: 640px; }
-  .ctrl-slider input[type=range] { flex: 1; accent-color: var(--chalk-yellow); height: 32px; }
+  .ctrl-slider input[type=range] { flex: 1; accent-color: var(--chalk-yellow); height: 44px; }
   .ctrl-slider output { min-width: 96px; text-align: right; font-family: 'JetBrains Mono', monospace; font-weight: 700; color: var(--chalk-yellow); }
   @media (max-width: 900px) {
     .tabs { grid-template-columns: 1fr 1fr; }
@@ -1011,11 +1011,56 @@
   #m2-stage { --ar: 1.6552; }
   #m3-stage { --ar: 1.6667; }
   #m4-stage { --ar: 1.6667; }
+
+  /* ==================================================================
+     老師講解／學生操作 雙模式（外層加法：學生操作＝原本的樣子，沒有改任何一個原有規則）
+     ================================================================== */
+  .mode-bar { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0 0 20px; }
+  .mode-bar .mode-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .mode-pill {
+    min-height: 52px; padding: 8px 26px; border-radius: 999px; cursor: pointer;
+    font-size: 21px; font-weight: 700; font-family: inherit; line-height: 1.3;
+    background: transparent; color: var(--chalk-muted); border: 2px dashed var(--rule-color);
+    touch-action: manipulation; transition: all 0.2s;
+  }
+  .mode-pill:hover:not(.active) { background: var(--bg-panel-hover); color: var(--chalk-white); }
+  .mode-pill.active { background: var(--chalk-yellow); color: var(--bg-base); border: 2px solid var(--chalk-yellow); box-shadow: 0 0 14px rgba(255, 224, 102, 0.35); }
+  .mode-hint { font-size: 17px; color: var(--chalk-dim); text-align: center; line-height: 1.5; max-width: 900px; }
+
+  /* 老師講解的控制列（只在老師模式出現；學生模式整條不顯示） */
+  .teach-bar { display: none; width: 100%; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  body.mode-teacher .teach-bar { display: flex; }
+  .teach-btn {
+    min-height: 44px; padding: 6px 18px; border-radius: 8px; cursor: pointer;
+    font-size: 18px; font-weight: 700; font-family: inherit; line-height: 1.3;
+    background: transparent; color: var(--chalk-green); border: 2px solid var(--chalk-green);
+    touch-action: manipulation; transition: all 0.2s;
+  }
+  .teach-btn:hover:not(:disabled) { background: var(--chalk-green); color: var(--bg-base); }
+  .teach-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .teach-btn.hot { background: var(--chalk-yellow); color: var(--bg-base); border-color: var(--chalk-yellow); }
+  .teach-track { flex: 1 1 180px; min-width: 120px; height: 10px; border-radius: 6px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
+  .teach-fill { height: 100%; width: 0; background: var(--chalk-yellow); border-radius: 6px; transition: width 0.35s linear; }
+  .teach-note { flex: 1 1 100%; text-align: center; font-size: 18px; line-height: 1.5; color: var(--chalk-yellow); min-height: 1.5em; }
+  /* 老師模式：學生專用的按鈕與滑桿那幾列收起來；上方的步驟編號可以點（跳到那一步） */
+  body.mode-teacher .std-only { display: none !important; }
+  body.mode-teacher .mission-step { cursor: pointer; }
+  body.mode-teacher .mission-step:hover { border-color: var(--chalk-yellow); }
+
+/* 手機整頁直線防護（iOS）：觸控裝置（手機、平板）拿掉整頁點點背景，並關掉 fixed 浮動鈕的毛玻璃；桌面不受影響。 */
+@media (hover: none) and (pointer: coarse) {
+  html, body { background-image: none !important; }
+  .home-fab, .back-fab, a.home-fab, a.back-fab, .floating-lang-container, .language-switcher,
+  #pt-fab, #pt-bar, #pt-menu { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+}
 </style>
 <link rel="stylesheet" href="assets/home_nav_1011_v1.css">
+<link rel="stylesheet" href="assets/back_nav_1025_v1.css">
+<link rel="stylesheet" href="assets/biology/lesson_quiz_static_1026_v1.css?v=20261028-q1">
 </head>
 <body>
 <a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
+<a href="index.html#earth" class="back-fab" aria-label="回單元總覽" title="回單元總覽 Back to overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></a>
 <div class="intro-screen" id="introScreen" onclick="introClick()" role="button" tabindex="0"
      aria-label="點一下進入教材"></div>
 
@@ -1032,6 +1077,15 @@
     <h1 data-zh="月相、日月食與潮汐" data-en="Moon Phases, Eclipses and Tides">月相、日月食與潮汐</h1>
     <div class="subtitle" data-zh="日地月相對運動｜月相五步＋日月食＋潮汐" data-en="Sun–Earth–Moon Motion | Lunar Phases, Eclipses &amp; Tides">日地月相對運動｜月相五步＋日月食＋潮汐</div>
   </header>
+
+  <div class="mode-bar" id="modeBar" role="group" aria-label="使用模式">
+    <div class="mode-row">
+      <button class="mode-pill active" id="mode-student" type="button" aria-pressed="true" onclick="setMode('student')" data-zh="✋ 學生操作" data-en="✋ Student: hands-on">✋ 學生操作</button>
+      <button class="mode-pill" id="mode-teacher" type="button" aria-pressed="false" onclick="setMode('teacher')" data-zh="👩‍🏫 老師講解" data-en="👩‍🏫 Teacher: guided tour">👩‍🏫 老師講解</button>
+    </div>
+    <div class="mode-hint" data-zh="老師講解：按下去就自動從頭連續播放，可暫停、重播，也可以點步驟編號跳到那一步。學生操作：維持原本的互動。" data-en="Teacher: press it and everything plays through on its own; pause, replay, or tap a step number to jump. Student: the original hands-on activities.">老師講解：按下去就自動從頭連續播放，可暫停、重播，也可以點步驟編號跳到那一步。學生操作：維持原本的互動。</div>
+  </div>
+
 
   <div class="tabs">
     <button class="tab-btn active" id="btn-tab-0" type="button" onclick="switchTab(0)">
@@ -1061,7 +1115,14 @@
         <div class="hook-text"><span data-zh="先抓住唯一不變的事：" data-en="Start with the one constant: ">先抓住唯一不變的事：</span><b data-zh="月球永遠一半亮、一半暗。" data-en="half of the Moon is always lit and half is dark. ">月球永遠一半亮、一半暗。</b><span data-zh="改變的是我們從地球看見亮面的比例。" data-en="What changes is the fraction of the lit side visible from Earth.">改變的是我們從地球看見亮面的比例。</span></div>
       </div>
     </div>
-    <div class="v5-panel teal v5-full lesson-panel">
+    <div class="mission-row" style="--n: 5;">
+      <div class="mission-step scale-active" data-zh="<b>① 月相來源</b><br>永遠一半亮" data-en="<b>① Why phases</b><br>Always half lit"><b>① 月相來源</b><br>永遠一半亮</div>
+      <div class="mission-step" data-zh="<b>② 東升西落</b><br>地球自轉" data-en="<b>② Rise and set</b><br>Earth rotates"><b>② 東升西落</b><br>地球自轉</div>
+      <div class="mission-step" data-zh="<b>③ 同步運動</b><br>朔望月約 29.53 天" data-en="<b>③ Synchronized</b><br>A month is 29.53 days"><b>③ 同步運動</b><br>朔望月約 29.53 天</div>
+      <div class="mission-step" data-zh="<b>④ 四大月相</b><br>朔、上弦、望、下弦" data-en="<b>④ Four phases</b><br>New, first quarter, full, last quarter"><b>④ 四大月相</b><br>朔、上弦、望、下弦</div>
+      <div class="mission-step" data-zh="<b>⑤ 會考判讀</b><br>先看東西" data-en="<b>⑤ Exam reasoning</b><br>East and west first"><b>⑤ 會考判讀</b><br>先看東西</div>
+    </div>
+    <div id="m1-lesson" class="v5-panel teal v5-full lesson-panel">
       <h2 data-zh="月相教學步驟" data-en="Lunar-Phase Learning Steps">月相教學步驟</h2>
       <div class="lesson-subtabs" id="moonLessonTabs">
           <button class="action-btn mode-btn lesson-subtab active" type="button" data-lesson="origin" data-zh="1 月相來源" data-en="1 Why Phases Form">1 月相來源</button>
@@ -1086,7 +1147,7 @@
         <h3 data-zh="三個同步運動" data-en="Three Synchronized Motions">三個同步運動</h3>
         <p data-zh="朔望月約 <span class='hl-y'>29.53 天</span>。" data-en="A synodic month is about <span class='hl-y'>29.53 days</span>.">朔望月約 <span class='hl-y'>29.53 天</span>。</p>
         <p data-zh="月球公轉一圈，地球約自轉 29.53 圈。" data-en="During one lunar revolution, Earth rotates about 29.53 times.">月球公轉一圈，地球約自轉 29.53 圈。</p>
-        <p data-zh="月球自轉一圈＝公轉一圈；大石坑始終朝向地球。" data-en="The Moon rotates once per revolution, so the same large crater always faces Earth.">月球自轉一圈＝公轉一圈；大石坑始終朝向地球。</p>
+        <p data-zh="月球自轉一圈＝公轉一圈；同一面永遠朝向地球。" data-en="The Moon rotates once per revolution, so the same side always faces Earth.">月球自轉一圈＝公轉一圈；同一面永遠朝向地球。</p>
       </div>
       <div class="lesson-step" data-lesson-step="anchors">
         <h3 data-zh="四大月相" data-en="Four Key Lunar Phases">四大月相</h3>
@@ -1099,25 +1160,6 @@
         </table></div>
         <div class="concept sun" data-zh="<b class='hl-y'>☀ 日光干擾：</b>月亮即使已在地平線上，太陽光太強時仍不容易看見。表格只列適合肉眼觀察的時段。" data-en="<b class='hl-y'>☀ Daylight interference:</b> Even when the Moon is above the horizon, strong sunlight can make it hard to see. The table lists suitable naked-eye viewing times."><b class='hl-y'>☀ 日光干擾：</b>月亮即使已在地平線上，太陽光太強時仍不容易看見。表格只列適合肉眼觀察的時段。</div>
         <p class="small-note" data-zh="<b>記憶法：</b>上弦看上半夜；下弦看下半夜。" data-en="<b>Memory tip:</b> First quarter: first half of night; last quarter: second half."><b>記憶法：</b>上弦看上半夜；下弦看下半夜。</p>
-    <div class="practice-box" id="phasePractice">
-      <div class="practice-tabs">
-        <button class="action-btn mode-btn practice-btn active" type="button" data-s="q" onclick="ewPractice('phasePractice', 'q')" data-zh="❓ 問題" data-en="❓ Question">❓ 問題</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="h" onclick="ewPractice('phasePractice', 'h')" data-zh="💡 提示" data-en="💡 Hint">💡 提示</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="a" onclick="ewPractice('phasePractice', 'a')" data-zh="✅ 解答" data-en="✅ Answer">✅ 解答</button>
-      </div>
-      <div class="practice-step active" data-s="q">
-        <h3 data-zh="問題" data-en="Question">問題</h3>
-        <p data-zh="<b>21:00 看到半滿的月亮，是哪一個月相？</b>" data-en="<b>At 21:00 you see a half-lit Moon. Which phase is it?</b>"><b>21:00 看到半滿的月亮，是哪一個月相？</b></p>
-      </div>
-      <div class="practice-step" data-s="h">
-        <h3 data-zh="提示" data-en="Hint">提示</h3>
-        <p data-zh="先找 21:00 落在哪個可見時段，再比較兩種半月。" data-en="First locate 21:00 in the viewing-time table, then compare the two half-Moon phases.">先找 21:00 落在哪個可見時段，再比較兩種半月。</p>
-      </div>
-      <div class="practice-step" data-s="a">
-        <h3 data-zh="解答" data-en="Answer">解答</h3>
-        <p data-zh="<b class='hl-c'>上弦月。</b>上弦適合在 18:00～00:00 觀察；下弦適合在 00:00～06:00 觀察。" data-en="<b class='hl-c'>First quarter.</b> First quarter is best seen from 18:00–00:00; last quarter from 00:00–06:00."><b class='hl-c'>上弦月。</b>上弦適合在 18:00～00:00 觀察；下弦適合在 00:00～06:00 觀察。</p>
-      </div>
-    </div>
       </div>
       <div class="lesson-step" data-lesson-step="exam">
         <h3 data-zh="會考判讀" data-en="Exam Reasoning">會考判讀</h3>
@@ -1159,7 +1201,7 @@
         <div class="wb-status" id="res1"></div>
       </div>
     </div>
-    <h2 data-zh="課本重點：月相盈虧" data-en="Textbook: Phases of the Moon">課本重點：月相盈虧</h2>
+    <h2 data-zh="重點整理：月相盈虧" data-en="Key points: Phases of the Moon">重點整理：月相盈虧</h2>
     <p data-zh="月球不會自行發光，我們夜晚所見的月光其實是月球表面所反射的太陽光。若從北極上方的太空中俯視，會看到月球以<b>逆時鐘方向</b>繞著地球公轉，再加上地球繞太陽公轉所造成日、地、月相對位置的改變，會讓地表觀測者所看到的月球樣貌改變，稱為<b>月相</b>。月相會隨著繞行地球的公轉，而呈週期性變化。" data-en="The Moon does not shine by itself; moonlight is sunlight reflected from its surface. Seen from space above the North Pole, the Moon orbits Earth <b>counterclockwise</b>. Together with Earth&#39;s orbit around the Sun, the changing Sun–Earth–Moon positions change how the Moon looks from the ground — its <b>phase</b>. The phases repeat as the Moon goes around Earth.">月球不會自行發光，我們夜晚所見的月光其實是月球表面所反射的太陽光。若從北極上方的太空中俯視，會看到月球以<b>逆時鐘方向</b>繞著地球公轉，再加上地球繞太陽公轉所造成日、地、月相對位置的改變，會讓地表觀測者所看到的月球樣貌改變，稱為<b>月相</b>。月相會隨著繞行地球的公轉，而呈週期性變化。</p>
     <div class="table-wrap"><table class="chalk-table wide">
       <tr><th data-zh="月相" data-en="Phase">月相</th><th data-zh="農曆" data-en="Lunar date">農曆</th><th data-zh="日、地、月的位置" data-en="Sun–Earth–Moon positions">日、地、月的位置</th><th class="c" data-zh="日-地-月夾角" data-en="Sun–Earth–Moon angle">日-地-月夾角</th><th data-zh="看到的樣子" data-en="What we see">看到的樣子</th></tr>
@@ -1194,8 +1236,8 @@
         <div class="note-card">
           <h3 data-zh="看不到的月球背面" data-en="The far side we never see">看不到的月球背面</h3>
           <ul>
-            <li data-zh="在地球上，任何地方和時刻都只能看到月球的正面，看不到背面（課本給學生）。" data-en="From anywhere on Earth, at any time, we only see the Moon&#39;s near side (textbook note).">在地球上，任何地方和時刻都只能看到月球的正面，看不到背面（課本給學生）。</li>
-            <li data-zh="因為月球繞地球公轉的週期和自轉的週期相同——動畫裡的紫色大石坑一直朝向地球。" data-en="Its rotation period equals its orbital period — that is why the purple crater in the animation always faces Earth.">因為月球繞地球公轉的週期和自轉的週期相同——動畫裡的紫色大石坑一直朝向地球。</li>
+            <li data-zh="在地球上，任何地方和時刻都只能看到月球的正面，看不到背面。" data-en="From anywhere on Earth, at any time, we only see the Moon&#39;s near side.">在地球上，任何地方和時刻都只能看到月球的正面，看不到背面。</li>
+            <li data-zh="因為月球繞地球公轉的週期和自轉的週期相同——所以同一面永遠朝向地球。" data-en="Its rotation period equals its orbital period — so the same side always faces Earth.">因為月球繞地球公轉的週期和自轉的週期相同——所以同一面永遠朝向地球。</li>
           </ul>
         </div>
         <div class="note-card">
@@ -1213,95 +1255,18 @@
           </ul>
         </div>
         <div class="note-card">
-          <h3 data-zh="外國的月亮比較圓？（課本給老師）" data-en="Is the Moon rounder abroad? (teacher&#39;s notes)">外國的月亮比較圓？（課本給老師）</h3>
+          <h3 data-zh="外國的月亮比較圓？（補充）" data-en="Is the Moon rounder abroad? (extra)">外國的月亮比較圓？（補充）</h3>
           <ul>
             <li data-zh="全球同一天看到的月相都相同，只是看得到的時刻不同。" data-en="Everyone on Earth sees the same phase on the same day; only the viewing time differs.">全球同一天看到的月相都相同，只是看得到的時刻不同。</li>
             <li data-zh="可以用月相 App 模擬不同國家當天的月相來驗證。" data-en="Check it with a Moon-phase app set to other countries.">可以用月相 App 模擬不同國家當天的月相來驗證。</li>
           </ul>
         </div>
         <div class="note-card">
-          <h3 data-zh="月出、月落時刻（新版課本刪除）" data-en="Moonrise and moonset (removed from the new textbook)">月出、月落時刻（新版課本刪除）</h3>
+          <h3 data-zh="月出、月落時刻（補充）" data-en="Moonrise and moonset (extra)">月出、月落時刻（補充）</h3>
           <ul>
-            <li data-zh="新課綱不涉及月亮升落的時間和方位，新版課本刪掉了；上面「東升西落」「四大月相」的觀察時間是老師留給大家的補充。" data-en="The new curriculum leaves out moonrise and moonset times; the rising/setting and viewing-time steps above are the teacher&#39;s extra material.">新課綱不涉及月亮升落的時間和方位，新版課本刪掉了；上面「東升西落」「四大月相」的觀察時間是老師留給大家的補充。</li>
+            <li data-zh="新課綱不涉及月亮升落的時間和方位；上面「東升西落」「四大月相」的觀察時間是補充內容。" data-en="The new curriculum leaves out moonrise and moonset times; the rising/setting and viewing-time steps above are extra material.">新課綱不涉及月亮升落的時間和方位；上面「東升西落」「四大月相」的觀察時間是補充內容。</li>
           </ul>
         </div>
-      </div>
-    </div>
-    <h2 class="sec-h2"><span data-zh="📝 練習：問題 → 提示 → 解答" data-en="📝 Practice: Question → Hint → Answer">📝 練習：問題 → 提示 → 解答</span></h2>
-    <div class="practice-box" id="p1">
-      <div class="practice-tabs">
-        <button class="action-btn mode-btn practice-btn active" type="button" data-s="q" onclick="ewPractice('p1', 'q')" data-zh="❓ 問題" data-en="❓ Question">❓ 問題</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="h" onclick="ewPractice('p1', 'h')" data-zh="💡 提示" data-en="💡 Hint">💡 提示</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="a" onclick="ewPractice('p1', 'a')" data-zh="✅ 解答" data-en="✅ Answer">✅ 解答</button>
-      </div>
-      <div class="practice-step active" data-s="q">
-        <h3 data-zh="問題" data-en="Question">問題</h3>
-        <p data-zh="探索活動：月球繞行地球公轉一圈約需 30 天，從沒有月亮（月全暗）的那一晚，到滿月（月球全亮）的那一晚，約經過多少天？" data-en="Activity: the Moon takes about 30 days to go around Earth. About how many days pass from a night with no Moon (all dark) to a full Moon (all bright)?">探索活動：月球繞行地球公轉一圈約需 30 天，從沒有月亮（月全暗）的那一晚，到滿月（月球全亮）的那一晚，約經過多少天？</p>
-      </div>
-      <div class="practice-step" data-s="h">
-        <h3 data-zh="提示" data-en="Hint">提示</h3>
-        <p data-zh="從新月（朔）到滿月（望），月球繞地球走了幾分之幾圈？" data-en="From new Moon to full Moon, what fraction of an orbit does the Moon travel?">從新月（朔）到滿月（望），月球繞地球走了幾分之幾圈？</p>
-      </div>
-      <div class="practice-step" data-s="a">
-        <h3 data-zh="解答" data-en="Answer">解答</h3>
-        <p data-zh="約 <b>15 天</b>：新月到滿月，月球公轉了半圈（課本探索活動解答）。" data-en="About <b>15 days</b>: from new to full the Moon goes half-way around.">約 <b>15 天</b>：新月到滿月，月球公轉了半圈（課本探索活動解答）。</p>
-      </div>
-    </div>
-    <div class="practice-box" id="p2">
-      <div class="practice-tabs">
-        <button class="action-btn mode-btn practice-btn active" type="button" data-s="q" onclick="ewPractice('p2', 'q')" data-zh="❓ 問題" data-en="❓ Question">❓ 問題</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="h" onclick="ewPractice('p2', 'h')" data-zh="💡 提示" data-en="💡 Hint">💡 提示</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="a" onclick="ewPractice('p2', 'a')" data-zh="✅ 解答" data-en="✅ Answer">✅ 解答</button>
-      </div>
-      <div class="practice-step active" data-s="q">
-        <h3 data-zh="問題" data-en="Question">問題</h3>
-        <p data-zh="動腦時間：夜晚看到半圓形的月亮高掛在天空，如何得知是上弦月還是下弦月？" data-en="Think: a half Moon hangs high in the night sky. How can you tell whether it is first or last quarter?">動腦時間：夜晚看到半圓形的月亮高掛在天空，如何得知是上弦月還是下弦月？</p>
-      </div>
-      <div class="practice-step" data-s="h">
-        <h3 data-zh="提示" data-en="Hint">提示</h3>
-        <p data-zh="面向南方時左東、右西；看亮的是哪一半。" data-en="Facing south, east is on the left and west on the right — which half is lit?">面向南方時左東、右西；看亮的是哪一半。</p>
-      </div>
-      <div class="practice-step" data-s="a">
-        <h3 data-zh="解答" data-en="Answer">解答</h3>
-        <p data-zh="用觀測者的方位來判斷：<b>西半邊亮的是上弦月</b>，<b>東半邊亮的是下弦月</b>（課本動腦時間解答）。" data-en="Use directions: <b>west half lit = first quarter</b>, <b>east half lit = last quarter</b>.">用觀測者的方位來判斷：<b>西半邊亮的是上弦月</b>，<b>東半邊亮的是下弦月</b>（課本動腦時間解答）。</p>
-      </div>
-    </div>
-    <div class="practice-box" id="p3">
-      <div class="practice-tabs">
-        <button class="action-btn mode-btn practice-btn active" type="button" data-s="q" onclick="ewPractice('p3', 'q')" data-zh="❓ 問題" data-en="❓ Question">❓ 問題</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="h" onclick="ewPractice('p3', 'h')" data-zh="💡 提示" data-en="💡 Hint">💡 提示</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="a" onclick="ewPractice('p3', 'a')" data-zh="✅ 解答" data-en="✅ Answer">✅ 解答</button>
-      </div>
-      <div class="practice-step active" data-s="q">
-        <h3 data-zh="問題" data-en="Question">問題</h3>
-        <p data-zh="動腦時間＋自我評量：中秋節的月相為何？在農曆幾號前後？「中秋節是農曆八月十五日，十五前後的晚上為滿月」這句話對嗎？" data-en="Think + self-check: what phase is the Moon at the Mid-Autumn Festival, and around which lunar date? Is &quot;the Mid-Autumn Festival is on the 15th of the 8th lunar month, so the Moon is full&quot; correct?">動腦時間＋自我評量：中秋節的月相為何？在農曆幾號前後？「中秋節是農曆八月十五日，十五前後的晚上為滿月」這句話對嗎？</p>
-      </div>
-      <div class="practice-step" data-s="h">
-        <h3 data-zh="提示" data-en="Hint">提示</h3>
-        <p data-zh="十五前後，太陽和月球分別在地球的哪一邊？" data-en="Around day 15, where are the Sun and Moon relative to Earth?">十五前後，太陽和月球分別在地球的哪一邊？</p>
-      </div>
-      <div class="practice-step" data-s="a">
-        <h3 data-zh="解答" data-en="Answer">解答</h3>
-        <p data-zh="<b>滿月（望）</b>，農曆<b>十五</b>前後，這句話<b>對</b>。此時太陽與月球分別在地球兩側，三者幾乎成一直線，看到月球完全光亮的一面。" data-en="<b>Full Moon</b>, around <b>day 15</b> — the statement is <b>correct</b>. The Sun and Moon are on opposite sides of Earth, nearly in a line, so we see the whole lit face."><b>滿月（望）</b>，農曆<b>十五</b>前後，這句話<b>對</b>。此時太陽與月球分別在地球兩側，三者幾乎成一直線，看到月球完全光亮的一面。</p>
-      </div>
-    </div>
-    <div class="practice-box" id="p4">
-      <div class="practice-tabs">
-        <button class="action-btn mode-btn practice-btn active" type="button" data-s="q" onclick="ewPractice('p4', 'q')" data-zh="❓ 問題" data-en="❓ Question">❓ 問題</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="h" onclick="ewPractice('p4', 'h')" data-zh="💡 提示" data-en="💡 Hint">💡 提示</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="a" onclick="ewPractice('p4', 'a')" data-zh="✅ 解答" data-en="✅ Answer">✅ 解答</button>
-      </div>
-      <div class="practice-step active" data-s="q">
-        <h3 data-zh="問題" data-en="Question">問題</h3>
-        <p data-zh="學習小幫手：月球繞到太陽和地球的中間（三者成一直線）時，月球剛好在頭頂的觀測者看到的月相為何？地球上其他地方的人，當天看到的月相又為何？" data-en="Helper: when the Moon is between the Sun and Earth (all in a line), what phase does an observer with the Moon overhead see? What phase do people elsewhere on Earth see that day?">學習小幫手：月球繞到太陽和地球的中間（三者成一直線）時，月球剛好在頭頂的觀測者看到的月相為何？地球上其他地方的人，當天看到的月相又為何？</p>
-      </div>
-      <div class="practice-step" data-s="h">
-        <h3 data-zh="提示" data-en="Hint">提示</h3>
-        <p data-zh="月相由日、地、月的相對位置決定。跟你站在地球的哪個地方有關嗎？" data-en="Phases depend on the Sun–Earth–Moon positions. Does it matter where on Earth you stand?">月相由日、地、月的相對位置決定。跟你站在地球的哪個地方有關嗎？</p>
-      </div>
-      <div class="practice-step" data-s="a">
-        <h3 data-zh="解答" data-en="Answer">解答</h3>
-        <p data-zh="都是<b>新月（朔）</b>。全球同一天看到的月相相同，只是看得到的時刻不同。" data-en="All see a <b>new Moon</b>. Everyone sees the same phase on the same day, just at different times.">都是<b>新月（朔）</b>。全球同一天看到的月相相同，只是看得到的時刻不同。</p>
       </div>
     </div>
   </div>
@@ -1314,6 +1279,11 @@
         <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
         <div class="hook-text"><span data-zh="日食不是太陽消失，" data-en="During a solar eclipse the Sun does not disappear; ">日食不是太陽消失，</span><b data-zh="而是月球影子掃過地球。" data-en="the Moon&#39;s shadow sweeps across Earth. ">而是月球影子掃過地球。</b><span data-zh="比較全食、偏食與環食，關鍵都在觀察者穿過哪一區影子。" data-en="Total, partial, and annular eclipses depend on which shadow region reaches the observer.">比較全食、偏食與環食，關鍵都在觀察者穿過哪一區影子。</span></div>
       </div>
+    </div>
+    <div class="mission-row" style="--n: 3;">
+      <div class="mission-step scale-active" data-zh="<b>① 日全食</b><br>月影完全蓋住太陽" data-en="<b>① Total</b><br>The Moon fully covers the Sun"><b>① 日全食</b><br>月影完全蓋住太陽</div>
+      <div class="mission-step" data-zh="<b>② 日偏食</b><br>只蓋住一部分" data-en="<b>② Partial</b><br>Only part is covered"><b>② 日偏食</b><br>只蓋住一部分</div>
+      <div class="mission-step" data-zh="<b>③ 日環食</b><br>太陽露出一圈" data-en="<b>③ Annular</b><br>A ring of Sun remains"><b>③ 日環食</b><br>太陽露出一圈</div>
     </div>
     <div class="v5-panel orange v5-full fs-stage" id="m2-stage">
       <h2 data-zh="【同步】太空中的排列 → 地面看到的太陽" data-en="[Linked] Alignment in Space → Sun Seen from the Ground">【同步】太空中的排列 → 地面看到的太陽</h2>
@@ -1342,7 +1312,7 @@
       <p id="solar2Text"></p>
       <div id="res2" class="wb-status"></div>
     </div>
-    <h2 data-zh="課本重點：日食" data-en="Textbook: Solar Eclipses">課本重點：日食</h2>
+    <h2 data-zh="重點整理：日食" data-en="Key points: Solar Eclipses">重點整理：日食</h2>
     <p data-zh="日、地、月三者中，只有太陽會自行發光，一旦月球與地球在運行的過程中遮蔽了日光，即會發生<b>日食</b>或<b>月食</b>的現象。古代所說的「天狗食日」就是日食的現象。當月球運行至地球與太陽之間，且三者恰好排列在一直線上，此時月球會遮住部分或全部的太陽，其影子會投射於地球上白晝的區域，該區域便可見到日食。因為月球的影子比地球的尺寸小很多，所以<b>可以見到日食的地區有限</b>。" data-en="Of the Sun, Earth and Moon, only the Sun gives off light, so when the Moon or Earth blocks sunlight we get a <b>solar</b> or <b>lunar eclipse</b>. The old saying &quot;the heavenly dog eats the Sun&quot; describes a solar eclipse. When the Moon passes between Earth and the Sun in a straight line, it hides part or all of the Sun and casts its shadow on Earth&#39;s daytime side; people there see the eclipse. Because the Moon&#39;s shadow is much smaller than Earth, <b>only a limited area can see it</b>.">日、地、月三者中，只有太陽會自行發光，一旦月球與地球在運行的過程中遮蔽了日光，即會發生<b>日食</b>或<b>月食</b>的現象。古代所說的「天狗食日」就是日食的現象。當月球運行至地球與太陽之間，且三者恰好排列在一直線上，此時月球會遮住部分或全部的太陽，其影子會投射於地球上白晝的區域，該區域便可見到日食。因為月球的影子比地球的尺寸小很多，所以<b>可以見到日食的地區有限</b>。</p>
     <div class="note-box"><strong data-zh="知識快遞：本影與半影　" data-en="Quick fact: umbra and penumbra — ">知識快遞：本影與半影　</strong><span data-zh="光線照射不透明的物體時，後方會形成影子。當光源比物體大時，影子顏色較深的區域稱為<b>本影</b>，是因所有光線被遮蔽；影子顏色較淡的區域稱為<b>半影</b>，因為只有一部分光線被遮蔽，故不是完全黑暗。" data-en="An opaque object casts a shadow. When the light source is bigger than the object, the darkest part is the <b>umbra</b>, where all the light is blocked; the paler part is the <b>penumbra</b>, where only some light is blocked, so it is not completely dark.">光線照射不透明的物體時，後方會形成影子。當光源比物體大時，影子顏色較深的區域稱為<b>本影</b>，是因所有光線被遮蔽；影子顏色較淡的區域稱為<b>半影</b>，因為只有一部分光線被遮蔽，故不是完全黑暗。</span></div>
     <h2 data-zh="日食的種類" data-en="Types of Solar Eclipse">日食的種類</h2>
@@ -1361,7 +1331,7 @@
         <p data-zh="月球較遠、本影到不了地面：月球看起來比太陽小，周圍留下<b>一圈光環</b>。" data-en="Moon farther, umbra misses the ground: the Moon looks smaller than the Sun and leaves <b>a bright ring</b>.">月球較遠、本影到不了地面：月球看起來比太陽小，周圍留下<b>一圈光環</b>。</p>
       </div>
     </div>
-    <h2 data-zh="日全食的過程（課本給學生）" data-en="Stages of a Total Solar Eclipse (textbook note)">日全食的過程（課本給學生）</h2>
+    <h2 data-zh="日全食的過程" data-en="Stages of a Total Solar Eclipse">日全食的過程</h2>
     <div class="contact-strip">
       <figure class="contact">
         <svg viewBox="0 0 160 104" role="img" aria-label="初虧"><rect x="0" y="0" width="160" height="104" rx="12" fill="#3a74a3"/><circle cx="80" cy="50" r="24" fill="#ffd25a"/><circle cx="126.0" cy="50" r="25" fill="#10161c" stroke="rgba(200,220,240,0.35)" stroke-width="1.2"/><path d="M150 11 L132 11" stroke="#ffe066" stroke-width="3" stroke-linecap="round"/><path d="M128 11 L136 6 L136 16 Z" fill="#ffe066"/><text x="12" y="98" font-size="14" font-weight="700" fill="#8fd65a" data-zh="東" data-en="E">東</text><text x="148" y="98" font-size="14" font-weight="700" fill="#8fd65a" text-anchor="end" data-zh="西" data-en="W">西</text></svg>
@@ -1406,7 +1376,7 @@
         <div class="note-card">
           <h3 data-zh="近地點與遠地點" data-en="Perigee and apogee">近地點與遠地點</h3>
           <ul>
-            <li data-zh="月球繞地球的軌道不是正圓：離地球最近時稱為近地點，最遠時稱為遠地點（課本給學生）。" data-en="The Moon&#39;s orbit is not a circle: its closest point is perigee and its farthest is apogee (textbook note).">月球繞地球的軌道不是正圓：離地球最近時稱為近地點，最遠時稱為遠地點（課本給學生）。</li>
+            <li data-zh="月球繞地球的軌道不是正圓：離地球最近時稱為近地點，最遠時稱為遠地點。" data-en="The Moon&#39;s orbit is not a circle: its closest point is perigee and its farthest is apogee.">月球繞地球的軌道不是正圓：離地球最近時稱為近地點，最遠時稱為遠地點。</li>
             <li data-zh="在遠地點附近發生日食，月球看起來比太陽小，就會出現日環食。" data-en="An eclipse near apogee, when the Moon looks smaller than the Sun, is annular.">在遠地點附近發生日食，月球看起來比太陽小，就會出現日環食。</li>
           </ul>
         </div>
@@ -1414,7 +1384,7 @@
           <h3 data-zh="沙羅週期" data-en="The saros cycle">沙羅週期</h3>
           <ul>
             <li data-zh="日食與月食大約每 6585.32 天（約 18 年 11 天）會以相似的排列重複出現，稱為沙羅週期。" data-en="Eclipses repeat in similar patterns about every 6,585.32 days (about 18 years 11 days) — the saros cycle.">日食與月食大約每 6585.32 天（約 18 年 11 天）會以相似的排列重複出現，稱為沙羅週期。</li>
-            <li data-zh="每個沙羅週期內約有 43 次日食和 28 次月食（課本給學生）。" data-en="Each saros holds about 43 solar and 28 lunar eclipses (textbook note).">每個沙羅週期內約有 43 次日食和 28 次月食（課本給學生）。</li>
+            <li data-zh="每個沙羅週期內約有 43 次日食和 28 次月食。" data-en="Each saros holds about 43 solar and 28 lunar eclipses.">每個沙羅週期內約有 43 次日食和 28 次月食。</li>
           </ul>
         </div>
         <div class="note-card">
@@ -1423,64 +1393,6 @@
             <li data-zh="從和平號太空站往下看，地表白晝的區域出現一塊陰影，那就是月球的影子；影子範圍裡的人才看得到日食。" data-en="From the Mir space station a dark patch appears on Earth&#39;s daytime side — the Moon&#39;s shadow. Only people inside it see the eclipse.">從和平號太空站往下看，地表白晝的區域出現一塊陰影，那就是月球的影子；影子範圍裡的人才看得到日食。</li>
           </ul>
         </div>
-      </div>
-    </div>
-    <h2 class="sec-h2"><span data-zh="📝 練習：問題 → 提示 → 解答" data-en="📝 Practice: Question → Hint → Answer">📝 練習：問題 → 提示 → 解答</span></h2>
-    <div class="practice-box" id="p5">
-      <div class="practice-tabs">
-        <button class="action-btn mode-btn practice-btn active" type="button" data-s="q" onclick="ewPractice('p5', 'q')" data-zh="❓ 問題" data-en="❓ Question">❓ 問題</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="h" onclick="ewPractice('p5', 'h')" data-zh="💡 提示" data-en="💡 Hint">💡 提示</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="a" onclick="ewPractice('p5', 'a')" data-zh="✅ 解答" data-en="✅ Answer">✅ 解答</button>
-      </div>
-      <div class="practice-step active" data-s="q">
-        <h3 data-zh="問題" data-en="Question">問題</h3>
-        <p data-zh="為什麼日食發生時，只有地球上少數地區看得到？" data-en="Why can only a few places on Earth see a solar eclipse?">為什麼日食發生時，只有地球上少數地區看得到？</p>
-      </div>
-      <div class="practice-step" data-s="h">
-        <h3 data-zh="提示" data-en="Hint">提示</h3>
-        <p data-zh="比一比月球的影子和地球有多大。" data-en="Compare the size of the Moon&#39;s shadow with the size of Earth.">比一比月球的影子和地球有多大。</p>
-      </div>
-      <div class="practice-step" data-s="a">
-        <h3 data-zh="解答" data-en="Answer">解答</h3>
-        <p data-zh="因為月球的影子比地球小很多，只有<b>月影掃過、而且是白天</b>的地區才看得到日食。" data-en="The Moon&#39;s shadow is much smaller than Earth, so only places <b>in daylight and inside the shadow</b> see it.">因為月球的影子比地球小很多，只有<b>月影掃過、而且是白天</b>的地區才看得到日食。</p>
-      </div>
-    </div>
-    <div class="practice-box" id="p6">
-      <div class="practice-tabs">
-        <button class="action-btn mode-btn practice-btn active" type="button" data-s="q" onclick="ewPractice('p6', 'q')" data-zh="❓ 問題" data-en="❓ Question">❓ 問題</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="h" onclick="ewPractice('p6', 'h')" data-zh="💡 提示" data-en="💡 Hint">💡 提示</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="a" onclick="ewPractice('p6', 'a')" data-zh="✅ 解答" data-en="✅ Answer">✅ 解答</button>
-      </div>
-      <div class="practice-step active" data-s="q">
-        <h3 data-zh="問題" data-en="Question">問題</h3>
-        <p data-zh="同樣站在月球影子的正中央，為什麼有時看到日全食，有時卻是日環食？" data-en="Standing in the middle of the Moon&#39;s shadow, why do you sometimes see a total eclipse and sometimes an annular one?">同樣站在月球影子的正中央，為什麼有時看到日全食，有時卻是日環食？</p>
-      </div>
-      <div class="practice-step" data-s="h">
-        <h3 data-zh="提示" data-en="Hint">提示</h3>
-        <p data-zh="月球繞地球的軌道不是正圓，月地距離會改變。按「日全食」和「日環食」比一比左邊的影子。" data-en="The Moon&#39;s orbit is not a circle, so its distance changes. Compare the shadows for total and annular above.">月球繞地球的軌道不是正圓，月地距離會改變。按「日全食」和「日環食」比一比左邊的影子。</p>
-      </div>
-      <div class="practice-step" data-s="a">
-        <h3 data-zh="解答" data-en="Answer">解答</h3>
-        <p data-zh="月球<b>離地球較近</b>時，本影能到達地面 → <b>日全食</b>；<b>離地球較遠</b>時，本影到不了地面，月球看起來比太陽小 → 周圍留下一圈光環，<b>日環食</b>。" data-en="When the Moon is <b>closer</b>, its umbra reaches the ground → <b>total</b>. When it is <b>farther</b>, the umbra falls short and the Moon looks smaller than the Sun → a ring remains: <b>annular</b>.">月球<b>離地球較近</b>時，本影能到達地面 → <b>日全食</b>；<b>離地球較遠</b>時，本影到不了地面，月球看起來比太陽小 → 周圍留下一圈光環，<b>日環食</b>。</p>
-      </div>
-    </div>
-    <div class="practice-box" id="p7">
-      <div class="practice-tabs">
-        <button class="action-btn mode-btn practice-btn active" type="button" data-s="q" onclick="ewPractice('p7', 'q')" data-zh="❓ 問題" data-en="❓ Question">❓ 問題</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="h" onclick="ewPractice('p7', 'h')" data-zh="💡 提示" data-en="💡 Hint">💡 提示</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="a" onclick="ewPractice('p7', 'a')" data-zh="✅ 解答" data-en="✅ Answer">✅ 解答</button>
-      </div>
-      <div class="practice-step active" data-s="q">
-        <h3 data-zh="問題" data-en="Question">問題</h3>
-        <p data-zh="自我評量：「當日食發生時，地球上白天的區域皆可看見日食。」這句話對嗎？" data-en="Self-check: &quot;During a solar eclipse, everywhere on Earth&#39;s daytime side can see it.&quot; True or false?">自我評量：「當日食發生時，地球上白天的區域皆可看見日食。」這句話對嗎？</p>
-      </div>
-      <div class="practice-step" data-s="h">
-        <h3 data-zh="提示" data-en="Hint">提示</h3>
-        <p data-zh="白天的地方都在月球的影子裡嗎？" data-en="Is the whole daytime side inside the Moon&#39;s shadow?">白天的地方都在月球的影子裡嗎？</p>
-      </div>
-      <div class="practice-step" data-s="a">
-        <h3 data-zh="解答" data-en="Answer">解答</h3>
-        <p data-zh="<b>不對。</b>只有位在白天、且剛好落在月球影子覆蓋的地區，才看得到日食。" data-en="<b>False.</b> Only places in daylight that are also covered by the Moon&#39;s shadow see the eclipse."><b>不對。</b>只有位在白天、且剛好落在月球影子覆蓋的地區，才看得到日食。</p>
       </div>
     </div>
   </div>
@@ -1494,7 +1406,12 @@
         <div class="hook-text"><span data-zh="月食一定在望附近，但不是每個滿月都月食。" data-en="A lunar eclipse occurs near full Moon, but not every full Moon is eclipsed. ">月食一定在望附近，但不是每個滿月都月食。</span><b data-zh="別忘了那個關鍵的 5° 軌道傾角。" data-en="The key is the Moon&#39;s 5° orbital tilt.">別忘了那個關鍵的 5° 軌道傾角。</b><span data-zh="" data-en=""></span></div>
       </div>
     </div>
-    <div class="v5-panel pink v5-full lesson-panel">
+    <div class="mission-row" style="--n: 3;">
+      <div class="mission-step scale-active" data-zh="<b>① 月食</b><br>月球進入地影" data-en="<b>① Lunar eclipse</b><br>Moon enters the shadow"><b>① 月食</b><br>月球進入地影</div>
+      <div class="mission-step" data-zh="<b>② 不是每月都有</b><br>軌道有傾斜" data-en="<b>② Not monthly</b><br>The orbit is tilted"><b>② 不是每月都有</b><br>軌道有傾斜</div>
+      <div class="mission-step" data-zh="<b>③ 血月為何紅</b><br>地球大氣折射" data-en="<b>③ Blood Moon</b><br>Earth's air bends light"><b>③ 血月為何紅</b><br>地球大氣折射</div>
+    </div>
+    <div id="m3-lesson" class="v5-panel pink v5-full lesson-panel">
       <h2 data-zh="月食教學步驟" data-en="Lunar-Eclipse Learning Steps">月食教學步驟</h2>
       <div class="lesson-subtabs" id="lunarLessonTabs">
           <button class="action-btn mode-btn lesson-subtab active" type="button" data-lunar="eclipse" data-zh="1 月食" data-en="1 Lunar Eclipse">1 月食</button>
@@ -1540,9 +1457,9 @@
         <div class="wb-status" id="res3"></div>
       </div>
     </div>
-    <h2 data-zh="課本重點：月食" data-en="Textbook: Lunar Eclipses">課本重點：月食</h2>
+    <h2 data-zh="重點整理：月食" data-en="Key points: Lunar Eclipses">重點整理：月食</h2>
     <p data-zh="當地球位置在太陽與月球之間，且三者恰好排列在一直線上時，地球遮住了原本可照射至月球的陽光，因此發生了月食。若整個月球完全進入地球本影區，被地球的陰影遮蔽，稱為<b>月全食</b>；若整個月食過程中，月球只有一部分進入地球本影區，則稱為<b>月偏食</b>。當月食發生時，地球上<b>所有能見到月球的地區</b>都可以見到月食現象。月全食發生時，大部分的陽光被地球所遮蔽，但仍有部分光線經由地球大氣折射到月表，因此月面呈紅棕色。" data-en="When Earth lies between the Sun and Moon in a straight line, it blocks the sunlight that would reach the Moon — a lunar eclipse. If the whole Moon enters Earth&#39;s umbra it is a <b>total lunar eclipse</b>; if only part of it does, it is a <b>partial lunar eclipse</b>. Everyone on Earth <b>who can see the Moon</b> can see the eclipse. During totality most sunlight is blocked, but some is refracted through Earth&#39;s atmosphere onto the Moon, so it looks reddish brown.">當地球位置在太陽與月球之間，且三者恰好排列在一直線上時，地球遮住了原本可照射至月球的陽光，因此發生了月食。若整個月球完全進入地球本影區，被地球的陰影遮蔽，稱為<b>月全食</b>；若整個月食過程中，月球只有一部分進入地球本影區，則稱為<b>月偏食</b>。當月食發生時，地球上<b>所有能見到月球的地區</b>都可以見到月食現象。月全食發生時，大部分的陽光被地球所遮蔽，但仍有部分光線經由地球大氣折射到月表，因此月面呈紅棕色。</p>
-    <h2 data-zh="課本重點：食相發生與朔望的關係" data-en="Textbook: Eclipses and the Lunar Phases">課本重點：食相發生與朔望的關係</h2>
+    <h2 data-zh="重點整理：食相發生與朔望的關係" data-en="Key points: Eclipses and the Lunar Phases">重點整理：食相發生與朔望的關係</h2>
     <p data-zh="食相發生的時機與日、地、月的相對位置有關，因此<b>日食都發生在「朔」，月食則發生在「望」</b>。但每逢朔、望並不一定都有日、月食，這是因為月球公轉軌道面與地球公轉軌道面並不在同一平面上（約有 5° 的傾角），所以月球要恰巧運行到兩個公轉軌道面的交點附近，日、地、月三者才有機會成一直線排列，發生食相。地球繞太陽一圈的途中，若朔、望時月球離交點很遠，日、地、月三者並未排列在一直線上，故不會有日、月食發生；若朔、望時月球剛好在交點附近，將分別發生日食、月食現象，因此<b>每年全球大約都會有兩次的日食及兩次的月食</b>。" data-en="Eclipses depend on the Sun–Earth–Moon positions, so <b>solar eclipses happen at new Moon and lunar eclipses at full Moon</b>. Yet not every new or full Moon brings an eclipse: the Moon&#39;s orbit is tilted about 5° to Earth&#39;s, so the three line up only when the Moon is near one of the two crossing points (nodes). As Earth goes around the Sun, new and full Moons far from a node are not in line, so there are no eclipses; those near a node bring solar and lunar eclipses — so <b>the whole world gets about two solar and two lunar eclipses each year</b>.">食相發生的時機與日、地、月的相對位置有關，因此<b>日食都發生在「朔」，月食則發生在「望」</b>。但每逢朔、望並不一定都有日、月食，這是因為月球公轉軌道面與地球公轉軌道面並不在同一平面上（約有 5° 的傾角），所以月球要恰巧運行到兩個公轉軌道面的交點附近，日、地、月三者才有機會成一直線排列，發生食相。地球繞太陽一圈的途中，若朔、望時月球離交點很遠，日、地、月三者並未排列在一直線上，故不會有日、月食發生；若朔、望時月球剛好在交點附近，將分別發生日食、月食現象，因此<b>每年全球大約都會有兩次的日食及兩次的月食</b>。</p>
     <div class="note-box trap"><strong data-zh="常見迷思：" data-en="Common misconception: ">常見迷思：</strong><span data-zh="課本常用地球繞太陽的四個位置來示意，但<b>不是只有在夏至、冬至、春分、秋分這四天才會發生日食或月食</b>。" data-en="Textbook diagrams often use four sample positions, but eclipses are <b>not</b> limited to the solstices and equinoxes.">課本常用地球繞太陽的四個位置來示意，但<b>不是只有在夏至、冬至、春分、秋分這四天才會發生日食或月食</b>。</span></div>
     <div class="table-wrap"><table class="chalk-table">
@@ -1558,7 +1475,7 @@
       <h2 data-zh="🎓 資優補充：月食" data-en="🎓 Extension: lunar eclipses">🎓 資優補充：月食</h2>
       <div class="notes-grid">
         <div class="note-card">
-          <h3 data-zh="半影月食（課本給學生）" data-en="Penumbral eclipses (textbook note)">半影月食（課本給學生）</h3>
+          <h3 data-zh="半影月食" data-en="Penumbral eclipses">半影月食</h3>
           <ul>
             <li data-zh="若整個月球都在地球的半影中，稱為半影月食；月面只是稍微變暗，肉眼不容易察覺。" data-en="If the whole Moon is only in Earth&#39;s penumbra it is a penumbral eclipse — the Moon dims slightly and is hard to notice.">若整個月球都在地球的半影中，稱為半影月食；月面只是稍微變暗，肉眼不容易察覺。</li>
           </ul>
@@ -1593,64 +1510,6 @@
         </div>
       </div>
     </div>
-    <h2 class="sec-h2"><span data-zh="📝 練習：問題 → 提示 → 解答" data-en="📝 Practice: Question → Hint → Answer">📝 練習：問題 → 提示 → 解答</span></h2>
-    <div class="practice-box" id="p8">
-      <div class="practice-tabs">
-        <button class="action-btn mode-btn practice-btn active" type="button" data-s="q" onclick="ewPractice('p8', 'q')" data-zh="❓ 問題" data-en="❓ Question">❓ 問題</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="h" onclick="ewPractice('p8', 'h')" data-zh="💡 提示" data-en="💡 Hint">💡 提示</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="a" onclick="ewPractice('p8', 'a')" data-zh="✅ 解答" data-en="✅ Answer">✅ 解答</button>
-      </div>
-      <div class="practice-step active" data-s="q">
-        <h3 data-zh="問題" data-en="Question">問題</h3>
-        <p data-zh="日食和月食分別發生在農曆幾號前後？為什麼不是每個月都會發生？" data-en="Around which lunar dates do solar and lunar eclipses happen? Why not every month?">日食和月食分別發生在農曆幾號前後？為什麼不是每個月都會發生？</p>
-      </div>
-      <div class="practice-step" data-s="h">
-        <h3 data-zh="提示" data-en="Hint">提示</h3>
-        <p data-zh="先想日、地、月誰在中間；再按上面的「2 為何不是每月都有食」看月球軌道的傾角。" data-en="First think about who is in the middle; then open step 2 above to see the Moon&#39;s orbital tilt.">先想日、地、月誰在中間；再按上面的「2 為何不是每月都有食」看月球軌道的傾角。</p>
-      </div>
-      <div class="practice-step" data-s="a">
-        <h3 data-zh="解答" data-en="Answer">解答</h3>
-        <p data-zh="日食發生在<b>朔（初一）</b>、月食發生在<b>望（十五）</b>。月球公轉軌道面和地球公轉軌道面約有 <b>5°</b> 的夾角，月球要剛好運行到兩個軌道面的交點附近，日、地、月才會成一直線。" data-en="Solar eclipses at <b>new Moon (day 1)</b>, lunar eclipses at <b>full Moon (day 15)</b>. The Moon&#39;s orbit is tilted about <b>5°</b> to Earth&#39;s, so the three line up only when the Moon is near a node.">日食發生在<b>朔（初一）</b>、月食發生在<b>望（十五）</b>。月球公轉軌道面和地球公轉軌道面約有 <b>5°</b> 的夾角，月球要剛好運行到兩個軌道面的交點附近，日、地、月才會成一直線。</p>
-      </div>
-    </div>
-    <div class="practice-box" id="p9">
-      <div class="practice-tabs">
-        <button class="action-btn mode-btn practice-btn active" type="button" data-s="q" onclick="ewPractice('p9', 'q')" data-zh="❓ 問題" data-en="❓ Question">❓ 問題</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="h" onclick="ewPractice('p9', 'h')" data-zh="💡 提示" data-en="💡 Hint">💡 提示</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="a" onclick="ewPractice('p9', 'a')" data-zh="✅ 解答" data-en="✅ Answer">✅ 解答</button>
-      </div>
-      <div class="practice-step active" data-s="q">
-        <h3 data-zh="問題" data-en="Question">問題</h3>
-        <p data-zh="為什麼月食時，地球上所有看得到月亮的地方都能看到，日食卻只有少數地方看得到？" data-en="Why can everyone who sees the Moon watch a lunar eclipse, while only a few places see a solar eclipse?">為什麼月食時，地球上所有看得到月亮的地方都能看到，日食卻只有少數地方看得到？</p>
-      </div>
-      <div class="practice-step" data-s="h">
-        <h3 data-zh="提示" data-en="Hint">提示</h3>
-        <p data-zh="月食時，月球走進了誰的影子？那個影子有多大？" data-en="Whose shadow does the Moon enter during a lunar eclipse, and how big is it?">月食時，月球走進了誰的影子？那個影子有多大？</p>
-      </div>
-      <div class="practice-step" data-s="a">
-        <h3 data-zh="解答" data-en="Answer">解答</h3>
-        <p data-zh="月食是月球進入<b>地球的影子</b>，月球本身真的變暗了，所以夜晚的半個地球都看得到；日食則要站在<b>月球小小的影子</b>裡才看得到。" data-en="In a lunar eclipse the Moon enters <b>Earth&#39;s shadow</b> and really darkens, so the whole night side sees it; a solar eclipse is seen only inside the <b>Moon&#39;s small shadow</b>.">月食是月球進入<b>地球的影子</b>，月球本身真的變暗了，所以夜晚的半個地球都看得到；日食則要站在<b>月球小小的影子</b>裡才看得到。</p>
-      </div>
-    </div>
-    <div class="practice-box" id="p10">
-      <div class="practice-tabs">
-        <button class="action-btn mode-btn practice-btn active" type="button" data-s="q" onclick="ewPractice('p10', 'q')" data-zh="❓ 問題" data-en="❓ Question">❓ 問題</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="h" onclick="ewPractice('p10', 'h')" data-zh="💡 提示" data-en="💡 Hint">💡 提示</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="a" onclick="ewPractice('p10', 'a')" data-zh="✅ 解答" data-en="✅ Answer">✅ 解答</button>
-      </div>
-      <div class="practice-step active" data-s="q">
-        <h3 data-zh="問題" data-en="Question">問題</h3>
-        <p data-zh="月全食時，月球完全在地球的本影裡，為什麼還看得到紅銅色的月亮？" data-en="In a total lunar eclipse the Moon is completely inside Earth&#39;s umbra. Why can we still see a copper-red Moon?">月全食時，月球完全在地球的本影裡，為什麼還看得到紅銅色的月亮？</p>
-      </div>
-      <div class="practice-step" data-s="h">
-        <h3 data-zh="提示" data-en="Hint">提示</h3>
-        <p data-zh="陽光穿過地球的大氣層時，哪一種顏色的光比較容易被散射掉？按「3 血月為何紅」看看。" data-en="When sunlight crosses Earth&#39;s atmosphere, which color is scattered away most easily? Try step 3 above.">陽光穿過地球的大氣層時，哪一種顏色的光比較容易被散射掉？按「3 血月為何紅」看看。</p>
-      </div>
-      <div class="practice-step" data-s="a">
-        <h3 data-zh="解答" data-en="Answer">解答</h3>
-        <p data-zh="藍光較容易被大氣散射，剩下的<b>紅橙光</b>被大氣<b>折射</b>進本影、照到月面，所以月面呈紅棕色。" data-en="Blue light is scattered more, and the remaining <b>red-orange light</b> is <b>refracted</b> into the umbra onto the Moon, making it reddish brown.">藍光較容易被大氣散射，剩下的<b>紅橙光</b>被大氣<b>折射</b>進本影、照到月面，所以月面呈紅棕色。</p>
-      </div>
-    </div>
   </div>
 
   <!-- ================= 分頁 4 ================= -->
@@ -1662,7 +1521,12 @@
         <div class="hook-text"><span data-zh="潮汐不只看月球在哪裡，" data-en="Tides depend not only on where the Moon is, ">潮汐不只看月球在哪裡，</span><b data-zh="還要把地球自轉、月球前進與太陽引潮力" data-en="but also on Earth&#39;s rotation, the Moon&#39;s advance, and the Sun&#39;s tidal force">還要把地球自轉、月球前進與太陽引潮力</b><span data-zh="一起放進同一張圖。" data-en=" — put them all in one picture.">一起放進同一張圖。</span></div>
       </div>
     </div>
-    <div class="v5-panel green v5-full lesson-panel">
+    <div class="mission-row" style="--n: 3;">
+      <div class="mission-step scale-active" data-zh="<b>① 滿潮慢 25 分</b><br>月球也在往前走" data-en="<b>① 25 min later</b><br>The Moon moves on"><b>① 滿潮慢 25 分</b><br>月球也在往前走</div>
+      <div class="mission-step" data-zh="<b>② 大潮與小潮</b><br>看地月日的位置" data-en="<b>② Spring &amp; neap</b><br>Depends on Sun–Earth–Moon"><b>② 大潮與小潮</b><br>看地月日的位置</div>
+      <div class="mission-step" data-zh="<b>③ 潮汐與生活</b><br>怎麼用潮汐" data-en="<b>③ Tides in life</b><br>Using the tides"><b>③ 潮汐與生活</b><br>怎麼用潮汐</div>
+    </div>
+    <div id="m4-lesson" class="v5-panel green v5-full lesson-panel">
       <h2 data-zh="潮汐教學步驟" data-en="Tide Learning Steps">潮汐教學步驟</h2>
       <div class="lesson-subtabs" id="tideLessonTabs">
           <button class="action-btn mode-btn lesson-subtab active" type="button" data-tide="delay" data-zh="1 滿潮慢 25 分" data-en="1 High Tide Is 25 min Later">1 滿潮慢 25 分</button>
@@ -1684,44 +1548,6 @@
         <div class="concept green" data-zh="<b class='hl-g'>上弦、下弦 → 小潮：</b>日地連線與地月連線接近垂直，兩種引潮效果部分抵消，潮差較小。" data-en="<b class='hl-g'>Quarter Moon → neap tide:</b> the Sun–Earth and Earth–Moon lines are nearly perpendicular, so their tidal effects partly cancel and the tidal range is smaller."><b class='hl-g'>上弦、下弦 → 小潮：</b>日地連線與地月連線接近垂直，兩種引潮效果部分抵消，潮差較小。</div>
         <p class="small-note" data-zh="<b>關鍵：</b>大小潮比較的是<span class='hl-c'>潮差</span>，不是海浪大小；小潮仍然有滿潮與乾潮。" data-en="<b>Key:</b> spring and neap tides compare <span class='hl-c'>tidal range</span>, not wave size; neap tides still have high and low tides."><b>關鍵：</b>大小潮比較的是<span class='hl-c'>潮差</span>，不是海浪大小；小潮仍然有滿潮與乾潮。</p>
         <p class="small-note" data-zh="真實海岸還會受海岸形狀、水深與摩擦影響，大、小潮日期可能稍微延後。" data-en="Real coasts are also affected by shoreline shape, water depth, and friction, so spring and neap tides may occur slightly later.">真實海岸還會受海岸形狀、水深與摩擦影響，大、小潮日期可能稍微延後。</p>
-    <div class="practice-box" id="tidePractice">
-      <div class="practice-tabs">
-        <button class="action-btn mode-btn practice-btn active" type="button" data-s="q" onclick="ewPractice('tidePractice', 'q')" data-zh="❓ 問題" data-en="❓ Question">❓ 問題</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="h" onclick="ewPractice('tidePractice', 'h')" data-zh="💡 提示" data-en="💡 Hint">💡 提示</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="a" onclick="ewPractice('tidePractice', 'a')" data-zh="✅ 解答" data-en="✅ Answer">✅ 解答</button>
-      </div>
-      <div class="practice-step active" data-s="q">
-        <h3 data-zh="問題" data-en="Question">問題</h3>
-        <p data-zh="<b>農曆初八出現上弦月，這時通常是大潮還是小潮？</b>" data-en="<b>A first-quarter Moon occurs around lunar day 8. Is this usually a spring or neap tide?</b>"><b>農曆初八出現上弦月，這時通常是大潮還是小潮？</b></p>
-      </div>
-      <div class="practice-step" data-s="h">
-        <h3 data-zh="提示" data-en="Hint">提示</h3>
-        <p data-zh="先比較太陽—地球方向與地球—月球方向，兩者是同一直線還是接近垂直？" data-en="Compare the Sun–Earth and Earth–Moon directions: are they aligned or nearly perpendicular?">先比較太陽—地球方向與地球—月球方向，兩者是同一直線還是接近垂直？</p>
-      </div>
-      <div class="practice-step" data-s="a">
-        <h3 data-zh="解答" data-en="Answer">解答</h3>
-        <p data-zh="<b class='hl-g'>小潮。</b>上弦月時兩個方向接近垂直，太陽與月球的引潮效果部分抵消，因此潮差較小。" data-en="<b class='hl-g'>Neap tide.</b> At first quarter the directions are nearly perpendicular, so the Sun&#39;s and Moon&#39;s tidal effects partly cancel, producing a smaller tidal range."><b class='hl-g'>小潮。</b>上弦月時兩個方向接近垂直，太陽與月球的引潮效果部分抵消，因此潮差較小。</p>
-      </div>
-    </div>
-    <div class="practice-box" id="tideForcePractice">
-      <div class="practice-tabs">
-        <button class="action-btn mode-btn practice-btn active" type="button" data-s="q" onclick="ewPractice('tideForcePractice', 'q')" data-zh="❓ 問題" data-en="❓ Question">❓ 問題</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="h" onclick="ewPractice('tideForcePractice', 'h')" data-zh="💡 提示" data-en="💡 Hint">💡 提示</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="a" onclick="ewPractice('tideForcePractice', 'a')" data-zh="✅ 解答" data-en="✅ Answer">✅ 解答</button>
-      </div>
-      <div class="practice-step active" data-s="q">
-        <h3 data-zh="問題" data-en="Question">問題</h3>
-        <p data-zh="<b>月球和太陽，哪一個對地球潮汐的影響較大？</b>" data-en="<b>Which has a greater effect on Earth&#39;s tides—the Moon or the Sun?</b>"><b>月球和太陽，哪一個對地球潮汐的影響較大？</b></p>
-      </div>
-      <div class="practice-step" data-s="h">
-        <h3 data-zh="提示" data-en="Hint">提示</h3>
-        <p data-zh="太陽雖然質量更大，但比較一下：太陽和月球，哪一個距離地球近得多？" data-en="The Sun is more massive, but which is much closer to Earth—the Sun or the Moon?">太陽雖然質量更大，但比較一下：太陽和月球，哪一個距離地球近得多？</p>
-      </div>
-      <div class="practice-step" data-s="a">
-        <h3 data-zh="解答" data-en="Answer">解答</h3>
-        <p data-zh="<b class='hl-g'>月球。</b>月球離地球近得多，因此月球的引潮力約為太陽的 2 倍，是影響地球潮汐的主要力量。" data-en="<b class='hl-g'>The Moon.</b> The Moon is much closer to Earth, so its tidal force is about twice the Sun&#39;s and is the main influence on Earth&#39;s tides."><b class='hl-g'>月球。</b>月球離地球近得多，因此月球的引潮力約為太陽的 2 倍，是影響地球潮汐的主要力量。</p>
-      </div>
-    </div>
       </div>
       <div class="lesson-step" data-tide-step="life">
         <h3 data-zh="潮汐對生活的影響" data-en="How Tides Affect Daily Life">潮汐對生活的影響</h3>
@@ -1732,25 +1558,6 @@
         <div class="concept" data-zh="<b class='hl-o'>港口：</b>潮差較小的地區較方便船舶停靠與裝卸貨物。" data-en="<b class='hl-o'>Ports:</b> smaller tidal ranges make docking and cargo handling easier."><b class='hl-o'>港口：</b>潮差較小的地區較方便船舶停靠與裝卸貨物。</div>
         <div class="concept" data-zh="<b class='hl-p'>能源：</b>潮差大的海域可發展潮汐發電，屬於再生能源。" data-en="<b class='hl-p'>Energy:</b> areas with large tidal ranges can generate renewable tidal power."><b class='hl-p'>能源：</b>潮差大的海域可發展潮汐發電，屬於再生能源。</div>
         <p class="small-note" data-zh="各地滿潮、乾潮時間不同，海岸活動應先查當地潮汐表。" data-en="High- and low-tide times vary by location; check the local tide table before coastal activities.">各地滿潮、乾潮時間不同，海岸活動應先查當地潮汐表。</p>
-    <div class="practice-box" id="tideLifePractice">
-      <div class="practice-tabs">
-        <button class="action-btn mode-btn practice-btn active" type="button" data-s="q" onclick="ewPractice('tideLifePractice', 'q')" data-zh="❓ 問題" data-en="❓ Question">❓ 問題</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="h" onclick="ewPractice('tideLifePractice', 'h')" data-zh="💡 提示" data-en="💡 Hint">💡 提示</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="a" onclick="ewPractice('tideLifePractice', 'a')" data-zh="✅ 解答" data-en="✅ Answer">✅ 解答</button>
-      </div>
-      <div class="practice-step active" data-s="q">
-        <h3 data-zh="問題" data-en="Question">問題</h3>
-        <p data-zh="<b>大型輪船要通過較淺的港口航道，應優先選擇滿潮還是乾潮？</b>" data-en="<b>Should a large ship use a shallow harbor channel at high tide or low tide?</b>"><b>大型輪船要通過較淺的港口航道，應優先選擇滿潮還是乾潮？</b></p>
-      </div>
-      <div class="practice-step" data-s="h">
-        <h3 data-zh="提示" data-en="Hint">提示</h3>
-        <p data-zh="比較滿潮與乾潮時的水深，哪一個比較不容易擱淺？" data-en="Compare water depth at high and low tide. Which is less likely to cause grounding?">比較滿潮與乾潮時的水深，哪一個比較不容易擱淺？</p>
-      </div>
-      <div class="practice-step" data-s="a">
-        <h3 data-zh="解答" data-en="Answer">解答</h3>
-        <p data-zh="<b class='hl-y'>滿潮。</b>滿潮時水位較高、航道較深，大型輪船較不容易擱淺。" data-en="<b class='hl-y'>High tide.</b> At high tide the water level and channel depth are greater, so a large ship is less likely to run aground."><b class='hl-y'>滿潮。</b>滿潮時水位較高、航道較深，大型輪船較不容易擱淺。</p>
-      </div>
-    </div>
       </div>
     </div>
     <div class="v5-panel green v5-full fs-stage" id="m4-stage">
@@ -1791,7 +1598,7 @@
         </div>
       </div>
     </div>
-    <h2 data-zh="課本重點：潮汐" data-en="Textbook: Tides">課本重點：潮汐</h2>
+    <h2 data-zh="重點整理：潮汐" data-en="Key points: Tides">重點整理：潮汐</h2>
     <p data-zh="海水受到太陽和月球的引力作用，再加上地球自轉，以致地表之同一海岸的水位產生週期性升降的現象，稱為<b>潮汐</b>。雖然太陽的質量較月球大，但與地球的距離較遠，因此<b>月球才是影響潮汐現象的主要因素</b>。" data-en="Pulled by the Sun and Moon, and carried around by Earth&#39;s rotation, the sea level at any coast rises and falls in a regular rhythm — the <b>tides</b>. The Sun is more massive than the Moon but much farther away, so <b>the Moon is the main cause of tides</b>.">海水受到太陽和月球的引力作用，再加上地球自轉，以致地表之同一海岸的水位產生週期性升降的現象，稱為<b>潮汐</b>。雖然太陽的質量較月球大，但與地球的距離較遠，因此<b>月球才是影響潮汐現象的主要因素</b>。</p>
     <div class="table-wrap"><table class="chalk-table">
       <tr><th data-zh="名詞" data-en="Term">名詞</th><th data-zh="意思" data-en="Meaning">意思</th></tr>
@@ -1822,21 +1629,21 @@
         <div class="note-card">
           <h3 data-zh="引潮力：月球約是太陽的 2 倍" data-en="Tidal pull: the Moon is about twice the Sun">引潮力：月球約是太陽的 2 倍</h3>
           <ul>
-            <li data-zh="潮汐主要受到太陽和月球的萬有引力影響；月球離地球最近，影響約為太陽的兩倍（課本給學生）。" data-en="Tides come mainly from the gravity of the Sun and Moon; the Moon is so much closer that its effect is about twice the Sun&#39;s (textbook note).">潮汐主要受到太陽和月球的萬有引力影響；月球離地球最近，影響約為太陽的兩倍（課本給學生）。</li>
+            <li data-zh="潮汐主要受到太陽和月球的萬有引力影響；月球離地球最近，影響約為太陽的兩倍。" data-en="Tides come mainly from the gravity of the Sun and Moon; the Moon is so much closer that its effect is about twice the Sun&#39;s.">潮汐主要受到太陽和月球的萬有引力影響；月球離地球最近，影響約為太陽的兩倍。</li>
             <li data-zh="其實太空中的天體都可能影響地球的潮汐，只是引力太小，影響不明顯。" data-en="Every body in space tugs on our tides a little, but most are far too weak to notice.">其實太空中的天體都可能影響地球的潮汐，只是引力太小，影響不明顯。</li>
           </ul>
         </div>
         <div class="note-card">
           <h3 data-zh="大潮與小潮（高中課綱）" data-en="Spring and neap tides (senior high)">大潮與小潮（高中課綱）</h3>
           <ul>
-            <li data-zh="大、小潮屬於高中課綱，新版國中課本刪除了；上面的「大潮與小潮」是老師的補充。" data-en="Spring and neap tides belong to the senior-high curriculum and were removed from the new textbook; step 2 above is the teacher&#39;s extra material.">大、小潮屬於高中課綱，新版國中課本刪除了；上面的「大潮與小潮」是老師的補充。</li>
-            <li data-zh="朔、望時日、地、月連成一直線，兩者的引潮作用相加，潮差較大；上、下弦時日、地、月成垂直，潮差最小（課本給學生）。" data-en="At new and full Moon the three are in line and the pulls add up, so the range is large; at the quarters they are at right angles and the range is smallest (textbook note).">朔、望時日、地、月連成一直線，兩者的引潮作用相加，潮差較大；上、下弦時日、地、月成垂直，潮差最小（課本給學生）。</li>
+            <li data-zh="大、小潮屬於高中課綱；上面的「大潮與小潮」是補充內容。" data-en="Spring and neap tides belong to the senior-high curriculum; step 2 above is extra material.">大、小潮屬於高中課綱；上面的「大潮與小潮」是補充內容。</li>
+            <li data-zh="朔、望時日、地、月連成一直線，兩者的引潮作用相加，潮差較大；上、下弦時日、地、月成垂直，潮差最小。" data-en="At new and full Moon the three are in line and the pulls add up, so the range is large; at the quarters they are at right angles and the range is smallest.">朔、望時日、地、月連成一直線，兩者的引潮作用相加，潮差較大；上、下弦時日、地、月成垂直，潮差最小。</li>
           </ul>
         </div>
         <div class="note-card">
           <h3 data-zh="潮汐發電" data-en="Tidal power">潮汐發電</h3>
           <ul>
-            <li data-zh="潮汐發電需要可供圍築潮池的優良地形，而且潮差在 6～8 公尺較符合經濟效益（課本給學生）。" data-en="Tidal power needs a good basin site and a range of about 6–8 m to pay off (textbook note).">潮汐發電需要可供圍築潮池的優良地形，而且潮差在 6～8 公尺較符合經濟效益（課本給學生）。</li>
+            <li data-zh="潮汐發電需要可供圍築潮池的優良地形，而且潮差在 6～8 公尺較符合經濟效益。" data-en="Tidal power needs a good basin site and a range of about 6–8 m to pay off.">潮汐發電需要可供圍築潮池的優良地形，而且潮差在 6～8 公尺較符合經濟效益。</li>
             <li data-zh="臺灣最大的潮差在金門、馬祖，可達約 5 公尺，但目前發電成本較昂貴，尚缺乏經濟誘因；不過仍是具有發展潛力的再生能源。" data-en="Taiwan&#39;s largest ranges, about 5 m, are at Kinmen and Matsu, but costs are still high; it remains a promising renewable source.">臺灣最大的潮差在金門、馬祖，可達約 5 公尺，但目前發電成本較昂貴，尚缺乏經濟誘因；不過仍是具有發展潛力的再生能源。</li>
           </ul>
         </div>
@@ -1853,64 +1660,6 @@
             <li data-zh="臺灣各地滿潮、乾潮的時間與週期都不相同，主要受到海岸與海底地形的影響。" data-en="High- and low-tide times and periods differ around Taiwan, mainly because of the shape of the coast and seabed.">臺灣各地滿潮、乾潮的時間與週期都不相同，主要受到海岸與海底地形的影響。</li>
           </ul>
         </div>
-      </div>
-    </div>
-    <h2 class="sec-h2"><span data-zh="📝 練習：問題 → 提示 → 解答" data-en="📝 Practice: Question → Hint → Answer">📝 練習：問題 → 提示 → 解答</span></h2>
-    <div class="practice-box" id="p11">
-      <div class="practice-tabs">
-        <button class="action-btn mode-btn practice-btn active" type="button" data-s="q" onclick="ewPractice('p11', 'q')" data-zh="❓ 問題" data-en="❓ Question">❓ 問題</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="h" onclick="ewPractice('p11', 'h')" data-zh="💡 提示" data-en="💡 Hint">💡 提示</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="a" onclick="ewPractice('p11', 'a')" data-zh="✅ 解答" data-en="✅ Answer">✅ 解答</button>
-      </div>
-      <div class="practice-step active" data-s="q">
-        <h3 data-zh="問題" data-en="Question">問題</h3>
-        <p data-zh="自我評量：「潮汐受到月球引力作用，漲落週期與月球公轉相同，為一個月。」這句話對嗎？" data-en="Self-check: &quot;Because of the Moon&#39;s gravity, tides rise and fall with the same period as the Moon&#39;s orbit — one month.&quot; True or false?">自我評量：「潮汐受到月球引力作用，漲落週期與月球公轉相同，為一個月。」這句話對嗎？</p>
-      </div>
-      <div class="practice-step" data-s="h">
-        <h3 data-zh="提示" data-en="Hint">提示</h3>
-        <p data-zh="一天大約有幾次滿潮？看上面的計時器。" data-en="How many high tides are there in a day? Look at the timer above.">一天大約有幾次滿潮？看上面的計時器。</p>
-      </div>
-      <div class="practice-step" data-s="a">
-        <h3 data-zh="解答" data-en="Answer">解答</h3>
-        <p data-zh="<b>不對。</b>潮汐的漲落主要受地球自轉影響，呈約每日兩次的週期性變化，每次漲退潮的間隔約為半天（<b>12 小時 25 分</b>）。" data-en="<b>False.</b> The rise and fall is driven mainly by Earth&#39;s rotation: about twice a day, roughly <b>12 h 25 min</b> apart."><b>不對。</b>潮汐的漲落主要受地球自轉影響，呈約每日兩次的週期性變化，每次漲退潮的間隔約為半天（<b>12 小時 25 分</b>）。</p>
-      </div>
-    </div>
-    <div class="practice-box" id="p12">
-      <div class="practice-tabs">
-        <button class="action-btn mode-btn practice-btn active" type="button" data-s="q" onclick="ewPractice('p12', 'q')" data-zh="❓ 問題" data-en="❓ Question">❓ 問題</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="h" onclick="ewPractice('p12', 'h')" data-zh="💡 提示" data-en="💡 Hint">💡 提示</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="a" onclick="ewPractice('p12', 'a')" data-zh="✅ 解答" data-en="✅ Answer">✅ 解答</button>
-      </div>
-      <div class="practice-step active" data-s="q">
-        <h3 data-zh="問題" data-en="Question">問題</h3>
-        <p data-zh="某港口今天上午 8:00 滿潮，下一次滿潮大約是幾點？明天第一次滿潮呢？" data-en="A harbor has high tide at 8:00 a.m. today. When is the next high tide, and the first one tomorrow?">某港口今天上午 8:00 滿潮，下一次滿潮大約是幾點？明天第一次滿潮呢？</p>
-      </div>
-      <div class="practice-step" data-s="h">
-        <h3 data-zh="提示" data-en="Hint">提示</h3>
-        <p data-zh="相鄰兩次滿潮相隔約 12 小時 25 分。" data-en="Successive high tides are about 12 h 25 min apart.">相鄰兩次滿潮相隔約 12 小時 25 分。</p>
-      </div>
-      <div class="practice-step" data-s="a">
-        <h3 data-zh="解答" data-en="Answer">解答</h3>
-        <p data-zh="下一次約 <b>20:25</b>；再下一次約明天 <b>08:50</b>，滿潮時間每天大約延後 50 分鐘。" data-en="The next is about <b>20:25</b>, then about <b>08:50</b> tomorrow — high tide comes about 50 minutes later each day.">下一次約 <b>20:25</b>；再下一次約明天 <b>08:50</b>，滿潮時間每天大約延後 50 分鐘。</p>
-      </div>
-    </div>
-    <div class="practice-box" id="p13">
-      <div class="practice-tabs">
-        <button class="action-btn mode-btn practice-btn active" type="button" data-s="q" onclick="ewPractice('p13', 'q')" data-zh="❓ 問題" data-en="❓ Question">❓ 問題</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="h" onclick="ewPractice('p13', 'h')" data-zh="💡 提示" data-en="💡 Hint">💡 提示</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="a" onclick="ewPractice('p13', 'a')" data-zh="✅ 解答" data-en="✅ Answer">✅ 解答</button>
-      </div>
-      <div class="practice-step active" data-s="q">
-        <h3 data-zh="問題" data-en="Question">問題</h3>
-        <p data-zh="探索活動（上面的潮汐表）：上午 10 時與下午 4 時，分別屬於漲潮、退潮、滿潮或乾潮？如果想到海邊觀察潮間帶的生物活動，你建議什麼時間？為什麼？" data-en="Activity (tide table above): at 10 a.m. and 4 p.m., is the tide rising, falling, high or low? If you want to watch life in the intertidal zone, what time would you suggest, and why?">探索活動（上面的潮汐表）：上午 10 時與下午 4 時，分別屬於漲潮、退潮、滿潮或乾潮？如果想到海邊觀察潮間帶的生物活動，你建議什麼時間？為什麼？</p>
-      </div>
-      <div class="practice-step" data-s="h">
-        <h3 data-zh="提示" data-en="Hint">提示</h3>
-        <p data-zh="看曲線：10 時前後的潮高在上升還是下降？16 時呢？潮間帶要在什麼時候才會露出來？" data-en="Look at the curve: around 10 h is it going up or down? And 16 h? When is the intertidal zone exposed?">看曲線：10 時前後的潮高在上升還是下降？16 時呢？潮間帶要在什麼時候才會露出來？</p>
-      </div>
-      <div class="practice-step" data-s="a">
-        <h3 data-zh="解答" data-en="Answer">解答</h3>
-        <p data-zh="上午 10 時屬於<b>退潮</b>、下午 4 時屬於<b>漲潮</b>。建議<b>上午 10～12 時</b>：觀察潮間帶最好利用乾潮的時間，在乾潮前到達，觀察的時間較長；22～24 時雖然也是退潮，但夜間較不利觀察。" data-en="10 a.m. is <b>falling (ebb)</b>, 4 p.m. is <b>rising (flood)</b>. Go <b>10 a.m.–noon</b>: arrive before low tide for the longest look at the exposed shore; 22–24 h is also ebbing, but it is dark.">上午 10 時屬於<b>退潮</b>、下午 4 時屬於<b>漲潮</b>。建議<b>上午 10～12 時</b>：觀察潮間帶最好利用乾潮的時間，在乾潮前到達，觀察的時間較長；22～24 時雖然也是退潮，但夜間較不利觀察。</p>
       </div>
     </div>
   </div>
@@ -3431,13 +3180,6 @@
   }
   /* 北極上空看下去的月球：亮面朝太陽（sa＝太陽方向的數學角度，y 朝上） */
   function mpMoonTop(c, slot, x, y, r, sa, opt) { mpMoon(c, slot, x, y, r, [Math.cos(sa), -Math.sin(sa), 0.02], opt); }
-  /* 紫色大石坑（老師原檔：月球自轉 1 圈＝公轉 1 圈，大石坑永遠朝向地球） */
-  function mpCraterTop(c, mx, my, r, moonAngle, alpha) {
-    const ea = moonAngle + Math.PI, px = mx + Math.cos(ea) * r * 0.48, py = my - Math.sin(ea) * r * 0.48;
-    c.save(); c.globalAlpha *= alpha === undefined ? 1 : alpha;
-    c.fillStyle = 'rgba(40,30,70,0.55)'; c.strokeStyle = MP.VI; c.lineWidth = Math.max(1.6, r * 0.13);
-    c.beginPath(); c.arc(px, py, r * 0.3, 0, TAU); c.fill(); c.stroke(); c.restore();
-  }
   /* 北極上空看下去的地球：rot＝地球自轉了幾度（數學角，逆時鐘為正）；sa＝太陽方向（null＝沒有晝夜） */
   function mpEarthTop(c, slot, x, y, r, rot, sa, opt) {
     const o = opt || {}, L = sa === null || sa === undefined ? null : [Math.cos(sa), -Math.sin(sa), 0];
@@ -3520,7 +3262,7 @@
     const E = polarPoint(CX, CY, OR - 28, obs + Math.PI / 2), Wp = polarPoint(CX, CY, OR - 28, obs - Math.PI / 2);
     P.put(tr('東 E', 'East E'), E.x, E.y + 6, MP.GR, 16, 'center', true);
     P.put(tr('西 W', 'West W'), Wp.x, Wp.y + 6, MP.OR, 16, 'center', true);
-    /* 月球（原檔：在天球上；亮面朝太陽；紫色大石坑朝向地球） */
+    /* 月球（在天球上；亮面朝太陽） */
     const a = Math.PI + th + rot, mp = polarPoint(CX, CY, OR, a), mx = mp.x, my = mp.y;
     const visible = Math.cos(a - earthRotation) >= 0, frac = litFraction(th);
     let clarity = 1, status = '夜間：月亮較清楚';
@@ -3529,7 +3271,6 @@
     else if (daylight) { clarity = .52; status = '日光干擾：月亮較不清楚'; }
     const modelAlpha = visible ? Math.max(.48, clarity) : .3;
     mpMoonTop(c, 'm1m', mx, my, 17, sunAngle, { alpha: modelAlpha });
-    mpCraterTop(c, mx, my, 17, a, Math.max(.45, modelAlpha));
     const ml = visible ? tr('月球', 'Moon') : tr('月球（地平線下）', 'Moon (below horizon)'), mc = visible ? MP.W : MP.MU;
     const o1 = polarPoint(CX, CY, OR + 50, a), o2 = polarPoint(CX, CY, OR - 44, a);
     P.any(ml, [[mx, my - 26, 'center'], [mx, my + 40, 'center'], [o1.x, o1.y + 6, 'center'], [o2.x, o2.y + 6, 'center'], [mx + 26, my + 6, 'left'], [mx - 26, my + 6, 'right']], mc, 15, true);
@@ -3574,7 +3315,7 @@
      [tr('黃色地球半面＝太陽照射區', 'Yellow half of Earth = sunlit region'), MP.Y],
      [tr('地球自轉：西 → 東｜同期 29.53 圈', 'Earth rotates west → east | 29.53 turns'), MP.GR],
      [tr('月球自轉 1 圈＝公轉 1 圈', 'Moon rotates once = revolves once'), MP.VI],
-     [tr('紫色大石坑始終朝向地球', 'Purple crater always faces Earth'), MP.VI]].forEach(([s, col], i) => e_label(c, s, WX + 16, 528 + i * 23, col, 15, 'left', false, WW - 28));
+     [tr('月球同一面永遠朝向地球', 'Same side always faces Earth'), MP.VI]].forEach(([s, col], i) => e_label(c, s, WX + 16, 528 + i * 23, col, 15, 'left', false, WW - 28));
     c.save(); c.strokeStyle = 'rgba(246,243,234,0.12)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(598, 60); c.lineTo(598, H - 16); c.stroke(); c.restore();
     /* ── 原檔的數值與文字 ── */
     mpText('day1v', day < 1.8 ? tr('初一', 'Day 1') : tr(day.toFixed(1) + ' 日', 'Day ' + day.toFixed(1)));
@@ -3677,15 +3418,32 @@
     G.observerSurface = polarPoint(ecx, ecy, R, G.observerAngle);
     G.inPenumbra = metric(polarPoint(ecx, ecy, R, Math.PI / 2 + rel)) <= 1;
     /* 月球（和影子）在哪：影子打在地表 shadowAngle 的地方；跑出地球邊緣以後，月球繼續直直往前走 */
-    const fs = G.shadowAngle, onEarth = fs >= 0 && fs <= Math.PI;
-    const mxNew = onEarth ? ecx + er * Math.cos(fs) : fs < 0 ? ecx + er - er * fs : ecx - er - er * (fs - Math.PI);
+    /* 月球的 x 由「觀察者剛好在畫出來的半影錐邊緣 ⇔ 剛進半影（右圖剛碰到太陽）」決定：
+       u = rel / contactAngle（−1～1 在半影裡），月心 x = 觀察者 x + u × 半影錐在觀察者深度的半寬（錐的尖端跟著落點，迭代幾次就收斂） */
+    const ob = G.observerSurface, u = rel / contactAngle, ayOf = x => { const d = x - ecx; return annular ? apexY : Math.max(apexY, (Math.abs(d) <= er ? ecy - Math.sqrt(er * er - d * d) : ecy) + 8); };
+    let mxNew = ob.x; for (let i = 0; i < 12; i++) mxNew = ob.x + u * moonR * (1 + (ob.y - moonY) / (ayOf(mxNew) - moonY));
+    const dxm = mxNew - ecx, onEarth = Math.abs(dxm) <= er;
+    G.shadowAngle = onEarth ? Math.acos(dxm / er) : dxm > 0 ? -(dxm - er) / er : Math.PI + (-dxm - er) / er;   /* 原本 mx 公式的反函數：地表落點的角度 */
+    const fs = G.shadowAngle;
     G.onEarth = onEarth; G.hitY = onEarth ? ecy - er * Math.sin(fs) : ecy + er;
     G.moonX = mxNew; G.rayEndY = Math.max(rayEndY, G.hitY + 16);
     /* 畫圖用：日全食、日偏食的本影尖端剛好碰到影子落在地表的地方（日環食的偽本影照原檔） */
-    G.apexY = annular ? apexY : Math.max(apexY, G.hitY + 8);
+    /* 跑出地球邊緣時尖端停在晝夜線（ecy）的高度，跟邊緣上的值接得起來，不會跳 */
+    G.apexY = annular ? apexY : Math.max(apexY, (onEarth ? G.hitY : ecy) + 8);
     const shift = moonR / (G.apexY - moonY) * (G.rayEndY - moonY);
     G.moonLeft = mxNew - moonR; G.moonRight = mxNew + moonR;
     G.outerLeft = G.moonLeft - shift; G.outerRight = G.moonRight + shift; G.innerLeft = G.moonRight - shift; G.innerRight = G.moonLeft + shift;
+    /* 影子有沒有真的落在地球向陽的那一半（跟上面畫的錐一樣：深度 y 的半寬 w(y)；地球在 y 的半弦長 c(y)；|月心 x − 地心 x| − w ≤ c 就碰到）
+       本影：月球 → 尖端（w > 0 才算）；偽本影：尖端以後（日環食，w > 0 才算）；半影：外側兩條光線 */
+    const kY = y => (y - moonY) / (G.apexY - moonY);
+    /* 回傳最先碰到的那一點在圓上的角度（碰不到＝null），虛線就指那裡 */
+    const coneHits = (w, rad) => { for (let i = 0; i <= 128; i++) { const y = ecy - rad + rad * i / 128, wy = w(y), cy = Math.sqrt(Math.max(0, rad * rad - (y - ecy) * (y - ecy)));
+      if (wy > 0 && Math.abs(mxNew - ecx) - wy <= cy) return Math.atan2(ecy - y, Math.max(-cy, Math.min(cy, mxNew - ecx))); } return null; };
+    const hitA = type === 'total' ? coneHits(y => moonR * (1 - kY(y)), er) : annular ? coneHits(y => moonR * (kY(y) - 1), er) : coneHits(y => moonR * (1 + kY(y)), G.observerRadius);
+    G.umbraOnEarth = type === 'total' && hitA !== null;
+    G.antumbraOnEarth = annular && hitA !== null;
+    G.penOnTropic = partial && hitA !== null;
+    G.footAngle = hitA;
     Object.assign(G, { sx, sy, sr, mr, maxOffset, viewTrack });
     /* 地面上看：月球從右（西）往左（東）滑過太陽 */
     G.mx = 1000 + mr - viewTrack * p; G.my = sy + maxOffset;
@@ -3717,9 +3475,14 @@
     const ex = X(G.ecx), ey = Y(G.ecy), er = G.er * KS;
     mpEarthTop(c, 'm2e', ex, ey, er, G.observerAngle, Math.PI / 2, { cs: t });
     c.save(); c.beginPath(); c.arc(ex, ey, er, 0, TAU); c.clip();
+    /* 地表的影子只畫在「半影錐真的蓋到地球」的地方：再裁成半影錐（同上面那兩條外側邊界光線）× 地球向陽的那一半（陽光從上面來，晝夜線＝通過地心的水平線）
+       → 月影還沒到、已經離開時地表沒有影子；進來時從地球邊緣長出來，離開時從邊緣縮掉 */
+    const penX = (x0, x1, y) => x0 + (x1 - x0) * (y - G.moonY) / (G.rayEndY - G.moonY);
+    c.beginPath(); c.moveTo(X(G.moonLeft), Y(G.moonY)); c.lineTo(X(penX(G.moonLeft, G.outerLeft, G.ecy)), ey); c.lineTo(X(penX(G.moonRight, G.outerRight, G.ecy)), ey); c.lineTo(X(G.moonRight), Y(G.moonY)); c.closePath(); c.clip();
     c.translate(ex, ey); c.rotate(-(G.shadowAngle - Math.PI / 2));
     c.fillStyle = 'rgba(150,170,190,0.30)'; c.beginPath(); c.ellipse(0, (G.shadowCenterY - G.ecy) * KS, G.surfaceOuter * KS, G.shadowDepth * KS, 0, 0, TAU); c.fill();
-    c.fillStyle = G.annular ? 'rgba(6,14,18,0.45)' : 'rgba(4,8,12,0.9)'; c.beginPath(); c.ellipse(0, (G.coreCenterY - G.ecy) * KS, Math.max(2.5, G.surfaceCore) * KS, 4 * KS, 0, 0, TAU); c.fill();
+    /* 中間的小黑點：日全食／日偏食＝本影真的碰到向陽面才畫；日環食＝偽本影真的碰到向陽面才畫 */
+    if (G.annular ? G.antumbraOnEarth : G.umbraOnEarth) { c.fillStyle = G.annular ? 'rgba(6,14,18,0.45)' : 'rgba(4,8,12,0.9)'; c.beginPath(); c.ellipse(0, (G.coreCenterY - G.ecy) * KS, Math.max(2.5, G.surfaceCore) * KS, 4 * KS, 0, 0, TAU); c.fill(); }
     c.restore();
     if (G.partial) { c.save(); c.strokeStyle = MP.GR; c.lineWidth = 2; c.setLineDash([7, 7]); c.beginPath(); c.arc(ex, ey, G.observerRadius * KS, 0, TAU); c.stroke(); c.restore(); e_label(c, tr('北迴歸線', 'Tropic of Cancer'), ex, Y(G.ecy + 40), MP.GR, 15, 'center', true); }
     mpObserver(c, ex, ey, G.observerRadius * KS, G.observerAngle, 0.75);
@@ -3733,9 +3496,14 @@
       c.save(); c.setLineDash([8, 8]); e_ln(c, X(700), Y(G.moonY + 20), X(700), Y(G.earthTop - 20), MP.VI, 3); c.restore();
       mpWrap(c, tr('離地球較遠', 'Farther from Earth'), X(700) - 10, Y(286), MP.VI, 16, 'right', 140);
     }
-    const kl = G.partial ? tr('北迴歸線只通過半影', 'Tropic of Cancer crosses only penumbra') : tr('本影落點很小', 'Umbra footprint is small'), kc = G.partial ? MP.OR : MP.CY;
-    const kn = mpWrap(c, kl, 16, Y(330), kc, 17, 'left', 170), kw = Math.min(170, e_w(c, kl, 17));
-    c.save(); c.globalAlpha = 0.7; c.setLineDash([4, 5]); const hp = polarPoint(ex, ey, er - 4, Math.max(0.15, Math.min(Math.PI - 0.15, G.shadowAngle))); e_ln(c, 16 + kw + 8, Y(330) - 6 + (kn - 1) * 11, hp.x, hp.y, kc, 1.6); c.restore();
+    /* 標籤＋虛線只在影子真的落在向陽面時出現，虛線指向真正的落點：
+       日全食＝本影落點（地表）；日環食＝偽本影落點（地表；本影到不了地面）；日偏食＝半影掃過北迴歸線的地方 */
+    const kOn = G.partial ? G.penOnTropic : G.annular ? G.antumbraOnEarth : G.umbraOnEarth;
+    if (kOn) {
+      const kl = G.partial ? tr('北迴歸線只通過半影', 'Tropic of Cancer crosses only penumbra') : G.annular ? tr('偽本影落點', 'Antumbra footprint') : tr('本影落點很小', 'Umbra footprint is small'), kc = G.partial ? MP.OR : MP.CY;
+      const kn = mpWrap(c, kl, 16, Y(330), kc, 17, 'left', 170), kw = Math.min(170, e_w(c, kl, 17));
+      c.save(); c.globalAlpha = 0.7; c.setLineDash([4, 5]); const hp = polarPoint(ex, ey, (G.partial ? G.observerRadius : G.er) * KS - (G.partial ? 0 : 4), G.footAngle); e_ln(c, 16 + kw + 8, Y(330) - 6 + (kn - 1) * 11, hp.x, hp.y, kc, 1.6); c.restore();
+    }
     e_label(c, tr('平行太陽光', 'Parallel sunlight'), 240, 74, MP.Y, 17, 'center', true);
     e_label(c, tr('太空中的排列', 'Alignment in Space'), 240, 34, MP.CY, 20, 'center', true);
     e_label(c, tr('↺ 地球自轉：逆時針', '↺ Earth rotation: counterclockwise'), 240, 512, MP.GR, 16, 'center', true);
@@ -4157,7 +3925,6 @@
     mpEarthTop(c, 'm4e', m4(cx), m4(cy), m4(r), earthAngle, null, { halo: false, cs: t });
     e_arrow(c, m4(cx), m4(cy), m4(moon.x), m4(moon.y), MP.Y, 3, 13);
     mpMoonTop(c, 'm4m', m4(moon.x), m4(moon.y), m4(18), Math.PI);
-    mpCraterTop(c, m4(moon.x), m4(moon.y), m4(18), moonAngle, .9);
     c.save(); c.fillStyle = MP.W; c.beginPath(); c.arc(m4(cx), m4(cy), 4.5, 0, TAU); c.fill(); c.restore();
     mpObserver(c, m4(cx), m4(cy), m4(r), earthAngle, 0.85);
     const fixedHalf = polarPoint(cx, cy, r + 28, cycleEarthStart + Math.PI), actualHalf = polarPoint(cx, cy, r + 28, cycleEarthStart + Math.PI + moonAdvance * cycleP);
@@ -4205,7 +3972,6 @@
     const water = drawSpringNeapWater4(c, cx, cy, 103, moonAngle, sunAngle);
     mpEarthTop(c, 'm4s', m4(cx), m4(cy), m4(earthR), Math.PI, sunAngle, { halo: false, cs: t });
     mpMoonTop(c, 'm4n', m4(moon.x), m4(moon.y), m4(18), sunAngle);
-    mpCraterTop(c, m4(moon.x), m4(moon.y), m4(18), moonAngle, .9);
     const sa1 = polarPoint(cx, cy, earthR + 9, sunAngle), sa2 = polarPoint(cx, cy, earthR + 86, sunAngle);
     c.save(); e_glow(c, 'rgba(255,224,102,0.6)', 8); e_arrow(c, m4(sa1.x), m4(sa1.y), m4(sa2.x), m4(sa2.y), MP.Y, 4, 14); c.restore();
     const ma1 = polarPoint(cx, cy, earthR + 9, moonAngle), ma2 = polarPoint(cx, cy, earthR + 86, moonAngle);
@@ -4266,6 +4032,7 @@
     document.querySelectorAll('.tabs .tab-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
     document.querySelectorAll('.panel').forEach((p, i) => p.classList.toggle('active', i === idx));
     [draw1, draw2, draw3, draw4][idx]();
+    if (typeof teachOnTab === 'function') teachOnTab(idx);   /* 老師講解模式：切到新分頁就從頭自動播 */
   }
   function setLang(lang) {
     currentLang = lang;
@@ -4312,11 +4079,6 @@
       document.querySelectorAll('[data-lesson-step]').forEach(z => z.classList.toggle('active', z.dataset.lessonStep === b.dataset.lesson));
     }));
   }
-  function ewPractice(id, k) {
-    const box = document.getElementById(id); if (!box) return;
-    box.querySelectorAll('.practice-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-s') === k));
-    box.querySelectorAll('.practice-step').forEach(st => st.classList.toggle('active', st.getAttribute('data-s') === k));
-  }
   function dismissIntro() {
     const el = document.getElementById('introScreen');
     if (!el || el.classList.contains('exiting')) return;
@@ -4339,5 +4101,184 @@
   });
 
 </script>
+<script>
+/* ==================================================================
+   老師講解模式（外層加法）
+     ・學生操作＝原本的互動；畫布、動畫、所有原有控制函式完全沒動
+     ・老師講解：按下去就從目前分頁的頭開始自動連續播放。每一站只是「照學生按鈕的做法」
+       把狀態設好（呼叫原本就有的函式），不改任何畫法與節奏
+     ・可以暫停（連轉動中的動畫一起凍住）、從頭重播，也可以點上方的步驟編號跳到那一步
+       （每一站都是整個狀態重設，跟真的播到那一步完全一樣）
+     ・切分頁、切回學生模式時，會把畫面還原成原本一進來的樣子
+   ================================================================== */
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    /* ── 第 4 課：每一站都是「照學生按鈕的做法」按原本就有的按鈕；d＝停留秒數 ── */
+  const clk = sel => { const e = document.querySelector(sel); if (e) e.click(); };
+  const m1Go = (lesson, day, speed, run) => {
+    clk('#moonLessonTabs [data-lesson="' + lesson + '"]'); clk('#speed1Btns [data-speed="' + speed + '"]');
+    S.day1 = day; document.getElementById('day1').value = day;
+    if (run) startContinuous1(); else { stopOneDay1(); draw1(); }
+  };
+  let ph = -1; const PH = ['0', '.25', '.5', '.75'];
+  const TABS = [
+    { stages: ['m1'], scroll: 'm1-lesson', stops: [
+      { d: 14, go() { m1Go('origin', 1, '.5', true); } },
+      { d: 14, go() { m1Go('daily', 8, '.5', true); } },
+      { d: 14, go() { m1Go('sync', 1, '1', true); } },
+      { d: 20, go() { ph = -1; m1Go('anchors', 1, '.5', false); }, upd(f) { const k = Math.min(3, Math.floor(f * 4)); if (k !== ph) { ph = k; clk('#phase1Btns [data-fraction="' + PH[k] + '"]'); } } },
+      { d: 14, go() { m1Go('exam', 1, '.5', false); clk('#phase1Btns [data-fraction=".25"]'); } } ] },
+    { stages: ['m2'], stops: ['total', 'partial', 'annular'].map(k => ({ d: 22, go() { clk('#solar2Btns [data-solar="' + k + '"]'); } })) },
+    { stages: ['m3'], scroll: 'm3-lesson', stops: ['eclipse', 'tilt', 'copper'].map(k => ({ d: 24, go() { clk('#lunarLessonTabs [data-lunar="' + k + '"]'); } })) },
+    { stages: ['m4'], scroll: 'm4-lesson', stops: [
+      { d: 22, go() { clk('#tideLessonTabs [data-tide="delay"]'); clk('#resetTide4'); } },
+      { d: 30, go() { clk('#tideLessonTabs [data-tide="spring"]'); clk('#resetSpring4'); } },
+      { d: 14, go() { clk('#tideLessonTabs [data-tide="life"]'); clk('#resetTide4'); } } ] }
+  ];
+  function RESET() {
+    m1Go('origin', 1, '.5', true);
+    clk('#solar2Btns [data-solar="total"]'); clk('#lunarLessonTabs [data-lunar="eclipse"]');
+    clk('#tideLessonTabs [data-tide="delay"]'); clk('#resetTide4'); clk('#resetSpring4');
+    document.querySelectorAll('#phase1Btns .phase-btn').forEach((b, i) => b.classList.toggle('active', i === 0));
+  }
+  function FREEZE() {
+    T.saved = { p1: S.play1, pu: S.playUntil1, s2: S.playSolar2, l3: S.playLunar3, t4: S.playTide4, sp: S.playSpring4 };
+    stopOneDay1(); setSolarPlay2(false); setLunarPlay3(false); setTidePlay4(false); setSpringPlay4(false);
+  }
+  function THAW() {
+    const s = T.saved; T.saved = null; if (!s) return;
+    S.playUntil1 = s.pu; S.play1 = s.p1; setPlayButton1(s.p1); setSolarPlay2(s.s2); setLunarPlay3(s.l3); setTidePlay4(s.t4); setSpringPlay4(s.sp);
+  }
+
+  const T = { on: false, tab: 0, paused: false, last: 0, wait: 0, raf: 0, st: null, saved: null };
+
+  function mark(tab, idx) {
+    document.querySelectorAll('.panel').forEach((p, pi) => {
+      const ms = p.querySelectorAll('.mission-step');
+      ms.forEach((s, si) => s.classList.toggle('scale-active', si === (pi === tab ? Math.min(idx, ms.length - 1) : 0)));
+    });
+  }
+  function fullReset() { RESET(); mark(-1, 0); T.saved = null; }
+  function scrollToStage(id) {
+    const el = $(id) || $(id + '-stage');
+    if (el && !el.classList.contains('fs-on') && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  const stopsOf = () => TABS[T.tab].stops;
+  function tourDo(i, scroll) {
+    const stops = stopsOf(), s = stops[i], st = T.st;
+    const prev = st.idx >= 0 ? stops[st.idx] : null;
+    st.idx = i; st.done = false; st.f = 0; st.late = false;
+    s.go(); T.wait = s.d;
+    mark(T.tab, i);
+    const tab = TABS[T.tab];
+    if (scroll || (!tab.scroll && (!prev || (prev.stage || tab.stages[0]) !== (s.stage || tab.stages[0])))) scrollToStage(tab.scroll || s.stage || tab.stages[0]);
+  }
+  function startTab(scroll) {
+    if (T.paused) { T.paused = false; T.saved = null; }
+    T.st = { idx: -1, done: false, f: 0, late: false };
+    tourDo(0, scroll); paint();
+  }
+  function enterTab(idx) { fullReset(); T.tab = idx; T.paused = false; startTab(true); }
+
+  function drive(dt) {
+    const st = T.st, stops = stopsOf(); if (T.paused || st.done) return;
+    const s = stops[st.idx];
+    T.wait -= dt;
+    st.f = clamp(1 - Math.max(0, T.wait) / s.d, 0, 1);
+    if (s.late && !st.late && st.f >= .55) { st.late = true; s.late(); }
+    if (s.upd) s.upd(st.f);
+    if (T.wait > 0) return;
+    if (st.idx + 1 >= stops.length) { st.done = true; st.f = 1; return; }
+    tourDo(st.idx + 1, false);
+  }
+  function tick() {
+    if (!T.on) return;
+    T.raf = requestAnimationFrame(tick);
+    const now = performance.now() / 1000, real = Math.max(0, now - (T.last || now)); T.last = now;
+    if (!T.st) return;
+    drive(Math.min(real, 0.1)); paint();
+  }
+  function stepName(tab, idx) {
+    const p = document.querySelectorAll('.panel')[tab], ms = p ? p.querySelectorAll('.mission-step') : [];
+    const s = stopsOf()[idx];
+    if (s && s.label) return tr(s.label[0], s.label[1]);
+    return ms[idx] ? ms[idx].innerText.replace(/\s+/g, ' ').trim() : '';
+  }
+  function paint() {
+    document.querySelectorAll('.teach-bar').forEach(bar => {
+      const st = T.st; if (!st) return;
+      const stops = stopsOf(), cur = stops[st.idx];
+      if (!TABS[T.tab].stages.includes(bar.dataset.stage)) return;
+      let note;
+      if (T.paused) note = tr('⏸ 已暫停', '⏸ Paused');
+      else if (st.done) note = tr('✔ 講解完畢；可按「從頭重播」，或點上方的編號回到任一步', '✔ Done. Press Replay, or tap a number above to revisit a step');
+      else note = tr('▶ 正在講：', '▶ Now: ') + stepName(T.tab, st.idx);
+      const pct = Math.round(clamp(st.done ? 1 : (st.idx + st.f) / stops.length, 0, 1) * 100);
+      const pauseTxt = T.paused ? tr('▶ 繼續', '▶ Resume') : tr('⏸ 暫停', '⏸ Pause');
+      const sig = [note, pct, pauseTxt, st.done, currentLang].join('|');
+      if (bar._sig === sig) return; bar._sig = sig;
+      const pb = bar.querySelector('[data-act="pause"]'), rb = bar.querySelector('[data-act="replay"]');
+      pb.textContent = pauseTxt; pb.disabled = st.done;
+      rb.textContent = tr('↺ 從頭重播', '↺ Replay'); rb.classList.toggle('hot', st.done);
+      bar.querySelector('.teach-fill').style.width = pct + '%';
+      bar.querySelector('.teach-note').textContent = note;
+    });
+  }
+  function onBar(e) {
+    const b = e.target.closest('.teach-btn'); if (!b || !T.on || !T.st) return;
+    if (b.dataset.act === 'pause') { if (T.paused) { T.paused = false; THAW(); } else { T.paused = true; FREEZE(); } }
+    else startTab(false);
+    paint();
+  }
+  function onStep(pi) {
+    return function (e) {
+      if (!T.on || !T.st || pi !== T.tab) return;
+      const el = e.target.closest('.mission-step'); if (!el) return;
+      const idx = Array.prototype.indexOf.call(el.parentNode.children, el);
+      if (idx < 0 || idx >= stopsOf().length) return;
+      T.paused = false; T.saved = null;
+      tourDo(idx, true); paint();
+    };
+  }
+  window.setMode = function (m) {
+    const teacher = m === 'teacher';
+    if (teacher === T.on) return;
+    $('mode-student').classList.toggle('active', !teacher); $('mode-student').setAttribute('aria-pressed', String(!teacher));
+    $('mode-teacher').classList.toggle('active', teacher); $('mode-teacher').setAttribute('aria-pressed', String(teacher));
+    document.body.classList.toggle('mode-teacher', teacher);
+    T.on = teacher;
+    if (teacher) {
+      const idx = Array.prototype.findIndex.call(document.querySelectorAll('.panel'), p => p.classList.contains('active'));
+      T.last = 0; enterTab(Math.max(0, idx));
+      cancelAnimationFrame(T.raf); T.raf = requestAnimationFrame(tick);
+    } else { cancelAnimationFrame(T.raf); T.paused = false; fullReset(); }
+  };
+  window.teachOnTab = function (idx) { if (T.on) enterTab(idx); };
+  window.__teachSetSaved = function (v) { T.saved = v; };
+  window.__teachSaved = function () { return T.saved; };
+
+  const allStages = []; TABS.forEach(t => t.stages.forEach(s => { if (!allStages.includes(s)) allStages.push(s); }));
+  allStages.forEach(id => {
+    const stage = $(id + '-stage'), ctrls = stage && stage.querySelector('.controls'); if (!ctrls) return;
+    const bar = document.createElement('div');
+    bar.className = 'teach-bar'; bar.dataset.stage = id;
+    bar.innerHTML = '<button type="button" class="teach-btn" data-act="pause"></button><button type="button" class="teach-btn" data-act="replay"></button><div class="teach-track"><div class="teach-fill"></div></div><div class="teach-note" aria-live="polite"></div>';
+    bar.addEventListener('click', onBar);
+    ctrls.insertBefore(bar, ctrls.firstChild);
+    ctrls.querySelectorAll('.ctrl-row').forEach(r => r.classList.add('std-only'));
+  });
+  document.querySelectorAll('.lesson-subtabs').forEach(r => r.classList.add('std-only'));
+  document.querySelectorAll('.panel').forEach((p, pi) => { const row = p.querySelector('.mission-row'); if (row) row.addEventListener('click', onStep(pi)); });
+})();
+</script>
+<script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
+<script defer src="assets/quiz/quiz_astronomy_moon_phases_4_1028_v1.js?v=20261031-m1"></script>
+<script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
+<script defer src="astronomy_moon_phases_4_voice_v1.js?v=20261121-auto"></script>
+<script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
+<script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
+<script defer src="assets/visit_counter_1206_v1.js?v=20261207-b"></script>
 </body>
 </html>

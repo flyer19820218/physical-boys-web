@@ -168,10 +168,18 @@
  <link rel="stylesheet" href="assets/biology/chapter1_compact_1008_v1.css">
  <link rel="stylesheet" href="assets/biology/chapter1_explain_1008_v2.css">
 <link rel="stylesheet" href="assets/home_nav_1011_v1.css">
+<link rel="stylesheet" href="assets/back_nav_1025_v1.css">
 <link rel="stylesheet" href="assets/biology/biosphere_cinema_1011_v1.css">
+<link rel="stylesheet" href="assets/biology/biosphere_compact_1030_v1.css?v=20261030-v1">
+<link rel="stylesheet" href="assets/biology/teach_mode_1030_v1.css?v=20261030-v1">
+<link rel="stylesheet" href="assets/biology/lesson_quiz_static_1026_v1.css">
+<script defer src="assets/biology/lesson_quiz_inject_1026_v1.js?v=20261029-opt"></script>
+<script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
+<script defer src="assets/biology/quiz_intro_1026_v1.js?v=20261029-opt"></script>
 </head>
 <body class="bio-atomics bio-compact-v1 home-nav-added" data-biology-unit="intro">
 <a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
+<a href="index.html#biology" class="back-fab" aria-label="回單元總覽" title="回單元總覽 Back to overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></a>
 <button id="introScreen" class="intro-screen" type="button" aria-label="進入生命科學緒論"></button>
 <div class="floating-lang-container" role="group" aria-label="Language 語言">
   <button id="langZh" class="lang-btn active" type="button" aria-pressed="true">中文</button>
@@ -339,17 +347,17 @@
 
   <section id="needs" class="lesson" hidden>
     <h2 data-zh="一座池塘，藏著四個條件" data-en="Four needs in one pond">一座池塘，藏著四個條件</h2>
-    <p class="lead" data-zh="先觀察完整棲地，再點選講義中的四個要素，看看各自扮演什麼角色。" data-en="Explore a complete habitat, then select the four factors in the lesson to see their roles.">先觀察完整棲地，再點選講義中的四個要素，看看各自扮演什麼角色。</p>
+    <p class="lead" data-zh="先觀察完整棲地，再點選四個要素，看看各自扮演什麼角色。" data-en="Explore a complete habitat, then select the four factors to see their roles.">先觀察完整棲地，再點選四個要素，看看各自扮演什麼角色。</p>
     <div class="hook-box"><div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div><div><div class="hook-title" data-zh="曉臻老師說：" data-en="Teacher Xiaozhen asks:">曉臻老師說：</div><div class="hook-text" data-zh="同樣是地球，為什麼有些地方生物很多，有些地方卻很少？" data-en="Why is life abundant in some places on Earth but scarce in others?">同樣是地球，為什麼有些地方生物很多，有些地方卻很少？</div></div></div>
     <img class="habitat-image" src="assets/biology/life_habitat_v1.jpg" alt="湖岸與水下生物棲地的無字教育插畫">
     <div class="needs-grid" id="needsGrid"><button class="need-btn" type="button" data-need="sun" data-zh="☀️ 陽光" data-en="☀️ Sunlight">☀️ 陽光</button><button class="need-btn" type="button" data-need="air" data-zh="🌬️ 空氣" data-en="🌬️ Air">🌬️ 空氣</button><button class="need-btn" type="button" data-need="water" data-zh="💧 水" data-en="💧 Water">💧 水</button><button class="need-btn" type="button" data-need="nutrients" data-zh="🌿 養分" data-en="🌿 Nutrients">🌿 養分</button></div>
     <p id="needStatus" class="status" role="status" aria-live="polite">請點選一個要素，觀察它的作用。</p>
-    <div class="concept"><strong data-zh="概念收束｜" data-en="Takeaway | ">概念收束｜</strong><span data-zh="講義用陽光、空氣、水、養分整理生命的生存條件；不同環境的條件不同，生物種類與數量也會不同。" data-en="The lesson groups survival conditions as sunlight, air, water, and nutrients. Different environments support different kinds and numbers of organisms.">講義用陽光、空氣、水、養分整理生命的生存條件；不同環境的條件不同，生物種類與數量也會不同。</span></div>
+    <div class="concept"><strong data-zh="概念收束｜" data-en="Takeaway | ">概念收束｜</strong><span data-zh="生命的生存條件可以整理成陽光、空氣、水、養分；不同環境的條件不同，生物種類與數量也會不同。" data-en="Survival conditions can be grouped as sunlight, air, water, and nutrients. Different environments support different kinds and numbers of organisms.">生命的生存條件可以整理成陽光、空氣、水、養分；不同環境的條件不同，生物種類與數量也會不同。</span></div>
   </section>
 
   <section id="biosphere" class="lesson" hidden>
     <h2 data-zh="地球很大，生物圈卻像一層薄皮" data-en="A vast Earth, a thin living layer">地球很大，生物圈卻像一層薄皮</h2>
-    <p class="lead" data-zh="把探測點移向高空、海平面與深海，讀懂講義中的生物圈示意圖。" data-en="Move the probe through the air, sea level, and ocean to read the lesson's biosphere diagram.">把探測點移向高空、海平面與深海，讀懂講義中的生物圈示意圖。</p>
+    <p class="lead" data-zh="把探測點移向高空、海平面與深海，讀懂生物圈示意圖。" data-en="Move the probe through the air, sea level, and ocean to read the biosphere diagram.">把探測點移向高空、海平面與深海，讀懂生物圈示意圖。</p>
     <div class="hook-box"><div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div><div><div class="hook-title" data-zh="曉臻老師說：" data-en="Teacher Xiaozhen asks:">曉臻老師說：</div><div class="hook-text" data-zh="如果地球是一顆蘋果，生物住在蘋果肉裡，還是更接近薄薄的蘋果皮？" data-en="If Earth were an apple, would life occupy the flesh or a layer more like its thin skin?">如果地球是一顆蘋果，生物住在蘋果肉裡，還是更接近薄薄的蘋果皮？</div></div></div>
     <div class="board">
       <div class="bio-stage">
@@ -362,7 +370,7 @@
         </svg><div class="globe-caption" data-zh="青綠外圈為生物圈概念示意；厚度刻意放大，非等比例。" data-en="The green ring represents the biosphere; its width is exaggerated, not to scale.">青綠外圈為生物圈概念示意；厚度刻意放大，非等比例。</div></div>
         <div class="profile" aria-label="海平面上下的生物圈示意剖面"><div class="air-zone"></div><div class="water-zone"></div><div class="profile-land"></div><span class="profile-label top" data-zh="大氣側　＋10,000 公尺" data-en="Air　+10,000 m">大氣側　＋10,000 公尺</span><span class="profile-label middle" data-zh="海平面　0" data-en="Sea level　0">海平面　0</span><span class="profile-label bottom" data-zh="海洋側　−10,000 公尺" data-en="Ocean　−10,000 m">海洋側　−10,000 公尺</span><div id="bioProbe" class="probe"></div></div>
       </div>
-      <div class="bio-control"><label for="bioRange" data-zh="移動探測點，觀察它在示意圖中的位置" data-en="Move the probe through the model">移動探測點，觀察它在示意圖中的位置</label><input id="bioRange" type="range" min="-10000" max="10000" step="500" value="0"><div class="choice-row"><button class="preset" type="button" data-alt="10000" data-zh="高空" data-en="High air">高空</button><button class="preset active" type="button" data-alt="0" data-zh="海平面" data-en="Sea level">海平面</button><button class="preset" type="button" data-alt="-10000" data-zh="深海" data-en="Deep ocean">深海</button></div><p id="bioStatus" class="status" role="status" aria-live="polite"></p><p class="scale-note" data-zh="依講義圖示：海平面上、下各約 10,000 公尺，合計約 20 公里。這是教學示意，不是生物分布的硬邊界，也不是等比例地球剖面。" data-en="In the lesson's schematic: about 10,000 m above and below sea level, roughly 20 km in total. This is a teaching model, not a hard boundary for life or a scale drawing of Earth.">依講義圖示：海平面上、下各約 10,000 公尺，合計約 20 公里。這是教學示意，不是生物分布的硬邊界，也不是等比例地球剖面。</p></div>
+      <div class="bio-control"><label for="bioRange" data-zh="移動探測點，觀察它在示意圖中的位置" data-en="Move the probe through the model">移動探測點，觀察它在示意圖中的位置</label><input id="bioRange" type="range" min="-10000" max="10000" step="500" value="0"><div class="choice-row"><button class="preset" type="button" data-alt="10000" data-zh="高空" data-en="High air">高空</button><button class="preset active" type="button" data-alt="0" data-zh="海平面" data-en="Sea level">海平面</button><button class="preset" type="button" data-alt="-10000" data-zh="深海" data-en="Deep ocean">深海</button></div><p id="bioStatus" class="status" role="status" aria-live="polite"></p><p class="scale-note" data-zh="依示意圖：海平面上、下各約 10,000 公尺，合計約 20 公里。這是教學示意，不是生物分布的硬邊界，也不是等比例地球剖面。" data-en="In the schematic: about 10,000 m above and below sea level, roughly 20 km in total. This is a teaching model, not a hard boundary for life or a scale drawing of Earth.">依示意圖：海平面上、下各約 10,000 公尺，合計約 20 公里。這是教學示意，不是生物分布的硬邊界，也不是等比例地球剖面。</p></div>
     </div>
     <div class="concept"><strong data-zh="概念收束｜" data-en="Takeaway | ">概念收束｜</strong><span data-zh="生物圈是地球上有生命活動的範圍；相較整個地球，它只像很薄的外層。" data-en="The biosphere is the part of Earth where life occurs. Compared with the whole planet, it forms a very thin outer layer.">生物圈是地球上有生命活動的範圍；相較整個地球，它只像很薄的外層。</span></div>
   </section>
@@ -387,7 +395,7 @@
     {zh:'狗媽媽生下一窩小狗',en:'A dog gives birth to puppies',answer:'reproduction',explain:['小狗是新產生的個體，所以是生殖。小狗之後身體變大，才是在描述牠的生長。','The puppies are new individuals, so this shows reproduction. Their later increase in size shows growth.'],hint:['這個事件有沒有產生新的個體？','Does this event produce new individuals?']},
     {zh:'聽到有人喊自己的名字便回頭',en:'A student turns when their name is called',answer:'response',explain:['聲音是刺激，回頭是反應，最直接呈現感應。回頭也涉及運動，但題目強調刺激與反應的關係。','The sound is the stimulus and turning is the response. Turning also involves movement, but the example emphasizes stimulus and response.'],hint:['先找出刺激，再找出受到刺激後的反應。','Find the stimulus, then the reaction to it.']},
     {zh:'吃完食物後進行消化',en:'Food is digested after a meal',answer:'metabolism',explain:['消化將食物中的大分子分解成較小的物質，對應代謝中的分解作用。代謝還包括合成作用。','Digestion breaks large food molecules into smaller substances, illustrating breakdown in metabolism. Metabolism also includes building up substances.'],hint:['想想食物中的物質正在被合成，還是被分解。','Think about whether substances in the food are being built up or broken down.']},
-    {zh:'魚游動尋找食物',en:'A fish swims to find food',answer:'movement',explain:['魚藉游動改變身體的位置來覓食，最直接呈現運動。覓食後的消化則屬於代謝。','Swimming changes the fish’s position to find food, directly showing movement. Digestion after feeding belongs to metabolism.'],hint:['這個例子最直接描述的是身體位置的改變。','This example directly describes a change in body position.']}
+    {zh:'魚游動尋找食物',en:'A fish swims to find food',answer:'movement',explain:['魚藉游動改變身體的位置來覓食，最直接呈現運動。覓食後的消化則屬於代謝。','Swimming changes the fish\'s position to find food, directly showing movement. Digestion after feeding belongs to metabolism.'],hint:['這個例子最直接描述的是身體位置的改變。','This example directly describes a change in body position.']}
   ];
   const categories=[['metabolism','代謝','Metabolism'],['growth','生長發育','Growth'],['response','感應','Response'],['reproduction','生殖','Reproduction'],['movement','運動','Movement']];
   function renderQuiz(){
@@ -441,5 +449,11 @@
 <script>
 window.biosphereJourney = BiosphereCinema.mount();
 </script>
+<script src="assets/biology/teach_core_1030_v1.js?v=20261030-v1"></script>
+<script src="assets/biology/biology_intro_teach_1030_v1.js?v=20261030-v1"></script>
+<script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
+<script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
+<script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
+<script defer src="assets/visit_counter_1206_v1.js?v=20261207-b"></script>
 </body>
 </html>

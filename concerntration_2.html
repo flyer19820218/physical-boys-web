@@ -2,7 +2,7 @@
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title data-zh="第二單元：三大濃度的計算 (護眼黑板大字互動版)" data-en="Unit 2: Three Major Concentrations (Interactive Blackboard)">第二單元：三大濃度的計算 (護眼黑板大字互動版)</title>
     <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&display=swap" rel="stylesheet">
     <style>
@@ -778,11 +778,24 @@
       .home-fab { top: 8px; left: 8px; width: 42px; height: 42px; }
       .home-fab svg { width: 20px; height: 20px; }
     }
-  </style>
+  
+/* 手機整頁直線防護（iOS）：觸控裝置（手機、平板）拿掉整頁點點背景，並關掉 fixed 浮動鈕的毛玻璃；桌面不受影響。 */
+@media (hover: none) and (pointer: coarse) {
+  html, body { background-image: none !important; }
+  .home-fab, .back-fab, a.home-fab, a.back-fab, .floating-lang-container, .language-switcher,
+  #pt-fab, #pt-bar, #pt-menu { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+}
+</style>
 <link rel="stylesheet" href="assets/home_nav_1011_v1.css">
+<link rel="stylesheet" href="assets/back_nav_1025_v1.css">
+<link rel="stylesheet" href="assets/biology/lesson_quiz_static_1026_v1.css?v=20261028-q1">
+<link rel="stylesheet" href="assets/lesson_ui_organics_1207_v1.css?v=20261207-c">
+<link rel="stylesheet" href="assets/conc_ui_1207_v1.css?v=20261208-f">
+<link rel="stylesheet" href="conc2_anim_1208_v1.css?v=20261208-a">
 </head>
 <body>
 <a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
+<a href="index.html#chemistry" class="back-fab" aria-label="回單元總覽" title="回單元總覽 Back to overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></a>
 
 
     <div id="introScreen" class="intro-screen" aria-hidden="true"></div>
@@ -801,36 +814,70 @@
         
         <header>
             <h1 data-zh="三大濃度的計算" data-en="3 Major Concentration Calcs">三大濃度的計算</h1>
-            <p data-zh="國中化學核心單元：重量百分比、體積百分比與 ppm" data-en="Core Unit: Mass %, Volume % & ppm">國中化學核心單元：重量百分比、體積百分比與 ppm</p>
+            <p data-zh="糖水、酒標和牙膏：重量百分比、體積百分比與 ppm，分母到底怎麼選" data-en="Sugar water, drink labels and toothpaste: mass %, volume % and ppm, and how to choose the denominator">糖水、酒標和牙膏：重量百分比、體積百分比與 ppm，分母到底怎麼選</p>
         </header>
 
         <!-- 導覽分頁 -->
         <nav class="nav-tabs">
-            <button class="tab-btn active" onclick="switchTab('tab1')" data-zh="水溶液與飽和" data-en="Solutions & Saturation">水溶液與飽和</button>
-            <button class="tab-btn" onclick="switchTab('tab2')" data-zh="重量百分比" data-en="Mass Percentage">重量百分比</button>
-            <button class="tab-btn" onclick="switchTab('tab3')" data-zh="體積百分比" data-en="Volume Percentage">體積百分比</button>
-            <button class="tab-btn" onclick="switchTab('tab4')" data-zh="百萬分點 (ppm)" data-en="Parts Per Million (ppm)">百萬分點 (ppm)</button>
-            <button class="tab-btn" onclick="switchTab('tab5')" data-zh="萬用計算機" data-en="Universal Calculator">萬用計算機</button>
+            <button class="tab-btn active" onclick="switchTab('tab1')">
+                <span class="tab-hook" data-zh="糖水什麼時候<wbr>吃不下了？" data-en="When is the sugar water full?">糖水什麼時候<wbr>吃不下了？</span>
+                <span class="tab-sub" data-zh="水溶液與飽和" data-en="Solutions &amp; Saturation">水溶液與飽和</span>
+            </button>
+            <button class="tab-btn" onclick="switchTab('tab2')">
+                <span class="tab-hook" data-zh="分母該寫<wbr>水還是糖水？" data-en="Water or solution as denominator?">分母該寫<wbr>水還是糖水？</span>
+                <span class="tab-sub" data-zh="重量百分比" data-en="Mass Percentage">重量百分比</span>
+            </button>
+            <button class="tab-btn" onclick="switchTab('tab3')">
+                <span class="tab-hook" data-zh="酒標寫 5 度，<wbr>是什麼意思？" data-en="What does &quot;5 degrees&quot; mean?">酒標寫 5 度，<wbr>是什麼意思？</span>
+                <span class="tab-sub" data-zh="體積百分比" data-en="Volume Percentage">體積百分比</span>
+            </button>
+            <button class="tab-btn" onclick="switchTab('tab4')">
+                <span class="tab-hook" data-zh="氟這麼少，<wbr>為何用 ppm？" data-en="Why use ppm for tiny amounts?">氟這麼少，<wbr>為何用 ppm？</span>
+                <span class="tab-sub" data-zh="百萬分點 (ppm)" data-en="Parts Per Million (ppm)">百萬分點 (ppm)</span>
+            </button>
+            <button class="tab-btn" onclick="switchTab('tab5')">
+                <span class="tab-hook" data-zh="三種濃度，<wbr>怎麼選分母？" data-en="Three concentrations, which denominator?">三種濃度，<wbr>怎麼選分母？</span>
+                <span class="tab-sub" data-zh="萬用計算機" data-en="Universal Calculator">萬用計算機</span>
+            </button>
         </nav>
 
         <!-- ================= 第一分頁：水溶液與飽和 ================= -->
         <section id="tab1" class="tab-content active">
+                        <div class="hook-box">
+                <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+                <div class="hook-content">
+                    <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+                    <div class="hook-text"><span data-zh="往一杯水裡加糖攪一攪，糖會慢慢看不見；再多加一點，杯底就開始剩下糖粒。" data-en="Stir sugar into water and it slowly vanishes; add more and grains start to remain at the bottom.">往一杯水裡加糖攪一攪，糖會慢慢看不見；再多加一點，杯底就開始剩下糖粒。</span><b data-zh="水到底最多能吃下多少糖，什麼時候才叫「吃飽了」？" data-en="How much sugar can the water take at most, and when is it &quot;full&quot;?">水到底最多能吃下多少糖，什麼時候才叫「吃飽了」？</b></div>
+                </div>
+            </div>
             <h2 data-zh="🌍 水溶液的組成：溶質、溶劑與「吃飽了沒」？" data-en="🌍 Aqueous Solutions: Solute, Solvent & 'Fullness'">🌍 水溶液的組成：溶質、溶劑與「吃飽了沒」？</h2>
-            <div class="xiaozhen-hook">
-                <div class="xiaozhen-logo">
-                    <img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師">
-                </div>
-                <div>
-                    <div class="hook-title" data-zh="曉臻老師說：" data-en="Ms. Xiaozhen asks:">曉臻老師說：</div>
-                    <div class="hook-text" data-zh="糖倒進水裡真的「消失」了嗎？攪拌之後，為什麼有時杯底還是會留下晶體？" data-en="Does sugar really 'disappear' in water? After stirring, why do crystals sometimes remain at the bottom?">糖倒進水裡真的「消失」了嗎？攪拌之後，為什麼有時杯底還是會留下晶體？</div>
-                </div>
+            <div class="stage-container"><canvas id="cvs-sat" width="960" height="540" aria-label="糖在水中攪拌與溶解、飽和的步驟動畫"></canvas></div>
+            <div class="step-row">
+                <button class="step-btn active" id="btn-sat-1" type="button" onclick="W5.go('sat',1)" data-zh="1 糖放進水" data-en="1 Sugar into water">1 糖放進水</button>
+                <button class="step-btn" id="btn-sat-2" type="button" onclick="W5.go('sat',2)" data-zh="2 糖分子散開" data-en="2 Spreading out">2 糖分子散開</button>
+                <button class="step-btn" id="btn-sat-3" type="button" onclick="W5.go('sat',3)" data-zh="3 加 5 g：未飽和" data-en="3 5 g: unsaturated">3 加 5 g：未飽和</button>
+                <button class="step-btn" id="btn-sat-4" type="button" onclick="W5.go('sat',4)" data-zh="4 加 12 g：飽和" data-en="4 12 g: saturated">4 加 12 g：飽和</button>
+                <button class="step-btn" id="btn-sat-5" type="button" onclick="W5.go('sat',5)" data-zh="5 加 15 g：剩 3 g" data-en="5 15 g: 3 g left">5 加 15 g：剩 3 g</button>
             </div>
             <div class="concept-box">
                 <span data-zh="💡 <strong class='hl-yellow'>極限比例 vs. 實際公克數（一秒辨析！）：</strong><br>👉 <strong class='hl-green'>溶解度 (Solubility)：</strong> 是這杯水的<strong class='hl-yellow'>「極限比例（上限）」</strong>！通常以 <code>g / 100g 水</code> 表示。代表在定溫下，每 100g 的水最多能吃下多少克的溶質。<br>👉 <strong class='hl-pink'>溶解量 (Dissolved Amount)：</strong> 是這杯水肚子裡<strong class='hl-pink'>「實際溶解了多少公克 (g)」</strong>！<br>🚨 <strong class='hl-orange'>核心鐵則：</strong> <span class='hl-yellow'>水量不同，能消化的「溶解量」就不同！</span>如果只有 50g 的水，飽和時的「溶解量」會減半；但這杯水的「溶解度」依然不變！" data-en="💡 <strong class='hl-yellow'>Limit Ratio vs. Actual Grams:</strong><br>👉 <strong class='hl-green'>Solubility:</strong> It's the <strong class='hl-yellow'>'limit ratio (maximum)'</strong> of this water! Usually expressed as <code>g / 100g water</code>. It represents the max grams of solute 100g of water can take.<br>👉 <strong class='hl-pink'>Dissolved Amount:</strong> It's the <strong class='hl-pink'>'actual grams (g) dissolved'</strong> inside this water's belly!<br>🚨 <strong class='hl-orange'>Core Rule:</strong> <span class='hl-yellow'>Different water amounts can digest different 'dissolved amounts'!</span> If there's only 50g of water, the 'dissolved amount' at saturation halves; but 'solubility' remains unchanged!">💡 <strong class="hl-yellow">極限比例 vs. 實際公克數（一秒辨析！）：</strong><br>👉 <strong class="hl-green">溶解度 (Solubility)：</strong> 是這杯水的<strong class="hl-yellow">「極限比例（上限）」</strong>！通常以 <code>g / 100g 水</code> 表示。代表在定溫下，每 100g 的水最多能吃下多少克的溶質。<br>👉 <strong class="hl-pink">溶解量 (Dissolved Amount)：</strong> 是這杯水肚子裡<strong class="hl-pink">「實際溶解了多少公克 (g)」</strong>！<br>🚨 <strong class="hl-orange">核心鐵則：</strong> <span class="hl-yellow">水量不同，能消化的「溶解量」就不同！</span>如果只有 50g 的水，飽和時的「溶解量」會減半；但這杯水的「溶解度」依然不變！</span>
             </div>
 
+            <div class="grid-2">
+                <div class="info-card">
+                    <h3 style="color: var(--chalk-yellow); margin-top: 0;" data-zh="🟢 未飽和時：實際溶解量 ＜ 最大極限" data-en="🟢 Unsaturated: Actual Dissolved < Max Limit">🟢 未飽和時：實際溶解量 ＜ 最大極限</h3>
+                    <p data-zh="當你在 100g 水中只加 5g 糖時，因為還沒達到 12g 的上限，所以糖全部溶解！" data-en="When you add only 5g sugar to 100g water, it all dissolves because it hasn't reached the 12g limit!">當你在 100g 水中只加 5g 糖時，因為還沒達到 12g 的上限，所以糖全部溶解！</p>
+                    <p style="margin-top: 10px; color: var(--chalk-blue);" data-zh="👉 此時<strong class='hl-green'>「實際溶解量 ＝ 5g」</strong>，但這杯水的<strong class='hl-yellow'>「溶解度依然是 12g / 100g 水」</strong>！極限上限不會因為你加得少而改變！" data-en="👉 At this point, <strong class='hl-green'>'Actual Dissolved Amount = 5g'</strong>, but the water's <strong class='hl-yellow'>'Solubility is still 12g / 100g water'</strong>! The limit doesn't change just because you added less!">👉 此時<strong class="hl-green">「實際溶解量 ＝ 5g」</strong>，但這杯水的<strong class="hl-yellow">「溶解度依然是 12g / 100g 水」</strong>！極限上限不會因為你加得少而改變！</p>
+                </div>
+                <div class="info-card info-card-pink">
+                    <h3 style="color: var(--chalk-pink); margin-top: 0;" data-zh="🔴 達到飽和時：溶解量 ＝ 當前水量的極限" data-en="🔴 Saturated: Dissolved = Limit for current water">🔴 達到飽和時：溶解量 ＝ 當前水量的極限</h3>
+                    <p data-zh="當你在 100g 水中倒進 15g 糖時，水最多就是只能溶解 12g，多出來的 3g 只能以晶體狀態沉在杯底！" data-en="When you pour 15g sugar into 100g water, the water can only dissolve 12g max. The extra 3g must sink to the bottom as crystals!">當你在 100g 水中倒進 15g 糖時，水最多就是只能溶解 12g，多出來的 3g 只能以晶體狀態沉在杯底！</p>
+                    <p style="margin-top: 10px; color: var(--chalk-yellow);" data-zh="👉 此時<strong class='hl-pink'>「實際溶解量 ＝ 12g」</strong>，絕不是 15g！而「溶解度」依然維持 <code>12g / 100g 水</code>。沉澱在底部的 3g 不能算入溶解量！" data-en="👉 At this point, <strong class='hl-pink'>'Actual Dissolved Amount = 12g'</strong>, absolutely NOT 15g! And 'Solubility' remains <code>12g / 100g water</code>. The 3g precipitate doesn't count towards dissolved amount!">👉 此時<strong class="hl-pink">「實際溶解量 ＝ 12g」</strong>，絕不是 15g！而「溶解度」依然維持 <code>12g / 100g 水</code>。沉澱在底部的 3g 不能算入溶解量！</p>
+                </div>
+            </div>
+
             <div class="interactive-area sol-v5-lab">
-                <h3 class="sol-v5-heading" data-zh="🧪 3D 實驗桌：25°C、100g 水，糖的溶解度為 12g / 100g 水" data-en="🧪 3D Lab Bench: At 25°C, sugar solubility is 12g per 100g water">🧪 3D 實驗桌：25°C、100g 水，糖的溶解度為 12g / 100g 水</h3>
+                <h3 class="sol-v5-heading" data-zh="🧪 3D 實驗桌：25°C、100g 水，假設糖的溶解度為 12g / 100g 水" data-en="🧪 3D Lab Bench: At 25°C, assume sugar solubility is 12g per 100g water">🧪 3D 實驗桌：25°C、100g 水，假設糖的溶解度為 12g / 100g 水</h3>
                 <p class="sol-v5-lead" data-zh="先選加入量，再拖曳玻棒攪拌；同時比較肉眼看見的現象與微觀粒子模型。" data-en="Choose an amount, then drag the glass rod to stir. Compare the macroscopic view with the particle model.">先選加入量，再拖曳玻棒攪拌；同時比較肉眼看見的現象與微觀粒子模型。</p>
 
                 <div class="sol-scenario-row">
@@ -871,31 +918,29 @@
                 </div>
 
                 <div class="sol-mode-note" id="solModeNote" data-zh="拖曳黃色握點攪拌；糖晶體會跟著水流旋轉並逐漸縮小。" data-en="Drag the yellow handle; sugar crystals follow the water flow and gradually shrink.">拖曳黃色握點攪拌；糖晶體會跟著水流旋轉並逐漸縮小。</div>
-                <div class="sol-model-note" data-zh="※ 為了看出溶解量差異，畫面以橘色透明度作為模型標記；真實蔗糖水仍是無色透明。" data-en="※ Orange transparency is only a model cue for comparing dissolved amounts; real sucrose solution remains colorless and transparent.">※ 為了看出溶解量差異，畫面以橘色透明度作為模型標記；真實蔗糖水仍是無色透明。</div>
+                <div class="sol-model-note" data-zh="※ 為了看出溶解量差異，畫面以橘色透明度作為模型標記；真實蔗糖水仍是無色透明；真實蔗糖的溶解度遠大於 12g，這裡為了方便計算而假設。" data-en="※ Orange transparency is only a model cue for comparing dissolved amounts; real sucrose solution remains colorless and transparent. Real sucrose dissolves far more than 12 g per 100 g water; 12 g is assumed here to keep the numbers easy.">※ 為了看出溶解量差異，畫面以橘色透明度作為模型標記；真實蔗糖水仍是無色透明；真實蔗糖的溶解度遠大於 12g，這裡為了方便計算而假設。</div>
 
                 <div id="solText1" class="result-box" style="border-color: var(--chalk-white);"></div>
-            </div>
-
-            <div class="grid-2">
-                <div class="info-card">
-                    <h3 style="color: var(--chalk-yellow); margin-top: 0;" data-zh="🟢 未飽和時：實際溶解量 ＜ 最大極限" data-en="🟢 Unsaturated: Actual Dissolved < Max Limit">🟢 未飽和時：實際溶解量 ＜ 最大極限</h3>
-                    <p data-zh="當你在 100g 水中只加 5g 糖時，因為還沒達到 12g 的上限，所以糖全部溶解！" data-en="When you add only 5g sugar to 100g water, it all dissolves because it hasn't reached the 12g limit!">當你在 100g 水中只加 5g 糖時，因為還沒達到 12g 的上限，所以糖全部溶解！</p>
-                    <p style="margin-top: 10px; color: var(--chalk-blue);" data-zh="👉 此時<strong class='hl-green'>「實際溶解量 ＝ 5g」</strong>，但這杯水的<strong class='hl-yellow'>「溶解度依然是 12g / 100g 水」</strong>！極限上限不會因為你加得少而改變！" data-en="👉 At this point, <strong class='hl-green'>'Actual Dissolved Amount = 5g'</strong>, but the water's <strong class='hl-yellow'>'Solubility is still 12g / 100g water'</strong>! The limit doesn't change just because you added less!">👉 此時<strong class="hl-green">「實際溶解量 ＝ 5g」</strong>，但這杯水的<strong class="hl-yellow">「溶解度依然是 12g / 100g 水」</strong>！極限上限不會因為你加得少而改變！</p>
-                </div>
-                <div class="info-card info-card-pink">
-                    <h3 style="color: var(--chalk-pink); margin-top: 0;" data-zh="🔴 達到飽和時：溶解量 ＝ 當前水量的極限" data-en="🔴 Saturated: Dissolved = Limit for current water">🔴 達到飽和時：溶解量 ＝ 當前水量的極限</h3>
-                    <p data-zh="當你在 100g 水中倒進 15g 糖時，水最多就是只能溶解 12g，多出來的 3g 只能以晶體狀態沉在杯底！" data-en="When you pour 15g sugar into 100g water, the water can only dissolve 12g max. The extra 3g must sink to the bottom as crystals!">當你在 100g 水中倒進 15g 糖時，水最多就是只能溶解 12g，多出來的 3g 只能以晶體狀態沉在杯底！</p>
-                    <p style="margin-top: 10px; color: var(--chalk-yellow);" data-zh="👉 此時<strong class='hl-pink'>「實際溶解量 ＝ 12g」</strong>，絕不是 15g！而「溶解度」依然維持 <code>12g / 100g 水</code>。沉澱在底部的 3g 不能算入溶解量！" data-en="👉 At this point, <strong class='hl-pink'>'Actual Dissolved Amount = 12g'</strong>, absolutely NOT 15g! And 'Solubility' remains <code>12g / 100g water</code>. The 3g precipitate doesn't count towards dissolved amount!">👉 此時<strong class="hl-pink">「實際溶解量 ＝ 12g」</strong>，絕不是 15g！而「溶解度」依然維持 <code>12g / 100g 水</code>。沉澱在底部的 3g 不能算入溶解量！</p>
-                </div>
             </div>
         </section>
 
         <!-- ================= 第二分頁：重量百分濃度 ================= -->
         <section id="tab2" class="tab-content">
-            <h2 data-zh="⚖️ 為什麼總被搞混？【溶解度】vs. 【飽和濃度】名詞大辨析！" data-en="⚖️ Why the confusion? [Solubility] vs [Saturation %] Analysis!">⚖️ 為什麼總被搞混？【溶解度】vs. 【飽和濃度】名詞大辨析！</h2>
-            <div class="xiaozhen-hook">
+                        <div class="hook-box">
                 <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
-                <div><div class="hook-title" data-zh="曉臻老師說：" data-en="Ms. Xiaozhen asks:">曉臻老師說：</div><div class="hook-text" data-zh="同樣是 12g 糖，分母寫 100g 水或 112g 糖水，為什麼代表的意義完全不同？" data-en="For the same 12g of sugar, why does using 100g water or 112g sugar solution as the denominator mean something completely different?">同樣是 12g 糖，分母寫 100g 水或 112g 糖水，為什麼代表的意義完全不同？</div></div>
+                <div class="hook-content">
+                    <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+                    <div class="hook-text"><span data-zh="同樣是 12g 糖，分母寫 100g 水，和分母寫 112g 糖水，算出來的數字並不一樣。" data-en="The same 12 g of sugar gives different numbers over 100 g of water and over 112 g of solution.">同樣是 12g 糖，分母寫 100g 水，和分母寫 112g 糖水，算出來的數字並不一樣。</span><b data-zh="這兩個數字的意義有什麼不同，各用在什麼地方？" data-en="What does each number mean, and where is each one used?">這兩個數字的意義有什麼不同，各用在什麼地方？</b></div>
+                </div>
+            </div>
+            <h2 data-zh="⚖️ 為什麼總被搞混？【溶解度】vs. 【飽和濃度】名詞大辨析！" data-en="⚖️ Why the confusion? [Solubility] vs [Saturation %] Analysis!">⚖️ 為什麼總被搞混？【溶解度】vs. 【飽和濃度】名詞大辨析！</h2>
+            <div class="stage-container"><canvas id="cvs-wt" width="960" height="540" aria-label="溶解度與飽和重量百分濃度的分母比較動畫"></canvas></div>
+            <div class="step-row">
+                <button class="step-btn active" id="btn-wt-1" type="button" onclick="W5.go('wt',1)" data-zh="1 100 g 水" data-en="1 100 g water">1 100 g 水</button>
+                <button class="step-btn" id="btn-wt-2" type="button" onclick="W5.go('wt',2)" data-zh="2 溶 12 g 到飽和" data-en="2 Dissolve 12 g">2 溶 12 g 到飽和</button>
+                <button class="step-btn" id="btn-wt-3" type="button" onclick="W5.go('wt',3)" data-zh="3 整杯 112 g" data-en="3 Whole cup 112 g">3 整杯 112 g</button>
+                <button class="step-btn" id="btn-wt-4" type="button" onclick="W5.go('wt',4)" data-zh="4 兩個分母" data-en="4 Two denominators">4 兩個分母</button>
+                <button class="step-btn" id="btn-wt-5" type="button" onclick="W5.go('wt',5)" data-zh="5 100 g 糖水裡" data-en="5 In 100 g solution">5 100 g 糖水裡</button>
             </div>
             <div class="concept-box">
                 <span data-zh="💡 <strong class='hl-yellow'>為什麼學生會把它們混為一談？</strong><br>因為當我們要算「飽和濃度」時，分子一定會帶入「最大極限的溶解度數值」！<br>🚨 <strong class='hl-pink'>但是兩者的定義和分母根本不一樣：</strong><br>👉 <strong class='hl-green'>溶解度：</strong> 分母<strong class='hl-yellow'>「永遠只是水 (純溶劑 100g)」</strong>！表示為 <code>12g / 100g 水</code>。<br>👉 <strong class='hl-pink'>飽和濃度：</strong> 分母<strong class='hl-pink'>「必須是：水 ＋ 溶質 (整杯溶液總重)」</strong>！表示為百分比 <code>wt%</code>！" data-en="💡 <strong class='hl-yellow'>Why do students confuse them?</strong><br>Because when calculating 'Saturation Concentration', we must use the 'max limit solubility value' in the numerator!<br>🚨 <strong class='hl-pink'>BUT their definitions and denominators are completely different:</strong><br>👉 <strong class='hl-green'>Solubility:</strong> Denominator is <strong class='hl-yellow'>'ALWAYS just water (pure solvent 100g)'</strong>! Expressed as <code>12g / 100g water</code>.<br>👉 <strong class='hl-pink'>Saturation %:</strong> Denominator <strong class='hl-pink'>'MUST BE: Water + Solute (Total Solution Mass)'</strong>! Expressed as a percentage <code>wt%</code>!">💡 <strong class="hl-yellow">為什麼學生會把它們混為一談？</strong><br>因為當我們要算「飽和濃度」時，分子一定會帶入「最大極限的溶解度數值」！<br>🚨 <strong class="hl-pink">但是兩者的定義和分母根本不一樣：</strong><br>👉 <strong class="hl-green">溶解度：</strong> 分母<strong class="hl-yellow">「永遠只是水 (純溶劑 100g)」</strong>！表示為 <code>12g / 100g 水</code>。<br>👉 <strong class="hl-pink">飽和濃度：</strong> 分母<strong class="hl-pink">「必須是：水 ＋ 溶質 (整杯溶液總重)」</strong>！表示為百分比 <code>wt%</code>！</span>
@@ -937,41 +982,25 @@
                     <strong class="hl-yellow" style="font-size: 2.2rem; margin-left: 10px;">10.7 %</strong>
                 </div>
             </div>
-
-            <!-- 🌟 練習區塊：問題 / 提示 / 解答 三部曲 -->
-            <div class="practice-box">
-                <div class="practice-tabs">
-                    <button class="practice-btn active" onclick="switchPractice(this, 'question')" data-zh="❓ 問題" data-en="❓ Question">❓ 問題</button>
-                    <button class="practice-btn" onclick="switchPractice(this, 'hint')" data-zh="💡 提示" data-en="💡 Hint">💡 提示</button>
-                    <button class="practice-btn" onclick="switchPractice(this, 'answer')" data-zh="✅ 解答" data-en="✅ Answer">✅ 解答</button>
-                </div>
-                <div class="practice-step active" data-content="question">
-                    <h3 data-zh="問題" data-en="Question">問題</h3>
-                    <p data-zh="在 25°C 時，將 12g 糖溶於 100g 水中剛好達到飽和。請問這杯糖水的「溶解度」和「重量百分濃度」分別是多少？如果水量減半成 50g，溶解度會改變嗎？" data-en="At 25°C, 12g of sugar saturates 100g of water. What is the 'Solubility' and 'Mass Percentage' of this sugar water? If water is halved to 50g, does solubility change?">
-                        在 25°C 時，將 12g 糖溶於 100g 水中剛好達到飽和。請問這杯糖水的「溶解度」和「重量百分濃度」分別是多少？如果水量減半成 50g，溶解度會改變嗎？
-                    </p>
-                </div>
-                <div class="practice-step" data-content="hint">
-                    <h3 data-zh="提示" data-en="Hint">提示</h3>
-                    <p data-zh="1. 溶解度分母是「純水」，濃度分母是「全體溶液」。 <br>2. 溶解度是一種「極限比例標示」，就像最高速限一樣，不會因為車子（水量）變少而改變。" data-en="1. Solubility denominator is 'pure water', concentration denominator is 'total solution'. <br>2. Solubility is a 'limit ratio', like a speed limit, it doesn't change with less water.">
-                        1. 溶解度分母是「純水」，濃度分母是「全體溶液」。 <br>2. 溶解度是一種「極限比例標示」，就像最高速限一樣，不會因為車子（水量）變少而改變。
-                    </p>
-                </div>
-                <div class="practice-step" data-content="answer">
-                    <h3 data-zh="解答" data-en="Answer">解答</h3>
-                    <p data-zh="1. <strong class='hl-green'>溶解度：</strong>12g / 100g 水。<br>2. <strong class='hl-pink'>濃度：</strong>12 ÷ (12+100) × 100% ＝ 10.7%。<br>3. <strong class='hl-blue'>水量減半：</strong>最多溶解 6g 糖，但溶解度「不變」（仍維持 12g / 100g 水）！" data-en="1. <strong class='hl-green'>Solubility:</strong> 12g / 100g water.<br>2. <strong class='hl-pink'>Concentration:</strong> 12 ÷ (12+100) × 100% = 10.7%.<br>3. <strong class='hl-blue'>Halved water:</strong> Dissolves max 6g sugar, but solubility 'unchanged' (remains 12g / 100g water)!">
-                        1. <strong class="hl-green">溶解度：</strong>12g / 100g 水。<br>2. <strong class="hl-pink">濃度：</strong>12 ÷ (12+100) × 100% ＝ 10.7%。<br>3. <strong class="hl-blue">水量減半：</strong>最多溶解 6g 糖，但溶解度「不變」（仍維持 12g / 100g 水）！
-                    </p>
-                </div>
-            </div>
         </section>
 
         <!-- ================= 第三分頁：體積百分濃度 ================= -->
         <section id="tab3" class="tab-content">
-            <h2 data-zh="🍾 體積百分濃度 (vol%)：和重量百分比一模一樣的算法！" data-en="🍾 Volume Percentage (vol%): Exactly the same calculation as mass %!">🍾 體積百分濃度 (vol%)：和重量百分比一模一樣的算法！</h2>
-            <div class="xiaozhen-hook">
+                        <div class="hook-box">
                 <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
-                <div><div class="hook-title" data-zh="曉臻老師說：" data-en="Ms. Xiaozhen asks:">曉臻老師說：</div><div class="hook-text" data-zh="酒瓶標示 5 度，是整瓶只有 5mL 酒精，還是每 100mL 裡都含有 5mL？" data-en="When a drink is labeled 5 degrees, does the whole bottle contain only 5mL of alcohol, or does every 100mL contain 5mL?">酒瓶標示 5 度，是整瓶只有 5mL 酒精，還是每 100mL 裡都含有 5mL？</div></div>
+                <div class="hook-content">
+                    <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+                    <div class="hook-text"><span data-zh="酒瓶上標示「5 度」，你可能已經看過很多次。" data-en="You have probably seen &quot;5 degrees&quot; on a bottle many times.">酒瓶上標示「5 度」，你可能已經看過很多次。</span><span data-zh="整瓶只有 5 mL 酒精嗎？還是每 100 mL 裡都有 5 mL？" data-en="Does the whole bottle hold only 5 mL of alcohol, or does every 100 mL hold 5 mL?">整瓶只有 5 mL 酒精嗎？還是每 100 mL 裡都有 5 mL？</span><b data-zh="怎麼用和重量百分比一樣的方法算出來？" data-en="How is it calculated the same way as mass percentage?">怎麼用和重量百分比一樣的方法算出來？</b></div>
+                </div>
+            </div>
+            <h2 data-zh="🍾 體積百分濃度 (vol%)：和重量百分比一模一樣的算法！" data-en="🍾 Volume Percentage (vol%): Exactly the same calculation as mass %!">🍾 體積百分濃度 (vol%)：和重量百分比一模一樣的算法！</h2>
+            <div class="stage-container"><canvas id="cvs-vol" width="960" height="540" aria-label="量筒裡的酒精與水，體積百分濃度動畫"></canvas></div>
+            <div class="step-row">
+                <button class="step-btn active" id="btn-vol-1" type="button" onclick="W5.go('vol',1)" data-zh="1 酒標 5 度" data-en="1 5% on the label">1 酒標 5 度</button>
+                <button class="step-btn" id="btn-vol-2" type="button" onclick="W5.go('vol',2)" data-zh="2 量酒精 30 mL" data-en="2 30 mL alcohol">2 量酒精 30 mL</button>
+                <button class="step-btn" id="btn-vol-3" type="button" onclick="W5.go('vol',3)" data-zh="3 量水 120 mL" data-en="3 120 mL water">3 量水 120 mL</button>
+                <button class="step-btn" id="btn-vol-4" type="button" onclick="W5.go('vol',4)" data-zh="4 混合算濃度" data-en="4 Mix and compute">4 混合算濃度</button>
+                <button class="step-btn" id="btn-vol-5" type="button" onclick="W5.go('vol',5)" data-zh="5 體積小彩蛋" data-en="5 The volume surprise">5 體積小彩蛋</button>
             </div>
             <div class="concept-box">
                 💡 <strong class="hl-yellow" data-zh="什麼是體積百分濃度 (%vol 或 度)？" data-en="What is Volume Percentage (%vol or degrees)?">什麼是體積百分濃度 (%vol 或 度)？</strong><br>
@@ -1045,10 +1074,21 @@
 
         <!-- ================= 第四分頁：百萬分點濃度 ================= -->
         <section id="tab4" class="tab-content">
-            <h2 data-zh="🔬 百萬分點濃度 (ppm)：微量世界的精密尺度" data-en="🔬 Parts Per Million (ppm): Micro-scale precision">🔬 百萬分點濃度 (ppm)：微量世界的精密尺度</h2>
-            <div class="xiaozhen-hook">
+                        <div class="hook-box">
                 <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
-                <div><div class="hook-title" data-zh="曉臻老師說：" data-en="Ms. Xiaozhen asks:">曉臻老師說：</div><div class="hook-text" data-zh="牙膏中的氟只有一點點，為什麼標示 1450 ppm，比寫成百分比更清楚？" data-en="Toothpaste contains only a tiny amount of fluoride. Why is 1450 ppm clearer than writing it as a percentage?">牙膏中的氟只有一點點，為什麼標示 1450 ppm，比寫成百分比更清楚？</div></div>
+                <div class="hook-content">
+                    <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+                    <div class="hook-text"><span data-zh="牙膏裡的氟只有一點點，寫成百分比會變成 0.145% 這種有很多個零的數字。" data-en="Toothpaste holds only a little fluoride; as a percentage it becomes 0.145%, full of zeros.">牙膏裡的氟只有一點點，寫成百分比會變成 0.145% 這種有很多個零的數字。</span><b data-zh="為什麼改用 ppm，會比百分比更好讀？" data-en="Why is ppm easier to read than a percentage?">為什麼改用 ppm，會比百分比更好讀？</b></div>
+                </div>
+            </div>
+            <h2 data-zh="🔬 百萬分點濃度 (ppm)：微量世界的精密尺度" data-en="🔬 Parts Per Million (ppm): Micro-scale precision">🔬 百萬分點濃度 (ppm)：微量世界的精密尺度</h2>
+            <div class="stage-container"><canvas id="cvs-ppm" width="960" height="540" aria-label="百萬分點濃度 ppm 動畫"></canvas></div>
+            <div class="step-row">
+                <button class="step-btn active" id="btn-ppm-1" type="button" onclick="W5.go('ppm',1)" data-zh="1 一百萬格" data-en="1 One in a million">1 一百萬格</button>
+                <button class="step-btn" id="btn-ppm-2" type="button" onclick="W5.go('ppm',2)" data-zh="2 1 mg／1 kg" data-en="2 1 mg per 1 kg">2 1 mg／1 kg</button>
+                <button class="step-btn" id="btn-ppm-3" type="button" onclick="W5.go('ppm',3)" data-zh="3 牙膏 1450 ppm" data-en="3 Toothpaste 1450 ppm">3 牙膏 1450 ppm</button>
+                <button class="step-btn" id="btn-ppm-4" type="button" onclick="W5.go('ppm',4)" data-zh="4 只取 1 g 牙膏" data-en="4 Just 1 g">4 只取 1 g 牙膏</button>
+                <button class="step-btn" id="btn-ppm-5" type="button" onclick="W5.go('ppm',5)" data-zh="5 換成百分比" data-en="5 Convert to %">5 換成百分比</button>
             </div>
             <div class="concept-box">
                 💡 <strong class="hl-yellow" data-zh="為什麼要有 ppm (Parts Per Million)？" data-en="Why use ppm (Parts Per Million)?">為什麼要有 ppm (Parts Per Million)？</strong><br>
@@ -1066,12 +1106,12 @@
 
             <div class="interactive-area">
                 <h3 style="margin-top:0;" data-zh="🪥 實戰解剖：含氟牙膏 1450 ppm 到底是幾克？" data-en="🪥 Practical Anatomy: How many grams is 1450 ppm in fluoride toothpaste?">🪥 實戰解剖：含氟牙膏 1450 ppm 到底是幾克？</h3>
-                <p data-zh="為了防齲齒，衛生署建議牙膏氟離子濃度應達 <strong class='hl-yellow'>1450 ppm</strong>。請點擊下方按鈕，看懂標示意義：" data-en="To prevent cavities, 1450 ppm fluoride is recommended. Click the buttons below to understand the label:">為了防齲齒，衛生署建議牙膏氟離子濃度應達 <strong class="hl-yellow">1450 ppm</strong>。請點擊下方按鈕，看懂標示意義：</p>
+                <p data-zh="為了防齲齒，常見含氟牙膏的氟離子濃度約 1000～1500 ppm，這裡以 <strong class='hl-yellow'>1450 ppm</strong> 為例。請點擊下方按鈕，看懂標示意義：" data-en="To prevent cavities, fluoride toothpastes commonly contain about 1000-1500 ppm fluoride; we use 1450 ppm as the example. Click the buttons below to understand the label:">為了防齲齒，常見含氟牙膏的氟離子濃度約 1000～1500 ppm，這裡以 <strong class="hl-yellow">1450 ppm</strong> 為例。請點擊下方按鈕，看懂標示意義：</p>
 
                 <div style="margin: 15px 0;">
-                    <button class="btn btn-blue" id="btn-ppm-1" onclick="showPpmExplain('1', this)" data-zh="1. 在 1 公斤 (1000g) 牙膏中..." data-en="1. In 1 kg (1000g) of toothpaste...">1. 在 1 公斤 (1000g) 牙膏中...</button>
-                    <button class="btn btn-green" id="btn-ppm-2" onclick="showPpmExplain('2', this)" data-zh="2. 在 1 公克 (1g) 牙膏中..." data-en="2. In 1 g of toothpaste...">2. 在 1 公克 (1g) 牙膏中...</button>
-                    <button class="btn btn-orange" id="btn-ppm-3" onclick="showPpmExplain('3', this)" data-zh="3. 換算成重量百分濃度 (%)" data-en="3. Convert to Mass %">3. 換算成重量百分濃度 (%)</button>
+                    <button class="btn btn-blue" id="btn-ppmx-1" onclick="showPpmExplain('1', this)" data-zh="1. 在 1 公斤 (1000g) 牙膏中..." data-en="1. In 1 kg (1000g) of toothpaste...">1. 在 1 公斤 (1000g) 牙膏中...</button>
+                    <button class="btn btn-green" id="btn-ppmx-2" onclick="showPpmExplain('2', this)" data-zh="2. 在 1 公克 (1g) 牙膏中..." data-en="2. In 1 g of toothpaste...">2. 在 1 公克 (1g) 牙膏中...</button>
+                    <button class="btn btn-orange" id="btn-ppmx-3" onclick="showPpmExplain('3', this)" data-zh="3. 換算成重量百分濃度 (%)" data-en="3. Convert to Mass %">3. 換算成重量百分濃度 (%)</button>
                 </div>
 
                 <div id="ppmTextBox" style="background: var(--bg-card); padding: 1.5rem; border-radius: 0.8rem; border: 2px dashed var(--chalk-green); text-align: left; max-width: 750px; margin: 10px auto 0 auto; font-size: 1.3rem;">
@@ -1095,10 +1135,21 @@
 
         <!-- ================= 第五分頁：萬用濃度計算機 ================= -->
         <section id="tab5" class="tab-content">
-            <h2 data-zh="🧮 萬用黑板濃度計算機：課堂出題與驗算神器" data-en="🧮 Universal Blackboard Calculator: Question & Verify Tool">🧮 萬用黑板濃度計算機：課堂出題與驗算神器</h2>
-            <div class="xiaozhen-hook">
+                        <div class="hook-box">
                 <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
-                <div><div class="hook-title" data-zh="曉臻老師說：" data-en="Ms. Xiaozhen asks:">曉臻老師說：</div><div class="hook-text" data-zh="遇到重量、體積和 ppm 三種濃度，你能先找出溶質與整杯溶液，再選對分母嗎？" data-en="For mass, volume, and ppm concentrations, can you first identify the solute and the whole solution, then choose the correct denominator?">遇到重量、體積和 ppm 三種濃度，你能先找出溶質與整杯溶液，再選對分母嗎？</div></div>
+                <div class="hook-content">
+                    <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+                    <div class="hook-text"><span data-zh="重量百分比、體積百分比、ppm，三種濃度的算法看起來差不多。" data-en="Mass %, volume % and ppm look like very similar calculations.">重量百分比、體積百分比、ppm，三種濃度的算法看起來差不多。</span><span data-zh="做題時最容易卡在：哪個是溶質，哪個才是整杯溶液。" data-en="The usual trap: which part is the solute and which is the whole solution.">做題時最容易卡在：哪個是溶質，哪個才是整杯溶液。</span><b data-zh="你能先找出這兩個，再選對分母嗎？" data-en="Can you find both first, then choose the right denominator?">你能先找出這兩個，再選對分母嗎？</b></div>
+                </div>
+            </div>
+            <h2 data-zh="🧮 萬用黑板濃度計算機：課堂出題與驗算神器" data-en="🧮 Universal Blackboard Calculator: Question & Verify Tool">🧮 萬用黑板濃度計算機：課堂出題與驗算神器</h2>
+            <div class="stage-container"><canvas id="cvs-pick" width="960" height="540" aria-label="三種濃度選分母動畫"></canvas></div>
+            <div class="step-row">
+                <button class="step-btn active" id="btn-pick-1" type="button" onclick="W5.go('pick',1)" data-zh="1 三種題目" data-en="1 Three problems">1 三種題目</button>
+                <button class="step-btn" id="btn-pick-2" type="button" onclick="W5.go('pick',2)" data-zh="2 看質量：wt%" data-en="2 By mass: wt%">2 看質量：wt%</button>
+                <button class="step-btn" id="btn-pick-3" type="button" onclick="W5.go('pick',3)" data-zh="3 看體積：vol%" data-en="3 By volume: vol%">3 看體積：vol%</button>
+                <button class="step-btn" id="btn-pick-4" type="button" onclick="W5.go('pick',4)" data-zh="4 微量：ppm" data-en="4 Trace: ppm">4 微量：ppm</button>
+                <button class="step-btn" id="btn-pick-5" type="button" onclick="W5.go('pick',5)" data-zh="5 一次換算" data-en="5 One conversion">5 一次換算</button>
             </div>
             <div class="concept-box">
                 💡 <strong class="hl-yellow" data-zh="名師課堂神器：" data-en="Teacher's Tool:">名師課堂神器：</strong><br>
@@ -1188,7 +1239,7 @@
             updateWtCalc();
             updateVolCalc();
             if (currentPpmIdx !== '0') {
-                showPpmExplain(currentPpmIdx, document.getElementById('btn-ppm-' + currentPpmIdx));
+                showPpmExplain(currentPpmIdx, document.getElementById('btn-ppmx-' + currentPpmIdx));
             } else {
                 showPpmExplain('0');
             }
@@ -1212,16 +1263,6 @@
                 runUniversalCalc();
                 runPpmCalc();
             }
-        }
-
-        // --- 🌟 三部曲 Practice Box 核心切換邏輯 (使用最穩定的行內綁定) ---
-        function switchPractice(btn, step) {
-            const box = btn.closest('.practice-box');
-            if (!box) return;
-            box.querySelectorAll('.practice-btn').forEach(b => b.classList.remove('active'));
-            box.querySelectorAll('.practice-step').forEach(s => s.classList.remove('active'));
-            btn.classList.add('active');
-            box.querySelector(`[data-content="${step}"]`).classList.add('active');
         }
 
         // --- 2. 第一分頁：水溶液飽和畫布 (🌟 動畫重構：顏色深淺呈現溶解) ---
@@ -2048,5 +2089,27 @@
             switchTab('tab1');
         };
     </script>
+<script defer src="assets/quiz_last_1207_v1.js?v=20261207-a"></script>
+<script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
+<script defer src="assets/quiz/quiz_concerntration_2_1028_v1.js?v=20261028-q1"></script>
+<script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
+<script defer src="work_5_kit_1103_v1.js?v=20261103-a"></script>
+<script defer src="chem3_common_1203_v1.js"></script>
+<script defer src="assets/chem_glass25d_1207_v1.js"></script>
+<script defer src="assets/chem_pour_rod_1207_v1.js"></script>
+<script defer src="assets/chem_dropper_1207_v1.js"></script>
+<script defer src="conc2_sat_1208_v1.js?v=20261208-a"></script>
+<script defer src="conc2_wt_1208_v1.js?v=20261208-a"></script>
+<script defer src="organics_2_common_1128_v1.js?v=20261129-o2d"></script>
+<script defer src="conc2_vol_1208_v1.js?v=20261209-a"></script>
+<script defer src="conc2_ppm_1208_v1.js?v=20261208-a"></script>
+<script defer src="conc2_pick_1208_v1.js?v=20261208-b"></script>
+<script defer src="conc2_anim_boot_1208_v1.js?v=20261208-a"></script>
+<script defer src="conc2_sol_glass_1207_v1.js?v=20261208-a"></script>
+<script src="concerntration_2_tour_1208_v1.js?v=20261208-b"></script>
+<script src="assets/electrolyte_modes_1207_v1.js?v=20261207-c"></script>
+<script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
+<script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
+<script defer src="assets/visit_counter_1206_v1.js?v=20261207-b"></script>
 </body>
 </html>

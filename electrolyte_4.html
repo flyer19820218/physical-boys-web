@@ -2,7 +2,7 @@
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title data-zh="單元四：酸鹼中和與鹽類" data-en="Unit 4: Neutralization & Salts">單元四：酸鹼中和與鹽類</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -890,9 +890,13 @@
 
   </style>
 <link rel="stylesheet" href="assets/home_nav_1011_v1.css">
+<link rel="stylesheet" href="assets/back_nav_1025_v1.css">
+<link rel="stylesheet" href="assets/biology/lesson_quiz_static_1026_v1.css?v=20261028-q1">
+<link rel="stylesheet" href="assets/lesson_ui_organics_1207_v1.css?v=20261207-c">
 </head>
 <body>
 <a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
+<a href="index.html#chemistry" class="back-fab" aria-label="回單元總覽" title="回單元總覽 Back to overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></a>
 <div class="intro-screen" id="introScreen" onclick="introClick()" role="button" tabindex="0"
      aria-label="點一下進入教材"></div>
 
@@ -937,13 +941,9 @@
             <div class="hook-box">
                 <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
                 <div class="hook-content">
-                    <div class="hook-title" data-zh="曉臻老師的疑問" data-en="Ms. Xiaozhen wonders">曉臻老師的疑問</div>
+                    <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
                     <div class="hook-text"><span data-zh="鹽酸是強酸、氫氧化鈉是強鹼，兩個都會傷皮膚——" data-en="Hydrochloric acid is a strong acid and sodium hydroxide a strong base; both can burn skin — ">鹽酸是強酸、氫氧化鈉是強鹼，兩個都會傷皮膚——</span><b data-zh="可是把它們以剛好的比例混在一起，為什麼會變成溫溫的食鹽水？" data-en="so why does mixing them in just the right amounts give warm salt water?">可是把它們以剛好的比例混在一起，為什麼會變成溫溫的食鹽水？</b><span data-zh="讀完說明，到下面的微觀實驗台一份一份加鹼看看。" data-en=" Read the notes, then add base one portion at a time at the microscopic bench below.">讀完說明，到下面的微觀實驗台一份一份加鹼看看。</span></div>
                 </div>
-            </div>
-            <div class="sub-tab-container">
-                <button class="sub-tab-btn active" onclick="switchSubTab('neut-concept', this)" data-zh="核心觀念" data-en="Core Concept">核心觀念</button>
-                <button class="sub-tab-btn" onclick="switchSubTab('neut-ex1', this)" data-zh="基礎演練" data-en="Basic Practice">基礎演練</button>
             </div>
 
             <!-- 核心觀念 -->
@@ -967,7 +967,7 @@
                         </div>
                         <ul style="margin-top: 15px;">
                             <li data-zh="<strong class='hl-pink'>放熱反應 (Exothermic)：</strong> 中和反應必為放熱反應，混合後水溶液的溫度會<strong class='hl-pink'>上升</strong>。" data-en="<strong class='hl-pink'>Exothermic Reaction:</strong> Neutralization is always exothermic; the solution's temperature will <strong class='hl-pink'>rise</strong> after mixing."><strong class="hl-pink">放熱反應 (Exothermic)：</strong> 中和反應必為放熱反應，混合後水溶液的溫度會<strong class="hl-pink">上升</strong>。</li>
-                            <li data-zh="<strong class='hl-green'>鹽類形成 (Salt Formation)：</strong> 剩下的金屬陽離子與非金屬陰離子在蒸乾水分後，會結合形成鹽類晶體。" data-en="<strong class='hl-green'>Salt Formation:</strong> The remaining metal cations and non-metal anions will combine to form salt crystals after water evaporates."><strong class="hl-green">鹽類形成 (Salt Formation)：</strong> 剩下的金屬陽離子與非金屬陰離子在蒸乾水分後，會結合形成鹽類晶體。</li>
+                            <li data-zh="<strong class='hl-green'>鹽類形成 (Salt Formation)：</strong> 剩下的陽離子（例如 Na⁺）與陰離子（例如 Cl⁻）留在水中，把水蒸乾後會結合成鹽類晶體。" data-en="<strong class='hl-green'>Salt Formation:</strong> The remaining cations (e.g. Na⁺) and anions (e.g. Cl⁻) stay in the water; when it evaporates they combine into salt crystals."><strong class="hl-green">鹽類形成 (Salt Formation)：</strong> 剩下的陽離子（例如 Na⁺）與陰離子（例如 Cl⁻）留在水中，把水蒸乾後會結合成鹽類晶體。</li>
                         </ul>
                     </div>
                 </div>
@@ -987,30 +987,6 @@
                 </div>
             </div>
 
-            <!-- 基礎演練 -->
-            <div id="neut-ex1" class="sub-tab-content">
-                <div class="flex-col-container">
-                    <div class="practice-box">
-                        <div class="practice-tabs">
-                            <button class="practice-btn active" onclick="switchPractice(this, 'q-n1')" data-zh="❓ 基礎演練" data-en="❓ Basic Practice">❓ 基礎演練</button>
-                            <button class="practice-btn" onclick="switchPractice(this, 'h-n1')" data-zh="💡 提示" data-en="💡 Hint">💡 提示</button>
-                            <button class="practice-btn" onclick="switchPractice(this, 'a-n1')" data-zh="✅ 解答" data-en="✅ Answer">✅ 解答</button>
-                        </div>
-                        <div class="practice-step active" data-content="q-n1">
-                            <h3 data-zh="中和反應的判斷" data-en="Predicting Neutralization">中和反應的判斷</h3>
-                            <p data-zh="將硫酸 (<span class='math-text nowrap'>H<sub>2</sub>SO<sub>4</sub></span>) 水溶液與氫氧化鈣 (<span class='math-text nowrap'>Ca(OH)<sub>2</sub></span>) 水溶液混合，請寫出此中和反應的化學反應式，並判斷反應後水溫會上升還是下降？" data-en="Mix Sulfuric Acid (<span class='math-text nowrap'>H<sub>2</sub>SO<sub>4</sub></span>) and Calcium Hydroxide (<span class='math-text nowrap'>Ca(OH)<sub>2</sub></span>) solutions. Write the chemical equation and state if the water temp will rise or fall.">將硫酸 (<span class="math-text nowrap">H<sub>2</sub>SO<sub>4</sub></span>) 水溶液與氫氧化鈣 (<span class="math-text nowrap">Ca(OH)<sub>2</sub></span>) 水溶液混合，請寫出此中和反應的化學反應式，並判斷反應後水溫會上升還是下降？</p>
-                        </div>
-                        <div class="practice-step" data-content="h-n1">
-                            <h3 data-zh="提示" data-en="Hint">提示</h3>
-                            <p data-zh="遵循「酸 + 鹼 &rarr; 水 + 鹽」的規律。硫酸根離子會與鈣離子結合成硫酸鈣。此外，中和必定是放熱反應。" data-en="Follow 'Acid + Base &rarr; Water + Salt'. Sulfate ions combine with calcium ions to form calcium sulfate. Also, neutralization is always exothermic.">遵循「酸 + 鹼 &rarr; 水 + 鹽」的規律。硫酸根離子會與鈣離子結合成硫酸鈣。此外，中和必定是放熱反應。</p>
-                        </div>
-                        <div class="practice-step" data-content="a-n1">
-                            <h3 data-zh="解答" data-en="Answer">解答</h3>
-                            <p data-zh="1. 化學反應式：<span class='math-text nowrap'>H<sub>2</sub>SO<sub>4</sub> + Ca(OH)<sub>2</sub> &rarr; 2 H<sub>2</sub>O + CaSO<sub>4</sub></span><br>2. 因為酸鹼中和會放出熱量，所以水溫會<strong class='hl-pink'>上升</strong>。<br><strong class='hl-yellow'>答：水溫上升。</strong>" data-en="1. Equation: <span class='math-text nowrap'>H<sub>2</sub>SO<sub>4</sub> + Ca(OH)<sub>2</sub> &rarr; 2 H<sub>2</sub>O + CaSO<sub>4</sub></span><br>2. Since neutralization releases heat, the temp will <strong class='hl-pink'>rise</strong>.<br><strong class='hl-yellow'>Ans: Temp rises.</strong>">1. 化學反應式：<span class="math-text nowrap">H<sub>2</sub>SO<sub>4</sub> + Ca(OH)<sub>2</sub> &rarr; 2 H<sub>2</sub>O + CaSO<sub>4</sub></span><br>2. 因為酸鹼中和會放出熱量，所以水溫會<strong class="hl-pink">上升</strong>。<br><strong class="hl-yellow">答：水溫上升。</strong></p>
-                        </div>
-                    </div>
-                </div>
-            </div>
         </section>
 
         <!-- ================= 分頁二：酸鹼滴定實驗 ================= -->
@@ -1018,14 +994,9 @@
             <div class="hook-box">
                 <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
                 <div class="hook-content">
-                    <div class="hook-title" data-zh="曉臻老師的挑戰" data-en="Ms. Xiaozhen&#39;s challenge">曉臻老師的挑戰</div>
+                    <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
                     <div class="hook-text"><span data-zh="一瓶鹽酸，不知道濃度有多少。化學家的辦法是：一滴一滴加入已知濃度的鹼，直到剛好中和——" data-en="A flask of hydrochloric acid of unknown strength. The chemist&#39;s trick: add a base of known strength drop by drop until it is exactly neutralized — ">一瓶鹽酸，不知道濃度有多少。化學家的辦法是：一滴一滴加入已知濃度的鹼，直到剛好中和——</span><b data-zh="可是中和的那一瞬間，要怎麼「看」出來？" data-en="but how can you “see” the moment it happens?">可是中和的那一瞬間，要怎麼「看」出來？</b><span data-zh="按下面的「開始」，盯著錐形瓶和右邊的 pH 曲線。" data-en=" Press Start below and watch the flask and the pH curve on the right.">按下面的「開始」，盯著錐形瓶和右邊的 pH 曲線。</span></div>
                 </div>
-            </div>
-            <div class="sub-tab-container">
-                <button class="sub-tab-btn active" onclick="switchSubTab('tit-anim', this)" data-zh="自動滴定實驗" data-en="Auto Titration Lab">自動滴定實驗</button>
-                <button class="sub-tab-btn pro" onclick="switchSubTab('tit-pro1', this)" data-zh="資優挑戰：滴定計算" data-en="Pro: Titration Calc.">資優挑戰：滴定計算</button>
-                <button class="sub-tab-btn pro" onclick="switchSubTab('tit-pro2', this)" data-zh="資優挑戰：雙價酸" data-en="Pro: Diprotic Acid">資優挑戰：雙價酸</button>
             </div>
 
             <!-- 自動滴定動畫 -->
@@ -1034,95 +1005,46 @@
                     <!-- 左欄：動態自動模擬器 -->
                     <div class="info-card info-card-pink v5-panel fs-stage" id="tit-stage">
                         <h2 data-zh="🤖 自動滴定實驗機" data-en="🤖 Automated Titrator">🤖 自動滴定實驗機</h2>
-                        <div class="lab-controls">
-                            <button class="action-btn green" id="btn-start-tit" onclick="startAutoTitration()" data-zh="▶ 開始 36 滴實驗" data-en="▶ Start 36-Drop Titration">▶ 開始 36 滴實驗</button>
-                            <button class="action-btn reset" onclick="resetTitration()" data-zh="🔄 重置" data-en="🔄 Reset">🔄 重置</button>
-                        </div>
-                        <div class="canvas-container" style="padding: 0;">
-                            <!-- 🌟 鎖死內部解析度 750x500，完美放大比例 -->
-                            <canvas id="titrationCanvas" width="750" height="500"></canvas>
-                        </div>
                         <div class="fs-row"><button class="action-btn fs-btn" type="button" onclick="v5Full('tit-stage')" data-zh="⛶ 全螢幕操作" data-en="⛶ Full screen">⛶ 全螢幕操作</button></div>
                         <div class="v5-cv"><canvas id="tiCanvas" width="960" height="500"></canvas></div>
                         <div class="controls">
+                            <div class="ctrl-row">
+                                <button class="action-btn green" id="btn-start-tit" onclick="startAutoTitration()" data-zh="▶ 開始 36 滴實驗" data-en="▶ Start 36-Drop Titration">▶ 開始 36 滴實驗</button>
+                                <button class="action-btn reset" onclick="resetTitration()" data-zh="🔄 重置" data-en="🔄 Reset">🔄 重置</button>
+                            </div>
+                            <div class="canvas-container" style="padding: 0;">
+                                <!-- 🌟 鎖死內部解析度 750x500，完美放大比例 -->
+                                <canvas id="titrationCanvas" width="750" height="500"></canvas>
+                            </div>
                             <div class="wb-status" id="ti-status"></div>
+                            <p id="titration-status" style="text-align: center; margin: 0; font-weight: bold; font-size: 22px;">
+                                <!-- JS 動態寫入 -->
+                            </p>
                         </div>
-                        <p id="titration-status" style="text-align: center; margin: 0; font-weight: bold; font-size: 24px;">
-                            <!-- JS 動態寫入 -->
-                        </p>
                     </div>
 
                     <!-- 右欄：原理說明 -->
                     <div class="info-card">
                         <h2 data-zh="🔬 滴定實驗完整觀察" data-en="🔬 Titration Observation">🔬 滴定實驗完整觀察</h2>
                         <ul>
-                            <li data-zh="<strong class='hl-blue'>前段滴入（無色）：</strong> 滴定管滴下的是<strong class='hl-white'>無色透明</strong>的鹼液。前幾滴因溶液酸性極強，酚酞完全無反應。" data-en="<strong class='hl-blue'>Early Drops (Colorless):</strong> Burette drops <strong class='hl-white'>colorless</strong> base. Due to strong acidity, phenolphthalein shows no color."><strong class="hl-blue">前段滴入（無色）：</strong> 滴定管滴下的是<strong class="hl-white">無色透明</strong>的鹼液。前幾滴因溶液酸性極強，酚酞完全無反應。</li>
+                            <li data-zh="<strong class='hl-blue'>前段滴入（無色）：</strong> 滴定管滴下的是<strong class='hl-white'>無色透明</strong>的鹼液。酚酞在酸性和中性溶液裡都是無色，所以前面加了很多滴，瓶裡還是無色。" data-en="<strong class='hl-blue'>Early Drops (Colorless):</strong> Burette drops <strong class='hl-white'>colorless</strong> base. Phenolphthalein is colorless in acidic and neutral solutions, so the flask stays colorless for many drops."><strong class="hl-blue">前段滴入（無色）：</strong> 滴定管滴下的是<strong class="hl-white">無色透明</strong>的鹼液。酚酞在酸性和中性溶液裡都是無色，所以前面加了很多滴，瓶裡還是無色。</li>
                             <li data-zh="<strong class='hl-orange'>中段接近終點（粉紅擴散）：</strong> 接近中和點時，鹼液滴入水面會產生<strong class='hl-pink'>局部的粉紅暈</strong>，搖晃後迅速被酸中和而褪色消失。" data-en="<strong class='hl-orange'>Near Endpoint (Pink Diffusion):</strong> Adding base creates a <strong class='hl-pink'>local pink spot</strong>, which fades upon swirling as it neutralizes."><strong class="hl-orange">中段接近終點（粉紅擴散）：</strong> 接近中和點時，鹼液滴入水面會產生<strong class="hl-pink">局部的粉紅暈</strong>，搖晃後迅速被酸中和而褪色消失。</li>
-                            <li data-zh="<strong class='hl-pink'>滴定終點（永不褪色）：</strong> 當到達滴定終點的瞬間，多加一滴鹼就會讓整瓶指示劑呈現<strong class='hl-pink'>均勻且不再褪色的淡粉紅色</strong>，此時實驗成功！" data-en="<strong class='hl-pink'>Equivalence Point (Permanent Pink):</strong> At the endpoint, one extra drop turns the flask <strong class='hl-pink'>permanently light pink</strong>. Success!"><strong class="hl-pink">滴定終點（永不褪色）：</strong> 當到達滴定終點的瞬間，多加一滴鹼就會讓整瓶指示劑呈現<strong class="hl-pink">均勻且不再褪色的淡粉紅色</strong>，此時實驗成功！</li>
+                            <li data-zh="<strong class='hl-pink'>滴定終點（搖勻後不再褪色）：</strong> 當到達滴定終點的瞬間，多加一滴鹼就會讓整瓶呈現<strong class='hl-pink'>搖勻後約半分鐘都不褪色的淡粉紅色</strong>，這時就停止滴定、記下用掉的鹼液體積。" data-en="<strong class='hl-pink'>End Point (Stays Pink After Swirling):</strong> At the endpoint, one extra drop turns the whole flask <strong class='hl-pink'>light pink that stays for about half a minute after swirling</strong>. Stop and record the volume of base used."><strong class="hl-pink">滴定終點（搖勻後不再褪色）：</strong> 當到達滴定終點的瞬間，多加一滴鹼就會讓整瓶呈現<strong class="hl-pink">搖勻後約半分鐘都不褪色的淡粉紅色</strong>，這時就停止滴定、記下用掉的鹼液體積。</li>
                         </ul>
                         <div class="highlight-box green">
                             <h3 style="color: var(--chalk-green); margin-top: 0;" data-zh="💡 滴定計算核心公式" data-en="💡 Core Calculation Formula">💡 滴定計算核心公式</h3>
                             <p style="text-align: center; margin-bottom: 0;">
                                 <!-- 🌟 完美替換為最精準的 n1 = n2 與 M1V1 = M2V2 公式 -->
-                                <span class="math-text" style="font-size: 24px; color: var(--chalk-white);" data-zh="酸的莫耳數 = 鹼的莫耳數" data-en="Moles of Acid = Moles of Base">酸的莫耳數 = 鹼的莫耳數</span><br>
-                                <span class="math-text" style="font-size: 24px; color: var(--chalk-yellow);">n<sub>1</sub> = n<sub>2</sub></span><br>
-                                <span class="math-text" style="font-size: 26px; color: var(--chalk-green);">M<sub>1</sub> &times; V<sub>1</sub> = M<sub>2</sub> &times; V<sub>2</sub></span>
+                                <span class="math-text" style="font-size: 24px; color: var(--chalk-white); white-space: normal;" data-zh="酸給出的 H⁺ 莫耳數 ＝ 鹼給出的 OH⁻ 莫耳數" data-en="mol of H⁺ from the acid = mol of OH⁻ from the base">酸給出的 H⁺ 莫耳數 ＝ 鹼給出的 OH⁻ 莫耳數</span><br>
+                                <span class="math-text" style="font-size: 24px; color: var(--chalk-green); white-space: normal;" data-zh="M<sub>酸</sub> × V<sub>酸</sub> × 酸的價數 ＝ M<sub>鹼</sub> × V<sub>鹼</sub> × 鹼的價數" data-en="M<sub>acid</sub> × V<sub>acid</sub> × acid valence = M<sub>base</sub> × V<sub>base</sub> × base valence">M<sub>酸</sub> × V<sub>酸</sub> × 酸的價數 ＝ M<sub>鹼</sub> × V<sub>鹼</sub> × 鹼的價數</span>
                             </p>
-                            <p style="text-align: center; font-size: 16px; color: var(--chalk-muted); margin-top: 10px;" data-zh="(適用於單價酸與單價鹼中和)" data-en="(Applicable for monoprotic acid/base)">(適用於單價酸與單價鹼中和)</p>
+                            <p style="text-align: center; font-size: 20px; color: var(--chalk-muted); margin-top: 10px;" data-zh="鹽酸 HCl、氫氧化鈉 NaOH 都是 1 價，式子就變成 M₁ × V₁ ＝ M₂ × V₂；硫酸 H₂SO₄ 是 2 價。" data-en="HCl and NaOH both have valence 1, so it becomes M₁ × V₁ = M₂ × V₂; H₂SO₄ has valence 2.">鹽酸 HCl、氫氧化鈉 NaOH 都是 1 價，式子就變成 M₁ × V₁ ＝ M₂ × V₂；硫酸 H₂SO₄ 是 2 價。</p>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- 資優挑戰 1 -->
-            <div id="tit-pro1" class="sub-tab-content">
-                <div class="flex-col-container">
-                    <div class="practice-box pro">
-                        <div class="practice-tabs">
-                            <button class="practice-btn active" onclick="switchPractice(this, 'q-t1')" data-zh="❓ 滴定計算" data-en="❓ Titration Calc.">❓ 滴定計算</button>
-                            <button class="practice-btn" onclick="switchPractice(this, 'h-t1')" data-zh="💡 提示" data-en="💡 Hint">💡 提示</button>
-                            <button class="practice-btn" onclick="switchPractice(this, 'a-t1')" data-zh="✅ 解答" data-en="✅ Answer">✅ 解答</button>
-                        </div>
-                        <div class="practice-step active" data-content="q-t1">
-                            <h3 data-zh="已知滴定未知濃度" data-en="Titrating Unknown Conc.">已知滴定未知濃度</h3>
-                            <p data-zh="取 <span class='math-text nowrap'>20 mL</span>、濃度未知之氫氧化鈉 (<span class='math-text nowrap'>NaOH</span>) 水溶液，以 <span class='math-text nowrap'>0.5 M</span> 的鹽酸 (<span class='math-text nowrap'>HCl</span>) 進行滴定。當達到滴定終點時，剛好消耗了 <span class='math-text nowrap'>40 mL</span> 的鹽酸。請問該氫氧化鈉溶液的濃度為多少 <span class='math-text nowrap'>M</span>？" data-en="Take <span class='math-text nowrap'>20 mL</span> of unknown NaOH solution. Titrate with <span class='math-text nowrap'>0.5 M</span> HCl. At the equivalence point, <span class='math-text nowrap'>40 mL</span> of HCl was consumed. What is the Molarity of the NaOH?">取 <span class="math-text nowrap">20 mL</span>、濃度未知之氫氧化鈉 (<span class="math-text nowrap">NaOH</span>) 水溶液，以 <span class="math-text nowrap">0.5 M</span> 的鹽酸 (<span class="math-text nowrap">HCl</span>) 進行滴定。當達到滴定終點時，剛好消耗了 <span class="math-text nowrap">40 mL</span> 的鹽酸。請問該氫氧化鈉溶液的濃度為多少 <span class="math-text nowrap">M</span>？</p>
-                        </div>
-                        <div class="practice-step" data-content="h-t1">
-                            <h3 data-zh="提示" data-en="Hint">提示</h3>
-                            <p data-zh="中和的本質是「酸提供的 <span class='math-text nowrap'>H<sup>+</sup> 莫耳數</span> = 鹼提供的 <span class='math-text nowrap'>OH<sup>-</sup> 莫耳數</span>」。<br>代入公式：<span class='math-text nowrap'>M<sub>1</sub> &times; V<sub>1</sub> = M<sub>2</sub> &times; V<sub>2</sub></span>。" data-en="Neutralization means: <span class='math-text nowrap'>Moles of H<sup>+</sup></span> = <span class='math-text nowrap'>Moles of OH<sup>-</sup></span>.<br>Use: <span class='math-text nowrap'>M<sub>1</sub> &times; V<sub>1</sub> = M<sub>2</sub> &times; V<sub>2</sub></span>.">中和的本質是「酸提供的 <span class="math-text nowrap">H<sup>+</sup> 莫耳數</span> = 鹼提供的 <span class="math-text nowrap">OH<sup>-</sup> 莫耳數</span>」。<br>代入公式：<span class="math-text nowrap">M<sub>1</sub> &times; V<sub>1</sub> = M<sub>2</sub> &times; V<sub>2</sub></span>。</p>
-                        </div>
-                        <div class="practice-step" data-content="a-t1">
-                            <h3 data-zh="解答" data-en="Answer">解答</h3>
-                            <p data-zh="1. 兩者皆為單價。<br>2. 設未知濃度為 <span class='math-text nowrap'>X M</span>。<br>3. 列式：<span class='math-text nowrap'>0.5 M &times; 40 mL = X M &times; 20 mL</span>。<br>4. 解得 <span class='math-text nowrap'>X = 1.0 M</span>。<br><strong class='hl-yellow'>答：1.0 M</strong>" data-en="1. Both are monoprotic.<br>2. Let unknown conc. be <span class='math-text nowrap'>X M</span>.<br>3. Eq: <span class='math-text nowrap'>0.5 M &times; 40 mL = X M &times; 20 mL</span>.<br>4. <span class='math-text nowrap'>X = 1.0 M</span>.<br><strong class='hl-yellow'>Ans: 1.0 M</strong>">1. 兩者皆為單價。<br>2. 設未知濃度為 <span class="math-text nowrap">X M</span>。<br>3. 列式：<span class="math-text nowrap">0.5 M &times; 40 mL = X M &times; 20 mL</span>。<br>4. 解得 <span class="math-text nowrap">X = 1.0 M</span>。<br><strong class="hl-yellow">答：1.0 M</strong></p>
-                        </div>
-                    </div>
-                </div>
-            </div>
 
-            <!-- 資優挑戰 2 -->
-            <div id="tit-pro2" class="sub-tab-content">
-                <div class="flex-col-container">
-                    <div class="practice-box pro">
-                        <div class="practice-tabs">
-                            <button class="practice-btn active" onclick="switchPractice(this, 'q-t2')" data-zh="❓ 雙價酸演練" data-en="❓ Diprotic Acid">❓ 雙價酸演練</button>
-                            <button class="practice-btn" onclick="switchPractice(this, 'h-t2')" data-zh="💡 提示" data-en="💡 Hint">💡 提示</button>
-                            <button class="practice-btn" onclick="switchPractice(this, 'a-t2')" data-zh="✅ 解答" data-en="✅ Answer">✅ 解答</button>
-                        </div>
-                        <div class="practice-step active" data-content="q-t2">
-                            <h3 data-zh="雙價酸的中和計算" data-en="Diprotic Acid Neutralization">雙價酸的中和計算</h3>
-                            <p data-zh="取 <span class='math-text nowrap'>50 mL</span> 濃度未知之硫酸 (<span class='math-text nowrap'>H<sub>2</sub>SO<sub>4</sub></span>) 水溶液，以 <span class='math-text nowrap'>2 M</span> 的氫氧化鈉 (<span class='math-text nowrap'>NaOH</span>) 溶液進行滴定。當達到滴定終點時，總共消耗了 <span class='math-text nowrap'>100 mL</span> 的氫氧化鈉溶液。請問該硫酸的體積莫耳濃度為多少 <span class='math-text nowrap'>M</span>？" data-en="Titrate <span class='math-text nowrap'>50 mL</span> of unknown Sulfuric Acid (<span class='math-text nowrap'>H<sub>2</sub>SO<sub>4</sub></span>) with <span class='math-text nowrap'>2 M</span> NaOH. It took <span class='math-text nowrap'>100 mL</span> of NaOH to reach the endpoint. What is the Molarity of the acid?">取 <span class="math-text nowrap">50 mL</span> 濃度未知之硫酸 (<span class="math-text nowrap">H<sub>2</sub>SO<sub>4</sub></span>) 水溶液，以 <span class="math-text nowrap">2 M</span> 的氫氧化鈉 (<span class="math-text nowrap">NaOH</span>) 溶液進行滴定。當達到滴定終點時，總共消耗了 <span class="math-text nowrap">100 mL</span> 的氫氧化鈉溶液。請問該硫酸的體積莫耳濃度為多少 <span class="math-text nowrap">M</span>？</p>
-                        </div>
-                        <div class="practice-step" data-content="h-t2">
-                            <h3 data-zh="提示" data-en="Hint">提示</h3>
-                            <p data-zh="千萬別忘記「價數」！硫酸是<strong class='hl-yellow'>雙價酸</strong>（每個分子可解離出 2 個 <span class='math-text nowrap'>H<sup>+</sup></span>），代入公式時酸的價數要帶入 2 喔！" data-en="Don't forget the 'Valence'! Sulfuric acid is a <strong class='hl-yellow'>Diprotic Acid</strong> (yields 2 <span class='math-text nowrap'>H<sup>+</sup></span>). Multiply the acid's side by 2 in the formula!">千萬別忘記「價數」！硫酸是<strong class="hl-yellow">雙價酸</strong>（每個分子可解離出 2 個 <span class="math-text nowrap">H<sup>+</sup></span>），代入公式時酸的價數要帶入 2 喔！</p>
-                        </div>
-                        <div class="practice-step" data-content="a-t2">
-                            <h3 data-zh="解答" data-en="Answer">解答</h3>
-                            <p data-zh="1. 硫酸為 2 價酸，氫氧化鈉為 1 價鹼。<br>2. 設硫酸濃度為 <span class='math-text nowrap'>Y M</span>。<br>3. 列式：<span class='math-text nowrap'>Y M &times; 50 mL &times; 2 = 2 M &times; 100 mL &times; 1</span>。<br>4. 化簡得：<span class='math-text nowrap'>100 &times; Y = 200</span>，解得 <span class='math-text nowrap'>Y = 2.0 M</span>。<br><strong class='hl-yellow'>答：2.0 M</strong>" data-en="1. H₂SO₄ is valence 2, NaOH is valence 1.<br>2. Let acid conc. be <span class='math-text nowrap'>Y M</span>.<br>3. Eq: <span class='math-text nowrap'>Y M &times; 50 mL &times; 2 = 2 M &times; 100 mL &times; 1</span>.<br>4. <span class='math-text nowrap'>100 &times; Y = 200</span>. Thus, <span class='math-text nowrap'>Y = 2.0 M</span>.<br><strong class='hl-yellow'>Ans: 2.0 M</strong>">1. 硫酸為 2 價酸，氫氧化鈉為 1 價鹼。<br>2. 設硫酸濃度為 <span class="math-text nowrap">Y M</span>。<br>3. 列式：<span class="math-text nowrap">Y M &times; 50 mL &times; 2 = 2 M &times; 100 mL &times; 1</span>。<br>4. 化簡得：<span class="math-text nowrap">100 &times; Y = 200</span>，解得 <span class="math-text nowrap">Y = 2.0 M</span>。<br><strong class="hl-yellow">答：2.0 M</strong></p>
-                        </div>
-                    </div>
-                </div>
-            </div>
         </section>
 
         <!-- ================= 分頁三：常見鹽類圖鑑 ================= -->
@@ -1130,7 +1052,7 @@
             <div class="hook-box">
                 <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
                 <div class="hook-content">
-                    <div class="hook-title" data-zh="曉臻老師的疑問" data-en="Ms. Xiaozhen wonders">曉臻老師的疑問</div>
+                    <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
                     <div class="hook-text"><span data-zh="做麵包的小蘇打、蓋房子的大理石、打石膏的石膏、田裡撒的肥料——化學上通通叫做「鹽」。" data-en="Baking soda for bread, marble for buildings, plaster for casts, fertilizer for fields — chemists call them all “salts”. ">做麵包的小蘇打、蓋房子的大理石、打石膏的石膏、田裡撒的肥料——化學上通通叫做「鹽」。</span><b data-zh="鹽的水溶液一定是中性的嗎？" data-en="Is a salt solution always neutral?">鹽的水溶液一定是中性的嗎？</b><span data-zh="看完圖鑑，到下面的試管架把六種鹽一起測一測。" data-en=" Read the gallery, then test all six salts together on the rack below.">看完圖鑑，到下面的試管架把六種鹽一起測一測。</span></div>
                 </div>
             </div>
@@ -1141,17 +1063,17 @@
                     <div class="salt-card">
                         <h3 style="color: var(--chalk-blue); margin: 0; text-align: center;" data-zh="氯化鈉 <span class='math-text nowrap'>NaCl</span>" data-en="Sodium Chloride <span class='math-text nowrap'>NaCl</span>">氯化鈉 <span class="math-text nowrap">NaCl</span></h3>
                         <div style="color: var(--chalk-orange); font-weight: bold; text-align: center; border-bottom: 1px dashed rgba(255,255,255,0.3); padding-bottom: 10px;" data-zh="俗稱：食鹽 (Table Salt)" data-en="Common Name: Table Salt">俗稱：食鹽 (Table Salt)</div>
-                        <ul style="font-size: 18px;">
+                        <ul>
                             <li data-zh="白色固體，易溶於水，水溶液呈中性。" data-en="White solid, easily soluble, neutral solution.">白色固體，易溶於水，水溶液呈中性。</li>
                             <li data-zh="作為調味品、保存食物。" data-en="Used for seasoning and preserving food.">作為調味品、保存食物。</li>
-                            <li data-zh="工業上電解食鹽水可製造氯氣與氫氧化鈉。" data-en="Electrolysis of brine produces Chlorine and NaOH.">工業上電解食鹽水可製造氯氣與氫氧化鈉。</li>
+                            <li data-zh="工業上電解濃食鹽水，可製造氯氣與氫氧化鈉。" data-en="Electrolysis of concentrated brine produces chlorine and NaOH.">工業上電解濃食鹽水，可製造氯氣與氫氧化鈉。</li>
                         </ul>
                     </div>
 
                     <div class="salt-card" style="border-color: var(--chalk-orange);">
                         <h3 style="color: var(--chalk-orange); margin: 0; text-align: center;" data-zh="碳酸鈉 <span class='math-text nowrap'>Na<sub>2</sub>CO<sub>3</sub></span>" data-en="Sodium Carbonate <span class='math-text nowrap'>Na<sub>2</sub>CO<sub>3</sub></span>">碳酸鈉 <span class="math-text nowrap">Na<sub>2</sub>CO<sub>3</sub></span></h3>
                         <div style="color: var(--chalk-green); font-weight: bold; text-align: center; border-bottom: 1px dashed rgba(255,255,255,0.3); padding-bottom: 10px;" data-zh="俗稱：蘇打、洗滌鹼 (Washing Soda)" data-en="Common Name: Washing Soda">俗稱：蘇打、洗滌鹼 (Washing Soda)</div>
-                        <ul style="font-size: 18px;">
+                        <ul>
                             <li data-zh="白色固體，易溶於水，水溶液呈<strong class='hl-blue'>鹼性</strong>。" data-en="White solid, easily soluble, <strong class='hl-blue'>basic</strong> solution.">白色固體，易溶於水，水溶液呈<strong class="hl-blue">鹼性</strong>。</li>
                             <li data-zh="清潔力強，常用於製造肥皂、玻璃與清潔劑。" data-en="Strong cleaning power, used for soap, glass, and detergents.">清潔力強，常用於製造肥皂、玻璃與清潔劑。</li>
                         </ul>
@@ -1160,8 +1082,8 @@
                     <div class="salt-card" style="border-color: var(--chalk-pink);">
                         <h3 style="color: var(--chalk-pink); margin: 0; text-align: center;" data-zh="碳酸氫鈉 <span class='math-text nowrap'>NaHCO<sub>3</sub></span>" data-en="Sodium Bicarbonate <span class='math-text nowrap'>NaHCO<sub>3</sub></span>">碳酸氫鈉 <span class="math-text nowrap">NaHCO<sub>3</sub></span></h3>
                         <div style="color: var(--chalk-blue); font-weight: bold; text-align: center; border-bottom: 1px dashed rgba(255,255,255,0.3); padding-bottom: 10px;" data-zh="俗稱：小蘇打、焙用鹼 (Baking Soda)" data-en="Common Name: Baking Soda">俗稱：小蘇打、焙用鹼 (Baking Soda)</div>
-                        <ul style="font-size: 18px;">
-                            <li data-zh="白色固體，微溶於水，水溶液呈<strong class='hl-blue'>弱鹼性</strong>。" data-en="White solid, slightly soluble, <strong class='hl-blue'>weakly basic</strong> solution.">白色固體，微溶於水，水溶液呈<strong class="hl-blue">弱鹼性</strong>。</li>
+                        <ul>
+                            <li data-zh="白色固體，可溶於水（溶得比碳酸鈉少），水溶液呈<strong class='hl-blue'>弱鹼性</strong>。" data-en="White solid, soluble in water (less than Na₂CO₃), <strong class='hl-blue'>weakly basic</strong> solution.">白色固體，可溶於水（溶得比碳酸鈉少），水溶液呈<strong class="hl-blue">弱鹼性</strong>。</li>
                             <li data-zh="加熱或遇酸會產生二氧化碳氣體。" data-en="Heating or reacting with acid produces CO₂ gas.">加熱或遇酸會產生二氧化碳氣體。</li>
                             <li data-zh="用於製作發粉（烘焙膨脹）與乾粉滅火器。" data-en="Used in baking powder and dry chemical fire extinguishers.">用於製作發粉（烘焙膨脹）與乾粉滅火器。</li>
                         </ul>
@@ -1169,8 +1091,8 @@
 
                     <div class="salt-card" style="border-color: var(--chalk-muted);">
                         <h3 style="color: var(--chalk-white); margin: 0; text-align: center;" data-zh="碳酸鈣 <span class='math-text nowrap'>CaCO<sub>3</sub></span>" data-en="Calcium Carbonate <span class='math-text nowrap'>CaCO<sub>3</sub></span>">碳酸鈣 <span class="math-text nowrap">CaCO<sub>3</sub></span></h3>
-                        <div style="color: var(--chalk-orange); font-weight: bold; text-align: center; border-bottom: 1px dashed rgba(255,255,255,0.3); padding-bottom: 10px;" data-zh="俗稱：灰石、大理石 (Marble)" data-en="Common Name: Limestone, Marble">俗稱：灰石、大理石 (Marble)</div>
-                        <ul style="font-size: 18px;">
+                        <div style="color: var(--chalk-orange); font-weight: bold; text-align: center; border-bottom: 1px dashed rgba(255,255,255,0.3); padding-bottom: 10px;" data-zh="大理石、石灰石的主要成分" data-en="Main component of marble and limestone">大理石、石灰石的主要成分</div>
+                        <ul>
                             <li data-zh="白色固體，<strong class='hl-pink'>難溶於水</strong>。" data-en="White solid, <strong class='hl-pink'>insoluble</strong> in water.">白色固體，<strong class="hl-pink">難溶於水</strong>。</li>
                             <li data-zh="是蛋殼、貝殼、珊瑚與石灰岩的主要成分。" data-en="Main component of eggshells, shells, coral, and limestone.">是蛋殼、貝殼、珊瑚與石灰岩的主要成分。</li>
                             <li data-zh="遇酸會產生二氧化碳；常用於製造水泥。" data-en="Reacts with acid to form CO₂; used to make cement.">遇酸會產生二氧化碳；常用於製造水泥。</li>
@@ -1180,7 +1102,7 @@
                     <div class="salt-card" style="border-color: var(--chalk-green);">
                         <h3 style="color: var(--chalk-green); margin: 0; text-align: center;" data-zh="硫酸鈣 <span class='math-text nowrap'>CaSO<sub>4</sub></span>" data-en="Calcium Sulfate <span class='math-text nowrap'>CaSO<sub>4</sub></span>">硫酸鈣 <span class="math-text nowrap">CaSO<sub>4</sub></span></h3>
                         <div style="color: var(--chalk-blue); font-weight: bold; text-align: center; border-bottom: 1px dashed rgba(255,255,255,0.3); padding-bottom: 10px;" data-zh="俗稱：石膏 (Gypsum)" data-en="Common Name: Gypsum">俗稱：石膏 (Gypsum)</div>
-                        <ul style="font-size: 18px;">
+                        <ul>
                             <li data-zh="白色固體，<strong class='hl-pink'>難溶於水</strong>。" data-en="White solid, <strong class='hl-pink'>insoluble</strong> in water.">白色固體，<strong class="hl-pink">難溶於水</strong>。</li>
                             <li data-zh="加水凝固後體積會略為膨脹。" data-en="Slightly expands in volume upon setting with water.">加水凝固後體積會略為膨脹。</li>
                             <li data-zh="用於製作石膏像、粉筆與骨折固定的石膏模。" data-en="Used for plaster casts, chalk, and medical casts.">用於製作石膏像、粉筆與骨折固定的石膏模。</li>
@@ -1190,7 +1112,7 @@
                     <div class="salt-card" style="border-color: var(--chalk-yellow);">
                         <h3 style="color: var(--chalk-yellow); margin: 0; text-align: center;" data-zh="硫酸銨 <span class='math-text nowrap'>(NH<sub>4</sub>)<sub>2</sub>SO<sub>4</sub></span>" data-en="Ammonium Sulfate <span class='math-text nowrap'>(NH<sub>4</sub>)<sub>2</sub>SO<sub>4</sub></span>">硫酸銨 <span class="math-text nowrap">(NH<sub>4</sub>)<sub>2</sub>SO<sub>4</sub></span></h3>
                         <div style="color: var(--chalk-pink); font-weight: bold; text-align: center; border-bottom: 1px dashed rgba(255,255,255,0.3); padding-bottom: 10px;" data-zh="用途：化學肥料 (Fertilizer)" data-en="Use: Chemical Fertilizer">用途：化學肥料 (Fertilizer)</div>
-                        <ul style="font-size: 18px;">
+                        <ul>
                             <li data-zh="由硫酸與氨氣反應製得。" data-en="Made by reacting sulfuric acid with ammonia gas.">由硫酸與氨氣反應製得。</li>
                             <li data-zh="水溶液呈<strong class='hl-pink'>酸性</strong>。" data-en="Aqueous solution is <strong class='hl-pink'>acidic</strong>.">水溶液呈<strong class="hl-pink">酸性</strong>。</li>
                             <li data-zh="提供植物生長所需的氮元素（氮肥）。" data-en="Provides nitrogen for plant growth (Nitrogen fertilizer).">提供植物生長所需的氮元素（氮肥）。</li>
@@ -1220,7 +1142,7 @@
             <div class="hook-box">
                 <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
                 <div class="hook-content">
-                    <div class="hook-title" data-zh="曉臻老師的疑問" data-en="Ms. Xiaozhen wonders">曉臻老師的疑問</div>
+                    <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
                     <div class="hook-text"><span data-zh="牙齒是全身最硬的地方，卻會被「吃」出一個洞——" data-en="Tooth enamel is the hardest thing in your body, yet it can get a hole “eaten” into it — ">牙齒是全身最硬的地方，卻會被「吃」出一個洞——</span><b data-zh="小口小口慢慢喝飲料，和一次喝完，哪一個比較傷牙？" data-en="is sipping a drink slowly worse for your teeth than finishing it at once?">小口小口慢慢喝飲料，和一次喝完，哪一個比較傷牙？</b><span data-zh="讀完說明，到下面的口腔 pH 模擬器試試看。" data-en=" Read the notes, then try the mouth pH simulator below.">讀完說明，到下面的口腔 pH 模擬器試試看。</span></div>
                 </div>
             </div>
@@ -1242,7 +1164,7 @@
                     
                     <div style="margin-bottom: 20px;">
                         <h3 style="color: var(--chalk-green); margin-bottom: 5px;" data-zh="💊 胃酸與制酸劑 (Antacids)" data-en="💊 Gastric Acid & Antacids">💊 胃酸與制酸劑 (Antacids)</h3>
-                        <p style="margin-top: 0;" data-zh="人體胃液中含有強酸（鹽酸），幫助消化。當胃酸分泌過多引起不適時，醫生開立的胃藥（制酸劑）成分多為弱鹼性的物質（如碳酸鈣, 碳酸氫鈉），以中和過多的胃酸。" data-en="Gastric juice contains strong acid (HCl) for digestion. For excess acid, doctors prescribe antacids containing weak bases (e.g., CaCO₃, NaHCO₃) to neutralize it.">人體胃液中含有強酸（鹽酸），幫助消化。當胃酸分泌過多引起不適時，醫生開立的胃藥（制酸劑）成分多為弱鹼性的物質（如碳酸鈣, 碳酸氫鈉），以中和過多的胃酸。</p>
+                        <p style="margin-top: 0;" data-zh="人體胃液中含有強酸（鹽酸），幫助消化。當胃酸分泌過多引起不適時，醫生開立的胃藥（制酸劑）成分多為弱鹼性的物質（如碳酸鈣、碳酸氫鈉），以中和過多的胃酸。" data-en="Gastric juice contains strong acid (HCl) for digestion. For excess acid, doctors prescribe antacids containing weak bases (e.g., CaCO₃, NaHCO₃) to neutralize it.">人體胃液中含有強酸（鹽酸），幫助消化。當胃酸分泌過多引起不適時，醫生開立的胃藥（制酸劑）成分多為弱鹼性的物質（如碳酸鈣、碳酸氫鈉），以中和過多的胃酸。</p>
                     </div>
 
                     <div style="margin-bottom: 20px;">
@@ -1274,6 +1196,7 @@
 
     </div>
 
+    <script src="assets/chem_dropper_1207_v1.js?v=20261207-a"></script>
     <script>
         // ==============================================
         // 🌟 雙語切換引擎 (預設繁中絕對防禦)
@@ -1320,23 +1243,6 @@
             } else {
                 cancelAnimationFrame(titrationAnimId);
             }
-        }
-
-        function switchSubTab(subTabId, btnElement) {
-            let container = btnElement.closest('.tab-content');
-            container.querySelectorAll('.sub-tab-content').forEach(tab => tab.classList.remove('active'));
-            container.querySelectorAll('.sub-tab-btn').forEach(btn => btn.classList.remove('active'));
-            document.getElementById(subTabId).classList.add('active');
-            if (btnElement) btnElement.classList.add('active');
-        }
-
-        function switchPractice(btn, step) {
-            const box = btn.closest('.practice-box');
-            if (!box) return;
-            box.querySelectorAll('.practice-btn').forEach(b => b.classList.remove('active'));
-            box.querySelectorAll('.practice-step').forEach(s => s.classList.remove('active'));
-            btn.classList.add('active');
-            box.querySelector(`[data-content="${step}"]`).classList.add('active');
         }
 
         function toggleReveal(id) {
@@ -2158,18 +2064,22 @@
     }
   }
   function nuAdd() {
-    if (NUS.add >= NU.MAX || NUS.evap) return;
+    if (NUS.add >= NU.MAX || NUS.evap || NUS.drip) return;
+    /* 滴管先擠出一滴：液滴落到液面時，才放進 Na⁺ 與 OH⁻（nuSplash） */
+    NUS.drip = { t0: kNow(), hit: false }; NU_UI_KEY = ''; nuUI();
+  }
+  function nuSplash() {
     NUS.add++;
-    const x = (NU.L + NU.R) / 2 + (Math.random() - 0.5) * 60;
-    const na = nuMk('Na', x - 18, NU.TOP + 20), oh = nuMk('OH', x + 18, NU.TOP + 20);
-    na.vy = oh.vy = 90; na.vx = (Math.random() - 0.5) * 200; oh.vx = (Math.random() - 0.5) * 200;
+    const x = (NU.L + NU.R) / 2, y = NUS.lvY + 24;
+    const na = nuMk('Na', x - 16, y), oh = nuMk('OH', x + 16, y);
+    na.vy = oh.vy = 70; na.vx = -40 - Math.random() * 80; oh.vx = 40 + Math.random() * 80;
     const free = NUS.ps.filter(p => p.k === 'H' && !p.claimed);
     if (free.length) { const h = free[Math.floor(Math.random() * free.length)]; h.claimed = true; oh.tgt = h.id; oh.t0 = kNow() + 0.5; }
     NUS.ps.push(na, oh);
     NU_UI_KEY = ''; nuUI();
   }
-  function nuEvap() { if (NUS.evap || NUS.add === 0) return; NUS.evap = true; NUS.et0 = kNow(); NU_UI_KEY = ''; nuUI(); }
-  function nuReset() { NUS.add = 0; NUS.evap = false; NUS.heat = []; nuInit(); NU_UI_KEY = ''; nuUI(); }
+  function nuEvap() { if (NUS.evap || NUS.add === 0 || NUS.drip) return; NUS.evap = true; NUS.et0 = kNow(); NU_UI_KEY = ''; nuUI(); }
+  function nuReset() { NUS.add = 0; NUS.evap = false; NUS.drip = null; NUS.heat = []; nuInit(); NU_UI_KEY = ''; nuUI(); }
   const nuCount = k => NUS.add === 0 && k === 'W' ? 0 : ({ H: Math.max(0, NU.ACID - NUS.add), Cl: NU.ACID, Na: NUS.add, OH: Math.max(0, NUS.add - NU.ACID), W: Math.min(NUS.add, NU.ACID) })[k];
   function nuColor() {
     const h = nuCount('H'), oh = nuCount('OH');
@@ -2185,7 +2095,7 @@
     c.clearRect(0, 0, NU.W, NU.H);
     c.drawImage(kBackground(NU.W, NU.H, NU.B), 0, 0);
     const ev = NUS.evap ? kClamp((t - NUS.et0) / 2.4, 0, 1) : 0;
-    const lvY = kLerp(NU.TOP + 50, NU.B - 8, kEase(ev));
+    const lvY = kLerp(NU.TOP + 50, NU.B - 8, kEase(ev)); NUS.lvY = lvY;
     /* 溶液（廣用指示劑的顏色） */
     if (!NUS.evap || ev < 1) {
       c.save(); c.globalAlpha = 0.42 * (1 - ev); c.fillStyle = nuColor(); c.fillRect(NU.L + 3, lvY, NU.R - NU.L - 6, NU.B - lvY - 3); c.restore();
@@ -2255,11 +2165,18 @@
     for (const h of NUS.heat) { const e = (t - h.t0) / 1.6; kBlob(c, '#ff8040', h.x, h.y - e * 50, 30 + e * 20, 0.55 * (1 - e)); if (e < 0.7) e_label(c, tr('＋熱', '+heat'), h.x, h.y - 24 - e * 50, '#ffb070', 16, 'center', true, 80); }
     /* 燒杯 */
     c.strokeStyle = 'rgba(220,240,255,0.85)'; c.lineWidth = 3; c.beginPath(); c.moveTo(NU.L - 10, NU.TOP); c.lineTo(NU.L, NU.TOP + 10); c.lineTo(NU.L, NU.B); c.lineTo(NU.R, NU.B); c.lineTo(NU.R, NU.TOP); c.stroke();
-    /* 滴管 */
+    /* 滴管（AGENTS 3.2：垂直懸在燒杯口正上方、不碰杯壁；捏橡皮頭 → 尖口長出一滴 → 垂直落到液面 → 漣漪） */
     if (!NUS.evap) {
-      const x = (NU.L + NU.R) / 2;
-      c.fillStyle = 'rgba(220,240,255,0.8)'; c.fillRect(x - 5, 58, 10, 70); c.fillStyle = '#b8322a'; e_rr(c, x - 12, 26, 24, 36, 9); c.fill();
-      kRich(c, 'NaOH', x + 22, 70, 18, '#ffb070', 'left');
+      const x = (NU.L + NU.R) / 2, tipY = NU.TOP - 14, dcol = 'rgba(205,232,255,0.92)';
+      let q = -1;
+      if (NUS.drip) {
+        q = (t - NUS.drip.t0) / 1.1;
+        if (!NUS.drip.hit && q >= ChemDropper.SPLASH) { NUS.drip.hit = true; nuSplash(); }
+        if (q >= 1) { NUS.drip = null; q = -1; NU_UI_KEY = ''; nuUI(); }
+      }
+      if (q >= 0) ChemDropper.drip(c, { x, tipY, surfY: lvY, q, col: dcol, r: 5 });
+      ChemDropper.draw(c, { x, y: tipY, len: 42, hw: 5.5, scale: 1.3, fill: 0.82 - 0.06 * NUS.add, squeeze: q >= 0 ? ChemDropper.squeezeAt(q) : 0, col: 'rgba(205,232,255,0.55)' });
+      kRich(c, tr('NaOH 溶液', 'NaOH(aq)'), x + 22, tipY - 60, 20, '#ffb070', 'left');
     }
     if (!NUS.evap) kRich(c, tr('稀鹽酸 HCl', 'dilute HCl'), NU.L, NU.B + 34, 17, '#cfdad5', 'left');
     /* 溫度計 */
@@ -2294,10 +2211,10 @@
   let NU_UI_KEY = '';
   function nuUI() {
     const b = document.getElementById('nu-add'); if (!b) return;
-    const key = [NUS.add, NUS.evap, currentLang].join('|'); if (key === NU_UI_KEY) return; NU_UI_KEY = key;
-    b.disabled = NUS.add >= NU.MAX || NUS.evap;
+    const key = [NUS.add, NUS.evap, !!NUS.drip, currentLang].join('|'); if (key === NU_UI_KEY) return; NU_UI_KEY = key;
+    b.disabled = NUS.add >= NU.MAX || NUS.evap || !!NUS.drip;
     b.textContent = tr(`💧 滴入一份氫氧化鈉（第 ${Math.min(NUS.add + 1, NU.MAX)} 份）`, `💧 Add one portion of NaOH (#${Math.min(NUS.add + 1, NU.MAX)})`);
-    document.getElementById('nu-evap').disabled = NUS.evap || NUS.add === 0;
+    document.getElementById('nu-evap').disabled = NUS.evap || NUS.add === 0 || !!NUS.drip;
     const h = nuCount('H'), oh = nuCount('OH');
     document.getElementById('nu-status').innerHTML = NUS.evap
       ? (oh > 0 ? tr('水分蒸發後，Na<sup>+</sup> 和 Cl<sup>-</sup> 結合成<b>氯化鈉晶體</b>；鹼加太多，所以裡面還混著<b>氫氧化鈉</b>。', 'After the water evaporates, Na<sup>+</sup> and Cl<sup>-</sup> form <b>sodium chloride crystals</b> — with some leftover <b>sodium hydroxide</b> mixed in, because too much base was added.')
@@ -2408,13 +2325,13 @@
     st.innerHTML = G.st === 'done' ? tr('最後一滴讓 pH <b>一下子跳過 7</b>，酚酞變成<b>不會褪的淡粉紅</b>——這就是滴定終點。記下用掉多少鹼，就能用 <span class="math-text">M<sub>1</sub>V<sub>1</sub> = M<sub>2</sub>V<sub>2</sub></span> 算出酸的濃度。', 'The last drop makes the pH <b>jump past 7</b> and the phenolphthalein turns a <b>lasting light pink</b> — the endpoint. Note how much base was used, and <span class="math-text">M<sub>1</sub>V<sub>1</sub> = M<sub>2</sub>V<sub>2</sub></span> gives the acid concentration.')
       : ph ? tr('剛滴下去的那一小團是<b>鹼性</b>，所以局部變粉紅；搖一搖，它就被瓶裡大量的酸中和掉，粉紅色又消失了。看右邊：整瓶的 pH 其實還很低。', 'The freshly added drop is a small <b>basic</b> patch, so it turns pink locally; swirl, and the plentiful acid neutralizes it and the pink disappears. See the curve: the flask as a whole is still very acidic.')
       : G.n > 0 ? tr('前面幾十滴，pH 只慢慢上升——瓶裡的酸還很多，加進去的 OH<sup>-</sup> 馬上被 H<sup>+</sup> 中和掉。', 'For the first thirty-odd drops the pH barely rises — there is still plenty of acid, and each OH<sup>-</sup> added is neutralized by H<sup>+</sup> right away.')
-      : tr('錐形瓶裡是鹽酸加幾滴酚酞（無色）。按上面的「開始」，右邊會畫出即時 pH 曲線。', 'The flask holds HCl with a few drops of phenolphthalein (colorless). Press Start above and the live pH curve appears on the right.');
+      : tr('錐形瓶裡是鹽酸加幾滴酚酞（無色）。按下面的「開始」，右邊會畫出即時 pH 曲線。', 'The flask holds HCl with a few drops of phenolphthalein (colorless). Press Start below and the live pH curve appears on the right.');
   }
   function tiRefresh() { TI_UI_KEY = ''; tiUI(); }
 
   /* ==================================================================
      分頁三：鹽類試管架（960 × 500）——圖鑑上的六種鹽一字排開，同一個測試一次做完來比較
-       💧 加水搖一搖：溶不溶？（依原檔：NaCl、Na₂CO₃ 易溶；NaHCO₃ 微溶；CaCO₃、CaSO₄ 難溶；硫酸銨易溶）
+       💧 加水搖一搖：溶不溶？（依原檔：NaCl、Na₂CO₃ 易溶；NaHCO₃ 可溶（溶得比 Na₂CO₃ 少）；CaCO₃、CaSO₄ 難溶；硫酸銨易溶）
        🎨 滴廣用指示劑：水溶液的酸鹼性（依原檔：NaCl 中性、Na₂CO₃ 鹼性、NaHCO₃ 弱鹼性、硫酸銨酸性）
        🫧 加稀鹽酸：碳酸鹽、碳酸氫鹽會冒出二氧化碳
      ================================================================== */
@@ -2422,7 +2339,7 @@
   const SL_S = [
     { f: 'NaCl', n: ['氯化鈉', 'NaCl'], sol: 1, ph: '#5fbf4d', phw: ['中性', 'neutral'], co2: 0 },
     { f: 'Na_2CO_3', n: ['碳酸鈉', 'Na₂CO₃'], sol: 1, ph: '#3a55c0', phw: ['鹼性', 'basic'], co2: 1 },
-    { f: 'NaHCO_3', n: ['碳酸氫鈉', 'NaHCO₃'], sol: 0.6, ph: '#2fa07a', phw: ['弱鹼性', 'weakly basic'], co2: 1 },
+    { f: 'NaHCO_3', n: ['碳酸氫鈉', 'NaHCO₃'], sol: 1, ph: '#2fa07a', phw: ['弱鹼性', 'weakly basic'], co2: 1 },
     { f: 'CaCO_3', n: ['碳酸鈣', 'CaCO₃'], sol: 0, ph: null, phw: ['看不出來', 'hard to tell'], co2: 1 },
     { f: 'CaSO_4', n: ['硫酸鈣', 'CaSO₄'], sol: 0, ph: null, phw: ['看不出來', 'hard to tell'], co2: 0 },
     { f: '(NH_4)_2SO_4', n: ['硫酸銨', '(NH₄)₂SO₄'], sol: 1, ph: '#e3dd45', phw: ['酸性', 'acidic'], co2: 0 }
@@ -2476,7 +2393,7 @@
       c.fillStyle = 'rgba(220,240,255,0.5)'; c.fillRect(L - 4, top - 2, w + 8, 5);
       c.restore();
       /* 名稱與化學式 */
-      kPlateRich(c, s.f, x, 92, 19, '#ffe066', 'center');
+      if (!T || e > 1.45) kPlateRich(c, s.f, x, 92, 19, '#ffe066', 'center');
       e_txt(c, tr(...s.n), x, SL.B + 30, '#cfdad5', 17, 'center', 140);
       /* 結果 */
       if (T && mix >= 1) {
@@ -2487,7 +2404,16 @@
       }
     });
     /* 倒液體的滴管／試劑瓶 */
-    if (T && pour > 0 && pour < 1) SL_S.forEach((s, i) => { const x = slX(i); c.strokeStyle = T === 'ind' ? 'rgba(143,214,168,0.8)' : 'rgba(200,230,255,0.7)'; c.lineWidth = 4; c.beginPath(); c.moveTo(x + 8, 70); c.lineTo(x + 6, 140); c.stroke(); });
+    /* AGENTS 3.2：滴管垂直懸在試管口正上方（不碰管壁），液滴垂直落到液面 */
+    const dpA = T ? kClamp(e / 0.3, 0, 1) * (1 - kClamp((e - 1.15) / 0.3, 0, 1)) : 0;
+    if (dpA > 0) SL_S.forEach((s, i) => {
+      const x = slX(i), tipY = 110, bot = SL.B - 30, liqTop = kLerp(bot, bot - 150, pour);
+      const dripping = pour > 0 && pour < 1;
+      const dcol = T === 'ind' ? 'rgba(143,214,168,0.75)' : 'rgba(170,215,250,0.6)';
+      const dq = k => (t * 1.5 + i * 0.37 + k * 0.5) % 1;
+      if (dripping) { c.save(); c.globalAlpha = dpA; for (let k = 0; k < 2; k++) ChemDropper.drip(c, { x, tipY, surfY: liqTop, q: dq(k), col: dcol, r: 3.6 }); c.restore(); }
+      ChemDropper.draw(c, { x, y: tipY, len: 34, hw: 5, fill: 0.85 - 0.7 * pour, squeeze: dripping ? 0.35 + 0.5 * pour : 0, col: dcol, alpha: dpA });
+    });
     const cap = { water: tr('💧 加水搖一搖：誰溶得掉？', '💧 Add water and shake: which dissolve?'), ind: tr('🎨 滴廣用指示劑：水溶液是酸性、中性還是鹼性？', '🎨 Universal indicator: acidic, neutral or basic?'), acid: tr('🫧 加稀鹽酸：誰會冒出二氧化碳？', '🫧 Add dilute HCl: which give off CO₂?') }[T] || tr('六種鹽類，選一個測試', 'Six salts — pick a test');
     e_label(c, cap, SL.W / 2, 40, '#f6f3ea', 21, 'center', true, 900);
   }
@@ -2497,7 +2423,7 @@
     const key = [SLS.test, Object.keys(SLS.done).length, currentLang].join('|'); if (key === SL_UI_KEY) return; SL_UI_KEY = key;
     ['water', 'ind', 'acid'].forEach(k => { const b = document.getElementById('sl-t-' + k); b.classList.toggle('active', SLS.test === k); b.classList.toggle('tested', !!SLS.done[k]); });
     st.innerHTML = {
-      water: tr('氯化鈉、碳酸鈉、硫酸銨<b>易溶</b>；碳酸氫鈉<b>微溶</b>；碳酸鈣、硫酸鈣<b>難溶於水</b>，沉在管底。', 'NaCl, Na₂CO₃ and ammonium sulfate <b>dissolve easily</b>; NaHCO₃ is <b>slightly soluble</b>; CaCO₃ and CaSO₄ are <b>insoluble</b> and settle at the bottom.'),
+      water: tr('氯化鈉、碳酸鈉、碳酸氫鈉、硫酸銨都<b>溶得掉</b>（碳酸氫鈉溶得比碳酸鈉少）；碳酸鈣、硫酸鈣<b>難溶於水</b>，沉在管底。', 'NaCl, Na₂CO₃, NaHCO₃ and ammonium sulfate all <b>dissolve</b> (NaHCO₃ less than Na₂CO₃); CaCO₃ and CaSO₄ are <b>insoluble</b> and settle at the bottom.'),
       ind: tr('鹽的水溶液<b>不一定是中性</b>：食鹽水中性（綠）、碳酸鈉鹼性（藍）、小蘇打弱鹼性（藍綠）、硫酸銨酸性（黃）。難溶的碳酸鈣、硫酸鈣溶不進水，顏色看不出變化。', 'Salt solutions are <b>not always neutral</b>: salt water is neutral (green), Na₂CO₃ basic (blue), baking soda weakly basic (blue-green), ammonium sulfate acidic (yellow). Insoluble CaCO₃ and CaSO₄ barely enter the water, so no clear change.'),
       acid: tr('<b>碳酸鈉、碳酸氫鈉、碳酸鈣</b>遇到酸都會冒出<b>二氧化碳</b>，連難溶的碳酸鈣也被「吃掉」了——這就是大理石怕酸雨、小蘇打能當發粉的原因。', '<b>Na₂CO₃, NaHCO₃ and CaCO₃</b> all fizz out <b>carbon dioxide</b> in acid — even insoluble CaCO₃ gets “eaten” — which is why marble fears acid rain and baking soda works as a raising agent.')
     }[SLS.test] || tr('選一個測試，六支試管會同時做，方便比較。', 'Pick a test — all six tubes run it at once so you can compare.');
@@ -2637,5 +2563,13 @@
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { for (const k in K_BG) delete K_BG[k]; v5Redraw(); });
   });
     </script>
+<script src="electrolyte_4_tour_1207_v1.js?v=20261207-a"></script>
+<script src="assets/electrolyte_modes_1207_v1.js?v=20261207-c"></script>
+<script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
+<script defer src="assets/quiz/quiz_electrolyte_4_1028_v1.js?v=20261028-q1"></script>
+<script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
+<script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
+<script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
+<script defer src="assets/visit_counter_1206_v1.js?v=20261207-b"></script>
 </body>
 </html>

@@ -11,93 +11,125 @@
 :root{
   --bg:#11261f;--panel:#173b31;--canvas:#0c1e19;--white:#ffffff;--yellow:#fff36a;--cyan:#55e9ff;
   --orange:#ffb347;--green:#9af06f;--pink:#ff78b7;--purple:#dd8cff;--red:#ff6f76;--muted:#b8c9c1;
-  --pole-n:#ff6f76;--pole-s:#72b9ff;
+  --blue:#72b9ff;--pole-n:#ff6f76;--pole-s:#72b9ff;
+  --border-color:#3b6e52;--bg-panel:#173b31;--bg-base:#11261f;--chalk-yellow:#fde047;--chalk-teal:#55e9ff;--chalk-muted:#b8c9c1;--chalk-white:#f2ecd9;
 }
-*{box-sizing:border-box}
-html{background:var(--bg)}
-body{
-  margin:0;color:var(--white);font-family:'Noto Sans TC',system-ui,sans-serif;
-  font-size:20px;line-height:1.65;
-  min-height:100vh;position:relative;background:var(--bg);
-  padding-top: 70px; /* 加入 V4 留給懸浮按鈕的空間 */
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+body {
+  margin: 0; color: var(--white); font-family: 'Noto Sans TC', system-ui, sans-serif;
+  font-size: 22px; line-height: 1.65;
+  background: radial-gradient(circle at 1px 1px, rgba(255,255,255,.045) 1px, transparent 1.3px) 0 0/6px 6px, var(--bg);
+  padding-top: 70px;
+  overflow-x: hidden;
 }
-/*
-  iPhone Safari 會把很長的 body 背景分塊合成，點狀漸層在分塊邊界
-  偶爾會露出 1px 垂直接縫。網格改放在「只有一個視窗大小」的固定圖層，
-  保留相同外觀，同時避免長頁面背景被切片。
-*/
-body::before{
-  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
-  background:radial-gradient(circle at 1px 1px,rgba(255,255,255,.045) 1px,transparent 1.3px) 0 0/6px 6px;
-  contain:paint
-}
-button,input{font:inherit}button{touch-action:manipulation}
-.app{max-width:1080px;margin:auto;padding:22px 18px 70px;position:relative;z-index:1}
-.hero{text-align:center;padding:54px 10px 12px}
 
-/* 🌟 V4 規範：右上角橫向懸浮雙語切換器 (取代舊的 language-switcher) */
+/* 🌟 規範：右上角橫向懸浮雙語切換器 */
 .floating-lang-container {
-  position: fixed; top: 16px; right: 20px; z-index: 9999; display: flex; flex-direction: row; align-items: center; gap: 8px; padding: 6px 10px; border: 2px solid var(--cyan); border-radius: 12px; background: rgba(17, 38, 31, 0.95); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.8), 0 0 16px rgba(0, 255, 255, 0.2); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  position: fixed; top: 16px; right: 20px; z-index: 9999; display: flex; flex-direction: row; align-items: center; gap: 8px; padding: 6px 10px; border: 2px solid var(--cyan); border-radius: 12px; background: rgba(17, 38, 31, 0.95); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.8), 0 0 16px rgba(85, 233, 255, 0.2); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
 }
-.lang-label { color: var(--cyan); font-family: 'JetBrains Mono', monospace; font-size: 18px; font-weight: 900; user-select: none; margin-left: 4px; }
+.lang-label { color: var(--cyan); font-family: 'JetBrains Mono', monospace; font-size: 18px; font-weight: 700; user-select: none; margin-left: 4px; }
 .lang-options { display: flex; flex-direction: row; gap: 4px; }
-.lang-btn { border: 2px solid rgba(255, 255, 255, 0.35); border-radius: 6px; background: transparent; color: #fff; font-family: 'JetBrains Mono', monospace; font-size: 18px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: all 0.2s ease; padding: 6px 12px; }
-.lang-btn.active { background: var(--cyan) !important; color: var(--bg) !important; border-color: var(--cyan) !important; box-shadow: 0 0 10px rgba(0, 255, 255, 0.5); font-weight: 900; }
+.lang-pill { padding: 6px 12px; border: 2px solid rgba(255, 255, 255, 0.35); border-radius: 6px; background: transparent; color: #fff; font-family: 'JetBrains Mono', monospace; font-size: 18px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: all 0.2s ease; touch-action: manipulation; }
+.lang-pill.active { background: var(--cyan) !important; color: #0b2b2e !important; border-color: var(--cyan) !important; box-shadow: 0 0 10px rgba(85, 233, 255, 0.5); }
 
-/* 🌟 V4 規範：曉臻老師專屬 Hook 區塊 */
-.hook-box { 
-  display: flex; align-items: center; gap: 18px;
-  background: linear-gradient(135deg, rgba(85, 233, 255, 0.12), rgba(85, 233, 255, 0.02)); 
-  border-left: 6px solid var(--cyan); border-radius: 12px; padding: 16px 20px; margin-bottom: 24px; 
-  box-shadow: 0 4px 20px rgba(85, 233, 255, 0.08);
-  border-right: 1px solid rgba(85, 233, 255, 0.1); border-bottom: 1px solid rgba(85, 233, 255, 0.1); border-top: 1px solid rgba(85, 233, 255, 0.1);
-}
-.xiaozhen-logo { width: 64px; height: 64px; border-radius: 50%; background-color: var(--panel); border: 3px solid var(--cyan); display: flex; align-items: center; justify-content: center; font-size: 38px; flex-shrink: 0; box-shadow: 0 0 15px rgba(85, 233, 255, 0.4); overflow: hidden; }
-.hook-content { flex: 1; line-height: 1.6; }
-.hook-title { color: var(--cyan); font-size: 22px; font-weight: 900; margin-bottom: 4px; font-family: 'JetBrains Mono', 'Noto Sans TC', sans-serif; }
-.hook-text { color: var(--white); font-size: 20px; font-weight: bold; }
+button, input { font: inherit; } 
+button { touch-action: manipulation; }
+.app { max-width: 1080px; margin: auto; padding: 0 20px 70px; width: 100%; }
 
-h1{font-size:46px;line-height:1.15;margin:0;color:var(--yellow);font-weight:900}
-.subtitle{color:var(--muted);font-weight:700;margin:12px 0 0}
-.tab-container{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin:18px 0 22px}
-.tab-button,.action-btn,.practice-btn,.sub-tab-btn{
-  border:2px solid var(--muted);background:#102d26;color:var(--white);border-radius:14px;padding:11px 16px;
-  font-weight:900;cursor:pointer;transition:.18s transform,.18s background,.18s border-color
+.hero { text-align: center; padding: 18px 10px 12px; margin-bottom: 12px; }
+h1 { font-size: 48px; line-height: 1.2; margin: 0 0 8px; color: var(--yellow); font-weight: 900; }
+.subtitle { color: var(--muted); font-weight: 700; margin: 0; font-size: 24px; }
+
+/* V5 Hook 小單元分頁：主標題寫鉤子、副標題寫學科；選中＝實心黃底＋深色字 */
+.tab-container { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin: 18px 0 24px; }
+.tab-button {
+  min-height: 136px; padding: 20px 12px; gap: 6px; line-height: 1.4; cursor: pointer; transition: all .2s;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  background: rgba(255,255,255,.05); color: var(--chalk-muted); border: 2px dashed #3b6e52; border-radius: 10px;
 }
-.tab-button:hover,.action-btn:hover,.practice-btn:hover,.sub-tab-btn:hover{transform:translateY(-2px);background:rgba(255,255,255,.08)}
-.tab-button.active,.active-btn{background:var(--cyan)!important;color:#0b2b2e!important;border-color:var(--cyan)!important}
-.tab-content{display:none;animation:fade .2s ease}.tab-content.active{display:block}@keyframes fade{from{opacity:.35}to{opacity:1}}
-.grid-2col{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
-.panel{background:rgba(22,58,47,.95);border:2px solid var(--cyan);border-radius:22px;padding:18px;min-width:0}
-.panel h2{margin:0 0 12px;color:var(--yellow);font-size:29px;line-height:1.25}
-.panel p{margin:8px 0}.panel ul{margin:8px 0;padding-left:1.35em}.panel li{margin:7px 0}
-.key-box,.result-box{border:2px solid var(--cyan);border-radius:14px;padding:13px 15px;margin-top:14px;background:rgba(85,233,255,.05);font-weight:700}
-.canvas-wrap{background:var(--canvas);border:3px solid var(--cyan);border-radius:20px;overflow:hidden;position:relative}
-.rect-canvas{display:block;width:100%;height:auto;aspect-ratio:10/6;cursor:grab}
-.rect-canvas:active{cursor:grabbing}
-.hand-guide{margin:16px 0 0;background:var(--canvas);border:2px solid rgba(255,179,71,.78);border-radius:18px;overflow:hidden}
-.hand-guide img{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:contain;background:var(--canvas)}
-.hand-guide figcaption{padding:10px 14px;text-align:center;color:var(--white);font-weight:900;border-top:2px solid rgba(255,179,71,.42)}
-.controls{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:14px 0;align-items:center}
-.slider-group{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;min-width:140px}
-.slider-group label{font-weight:900;color:var(--cyan);font-size:18px}
-input[type=range]{width:100%;accent-color:var(--yellow)}
-.practice-box{margin-top:18px;border:2px solid #58736a;border-radius:18px;padding:14px;background:rgba(11,43,46,.18)}
-.practice-tabs{display:flex;gap:8px;flex-wrap:wrap}.practice-btn{padding:8px 14px}.practice-btn.active{background:var(--yellow);color:#21362f;border-color:var(--yellow)}
-.practice-step{display:none;padding:12px 4px 2px}.practice-step.active{display:block}.practice-step h3{color:var(--yellow);margin:0 0 7px;font-size:24px}.practice-step p{margin:0}
-.accent-cyan{color:var(--cyan)}.accent-orange{color:var(--orange)}.accent-pink{color:var(--pink)}.accent-green{color:var(--green)}.accent-yellow{color:var(--yellow)}.accent-red{color:var(--red)}
-.nowrap{white-space:nowrap}
-.sub-tab-container{display:flex;gap:6px;margin-bottom:14px;border-bottom:2px solid #4d6b61;padding-bottom:10px;flex-wrap:wrap}
-.sub-tab-btn{padding:8px 14px;border-radius:10px;border:none;background:transparent;color:var(--muted)}
-.sub-tab-btn.active{background:rgba(85,233,255,.15);color:var(--cyan);border:1px solid var(--cyan)}
-.sub-tab-content{display:none;animation:fade .2s ease}.sub-tab-content.active{display:block}
-@media(max-width:768px){
-  .app{padding:12px 8px 50px}.hero{padding-top:20px}h1{font-size:34px}.grid-2col{grid-template-columns:1fr}
-  .floating-lang-container{top:10px;right:8px} /* 調整懸浮按鈕手機版位置 */
-  .lang-label{display:none}
-  .panel{padding:13px}.panel h2{font-size:25px}
-  .tab-container{display:grid;grid-template-columns:1fr 1fr}.tab-button{padding:9px 6px;font-size:16px}
-  .hook-box { flex-direction: column; text-align: center; } /* 調整 Hook 手機版置中 */
+.tab-main { font-size: 22px; font-weight: 700; line-height: 1.38; }
+.tab-sub { font-size: 17px; font-weight: 700; line-height: 1.3; opacity: .82; }
+.tab-button:hover { background: rgba(255,255,255,.1); color: var(--chalk-white); border-color: var(--chalk-white); }
+.tab-button.active { background: var(--chalk-yellow); color: var(--bg-base); border: 3px solid var(--chalk-yellow); box-shadow: 0 0 20px rgba(255,224,102,.5); }
+.tab-button.active .tab-main, .tab-button.active .tab-sub { color: var(--bg-base); }
+.tab-button.active .tab-sub { opacity: .78; }
+@media (max-width: 900px) { .tab-container { grid-template-columns: repeat(3, 1fr); } .tab-button { min-height: 118px; } }
+@media (max-width: 480px) { .tab-container { grid-template-columns: repeat(2, 1fr); } .tab-button { min-height: 96px; padding: 12px 8px; } .tab-main { font-size: 20px; } .tab-sub { font-size: 15px; } }
+
+/* V5 曉臻老師 Hook */
+.hook-box { display: flex; align-items: center; gap: 18px; margin-bottom: 22px; padding: 18px 22px; border: 2px solid rgba(77,210,255,.4); border-left: 6px solid var(--chalk-teal); border-radius: 12px;
+  background: linear-gradient(rgba(77,210,255,.08), rgba(77,210,255,.08)), var(--bg-panel); }
+.xiaozhen-logo { width: 88px; height: 88px; flex: 0 0 88px; overflow: hidden; border: 4px solid #55e9ff; border-radius: 50%; }
+.xiaozhen-logo img { width: 100%; height: 100%; object-fit: cover; }
+.hook-content { min-width: 0; }
+.hook-title { font-size: 26px; font-weight: 700; color: var(--chalk-teal); margin-bottom: 6px; }
+.hook-text { font-size: 22px; line-height: 1.75; color: var(--chalk-white); }
+.hook-text b { color: var(--chalk-yellow); }
+
+/* V5 封面（無文字，只有緩慢推鏡） */
+body.intro-locked { overflow: hidden; }
+.intro-screen { position: fixed; inset: 0; z-index: 12000; cursor: pointer; overflow: hidden; background: url("assets/index_covers/magnetism_1008_v1/electric_motor_3.jpg") center / cover no-repeat; animation: introZoom 11s ease-out both; transform-origin: center; }
+.intro-screen:after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 50% 48%, transparent 28%, rgba(5,18,16,.42) 100%), linear-gradient(to bottom, rgba(5,18,16,.02) 54%, rgba(5,18,16,.82)); }
+.intro-screen.exiting { opacity: 0; transform: scale(1.035); transition: opacity .8s, transform .8s; pointer-events: none; }
+@keyframes introZoom { from { transform: scale(1); } to { transform: scale(1.075); } }
+@media (prefers-reduced-motion: reduce) { .intro-screen { animation: none; } }
+
+/* 10.6 步驟按鈕列（最多 5 顆、一列、小而不佔版面） */
+.step-row { display: flex; gap: 8px; margin: 12px 0 4px; overflow-x: auto; }
+.step-btn { flex: 1 0 auto; min-width: 0; padding: 8px 14px; font-size: 16px; font-weight: 700; line-height: 1.3; border: 2px solid #58736a; border-radius: 8px; background: #102d26; color: var(--muted); cursor: pointer; white-space: nowrap; }
+.step-btn.active { background: var(--chalk-yellow); color: var(--bg-base); border-color: var(--chalk-yellow); }
+.tab-content { display: none; animation: fade .3s ease; }
+.tab-content.active { display: block; }
+@keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+.grid-2col { display: grid; grid-template-columns: 1fr; gap: 20px; align-items: start; } /* V5：說明在上、互動在下，核心互動獨占整列 */
+.panel { background: rgba(23, 59, 49, 0.95); border: 2px solid var(--border-color); border-radius: 12px; padding: 24px; min-width: 0; box-shadow: 0 8px 30px rgba(0,0,0,0.3); }
+.panel h2 { margin: 0 0 16px; color: var(--cyan); font-size: 32px; line-height: 1.3; font-weight: 900; border-left: 6px solid var(--orange); padding-left: 12px; }
+.panel p { margin: 8px 0; font-weight: bold; font-size: 22px; }
+.panel ul { margin: 12px 0; padding-left: 1.5em; line-height: 1.8; }
+.panel li { margin: 8px 0; font-weight: bold; font-size: 22px; }
+
+/* 🌟 V3 Hook Box 設計 (原 key-box) */
+.key-box { background: rgba(85, 233, 255, 0.08); border-left: 6px solid var(--cyan); border-radius: 0 8px 8px 0; padding: 16px 20px; margin-top: 20px; font-weight: 900; font-size: 22px; color: var(--white); line-height: 1.6; }
+.result-box { border: 2px dashed var(--cyan); border-radius: 10px; padding: 16px 20px; margin-top: 16px; background: rgba(85,233,255,.05); font-weight: 900; font-size: 22px; text-align: center; }
+
+/* SVG / Canvas 等比防禦 */
+.canvas-wrap { background: var(--canvas); border: 2px solid var(--cyan); border-radius: 10px; overflow: hidden; position: relative; }
+.rect-canvas { display: block; width: 100%; height: auto; aspect-ratio: 10 / 6; cursor: grab; }
+.rect-canvas:active { cursor: grabbing; }
+#palmCanvas, #forceExamplesCanvas, #motorStructCanvas, #motorAnimCanvas, #motorPowerCanvas { cursor: default; } #palmCanvas:active, #forceExamplesCanvas:active, #motorStructCanvas:active, #motorAnimCanvas:active, #motorPowerCanvas:active { cursor: default; }
+
+/* V3 按鈕彈性設計 */
+.controls { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin: 16px 0; }
+.action-btn { border: none; background: var(--orange); color: #0b1a15; border-radius: 8px; padding: 12px 20px; font-size: 22px; font-weight: 900; cursor: pointer; transition: 0.2s; flex: 1; min-width: 140px; text-align: center; }
+.action-btn.success { background: var(--green); }
+.action-btn.warning { background: var(--red); color: #fff; }
+.action-btn:hover { transform: translateY(-2px); filter: brightness(1.1); }
+
+.sub-tab-container { display: flex; gap: 8px; margin-bottom: 20px; border-bottom: 2px solid #3b6e52; padding-bottom: 12px; flex-wrap: wrap; }
+.sub-tab-btn { padding: 10px 16px; border-radius: 8px; border: 2px solid transparent; background: transparent; color: var(--muted); font-size: 22px; font-weight: bold; cursor: pointer; transition: 0.2s; }
+.sub-tab-btn:hover { background: rgba(255,255,255,.05); color: var(--white); }
+.sub-tab-btn.active { background: rgba(85,233,255,.15); color: var(--cyan); border-color: var(--cyan); }
+.sub-tab-content { display: none; animation: fade .2s ease; }
+.sub-tab-content.active { display: block; }
+
+.practice-box { margin-top: 20px; border: 2px solid #58736a; border-radius: 12px; padding: 20px; background: rgba(11,43,46,.18); }
+.practice-tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+.practice-btn { background: #102d26; color: var(--muted); border: 2px solid #58736a; padding: 10px 20px; font-size: 22px; font-weight: bold; border-radius: 8px; cursor: pointer; transition: 0.2s; }
+.practice-btn.active { background: var(--yellow); color: #21362f; border-color: var(--yellow); }
+.practice-step { display: none; padding: 4px; }
+.practice-step.active { display: block; }
+.practice-step h3 { color: var(--yellow); margin: 0 0 10px; font-size: 24px; font-weight: 900; }
+.practice-step p { margin: 0; font-weight: bold; }
+
+.accent-cyan { color: var(--cyan); } .accent-orange { color: var(--orange); } .accent-pink { color: var(--pink); } .accent-green { color: var(--green); } .accent-red { color: var(--red); } .accent-blue { color: var(--blue); } .accent-yellow { color: var(--yellow); } .accent-purple { color: var(--purple); }
+.nowrap { white-space: nowrap; }
+
+@media(max-width:960px){
+  .grid-2col { grid-template-columns: 1fr; }
+  .floating-lang-container { top: 8px; right: 8px; padding: 6px 8px; }
+  .lang-label { display: none; }
 }
 
     /* 🏠 首頁懸浮按鈕（V5：全站導覽，2026-09-25 新增） */
@@ -121,37 +153,90 @@ input[type=range]{width:100%;accent-color:var(--yellow)}
       .home-fab { top: 8px; left: 8px; width: 42px; height: 42px; }
       .home-fab svg { width: 20px; height: 20px; }
     }
-  </style>
-<link rel="stylesheet" href="assets/home_nav_1011_v1.css">
-</head>
-<body>
-<a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
 
-<div class="app">
+  /* 老師講解／學生操作 雙模式（外層加法；學生操作＝原本的循環播放） */
+  .mode-bar { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0 0 20px; }
+  .mode-bar .mode-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .mode-pill { min-height: 52px; padding: 8px 26px; border-radius: 999px; cursor: pointer; font-size: 21px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: var(--chalk-muted); border: 2px dashed #3b6e52; touch-action: manipulation; transition: all .2s; }
+  .mode-pill:hover:not(.active) { background: rgba(255,255,255,.08); color: var(--chalk-white); }
+  .mode-pill.active { background: var(--chalk-yellow); color: var(--bg-base); border: 2px solid var(--chalk-yellow); box-shadow: 0 0 14px rgba(255,224,102,.35); }
+  .mode-hint { font-size: 17px; color: var(--muted); text-align: center; line-height: 1.5; max-width: 900px; }
+  .teach-bar { display: none; width: 100%; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  body.mode-teacher .teach-bar { display: flex; margin: 8px 0 4px; }
+  .teach-btn { min-height: 44px; padding: 6px 18px; border-radius: 8px; cursor: pointer; font-size: 18px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: var(--green); border: 2px solid var(--green); touch-action: manipulation; transition: all .2s; }
+  .teach-btn:hover:not(:disabled) { background: var(--green); color: var(--bg-base); }
+  .teach-btn.hot { background: var(--chalk-yellow); color: var(--bg-base); border-color: var(--chalk-yellow); }
+  .teach-track { flex: 1 1 180px; min-width: 120px; height: 10px; border-radius: 6px; background: rgba(255,255,255,.14); overflow: hidden; }
+  .teach-fill { height: 100%; width: 0; background: var(--chalk-yellow); border-radius: 6px; }
+  .teach-note { flex: 1 1 100%; text-align: center; font-size: 18px; line-height: 1.5; color: var(--chalk-yellow); min-height: 1.5em; }
+
+/* electric_motor_3 專屬（外層加法） */
+[hidden] { display: none !important; }
+.hand-guide { margin: 16px 0 0; background: var(--canvas); border: 2px solid rgba(255,179,71,.78); border-radius: 12px; overflow: hidden; }
+.hand-guide img { display: block; width: 100%; max-width: 520px; margin: 0 auto; height: auto; aspect-ratio: 1/1; object-fit: contain; background: var(--canvas); }
+.hand-guide figcaption { padding: 10px 14px; text-align: center; color: var(--white); font-weight: 900; font-size: 22px; border-top: 2px solid rgba(255,179,71,.42); }
+.slider-group { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1; min-width: 140px; }
+.slider-group label { font-weight: 900; color: var(--cyan); font-size: 22px; }
+input[type=range] { width: 100%; accent-color: var(--yellow); }
+.controls.sliders { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+@media (max-width: 640px) { .controls.sliders { grid-template-columns: 1fr; } }
+body.mode-teacher .practice-only { display: none !important; }
+
+  
+/* 手機整頁直線防護（iOS）：觸控裝置（手機、平板）拿掉整頁點點背景，並關掉 fixed 浮動鈕的毛玻璃；桌面不受影響。 */
+@media (hover: none) and (pointer: coarse) {
+  html, body { background-image: none !important; }
+  .home-fab, .back-fab, a.home-fab, a.back-fab, .floating-lang-container, .language-switcher,
+  #pt-fab, #pt-bar, #pt-menu { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+}
+</style>
+<link rel="stylesheet" href="assets/home_nav_1011_v1.css">
+<link rel="stylesheet" href="assets/back_nav_1025_v1.css">
+<link rel="stylesheet" href="assets/biology/lesson_quiz_static_1026_v1.css?v=20261028-q1">
+</head>
+<body class="intro-locked">
+<div id="introScreen" class="intro-screen" role="button" tabindex="0" aria-label="進入磁力與電動機課程"></div>
+<a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
+<a href="index.html#physics" class="back-fab" aria-label="回單元總覽" title="回單元總覽 Back to overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></a>
+
 <div class="floating-lang-container" role="group" aria-label="Language 語言切換">
   <span class="lang-label">Language</span>
   <div class="lang-options">
-      <button class="lang-btn active" type="button" data-lang="zh">中文</button>
-      <button class="lang-btn" type="button" data-lang="en">EN</button>
+    <button class="lang-pill active" type="button" data-lang="zh">中文</button>
+    <button class="lang-pill" type="button" data-lang="en">EN</button>
   </div>
 </div>
+
+<div class="app">
 <header class="hero">
-  <h1>🧲 磁場與電動機</h1>
+  <h1>磁場與電動機</h1>
   <p class="subtitle">解鎖右手開掌定則，透視馬達旋轉的物理奧秘。</p>
 </header>
 
+<div class="mode-bar" id="modeBar" role="group" aria-label="使用模式">
+  <div class="mode-row">
+    <button class="mode-pill active" id="mode-student" type="button" aria-pressed="true" data-zh="✋ 學生操作" data-en="✋ Student: hands-on">✋ 學生操作</button>
+    <button class="mode-pill" id="mode-teacher" type="button" aria-pressed="false" data-zh="👩‍🏫 老師講解" data-en="👩‍🏫 Teacher: guided tour">👩‍🏫 老師講解</button>
+  </div>
+  <div class="teach-bar" id="teachBar">
+    <button class="teach-btn" id="teach-pause" type="button" data-zh="⏸ 暫停" data-en="⏸ Pause">⏸ 暫停</button>
+    <button class="teach-btn" id="teach-replay" type="button" data-zh="↺ 從頭重播" data-en="↺ Replay">↺ 從頭重播</button>
+    <div class="teach-track"><div class="teach-fill" id="teach-fill"></div></div>
+    <div class="teach-note" id="teach-note"></div>
+  </div>
+  <div class="mode-hint" data-zh="老師講解：按下去就從這個分頁的第一段開始，自動一段接一段連續播放，可暫停、重播，也可以點步驟編號跳到那一步。學生操作：每段動畫循環播放，想重看就按步驟編號；有練習鈕或滑桿的分頁可以自己動手試。" data-en="Teacher: starts from the first scene of this tab and plays on by itself. You can pause, replay, or press a step number to jump. Student: each scene loops; press a step number to replay it, and use the practice buttons or sliders to try it yourself.">老師講解：按下去就從這個分頁的第一段開始，自動一段接一段連續播放，可暫停、重播，也可以點步驟編號跳到那一步。學生操作：每段動畫循環播放，想重看就按步驟編號；有練習鈕或滑桿的分頁可以自己動手試。</div>
+</div>
+
 <nav class="tab-container" aria-label="單元分頁">
-  <button class="tab-button active" data-tab="tab-palm">✋ 右手開掌訓練場</button>
-  <button class="tab-button" data-tab="tab-force-examples">🧪 開掌定則實例</button>
-  <button class="tab-button" data-tab="tab-motor-struct">⚙️ 電動機解剖室</button>
-  <button class="tab-button" data-tab="tab-motor-anim">🔄 馬達慢動作運轉</button>
-  <button class="tab-button" data-tab="tab-motor-power">🛠️ 實戰：極速馬達</button>
+  <button class="tab-button active" data-tab="tab-palm" type="button"><span class="tab-main" data-zh="電池裝反倒退？" data-en="Battery reversed?">電池裝反倒退？</span><span class="tab-sub" data-zh="右手開掌定則" data-en="Right-hand Rule">右手開掌定則</span></button>
+  <button class="tab-button" data-tab="tab-force-examples" type="button"><span class="tab-main" data-zh="電線會互相吸？" data-en="Wires attract?">電線會互相吸？</span><span class="tab-sub" data-zh="開掌定則實例" data-en="Rule Applications">開掌定則實例</span></button>
+  <button class="tab-button" data-tab="tab-motor-struct" type="button"><span class="tab-main" data-zh="金屬環黏死？" data-en="Rings glued shut?">金屬環黏死？</span><span class="tab-sub" data-zh="電動機解剖室" data-en="Motor Anatomy">電動機解剖室</span></button>
+  <button class="tab-button" data-tab="tab-motor-anim" type="button"><span class="tab-main" data-zh="死角為何不卡？" data-en="Dead spot, no stall?">死角為何不卡？</span><span class="tab-sub" data-zh="馬達慢動作運轉" data-en="Motor in Slow Motion">馬達慢動作運轉</span></button>
+  <button class="tab-button" data-tab="tab-motor-power" type="button"><span class="tab-main" data-zh="怎麼轉更快？" data-en="Spin faster?">怎麼轉更快？</span><span class="tab-sub" data-zh="實戰：極速馬達" data-en="Build a Faster Motor">實戰：極速馬達</span></button>
+  <button class="tab-button" data-tab="tab-gifted" type="button"><span class="tab-main" data-zh="極光能量哪來？" data-en="Aurora energy?">極光能量哪來？</span><span class="tab-sub" data-zh="資優補充" data-en="Extra for Advanced Students">資優補充</span></button>
 </nav>
 
-<!-- 🌟 V4 規範：曉臻老師專屬 Hook 區塊 -->
-<div class="hook-box" id="hookBox">
-    <!-- JS 動態生成 -->
-</div>
+<div class="hook-box" id="hookBox"><!-- JS 依分頁動態生成（曉臻老師 Hook） --></div>
 
 <!-- 1. 右手開掌訓練場 -->
 <section id="tab-palm" class="tab-content active">
@@ -192,25 +277,13 @@ input[type=range]{width:100%;accent-color:var(--yellow)}
     <article class="panel">
       <h2>【互動】三方向同步訓練</h2>
       <div class="canvas-wrap"><canvas id="palmCanvas" class="rect-canvas" width="2000" height="1200"></canvas></div>
-      
-      <div class="controls">
+      <div class="step-row" id="steps-palm" aria-label="步驟"></div>
+      <div class="controls practice-only">
         <button id="palmCurrentBtn" class="action-btn success">切換電流：穿出紙面 ⊙</button>
         <button id="palmMagnetBtn" class="action-btn warning">翻轉磁鐵：N極在上 ⬇️</button>
       </div>
-      
       <div id="palmResult" class="result-box">拇指朝外，四指朝下，掌心朝<strong class="accent-pink">右</strong>。銅線向<strong class="accent-pink">右</strong>受力！</div>
     </article>
-  </div>
-  
-  <div class="practice-box">
-    <div class="practice-tabs">
-      <button class="practice-btn active" data-step="question">❓ 問題</button>
-      <button class="practice-btn" data-step="hint">💡 提示</button>
-      <button class="practice-btn" data-step="answer">✅ 解答</button>
-    </div>
-    <div class="practice-step active" data-content="question"><h3>問題</h3><p>若磁場方向是「由東向西」，導線的電流方向是「由南向北」，導線會往哪個方向受力？</p></div>
-    <div class="practice-step" data-content="hint"><h3>提示</h3><p>四指指向西方，大拇指指向北方。這時候你的掌心是朝上還是朝下？</p></div>
-    <div class="practice-step" data-content="answer"><h3>解答</h3><p>掌心朝上，導線受力方向為<strong class="accent-pink">向上（離開地面）</strong>。</p></div>
   </div>
 </section>
 
@@ -247,35 +320,15 @@ input[type=range]{width:100%;accent-color:var(--yellow)}
     </article>
 
     <article class="panel">
-      <h2>【動畫】雙向作用與帶電粒子</h2>
+      <h2>【動畫】雙向作用、帶電粒子與極光</h2>
       <div class="canvas-wrap"><canvas id="forceExamplesCanvas" class="rect-canvas" width="2000" height="1200"></canvas></div>
-      <div class="controls">
+      <div class="step-row" id="steps-force" aria-label="步驟"></div>
+      <div class="legacy-controls" hidden>
         <button id="toggleBFieldBtn" class="action-btn">關閉 B 導線磁力線</button>
         <button id="exampleReplayBtn" class="action-btn warning">↻ 重播動畫</button>
       </div>
       <div id="forceExampleResult" class="result-box"><strong class="accent-pink">同向電流相吸：</strong>A、B 互相產生磁場，也互相受到磁力。</div>
     </article>
-  </div>
-
-  <div class="practice-box">
-    <div class="practice-tabs">
-      <button class="practice-btn active" data-step="question">❓ 問題</button>
-      <button class="practice-btn" data-step="hint">💡 提示</button>
-      <button class="practice-btn" data-step="answer">✅ 解答</button>
-    </div>
-    <div class="practice-step active" data-content="question"><h3>問題</h3><p>若兩條平行導線的電流方向相反，兩條導線會互相吸引，還是互相排斥？</p></div>
-    <div class="practice-step" data-content="hint"><h3>提示</h3><p>把其中一條導線的電流翻轉，再用右手開掌定則判斷兩邊的受力。</p></div>
-    <div class="practice-step" data-content="answer"><h3>解答</h3><p><strong class="accent-pink">互相排斥</strong>。同方向電流相吸；反方向電流相斥。</p></div>
-  </div>
-  <div class="practice-box">
-    <div class="practice-tabs">
-      <button class="practice-btn active" data-step="question">❓ 資優題</button>
-      <button class="practice-btn" data-step="hint">💡 提示</button>
-      <button class="practice-btn" data-step="answer">✅ 解答</button>
-    </div>
-    <div class="practice-step active" data-content="question"><h3>資優題</h3><p>電子向右進入垂直穿入畫面的有限磁場，最初會往上彎，還是往下彎？離開磁場後如何運動？</p></div>
-    <div class="practice-step" data-content="hint"><h3>提示</h3><p>先把它當正電荷用右手判斷，再把受力方向反轉；磁力永遠和速度垂直。</p></div>
-    <div class="practice-step" data-content="answer"><h3>解答</h3><p>電子最初受力<strong class="accent-pink">向下</strong>，在磁場內沿圓弧運動；離開磁場後不再受磁力，沿切線<strong class="accent-red">等速直線向左</strong>。</p></div>
   </div>
 </section>
 
@@ -297,22 +350,12 @@ input[type=range]{width:100%;accent-color:var(--yellow)}
     <article class="panel">
       <h2>【動畫】立體電動機構造</h2>
       <div class="canvas-wrap"><canvas id="motorStructCanvas" class="rect-canvas" width="2000" height="1200"></canvas></div>
-      <div class="controls">
+      <div class="step-row" id="steps-struct" aria-label="步驟"></div>
+      <div class="legacy-controls" hidden>
         <button id="motorStructPlayBtn" class="action-btn warning">⏸️ 暫停立體旋轉</button>
       </div>
       <div class="result-box"><strong class="accent-yellow">電樞兩端</strong>分別接兩個半圓形<strong class="accent-orange">集電環</strong>；固定<strong class="accent-cyan">電刷</strong>再把外部電流送進集電環。</div>
     </article>
-  </div>
-  
-  <div class="practice-box">
-    <div class="practice-tabs">
-      <button class="practice-btn active" data-step="question">❓ 問題</button>
-      <button class="practice-btn" data-step="hint">💡 提示</button>
-      <button class="practice-btn" data-step="answer">✅ 解答</button>
-    </div>
-    <div class="practice-step active" data-content="question"><h3>問題</h3><p>直流電動機中的「電刷」，為什麼通常使用石墨（碳）來製作，而不是用銅或鐵？</p></div>
-    <div class="practice-step" data-content="hint"><h3>提示</h3><p>電刷必須一直摩擦高速旋轉的集電環。石墨除了能導電，在物理特性上還有什麼優點？</p></div>
-    <div class="practice-step" data-content="answer"><h3>解答</h3><p>因為石墨具有<strong class="accent-cyan">導電性好</strong>，且質地較軟具有<strong class="accent-orange">潤滑作用</strong>，能減少摩擦阻力與集電環的磨損。</p></div>
   </div>
 </section>
 
@@ -350,28 +393,16 @@ input[type=range]{width:100%;accent-color:var(--yellow)}
     <article class="panel">
       <h2>【動畫】電動機運轉觀測</h2>
       <div class="canvas-wrap"><canvas id="motorAnimCanvas" class="rect-canvas" width="2000" height="1200"></canvas></div>
-      
-      <div class="controls">
+      <div class="step-row" id="steps-anim" aria-label="步驟"></div>
+      <div class="legacy-controls" hidden>
         <div class="slider-group">
           <label for="motorSpeed">轉動速度 (慢動作觀察)</label>
           <input type="range" id="motorSpeed" min="1" max="10" value="4">
         </div>
         <button id="motorPlayBtn" class="action-btn warning">⏸️ 暫停觀察</button>
       </div>
-      
       <div id="motorAnimResult" class="result-box">注意觀察線圈轉至<strong class="accent-yellow">垂直</strong>時，畫面上閃爍的紅字提示！</div>
     </article>
-  </div>
-  
-  <div class="practice-box">
-    <div class="practice-tabs">
-      <button class="practice-btn active" data-step="question">❓ 問題</button>
-      <button class="practice-btn" data-step="hint">💡 提示</button>
-      <button class="practice-btn" data-step="answer">✅ 解答</button>
-    </div>
-    <div class="practice-step active" data-content="question"><h3>問題</h3><p>如果我們把「半圓形的集電環」，換成兩個完全沒有缺口的「完整圓環」，馬達還能順利旋轉嗎？</p></div>
-    <div class="practice-step" data-content="hint"><h3>提示</h3><p>完整圓環無法改變線圈內的電流方向。當線圈轉過半圈後，原本向上的力會變成向下，這樣會發生什麼事？</p></div>
-    <div class="practice-step" data-content="answer"><h3>解答</h3><p><strong class="accent-red">不能旋轉</strong>。線圈會在垂直位置附近<strong class="accent-pink">來回擺盪卡死</strong>，無法持續朝同一方向旋轉。</p></div>
   </div>
 </section>
 
@@ -392,8 +423,8 @@ input[type=range]{width:100%;accent-color:var(--yellow)}
     <article class="panel">
       <h2>【互動】同一具馬達強化台</h2>
       <div class="canvas-wrap"><canvas id="motorPowerCanvas" class="rect-canvas" width="2000" height="1200"></canvas></div>
-      
-      <div class="controls" style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px;">
+      <div class="step-row" id="steps-power" aria-label="步驟"></div>
+      <div class="controls sliders practice-only">
         <div class="slider-group">
           <label for="pwrCurrent">⚡ 電流強度</label>
           <input type="range" id="pwrCurrent" min="1" max="5" value="2">
@@ -407,13 +438,70 @@ input[type=range]{width:100%;accent-color:var(--yellow)}
           <input type="range" id="pwrMagnet" min="1" max="5" value="2">
         </div>
       </div>
-      
       <div id="motorPowerResult" class="result-box">目前轉速：<strong class="accent-cyan">中等</strong>。請試著把所有數值拉到最大！</div>
     </article>
   </div>
 </section>
-</div>
 
+<!-- 6. 資優補充：極光與能量（2026-11-06 從「開掌定則實例」拉出來，自己一個分頁；動畫由 electric_motor_3_gifted_1106_v1.js 轉交） -->
+<section id="tab-gifted" class="tab-content">
+  <div class="grid-2col">
+    <article class="panel">
+      <nav class="sub-tab-container">
+        <button class="sub-tab-btn active" data-sub="example-aurora" data-parent="tab-gifted" data-zh="美麗的極光" data-en="Aurora">美麗的極光</button>
+        <button class="sub-tab-btn" data-sub="example-daynight" data-parent="tab-gifted" data-zh="白天的極光去哪了？" data-en="Where Does the Daytime Aurora Go?">白天的極光去哪了？</button>
+        <button class="sub-tab-btn" data-sub="example-energy" data-parent="tab-gifted" data-zh="粒子的能量從哪來？" data-en="Where Does the Particles' Energy Come From?">粒子的能量從哪來？</button>
+      </nav>
+
+      <div id="example-aurora" class="sub-tab-content active">
+        <h2 data-zh="補充：極光是怎麼來的？" data-en="Extra: Where Does the Aurora Come From?">補充：極光是怎麼來的？</h2>
+        <p data-zh="上一頁的太陽風大多被地磁場推開，但有少數帶電粒子會<strong class='accent-cyan'>順著磁力線</strong>，被導向地球的兩個磁極附近：" data-en="Most of the solar wind is pushed aside by the geomagnetic field, but a few charged particles are <strong class='accent-cyan'>guided along the field lines</strong> toward Earth's two magnetic poles:">上一頁的太陽風大多被地磁場推開，但有少數帶電粒子會<strong class="accent-cyan">順著磁力線</strong>，被導向地球的兩個磁極附近：</p>
+        <ul>
+          <li data-zh="粒子在高空撞上大氣中的<strong class='accent-yellow'>氧、氮原子</strong>，把能量交給它們。" data-en="The particles hit <strong class='accent-yellow'>oxygen and nitrogen atoms</strong> in the upper atmosphere and hand over energy.">粒子在高空撞上大氣中的<strong class="accent-yellow">氧、氮原子</strong>，把能量交給它們。</li>
+          <li data-zh="原子回到原本的狀態時，會把多餘的能量以<strong class='accent-green'>光</strong>釋放出來，這就是極光。" data-en="When the atoms relax, they release the extra energy as <strong class='accent-green'>light</strong>. That glow is the aurora.">原子回到原本的狀態時，會把多餘的能量以<strong class="accent-green">光</strong>釋放出來，這就是極光。</li>
+          <li data-zh="氧發<strong class='accent-green'>綠光</strong>（較低處）或<strong class='accent-red'>紅光</strong>（更高處），氮常發<strong class='accent-blue'>藍紫光</strong>，所以極光色彩不同。" data-en="Oxygen glows <strong class='accent-green'>green</strong> (lower) or <strong class='accent-red'>red</strong> (higher); nitrogen often glows <strong class='accent-blue'>blue-violet</strong>, hence the colors.">氧發<strong class="accent-green">綠光</strong>（較低處）或<strong class="accent-red">紅光</strong>（更高處），氮常發<strong class="accent-blue">藍紫光</strong>，所以極光色彩不同。</li>
+          <li data-zh="因為粒子只能沿著磁力線走，極光多半出現在<strong class='accent-yellow'>磁極周圍的環狀地帶</strong>；太陽活動強時，這個環會向低緯度擴大。" data-en="Because particles follow field lines, auroras mostly form in a <strong class='accent-yellow'>ring around each magnetic pole</strong>; when the Sun is active the ring widens toward lower latitudes.">因為粒子只能沿著磁力線走，極光多半出現在<strong class="accent-yellow">磁極周圍的環狀地帶</strong>；太陽活動強時，這個環會向低緯度擴大。</li>
+        </ul>
+        <div class="key-box" data-zh="如果沒有地磁場，太陽風會直接撞上大氣；有了地磁場，粒子被導到極區，才有美麗的極光。" data-en="Without a magnetic field the solar wind would hit the whole atmosphere directly. With it, particles are guided to the polar regions and make the aurora.">如果沒有地磁場，太陽風會直接撞上大氣；有了地磁場，粒子被導到極區，才有美麗的極光。</div>
+      </div>
+
+      <div id="example-daynight" class="sub-tab-content">
+        <h2 data-zh="補充：白天的極光去哪了？" data-en="Extra: Where Does the Daytime Aurora Go?">補充：白天的極光去哪了？</h2>
+        <p data-zh="極光不是晚上才出現，而是<strong class='accent-yellow'>晚上才看得見</strong>，而且夜側的極光特別亮：" data-en="The aurora does not only happen at night; it is only <strong class='accent-yellow'>visible at night</strong>, and the night side is especially bright:">極光不是晚上才出現，而是<strong class="accent-yellow">晚上才看得見</strong>，而且夜側的極光特別亮：</p>
+        <ul>
+          <li data-zh="極光橢圓環整天都在發光，而且<strong class='accent-green'>固定朝著太陽</strong>，地球在它下面自轉。" data-en="The auroral oval glows all day and stays <strong class='accent-green'>fixed toward the Sun</strong> while the Earth spins beneath it.">極光橢圓環整天都在發光，而且<strong class="accent-green">固定朝著太陽</strong>，地球在它下面自轉。</li>
+          <li data-zh="白天看不到，是因為<strong class='accent-yellow'>天空太亮</strong>：大氣散射的陽光比極光亮得多；太陽要落到地平線下夠深，極光才露出來。" data-en="You can't see it by day because <strong class='accent-yellow'>the sky is too bright</strong>: sunlight scattered by the atmosphere far outshines the aurora. The Sun must sink well below the horizon before the aurora shows.">白天看不到，是因為<strong class="accent-yellow">天空太亮</strong>：大氣散射的陽光比極光亮得多；太陽要落到地平線下夠深，極光才露出來。</li>
+          <li data-zh="夜側特別亮，是因為<strong class='accent-pink'>磁尾重連</strong>：太陽風把磁力線拖成長長的磁尾存起能量，重連後彈回，把粒子射向極區。" data-en="The night side is brighter because of <strong class='accent-pink'>magnetotail reconnection</strong>: the solar wind drags field lines into a long tail that stores energy, and after reconnection they snap back and shoot particles toward the poles.">夜側特別亮，是因為<strong class="accent-pink">磁尾重連</strong>：太陽風把磁力線拖成長長的磁尾存起能量，重連後彈回，把粒子射向極區。</li>
+        </ul>
+        <div class="key-box" data-zh="重連：磁力線像有張力的橡皮筋；兩條方向相反的磁力線在交界處剪斷、交叉重接，新接好的磁力線變短，像拉緊的橡皮筋彈回去，把磁能變成粒子的動能。" data-en="Reconnection: field lines behave like rubber bands under tension. Two oppositely directed lines are cut and rejoined crosswise where they meet; the new, shorter lines snap back like a stretched rubber band, turning magnetic energy into particle kinetic energy.">重連：磁力線像有張力的橡皮筋；兩條方向相反的磁力線在交界處剪斷、交叉重接，新接好的磁力線變短，像拉緊的橡皮筋彈回去，把磁能變成粒子的動能。</div>
+      </div>
+
+      <div id="example-energy" class="sub-tab-content">
+        <h2 data-zh="補充：粒子的能量從哪來？" data-en="Extra: Where Does the Particles' Energy Come From?">補充：粒子的能量從哪來？</h2>
+        <p data-zh="磁力不做功，那極光粒子的能量從哪來？答案藏在<strong class='accent-pink'>磁場本身</strong>：" data-en="Magnetic force does no work, so where does the aurora particles' energy come from? The answer lies in <strong class='accent-pink'>the magnetic field itself</strong>:">磁力不做功，那極光粒子的能量從哪來？答案藏在<strong class="accent-pink">磁場本身</strong>：</p>
+        <ul>
+          <li data-zh="磁力垂直於速度（F ⊥ v），<strong class='accent-yellow'>不做功</strong>，只改變方向、不改變速率。" data-en="Magnetic force is perpendicular to the velocity (F ⊥ v), so it <strong class='accent-yellow'>does no work</strong>: it changes direction, not speed.">磁力垂直於速度（F ⊥ v），<strong class="accent-yellow">不做功</strong>，只改變方向、不改變速率。</li>
+          <li data-zh="磁場本身儲存能量，<strong class='accent-pink'>磁能</strong>的能量密度是 B<sup>2</sup>／2μ<sub>0</sub>；太陽風把磁力線拖長，做的功就存進磁場，像拉長的橡皮筋。" data-en="The field itself stores energy; <strong class='accent-pink'>magnetic energy</strong> has density B<sup>2</sup>/2μ<sub>0</sub>. When the solar wind stretches the field lines, the work it does is stored in the field, like a stretched rubber band.">磁場本身儲存能量，<strong class="accent-pink">磁能</strong>的能量密度是 B<sup>2</sup>／2μ<sub>0</sub>；太陽風把磁力線拖長，做的功就存進磁場，像拉長的橡皮筋。</li>
+          <li data-zh="重連時磁能釋放：磁場快速改變，感應出<strong class='accent-purple'>電場</strong>；<strong class='accent-purple'>電場做功</strong>，把磁能變成粒子動能，磁場只負責把粒子導向極區。" data-en="Reconnection releases the magnetic energy: the rapidly changing field induces an <strong class='accent-purple'>electric field</strong>, and the <strong class='accent-purple'>electric field does the work</strong>, turning magnetic energy into particle kinetic energy, while the magnetic field only guides the particles to the poles.">重連時磁能釋放：磁場快速改變，感應出<strong class="accent-purple">電場</strong>；<strong class="accent-purple">電場做功</strong>，把磁能變成粒子動能，磁場只負責把粒子導向極區。</li>
+        </ul>
+        <div class="key-box" data-zh="能量守恆：太陽風動能 → 磁能 → 粒子動能 → 光與熱。能量只是一路換形式，沒有憑空出現。" data-en="Conservation: solar-wind kinetic energy → magnetic energy → particle kinetic energy → light and heat. Energy only changes form; it never appears from nothing.">能量守恆：太陽風動能 → 磁能 → 粒子動能 → 光與熱。能量只是一路換形式，沒有憑空出現。</div>
+      </div>
+    </article>
+
+    <article class="panel">
+      <h2 data-zh="【動畫】極光與能量" data-en="[Animation] Aurora and Energy">【動畫】極光與能量</h2>
+      <div class="canvas-wrap"><canvas id="giftedCanvas" class="rect-canvas" width="2000" height="1200"></canvas></div>
+      <div class="step-row" id="steps-gifted" aria-label="步驟"></div>
+      <div id="giftedResult" class="result-box"></div>
+    </article>
+  </div>
+  <details class="img-source" style="margin:16px 0 0;font-size:17px;color:var(--muted);line-height:1.6">
+    <summary data-zh="影像來源" data-en="Image source" style="cursor:pointer;font-weight:700">影像來源</summary>
+    <p style="margin:8px 0 0" data-zh="極光動畫中的地球影像：NASA Earth Observatory / Reto Stöckli，Blue Marble Next Generation（2004 年 7 月，去雲的衛星月合成地表資料）。本頁將它縮小並投影成球面視角，不是單張照片，也不是即時影像；磁力線、粒子與標示為教學示意。" data-en="Earth imagery in the aurora animation: NASA Earth Observatory / Reto Stöckli, Blue Marble Next Generation (July 2004; a cloud-free monthly satellite composite). Resized and projected onto a sphere for this page; it is not a single photograph or a live image. Field lines, particles and labels are teaching illustrations.">極光動畫中的地球影像：NASA Earth Observatory / Reto Stöckli，Blue Marble Next Generation（2004 年 7 月，去雲的衛星月合成地表資料）。本頁將它縮小並投影成球面視角，不是單張照片，也不是即時影像；磁力線、粒子與標示為教學示意。</p>
+  </details>
+</section>
+
+</div>
 <script>
 // ==========================================
 // 共用資源與函式
@@ -425,6 +513,27 @@ const C = {
   poleN: '#ff6f76', poleS: '#72b9ff'
 };
 const TAU = Math.PI * 2;
+
+// ==========================================
+// V5 外層：動畫模組介面、封面進場
+// 動畫模組：window.MotorAnim.<key> = { activate(sceneId), deactivate(), relang(), practice?() }
+// 老師講解模式 ⇔ MotorAnim.ctl.onEnd 是函式（由 electric_motor_3_teach_1104_v1.js 設定）
+// ==========================================
+window.MotorAnim = window.MotorAnim || {};
+MotorAnim.ctl = MotorAnim.ctl || { paused: false, onEnd: null };
+let introClosed = false;
+function enterLesson() {
+  if (introClosed) return; introClosed = true;
+  const el = document.getElementById('introScreen'); if (!el) return;
+  el.classList.add('exiting'); document.body.classList.remove('intro-locked');
+  setTimeout(() => el.remove(), 800); setTimeout(drawActive, 900);
+}
+(function () {
+  const el = document.getElementById('introScreen'); if (!el) return;
+  el.onclick = enterLesson;
+  el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') { e.preventDefault(); enterLesson(); } };
+  el.focus && el.focus();
+})();
 
 // ==========================================
 // 🌟 曉臻老師專屬 Hook 提問資料庫
@@ -446,6 +555,10 @@ const hooks = {
         zh: "馬達轉動時，中間其實有瞬間是「完全沒電」的死角！那它為什麼不會卡住停下來呢？",
         en: "When a motor spins, there is a split second of 'zero power' dead zone! Why doesn't it get stuck and stop?"
     },
+    'tab-gifted': {
+        zh: "極光整天都在發光，為什麼白天看不到？磁力又不做功，粒子的能量到底從哪裡來？",
+        en: "The aurora glows all day, so why can't we see it by day? Magnetic force does no work, so where does the particles' energy come from?"
+    },
     'tab-motor-power': {
         zh: "特斯拉的電動車能在一瞬間加速到時速一百公里，工程師到底是調整了馬達的什麼秘密參數？",
         en: "Tesla EVs can accelerate to 100km/h in an instant. What secret parameters of the motor did the engineers tweak?"
@@ -458,10 +571,10 @@ function updateHookBox() {
     const tabId = activeTab.id;
     const hookBox = document.getElementById('hookBox');
     if(hookBox && hooks[tabId]) {
-        const titleText = currentLang === 'en' ? "👩🏻‍🏫 Teacher Xiaozhen says:" : "👩🏻‍🏫 曉臻老師說：";
+        const titleText = currentLang === 'en' ? "Ms. Xiaozhen says:" : "曉臻老師說：";
         const contentText = currentLang === 'en' ? hooks[tabId].en : hooks[tabId].zh;
         hookBox.innerHTML = `
-            <div class="xiaozhen-logo">👩🏻‍🏫</div>
+            <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
             <div class="hook-content">
                 <div class="hook-title">${titleText}</div>
                 <div class="hook-text">${contentText}</div>
@@ -476,7 +589,7 @@ function updateHookBox() {
 let currentLang = 'zh';
 const tr = (zh, en) => currentLang === 'en' ? en : zh;
 const EN = {
-  '🧲 磁場與電動機':'🧲 Magnetic Fields & Motors',
+  '磁場與電動機':'Magnetic Fields & Motors',
   '解鎖右手開掌定則，透視馬達旋轉的物理奧秘。':'Use the right-hand palm rule to see why a motor turns.',
   '✋ 右手開掌訓練場':'✋ Right-hand Rule Lab','🧪 開掌定則實例':'🧪 Rule Applications',
   '⚙️ 電動機解剖室':'⚙️ Motor Anatomy','🔄 馬達慢動作運轉':'🔄 Motor in Slow Motion','🛠️ 實戰：極速馬達':'🛠️ Build a Faster Motor',
@@ -487,7 +600,7 @@ const EN = {
   '⊙ 穿出':'⊙ out of page','⊗ 穿入':'⊗ into page','表示。':' to show direction.','磁力 F':'Magnetic force F','：一定同時垂直於電流與磁場。':': perpendicular to both I and B.',
   '伸出右手，把大拇指與其餘四指互相垂直：':'Open your right hand so the thumb is perpendicular to the fingers:',
   '大拇指':'Thumb','：代表':': represents ','電流方向 (I)':'conventional current (I)','伸直的四指':'Straight fingers','磁場方向 (B)':'magnetic field (B)',
-  '（由 N 指向 S）。':' (from N to S).','掌心推出的方向':'Palm push direction','：就是導線的':': gives the wire’s ','受力方向 (F)':'force direction (F)','！':'!',
+  '（由 N 指向 S）。':' (from N to S).','掌心推出的方向':'Palm push direction','：就是導線的':': gives the wire\'s ','受力方向 (F)':'force direction (F)','！':'!',
   '先認清 B 與 I，再用右手驗證 F；不要在腦中旋轉整張圖。':'Identify B and I first, then use your right hand to verify F. Do not rotate the whole diagram in your head.',
   '【互動】三方向同步訓練':'[Interactive] Three Perpendicular Directions',
   '❓ 問題':'❓ Question','💡 提示':'💡 Hint','✅ 解答':'✅ Answer','問題':'Question','提示':'Hint','解答':'Answer',
@@ -495,7 +608,7 @@ const EN = {
   '四指指向西方，大拇指指向北方。這時候你的掌心是朝上還是朝下？':'Point your fingers west and your thumb north. Does your palm face up or down?',
   '掌心朝上，導線受力方向為':'The palm faces up, so the wire is forced ','向上（離開地面）':'upward (away from the ground)',
   '同向電流導線':'Parallel Currents','電子進入磁場':'Electron in a Field','兩條同向電流導線':'Two Wires with Parallel Currents',
-  'A 導線的磁場':'Wire A’s magnetic field','作用在 B 導線，使 B 受力朝向 A；B 也用相同方式影響 A。':' acts on wire B and pulls it toward A; B affects A in the same way.',
+  'A 導線的磁場':'Wire A\'s magnetic field','作用在 B 導線，使 B 受力朝向 A；B 也用相同方式影響 A。':' acts on wire B and pulls it toward A; B affects A in the same way.',
   'A 影響 B：B 受到朝左的磁力。':'A acts on B: B feels a force to the left.','B 影響 A：A 受到朝右的磁力。':'B acts on A: A feels a force to the right.',
   '結論：同方向電流互相吸引。':'Conclusion: currents in the same direction attract.','每一條導線都同時是「磁場來源」，也是「磁力作用對象」。':'Each wire creates a field and also experiences a force.',
   '電子進入均勻磁場':'Electron Entering a Uniform Field','電子向右射入':'An electron enters to the right into a ','垂直穿入畫面的均勻磁場（⊗）':'uniform field into the page (⊗)',
@@ -504,7 +617,7 @@ const EN = {
   '電子帶負電，實際受力方向要':'Because an electron is negative, reverse the force direction ','完全相反':'completely',
   '磁力持續擔任向心力，形成':'Magnetic force supplies centripetal force, producing ','圓周運動':'circular motion',
   '資優關鍵：':'Extension: ','時，軌跡是圓；磁場越強，軌道半徑越小。':' gives a circular path; a stronger field gives a smaller radius.',
-  '【動畫】雙向作用與帶電粒子':'[Animation] Mutual Forces & Charged Particles','↻ 重播動畫':'↻ Replay',
+  '【動畫】雙向作用、帶電粒子與極光':'[Animation] Mutual Forces, Charged Particles & Auroras','↻ 重播動畫':'↻ Replay',
   '同向電流相吸：':'Parallel currents attract: ','A、B 互相產生磁場，也互相受到磁力。':'A and B create fields and exert forces on each other.',
   '若兩條平行導線的電流方向相反，兩條導線會互相吸引，還是互相排斥？':'If two parallel wires carry opposite currents, do they attract or repel?',
   '把其中一條導線的電流翻轉，再用右手開掌定則判斷兩邊的受力。':'Reverse one current, then use the right-hand rule on both wires.',
@@ -548,7 +661,7 @@ const CANVAS_EN={
 };
 
 // 🌟 將 .hook-box 與 .floating-lang-container 加入豁免清單，避免被靜態翻譯引擎破壞
-const dynamicI18nSelector = '#palmCurrentBtn,#palmMagnetBtn,#palmResult,#toggleBFieldBtn,#forceExampleResult,#motorStructPlayBtn,#motorPlayBtn,#motorAnimResult,#motorPowerResult,.floating-lang-container,.hook-box';
+const dynamicI18nSelector = '#palmCurrentBtn,#palmMagnetBtn,#palmResult,#toggleBFieldBtn,#forceExampleResult,#giftedResult,#motorStructPlayBtn,#motorPlayBtn,#motorAnimResult,#motorPowerResult,.floating-lang-container,.hook-box,[data-zh]';
 const translatedNodes = [];
 
 function captureStaticTranslations(){
@@ -682,6 +795,8 @@ function drawDirectionModel(ctx, x, y, fDir) {
   ctx.restore();
 }
 
+const HAND_IMG = new Image();
+HAND_IMG.src = 'assets/electric_motor_3_hand_1105_v1.png';
 function drawPalmHandCanvas(ctx) {
   clear(ctx);
   label(ctx, tr('右手開掌：三個方向兩兩垂直','Right hand: all three directions are perpendicular'), 500, 48, C.yellow, 'center', currentLang==='en'?24:29);
@@ -691,6 +806,13 @@ function drawPalmHandCanvas(ctx) {
   ctx.shadowBlur = 18;
   ctx.fillStyle = 'rgba(231,184,145,.94)';
 
+  // 2026-11-05 老師指定換成 Gemini 手圖（已去背；右手、掌心朝觀察者、四指向上、拇指向右）。
+  // 縮放 0.7，擺放成：中指軸線 x≈472、掌心中心≈(464,378)，讓下方 B／I／F 箭頭座標原封不動。圖沒載入時退回舊的程式畫法。
+  const useHandImg = HAND_IMG.complete && HAND_IMG.naturalWidth > 0;
+  if (useHandImg) {
+    ctx.drawImage(HAND_IMG, 350, 78, HAND_IMG.naturalWidth * 0.7, HAND_IMG.naturalHeight * 0.7);
+    ctx.shadowBlur = 0;
+  } else {
   // 只畫右手，不放人物。四指向上、拇指向右、掌心朝向觀察者。
   const parts = [
     [402, 438, 176, 128, 34], // 手腕
@@ -722,15 +844,16 @@ function drawPalmHandCanvas(ctx) {
   ctx.globalAlpha = .45;
   ctx.beginPath(); ctx.moveTo(376,424); ctx.bezierCurveTo(430,382,500,382,554,424); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(388,455); ctx.bezierCurveTo(438,430,492,432,530,462); ctx.stroke();
+  }
   ctx.restore();
 
   // 四指 B：向上。
   drawFlatArrow(ctx, 472, 328, 472, 104, C.green, 9, 23);
-  label(ctx, tr('四指 B','Fingers B'), 430, 126, C.green, 'right', 24);
+  label(ctx, tr('四指 B','Fingers B'), 386, 120, C.green, 'right', 24); // 2026-11-05 手圖換新後，標籤移到手外
 
   // 拇指 I：向右。
   drawFlatArrow(ctx, 506, 350, 742, 350, C.cyan, 9, 23);
-  label(ctx, tr('拇指 I','Thumb I'), 724, 316, C.cyan, 'right', 24);
+  label(ctx, tr('拇指 I','Thumb I'), 742, 280, C.cyan, 'right', 24);
 
   // 掌心 F：用 ⊙ 表示垂直穿出紙面。
   ctx.save();
@@ -741,8 +864,8 @@ function drawPalmHandCanvas(ctx) {
   ctx.fillStyle = C.pink;
   ctx.beginPath(); ctx.arc(463, 407, 13, 0, TAU); ctx.fill();
   ctx.restore();
-  label(ctx, tr('掌心 F ⊙','Palm F ⊙'), 302, 407, C.pink, 'left', 25);
-  label(ctx, tr('推出紙面','out of page'), 302, 441, C.pink, 'left', 20);
+  label(ctx, tr('掌心 F ⊙','Palm F ⊙'), 352, 407, C.pink, 'right', 25);
+  label(ctx, tr('推出紙面','out of page'), 352, 441, C.pink, 'right', 20);
 
   // 直角記號與結論：不是「大約垂直」，而是三組皆為 90°。
   ctx.save();
@@ -828,7 +951,8 @@ function updatePalmResult() {
     document.getElementById('palmResult').innerHTML = currentLang==='en'
       ? `Thumb: <strong class="accent-cyan">${iEn}</strong>; fingers: <strong class="accent-green">${bEn}</strong>; palm: <strong class="accent-pink">${fEn}</strong>. The wire is forced <strong class="accent-pink">${fEn}</strong>.`
       : `拇指朝<strong class="accent-cyan">${iZh}</strong>，四指朝<strong class="accent-green">${bZh}</strong>，掌心朝<strong class="accent-pink">${fZh}</strong>。銅線向<strong class="accent-pink">${fZh}</strong>受力！`;
-    safeDraw('palmCanvas', drawPalmCanvas);
+    if (window.MotorAnim && MotorAnim.palm) { if (MotorAnim.palm.practice) MotorAnim.palm.practice(); }
+    else safeDraw('palmCanvas', drawPalmCanvas);
 }
 
 // ==========================================
@@ -1095,62 +1219,52 @@ function drawReferenceField(ctx, strength = 3) {
   label(ctx, '固定磁場 B：N → S', 500, 64, C.green, 'center', 24);
 }
 
-function drawCommutatorHalf(ctx, start, end, color, zNear=-292, zFar=-232, radius=43) {
-  const near=[], far=[];
-  for(let t=start;t<=end+.001;t+=.08){
-    near.push(structProject(radius*Math.cos(t),radius*Math.sin(t),zNear));
-    far.push(structProject(radius*Math.cos(t),radius*Math.sin(t),zFar));
+// 2026-11-05 老師指示：分裂環畫法照搬電磁感應頁（發電機）——圓柱形，半圓盤由後往前一片片疊出厚度，最前面一片描白邊。
+function shadeHex(hex,k){
+  const n=parseInt(hex.slice(1),16),r=n>>16,g=(n>>8)&255,b=n&255;
+  return `rgb(${Math.round(r*k)},${Math.round(g*k)},${Math.round(b*k)})`;
+}
+function drawCommutatorHalves(ctx, halves, zNear=-292, zFar=-232, radius=43) {
+  // 繪圖順序：由後（zFar）往前（zNear）逐片疊，「每一片兩個半圓一起畫」再換下一片；
+  // 不可以先把一個半片整根畫完再畫另一個，否則後畫那半的側面會蓋住前面那半的端面。
+  const N=28;
+  for(let i=0;i<=N;i++){
+    const z=zFar+(zNear-zFar)*i/N, last=i===N, k=last?1:.55+.3*i/(N+1);
+    halves.forEach(h=>{
+      const base=h.color===C.pink?'#ff78b7':'#ffb347', pts=[];
+      for(let t=h.start;t<=h.end+.001;t+=.08) pts.push(structProject(radius*Math.cos(t),radius*Math.sin(t),z));
+      pts.push(structProject(radius*Math.cos(h.end),radius*Math.sin(h.end),z));
+      ctx.save();
+      ctx.beginPath(); pts.forEach((q,j)=>j?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)); ctx.closePath();
+      ctx.fillStyle=shadeHex(base,k); ctx.fill();
+      if(last){ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=2;ctx.stroke();}
+      ctx.restore();
+    });
   }
-  ctx.save();
-  ctx.fillStyle=color; ctx.strokeStyle='rgba(255,255,255,.75)'; ctx.lineWidth=2;
-  ctx.beginPath();
-  far.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
-  near.slice().reverse().forEach(p=>ctx.lineTo(p.x,p.y));
-  ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.restore();
+}
+function drawCommutatorHub(ctx, z=-300){
+  const h=structProject(0,0,z);
+  ctx.save();ctx.fillStyle='#5f726b';ctx.beginPath();ctx.ellipse(h.x,h.y,9,8,0,0,TAU);ctx.fill();ctx.restore();
 }
 
-function drawBrush3D(ctx, side, z=-265, showContact=true) {
-  // 固定支架從下方立起，頂端向內突出的碳刷才是真正夾住分裂環的部位。
+function drawBrush3D(ctx, side, z=-265) {
+  // 2026-11-05 照搬電磁感應頁：小碳刷貼在分裂環側面 → 水平臂 → 立柱 → 端子；左電刷青框、右電刷紫框。
   const ringCenter=structProject(0,0,z);
   const contact=structProject(side*52,0,z);
-  const postOuterX=contact.x+side*72;
-  const postInnerX=contact.x+side*36;
-  const baseY=500;
-  const topY=contact.y-18;
-  const lipEndX=contact.x+side*3;
-  const holder=[
-    {x:postOuterX,y:baseY},
-    {x:postInnerX,y:baseY},
-    {x:postInnerX,y:contact.y+15},
-    {x:lipEndX,y:contact.y+10},
-    {x:lipEndX,y:contact.y-10},
-    {x:postInnerX,y:topY},
-    {x:postOuterX,y:contact.y+5}
-  ];
-  ctx.save();ctx.lineJoin='round';ctx.lineWidth=2.5;ctx.strokeStyle='rgba(255,255,255,.82)';
-  // 支架陰影讓左右兩座固定架呈現立體厚度。
-  ctx.fillStyle='#637872';ctx.beginPath();
-  holder.forEach((p,i)=>i?ctx.lineTo(p.x+9,p.y-7):ctx.moveTo(p.x+9,p.y-7));
-  ctx.closePath();ctx.fill();ctx.stroke();
-  const metal=ctx.createLinearGradient(postOuterX,topY,postInnerX,baseY);
-  metal.addColorStop(0,'#e6f2ee');metal.addColorStop(.48,'#aebfba');metal.addColorStop(1,'#71827c');
-  ctx.fillStyle=metal;ctx.beginPath();
-  holder.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
-  ctx.closePath();ctx.fill();ctx.stroke();
-  // 內側突出的小塊是碳刷接點。左側接點位於集電環後方，會被環遮住。
-  if(showContact){
-    ctx.fillStyle='#4f5d59';ctx.strokeStyle=C.white;ctx.lineWidth=2;
-    ctx.beginPath();ctx.roundRect(contact.x-10,contact.y-13,20,26,6);ctx.fill();ctx.stroke();
-    ctx.fillStyle=C.yellow;ctx.beginPath();ctx.arc(contact.x,contact.y,5.5,0,TAU);ctx.fill();
-  }
-  // 支架底座上的外部接線端子。
-  const terminal={x:postOuterX+side*10,y:baseY-8};
-  ctx.fillStyle='#859691';ctx.strokeStyle=C.white;ctx.beginPath();
-  ctx.roundRect(terminal.x-17,terminal.y-10,34,20,5);ctx.fill();ctx.stroke();
-  ctx.fillStyle=side<0?C.cyan:C.orange;ctx.beginPath();ctx.arc(terminal.x,terminal.y,7,0,TAU);ctx.fill();
+  const bx=contact.x+side*10, by=contact.y;       // 碳刷中心（內緣剛好壓在環上）
+  const post=bx+side*34, baseY=492;               // 支架立柱 x、端子 y
+  const col=side<0?'#55e9ff':'#dd8cff';
+  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+  ctx.strokeStyle='#2b3a36';ctx.lineWidth=11;
+  ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(post,by);ctx.lineTo(post,baseY);ctx.stroke();
+  ctx.strokeStyle='#a9bab4';ctx.lineWidth=6;ctx.stroke();
+  ctx.fillStyle='#4f5d59';ctx.strokeStyle=col;ctx.lineWidth=3;
+  ctx.beginPath();ctx.roundRect(bx-12,by-14,24,28,5);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#859691';ctx.strokeStyle=C.white;ctx.lineWidth=2;
+  ctx.beginPath();ctx.roundRect(post-16,baseY-10,32,20,5);ctx.fill();ctx.stroke();
+  ctx.fillStyle=col;ctx.beginPath();ctx.arc(post,baseY,6,0,TAU);ctx.fill();
   ctx.restore();
-  return {contact,outer:{x:postOuterX,y:contact.y+5},terminal,ringCenter};
+  return {contact,outer:{x:post,y:by+5},terminal:{x:post,y:baseY},ringCenter};
 }
 
 function renderMotorAssembly(ctx, a, options = {}) {
@@ -1202,6 +1316,12 @@ function renderMotorAssembly(ctx, a, options = {}) {
   structPath(ctx,winding,'rgba(88,42,16,.82)',12);
   structPath(ctx,winding,copper,7);
 
+  // 2026-11-05 老師指示：電流要比集電環／電刷先畫（跟線圈同一層），否則電流會浮在集電環上面。
+  // 多匝線圈是同一條串聯導線：同一時刻，每一匝都有同方向、同速率的電流。斷電瞬間不畫。
+  if(options.showCurrent && !(Math.abs(c)<.075)){
+    drawCurrentFlow(ctx,currentTurnLoops,c>=0?1:-1,options.currentStrength ?? 2);
+  }
+
   // 兩個自由端在軸心附近保持分離，再沿轉軸接到不同半片集電環。
   const firstEnd=winding[0], lastEnd=winding[winding.length-1];
   const frontA=structProject(firstEnd.x,firstEnd.y,firstEnd.z);
@@ -1220,23 +1340,24 @@ function renderMotorAssembly(ctx, a, options = {}) {
   leadWire(frontA,elbowA,leadA,C.orange);
   leadWire(frontB,elbowB,leadB,C.pink);
 
-  // 後方左電刷先畫；接著由分裂環遮住它的接觸端，建立正確景深。
-  const brushL=drawBrush3D(ctx,-1,-265,false);
-
+  // 2026-11-05 老師指出：視角在右前方（oblique：x 右、z 遠），左電刷在分裂環背面那一側 → 必須先畫、被環蓋住；右電刷在正面，環之後再畫。
+  const brushL=drawBrush3D(ctx,-1,-265);
   // 半片中心必須對準兩條軸心接線：相較電樞角度轉 90°，接點才不會落在絕緣縫。
   const gap=.12, ringPhase=a-Math.PI/2;
-  drawCommutatorHalf(ctx,ringPhase+gap,ringPhase+Math.PI-gap,C.orange,-300,-230,48);
-  drawCommutatorHalf(ctx,ringPhase+Math.PI+gap,ringPhase+TAU-gap,C.pink,-300,-230,48);
+  drawCommutatorHalves(ctx,[
+    {start:ringPhase+gap,end:ringPhase+Math.PI-gap,color:C.orange},
+    {start:ringPhase+Math.PI+gap,end:ringPhase+TAU-gap,color:C.pink}
+  ],-300,-230,48);
+  drawCommutatorHub(ctx,-300);
 
-  // 前方右電刷最後畫；左右支架共同夾住中央分裂環。
-  const brushR=drawBrush3D(ctx,1,-265,true);
-  // 電池置於分裂環正下方，兩條導線精確接到符號的負、正極。
-  const batteryY=536, negX=367, posX=411;
-  ctx.save();ctx.lineWidth=5;ctx.lineCap='round';
-  ctx.strokeStyle=C.cyan;ctx.beginPath();ctx.moveTo(brushL.terminal.x,brushL.terminal.y);
-  ctx.bezierCurveTo(270,518,330,batteryY,negX,batteryY);ctx.stroke();
-  ctx.strokeStyle=C.orange;ctx.beginPath();ctx.moveTo(brushR.terminal.x,brushR.terminal.y);
-  ctx.bezierCurveTo(565,516,480,batteryY,posX,batteryY);ctx.stroke();ctx.restore();
+  // 右電刷貼在分裂環正面（左電刷已在環之前畫好）。
+  const brushR=drawBrush3D(ctx,1,-265);
+  // 外電路（照搬電磁感應頁的灰色方框，把檢流計換成電池）：左端子 → 電池 − ；電池 + → 右端子。
+  const batteryY=536, mx=(brushL.terminal.x+brushR.terminal.x)/2, negX=mx-22, posX=mx+22;
+  ctx.save();ctx.strokeStyle='#9fb3aa';ctx.lineWidth=5;ctx.lineJoin='round';ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(brushL.terminal.x,brushL.terminal.y+10);ctx.lineTo(brushL.terminal.x,batteryY);ctx.lineTo(negX,batteryY);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(posX,batteryY);ctx.lineTo(brushR.terminal.x,batteryY);ctx.lineTo(brushR.terminal.x,brushR.terminal.y+10);ctx.stroke();
+  ctx.restore();
   ctx.fillStyle=C.white;ctx.fillRect(negX-4,batteryY-17,8,34);ctx.fillRect(posX-4,batteryY-27,8,54);
   label(ctx,'−',negX-13,batteryY,C.cyan,'right',23);label(ctx,'+',posX+13,batteryY,C.orange,'left',23);
 
@@ -1248,8 +1369,7 @@ function renderMotorAssembly(ctx, a, options = {}) {
     drawArmatureCorner(ctx,'B',corner2d[1],500,320,C.cyan);
     drawArmatureCorner(ctx,'C',corner2d[2],500,320,C.pink);
     drawArmatureCorner(ctx,'D',corner2d[3],500,320,C.pink);
-    // 多匝線圈是同一條串聯導線：同一時刻，每一匝都有同方向、同速率的電流。
-    if(!disconnected) drawCurrentFlow(ctx,currentTurnLoops,direction,options.currentStrength ?? 2);
+    // （電流光點已提前到分裂環之前繪製，見上方）
     if(!disconnected && options.showForces){
       const sideAB={x:(corner2d[0].x+corner2d[1].x)/2,y:(corner2d[0].y+corner2d[1].y)/2};
       const sideCD={x:(corner2d[2].x+corner2d[3].x)/2,y:(corner2d[2].y+corner2d[3].y)/2};
@@ -1270,7 +1390,7 @@ function renderMotorAssembly(ctx, a, options = {}) {
     label(ctx,'一起轉：多圈電樞＋轉軸＋分裂環',500,104,C.yellow,'center',22);
   }
   label(ctx,'固定：場磁鐵＋電刷＋電源',500,580,C.white,'center',20);
-  label(ctx,'分裂環',350,472,C.orange,'right',20);
+  label(ctx,'分裂環',(brushL.ringCenter.x+brushR.ringCenter.x)/2,484,C.orange,'center',20);
   label(ctx,'左電刷',brushL.outer.x,brushL.outer.y-31,C.muted,'center',17);
   label(ctx,'右電刷',brushR.outer.x,brushR.outer.y-31,C.muted,'center',17);
 }
@@ -1350,6 +1470,11 @@ function drawMotorAnimCanvas(ctx) {
     ctx.strokeStyle = leftArmColor;
     ctx.beginPath(); ctx.moveTo(cx+pL1.x, cy+pL1.y); ctx.lineTo(cx+ringL1.x, cy+ringL1.y); ctx.stroke();
 
+    // 2026-11-05 老師指出：左電刷在集電環背面，要先畫（被環蓋住）；右電刷在正面，環之後再畫。
+    let brushL = proj(-50, 0, ringZ);
+    let brushR = proj(50, 0, ringZ);
+    ctx.fillStyle = '#888';
+    ctx.beginPath(); ctx.roundRect(cx+brushL.x-10, cy+brushL.y-20, 20, 40, 4); ctx.fill();
     // 畫集電環 (3D 透視圓弧)
     ctx.lineWidth = 18;
     // 右半環
@@ -1369,11 +1494,8 @@ function drawMotorAnimCanvas(ctx) {
     }
     ctx.stroke();
 
-    // 畫固定的電刷 (左右兩側)
-    let brushL = proj(-50, 0, ringZ);
-    let brushR = proj(50, 0, ringZ);
+    // 畫固定的電刷（左電刷已在環之前畫好；這裡畫右電刷）
     ctx.fillStyle = '#888';
-    ctx.beginPath(); ctx.roundRect(cx+brushL.x-10, cy+brushL.y-20, 20, 40, 4); ctx.fill();
     ctx.beginPath(); ctx.roundRect(cx+brushR.x-10, cy+brushR.y-20, 20, 40, 4); ctx.fill();
     label(ctx, '電刷', cx+brushL.x-40, cy+brushL.y, '#ccc', 'right', 20);
 
@@ -1665,6 +1787,7 @@ function updatePower() {
     document.getElementById('motorPowerResult').innerHTML = currentLang==='en'
       ? `Combined force F = I×L×B. Current speed: <strong style="color:${color}">${levelText}</strong>.`
       : `綜合受力 F = I×L×B。目前轉速：<strong style="color:${color}">${levelText}</strong>。`;
+    if (window.MotorAnim && MotorAnim.power && MotorAnim.power.practice) MotorAnim.power.practice();
 }
 
 ['pwrCurrent', 'pwrTurns', 'pwrMagnet'].forEach(id => {
@@ -1684,6 +1807,7 @@ function setLanguage(lang){
   document.documentElement.lang=currentLang==='en'?'en':'zh-Hant';
   document.title=currentLang==='en'?'Magnetic Fields & Motors: The Right-hand Rule':'磁力與電動機：開掌定則的威力';
   document.querySelectorAll('.lang-pill').forEach(btn=>btn.classList.toggle('active',btn.dataset.lang===currentLang));
+  document.querySelectorAll('[data-zh][data-en]').forEach(el => { el.innerHTML = el.getAttribute('data-' + currentLang); });
   applyStaticTranslations();
   updatePalmResult();
   updateForceExampleText();
@@ -1691,29 +1815,59 @@ function setLanguage(lang){
   updateHookBox();
   motorState.lastStatus='';
   pwrState.lastStatus='';
+  Object.keys(motorScene).forEach(k => { if (motorScene[k] && window.MotorAnim && MotorAnim[k] && MotorAnim[k].relang) MotorAnim[k].relang(); });
   setTimeout(drawActive,40);
 }
 
 // ==========================================
 // 共用導航系統
 // ==========================================
-function drawActive() {
-  const id = document.querySelector('.tab-content.active')?.id;
-  
-  // 停止所有動畫迴圈
+// 分頁 → 動畫模組鍵；single＝沒有子分頁的單場景分頁
+const MOTOR_TABS = {
+  'tab-palm': { key: 'palm' },
+  'tab-force-examples': { key: 'force' },
+  'tab-motor-struct': { key: 'struct', single: 'motor-struct' },
+  'tab-motor-anim': { key: 'anim' },
+  'tab-motor-power': { key: 'power', single: 'motor-power' },
+  'tab-gifted': { key: 'gifted' }
+};
+const motorScene = {};   // key → 目前播放中的場景 id
+function legacyStop() {
   cancelAnimationFrame(structState.raf); structState.raf = 0;
   cancelAnimationFrame(motorState.raf); motorState.raf = 0;
   cancelAnimationFrame(pwrState.raf); pwrState.raf = 0;
   cancelAnimationFrame(forceExampleState.raf); forceExampleState.raf = 0;
-  
-  if (id === 'tab-palm') {
-    safeDraw('palmCanvas', drawPalmCanvas);
-  }
-  if (id === 'tab-force-examples') safeDraw('forceExamplesCanvas',drawForceExamplesCanvas);
-  if (id === 'tab-motor-struct') safeDraw('motorStructCanvas', drawMotorStructCanvas);
-  if (id === 'tab-motor-anim') safeDraw('motorAnimCanvas', drawMotorLessonCanvas);
-  if (id === 'tab-motor-power') safeDraw('motorPowerCanvas', drawMotorPowerLessonCanvas);
 }
+function drawActive() {
+  if (!introClosed) return;   // 封面還在：動畫等進場後才開始
+  const id = document.querySelector('.tab-content.active')?.id;
+  let legacyUsed = false;
+  Object.keys(MOTOR_TABS).forEach(tid => {
+    const m = MOTOR_TABS[tid], mod = window.MotorAnim && MotorAnim[m.key];
+    if (tid === id) {
+      if (mod && mod.activate) {
+        const sub = m.single || document.querySelector('#' + tid + ' .sub-tab-btn.active').dataset.sub;
+        if (motorScene[m.key] !== sub) { mod.activate(sub); motorScene[m.key] = sub; }
+      } else {
+        if (!legacyUsed) { legacyStop(); legacyUsed = true; }
+        if (tid === 'tab-palm') safeDraw('palmCanvas', drawPalmCanvas);
+        if (tid === 'tab-force-examples') safeDraw('forceExamplesCanvas', drawForceExamplesCanvas);
+        if (tid === 'tab-motor-struct') safeDraw('motorStructCanvas', drawMotorStructCanvas);
+        if (tid === 'tab-motor-anim') safeDraw('motorAnimCanvas', drawMotorLessonCanvas);
+        if (tid === 'tab-motor-power') safeDraw('motorPowerCanvas', drawMotorPowerLessonCanvas);
+      }
+    } else if (motorScene[m.key]) {
+      if (mod && mod.deactivate) mod.deactivate();
+      motorScene[m.key] = null;
+    }
+  });
+  if (!legacyUsed) legacyStop();
+}
+// 老師講解模式用：把目前分頁的場景從頭重啟（單場景分頁沒有子分頁鈕可點）
+window.motorRestartScene = function () {
+  const id = document.querySelector('.tab-content.active')?.id, m = MOTOR_TABS[id];
+  if (m) { motorScene[m.key] = null; drawActive(); }
+};
 
 document.querySelectorAll('.tab-button').forEach(b => b.addEventListener('click', () => {
   document.querySelectorAll('.tab-button').forEach(x => x.classList.remove('active'));
@@ -1728,6 +1882,7 @@ document.querySelectorAll('.sub-tab-btn').forEach(b => b.addEventListener('click
   parent.querySelectorAll('.sub-tab-btn').forEach(x => x.classList.remove('active'));
   parent.querySelectorAll('.sub-tab-content').forEach(x => x.classList.remove('active'));
   b.classList.add('active'); parent.querySelector(`#${b.dataset.sub}`)?.classList.add('active');
+  { const mt = MOTOR_TABS[b.dataset.parent]; if (mt) motorScene[mt.key] = null; }
   if(b.dataset.exampleMode){
     forceExampleState.mode=b.dataset.exampleMode;forceExampleState.phase=0;
     document.getElementById('toggleBFieldBtn').style.display=b.dataset.exampleMode==='electron'?'none':'inline-flex';
@@ -1736,12 +1891,6 @@ document.querySelectorAll('.sub-tab-btn').forEach(b => b.addEventListener('click
   setTimeout(drawActive, 60);
 }));
 
-document.querySelectorAll('.practice-box').forEach(box => box.querySelectorAll('.practice-btn').forEach(b => b.addEventListener('click', () => {
-  box.querySelectorAll('.practice-btn').forEach(x => x.classList.remove('active'));
-  box.querySelectorAll('.practice-step').forEach(x => x.classList.remove('active'));
-  b.classList.add('active'); box.querySelector(`[data-content="${b.dataset.step}"]`)?.classList.add('active');
-})));
-
 window.addEventListener('resize', () => setTimeout(drawActive, 100), { passive: true });
 window.addEventListener('orientationchange', () => setTimeout(drawActive, 180), { passive: true });
 document.querySelectorAll('.lang-pill').forEach(btn=>btn.addEventListener('click',()=>setLanguage(btn.dataset.lang)));
@@ -1749,5 +1898,24 @@ captureStaticTranslations();
 setLanguage('zh');
 window.addEventListener('load', () => { setTimeout(drawActive, 100); });
 </script>
+<!-- MOTOR-ANIM-MODULES：各分頁動畫模組（每個一行，defer） -->
+<script defer src="electric_motor_3_palm_1104_v1.js?v=20261124-s1"></script>
+<script defer src="electric_motor_3_force_1104_v1.js?v=20261124-s1"></script>
+<script defer src="electric_motor_3_aurora_1105_v1.js?v=20261124-s1"></script>
+<script defer src="assets/anim_progress_bar_1105_v1.js?v=20261106-b1"></script>
+<script defer src="electric_motor_3_daynight_1106_v1.js?v=20261106-d4"></script>
+<script defer src="electric_motor_3_energy_1106_v1.js?v=20261106-e4"></script>
+<script defer src="electric_motor_3_gifted_1106_v1.js?v=20261106-g1"></script>
+<script defer src="electric_motor_3_struct_1104_v1.js?v=20261124-s1"></script>
+<script defer src="electric_motor_3_anim_1104_v1.js?v=20261124-s1"></script>
+<script defer src="electric_motor_3_power_1104_v1.js?v=20261104-w1"></script>
+<script defer src="electric_motor_3_teach_1104_v1.js?v=20261106-t3"></script>
+<script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
+<script defer src="assets/quiz/quiz_electric_motor_3_1028_v1.js?v=20261028-q1"></script>
+<script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
+<script defer src="electric_motor_3_voice_v1.js?v=20261121-auto"></script>
+<script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
+<script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
+<script defer src="assets/visit_counter_1206_v1.js?v=20261207-b"></script>
 </body>
 </html>

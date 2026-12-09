@@ -280,14 +280,14 @@
   /* ── 分頁鈕：三欄兩列、雙行主副標題（配色與 work_4 完全一致）──
      選中的那一格是「整塊實心黃 ＋ 深色字 ＋ 外圈黃光」，不是「深底配黃字」。
      一眼就要看得出現在站在哪一格，這是第七定律的一部分。 */
-  .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .tabs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
   .tab-btn {
-    flex: none; min-width: 0; min-height: 136px;
-    flex-direction: column; justify-content: center; gap: 6px;
-    padding: 20px 12px; line-height: 1.4; border-radius: 10px;
+    flex: none; min-width: 0; min-height: 84px;
+    flex-direction: column; justify-content: center; gap: 4px;
+    padding: 10px 6px; line-height: 1.3; border-radius: 10px;
   }
-  .tab-main { font-size: 22px; font-weight: 700; line-height: 1.38; }
-  .tab-sub  { font-size: 17px; font-weight: 700; line-height: 1.3; opacity: 0.82; }
+  .tab-main { font-size: 18px; font-weight: 700; line-height: 1.3; }
+  .tab-sub  { font-size: 14px; font-weight: 700; line-height: 1.25; opacity: 0.82; }
   .tab-btn.active {
     background: var(--chalk-yellow);
     color: var(--bg-base);
@@ -333,7 +333,7 @@
 
   /* ── 第七定律：窄螢幕 ── */
   @media (max-width: 1000px) {
-    .tabs { grid-template-columns: repeat(2, 1fr); }
+    .tabs { grid-template-columns: repeat(3, 1fr); }
     h1 { font-size: 40px; }
     h2 { font-size: 28px; }
   }
@@ -347,13 +347,13 @@
     .hook-title { font-size: 22px; }
     .hook-text { font-size: 20px; }
     .action-btn { font-size: 19px; padding: 11px 15px; min-height: 48px; }
-    .tab-main { font-size: 19px; }
-    .tab-sub { font-size: 15px; }
-    .tab-btn { min-height: 118px; padding: 16px 12px; }
+    .tab-main { font-size: 17px; }
+    .tab-sub { font-size: 14px; }
+    .tab-btn { min-height: 84px; padding: 10px 6px; }
   }
   @media (max-width: 480px) {
-    .tabs { grid-template-columns: 1fr; }
-    .tab-btn { min-height: 96px; }
+    .tabs { grid-template-columns: repeat(2, 1fr); }
+    .tab-btn { min-height: 84px; }
   }
 
   /* ── 第六定律：電影式封面（點一下播放，有聲）── */
@@ -412,11 +412,84 @@
       .home-fab { top: 8px; left: 8px; width: 42px; height: 42px; }
       .home-fab svg { width: 20px; height: 20px; }
     }
+
+  /* ==================================================================
+     老師講解／學生操作 雙模式（外層加法：學生操作＝原本的樣子，沒有改任何一個原有規則）
+     ================================================================== */
+  .mode-bar { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0 0 22px; }
+  .mode-bar .mode-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .mode-pill {
+    min-height: 52px; padding: 8px 26px; border-radius: 999px; cursor: pointer;
+    font-size: 21px; font-weight: 700; font-family: inherit; line-height: 1.3;
+    background: transparent; color: var(--chalk-muted); border: 2px dashed var(--rule-color);
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: all 0.2s;
+  }
+  .mode-pill:hover:not(.active) { background: var(--bg-panel-hover); color: var(--chalk-white); }
+  .mode-pill.active { background: var(--chalk-yellow); color: var(--bg-base); border: 2px solid var(--chalk-yellow); box-shadow: 0 0 14px rgba(255, 224, 102, 0.35); }
+  .mode-hint { font-size: 17px; color: var(--chalk-muted); text-align: center; line-height: 1.5; max-width: 900px; }
+
+  /* 老師講解的控制列（只在老師模式出現；學生模式整條不顯示）：放在畫布正下方，取代被收起來的學生控制列 */
+  .teach-bar {
+    display: none; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;
+    background: rgba(13, 32, 26, 0.72); border: 2px solid var(--rule-color); border-top: none;
+    border-radius: 0 0 12px 12px; padding: 16px 20px 18px; margin-bottom: 16px;
+  }
+  body.mode-teacher .teach-bar { display: flex; }
+  .teach-btn {
+    min-height: 44px; padding: 6px 18px; border-radius: 8px; cursor: pointer;
+    font-size: 18px; font-weight: 700; font-family: inherit; line-height: 1.3;
+    background: transparent; color: var(--chalk-green); border: 2px solid var(--chalk-green);
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: all 0.2s;
+  }
+  .teach-btn:hover:not(:disabled) { background: var(--chalk-green); color: var(--bg-base); }
+  .teach-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .teach-btn.hot { background: var(--chalk-yellow); color: var(--bg-base); border-color: var(--chalk-yellow); }
+  .teach-track { flex: 1 1 180px; min-width: 120px; height: 10px; border-radius: 6px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
+  .teach-fill { height: 100%; width: 0; background: var(--chalk-yellow); border-radius: 6px; transition: width 0.35s linear; }
+  .teach-chips { flex: 1 1 100%; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }
+  .teach-gcap { font-size: 17px; font-weight: 700; color: var(--chalk-muted); margin: 0 2px 0 10px; }
+  .teach-chip {
+    min-height: 44px; padding: 4px 14px; border-radius: 8px; cursor: pointer;
+    font-size: 18px; font-weight: 700; font-family: inherit; line-height: 1.3;
+    background: transparent; color: var(--chalk-muted); border: 2px dashed var(--rule-color);
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: all 0.2s;
+  }
+  .teach-chip .teach-n { display: inline-block; min-width: 1.2em; text-align: center; margin-right: 2px; }
+  .teach-chip:hover:not(.on) { background: var(--bg-panel-hover); color: var(--chalk-white); border-color: var(--chalk-white); }
+  .teach-chip.past { color: var(--chalk-green); border-color: rgba(51, 204, 153, 0.55); }
+  .teach-chip.on { background: var(--chalk-yellow); color: var(--bg-base); border: 2px solid var(--chalk-yellow); box-shadow: 0 0 12px rgba(255, 224, 102, 0.4); }
+  .teach-note { flex: 1 1 100%; text-align: center; font-size: 18px; line-height: 1.5; color: var(--chalk-yellow); min-height: 1.5em; }
+  /* 老師模式：學生用的控制列（選棒、步驟鍵、滑桿、開始摩擦…）收起來；只留狀態文字與數值 */
+  body.mode-teacher .std-only { display: none !important; }
+  .teach-only { display: none; font-weight: 700; font-size: 18px; color: var(--chalk-muted); }
+  body.mode-teacher .teach-only { display: block; }
+  body.mode-teacher .t6-net-row { justify-content: center; gap: 12px; }
+  .canvas-container { scroll-margin-top: 12px; }
+  @media (max-width: 520px) {
+    .mode-pill { padding: 8px 18px; font-size: 19px; }
+    .teach-bar { padding: 14px 12px 16px; }
+  }
+
+  /* ── 感應起電分頁：「為什麼帶電體能吸引不帶電的黑板？」（極化）區塊 ── */
+  #cvs-tab3b { aspect-ratio: 960 / 460; }
+  .pol-question { font-size: 24px; line-height: 1.7; margin: 0 0 18px 0; color: var(--chalk-yellow); font-weight: 700; }
+  .pol-steps {
+    display: flex; flex-wrap: nowrap; gap: 8px; justify-content: flex-start; overflow-x: auto;
+    background: rgba(13, 32, 26, 0.72); border: 2px solid var(--rule-color); border-top: none;
+    border-radius: 0 0 12px 12px; padding: 10px 12px; margin-bottom: 22px;
+  }
+  .pol-steps .action-btn:first-child { margin-left: auto; }   /* 窄螢幕時不要把第 1 顆擠出左邊（justify-content:center 會讓它捲不到） */
+  .pol-steps .action-btn:last-child { margin-right: auto; }
+  .pol-steps .action-btn { flex: 1 1 0; min-width: 96px; width: auto; white-space: nowrap; font-size: 16px; padding: 6px 10px; min-height: 40px; }
+  .pol-board-title { font-size: 28px; font-weight: 700; color: var(--chalk-green); margin: 0 0 10px 0; }
   </style>
 <link rel="stylesheet" href="assets/home_nav_1011_v1.css">
+<link rel="stylesheet" href="assets/back_nav_1025_v1.css">
+<link rel="stylesheet" href="assets/biology/lesson_quiz_static_1026_v1.css?v=20261028-q1">
 </head>
 <body>
 <a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
+<a href="index.html#physics" class="back-fab" aria-label="回單元總覽" title="回單元總覽 Back to overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></a>
 
 <!-- 第六定律：電影式封面（點一下播放，有聲；播完自動進教材） -->
 <div class="intro-screen" id="introScreen" onclick="introClick()" role="button" tabindex="0"
@@ -435,32 +508,40 @@
   </div>
 
   <header>
-    <h1 data-zh="⚡ 靜電與電荷的奧祕" data-en="⚡ Mysteries of Static Electricity">⚡ 靜電與電荷的奧祕</h1>
-    <p data-zh="國中自然科核心單元：自由電子、摩擦起電、感應起電四步驟、接觸起電與庫侖定律" data-en="Core Physics Unit: Free Electrons, Friction Charging, Induction, Contact Charging & Coulomb's Law">國中自然科核心單元：自由電子、摩擦起電、感應起電四步驟、接觸起電與庫侖定律</p>
+    <h1 data-zh="靜電與電荷的奧祕" data-en="Mysteries of Static Electricity">靜電與電荷的奧祕</h1>
+    <p data-zh="自由電子、庫侖定律、摩擦起電、感應起電四步驟與接觸起電" data-en="Free Electrons, Coulomb's Law, Friction Charging, Induction & Contact Charging">自由電子、庫侖定律、摩擦起電、感應起電四步驟與接觸起電</p>
   </header>
 
+  <div class="mode-bar" id="modeBar" role="group" aria-label="使用模式">
+    <div class="mode-row">
+      <button class="mode-pill active" id="mode-student" type="button" aria-pressed="true" onclick="setMode('student')" data-zh="✋ 學生操作" data-en="✋ Student: hands-on">✋ 學生操作</button>
+      <button class="mode-pill" id="mode-teacher" type="button" aria-pressed="false" onclick="setMode('teacher')" data-zh="👩‍🏫 老師講解" data-en="👩‍🏫 Teacher: guided tour">👩‍🏫 老師講解</button>
+    </div>
+    <div class="mode-hint" data-zh="老師講解：按下去就自動從頭連續播放，可暫停、重播，也可以點步驟編號跳到那一步。學生操作：維持原本的互動。" data-en="Teacher: press it and everything plays through on its own; pause, replay, or tap a step number to jump. Student: the original hands-on activities.">老師講解：按下去就自動從頭連續播放，可暫停、重播，也可以點步驟編號跳到那一步。學生操作：維持原本的互動。</div>
+  </div>
+
   <div class="tabs">
-    <button class="tab-btn active" onclick="switchTab('tab1', this)">
+    <button class="tab-btn active" onclick="switchTab('tab1', this)" data-tab="tab1">
       <span class="tab-main" data-zh="原子結構" data-en="Atoms">原子結構</span>
       <span class="tab-sub" data-zh="導體為什麼會導電" data-en="Why metals conduct">導體為什麼會導電</span>
     </button>
-    <button class="tab-btn" onclick="switchTab('tab2', this)">
-      <span class="tab-main" data-zh="摩擦起電" data-en="Friction">摩擦起電</span>
-      <span class="tab-sub" data-zh="電子從哪裡搬到哪裡" data-en="Where electrons move">電子從哪裡搬到哪裡</span>
-    </button>
-    <button class="tab-btn" onclick="switchTab('tab3', this)">
-      <span class="tab-main" data-zh="感應起電" data-en="Induction">感應起電</span>
-      <span class="tab-sub" data-zh="不碰到也能讓它帶電" data-en="Charging without touching">不碰到也能讓它帶電</span>
-    </button>
-    <button class="tab-btn" onclick="switchTab('tab4', this)">
-      <span class="tab-main" data-zh="接觸起電" data-en="Contact">接觸起電</span>
-      <span class="tab-sub" data-zh="兩球等大 → 電荷平分" data-en="Equal spheres share equally">兩球等大 → 電荷平分</span>
-    </button>
-    <button class="tab-btn" onclick="switchTab('tab5', this)">
+    <button class="tab-btn" onclick="switchTab('tab5', this)" data-tab="tab5">
       <span class="tab-main" data-zh="庫侖定律" data-en="Coulomb">庫侖定律</span>
       <span class="tab-sub" data-zh="靜電力到底多大" data-en="How strong is the force">靜電力到底多大</span>
     </button>
-    <button class="tab-btn danger-tab" onclick="switchTab('tab6', this)">
+    <button class="tab-btn" onclick="switchTab('tab2', this)" data-tab="tab2">
+      <span class="tab-main" data-zh="摩擦起電" data-en="Friction">摩擦起電</span>
+      <span class="tab-sub" data-zh="電子從哪裡搬到哪裡" data-en="Where electrons move">電子從哪裡搬到哪裡</span>
+    </button>
+    <button class="tab-btn" onclick="switchTab('tab3', this)" data-tab="tab3">
+      <span class="tab-main" data-zh="感應起電" data-en="Induction">感應起電</span>
+      <span class="tab-sub" data-zh="不碰到也能讓它帶電" data-en="Charging without touching">不碰到也能讓它帶電</span>
+    </button>
+    <button class="tab-btn" onclick="switchTab('tab4', this)" data-tab="tab4">
+      <span class="tab-main" data-zh="接觸起電" data-en="Contact">接觸起電</span>
+      <span class="tab-sub" data-zh="兩球等大 → 電荷平分" data-en="Equal spheres share equally">兩球等大 → 電荷平分</span>
+    </button>
+    <button class="tab-btn danger-tab" onclick="switchTab('tab6', this)" data-tab="tab6">
       <span class="tab-main" data-zh="🌟 驗電器探討" data-en="🌟 Electroscope">🌟 驗電器探討</span>
       <span class="tab-sub" data-zh="資優補充：五道解謎" data-en="Advanced: 5 puzzles">資優補充：五道解謎</span>
     </button>
@@ -472,7 +553,7 @@
       <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
       <div class="hook-content">
         <div class="hook-title" data-zh="曉臻老師開場" data-en="Ms. Xiaozhen">曉臻老師開場</div>
-        <div class="hook-text" data-zh="為什麼用塑膠尺摩擦頭髮會啪啪響，拿鐵尺卻一點反應都沒有？<br>差別不在「摩擦」，在於<b>電子跑不跑得掉</b>。按一下電場，你會看到兩種材料的電子做了完全不同的事。" data-en="Why does a plastic ruler crackle in your hair but a metal one does nothing?<br>The difference isn’t the rubbing — it’s <b>whether the electrons can run</b>. Switch on the field and watch."></div>
+        <div class="hook-text" data-zh="為什麼用塑膠尺摩擦頭髮會啪啪響，拿鐵尺卻一點反應都沒有？<br>差別不在「摩擦」，在於<b>電子跑不跑得掉</b>。按一下電場，你會看到兩種材料的電子做了完全不同的事。" data-en="Why does a plastic ruler crackle in your hair but a metal one does nothing?<br>The difference isn't the rubbing — it's <b>whether the electrons can run</b>. Switch on the field and watch."></div>
       </div>
     </div>
     <div class="grid-2">
@@ -482,8 +563,8 @@
           <canvas id="cvs-tab1" width="960" height="430"></canvas>
         </div>
         <div class="controls" style="text-align: center;">
-          <div class="ctrl-caption" data-zh="按下去，看兩種材料的電子各自做了什麼" data-en="Press it and watch what each material’s electrons do">按下去，看兩種材料的電子各自做了什麼</div>
-          <button class="action-btn btn-orange" id="btn-t1-field" onclick="setT1Field(!t1_field)" data-zh="⚡ 加上電場" data-en="⚡ Apply an electric field">⚡ 加上電場</button>
+          <div class="ctrl-caption" data-zh="按下去，看兩種材料的電子各自做了什麼" data-en="Press it and watch what each material's electrons do">按下去，看兩種材料的電子各自做了什麼</div>
+          <button class="action-btn btn-orange" id="btn-t1-field" data-sub="cond" onclick="setT1Field(!t1_field)" data-zh="⚡ 加上電場" data-en="⚡ Apply an electric field">⚡ 加上電場</button>
         </div>
       </div>
       <div class="content-box">
@@ -495,6 +576,72 @@
             <br>👉 <span style="white-space: nowrap;"><b data-zh="絕緣體（如塑膠）：" data-en="Insulators (e.g., Plastics):">絕緣體（如塑膠）：</b></span><span data-zh="電子為" data-en="Electrons are ">電子為</span><span class="color-neg" data-zh="束縛電子" data-en="Bound Electrons">束縛電子</span><span data-zh="，被紅色的原子核緊緊拉住。摩擦後，電荷只能停留在表面形成靜電。" data-en=", tightly held by atomic nuclei. After friction, charges stay on the surface.">，被紅色的原子核緊緊拉住。摩擦後，電荷只能停留在表面形成靜電。</span>
           </li>
           <li><b data-zh="基本電荷：" data-en="Elementary Charge:">基本電荷：</b><span data-zh="自然界中發現的最小電量單位。一個電子或質子的電量為 " data-en="The smallest observed unit of electric charge. The charge of an electron or proton is ">自然界中發現的最小電量單位。一個電子或質子的電量為 </span><span class="mono" style="white-space: nowrap;">1.6 × 10⁻¹⁹ C</span>。</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- 分頁五：庫侖定律與靜電力 (極致排版防禦修正版：拉開距離，垂直分流) -->
+  <div id="tab5" class="panel">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師開場" data-en="Ms. Xiaozhen">曉臻老師開場</div>
+        <div class="hook-text" data-zh="把距離拉成兩倍，靜電力不是變一半，是<b>變成四分之一</b>。<br>拉桿自己動動看：電量拉大，箭頭跟著變長；距離拉遠，箭頭縮得比你想像的還快。" data-en="Double the distance and the force doesn't halve — it drops to <b>a quarter</b>.<br>Drag the sliders: more charge, longer arrows; more distance, and they shrink faster than you expect."></div>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="content-box">
+        <h2 data-zh="庫侖定律作用力模擬" data-en="Coulomb's Law Force Simulation">庫侖定律作用力模擬</h2>
+        <div class="canvas-container">
+          <canvas id="cvs-tab5" width="960" height="400"></canvas>
+        </div>
+        <div class="controls">
+          <div class="control-group">
+            <label><span style="white-space: nowrap;" data-zh="Q₁ 電量" data-en="Charge Q₁">Q₁ 電量</span>：</label>
+            <input type="range" id="rng-q1" min="-5" max="5" value="3">
+            <span id="val-q1" class="readout-badge color-pos">+3 C</span>
+          </div>
+          <div class="control-group">
+            <label><span style="white-space: nowrap;" data-zh="Q₂ 電量" data-en="Charge Q₂">Q₂ 電量</span>：</label>
+            <input type="range" id="rng-q2" min="-5" max="5" value="-2">
+            <span id="val-q2" class="readout-badge color-neg">-2 C</span>
+          </div>
+          <div class="control-group">
+            <label><span style="white-space: nowrap;" data-zh="距離 r" data-en="Distance r">距離 r</span>：</label>
+            <input type="range" id="rng-r" min="1" max="5" value="2">
+            <span id="val-r" class="readout-badge color-white">2 m</span>
+          </div>
+                  <div class="ctrl-sep"></div>
+          <div style="text-align:center;">
+            <button class="action-btn btn-orange" id="btn-t5-release" data-sub="coul" onclick="t5SetRelease(!t5_release)" data-zh="🖐️ 放手！看它們怎麼動" data-en="🖐️ Let go and watch">🖐️ 放手！看它們怎麼動</button>
+          </div>
+        </div>
+        <div style="text-align: center; font-size: 22px;">
+          <span data-zh="靜電力相對大小：" data-en="Relative Electrostatic Force: ">靜電力相對大小：</span><span class="mono">F ∝ </span>
+          <div class="math-fraction">
+            <span class="num">|<span id="d-q1">3</span> × <span id="d-q2">-2</span>|</span>
+            <span class="den"><span id="d-r">2</span>²</span>
+          </div>
+          <span class="mono"> = <span id="val-force" style="color: var(--chalk-yellow); font-size: 26px;">1.50</span></span>
+        </div>
+      </div>
+      <div class="content-box">
+        <h2 data-zh="💡 教學黑板" data-en="💡 Blackboard Notes">💡 教學黑板</h2>
+        <ul class="note-ul">
+          <li><b data-zh="庫侖定律：" data-en="Coulomb's Law:">庫侖定律：</b><span data-zh="兩帶電體間的靜電力大小，與兩者的電量乘積成正比，與兩者距離的平方成反比。" data-en="The electrostatic force is directly proportional to the product of charges and inversely proportional to the square of distance.">兩帶電體間的靜電力大小，與兩者的電量乘積成正比，與兩者距離的平方成反比。</span>
+            <div class="formula-box">
+              <span style="white-space: nowrap;">
+                F = K × 
+                <div class="math-fraction">
+                  <span class="num">Q₁ × Q₂</span>
+                  <span class="den">r²</span>
+                </div>
+              </span>
+            </div>
+          </li>
+          <li><b data-zh="作用力特徵：" data-en="Force Characteristics:">作用力特徵：</b><span style="white-space: nowrap;" data-zh="同性相斥" data-en="Like charges repel">同性相斥</span><span data-zh="（向量箭頭向外），" data-en=" (arrows outward), ">（向量箭頭向外），</span><span style="white-space: nowrap;" data-zh="異性相吸" data-en="Opposite charges attract">異性相吸</span><span data-zh="（向量箭頭向內）。" data-en=" (arrows inward).">（向量箭頭向內）。</span></li>
+          <li><b data-zh="作用力與反作用力：" data-en="Action & Reaction Forces:">作用力與反作用力：</b><span data-zh="兩球互相施加的靜電力，必然大小相等、方向相反且作用在同一直線上（符合牛頓第三運動定律）。" data-en="Forces exerted by two charges on each other are always equal in magnitude, opposite in direction, and along the same line (Newton's 3rd Law).">兩球互相施加的靜電力，必然大小相等、方向相反且作用在同一直線上（符合牛頓第三運動定律）。</span></li>
         </ul>
       </div>
     </div>
@@ -520,7 +667,7 @@
             <button class="action-btn active" id="btn-mat-plastic" onclick="setT2Material('plastic')" data-zh="毛皮與塑膠尺" data-en="Fur & Plastic Ruler">毛皮與塑膠尺</button>
             <button class="action-btn" id="btn-mat-glass" onclick="setT2Material('glass')" data-zh="玻棒與絲絹" data-en="Glass Rod & Silk">玻棒與絲絹</button>
           </div>
-          <button class="action-btn btn-orange" id="btn-rub" onclick="startRubbing()" data-zh="🔄 開始摩擦 (約 3 秒)" data-en="🔄 Simulate Rubbing (~3s)">🔄 開始摩擦 (約 3 秒)</button>
+          <button class="action-btn btn-orange" id="btn-rub" data-sub="fric" onclick="startRubbing()" data-zh="🔄 開始摩擦 (約 3 秒)" data-en="🔄 Simulate Rubbing (~3s)">🔄 開始摩擦 (約 3 秒)</button>
         </div>
         <div id="t2-result" style="font-size: 21px; text-align: center; opacity: 0; transition: opacity 0.5s; font-weight: bold; color: var(--chalk-yellow); min-height: 60px;">
         </div>
@@ -562,8 +709,8 @@
             準備階段：請先選擇帶電棒電性
           </div>
           <div class="btn-group">
-            <button class="action-btn btn-blue" id="btn-rod-neg" onclick="initInduction(-1)" data-zh="使用負帶電棒" data-en="Negative Rod">使用負帶電棒</button>
-            <button class="action-btn btn-orange" id="btn-rod-pos" onclick="initInduction(1)" data-zh="使用正帶電棒" data-en="Positive Rod">使用正帶電棒</button>
+            <button class="action-btn btn-blue" id="btn-rod-neg" data-sub="induce-neg" onclick="initInduction(-1)" data-zh="使用負帶電棒" data-en="Negative Rod">使用負帶電棒</button>
+            <button class="action-btn btn-orange" id="btn-rod-pos" data-sub="induce-pos" onclick="initInduction(1)" data-zh="使用正帶電棒" data-en="Positive Rod">使用正帶電棒</button>
           </div>
           <div style="text-align: center; margin: 16px 0 8px 0; font-weight: bold; border-top: 1px dashed var(--rule-color); padding-top: 16px;" data-zh="操作階段：嚴格執行標準四步驟" data-en="Action: Execute 4 Standard Steps">
             操作階段：嚴格執行標準四步驟
@@ -590,6 +737,28 @@
         </ul>
       </div>
     </div>
+
+    <div class="content-box" id="pol-section" data-sub="polar" style="margin-bottom: 20px;">
+      <h2 data-zh="為什麼帶電體能吸引不帶電的黑板？" data-en="Why can a charged rod attract a neutral blackboard?">為什麼帶電體能吸引不帶電的黑板？</h2>
+      <p class="pol-question" data-zh="黑板明明沒有帶電，為什麼帶電的塑膠尺一靠近，粉筆灰和小紙屑都被吸過去？" data-en="The blackboard is not charged at all, so why do chalk dust and tiny scraps of paper jump toward a charged plastic ruler as soon as it comes close?">黑板明明沒有帶電，為什麼帶電的塑膠尺一靠近，粉筆灰和小紙屑都被吸過去？</p>
+      <div class="canvas-container">
+        <canvas id="cvs-tab3b" width="960" height="460"></canvas>
+      </div>
+      <div class="pol-steps">
+        <button class="action-btn" id="btn-pol-1" type="button" onclick="window.polarizeGo&&polarizeGo(1)" data-zh="1 中性" data-en="1 Neutral">1 中性</button>
+        <button class="action-btn" id="btn-pol-2" type="button" onclick="window.polarizeGo&&polarizeGo(2)" data-zh="2 靠近" data-en="2 Approach">2 靠近</button>
+        <button class="action-btn" id="btn-pol-3" type="button" onclick="window.polarizeGo&&polarizeGo(3)" data-zh="3 受力" data-en="3 Forces">3 受力</button>
+        <button class="action-btn" id="btn-pol-4" type="button" onclick="window.polarizeGo&&polarizeGo(4)" data-zh="4 吸過去" data-en="4 Attracted">4 吸過去</button>
+        <button class="action-btn" id="btn-pol-5" type="button" onclick="window.polarizeGo&&polarizeGo(5)" data-zh="5 拿開" data-en="5 Remove">5 拿開</button>
+      </div>
+      <div class="pol-board-title" data-zh="💡 教學黑板" data-en="💡 Blackboard Notes">💡 教學黑板</div>
+      <ul class="note-ul">
+        <li><b data-zh="中性不等於沒有電荷：" data-en="Neutral does not mean no charge: ">中性不等於沒有電荷：</b><span data-zh="黑板裡的正電荷與負電荷" data-en="A blackboard holds positive and negative charge in ">黑板裡的正電荷與負電荷</span><span style="white-space: nowrap;" data-zh="一樣多" data-en="equal amounts">一樣多</span><span data-zh="，加起來是" data-en="; the total is ">，加起來是</span><span style="white-space: nowrap;" data-zh="零" data-en="zero">零</span><span data-zh="。" data-en=".">。</span></li>
+        <li><b data-zh="靠近時發生什麼事：" data-en="What happens when the rod comes near: ">靠近時發生什麼事：</b><span data-zh="帶電棒靠近時，黑板裡的電子被推開（或拉近）一點點；近端出現與棒子相反的電性、遠端出現相同的電性。這叫" data-en="The electrons inside the board are pushed away (or pulled closer) just a little. The near end gets the opposite charge to the rod and the far end gets the same charge. This is called ">帶電棒靠近時，黑板裡的電子被推開（或拉近）一點點；近端出現與棒子相反的電性、遠端出現相同的電性。這叫</span><span data-zh="局部的電荷分離（極化）" data-en="local charge separation (polarization)">局部的電荷分離（極化）</span><span data-zh="，不是整塊黑板帶電，也沒有電子跑出黑板。" data-en=", not a charged board, and no electron leaves the board.">，不是整塊黑板帶電，也沒有電子跑出黑板。</span></li>
+        <li><b data-zh="近大遠小：" data-en="Near is stronger than far: ">近大遠小：</b><span data-zh="近端的吸引力比遠端的排斥力大（" data-en="The pull on the near end is stronger than the push on the far end (">近端的吸引力比遠端的排斥力大（</span><span style="white-space: nowrap;" data-zh="庫侖定律" data-en="Coulomb's law">庫侖定律</span><span data-zh="：距離越近，力越大），合力就是吸引。" data-en=": the closer, the stronger), so the net force is an attraction.">：距離越近，力越大），合力就是吸引。</span></li>
+        <li><b data-zh="拿開以後：" data-en="After the rod is removed: ">拿開以後：</b><span data-zh="拿開帶電棒，電荷回到原位，黑板還是" data-en="Take the rod away and the charges return to place; the board is still ">拿開帶電棒，電荷回到原位，黑板還是</span><span style="white-space: nowrap;" data-zh="電中性" data-en="neutral">電中性</span><span data-zh="。和上面「接地」的感應起電不同：這裡沒有接地，沒有多出或少掉電子。" data-en=". Unlike the grounded induction above, nothing is grounded here, so no electron is gained or lost.">。和上面「接地」的感應起電不同：這裡沒有接地，沒有多出或少掉電子。</span></li>
+      </ul>
+    </div>
   </div>
 
   <!-- 分頁四：接觸起電與驗電器 -->
@@ -604,7 +773,7 @@
     <div class="grid-2">
       <div class="content-box">
         <div style="display:flex; justify-content:center; gap:16px; margin-bottom:16px; flex-wrap:wrap;">
-          <button class="action-btn active" id="btn-sub-contact" onclick="setTab4Mode('contact')" data-zh="兩球接觸起電" data-en="Contact: two spheres">金屬塊接觸起電</button>
+          <button class="action-btn active" id="btn-sub-contact" data-sub="contact" onclick="setTab4Mode('contact')" data-zh="兩球接觸起電" data-en="Contact: two spheres">金屬塊接觸起電</button>
           <button class="action-btn" id="btn-sub-electro" onclick="setTab4Mode('electro')" data-zh="驗電器感應起電" data-en="Charging Electroscope by Induction">驗電器感應起電</button>
         </div>
         <div class="canvas-container">
@@ -633,7 +802,7 @@
             準備階段：請先選擇帶電棒電性
           </div>
           <div class="btn-group">
-            <button class="action-btn btn-blue active" id="btn-e-rod-neg" onclick="initElectroscope(-1)" data-zh="使用負帶電棒" data-en="Negative Rod">使用負帶電棒</button>
+            <button class="action-btn btn-blue active" id="btn-e-rod-neg" data-sub="electro-neg" onclick="initElectroscope(-1)" data-zh="使用負帶電棒" data-en="Negative Rod">使用負帶電棒</button>
             <button class="action-btn btn-orange" id="btn-e-rod-pos" onclick="initElectroscope(1)" data-zh="使用正帶電棒" data-en="Positive Rod">使用正帶電棒</button>
           </div>
           <div style="margin-top: 10px; font-weight: bold; border-top: 1px dashed var(--rule-color); padding-top: 10px;" data-zh="操作階段：驗電器感應起電" data-en="Action: Charging Electroscope by Induction">
@@ -680,72 +849,6 @@
     </div>
   </div>
 
-  <!-- 分頁五：庫侖定律與靜電力 (極致排版防禦修正版：拉開距離，垂直分流) -->
-  <div id="tab5" class="panel">
-    <div class="hook-box">
-      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
-      <div class="hook-content">
-        <div class="hook-title" data-zh="曉臻老師開場" data-en="Ms. Xiaozhen">曉臻老師開場</div>
-        <div class="hook-text" data-zh="把距離拉成兩倍，靜電力不是變一半，是<b>變成四分之一</b>。<br>拉桿自己動動看：電量拉大，箭頭跟著變長；距離拉遠，箭頭縮得比你想像的還快。" data-en="Double the distance and the force doesn’t halve — it drops to <b>a quarter</b>.<br>Drag the sliders: more charge, longer arrows; more distance, and they shrink faster than you expect."></div>
-      </div>
-    </div>
-    <div class="grid-2">
-      <div class="content-box">
-        <h2 data-zh="庫侖定律作用力模擬" data-en="Coulomb's Law Force Simulation">庫侖定律作用力模擬</h2>
-        <div class="canvas-container">
-          <canvas id="cvs-tab5" width="960" height="400"></canvas>
-        </div>
-        <div class="controls">
-          <div class="control-group">
-            <label><span style="white-space: nowrap;" data-zh="Q₁ 電量" data-en="Charge Q₁">Q₁ 電量</span>：</label>
-            <input type="range" id="rng-q1" min="-5" max="5" value="3">
-            <span id="val-q1" class="readout-badge color-pos">+3 C</span>
-          </div>
-          <div class="control-group">
-            <label><span style="white-space: nowrap;" data-zh="Q₂ 電量" data-en="Charge Q₂">Q₂ 電量</span>：</label>
-            <input type="range" id="rng-q2" min="-5" max="5" value="-2">
-            <span id="val-q2" class="readout-badge color-neg">-2 C</span>
-          </div>
-          <div class="control-group">
-            <label><span style="white-space: nowrap;" data-zh="距離 r" data-en="Distance r">距離 r</span>：</label>
-            <input type="range" id="rng-r" min="1" max="5" value="2">
-            <span id="val-r" class="readout-badge color-white">2 m</span>
-          </div>
-                  <div class="ctrl-sep"></div>
-          <div style="text-align:center;">
-            <button class="action-btn btn-orange" id="btn-t5-release" onclick="t5SetRelease(!t5_release)" data-zh="🖐️ 放手！看它們怎麼動" data-en="🖐️ Let go and watch">🖐️ 放手！看它們怎麼動</button>
-          </div>
-        </div>
-        <div style="text-align: center; font-size: 22px;">
-          <span data-zh="靜電力相對大小：" data-en="Relative Electrostatic Force: ">靜電力相對大小：</span><span class="mono">F ∝ </span>
-          <div class="math-fraction">
-            <span class="num">|<span id="d-q1">3</span> × <span id="d-q2">-2</span>|</span>
-            <span class="den"><span id="d-r">2</span>²</span>
-          </div>
-          <span class="mono"> = <span id="val-force" style="color: var(--chalk-yellow); font-size: 26px;">1.50</span></span>
-        </div>
-      </div>
-      <div class="content-box">
-        <h2 data-zh="💡 教學黑板" data-en="💡 Blackboard Notes">💡 教學黑板</h2>
-        <ul class="note-ul">
-          <li><b data-zh="庫侖定律：" data-en="Coulomb's Law:">庫侖定律：</b><span data-zh="兩帶電體間的靜電力大小，與兩者的電量乘積成正比，與兩者距離的平方成反比。" data-en="The electrostatic force is directly proportional to the product of charges and inversely proportional to the square of distance.">兩帶電體間的靜電力大小，與兩者的電量乘積成正比，與兩者距離的平方成反比。</span>
-            <div class="formula-box">
-              <span style="white-space: nowrap;">
-                F = K × 
-                <div class="math-fraction">
-                  <span class="num">Q₁ × Q₂</span>
-                  <span class="den">r²</span>
-                </div>
-              </span>
-            </div>
-          </li>
-          <li><b data-zh="作用力特徵：" data-en="Force Characteristics:">作用力特徵：</b><span style="white-space: nowrap;" data-zh="同性相斥" data-en="Like charges repel">同性相斥</span><span data-zh="（向量箭頭向外），" data-en=" (arrows outward), ">（向量箭頭向外），</span><span style="white-space: nowrap;" data-zh="異性相吸" data-en="Opposite charges attract">異性相吸</span><span data-zh="（向量箭頭向內）。" data-en=" (arrows inward).">（向量箭頭向內）。</span></li>
-          <li><b data-zh="作用力與反作用力：" data-en="Action & Reaction Forces:">作用力與反作用力：</b><span data-zh="兩球互相施加的靜電力，必然大小相等、方向相反且作用在同一直線上（符合牛頓第三運動定律）。" data-en="Forces exerted by two charges on each other are always equal in magnitude, opposite in direction, and along the same line (Newton's 3rd Law).">兩球互相施加的靜電力，必然大小相等、方向相反且作用在同一直線上（符合牛頓第三運動定律）。</span></li>
-        </ul>
-      </div>
-    </div>
-  </div>
-
   <!-- 🌟 分頁六：資優補充 雙欄探究版 -->
   <div id="tab6" class="panel">
     <div class="hook-box">
@@ -769,7 +872,7 @@
               <div>
                 <div style="font-weight: bold; font-size: 15px; margin-bottom: 4px; text-align: center;" data-zh="1. 選擇帶電棒" data-en="1. Select Rod">1. 選擇帶電棒</div>
                 <div class="btn-group" style="margin-top: 0;">
-                  <button class="action-btn btn-blue active" id="btn-t6-rod-neg" onclick="t6_setRod(-1)" style="padding: 6px 12px; font-size: 16px;" data-zh="負電棒" data-en="Negative Rod">負電棒</button>
+                  <button class="action-btn btn-blue active" id="btn-t6-rod-neg" data-sub="challenge" onclick="t6_setRod(-1)" style="padding: 6px 12px; font-size: 16px;" data-zh="負電棒" data-en="Negative Rod">負電棒</button>
                   <button class="action-btn btn-red" id="btn-t6-rod-pos" onclick="t6_setRod(1)" style="padding: 6px 12px; font-size: 16px;" data-zh="正電棒" data-en="Positive Rod">正電棒</button>
                 </div>
               </div>
@@ -844,6 +947,11 @@
   const COLOR_ORANGE = '#ff8040';
   const COLOR_RED = '#ff4d4d';
   const COLOR_GREEN = '#33cc99';
+  /* 自由電子速度倍率（老師 2026-11-03 指示：學生沒耐心，全頁自由電子加快）。之後要再調，只改這兩個數字。
+     E_SPEED_ROAM：金屬／塊內隨機亂跑的自由電子；E_SPEED_FLOW：沿導線、接地線、路徑流動或搬移的電子。
+     原子核與繞核的束縛電子不受影響。 */
+  const E_SPEED_ROAM = 3.0;
+  const E_SPEED_FLOW = 2.5;
 
   function tr(zhText, enText) {
     return LANG === 'en' ? enText : zhText;
@@ -921,6 +1029,7 @@
     if (tabId === 'tab4') initTab4(); 
     if (tabId === 'tab5') initTab5();
     if (tabId === 'tab6') initTab6(); 
+    if (typeof teachOnTab === 'function') teachOnTab(tabId);   /* 老師講解模式：切到新分頁就從頭自動播 */
   }
 
   /* ==================================================================
@@ -1295,7 +1404,7 @@
     const st = document.getElementById('t4-status');
     st.textContent = t4_contactState === -1
       ? tr('接觸！多出來的電子互相排斥，沿著接觸點流到 B 球', 'Touching! The extra electrons repel each other and flow into B')
-      : tr('接觸！B 球的電子被 A 球的正電吸過去', 'Touching! B’s electrons are pulled across into A');
+      : tr('接觸！B 球的電子被 A 球的正電吸過去', 'Touching! B\'s electrons are pulled across into A');
     st.style.color = COLOR_YELLOW;
   }
   function t4ContactSeparate() {
@@ -1362,9 +1471,9 @@
     }
     for (let i = 0; i < 12; i++) {
       freeE.push({ x: BX + 30 + Math.random() * (BW - 60), y: BY + 26 + Math.random() * (BH - 52),
-                   vx: (Math.random() - 0.5) * 3.2, vy: (Math.random() - 0.5) * 3.2 });
+                   vx: (Math.random() - 0.5) * 3.2 * E_SPEED_ROAM, vy: (Math.random() - 0.5) * 3.2 * E_SPEED_ROAM });
     }
-    for (let i = 0; i < 12; i++) boundE.push({ ph: Math.random() * Math.PI * 2, sp: 0.045 + Math.random() * 0.03 });
+    for (let i = 0; i < 12; i++) boundE.push({ ph: Math.random() * Math.PI * 2, sp: (0.045 + Math.random() * 0.03) * 0.5 });
 
     function box(label, x, sub, subCol) {
       ctx.fillStyle = 'rgba(45, 58, 51, 0.55)';
@@ -1393,7 +1502,7 @@
       e_pen(ctx);
 
       e_txt(ctx, tr('同樣加上電場：導體裡的電子整批跑掉，絕緣體的只被拉歪一點',
-                    'Same field: a conductor’s electrons all move; an insulator’s only lean'),
+                    'Same field: a conductor\'s electrons all move; an insulator\'s only lean'),
             24, 40, '#f6f3ea', 23);
 
       box(tr('導體（金屬）', 'Conductor (metal)'), BX,
@@ -1419,12 +1528,12 @@
       cores.forEach(c => { core(c.x, c.y); core(c.x + BW + GAP, c.y); });
 
       /* 導體：自由電子。電場一開就往左漂，撞到左牆就堆在那裡 */
-      const pull = t1_field ? 0.16 : 0;
+      const pull = t1_field ? 0.16 * E_SPEED_ROAM : 0;
       freeE.forEach(p => {
-        p.vx += -pull + (Math.random() - 0.5) * 0.12;
-        p.vy += (Math.random() - 0.5) * 0.12;
-        p.vx = Math.max(-4.2, Math.min(4.2, p.vx * 0.985));
-        p.vy = Math.max(-3.2, Math.min(3.2, p.vy * 0.985));
+        p.vx += -pull + (Math.random() - 0.5) * 0.12 * E_SPEED_ROAM;
+        p.vy += (Math.random() - 0.5) * 0.12 * E_SPEED_ROAM;
+        p.vx = Math.max(-4.2 * E_SPEED_ROAM, Math.min(4.2 * E_SPEED_ROAM, p.vx * 0.985));
+        p.vy = Math.max(-3.2 * E_SPEED_ROAM, Math.min(3.2 * E_SPEED_ROAM, p.vy * 0.985));
         p.x += p.vx; p.y += p.vy;
         if (p.x < BX + 22) { p.x = BX + 22; p.vx = Math.abs(p.vx) * (t1_field ? 0.25 : 1); }
         if (p.x > BX + BW - 22) { p.x = BX + BW - 22; p.vx = -Math.abs(p.vx); }
@@ -1507,13 +1616,14 @@
 
       if (t2_animPhase === 'animating') {
         const elapsed = Date.now() - t2_startTime;
+        const RUB_MS = 2000 / E_SPEED_FLOW;     // 電子搬移那一段（原本 2000 ms）依 E_SPEED_FLOW 縮短；尺進出的 500 ms 不變
         if (elapsed < 500) {
           rx = 108 + (268 * (elapsed / 500));
-        } else if (elapsed < 2500) {
+        } else if (elapsed < 500 + RUB_MS) {
           rx = 376 + Math.sin((elapsed - 500) / 40) * 34;
-          rubbing = true; prog = (elapsed - 500) / 2000;
-        } else if (elapsed < 3000) {
-          rx = 376 - (268 * ((elapsed - 2500) / 500));
+          rubbing = true; prog = (elapsed - 500) / RUB_MS;
+        } else if (elapsed < 1000 + RUB_MS) {
+          rx = 376 - (268 * ((elapsed - 500 - RUB_MS) / 500));
           transfer = true; prog = 1;
         } else {
           t2_animPhase = 'done'; transfer = true; prog = 1;
@@ -1667,38 +1777,68 @@
     render();
   }
 
+  /* 接地的電子轉移（tab3／tab4／tab6 共用）：固定 4 顆電子，依序（間隔約 0.5 秒）沿導線走完就停，
+     不再用 Date.now() 取模無限循環。ms＝距離「接地步驟開始那一刻」已經過的毫秒數。
+     pts＝導線路徑；傳回目前在線上的球、已出發數、已到達數、全部走完的時間 doneAt。 */
+  const E_G = { n: 4, start: 400, gap: 500 };
+  function e_gBalls(ms, pts, speed, start) {
+    const segs = []; let L = 0;
+    for (let i = 1; i < pts.length; i++) {
+      const d = Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+      segs.push(d); L += d;
+    }
+    const s0 = start === undefined ? E_G.start : start;
+    const out = { balls: [], started: 0, arrived: 0, doneAt: s0 + (E_G.n - 1) * E_G.gap + L / speed };
+    for (let k = 0; k < E_G.n; k++) {
+      const u = (ms - (s0 + k * E_G.gap)) * speed;
+      if (u < 0) continue;
+      out.started++;
+      if (u >= L) { out.arrived++; continue; }
+      let r = u, i = 0;
+      while (i < segs.length - 1 && r > segs[i]) { r -= segs[i]; i++; }
+      const f = segs[i] ? r / segs[i] : 0;
+      out.balls.push({ x: pts[i].x + (pts[i + 1].x - pts[i].x) * f,
+                       y: pts[i].y + (pts[i + 1].y - pts[i].y) * f,
+                       a: Math.min(1, (L - u) / 28) });
+    }
+    return out;
+  }
+  function e_gDraw(ctx, balls, r) {
+    balls.forEach(b => { ctx.globalAlpha = b.a; e_ball(ctx, b.x, b.y, r, '#4dd2ff', true); });
+    ctx.globalAlpha = 1;
+  }
+
   // --- TAB 3: Induction 4 Steps ---
-  let t3_rodType = -1, t3_step = 0, t3_electrons = [], t3_flowAnimFrames = []; 
-  function initTab3() { initInduction(-1); function loop() { if(currentTab !== 'tab3') return; renderTab3(); animFrames['tab3'] = requestAnimationFrame(loop); } loop(); }
+  let t3_rodType = -1, t3_step = 0, t3_electrons = [], t3_flowAnimFrames = [];
+  let t3_gT0 = 0;   // 接地步驟開始的時間點（0＝目前不在接地步驟）
+  function initTab3() { initInduction(-1); function loop() { if(currentTab !== 'tab3') return; renderTab3(); animFrames['tab3'] = requestAnimationFrame(loop); } loop();
+    if (typeof initPolarize === 'function') initPolarize(); }
   function initInduction(type) {
-    t3_rodType = type; t3_step = 0;
+    t3_rodType = type; t3_step = 0; t3_gT0 = 0;
     document.getElementById('btn-rod-neg').classList.toggle('active', type === -1); document.getElementById('btn-rod-pos').classList.toggle('active', type === 1);
     let btns = [1,2,3,4].map(i => document.getElementById('btn-step'+i));
     btns.forEach(b => { b.disabled = true; b.classList.remove('active'); }); btns[0].disabled = false;
     t3_electrons = []; t3_flowAnimFrames = []; const cx = 250, cy = 150;
-    for(let i=0; i<6; i++) { t3_electrons.push({ x: cx + (Math.random()-0.5)*90, y: cy + (Math.random()-0.5)*50, vx: (Math.random()-0.5)*2.5, vy: (Math.random()-0.5)*2.5 }); }
+    for(let i=0; i<6; i++) { t3_electrons.push({ x: cx + (Math.random()-0.5)*90, y: cy + (Math.random()-0.5)*50, vx: (Math.random()-0.5)*2.5*E_SPEED_ROAM, vy: (Math.random()-0.5)*2.5*E_SPEED_ROAM }); }
   }
   function doInductionStep(step) {
-    t3_step = step;
+    t3_step = step; if (step !== 2) t3_gT0 = 0;
     let btns = [1,2,3,4].map(i => document.getElementById('btn-step'+i));
     btns.forEach((b, i) => { b.classList.toggle('active', i+1 === step); b.disabled = (i+1 > step + 1); });
     const cx = 250, cy = 150;
     if (step === 2) {
       t3_flowAnimFrames = []; 
-      if (t3_rodType === -1) {
-        let removed = 0;
-        while (t3_electrons.length > 2) { t3_electrons.pop(); t3_flowAnimFrames.push({ type: 'out', x: cx + 45, y: cy, delay: removed * 20, done: false }); removed++; }
-      } else {
-        for(let i=0; i<4; i++) { t3_flowAnimFrames.push({ type: 'in', x: cx + 120, y: cy + 100, delay: i * 20, done: false }); }
-      }
+      /* 接地從 6 顆電子開始；之後由 renderTab3 依 4 顆球的出發／到達，一顆一顆減少或增加（不再一次到位） */
+      while (t3_electrons.length > 6) t3_electrons.pop();
+      while (t3_electrons.length < 6) { t3_electrons.push({ x: cx + 45, y: cy, vx: (Math.random()-0.5)*3*E_SPEED_ROAM, vy: (Math.random()-0.5)*3*E_SPEED_ROAM }); }
     } else if (step === 3 || step === 4) {
       t3_flowAnimFrames = []; let targetCount = (t3_rodType === -1) ? 2 : 10;
       while (t3_electrons.length > targetCount) t3_electrons.pop();
-      while (t3_electrons.length < targetCount) { t3_electrons.push({ x: cx + 45, y: cy, vx: (Math.random()-0.5)*3, vy: (Math.random()-0.5)*3 }); }
+      while (t3_electrons.length < targetCount) { t3_electrons.push({ x: cx + 45, y: cy, vx: (Math.random()-0.5)*3*E_SPEED_ROAM, vy: (Math.random()-0.5)*3*E_SPEED_ROAM }); }
     } else if (step === 1) {
       t3_flowAnimFrames = [];
       while (t3_electrons.length > 6) t3_electrons.pop();
-      while (t3_electrons.length < 6) { t3_electrons.push({ x: cx + 45, y: cy, vx: (Math.random()-0.5)*3, vy: (Math.random()-0.5)*3 }); }
+      while (t3_electrons.length < 6) { t3_electrons.push({ x: cx + 45, y: cy, vx: (Math.random()-0.5)*3*E_SPEED_ROAM, vy: (Math.random()-0.5)*3*E_SPEED_ROAM }); }
     }
   }
   function renderTab3() {
@@ -1756,6 +1896,20 @@
     if (t3_step === 1) { if (t3_rodType === -1) minX = cx + 30; else maxX = cx - 30; }
     else if (t3_step === 2 || t3_step === 3) { if (t3_rodType === -1) minX = cx + 46; else maxX = cx + 46; }
 
+    /* 步驟二的 4 顆電子：負棒＝金屬右端 → 導線 → 接地；正棒＝接地 → 導線 → 金屬。
+       時間從接地步驟開始那一刻（t3_gT0）起算；金屬內的電子數隨球逐顆減少／增加。 */
+    let g3 = null, g3ms = 0;
+    if (t3_step === 2) {
+      if (!t3_gT0) t3_gT0 = Date.now();
+      g3ms = Date.now() - t3_gT0;
+      const g3x = cx + BW / 2 + 120, g3y = cy + BH / 2 + 118, g3w = cy - 30;
+      const pts = t3_rodType === -1 ? [{ x: cx + 60, y: g3w }, { x: g3x, y: g3w }, { x: g3x, y: g3y }]
+                                    : [{ x: g3x, y: g3y }, { x: g3x, y: g3w }, { x: cx + 50, y: g3w }];
+      g3 = e_gBalls(g3ms, pts, 0.32 * E_SPEED_FLOW);
+      if (t3_rodType === -1) { while (t3_electrons.length > 6 - g3.started) t3_electrons.pop(); }
+      else { while (t3_electrons.length < 6 + g3.arrived) t3_electrons.push({ x: cx + 46, y: g3w, vx: (Math.random() - 0.5) * 2.5 * E_SPEED_ROAM, vy: (Math.random() - 0.5) * 2.5 * E_SPEED_ROAM }); }
+    } else { t3_gT0 = 0; }
+
     t3_electrons.forEach(e => {
       e.x += e.vx; e.y += e.vy;
       if (e.x < minX) { e.x = minX; e.vx = Math.abs(e.vx); }
@@ -1775,15 +1929,19 @@
       e_ln(ctx, gx, cy - 30, gx, gy, '#a3b8b0', 5);
       for (let i = 0; i < 3; i++) e_ln(ctx, gx - 30 + i * 8, gy + 10 + i * 9, gx + 30 - i * 8, gy + 10 + i * 9, '#a3b8b0', 4);
       e_label(ctx, tr('接地', 'Ground'), gx, gy - 16, '#a3b8b0', 20, 'center');
-      const f = (Date.now() / 420) % 1;
-      const fx = t3_rodType === -1 ? cx + BW / 2 + 20 + f * 100 : gx - 20 - f * 100;
-      e_ball(ctx, fx, cy - 30, 11, '#4dd2ff', true);
-      if (t3_rodType === -1) {
-        e_arrow(ctx, cx + BW / 2 + 16, cy - 74, gx - 10, cy - 74, '#4dd2ff', 3.5, 13);
-        e_label(ctx, tr('e⁻ 流出去', 'e⁻ out'), (cx + BW / 2 + gx) / 2, cy - 88, '#4dd2ff', 20, 'center');
-      } else {
-        e_arrow(ctx, gx - 10, cy - 74, cx + BW / 2 + 16, cy - 74, '#4dd2ff', 3.5, 13);
-        e_label(ctx, tr('e⁻ 流進來', 'e⁻ in'), (cx + BW / 2 + gx) / 2, cy - 88, '#4dd2ff', 20, 'center');
+      e_gDraw(ctx, g3.balls, 11);
+      /* 箭頭與標籤只在轉移進行中出現，4 顆走完後淡出，不暗示持續流動 */
+      const fade = Math.max(0, Math.min(1, 1 - (g3ms - g3.doneAt) / 500));
+      if (fade > 0) {
+        ctx.globalAlpha = fade;
+        if (t3_rodType === -1) {
+          e_arrow(ctx, cx + BW / 2 + 16, cy - 74, gx - 10, cy - 74, '#4dd2ff', 3.5, 13);
+          e_label(ctx, tr('e⁻ 流出去', 'e⁻ out'), (cx + BW / 2 + gx) / 2, cy - 88, '#4dd2ff', 20, 'center');
+        } else {
+          e_arrow(ctx, gx - 10, cy - 74, cx + BW / 2 + 16, cy - 74, '#4dd2ff', 3.5, 13);
+          e_label(ctx, tr('e⁻ 流進來', 'e⁻ in'), (cx + BW / 2 + gx) / 2, cy - 88, '#4dd2ff', 20, 'center');
+        }
+        ctx.globalAlpha = 1;
       }
     }
 
@@ -1801,9 +1959,10 @@
 
   // --- TAB 4: Contact & Electroscope ---
   let t4_mode = 'contact', t4_contactState = 0, t4_blockElectrons = [], t4_rodElectrons = [], t4_migratingElectrons = [], t4_contactFrame = 0, t4_e_rodType = -1, t4_e_step = 0;
+  let t4_gT0 = 0;   // 驗電器接地步驟開始的時間點（0＝目前不在接地步驟）
   function initTab4() {
     t4_blockElectrons = []; t4_rodElectrons = []; t4_migratingElectrons = []; const cx = 250, cy = 150;
-    for(let i=0; i<6; i++) { t4_blockElectrons.push({ x: cx + (Math.random()-0.5)*90, y: cy + (Math.random()-0.5)*50, vx: (Math.random()-0.5)*2.5, vy: (Math.random()-0.5)*2.5 }); }
+    for(let i=0; i<6; i++) { t4_blockElectrons.push({ x: cx + (Math.random()-0.5)*90, y: cy + (Math.random()-0.5)*50, vx: (Math.random()-0.5)*2.5*E_SPEED_ROAM, vy: (Math.random()-0.5)*2.5*E_SPEED_ROAM }); }
     setTab4Mode('contact');
     function loop() { if (currentTab !== 'tab4') return; if (t4_mode === 'contact') { renderTab4Contact(); } else { renderTab4Electroscope(); } animFrames['tab4'] = requestAnimationFrame(loop); }
     loop();
@@ -1837,9 +1996,10 @@
     /* 接觸的動畫：八顆電荷分成兩邊，一顆一顆搬過去 */
     if (t4_cPhase === 'touching') {
       t4_cAnim++;
-      const want = Math.min(4, Math.floor(t4_cAnim / 26));
+      const XFER_FR = Math.round(26 / E_SPEED_FLOW);   // 每搬一顆電子間隔的幀數（原本 26 幀）
+      const want = Math.min(4, Math.floor(t4_cAnim / XFER_FR));
       const moved = 8 - Math.abs(t4_qA);
-      if (want > moved && t4_cAnim % 26 === 0) {
+      if (want > moved && t4_cAnim % XFER_FR === 0) {
         if (t4_contactState === -1) { t4_qA += 1; t4_qB -= 1; }
         else { t4_qA -= 1; t4_qB += 1; }
         t4_cFlyers.push({ t: 0, dir: t4_contactState });
@@ -1896,7 +2056,7 @@
       ctx.beginPath(); ctx.arc(480, CY, 7, 0, Math.PI * 2); ctx.fill();
       e_noglow(ctx);
       for (let i = t4_cFlyers.length - 1; i >= 0; i--) {
-        const f = t4_cFlyers[i]; f.t += 0.045;
+        const f = t4_cFlyers[i]; f.t += 0.045 * E_SPEED_FLOW;
         if (f.t >= 1) { t4_cFlyers.splice(i, 1); continue; }
         const from = f.dir === -1 ? AX + R - 24 : BX - R + 24;
         const to = f.dir === -1 ? BX - R + 24 : AX + R - 24;
@@ -1923,14 +2083,14 @@
   }
 
   function initElectroscope(type) {
-    t4_e_rodType = type; t4_e_step = 0;
+    t4_e_rodType = type; t4_e_step = 0; t4_gT0 = 0;
     document.getElementById('btn-e-rod-neg').classList.toggle('active', type === -1); document.getElementById('btn-e-rod-pos').classList.toggle('active', type === 1);
     let btns = [1,2,3,4].map(i => document.getElementById('btn-e-step'+i));
     btns.forEach(b => { b.disabled = true; b.classList.remove('active'); }); btns[0].disabled = false;
     let stText = document.getElementById('t4-status'); stText.textContent = tr("驗電器電中性狀態：箔片閉合", "Electroscope Neutral: Leaves closed"); stText.style.color = COLOR_DIM;
   }
   function doElectroscopeStep(step) {
-    t4_e_step = step; let btns = [1,2,3,4].map(i => document.getElementById('btn-e-step'+i));
+    t4_e_step = step; if (step !== 2) t4_gT0 = 0; let btns = [1,2,3,4].map(i => document.getElementById('btn-e-step'+i));
     btns.forEach((b, i) => { b.classList.toggle('active', i+1 === step); b.disabled = (i+1 > step + 1); });
     let stText = document.getElementById('t4-status');
     if(step===1) { stText.textContent = tr("1. 靠近：同性電被排斥至下方，箔片張開", "1. Approach: Like charges repelled down, leaves diverge"); stText.style.color = COLOR_YELLOW; }
@@ -1975,12 +2135,21 @@
       e_ln(ctx, gx, SY, gx, gy, '#a3b8b0', 5);
       for (let i = 0; i < 3; i++) e_ln(ctx, gx - 28 + i * 8, gy + 8 + i * 9, gx + 28 - i * 8, gy + 8 + i * 9, '#a3b8b0', 4);
       e_label(ctx, tr('接地', 'Ground'), gx + 22, gy + 4, '#a3b8b0', 20);
-      const f = (Date.now() / 450) % 1;
-      const fx = t4_e_rodType === -1 ? SX + 80 + f * 120 : gx - 10 - f * 120;
-      e_ball(ctx, fx, SY, 11, '#4dd2ff', true);
-      e_label(ctx, t4_e_rodType === -1 ? tr('e⁻ 流出去', 'e⁻ out') : tr('e⁻ 流進來', 'e⁻ in'),
-              SX + 140, SY - 40, '#4dd2ff', 20, 'center');
-    }
+      /* 4 顆電子依序走完就停：負棒＝金屬盤 → 接地；正棒＝接地 → 金屬盤。時間從接地步驟開始（t4_gT0）起算 */
+      if (!t4_gT0) t4_gT0 = Date.now();
+      const g4ms = Date.now() - t4_gT0;
+      const pts = t4_e_rodType === -1 ? [{ x: SX + 70, y: SY }, { x: gx, y: SY }, { x: gx, y: gy }]
+                                      : [{ x: gx, y: gy }, { x: gx, y: SY }, { x: SX + 70, y: SY }];
+      const g4 = e_gBalls(g4ms, pts, 0.32 * E_SPEED_FLOW);
+      e_gDraw(ctx, g4.balls, 11);
+      const fade = Math.max(0, Math.min(1, 1 - (g4ms - g4.doneAt) / 500));
+      if (fade > 0) {
+        ctx.globalAlpha = fade;
+        e_label(ctx, t4_e_rodType === -1 ? tr('e⁻ 流出去', 'e⁻ out') : tr('e⁻ 流進來', 'e⁻ in'),
+                SX + 140, SY - 40, '#4dd2ff', 20, 'center');
+        ctx.globalAlpha = 1;
+      }
+    } else { t4_gT0 = 0; }
 
     const NOTE = [
       tr('先選帶電棒，再照四個步驟按', 'Pick a rod, then run the four steps'),
@@ -2105,6 +2274,7 @@
   let t6_visual_Q_plate = 0; 
   let t6_visual_Q_leaf = 0;
   let t6_flowingParticles = []; 
+  let t6_gflow = null;   // 接地的 4 顆電子：{ t0＝接地開始的時間點, out＝流出去或流進來, fp/fl＝起點電荷, tp/tl＝終點電荷 }；null＝沒有在流
   const t6_cx = 560, t6_cy = 250;
   const T6_P_LEAF   = {x: t6_cx, y: t6_cy + 86};
   const T6_P_STEM   = {x: t6_cx, y: t6_cy - 10};
@@ -2202,19 +2372,40 @@
         if (diffLeaf < -5) t6_spawnFlow(Math.abs(diffLeaf)/5, [T6_P_PLATE, T6_P_STEM, T6_P_LEAF]);
         else if (diffLeaf > 5) t6_spawnFlow(Math.abs(diffLeaf)/5, [T6_P_LEAF, T6_P_STEM, T6_P_PLATE]);
       } else {
+        /* 接地：不再一次噴出一大群；固定 4 顆電子依序走完（淨電荷增加＝電子流出去、減少＝流進來），
+           金屬盤／金箔的電荷數字隨球逐顆變化。時間從接地開始那一刻（t0）起算。 */
         let diffTotal = (target_Q_plate + target_Q_leaf) - (t6_visual_Q_plate + t6_visual_Q_leaf);
-        if (diffTotal > 5) t6_spawnFlow(Math.abs(diffTotal)/5, [T6_P_LEAF, T6_P_STEM, T6_P_PLATE, T6_P_WIRE_1, T6_P_WIRE_2, T6_P_GROUND]);
-        else if (diffTotal < -5) t6_spawnFlow(Math.abs(diffTotal)/5, [T6_P_GROUND, T6_P_WIRE_2, T6_P_WIRE_1, T6_P_PLATE]);
+        if (Math.abs(diffTotal) > 5) {
+          t6_gflow = { t0: Date.now(), out: diffTotal > 0,
+                       fp: t6_visual_Q_plate, fl: t6_visual_Q_leaf, tp: target_Q_plate, tl: target_Q_leaf };
+        }
+      }
+    }
+    if (!t6_isGrounded) t6_gflow = null;
+    if (t6_gflow) {
+      const g = t6_gflowState();
+      if (g.arrived >= E_G.n && Date.now() - t6_gflow.t0 >= g.doneAt) { t6_gflow = null; }
+      else {
+        const k = (t6_gflow.out ? g.started : g.arrived) / E_G.n;
+        t6_visual_Q_plate = t6_gflow.fp + (t6_gflow.tp - t6_gflow.fp) * k;
+        t6_visual_Q_leaf = t6_gflow.fl + (t6_gflow.tl - t6_gflow.fl) * k;
+        return;
       }
     }
     t6_visual_Q_plate = target_Q_plate; t6_visual_Q_leaf = target_Q_leaf;
+  }
+  const T6_G_SPEED = 0.45 * E_SPEED_FLOW, T6_G_START = 300;
+  function t6_gflowState() {
+    const pts = t6_gflow.out ? [T6_P_LEAF, T6_P_STEM, T6_P_PLATE, T6_P_WIRE_1, T6_P_WIRE_2, T6_P_GROUND]
+                             : [T6_P_GROUND, T6_P_WIRE_2, T6_P_WIRE_1, T6_P_PLATE];
+    return e_gBalls(Date.now() - t6_gflow.t0, pts, T6_G_SPEED, T6_G_START);
   }
 
   function t6_spawnFlow(count, pathArray) {
     let num = Math.min(Math.floor(count), 10); 
     for(let i=0; i<num; i++) {
       let pPath = JSON.parse(JSON.stringify(pathArray)); let startP = pPath.shift();
-      t6_flowingParticles.push({ x: startP.x + (Math.random()*10 - 5), y: startP.y + (Math.random()*10 - 5), path: pPath, speed: 4 + Math.random()*2 });
+      t6_flowingParticles.push({ x: startP.x + (Math.random()*10 - 5), y: startP.y + (Math.random()*10 - 5), path: pPath, speed: (4 + Math.random()*2) * E_SPEED_FLOW });
     }
   }
 
@@ -2280,6 +2471,8 @@
       } else { t6_flowingParticles.splice(i, 1); }
     }
     e_noglow(ctx);
+    /* 接地的 4 顆電子：走完就沒有了 */
+    if (t6_gflow) e_gDraw(ctx, t6_gflowState().balls, 8);
 
     /* 上下兩端現在各帶多少電：數字寫出來，資優生才對得上物理 */
     e_label(ctx, tr(`金屬盤 ${t6_visual_Q_plate > 0 ? '+' : ''}${t6_visual_Q_plate.toFixed(0)}`,
@@ -2298,5 +2491,398 @@
     switchTab('tab1', firstBtn);
   };
 </script>
+<script>
+/* ==================================================================
+   老師講解模式（外層加法）
+     ・學生操作＝原本的互動，上面的主程式與六張畫布完全沒動（唯一例外：接地的 4 顆電子，見上面的 e_gBalls）
+     ・老師講解：按下去就自動連續播放
+         六個分頁各一個舞台：把原本要學生一顆一顆按的按鈕（選棒、步驟①②③④、選材料、摩擦、接觸、分開、
+           滑桿、放手、接地、移手……）依序自動按一遍；每一步停多久，照各分頁的 TAB_STAGES／STAGE 表
+         可以暫停、從頭重播，也可以點控制列上的步驟編號跳到那一步（前面的步驟瞬間跑完）
+     ・怎麼接：直接呼叫原本的處理函式（initInduction、doInductionStep、startRubbing、t6_toggleGround…），
+         不改任何動畫的畫法與節奏
+     ・暫停：把所有「依時間」的起點一起往後推，並把原本迴圈的 requestAnimationFrame 暫時扣住，畫面就停住
+     ・切分頁、切回學生模式時，會把畫面還原成原本一進來的樣子
+   ================================================================== */
+(function () {
+  'use strict';
+
+  const CHAIN_GAP = 2500;   // 一個舞台播完，到接下一個舞台之前（毫秒）
+
+  /* 每個分頁依序要播哪些舞台（本頁每個分頁就一個舞台） */
+  const TAB_STAGES = { tab1: ['t1'], tab2: ['t2'], tab3: ['t3'], tab4: ['t4'], tab5: ['t5'], tab6: ['t6'] };
+  /* 舞台 → 畫布 id（控制列放在畫布正下方） */
+  const STAGE_CVS = { t1: 'cvs-tab1', t2: 'cvs-tab2', t3: 'cvs-tab3', t4: 'cvs-tab4', t5: 'cvs-tab5', t6: 'cvs-t6' };
+
+  const $ = id => document.getElementById(id);
+  const T = { on: false, tab: null, stages: [], sti: 0, si: 0, local: 0, S: { f: [] }, paused: false, done: false, wait: 0, last: 0, raf: 0 };
+
+  /* ── 暫停：扣住原本迴圈的 requestAnimationFrame（畫面凍結），繼續時再放行 ── */
+  const nativeRAF = window.requestAnimationFrame.bind(window);
+  const nativeCAF = window.cancelAnimationFrame.bind(window);
+  const held = new Map(), alias = new Map(); let fakeId = 1e9;
+  window.requestAnimationFrame = function (cb) {
+    if (T.on && T.paused) { const id = ++fakeId; held.set(id, cb); return id; }
+    return nativeRAF(cb);
+  };
+  window.cancelAnimationFrame = function (id) {
+    if (held.has(id)) { held.delete(id); return; }
+    if (alias.has(id)) { nativeCAF(alias.get(id)); alias.delete(id); return; }
+    nativeCAF(id);
+  };
+  function flushHeld() {
+    held.forEach((cb, id) => { alias.set(id, nativeRAF(cb)); });
+    held.clear();
+    setTimeout(() => alias.clear(), 250);
+  }
+  function setPaused(v) { T.paused = !!v; if (!T.paused) flushHeld(); }
+
+  /* 「依時間」的起點（Date.now 起算）：暫停或掉格時，整批往後推，播放就不會跳 */
+  function shiftStamps(ms) {
+    if (t2_animPhase === 'animating') t2_startTime += ms;
+    if (t3_gT0) t3_gT0 += ms;
+    if (t4_gT0) t4_gT0 += ms;
+    if (t6_gflow) t6_gflow.t0 += ms;
+  }
+
+  /* ── 各分頁用到的小工具（全部是呼叫原本的函式／事件） ── */
+  function t5Set(q1, q2, r) {
+    [['rng-q1', q1], ['rng-q2', q2], ['rng-r', r]].forEach(([id, v]) => {
+      const el = $(id); if (+el.value !== v) { el.value = v; el.dispatchEvent(new Event('input')); }
+    });
+  }
+  function t6Slide(v) {                                   // 學生拖滑桿：改值並送出 input 事件
+    const s = $('t6-rng-dist'); if (+s.value !== v) { s.value = v; s.dispatchEvent(new Event('input')); }
+  }
+  function t6Quiet(v) { const s = $('t6-rng-dist'); s.value = v; t6_dist = v; t6_updatePhysics(false); }   // 直接放到定位，不冒電子
+  function t6Setup(idx, q, rod, dist, ground) {
+    t6_currentTaskIdx = idx; t6_renderTask();
+    t6_forceSetCharge(q); t6_setRod(rod);
+    t6_flowingParticles = []; t6_gflow = null;
+    t6Quiet(dist);
+    if (ground) { t6_toggleGround(); if (t6_gflow) t6_gflow.t0 -= 10000; t6_updatePhysics(false); t6_flowingParticles = []; }
+  }
+  function t6Ramp(t0, stepMs, from, to) {                 // 每隔 stepMs 往 to 推 10 格，像手慢慢拖
+    const acts = [], n = Math.abs(to - from) / 10, sg = Math.sign(to - from);
+    for (let k = 1; k <= n; k++) acts.push([t0 + (k - 1) * stepMs, () => t6Slide(from + sg * 10 * k)]);
+    return acts;
+  }
+
+  /* ── 舞台與步驟表 ──
+     step = { zh, en, d（這一步總共停多久，毫秒）, cap（這一組的小標，只放在組頭）, from（跳到這一步時要先瞬間跑完的起點）,
+              enter（一開始做的事）, acts（[毫秒, 動作, 瞬間跑完版] 依時間做的事）, tick（逐格檢查）, relang（切語言要重播這一步） } */
+  const STAGE = {};
+
+  STAGE.t1 = { steps: [
+    { zh: '無電場', en: 'No field', d: 6500, enter: () => setT1Field(false) },
+    { zh: '加上電場', en: 'Field on', d: 9000, enter: () => setT1Field(true) }
+  ] };
+
+  STAGE.t2 = { steps: [
+    { zh: '毛皮與塑膠尺', en: 'Fur & ruler', d: 9500, enter: () => setT2Material('plastic'),
+      acts: [[800, () => startRubbing(), () => { startRubbing(); t2_startTime -= 3200; }]] },
+    { zh: '玻棒與絲絹', en: 'Glass & silk', d: 9500, enter: () => setT2Material('glass'),
+      acts: [[800, () => startRubbing(), () => { startRubbing(); t2_startTime -= 3200; }]] }
+  ] };
+
+  function inductionSteps(rod, base, cap) {
+    const nm = [['靠近', 'Approach'], ['接地', 'Ground'], ['移開手', 'Hand off'], ['移開棒', 'Rod off']];
+    const ds = [4600, 5600, 3800, 5200];
+    return nm.map((n, k) => ({
+      zh: n[0], en: n[1], d: ds[k], from: base, cap: k === 0 ? cap : null,
+      enter: k === 0 ? () => initInduction(rod) : () => doInductionStep(k + 1),
+      acts: k === 0 ? [[1200, () => doInductionStep(1)]] : []
+    }));
+  }
+  STAGE.t3 = { steps: inductionSteps(-1, 0, ['負電棒', 'Negative rod']).concat(inductionSteps(1, 4, ['正電棒', 'Positive rod'])) };
+
+  function contactStep(st, zh, en, cap) {
+    return {
+      zh, en, d: 11500, cap, relang: true, enter: () => setTab4Mode('contact'),
+      acts: [[1000, () => operateContact(st)], [3400, () => t4ContactTouch()]],
+      tick(local, S) {                                     // 兩球平分完（joined）停 1.5 秒，再分開
+        if (t4_cPhase === 'joined') {
+          if (S.j == null) S.j = local;
+          else if (!S.sep && local - S.j >= 1500) { S.sep = true; t4ContactSeparate(); }
+        }
+      }
+    };
+  }
+  function electroSteps(rod, base, cap) {
+    const nm = [['靠近', 'Approach'], ['接地', 'Ground'], ['移開手', 'Hand off'], ['移開棒', 'Rod off']];
+    const ds = [4700, 5400, 3200, 4500];
+    return nm.map((n, k) => ({
+      zh: n[0], en: n[1], d: ds[k], from: base, cap: k === 0 ? cap : null,
+      enter: k === 0 ? () => { setTab4Mode('electro'); initElectroscope(rod); } : () => doElectroscopeStep(k + 1),
+      acts: k === 0 ? [[1500, () => doElectroscopeStep(1)]] : []
+    }));
+  }
+  STAGE.t4 = { steps: [
+    contactStep(-1, 'A 球負電 −8', 'A: −8', ['接觸起電', 'Contact']),
+    contactStep(1, 'A 球正電 +8', 'A: +8', null)
+  ].concat(electroSteps(-1, 2, ['驗電器・負電棒', 'Electroscope · − rod']))
+   .concat(electroSteps(1, 6, ['驗電器・正電棒', 'Electroscope · + rod'])) };
+
+  STAGE.t5 = { steps: [
+    { zh: '異性相吸', en: 'Unlike attract', d: 7000, enter() { t5SetRelease(false); t5Set(4, -4, 2); },
+      acts: [[2000, () => t5SetRelease(true), () => { t5SetRelease(true); t5_move = 1; }]] },
+    { zh: '電量加大', en: 'More charge', d: 7000, enter() { t5SetRelease(false); t5Set(3, -2, 2); },
+      acts: [[1800, () => t5Set(4, -3, 2)], [3600, () => t5Set(5, -5, 2)]] },
+    { zh: '距離拉遠', en: 'Farther apart', d: 8000, enter() { t5SetRelease(false); t5Set(5, -5, 1); },
+      acts: [[1500, () => t5Set(5, -5, 2)], [3000, () => t5Set(5, -5, 3)], [4500, () => t5Set(5, -5, 4)], [6000, () => t5Set(5, -5, 5)]] },
+    { zh: '同性相斥', en: 'Like repel', d: 7000, enter() { t5SetRelease(false); t5Set(5, 4, 2); },
+      acts: [[2000, () => t5SetRelease(true), () => { t5SetRelease(true); t5_move = 1; }]] }
+  ] };
+
+  STAGE.t6 = { steps: [
+    { zh: '感應起電', en: 'Induction', d: 9000, enter: () => t6Setup(0, 0, -1, 0, false), acts: t6Ramp(800, 500, 0, 100) },
+    { zh: '接地', en: 'Grounding', d: 8000, enter: () => t6Setup(1, 0, -1, 100, false),
+      acts: [[1500, () => t6_toggleGround()]] },
+    { zh: '移開手', en: 'Hand off', d: 9800, enter: () => t6Setup(2, 0, -1, 100, true),
+      acts: [[1200, () => t6_toggleGround()]].concat(t6Ramp(2400, 450, 100, 0)) },
+    { zh: '同性靠近', en: 'Same sign', d: 9000, enter: () => t6Setup(3, -100, -1, 0, false), acts: t6Ramp(1000, 450, 0, 100) },
+    { zh: '異性靠近', en: 'Opposite sign', d: 9500, enter: () => t6Setup(4, -100, 1, 0, false), acts: t6Ramp(1000, 450, 0, 100) }
+  ] };
+
+  Object.keys(STAGE).forEach(id => {
+    const st = STAGE[id]; st.id = id; st.starts = []; st.total = 0;
+    st.steps.forEach((s, i) => { s.acts = s.acts || []; if (s.from == null) s.from = i; st.starts.push(st.total); st.total += s.d; });
+  });
+
+  /* ── 還原成「原本一進來」的樣子 ── */
+  const REINIT = {
+    tab1: () => initTab1(),
+    tab2: () => { t2_materialMode = 'plastic'; setT2Material('plastic'); initTab2(); document.getElementById('t2-result').innerHTML = ''; },
+    tab3: () => initTab3(),
+    tab4: () => initTab4(),
+    tab5: null,                                    // 滑桿與迴圈都還在，只要把值放回去
+    tab6: () => initTab6()
+  };
+  const RESET = {
+    tab1: () => setT1Field(false),
+    tab2: () => {},
+    tab3: () => {},
+    tab4: () => { t4_e_step = 0; t4_e_rodType = -1; },
+    tab5: () => { t5SetRelease(false); t5_move = 0; t5Set(3, -2, 2); },
+    tab6: () => { t6_gflow = null; t6_flowingParticles = []; t6_setRod(-1); }
+  };
+  function resetTab(tab, reinit) {
+    if (reinit && REINIT[tab]) { for (const k in animFrames) cancelAnimationFrame(animFrames[k]); REINIT[tab](); }
+    if (RESET[tab]) RESET[tab]();
+  }
+
+  /* ── 舞台前進 ── */
+  const stage = () => T.stages[T.sti];
+  function startStep(i) {
+    const st = stage(); if (!st) return;
+    T.si = i; T.local = 0; T.S = { f: [] }; T.done = false; T.wait = 0;
+    const s = st.steps[i]; if (s.enter) s.enter();
+    paint();
+  }
+  function startStage(k, scroll) {
+    T.sti = k; startStep(0);
+    if (scroll) scrollToStage(stage().id);
+  }
+  function runFin(s) {                              // 這一步「瞬間跑完」
+    if (s.fin) { s.fin(); return; }
+    if (s.enter) s.enter();
+    s.acts.forEach(a => (a[2] || a[1])());
+  }
+  function jump(i) {                                // 跳到第 i 步：重新來過，前面的步驟瞬間跑完，再從第 i 步開始播
+    const st = stage(); if (!st) return;
+    setPaused(false);
+    resetTab(T.tab, true);
+    for (let j = st.steps[i].from; j < i; j++) runFin(st.steps[j]);
+    startStep(i);
+  }
+  function enterTab(tab, reinit) {
+    T.tab = tab; setPaused(false);
+    resetTab(tab, !!reinit);
+    T.stages = (TAB_STAGES[tab] || []).map(id => STAGE[id]);
+    if (T.stages.length) startStage(0, true);
+  }
+  function scrollToStage(id) {
+    const c = $(STAGE_CVS[id]), el = c && c.closest('.canvas-container');
+    if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  /* ── 主迴圈：只有這一條（用原生的 requestAnimationFrame，不受暫停影響） ── */
+  function tick() {
+    if (!T.on) return;
+    T.raf = nativeRAF(tick);
+    const now = performance.now();
+    const real = Math.max(0, now - (T.last || now)); T.last = now;
+    let dt = T.paused ? 0 : Math.min(real, 100);
+    if ($('introScreen')) dt = 0;                   // 封面還在：先不推進，進教室才開始播
+    if (real - dt > 0) shiftStamps(real - dt);
+    const st = stage();
+    if (st) {
+      if (T.done) {
+        if (!T.paused && T.sti + 1 < T.stages.length) { T.wait -= dt; if (T.wait <= 0) startStage(T.sti + 1, true); }
+      } else if (dt > 0) {
+        const s = st.steps[T.si];
+        T.local += dt;
+        s.acts.forEach((a, k) => { if (!T.S.f[k] && T.local >= a[0]) { T.S.f[k] = 1; a[1](); } });
+        if (s.tick) s.tick(T.local, T.S);
+        if (T.local >= s.d) {
+          if (T.si + 1 < st.steps.length) startStep(T.si + 1);
+          else { T.done = true; T.wait = CHAIN_GAP; T.local = s.d; }
+        }
+      }
+    }
+    paint();
+  }
+
+  /* ── 控制列的文字、步驟編號與進度條 ── */
+  function pct(st) {
+    if (T.done) return 100;
+    const s = st.steps[T.si];
+    return Math.min(100, Math.round((st.starts[T.si] + Math.min(T.local, s.d)) / st.total * 100));
+  }
+  function paint() {
+    document.querySelectorAll('.teach-bar').forEach(bar => {
+      const st = STAGE[bar.dataset.stage], live = !!stage() && stage() === st;
+      const last = live && T.sti === T.stages.length - 1;
+      let note = '';
+      if (live && T.paused) note = tr('⏸ 已暫停', '⏸ Paused');
+      else if (live && T.done) note = last ? tr('✔ 講解完畢；可按「從頭重播」，或點上方的編號回到任一步', '✔ Done. Press Replay, or tap a number to revisit a step')
+                                          : tr('✔ 這一段播完了，接著自動播下一個動畫…', '✔ Done — the next animation starts in a moment…');
+      const p = live ? pct(st) : 0;
+      const pauseTxt = T.paused ? tr('▶ 繼續', '▶ Resume') : tr('⏸ 暫停', '⏸ Pause');
+      const sig = [note, p, pauseTxt, live, live ? T.si : -1, live && T.done, LANG].join('|');
+      if (bar._sig === sig) return;
+      bar._sig = sig;
+      const pb = bar.querySelector('[data-act="pause"]'), rb = bar.querySelector('[data-act="replay"]');
+      pb.textContent = pauseTxt; pb.disabled = !live || T.done;
+      rb.textContent = tr('↺ 從頭重播', '↺ Replay'); rb.classList.toggle('hot', live && T.done && last);
+      bar.querySelector('.teach-fill').style.width = p + '%';
+      bar.querySelector('.teach-note').textContent = note;
+      bar.querySelectorAll('.teach-chip').forEach((c, i) => {
+        c.classList.toggle('on', live && i === T.si && !T.done);
+        c.classList.toggle('past', live && (i < T.si || (T.done && i === T.si)));
+      });
+    });
+  }
+
+  /* ── 按鈕：暫停／重播／跳到第幾步 ── */
+  function onBar(e) {
+    if (!T.on) return;
+    const bar = e.target.closest('.teach-bar'); if (!bar || STAGE[bar.dataset.stage] !== stage()) return;
+    const chip = e.target.closest('.teach-chip');
+    if (chip) { jump(+chip.dataset.i); paint(); return; }
+    const b = e.target.closest('.teach-btn'); if (!b) return;
+    if (b.dataset.act === 'pause') { if (!T.done) setPaused(!T.paused); }
+    else { setPaused(false); resetTab(T.tab, true); T.sti = 0; startStep(0); scrollToStage(stage().id); }
+    paint();
+  }
+
+  /* ── 切換模式 ── */
+  window.setMode = function (m) {
+    const teacher = m === 'teacher';
+    if (teacher === T.on) return;
+    $('mode-student').classList.toggle('active', !teacher); $('mode-student').setAttribute('aria-pressed', String(!teacher));
+    $('mode-teacher').classList.toggle('active', teacher); $('mode-teacher').setAttribute('aria-pressed', String(teacher));
+    document.body.classList.toggle('mode-teacher', teacher);
+    T.on = teacher;
+    if (teacher) {
+      T.last = 0; enterTab(currentTab, true);
+      nativeCAF(T.raf); T.raf = nativeRAF(tick);
+    } else {
+      nativeCAF(T.raf); T.paused = false; flushHeld();
+      T.stages = [];
+      resetTab(currentTab, true);                  // 回到學生操作：一切還原成原本的樣子
+      Object.keys(RESET).forEach(tab => { if (tab !== currentTab) RESET[tab](); });
+    }
+  };
+  window.teachOnTab = function (tabId) { if (T.on) enterTab(tabId, false); };
+
+  /* 語言切換：原本的 setLanguage 在分頁四會呼叫 operateContact()，把兩球接觸的狀態整個重設（老師模式那一步會從頭重播、
+     學生操作的球也會被收回去）。這裡在外面包一層：保存接觸狀態 → 呼叫原函式（文字照常換語言）→ 還原狀態並只重寫狀態文字。
+     老師模式的步驟、計時、暫停都不碰，所以不會重播；其他分頁與原函式本身完全沒動。 */
+  (function () {
+    const orig = window.setLanguage;
+    if (typeof orig !== 'function') return;
+    const el = id => document.getElementById(id);
+    function contactText() {
+      if (t4_contactState === 0) return tr('兩個一樣大的導體球，都還是電中性', 'Two identical conducting spheres, both neutral');
+      const neg = t4_contactState === -1;
+      if (t4_cPhase === 'touching') return neg ? tr('接觸！多出來的電子互相排斥，沿著接觸點流到 B 球', 'Touching! The extra electrons repel each other and flow into B')
+                                                : tr('接觸！B 球的電子被 A 球的正電吸過去', 'Touching! B\'s electrons are pulled across into A');
+      if (t4_cPhase === 'joined') return tr('電荷已經平分：兩球各 4 個。現在可以分開了', 'Charge is shared: 4 each. You can separate them now');
+      if (t4_cPhase === 'separated') {
+        const s = neg ? tr('負', 'negative') : tr('正', 'positive');
+        return tr(`分開！兩球一樣大 → 電荷平分，各帶 4 個${s}電荷，分佈完全相同`, `Separated! Equal spheres share equally: 4 ${s} charges each, identical distribution`);
+      }
+      return neg ? tr('A 球帶 8 個負電荷，B 球電中性 —— 還沒碰到', 'A carries 8 negative charges, B is neutral — not touching yet')
+                 : tr('A 球帶 8 個正電荷，B 球電中性 —— 還沒碰到', 'A carries 8 positive charges, B is neutral — not touching yet');
+    }
+    window.setLanguage = function (lang) {
+      const keep = currentTab === 'tab4' && t4_mode === 'contact';
+      let sv = null;
+      if (keep) {
+        const bT = el('btn-c-touch'), bS = el('btn-c-sep'), st = el('t4-status');
+        sv = { state: t4_contactState, phase: t4_cPhase, anim: t4_cAnim, flyers: t4_cFlyers, qA: t4_qA, qB: t4_qB, color: st.style.color,
+               bT: bT && [bT.disabled, bT.classList.contains('active')], bS: bS && [bS.disabled, bS.classList.contains('active')] };
+      }
+      const r = orig.apply(this, arguments);
+      if (sv) {
+        t4_contactState = sv.state; t4_cPhase = sv.phase; t4_cAnim = sv.anim; t4_cFlyers = sv.flyers; t4_qA = sv.qA; t4_qB = sv.qB;
+        const bT = el('btn-c-touch'), bS = el('btn-c-sep'), st = el('t4-status');
+        if (bT) { bT.disabled = sv.bT[0]; bT.classList.toggle('active', sv.bT[1]); }
+        if (bS) { bS.disabled = sv.bS[0]; bS.classList.toggle('active', sv.bS[1]); }
+        st.textContent = contactText(); st.style.color = sv.color;
+      }
+      return r;
+    };
+  })();
+
+  /* ── 一次性的準備：每個舞台加一條控制列，學生專用的控制列在老師模式收起來 ── */
+  function buildBar(id) {
+    const st = STAGE[id], cvs = $(STAGE_CVS[id]), cc = cvs && cvs.closest('.canvas-container'); if (!cc) return;
+    const bar = document.createElement('div');
+    bar.className = 'teach-bar'; bar.dataset.stage = id;
+    let chips = '', n = 0;
+    /* 組頭小標與編號：每一組從 1 開始 */
+    st.steps.forEach((s, i) => {
+      if (s.cap) { n = 0; chips += '<span class="teach-gcap" data-zh="' + s.cap[0] + '" data-en="' + s.cap[1] + '">' + s.cap[0] + '</span>'; }
+      n++;
+      const zh = '<b class="teach-n">' + n + '</b> ' + s.zh, en = '<b class="teach-n">' + n + '</b> ' + s.en;
+      chips += '<button type="button" class="teach-chip" data-i="' + i + '" data-zh="' + zh.replace(/"/g, '&quot;') + '" data-en="' + en.replace(/"/g, '&quot;') + '">' + zh + '</button>';
+    });
+    bar.innerHTML = '<button type="button" class="teach-btn" data-act="pause"></button><button type="button" class="teach-btn" data-act="replay"></button>' +
+                    '<div class="teach-track"><div class="teach-fill"></div></div><div class="teach-chips">' + chips + '</div><div class="teach-note" aria-live="polite"></div>';
+    bar.addEventListener('click', onBar);
+    cc.insertAdjacentElement('afterend', bar);
+  }
+  Object.keys(STAGE).forEach(buildBar);
+
+  const hide = el => { if (el) el.classList.add('std-only'); };
+  hide($('btn-t1-field').closest('.controls'));                 // 分頁一：加上電場
+  hide($('btn-rub').closest('.controls'));                      // 分頁二：選材料、開始摩擦
+  hide($('btn-rod-neg').closest('.controls'));                  // 分頁三：選棒、四個步驟
+  hide($('btn-sub-contact').parentElement);                     // 分頁四：兩球接觸／驗電器 切換
+  hide($('ctrl-contact')); hide($('ctrl-electro'));             // 分頁四：兩組操作鍵（狀態文字 t4-status 留著）
+  hide($('rng-q1').closest('.controls'));                       // 分頁五：三根滑桿與放手（算式與數值留著）
+  hide($('btn-t6-ground').closest('.controls'));                // 分頁六：選棒、滑桿、接地開關
+  (function () {                                                // 分頁六：預設電荷按鈕收起來，只留淨電荷數字
+    const net = $('t6-ui-net-charge'), row = net && net.closest('.control-row'); if (!row) return;
+    row.classList.add('t6-net-row');
+    hide(row.children[0]); hide(row.querySelector('.btn-group'));
+    const lab = document.createElement('div');
+    lab.className = 'teach-only'; lab.setAttribute('data-zh', '驗電器淨電荷：'); lab.setAttribute('data-en', 'Electroscope net charge:');
+    lab.textContent = '驗電器淨電荷：';
+    row.insertBefore(lab, net.parentElement);
+  })();
+  hide($('btn-t6-prev-task').parentElement);                    // 分頁六：上一題／下一題（老師模式由程式換題）
+})();
+</script>
+<script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
+<script defer src="assets/quiz/quiz_electronics_1_1028_v1.js?v=20261028-q1"></script>
+<script src="electronics_1_polarize_1103_v1.js?v=20261103-v1" defer></script>
+<script src="electronics_1_voice_v1.js?v=20261121-auto" defer></script>
+<script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
+<script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
+<script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
+<script defer src="assets/visit_counter_1206_v1.js?v=20261207-b"></script>
 </body>
 </html>

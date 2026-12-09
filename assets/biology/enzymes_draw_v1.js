@@ -53,7 +53,7 @@
  c.fillStyle='#9e8867';rr(c,195,454,263,22,5);c.fill();c.fillRect(202,297,14,157);c.fillRect(438,297,14,157);rr(c,190,292,270,18,5);c.fill();
  const positions=[inA?590:273,inB?750:377],bottoms=[inA?394:478,inB?394:478],tops=[inA?113:197,inB?113:197];
  for(let i=0;i<2;i++){const x=positions[i],bottom=bottoms[i],top=tops[i],immersed=i===0?inA:inB;let volume=s.volumes[i];const receiving=['starchA','starchB','benA','benB'].includes(type)&&i===(type.endsWith('A')?0:1);if(type==='prepare')volume=2*p;if(receiving)volume+=2*M.smooth((m.t-.8)/.8);c.save();if(receiving&&m.t>1.6){c.translate(x,bottom);c.rotate(Math.sin((m.t-1.6)/.6*Math.PI*4)*.012);c.translate(-x,-bottom);}tube(c,x,top,bottom,volume,s.benedict[i],s.heatProgress,i===1,s.step===7?8:m?.t||0);c.restore();if(immersed){ellipse(c,x,top+24,35,7,null,'#c4d6cd');c.strokeStyle='#c4d6cd';c.lineWidth=4;c.beginPath();c.moveTo(x,top+18);c.lineTo(x,137);c.stroke();}label(c,tr(l,i===0?'甲':'乙',i===0?'A':'B'),x+(immersed?(i===0?-80:80):0),166,76,i===0?'#f472b6':'#55e9ff');}
- bath(c,t,true,false,0,l);bottle(c,s.step>=5);label(c,tr(l,s.step>=5?'本氏液':s.step<3?'唾液':'澱粉液',s.step>=5?'Benedict’s':s.step<3?'Saliva':'Starch'),112,487,166);
+ bath(c,t,true,false,0,l);bottle(c,s.step>=5);label(c,tr(l,s.step>=5?'本氏液':s.step<3?'唾液':'澱粉液',s.step>=5?'Benedict\'s':s.step<3?'Saliva':'Starch'),112,487,166);
  const adding=['starchA','starchB','benA','benB'].includes(type);
  if(adding){const i=type.endsWith('A')?0:1,xx=positions[i],top=tops[i],q=M.smooth(m.t/.8),back=M.smooth((m.t-1.6)/.6),bx=lerp(lerp(112,xx,q),112,back),tip=lerp(lerp(306,top-25,q),306,back);pipette(c,bx,tip,type.startsWith('ben'));if(m.t>.8&&m.t<1.6){c.strokeStyle=type.startsWith('ben')?'#55bdda':'#e2dfcf';c.lineWidth=4;c.beginPath();c.moveTo(xx,top-19);c.lineTo(xx,lerp(top-19,bottoms[i]-s.volumes[i]*15-2*M.smooth((m.t-.8)/.8)*15,(m.t-.8)/.8));c.stroke();}}
  else pipette(c,112,306,s.step>=5);
@@ -61,5 +61,5 @@
  if(boiling||type==='detect'){if(t>=96)for(let i=0;i<12;i++){const xx=521+i*27,yy=400-((m.t*38+i*21)%124);if(positions.some((x,j)=>(j===0?inA:inB)&&Math.abs(xx-x)<40))continue;ellipse(c,xx,yy,3,4,null,'rgba(226,246,246,.48)');}label(c,tr(l,boiling?'甲沸水浴 10 分鐘（壓縮）':'兩管共同沸水浴檢驗',boiling?'A: boiling bath, 10 min (compressed)':'Both tubes: boiling bath to test'),480,587,840);}
  if(s.step===7)label(c,tr(l,'甲：維持藍色　｜　乙：沉澱','A: stays blue | B: precipitate'),480,587,780,'#4ade80');
  }
- const api={molecular,chart,lab,label,W,H};root.EnzymesDraw=api;if(typeof module!=='undefined')module.exports=api;
+ const api={molecular,chart,lab,label,W,H,bg,table,tube,bath,bottle,pipette,ellipse,rr};/* 2026-11-17：多匯出幾個既有繪圖函式給「動手做」實驗台共用；函式本身一行未改 */root.EnzymesDraw=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

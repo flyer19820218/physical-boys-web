@@ -1,7 +1,7 @@
 # Local-only / OS files
+.DS_Store
 Icon?
 **/Icon?
-.DS_Store
 AGENTS.local.md
 
 # Local backups, previews, and scratch
@@ -10,9 +10,9 @@ AGENTS.local.md
 *_backup_*.html
 source-markdown/
 Claude outputs/
+local-backups/
 
 # Node & Cloudflare local artifacts
 node_modules/
 .wrangler/
 .cloudflare/
-

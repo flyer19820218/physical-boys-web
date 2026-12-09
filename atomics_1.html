@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title data-zh="化學第二單元 第一節：純物質與元素" data-en="Chemistry Unit 2 Sec 1: Pure Substances & Elements">化學第二單元 第一節：純物質與元素</title>
 <style>
   :root {
@@ -798,11 +798,21 @@
   #lv-stage { --ar: 1.7778; }
   #wt-stage { --ar: 1.7778; }
   #hg-stage { --ar: 1.7778; }
-  </style>
+  
+/* 手機整頁直線防護（iOS）：觸控裝置（手機、平板）拿掉整頁點點背景，並關掉 fixed 浮動鈕的毛玻璃；桌面不受影響。 */
+@media (hover: none) and (pointer: coarse) {
+  html, body { background-image: none !important; }
+  .home-fab, .back-fab, a.home-fab, a.back-fab, .floating-lang-container, .language-switcher,
+  #pt-fab, #pt-bar, #pt-menu { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+}
+</style>
 <link rel="stylesheet" href="assets/home_nav_1011_v1.css">
+<link rel="stylesheet" href="assets/back_nav_1025_v1.css">
+<link rel="stylesheet" href="assets/biology/lesson_quiz_static_1026_v1.css?v=20261028-q1">
 </head>
 <body>
 <a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
+<a href="index.html#chemistry" class="back-fab" aria-label="回單元總覽" title="回單元總覽 Back to overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></a>
 <div class="intro-screen" id="introScreen" onclick="introClick()" role="button" tabindex="0"
      aria-label="點一下進入教材"></div>
 
@@ -972,7 +982,7 @@
       • <b>元素：</b><b>無法</b>再經由一般化學反應分解成更簡單物質的純物質。（如：氫氣、氧氣、汞、金）
     </div>
                 <div class="v5-panel teal v5-full v5-notes">
-                    <h2 data-zh="📘 講義重點補充：元素觀念是怎麼建立的" data-en="📘 Handout Extras: How the Idea of Elements Was Built">📘 講義重點補充：元素觀念是怎麼建立的</h2>
+                    <h2 data-zh="📘 補充：元素觀念是怎麼建立的" data-en="📘 Extra: How the Idea of Elements Was Built">📘 補充：元素觀念是怎麼建立的</h2>
                     <div class="notes-grid">
                         <div class="note-card">
                             <h3 data-zh="四元素論，以及它被推翻" data-en="The four-element theory and its fall">四元素論，以及它被推翻</h3>
@@ -1074,7 +1084,7 @@
       </tbody>
     </table>
                 <div class="v5-panel teal v5-full v5-notes">
-                    <h2 data-zh="📘 講義重點補充：元素符號與命名" data-en="📘 Handout Extras: Symbols and Names">📘 講義重點補充：元素符號與命名</h2>
+                    <h2 data-zh="📘 補充：元素符號與命名" data-en="📘 Extra: Symbols and Names">📘 補充：元素符號與命名</h2>
                     <div class="notes-grid">
                         <div class="note-card">
                             <h3 data-zh="元素有多少種？" data-en="How many elements are there?">元素有多少種？</h3>
@@ -1155,7 +1165,7 @@
       <!-- 動態內容由 JS 載入 -->
     </div>
                 <div class="v5-panel teal v5-full v5-notes">
-                    <h2 data-zh="📘 講義重點補充" data-en="📘 Handout Extras">📘 講義重點補充</h2>
+                    <h2 data-zh="📘 補充" data-en="📘 Extra">📘 補充</h2>
                     <div class="notes-grid">
                         <div class="note-card">
                             <h3 data-zh="銀的化合物" data-en="Silver compounds">銀的化合物</h3>
@@ -1271,7 +1281,7 @@
       </tbody>
     </table>
                 <div class="v5-panel teal v5-full v5-notes">
-                    <h2 data-zh="📘 講義重點補充" data-en="📘 Handout Extras">📘 講義重點補充</h2>
+                    <h2 data-zh="📘 補充" data-en="📘 Extra">📘 補充</h2>
                     <div class="notes-grid">
                         <div class="note-card">
                             <h3 data-zh="碳的補充" data-en="More about carbon">碳的補充</h3>
@@ -3097,5 +3107,11 @@
   setLang('zh');
 </script>
 
+<script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
+<script defer src="assets/quiz/quiz_atomics_1_1028_v1.js?v=20261028-q1"></script>
+<script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
+<script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
+<script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
+<script defer src="assets/visit_counter_1206_v1.js?v=20261207-b"></script>
 </body>
 </html>

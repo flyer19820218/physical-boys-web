@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>化學第二單元 第三節：微粒計算與同位素 / Unit 2-3: Subatomic Particles & Isotopes</title>
 <style>
   :root {
@@ -589,11 +589,21 @@
   /* 全螢幕畫布長寬比（build 自動產生） */
   #ic-stage { --ar: 1.7778; }
   #gd-stage { --ar: 1.7778; }
-  </style>
+  
+/* 手機整頁直線防護（iOS）：觸控裝置（手機、平板）拿掉整頁點點背景，並關掉 fixed 浮動鈕的毛玻璃；桌面不受影響。 */
+@media (hover: none) and (pointer: coarse) {
+  html, body { background-image: none !important; }
+  .home-fab, .back-fab, a.home-fab, a.back-fab, .floating-lang-container, .language-switcher,
+  #pt-fab, #pt-bar, #pt-menu { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+}
+</style>
 <link rel="stylesheet" href="assets/home_nav_1011_v1.css">
+<link rel="stylesheet" href="assets/back_nav_1025_v1.css">
+<link rel="stylesheet" href="assets/biology/lesson_quiz_static_1026_v1.css?v=20261028-q1">
 </head>
 <body>
 <a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
+<a href="index.html#chemistry" class="back-fab" aria-label="回單元總覽" title="回單元總覽 Back to overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></a>
 <div class="intro-screen" id="introScreen" onclick="introClick()" role="button" tabindex="0"
      aria-label="點一下進入教材"></div>
 
@@ -644,7 +654,7 @@
     
     <p data-zh="現代化學告訴我們，原子並非不可分割！它是由中心的「原子核」與外圍高速運動的「電子」所組成的微觀世界。" data-en="Modern chemistry reveals that atoms are not indivisible! They consist of a central 'nucleus' surrounded by high-speed 'electrons' in a microscopic world.">現代化學告訴我們，原子並非不可分割！它是由中心的「原子核」與外圍高速運動的「電子」所組成的微觀世界。</p>
 
-    <h3 data-zh="國中理化必背：質子、中子、電子大比拼" data-en="Essential Physics & Chemistry: Protons, Neutrons, Electrons Comparison">國中理化必背：質子、中子、電子大比拼</h3>
+    <h3 data-zh="質子、中子、電子大比拼" data-en="Protons, Neutrons, Electrons Comparison">質子、中子、電子大比拼</h3>
     <table class="chalk-table">
       <thead>
         <tr>
@@ -683,7 +693,7 @@
         <span style="font-size:24px; color:var(--chalk-yellow); font-weight:bold;" data-zh="原子序 ＝ 質子數 ＝ 核外電子數" data-en="Atomic Number = Proton Count = Electron Count">原子序 ＝ 質子數 ＝ 核外電子數</span>
     </div>
                 <div class="v5-panel teal v5-full v5-notes">
-                    <h2 data-zh="📘 講義重點補充：元素的表示法" data-en="📘 Handout Extras: Writing an Atom">📘 講義重點補充：元素的表示法</h2>
+                    <h2 data-zh="📘 補充：元素的表示法" data-en="📘 Extra: Writing an Atom">📘 補充：元素的表示法</h2>
                     <div class="notes-grid">
                         <div class="note-card">
                             <h3 data-zh="左上質量數、左下原子序" data-en="Mass number top left, atomic number bottom left">左上質量數、左下原子序</h3>
@@ -773,7 +783,7 @@
       <span data-zh="不論原子怎麼變成離子，<b>「質子數（原子核）」絕對不會變！</b>化學反應只是外層電子的得失。如果質子數變了，它就變成別種元素了（那是核反應，不是化學反應）！" data-en="No matter how an atom becomes an ion, <b>'Proton Count (Nucleus)' NEVER changes!</b> Chemical reactions are just gaining/losing outer electrons. If proton count changes, it becomes another element (that's a nuclear reaction, not chemical)!">不論原子怎麼變成離子，<b>「質子數（原子核）」絕對不會變！</b>化學反應只是外層電子的得失。如果質子數變了，它就變成別種元素了（那是核反應，不是化學反應）！</span>
     </div>
                 <div class="v5-panel teal v5-full v5-notes">
-                    <h2 data-zh="📘 講義重點補充：常見的離子" data-en="📘 Handout Extras: Common Ions">📘 講義重點補充：常見的離子</h2>
+                    <h2 data-zh="📘 補充：常見的離子" data-en="📘 Extra: Common Ions">📘 補充：常見的離子</h2>
                     <div class="notes-grid">
                         <div class="note-card">
                             <h3 data-zh="帶正電的離子（陽離子）" data-en="Positive ions">帶正電的離子（陽離子）</h3>
@@ -887,7 +897,7 @@
                     </div>
                 </div>
                 <div class="v5-panel teal v5-full v5-notes">
-                    <h2 data-zh="📘 講義重點補充：同位素" data-en="📘 Handout Extras: Isotopes">📘 講義重點補充：同位素</h2>
+                    <h2 data-zh="📘 補充：同位素" data-en="📘 Extra: Isotopes">📘 補充：同位素</h2>
                     <div class="notes-grid">
                         <div class="note-card">
                             <h3 data-zh="氯的原子量為什麼是 35.5？" data-en="Why is the atomic mass of chlorine 35.5?">氯的原子量為什麼是 35.5？</h3>
@@ -1002,7 +1012,7 @@
                     </div>
                 </div>
                 <div class="v5-panel teal v5-full v5-notes">
-                    <h2 data-zh="📘 講義重點補充：同素異形體" data-en="📘 Handout Extras: Allotropes">📘 講義重點補充：同素異形體</h2>
+                    <h2 data-zh="📘 補充：同素異形體" data-en="📘 Extra: Allotropes">📘 補充：同素異形體</h2>
                     <div class="notes-grid">
                         <div class="note-card">
                             <h3 data-zh="一定是同一種元素" data-en="Always one element">一定是同一種元素</h3>
@@ -2310,5 +2320,11 @@
   setLang('zh');
 </script>
 
+<script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
+<script defer src="assets/quiz/quiz_atomics_3_1028_v1.js?v=20261028-q1"></script>
+<script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
+<script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
+<script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
+<script defer src="assets/visit_counter_1206_v1.js?v=20261207-b"></script>
 </body>
 </html>

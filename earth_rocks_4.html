@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="description" content="國中自然 5-3 地球上的岩石：礦物與岩石、莫氏硬度、火成岩、沉積岩、變質岩與岩石的循環。">
 <title data-zh="岩石家族與循環" data-en="Rock Families &amp; the Rock Cycle">岩石家族與循環</title>
 <style>
@@ -829,6 +829,17 @@
   .practice-step p { margin: 0; line-height: 1.7; }
   .practice-step b { color: var(--chalk-yellow); }
   .practice-choices { margin: 10px 0 0; padding-left: 1.4em; line-height: 1.7; }
+  .practice-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+  @media (max-width: 720px) { .practice-opts { grid-template-columns: 1fr; } }
+  .practice-opt { text-align: left; min-height: 48px; line-height: 1.5; white-space: normal; }
+  .practice-opt.right { border-color: #4ade80; background: rgba(74, 222, 128, 0.16); color: #f6f3ea; }
+  .practice-opt.wrong { border-color: #f472b6; background: rgba(244, 114, 182, 0.16); color: #f6f3ea; }
+  .practice-fb { display: none; margin-top: 12px; line-height: 1.7; }
+  .practice-box[data-state] .practice-fb { display: block; }
+  .practice-fb > span { display: none; }
+  .practice-box[data-state="ok"] .fb-ok { display: block; }
+  .practice-box[data-state="no"] .fb-no { display: block; }
+  .practice-fb b { color: var(--chalk-yellow); }
 
   /* 全螢幕：按鍵排成兩欄，擠得進左欄 */
   .fs-stage.fs-on .wb-status { text-align: left; }
@@ -846,6 +857,9 @@
   /* 岩石的循環：走過的路 */
   .cy-proc { color: var(--chalk-muted); font-size: 0.85em; margin: 0 2px; }
   .cy-trail { color: var(--chalk-white); }
+  #cy-cool { border-color: #7fd3ff; color: #7fd3ff; } #cy-wea { border-color: #6fe0b8; color: #6fe0b8; } #cy-cmp { border-color: #f2c94c; color: #f2c94c; }
+  #cy-met { border-color: #c59bff; color: #c59bff; } #cy-melt { border-color: #ff6b4a; color: #ff6b4a; }
+  #cy-cool, #cy-wea, #cy-cmp, #cy-met, #cy-melt { border-width: 3px; }
   .intro-screen::before { background-position: 53% center; }
 
   /* 全螢幕畫布長寬比（build 自動產生） */
@@ -854,11 +868,56 @@
   #sd-stage { --ar: 1.7778; }
   #mt-stage { --ar: 1.7778; }
   #cy-stage { --ar: 1.7778; }
+
+  /* ==================================================================
+     老師講解／學生操作 雙模式（外層加法：學生操作＝原本的樣子，沒有改任何一個原有規則）
+     ================================================================== */
+  .mode-bar { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0 0 20px; }
+  .mode-bar .mode-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .mode-pill {
+    min-height: 52px; padding: 8px 26px; border-radius: 999px; cursor: pointer;
+    font-size: 21px; font-weight: 700; font-family: inherit; line-height: 1.3;
+    background: transparent; color: var(--chalk-muted); border: 2px dashed var(--rule-color);
+    touch-action: manipulation; transition: all 0.2s;
+  }
+  .mode-pill:hover:not(.active) { background: var(--bg-panel-hover); color: var(--chalk-white); }
+  .mode-pill.active { background: var(--chalk-yellow); color: var(--bg-base); border: 2px solid var(--chalk-yellow); box-shadow: 0 0 14px rgba(255, 224, 102, 0.35); }
+  .mode-hint { font-size: 17px; color: var(--chalk-dim); text-align: center; line-height: 1.5; max-width: 900px; }
+
+  /* 老師講解的控制列（只在老師模式出現；學生模式整條不顯示） */
+  .teach-bar { display: none; width: 100%; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  body.mode-teacher .teach-bar { display: flex; }
+  .teach-btn {
+    min-height: 44px; padding: 6px 18px; border-radius: 8px; cursor: pointer;
+    font-size: 18px; font-weight: 700; font-family: inherit; line-height: 1.3;
+    background: transparent; color: var(--chalk-green); border: 2px solid var(--chalk-green);
+    touch-action: manipulation; transition: all 0.2s;
+  }
+  .teach-btn:hover:not(:disabled) { background: var(--chalk-green); color: var(--bg-base); }
+  .teach-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .teach-btn.hot { background: var(--chalk-yellow); color: var(--bg-base); border-color: var(--chalk-yellow); }
+  .teach-track { flex: 1 1 180px; min-width: 120px; height: 10px; border-radius: 6px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
+  .teach-fill { height: 100%; width: 0; background: var(--chalk-yellow); border-radius: 6px; transition: width 0.35s linear; }
+  .teach-note { flex: 1 1 100%; text-align: center; font-size: 18px; line-height: 1.5; color: var(--chalk-yellow); min-height: 1.5em; }
+  /* 老師模式：學生用的「開始／再做一次」那一列、探測位置滑桿收起來；步驟編號可以點（跳到那一步） */
+  body.mode-teacher .std-only { display: none !important; }
+  body.mode-teacher .lab-steps li { cursor: pointer; }
+  body.mode-teacher .lab-steps li:hover { border-color: var(--chalk-yellow); }
+
+/* 手機整頁直線防護（iOS）：觸控裝置（手機、平板）拿掉整頁點點背景，並關掉 fixed 浮動鈕的毛玻璃；桌面不受影響。 */
+@media (hover: none) and (pointer: coarse) {
+  html, body { background-image: none !important; }
+  .home-fab, .back-fab, a.home-fab, a.back-fab, .floating-lang-container, .language-switcher,
+  #pt-fab, #pt-bar, #pt-menu { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+}
 </style>
 <link rel="stylesheet" href="assets/home_nav_1011_v1.css">
+<link rel="stylesheet" href="assets/back_nav_1025_v1.css">
+<link rel="stylesheet" href="assets/biology/lesson_quiz_static_1026_v1.css?v=20261028-q1">
 </head>
 <body>
 <a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
+<a href="index.html#earth" class="back-fab" aria-label="回單元總覽" title="回單元總覽 Back to overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></a>
 <div class="intro-screen" id="introScreen" onclick="introClick()" role="button" tabindex="0"
      aria-label="點一下進入教材"></div>
 
@@ -875,6 +934,14 @@
     <h1 data-zh="岩石家族與循環" data-en="Rock Families &amp; the Rock Cycle">岩石家族與循環</h1>
     <div class="subtitle" data-zh="岩石由礦物組成；在大自然的作用下，岩石會從一種變成另一種，不停地循環。" data-en="Rocks are made of minerals, and natural processes keep turning one kind of rock into another in an endless cycle.">岩石由礦物組成；在大自然的作用下，岩石會從一種變成另一種，不停地循環。</div>
   </header>
+
+  <div class="mode-bar" id="modeBar" role="group" aria-label="使用模式">
+    <div class="mode-row">
+      <button class="mode-pill active" id="mode-student" type="button" aria-pressed="true" onclick="setMode('student')" data-zh="✋ 學生操作" data-en="✋ Student: hands-on">✋ 學生操作</button>
+      <button class="mode-pill" id="mode-teacher" type="button" aria-pressed="false" onclick="setMode('teacher')" data-zh="👩‍🏫 老師講解" data-en="👩‍🏫 Teacher: guided tour">👩‍🏫 老師講解</button>
+    </div>
+    <div class="mode-hint" data-zh="老師講解：按下去就自動從頭連續播放，可暫停、重播，也可以點步驟編號跳到那一步。學生操作：維持原本的互動。" data-en="Teacher: press it and everything plays through on its own; pause, replay, or tap a step number to jump. Student: the original hands-on activities.">老師講解：按下去就自動從頭連續播放，可暫停、重播，也可以點步驟編號跳到那一步。學生操作：維持原本的互動。</div>
+  </div>
 
   <div class="tabs">
     <button class="tab-btn active" id="btn-tab-0" type="button" onclick="switchTab(0)">
@@ -900,7 +967,7 @@
     <div class="hook-box">
       <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
       <div class="hook-content">
-        <div class="hook-title" data-zh="曉臻老師的疑問" data-en="Ms. Xiaozhen wonders">曉臻老師的疑問</div>
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
         <div class="hook-text"><span data-zh="花岡岩上看得到透明、肉紅色、黑色的小顆粒——" data-en="Granite is speckled with clear, pink and black grains — ">花岡岩上看得到透明、肉紅色、黑色的小顆粒——</span><b data-zh="這些顆粒是什麼？" data-en="what are those grains?">這些顆粒是什麼？</b><span data-zh="先認識礦物，再用小刀片和稀鹽酸，分辨兩種長得很像的白色礦物。" data-en=" First meet minerals, then use a knife blade and dilute acid to tell apart two white minerals that look almost the same.">先認識礦物，再用小刀片和稀鹽酸，分辨兩種長得很像的白色礦物。</span></div>
       </div>
     </div>
@@ -912,14 +979,14 @@
       </div>
       <div class="card ew-card" style="border-color: var(--chalk-orange);">
         <h4 style="color: var(--chalk-orange);" data-zh="🪨 岩石" data-en="🪨 Rocks">🪨 岩石</h4>
-        <p data-zh="由<b>一種或多種礦物</b>組成。例如花岡岩裡有透明無色的<b>石英</b>、肉紅或乳白色的<b>長石</b>、黑色的<b>雲母</b>（講義圖 5-21）。" data-en="Made of <b>one or more minerals</b>. Granite, for example, contains clear <b>quartz</b>, pink or milky <b>feldspar</b> and black <b>mica</b> (handout Fig. 5-21).">由<b>一種或多種礦物</b>組成。例如花岡岩裡有透明無色的<b>石英</b>、肉紅或乳白色的<b>長石</b>、黑色的<b>雲母</b>（講義圖 5-21）。</p>
+        <p data-zh="由<b>一種或多種礦物</b>組成。例如花岡岩裡有透明無色的<b>石英</b>、肉紅或乳白色的<b>長石</b>、黑色的<b>雲母</b>。" data-en="Made of <b>one or more minerals</b>. Granite, for example, contains clear <b>quartz</b>, pink or milky <b>feldspar</b> and black <b>mica</b>.">由<b>一種或多種礦物</b>組成。例如花岡岩裡有透明無色的<b>石英</b>、肉紅或乳白色的<b>長石</b>、黑色的<b>雲母</b>。</p>
       </div>
     </div>
     <div class="note-box trap">
-      <strong data-zh="⚠ 別把兩個定義弄反：" data-en="⚠ Don&#39;t swap the definitions: ">⚠ 別把兩個定義弄反：</strong><span data-zh="「具有規則的原子排列與特定的物理性質」說的是<b>礦物</b>；岩石是很多礦物顆粒聚在一起，沒有這個特性（講義自我評量第 6 題）。" data-en="&quot;An orderly arrangement of atoms and definite physical properties&quot; describes a <b>mineral</b>; a rock is a collection of mineral grains and does not have this property (handout self-check Q6).">「具有規則的原子排列與特定的物理性質」說的是<b>礦物</b>；岩石是很多礦物顆粒聚在一起，沒有這個特性（講義自我評量第 6 題）。</span>
+      <strong data-zh="⚠ 別把兩個定義弄反：" data-en="⚠ Don&#39;t swap the definitions: ">⚠ 別把兩個定義弄反：</strong><span data-zh="「具有規則的原子排列與特定的物理性質」說的是<b>礦物</b>；岩石是很多礦物顆粒聚在一起，沒有這個特性。" data-en="&quot;An orderly arrangement of atoms and definite physical properties&quot; describes a <b>mineral</b>; a rock is a collection of mineral grains and does not have this property.">「具有規則的原子排列與特定的物理性質」說的是<b>礦物</b>；岩石是很多礦物顆粒聚在一起，沒有這個特性。</span>
     </div>
     <h2><span data-zh="莫氏硬度：誰刮得動誰？" data-en="Mohs Hardness: Who Scratches Whom?">莫氏硬度：誰刮得動誰？</span></h2>
-    <p data-zh="<b>硬度</b>是礦物抵抗磨損的能力。兩種礦物互相刮磨時，<b>硬度較小</b>的會被磨出條狀刮痕。莫氏硬度用十種常見的礦物，把硬度排成 1～10 級（講義表 1）；生活用品也可以拿來比。" data-en="<b>Hardness</b> is how well a mineral resists being worn away. When two minerals rub together, the <b>softer</b> one gets scratched. The Mohs scale ranks ten common minerals from 1 to 10 (handout Table 1), and everyday objects can be compared with it too."><b>硬度</b>是礦物抵抗磨損的能力。兩種礦物互相刮磨時，<b>硬度較小</b>的會被磨出條狀刮痕。莫氏硬度用十種常見的礦物，把硬度排成 1～10 級（講義表 1）；生活用品也可以拿來比。</p>
+    <p data-zh="<b>硬度</b>是礦物抵抗磨損的能力。兩種礦物互相刮磨時，<b>硬度較小</b>的會被磨出條狀刮痕。莫氏硬度用十種常見的礦物，把硬度排成 1～10 級；生活用品也可以拿來比。" data-en="<b>Hardness</b> is how well a mineral resists being worn away. When two minerals rub together, the <b>softer</b> one gets scratched. The Mohs scale ranks ten common minerals from 1 to 10, and everyday objects can be compared with it too."><b>硬度</b>是礦物抵抗磨損的能力。兩種礦物互相刮磨時，<b>硬度較小</b>的會被磨出條狀刮痕。莫氏硬度用十種常見的礦物，把硬度排成 1～10 級；生活用品也可以拿來比。</p>
     <div class="mohs">
       <div class="mohs-cell"><span class="mohs-n">1</span><span data-zh="滑石" data-en="Talc">滑石</span></div>
       <div class="mohs-cell"><span class="mohs-n">2</span><span data-zh="石膏" data-en="Gypsum">石膏</span></div>
@@ -940,7 +1007,7 @@
     <div class="mohs-ends"><span data-zh="◀ 較軟" data-en="◀ Softer">◀ 較軟</span><span data-zh="較硬 ▶" data-en="Harder ▶">較硬 ▶</span></div>
     <div class="v5-panel cyan v5-full fs-stage" id="mn-stage">
       <h2 data-zh="🔍 實驗台：礦物鑑定——石英還是方解石？" data-en="🔍 Lab Bench: Quartz or Calcite?">🔍 實驗台：礦物鑑定——石英還是方解石？</h2>
-      <p data-zh="白色磁磚上放了兩塊白色、半透明的礦物 A 和 B，一塊是石英、一塊是方解石。用指甲、小刀片的硬度，以及滴稀鹽酸的反應，把它們分出來（講義 p.159、p.163）。" data-en="Two white, see-through minerals, A and B, sit on a white tile: one is quartz and one is calcite. Tell them apart using the hardness of a fingernail and a knife blade, and their reaction with dilute hydrochloric acid (handout p.159, p.163).">白色磁磚上放了兩塊白色、半透明的礦物 A 和 B，一塊是石英、一塊是方解石。用指甲、小刀片的硬度，以及滴稀鹽酸的反應，把它們分出來（講義 p.159、p.163）。</p>
+      <p data-zh="白色磁磚上放了兩塊白色、半透明的礦物 A 和 B，一塊是石英、一塊是方解石。用指甲、小刀片的硬度，以及滴稀鹽酸的反應，把它們分出來。" data-en="Two white, see-through minerals, A and B, sit on a white tile: one is quartz and one is calcite. Tell them apart using the hardness of a fingernail and a knife blade, and their reaction with dilute hydrochloric acid.">白色磁磚上放了兩塊白色、半透明的礦物 A 和 B，一塊是石英、一塊是方解石。用指甲、小刀片的硬度，以及滴稀鹽酸的反應，把它們分出來。</p>
       <div class="fs-row"><button class="action-btn fs-btn" type="button" onclick="v5Full('mn-stage')" data-zh="⛶ 全螢幕操作" data-en="⛶ Full screen">⛶ 全螢幕操作</button></div>
       <ol class="lab-steps" id="mn-steps"></ol>
       <div class="v5-cv"><canvas id="mnCanvas" width="960" height="540"></canvas></div>
@@ -965,7 +1032,7 @@
       </div>
     </div>
     <div class="v5-panel cyan v5-full v5-notes">
-      <h2 data-zh="📘 講義重點補充：常見的礦物" data-en="📘 Handout Extras: Common Minerals">📘 講義重點補充：常見的礦物</h2>
+      <h2 data-zh="📘 補充：常見的礦物" data-en="📘 Extra: Common Minerals">📘 補充：常見的礦物</h2>
       <div class="notes-grid">
         <div class="note-card">
           <h3 data-zh="石英" data-en="Quartz">石英</h3>
@@ -1004,64 +1071,6 @@
         </div>
       </div>
     </div>
-    <h2 class="sec-h2"><span data-zh="📝 練習：問題 → 提示 → 解答" data-en="📝 Practice: Question → Hint → Answer">📝 練習：問題 → 提示 → 解答</span></h2>
-    <div class="practice-box" id="p1">
-      <div class="practice-tabs">
-        <button class="action-btn mode-btn practice-btn active" type="button" data-s="q" onclick="ewPractice('p1', 'q')" data-zh="❓ 問題" data-en="❓ Question">❓ 問題</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="h" onclick="ewPractice('p1', 'h')" data-zh="💡 提示" data-en="💡 Hint">💡 提示</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="a" onclick="ewPractice('p1', 'a')" data-zh="✅ 解答" data-en="✅ Answer">✅ 解答</button>
-      </div>
-      <div class="practice-step active" data-s="q">
-        <h3 data-zh="問題" data-en="Question">問題</h3>
-        <p data-zh="野外採集到一塊白色、透明的礦物，不確定是石英還是方解石。可以用什麼方法鑑定？" data-en="You find a white, clear mineral in the field and cannot tell whether it is quartz or calcite. How could you identify it?">野外採集到一塊白色、透明的礦物，不確定是石英還是方解石。可以用什麼方法鑑定？</p>
-      </div>
-      <div class="practice-step" data-s="h">
-        <h3 data-zh="提示" data-en="Hint">提示</h3>
-        <p data-zh="方解石的成分是碳酸鈣，遇到稀鹽酸會怎樣？也可以想想看：小刀片（約 5.5）刮得動誰？" data-en="Calcite is calcium carbonate: what happens when it meets dilute acid? Also think about which one a knife blade (about 5.5) can scratch.">方解石的成分是碳酸鈣，遇到稀鹽酸會怎樣？也可以想想看：小刀片（約 5.5）刮得動誰？</p>
-      </div>
-      <div class="practice-step" data-s="a">
-        <h3 data-zh="解答" data-en="Answer">解答</h3>
-        <p data-zh="① <b>滴稀鹽酸</b>：冒出氣泡（二氧化碳）的是方解石，沒有反應的是石英。② <b>用小刀片刻劃</b>：被刻出刮痕的是方解石（硬度 3）；刻不動的是石英（硬度 7），上面留下的灰線只是刀片磨下來的金屬粉，擦得掉。" data-en="① <b>Add dilute acid</b>: if it fizzes (carbon dioxide), it is calcite; no reaction means quartz. ② <b>Scratch with a knife blade</b>: calcite (hardness 3) gets scratched; quartz (hardness 7) does not — the grey line left on it is only metal from the blade, and it wipes off.">① <b>滴稀鹽酸</b>：冒出氣泡（二氧化碳）的是方解石，沒有反應的是石英。② <b>用小刀片刻劃</b>：被刻出刮痕的是方解石（硬度 3）；刻不動的是石英（硬度 7），上面留下的灰線只是刀片磨下來的金屬粉，擦得掉。</p>
-      </div>
-    </div>
-    <div class="practice-box" id="p2">
-      <div class="practice-tabs">
-        <button class="action-btn mode-btn practice-btn active" type="button" data-s="q" onclick="ewPractice('p2', 'q')" data-zh="❓ 問題" data-en="❓ Question">❓ 問題</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="h" onclick="ewPractice('p2', 'h')" data-zh="💡 提示" data-en="💡 Hint">💡 提示</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="a" onclick="ewPractice('p2', 'a')" data-zh="✅ 解答" data-en="✅ Answer">✅ 解答</button>
-      </div>
-      <div class="practice-step active" data-s="q">
-        <h3 data-zh="問題" data-en="Question">問題</h3>
-        <p data-zh="（講義閱讀思考）甲礦物依序和滑石、石膏、方解石、螢石……互相刮磨，直到碰到<b>磷灰石</b>時才被刮出痕跡。甲的硬度大約是多少？" data-en="(Handout reading question) Mineral X is rubbed against talc, gypsum, calcite, fluorite… in turn, and is only scratched when it meets <b>apatite</b>. About how hard is X?">（講義閱讀思考）甲礦物依序和滑石、石膏、方解石、螢石……互相刮磨，直到碰到<b>磷灰石</b>時才被刮出痕跡。甲的硬度大約是多少？</p>
-      </div>
-      <div class="practice-step" data-s="h">
-        <h3 data-zh="提示" data-en="Hint">提示</h3>
-        <p data-zh="甲被誰刮傷，表示甲比它軟；前面幾種都刮不傷甲，表示甲比它們硬。對照上面的莫氏硬度表。" data-en="Whatever scratches X is harder than X; the minerals that could not scratch it are softer. Check the Mohs scale above.">甲被誰刮傷，表示甲比它軟；前面幾種都刮不傷甲，表示甲比它們硬。對照上面的莫氏硬度表。</p>
-      </div>
-      <div class="practice-step" data-s="a">
-        <h3 data-zh="解答" data-en="Answer">解答</h3>
-        <p data-zh="甲沒有被螢石（4）刮傷，卻被磷灰石（5）刮出痕跡，所以甲的硬度在 <b>4～5 之間</b>。" data-en="Fluorite (4) does not scratch X but apatite (5) does, so X&#39;s hardness is <b>between 4 and 5</b>.">甲沒有被螢石（4）刮傷，卻被磷灰石（5）刮出痕跡，所以甲的硬度在 <b>4～5 之間</b>。</p>
-      </div>
-    </div>
-    <div class="practice-box" id="p3">
-      <div class="practice-tabs">
-        <button class="action-btn mode-btn practice-btn active" type="button" data-s="q" onclick="ewPractice('p3', 'q')" data-zh="❓ 問題" data-en="❓ Question">❓ 問題</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="h" onclick="ewPractice('p3', 'h')" data-zh="💡 提示" data-en="💡 Hint">💡 提示</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="a" onclick="ewPractice('p3', 'a')" data-zh="✅ 解答" data-en="✅ Answer">✅ 解答</button>
-      </div>
-      <div class="practice-step active" data-s="q">
-        <h3 data-zh="問題" data-en="Question">問題</h3>
-        <p data-zh="（實驗 5-3 討論）用岩石或礦物外表的<b>顏色</b>，當作主要的辨識依據，適合嗎？為什麼？" data-en="(Lab 5-3 discussion) Is the <b>colour</b> of a rock or mineral a good main clue for identifying it? Why?">（實驗 5-3 討論）用岩石或礦物外表的<b>顏色</b>，當作主要的辨識依據，適合嗎？為什麼？</p>
-      </div>
-      <div class="practice-step" data-s="h">
-        <h3 data-zh="提示" data-en="Hint">提示</h3>
-        <p data-zh="回想礦物鑑定實驗：石英和方解石的顏色一樣嗎？岩石放在戶外久了，顏色會不會變？" data-en="Think back to the lab: are quartz and calcite different colours? Does a rock&#39;s colour stay the same after years outdoors?">回想礦物鑑定實驗：石英和方解石的顏色一樣嗎？岩石放在戶外久了，顏色會不會變？</p>
-      </div>
-      <div class="practice-step" data-s="a">
-        <h3 data-zh="解答" data-en="Answer">解答</h3>
-        <p data-zh="<b>不適合。</b>① 外表容易受風化而改變顏色；② 不同種類可能顏色相似（石英、方解石都是白色、透明）；③ 同一種岩石，組成礦物的比例不同，顏色也會不同。要配合硬度、結晶形狀、化學反應等一起判斷。" data-en="<b>No.</b> ① Weathering easily changes the surface colour; ② different kinds can look alike (quartz and calcite are both white and clear); ③ the same rock can vary in colour with the mix of minerals. Use hardness, crystal shape and chemical reactions as well."><b>不適合。</b>① 外表容易受風化而改變顏色；② 不同種類可能顏色相似（石英、方解石都是白色、透明）；③ 同一種岩石，組成礦物的比例不同，顏色也會不同。要配合硬度、結晶形狀、化學反應等一起判斷。</p>
-      </div>
-    </div>
   </div>
 
   <!-- ================= 分頁 2 ================= -->
@@ -1069,16 +1078,16 @@
     <div class="hook-box">
       <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
       <div class="hook-content">
-        <div class="hook-title" data-zh="曉臻老師的疑問" data-en="Ms. Xiaozhen wonders">曉臻老師的疑問</div>
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
         <div class="hook-text"><span data-zh="花岡岩和玄武岩都是岩漿冷卻形成的——" data-en="Granite and basalt both form from cooling magma — ">花岡岩和玄武岩都是岩漿冷卻形成的——</span><b data-zh="為什麼一個顆粒大、一個顆粒小？" data-en="so why are the grains big in one and tiny in the other?">為什麼一個顆粒大、一個顆粒小？</b><span data-zh="用熔化的水楊酸苯酯當岩漿，比比看冷得快和冷得慢。" data-en=" Use melted salol as magma and compare fast and slow cooling.">用熔化的水楊酸苯酯當岩漿，比比看冷得快和冷得慢。</span></div>
       </div>
     </div>
     <h2><span data-zh="火成岩：岩漿冷卻凝固" data-en="Igneous Rock: Cooled Magma">火成岩：岩漿冷卻凝固</span></h2>
-    <p data-zh="火成岩是由<b>岩漿冷卻凝固</b>形成的。岩漿冷卻得<b>越慢</b>，結晶生成的礦物顆粒<b>越大</b>；冷卻得<b>越快</b>，顆粒就<b>越小</b>（講義圖 5-22）。" data-en="Igneous rock forms when <b>magma cools and solidifies</b>. The <b>slower</b> the magma cools, the <b>larger</b> the mineral crystals that grow; the <b>faster</b> it cools, the <b>smaller</b> they are (handout Fig. 5-22).">火成岩是由<b>岩漿冷卻凝固</b>形成的。岩漿冷卻得<b>越慢</b>，結晶生成的礦物顆粒<b>越大</b>；冷卻得<b>越快</b>，顆粒就<b>越小</b>（講義圖 5-22）。</p>
+    <p data-zh="火成岩是由<b>岩漿冷卻凝固</b>形成的。岩漿冷卻得<b>越慢</b>，結晶生成的礦物顆粒<b>越大</b>；冷卻得<b>越快</b>，顆粒就<b>越小</b>。" data-en="Igneous rock forms when <b>magma cools and solidifies</b>. The <b>slower</b> the magma cools, the <b>larger</b> the mineral crystals that grow; the <b>faster</b> it cools, the <b>smaller</b> they are.">火成岩是由<b>岩漿冷卻凝固</b>形成的。岩漿冷卻得<b>越慢</b>，結晶生成的礦物顆粒<b>越大</b>；冷卻得<b>越快</b>，顆粒就<b>越小</b>。</p>
     <div class="grid-3c">
       <div class="card ew-card" style="border-color: var(--chalk-orange);">
         <h4 style="color: var(--chalk-orange);" data-zh="花岡岩" data-en="Granite">花岡岩</h4>
-        <p data-zh="岩漿在<b>地下深處</b>慢慢冷卻，礦物顆粒大到肉眼看得見，彼此交錯鑲嵌。抗風化侵蝕能力強，打磨後紋理美觀，常作建材（講義圖 5-24）。" data-en="Magma cools slowly <b>deep underground</b>, so the mineral grains are big enough to see and lock together. It resists weathering and polishes beautifully, so it is a common building stone (Fig. 5-24).">岩漿在<b>地下深處</b>慢慢冷卻，礦物顆粒大到肉眼看得見，彼此交錯鑲嵌。抗風化侵蝕能力強，打磨後紋理美觀，常作建材（講義圖 5-24）。</p>
+        <p data-zh="岩漿在<b>地下深處</b>慢慢冷卻，礦物顆粒大到肉眼看得見，彼此交錯鑲嵌。抗風化侵蝕能力強，打磨後紋理美觀，常作建材。" data-en="Magma cools slowly <b>deep underground</b>, so the mineral grains are big enough to see and lock together. It resists weathering and polishes beautifully, so it is a common building stone.">岩漿在<b>地下深處</b>慢慢冷卻，礦物顆粒大到肉眼看得見，彼此交錯鑲嵌。抗風化侵蝕能力強，打磨後紋理美觀，常作建材。</p>
       </div>
       <div class="card ew-card" style="border-color: var(--chalk-yellow);">
         <h4 style="color: var(--chalk-yellow);" data-zh="安山岩" data-en="Andesite">安山岩</h4>
@@ -1119,7 +1128,7 @@
       </div>
     </div>
     <div class="v5-panel orange v5-full v5-notes">
-      <h2 data-zh="📘 講義重點補充：火成岩" data-en="📘 Handout Extras: Igneous Rocks">📘 講義重點補充：火成岩</h2>
+      <h2 data-zh="📘 補充：火成岩" data-en="📘 Extra: Igneous Rocks">📘 補充：火成岩</h2>
       <div class="notes-grid">
         <div class="note-card">
           <h3 data-zh="深成岩與火山岩" data-en="Plutonic and volcanic rocks">深成岩與火山岩</h3>
@@ -1144,45 +1153,6 @@
         </div>
       </div>
     </div>
-    <h2 class="sec-h2"><span data-zh="📝 練習：問題 → 提示 → 解答" data-en="📝 Practice: Question → Hint → Answer">📝 練習：問題 → 提示 → 解答</span></h2>
-    <div class="practice-box" id="p4">
-      <div class="practice-tabs">
-        <button class="action-btn mode-btn practice-btn active" type="button" data-s="q" onclick="ewPractice('p4', 'q')" data-zh="❓ 問題" data-en="❓ Question">❓ 問題</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="h" onclick="ewPractice('p4', 'h')" data-zh="💡 提示" data-en="💡 Hint">💡 提示</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="a" onclick="ewPractice('p4', 'a')" data-zh="✅ 解答" data-en="✅ Answer">✅ 解答</button>
-      </div>
-      <div class="practice-step active" data-s="q">
-        <h3 data-zh="問題" data-en="Question">問題</h3>
-        <p data-zh="安山岩和花岡岩都是火成岩，但花岡岩表面有明顯可見的粗大礦物結晶，安山岩的結晶卻很細小。造成這種差異的主要原因是什麼？" data-en="Andesite and granite are both igneous rocks, but granite shows big, obvious crystals while andesite&#39;s are very fine. What mainly causes the difference?">安山岩和花岡岩都是火成岩，但花岡岩表面有明顯可見的粗大礦物結晶，安山岩的結晶卻很細小。造成這種差異的主要原因是什麼？</p>
-      </div>
-      <div class="practice-step" data-s="h">
-        <h3 data-zh="提示" data-en="Hint">提示</h3>
-        <p data-zh="想想看兩種岩漿各在哪裡冷卻：地底深處，還是噴出地表？哪一邊冷得比較慢？" data-en="Where did each magma cool — deep underground or at the surface? Which one cooled more slowly?">想想看兩種岩漿各在哪裡冷卻：地底深處，還是噴出地表？哪一邊冷得比較慢？</p>
-      </div>
-      <div class="practice-step" data-s="a">
-        <h3 data-zh="解答" data-en="Answer">解答</h3>
-        <p data-zh="主要原因是<b>岩漿冷卻的速率不同</b>。花岡岩是岩漿在地底深處慢慢冷卻形成的，晶體有時間長大；安山岩是岩漿噴出地表很快冷卻形成的，來不及長出大結晶。" data-en="Mainly <b>different cooling speeds</b>. Granite formed as magma cooled slowly deep underground, so its crystals had time to grow; andesite formed as erupted magma cooled quickly at the surface, with no time for big crystals.">主要原因是<b>岩漿冷卻的速率不同</b>。花岡岩是岩漿在地底深處慢慢冷卻形成的，晶體有時間長大；安山岩是岩漿噴出地表很快冷卻形成的，來不及長出大結晶。</p>
-      </div>
-    </div>
-    <div class="practice-box" id="p5">
-      <div class="practice-tabs">
-        <button class="action-btn mode-btn practice-btn active" type="button" data-s="q" onclick="ewPractice('p5', 'q')" data-zh="❓ 問題" data-en="❓ Question">❓ 問題</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="h" onclick="ewPractice('p5', 'h')" data-zh="💡 提示" data-en="💡 Hint">💡 提示</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="a" onclick="ewPractice('p5', 'a')" data-zh="✅ 解答" data-en="✅ Answer">✅ 解答</button>
-      </div>
-      <div class="practice-step active" data-s="q">
-        <h3 data-zh="問題" data-en="Question">問題</h3>
-        <p data-zh="有些玄武岩上有很多小孔洞。這些孔洞是怎麼來的？" data-en="Some basalt is full of small holes. How did they form?">有些玄武岩上有很多小孔洞。這些孔洞是怎麼來的？</p>
-      </div>
-      <div class="practice-step" data-s="h">
-        <h3 data-zh="提示" data-en="Hint">提示</h3>
-        <p data-zh="岩漿裡溶有氣體。岩漿噴出地表時壓力突然變小，會發生什麼事？可以想想打開汽水瓶蓋的時候。" data-en="Magma has gas dissolved in it. What happens when the pressure suddenly drops as it erupts? Think of opening a bottle of soda.">岩漿裡溶有氣體。岩漿噴出地表時壓力突然變小，會發生什麼事？可以想想打開汽水瓶蓋的時候。</p>
-      </div>
-      <div class="practice-step" data-s="a">
-        <h3 data-zh="解答" data-en="Answer">解答</h3>
-        <p data-zh="岩漿噴出或湧出地表時壓力驟減，原本溶在岩漿裡的氣體跑出來形成<b>氣泡</b>；岩漿凝固時這些氣泡還沒逸散，就留下孔洞。孔洞是岩漿中<b>氣泡的遺跡</b>。" data-en="When magma erupts or flows out, the pressure drops sharply and the dissolved gas comes out as <b>bubbles</b>; bubbles that have not escaped when the lava solidifies leave holes. The holes are <b>traces of gas bubbles</b>.">岩漿噴出或湧出地表時壓力驟減，原本溶在岩漿裡的氣體跑出來形成<b>氣泡</b>；岩漿凝固時這些氣泡還沒逸散，就留下孔洞。孔洞是岩漿中<b>氣泡的遺跡</b>。</p>
-      </div>
-    </div>
   </div>
 
   <!-- ================= 分頁 3 ================= -->
@@ -1190,12 +1160,12 @@
     <div class="hook-box">
       <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
       <div class="hook-content">
-        <div class="hook-title" data-zh="曉臻老師的疑問" data-en="Ms. Xiaozhen wonders">曉臻老師的疑問</div>
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
         <div class="hook-text"><span data-zh="海底一層一層的泥沙——" data-en="Layers of mud and sand on the sea floor — ">海底一層一層的泥沙——</span><b data-zh="要怎樣才會變成堅硬的石頭？" data-en="how do they become hard stone?">要怎樣才會變成堅硬的石頭？</b><span data-zh="在瓶子裡做出沉積層，壓一壓，再讓水分蒸發；最後用黏土看看岩石受壓會怎樣。" data-en=" Build layers of sediment in a jar, squeeze them, let the water evaporate, then use clay to see what pressure does to rock.">在瓶子裡做出沉積層，壓一壓，再讓水分蒸發；最後用黏土看看岩石受壓會怎樣。</span></div>
       </div>
     </div>
     <h2><span data-zh="沉積岩：壓密、膠結" data-en="Sedimentary Rock: Compaction and Cementation">沉積岩：壓密、膠結</span></h2>
-    <p data-zh="湖泊或海洋裡的沉積物一層一層堆積，經過<b>壓密</b>（被上面的重量壓緊，水被擠出）和<b>膠結</b>（孔隙被析出沉澱的礦物填滿，把顆粒黏在一起），就形成<b>沉積岩</b>（講義圖 5-25）。" data-en="Sediment builds up layer by layer in lakes and seas. Through <b>compaction</b> (squeezed by the weight above, with water pressed out) and <b>cementation</b> (minerals precipitate in the pores and glue the grains), it becomes <b>sedimentary rock</b> (handout Fig. 5-25).">湖泊或海洋裡的沉積物一層一層堆積，經過<b>壓密</b>（被上面的重量壓緊，水被擠出）和<b>膠結</b>（孔隙被析出沉澱的礦物填滿，把顆粒黏在一起），就形成<b>沉積岩</b>（講義圖 5-25）。</p>
+    <p data-zh="湖泊或海洋裡的沉積物一層一層堆積，經過<b>壓密</b>（被上面的重量壓緊，水被擠出）和<b>膠結</b>（孔隙被析出沉澱的礦物填滿，把顆粒黏在一起），就形成<b>沉積岩</b>。" data-en="Sediment builds up layer by layer in lakes and seas. Through <b>compaction</b> (squeezed by the weight above, with water pressed out) and <b>cementation</b> (minerals precipitate in the pores and glue the grains), it becomes <b>sedimentary rock</b>.">湖泊或海洋裡的沉積物一層一層堆積，經過<b>壓密</b>（被上面的重量壓緊，水被擠出）和<b>膠結</b>（孔隙被析出沉澱的礦物填滿，把顆粒黏在一起），就形成<b>沉積岩</b>。</p>
     <div class="grid-4c">
       <div class="card ew-card" style="border-color: var(--chalk-orange);">
         <h4 style="color: var(--chalk-orange);" data-zh="礫岩" data-en="Conglomerate">礫岩</h4>
@@ -1211,7 +1181,7 @@
       </div>
       <div class="card ew-card" style="border-color: var(--chalk-green);">
         <h4 style="color: var(--chalk-green);" data-zh="石灰岩" data-en="Limestone">石灰岩</h4>
-        <p data-zh="由珊瑚、貝類遺骸碎屑組成，或由水中的碳酸鈣析出沉澱；是<b>水泥</b>的原料之一（講義圖 5-27）。" data-en="Made of broken coral and shell, or of calcium carbonate precipitated from water; a raw material for <b>cement</b> (Fig. 5-27).">由珊瑚、貝類遺骸碎屑組成，或由水中的碳酸鈣析出沉澱；是<b>水泥</b>的原料之一（講義圖 5-27）。</p>
+        <p data-zh="由珊瑚、貝類遺骸碎屑組成，或由水中的碳酸鈣析出沉澱；是<b>水泥</b>的原料之一。" data-en="Made of broken coral and shell, or of calcium carbonate precipitated from water; a raw material for <b>cement</b>.">由珊瑚、貝類遺骸碎屑組成，或由水中的碳酸鈣析出沉澱；是<b>水泥</b>的原料之一。</p>
       </div>
     </div>
     <div class="note-box">
@@ -1244,7 +1214,7 @@
       </div>
     </div>
     <h2><span data-zh="變質岩：高溫、高壓，但沒有熔化" data-en="Metamorphic Rock: Heat and Pressure, No Melting">變質岩：高溫、高壓，但沒有熔化</span></h2>
-    <p data-zh="岩石受到<b>高溫、高壓</b>作用，在<b>沒有熔融</b>的情況下，內部礦物<b>重新排列</b>、<b>重新結晶</b>或種類改變，就形成<b>變質岩</b>（講義圖 5-28）。" data-en="When rock is subjected to <b>high temperature and pressure</b> <b>without melting</b>, its minerals <b>line up again</b>, <b>recrystallize</b> or change into other minerals, forming <b>metamorphic rock</b> (handout Fig. 5-28).">岩石受到<b>高溫、高壓</b>作用，在<b>沒有熔融</b>的情況下，內部礦物<b>重新排列</b>、<b>重新結晶</b>或種類改變，就形成<b>變質岩</b>（講義圖 5-28）。</p>
+    <p data-zh="岩石受到<b>高溫、高壓</b>作用，在<b>沒有熔融</b>的情況下，內部礦物<b>重新排列</b>、<b>重新結晶</b>或種類改變，就形成<b>變質岩</b>。" data-en="When rock is subjected to <b>high temperature and pressure</b> <b>without melting</b>, its minerals <b>line up again</b>, <b>recrystallize</b> or change into other minerals, forming <b>metamorphic rock</b>.">岩石受到<b>高溫、高壓</b>作用，在<b>沒有熔融</b>的情況下，內部礦物<b>重新排列</b>、<b>重新結晶</b>或種類改變，就形成<b>變質岩</b>。</p>
     <div class="grid-3c">
       <div class="card ew-card" style="border-color: var(--chalk-pink);">
         <h4 style="color: var(--chalk-pink);" data-zh="石灰岩 → 大理岩" data-en="Limestone → marble">石灰岩 → 大理岩</h4>
@@ -1256,7 +1226,7 @@
       </div>
       <div class="card ew-card" style="border-color: var(--chalk-cyan);">
         <h4 style="color: var(--chalk-cyan);" data-zh="頁岩 → 板岩、片岩" data-en="Shale → slate, schist">頁岩 → 板岩、片岩</h4>
-        <p data-zh="礦物排成一片一片，板岩可剝成石板，原住民用來蓋石板屋（講義圖 5-30）；片岩的變質程度更高。" data-en="Minerals line up in sheets: slate splits into slabs used for Indigenous slate houses (Fig. 5-30); schist is more strongly metamorphosed.">礦物排成一片一片，板岩可剝成石板，原住民用來蓋石板屋（講義圖 5-30）；片岩的變質程度更高。</p>
+        <p data-zh="礦物排成一片一片，板岩可剝成石板，原住民用來蓋石板屋；片岩的變質程度更高。" data-en="Minerals line up in sheets: slate splits into slabs used for Indigenous slate houses; schist is more strongly metamorphosed.">礦物排成一片一片，板岩可剝成石板，原住民用來蓋石板屋；片岩的變質程度更高。</p>
       </div>
     </div>
     <div class="note-box trap">
@@ -1289,7 +1259,7 @@
       </div>
     </div>
     <div class="v5-panel yellow v5-full v5-notes">
-      <h2 data-zh="📘 講義重點補充：沉積岩與變質岩" data-en="📘 Handout Extras: Sedimentary & Metamorphic Rocks">📘 講義重點補充：沉積岩與變質岩</h2>
+      <h2 data-zh="📘 補充：沉積岩與變質岩" data-en="📘 Extra: Sedimentary & Metamorphic Rocks">📘 補充：沉積岩與變質岩</h2>
       <div class="notes-grid">
         <div class="note-card">
           <h3 data-zh="沉積岩的顆粒大小" data-en="Grain sizes">沉積岩的顆粒大小</h3>
@@ -1320,45 +1290,6 @@
         </div>
       </div>
     </div>
-    <h2 class="sec-h2"><span data-zh="📝 練習：問題 → 提示 → 解答" data-en="📝 Practice: Question → Hint → Answer">📝 練習：問題 → 提示 → 解答</span></h2>
-    <div class="practice-box" id="p6">
-      <div class="practice-tabs">
-        <button class="action-btn mode-btn practice-btn active" type="button" data-s="q" onclick="ewPractice('p6', 'q')" data-zh="❓ 問題" data-en="❓ Question">❓ 問題</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="h" onclick="ewPractice('p6', 'h')" data-zh="💡 提示" data-en="💡 Hint">💡 提示</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="a" onclick="ewPractice('p6', 'a')" data-zh="✅ 解答" data-en="✅ Answer">✅ 解答</button>
-      </div>
-      <div class="practice-step active" data-s="q">
-        <h3 data-zh="問題" data-en="Question">問題</h3>
-        <p data-zh="太魯閣國家公園以壯麗的大理岩峽谷聞名。大理岩是由哪一種岩石經過變質作用而來的？原本的岩石又是怎麼形成的？" data-en="Taroko National Park is famous for its marble gorge. Which rock was metamorphosed to make marble, and how did that original rock form?">太魯閣國家公園以壯麗的大理岩峽谷聞名。大理岩是由哪一種岩石經過變質作用而來的？原本的岩石又是怎麼形成的？</p>
-      </div>
-      <div class="practice-step" data-s="h">
-        <h3 data-zh="提示" data-en="Hint">提示</h3>
-        <p data-zh="大理岩的主要成分是碳酸鈣（方解石）。海洋裡有哪些生物死後，會留下碳酸鈣的骨骼或殼堆積在海底？" data-en="Marble is mostly calcium carbonate (calcite). Which sea creatures leave calcium carbonate skeletons or shells piling up on the sea floor when they die?">大理岩的主要成分是碳酸鈣（方解石）。海洋裡有哪些生物死後，會留下碳酸鈣的骨骼或殼堆積在海底？</p>
-      </div>
-      <div class="practice-step" data-s="a">
-        <h3 data-zh="解答" data-en="Answer">解答</h3>
-        <p data-zh="大理岩是<b>石灰岩</b>經過高溫、高壓變質而來的。石灰岩通常是珊瑚、貝殼等含碳酸鈣的生物遺骸，在海底經過沉積、壓密、膠結形成的<b>沉積岩</b>。" data-en="Marble is <b>limestone</b> changed by high temperature and pressure. Limestone is usually a <b>sedimentary rock</b> formed when the calcium-carbonate remains of corals, shells and other creatures settled on the sea floor and were compacted and cemented.">大理岩是<b>石灰岩</b>經過高溫、高壓變質而來的。石灰岩通常是珊瑚、貝殼等含碳酸鈣的生物遺骸，在海底經過沉積、壓密、膠結形成的<b>沉積岩</b>。</p>
-      </div>
-    </div>
-    <div class="practice-box" id="p7">
-      <div class="practice-tabs">
-        <button class="action-btn mode-btn practice-btn active" type="button" data-s="q" onclick="ewPractice('p7', 'q')" data-zh="❓ 問題" data-en="❓ Question">❓ 問題</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="h" onclick="ewPractice('p7', 'h')" data-zh="💡 提示" data-en="💡 Hint">💡 提示</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="a" onclick="ewPractice('p7', 'a')" data-zh="✅ 解答" data-en="✅ Answer">✅ 解答</button>
-      </div>
-      <div class="practice-step active" data-s="q">
-        <h3 data-zh="問題" data-en="Question">問題</h3>
-        <p data-zh="有一塊變質岩，裡面的片狀礦物都排成<b>水平</b>的一層一層。當時這塊岩石最可能是從哪個方向受到壓力？" data-en="In a piece of metamorphic rock, the flat minerals all lie in <b>horizontal</b> layers. Which way was the rock most likely squeezed?">有一塊變質岩，裡面的片狀礦物都排成<b>水平</b>的一層一層。當時這塊岩石最可能是從哪個方向受到壓力？</p>
-      </div>
-      <div class="practice-step" data-s="h">
-        <h3 data-zh="提示" data-en="Hint">提示</h3>
-        <p data-zh="回想黏土實驗：從上面壓和從左右兩邊壓，亮片各排成什麼方向？" data-en="Think back to the clay lab: how did the flakes line up when pressed from above, and when pressed from the sides?">回想黏土實驗：從上面壓和從左右兩邊壓，亮片各排成什麼方向？</p>
-      </div>
-      <div class="practice-step" data-s="a">
-        <h3 data-zh="解答" data-en="Answer">解答</h3>
-        <p data-zh="從<b>上下方向</b>受到壓力。片狀礦物會排成跟壓力方向<b>垂直</b>，排成水平的一層一層，表示壓力是上下方向來的。" data-en="It was squeezed <b>from above and below</b>. Flat minerals line up <b>perpendicular</b> to the pressure, so horizontal layers mean the pressure was vertical.">從<b>上下方向</b>受到壓力。片狀礦物會排成跟壓力方向<b>垂直</b>，排成水平的一層一層，表示壓力是上下方向來的。</p>
-      </div>
-    </div>
   </div>
 
   <!-- ================= 分頁 4 ================= -->
@@ -1366,23 +1297,23 @@
     <div class="hook-box">
       <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
       <div class="hook-content">
-        <div class="hook-title" data-zh="曉臻老師的疑問" data-en="Ms. Xiaozhen wonders">曉臻老師的疑問</div>
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
         <div class="hook-text"><span data-zh="火成岩、沉積岩、變質岩——" data-en="Igneous, sedimentary, metamorphic — ">火成岩、沉積岩、變質岩——</span><b data-zh="能不能從一種變成另一種？" data-en="can one kind turn into another?">能不能從一種變成另一種？</b><span data-zh="在岩石循環圖上，自己選作用，讓岩石一路變身。" data-en=" Choose the processes yourself on the rock-cycle map and send a rock on its journey.">在岩石循環圖上，自己選作用，讓岩石一路變身。</span></div>
       </div>
     </div>
     <h2><span data-zh="岩石的循環" data-en="The Rock Cycle">岩石的循環</span></h2>
-    <p data-zh="火成岩、沉積岩和變質岩，在時間和地質條件改變時，<b>任何一類岩石都可以轉變成另外一類</b>，這個過程叫做<b>岩石的循環</b>（講義 p.162）。" data-en="Given time and changing geological conditions, <b>any kind of rock can turn into another kind</b>: igneous, sedimentary and metamorphic. This is called the <b>rock cycle</b> (handout p.162).">火成岩、沉積岩和變質岩，在時間和地質條件改變時，<b>任何一類岩石都可以轉變成另外一類</b>，這個過程叫做<b>岩石的循環</b>（講義 p.162）。</p>
+    <p data-zh="火成岩、沉積岩和變質岩，在時間和地質條件改變時，<b>任何一類岩石都可以轉變成另外一類</b>，這個過程叫做<b>岩石的循環</b>。" data-en="Given time and changing geological conditions, <b>any kind of rock can turn into another kind</b>: igneous, sedimentary and metamorphic. This is called the <b>rock cycle</b>.">火成岩、沉積岩和變質岩，在時間和地質條件改變時，<b>任何一類岩石都可以轉變成另外一類</b>，這個過程叫做<b>岩石的循環</b>。</p>
     <table class="chalk-table">
         <tr><th data-zh="作用" data-en="Process">作用</th><th data-zh="從" data-en="From">從</th><th data-zh="變成" data-en="Becomes">變成</th></tr>
         <tr><td data-zh="冷卻結晶" data-en="Cooling & crystallizing">冷卻結晶</td><td data-zh="岩漿" data-en="Magma">岩漿</td><td data-zh="火成岩" data-en="Igneous rock">火成岩</td></tr>
         <tr><td data-zh="風化侵蝕" data-en="Weathering & erosion">風化侵蝕</td><td data-zh="露出地表的岩石" data-en="Rock exposed at the surface">露出地表的岩石</td><td data-zh="沉積物" data-en="Sediment">沉積物</td></tr>
         <tr><td data-zh="壓密、膠結" data-en="Compaction & cementation">壓密、膠結</td><td data-zh="沉積物" data-en="Sediment">沉積物</td><td data-zh="沉積岩" data-en="Sedimentary rock">沉積岩</td></tr>
-        <tr><td data-zh="變質作用" data-en="Metamorphism">變質作用</td><td data-zh="岩石（高溫、高壓，沒有熔化）" data-en="Rock (heat and pressure, no melting)">岩石（高溫、高壓，沒有熔化）</td><td data-zh="變質岩" data-en="Metamorphic rock">變質岩</td></tr>
+        <tr><td data-zh="變質作用" data-en="Metamorphism">變質作用</td><td data-zh="任何岩石，包括變質岩自己（高溫、高壓，沒有熔化）" data-en="Any rock, metamorphic rock included (heat and pressure, no melting)">任何岩石，包括變質岩自己（高溫、高壓，沒有熔化）</td><td data-zh="變質岩" data-en="Metamorphic rock">變質岩</td></tr>
         <tr><td data-zh="熔融" data-en="Melting">熔融</td><td data-zh="岩石（溫度高到熔化）" data-en="Rock (hot enough to melt)">岩石（溫度高到熔化）</td><td data-zh="岩漿" data-en="Magma">岩漿</td></tr>
     </table>
     <div class="v5-panel green v5-full fs-stage" id="cy-stage">
       <h2 data-zh="🔄 互動：岩石的循環" data-en="🔄 Interactive: The Rock Cycle">🔄 互動：岩石的循環</h2>
-      <p data-zh="岩石從<b>岩漿</b>出發。按下面的「作用」，岩石就沿著箭頭變身，也可以直接點相鄰的格子。點亮的箭頭是現在可以走的路；走不通的，會告訴你原因。" data-en="The rock starts as <b>magma</b>. Press a process below and the rock changes along an arrow, or tap a neighbouring box. Glowing arrows are the moves available now; if a move is blocked, you will be told why.">岩石從<b>岩漿</b>出發。按下面的「作用」，岩石就沿著箭頭變身，也可以直接點相鄰的格子。點亮的箭頭是現在可以走的路；走不通的，會告訴你原因。</p>
+      <p data-zh="打開這一頁會先<b>自動示範</b>，岩石從<b>岩漿</b>出發走遍每一條箭頭。按下面任何一個「作用」或直接點格子，就換你自己操作；發光的箭頭是現在可以走的路，走不通的會告訴你原因。每種作用一個顏色，按鈕和箭頭同色。" data-en="When the tab opens, an <b>auto demo</b> sends a rock from <b>magma</b> along every arrow. Press any process below or tap a box to take over yourself; glowing arrows are the moves available now, and blocked moves tell you why. Each process has its own colour, shared by its button and its arrows.">打開這一頁會先<b>自動示範</b>，岩石從<b>岩漿</b>出發走遍每一條箭頭。按下面任何一個「作用」或直接點格子，就換你自己操作；發光的箭頭是現在可以走的路，走不通的會告訴你原因。每種作用一個顏色，按鈕和箭頭同色。</p>
       <div class="fs-row"><button class="action-btn fs-btn" type="button" onclick="v5Full('cy-stage')" data-zh="⛶ 全螢幕操作" data-en="⛶ Full screen">⛶ 全螢幕操作</button></div>
       <div class="v5-cv"><canvas id="cyCanvas" width="960" height="540"></canvas></div>
       <div class="controls">
@@ -1395,22 +1326,23 @@
           <button class="action-btn" id="cy-met" type="button" onclick="cyDo('met')" data-zh="🔥 變質作用" data-en="🔥 Metamorphose">🔥 變質作用</button>
           <button class="action-btn" id="cy-melt" type="button" onclick="cyDo('melt')" data-zh="🌋 熔融" data-en="🌋 Melt">🌋 熔融</button>
           <button class="action-btn" id="cy-reset" type="button" onclick="cyReset()" data-zh="↺ 回到岩漿" data-en="↺ Back to magma">↺ 回到岩漿</button>
+          <button class="action-btn" id="cy-auto" type="button" onclick="cyAutoToggle()">▶ 自動示範</button>
         </div>
         <div class="wb-status" id="cy-status"></div>
       </div>
     </div>
     <div class="note-box">
-      <strong data-zh="例如：" data-en="For example: ">例如：</strong><span data-zh="火成岩經過長時間風化、侵蝕，碎裂成細小的碎屑，經搬運、堆積形成沉積物；沉積物經過壓密與膠結，形成沉積岩；沉積岩深埋地底，受高溫高壓發生變質作用，變成變質岩；變質岩若經過熔融與冷卻，又可以變成火成岩。" data-en="igneous rock is weathered and eroded over a long time into small fragments, which are carried and piled up as sediment; compaction and cementation turn the sediment into sedimentary rock; buried deep and heated and squeezed, it is metamorphosed into metamorphic rock; if that melts and cools, it becomes igneous rock again.">火成岩經過長時間風化、侵蝕，碎裂成細小的碎屑，經搬運、堆積形成沉積物；沉積物經過壓密與膠結，形成沉積岩；沉積岩深埋地底，受高溫高壓發生變質作用，變成變質岩；變質岩若經過熔融與冷卻，又可以變成火成岩。</span>
+      <strong data-zh="例如：" data-en="For example: ">例如：</strong><span data-zh="火成岩經過長時間風化、侵蝕，碎裂成細小的碎屑，經搬運、堆積形成沉積物；沉積物經過壓密與膠結，形成沉積岩；沉積岩深埋地底，受高溫高壓發生變質作用，變成變質岩；變質岩如果再受到更高溫、更高壓，還會<b>再變質</b>（例如板岩 → 片岩 → 片麻岩，變質程度越來越高）；變質岩若經過熔融與冷卻，又可以變成火成岩。" data-en="igneous rock is weathered and eroded over a long time into small fragments, which are carried and piled up as sediment; compaction and cementation turn the sediment into sedimentary rock; buried deep and heated and squeezed, it is metamorphosed into metamorphic rock; with even more heat and pressure it can be <b>metamorphosed again</b> (for example slate → schist → gneiss, each a higher grade); if it melts and cools, it becomes igneous rock again.">火成岩經過長時間風化、侵蝕，碎裂成細小的碎屑，經搬運、堆積形成沉積物；沉積物經過壓密與膠結，形成沉積岩；沉積岩深埋地底，受高溫高壓發生變質作用，變成變質岩；變質岩如果再受到更高溫、更高壓，還會<b>再變質</b>（例如板岩 → 片岩 → 片麻岩，變質程度越來越高）；變質岩若經過熔融與冷卻，又可以變成火成岩。</span>
     </div>
     <h2><span data-zh="整理：三大岩類" data-en="Summary: The Three Rock Families">整理：三大岩類</span></h2>
     <table class="chalk-table">
         <tr><th data-zh="岩類" data-en="Rock family">岩類</th><th data-zh="形成過程" data-en="How it forms">形成過程</th><th data-zh="主要岩石" data-en="Main rocks">主要岩石</th></tr>
         <tr><td data-zh="火成岩" data-en="Igneous">火成岩</td><td data-zh="岩漿冷卻凝固" data-en="Magma cools and solidifies">岩漿冷卻凝固</td><td data-zh="花岡岩、安山岩、玄武岩" data-en="Granite, andesite, basalt">花岡岩、安山岩、玄武岩</td></tr>
         <tr><td data-zh="沉積岩" data-en="Sedimentary">沉積岩</td><td data-zh="礫石、沙、泥等沉積物經壓密、膠結；或由珊瑚、貝類遺骸碎屑組成、由水中的碳酸鈣析出沉澱" data-en="Gravel, sand and mud compacted and cemented; or coral and shell debris, or calcium carbonate precipitated from water">礫石、沙、泥等沉積物經壓密、膠結；或由珊瑚、貝類遺骸碎屑組成、由水中的碳酸鈣析出沉澱</td><td data-zh="礫岩、砂岩、頁岩、石灰岩" data-en="Conglomerate, sandstone, shale, limestone">礫岩、砂岩、頁岩、石灰岩</td></tr>
-        <tr><td data-zh="變質岩" data-en="Metamorphic">變質岩</td><td data-zh="各類岩石經過高溫、高壓作用（沒有熔化）" data-en="Any rock changed by heat and pressure (without melting)">各類岩石經過高溫、高壓作用（沒有熔化）</td><td data-zh="大理岩、板岩、片岩、花岡片麻岩" data-en="Marble, slate, schist, granite gneiss">大理岩、板岩、片岩、花岡片麻岩</td></tr>
+        <tr><td data-zh="變質岩" data-en="Metamorphic">變質岩</td><td data-zh="各類岩石（包括變質岩自己，例如板岩再變質成片岩）經過高溫、高壓作用（沒有熔化）" data-en="Any rock, including metamorphic rock itself (slate can become schist), changed by heat and pressure without melting">各類岩石（包括變質岩自己，例如板岩再變質成片岩）經過高溫、高壓作用（沒有熔化）</td><td data-zh="大理岩、板岩、片岩、花岡片麻岩" data-en="Marble, slate, schist, granite gneiss">大理岩、板岩、片岩、花岡片麻岩</td></tr>
     </table>
     <div class="v5-panel green v5-full v5-notes">
-      <h2 data-zh="📘 講義重點補充：岩石與生活" data-en="📘 Handout Extras: Rocks in Daily Life">📘 講義重點補充：岩石與生活</h2>
+      <h2 data-zh="📘 補充：岩石與生活" data-en="📘 Extra: Rocks in Daily Life">📘 補充：岩石與生活</h2>
       <div class="notes-grid">
         <div class="note-card">
           <h3 data-zh="礦物很有用" data-en="Useful minerals">礦物很有用</h3>
@@ -1426,89 +1358,6 @@
             <li data-zh="花岡岩抗風化侵蝕、紋理美觀，常用來做戶外座椅" data-en="Granite resists weathering and looks attractive, so it is often used for outdoor benches">花岡岩抗風化侵蝕、紋理美觀，常用來做戶外座椅</li>
           </ul>
         </div>
-      </div>
-    </div>
-    <h2 class="sec-h2"><span data-zh="📝 練習：問題 → 提示 → 解答" data-en="📝 Practice: Question → Hint → Answer">📝 練習：問題 → 提示 → 解答</span></h2>
-    <div class="practice-box" id="p8">
-      <div class="practice-tabs">
-        <button class="action-btn mode-btn practice-btn active" type="button" data-s="q" onclick="ewPractice('p8', 'q')" data-zh="❓ 問題" data-en="❓ Question">❓ 問題</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="h" onclick="ewPractice('p8', 'h')" data-zh="💡 提示" data-en="💡 Hint">💡 提示</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="a" onclick="ewPractice('p8', 'a')" data-zh="✅ 解答" data-en="✅ Answer">✅ 解答</button>
-      </div>
-      <div class="practice-step active" data-s="q">
-        <h3 data-zh="問題" data-en="Question">問題</h3>
-        <p data-zh="一塊深海裡的沉積岩，有可能在幾百萬年後，變成火山噴發出來的火成岩嗎？它需要經歷哪些作用？" data-en="Could a sedimentary rock from the deep sea become igneous rock erupted from a volcano millions of years later? Which processes would it need?">一塊深海裡的沉積岩，有可能在幾百萬年後，變成火山噴發出來的火成岩嗎？它需要經歷哪些作用？</p>
-      </div>
-      <div class="practice-step" data-s="h">
-        <h3 data-zh="提示" data-en="Hint">提示</h3>
-        <p data-zh="沉積岩要怎樣才會變成岩漿？岩漿又要怎樣才會變成火成岩？在上面的循環圖找路徑。" data-en="How can sedimentary rock become magma? How does magma become igneous rock? Find the route on the cycle map above.">沉積岩要怎樣才會變成岩漿？岩漿又要怎樣才會變成火成岩？在上面的循環圖找路徑。</p>
-      </div>
-      <div class="practice-step" data-s="a">
-        <h3 data-zh="解答" data-en="Answer">解答</h3>
-        <p data-zh="<b>有可能。</b>這塊沉積岩被帶到地底深處，溫度高到發生<b>熔融</b>，變成岩漿；岩漿噴出地表後經過<b>冷卻結晶</b>，就變成火成岩（例如安山岩、玄武岩）。" data-en="<b>Yes.</b> If the sedimentary rock is carried deep underground where it is hot enough to <b>melt</b>, it becomes magma; after erupting, the magma <b>cools and crystallizes</b> into igneous rock (such as andesite or basalt)."><b>有可能。</b>這塊沉積岩被帶到地底深處，溫度高到發生<b>熔融</b>，變成岩漿；岩漿噴出地表後經過<b>冷卻結晶</b>，就變成火成岩（例如安山岩、玄武岩）。</p>
-      </div>
-    </div>
-    <div class="practice-box" id="p9">
-      <div class="practice-tabs">
-        <button class="action-btn mode-btn practice-btn active" type="button" data-s="q" onclick="ewPractice('p9', 'q')" data-zh="❓ 問題" data-en="❓ Question">❓ 問題</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="h" onclick="ewPractice('p9', 'h')" data-zh="💡 提示" data-en="💡 Hint">💡 提示</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="a" onclick="ewPractice('p9', 'a')" data-zh="✅ 解答" data-en="✅ Answer">✅ 解答</button>
-      </div>
-      <div class="practice-step active" data-s="q">
-        <h3 data-zh="問題" data-en="Question">問題</h3>
-        <p data-zh="（講義閱讀思考）在岩石循環圖中，哪一條是形成火成岩的<b>直接</b>途徑？" data-en="(Handout reading question) On the rock-cycle map, which is the <b>direct</b> route to igneous rock?">（講義閱讀思考）在岩石循環圖中，哪一條是形成火成岩的<b>直接</b>途徑？</p>
-        <ul class="practice-choices">
-          <li data-zh="(A) 火成岩熔融" data-en="(A) Igneous rock melts">(A) 火成岩熔融</li>
-          <li data-zh="(B) 變質岩熔融" data-en="(B) Metamorphic rock melts">(B) 變質岩熔融</li>
-          <li data-zh="(C) 岩漿冷卻結晶" data-en="(C) Magma cools and crystallizes">(C) 岩漿冷卻結晶</li>
-          <li data-zh="(D) 沉積物壓密膠結" data-en="(D) Sediment is compacted and cemented">(D) 沉積物壓密膠結</li>
-        </ul>
-      </div>
-      <div class="practice-step" data-s="h">
-        <h3 data-zh="提示" data-en="Hint">提示</h3>
-        <p data-zh="熔融得到的是什麼？哪一個箭頭直接指向火成岩？" data-en="What does melting produce? Which arrow points straight at igneous rock?">熔融得到的是什麼？哪一個箭頭直接指向火成岩？</p>
-      </div>
-      <div class="practice-step" data-s="a">
-        <h3 data-zh="解答" data-en="Answer">解答</h3>
-        <p data-zh="<b>(C)</b>。熔融得到的是岩漿，壓密、膠結得到的是沉積岩；只有岩漿<b>冷卻結晶</b>的箭頭直接指向火成岩。" data-en="<b>(C)</b>. Melting produces magma, and compaction and cementation produce sedimentary rock; only the arrow for magma <b>cooling and crystallizing</b> points straight at igneous rock."><b>(C)</b>。熔融得到的是岩漿，壓密、膠結得到的是沉積岩；只有岩漿<b>冷卻結晶</b>的箭頭直接指向火成岩。</p>
-      </div>
-    </div>
-    <div class="practice-box" id="p10">
-      <div class="practice-tabs">
-        <button class="action-btn mode-btn practice-btn active" type="button" data-s="q" onclick="ewPractice('p10', 'q')" data-zh="❓ 問題" data-en="❓ Question">❓ 問題</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="h" onclick="ewPractice('p10', 'h')" data-zh="💡 提示" data-en="💡 Hint">💡 提示</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="a" onclick="ewPractice('p10', 'a')" data-zh="✅ 解答" data-en="✅ Answer">✅ 解答</button>
-      </div>
-      <div class="practice-step active" data-s="q">
-        <h3 data-zh="問題" data-en="Question">問題</h3>
-        <p data-zh="（講義閱讀思考）變質岩要怎樣變成沉積岩？寫出最短的途徑：變質岩 → ＿＿ → ＿＿ → ＿＿ → 沉積岩。" data-en="(Handout reading question) How can metamorphic rock become sedimentary rock? Give the shortest route: metamorphic rock → ___ → ___ → ___ → sedimentary rock.">（講義閱讀思考）變質岩要怎樣變成沉積岩？寫出最短的途徑：變質岩 → ＿＿ → ＿＿ → ＿＿ → 沉積岩。</p>
-      </div>
-      <div class="practice-step" data-s="h">
-        <h3 data-zh="提示" data-en="Hint">提示</h3>
-        <p data-zh="沉積岩是由什麼經過壓密、膠結形成的？變質岩要怎樣才會變成那種東西？可以在循環圖上走走看。" data-en="What is compacted and cemented to make sedimentary rock? How does metamorphic rock turn into that? Try it on the cycle map.">沉積岩是由什麼經過壓密、膠結形成的？變質岩要怎樣才會變成那種東西？可以在循環圖上走走看。</p>
-      </div>
-      <div class="practice-step" data-s="a">
-        <h3 data-zh="解答" data-en="Answer">解答</h3>
-        <p data-zh="變質岩 →<b>風化侵蝕</b>→ <b>沉積物</b> →<b>壓密、膠結</b>→ 沉積岩。" data-en="Metamorphic rock → <b>weathering and erosion</b> → <b>sediment</b> → <b>compaction and cementation</b> → sedimentary rock.">變質岩 →<b>風化侵蝕</b>→ <b>沉積物</b> →<b>壓密、膠結</b>→ 沉積岩。</p>
-      </div>
-    </div>
-    <div class="practice-box" id="p11">
-      <div class="practice-tabs">
-        <button class="action-btn mode-btn practice-btn active" type="button" data-s="q" onclick="ewPractice('p11', 'q')" data-zh="❓ 問題" data-en="❓ Question">❓ 問題</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="h" onclick="ewPractice('p11', 'h')" data-zh="💡 提示" data-en="💡 Hint">💡 提示</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="a" onclick="ewPractice('p11', 'a')" data-zh="✅ 解答" data-en="✅ Answer">✅ 解答</button>
-      </div>
-      <div class="practice-step active" data-s="q">
-        <h3 data-zh="問題" data-en="Question">問題</h3>
-        <p data-zh="（學習筆記自我評量）無論原來是沉積岩、火成岩或變質岩，都可以經由變質作用而形成變質岩。這句話對嗎？" data-en="(Self-check) Whether it starts as sedimentary, igneous or metamorphic rock, any rock can become metamorphic rock through metamorphism. True or false?">（學習筆記自我評量）無論原來是沉積岩、火成岩或變質岩，都可以經由變質作用而形成變質岩。這句話對嗎？</p>
-      </div>
-      <div class="practice-step" data-s="h">
-        <h3 data-zh="提示" data-en="Hint">提示</h3>
-        <p data-zh="變質作用需要什麼條件？有沒有哪一種岩石不會遇到這種條件？" data-en="What conditions does metamorphism need? Is there any rock that could never meet them?">變質作用需要什麼條件？有沒有哪一種岩石不會遇到這種條件？</p>
-      </div>
-      <div class="practice-step" data-s="a">
-        <h3 data-zh="解答" data-en="Answer">解答</h3>
-        <p data-zh="<b>對。</b>任何岩石只要在<b>沒有熔化</b>的情況下受到高溫、高壓，礦物重新排列或重新結晶，就會變成變質岩；變質岩也可以再變質（例如板岩 → 片岩）。" data-en="<b>True.</b> Any rock heated and squeezed <b>without melting</b>, so that its minerals line up again or recrystallize, becomes metamorphic rock; metamorphic rock can be metamorphosed further too (for example slate → schist)."><b>對。</b>任何岩石只要在<b>沒有熔化</b>的情況下受到高溫、高壓，礦物重新排列或重新結晶，就會變成變質岩；變質岩也可以再變質（例如板岩 → 片岩）。</p>
       </div>
     </div>
   </div>
@@ -3015,75 +2864,129 @@
   }
 
   /* ==================================================================
-     分頁四：自由操作「岩石的循環」（960 × 540）
-       五個狀態：岩漿、火成岩、沉積物、沉積岩、變質岩；變質岩在正中間，四條輻條＋外圈四段（兩段是雙向），線不交叉
-       按「作用」鈕（或直接點相鄰的格子），岩石就沿著箭頭變身；不能直接變的會說明原因
+     分頁四：岩石的循環（960 × 540）—— 2026-10-26 重排版
+       五個狀態：岩漿（下）、火成岩（左）、沉積物（上）、沉積岩（右）、變質岩（中）
+       外圈順時針是主要路線；內圈是捷徑；變質岩右下角有一條「再變質」的迴圈箭頭
+       每一種作用一個顏色（按鈕同色），箭頭加粗、線不交叉
+       打開分頁就自動示範一圈（走遍 11 條箭頭）；按作用或點格子就換學生操作
        講義 p.162 圖 1 岩石循環圖（冷卻結晶、風化侵蝕、壓密膠結、變質作用、熔融）
      ================================================================== */
-  const CY = { W: 960, H: 540, BW: 160, BH: 62, MOVE: 1.2 };
-  /* 格子裡的英文用短的（Igneous 等），完整名稱留在下面的狀態列 */
+  const CY = { W: 960, H: 540, BW: 176, BH: 70, MOVE: 1.25, WAIT: 1.0 };
   const CY_SHORT = { MAG: 'Magma', IGN: 'Igneous', SED: 'Sediment', SRK: 'Sedimentary', MET: 'Metamorphic' };
   const CY_N = {
-    MAG: { x: 480, y: 474, zh: '岩漿', en: 'Magma', sub: ['地底熔化的岩石', 'Molten rock underground'], col: '#ff7a3c' },
-    IGN: { x: 130, y: 262, zh: '火成岩', en: 'Igneous rock', sub: ['花岡岩、安山岩、玄武岩', 'Granite, andesite, basalt'], col: '#d2c2b0' },
-    SED: { x: 480, y: 52, zh: '沉積物', en: 'Sediment', sub: ['礫石、沙、泥', 'Gravel, sand, mud'], col: '#e0c084' },
-    SRK: { x: 830, y: 262, zh: '沉積岩', en: 'Sedimentary rock', sub: ['礫岩、砂岩、頁岩、石灰岩', 'Conglomerate, sandstone, shale, limestone'], col: '#c49a62' },
-    MET: { x: 480, y: 262, zh: '變質岩', en: 'Metamorphic rock', sub: ['大理岩、板岩、片岩、片麻岩', 'Marble, slate, schist, gneiss'], col: '#9fb0c2' }
+    MAG: { x: 480, y: 474, zh: '岩漿', en: 'Magma', sub: ['地底熔化的岩石', 'Molten rock underground'], col: '#ff8a4c' },
+    IGN: { x: 140, y: 268, zh: '火成岩', en: 'Igneous rock', sub: ['花岡岩、安山岩、玄武岩', 'Granite, andesite, basalt'], col: '#e2d4c4' },
+    SED: { x: 480, y: 62, zh: '沉積物', en: 'Sediment', sub: ['礫石、沙、泥', 'Gravel, sand, mud'], col: '#e8c98c' },
+    SRK: { x: 820, y: 268, zh: '沉積岩', en: 'Sedimentary rock', sub: ['礫岩、砂岩、頁岩、石灰岩', 'Conglomerate, sandstone, shale, limestone'], col: '#d0a46a' },
+    MET: { x: 480, y: 268, zh: '變質岩', en: 'Metamorphic rock', sub: ['大理岩、板岩、片岩、片麻岩', 'Marble, slate, schist, gneiss'], col: '#c9b2ff' }
   };
   const CY_P = { cool: ['冷卻結晶', 'Cooling & crystallizing'], wea: ['風化侵蝕', 'Weathering & erosion'], cmp: ['壓密、膠結', 'Compaction & cementation'], met: ['變質作用', 'Metamorphism'], melt: ['熔融', 'Melting'] };
-  /* 畫布上的箭頭標籤（英文用短的動詞，兩個「風化侵蝕」才不會撞在一起） */
   const CY_PS = { cool: 'Cool & crystallize', wea: 'Weather & erode', cmp: 'Compact & cement', met: 'Metamorphose', melt: 'Melt' };
-  /* [起點, 終點, 作用, 二次曲線控制點, 標籤位置] */
+  /* 每種作用一個顏色：冷卻＝冰藍、風化＝雨水青綠、壓密＝沙黃、變質＝紫、熔融＝橘紅 */
+  const CY_C = { cool: '#7fd3ff', wea: '#6fe0b8', cmp: '#f2c94c', met: '#c59bff', melt: '#ff6b4a' };
+  /* 箭頭：[起點, 終點, 作用, [p0, c1, c2, p3]（三次曲線，直線就兩個控制點放在線上）, 標籤偏移 [dx, dy], 標籤位置 u] */
+  const cyLine = (a, b) => [a, [a[0] + (b[0] - a[0]) / 3, a[1] + (b[1] - a[1]) / 3], [a[0] + 2 * (b[0] - a[0]) / 3, a[1] + 2 * (b[1] - a[1]) / 3], b];
   const CY_E = [
-    ['MAG', 'IGN', 'cool', [140, 474], [118, 420]], ['IGN', 'MAG', 'melt', [220, 410], [262, 384]],
-    ['IGN', 'SED', 'wea', [140, 52], [190, 118]], ['SED', 'SRK', 'cmp', [820, 52], [770, 118]], ['SRK', 'SED', 'wea', [742, 132], [712, 152]],
-    ['SRK', 'MAG', 'melt', [820, 474], [842, 420]],
-    ['IGN', 'MET', 'met', null, [305, 246]], ['SRK', 'MET', 'met', null, [655, 246]], ['MET', 'SED', 'wea', null, [546, 168]], ['MET', 'MAG', 'melt', null, [528, 372]]
+    /* 外圈（順時針主路線） */
+    ['MAG', 'IGN', 'cool', [[392, 492], [220, 512], [104, 430], [104, 304]], [-6, 8], 0.5],
+    ['IGN', 'SED', 'wea', [[104, 232], [104, 120], [230, 50], [390, 50]], [-8, -6], 0.5],
+    ['SED', 'SRK', 'cmp', [[570, 50], [730, 50], [856, 120], [856, 232]], [8, -6], 0.5],
+    ['SRK', 'MAG', 'melt', [[856, 304], [856, 430], [740, 512], [570, 492]], [6, 8], 0.5],
+    /* 外圈旁邊的反方向（內側） */
+    ['IGN', 'MAG', 'melt', [[178, 304], [190, 380], [290, 446], [390, 456]], [12, -10], 0.5],
+    ['SRK', 'SED', 'wea', [[782, 232], [770, 160], [660, 104], [570, 76]], [-14, 12], 0.5],
+    /* 十字形的捷徑（都連到中間的變質岩） */
+    ['IGN', 'MET', 'met', cyLine([230, 268], [390, 268]), [0, -26], 0.5],
+    ['SRK', 'MET', 'met', cyLine([730, 268], [570, 268]), [0, -26], 0.5],
+    ['MET', 'SED', 'wea', cyLine([480, 232], [480, 98]), [-58, 0], 0.5],
+    ['MET', 'MAG', 'melt', cyLine([480, 304], [480, 438]), [-44, 0], 0.5],
+    /* 變質岩自己再變質（迴圈） */
+    ['MET', 'MET', 'met', [[530, 304], [530, 430], [690, 420], [570, 296]], [0, 18], 0.5]
   ];
-  const CYS = { cur: 'MAG', path: [['MAG', null]], mv: null, msg: '', seen: { MAG: 1 }, lap: false };
-  /* 箭頭的兩端：從格子邊緣出發、停在格子邊緣 */
-  function cyEnds(e) {
-    const A = CY_N[e[0]], B = CY_N[e[1]], C = e[3] || [(A.x + B.x) / 2, (A.y + B.y) / 2];
-    const edge = (N, tx, ty) => { const dx = tx - N.x, dy = ty - N.y, k = Math.min((CY.BW / 2 + 6) / Math.abs(dx || 1e-6), (CY.BH / 2 + 6) / Math.abs(dy || 1e-6)); return [N.x + dx * k, N.y + dy * k]; };
-    const p0 = edge(A, C[0], C[1]), p2 = edge(B, C[0], C[1]);
-    /* 兩條方向相反、端點相同的線（岩漿⇄火成岩、沉積物⇄沉積岩）錯開一點 */
-    return { p0, p1: e[3] ? C : [(p0[0] + p2[0]) / 2, (p0[1] + p2[1]) / 2], p2 };
+  /* 變質岩的例子：從哪裡來、再變質會變成什麼 */
+  const CY_ROCK = {
+    slate: ['板岩', 'slate'], schist: ['片岩', 'schist'], gneiss: ['片麻岩', 'gneiss'], ggneiss: ['花岡片麻岩', 'granite gneiss']
+  };
+  const CY_NEXT = { slate: 'schist', schist: 'gneiss', gneiss: 'gneiss', ggneiss: 'ggneiss' };
+  /* 自動示範：走遍全部 11 條箭頭，最後回到岩漿再重來 */
+  const CY_TOUR = ['cool', 'wea', 'cmp', 'met', 'met', 'met', 'melt', 'cool', 'met', 'wea', 'cmp', 'wea', 'cmp', 'melt', 'cool', 'melt'];
+  const CYS = { cur: 'MAG', path: [['MAG', null]], mv: null, msg: '', seen: { MAG: 1 }, lap: false, rock: null, flash: null, auto: false, step: 0, wait: 0, touched: false };
+  function cyEnds(e) { const [p0, p1, p2, p3] = e[3]; return { p0, p1, p2, p3 }; }
+  function cyAt(E, u) {
+    const v = 1 - u, a = v * v * v, b = 3 * v * v * u, c = 3 * v * u * u, d = u * u * u;
+    return [a * E.p0[0] + b * E.p1[0] + c * E.p2[0] + d * E.p3[0], a * E.p0[1] + b * E.p1[1] + c * E.p2[1] + d * E.p3[1]];
   }
-  function cyAt(E, u) { const { p0, p1, p2 } = E, v = 1 - u; return [v * v * p0[0] + 2 * v * u * p1[0] + u * u * p2[0], v * v * p0[1] + 2 * v * u * p1[1] + u * u * p2[1]]; }
   function cyMsg(from, k) {
     const M = {
       MAG: { wea: ['岩漿是熔化的液體，要先<b>冷卻結晶</b>變成火成岩，才會被風化侵蝕。', 'Magma is molten; it must <b>cool and crystallize</b> into igneous rock before it can be weathered.'], cmp: ['岩漿不是沉積物，要先<b>冷卻結晶</b>。', 'Magma is not sediment; it must first <b>cool and crystallize</b>.'], met: ['變質作用是「沒有熔化」的岩石受到高溫高壓；岩漿已經熔化了，要先<b>冷卻結晶</b>。', 'Metamorphism changes solid rock without melting it; magma is already molten, so it must first <b>cool and crystallize</b>.'], melt: ['岩漿已經是熔化的了。', 'Magma is already molten.'] },
       IGN: { cool: ['火成岩已經是固體了；要先<b>熔融</b>成岩漿，才能再冷卻結晶。', 'Igneous rock is already solid; it must <b>melt</b> into magma before it can cool and crystallize again.'], cmp: ['壓密、膠結是給鬆散的沉積物用的；火成岩要先<b>風化侵蝕</b>變成沉積物。', 'Compaction and cementation act on loose sediment; igneous rock must first be <b>weathered and eroded</b> into sediment.'] },
       SED: { cool: ['沉積物不是熔化的，不用冷卻結晶。', 'Sediment is not molten, so it does not cool and crystallize.'], wea: ['沉積物本來就是風化侵蝕下來的碎屑；要變回岩石，得經過<b>壓密、膠結</b>。', 'Sediment is already the broken-down bits from weathering and erosion; to become rock again it needs <b>compaction and cementation</b>.'], met: ['在這張循環圖裡，沉積物要先<b>壓密、膠結</b>成沉積岩。', 'In this cycle, sediment first needs <b>compaction and cementation</b> into sedimentary rock.'], melt: ['在這張循環圖裡，沉積物要先<b>壓密、膠結</b>成沉積岩。', 'In this cycle, sediment first needs <b>compaction and cementation</b> into sedimentary rock.'] },
       SRK: { cool: ['沉積岩不是熔化的；要先<b>熔融</b>成岩漿。', 'Sedimentary rock is not molten; it must <b>melt</b> into magma first.'], cmp: ['沉積岩已經壓密、膠結過了。', 'Sedimentary rock has already been compacted and cemented.'] },
-      MET: { cool: ['變質岩不是熔化的；要先<b>熔融</b>成岩漿。', 'Metamorphic rock is not molten; it must <b>melt</b> into magma first.'], cmp: ['變質岩要先<b>風化侵蝕</b>變成沉積物，才能壓密、膠結。', 'Metamorphic rock must first be <b>weathered and eroded</b> into sediment before compaction and cementation.'], met: ['變質岩還可以繼續變質，但還是變質岩（例如板岩 → 片岩，變質程度更高）。', 'Metamorphic rock can be metamorphosed further, but it stays metamorphic (for example slate → schist, a higher grade).'] }
+      MET: { cool: ['變質岩不是熔化的；要先<b>熔融</b>成岩漿。', 'Metamorphic rock is not molten; it must <b>melt</b> into magma first.'], cmp: ['變質岩要先<b>風化侵蝕</b>變成沉積物，才能壓密、膠結。', 'Metamorphic rock must first be <b>weathered and eroded</b> into sediment before compaction and cementation.'] }
     };
     return (M[from] && M[from][k]) || ['這一步不能直接變。', 'That change cannot happen directly.'];
   }
-  /* 按一個「作用」：有路就走，沒有就說明原因（now ＝ 直接到終點，給稽核用） */
-  function cyDo(k, now) {
+  const cyRockName = r => r ? tr(CY_ROCK[r][0], CY_ROCK[r][1]) : '';
+  /* 按一個「作用」：有路就走，沒有就說明原因（now ＝ 直接到終點，給稽核用；byAuto ＝ 自動示範在按） */
+  function cyDo(k, now, byAuto) {
+    if (!byAuto) { CYS.touched = true; CYS.auto = false; }
     if (CYS.mv) return;
     const e = CY_E.find(e => e[0] === CYS.cur && e[2] === k);
     if (!e) { CYS.msg = cyMsg(CYS.cur, k); cyUI(); return; }
-    CYS.msg = ''; CYS.mv = { e, p: 0 }; cyUI();
+    CYS.msg = ''; CYS.flash = null; CYS.mv = { e, p: 0 }; cyUI();
     if (now) cyArrive();
   }
   function cyArrive() {
     const e = CYS.mv.e; CYS.mv = null; CYS.cur = e[1]; CYS.path.push([e[1], e[2]]); CYS.seen[e[1]] = 1;
+    if (e[1] === 'MET') {
+      const before = CYS.rock;
+      CYS.rock = e[0] === 'MET' ? CY_NEXT[before || 'slate'] : e[0] === 'IGN' ? 'ggneiss' : 'slate';
+      const from = before || 'slate';
+      CYS.flash = e[0] === 'MET'
+        ? [`${CY_ROCK[from][0]} → ${CY_ROCK[CYS.rock][0]}` + (from === CYS.rock ? '（變質程度更高）' : ''), `${CY_ROCK[from][1]} → ${CY_ROCK[CYS.rock][1]}` + (from === CYS.rock ? ' (higher grade)' : '')]
+        : e[0] === 'IGN' ? ['花岡岩 → 花岡片麻岩', 'granite → granite gneiss'] : ['頁岩 → 板岩', 'shale → slate'];
+    } else { CYS.rock = null; CYS.flash = null; }
     if (e[1] === 'MAG' && CYS.seen.IGN && CYS.seen.SRK && CYS.seen.MET) CYS.lap = true;
+    CYS.wait = 0;
     cyUI();
   }
-  function cyGo(id) { const e = CY_E.find(e => e[0] === CYS.cur && e[1] === id); if (e) cyDo(e[2]); else if (id !== CYS.cur && !CYS.mv) { CYS.msg = [`${CY_N[CYS.cur].zh}不能直接變成${CY_N[id].zh}，要經過別的狀態。`, `${CY_N[CYS.cur].en} cannot turn straight into ${CY_N[id].en.toLowerCase()}; it has to pass through another stage.`]; cyUI(); } }
-  function cyReset() { Object.assign(CYS, { cur: 'MAG', path: [['MAG', null]], mv: null, msg: '', seen: { MAG: 1 }, lap: false }); cyUI(); }
+  function cyGo(id) {
+    CYS.touched = true; CYS.auto = false;
+    if (CYS.mv) { cyUI(); return; }
+    const e = CY_E.find(e => e[0] === CYS.cur && e[1] === id);
+    if (e) cyDo(e[2]);
+    else if (id !== CYS.cur) { CYS.msg = [`${CY_N[CYS.cur].zh}不能直接變成${CY_N[id].zh}，要經過別的狀態。`, `${CY_N[CYS.cur].en} cannot turn straight into ${CY_N[id].en.toLowerCase()}; it has to pass through another stage.`]; cyUI(); }
+    else cyUI();
+  }
+  function cyClear() { Object.assign(CYS, { cur: 'MAG', path: [['MAG', null]], mv: null, msg: '', seen: { MAG: 1 }, lap: false, rock: null, flash: null, step: 0, wait: 0 }); }
+  function cyReset() { CYS.auto = false; CYS.touched = true; cyClear(); cyUI(); }
+  /* 自動示範：開始／暫停 */
+  function cyAutoStart() { cyClear(); CYS.auto = true; CYS.wait = CY.WAIT * 0.6; cyUI(); }
+  function cyAutoToggle() { if (CYS.auto) { CYS.auto = false; CYS.touched = true; cyUI(); } else cyAutoStart(); }
+  /* 打開「岩石的循環」分頁時呼叫：學生還沒自己操作過，就自動示範 */
+  function cyEnter() { if (!CYS.touched) cyAutoStart(); else cyUI(); }
+  function cyAutoTick(dt) {
+    if (!CYS.auto || CYS.mv) return;
+    CYS.wait += dt; if (CYS.wait < CY.WAIT) return;
+    if (CYS.step >= CY_TOUR.length) { if (CYS.wait < CY.WAIT * 2.6) return; cyClear(); cyUI(); return; }
+    const k = CY_TOUR[CYS.step++]; cyDo(k, false, true);
+  }
   function cyUI() {
     Object.keys(CY_P).forEach(k => { const b = document.getElementById('cy-' + k); if (b) b.disabled = !!CYS.mv; });
+    const ab = document.getElementById('cy-auto');
+    if (ab) { ab.innerHTML = CYS.auto ? tr('⏸ 暫停示範', '⏸ Pause demo') : tr('▶ 自動示範', '▶ Auto demo'); ab.classList.toggle('active', CYS.auto); }
     const st = document.getElementById('cy-status'); if (!st) return;
     const n = id => tr(CY_N[id].zh, CY_N[id].en), p = k => tr(...CY_P[k]);
-    const trail = CYS.path.map(([id, k], i) => (i ? ` →<span class="cy-proc">${p(k)}</span>→ ` : '') + `<b>${n(id)}</b>`).join('');
-    const now = CYS.mv ? tr(`正在進行：${p(CYS.mv.e[2])}…`, `In progress: ${p(CYS.mv.e[2])}…`) : tr(`現在是：<b>${n(CYS.cur)}</b>（${CY_N[CYS.cur].sub[0]}）`, `Now: <b>${n(CYS.cur)}</b> (${CY_N[CYS.cur].sub[1]})`);
+    const steps = CYS.path.map(([id, k], i) => (i ? ` →<span class="cy-proc" style="color:${CY_C[k]}">${p(k)}</span>→ ` : '') + `<b>${n(id)}</b>`);
+    const trail = steps.length > 9 ? '… ' + steps.slice(-8).join('').replace(/^ →/, '') : steps.join('');
+    const rk = CYS.cur === 'MET' && CYS.rock && !CYS.mv ? tr(`，例如<b>${CY_ROCK[CYS.rock][0]}</b>`, `, e.g. <b>${CY_ROCK[CYS.rock][1]}</b>`) : '';
+    const now = CYS.mv ? tr(`正在進行：<b style="color:${CY_C[CYS.mv.e[2]]}">${p(CYS.mv.e[2])}</b>${CYS.mv.e[0] === 'MET' && CYS.mv.e[1] === 'MET' ? '（變質岩再變質）' : ''}…`, `In progress: <b style="color:${CY_C[CYS.mv.e[2]]}">${p(CYS.mv.e[2])}</b>${CYS.mv.e[0] === 'MET' && CYS.mv.e[1] === 'MET' ? ' (metamorphic rock metamorphosed again)' : ''}…`)
+      : tr(`現在是：<b>${n(CYS.cur)}</b>（${CY_N[CYS.cur].sub[0]}）`, `Now: <b>${n(CYS.cur)}</b> (${CY_N[CYS.cur].sub[1]})`) + rk;
+    const auto = CYS.auto ? `<span class="good">▶ ${tr('自動示範中：按任何作用或點格子，就換你操作。', 'Auto demo: press any process or tap a box to take over.')}</span><br>` : '';
     const msg = CYS.msg ? `<br><span class="bad">✘ ${tr(CYS.msg[0], CYS.msg[1])}</span>` : '';
+    const fl = CYS.flash && !CYS.mv ? `<br><span class="good">🔥 ${tr('變質：', 'Metamorphism: ')}${tr(CYS.flash[0], CYS.flash[1])}</span>` : '';
     const lap = CYS.lap ? `<br><span class="good">✔ ${tr('三大岩類都走過，又回到岩漿：完成一整圈岩石的循環！', 'All three rock families visited and back to magma: a full trip around the rock cycle!')}</span>` : '';
-    st.innerHTML = now + msg + lap + `<br><span class="cy-trail">${tr('走過的路：', 'Path so far: ')}${trail}</span>`;
+    st.innerHTML = auto + now + fl + msg + lap + `<br><span class="cy-trail">${tr('走過的路：', 'Path so far: ')}${trail}</span>`;
   }
   let cyPtr = false;
   function cyPointer() {
@@ -3094,42 +2997,77 @@
   }
   /* 格子裡的小圖：岩漿發光、火成岩斑點、沉積物顆粒、沉積岩一層一層、變質岩彎彎的條紋 */
   function cyIcon(c, id, x, y, t) {
-    c.save(); c.beginPath(); c.arc(x, y, 18, 0, Math.PI * 2); c.clip();
-    if (id === 'MAG') { const g = c.createRadialGradient(x, y, 2, x, y, 18); g.addColorStop(0, '#ffe08a'); g.addColorStop(0.5, '#ff8a3c'); g.addColorStop(1, '#b8321c'); c.fillStyle = g; c.fillRect(x - 18, y - 18, 36, 36); c.fillStyle = `rgba(255,240,180,${0.4 + 0.3 * Math.sin(t * 3)})`; c.beginPath(); c.arc(x - 4, y - 3, 5, 0, Math.PI * 2); c.fill(); }
-    if (id === 'IGN') { c.fillStyle = '#d8d0c6'; c.fillRect(x - 18, y - 18, 36, 36); for (let n = 0; n < 16; n++) { c.fillStyle = ['#2b2826', '#e8b9a0', '#b9bec0'][n % 3]; c.fillRect(x - 18 + labH(n + 70) * 32, y - 18 + labH(n + 71) * 32, 6, 5); } }
-    if (id === 'SED') { c.fillStyle = '#3a5a50'; c.fillRect(x - 18, y - 18, 36, 36); for (let n = 0; n < 22; n++) { c.fillStyle = ['#e0c084', '#9a8f80', '#7a5f48'][n % 3]; c.beginPath(); c.arc(x - 16 + labH(n + 80) * 32, y - 16 + labH(n + 81) * 32, n % 3 === 1 ? 4 : 2, 0, Math.PI * 2); c.fill(); } }
-    if (id === 'SRK') ['#d8b27a', '#a7835a', '#c49a62', '#8a6a4c', '#d8b27a'].forEach((col, i) => { c.fillStyle = col; c.fillRect(x - 18, y - 18 + i * 7.2, 36, 7.2); });
-    if (id === 'MET') { c.fillStyle = '#7d8c9c'; c.fillRect(x - 18, y - 18, 36, 36); c.strokeStyle = '#d8dee6'; c.lineWidth = 2.4; for (let i = -2; i <= 2; i++) { c.beginPath(); for (let u = -18; u <= 18; u += 3) { const yy = y + i * 7 + Math.sin(u / 5) * 2.5; u === -18 ? c.moveTo(x + u, yy) : c.lineTo(x + u, yy); } c.stroke(); } }
-    c.restore(); c.strokeStyle = 'rgba(246,243,234,0.6)'; c.lineWidth = 1.5; c.beginPath(); c.arc(x, y, 18, 0, Math.PI * 2); c.stroke();
+    c.save(); c.beginPath(); c.arc(x, y, 20, 0, Math.PI * 2); c.clip();
+    if (id === 'MAG') { const g = c.createRadialGradient(x, y, 2, x, y, 20); g.addColorStop(0, '#ffe08a'); g.addColorStop(0.5, '#ff8a3c'); g.addColorStop(1, '#b8321c'); c.fillStyle = g; c.fillRect(x - 20, y - 20, 40, 40); c.fillStyle = `rgba(255,240,180,${0.4 + 0.3 * Math.sin(t * 3)})`; c.beginPath(); c.arc(x - 4, y - 3, 5, 0, Math.PI * 2); c.fill(); }
+    if (id === 'IGN') { c.fillStyle = '#d8d0c6'; c.fillRect(x - 20, y - 20, 40, 40); for (let n = 0; n < 18; n++) { c.fillStyle = ['#2b2826', '#e8b9a0', '#b9bec0'][n % 3]; c.fillRect(x - 20 + labH(n + 70) * 36, y - 20 + labH(n + 71) * 36, 6, 5); } }
+    if (id === 'SED') { c.fillStyle = '#3a5a50'; c.fillRect(x - 20, y - 20, 40, 40); for (let n = 0; n < 24; n++) { c.fillStyle = ['#e0c084', '#9a8f80', '#7a5f48'][n % 3]; c.beginPath(); c.arc(x - 18 + labH(n + 80) * 36, y - 18 + labH(n + 81) * 36, n % 3 === 1 ? 4 : 2, 0, Math.PI * 2); c.fill(); } }
+    if (id === 'SRK') ['#d8b27a', '#a7835a', '#c49a62', '#8a6a4c', '#d8b27a', '#a7835a'].forEach((col, i) => { c.fillStyle = col; c.fillRect(x - 20, y - 20 + i * 6.7, 40, 6.7); });
+    if (id === 'MET') { c.fillStyle = '#6f7d9c'; c.fillRect(x - 20, y - 20, 40, 40); c.strokeStyle = '#e4dcff'; c.lineWidth = 2.4; for (let i = -2; i <= 2; i++) { c.beginPath(); for (let u = -20; u <= 20; u += 3) { const yy = y + i * 7.5 + Math.sin(u / 5) * 2.5; u === -20 ? c.moveTo(x + u, yy) : c.lineTo(x + u, yy); } c.stroke(); } }
+    c.restore(); c.strokeStyle = 'rgba(246,243,234,0.6)'; c.lineWidth = 1.5; c.beginPath(); c.arc(x, y, 20, 0, Math.PI * 2); c.stroke();
+  }
+  /* 粗箭頭：沿曲線取點畫線，線停在箭頭底，箭頭用曲線末端的切線方向 */
+  function cyArrowPath(c, E, col, w, head, alpha) {
+    const pts = []; for (let i = 0; i <= 48; i++) pts.push(cyAt(E, i / 48));
+    const tip = E.p3; let cut = pts.length - 1;
+    while (cut > 1 && Math.hypot(pts[cut][0] - tip[0], pts[cut][1] - tip[1]) < head * 0.85) cut--;
+    const base = pts[cut], ang = Math.atan2(tip[1] - base[1], tip[0] - base[0]);
+    c.save(); c.globalAlpha = alpha; c.strokeStyle = col; c.fillStyle = col; c.lineWidth = w; c.lineCap = 'round'; c.lineJoin = 'round';
+    c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i <= cut; i++) c.lineTo(pts[i][0], pts[i][1]); c.stroke();
+    const hw = head * 0.62;
+    c.beginPath(); c.moveTo(tip[0], tip[1]);
+    c.lineTo(tip[0] - head * Math.cos(ang) + hw * Math.sin(ang), tip[1] - head * Math.sin(ang) - hw * Math.cos(ang));
+    c.lineTo(tip[0] - head * Math.cos(ang) - hw * Math.sin(ang), tip[1] - head * Math.sin(ang) + hw * Math.cos(ang));
+    c.closePath(); c.fill(); c.restore();
+  }
+  /* 箭頭上的標籤：作用顏色的小膠囊，深色字 */
+  function cyPill(c, s, x, y, col, size, strong) {
+    c.save(); c.font = `bold ${size}px "Noto Sans TC", "JetBrains Mono"`;
+    const w = c.measureText(s).width + 18, h = size + 12;
+    c.globalAlpha = strong ? 1 : 0.88; c.fillStyle = col; e_rr(c, x - w / 2, y - h / 2, w, h, h / 2); c.fill();
+    if (strong) { c.strokeStyle = '#fffbe6'; c.lineWidth = 2.5; e_rr(c, x - w / 2, y - h / 2, w, h, h / 2); c.stroke(); }
+    c.globalAlpha = 1; c.fillStyle = '#10241d'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(s, x, y + 1);
+    c.restore();
   }
   function cyDraw(c, t, dt) {
     cyPointer();
     if (CYS.mv) { CYS.mv.p += dt / CY.MOVE; if (CYS.mv.p >= 1) cyArrive(); }
-    /* 箭頭 */
-    CY_E.forEach(e => {
-      const E = cyEnds(e), from = e[0] === CYS.cur && !CYS.mv, going = CYS.mv && CYS.mv.e === e;
-      const col = going ? '#ffe066' : from ? 'rgba(255,224,102,0.75)' : 'rgba(246,243,234,0.38)', w = going ? 5 : from ? 4 : 3;
-      c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(E.p0[0], E.p0[1]); c.quadraticCurveTo(E.p1[0], E.p1[1], E.p2[0], E.p2[1]); c.stroke();
-      const a = cyAt(E, 0.97), b = E.p2; e_arrow(c, a[0], a[1], b[0], b[1], col, w, 16);
-      if (from && !going) { c.fillStyle = 'rgba(255,224,102,0.9)'; for (let i = 0; i < 3; i++) { const u = (t * 0.45 + i / 3) % 1, q = cyAt(E, u); c.beginPath(); c.arc(q[0], q[1], 3, 0, Math.PI * 2); c.fill(); } }
-      e_label(c, tr(CY_P[e[2]][0], CY_PS[e[2]]), e[4][0], e[4][1], going || from ? '#ffe066' : '#f6f3ea', 15, 'center', true, 150);
+    cyAutoTick(dt);
+    /* 箭頭：先畫一般的，再畫現在能走的、正在走的（疊在上面） */
+    const order = CY_E.map(e => ({ e, going: !!CYS.mv && CYS.mv.e === e, from: e[0] === CYS.cur && !CYS.mv }));
+    order.sort((a, b) => (a.going * 2 + a.from) - (b.going * 2 + b.from));
+    order.forEach(({ e, going, from }) => {
+      const E = cyEnds(e), col = CY_C[e[2]];
+      if (going || from) { c.save(); c.shadowColor = col; c.shadowBlur = going ? 18 : 10; cyArrowPath(c, E, col, going ? 11 : 9, 26, 1); c.restore(); }
+      else cyArrowPath(c, E, col, 7, 22, 0.5);
+      if (from && !going) { c.fillStyle = '#fffbe6'; for (let i = 0; i < 3; i++) { const u = (t * 0.45 + i / 3) % 1, q = cyAt(E, u * 0.9); c.beginPath(); c.arc(q[0], q[1], 3.5, 0, Math.PI * 2); c.fill(); } }
     });
+    /* 標籤（最後畫，才不會被別的線蓋住） */
+    order.forEach(({ e, going, from }) => {
+      const E = cyEnds(e), q = cyAt(E, e[5]), self = e[0] === e[1];
+      const s = self ? tr('再變質', 'Metamorphose again') : tr(CY_P[e[2]][0], CY_PS[e[2]]);
+      cyPill(c, s, q[0] + e[4][0], q[1] + e[4][1], going || from ? CY_C[e[2]] : '#cfd8d3', going ? 17 : 15, going || from);
+    });
+    /* 再變質的例子（迴圈旁邊） */
+    const ex = (CYS.mv && CYS.mv.e[0] === 'MET' && CYS.mv.e[1] === 'MET') || (!CYS.mv && CYS.path.length > 1 && CYS.path[CYS.path.length - 2][0] === 'MET' && CYS.cur === 'MET');
+    e_txt(c, tr('例：板岩 → 片岩 → 片麻岩', 'e.g. slate → schist → gneiss'), 712, 336, ex ? '#e4d6ff' : 'rgba(228,214,255,0.8)', 15, 'center', 200);
+    e_txt(c, tr('（溫度、壓力越高，變質程度越高）', '(hotter and deeper = higher grade)'), 712, 356, 'rgba(228,214,255,0.65)', 12, 'center', 200);
     /* 格子 */
     Object.keys(CY_N).forEach(id => {
       const N = CY_N[id], here = id === CYS.cur && !CYS.mv, x = N.x - CY.BW / 2, y = N.y - CY.BH / 2;
-      if (here) { c.save(); c.globalCompositeOperation = 'lighter'; kBlob(c, '#ffe066', N.x, N.y, 110, 0.12 + 0.05 * Math.sin(t * 3)); c.restore(); }
-      c.fillStyle = 'rgba(13,32,26,0.95)'; e_rr(c, x, y, CY.BW, CY.BH, 12); c.fill();
-      c.strokeStyle = here ? '#ffe066' : N.col; c.lineWidth = here ? 4 : 2.5; e_rr(c, x, y, CY.BW, CY.BH, 12); c.stroke();
-      cyIcon(c, id, x + 28, N.y, t);
-      e_txt(c, tr(N.zh, CY_SHORT[id]), x + 54, N.y - 4, N.col, 19, 'left', CY.BW - 62);
-      e_txt(c, CYS.seen[id] ? '✓ ' + tr('走過', 'visited') : '', x + 54, N.y + 20, '#9fd9a7', 13, 'left', CY.BW - 60);
+      if (here) { c.save(); c.globalCompositeOperation = 'lighter'; kBlob(c, '#ffe066', N.x, N.y, 120, 0.12 + 0.05 * Math.sin(t * 3)); c.restore(); }
+      c.fillStyle = 'rgba(13,32,26,0.97)'; e_rr(c, x, y, CY.BW, CY.BH, 14); c.fill();
+      c.strokeStyle = here ? '#ffe066' : N.col; c.lineWidth = here ? 4.5 : 3; e_rr(c, x, y, CY.BW, CY.BH, 14); c.stroke();
+      cyIcon(c, id, x + 32, N.y, t);
+      e_txt(c, tr(N.zh, CY_SHORT[id]), x + 62, N.y - 5, N.col, 22, 'left', CY.BW - 70);
+      const sub = id === 'MET' && CYS.rock && (here || (CYS.mv && CYS.mv.e[0] === 'MET')) ? tr('例：' + CY_ROCK[CYS.rock][0], 'e.g. ' + CY_ROCK[CYS.rock][1])
+        : CYS.seen[id] ? '✓ ' + tr('走過', 'visited') : '';
+      e_txt(c, sub, x + 62, N.y + 22, id === 'MET' && CYS.rock && sub.indexOf('✓') < 0 ? '#e4d6ff' : '#9fd9a7', 14, 'left', CY.BW - 68);
     });
     /* 移動中的岩石 */
     if (CYS.mv) { const E = cyEnds(CYS.mv.e), u = kEase(kClamp(CYS.mv.p, 0, 1)), q = cyAt(E, u), col = kMix(CY_N[CYS.mv.e[0]].col, CY_N[CYS.mv.e[1]].col, u);
-      c.save(); c.globalCompositeOperation = 'lighter'; kBlob(c, col, q[0], q[1], 40, 0.35); c.restore(); c.fillStyle = col; c.beginPath(); c.arc(q[0], q[1], 10, 0, Math.PI * 2); c.fill(); c.strokeStyle = '#f6f3ea'; c.lineWidth = 2; c.stroke(); }
-    e_txt(c, tr('點亮的箭頭＝現在可以走的路', 'Glowing arrows = moves you can make now'), CY.W - 14, CY.H - 14, EW.label, 13, 'right', 300);
+      c.save(); c.globalCompositeOperation = 'lighter'; kBlob(c, CY_C[CYS.mv.e[2]], q[0], q[1], 46, 0.4); c.restore(); c.fillStyle = col; c.beginPath(); c.arc(q[0], q[1], 12, 0, Math.PI * 2); c.fill(); c.strokeStyle = '#fffbe6'; c.lineWidth = 2.5; c.stroke(); }
+    e_txt(c, CYS.auto ? tr('▶ 自動示範中', '▶ Auto demo') : tr('發光的箭頭＝現在可以走的路', 'Glowing arrows = moves you can make now'), CY.W - 14, CY.H - 12, CYS.auto ? '#ffe066' : EW.label, 13, 'right', 300);
   }
-
   /* ==================================================================
      V5 外層：語言、分頁、常駐動畫迴圈、觀念挑戰、封面
      （這一頁是依老師授權重做的，tr、currentLang、switchTab、setLang 都是全域的）
@@ -3139,6 +3077,8 @@
   function switchTab(idx) {
     document.querySelectorAll('.tabs .tab-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
     document.querySelectorAll('.panel').forEach((p, i) => p.classList.toggle('active', i === idx));
+    if (idx === 3) cyEnter();
+    if (typeof teachOnTab === 'function') teachOnTab(idx);   /* 老師講解模式：切到新分頁就從頭自動播 */
   }
   function setLang(lang) {
     currentLang = lang;
@@ -3164,12 +3104,6 @@
     if (v5Panel(3)) v5Canvas('cyCanvas', CY.W, CY.H, cyDraw);
     requestAnimationFrame(v5Loop);
   }
-  /* ── 練習：問題 → 提示 → 解答（三部曲） ── */
-  function ewPractice(id, k) {
-    const box = document.getElementById(id); if (!box) return;
-    box.querySelectorAll('.practice-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-s') === k));
-    box.querySelectorAll('.practice-step').forEach(st => st.classList.toggle('active', st.getAttribute('data-s') === k));
-  }
   function v5Redraw() { Object.keys(LABS).forEach(labRefresh); cyUI(); }
   function dismissIntro() {
     const el = document.getElementById('introScreen');
@@ -3184,7 +3118,7 @@
     probe.src = 'assets/covers/' + V5_UNIT + '_cover_v1.jpg';
   });
   window.addEventListener('load', () => {
-    cyReset();
+    cyClear(); if (v5Panel(3)) cyEnter();
     v5Redraw();
     /* 結晶實驗的紋理先在背景算好，切到分頁二時才不會卡一下 */
     setTimeout(() => { crTex('warm'); crTex('cold'); crRock('granite'); crRock('basalt'); }, 400);
@@ -3193,5 +3127,217 @@
   });
 
 </script>
+<script>
+/* ==================================================================
+   老師講解模式（外層加法）
+     ・學生操作＝原本的互動，四個實驗台與岩石循環的畫法、規則完全沒動
+     ・老師講解：按下去就自動連續播放
+         實驗台（礦物鑑定、結晶、沉積岩、變質岩）：把原本一步一步的流程自動接起來；
+           「先猜猜看」停幾秒（同學回答）再公布；每一步開始前停一下，讓大家讀曉臻老師的提示
+         沉積岩與變質岩那一頁：沉積岩實驗台播完，接著自動播變質岩
+         岩石的循環：直接用原本的「自動示範」走遍每一條箭頭
+         可以暫停、從頭重播，也可以點上方步驟編號跳到那一步
+     ・怎麼接：直接呼叫原本的 labGo／cyAutoStart，不改任何動畫的畫法與節奏
+     ・切分頁、切回學生模式時，會把畫面還原成原本一進來的樣子
+   ================================================================== */
+(function () {
+  'use strict';
+
+  const FIRST_GAP = 1.2;    // 一開始：先停一下再播（秒）
+  const GAP = 2.0;          // 每一步開始前，停一下讓大家讀提示（秒）
+  const GUESS_SECS = 12;    // 「先猜猜看」停多久再公布（秒）
+  const CHAIN_GAP = 2.5;    // 一個動畫播完，到接下一個之前（秒）
+  const CY_MOVE0 = CY.MOVE; // 岩石循環一次移動的時間（暫停時暫時調成很大，凍住畫面）
+
+  /* 每個分頁依序要播哪些動畫 */
+  const TAB_STAGES = [['mn'], ['cr'], ['sd', 'mt'], ['cy']];
+
+  const T = { on: false, tab: 0, si: 0, paused: false, last: 0, wait: 0, raf: 0, stages: [] };
+  const $ = id => document.getElementById(id);
+  const kindOf = id => (id === 'cy' ? 'cy' : 'lab');
+
+  /* ── 還原成「原本一進來」的樣子 ── */
+  function hardReset(L) { L.cur = null; L.q = []; L.done = null; labReset(L.id); }
+  function resetAll() {
+    Object.keys(LABS).forEach(id => hardReset(LABS[id]));
+    CY.MOVE = CY_MOVE0; cyClear(); CYS.auto = false; CYS.touched = false;
+    const act = Array.prototype.findIndex.call(document.querySelectorAll('.panel'), p => p.classList.contains('active'));
+    if (act === 3) cyEnter(); else cyUI();
+  }
+
+  /* ── 跳到某一步：把前面的步驟「瞬間跑完」，狀態跟真的播過一樣 ── */
+  function labJump(L, target) {
+    hardReset(L);
+    const F = L.cfg.flow;
+    for (let i = 0; i < target; i++) {
+      const s = F[i];
+      if (s.guess) { L.i++; continue; }
+      (s.run ? s.run(L) : []).forEach(q => { if (q.s) q.s(q); if (q.u) q.u(1, q); if (q.e) q.e(q); });
+      if (s.after) s.after(L);
+      L.i++;
+    }
+    L.key = ''; labNote(L); labUI(L);
+  }
+
+  function scrollToStage(id) {
+    const el = $(id + '-stage');
+    if (el && !el.classList.contains('fs-on') && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function freshStage(st) { st.armedAt = -1; st.guessAt = -1; st.segFor = -1; st.segN = 1; st.done = false; }
+
+  function startStage(si, scroll) {
+    const st = T.stages[si]; if (!st) return;
+    T.si = si; T.paused = false; T.wait = 0;
+    freshStage(st);
+    if (st.kind === 'lab') hardReset(LABS[st.id]);
+    else { CY.MOVE = CY_MOVE0; cyAutoStart(); CYS.touched = true; }
+    if (scroll) scrollToStage(st.id);
+    paint();
+  }
+  function enterTab(idx) {
+    resetAll();
+    T.tab = idx; T.paused = false;
+    T.stages = (TAB_STAGES[idx] || []).map(id => ({ id, kind: kindOf(id) }));
+    T.stages.forEach(freshStage);
+    startStage(0, true);
+  }
+
+  /* ── 每個動畫播完 → 接下一個（最後一個就停在結論） ── */
+  function chain(st, dt) {
+    if (!st.done) { st.done = true; T.wait = CHAIN_GAP; return; }
+    if (T.si + 1 >= T.stages.length) return;
+    T.wait -= dt;
+    if (T.wait <= 0) startStage(T.si + 1, true);
+  }
+
+  function labDrive(st, real, dt) {
+    const L = LABS[st.id];
+    if (T.paused) { if (L.cur) L.cur.t0 += real; return; }          // 暫停：把正在播的那一段的起點一起往後推，畫面就停住
+    if (L.cur) { if (st.segFor !== L.i) { st.segFor = L.i; st.segN = L.q.length + 1; } return; }
+    const s = labNow(L);
+    if (!s) { chain(st, dt); return; }                                // 全部步驟做完
+    if (s.guess) {                                                    // 先猜猜看：停一下，時間到直接公布
+      if (st.guessAt !== L.i) { st.guessAt = L.i; T.wait = GUESS_SECS; }
+      T.wait -= dt;
+      if (T.wait <= 0) { L.i++; L.key = ''; labUI(L); }
+      return;
+    }
+    if (st.armedAt !== L.i) { st.armedAt = L.i; T.wait = L.i === 0 ? FIRST_GAP : GAP; }
+    T.wait -= dt;
+    if (T.wait <= 0) labGo(st.id);                                    // 就是學生按下去的那一顆大按鈕
+  }
+  /* 岩石的循環：用原本的「自動示範」；暫停＝把移動時間調到很大、並暫時關掉自動 */
+  function cyDrive(st, dt) {
+    if (T.paused) { CY.MOVE = 1e9; CYS.auto = false; return; }
+    CY.MOVE = CY_MOVE0;
+    if (st.done) return;
+    if (!CYS.auto && !CYS.mv && CYS.step < CY_TOUR.length) CYS.auto = true;   // 從暫停回來
+    if (CYS.step >= CY_TOUR.length && !CYS.mv) { st.done = true; CYS.auto = false; cyUI(); }
+  }
+
+  function tick() {
+    if (!T.on) return;
+    T.raf = requestAnimationFrame(tick);
+    const now = kNow(), real = Math.max(0, now - (T.last || now)); T.last = now;
+    const st = T.stages[T.si]; if (!st) return;
+    const dt = Math.min(real, 0.1);
+    if (st.kind === 'lab') labDrive(st, real, dt); else cyDrive(st, dt);
+    paint();
+  }
+
+  /* ── 控制列的文字與進度條 ── */
+  function prog(st, live) {
+    if (st.done) return 1;
+    if (st.kind === 'lab') {
+      const L = LABS[st.id], n = L.cfg.flow.length;
+      const f = L.cur ? 1 - (L.q.length + 1) / Math.max(1, st.segN) : 0;
+      return Math.min(1, (L.i + f) / n);
+    }
+    return Math.min(1, CYS.step / CY_TOUR.length);
+  }
+  function paint() {
+    document.querySelectorAll('.teach-bar').forEach(bar => {
+      const si = T.stages.findIndex(s => s.id === bar.dataset.stage); if (si < 0) return;
+      const st = T.stages[si], live = si === T.si, last = si === T.stages.length - 1;
+      let note = '';
+      if (live && T.paused) note = tr('⏸ 已暫停', '⏸ Paused');
+      else if (live && st.done) note = last ? tr('✔ 講解完畢；可按「從頭重播」，或點上方的編號回到任一步', '✔ Done. Press Replay, or tap a number above to revisit a step')
+                                           : tr('✔ 這一段播完了，接著自動播下一個動畫…', '✔ Done — the next animation starts in a moment…');
+      else if (live && st.kind === 'lab' && !LABS[st.id].cur && labNow(LABS[st.id]) && labNow(LABS[st.id]).guess)
+        note = tr('💬 請同學先猜一猜（' + Math.max(0, Math.ceil(T.wait)) + ' 秒後公布）', '💬 Ask the class to guess (' + Math.max(0, Math.ceil(T.wait)) + 's to the reveal)');
+      const pct = Math.round(prog(st, live) * 100);
+      const pauseTxt = T.paused ? tr('▶ 繼續', '▶ Resume') : tr('⏸ 暫停', '⏸ Pause');
+      const sig = [note, pct, pauseTxt, live, st.done, currentLang].join('|');
+      if (bar._sig === sig) return;
+      bar._sig = sig;
+      const pb = bar.querySelector('[data-act="pause"]'), rb = bar.querySelector('[data-act="replay"]');
+      pb.textContent = pauseTxt; pb.disabled = !live || st.done;
+      rb.textContent = tr('↺ 從頭重播', '↺ Replay'); rb.classList.toggle('hot', live && st.done && last);
+      bar.querySelector('.teach-fill').style.width = pct + '%';
+      bar.querySelector('.teach-note').textContent = note;
+    });
+  }
+
+  /* ── 按鈕：暫停／重播 ── */
+  function onBar(e) {
+    const b = e.target.closest('.teach-btn'); if (!b || !T.on) return;
+    const si = T.stages.findIndex(s => s.id === b.closest('.teach-bar').dataset.stage); if (si < 0) return;
+    if (b.dataset.act === 'pause') { if (si === T.si) T.paused = !T.paused; }
+    else startStage(si, false);
+    paint();
+  }
+  /* ── 點步驟編號：跳到那一步（實驗台） ── */
+  function onChip(e) {
+    if (!T.on) return;
+    const li = e.target.closest('li'), ol = li && li.closest('ol.lab-steps'); if (!ol) return;
+    const id = ol.id.replace('-steps', ''), si = T.stages.findIndex(s => s.id === id); if (si < 0) return;
+    const L = LABS[id], idx = Array.prototype.indexOf.call(ol.children, li);
+    if (idx < 0 || idx >= L.cfg.flow.length) return;
+    T.si = si; T.paused = false; T.wait = 0;
+    freshStage(T.stages[si]);
+    labJump(L, idx);
+    paint();
+  }
+
+  /* ── 切換模式 ── */
+  window.setMode = function (m) {
+    const teacher = m === 'teacher';
+    if (teacher === T.on) return;
+    $('mode-student').classList.toggle('active', !teacher); $('mode-student').setAttribute('aria-pressed', String(!teacher));
+    $('mode-teacher').classList.toggle('active', teacher); $('mode-teacher').setAttribute('aria-pressed', String(teacher));
+    document.body.classList.toggle('mode-teacher', teacher);
+    T.on = teacher;
+    if (teacher) {
+      const idx = Array.prototype.findIndex.call(document.querySelectorAll('.panel'), p => p.classList.contains('active'));
+      T.last = 0; enterTab(Math.max(0, idx));
+      cancelAnimationFrame(T.raf); T.raf = requestAnimationFrame(tick);
+    } else {
+      cancelAnimationFrame(T.raf);
+      resetAll();                                  // 回到學生操作：一切還原成原本的樣子
+    }
+  };
+  window.teachOnTab = function (idx) { if (T.on) enterTab(idx); };
+
+  /* ── 一次性的準備：每個舞台加一條控制列，學生專用的那一列在老師模式收起來 ── */
+  ['mn', 'cr', 'sd', 'mt', 'cy'].forEach(id => {
+    const stage = $(id + '-stage'), ctrls = stage && stage.querySelector('.controls'); if (!ctrls) return;
+    const bar = document.createElement('div');
+    bar.className = 'teach-bar'; bar.dataset.stage = id;
+    bar.innerHTML = '<button type="button" class="teach-btn" data-act="pause"></button><button type="button" class="teach-btn" data-act="replay"></button><div class="teach-track"><div class="teach-fill"></div></div><div class="teach-note" aria-live="polite"></div>';
+    bar.addEventListener('click', onBar);
+    ctrls.insertBefore(bar, ctrls.firstChild);
+    const ol = $(id + '-steps'); if (ol) ol.addEventListener('click', onChip);
+  });
+  ['mn', 'cr', 'sd', 'mt'].forEach(id => { const go = $(id + '-go'); if (go && go.parentElement) go.parentElement.classList.add('std-only'); });
+  document.querySelectorAll('#cy-stage .controls .ctrl-row').forEach(r => r.classList.add('std-only'));
+})();
+</script>
+<script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
+<script defer src="assets/quiz/quiz_earth_rocks_4_1028_v1.js?v=20261028-q1"></script>
+<script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
+<script defer src="earth_rocks_4_voice_v1.js?v=20261121-auto"></script>
+<script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
+<script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
+<script defer src="assets/visit_counter_1206_v1.js?v=20261207-b"></script>
 </body>
 </html>

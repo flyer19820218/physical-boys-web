@@ -2,8 +2,8 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title data-zh="第二單元：化學反應式與平衡係數" data-en="Unit 2: Chemical Equations & Balancing Coefficients">第二單元：化學反應式與平衡係數</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title data-zh="化學反應式與平衡係數" data-en="Chemical Equations & Balancing Coefficients">化學反應式與平衡係數</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&family=Verdana:wght@400;700&display=swap" rel="stylesheet">
@@ -584,12 +584,15 @@
 
   </style>
 <link rel="stylesheet" href="assets/home_nav_1011_v1.css">
+<link rel="stylesheet" href="assets/back_nav_1025_v1.css">
+<link rel="stylesheet" href="assets/biology/lesson_quiz_static_1026_v1.css?v=20261028-q1">
 </head>
 <body>
 <!-- 第六定律：單元封面（靜態圖，點一下進教材；畫面上不得有任何文字） -->
 <div class="intro-screen" id="introScreen" onclick="introClick()" role="button" tabindex="0"
      aria-label="點一下進入教材"></div>
 <a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
+<a href="index.html#chemistry" class="back-fab" aria-label="回單元總覽" title="回單元總覽 Back to overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></a>
 
 
 <!-- 🌟 規範二：右上角橫向懸浮切換器 -->
@@ -604,7 +607,7 @@
 <div class="wrap">
 
   <header>
-    <h1 data-zh="⚡ 第二單元：化學反應式與平衡係數" data-en="⚡ Unit 2: Chemical Equations & Balancing Coefficients">⚡ 第二單元：化學反應式與平衡係數</h1>
+    <h1 data-zh="化學反應式與平衡係數" data-en="Chemical Equations & Balancing Coefficients">化學反應式與平衡係數</h1>
     <p data-zh="化學反應式書寫原則、觀察法與代數法係數平衡、微觀意義及氧化還原法推導" data-en="Reaction Equation Rules, Inspection & Algebraic Balancing, Microscopic Meaning & Redox Derivation">化學反應式書寫原則、觀察法與代數法係數平衡、微觀意義及氧化還原法推導</p>
   </header>
 
@@ -1133,6 +1136,7 @@
 
   function setLang(lang) {
     currentLang = lang;
+    document.documentElement.lang = lang === 'en' ? 'en' : 'zh-Hant';
     document.getElementById('btn-lang-zh').classList.toggle('active', lang === 'zh');
     document.getElementById('btn-lang-en').classList.toggle('active', lang === 'en');
 
@@ -1833,7 +1837,7 @@
         const parts = [];
         if (A.left.length) parts.push(tr('左邊剩下 ', 'left over on the left: ') + wbList(lo));
         if (A.miss.length) parts.push(tr('右邊還缺 ', 'missing on the right: ') + wbList(mi));
-        h = `<span class="bad">${tr('✗ 拼不完整', '✗ Can’t rebuild it')}</span>：${parts.join(tr('；', '; '))}`
+        h = `<span class="bad">${tr('✗ 拼不完整', '✗ Can\'t rebuild it')}</span>：${parts.join(tr('；', '; '))}`
           + tr('。原子不會憑空消失、也不會憑空出現，所以反應式一定要配平。', '. Atoms never vanish or appear from nothing — that is why the equation must balance.');
       }
     } else if (A) {
@@ -2207,5 +2211,11 @@
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(v5Redraw);
   });
 </script>
+<script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
+<script defer src="assets/quiz/quiz_chem_reaction_2_1028_v1.js?v=20261028-q1"></script>
+<script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
+<script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
+<script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
+<script defer src="assets/visit_counter_1206_v1.js?v=20261207-b"></script>
 </body>
 </html>

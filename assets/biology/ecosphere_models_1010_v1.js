@@ -119,11 +119,23 @@
     else {line(c,[[-35,4],[-10,-12],[0,0],[13,-12],[37,4]],color,6);dot(c,0,0,7,color);}
     c.restore();
   }
+  // Foodweb card icons: cut-out AI teaching illustrations; falls back to figure() until loaded or on error.
+  const FIG_IMG={},FIG_DIR='assets/biology/ecology_ai_1023/';
+  // fit=[maxW,maxH,dy] overrides the foodweb card box (default 120×88×scale centred at y−12).
+  function figureImg(c,x,y,file,kind,color,scale=1,fit) {
+    let im=FIG_IMG[file];
+    if(!im&&typeof Image!=='undefined'){im=FIG_IMG[file]=new Image();im.onload=()=>{try{window.LivingBook&&window.LivingBook.draw&&window.LivingBook.draw();}catch(e){}};im.onerror=()=>{im.failed=true;};im.src=FIG_DIR+file;}
+    if(!im||im.failed||!im.complete||!im.naturalWidth)return figure(c,x,y,kind,color,scale);
+    // y is figure's y (card centre − 8). Card spans centre−70..+76; label glyphs start ≈ centre+30.
+    // Fit within 120×88 centred at card centre−20 (y−12): stays inside the card and clear of the label.
+    const [fw,fh,dy]=fit||[120*scale,88*scale,-12],k=Math.min(fw/im.naturalWidth,fh/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;
+    c.drawImage(im,x-w/2,y+dy-h/2,w,h);
+  }
   function make(o,def) {
     o=o||{};const pics=o.pics||[],selected=s=>pics[clamp(Math.round(finite(s.photo)),0,pics.length-1)];
     return {...o,modelKind:def.kind,init:()=>({running:true,elapsed:0,view:0,photo:0,angle:0,pitch:32,spin:true,...def.initial,...(o.initial||{})}),
-      sources:o.sources!==undefined?o.sources:pics.map(p=>({name:p.name,page:p.page})),
-      controls(s){const gs=s.view===1&&pics.length?[]:def.controls(s);if(s.view===1&&pics.length>1)gs.push(choices(P('原圖比較','Compare originals'),'photo',pics.map(q=>q.name)));if(s.view!==1&&(typeof def.three==='function'?def.three(s):def.three))gs.push(rotationControls(s));if(pics.length)gs.unshift(choices(P('圖像','Image view'),'view',[P('互動模型','Interactive model'),P('課本原圖','Textbook original')]));return gs;},
+      sources:o.sources!==undefined?o.sources:pics.map(p=>({name:p.name,page:p.page,ai:!!p.ai})),
+      controls(s){const gs=s.view===1&&pics.length?[]:def.controls(s);if(s.view===1&&pics.length>1)gs.push(choices(pics.some(q=>q.ai)?P('圖像比較','Compare images'):P('原圖比較','Compare originals'),'photo',pics.map(q=>q.name)));if(s.view!==1&&(typeof def.three==='function'?def.three(s):def.three))gs.push(rotationControls(s));if(pics.length)gs.unshift(choices(P('圖像','Image view'),'view',[P('互動模型','Interactive model'),pics.every(q=>q.ai)?P('教學插圖','Illustration'):pics.some(q=>q.ai)?P('插圖與原圖','Illustrations and originals'):P('課本原圖','Textbook original')]));return gs;},
       act(s,key,value){
         if(key==='view'){s.view=Number(value)===1&&pics.length?1:0;return;}
         if(key==='photo'){s.photo=clamp(Math.round(finite(value)),0,pics.length-1);return;}
@@ -137,20 +149,20 @@
         if(s.view===1&&pics.length){
           const p=selected(s);c.fillStyle=C.bg;c.fillRect(0,0,960,600);text(c,D,p.name,28,36,904,24,C.yellow);
           D.image(c,p.file,24,84,912,426);
-          text(c,D,P(`課本原圖｜第 ${p.page} 頁・獨立顯示，未疊加模型`,`Textbook original | p. ${p.page}; displayed separately`),28,552,904,22,C.muted);
+          text(c,D,p.ai?P(`AI 教學插圖（非實拍）・獨立顯示，未疊加模型`,`AI teaching illustration, not a photograph; displayed separately`):P(`課本原圖・獨立顯示，未疊加模型`,`Textbook original; displayed separately`),28,552,904,22,C.muted);
         }else def.draw(c,s,Math.max(0,finite(time)),D);
         c.restore();
       },
-      explain(s){if(s.view===1&&pics.length){const p=selected(s);return {title:p.name,text:p.text||P('觀察課本原圖，再切回模型比較。原圖依老師回報的康軒使用同意提供，非開放授權。','Observe the textbook original, then compare with the model. Permission is reported by the teacher; this is not an open licence.')};}return def.explain(s);}
+      explain(s){if(s.view===1&&pics.length){const p=selected(s);return {title:p.name,text:p.text||P('觀察課本原圖，再切回模型比較。原圖依老師回報的使用同意提供，非開放授權。','Observe the textbook original, then compare with the model. Permission is reported by the teacher; this is not an open licence.')};}return def.explain(s);}
     };
   }
   const setChoice=(s,k,v,ranges)=>{if(Object.hasOwn(ranges,k)){const [a,b]=ranges[k];s[k]=clamp(Math.round(finite(v,a)),a,b);s.elapsed=0;}};
 
   const levels=[P('個體','Individual'),P('族群','Population'),P('群集','Community'),P('生態系','Ecosystem')];
   function biosphere(o) {return make(o,{kind:'biosphere',three:true,initial:{mode:0,level:3,thin:0},
-    controls:s=>[choices(P('觀察主題','Explore'),'mode',[P('地球薄層','Earth’s thin living layer'),P('組成層次','Levels of organisation')]),s.mode?choices(P('組成','Composition'),'level',levels):choices(P('薄層顯示','Layer display'),'thin',[P('接近比例','Near scale'),P('誇張厚度','Exaggerated thickness')])],
+    controls:s=>[choices(P('觀察主題','Explore'),'mode',[P('地球薄層','Earth\'s thin living layer'),P('組成層次','Levels of organisation')]),s.mode?choices(P('組成','Composition'),'level',levels):choices(P('薄層顯示','Layer display'),'thin',[P('接近比例','Near scale'),P('誇張厚度','Exaggerated thickness')])],
     act:(s,k,v)=>setChoice(s,k,v,{mode:[0,1],level:[0,3],thin:[0,1]}),
-    draw(c,s,t,D){frame(c,D,s.mode?P('同時、同地：觀察包含了誰？','Same time and place: what is included?'):P('生命活動集中在地表附近的薄層','Life occupies a thin layer near Earth’s surface'));
+    draw(c,s,t,D){frame(c,D,s.mode?P('同時、同地：觀察包含了誰？','Same time and place: what is included?'):P('生命活動集中在地表附近的薄層','Life occupies a thin layer near Earth\'s surface'));
       if(!s.mode){
         const faces=sphereMesh([0,0,0],225,(i,j)=>((Math.sin(j*.74+i*.9)+Math.cos(j*.5-i))>.45?'#54966a':'#307994'),14,28);
         const r=s.thin?245:225*(1+10/6370);
@@ -169,7 +181,7 @@
       }footer(c,D);
     },
     explain(s){return {title:s.mode?levels[s.level]:P('薄，不等於有固定邊界','Thin does not mean a fixed boundary'),text:s.mode?[
-      P('只看一個生物個體，例如某一隻松鼠。切到族群時，再問有哪些個體必須同時、同地而且同種。旋轉是觀察角度的改變，不是個體的實際移動；符號不表示特定物種的真實形態。','Focus on one organism, such as one squirrel. Switch to population and ask which individuals share the same time, area and species. Rotation changes the viewing angle, not the organism’s movement; symbols do not depict a particular species.'),
+      P('只看一個生物個體，例如某一隻松鼠。切到族群時，再問有哪些個體必須同時、同地而且同種。旋轉是觀察角度的改變，不是個體的實際移動；符號不表示特定物種的真實形態。','Focus on one organism, such as one squirrel. Switch to population and ask which individuals share the same time, area and species. Rotation changes the viewing angle, not the organism\'s movement; symbols do not depict a particular species.'),
       P('同時期、同一地區、同種生物的個體集合構成族群。畫面橘色球代表同一種生物，不能把不同物種合稱一個族群。試著用校園的一種植物舉例，說明你選定的觀察範圍與時間。','A population contains individuals of the same species in the same area at the same time. Orange spheres represent one species; different species do not form one population. Use one schoolyard plant species as an example, stating your survey area and time.'),
       P('群集包含同時、同地的各種生物族群。新增的植物與鳥形符號代表其他物種；此層次著重生物組成，水、光、土壤尚未納入群集。比較下一層生態系，指出增加的是哪些非生物條件。','A community includes the populations of different species living together. Plants and bird symbols represent other species. Water, light and soil are not part of the community itself. Compare with the ecosystem level and identify the added nonliving conditions.'),
       P('群集加上水、光、溫度、土壤等非生物環境及彼此作用，構成生態系。旋轉觀察水域與陸域；模型的樹木與球體是類別符號，不是採集數據。','An ecosystem includes the community, nonliving factors such as water, light, temperature and soil, and their interactions. Rotate to inspect land and water; trees and spheres are category symbols, not survey data.')
@@ -185,7 +197,7 @@
     act(s,k,v){if(k==='trial'){s.trial=(s.trial+1)%8;s.elapsed=0;}else setChoice(s,k,v,{method:[0,1],n:[2,5],M:[1,60],caught:[1,60],R:[0,60],assumption:[0,1]});},
     draw(c,s,t,D){frame(c,D,s.method?P('標記比例，能推回總數嗎？','Can a marked fraction estimate the total?'):P('先算平均，再依面積換算','Find the mean, then scale by area'));
       if(!s.method){const ids=sampleIndices(s.n,s.trial),q=quadratEstimate(ids.map(i=>sampleCounts[i]),8);
-        for(let i=0;i<8;i++){const x=45+(i%4)*220,y=104+Math.floor(i/4)*176;D.round(c,x,y,205,156,8,C.panel,ids.includes(i)?C.yellow:C.muted);for(let j=0;j<sampleCounts[i];j++)figure(c,x+35+(j%3)*65,y+50+Math.floor(j/3)*55,0,C.green,.63);D.text(c,P(`${sampleCounts[i]} 株`,`${sampleCounts[i]} plants`),x+110,y+140,{align:'center',size:22});if(ids.includes(i))dot(c,x+12+((t*60)%175),y+9,5,C.yellow);}
+        for(let i=0;i<8;i++){const x=45+(i%4)*220,y=104+Math.floor(i/4)*176;D.round(c,x,y,205,156,8,C.panel,ids.includes(i)?C.yellow:C.muted);for(let j=0;j<sampleCounts[i];j++)figureImg(c,x+35+(j%3)*65,y+50+Math.floor(j/3)*55,'EC3_rice.png',0,C.green,.63,[60,46,-10]);D.text(c,P(`${sampleCounts[i]} 株`,`${sampleCounts[i]} plants`),x+110,y+140,{align:'center',size:22});if(ids.includes(i))dot(c,x+12+((t*60)%175),y+9,5,C.yellow);}
         text(c,D,P(`平均 ${fmt(q.mean)} 株／區 × 8 區 ≈ ${fmt(q.total)} 株`,`Mean ${fmt(q.mean)} plants/quadrat × 8 quadrats ≈ ${fmt(q.total)} plants`),36,493,888,26,C.yellow);
       }else{
         const valid=markRecapture(s.M,s.caught,s.R),cols=10;
@@ -197,7 +209,7 @@
         text(c,D,s.assumption?P('假設失效：標記會影響捕捉機率','Assumption fails: marking affects capture'):P('假設：充分混合、短期封閉、等捕捉機率','Assume mixing, closure and equal capture chance'),35,493,890,24,C.orange);
       }footer(c,D);
     },
-    explain(s){if(!s.method){const counts=sampleIndices(s.n,s.trial).map(i=>sampleCounts[i]),q=quadratEstimate(counts,8);return {title:P('平均密度不等於整區總數','Mean density is not the total'),text:P(`本次抽到 ${counts.join('、')} 株，共 ${s.n} 個等面積樣區，平均 ${fmt(q.mean)} 株／區；研究區有 8 倍樣區面積，因此估算約 ${fmt(q.total)} 株。全部點數的教學真值是 32 株，可比較估算誤差。換一組樣區會改變估計；實地應隨機、具代表性地取樣，不能只挑植物多的位置。畫面使用固定的示例抽樣組合，不是現場隨機試驗。`,`This sample contains ${counts.join(', ')} plants across ${s.n} equal quadrats: mean ${fmt(q.mean)} plants/quadrat. The whole site has eight times one quadrat’s area, so the estimate is ${fmt(q.total)} plants. The teaching population actually contains 32. Compare the error across samples. Field quadrats should be random and representative, not chosen for high counts. This display cycles through preset sample combinations, not a field random trial.`)};}
+    explain(s){if(!s.method){const counts=sampleIndices(s.n,s.trial).map(i=>sampleCounts[i]),q=quadratEstimate(counts,8);return {title:P('平均密度不等於整區總數','Mean density is not the total'),text:P(`本次抽到 ${counts.join('、')} 株，共 ${s.n} 個等面積樣區，平均 ${fmt(q.mean)} 株／區；研究區有 8 倍樣區面積，因此估算約 ${fmt(q.total)} 株。全部點數的教學真值是 32 株，可比較估算誤差。換一組樣區會改變估計；實地應隨機、具代表性地取樣，不能只挑植物多的位置。畫面使用固定的示例抽樣組合，不是現場隨機試驗。`,`This sample contains ${counts.join(', ')} plants across ${s.n} equal quadrats: mean ${fmt(q.mean)} plants/quadrat. The whole site has eight times one quadrat's area, so the estimate is ${fmt(q.total)} plants. The teaching population actually contains 32. Compare the error across samples. Field quadrats should be random and representative, not chosen for high counts. This display cycles through preset sample combinations, not a field random trial.`)};}
       const n=markRecapture(s.M,s.caught,s.R);return {title:P('先檢查假設，才解讀估計值','Check assumptions before interpreting the estimate'),text:P(`初次標記 M=${s.M}、再捕 C=${s.caught}、再捕中有標記 R=${s.R}。${n===null?'R 為零或大於可有的標記／再捕數量，這組資料不能套用估算式。':`依 M × C ÷ R 得到約 ${fmt(n)} 個體。`}方法假設標記不脫落、不影響生存與捕捉機率，放回後充分混合，兩次捕捉間出生、死亡與遷移可忽略。${s.assumption?'目前設定標記者較易被捕，R 可能偏高，總量估計因而偏低；算出數字也不代表可靠。':'即使符合假設，小樣本仍可能有很大抽樣誤差。'}此為計算示例，不是野生動物操作指引。`,`Initially M=${s.M} were marked; C=${s.caught} were caught again and R=${s.R} carried marks. ${n===null?'R is zero or exceeds a possible count, so the formula cannot be used.':`M × C ÷ R gives about ${fmt(n)} individuals.`} Marks must remain and not affect survival or capture; animals must mix, with negligible births, deaths or migration between catches. ${s.assumption?'Marked animals are easier to catch here; an inflated R can underestimate population size, so a numerical result is not necessarily reliable.':'Even when assumptions hold, small samples can have substantial sampling error.'} These are teaching values, not wildlife handling instructions.`)};
     }
   });}
@@ -243,14 +255,14 @@
     draw(c,s,t,D){frame(c,D,s.mode?P('能量向前傳遞，最終散熱','Energy passes onward and ultimately dissipates as heat'):P('箭頭：食物 → 取食者','Arrows: food → consumer'));
       if(!s.mode){const pos=[[145,300],[440,183],[797,300],[440,394]];
         for(const [a,b] of foodEdges.slice(0,s.network?4:2)){const x=pos[a],y=pos[b],dx=y[0]-x[0],dy=y[1]-x[1],len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len,trim=Math.min(78/Math.abs(ux),76/Math.abs(uy))+12;flow(c,[x[0]+ux*trim,x[1]+uy*trim],[y[0]-ux*trim,y[1]-uy*trim],t,C.yellow,s.plant?4:1);}
-        pos.forEach(([x,y],i)=>{if(i===3&&!s.network)return;D.round(c,x-78,y-70,156,146,18,C.panel,C.green);figure(c,x,y-8,[0,2,3,4][i],i===0?C.green:C.orange,i===0&&!s.plant?.55:1);text(c,D,foodNodes[i],x-65,y+52,135,24);});
+        pos.forEach(([x,y],i)=>{if(i===3&&!s.network)return;D.round(c,x-78,y-70,156,146,18,C.panel,C.green);{const f=['EC3_rice.png','EC4_rabbit.png','EC6_eagle.png','EC4_vole.png'][i],k=[0,2,3,4][i],col=i===0?C.green:C.orange,sc=i===0&&!s.plant?.55:1;if(f)figureImg(c,x,y-8,f,k,col,sc);else figure(c,x,y-8,k,col,sc);}text(c,D,foodNodes[i],x-65,y+52,135,24);});
         text(c,D,P('生產者的資源變化會沿食物關係傳遞','Changes in producer resources affect linked consumers'),28,510,904,24,C.blue);
       }else{const b=energyBudget(s.plant?1000:500,s.efficiency/100);const labels=[P('生產者','Producers'),P('初級消費者','Primary consumers'),P('次級消費者','Secondary consumers')];
         b.levels.forEach((v,i)=>{const x=35+i*315;box(c,D,labels[i],x,115,260,94,C.green);text(c,D,P(`${fmt(v)} 能量單位`,`${fmt(v)} energy units`),x,257,270,24,C.yellow);D.round(c,x,283,260,28,5,C.panel);D.round(c,x,283,Math.max(2,v/1000*260),28,5,C.yellow);if(i<2)flow(c,[x+265,165],[x+306,165],t,C.yellow,1);flow(c,[x+110,336],[x+110,418],t,C.orange,2);});
         text(c,D,P('呼吸散熱；未被取食與排遺的能量可進入碎屑途徑','Respiration releases heat; uneaten material and waste feed detrital pathways'),32,466,896,24,C.orange);
       }footer(c,D);
     },
-    explain(s){const b=energyBudget(s.plant?1000:500,s.efficiency/100);return {title:s.mode?P('單向流動，不是能量循環','One-way flow, not an energy cycle'):P('跟著食物追蹤影響','Follow food to trace consequences'),text:s.mode?P(`生產者的教學起始能量為 ${b.levels[0]} 單位，每層用 ${s.efficiency}% 傳給下一層，得到 ${fmt(b.levels[1])}、${fmt(b.levels[2])}。約十分之一只是常用概略值，實際效率因生物與環境而異。未傳至下一層的 ${fmt(b.notTransferred[0])}、${fmt(b.notTransferred[1])} 單位，包含呼吸散熱及未取食、排遺等途徑；不能全部畫成當下直接散熱。碎屑中的能量仍可供分解者利用，最終也散失為熱，需要外界持續輸入能量。`,`Producer energy starts at ${b.levels[0]} teaching units. At ${s.efficiency}% transfer, the next levels receive ${fmt(b.levels[1])} and ${fmt(b.levels[2])}. Roughly one tenth is a common approximation, not a universal constant. The ${fmt(b.notTransferred[0])} and ${fmt(b.notTransferred[1])} units not transferred include respiration heat, uneaten material and waste, rather than all becoming heat immediately. Decomposers can use energy in detritus; it ultimately dissipates as heat, so energy must continue entering from outside.`):P(`黃色箭頭由植物指向吃它的動物，再由獵物指向掠食者，表示食物中的物質與能量轉移。${s.network?'此網中鷹可經由兔或鼠獲得食物；多一條途徑不保證完全不受干擾。':'此處只追蹤植物、兔、鷹的一條路徑，不代表它們在野外只有這些食物。'}${s.plant?'目前顯示參考資源情境。':'植物資源減少時，亮點變稀，提示可傳遞資源降低，並非實測的族群減幅。'}分解者會利用各層遺體與排遺，不應只接在最高層後面；詳見碳循環。`,`Yellow arrows point from plants to the animals eating them, then from prey to predator, tracing matter and energy in food. ${s.network?'The hawk has routes through rabbit and mouse; extra routes do not guarantee immunity to disturbance.':'Only the plant–rabbit–hawk route is shown, not these animals’ complete wild diets.'} ${s.plant?'The reference resource scenario is displayed.':'Reduced plant resources produce fewer moving dots, indicating less available resource, not a measured population decline.'} Decomposers use remains and waste from all levels, not only the top; explore the carbon model.`)};}
+    explain(s){const b=energyBudget(s.plant?1000:500,s.efficiency/100);return {title:s.mode?P('單向流動，不是能量循環','One-way flow, not an energy cycle'):P('跟著食物追蹤影響','Follow food to trace consequences'),text:s.mode?P(`生產者的教學起始能量為 ${b.levels[0]} 單位，每層用 ${s.efficiency}% 傳給下一層，得到 ${fmt(b.levels[1])}、${fmt(b.levels[2])}。約十分之一只是常用概略值，實際效率因生物與環境而異。未傳至下一層的 ${fmt(b.notTransferred[0])}、${fmt(b.notTransferred[1])} 單位，包含呼吸散熱及未取食、排遺等途徑；不能全部畫成當下直接散熱。碎屑中的能量仍可供分解者利用，最終也散失為熱，需要外界持續輸入能量。`,`Producer energy starts at ${b.levels[0]} teaching units. At ${s.efficiency}% transfer, the next levels receive ${fmt(b.levels[1])} and ${fmt(b.levels[2])}. Roughly one tenth is a common approximation, not a universal constant. The ${fmt(b.notTransferred[0])} and ${fmt(b.notTransferred[1])} units not transferred include respiration heat, uneaten material and waste, rather than all becoming heat immediately. Decomposers can use energy in detritus; it ultimately dissipates as heat, so energy must continue entering from outside.`):P(`黃色箭頭由植物指向吃它的動物，再由獵物指向掠食者，表示食物中的物質與能量轉移。${s.network?'此網中鷹可經由兔或鼠獲得食物；多一條途徑不保證完全不受干擾。':'此處只追蹤植物、兔、鷹的一條路徑，不代表它們在野外只有這些食物。'}${s.plant?'目前顯示參考資源情境。':'植物資源減少時，亮點變稀，提示可傳遞資源降低，並非實測的族群減幅。'}分解者會利用各層遺體與排遺，不應只接在最高層後面；詳見碳循環。`,`Yellow arrows point from plants to the animals eating them, then from prey to predator, tracing matter and energy in food. ${s.network?'The hawk has routes through rabbit and mouse; extra routes do not guarantee immunity to disturbance.':'Only the plant–rabbit–hawk route is shown, not these animals\' complete wild diets.'} ${s.plant?'The reference resource scenario is displayed.':'Reduced plant resources produce fewer moving dots, indicating less available resource, not a measured population decline.'} Decomposers use remains and waste from all levels, not only the top; explore the carbon model.`)};}
   });}
 
   const carbonNames=[P('光合作用','Photosynthesis'),P('攝食','Feeding'),P('呼吸作用','Respiration'),P('分解與呼吸','Decomposition and respiration'),P('埋藏／燃燒','Burial / combustion')];
@@ -278,8 +290,8 @@
   const relationData=[
     {name:P('掠食','Predation'),a:P('兔（獵物）','Rabbit (prey)'),b:P('鷹（掠食者）','Hawk (predator)'),sign:['−','+'],detail:P('取食者獲得養分，被取食者受害；食物箭頭由兔指向鷹。族群可能相互影響，但不一定出現規則週期。','The predator gains food and the prey is harmed. Food arrows point from rabbit to hawk. Their populations can affect one another without following a fixed cycle.')},
     {name:P('競爭','Competition'),a:P('植物甲','Plant A'),b:P('植物乙','Plant B'),sign:['−','−'],detail:P('雙方利用相同且有限的資源，彼此的存在會降低可用資源；負號是相對於沒有競爭者的情況，不代表兩者必然死亡。','Both use the same limited resource. Each has less available because the other is present. Minus signs compare with an absence of competitors, not inevitable death.')},
-    {name:P('互利共生','Mutualism'),a:P('寄居蟹','Hermit crab'),b:P('海葵','Sea anemone'),sign:['+','+'],detail:P('課本例中海葵提供保護，寄居蟹的移動增加海葵取得食物的機會。兩者受益的機制不同，不能只以住在一起判定互利。','In the textbook example, the anemone offers protection and the crab’s movement increases feeding opportunities. Benefits differ; living together alone does not prove mutualism.')},
-    {name:P('片利共生','Commensalism'),a:P('鳥巢蕨','Bird’s-nest fern'),b:P('大樹','Host tree'),sign:['+','0'],detail:P('課本情境中鳥巢蕨取得較好的生長位置，大樹未見明顯利害；附生不等於寄生，不能把樹當成鳥巢蕨直接吸取養分的來源。','The fern gains a growing position while the tree has no evident benefit or harm in this example. An epiphyte is not necessarily a parasite and does not directly draw nutrients from the tree.')},
+    {name:P('互利共生','Mutualism'),a:P('寄居蟹','Hermit crab'),b:P('海葵','Sea anemone'),sign:['+','+'],detail:P('課本例中海葵提供保護，寄居蟹的移動增加海葵取得食物的機會。兩者受益的機制不同，不能只以住在一起判定互利。','In the textbook example, the anemone offers protection and the crab\'s movement increases feeding opportunities. Benefits differ; living together alone does not prove mutualism.')},
+    {name:P('片利共生','Commensalism'),a:P('鳥巢蕨','Bird\'s-nest fern'),b:P('大樹','Host tree'),sign:['+','0'],detail:P('課本情境中鳥巢蕨取得較好的生長位置，大樹未見明顯利害；附生不等於寄生，不能把樹當成鳥巢蕨直接吸取養分的來源。','The fern gains a growing position while the tree has no evident benefit or harm in this example. An epiphyte is not necessarily a parasite and does not directly draw nutrients from the tree.')},
     {name:P('寄生','Parasitism'),a:P('壁蝨','Tick'),b:P('寄主','Host'),sign:['+','−'],detail:P('壁蝨取得血液養分，寄主受害。寄生通常不使寄主立刻死亡；正負號和掠食相似，仍須看生活方式與取食歷程。','The tick gains nutrients from blood and the host is harmed. Parasites usually do not immediately kill their hosts. Signs resemble predation, but the way of living and feeding matters.')},
     {name:P('生物防治','Biological control'),a:P('蚜蟲','Aphid'),b:P('瓢蟲','Ladybird'),sign:['−','+'],detail:P('利用瓢蟲捕食蚜蟲可減少害蟲壓力；不能保證清除全部害蟲，也不是任意引進外來種。須評估專一性、非目標物種風險並持續監測。','Ladybirds feeding on aphids can reduce pest pressure. This neither guarantees eradication nor justifies introducing nonnative species freely. Specificity, nontarget risks and monitoring matter.')}
   ];

@@ -1,7 +1,7 @@
 /* ==================================================================
    organics_2_esexp_1128_v1.js ｜ 酯化實驗關鍵：熱水浴、冷水油水分層與搧聞（cvs-esexp，960×540）
    四步：1 加藥與滴濃硫酸 → 2 熱水浴安全加熱 → 3 沿玻棒倒入冷水 → 4 用手搧聞果香
-   嚴格遵守 AGENTS 3.2：滴管按壓用 O2.hand('pinch_three')，搧聞香氣用 O2.hand('open_three')！
+   手部動畫暫不畫（老師要求），之後再補。
    ================================================================== */
 (function () {
   'use strict';
@@ -11,6 +11,49 @@
   const clamp01 = W5.clamp01, ease = W5.ease, lerp = W5.lerp, seg = W5.seg, hash = W5.hash;
   const L = O2.L, T = O2.T, P = O2.P;
   const DUR = [10, 10, 10, 10];
+
+  /* ── 細長接收試管（下層水＋上層酯層），回傳 {topY,botY,wTop}，a≈0 也回傳幾何 ── */
+  function slimTube(c, cx, topY, len, r, o) {
+    const bot = topY + len;
+    const lv = o.level == null ? 0.46 : o.level;
+    const wTop = bot - 3 - (o.waterH != null ? o.waterH : (len - 6) * lv);
+    const geo = { x0: cx - r, x1: cx + r, topY, botY: bot, wTop };
+    const a = o.a == null ? 1 : o.a;
+    if (a <= 0.02) return geo;
+    const path = () => {
+      c.beginPath();
+      c.moveTo(cx - r, topY); c.lineTo(cx - r, bot - r);
+      c.arc(cx, bot - r, r, Math.PI, 0, true);
+      c.lineTo(cx + r, topY);
+    };
+    c.save(); c.globalAlpha *= Math.min(1, a);
+    c.fillStyle = 'rgba(185,225,240,0.08)';
+    path(); c.closePath(); c.fill();
+    c.save(); path(); c.closePath(); c.clip();
+    const lg = c.createLinearGradient(0, wTop, 0, bot);
+    lg.addColorStop(0, 'rgba(75,165,235,0.42)'); lg.addColorStop(1, 'rgba(42,118,192,0.58)');
+    c.fillStyle = lg; c.fillRect(cx - r, wTop, r * 2, bot - wTop + 2);
+    const oh = o.oilH || 0;
+    if (oh > 0.5) {
+      const og = c.createLinearGradient(0, wTop - oh, 0, wTop);
+      og.addColorStop(0, 'rgba(255,226,112,0.88)'); og.addColorStop(1, 'rgba(230,180,68,0.80)');
+      c.fillStyle = og; c.fillRect(cx - r, wTop - oh, r * 2, oh);
+      c.fillStyle = 'rgba(255,248,210,0.75)'; c.fillRect(cx - r, wTop - oh, r * 2, 2);
+      c.fillStyle = 'rgba(255,255,255,0.45)'; c.fillRect(cx - r, wTop - 1, r * 2, 1.8);
+    } else {
+      c.fillStyle = 'rgba(215,242,255,0.68)'; c.fillRect(cx - r, wTop, r * 2, 2.2);
+    }
+    if (o.inner) o.inner(c, { wTop: wTop - oh, waterTop: wTop, botY: bot - 3, cx });
+    c.restore();
+    c.strokeStyle = 'rgba(225,244,252,0.88)'; c.lineWidth = 2.6; c.lineJoin = 'round'; c.lineCap = 'round';
+    path(); c.stroke();
+    c.strokeStyle = 'rgba(225,248,255,0.82)'; c.lineWidth = 2;
+    c.beginPath(); c.ellipse(cx, topY, r, r * 0.24, 0, 0, TAU); c.stroke();
+    c.fillStyle = 'rgba(255,255,255,0.22)';
+    W5.rr(c, cx - r + 4, topY + 10, 3, len - r - 20, 1.5); c.fill();
+    c.restore();
+    return geo;
+  }
 
   /* ── 步驟 1：護目鏡＋加乙酸與戊醇＋滴入濃硫酸 ── */
   function drawStep1(c, s) {
@@ -38,11 +81,10 @@
       a: k, fill: fillLv, col: 'rgba(245,228,162,0.58)'
     });
 
-    /* 滴管＋官方 3D 手（pinch_three）滴入濃硫酸 */
+    /* 滴管滴入濃硫酸（老師要求不畫手） */
     const dropAct = seg(u, 0.6, 3.6);
     const sq = Math.sin(dropAct * Math.PI * 3) > 0 ? Math.sin(dropAct * Math.PI * 3) * 0.7 : 0;
     O2.dropper(c, tx, ty - 18, sq, 0.72 - 0.25 * dropAct, 'rgba(255,232,120,0.82)', k);
-    O2.hand(c, 'pinch_three', tx + 9, ty - 110, 0.21, { a: k, flipX: true });
 
     /* 落下的濃硫酸液滴 */
     if (u > 0.8 && u < 3.5) {
@@ -73,14 +115,14 @@
 
     const bkX = 286, bkBot = 442;
     /* 熱水燒杯＋試管浸在熱水中反應 */
-    O2.beaker(c, bkX, bkBot, 214, 216, {
+    O2.beaker(c, bkX, bkBot, 150, 216, {
       a: k, level: 0.72, colTop: 'rgba(255,158,92,0.38)', col: 'rgba(225,108,62,0.48)',
       inner: (cc, g) => {
         /* 熱水上升小氣泡 */
         cc.strokeStyle = 'rgba(255,238,210,0.68)'; cc.lineWidth = 1.6;
         for (let i = 0; i < 8; i++) {
           const ph = (t * 0.7 + i / 8) % 1;
-          const bx = bkX - 78 + hash(i * 11) * 156;
+          const bx = bkX - 52 + hash(i * 11) * 104;
           const by = g.botY - 8 - ph * 130;
           cc.beginPath(); cc.arc(bx, by, 2.5 + (i % 2), 0, TAU); cc.stroke();
         }
@@ -88,7 +130,7 @@
     });
 
     /* 斜靠在燒杯內的反應試管 */
-    O2.testTube(c, bkX + 26, 174, 0.16, 224, 17, {
+    O2.testTube(c, bkX + 22, 174, 0.16, 224, 12, {
       a: k, fill: 0.48, col: 'rgba(255,226,118,0.72)', bubbles: true, t
     });
 
@@ -126,59 +168,62 @@
     O2.caption(c, ease(seg(u, 3.6, 4.4)), L('有機溶劑（醇類、酯類）沸點低且易燃，採用「熱水浴」可避免起火並均勻加熱', 'Alcohols and esters are volatile and flammable — a hot-water bath heats evenly without fire risk'));
   }
 
-  /* ── 步驟 3：沿玻璃棒倒入冷水 → 乙酸戊酯浮在上層！ ── */
+  /* ── 步驟 3：在反應後的試管中，沿玻璃棒倒入冷水 → 水沉在下層、乙酸戊酯浮在上層 ── */
   function drawStep3(c, s) {
     const u = s.u, t = s.t, k = s.k;
     O2.backdrop(c, { bench: 442 });
-    O2.titlePill(c, k, L('3 沿玻璃棒倒入冷水：酯類難溶於水、密度比水小 → 浮在上層', '3 Pour Down Glass Rod Into Cold Water: Ester Floats on Top!'));
+    O2.titlePill(c, k, L('3 沿玻璃棒倒入冷水：酯類難溶於水、密度比水小 → 浮在上層', '3 Pour Cold Water Down a Glass Rod: Ester Floats on Top!'));
 
-    const bkX = 336, bkBot = 442, bkW = 210, bkH = 224;
+    const bkX = 336, bkBot = 442, tubeR = 22, tubeLen = 252;
     const appP = seg(u, 0.20, 0.80);
     const pourP = seg(u, 0.80, 3.40);
-    const oilGrow = ease(seg(u, 1.05, 3.80));
+    const settle = ease(seg(u, 3.0, 4.0));
+    const waterH = 130 * ease(pourP);              /* 下層水越倒越高 */
+    const oilH = lerp(70, 34, settle);             /* 反應液：酸溶入水後只剩上層酯 */
 
-    const bk = O2.beaker(c, bkX, bkBot, bkW, bkH, {
-      a: k, level: 0.56, oilH: 38 * oilGrow,
-      oilColTop: 'rgba(255,226,102,0.88)', oilCol: 'rgba(232,178,56,0.80)',
+    const bk = slimTube(c, bkX, bkBot - tubeLen, tubeLen, tubeR, {
+      a: k, waterH, oilH,
       inner: (cc, g) => {
         if (pourP > 0.02 && pourP < 0.98) {
-          for (let i = 0; i < 7; i++) {
-            const ph = (t * 1.35 + i / 7) % 1;
-            const dx = bkX + 6 + (hash(i * 9) - 0.5) * 42;
-            const dy = g.waterTop + (1 - ph) * 56;
-            cc.fillStyle = 'rgba(255,224,98,0.86)';
-            cc.beginPath(); cc.arc(dx, dy, 5 - ph * 1.2, 0, TAU); cc.fill();
+          for (let i = 0; i < 6; i++) {
+            const ph = (t * 1.35 + i / 6) % 1;
+            const dx = bkX + 4 + (hash(i * 9) - 0.5) * 14;
+            const dy = g.wTop + (1 - ph) * 46;
+            cc.fillStyle = 'rgba(150,215,255,0.9)';
+            cc.beginPath(); cc.arc(dx, dy, 3.2 - ph * 0.8, 0, TAU); cc.fill();
           }
         }
       }
     });
+    const liqTop = bk.wTop - oilH;                 /* 試管內液體最上緣 */
 
-    /* 玻璃棒引流與左上方順時針傾倒的反應試管（管底在左上高處、管口右緣緊貼玻棒、水平液面面積守恆！） */
-    const rod = { tx: bkX - 60, ty: 150, bx: bkX + 30, by: bkBot - 20 };
-    const tubeA = 1 - ease(seg(u, 3.65, 4.30));
-    if (tubeA > 0.02) {
+    /* 玻璃棒斜靠在試管內；左上方的冷水杯順時針傾倒，杯嘴緊貼玻棒 */
+    const rod = { tx: bkX - 18, ty: 150, bx: bkX + 12, by: bkBot - 20 };
+    const vesA = 1 - ease(seg(u, 3.65, 4.30));
+    if (vesA > 0.02) {
       O2.pourAlongRod(c, {
-        rod, uLip: 0.14, kind: 'tube', R: 15, H: 136,
-        fill0: 0.38, fill1: 0.0,
-        approachP: appP, pourP, a: tubeA,
-        from: { x: 186, y: 178, ang: 0.25 },
-        colTop: 'rgba(255,232,120,0.88)', col: 'rgba(232,182,62,0.82)',
-        meniscusCol: 'rgba(255,246,195,0.62)',
-        surfY: bk.wTop - 38 * oilGrow + 2, t
+        rod, uLip: 0.14, kind: 'beaker', R: 26, H: 84,
+        fill0: 0.78, fill1: 0.0,
+        approachP: appP, pourP, a: vesA,
+        from: { x: 150, y: 196, ang: 0.2 },
+        colTop: 'rgba(150,215,255,0.9)', col: 'rgba(70,148,214,0.85)',
+        meniscusCol: 'rgba(205,240,255,0.6)',
+        surfY: liqTop + 2, t
       });
-      P(c, tubeA, L('反應後混合液', 'Reaction Mixture'), 120, 266, COL.yellow, 18, 'center', false, 184);
+      P(c, vesA, L('冷水', 'Cold Water'), 110, 300, COL.teal, 20, 'center', false, 150);
     } else {
       O2.glassRod(c, rod.tx, rod.ty, rod.bx, rod.by, { a: k });
     }
+    P(c, k * (1 - ease(seg(u, 2.2, 2.8))), L('試管：反應後混合液', 'Tube: Reaction Mixture'), 214, 420, COL.yellow, 18, 'center', false, 190);
 
     /* 右側雙層解析標示 */
     const aLab = ease(seg(u, 2.2, 3.1));
     if (aLab > 0.02) {
-      const oilY = bk.wTop - 19 * oilGrow;
-      const watY = (bk.wTop + bkBot) / 2 + 16;
+      const oilY = bk.wTop - oilH / 2;
+      const watY = (bk.wTop + bkBot) / 2;
       c.save(); c.globalAlpha *= aLab;
-      W5.arrow(c, 504, oilY, bkX + bkW / 2 + 8, oilY, COL.yellow, 3.5, 11);
-      W5.arrow(c, 504, watY, bkX + bkW / 2 + 8, watY, COL.teal, 3.5, 11);
+      W5.arrow(c, 504, oilY, bkX + tubeR + 8, oilY, COL.yellow, 3.5, 11);
+      W5.arrow(c, 504, watY, bkX + tubeR + 8, watY, COL.teal, 3.5, 11);
       c.restore();
 
       P(c, aLab, L('上層：乙酸戊酯（油狀・香蕉果香）', 'Top: Pentyl Acetate (Oily · Fruity)'), 720, oilY, COL.yellow, 20, 'center', false, 404);
@@ -186,27 +231,24 @@
       P(c, ease(seg(u, 3.2, 4.0)), L('加水目的：分離出上層酯，果香不被酸味蓋住！', 'Water Separates Ester So Aroma Stands Out!'), 720, 156, COL.green, 19, 'center', false, 408);
     }
 
-    O2.caption(c, ease(seg(u, 4.0, 4.8)), L('反應後倒入冷水：酸與硫酸溶入下層水中，難溶且比水輕的「酯類」浮在上層形成油狀層', 'In cold water, leftover acid dissolves below while the insoluble, lighter ester floats on top'));
+    O2.caption(c, ease(seg(u, 4.0, 4.8)), L('在反應後的試管中倒入冷水：酸與硫酸溶入下層水中，難溶且比水輕的「酯類」浮在上層形成油狀層', 'Cold water added to the tube: leftover acid dissolves below while the insoluble, lighter ester floats on top'));
   }
 
-  /* ── 步驟 4：官方 3D 手（open_three）在杯口輕輕搧聞果香 ── */
+  /* ── 步驟 4：在杯口輕輕搧聞果香 ── */
   function drawStep4(c, s) {
     const u = s.u, t = s.t, k = s.k;
     O2.backdrop(c, { bench: 442 });
-    O2.titlePill(c, k, L('4 聞化學藥品氣味的標準動作：用手在杯口輕輕「搧聞」！', '4 Safe Lab Technique: Gently Waft the Scent Toward You!'));
+    O2.titlePill(c, k, L('4 聞化學藥品氣味的標準動作：用手在管口輕輕「搧聞」！', '4 Safe Lab Technique: Gently Waft the Scent Toward You!'));
 
     const bkX = 316, bkBot = 442;
-    const bk = O2.beaker(c, bkX, bkBot, 216, 224, {
-      a: k, level: 0.56, oilH: 38,
-      oilColTop: 'rgba(255,226,102,0.88)', oilCol: 'rgba(232,178,56,0.80)'
-    });
+    const bk = slimTube(c, bkX, bkBot - 252, 252, 22, { a: k, level: 0.46, oilH: 34 });
 
     /* 金黃色果香分子波紋由酯層往右上方飄送 */
     c.save(); c.globalAlpha *= k;
     for (let i = 0; i < 6; i++) {
       const ph = (t * 0.55 + i / 6) % 1;
-      const wx = lerp(bkX - 24, bkX + 158, ph);
-      const wy = lerp(bk.topY + 6, 118, ph) + Math.sin(ph * 8 + i) * 10;
+      const wx = lerp(bkX - 6, bkX + 158, ph);
+      const wy = lerp(bk.topY - 2, 118, ph) + Math.sin(ph * 8 + i) * 10;
       c.strokeStyle = `rgba(255,224,102,${(1 - ph) * 0.78})`;
       c.lineWidth = 3; c.lineCap = 'round';
       c.beginPath();
@@ -215,11 +257,16 @@
     }
     c.restore();
 
-    /* 官方 3D 手（open_three）在燒杯口上方柔和左右搧動（AGENTS 3.2） */
+    /* 杯口上方大字「搧聞」＋左右來回的搧動箭頭（手部動畫之後再補） */
     const sweep = Math.sin(t * 4.2);
-    const hx = bkX + 34 + sweep * 36;
-    const hy = bk.topY - 26 + Math.abs(sweep) * 6;
-    O2.hand(c, 'open_three', hx, hy, 0.23, { a: k, rot: sweep * 0.14 });
+    const my = bk.topY - 30;
+    P(c, k, L('搧聞', 'Waft'), bkX, bk.topY - 72, COL.yellow, 40, 'center', false, 200);
+    c.save(); c.globalAlpha *= k * clamp01(0.25 + 0.75 * Math.max(0, sweep));
+    W5.arrow(c, bkX - 70, my, bkX + 70, my, COL.green, 5, 14);
+    c.restore();
+    c.save(); c.globalAlpha *= k * clamp01(0.25 + 0.75 * Math.max(0, -sweep));
+    W5.arrow(c, bkX + 70, my + 22, bkX - 70, my + 22, COL.green, 5, 14);
+    c.restore();
 
     /* 右側正確聞味規範卡 */
     const aR = ease(seg(u, 0.8, 1.7));
@@ -232,7 +279,7 @@
       P(c, ease(seg(u, 2.0, 2.8)), L('避免高濃度有機蒸氣或酸霧嗆傷呼吸道', 'Prevents Inhaling Concentrated Fumes'), 724, 368, COL.teal, 19, 'center', false, 372);
     }
 
-    O2.caption(c, ease(seg(u, 3.2, 4.0)), L('用手輕輕搧聞，立刻能聞到上層乙酸戊酯散發出的濃郁香蕉果香！', 'Gently wafting brings the unmistakable banana aroma of pentyl acetate floating on top!'));
+    O2.caption(c, ease(seg(u, 3.2, 4.0)), L('用手在管口輕輕搧聞，立刻能聞到上層乙酸戊酯散發出的濃郁香蕉果香！', 'Gently wafting brings the unmistakable banana aroma of pentyl acetate floating on top!'));
   }
 
   function draw(c, s) {

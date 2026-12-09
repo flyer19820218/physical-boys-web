@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title data-zh="化學第二單元 第四節：物質結構與化學式" data-en="Unit 2-4: Structure of Matter & Chemical Formulas">化學第二單元 第四節：物質結構與化學式</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -953,11 +953,21 @@
   #fm-stage { --ar: 1.9200; }
   #ip-stage { --ar: 1.9200; }
   #mb-stage { --ar: 2.0000; }
-  </style>
+  
+/* 手機整頁直線防護（iOS）：觸控裝置（手機、平板）拿掉整頁點點背景，並關掉 fixed 浮動鈕的毛玻璃；桌面不受影響。 */
+@media (hover: none) and (pointer: coarse) {
+  html, body { background-image: none !important; }
+  .home-fab, .back-fab, a.home-fab, a.back-fab, .floating-lang-container, .language-switcher,
+  #pt-fab, #pt-bar, #pt-menu { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+}
+</style>
 <link rel="stylesheet" href="assets/home_nav_1011_v1.css">
+<link rel="stylesheet" href="assets/back_nav_1025_v1.css">
+<link rel="stylesheet" href="assets/biology/lesson_quiz_static_1026_v1.css?v=20261028-q1">
 </head>
 <body>
 <a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
+<a href="index.html#chemistry" class="back-fab" aria-label="回單元總覽" title="回單元總覽 Back to overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></a>
 <div class="intro-screen" id="introScreen" onclick="introClick()" role="button" tabindex="0"
      aria-label="點一下進入教材"></div>
 
@@ -1094,7 +1104,7 @@
                     </div>
                 </div>
                 <div class="v5-panel teal v5-full v5-notes">
-                    <h2 data-zh="📘 講義重點補充：分子與構成單位" data-en="📘 Handout Extras: Molecules and Building Units">📘 講義重點補充：分子與構成單位</h2>
+                    <h2 data-zh="📘 補充：分子與構成單位" data-en="📘 Extra: Molecules and Building Units">📘 補充：分子與構成單位</h2>
                     <div class="notes-grid">
                         <div class="note-card">
                             <h3 data-zh="分子有幾個原子？" data-en="How many atoms in a molecule?">分子有幾個原子？</h3>
@@ -1200,7 +1210,7 @@
                     </div>
                 </div>
                 <div class="v5-panel teal v5-full v5-notes">
-                    <h2 data-zh="📘 講義重點補充：化學式裡的數字" data-en="📘 Handout Extras: The Numbers in a Formula">📘 講義重點補充：化學式裡的數字</h2>
+                    <h2 data-zh="📘 補充：化學式裡的數字" data-en="📘 Extra: The Numbers in a Formula">📘 補充：化學式裡的數字</h2>
                     <div class="notes-grid">
                         <div class="note-card">
                             <h3 data-zh="右下角的小數字 vs 前面的大數字" data-en="Small number at the bottom vs big number in front">右下角的小數字 vs 前面的大數字</h3>
@@ -1255,7 +1265,7 @@
 
                 <div class="v5-panel orange v5-full fs-stage" id="ip-stage">
                     <h2 data-zh="🧩 離子配對機" data-en="🧩 Ion-Pairing Machine">🧩 離子配對機</h2>
-                    <p data-zh="選一個<b>陽離子</b>、一個<b>陰離子</b>。拼圖每一格代表 1 個電荷：左右兩邊疊到<b>一樣高</b>（正電總數＝負電總數），化學式就出來了。下面的「課本例子」可以直接點。" data-en="Pick a <b>cation</b> and an <b>anion</b>. Each square of the puzzle stands for one charge: when both sides stack to the <b>same height</b> (total positive = total negative), the formula appears. Tap the textbook examples below to jump straight to one.">選一個<b>陽離子</b>、一個<b>陰離子</b>。拼圖每一格代表 1 個電荷：左右兩邊疊到<b>一樣高</b>（正電總數＝負電總數），化學式就出來了。下面的「課本例子」可以直接點。</p>
+                    <p data-zh="選一個<b>陽離子</b>、一個<b>陰離子</b>。拼圖每一格代表 1 個電荷：左右兩邊疊到<b>一樣高</b>（正電總數＝負電總數），化學式就出來了。下面的「例子」可以直接點。" data-en="Pick a <b>cation</b> and an <b>anion</b>. Each square of the puzzle stands for one charge: when both sides stack to the <b>same height</b> (total positive = total negative), the formula appears. Tap the examples below to jump straight to one.">選一個<b>陽離子</b>、一個<b>陰離子</b>。拼圖每一格代表 1 個電荷：左右兩邊疊到<b>一樣高</b>（正電總數＝負電總數），化學式就出來了。下面的「例子」可以直接點。</p>
                     <div class="fs-row"><button class="action-btn fs-btn" type="button" onclick="v5Full('ip-stage')" data-zh="⛶ 全螢幕操作" data-en="⛶ Full screen">⛶ 全螢幕操作</button></div>
                     <div class="v5-cv"><canvas id="ipCanvas" width="960" height="500"></canvas></div>
                     <div class="controls">
@@ -1280,7 +1290,7 @@
                             <button class="action-btn mode-btn ip-ion" id="ip-a-co3" type="button" onclick="ipPick('a', 'co3')" data-zh="<span class='chem'>CO<sub>3</sub><sup>2−</sup></span>" data-en="<span class='chem'>CO<sub>3</sub><sup>2−</sup></span>"><span class='chem'>CO<sub>3</sub><sup>2−</sup></span></button>
                         </div>
                         <div class="ctrl-row ip-row ip-pre">
-                            <span class="ctrl-name" data-zh="課本例子：" data-en="Examples:">課本例子：</span>
+                            <span class="ctrl-name" data-zh="例子：" data-en="Examples:">例子：</span>
                             <button class="action-btn mode-btn" id="ip-p-nacl" type="button" onclick="ipPreset('nacl')" data-zh="氯化鈉（食鹽）" data-en="Sodium chloride (salt)">氯化鈉（食鹽）</button>
                             <button class="action-btn mode-btn" id="ip-p-caoh2" type="button" onclick="ipPreset('caoh2')" data-zh="氫氧化鈣（熟石灰）" data-en="Calcium hydroxide (slaked lime)">氫氧化鈣（熟石灰）</button>
                             <button class="action-btn mode-btn" id="ip-p-cuso4" type="button" onclick="ipPreset('cuso4')" data-zh="硫酸銅" data-en="Copper(II) sulfate">硫酸銅</button>
@@ -1311,7 +1321,7 @@
       </div>
     </div>
                 <div class="v5-panel teal v5-full v5-notes">
-                    <h2 data-zh="📘 講義重點補充：更多寫法與常見化學式" data-en="📘 Handout Extras: More Rules and Common Formulas">📘 講義重點補充：更多寫法與常見化學式</h2>
+                    <h2 data-zh="📘 補充：更多寫法與常見化學式" data-en="📘 Extra: More Rules and Common Formulas">📘 補充：更多寫法與常見化學式</h2>
                     <div class="notes-grid">
                         <div class="note-card">
                             <h3 data-zh="氧化物、金屬" data-en="Oxides and metals">氧化物、金屬</h3>
@@ -1400,7 +1410,7 @@
       • 標準答案記為：<span style="font-size:28px; color:var(--chalk-yellow); font-family:Consolas; font-weight:bold;">C<sub>12</sub>H<sub>22</sub>O<sub>11</sub></span>！</span>
     </div>
                 <div class="v5-panel teal v5-full v5-notes">
-                    <h2 data-zh="📘 講義重點補充：判斷純物質的三個步驟" data-en="📘 Handout Extras: Three Steps to Judge a Sample">📘 講義重點補充：判斷純物質的三個步驟</h2>
+                    <h2 data-zh="📘 補充：判斷純物質的三個步驟" data-en="📘 Extra: Three Steps to Judge a Sample">📘 補充：判斷純物質的三個步驟</h2>
                     <div class="notes-grid">
                         <div class="note-card">
                             <h3 data-zh="看微觀圖示的順序" data-en="Reading a particle diagram">看微觀圖示的順序</h3>
@@ -3015,5 +3025,11 @@
   setLang('zh');
 </script>
 
+<script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
+<script defer src="assets/quiz/quiz_atomics_4_1028_v1.js?v=20261028-q1"></script>
+<script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
+<script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
+<script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
+<script defer src="assets/visit_counter_1206_v1.js?v=20261207-b"></script>
 </body>
 </html>

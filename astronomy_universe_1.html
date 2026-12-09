@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="description" content="國中自然 我們的宇宙：宇宙尺度縮放、光年、銀河系、太陽系的成員、真實比例與製作太陽系模型實驗。">
 <title data-zh="宇宙尺度與太陽系" data-en="Scale of the Universe and the Solar System">宇宙尺度與太陽系</title>
 <style>
@@ -925,11 +925,56 @@
   #so-stage { --ar: 1.7778; }
   #mb-stage { --ar: 1.7778; }
   #rs-stage { --ar: 1.7778; }
+
+  /* ==================================================================
+     老師講解／學生操作 雙模式（外層加法：學生操作＝原本的樣子，沒有改任何一個原有規則）
+     ================================================================== */
+  .mode-bar { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0 0 20px; }
+  .mode-bar .mode-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .mode-pill {
+    min-height: 52px; padding: 8px 26px; border-radius: 999px; cursor: pointer;
+    font-size: 21px; font-weight: 700; font-family: inherit; line-height: 1.3;
+    background: transparent; color: var(--chalk-muted); border: 2px dashed var(--rule-color);
+    touch-action: manipulation; transition: all 0.2s;
+  }
+  .mode-pill:hover:not(.active) { background: var(--bg-panel-hover); color: var(--chalk-white); }
+  .mode-pill.active { background: var(--chalk-yellow); color: var(--bg-base); border: 2px solid var(--chalk-yellow); box-shadow: 0 0 14px rgba(255, 224, 102, 0.35); }
+  .mode-hint { font-size: 17px; color: var(--chalk-dim); text-align: center; line-height: 1.5; max-width: 900px; }
+
+  /* 老師講解的控制列（只在老師模式出現；學生模式整條不顯示） */
+  .teach-bar { display: none; width: 100%; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  body.mode-teacher .teach-bar { display: flex; }
+  .teach-btn {
+    min-height: 44px; padding: 6px 18px; border-radius: 8px; cursor: pointer;
+    font-size: 18px; font-weight: 700; font-family: inherit; line-height: 1.3;
+    background: transparent; color: var(--chalk-green); border: 2px solid var(--chalk-green);
+    touch-action: manipulation; transition: all 0.2s;
+  }
+  .teach-btn:hover:not(:disabled) { background: var(--chalk-green); color: var(--bg-base); }
+  .teach-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .teach-btn.hot { background: var(--chalk-yellow); color: var(--bg-base); border-color: var(--chalk-yellow); }
+  .teach-track { flex: 1 1 180px; min-width: 120px; height: 10px; border-radius: 6px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
+  .teach-fill { height: 100%; width: 0; background: var(--chalk-yellow); border-radius: 6px; transition: width 0.35s linear; }
+  .teach-note { flex: 1 1 100%; text-align: center; font-size: 18px; line-height: 1.5; color: var(--chalk-yellow); min-height: 1.5em; }
+  /* 老師模式：學生專用的按鈕與滑桿那幾列收起來；上方的步驟編號可以點（跳到那一步） */
+  body.mode-teacher .std-only { display: none !important; }
+  body.mode-teacher .mission-step { cursor: pointer; }
+  body.mode-teacher .mission-step:hover { border-color: var(--chalk-yellow); }
+
+/* 手機整頁直線防護（iOS）：觸控裝置（手機、平板）拿掉整頁點點背景，並關掉 fixed 浮動鈕的毛玻璃；桌面不受影響。 */
+@media (hover: none) and (pointer: coarse) {
+  html, body { background-image: none !important; }
+  .home-fab, .back-fab, a.home-fab, a.back-fab, .floating-lang-container, .language-switcher,
+  #pt-fab, #pt-bar, #pt-menu { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+}
 </style>
 <link rel="stylesheet" href="assets/home_nav_1011_v1.css">
+<link rel="stylesheet" href="assets/back_nav_1025_v1.css">
+<link rel="stylesheet" href="assets/biology/lesson_quiz_static_1026_v1.css?v=20261028-q1">
 </head>
 <body>
 <a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
+<a href="index.html#earth" class="back-fab" aria-label="回單元總覽" title="回單元總覽 Back to overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></a>
 <div class="intro-screen" id="introScreen" onclick="introClick()" role="button" tabindex="0"
      aria-label="點一下進入教材"></div>
 
@@ -947,24 +992,33 @@
     <div class="subtitle" data-zh="從浩瀚宇宙一路縮放到月球，再把太陽系真正的距離與大小攤開來看。" data-en="Zoom from the vast universe down to the Moon, then explore the true distances and sizes in the Solar System.">從浩瀚宇宙一路縮放到月球，再把太陽系真正的距離與大小攤開來看。</div>
   </header>
 
+  <div class="mode-bar" id="modeBar" role="group" aria-label="使用模式">
+    <div class="mode-row">
+      <button class="mode-pill active" id="mode-student" type="button" aria-pressed="true" onclick="setMode('student')" data-zh="✋ 學生操作" data-en="✋ Student: hands-on">✋ 學生操作</button>
+      <button class="mode-pill" id="mode-teacher" type="button" aria-pressed="false" onclick="setMode('teacher')" data-zh="👩‍🏫 老師講解" data-en="👩‍🏫 Teacher: guided tour">👩‍🏫 老師講解</button>
+    </div>
+    <div class="mode-hint" data-zh="老師講解：按下去就自動從頭連續播放，可暫停、重播，也可以點步驟編號跳到那一步。學生操作：維持原本的互動。" data-en="Teacher: press it and everything plays through on its own; pause, replay, or tap a step number to jump. Student: the original hands-on activities.">老師講解：按下去就自動從頭連續播放，可暫停、重播，也可以點步驟編號跳到那一步。學生操作：維持原本的互動。</div>
+  </div>
+
+
   <div class="tabs">
-    <button class="tab-btn active" id="btn-tab-0" type="button" onclick="switchTab(0)">
+    <button class="tab-btn active" id="btn-tab-0" data-tab="tab1" type="button" onclick="switchTab(0)">
       <span class="tab-main" data-zh="宇宙到底有多大？" data-en="How big is the universe?">宇宙到底有多大？</span>
       <span class="tab-sub" data-zh="🔭 宇宙縮放" data-en="🔭 Cosmic Zoom">🔭 宇宙縮放</span>
     </button>
-    <button class="tab-btn" id="btn-tab-1" type="button" onclick="switchTab(1)">
+    <button class="tab-btn" id="btn-tab-1" data-tab="tab2" type="button" onclick="switchTab(1)">
       <span class="tab-main" data-zh="光年是時間嗎？" data-en="Is a light-year a time?">光年是時間嗎？</span>
       <span class="tab-sub" data-zh="✨ 光年與過去" data-en="✨ Light-years and the Past">✨ 光年與過去</span>
     </button>
-    <button class="tab-btn" id="btn-tab-2" type="button" onclick="switchTab(2)">
+    <button class="tab-btn" id="btn-tab-2" data-tab="tab3" type="button" onclick="switchTab(2)">
       <span class="tab-main" data-zh="銀河系長怎樣？" data-en="What shape is our galaxy?">銀河系長怎樣？</span>
       <span class="tab-sub" data-zh="🌌 銀河系" data-en="🌌 Milky Way">🌌 銀河系</span>
     </button>
-    <button class="tab-btn" id="btn-tab-3" type="button" onclick="switchTab(3)">
+    <button class="tab-btn" id="btn-tab-3" data-tab="tab4" type="button" onclick="switchTab(3)">
       <span class="tab-main" data-zh="行星怎麼繞太陽？" data-en="How do planets orbit?">行星怎麼繞太陽？</span>
       <span class="tab-sub" data-zh="🪐 太陽系" data-en="🪐 Solar System">🪐 太陽系</span>
     </button>
-    <button class="tab-btn" id="btn-tab-4" type="button" onclick="switchTab(4)">
+    <button class="tab-btn" id="btn-tab-4" data-tab="tab5" type="button" onclick="switchTab(4)">
       <span class="tab-main" data-zh="太陽系有多空？" data-en="How empty is it?">太陽系有多空？</span>
       <span class="tab-sub" data-zh="📏 真實比例" data-en="📏 True Scale">📏 真實比例</span>
     </button>
@@ -1034,7 +1088,7 @@
       </div>
     </div>
     <div class="v5-panel teal v5-full v5-notes">
-      <h2 data-zh="🎓 資優補充：課本給學生" data-en="🎓 Extension: textbook notes for students">🎓 資優補充：課本給學生</h2>
+      <h2 data-zh="🎓 資優補充" data-en="🎓 Extension">🎓 資優補充</h2>
       <div class="notes-grid">
         <div class="note-card">
           <h3 data-zh="夜空中的銀白色河流" data-en="The silvery river in the night sky">夜空中的銀白色河流</h3>
@@ -1052,64 +1106,6 @@
             <li data-zh="黑子溫度較低，卻是太陽磁場較強的地方，和太陽表面劇烈的活動、風暴有密切關係。" data-en="Sunspots are cooler, but they are where the Sun&#39;s magnetic field is strong, closely tied to violent activity and storms on its surface.">黑子溫度較低，卻是太陽磁場較強的地方，和太陽表面劇烈的活動、風暴有密切關係。</li>
           </ul>
         </div>
-      </div>
-    </div>
-    <h2 class="sec-h2"><span data-zh="📝 練習：問題 → 提示 → 解答" data-en="📝 Practice: Question → Hint → Answer">📝 練習：問題 → 提示 → 解答</span></h2>
-    <div class="practice-box" id="p1">
-      <div class="practice-tabs">
-        <button class="action-btn mode-btn practice-btn active" type="button" data-s="q" onclick="ewPractice('p1', 'q')" data-zh="❓ 問題" data-en="❓ Question">❓ 問題</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="h" onclick="ewPractice('p1', 'h')" data-zh="💡 提示" data-en="💡 Hint">💡 提示</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="a" onclick="ewPractice('p1', 'a')" data-zh="✅ 解答" data-en="✅ Answer">✅ 解答</button>
-      </div>
-      <div class="practice-step active" data-s="q">
-        <h3 data-zh="問題" data-en="Question">問題</h3>
-        <p data-zh="「太陽系是一個星系」這句話對嗎？" data-en="Is the statement 'The Solar System is a galaxy' correct?">「太陽系是一個星系」這句話對嗎？</p>
-      </div>
-      <div class="practice-step" data-s="h">
-        <h3 data-zh="提示" data-en="Hint">提示</h3>
-        <p data-zh="旅程中，太陽系是被包在銀河系裡面的下一層。" data-en="In the journey, the Solar System is the next level contained within the Milky Way.">旅程中，太陽系是被包在銀河系裡面的下一層。</p>
-      </div>
-      <div class="practice-step" data-s="a">
-        <h3 data-zh="解答" data-en="Answer">解答</h3>
-        <p data-zh="<b>不對。</b>太陽系是以太陽這顆恆星為中心的系統；銀河系才是包含大量恆星的星系。" data-en="<b>No.</b> The Solar System is centered on the Sun, a star; the Milky Way is the galaxy that contains vast numbers of stars."><b>不對。</b>太陽系是以太陽這顆恆星為中心的系統；銀河系才是包含大量恆星的星系。</p>
-      </div>
-    </div>
-    <div class="practice-box" id="p2">
-      <div class="practice-tabs">
-        <button class="action-btn mode-btn practice-btn active" type="button" data-s="q" onclick="ewPractice('p2', 'q')" data-zh="❓ 問題" data-en="❓ Question">❓ 問題</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="h" onclick="ewPractice('p2', 'h')" data-zh="💡 提示" data-en="💡 Hint">💡 提示</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="a" onclick="ewPractice('p2', 'a')" data-zh="✅ 解答" data-en="✅ Answer">✅ 解答</button>
-      </div>
-      <div class="practice-step active" data-s="q">
-        <h3 data-zh="問題" data-en="Question">問題</h3>
-        <p data-zh="把「宇宙、恆星、行星、衛星、星系」由大到小排好，並各舉一個例子。" data-en="Order universe, star, planet, moon and galaxy from largest to smallest, with an example of each.">把「宇宙、恆星、行星、衛星、星系」由大到小排好，並各舉一個例子。</p>
-      </div>
-      <div class="practice-step" data-s="h">
-        <h3 data-zh="提示" data-en="Hint">提示</h3>
-        <p data-zh="想想剛才的旅程：宇宙 → 銀河系 → 太陽系 → 地球 → 月球。" data-en="Think of the journey: universe → Milky Way → Solar System → Earth → Moon.">想想剛才的旅程：宇宙 → 銀河系 → 太陽系 → 地球 → 月球。</p>
-      </div>
-      <div class="practice-step" data-s="a">
-        <h3 data-zh="解答" data-en="Answer">解答</h3>
-        <p data-zh="<b>宇宙 → 星系（銀河系）→ 恆星（太陽）→ 行星（地球）→ 衛星（月球）</b>。" data-en="<b>Universe → galaxy (Milky Way) → star (Sun) → planet (Earth) → moon (the Moon)</b>."><b>宇宙 → 星系（銀河系）→ 恆星（太陽）→ 行星（地球）→ 衛星（月球）</b>。</p>
-      </div>
-    </div>
-    <div class="practice-box" id="p3">
-      <div class="practice-tabs">
-        <button class="action-btn mode-btn practice-btn active" type="button" data-s="q" onclick="ewPractice('p3', 'q')" data-zh="❓ 問題" data-en="❓ Question">❓ 問題</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="h" onclick="ewPractice('p3', 'h')" data-zh="💡 提示" data-en="💡 Hint">💡 提示</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="a" onclick="ewPractice('p3', 'a')" data-zh="✅ 解答" data-en="✅ Answer">✅ 解答</button>
-      </div>
-      <div class="practice-step active" data-s="q">
-        <h3 data-zh="問題" data-en="Question">問題</h3>
-        <p data-zh="在地球上可以看到月亮在發光，所以月球是一種恆星。這句話對嗎？" data-en="We can see the Moon shining, so the Moon is a star. Is that right?">在地球上可以看到月亮在發光，所以月球是一種恆星。這句話對嗎？</p>
-      </div>
-      <div class="practice-step" data-s="h">
-        <h3 data-zh="提示" data-en="Hint">提示</h3>
-        <p data-zh="恆星是可以<b>自行發光、發熱</b>的天體。" data-en="A star <b>gives off its own light and heat</b>.">恆星是可以<b>自行發光、發熱</b>的天體。</p>
-      </div>
-      <div class="practice-step" data-s="a">
-        <h3 data-zh="解答" data-en="Answer">解答</h3>
-        <p data-zh="<b>不對。</b>月球是繞地球運行的衛星，本身不會發光；月光是月球表面反射的太陽光（課本自我評量）。" data-en="<b>No.</b> The Moon is a satellite orbiting Earth and makes no light of its own; moonlight is sunlight reflected by its surface (textbook self-check)."><b>不對。</b>月球是繞地球運行的衛星，本身不會發光；月光是月球表面反射的太陽光（課本自我評量）。</p>
       </div>
     </div>
   </div>
@@ -1177,71 +1173,13 @@
           </ul>
         </div>
         <div class="note-card">
-          <h3 data-zh="天體間的距離（課本給學生）" data-en="Distances between bodies (textbook)">天體間的距離（課本給學生）</h3>
+          <h3 data-zh="天體間的距離" data-en="Distances between bodies">天體間的距離</h3>
           <ul>
             <li data-zh="天體間的距離相當遙遠，較不適合以公制單位計算。" data-en="Distances in space are so large that metric units are awkward.">天體間的距離相當遙遠，較不適合以公制單位計算。</li>
             <li data-zh="太陽系中常以天文單位（au）估量行星間的距離。" data-en="Within the Solar System we use astronomical units (au).">太陽系中常以天文單位（au）估量行星間的距離。</li>
             <li data-zh="恆星之間的距離更為遙遠，故以光年表示，例如比鄰星約 4.3 光年、織女星約 26 光年。" data-en="Stars are much farther apart, so we use light-years: Proxima Centauri about 4.3 ly, Vega about 26 ly.">恆星之間的距離更為遙遠，故以光年表示，例如比鄰星約 4.3 光年、織女星約 26 光年。</li>
           </ul>
         </div>
-      </div>
-    </div>
-    <h2 class="sec-h2"><span data-zh="📝 練習：問題 → 提示 → 解答" data-en="📝 Practice: Question → Hint → Answer">📝 練習：問題 → 提示 → 解答</span></h2>
-    <div class="practice-box" id="p4">
-      <div class="practice-tabs">
-        <button class="action-btn mode-btn practice-btn active" type="button" data-s="q" onclick="ewPractice('p4', 'q')" data-zh="❓ 問題" data-en="❓ Question">❓ 問題</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="h" onclick="ewPractice('p4', 'h')" data-zh="💡 提示" data-en="💡 Hint">💡 提示</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="a" onclick="ewPractice('p4', 'a')" data-zh="✅ 解答" data-en="✅ Answer">✅ 解答</button>
-      </div>
-      <div class="practice-step active" data-s="q">
-        <h3 data-zh="問題" data-en="Question">問題</h3>
-        <p data-zh="參宿四距離約 640 光年，代表它「640 歲」嗎？" data-en="Betelgeuse is about 640 light-years away. Does that mean it is '640 years old'?">參宿四距離約 640 光年，代表它「640 歲」嗎？</p>
-      </div>
-      <div class="practice-step" data-s="h">
-        <h3 data-zh="提示" data-en="Hint">提示</h3>
-        <p data-zh="光年描述的是距離，不是年齡。" data-en="A light-year measures distance, not age.">光年描述的是距離，不是年齡。</p>
-      </div>
-      <div class="practice-step" data-s="a">
-        <h3 data-zh="解答" data-en="Answer">解答</h3>
-        <p data-zh="<b>不是。</b>640 光年是距離；我們看到的是約 640 年前從參宿四出發的光。" data-en="<b>No.</b> 640 light-years is a distance; we see light that left Betelgeuse about 640 years ago."><b>不是。</b>640 光年是距離；我們看到的是約 640 年前從參宿四出發的光。</p>
-      </div>
-    </div>
-    <div class="practice-box" id="p5">
-      <div class="practice-tabs">
-        <button class="action-btn mode-btn practice-btn active" type="button" data-s="q" onclick="ewPractice('p5', 'q')" data-zh="❓ 問題" data-en="❓ Question">❓ 問題</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="h" onclick="ewPractice('p5', 'h')" data-zh="💡 提示" data-en="💡 Hint">💡 提示</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="a" onclick="ewPractice('p5', 'a')" data-zh="✅ 解答" data-en="✅ Answer">✅ 解答</button>
-      </div>
-      <div class="practice-step active" data-s="q">
-        <h3 data-zh="問題" data-en="Question">問題</h3>
-        <p data-zh="1 光年大約是多少公里？用光速算算看。" data-en="About how many kilometres is 1 light-year? Work it out from the speed of light.">1 光年大約是多少公里？用光速算算看。</p>
-      </div>
-      <div class="practice-step" data-s="h">
-        <h3 data-zh="提示" data-en="Hint">提示</h3>
-        <p data-zh="光速約每秒 30 萬公里；一年大約有 365 × 24 × 60 × 60 ≈ 3150 萬秒。" data-en="Light goes about 300,000 km each second; a year has about 365 × 24 × 60 × 60 ≈ 31.5 million seconds.">光速約每秒 30 萬公里；一年大約有 365 × 24 × 60 × 60 ≈ 3150 萬秒。</p>
-      </div>
-      <div class="practice-step" data-s="a">
-        <h3 data-zh="解答" data-en="Answer">解答</h3>
-        <p data-zh="30 萬 × 3150 萬 ≈ 9.5 × 10<sup>12</sup> 公里，<b>約 10 兆公里</b>。" data-en="300,000 × 31.5 million ≈ 9.5 × 10<sup>12</sup> km, <b>about 10 trillion km</b>.">30 萬 × 3150 萬 ≈ 9.5 × 10<sup>12</sup> 公里，<b>約 10 兆公里</b>。</p>
-      </div>
-    </div>
-    <div class="practice-box" id="p6">
-      <div class="practice-tabs">
-        <button class="action-btn mode-btn practice-btn active" type="button" data-s="q" onclick="ewPractice('p6', 'q')" data-zh="❓ 問題" data-en="❓ Question">❓ 問題</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="h" onclick="ewPractice('p6', 'h')" data-zh="💡 提示" data-en="💡 Hint">💡 提示</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="a" onclick="ewPractice('p6', 'a')" data-zh="✅ 解答" data-en="✅ Answer">✅ 解答</button>
-      </div>
-      <div class="practice-step active" data-s="q">
-        <h3 data-zh="問題" data-en="Question">問題</h3>
-        <p data-zh="太陽系裡的距離為什麼常用天文單位（au），而不用光年？" data-en="Why do we use astronomical units (au) rather than light-years inside the Solar System?">太陽系裡的距離為什麼常用天文單位（au），而不用光年？</p>
-      </div>
-      <div class="practice-step" data-s="h">
-        <h3 data-zh="提示" data-en="Hint">提示</h3>
-        <p data-zh="1 au 是地球到太陽的平均距離，約 1.5 億公里；海王星離太陽約 30 au。" data-en="1 au is the average Earth–Sun distance, about 150 million km; Neptune is about 30 au from the Sun.">1 au 是地球到太陽的平均距離，約 1.5 億公里；海王星離太陽約 30 au。</p>
-      </div>
-      <div class="practice-step" data-s="a">
-        <h3 data-zh="解答" data-en="Answer">解答</h3>
-        <p data-zh="太陽系內的距離用光年表示，數字會非常小（海王星約 30 au，還不到 0.001 光年），用 au 比較好算；恆星之間更遠，才用光年。" data-en="In light-years the numbers would be tiny (Neptune at 30 au is less than 0.001 ly), so au is handier; stars are far more distant, so we use light-years for them.">太陽系內的距離用光年表示，數字會非常小（海王星約 30 au，還不到 0.001 光年），用 au 比較好算；恆星之間更遠，才用光年。</p>
       </div>
     </div>
   </div>
@@ -1279,7 +1217,7 @@
       </div>
     </div>
     <h2 data-zh="宇宙中有許多不同形狀的星系" data-en="The Universe Holds Galaxies of Many Shapes">宇宙中有許多不同形狀的星系</h2>
-    <p data-zh="星系是宇宙構成的基本單位。依照外觀，可以分成<b>橢圓星系</b>、<b>螺旋星系</b>和<b>不規則星系</b>（課本給學生）。" data-en="Galaxies are the basic units of the universe. By appearance they are <b>elliptical</b>, <b>spiral</b> or <b>irregular</b> (textbook note for students).">星系是宇宙構成的基本單位。依照外觀，可以分成<b>橢圓星系</b>、<b>螺旋星系</b>和<b>不規則星系</b>（課本給學生）。</p>
+    <p data-zh="星系是宇宙構成的基本單位。依照外觀，可以分成<b>橢圓星系</b>、<b>螺旋星系</b>和<b>不規則星系</b>。" data-en="Galaxies are the basic units of the universe. By appearance they are <b>elliptical</b>, <b>spiral</b> or <b>irregular</b>.">星系是宇宙構成的基本單位。依照外觀，可以分成<b>橢圓星系</b>、<b>螺旋星系</b>和<b>不規則星系</b>。</p>
     <div class="v5-panel cyan v5-full fs-stage" id="gt-stage">
       <h2 data-zh="🌀 星系的三種外觀" data-en="🌀 Three Kinds of Galaxy">🌀 星系的三種外觀</h2>
       <p data-zh="銀河系和仙女座大星系都是螺旋星系；大麥哲倫星系是不規則星系。" data-en="The Milky Way and Andromeda are spiral galaxies; the Large Magellanic Cloud is irregular.">銀河系和仙女座大星系都是螺旋星系；大麥哲倫星系是不規則星系。</p>
@@ -1308,64 +1246,6 @@
             <li data-zh="往盤面的上下方看，恆星少得多，所以天空其他地方的星星比較稀疏。" data-en="Looking above or below the disk there are far fewer stars, so the rest of the sky looks sparser.">往盤面的上下方看，恆星少得多，所以天空其他地方的星星比較稀疏。</li>
           </ul>
         </div>
-      </div>
-    </div>
-    <h2 class="sec-h2"><span data-zh="📝 練習：問題 → 提示 → 解答" data-en="📝 Practice: Question → Hint → Answer">📝 練習：問題 → 提示 → 解答</span></h2>
-    <div class="practice-box" id="p7">
-      <div class="practice-tabs">
-        <button class="action-btn mode-btn practice-btn active" type="button" data-s="q" onclick="ewPractice('p7', 'q')" data-zh="❓ 問題" data-en="❓ Question">❓ 問題</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="h" onclick="ewPractice('p7', 'h')" data-zh="💡 提示" data-en="💡 Hint">💡 提示</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="a" onclick="ewPractice('p7', 'a')" data-zh="✅ 解答" data-en="✅ Answer">✅ 解答</button>
-      </div>
-      <div class="practice-step active" data-s="q">
-        <h3 data-zh="問題" data-en="Question">問題</h3>
-        <p data-zh="若銀河系側視呈很薄的盤狀，為什麼從地球看天空會有一條銀河光帶？" data-en="If the Milky Way is a thin disk when viewed from the side, why do we see a band of light across the sky from Earth?">若銀河系側視呈很薄的盤狀，為什麼從地球看天空會有一條銀河光帶？</p>
-      </div>
-      <div class="practice-step" data-s="h">
-        <h3 data-zh="提示" data-en="Hint">提示</h3>
-        <p data-zh="地球和太陽系本來就在銀河系的盤面內。" data-en="Earth and the Solar System are already inside the Milky Way&#39;s disk.">地球和太陽系本來就在銀河系的盤面內。</p>
-      </div>
-      <div class="practice-step" data-s="a">
-        <h3 data-zh="解答" data-en="Answer">解答</h3>
-        <p data-zh="因為我們<b>身在銀河系盤面內部</b>，沿盤面方向看出去時，視線穿過大量恆星，因此形成密集光帶。" data-en="Because we are <b>inside the Milky Way&#39;s disk</b>, looking along the disk sends our line of sight through many stars, creating a dense band of light.">因為我們<b>身在銀河系盤面內部</b>，沿盤面方向看出去時，視線穿過大量恆星，因此形成密集光帶。</p>
-      </div>
-    </div>
-    <div class="practice-box" id="p8">
-      <div class="practice-tabs">
-        <button class="action-btn mode-btn practice-btn active" type="button" data-s="q" onclick="ewPractice('p8', 'q')" data-zh="❓ 問題" data-en="❓ Question">❓ 問題</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="h" onclick="ewPractice('p8', 'h')" data-zh="💡 提示" data-en="💡 Hint">💡 提示</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="a" onclick="ewPractice('p8', 'a')" data-zh="✅ 解答" data-en="✅ Answer">✅ 解答</button>
-      </div>
-      <div class="practice-step active" data-s="q">
-        <h3 data-zh="問題" data-en="Question">問題</h3>
-        <p data-zh="從「俯視」和「側視」看銀河系，各會看到什麼特徵？" data-en="What features does the Milky Way show from the top and from the side?">從「俯視」和「側視」看銀河系，各會看到什麼特徵？</p>
-      </div>
-      <div class="practice-step" data-s="h">
-        <h3 data-zh="提示" data-en="Hint">提示</h3>
-        <p data-zh="在上面切換俯視、側視看看。" data-en="Switch between the top and side views above.">在上面切換俯視、側視看看。</p>
-      </div>
-      <div class="practice-step" data-s="a">
-        <h3 data-zh="解答" data-en="Answer">解答</h3>
-        <p data-zh="俯視：具有<b>螺旋狀的旋臂</b>，中央有<b>棒狀核心</b>；側視：呈現<b>中央凸起的盤狀</b>構造，外圍略為翹起扭曲。直徑約 10 萬光年。" data-en="Top: <b>spiral arms</b> with a <b>central bar</b>. Side: a <b>disk with a central bulge</b>, its edges slightly warped. About 100,000 ly across.">俯視：具有<b>螺旋狀的旋臂</b>，中央有<b>棒狀核心</b>；側視：呈現<b>中央凸起的盤狀</b>構造，外圍略為翹起扭曲。直徑約 10 萬光年。</p>
-      </div>
-    </div>
-    <div class="practice-box" id="p9">
-      <div class="practice-tabs">
-        <button class="action-btn mode-btn practice-btn active" type="button" data-s="q" onclick="ewPractice('p9', 'q')" data-zh="❓ 問題" data-en="❓ Question">❓ 問題</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="h" onclick="ewPractice('p9', 'h')" data-zh="💡 提示" data-en="💡 Hint">💡 提示</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="a" onclick="ewPractice('p9', 'a')" data-zh="✅ 解答" data-en="✅ Answer">✅ 解答</button>
-      </div>
-      <div class="practice-step active" data-s="q">
-        <h3 data-zh="問題" data-en="Question">問題</h3>
-        <p data-zh="星系依外觀可以分成哪三類？銀河系屬於哪一類？" data-en="What three kinds of galaxy are there by shape, and which kind is the Milky Way?">星系依外觀可以分成哪三類？銀河系屬於哪一類？</p>
-      </div>
-      <div class="practice-step" data-s="h">
-        <h3 data-zh="提示" data-en="Hint">提示</h3>
-        <p data-zh="星系是宇宙構成的基本單位（課本給學生）。" data-en="Galaxies are the basic units of the universe (textbook note).">星系是宇宙構成的基本單位（課本給學生）。</p>
-      </div>
-      <div class="practice-step" data-s="a">
-        <h3 data-zh="解答" data-en="Answer">解答</h3>
-        <p data-zh="<b>橢圓星系、螺旋星系、不規則星系</b>。銀河系和仙女座大星系是螺旋星系；大麥哲倫星系是不規則星系。" data-en="<b>Elliptical, spiral and irregular</b>. The Milky Way and Andromeda are spirals; the Large Magellanic Cloud is irregular."><b>橢圓星系、螺旋星系、不規則星系</b>。銀河系和仙女座大星系是螺旋星系；大麥哲倫星系是不規則星系。</p>
       </div>
     </div>
   </div>
@@ -1471,67 +1351,9 @@
             <li data-zh="伽利略用自製的望遠鏡發現木星最大的四顆衛星，稱為伽利略衛星。" data-en="Galileo found Jupiter&#39;s four largest moons with his own telescope — the Galilean moons.">伽利略用自製的望遠鏡發現木星最大的四顆衛星，稱為伽利略衛星。</li>
             <li data-zh="土星的密度只有水的 70%：把八大行星放進水裡，只有土星會浮在水面上。" data-en="Saturn&#39;s density is only 70% of water&#39;s: of the eight planets, only Saturn would float.">土星的密度只有水的 70%：把八大行星放進水裡，只有土星會浮在水面上。</li>
             <li data-zh="土星環厚度不到 1 公里，卻從行星表面往外延伸約 42 萬公里。" data-en="Saturn&#39;s rings are under 1 km thick yet reach about 420,000 km out from the planet.">土星環厚度不到 1 公里，卻從行星表面往外延伸約 42 萬公里。</li>
-            <li data-zh="除了水星和金星，其他行星都有衛星；火星有兩顆，木星有多達 79 顆（課本資料）。" data-en="Every planet except Mercury and Venus has moons; Mars has two, Jupiter as many as 79 (textbook figure).">除了水星和金星，其他行星都有衛星；火星有兩顆，木星有多達 79 顆（課本資料）。</li>
+            <li data-zh="除了水星和金星，其他行星都有衛星；火星有兩顆，木星已確認的衛星超過 90 顆。" data-en="Every planet except Mercury and Venus has moons; Mars has two, Jupiter more than 90 confirmed ones.">除了水星和金星，其他行星都有衛星；火星有兩顆，木星已確認的衛星超過 90 顆。</li>
           </ul>
         </div>
-      </div>
-    </div>
-    <h2 class="sec-h2"><span data-zh="📝 練習：問題 → 提示 → 解答" data-en="📝 Practice: Question → Hint → Answer">📝 練習：問題 → 提示 → 解答</span></h2>
-    <div class="practice-box" id="p10">
-      <div class="practice-tabs">
-        <button class="action-btn mode-btn practice-btn active" type="button" data-s="q" onclick="ewPractice('p10', 'q')" data-zh="❓ 問題" data-en="❓ Question">❓ 問題</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="h" onclick="ewPractice('p10', 'h')" data-zh="💡 提示" data-en="💡 Hint">💡 提示</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="a" onclick="ewPractice('p10', 'a')" data-zh="✅ 解答" data-en="✅ Answer">✅ 解答</button>
-      </div>
-      <div class="practice-step active" data-s="q">
-        <h3 data-zh="問題" data-en="Question">問題</h3>
-        <p data-zh="木星體積很大，所以它應該屬於「類地行星」嗎？" data-en="Jupiter is very large, so should it be classified as a 'terrestrial planet'?">木星體積很大，所以它應該屬於「類地行星」嗎？</p>
-      </div>
-      <div class="practice-step" data-s="h">
-        <h3 data-zh="提示" data-en="Hint">提示</h3>
-        <p data-zh="分類不只看「大不大」，還看主要組成、密度、質量與體積特徵。" data-en="Classification considers not only size, but also composition, density, mass, and volume.">分類不只看「大不大」，還看主要組成、密度、質量與體積特徵。</p>
-      </div>
-      <div class="practice-step" data-s="a">
-        <h3 data-zh="解答" data-en="Answer">解答</h3>
-        <p data-zh="<b>不是。</b>木星屬類木行星，主要由氣體與液體構成，體積與質量大、平均密度較小。" data-en="<b>No.</b> Jupiter is a giant planet made mainly of gases and fluids, with large volume and mass but lower average density."><b>不是。</b>木星屬類木行星，主要由氣體與液體構成，體積與質量大、平均密度較小。</p>
-      </div>
-    </div>
-    <div class="practice-box" id="p11">
-      <div class="practice-tabs">
-        <button class="action-btn mode-btn practice-btn active" type="button" data-s="q" onclick="ewPractice('p11', 'q')" data-zh="❓ 問題" data-en="❓ Question">❓ 問題</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="h" onclick="ewPractice('p11', 'h')" data-zh="💡 提示" data-en="💡 Hint">💡 提示</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="a" onclick="ewPractice('p11', 'a')" data-zh="✅ 解答" data-en="✅ Answer">✅ 解答</button>
-      </div>
-      <div class="practice-step active" data-s="q">
-        <h3 data-zh="問題" data-en="Question">問題</h3>
-        <p data-zh="太陽系的成員中，哪些繞太陽運行？哪些繞行星運行？" data-en="Which members of the Solar System orbit the Sun, and which orbit a planet?">太陽系的成員中，哪些繞太陽運行？哪些繞行星運行？</p>
-      </div>
-      <div class="practice-step" data-s="h">
-        <h3 data-zh="提示" data-en="Hint">提示</h3>
-        <p data-zh="看上面的「太陽系成員與運行方式」表，或在「太陽系的其他成員」按「衛星」。" data-en="Look at the members table above, or press Moons in the members lab.">看上面的「太陽系成員與運行方式」表，或在「太陽系的其他成員」按「衛星」。</p>
-      </div>
-      <div class="practice-step" data-s="a">
-        <h3 data-zh="解答" data-en="Answer">解答</h3>
-        <p data-zh="<b>繞太陽運行</b>：八大行星、矮行星（例如冥王星）、太陽系小天體（小行星、彗星）；<b>繞行星運行</b>：衛星（例如月球繞地球）。" data-en="<b>Orbit the Sun</b>: the planets, dwarf planets (e.g. Pluto), small bodies (asteroids, comets). <b>Orbit a planet</b>: moons (e.g. the Moon around Earth)."><b>繞太陽運行</b>：八大行星、矮行星（例如冥王星）、太陽系小天體（小行星、彗星）；<b>繞行星運行</b>：衛星（例如月球繞地球）。</p>
-      </div>
-    </div>
-    <div class="practice-box" id="p12">
-      <div class="practice-tabs">
-        <button class="action-btn mode-btn practice-btn active" type="button" data-s="q" onclick="ewPractice('p12', 'q')" data-zh="❓ 問題" data-en="❓ Question">❓ 問題</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="h" onclick="ewPractice('p12', 'h')" data-zh="💡 提示" data-en="💡 Hint">💡 提示</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="a" onclick="ewPractice('p12', 'a')" data-zh="✅ 解答" data-en="✅ Answer">✅ 解答</button>
-      </div>
-      <div class="practice-step active" data-s="q">
-        <h3 data-zh="問題" data-en="Question">問題</h3>
-        <p data-zh="彗星靠近太陽時，彗尾朝哪個方向？" data-en="When a comet nears the Sun, which way does its tail point?">彗星靠近太陽時，彗尾朝哪個方向？</p>
-      </div>
-      <div class="practice-step" data-s="h">
-        <h3 data-zh="提示" data-en="Hint">提示</h3>
-        <p data-zh="彗尾是被太陽風吹出來的（課本給學生）。" data-en="The tail is blown out by the solar wind (textbook note).">彗尾是被太陽風吹出來的（課本給學生）。</p>
-      </div>
-      <div class="practice-step" data-s="a">
-        <h3 data-zh="解答" data-en="Answer">解答</h3>
-        <p data-zh="彗尾總是<b>背向太陽</b>；越靠近太陽，彗尾越明顯。" data-en="The tail always points <b>away from the Sun</b>, and it grows as the comet nears the Sun.">彗尾總是<b>背向太陽</b>；越靠近太陽，彗尾越明顯。</p>
       </div>
     </div>
   </div>
@@ -1606,7 +1428,7 @@
       <h2 data-zh="🎓 資優補充：三顆類地鄰居" data-en="🎓 Extension: our three rocky neighbours">🎓 資優補充：三顆類地鄰居</h2>
       <div class="notes-grid">
         <div class="note-card">
-          <h3 data-zh="水星、金星、火星（課本給學生）" data-en="Mercury, Venus, Mars (textbook)">水星、金星、火星（課本給學生）</h3>
+          <h3 data-zh="水星、金星、火星" data-en="Mercury, Venus, Mars">水星、金星、火星</h3>
           <ul>
             <li data-zh="水星：不到 88 天就繞太陽一周；向陽處超過 400 ℃、陰暗面約 −170 ℃，因為沒有大氣層和水保溫。" data-en="Mercury circles the Sun in under 88 days; its sunny side tops 400 °C and its dark side is about −170 °C, with no atmosphere or water to hold heat.">水星：不到 88 天就繞太陽一周；向陽處超過 400 ℃、陰暗面約 −170 ℃，因為沒有大氣層和水保溫。</li>
             <li data-zh="金星：常在拂曉的東方及黃昏的西方天空出現；大氣壓力約為地球的 90 倍，大氣含 95% 二氧化碳，強烈的溫室效應讓它成為太陽系最熱的行星。" data-en="Venus shines in the east at dawn and the west at dusk; its air pressure is about 90 times Earth&#39;s and 95% carbon dioxide, so a strong greenhouse effect makes it the hottest planet.">金星：常在拂曉的東方及黃昏的西方天空出現；大氣壓力約為地球的 90 倍，大氣含 95% 二氧化碳，強烈的溫室效應讓它成為太陽系最熱的行星。</li>
@@ -1620,64 +1442,6 @@
             <li data-zh="想一想：行星不會排成一直線、類木行星是流體、行星也不是完美的圓球——模型要怎麼調整才更符合真實？" data-en="Think: planets never line up, giants are fluid and planets are not perfect spheres — how could the model be made more realistic?">想一想：行星不會排成一直線、類木行星是流體、行星也不是完美的圓球——模型要怎麼調整才更符合真實？</li>
           </ul>
         </div>
-      </div>
-    </div>
-    <h2 class="sec-h2"><span data-zh="📝 練習：問題 → 提示 → 解答" data-en="📝 Practice: Question → Hint → Answer">📝 練習：問題 → 提示 → 解答</span></h2>
-    <div class="practice-box" id="p13">
-      <div class="practice-tabs">
-        <button class="action-btn mode-btn practice-btn active" type="button" data-s="q" onclick="ewPractice('p13', 'q')" data-zh="❓ 問題" data-en="❓ Question">❓ 問題</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="h" onclick="ewPractice('p13', 'h')" data-zh="💡 提示" data-en="💡 Hint">💡 提示</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="a" onclick="ewPractice('p13', 'a')" data-zh="✅ 解答" data-en="✅ Answer">✅ 解答</button>
-      </div>
-      <div class="practice-step active" data-s="q">
-        <h3 data-zh="問題" data-en="Question">問題</h3>
-        <p data-zh="金星離太陽比水星遠，為什麼平均表面溫度反而更高？" data-en="Venus is farther from the Sun than Mercury. Why is its average surface temperature higher?">金星離太陽比水星遠，為什麼平均表面溫度反而更高？</p>
-      </div>
-      <div class="practice-step" data-s="h">
-        <h3 data-zh="提示" data-en="Hint">提示</h3>
-        <p data-zh="除了距離太陽，行星的大氣也會影響保溫能力。" data-en="Besides distance from the Sun, a planet&#39;s atmosphere also affects how well it retains heat.">除了距離太陽，行星的大氣也會影響保溫能力。</p>
-      </div>
-      <div class="practice-step" data-s="a">
-        <h3 data-zh="解答" data-en="Answer">解答</h3>
-        <p data-zh="金星具有非常濃厚、富含二氧化碳的大氣，<b>強烈溫室效應</b>使熱量不易散失，因此平均表面溫度高於水星。" data-en="Venus has a very dense, carbon-dioxide-rich atmosphere. Its <b>strong greenhouse effect</b> traps heat, making its average surface temperature higher than Mercury&#39;s.">金星具有非常濃厚、富含二氧化碳的大氣，<b>強烈溫室效應</b>使熱量不易散失，因此平均表面溫度高於水星。</p>
-      </div>
-    </div>
-    <div class="practice-box" id="p14">
-      <div class="practice-tabs">
-        <button class="action-btn mode-btn practice-btn active" type="button" data-s="q" onclick="ewPractice('p14', 'q')" data-zh="❓ 問題" data-en="❓ Question">❓ 問題</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="h" onclick="ewPractice('p14', 'h')" data-zh="💡 提示" data-en="💡 Hint">💡 提示</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="a" onclick="ewPractice('p14', 'a')" data-zh="✅ 解答" data-en="✅ Answer">✅ 解答</button>
-      </div>
-      <div class="practice-step active" data-s="q">
-        <h3 data-zh="問題" data-en="Question">問題</h3>
-        <p data-zh="實驗做出來的行星尺上，類地行星和類木行星的分布疏密有什麼差異？" data-en="On the planet ruler from the lab, how does the spacing of terrestrial and giant planets differ?">實驗做出來的行星尺上，類地行星和類木行星的分布疏密有什麼差異？</p>
-      </div>
-      <div class="practice-step" data-s="h">
-        <h3 data-zh="提示" data-en="Hint">提示</h3>
-        <p data-zh="把太陽系天體表的平均距離乘以 10 公分，標在 3.5 公尺的細線上；也可以看上面的「距離比例」。" data-en="Multiply each mean distance in the data table by 10 cm and mark it on the 3.5 m string — or look at Distance Scale above.">把太陽系天體表的平均距離乘以 10 公分，標在 3.5 公尺的細線上；也可以看上面的「距離比例」。</p>
-      </div>
-      <div class="practice-step" data-s="a">
-        <h3 data-zh="解答" data-en="Answer">解答</h3>
-        <p data-zh="類地行星彼此<b>較密集</b>，類木行星彼此<b>較疏遠</b>；除了金星與地球之間，兩顆相鄰行星的間距隨著離太陽越遠而越拉越大。" data-en="The terrestrial planets are <b>close together</b> and the giants <b>far apart</b>; apart from Venus–Earth, the gap between neighbours grows with distance from the Sun.">類地行星彼此<b>較密集</b>，類木行星彼此<b>較疏遠</b>；除了金星與地球之間，兩顆相鄰行星的間距隨著離太陽越遠而越拉越大。</p>
-      </div>
-    </div>
-    <div class="practice-box" id="p15">
-      <div class="practice-tabs">
-        <button class="action-btn mode-btn practice-btn active" type="button" data-s="q" onclick="ewPractice('p15', 'q')" data-zh="❓ 問題" data-en="❓ Question">❓ 問題</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="h" onclick="ewPractice('p15', 'h')" data-zh="💡 提示" data-en="💡 Hint">💡 提示</button>
-        <button class="action-btn mode-btn practice-btn" type="button" data-s="a" onclick="ewPractice('p15', 'a')" data-zh="✅ 解答" data-en="✅ Answer">✅ 解答</button>
-      </div>
-      <div class="practice-step active" data-s="q">
-        <h3 data-zh="問題" data-en="Question">問題</h3>
-        <p data-zh="太陽系行星中直徑最大的是哪一顆？最小的是哪一顆？哪一顆的大小與地球最相近？" data-en="Which planet has the largest diameter, which the smallest, and which is closest to Earth&#39;s size?">太陽系行星中直徑最大的是哪一顆？最小的是哪一顆？哪一顆的大小與地球最相近？</p>
-      </div>
-      <div class="practice-step" data-s="h">
-        <h3 data-zh="提示" data-en="Hint">提示</h3>
-        <p data-zh="看太陽系天體表的「直徑」欄（地球＝1），或切到「行星大小」。" data-en="Use the Diameter column of the data table (Earth = 1), or switch to Planet Sizes.">看太陽系天體表的「直徑」欄（地球＝1），或切到「行星大小」。</p>
-      </div>
-      <div class="practice-step" data-s="a">
-        <h3 data-zh="解答" data-en="Answer">解答</h3>
-        <p data-zh="最大是<b>木星</b>（10.97），最小是<b>水星</b>（0.38），<b>金星</b>（0.95）跟地球大小最相近。" data-en="Largest: <b>Jupiter</b> (10.97); smallest: <b>Mercury</b> (0.38); <b>Venus</b> (0.95) is closest to Earth&#39;s size.">最大是<b>木星</b>（10.97），最小是<b>水星</b>（0.38），<b>金星</b>（0.95）跟地球大小最相近。</p>
       </div>
     </div>
   </div>
@@ -2924,7 +2688,7 @@
   }
   function zmEarth(c, t, la) {
     auGlow(c, 0, 0, 104, '90,170,255', 0.22);
-    auGlobe(c, 'ea', 0, 0, 78, { lon: 118 + Math.round(t * 6) / 2, lat: 18, L: [-0.92, -0.2, 0.34], cloud: t * 1.5 });
+    auGlobe(c, 'ea', 0, 0, 78, { lon: 118 - Math.round(t * 6) / 2, lat: 18, L: [-0.92, -0.2, 0.34], cloud: -t * 1.5 });
     auTL(c, tr('地球', 'Earth'), 0, -112, '#55e9ff', 20, la);
     c.save(); c.strokeStyle = 'rgba(220,235,240,0.24)'; c.lineWidth = 2; c.setLineDash([9, 9]);
     c.beginPath(); c.ellipse(0, 0, 245, 128, 0, 0, AU.TAU); c.stroke(); c.restore();
@@ -3453,6 +3217,7 @@
     zmStop(); lyStop();
     document.querySelectorAll('.tabs .tab-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
     document.querySelectorAll('.panel').forEach((p, i) => p.classList.toggle('active', i === idx));
+    if (typeof teachOnTab === 'function') teachOnTab(idx);   /* 老師講解模式：切到新分頁就從頭自動播 */
   }
   function setLang(lang) {
     currentLang = lang;
@@ -3482,13 +3247,6 @@
     V5_TABS.forEach((f, i) => { if (v5Panel(i)) f(); });
     requestAnimationFrame(v5Loop);
   }
-  /* ── 練習：問題 → 提示 → 解答（三部曲） ── */
-  function ewPractice(id, k) {
-    const box = document.getElementById(id); if (!box) return;
-    box.querySelectorAll('.practice-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-s') === k));
-    box.querySelectorAll('.practice-step').forEach(st => st.classList.toggle('active', st.getAttribute('data-s') === k));
-  }
-  /* 換語言後，會變的文字（按鈕、說明框）重新寫一次 */
   function v5Redraw() {
     zoomState.lastIdx = -1; zmUI(); lyUI(); gxView(GX.view); soUI(); rsMode(RS.mode); mbUI();
     const a = document.querySelector('.planet-card.active'); habitPick(a ? +a.getAttribute('data-habit') : 2);
@@ -3513,5 +3271,189 @@
   });
 
 </script>
+<script>
+/* ==================================================================
+   老師講解模式（外層加法）
+     ・學生操作＝原本的互動；畫布、動畫、所有原有控制函式完全沒動
+     ・老師講解：按下去就從目前分頁的頭開始自動連續播放。每一站只是「照學生按鈕的做法」
+       把狀態設好（呼叫原本就有的函式），不改任何畫法與節奏
+     ・可以暫停（連轉動中的動畫一起凍住）、從頭重播，也可以點上方的步驟編號跳到那一步
+       （每一站都是整個狀態重設，跟真的播到那一步完全一樣）
+     ・切分頁、切回學生模式時，會把畫面還原成原本一進來的樣子
+   ================================================================== */
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    /* ── 第 1 課：每個分頁的停靠點。d＝停留秒數、go()＝把這一站的狀態整個設好（不看前一站）、upd(f)＝這一站進行中的連續變化 ── */
+  const zmSet = z => { const S = zoomState; S.running = false; S.mode = 'forward'; S.z = z; S.play = z ? 'here' : 'start'; S.teach = 'start'; S.teachOn = false; S.lastIdx = -1; zmUI(); };
+  const zmGlide = (i, f) => { if (i < 4 && f > .72) { zoomState.z = i + zmSmooth((f - .72) / .28); const r = $('zm-range'); if (r) r.value = Math.round(zoomState.z * 100); } };
+  const lyShow = (i, arrived) => { lyPick(i); if (arrived) { lightState.p = 1; lightState.btn = 'again'; lyUI(); } else lyPlay(); };
+  const SO_ST = (f, run) => { solarState.filter = f; solarState.running = run; solarState.last = 0; soUI(); };
+  const HAB = [0, 1, 3, 2];
+  const TABS = [
+    { stages: ['zm'], stops: [0, 1, 2, 3, 4].map(i => ({ d: i === 4 ? 9 : 10, go() { zmSet(i); }, upd(f) { zmGlide(i, f); } })) },
+    { stages: ['ly'], stops: [
+      { d: 8, go() { lyShow(0, false); } },
+      { d: 9, go() { lyShow(1, false); } },
+      { d: 10, go() { lyShow(2, false); } },
+      { d: 8, go() { lyShow(2, true); } } ] },
+    { stages: ['gx', 'gt'], stops: [
+      { d: 8, go() { gxView('top'); } },
+      { d: 8, go() { gxView('side'); } },
+      { d: 8, go() { gxView('side'); } },
+      { d: 8, go() { gxView('top'); }, stage: 'gt' } ] },
+    { stages: ['so', 'mb'], stops: [
+      { d: 8, go() { SO_ST('all', true); MB.sel = null; mbUI(); } },
+      { d: 8, go() { SO_ST('all', true); MB.sel = null; mbUI(); } },
+      { d: 9, go() { SO_ST('terrestrial', true); MB.sel = null; mbUI(); } },
+      { d: 9, go() { SO_ST('giant', true); MB.sel = null; mbUI(); } },
+      { d: 7, stage: 'mb', label: ['成員：行星', 'Members: planets'], go() { SO_ST('all', true); MB.sel = null; mbPick('planet'); } },
+      { d: 7, stage: 'mb', label: ['成員：矮行星', 'Members: dwarf planets'], go() { SO_ST('all', true); MB.sel = null; mbPick('dwarf'); } },
+      { d: 7, stage: 'mb', label: ['成員：太陽系小天體', 'Members: small bodies'], go() { SO_ST('all', true); MB.sel = null; mbPick('small'); } },
+      { d: 7, stage: 'mb', label: ['成員：衛星', 'Members: moons'], go() { SO_ST('all', true); MB.sel = null; mbPick('moon'); } } ] },
+    { stages: ['rs'], stops: [
+      { d: 9, go() { rsMode('distance'); habitPick(2); } },
+      { d: 9, go() { rsMode('size'); habitPick(2); } },
+      { d: 8, go() { rsMode('distance'); habitPick(2); } },
+      { d: 16, go() { rsMode('size'); habitPick(HAB[0]); }, upd(f) { habitPick(HAB[Math.min(3, Math.floor(f * 4))]); } } ] }
+  ];
+  function RESET() { zmReset(); lyPick(2); SO_ST('all', true); MB.sel = null; mbUI(); rsMode('distance'); habitPick(2); }
+  function FREEZE() {
+    T.saved = { ly: lightState.running, lp: lightState.p, so: solarState.running };
+    lightState.running = false; solarState.running = false; lyUI(); soUI();
+  }
+  function THAW() {
+    const s = T.saved; T.saved = null; if (!s) return;
+    if (s.ly) { lightState.p = s.lp; lightState.t0 = kNow() - s.lp * 2.5; lightState.running = true; }
+    solarState.running = s.so; solarState.last = 0; lyUI(); soUI();
+  }
+
+  const T = { on: false, tab: 0, paused: false, last: 0, wait: 0, raf: 0, st: null, saved: null };
+
+  function mark(tab, idx) {
+    document.querySelectorAll('.panel').forEach((p, pi) => {
+      const ms = p.querySelectorAll('.mission-step');
+      ms.forEach((s, si) => s.classList.toggle('scale-active', si === (pi === tab ? Math.min(idx, ms.length - 1) : 0)));
+    });
+  }
+  function fullReset() { RESET(); mark(-1, 0); T.saved = null; }
+  function scrollToStage(id) {
+    const el = $(id + '-stage');
+    if (el && !el.classList.contains('fs-on') && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  const stopsOf = () => TABS[T.tab].stops;
+  function tourDo(i, scroll) {
+    const stops = stopsOf(), s = stops[i], st = T.st;
+    const prev = st.idx >= 0 ? stops[st.idx] : null;
+    st.idx = i; st.done = false; st.f = 0; st.late = false;
+    s.go(); T.wait = s.d;
+    mark(T.tab, i);
+    if (scroll || !prev || (prev.stage || TABS[T.tab].stages[0]) !== (s.stage || TABS[T.tab].stages[0])) scrollToStage(s.stage || TABS[T.tab].stages[0]);
+  }
+  function startTab(scroll) {
+    if (T.paused) { T.paused = false; T.saved = null; }
+    T.st = { idx: -1, done: false, f: 0, late: false };
+    tourDo(0, scroll); paint();
+  }
+  function enterTab(idx) { fullReset(); T.tab = idx; T.paused = false; startTab(true); }
+
+  function drive(dt) {
+    const st = T.st, stops = stopsOf(); if (T.paused || st.done) return;
+    const s = stops[st.idx];
+    T.wait -= dt;
+    st.f = clamp(1 - Math.max(0, T.wait) / s.d, 0, 1);
+    if (s.late && !st.late && st.f >= .55) { st.late = true; s.late(); }
+    if (s.upd) s.upd(st.f);
+    if (T.wait > 0) return;
+    if (st.idx + 1 >= stops.length) { st.done = true; st.f = 1; return; }
+    tourDo(st.idx + 1, false);
+  }
+  function tick() {
+    if (!T.on) return;
+    T.raf = requestAnimationFrame(tick);
+    const now = performance.now() / 1000, real = Math.max(0, now - (T.last || now)); T.last = now;
+    if (!T.st) return;
+    drive(Math.min(real, 0.1)); paint();
+  }
+  function stepName(tab, idx) {
+    const p = document.querySelectorAll('.panel')[tab], ms = p ? p.querySelectorAll('.mission-step') : [];
+    const s = stopsOf()[idx];
+    if (s && s.label) return tr(s.label[0], s.label[1]);
+    return ms[idx] ? ms[idx].innerText.replace(/\s+/g, ' ').trim() : '';
+  }
+  function paint() {
+    document.querySelectorAll('.teach-bar').forEach(bar => {
+      const st = T.st; if (!st) return;
+      const stops = stopsOf(), cur = stops[st.idx];
+      if (!TABS[T.tab].stages.includes(bar.dataset.stage)) return;
+      let note;
+      if (T.paused) note = tr('⏸ 已暫停', '⏸ Paused');
+      else if (st.done) note = tr('✔ 講解完畢；可按「從頭重播」，或點上方的編號回到任一步', '✔ Done. Press Replay, or tap a number above to revisit a step');
+      else note = tr('▶ 正在講：', '▶ Now: ') + stepName(T.tab, st.idx);
+      const pct = Math.round(clamp(st.done ? 1 : (st.idx + st.f) / stops.length, 0, 1) * 100);
+      const pauseTxt = T.paused ? tr('▶ 繼續', '▶ Resume') : tr('⏸ 暫停', '⏸ Pause');
+      const sig = [note, pct, pauseTxt, st.done, currentLang].join('|');
+      if (bar._sig === sig) return; bar._sig = sig;
+      const pb = bar.querySelector('[data-act="pause"]'), rb = bar.querySelector('[data-act="replay"]');
+      pb.textContent = pauseTxt; pb.disabled = st.done;
+      rb.textContent = tr('↺ 從頭重播', '↺ Replay'); rb.classList.toggle('hot', st.done);
+      bar.querySelector('.teach-fill').style.width = pct + '%';
+      bar.querySelector('.teach-note').textContent = note;
+    });
+  }
+  function onBar(e) {
+    const b = e.target.closest('.teach-btn'); if (!b || !T.on || !T.st) return;
+    if (b.dataset.act === 'pause') { if (T.paused) { T.paused = false; THAW(); } else { T.paused = true; FREEZE(); } }
+    else startTab(false);
+    paint();
+  }
+  function onStep(pi) {
+    return function (e) {
+      if (!T.on || !T.st || pi !== T.tab) return;
+      const el = e.target.closest('.mission-step'); if (!el) return;
+      const idx = Array.prototype.indexOf.call(el.parentNode.children, el);
+      if (idx < 0 || idx >= stopsOf().length) return;
+      T.paused = false; T.saved = null;
+      tourDo(idx, true); paint();
+    };
+  }
+  window.setMode = function (m) {
+    const teacher = m === 'teacher';
+    if (teacher === T.on) return;
+    $('mode-student').classList.toggle('active', !teacher); $('mode-student').setAttribute('aria-pressed', String(!teacher));
+    $('mode-teacher').classList.toggle('active', teacher); $('mode-teacher').setAttribute('aria-pressed', String(teacher));
+    document.body.classList.toggle('mode-teacher', teacher);
+    T.on = teacher;
+    if (teacher) {
+      const idx = Array.prototype.findIndex.call(document.querySelectorAll('.panel'), p => p.classList.contains('active'));
+      T.last = 0; enterTab(Math.max(0, idx));
+      cancelAnimationFrame(T.raf); T.raf = requestAnimationFrame(tick);
+    } else { cancelAnimationFrame(T.raf); T.paused = false; fullReset(); }
+  };
+  window.teachOnTab = function (idx) { if (T.on) enterTab(idx); };
+  window.__teachSetSaved = function (v) { T.saved = v; };
+  window.__teachSaved = function () { return T.saved; };
+
+  const allStages = []; TABS.forEach(t => t.stages.forEach(s => { if (!allStages.includes(s)) allStages.push(s); }));
+  allStages.forEach(id => {
+    const stage = $(id + '-stage'), ctrls = stage && stage.querySelector('.controls'); if (!ctrls) return;
+    const bar = document.createElement('div');
+    bar.className = 'teach-bar'; bar.dataset.stage = id;
+    bar.innerHTML = '<button type="button" class="teach-btn" data-act="pause"></button><button type="button" class="teach-btn" data-act="replay"></button><div class="teach-track"><div class="teach-fill"></div></div><div class="teach-note" aria-live="polite"></div>';
+    bar.addEventListener('click', onBar);
+    ctrls.insertBefore(bar, ctrls.firstChild);
+    ctrls.querySelectorAll('.ctrl-row').forEach(r => r.classList.add('std-only'));
+  });
+  document.querySelectorAll('.panel').forEach((p, pi) => { const row = p.querySelector('.mission-row'); if (row) row.addEventListener('click', onStep(pi)); });
+})();
+</script>
+<script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
+<script defer src="assets/quiz/quiz_astronomy_universe_1_1028_v1.js?v=20261031-m1"></script>
+<script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
+<script src="astronomy_universe_1_voice_v1.js?v=20261121-auto" defer></script>
+<script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
+<script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
+<script defer src="assets/visit_counter_1206_v1.js?v=20261207-b"></script>
 </body>
 </html>

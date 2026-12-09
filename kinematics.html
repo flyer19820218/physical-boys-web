@@ -2,8 +2,8 @@
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title data-zh="國中理化：位置、路徑長與位移" data-en="Physics: Position, Distance & Displacement">國中理化：位置、路徑長與位移</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title data-zh="位置、路徑長與位移" data-en="Position, Distance & Displacement">位置、路徑長與位移</title>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -351,6 +351,7 @@
 <link rel="stylesheet" href="assets/kinematics_cover_intro_1008_v1.css">
 <!-- KINEMATICS-COVER-STYLE:END -->
 <link rel="stylesheet" href="assets/home_nav_1011_v1.css">
+<link rel="stylesheet" href="assets/back_nav_1025_v1.css">
 </head>
 <body>
 <!-- KINEMATICS-COVER-INTRO:BEGIN -->
@@ -359,6 +360,7 @@
 </div>
 <!-- KINEMATICS-COVER-INTRO:END -->
 <a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
+<a href="index.html#physics" class="back-fab" aria-label="回單元總覽" title="回單元總覽 Back to overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></a>
 
 
 <!-- 🌟 右上角橫向懸浮雙語切換器 -->
@@ -668,8 +670,9 @@
                     </div>
                 </div>
                 <button class="option-btn" onclick="checkCircleAnswer(1)" data-zh="(A) 路徑長 60 m，位移 94.2 m" data-en="(A) Dist 60m, Disp 94.2m">(A) 路徑長 60 m，位移 94.2 m</button>
-                <button class="option-btn" onclick="checkCircleAnswer(2)" data-zh="(B) 路徑長 94.2 m，位移 60 m" data-en="(B) Dist 94.2m, Disp 60m">(B) 路徑長 94.2 m，位移 60 m</button>
-                <button class="option-btn" onclick="checkCircleAnswer(3)" data-zh="(C) 路徑長 30 m，位移 30 m" data-en="(C) Dist 30m, Disp 30m">(C) 路徑長 30 m，位移 30 m</button>
+                <button class="option-btn" onclick="checkCircleAnswer(2)" data-zh="(B) 路徑長 30 m，位移 30 m" data-en="(B) Dist 30m, Disp 30m">(B) 路徑長 30 m，位移 30 m</button>
+                <button class="option-btn" onclick="checkCircleAnswer(3)" data-zh="(C) 路徑長 47.1 m，位移 60 m" data-en="(C) Dist 47.1m, Disp 60m">(C) 路徑長 47.1 m，位移 60 m</button>
+                <button class="option-btn" onclick="checkCircleAnswer(4)" data-zh="(D) 路徑長 94.2 m，位移 60 m" data-en="(D) Dist 94.2m, Disp 60m">(D) 路徑長 94.2 m，位移 60 m</button>
             </div>
 
             <div class="sub-card">
@@ -722,6 +725,7 @@
                 <button class="option-btn" onclick="checkClockAnswer(1)" data-zh="(A) 路徑長 ≈ 31.4 cm，位移 = 20 cm" data-en="(A) Dist ≈ 31.4 cm, Disp = 20 cm">(A) 路徑長 ≈ 31.4 cm，位移 = 20 cm</button>
                 <button class="option-btn" onclick="checkClockAnswer(2)" data-zh="(B) 路徑長 = 20 cm，位移 ≈ 31.4 cm" data-en="(B) Dist = 20 cm, Disp ≈ 31.4 cm">(B) 路徑長 = 20 cm，位移 ≈ 31.4 cm</button>
                 <button class="option-btn" onclick="checkClockAnswer(3)" data-zh="(C) 路徑長與位移都是 20 cm" data-en="(C) Both are 20 cm">(C) 路徑長與位移都是 20 cm</button>
+                <button class="option-btn" onclick="checkClockAnswer(4)" data-zh="(D) 路徑長 ≈ 62.8 cm，位移 = 20 cm" data-en="(D) Dist ≈ 62.8 cm, Disp = 20 cm">(D) 路徑長 ≈ 62.8 cm，位移 = 20 cm</button>
             </div>
         </div>
         <div class="footer-nav">
@@ -954,9 +958,9 @@
         const text = document.getElementById('circleTeacherText');
         if (!box || !text) return;
 
-        box.style.borderColor = option === 2 ? "var(--chalk-green)" : "#ef4444";
+        box.style.borderColor = option === 4 ? "var(--chalk-green)" : "#ef4444";
 
-        if (option === 2) {
+        if (option === 4) {
             text.innerHTML = tr(
                 `🎉 <b>答對了！</b>路徑長 = πr = 3.14 × 30 ≈ <b>94.2 m</b>；位移 = 2r = <b>60 m</b>。半圓弧長一定比直徑長！`,
                 `🎉 <b>Correct!</b> Dist = πr = 3.14 × 30 ≈ <b>94.2 m</b>; Disp = 2r = <b>60 m</b>. Half arc is always longer than diameter!`
@@ -1324,5 +1328,9 @@
   <p class="kinematics-cover-credit" data-kinematics-cover-credit data-zh="封面：AI 情境插圖，非實拍；光跡與場景不作定量測量。教材內模型與數據維持原樣。" data-en="Cover: AI concept illustration, not a photograph; light trails and scenes are not quantitative measurements. Lesson models and data are unchanged.">封面：AI 情境插圖，非實拍；光跡與場景不作定量測量。教材內模型與數據維持原樣。</p>
   <script src="assets/kinematics_cover_intro_1008_v1.js"></script>
   <!-- KINEMATICS-COVER-CREDIT:END -->
+<script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
+<script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
+<script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
+<script defer src="assets/visit_counter_1206_v1.js?v=20261207-b"></script>
 </body>
 </html>

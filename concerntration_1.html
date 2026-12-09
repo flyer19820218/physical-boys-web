@@ -2,7 +2,7 @@
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
@@ -698,9 +698,14 @@
     }
   </style>
 <link rel="stylesheet" href="assets/home_nav_1011_v1.css">
+<link rel="stylesheet" href="assets/back_nav_1025_v1.css">
+<link rel="stylesheet" href="assets/biology/lesson_quiz_static_1026_v1.css?v=20261028-q1">
+<link rel="stylesheet" href="assets/lesson_ui_organics_1207_v1.css?v=20261207-c">
+<link rel="stylesheet" href="assets/conc_ui_1207_v1.css?v=20261208-f">
 </head>
 <body>
 <a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
+<a href="index.html#chemistry" class="back-fab" aria-label="回單元總覽" title="回單元總覽 Back to overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></a>
 
 
     <div id="introScreen" class="intro-screen" aria-hidden="true"></div>
@@ -717,25 +722,43 @@
     <div class="wrap">
         <header>
             <h1 data-zh="物質的性質" data-en="Properties of Matter">物質的性質</h1>
-            <p data-zh="🌿 動態微觀粒子互動版 ｜ 掌握物質分類與分離技術" data-en="🌿 Dynamic Particles Edition | Master Classification & Separation">🌿 動態微觀粒子互動版 ｜ 掌握物質分類與分離技術</p>
+            <p data-zh="從冰變水、鐵釘生鏽到墨水分色：怎麼認識物質，又怎麼把混合物分開" data-en="From melting ice and rusting nails to ink colors: how we recognize matter and separate mixtures">從冰變水、鐵釘生鏽到墨水分色：怎麼認識物質，又怎麼把混合物分開</p>
         </header>
 
         <!-- 導覽分頁 -->
         <nav class="nav-tabs">
-            <button class="tab-btn active" onclick="switchTab('tab1')" data-zh="物質與三態" data-en="States of Matter">物質與三態</button>
-            <button class="tab-btn" onclick="switchTab('tab2')" data-zh="物理與化學性質" data-en="Physical & Chemical Properties">物理與化學性質</button>
-            <button class="tab-btn" onclick="switchTab('tab3')" data-zh="純物質與混合物" data-en="Pure Substances & Mixtures">純物質與混合物</button>
-            <button class="tab-btn" onclick="switchTab('tab4')" data-zh="分離與純化" data-en="Separation & Purification">分離與純化</button>
-            <button class="tab-btn" onclick="switchTab('tab5')" data-zh="色層分析" data-en="Chromatography">色層分析</button>
+            <button class="tab-btn active" onclick="switchTab('tab1')">
+                <span class="tab-hook" data-zh="冰變成水蒸氣，<wbr>還是水嗎？" data-en="Is water vapor still water?">冰變成水蒸氣，<wbr>還是水嗎？</span>
+                <span class="tab-sub" data-zh="物質與三態" data-en="States of Matter">物質與三態</span>
+            </button>
+            <button class="tab-btn" onclick="switchTab('tab2')">
+                <span class="tab-hook" data-zh="鐵釘硬、<wbr>會生鏽，<wbr>差在哪？" data-en="Hard iron vs. rusty iron?">鐵釘硬、<wbr>會生鏽，<wbr>差在哪？</span>
+                <span class="tab-sub" data-zh="物理與化學性質" data-en="Physical &amp; Chemical Properties">物理與化學性質</span>
+            </button>
+            <button class="tab-btn" onclick="switchTab('tab3')">
+                <span class="tab-hook" data-zh="純水和鹽水，<wbr>怎麼證明不同？" data-en="How to tell pure water from brine?">純水和鹽水，<wbr>怎麼證明不同？</span>
+                <span class="tab-sub" data-zh="純物質與混合物" data-en="Pure Substances &amp; Mixtures">純物質與混合物</span>
+            </button>
+            <button class="tab-btn" onclick="switchTab('tab4')">
+                <span class="tab-hook" data-zh="鹽和細砂混了，<wbr>找得回來嗎？" data-en="Can salt and sand be separated?">鹽和細砂混了，<wbr>找得回來嗎？</span>
+                <span class="tab-sub" data-zh="分離與純化" data-en="Separation &amp; Purification">分離與純化</span>
+            </button>
+            <button class="tab-btn" onclick="switchTab('tab5')">
+                <span class="tab-hook" data-zh="黑墨水<wbr>怎麼分出<wbr>好多顏色？" data-en="Why does black ink split into colors?">黑墨水<wbr>怎麼分出<wbr>好多顏色？</span>
+                <span class="tab-sub" data-zh="色層分析" data-en="Chromatography">色層分析</span>
+            </button>
         </nav>
 
         <!-- ================= 物質與三態 ================= -->
         <section id="tab1" class="tab-content active">
-            <h2 data-zh="🌍 物質的定義與三態變化" data-en="🌍 Definition & States of Matter">🌍 物質的定義與三態變化</h2>
-            <div class="hook-box">
+                        <div class="hook-box">
                 <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
-                <div><div class="hook-title" data-zh="曉臻老師說：" data-en="Ms. Xiaozhen asks:">曉臻老師說：</div><div class="hook-text" data-zh="冰塊融成水、再變成看不見的水蒸氣，水分子真的變成別的物質了嗎？" data-en="Ice melts into water and then becomes invisible vapor. Have the water molecules actually become a different substance?">冰塊融成水、再變成看不見的水蒸氣，水分子真的變成別的物質了嗎？</div></div>
+                <div class="hook-content">
+                    <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+                    <div class="hook-text"><span data-zh="夏天杯子裡的冰塊慢慢變成水，水燒開後又變成看不見的水蒸氣。" data-en="An ice cube in a cup melts into water, and boiling the water makes invisible vapor.">夏天杯子裡的冰塊慢慢變成水，水燒開後又變成看不見的水蒸氣。</span><b data-zh="這時候水分子真的變成別的物質了嗎？" data-en="Have the water molecules really become a different substance?">這時候水分子真的變成別的物質了嗎？</b></div>
+                </div>
             </div>
+            <h2 data-zh="🌍 物質的定義與三態變化" data-en="🌍 Definition & States of Matter">🌍 物質的定義與三態變化</h2>
             <div class="concept-box">
                 <span data-zh="💡 <strong class='hl-yellow'>組成的分類：</strong><br>自然界的事物可分為兩大類：<strong class='hl-green'>「物質」</strong>與<strong class='hl-pink'>「能量」</strong>。<br>👉 <strong class='hl-green'>物質：</strong> 具有<span class='hl-yellow'>「體積與質量」</span>的東西皆為物質（如水、空氣、岩石）。<br>👉 <strong class='hl-pink'>能量：</strong> 不佔空間、沒有質量（如光能、聲能、熱能）。" data-en="💡 <strong class='hl-yellow'>Classification:</strong><br>Entities in nature fall into two major categories: <strong class='hl-green'>'Matter'</strong> and <strong class='hl-pink'>'Energy'</strong>.<br>👉 <strong class='hl-green'>Matter:</strong> Anything that possesses <span class='hl-yellow'>volume and mass</span> (e.g., water, air, rock).<br>👉 <strong class='hl-pink'>Energy:</strong> Occupies no space and has no mass (e.g., light, sound, heat).">💡 <strong class="hl-yellow">組成的分類：</strong><br>自然界的事物可分為兩大類：<strong class="hl-green">「物質」</strong>與<strong class="hl-pink">「能量」</strong>。<br>👉 <strong class="hl-green">物質：</strong> 具有<span class="hl-yellow">「體積與質量」</span>的東西皆為物質（如水、空氣、岩石）。<br>👉 <strong class="hl-pink">能量：</strong> 不佔空間、沒有質量（如光能、聲能、熱能）。</span>
             </div>
@@ -765,27 +788,37 @@
 
             <div class="interactive-area">
                 <h3 style="margin-top:0;" data-zh="🌊 互動微觀實驗室：水的三態物理變化" data-en="🌊 Microscopic Lab: Three States of Water">🌊 互動微觀實驗室：水的三態物理變化</h3>
-                <p data-zh="點擊切換狀態，觀察分子微觀排列與運動模式：" data-en="Toggle states to observe molecular arrangement and movement:">點擊切換狀態，觀察分子微觀排列與運動模式：</p>
+                <p data-zh="按步驟編號，看冰 → 水 → 水蒸氣時，水分子的排列與運動怎麼改變：" data-en="Press a step number to see how water molecules' arrangement and motion change from ice to water to vapor:">按步驟編號，看冰 → 水 → 水蒸氣時，水分子的排列與運動怎麼改變：</p>
                 <div style="margin: 15px 0;">
                     <button class="btn btn-blue" onclick="switchState('solid')" data-zh="❄️ 固態 (冰)" data-en="❄️ Solid (Ice)">❄️ 固態 (冰)</button>
                     <button class="btn btn-green" onclick="switchState('liquid')" data-zh="💧 液態 (水)" data-en="💧 Liquid (Water)">💧 液態 (水)</button>
                     <button class="btn btn-orange" onclick="switchState('gas')" data-zh="☁️ 氣態 (水蒸氣)" data-en="☁️ Gas (Vapor)">☁️ 氣態 (水蒸氣)</button>
                 </div>
                 <!-- 畫布：顯示動畫 -->
-                <canvas id="stateCanvas" width="750" height="280"></canvas>
+                <canvas id="stateCanvas" width="960" height="540" style="max-width:960px;" aria-label="燒杯裡的水分子：冰熔化成水、水氣化成水蒸氣，H₂O 分子本身不變"></canvas>
                 <div id="stateText" class="result-box" style="border-color: var(--chalk-yellow);"></div>
             </div>
         </section>
 
         <!-- ================= 物理與化學性質 ================= -->
         <section id="tab2" class="tab-content">
-            <h2 data-zh="⚖️ 物理性質 vs. 化學性質" data-en="⚖️ Physical vs. Chemical Properties">⚖️ 物理性質 vs. 化學性質</h2>
-            <div class="hook-box">
+                        <div class="hook-box">
                 <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
-                <div><div class="hook-title" data-zh="曉臻老師說：" data-en="Ms. Xiaozhen asks:">曉臻老師說：</div><div class="hook-text" data-zh="鐵釘很硬，和鐵釘會生鏽，哪一個必須讓鐵真正發生變化才能看見？" data-en="An iron nail is hard, and an iron nail can rust. Which property can only be observed after iron truly changes?">鐵釘很硬，和鐵釘會生鏽，哪一個必須讓鐵真正發生變化才能看見？</div></div>
+                <div class="hook-content">
+                    <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+                    <div class="hook-text"><span data-zh="鐵釘用手捏不動，是因為它很硬；把鐵釘丟在潮濕的地方，幾個月後卻長出紅褐色的鐵鏽。" data-en="An iron nail is too hard to squeeze, yet left in a damp place it grows reddish-brown rust within months.">鐵釘用手捏不動，是因為它很硬；把鐵釘丟在潮濕的地方，幾個月後卻長出紅褐色的鐵鏽。</span><b data-zh="哪一種性質，一定要讓鐵真的變成別的東西才看得到？" data-en="Which property can only be seen when the iron truly turns into something else?">哪一種性質，一定要讓鐵真的變成別的東西才看得到？</b></div>
+                </div>
             </div>
+            <h2 data-zh="⚖️ 物理性質 vs. 化學性質" data-en="⚖️ Physical vs. Chemical Properties">⚖️ 物理性質 vs. 化學性質</h2>
             <div class="concept-box">
                 <span data-zh="💡 <strong class='hl-yellow'>性質的判斷關鍵：是否需要透過「化學變化」才能展現？</strong><br>👉 <strong class='hl-blue'>物理性質：</strong> 可用感官或儀器直接測知，<span class='hl-green'>不需要發生化學變化</span>就能表現出的特性。<br>👉 <strong class='hl-pink'>化學性質：</strong> 必須在物質<span class='hl-pink'>發生化學變化的過程中</span>，所展現出來的特性與反應能力。" data-en="💡 <strong class='hl-yellow'>Key Criterion: Does observation require a 'chemical reaction'?</strong><br>👉 <strong class='hl-blue'>Physical Properties:</strong> Measured or observed directly <span class='hl-green'>without chemical change</span>.<br>👉 <strong class='hl-pink'>Chemical Properties:</strong> Exhibited only when the substance <span class='hl-pink'>undergoes a chemical change</span>.">💡 <strong class="hl-yellow">性質的判斷關鍵：是否需要透過「化學變化」才能展現？</strong><br>👉 <strong class="hl-blue">物理性質：</strong> 可用感官或儀器直接測知，<span class="hl-green">不需要發生化學變化</span>就能表現出的特性。<br>👉 <strong class="hl-pink">化學性質：</strong> 必須在物質<span class="hl-pink">發生化學變化的過程中</span>，所展現出來的特性與反應能力。</span>
+            </div>
+
+            <div class="interactive-area">
+                <h3 style="margin-top:0;" data-zh="🔩 一根鐵釘：物理性質 vs. 化學性質" data-en="🔩 One Iron Nail: Physical vs. Chemical">🔩 一根鐵釘：物理性質 vs. 化學性質</h3>
+                <p data-zh="按步驟看鐵釘：哪些性質不必變成新物質就看得到，哪些要發生化學變化才展現。" data-en="Step through the nail: which properties show without forming a new substance, and which show only through a chemical change.">按步驟看鐵釘：哪些性質不必變成新物質就看得到，哪些要發生化學變化才展現。</p>
+                <canvas id="propCanvas" width="960" height="540" style="max-width:960px;" aria-label="鐵釘的物理性質與化學性質：硬度、磁性、導電性、彎折與生鏽"></canvas>
+                <div id="propText" class="result-box"></div>
             </div>
 
             <h3 data-zh="📊 經典性質對照：" data-en="📊 Classic Property Comparison:">📊 經典性質對照：</h3>
@@ -807,56 +840,24 @@
                         <tr>
                             <td class="hl-yellow" data-zh="經典實例" data-en="Classic Examples">經典實例</td>
                             <td data-zh="<strong>顏色、氣味、形狀、硬度、延展性</strong><br><strong>沸點、熔點、密度、導熱性</strong>" data-en="<strong>Color, odor, shape, hardness, malleability</strong><br><strong>Boiling point, melting point, density, conductivity</strong>"><strong>顏色、氣味、形狀、硬度、延展性</strong><br><strong>沸點、熔點、密度、導熱性</strong></td>
-                            <td data-zh="<strong>可燃性、助燃性、金屬活性</strong><br><strong>酸鹼性、氧化性、產生沉澱反應</strong>" data-en="<strong>Flammability, combustibility, reactivity</strong><br><strong>Acidity/basicity, oxidation, precipitation</strong>"><strong>可燃性、助燃性、金屬活性</strong><br><strong>酸鹼性、氧化性、產生沉澱反應</strong></td>
+                            <td data-zh="<strong>可燃性、助燃性、金屬活性</strong><br><strong>酸鹼性、氧化性（補充）、產生沉澱反應</strong>" data-en="<strong>Flammability, combustibility, reactivity</strong><br><strong>Acidity/basicity, oxidation (supplement), precipitation</strong>"><strong>可燃性、助燃性、金屬活性</strong><br><strong>酸鹼性、氧化性（補充）、產生沉澱反應</strong></td>
                         </tr>
                     </tbody>
                 </table>
             </div>
 
-            <div class="interactive-area">
-                <h3 style="margin-top:0;" data-zh="⚡ 黑板快問快答解析" data-en="⚡ Instant Interactive Quiz & Analysis">⚡ 黑板快問快答解析</h3>
-                <div style="margin: 15px 0;">
-                    <button class="btn btn-blue" onclick="checkProp('1')" data-zh="冰受熱熔化時溫度維持 0°C" data-en="Ice melting at steady 0°C">冰受熱熔化時溫度維持 0°C</button>
-                    <button class="btn btn-green" onclick="checkProp('2')" data-zh="鑽石可用來切割玻璃" data-en="Diamond cuts glass">鑽石可用來切割玻璃</button>
-                    <button class="btn btn-orange" onclick="checkProp('3')" data-zh="麵包烤太久會焦黑" data-en="Bread toasts until charred">麵包烤太久會焦黑</button>
-                    <button class="btn btn-pink" onclick="checkProp('4')" data-zh="鐵在潮濕空氣中生鏽" data-en="Iron rusts in moist air">鐵在潮濕空氣中生鏽</button>
-                    <button class="btn btn-blue" onclick="checkProp('5')" data-zh="黃金可拉成細絲" data-en="Gold drawn into thin wires">黃金可拉成細絲</button>
-                </div>
-                
-                <!-- 🌟 練習區塊：問題 / 提示 / 解答 三部曲 -->
-                <div class="practice-box" id="propPracticeBox" style="display:none;">
-                    <div class="practice-tabs">
-                        <button class="practice-btn active" onclick="switchPractice(this, 'question')" data-zh="❓ 題目" data-en="❓ Question">❓ 題目</button>
-                        <button class="practice-btn" onclick="switchPractice(this, 'hint')" data-zh="💡 提示" data-en="💡 Hint">💡 提示</button>
-                        <button class="practice-btn" onclick="switchPractice(this, 'answer')" data-zh="✅ 解析" data-en="✅ Analysis">✅ 解析</button>
-                    </div>
-                    <div class="practice-step active" data-content="question">
-                        <h3 data-zh="題目" data-en="Question">題目</h3>
-                        <p id="propQText"></p>
-                    </div>
-                    <div class="practice-step" data-content="hint">
-                        <h3 data-zh="提示" data-en="Hint">提示</h3>
-                        <p id="propHText"></p>
-                    </div>
-                    <div class="practice-step" data-content="answer">
-                        <h3 data-zh="解析" data-en="Analysis">解析</h3>
-                        <p id="propAText"></p>
-                    </div>
-                </div>
-
-                <div id="propBox" class="result-box" style="border-color: var(--chalk-yellow);">
-                    👉 請點擊上方情境觀看解析...
-                </div>
-            </div>
         </section>
 
         <!-- ================= 純物質與混合物 ================= -->
         <section id="tab3" class="tab-content">
-            <h2 data-zh="🧪 純物質 vs. 混合物" data-en="🧪 Pure Substances vs. Mixtures">🧪 純物質 vs. 混合物</h2>
-            <div class="hook-box">
+                        <div class="hook-box">
                 <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
-                <div><div class="hook-title" data-zh="曉臻老師說：" data-en="Ms. Xiaozhen asks:">曉臻老師說：</div><div class="hook-text" data-zh="外觀看起來同樣透明的純水與食鹽水，我們怎麼證明它們不是同一類物質？" data-en="Pure water and saltwater both look transparent. How can we prove they are not the same kind of matter?">外觀看起來同樣透明的純水與食鹽水，我們怎麼證明它們不是同一類物質？</div></div>
+                <div class="hook-content">
+                    <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+                    <div class="hook-text"><span data-zh="杯子裡的純水和食鹽水，看起來一樣透明。" data-en="Pure water and salt water look equally clear in a cup.">杯子裡的純水和食鹽水，看起來一樣透明。</span><span data-zh="可是加熱到沸騰時，它們的溫度表現並不相同。" data-en="But when heated to boiling, their temperatures behave differently.">可是加熱到沸騰時，它們的溫度表現並不相同。</span><b data-zh="外表分不出來，我們要怎麼證明它們不是同一類物質？" data-en="If looks cannot tell them apart, how can we prove they are not the same kind of matter?">外表分不出來，我們要怎麼證明它們不是同一類物質？</b></div>
+                </div>
             </div>
+            <h2 data-zh="🧪 純物質 vs. 混合物" data-en="🧪 Pure Substances vs. Mixtures">🧪 純物質 vs. 混合物</h2>
             <div class="concept-box">
                 <span data-zh="💡 <strong class='hl-yellow'>物質的進階分類：組成是否固定？</strong><br>👉 <strong class='hl-green'>純物質：</strong> 由<span class='hl-yellow'>單一種物質</span>組成。具有固定的組成與特定的物理性質（如<strong class='hl-green'>固定的沸點</strong>）。<br>👉 <strong class='hl-pink'>混合物：</strong> 由<span class='hl-pink'>兩種以上的純物質</span>依任意比例混合而成。沒有固定的沸點與熔點。" data-en="💡 <strong class='hl-yellow'>Classification: Is composition fixed?</strong><br>👉 <strong class='hl-green'>Pure Substances:</strong> Composed of a <span class='hl-yellow'>single substance</span> with fixed composition and definite properties (such as <strong class='hl-green'>constant boiling point</strong>).<br>👉 <strong class='hl-pink'>Mixtures:</strong> Composed of <span class='hl-pink'>two or more pure substances</span> mixed in variable ratios without fixed boiling/melting points.">💡 <strong class="hl-yellow">物質的進階分類：組成是否固定？</strong><br>👉 <strong class="hl-green">純物質：</strong> 由<span class="hl-yellow">單一種物質</span>組成。具有固定的組成與特定的物理性質（如<strong class="hl-green">固定的沸點</strong>）。<br>👉 <strong class="hl-pink">混合物：</strong> 由<span class="hl-pink">兩種以上的純物質</span>依任意比例混合而成。沒有固定的沸點與熔點。</span>
             </div>
@@ -867,7 +868,7 @@
                     <button class="btn btn-green" onclick="switchMatter('pure')" data-zh="💧 純物質：蒸餾水" data-en="💧 Pure Substance: Distilled Water">💧 純物質：蒸餾水</button>
                     <button class="btn btn-pink" onclick="switchMatter('mix')" data-zh="🧂 混合物：食鹽水" data-en="🧂 Mixture: Saltwater">🧂 混合物：食鹽水</button>
                 </div>
-                <canvas id="matterCanvas" width="750" height="260"></canvas>
+                <canvas id="matterCanvas" width="960" height="540" style="max-width:960px;" aria-label="蒸餾水與食鹽水同時加熱：蒸餾水沸騰時溫度固定在 100°C，食鹽水沸騰時溫度繼續上升"></canvas>
                 <div id="matterText" class="result-box"></div>
             </div>
 
@@ -882,10 +883,10 @@
                     </thead>
                     <tbody>
                         <tr>
-                            <td data-zh="<strong>蒸餾水、純水、冰</strong><br><strong>食鹽 (<span class='math-font'>NaCl</span>)、蔗糖、二氧化碳</strong><br><strong>黃金、鐵釘、氧氣</strong>" data-en="<strong>Distilled water, pure ice</strong><br><strong>Table salt (<span class='math-font'>NaCl</span>), sucrose, CO₂</strong><br><strong>Gold, iron nail, oxygen gas</strong>">
+                            <td data-zh="<strong>蒸餾水、純水、冰</strong><br><strong>食鹽 (<span class='math-font'>NaCl</span>)、蔗糖、二氧化碳</strong><br><strong>黃金、氧氣</strong>" data-en="<strong>Distilled water, pure ice</strong><br><strong>Table salt (<span class='math-font'>NaCl</span>), sucrose, CO₂</strong><br><strong>Gold, oxygen gas</strong>">
                                 <strong>蒸餾水、純水、冰</strong><br>
                                 <strong>食鹽 (<span class="math-font">NaCl</span>)、蔗糖、二氧化碳</strong><br>
-                                <strong>黃金、鐵釘、氧氣</strong>
+                                <strong>黃金、氧氣</strong>
                             </td>
                             <td data-zh="<strong>自來水、礦泉水、海水、糖水</strong><br><strong>空氣 (多種氣體混合)</strong><br><strong>合金 (黃銅、不鏽鋼)、醬油、醋</strong>" data-en="<strong>Tap water, mineral water, seawater, syrup</strong><br><strong>Air (gas mixture)</strong><br><strong>Alloys (brass, stainless steel), soy sauce, vinegar</strong>">
                                 <strong>自來水、礦泉水、海水、糖水</strong><br>
@@ -900,11 +901,14 @@
 
         <!-- ================= 分離與純化 ================= -->
         <section id="tab4" class="tab-content">
-            <h2 data-zh="🔬 物質的分離：過濾與結晶" data-en="🔬 Separation of Matter: Filtration & Crystallization">🔬 物質的分離：過濾與結晶</h2>
-            <div class="hook-box">
+                        <div class="hook-box">
                 <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
-                <div><div class="hook-title" data-zh="曉臻老師說：" data-en="Ms. Xiaozhen asks:">曉臻老師說：</div><div class="hook-text" data-zh="食鹽與細砂混在一起後，我們能只靠物理方法，把兩種物質完整找回來嗎？" data-en="After salt and fine sand are mixed, can we recover both substances completely using only physical methods?">食鹽與細砂混在一起後，我們能只靠物理方法，把兩種物質完整找回來嗎？</div></div>
+                <div class="hook-content">
+                    <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+                    <div class="hook-text"><span data-zh="把食鹽和細砂攪在一起，已經很難用眼睛一粒一粒挑開了。" data-en="Once salt and fine sand are stirred together, picking them apart grain by grain is hopeless.">把食鹽和細砂攪在一起，已經很難用眼睛一粒一粒挑開了。</span><b data-zh="只靠物理方法，能把兩種物質完整找回來嗎？" data-en="Using only physical methods, can we recover both substances completely?">只靠物理方法，能把兩種物質完整找回來嗎？</b></div>
+                </div>
             </div>
+            <h2 data-zh="🔬 物質的分離：過濾與結晶" data-en="🔬 Separation of Matter: Filtration & Crystallization">🔬 物質的分離：過濾與結晶</h2>
             <div class="concept-box">
                 <span data-zh="💡 <strong class='hl-yellow'>如何將混合物分離成純物質？</strong><br>混合物可利用物質間<span class='hl-green'>物理性質的差異（顆粒大小、沸點高低、溶解度）</span>，以物理方法將其分離純化。" data-en="💡 <strong class='hl-yellow'>How to separate mixtures into pure substances?</strong><br>Mixtures can be separated physically by exploiting <span class='hl-green'>differences in physical properties (particle size, boiling point, solubility)</span>.">💡 <strong class="hl-yellow">如何將混合物分離成純物質？</strong><br>混合物可利用物質間<span class="hl-green">物理性質的差異（顆粒大小、沸點高低、溶解度）</span>，以物理方法將其分離純化。</span>
             </div>
@@ -967,25 +971,28 @@
 
         <!-- ================= 色層分析 ================= -->
         <section id="tab5" class="tab-content">
-            <h2 data-zh="🎨 濾紙色層分析法" data-en="🎨 Paper Chromatography">🎨 濾紙色層分析法</h2>
-            <div class="hook-box">
+                        <div class="hook-box">
                 <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
-                <div><div class="hook-title" data-zh="曉臻老師說：" data-en="Ms. Xiaozhen asks:">曉臻老師說：</div><div class="hook-text" data-zh="黑色墨水看起來只有一種顏色，為什麼碰到水和濾紙後會分出不同色帶？" data-en="Black ink looks like a single color. Why does it separate into different bands when it meets water and filter paper?">黑色墨水看起來只有一種顏色，為什麼碰到水和濾紙後會分出不同色帶？</div></div>
+                <div class="hook-content">
+                    <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+                    <div class="hook-text"><span data-zh="黑色墨水看起來只有一種顏色。" data-en="Black ink looks like a single color.">黑色墨水看起來只有一種顏色。</span><span data-zh="但把它點在濾紙上，讓水慢慢往上爬，會長出一條一條不同的色帶。" data-en="Yet if we dot it on filter paper and let water creep upward, separate colored bands appear.">但把它點在濾紙上，讓水慢慢往上爬，會長出一條一條不同的色帶。</span><b data-zh="墨水為什麼會被水分成不同的顏色？" data-en="Why does water pull the ink apart into different colors?">墨水為什麼會被水分成不同的顏色？</b></div>
+                </div>
             </div>
+            <h2 data-zh="🎨 濾紙色層分析法" data-en="🎨 Paper Chromatography">🎨 濾紙色層分析法</h2>
             <div class="concept-box">
-                <span data-zh="💡 <strong class='hl-yellow'>色層分析原理</strong><br>利用色素受到「水（移動相）向上的吸引力」與「濾紙（固定相）向下的吸附力」，這兩種力量的<span class='hl-green'>合力大小差異</span>來進行分離。<br>👉 <strong class='hl-pink'>固定相：</strong> 本實驗為「濾紙」。負責產生吸附阻力。<br>👉 <strong class='hl-blue'>移動相：</strong> 本實驗為「水（展開液）」。水藉由毛細現象向上移動，負責提供推移動力。" data-en="💡 <strong class='hl-yellow'>Chromatography Principle</strong><br>Separation occurs based on the <span class='hl-green'>net force difference</span> between the upward attraction of the mobile phase (water) and the adsorption of the stationary phase (filter paper).<br>👉 <strong class='hl-pink'>Stationary Phase:</strong> Filter paper, providing retention resistance.<br>👉 <strong class='hl-blue'>Mobile Phase:</strong> Developing solvent (water), migrating upward via capillary action.">💡 <strong class="hl-yellow">色層分析原理</strong><br>利用色素受到「水（移動相）向上的吸引力」與「濾紙（固定相）向下的吸附力」，這兩種力量的<span class="hl-green">合力大小差異</span>來進行分離。<br>👉 <strong class="hl-pink">固定相：</strong> 本實驗為「濾紙」。負責產生吸附阻力。<br>👉 <strong class="hl-blue">移動相：</strong> 本實驗為「水（展開液）」。水藉由毛細現象向上移動，負責提供推移動力。</span>
+                <span data-zh="💡 <strong class='hl-yellow'>色層分析原理</strong><br>墨水裡的色素會溶在水中、隨水往上移動，同時也會被濾紙吸附。各種色素「隨水移動的能力」和「被濾紙吸附的力量」不同，<span class='hl-green'>被濾紙吸附越強的色素，移動越慢</span>，於是分開成不同的色帶。<br>👉 <strong class='hl-pink'>固定相：</strong> 本實驗為「濾紙」。它不會移動，會吸附色素、拖慢色素。<br>👉 <strong class='hl-blue'>移動相：</strong> 本實驗為「水（展開液）」。水藉由毛細現象沿濾紙往上移動，帶著溶在水中的色素前進。" data-en="💡 <strong class='hl-yellow'>Chromatography Principle</strong><br>The ink's pigments dissolve in the water and travel up with it, while the paper also adsorbs (holds on to) them. Pigments differ in how easily they move with the water and how strongly the paper holds them, so <span class='hl-green'>the more strongly a pigment is adsorbed by the paper, the slower it moves</span>, and the pigments separate into bands.<br>👉 <strong class='hl-pink'>Stationary Phase:</strong> Filter paper. It stays still and adsorbs the pigments, slowing them down.<br>👉 <strong class='hl-blue'>Mobile Phase:</strong> Water (developing solvent). It rises through the paper by capillary action, carrying the dissolved pigments with it.">💡 <strong class="hl-yellow">色層分析原理</strong><br>墨水裡的色素會溶在水中、隨水往上移動，同時也會被濾紙吸附。各種色素「隨水移動的能力」和「被濾紙吸附的力量」不同，<span class="hl-green">被濾紙吸附越強的色素，移動越慢</span>，於是分開成不同的色帶。<br>👉 <strong class="hl-pink">固定相：</strong> 本實驗為「濾紙」。它不會移動，會吸附色素、拖慢色素。<br>👉 <strong class="hl-blue">移動相：</strong> 本實驗為「水（展開液）」。水藉由毛細現象沿濾紙往上移動，帶著溶在水中的色素前進。</span>
             </div>
 
             <div class="interactive-area">
-                <h3 style="margin-top:0;" data-zh="💧 動態演示：移動相與固定相的合力影響" data-en="💧 Dynamic Simulation: Net Forces of Mobile & Stationary Phases">💧 動態演示：移動相與固定相的合力影響</h3>
+                <h3 style="margin-top:0;" data-zh="💧 動態演示：水流與濾紙吸附的拔河" data-en="💧 Simulation: Tug-of-war between Water Flow and Paper Adsorption">💧 動態演示：水流與濾紙吸附的拔河</h3>
                 <p data-zh="點擊開始，觀察水分子如何帶動不同色素向上攀升：" data-en="Click start to observe how solvent brings pigments upward at different rates:">點擊開始，觀察水分子如何帶動不同色素向上攀升：</p>
                 <div style="margin: 15px 0;">
                     <button class="btn btn-blue" onclick="toggleChroma('start')" data-zh="▶ 開始分析" data-en="▶ Start Analysis">▶ 開始分析</button>
                     <button class="btn btn-pink" onclick="toggleChroma('reset')" data-zh="⟲ 重置實驗" data-en="⟲ Reset Experiment">⟲ 重置實驗</button>
                 </div>
-                <canvas id="chromaCanvas" width="750" height="340"></canvas>
+                <canvas id="chromaCanvas" width="960" height="620" style="max-width:960px;" aria-label="濾紙色層分析：燒杯中的濾紙與放大鏡下的移動相、固定相"></canvas>
                 <div class="result-box" style="border-color: var(--chalk-blue);">
-                    <span data-zh="👉 <strong class='hl-blue'>藍色區域：</strong> 水分子（展開液前沿）移動最快。<br>👉 <strong class='hl-pink'>紅色色素：</strong> 受到向上的動力大於向下阻力，<strong class='hl-yellow'>合力向上較大</strong>，因此移動速率快、向上爬升距離較遠。<br>👉 <strong class='hl-green'>綠色色素：</strong> 受到的兩種力之<strong class='hl-yellow'>合力向上較小</strong>，因此移動速率慢、向上爬升距離較近。" data-en="👉 <strong class='hl-blue'>Blue Region:</strong> Solvent front (water) moves fastest via capillary action.<br>👉 <strong class='hl-pink'>Red Pigment:</strong> Greater affinity for mobile phase, <strong class='hl-yellow'>larger upward net force</strong>, migrating faster and farther.<br>👉 <strong class='hl-green'>Green Pigment:</strong> Greater retention on paper, <strong class='hl-yellow'>smaller upward net force</strong>, migrating slower and shorter.">👉 <strong class="hl-blue">藍色區域：</strong> 水分子（展開液前沿）移動最快。<br>👉 <strong class="hl-pink">紅色色素：</strong> 受到向上的動力大於向下阻力，<strong class="hl-yellow">合力向上較大</strong>，因此移動速率快、向上爬升距離較遠。<br>👉 <strong class="hl-green">綠色色素：</strong> 受到的兩種力之<strong class="hl-yellow">合力向上較小</strong>，因此移動速率慢、向上爬升距離較近。</span>
+                    <span data-zh="👉 <strong class='hl-blue'>溶劑前緣：</strong> 水（移動相）沿濾紙往上滲到的最高處，水走得最遠。<br>👉 <strong class='hl-yellow'>黃色素：</strong> 被濾紙吸附最弱，大多被水帶著走，<strong class='hl-yellow'>跑得最快、最遠</strong>。<br>👉 <strong class='hl-pink'>紅色素：</strong> 吸附程度中等，停停走走，停在中間。<br>👉 <strong class='hl-blue'>藍色素：</strong> 被濾紙吸附最強，常被纖維抓住，<strong class='hl-yellow'>跑得最慢、最近</strong>。黑色墨水其實是這些色素的混合物。" data-en="👉 <strong class='hl-blue'>Solvent front:</strong> the highest point the water (mobile phase) reaches; the water travels farthest.<br>👉 <strong class='hl-yellow'>Yellow pigment:</strong> adsorbed most weakly, so the water carries it along most of the time — <strong class='hl-yellow'>fastest and farthest</strong>.<br>👉 <strong class='hl-pink'>Red pigment:</strong> medium adsorption; it stops and goes, ending in the middle.<br>👉 <strong class='hl-blue'>Blue pigment:</strong> adsorbed most strongly, often caught by the fibers — <strong class='hl-yellow'>slowest and lowest</strong>. Black ink is actually a mixture of these pigments.">👉 <strong class="hl-blue">溶劑前緣：</strong> 水（移動相）沿濾紙往上滲到的最高處，水走得最遠。<br>👉 <strong class="hl-yellow">黃色素：</strong> 被濾紙吸附最弱，大多被水帶著走，<strong class="hl-yellow">跑得最快、最遠</strong>。<br>👉 <strong class="hl-pink">紅色素：</strong> 吸附程度中等，停停走走，停在中間。<br>👉 <strong class="hl-blue">藍色素：</strong> 被濾紙吸附最強，常被纖維抓住，<strong class="hl-yellow">跑得最慢、最近</strong>。黑色墨水其實是這些色素的混合物。</span>
                 </div>
             </div>
         </section>
@@ -1018,15 +1025,6 @@
 
             // 確保當前動態文字更新
             if (activeTabId === 'tab1') switchState(currentState);
-            if (activeTabId === 'tab2') {
-                if(!currentProp) {
-                    document.getElementById('propBox').style.display = 'block';
-                    document.getElementById('propPracticeBox').style.display = 'none';
-                    document.getElementById('propBox').innerHTML = tr("👉 請點擊上方情境觀看解析...", "👉 Click any scenario above to view analysis...");
-                } else {
-                    checkProp(currentProp);
-                }
-            }
             if (activeTabId === 'tab3') switchMatter(currentMatter);
             if (activeTabId === 'tab4') runSep(currentStep, null);
             if (activeTabId === 'tab5') toggleChroma(isChromaRunning ? 'none' : 'reset');
@@ -1037,7 +1035,6 @@
         // ==============================================
         let activeTabId = 'tab1';
         let currentState = 'solid';
-        let currentProp = null;
         let currentMatter = 'pure';
         
         // 實驗二：分離與純化狀態
@@ -1121,7 +1118,7 @@
 
         let globalAnimReq = null;
 
-        // 氣體隨機粒子 (布朗運動)
+        // 氣體隨機粒子
         let gasParticles = Array.from({length: 12}).map(() => ({
             x: 250 + Math.random()*260, 
             y: 60 + Math.random()*160, 
@@ -1172,15 +1169,6 @@
             if(targetBtn) targetBtn.classList.add('active');
 
             if(tabId === 'tab1') switchState('solid');
-            if(tabId === 'tab2') {
-                if (!currentProp) {
-                    document.getElementById('propBox').style.display = 'block';
-                    document.getElementById('propPracticeBox').style.display = 'none';
-                    document.getElementById('propBox').innerHTML = tr("👉 請點擊上方情境觀看解析...", "👉 Click any scenario above to view analysis...");
-                } else {
-                    checkProp(currentProp);
-                }
-            }
             if(tabId === 'tab3') switchMatter('pure');
             if(tabId === 'tab4') {
                 document.querySelectorAll('#tab4 .interactive-area .btn').forEach(b => b.classList.remove('active'));
@@ -1220,11 +1208,11 @@
             } else if(state === 'gas') {
                 textEl.innerHTML = tr(`
                     ☁️ <strong class="hl-orange">氣態 (Water Vapor)：</strong><br>
-                    👉 <strong class="hl-yellow">微觀表現：</strong> 粒子動能大、距離極遠，在空間中進行<span class="hl-yellow">高速、隨機的碰撞（布朗運動）</span>。<br>
+                    👉 <strong class="hl-yellow">微觀表現：</strong> 粒子動能大、距離極遠，在空間中進行<span class="hl-yellow">高速、隨機的碰撞</span>。<br>
                     👉 <strong class="hl-green">物理特性：</strong> 沒有固定形狀，也沒有固定體積，會充滿容器，<span class="hl-yellow">具有可壓縮性</span>。
                 `, `
                     ☁️ <strong class="hl-orange">Gas (Water Vapor):</strong><br>
-                    👉 <strong class="hl-yellow">Microscopic View:</strong> High kinetic energy, distant particles bouncing rapidly and randomly (<span class="hl-yellow">Brownian motion</span>).<br>
+                    👉 <strong class="hl-yellow">Microscopic View:</strong> High kinetic energy, distant particles bouncing rapidly and randomly.<br>
                     👉 <strong class="hl-green">Physical Properties:</strong> Indefinite shape and volume, expands to fill container, <span class="hl-yellow">compressible</span>.
                 `);
             }
@@ -1241,33 +1229,30 @@
             ctx.beginPath(); ctx.moveTo(220, 40); ctx.lineTo(220, 240); ctx.lineTo(530, 240); ctx.lineTo(530, 40); ctx.stroke();
 
             if(currentState === 'solid') {
-                const hexCenters = [[310, 145], [440, 145]];
-                ctx.strokeStyle = 'rgba(241, 245, 249, 0.6)'; ctx.lineWidth = 3; ctx.setLineDash([6, 6]);
-                
-                hexCenters.forEach(center => {
-                    ctx.beginPath();
-                    for(let i=0; i<6; i++) {
-                        let angle = (i * 60) * Math.PI / 180;
-                        let x = center[0] + 55 * Math.cos(angle);
-                        let y = center[1] + 55 * Math.sin(angle);
-                        if(i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-                    }
-                    ctx.closePath(); ctx.stroke();
-
-                    for(let i=0; i<6; i++) {
-                        let angle = (i * 60) * Math.PI / 180;
-                        // 晶格微震動
-                        let x = center[0] + 55 * Math.cos(angle) + (Math.random()*3 - 1.5);
-                        let y = center[1] + 55 * Math.sin(angle) + (Math.random()*3 - 1.5);
-                        ctx.fillStyle = '#38bdf8';
-                        ctx.beginPath(); ctx.arc(x, y, 14, 0, Math.PI*2); ctx.fill();
-                        ctx.strokeStyle = '#f1f5f9'; ctx.lineWidth = 2; ctx.stroke();
-                    }
-                });
+                // 1208：冰的蜂巢晶格——六角形共用頂點與邊、一格接一格連下去（老師指出原本兩組擠在一起）
+                const R = 38, H = Math.sqrt(3) * R, cx0 = 368, cy0 = 142;
+                const hexes = [], verts = new Map(), edges = new Map();
+                for (let c = -3; c <= 3; c++) for (let r = -2; r <= 2; r++) {
+                    const hx = cx0 + c * 1.5 * R, hy = cy0 + r * H + (Math.abs(c) % 2 ? H / 2 : 0);
+                    const pts = [];
+                    for (let i = 0; i < 6; i++) { const an = i * Math.PI / 3; pts.push([hx + R * Math.cos(an), hy + R * Math.sin(an)]); }
+                    if (pts.some(([x, y]) => x < 234 || x > 494 || y < 50 || y > 232)) continue;
+                    hexes.push([hx, hy]);
+                    const keys = pts.map(([x, y]) => { const k = Math.round(x) + ',' + Math.round(y); if (!verts.has(k)) verts.set(k, [x, y]); return k; });
+                    keys.forEach((k, i) => { const k2 = keys[(i + 1) % 6]; const ek = k < k2 ? k + '|' + k2 : k2 + '|' + k; edges.set(ek, [k, k2]); });
+                }
+                ctx.fillStyle = 'rgba(253, 224, 71, 0.13)';
+                hexes.forEach(([hx, hy]) => { ctx.beginPath(); ctx.arc(hx, hy, R * 0.42, 0, Math.PI * 2); ctx.fill(); });
+                const jit = new Map();
+                verts.forEach((v, k) => jit.set(k, [v[0] + (Math.random() * 3 - 1.5), v[1] + (Math.random() * 3 - 1.5)]));
+                ctx.strokeStyle = 'rgba(241, 245, 249, 0.6)'; ctx.lineWidth = 2.5; ctx.setLineDash([5, 5]);
+                edges.forEach(([k1, k2]) => { const p1 = jit.get(k1), p2 = jit.get(k2); ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.stroke(); });
                 ctx.setLineDash([]);
-                ctx.fillStyle = 'rgba(253, 224, 71, 0.2)';
-                ctx.beginPath(); ctx.arc(310, 145, 30, 0, Math.PI*2); ctx.fill();
-                ctx.beginPath(); ctx.arc(440, 145, 30, 0, Math.PI*2); ctx.fill();
+                jit.forEach(([x, y]) => {
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.beginPath(); ctx.arc(x, y, 8.5, 0, Math.PI * 2); ctx.fill();
+                    ctx.strokeStyle = '#f1f5f9'; ctx.lineWidth = 2; ctx.stroke();
+                });
 
                 ctx.fillStyle = '#fde047'; ctx.font = 'bold 22px "Noto Sans TC", sans-serif';
                 ctx.fillText(tr("❄️ 固態 (冰) ｜ 規則晶格結構，原地微幅震動", "❄️ Solid (Ice) | Fixed Lattice, Vibrating in Place"), 110, 30);
@@ -1290,7 +1275,7 @@
                 ctx.fillStyle = '#fb923c';
                 gasParticles.forEach(p => {
                     p.x += p.vx; p.y += p.vy;
-                    // 布朗運動反彈
+                    // 隨機運動反彈
                     if(p.x < 235 || p.x > 515) { p.vx *= -1; p.x = Math.max(235, Math.min(p.x, 515)); }
                     if(p.y < 50 || p.y > 225) { p.vy *= -1; p.y = Math.max(50, Math.min(p.y, 225)); }
 
@@ -1300,65 +1285,8 @@
                     ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx*2.5, p.y - p.vy*2.5); ctx.stroke();
                 });
                 ctx.fillStyle = '#fde047'; ctx.font = 'bold 22px "Noto Sans TC", sans-serif';
-                ctx.fillText(tr("☁️ 氣態 (水蒸氣) ｜ 距離極大，隨機高速碰撞", "☁️ Gas (Vapor) | High Speed Random Brownian Motion"), 100, 30);
+                ctx.fillText(tr("☁️ 氣態 (水蒸氣) ｜ 距離極大，隨機高速碰撞", "☁️ Gas (Vapor) | High-Speed Random Collisions"), 100, 30);
             }
-        }
-
-        // ==============================================
-        // Tab 2: 性質快問快答 (🌟 升級為三部曲 Practice Box)
-        // ==============================================
-        function checkProp(idx) {
-            currentProp = idx;
-            document.getElementById('propBox').style.display = 'none';
-            document.getElementById('propPracticeBox').style.display = 'block';
-
-            // Reset tabs inside practice box
-            const pBox = document.getElementById('propPracticeBox');
-            pBox.querySelectorAll('.practice-btn').forEach(b => b.classList.remove('active'));
-            pBox.querySelectorAll('.practice-step').forEach(s => s.classList.remove('active'));
-            pBox.querySelector('.practice-btn[data-step="question"]')?.classList.add('active');
-            pBox.querySelector('.practice-step[data-content="question"]')?.classList.add('active');
-
-            let qText, hText, aText;
-
-            if(idx === '1') {
-                qText = tr(`冰塊放在室溫下，慢慢變成液態水。測量時發現，這段過程中溫度始終維持在 0°C。請問「測量熔點」這個行為，是在測量冰的物理性質還是化學性質？`, `Ice at room temperature slowly turns into liquid water. During this, the temp stays at 0°C. Is 'measuring melting point' a physical or chemical property?`);
-                hText = tr(`觀察這個性質的過程中，冰有變成別的物質嗎？還是依然是 H₂O？`, `During this observation, did the ice turn into another substance? Or is it still H₂O?`);
-                aText = tr(`🎯 <strong class="hl-blue">【物理性質】</strong><br>冰受熱熔化為液態水只是「狀態改變」，並沒有產生新物質，因此屬於物理性質。`, `🎯 <strong class="hl-blue">[Physical Property]</strong><br>Ice melting to water is a 'state change'. No new substance is formed.`);
-            } else if(idx === '2') {
-                qText = tr(`師傅使用鑲有小鑽石的切割刀，輕易地將厚玻璃劃出一道深溝並折斷。請問鑽石的「硬度」屬於物理性質還是化學性質？`, `A craftsman uses a diamond cutter to easily score and snap thick glass. Is diamond's 'hardness' a physical or chemical property?`);
-                hText = tr(`切割的動作，需要鑽石跟玻璃發生化學反應才能測量出硬度嗎？`, `Does the cutting action require a chemical reaction between diamond and glass to measure hardness?`);
-                aText = tr(`🎯 <strong class="hl-blue">【物理性質】</strong><br>硬度可直接透過力學摩擦與刮痕測知，本質毫無改變，屬於物理性質。`, `🎯 <strong class="hl-blue">[Physical Property]</strong><br>Hardness is measured by physical scratching without changing its essence.`);
-            } else if(idx === '3') {
-                qText = tr(`不小心把吐司放進烤箱烤太久，拿出來時發現表面變成焦黑的碳化狀態，散發出焦味。這是物理變化還是化學變化？`, `Leaving toast in the oven too long turns it charred black with a burnt smell. Is this physical or chemical?`);
-                hText = tr(`黑色的焦炭還能變回原本白白的吐司麵包嗎？成分有沒有改變？`, `Can the black char turn back into white bread? Did the composition change?`);
-                aText = tr(`🔥 <strong class="hl-pink">【化學性質】</strong><br>麵包燒焦是澱粉受熱發生碳化反應，產生了全新的物質（碳），因此屬於化學變化。`, `🔥 <strong class="hl-pink">[Chemical Property]</strong><br>Toasting bread to a crisp is carbonization, creating new substances (carbon).`);
-            } else if(idx === '4') {
-                qText = tr(`一根原本閃亮的鐵釘被丟在潮濕的草叢裡，幾個月後表面長滿了紅褐色的鐵鏽，輕輕一剝就碎了。這是表現出鐵的哪種性質？`, `A shiny iron nail left in damp grass gets covered in reddish-brown rust over months. Which property is this?`);
-                hText = tr(`紅褐色的鐵鏽跟原本的鐵，還是同一種物質嗎？`, `Is the reddish-brown rust the exact same substance as the original iron?`);
-                aText = tr(`🔥 <strong class="hl-pink">【化學性質】</strong><br>鐵在潮濕空氣中氧化，產生了新物質「氧化鐵（鐵鏽）」，必須透過化學反應才能表現出來。`, `🔥 <strong class="hl-pink">[Chemical Property]</strong><br>Iron oxidizing to form 'iron oxide (rust)' requires a chemical reaction.`);
-            } else if(idx === '5') {
-                qText = tr(`珠寶工匠將一小塊純金，經過不斷敲打和拉拉扯扯，最終變成了一根極細且長達幾十公尺的金絲。請問金屬的「延展性」屬於哪種性質？`, `A jeweler hammers and pulls a small gold piece into a very thin, long wire. Which property is 'malleability'?`);
-                hText = tr(`雖然外觀從一坨變成了一根絲，但它還是純金嗎？`, `Although the shape changed from a lump to a wire, is it still pure gold?`);
-                aText = tr(`🎯 <strong class="hl-blue">【物理性質】</strong><br>「延展性」僅改變了金屬的外觀與形狀，金原子的本質並沒有改變，屬於物理性質。`, `🎯 <strong class="hl-blue">[Physical Property]</strong><br>'Malleability' changes physical shape, but the gold atoms' identity remains unchanged.`);
-            }
-
-            document.getElementById('propQText').innerHTML = qText;
-            document.getElementById('propHText').innerHTML = hText;
-            document.getElementById('propAText').innerHTML = aText;
-            
-            // 強制切換到第一個 tab
-            switchPractice(document.querySelector('.practice-btn[data-zh="❓ 題目"]'), 'question');
-        }
-
-        // --- Practice Box 核心切換邏輯 ---
-        function switchPractice(btn, step) {
-            const box = btn.closest('.practice-box');
-            if (!box) return;
-            box.querySelectorAll('.practice-btn').forEach(b => b.classList.remove('active'));
-            box.querySelectorAll('.practice-step').forEach(s => s.classList.remove('active'));
-            btn.classList.add('active');
-            box.querySelector(`[data-content="${step}"]`).classList.add('active');
         }
 
         // ==============================================
@@ -1422,7 +1350,7 @@
                     if(p.type === 'salt') {
                         ctx.fillStyle = '#f8fafc'; // 白色食鹽 (正方形)
                         ctx.fillRect(p.x - 5, p.y - 5, 10, 10);
-                        ctx.strokeStyle = '#000000'; ctx.lineWidth = 1.5; ctx.strokeRect(p.x - 5, p.y - 5, 10, 10);
+                        ctx.strokeStyle = '#123329'; ctx.lineWidth = 1.5; ctx.strokeRect(p.x - 5, p.y - 5, 10, 10); // 1208 refine：禁用純黑，改深綠
                     } else {
                         ctx.fillStyle = '#38bdf8'; // 水
                         ctx.beginPath(); ctx.arc(p.x, p.y, 8, 0, Math.PI*2); ctx.fill();
@@ -2089,11 +2017,11 @@
                 '3': tr(`
                     🔥 <strong class="hl-pink">步驟三：加熱蒸發</strong><br>
                     👉 利用<strong class="hl-yellow">沸點高低差異</strong>，水先汽化，使溶液逐漸濃縮；食鹽留在蒸發皿中並逐漸析出。接近乾涸或開始飛濺時要停止加熱。<br>
-                    👉 <strong class="hl-blue">教材補充：</strong>部分教材會在蒸發皿上方放置倒置玻璃漏斗，也能阻擋加熱時跳出的晶體；本畫面練習控制火力與適時停火。
+                    👉 <strong class="hl-blue">補充：</strong>部分教材會在蒸發皿上方放置倒置玻璃漏斗，也能阻擋加熱時跳出的晶體；本畫面練習控制火力與適時停火。
                 `, `
                     🔥 <strong class="hl-pink">Step 3: Heating and Evaporation</strong><br>
                     👉 Using the <strong class="hl-yellow">difference in boiling points</strong>, water vaporizes first, concentrating the solution while salt remains and crystallizes. Stop heating near dryness or when spitting begins.<br>
-                    👉 <strong class="hl-blue">Textbook note:</strong> Some texts place an inverted glass funnel above the basin to block jumping crystals; this simulation practises heat control and timely shutoff.
+                    👉 <strong class="hl-blue">Extra:</strong> Some texts place an inverted glass funnel above the basin to block jumping crystals; this simulation practises heat control and timely shutoff.
                 `),
                 '4': tr(`
                     ✨ <strong class="hl-green">步驟四：取得分離產物</strong><br>
@@ -2760,7 +2688,7 @@
                     sepLab.heating = lampCentered;
                 } else if (sepLab.heating) {
                     sepLab.heating = false;
-                } else if (sepLab.heatProgress < .9) {
+                } else if (sepLab.heatProgress < (window.C1Evap ? window.C1Evap.SAFE : .9)) {
                     sepLab.heating = lampCentered;
                 }
             } else if (currentStep === '4') {
@@ -2782,8 +2710,8 @@
                     "☕ <strong class='hl-green'>Step 2: Filtration</strong><br>👉 The funnel stem stays against the inside wall so filtrate runs down the glass. Sand remains on the paper while dissolved ions pass with water.<br>👉 <strong class='hl-yellow'>Exam detail:</strong> Pour along a glass rod and keep the stem against the wall to reduce splashing."
                 ),
                 '3': tr(
-                    "🔥 <strong class='hl-pink'>步驟三：加熱蒸發</strong><br>👉 利用<strong class='hl-yellow'>沸點高低差異</strong>，水先汽化，溶液濃度升高，食鹽逐漸析出。接近乾涸或開始飛濺時要停止加熱。<br>👉 <strong class='hl-blue'>教材補充：</strong>部分教材會在蒸發皿上方放置倒置玻璃漏斗，也能阻擋跳出的晶體；本畫面練習控制火力與適時停火。",
-                    "🔥 <strong class='hl-pink'>Step 3: Heating and Evaporation</strong><br>👉 Using the <strong class='hl-yellow'>difference in boiling points</strong>, water vaporizes first, the solution becomes concentrated, and salt crystallizes. Stop near dryness or when spitting begins.<br>👉 <strong class='hl-blue'>Textbook note:</strong> Some texts place an inverted glass funnel above the basin to block jumping crystals; this view practises heat control and timely shutoff."
+                    "🔥 <strong class='hl-pink'>步驟三：加熱蒸發</strong><br>👉 利用<strong class='hl-yellow'>沸點高低差異</strong>，水先汽化，溶液濃度升高，食鹽逐漸析出。接近乾涸或開始飛濺時要停止加熱。<br>👉 <strong class='hl-blue'>補充：</strong>部分教材會在蒸發皿上方放置倒置玻璃漏斗，也能阻擋跳出的晶體；本畫面練習控制火力與適時停火。",
+                    "🔥 <strong class='hl-pink'>Step 3: Heating and Evaporation</strong><br>👉 Using the <strong class='hl-yellow'>difference in boiling points</strong>, water vaporizes first, the solution becomes concentrated, and salt crystallizes. Stop near dryness or when spitting begins.<br>👉 <strong class='hl-blue'>Extra:</strong> Some texts place an inverted glass funnel above the basin to block jumping crystals; this view practises heat control and timely shutoff."
                 ),
                 '4': tr(
                     "✨ <strong class='hl-green'>步驟四：取得分離產物</strong><br>👉 濾紙上取得細砂，蒸發皿中取得食鹽晶體。巨觀可看見兩種固體分開；微觀則顯示食鹽離子重新排列成晶格。<br>👉 整個過程是物理變化，沒有產生新物質。",
@@ -2839,10 +2767,12 @@
                                 : tr('沿玻棒倒入', 'Pour along glass rod');
                 primary.disabled = sepLab.filtering || filterComplete;
             } else if (currentStep === '3') {
-                const safeToStop = sepLab.heatProgress >= .76;
+                const EV = window.C1Evap;
+                const safeToStop = sepLab.heatProgress >= (EV ? EV.SAFE : .76);
+                const evStage = EV ? EV.stage(sepLab.heatProgress) : 1;
                 const lampCentered = Math.hypot(sepLab.lampX, sepLab.lampZ) < 62;
-                task.textContent = !sepLab.lampLit ? tr('點燃酒精燈', 'Light the alcohol lamp') : !lampCentered ? tr('把酒精燈移回蒸發皿正下方', 'Move the lamp beneath the basin') : sepLab.heating ? tr('觀察濃縮並適時移開火源', 'Watch concentration; remove heat in time') : safeToStop ? tr('利用餘熱完成析晶', 'Use residual heat to finish') : tr('把酒精燈移回皿下繼續加熱', 'Return the lamp beneath the basin');
-                evidence.textContent = sepLab.warning ? tr('過熱警示：晶體仍留在蒸發皿內', 'Overheat warning: crystals remain in the basin') : sepLab.lampLit&&!lampCentered ? tr('火源已移開，液體停止受熱', 'Heat source removed; heating has stopped') : safeToStop ? tr('食鹽晶體貼著蒸發皿析出', 'Salt crystallizes against the basin') : tr('水量下降、離子更密集', 'Water falls; ions crowd together');
+                task.textContent = !sepLab.lampLit ? tr('點燃酒精燈', 'Light the alcohol lamp') : !lampCentered ? tr('把酒精燈移回蒸發皿正下方', 'Move the lamp beneath the basin') : sepLab.heating ? (safeToStop ? tr('水只剩一點點，請停止加熱', 'Little water left: stop heating now') : tr('觀察濃縮並適時移開火源', 'Watch concentration; remove heat in time')) : evStage === 4 ? tr('水已蒸乾，取得食鹽晶體', 'Water gone; salt crystals obtained') : safeToStop ? tr('利用餘熱把剩下的水蒸乾', 'Let residual heat dry the rest') : tr('把酒精燈移回皿下繼續加熱', 'Return the lamp beneath the basin');
+                evidence.textContent = sepLab.warning ? tr('過熱警示：晶體仍留在蒸發皿內', 'Overheat warning: crystals remain in the basin') : sepLab.lampLit&&!lampCentered ? tr('火源已移開，液體停止受熱', 'Heat source removed; heating has stopped') : evStage === 4 ? tr('皿底留下白色食鹽晶體', 'White salt crystals remain in the basin') : evStage >= 2 ? tr('飽和了：晶體從皿邊慢慢長大', 'Saturated: crystals grow from the edge') : tr('水量下降、離子更密集', 'Water falls; ions crowd together');
                 property.textContent = tr('沸點高低差異', 'Different boiling points');
                 progress.textContent = Math.round(sepLab.heatProgress * 100) + '%';
                 primary.textContent = !sepLab.lampLit ? tr('點燃酒精燈', 'Light alcohol lamp') : !lampCentered ? tr('請拖曳酒精燈歸位', 'Drag lamp back into position') : sepLab.heating ? tr('停止加熱', 'Stop heating') : safeToStop ? tr('已停止加熱', 'Heating stopped') : tr('繼續加熱', 'Continue heating');
@@ -4268,7 +4198,7 @@
                     sepLab.lampX=sepV3Clamp(sepLab.lampX+delta.x,-285,285);
                     sepLab.lampZ=sepV3Clamp(sepLab.lampZ+delta.z,-185,185);
                     const centered=Math.hypot(sepLab.lampX,sepLab.lampZ)<62;
-                    sepLab.heating=sepLab.lampLit&&centered&&sepLab.heatProgress<.95;
+                    sepLab.heating=sepLab.lampLit&&centered&&sepLab.heatProgress<(window.C1Evap?window.C1Evap.WARN:.95);
                     updateSepUI();
                 } else if(sepWorld.dragMode==='sand-dish'||sepWorld.dragMode==='salt-dish') {
                     const delta=sepV3GroundDragDelta(dx,dy);
@@ -4405,11 +4335,15 @@
                     }
                 }
             }
-            if(currentStep==='3'&&sepLab.heating&&Math.hypot(sepLab.lampX,sepLab.lampZ)<62) {
-                sepLab.heatProgress=Math.min(1,sepLab.heatProgress+.00165);
-                if(sepLab.heatProgress>=.95) {
-                    sepLab.warning=true;
-                    sepLab.heating=false;
+            if(currentStep==='3') {
+                // 1208：蒸發結晶時間軸改由 conc1_sep3d_glass 的 C1Evap 控制（約 30 秒、停火後靠餘熱蒸乾）
+                if(window.C1Evap) window.C1Evap.tick();
+                else if(sepLab.heating&&Math.hypot(sepLab.lampX,sepLab.lampZ)<62) {
+                    sepLab.heatProgress=Math.min(1,sepLab.heatProgress+.00165);
+                    if(sepLab.heatProgress>=.95) {
+                        sepLab.warning=true;
+                        sepLab.heating=false;
+                    }
                 }
             }
             macroCtx.clearRect(0,0,macro.width,macro.height);
@@ -4502,6 +4436,8 @@
         function mainLoop() {
             if (activeTabId === 'tab1') {
                 renderStateCanvas();
+            } else if (activeTabId === 'tab2') {
+                if (typeof renderPropCanvas === 'function') renderPropCanvas();
             } else if (activeTabId === 'tab3') {
                 renderMatterCanvas();
             } else if (activeTabId === 'tab4') {
@@ -4528,8 +4464,25 @@
         // 初始化啟動
         setupIntroScreen();
         setLang('zh');
-        switchTab('tab4');
+        switchTab('tab1');
         globalAnimReq = requestAnimationFrame(mainLoop);
     </script>
+<script defer src="assets/quiz_last_1207_v1.js?v=20261207-a"></script>
+<script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
+<script defer src="assets/quiz/quiz_concerntration_1_1028_v1.js?v=20261028-q1"></script>
+<script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
+<script defer src="conc1_salt_lattice_1207_v1.js?v=20261208-evap2"></script>
+<script defer src="assets/chem_glass25d_1207_v1.js?v=20261208-a"></script>
+<script defer src="conc1_chroma_1207_v1.js?v=20261208-a"></script>
+<script defer src="assets/anim_progress_bar_1105_v1.js?v=20261105-a"></script>
+<script defer src="conc1_sep3d_glass_1207_v1.js?v=20261208-evap2"></script>
+<script defer src="conc1_states_1208_v1.js?v=20261208-a"></script>
+<script defer src="conc1_boil_1208_v1.js?v=20261208-a"></script>
+<script defer src="conc1_props_1208_v1.js?v=20261208-c"></script>
+<script src="concerntration_1_tour_1207_v1.js?v=20261208-f"></script>
+<script src="assets/electrolyte_modes_1207_v1.js?v=20261207-c"></script>
+<script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
+<script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
+<script defer src="assets/visit_counter_1206_v1.js?v=20261207-b"></script>
 </body>
 </html>

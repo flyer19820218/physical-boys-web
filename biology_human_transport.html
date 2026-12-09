@@ -10,9 +10,15 @@
   <link rel="stylesheet" href="assets/biology/chapter4_short_headers_1012_v1.css">
   <link rel="stylesheet" href="assets/biology/human_transport_upgrade_1012_v1.css?v=20261014-sidecol-v1">
 <link rel="stylesheet" href="assets/home_nav_1011_v1.css">
+<link rel="stylesheet" href="assets/back_nav_1025_v1.css">
+<link rel="stylesheet" href="assets/biology/genetics_quiz_1020_v1.css">
+<link rel="stylesheet" href="assets/biology/human_transport_v5_0118_v1.css?v=20261119-row6">
+<link rel="stylesheet" href="assets/biology/anatomy3d/ht3d_1122_v1.css?v=20261203-tv">
+<script type="importmap">{ "imports": { "three": "./assets/vendor/three/three.module.js" } }</script>
 </head>
-<body class="home-nav-added bio-v5-short-header human-upgraded">
+<body class="home-nav-added bio-v5-short-header human-upgraded pt-v5">
 <a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
+<a href="index.html#biology" class="back-fab" aria-label="回單元總覽" title="回單元總覽 Back to overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></a>
   <button id="introScreen" class="intro-screen living-cover" type="button" aria-label="開啟互動教材">
     <img class="cover-backdrop" src="assets/covers/biology_human_1008_v1.png" alt="" aria-hidden="true">
     <span class="cover-camera"><img class="cover-image" src="assets/covers/biology_human_1008_v1.png" alt="" fetchpriority="high" decoding="async"></span>
@@ -28,21 +34,34 @@
       <h1 id="title">人體的運輸</h1>
       <p id="subtitle"></p>
     </header>
+    <div class="mode-bar" id="modeBar" role="group" aria-label="使用模式">
+      <div class="mode-row">
+        <button class="mode-pill active" id="mode-student" type="button" aria-pressed="true" onclick="setMode('student')" data-zh="✋ 學生操作" data-en="✋ Student: hands-on">✋ 學生操作</button>
+        <button class="mode-pill" id="mode-teacher" type="button" aria-pressed="false" onclick="setMode('teacher')" data-zh="👩‍🏫 老師講解" data-en="👩‍🏫 Teacher: guided tour">👩‍🏫 老師講解</button>
+      </div>
+      <div class="mode-hint" data-zh="學生操作：進入分頁先播第一步，播完停住；按編號重看這一步，控制鈕可以自己動手。老師講解：從這一頁開頭自動連播，可暫停、重播、點編號跳步。" data-en="Student: the first step plays and stops; tap a number to replay it, and use the controls yourself. Teacher: plays this tab from the start; pause, replay, or tap a number to jump.">學生操作：進入分頁先播第一步，播完停住；按編號重看這一步，控制鈕可以自己動手。老師講解：從這一頁開頭自動連播，可暫停、重播、點編號跳步。</div>
+    </div>
     <nav id="lessonTabs" class="tabs" aria-label="學習主題"></nav>
     <div class="hook-box">
       <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
       <div><div id="hookTitle" class="hook-title">曉臻老師說：</div><div id="hookText" class="hook-text"></div></div>
     </div>
     <p id="lessonBody" class="lesson-body"></p>
-    <section id="bench" class="bench" style="--ar:1.6" aria-label="互動觀察區">
+    <section id="bench" class="bench board" style="--ar:1.6" aria-label="互動觀察區">
       <header class="bench-head">
         <h2 id="benchTitle"></h2>
         <div class="head-actions">
+          <span id="ht3dToggleMount"></span>
           <button id="fullButton" class="primary" type="button">⛶ 全螢幕操作</button>
           <button id="resetButton" type="button">還原畫面</button>
         </div>
       </header>
       <div id="controls" class="controls"></div>
+      <div class="pt-teach" aria-label="老師講解控制">
+        <button id="ptPause" type="button" data-zh="⏸ 暫停" data-en="⏸ Pause">⏸ 暫停</button>
+        <button id="ptReplay" type="button" data-zh="↺ 從頭重播" data-en="↺ Replay">↺ 從頭重播</button>
+      </div>
+      <div id="ptSteps" class="pt-steps" role="group" aria-label="步驟"></div>
       <div class="workspace">
         <div id="media" class="media">
           <canvas id="lessonCanvas" width="960" height="600" aria-label="人體內物質的運輸互動圖解"></canvas>
@@ -77,7 +96,7 @@
       <summary data-zh="醫學動畫、教學模型與查核來源" data-en="Medical animation, models and evidence">醫學動畫、教學模型與查核來源</summary>
       <p data-zh="止血模型呈現破口外漏、血小板在受損管壁黏附與聚集、纖維蛋白加固血塊，以及封口後持續的管內血流；過程會重疊，動畫不是人體實拍或真實時間。肺細胞養分取用與肺泡氣體交換分窗呈現。腎臟主課程只教細胞交換；過濾與再吸收為延伸閱讀／不考。" data-en="The hemostasis model shows leakage, platelet adhesion and aggregation at the damaged wall, fibrin reinforcement and continued lumen flow after sealing. Mechanisms overlap; this is not footage or real timing. Lung-cell nutrition is separate from alveolar gas exchange. Kidney-cell exchanges are the main lesson; filtration and reabsorption are optional, non-exam material.">止血模型呈現破口外漏、血小板在受損管壁黏附與聚集、纖維蛋白加固血塊，以及封口後持續的管內血流；過程會重疊，動畫不是人體實拍或真實時間。肺細胞養分取用與肺泡氣體交換分窗呈現。腎臟主課程只教細胞交換；過濾與再吸收為延伸閱讀／不考。</p>
       <p><a href="https://openstax.org/books/anatomy-and-physiology-2e/pages/18-5-hemostasis" target="_blank" rel="noopener" data-zh="科學查核：止血機制" data-en="Science check: hemostasis">科學查核：止血機制</a> · <a href="https://openstax.org/books/anatomy-and-physiology-2e/pages/20-5-circulatory-pathways" target="_blank" rel="noopener" data-zh="科學查核：肺組織養分供應" data-en="Science check: lung-tissue nutrient supply">科學查核：肺組織養分供應</a> · <a href="assets/biology/human_transport_hemostasis_revision_1013_v1.md" data-zh="本次止血與細胞養分修正" data-en="Hemostasis and cell-nutrition revision">本次止血與細胞養分修正</a></p>
-      <p data-zh="瓣膜醫學動畫：RWhitwam，改作自 DrJanaOfficial 的 CG Heart；Wikimedia Commons，CC BY-SA 4.0。保留像素與影格順序，分窗裁切並放慢為 4 秒；不是人體實拍，也未配推測的心音。" data-en="Valve animation: RWhitwam, adapted from DrJanaOfficial’s CG Heart; Wikimedia Commons, CC BY-SA 4.0. Original pixels and frame order retained; cropped into simultaneous windows and slowed to 4 seconds. This is CG, not live footage, and has no guessed sound timing.">瓣膜醫學動畫：RWhitwam，改作自 DrJanaOfficial 的 CG Heart；Wikimedia Commons，CC BY-SA 4.0。保留像素與影格順序，分窗裁切並放慢為 4 秒；不是人體實拍，也未配推測的心音。</p>
+      <p data-zh="瓣膜醫學動畫：RWhitwam，改作自 DrJanaOfficial 的 CG Heart；Wikimedia Commons，CC BY-SA 4.0。保留像素與影格順序，分窗裁切並放慢為 4 秒；不是人體實拍，也未配推測的心音。" data-en="Valve animation: RWhitwam, adapted from DrJanaOfficial's CG Heart; Wikimedia Commons, CC BY-SA 4.0. Original pixels and frame order retained; cropped into simultaneous windows and slowed to 4 seconds. This is CG, not live footage, and has no guessed sound timing.">瓣膜醫學動畫：RWhitwam，改作自 DrJanaOfficial 的 CG Heart；Wikimedia Commons，CC BY-SA 4.0。保留像素與影格順序，分窗裁切並放慢為 4 秒；不是人體實拍，也未配推測的心音。</p>
       <p><a href="https://commons.wikimedia.org/wiki/File:Heart_valves_animated.gif" target="_blank" rel="noopener" data-zh="瓣膜動畫原作" data-en="Original valve animation">瓣膜動畫原作</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></p>
       <p data-zh="S1／S2 聲音是教學合成，不是人體錄音；它只與本站慢速瓣膜模型同步。循環圖的器官是透明底 AI 插圖，箭頭、血流和中文標示由程式控制；器官、血球與旅行時間不是實際比例。" data-en="S1 / S2 are synthesized teaching sounds, synchronized only with this site's slowed valve model. Organ icons are transparent AI illustrations; arrows, flow and labels are code-controlled. Organs, blood cells and travel times are not to scale.">S1／S2 聲音是教學合成，不是人體錄音；它只與本站慢速瓣膜模型同步。循環圖的器官是透明底 AI 插圖，箭頭、血流和中文標示由程式控制；器官、血球與旅行時間不是實際比例。</p>
       <p><a href="https://www.nhlbi.nih.gov/health/heart/heart-beats" target="_blank" rel="noopener" data-zh="NIH：心搏與心音" data-en="NIH: heartbeats and sounds">NIH：心搏與心音</a> · <a href="https://www.nhlbi.nih.gov/health/heart/blood-flow" target="_blank" rel="noopener" data-zh="NIH：心臟血流" data-en="NIH: blood flow">NIH：心臟血流</a> · <a href="assets/biology/human_transport_research_1012_v1.md" data-zh="完整科學查核" data-en="Full evidence notes">完整科學查核</a></p>
@@ -86,15 +105,26 @@
       <p><a href="https://www.niddk.nih.gov/health-information/kidney-disease/kidneys-how-they-work" target="_blank" rel="noopener" data-zh="NIH：腎臟過濾與再吸收" data-en="NIH: filtration and reabsorption">NIH：腎臟過濾與再吸收</a> · <a href="https://www.nhlbi.nih.gov/health/lungs/respiratory-system" target="_blank" rel="noopener" data-zh="NIH：肺泡氣體交換" data-en="NIH: alveolar gas exchange">NIH：肺泡氣體交換</a> · <a href="https://openstax.org/books/anatomy-and-physiology-2e/pages/23-7-chemical-digestion-and-absorption-a-closer-look" target="_blank" rel="noopener" data-zh="OpenStax：葡萄糖吸收" data-en="OpenStax: glucose absorption">OpenStax：葡萄糖吸收</a> · <a href="assets/biology/human_transport_lymph_revision_1013_v2.md" data-zh="淋巴旅程與本輪驗證" data-en="Lymph journey and verification">淋巴旅程與本輪驗證</a></p>
     </details>
   </main>
-  <script src="assets/biology/ch4_cinematic_cover_1009_v1.js?v=20261009-leaf3"></script>
-  <script src="assets/biology/living_book_1008_v1.js?v=20261013-numberless-v1"></script>
-  <script src="assets/biology/human_transport_teaching_1012_v1.js?v=20261013-v1"></script>
-  <script src="assets/biology/human_transport_cutaways_1012_v1.js?v=20261014-vessels-v2"></script>
-  <script src="assets/biology/human_transport_circulation_1012_v1.js?v=20261013-hepatic-junction-v1"></script>
-  <script src="assets/biology/human_transport_valve_media_1012_v1.js?v=20261013-v1"></script>
-  <script src="assets/biology/human_transport_exchanges_1013_v1.js?v=20261013-cell-nutrients-v1"></script>
-  <script src="assets/biology/human_transport_lymph_journey_1013_v1.js?v=20261014-lymph-redraw-v2"></script>
-  <script src="assets/biology/human_transport_upgrade_1012_v1.js?v=20261014-sidecol-v1"></script>
-  <script src="assets/biology/human_transport_1008_v1.js?v=20261013-lymph-v1"></script>
+  <script src="assets/biology/ch4_cinematic_cover_1009_v1.js?v=20261029-opt"></script>
+  <script src="assets/biology/living_book_1008_v1.js?v=20261029-opt"></script>
+  <script src="assets/biology/human_transport_teaching_1012_v1.js?v=20261029-opt"></script>
+  <script src="assets/biology/human_transport_cutaways_1012_v1.js?v=20261029-opt"></script>
+  <script src="assets/biology/human_transport_circulation_1012_v1.js?v=20261029-opt"></script>
+  <script src="assets/biology/human_transport_valve_media_1012_v1.js?v=20261029-opt"></script>
+  <script src="assets/biology/human_transport_exchanges_1013_v1.js?v=20261123-h8"></script>
+  <script src="assets/biology/human_transport_lymph_journey_1013_v1.js?v=20261029-opt"></script>
+  <script src="assets/biology/human_transport_upgrade_1012_v1.js?v=20261029-opt"></script>
+  <script src="assets/biology/human_transport_1008_v1.js?v=20261029-opt"></script>
+  <script src="assets/biology/human_transport_sync_1119_v1.js?v=20261124-b2"></script>
+  <script src="assets/biology/lesson_quiz_inject_1026_v1.js?v=20261029-opt"></script>
+  <script src="assets/biology/quiz_human_transport_1026_v1.js?v=20261029-opt"></script>
+  <script src="assets/biology/genetics_quiz_1020_v1.js?v=20261029-opt"></script>
+<script src="assets/biology/human_transport_teach_0118_v1.js?v=20261119-t3" defer></script>
+<script src="biology_human_transport_voice_v1.js?v=20261123-r2" defer></script>
+<script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
+<script type="module" src="assets/biology/anatomy3d/ht3d_page_human_transport_1122_v1.js?v=20261203-tv"></script>
+<script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
+<script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
+<script defer src="assets/visit_counter_1206_v1.js?v=20261207-b"></script>
 </body>
 </html>

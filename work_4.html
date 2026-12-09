@@ -300,11 +300,74 @@
       .home-fab { top: 8px; left: 8px; width: 42px; height: 42px; }
       .home-fab svg { width: 20px; height: 20px; }
     }
-  </style>
+  
+/* 手機整頁直線防護（iOS）：觸控裝置（手機、平板）拿掉整頁點點背景，並關掉 fixed 浮動鈕的毛玻璃；桌面不受影響。 */
+@media (hover: none) and (pointer: coarse) {
+  html, body { background-image: none !important; }
+  .home-fab, .back-fab, a.home-fab, a.back-fab, .floating-lang-container, .language-switcher,
+  #pt-fab, #pt-bar, #pt-menu { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+}
+
+  /* ==================================================================
+     老師講解／學生操作 雙模式（外層加法：學生操作＝原本的樣子，沒有改任何一個原有規則）
+     ================================================================== */
+  .mode-bar { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0 0 22px; }
+  .mode-bar .mode-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .mode-pill {
+    min-height: 52px; padding: 8px 26px; border-radius: 999px; cursor: pointer;
+    font-size: 21px; font-weight: 700; font-family: inherit; line-height: 1.3;
+    background: transparent; color: var(--chalk-muted); border: 2px dashed var(--rule-color);
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: all 0.2s;
+  }
+  .mode-pill:hover:not(.active) { background: var(--bg-panel-hover); color: var(--chalk-white); }
+  .mode-pill.active { background: var(--chalk-yellow); color: var(--bg-base); border: 2px solid var(--chalk-yellow); box-shadow: 0 0 14px rgba(255, 224, 102, 0.35); }
+  .mode-hint { font-size: 17px; color: var(--chalk-muted); text-align: center; line-height: 1.5; max-width: 900px; }
+
+  /* 老師講解的控制列（只在老師模式出現；學生模式整條不顯示） */
+  .teach-bar {
+    display: none; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;
+    background: rgba(13, 32, 26, 0.72); border: 2px solid var(--rule-color);
+    border-radius: 12px; padding: 16px 20px 18px; margin: 0 0 16px;
+  }
+  body.mode-teacher .teach-bar { display: flex; }
+  .teach-bar.tq { position: sticky; bottom: 10px; z-index: 50; margin: 14px 0 0; background: rgba(13, 32, 26, 0.96); box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55); }
+  .teach-btn {
+    min-height: 44px; padding: 6px 18px; border-radius: 8px; cursor: pointer;
+    font-size: 18px; font-weight: 700; font-family: inherit; line-height: 1.3;
+    background: transparent; color: var(--chalk-green); border: 2px solid var(--chalk-green);
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: all 0.2s;
+  }
+  .teach-btn:hover:not(:disabled) { background: var(--chalk-green); color: var(--bg-base); }
+  .teach-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .teach-btn.hot { background: var(--chalk-yellow); color: var(--bg-base); border-color: var(--chalk-yellow); }
+  .teach-track { flex: 1 1 180px; min-width: 120px; height: 10px; border-radius: 6px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
+  .teach-fill { height: 100%; width: 0; background: var(--chalk-yellow); border-radius: 6px; transition: width 0.35s linear; }
+  .teach-chips { flex: 1 1 100%; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }
+  .teach-chip {
+    min-height: 44px; padding: 4px 14px; border-radius: 8px; cursor: pointer;
+    font-size: 18px; font-weight: 700; font-family: inherit; line-height: 1.3;
+    background: transparent; color: var(--chalk-muted); border: 2px dashed var(--rule-color);
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: all 0.2s;
+  }
+  .teach-chip .teach-n { display: inline-block; min-width: 1.2em; text-align: center; margin-right: 2px; }
+  .teach-chip:hover:not(.on) { background: var(--bg-panel-hover); color: var(--chalk-white); border-color: var(--chalk-white); }
+  .teach-chip.past { color: var(--chalk-green); border-color: rgba(51, 204, 153, 0.55); }
+  .teach-chip.on { background: var(--chalk-yellow); color: var(--bg-base); border: 2px solid var(--chalk-yellow); box-shadow: 0 0 12px rgba(255, 224, 102, 0.4); }
+  .teach-note { flex: 1 1 100%; text-align: center; font-size: 18px; line-height: 1.5; color: var(--chalk-yellow); min-height: 1.5em; }
+  /* 老師模式：學生用的控制列（滑桿、情境鈕、開始／重置）收起來，數字與黑板重點留著 */
+  body.mode-teacher #dynamic-controls { display: none !important; }
+  .stage-container, .quiz-item, #note-text { scroll-margin-top: 88px; }   /* 讓出右上角懸浮的語言切換鈕 */
+  @media (max-width: 520px) {
+    .mode-pill { padding: 8px 18px; font-size: 19px; }
+    .teach-bar { padding: 14px 12px 16px; }
+  }
+</style>
 <link rel="stylesheet" href="assets/home_nav_1011_v1.css">
+<link rel="stylesheet" href="assets/back_nav_1025_v1.css">
 </head>
 <body>
 <a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
+<a href="index.html#physics" class="back-fab" aria-label="回單元總覽" title="回單元總覽 Back to overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></a>
 
 <!-- 第六定律：電影式封面（點一下播放，有聲；播完自動進教材） -->
 <div class="intro-screen" id="introScreen" onclick="introClick()" role="button" tabindex="0"
@@ -324,27 +387,35 @@
 
   <header>
     <h1 data-zh="⚙️ 簡單機械與功的原理" data-en="⚙️ Simple Machines & Principle of Work">⚙️ 簡單機械與功的原理</h1>
-    <div class="subtitle" data-zh="國中自然科核心單元：功的黃金鐵律、銳角拔釘演練、輪軸實例解剖與斜面螺旋" data-en="Core Physics Unit: Golden Rule of Work, Levers, Wheel & Axle, and Inclined Planes">國中自然科核心單元：功的黃金鐵律、銳角拔釘演練、輪軸實例解剖與斜面螺旋</div>
+    <div class="subtitle" data-zh="功的黃金鐵律、銳角拔釘演練、輪軸實例解剖與斜面螺旋" data-en="Golden Rule of Work, Levers, Wheel & Axle, and Inclined Planes">功的黃金鐵律、銳角拔釘演練、輪軸實例解剖與斜面螺旋</div>
   </header>
 
+  <div class="mode-bar" id="modeBar" role="group" aria-label="使用模式">
+    <div class="mode-row">
+      <button class="mode-pill active" id="mode-student" type="button" aria-pressed="true" onclick="setMode('student')" data-zh="✋ 學生操作" data-en="✋ Student: hands-on">✋ 學生操作</button>
+      <button class="mode-pill" id="mode-teacher" type="button" aria-pressed="false" onclick="setMode('teacher')" data-zh="👩‍🏫 老師講解" data-en="👩‍🏫 Teacher: guided tour">👩‍🏫 老師講解</button>
+    </div>
+    <div class="mode-hint" data-zh="老師講解：按下去就自動從頭連續播放，可暫停、重播，也可以點步驟編號跳到那一步。學生操作：維持原本的互動。" data-en="Teacher: press it and everything plays automatically from the start; pause, replay, or tap a step number to jump. Student: the original hands-on lab.">老師講解：按下去就自動從頭連續播放，可暫停、重播，也可以點步驟編號跳到那一步。學生操作：維持原本的互動。</div>
+  </div>
+
   <div class="tabs">
-    <button class="tab-btn active" onclick="switchTab('tab1', this)" type="button">
+    <button class="tab-btn active" onclick="switchTab('tab1', this)" data-tab="tab1" type="button">
       <span class="tab-hook" data-zh="機械不省功" data-en="No free lunch">機械不省功</span>
       <span class="tab-sub" data-zh="功的黃金鐵律" data-en="The golden rule">功的黃金鐵律</span>
     </button>
-    <button class="tab-btn" onclick="switchTab('tab2', this)" type="button">
+    <button class="tab-btn" onclick="switchTab('tab2', this)" data-tab="tab2" type="button">
       <span class="tab-hook" data-zh="握遠一點就贏" data-en="Grip farther">握遠一點就贏</span>
       <span class="tab-sub" data-zh="槓桿與拔釘" data-en="Levers &amp; the pry bar">槓桿與拔釘</span>
     </button>
-    <button class="tab-btn" onclick="switchTab('tab3', this)" type="button">
+    <button class="tab-btn" onclick="switchTab('tab3', this)" data-tab="tab3" type="button">
       <span class="tab-hook" data-zh="轉的都是同一招" data-en="All the same trick">轉的都是同一招</span>
       <span class="tab-sub" data-zh="輪軸與滑輪" data-en="Wheel, axle &amp; pulleys">輪軸與滑輪</span>
     </button>
-    <button class="tab-btn" onclick="switchTab('tab4', this)" type="button">
+    <button class="tab-btn" onclick="switchTab('tab4', this)" data-tab="tab4" type="button">
       <span class="tab-hook" data-zh="把高度換成路" data-en="Height into length">把高度換成路</span>
       <span class="tab-sub" data-zh="斜面與螺旋" data-en="Inclines &amp; screws">斜面與螺旋</span>
     </button>
-    <button class="tab-btn" onclick="switchTab('tab5', this)" type="button">
+    <button class="tab-btn" onclick="switchTab('tab5', this)" data-tab="tab5" type="button">
       <span class="tab-hook" data-zh="段考會考這樣" data-en="Exam drill">段考會考這樣</span>
       <span class="tab-sub" data-zh="五題挑戰" data-en="Five questions">五題挑戰</span>
     </button>
@@ -430,6 +501,7 @@
   let t2_arm_eff = 30, t2_arm_res = 5, t2_res_force = 600;
   let t3_mode = 'wheel';
   let t3_wheel_item = 'pencil';
+  let t3_force = 'wheel';           // 輪軸基本構造：施力在輪上 / 施力在軸上
 
   // 分頁四互動控制變數
   let t4_mode = 'inclined';
@@ -451,6 +523,7 @@
       btn.classList.add('active');
     }
     renderCurrentTabUI();
+    if (window.teachOnTab) teachOnTab(tab);
   }
 
   function renderCurrentTabUI() {
@@ -542,17 +615,25 @@
       badge.textContent = tr('轉動機械', 'Rotational Machines');
       
       dynamicControls.innerHTML = `
-        <div style="display:flex; justify-content:center; gap:16px; margin-bottom:16px; flex-wrap:wrap;">
-          <button class="btn-switch ${t3_mode==='wheel'?'active':''}" onclick="setTab3Mode('wheel', this)">${tr('輪軸生活實例解剖', 'Wheel & Axle Anatomy')}</button>
+        <div id="t3-mode-row" style="display:flex; justify-content:center; gap:16px; margin-bottom:16px; flex-wrap:wrap;">
+          <button class="btn-switch ${t3_mode==='wheel'?'active':''}" onclick="setTab3Mode('wheel', this)">${tr('輪軸：構造與生活實例', 'Wheel & Axle: Structure & Examples')}</button>
           <button class="btn-switch ${t3_mode==='pulley'?'active':''}" onclick="setTab3Mode('pulley', this)">${tr('定滑輪 vs 動滑輪', 'Fixed vs Movable Pulley')}</button>
         </div>
-        <div id="wheel-sub-controls" style="display:${t3_mode==='wheel'?'flex':'none'}; justify-content:center; gap:8px; flex-wrap:wrap;">
-          <button class="btn-switch ${t3_wheel_item==='copter'?'active':''}" style="font-size:16px; padding:6px 12px;" onclick="setWheelItem('copter', this)">${tr('竹蜻蜓 / 擀麵棍 🚁', 'Bamboo-copter 🚁')}</button>
-          <button class="btn-switch ${t3_wheel_item==='pencil'?'active':''}" style="font-size:16px; padding:6px 12px;" onclick="setWheelItem('pencil', this)">${tr('削鉛筆機 ✏️', 'Pencil Sharpener ✏️')}</button>
-          <button class="btn-switch ${t3_wheel_item==='faucet'?'active':''}" style="font-size:16px; padding:6px 12px;" onclick="setWheelItem('faucet', this)">${tr('水龍頭 🚰', 'Faucet 🚰')}</button>
-          <button class="btn-switch ${t3_wheel_item==='doorknob'?'active':''}" style="font-size:16px; padding:6px 12px;" onclick="setWheelItem('doorknob', this)">${tr('喇叭門把 🚪', 'Doorknob 🚪')}</button>
-          <button class="btn-switch ${t3_wheel_item==='screwdriver'?'active':''}" style="font-size:16px; padding:6px 12px;" onclick="setWheelItem('screwdriver', this)">${tr('螺絲起子 🪛', 'Screwdriver 🪛')}</button>
-          <button class="btn-switch ${t3_wheel_item==='wheel'?'active':''}" style="font-size:16px; padding:6px 12px;" onclick="setWheelItem('wheel', this)">${tr('方向盤 ☸️', 'Steering Wheel ☸️')}</button>
+        <div id="wheel-sub-controls" style="display:${t3_mode==='wheel'?'flex':'none'}; flex-direction:column; align-items:center; gap:12px;">
+          <div id="t3-force-row" style="display:flex; justify-content:center; align-items:center; gap:10px; flex-wrap:wrap;">
+            <span style="font-size:21px; font-weight:700; color:var(--chalk-white);">${tr('① 基本構造｜施力點：', '① Basic structure | Effort on:')}</span>
+            <button class="btn-switch ${t3_force==='wheel'?'active':''}" onclick="setForcePoint('wheel', this)">${tr('施力在輪上（省力）', 'the wheel (saves force)')}</button>
+            <button class="btn-switch ${t3_force==='axle'?'active':''}" onclick="setForcePoint('axle', this)">${tr('施力在軸上（費力省距離）', 'the axle (saves distance)')}</button>
+          </div>
+          <div id="t3-item-row" style="display:flex; justify-content:center; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span style="font-size:21px; font-weight:700; color:var(--chalk-white);">${tr('② 生活實例：', '② Real-life examples:')}</span>
+            <button class="btn-switch ${t3_wheel_item==='pencil'?'active':''}" style="font-size:18px; padding:6px 12px;" onclick="setWheelItem('pencil', this)">${tr('削鉛筆機 ✏️', 'Pencil Sharpener ✏️')}</button>
+            <button class="btn-switch ${t3_wheel_item==='faucet'?'active':''}" style="font-size:18px; padding:6px 12px;" onclick="setWheelItem('faucet', this)">${tr('水龍頭 🚰', 'Faucet 🚰')}</button>
+            <button class="btn-switch ${t3_wheel_item==='doorknob'?'active':''}" style="font-size:18px; padding:6px 12px;" onclick="setWheelItem('doorknob', this)">${tr('喇叭門把 🚪', 'Doorknob 🚪')}</button>
+            <button class="btn-switch ${t3_wheel_item==='screwdriver'?'active':''}" style="font-size:18px; padding:6px 12px;" onclick="setWheelItem('screwdriver', this)">${tr('螺絲起子 🪛', 'Screwdriver 🪛')}</button>
+            <button class="btn-switch ${t3_wheel_item==='wheel'?'active':''}" style="font-size:18px; padding:6px 12px;" onclick="setWheelItem('wheel', this)">${tr('方向盤 ☸️', 'Steering Wheel ☸️')}</button>
+            <button class="btn-switch ${t3_wheel_item==='copter'?'active':''}" style="font-size:18px; padding:6px 12px;" onclick="setWheelItem('copter', this)">${tr('擀麵棍 / 竹蜻蜓 🚁', 'Rolling pin / Bamboo-copter 🚁')}</button>
+          </div>
         </div>
       `;
 
@@ -663,43 +744,70 @@
     animTime += 0.02;
 
     const GY = 330;                       // 地面
-    const START = 120;
-    const travel = 24 * t1_s;             // 位移 1～10 m → 24～240 px
-    const prog = (animTime % 2.4) / 2.4;
+    const START = 74;
+    const travel = 46 * t1_s;             // 位移 1～10 m → 46～460 px（用滿左半邊的地面）
+
+    /* 節奏放慢：一輪約 7 秒（60 fps）。
+       先站定 0.5 秒 → 平順推 4.6 秒 → 停在終點 1.4 秒（讀數字）→ 淡出、回到起點淡入。 */
+    const T_WAIT = 0.6, T_MOVE = 5.5, T_HOLD = 1.7, T_FADE = 0.6;
+    const CYCLE = T_WAIT + T_MOVE + T_HOLD + T_FADE;
+    const tc = animTime % CYCLE;
+    let prog, alpha = 1;
+    if (tc < T_WAIT) prog = 0;
+    else if (tc < T_WAIT + T_MOVE) {
+      const u = (tc - T_WAIT) / T_MOVE;
+      prog = u * u * (3 - 2 * u);         // 起步、收尾都放慢
+    } else prog = 1;
+    if (tc > CYCLE - T_FADE) alpha = Math.max(0, 1 - (tc - (CYCLE - T_FADE)) / (T_FADE * 0.5));
+    if (tc < T_WAIT) alpha = Math.min(1, tc / (T_WAIT * 0.6));
     const bx = START + travel * prog;
+    const dNow = t1_s * prog;             // 目前推了幾公尺
+    const wNow = t1_f * dNow;             // 目前已作的功
 
     txt4(ctx, tr('功的黃金鐵律：施力 × 距離 = 功，機械只能換，不能省',
                  'The Golden Rule: Work = Force × Distance. Machines trade, never save'),
          24, 34, '#f6f3ea', 23);
 
-    /* ── 地面與位移標尺 ── */
-    line4(ctx, 60, GY, 620, GY, '#a3b8b0', 4);
-    hatch4(ctx, 60, GY, 560, 12, 'rgba(163,184,176,0.45)', 14, 1.4);
+    /* ── 即時計數：推多遠、作了多少功 ── */
+    label4(ctx, tr(`已推動 d = ${dNow.toFixed(1)} m`, `Moved d = ${dNow.toFixed(1)} m`),
+           40, 92, '#ffe066', 21, 'left', true, 270);
+    label4(ctx, `${tr('已作功', 'Work so far')} W = F × d = ${t1_f} × ${dNow.toFixed(1)} = ${Math.round(wNow)} J`,
+           40, 128, '#33cc99', 21, 'left', true, 560);
 
-    dash4(ctx, START, GY + 34, START + travel, GY + 34, '#ffe066', 2);
+    /* ── 地面與位移標尺 ── */
+    line4(ctx, 30, GY, 620, GY, '#a3b8b0', 4);
+    hatch4(ctx, 30, GY, 590, 12, 'rgba(163,184,176,0.45)', 14, 1.4);
+
+    dash4(ctx, START, GY + 34, START + travel, GY + 34, 'rgba(255,224,102,0.45)', 2);
     line4(ctx, START, GY + 24, START, GY + 44, '#ffe066', 2);
     line4(ctx, START + travel, GY + 24, START + travel, GY + 44, '#ffe066', 2);
-    dim4(ctx, START + 2, GY + 34, START + travel - 2, GY + 34, '#ffe066');
-    label4(ctx, `${tr('位移', 'Distance')}  S = ${t1_s} m`, START + travel / 2, GY + 70, '#ffe066', 20, 'center');
+    /* 已經走過的那一段：實心亮黃，跟著箱子長 */
+    if (travel * prog > 6) {
+      ctx.save(); ctx.globalAlpha = alpha;
+      line4(ctx, START, GY + 34, START + travel * prog, GY + 34, '#ffe066', 5);
+      ctx.restore();
+    }
+    label4(ctx, `${tr('位移', 'Distance')}  S = ${t1_s} m`,
+           Math.max(START + 90, START + travel / 2), GY + 74, '#ffe066', 20, 'center');
 
+    ctx.save(); ctx.globalAlpha = alpha;
     /* ── 重物 ── */
     crate4(ctx, bx, GY - 82, 82, 82, '#4dd2ff', tr('重物', 'Load'));
 
     /* ── 推的人 ── */
     drawChalkPerson(ctx, bx - 46, GY, 0, 'push', '#33cc99', 1);
 
-    /* ── 施力箭頭：長度跟著 F 走（20 N → 37 px，100 N → 82 px）──
-       畫在箱子「上方」，不是人跟箱子中間——那裡只有 46 px，
-       箭頭一長就會壓到人的頭。 */
+    /* ── 施力箭頭：長度跟著 F 走，畫在箱子上方 ── */
     const aLen = 26 + t1_f * 0.56;
     const ay = GY - 104;
-    arrow4(ctx, bx - 4 - aLen, ay, bx + 30, ay, '#ff8040', 7, 17);
-    label4(ctx, `F = ${t1_f} N`, bx - 4 - aLen, ay - 20, '#ff8040', 20);
+    arrow4(ctx, bx + 48 - aLen, ay, bx + 82, ay, '#ff8040', 7, 17);
+    label4(ctx, `F = ${t1_f} N`, bx + 48 - aLen, ay - 20, '#ff8040', 20);
+    ctx.restore();
 
     /* ── 分隔 ── */
     dash4(ctx, 632, 70, 632, 400, 'rgba(255,255,255,0.22)', 2, [6, 8]);
 
-    /* ══ 右側：把功畫成一塊面積 ══ */
+    /* ══ 右側：把功畫成一塊面積（跟著箱子一格一格長出來）══ */
     const OX = 700, OY = 356;             // 座標原點
     const bw = 22 * t1_s;                 // 寬 ∝ 位移
     const bh = 1.5 * t1_f;                // 高 ∝ 施力
@@ -713,14 +821,21 @@
     txt4(ctx, 'F (N)', OX + 10, 108, '#a3b8b0', 18);
     txt4(ctx, 'S (m)', 940, OY + 24, '#a3b8b0', 18, 'right');
 
-    /* 面積本體 */
-    const g = ctx.createLinearGradient(OX, OY - bh, OX, OY);
-    g.addColorStop(0, 'rgba(255, 224, 102, 0.85)');
-    g.addColorStop(1, 'rgba(255, 128, 64, 0.55)');
-    glow4(ctx, '#ffe066', 14);
-    ctx.fillStyle = g; ctx.fillRect(OX, OY - bh, bw, bh);
-    noglow4(ctx);
-    hatch4(ctx, OX, OY - bh, bw, bh, 'rgba(17,38,31,0.35)', 11, 1.4);
+    /* 面積本體：先畫淡的「整塊」，再把已作的功塗滿 */
+    ctx.fillStyle = 'rgba(255, 224, 102, 0.12)';
+    ctx.fillRect(OX, OY - bh, bw, bh);
+    const fw = bw * prog;
+    if (fw > 0.5) {
+      ctx.save(); ctx.globalAlpha = alpha;
+      const g = ctx.createLinearGradient(OX, OY - bh, OX, OY);
+      g.addColorStop(0, 'rgba(255, 224, 102, 0.85)');
+      g.addColorStop(1, 'rgba(255, 128, 64, 0.55)');
+      glow4(ctx, '#ffe066', 14);
+      ctx.fillStyle = g; ctx.fillRect(OX, OY - bh, fw, bh);
+      noglow4(ctx);
+      hatch4(ctx, OX, OY - bh, fw, bh, 'rgba(17,38,31,0.35)', 11, 1.4);
+      ctx.restore();
+    }
     ctx.strokeStyle = '#ffe066'; ctx.lineWidth = 2.5;
     ctx.strokeRect(OX, OY - bh, bw, bh);
 
@@ -730,8 +845,7 @@
     label4(ctx, `${t1_f} N`, OX - 16, OY - bh + 7, '#ff8040', 18, 'right');
     label4(ctx, `${t1_s} m`, OX + bw, OY + 32, '#4dd2ff', 18, 'center');
 
-    /* 數字 */
-    /* 面積上方的數字：靠左寫，但量過寬度、必要時往左收，絕不出界 */
+    /* 數字：量過寬度、必要時往左收，絕不出界 */
     const wtxt = `W = F × S = ${work} J`;
     let wx = OX + 4;
     if (wx + w4(ctx, wtxt, 22) > 946) wx = 946 - w4(ctx, wtxt, 22);
@@ -999,7 +1113,7 @@
   // ============== 分頁三：輪軸與滑輪 ==============
   function setTab3Mode(mode, btn) {
     t3_mode = mode;
-    document.querySelectorAll('.btn-switch').forEach(b => b.classList.remove('active'));
+    document.getElementById('t3-mode-row').querySelectorAll('.btn-switch').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     document.getElementById('wheel-sub-controls').style.display = (mode === 'wheel') ? 'flex' : 'none';
     updateTab3();
@@ -1007,8 +1121,18 @@
 
   function setWheelItem(item, btn) {
     t3_wheel_item = item;
-    document.getElementById('wheel-sub-controls').querySelectorAll('.btn-switch').forEach(b => b.classList.remove('active'));
+    document.getElementById('t3-item-row').querySelectorAll('.btn-switch').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
+    updateTab3();
+  }
+
+  /* 輪軸基本構造：施力在輪上（F = W × r/R）或施力在軸上（F = W × R/r） */
+  function setForcePoint(fp, btn) {
+    t3_force = fp;
+    animTime = 0;
+    const row = document.getElementById('t3-force-row');
+    if (row) row.querySelectorAll('.btn-switch').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
     updateTab3();
   }
 
@@ -1030,12 +1154,22 @@
       if (t3_wheel_item === 'doorknob') info = tr('<b>🚪 喇叭門把解剖：</b>外表大圓球握把為【輪 (R)】，內部貫穿木門連動鎖舌之金屬軸為【軸 (r)】。<b class="hl-yellow">轉動大輪開門，輕鬆省力！</b>', '<b>🚪 Doorknob:</b> Knob = Wheel (R), Spindle = Axle (r). <b class="hl-yellow">Effort on wheel: Saves force!</b>');
       if (t3_wheel_item === 'screwdriver') info = tr('<b>🪛 螺絲起子解剖：</b>塑膠粗手柄為【輪 (R)】，金屬細長桿端為【軸 (r)】。<b class="hl-yellow">握粗柄轉動，克服強大阻力！</b>', '<b>🪛 Screwdriver:</b> Handle = Wheel (R), Metal shaft = Axle (r). <b class="hl-yellow">Effort on wheel: Saves force!</b>');
       if (t3_wheel_item === 'wheel') info = tr('<b>☸️ 汽車方向盤解剖：</b>外圍大握圈為【輪 (R)】，中心轉向金屬柱為【軸 (r)】。<b class="hl-yellow">以小施力帶動笨重車輪轉向！</b>', '<b>☸️ Steering Wheel:</b> Rim = Wheel (R), Steering column = Axle (r). <b class="hl-yellow">Effort on wheel: Saves force!</b>');
+      const onAxle = (t3_force === 'axle');
+      const fpInfo = onAxle
+        ? tr('<b>① 施力在軸上：</b>手拉小軸 r，重物掛在大輪 R 上。<b class="hl-coral">費力、省距離</b>：力是 3 倍，手只走 3 分之一。',
+             '<b>① Effort on the axle:</b> hand pulls the small axle r, load hangs on the big wheel R. <b class="hl-coral">More force, less distance</b>: 3× the force, 1/3 the hand travel.')
+        : tr('<b>① 施力在輪上：</b>手轉大輪 R，重物掛在小軸 r 上。<b class="hl-yellow">省力、費距離</b>：力只要 3 分之一，手走 3 倍遠。',
+             '<b>① Effort on the wheel:</b> hand turns the big wheel R, load hangs on the small axle r. <b class="hl-yellow">Less force, more distance</b>: 1/3 the force, 3× the hand travel.');
+      const fml = onAxle
+        ? '<div class="val-badge">F = <div class="math-fraction"><span class="num">R</span><span class="den">r</span></div> × W</div>'
+        : '<div class="val-badge">F = <div class="math-fraction"><span class="num">r</span><span class="den">R</span></div> × W</div>';
       dynamicStats.innerHTML = `
-        <div class="stat-row" style="padding:10px 20px;"><span>${info}</span></div>
+        <div class="stat-row" style="padding:10px 20px;"><span>${fpInfo}</span></div>
         <div class="stat-row">
-          <span><b>${tr('物理平衡鐵律：', 'Equilibrium Formula:')}</b> F × R = W × r 👉 </span>
-          <div class="val-badge">F = <div class="math-fraction"><span class="num">r</span><span class="den">R</span></div> × W</div>
+          <span><b>${tr('物理平衡鐵律：', 'Equilibrium Formula:')}</b> ${onAxle ? 'F × r = W × R' : 'F × R = W × r'} 👉 </span>
+          ${fml}
         </div>
+        <div class="stat-row" style="padding:10px 20px;"><span>${tr('<b>② 生活實例</b>——', '<b>② Real life</b> — ')}${info}</span></div>
       `;
     }
   }
@@ -1053,7 +1187,7 @@
        ——那一圈的長度就是圓周，再用下面同一把尺的長條做對照。
      ══════════════════════════════════════════════════════════════ */
   const WHEEL_ITEMS = {
-    copter:      { zh: '竹蜻蜓 / 擀麵棍', en: 'Bamboo-copter / rolling pin' },
+    copter:      { zh: '擀麵棍 / 竹蜻蜓', en: 'Rolling pin / bamboo-copter' },
     pencil:      { zh: '削鉛筆機',       en: 'Pencil sharpener' },
     faucet:      { zh: '水龍頭',         en: 'Faucet' },
     doorknob:    { zh: '喇叭門把',       en: 'Doorknob' },
@@ -1066,171 +1200,350 @@
     animTime += 0.03;
     if (t3_mode === 'pulley') { drawPulleys(); return; }
 
-    const AY = 150;                       // 軸心高度
-    const WX = 176, R = 74;               // 大輪：手握的地方
-    const DX = 380, r = 28;               // 小軸：捲繩的捲筒
+    const onAxle = (t3_force === 'axle');
+    const AY = 160;                       // 軸心高度
+    const WX = 170, R = 75, TH = 15;      // 大輪：前端面在 WX，厚 TH
+    const r = 25, DL = 120;               // 小軸（捲筒）：直接焊在大輪前面，R = 3r
+    const DX0 = WX, DX1 = WX + DL;        // 捲筒的後端（貼著輪面）→ 前端
+    const SH0 = 70, SH1 = 484;            // 同一根軸，從左軸承貫穿到右軸承
+    const DRX = WX + 70;                  // 捲筒上繩子的位置
     const TURN = Math.PI * 2;
-    const th = (animTime * 0.9) % (TURN * 1.22);
-    const ang = Math.min(th, TURN);       // 轉滿一圈就停一下，再從頭轉
-    const lift = r * ang;                 // 重物升 r×θ：一圈 = 2πr = 176 px
+    const W_N = 90;                       // 重物 90 N
+    const ratio = R / r;                  // = 3
+    const sgn = onAxle ? 1 : -1;          // 轉向：施力在軸上＝前側往下；施力在輪上＝後側（左邊）往下，整組反過來轉
 
-    txt4(ctx, tr('輪軸：大輪和小軸鎖在同一根軸上，輪轉一圈，軸也轉一圈',
-                 'Wheel & axle: locked on one shaft — one turn of the wheel is one turn of the axle'),
-         24, 30, '#f6f3ea', 23);
-    label4(ctx, tr('手握輪緣繞一圈走 2πR，重物只升 2πr —— 省下來的力，全部由距離補回去',
-                   'Hand walks 2πR around the rim; the load rises only 2πr'),
-           24, 62, '#d8e6e0', 19);
+    /* 施力在輪上：轉滿一圈（重物升 2πr）。
+       施力在軸上：重物掛在大輪上、一圈要升 2πR，畫布放不下，
+       只轉到重物碰到輪子下緣為止（約 0.29 圈），一樣照真實比例。 */
+    const AMAX = onAxle ? (372 - (AY + R + 6)) / R : 100 / R;   // 施力在輪上：手往下拉 100 px 為止
+    const spd = onAxle ? 0.32 : 0.3;
+    const th = (animTime * spd) % (AMAX * 1.3);
+    const ang = Math.min(th, AMAX);
+    const rot = sgn * ang;                // 畫圖用的有號角度
 
-    /* 軸承座 */
-    bearing25(ctx, 116, AY, 11);
-    bearing25(ctx, 462, AY, 11);
-    /* 貫穿的軸心 */
-    cyl25(ctx, 108, 476, AY, 10, '#8d9c95', ang, 0);
+    label4(ctx, tr('① 基本構造：大輪和小軸鎖在同一根軸上，一起轉',
+                   '① Basic structure: wheel and axle fixed on ONE shaft, turning together'),
+           24, 30, '#f6f3ea', 23, 'left', false, 912);
+    const fTxt = onAxle
+      ? tr(`施力在軸上：F = W × R/r = ${W_N} × ${ratio} = ${W_N * ratio} N（費力、省距離）`,
+           `Effort on the AXLE: F = W × R/r = ${W_N} × ${ratio} = ${W_N * ratio} N (more force, less distance)`)
+      : tr(`施力在輪上：F = W × r/R = ${W_N} × 1/${ratio} = ${W_N / ratio} N（省力、費距離）`,
+           `Effort on the WHEEL: F = W × r/R = ${W_N} × 1/${ratio} = ${W_N / ratio} N (less force, more distance)`);
+    label4(ctx, fTxt, 24, 62, onAxle ? '#ff8040' : '#ffe066', 20, 'left', true, 912);
 
-    /* 小軸（捲筒）先畫，大輪在它前面 */
-    cyl25(ctx, DX - 58, DX + 10, AY, r, '#ff8040', ang, 4);
-    helix25(ctx, DX - 46, AY, r, 15, 2.0, '#d8e6e0', ang, -1);
+    /* ── 軸承座 + 貫穿全場的同一根軸 ── */
+    bearing25(ctx, 82, AY, 11);
+    bearing25(ctx, 470, AY, 11);
+    cyl25(ctx, SH0, WX - TH, AY, 10, '#8d9c95', rot, 0);          // 大輪後面那一段
+    cyl25(ctx, WX - TH - 16, WX - TH, AY, 17, '#a3b8b0', rot, 0); // 輪轂（夾住軸）
 
-    /* ── 手握在輪緣上，跟著輪子繞 ──
-       轉到「後面」那半圈的時候，手是被輪子擋住的。
-       不分前後一律畫在最上面，等於又犯了同時看到兩個面的毛病。 */
     const rx = R * SQ, RG = R + 9, P2 = Math.PI / 2;
-    const handFront = Math.cos(ang) > 0;
-    const grip = (front) => {
-      ctx.save(); ctx.lineCap = 'round';
-      ctx.strokeStyle = front ? '#ffe066' : 'rgba(255,224,102,0.3)';
-      ctx.lineWidth = 5;
-      ctx.beginPath();
-      if (front) ctx.ellipse(WX, AY, RG * SQ, RG, 0, -P2, P2);
-      else ctx.ellipse(WX, AY, RG * SQ, RG, 0, P2, P2 * 3);
-      ctx.stroke(); ctx.restore();
-    };
-    const hand = (front) => {
-      const hx = WX + RG * SQ * Math.cos(ang), hy = AY + RG * Math.sin(ang);
-      if (front) { glow4(ctx, '#ffe066', 14); ctx.fillStyle = '#ffe066'; }
-      else ctx.fillStyle = 'rgba(255,224,102,0.32)';
-      ctx.beginPath(); ctx.ellipse(hx, hy, 12, 15, 0, 0, Math.PI * 2); ctx.fill();
-      noglow4(ctx);
-      ctx.strokeStyle = front ? '#11261f' : 'rgba(17,38,31,0.4)'; ctx.lineWidth = 2; ctx.stroke();
-    };
-    grip(false);
-    if (!handFront) hand(false);
-    disc25(ctx, WX, AY, R, 15, '#4dd2ff', ang, 8);
-    grip(true);
-    if (handFront) hand(true);
 
-    /* 轉向箭頭：擺在輪和捲筒中間的空檔 */
+    /* 施力在軸上：重物的繩繞在大輪上，從「往上轉」的那一側（後側）垂下 */
+    const lift = onAxle ? R * ang : r * ang;
+    const wTop = 372 - lift;
+    const loadX = onAxle ? WX - TH / 2 - rx : DRX + r * SQ;   // 輪的繩在左邊、軸的繩在右邊
+    if (onAxle) line4(ctx, loadX, AY, loadX, wTop, '#d8e6e0', 3);
+
+    /* 施力在輪上：手拉大輪輪緣上的繩，繩子從左邊（往下轉的那一側）垂下；
+       重物掛在小軸右邊（往上轉的那一側）。兩條繩在相反兩側，力矩方向才會相反。 */
+    const wfx = WX - TH / 2 - rx;       // 左邊（後側）：這一側往下轉
+    const wHandY = 262 + R * ang;
+    if (!onAxle) line4(ctx, wfx, AY, wfx, wHandY - 14, '#d8e6e0', 3);
+
+    /* 大輪 */
+    disc25(ctx, WX, AY, R, TH, '#4dd2ff', rot, 8);
+    {
+      /* 大輪的輪緣上繞著繩：畫一條溝 */
+      ctx.save(); ctx.strokeStyle = 'rgba(216,230,224,0.75)'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.ellipse(WX - TH / 2, AY, rx, R, 0, P2 * 0.6, P2 * 3.2); ctx.stroke();
+      /* 繩子從輪緣上方繞過來，在最左邊（9 點鐘）離開輪緣自然垂下 */
+      ctx.strokeStyle = '#d8e6e0'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.ellipse(WX - TH / 2, AY, rx, R, 0, Math.PI, Math.PI * 1.5); ctx.stroke();
+      ctx.restore();
+    }
+
+    /* 小軸（捲筒）直接貼在大輪的面上：同一塊東西 */
+    cyl25(ctx, DX0, DX1, AY, r, '#ff8040', rot, 4);
+    helix25(ctx, DX0 + 14, AY, r, 15, 3.0, '#d8e6e0', rot, -1);
+    /* 軸從捲筒前面穿出去，接到右邊的軸承 */
+    cyl25(ctx, DX1, SH1, AY, 10, '#8d9c95', rot, 3);
+    /* 施力在輪上：重物的繩繞在小軸的前側（右邊），往上收 */
+    if (!onAxle) line4(ctx, loadX, AY, loadX, wTop, '#d8e6e0', 3);
+    /* 繩子從捲筒上方繞過來，在最右邊（3 點鐘）離開捲筒自然垂下 */
+    ctx.save(); ctx.strokeStyle = '#d8e6e0'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.ellipse(DRX, AY, r * SQ, r, 0, -P2, 0); ctx.stroke(); ctx.restore();
+
+    /* ── 施力點 ── */
+    let handY = 0;
+    if (onAxle) {
+      /* 手拉捲筒上的繩：從「往下轉」的前側垂下 */
+      const fx = DRX + r * SQ;
+      handY = 286 + r * ang;
+      line4(ctx, fx, AY, fx, handY - 14, '#d8e6e0', 3);
+      handMark4(ctx, fx, handY, true);
+      arrow4(ctx, fx, handY + 18, fx, handY + 68, '#ff8040', 6, 15);
+      label4(ctx, `F = ${W_N * ratio} N`, fx + 16, handY + 52, '#ff8040', 20);
+    } else {
+      /* 手拉大輪輪緣上的繩：往下，力小（F = W×r/R），手走得遠 */
+      handY = wHandY;
+      handMark4(ctx, wfx, handY, true);
+      arrow4(ctx, wfx, handY + 18, wfx, handY + 56, '#ff8040', 6, 15);
+      label4(ctx, `F = ${W_N / ratio} N`, wfx - 16, handY + 46, '#ff8040', 20, 'right');
+    }
+
+    /* 轉向箭頭：擺在捲筒和右軸承中間 */
     ctx.save();
     ctx.strokeStyle = '#33cc99'; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.ellipse(282, AY, 24, 50, 0, -2.5, 1.4); ctx.stroke();
-    const ea = 1.4;
-    arrow4(ctx, 282 + 24 * Math.cos(ea - 0.22), AY + 50 * Math.sin(ea - 0.22),
-                282 + 24 * Math.cos(ea), AY + 50 * Math.sin(ea), '#33cc99', 4, 13);
+    ctx.beginPath(); ctx.ellipse(408, AY, 22, 48, 0, -2.5, 1.4); ctx.stroke();
+    const ea = onAxle ? 1.4 : -2.5, ed = onAxle ? -0.22 : 0.22;   // 施力在輪上：箭頭反向
+    arrow4(ctx, 408 + 22 * Math.cos(ea + ed), AY + 48 * Math.sin(ea + ed),
+                408 + 22 * Math.cos(ea), AY + 48 * Math.sin(ea), '#33cc99', 4, 13);
     ctx.restore();
 
-    /* 半徑標示：畫在圓盤外面，不然會被輪輻蓋掉 */
-    dim4(ctx, WX - 62, AY, WX - 62, AY - R, '#4dd2ff');
-    dash4(ctx, WX - 68, AY - R, WX - 20, AY - R, 'rgba(77,210,255,0.45)', 1.5, [4, 5]);
+    /* 半徑標示 */
+    dim4(ctx, WX - 64, AY, WX - 64, AY - R, '#4dd2ff');
+    dash4(ctx, WX - 70, AY - R, WX - 20, AY - R, 'rgba(77,210,255,0.45)', 1.5, [4, 5]);
     label4(ctx, tr('大輪 R', 'Wheel R'), WX - 74, AY - R / 2 + 6, '#4dd2ff', 19, 'right');
-    dim4(ctx, DX + 46, AY, DX + 46, AY - r, '#ff8040');
-    dash4(ctx, DX + 12, AY - r, DX + 52, AY - r, 'rgba(255,128,64,0.45)', 1.5, [4, 5]);
-    label4(ctx, tr('小軸 r', 'Axle r'), DX + 58, AY - r / 2 + 6, '#ff8040', 19);
+    dim4(ctx, DX1 + 22, AY, DX1 + 22, AY - r, '#ff8040');
+    dash4(ctx, DX1 + 6, AY - r, DX1 + 28, AY - r, 'rgba(255,128,64,0.45)', 1.5, [4, 5]);
+    label4(ctx, tr('小軸 r', 'Axle r'), DX1 + 32, AY - r / 2 + 6, '#ff8040', 19);
 
-    /* ── 小軸上的繩：重物升 r×θ，這一段是照真實比例畫的 ── */
-    const wx = DX - 24, wTop = 372 - lift;
-    line4(ctx, wx, AY + r, wx, wTop, '#d8e6e0', 3);
-    crate4(ctx, wx - 23, wTop, 46, 46, '#33cc99', 'W');
-    dash4(ctx, wx + 26, 372, wx + 66, 372, 'rgba(51,204,153,0.5)', 1.5, [4, 5]);
-    dash4(ctx, wx + 26, wTop, wx + 66, wTop, 'rgba(51,204,153,0.5)', 1.5, [4, 5]);
-    dim4(ctx, wx + 54, 372, wx + 54, wTop, '#33cc99');
-    label4(ctx, tr('重物升 2πr', 'load rises 2πr'), wx + 70, 300, '#33cc99', 19);
+    /* ── 重物：照真實比例升 ── */
+    crate4(ctx, loadX - 23, wTop, 46, 46, '#33cc99', 'W');
+    const dmx = onAxle ? loadX - 38 : loadX + 40;   // 施力在軸上：尺標放左邊，避開手和 F
+    const dS = onAxle ? -1 : 1;
+    dash4(ctx, loadX + 26 * dS, 372, dmx + 8 * dS, 372, 'rgba(51,204,153,0.5)', 1.5, [4, 5]);
+    dash4(ctx, loadX + 26 * dS, wTop, dmx + 8 * dS, wTop, 'rgba(51,204,153,0.5)', 1.5, [4, 5]);
+    if (lift > 24) dim4(ctx, dmx, 372, dmx, wTop, '#33cc99');
+    if (lift > 24) label4(ctx, onAxle ? 'Rθ' : 'rθ', onAxle ? dmx - 8 : dmx + 10, (372 + wTop) / 2 + 7, '#33cc99', 19, onAxle ? 'right' : 'left');
 
-    /* ── 轉了幾圈：數字寫出來，學生才對得上「一圈」 ── */
+    /* ── 同一把尺：手走的距離 vs 重物升的距離 ── */
+    const BX = 400, BW = 190;
+    const frac = Math.min(ang / AMAX, 1);
     label4(ctx, tr(`已轉 ${(ang / TURN).toFixed(2)} 圈`, `${(ang / TURN).toFixed(2)} turns`),
-           236, 250, '#ffe066', 21);
+           BX, 276, '#f6f3ea', 20, 'left', true, 190);
+    const handLen = onAxle ? BW / ratio : BW;
+    const loadLen = onAxle ? BW : BW / ratio;
+    ctx.fillStyle = 'rgba(255,224,102,0.22)'; rr4(ctx, BX, 288, handLen, 16, 5); ctx.fill();
+    ctx.fillStyle = '#ffe066'; rr4(ctx, BX, 288, handLen * frac, 16, 5); ctx.fill();
+    label4(ctx, onAxle ? tr('手拉（軸 r）', 'hand pulls (axle r)') : tr('手拉（輪 R）', 'hand pulls (wheel R)'),
+           BX, 326, '#ffe066', 19, 'left', true, 190);
+    ctx.fillStyle = 'rgba(51,204,153,0.22)'; rr4(ctx, BX, 336, loadLen, 16, 5); ctx.fill();
+    ctx.fillStyle = '#33cc99'; rr4(ctx, BX, 336, loadLen * frac, 16, 5); ctx.fill();
+    label4(ctx, onAxle ? tr('重物升（輪 R）', 'load rises (wheel R)') : tr('重物升（軸 r）', 'load rises (axle r)'),
+           BX, 374, '#33cc99', 19, 'left', true, 190);
+    const capC = onAxle ? '#ff8040' : '#33cc99';
+    label4(ctx, onAxle ? tr(`力是 ${ratio} 倍`, `${ratio}× the force`)
+                       : tr(`手走 ${ratio} 倍遠`, `hand: ${ratio}× the path`),
+           BX, 406, capC, 20, 'left', true, 190);
+    label4(ctx, onAxle ? tr(`距離省 ${ratio} 倍`, `hand moves ${ratio}× less`)
+                       : tr(`力只要 ${ratio} 分之一`, `force: only 1/${ratio}`),
+           BX, 432, capC, 20, 'left', true, 190);
 
-    /* ── 同一把尺：手走的一圈 vs 重物升的一圈 ── */
-    const BX = 24, BW = 262;                     // BW 代表 2πR
-    label4(ctx, tr('轉一圈，兩邊走的距離', 'One turn, one scale'), BX, 282, '#f6f3ea', 19);
-    const frac = Math.min(ang / TURN, 1);
-    ctx.fillStyle = 'rgba(255,224,102,0.22)';
-    rr4(ctx, BX, 296, BW, 20, 5); ctx.fill();
-    ctx.fillStyle = '#ffe066'; rr4(ctx, BX, 296, BW * frac, 20, 5); ctx.fill();
-    label4(ctx, tr('手走 2πR', 'hand: 2πR'), BX + 4, 338, '#ffe066', 19);
-    const bw2 = BW * r / R;
-    ctx.fillStyle = 'rgba(51,204,153,0.22)';
-    rr4(ctx, BX, 352, bw2, 20, 5); ctx.fill();
-    ctx.fillStyle = '#33cc99'; rr4(ctx, BX, 352, bw2 * frac, 20, 5); ctx.fill();
-    label4(ctx, tr('重物升 2πr', 'load: 2πr'), BX + 4, 394, '#33cc99', 19);
-    const adv = (R / r).toFixed(1);
-    label4(ctx, tr(`手走 ${adv} 倍遠 → 力只要 ${adv} 分之一`,
-                   `${adv}× the path → ${adv}× less force`),
-           BX, 428, '#33cc99', 20, 'left', true, 380);
-
-    drawWheelItem(t3_wheel_item, 770, 206, ang);
+    /* 左右分隔 */
+    dash4(ctx, 604, 84, 604, 430, 'rgba(255,255,255,0.18)', 2, [6, 8]);
+    drawWheelItem(t3_wheel_item, 786, 206, animTime * 0.55);
   }
 
-  /* 六個生活實例，全部用同一套 2.5D 骨架：
-     一根水平軸，上面串著一個「大輪 R」和一個「小軸 r」。
-     外觀各不相同，但骨架一模一樣——這正是要讓學生看見的事。 */
+  /* 施力點：黃色的手（後面那一側畫淡） */
+  function handMark4(c, x, y, front) {
+    if (front) { glow4(c, '#ffe066', 14); c.fillStyle = '#ffe066'; }
+    else c.fillStyle = 'rgba(255,224,102,0.32)';
+    c.beginPath(); c.ellipse(x, y, 12, 15, 0, 0, Math.PI * 2); c.fill();
+    noglow4(c);
+    c.strokeStyle = front ? '#11261f' : 'rgba(17,38,31,0.4)'; c.lineWidth = 2; c.stroke();
+  }
+
+  /* 六個生活實例：藍 = 輪 R、橘 = 軸 r、黃手 = 施力點。
+     每一件都要看得出「輪和軸真的接在一起」。 */
   function drawWheelItem(item, cx, cy, ang) {
     const it = WHEEL_ITEMS[item] || WHEEL_ITEMS.pencil;
-    label4(ctx, tr(it.zh, it.en), cx, 92, '#f6f3ea', 21, 'center');
+    label4(ctx, tr('② 生活實例：', '② Real life: ') + tr(it.zh, it.en), cx, 92, '#f6f3ea', 21, 'center', false, 340);
 
-    const BIG = '#4dd2ff', SML = '#ff8040';
+    const BIG = '#4dd2ff', SML = '#ff8040', GRY = '#8d9c95';
+    const P2 = Math.PI / 2;
+    const tags = [];                      // 標籤最後才畫，才不會被零件蓋掉
+    let onAxle = false;
     ctx.save();
 
     if (item === 'screwdriver') {
-      /* 粗握把 = 大輪，細刀桿 = 小軸，同一根軸 */
-      cyl25(ctx, cx - 92, cx - 16, cy, 44, BIG, ang, 6);
-      cyl25(ctx, cx - 16, cx + 84, cy, 12, SML, ang, 3);
+      /* 粗握把 = 大輪，金屬桿 = 小軸；桿子插進握把前端的金屬套 */
+      cyl25(ctx, cx - 40, cx + 96, cy, 10, SML, ang, 3);           // 桿子（先畫，後端藏在握把裡）
+      cyl25(ctx, cx - 120, cx - 30, cy, 40, BIG, ang, 6);          // 握把
+      cyl25(ctx, cx - 30, cx - 14, cy, 15, GRY, ang, 0);           // 金屬套
+      cyl25(ctx, cx - 14, cx + 96, cy, 10, SML, ang, 3);           // 露出來的桿子
       ctx.fillStyle = '#d8e6e0';
       ctx.beginPath();
-      ctx.moveTo(cx + 84, cy - 12); ctx.lineTo(cx + 106, cy - 5);
-      ctx.lineTo(cx + 106, cy + 5); ctx.lineTo(cx + 84, cy + 12);
+      ctx.moveTo(cx + 96, cy - 10); ctx.lineTo(cx + 118, cy - 4);
+      ctx.lineTo(cx + 118, cy + 4); ctx.lineTo(cx + 96, cy + 10);
       ctx.closePath(); ctx.fill();
+      /* 手握在握把上：手指繞著握把轉 */
+      const a = ang, front = Math.cos(a) > 0;
+      handMark4(ctx, cx - 75 + 40 * SQ * Math.cos(a), cy + 40 * Math.sin(a), front);
+      tags.push([tr('輪 R（握把）', 'Wheel R (handle)'), cx - 75, cy - 58, BIG]);
+      tags.push([tr('軸 r（金屬桿）', 'Axle r (shaft)'), cx + 52, cy + 48, SML]);
 
     } else if (item === 'wheel') {
-      /* 方向盤：盤面朝駕駛，轉向柱往後 */
-      cyl25(ctx, cx - 108, cx + 10, cy, 22, SML, ang, 4);   // 轉向柱 = 小軸
-      disc25(ctx, cx + 34, cy, 80, 15, BIG, ang, 3);
+      /* 方向盤：握圈 + 三根輻條 + 中心輪轂，中間是空的；轉向柱接在輪轂後面 */
+      const RW = 92, k = 0.6, rxw = RW * k;
+      cyl25(ctx, cx - 136, cx - 4, cy, 14, SML, ang, 3);           // 轉向柱 = 小軸
+      /* 握圈的厚度：往後錯開一點的暗圈 */
+      ctx.save();
+      ctx.lineWidth = 14; ctx.strokeStyle = 'rgba(20,90,120,0.9)';
+      ctx.beginPath(); ctx.ellipse(cx - 6, cy, rxw, RW, 0, 0, Math.PI * 2); ctx.stroke();
+      /* 三根輻條（下、左上、右上），跟著轉 */
+      ctx.lineCap = 'round';
+      for (let i = 0; i < 3; i++) {
+        const a = ang + P2 + i * Math.PI * 2 / 3;
+        const ex = cx + rxw * Math.cos(a), ey = cy + RW * Math.sin(a);
+        ctx.strokeStyle = 'rgba(17,38,31,0.7)'; ctx.lineWidth = 15;
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(ex, ey); ctx.stroke();
+        ctx.strokeStyle = lighten4(BIG, 0.1); ctx.lineWidth = 10;
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(ex, ey); ctx.stroke();
+      }
+      /* 握圈本體 */
+      ctx.lineWidth = 13; ctx.strokeStyle = BIG;
+      glow4(ctx, BIG, 10);
+      ctx.beginPath(); ctx.ellipse(cx, cy, rxw, RW, 0, 0, Math.PI * 2); ctx.stroke();
+      noglow4(ctx);
+      ctx.lineWidth = 2.5; ctx.strokeStyle = lighten4(BIG, 0.45);
+      ctx.beginPath(); ctx.ellipse(cx, cy, rxw + 5, RW + 5, 0, -2.6, -0.5); ctx.stroke();
+      ctx.restore();
+      /* 輪轂 */
+      ctx.fillStyle = lighten4(BIG, 0.25);
+      ctx.beginPath(); ctx.ellipse(cx, cy, 20, 26, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#11261f'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = SML;
+      ctx.beginPath(); ctx.ellipse(cx, cy, 8, 10, 0, 0, Math.PI * 2); ctx.fill();
+      /* 雙手握在 10 點和 2 點鐘 */
+      for (const off of [-2.55, -0.6]) {
+        const a = ang + off;
+        handMark4(ctx, cx + rxw * Math.cos(a), cy + RW * Math.sin(a), true);
+      }
+      tags.push([tr('輪 R（握圈）', 'Wheel R (rim)'), cx + 74, cy + 128, BIG]);
+      tags.push([tr('軸 r（轉向柱）', 'Axle r (column)'), cx - 92, cy + 48, SML]);
 
     } else if (item === 'faucet') {
-      /* 水龍頭：轉軸是鉛直的，整組轉 90° 再畫。
-         把手本來就是「四根」——手抓哪一根，那一點繞出來的圓就是 R。
-         改成實心圓盤是把這件事藏起來，不能這樣偷懶。 */
-      ctx.translate(cx, cy + 16); ctx.rotate(-Math.PI / 2);
-      cyl25(ctx, -92, 16, 0, 13, SML, ang, 3);      // 閥桿 = 小軸
-      spokes25(ctx, 40, 0, 62, BIG, ang, 4, 10);    // 十字把手 = 大輪 R
-      ctx.rotate(Math.PI / 2);
-      /* 出水口 */
-      ctx.fillStyle = '#8d9c95';
-      rr4(ctx, -14, 34, 28, 58, 8); ctx.fill();
-      rr4(ctx, -14, 84, 82, 24, 10); ctx.fill();
-      ctx.strokeStyle = '#4dd2ff'; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(62, 98); ctx.lineTo(62, 114); ctx.stroke();
+      /* 水龍頭：轉軸是「鉛直」的。閥桿從本體頂端伸出，十字把手鎖在閥桿頂。 */
+      const HY = cy - 54, L = 72, kf = 0.38;      // 把手高度、手臂長、俯視壓扁比
+      const BT = cy + 12;                          // 本體頂面
+      /* 牆與進水管 */
+      ctx.fillStyle = 'rgba(163,184,176,0.14)';
+      ctx.fillRect(cx - 168, cy - 40, 22, 190);
+      ctx.strokeStyle = '#a3b8b0'; ctx.lineWidth = 2; ctx.strokeRect(cx - 168, cy - 40, 22, 190);
+      bar4(ctx, cx - 146, BT + 30, 124, 22, GRY, 8);
+      /* 本體（直立圓柱） */
+      const bodyCyl = () => {
+        const g = ctx.createLinearGradient(cx - 30, 0, cx + 30, 0);
+        g.addColorStop(0, 'rgba(0,0,0,0.25)'); g.addColorStop(0.35, GRY);
+        g.addColorStop(0.6, lighten4(GRY, 0.25)); g.addColorStop(1, 'rgba(0,0,0,0.3)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.moveTo(cx - 30, BT); ctx.lineTo(cx - 30, BT + 74);
+        ctx.ellipse(cx, BT + 74, 30, 11, 0, Math.PI, 0, true);
+        ctx.lineTo(cx + 30, BT); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = '#c4d0ca'; ctx.lineWidth = 2; ctx.stroke();
+      };
+      /* 出水管：從本體側面接出去再往下彎 */
+      ctx.save();
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#c4d0ca'; ctx.lineWidth = 24;
+      ctx.beginPath(); ctx.moveTo(cx + 10, BT + 34); ctx.lineTo(cx + 104, BT + 34);
+      ctx.quadraticCurveTo(cx + 122, BT + 34, cx + 122, BT + 56); ctx.stroke();
+      ctx.strokeStyle = GRY; ctx.lineWidth = 19;
+      ctx.beginPath(); ctx.moveTo(cx + 10, BT + 34); ctx.lineTo(cx + 104, BT + 34);
+      ctx.quadraticCurveTo(cx + 122, BT + 34, cx + 122, BT + 56); ctx.stroke();
+      ctx.restore();
+      bodyCyl();
+      ctx.fillStyle = lighten4(GRY, 0.3);
+      ctx.beginPath(); ctx.ellipse(cx, BT, 30, 11, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#c4d0ca'; ctx.lineWidth = 2; ctx.stroke();
+      /* 水流：淡白色，往下流動 */
+      ctx.save();
+      ctx.strokeStyle = 'rgba(216,236,246,0.6)'; ctx.lineWidth = 7;
+      ctx.setLineDash([12, 8]); ctx.lineDashOffset = -(animTime * 60) % 20;
+      ctx.beginPath(); ctx.moveTo(cx + 122, BT + 68); ctx.lineTo(cx + 122, BT + 124); ctx.stroke();
+      ctx.restore();
+      /* 閥桿 = 小軸 r（直立的圓柱，從本體頂面中心長出來） */
+      const sg = ctx.createLinearGradient(cx - 11, 0, cx + 11, 0);
+      sg.addColorStop(0, 'rgba(0,0,0,0.3)'); sg.addColorStop(0.4, SML);
+      sg.addColorStop(0.65, lighten4(SML, 0.3)); sg.addColorStop(1, 'rgba(0,0,0,0.35)');
+      ctx.fillStyle = sg; ctx.fillRect(cx - 11, HY, 22, BT - HY);
+      ctx.fillStyle = lighten4(SML, 0.15);
+      ctx.beginPath(); ctx.ellipse(cx, BT, 11, 4, 0, 0, Math.PI); ctx.fill();
+      /* 閥桿上的轉動記號 */
+      ctx.strokeStyle = 'rgba(17,38,31,0.55)'; ctx.lineWidth = 3;
+      const mx = cx + 9 * Math.sin(ang * 1.0);
+      ctx.beginPath(); ctx.moveTo(mx, HY + 14); ctx.lineTo(mx, BT - 6); ctx.stroke();
+      /* 十字把手 = 大輪 R：四根手臂都接在中心輪轂上 */
+      ctx.save(); ctx.setLineDash([5, 6]);
+      ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.ellipse(cx, HY, L, L * kf, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+      const arms = [0, 1, 2, 3].map(i => ang + i * P2).sort((a, b) => Math.sin(a) - Math.sin(b));
+      const drawArm = (a) => {
+        const ex = cx + L * Math.cos(a), ey = HY + L * kf * Math.sin(a);
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = 'rgba(17,38,31,0.6)'; ctx.lineWidth = 15;
+        ctx.beginPath(); ctx.moveTo(cx, HY); ctx.lineTo(ex, ey); ctx.stroke();
+        ctx.strokeStyle = BIG; ctx.lineWidth = 11;
+        ctx.beginPath(); ctx.moveTo(cx, HY); ctx.lineTo(ex, ey); ctx.stroke();
+        ctx.fillStyle = lighten4(BIG, 0.3);
+        ctx.beginPath(); ctx.ellipse(ex, ey, 10, 8, 0, 0, Math.PI * 2); ctx.fill();
+      };
+      arms.filter(a => Math.sin(a) < 0).forEach(drawArm);   // 後面的手臂
+      /* 輪轂：鎖在閥桿頂端 */
+      ctx.fillStyle = lighten4(BIG, 0.1);
+      ctx.fillRect(cx - 16, HY - 6, 32, 12);
+      ctx.beginPath(); ctx.ellipse(cx, HY + 6, 16, 6, 0, 0, Math.PI); ctx.fill();
+      ctx.fillStyle = lighten4(BIG, 0.35);
+      ctx.beginPath(); ctx.ellipse(cx, HY - 6, 16, 6, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#11261f'; ctx.lineWidth = 1.5; ctx.stroke();
+      arms.filter(a => Math.sin(a) >= 0).forEach(drawArm);  // 前面的手臂
+      /* 手捏在其中一根手臂的末端 */
+      const ha = ang;
+      handMark4(ctx, cx + L * Math.cos(ha), HY + L * kf * Math.sin(ha) - 4, true);
+      tags.push([tr('輪 R（十字把手）', 'Wheel R (handle)'), cx - 166, HY - 28, BIG, 'left']);
+      tags.push([tr('軸 r（閥桿）', 'Axle r (stem)'), cx - 22, cy - 2, SML, 'right']);
 
     } else if (item === 'doorknob') {
-      /* 喇叭鎖：門在後面，轉軸穿過門 */
+      /* 喇叭鎖：門（半透明看得到裡面）→ 方軸穿過門 → 門把底座 → 頸部 → 球形握把 */
+      cyl25(ctx, cx - 150, cx - 40, cy, 10, SML, ang, 3);          // 方軸 = 小軸（穿過門）
       ctx.fillStyle = 'rgba(163,184,176,0.16)';
-      rr4(ctx, cx - 142, cy - 118, 62, 240, 6); ctx.fill();
+      rr4(ctx, cx - 150, cy - 96, 56, 218, 6); ctx.fill();
       ctx.strokeStyle = '#a3b8b0'; ctx.lineWidth = 3;
-      rr4(ctx, cx - 142, cy - 118, 62, 240, 6); ctx.stroke();
-      cyl25(ctx, cx - 108, cx + 2, cy, 13, SML, ang, 3);
-      disc25(ctx, cx + 40, cy, 58, 32, BIG, ang, 0);
-      ctx.fillStyle = 'rgba(17,38,31,0.55)';
-      ctx.beginPath(); ctx.ellipse(cx + 40, cy, 58 * SQ * 0.3, 58 * 0.3, 0, 0, Math.PI * 2); ctx.fill();
+      rr4(ctx, cx - 150, cy - 96, 56, 218, 6); ctx.stroke();
+      disc25(ctx, cx - 86, cy, 30, 8, GRY, ang, 0);                // 門上的底座
+      cyl25(ctx, cx - 86, cx - 30, cy, 18, BIG, ang, 0);           // 頸部
+      cyl25(ctx, cx - 30, cx + 34, cy, 58, BIG, ang, 0);           // 球形握把 = 大輪
+      ctx.fillStyle = 'rgba(17,38,31,0.6)';
+      ctx.beginPath(); ctx.ellipse(cx + 34, cy, 7, 12, 0, 0, Math.PI * 2); ctx.fill();   // 鑰匙孔
+      ctx.strokeStyle = 'rgba(17,38,31,0.55)'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(cx + 34, cy);
+      ctx.lineTo(cx + 34 + 58 * SQ * Math.cos(ang) * 0.8, cy + 58 * Math.sin(ang) * 0.8); ctx.stroke();
+      const front = Math.cos(ang) > 0;
+      handMark4(ctx, cx + 2 + 58 * SQ * Math.cos(ang), cy + 58 * Math.sin(ang), front);
+      tags.push([tr('輪 R（握把）', 'Wheel R (knob)'), cx + 10, cy - 74, BIG]);
+      tags.push([tr('軸 r（穿過門）', 'Axle r (spindle)'), cx - 92, cy + 112, SML]);
 
     } else if (item === 'copter') {
-      /* 擀麵棍：中間粗的是大輪，兩端細握把是小軸 */
-      cyl25(ctx, cx - 146, cx - 84, cy, 14, SML, ang, 3);
-      cyl25(ctx, cx - 84, cx + 70, cy, 54, BIG, ang, 6);
-      cyl25(ctx, cx + 70, cx + 134, cy, 14, SML, ang, 3);
+      /* 擀麵棍：中間粗的滾筒是大輪 R，兩端細握把是小軸 r；手握在兩端 → 施力在軸上 */
+      onAxle = true;
+      cyl25(ctx, cx - 150, cx - 76, cy, 14, SML, ang, 3);
+      cyl25(ctx, cx - 86, cx + 70, cy, 54, BIG, ang, 6);
+      cyl25(ctx, cx + 64, cx + 140, cy, 14, SML, ang, 3);
+      handMark4(ctx, cx - 116, cy - 6, true);
+      handMark4(ctx, cx + 108, cy - 6, true);
+      line4(ctx, cx - 170, cy + 56, cx + 160, cy + 56, 'rgba(216,230,224,0.35)', 3);  // 桌面／麵團
+      tags.push([tr('輪 R（滾筒）', 'Wheel R (roller)'), cx - 8, cy - 72, BIG]);
+      tags.push([tr('軸 r（握把）', 'Axle r (handles)'), cx + 100, cy + 86, SML]);
 
     } else {
-      /* 削鉛筆機：機身是 2.5D 的盒子，右側伸出軸，
-         手搖把的「迴轉半徑」才是大輪 R，中心的刀輪是小軸 r。 */
-      const bx = cx - 132, bw = 144, bh = 146, dep = 28;
+      /* 削鉛筆機：手搖把、軸、刀輪「在同一條軸線上」。
+         盒子往右上退，軸線放在盒子深度的一半：y = cy - dep/2。 */
+      const bx = cx - 146, bw = 140, bh = 146, dep = 28;
+      const AYs = cy - dep / 2;
       ctx.fillStyle = 'rgba(163,184,176,0.13)';
       ctx.beginPath();
       ctx.moveTo(bx, cy - bh / 2); ctx.lineTo(bx + dep, cy - bh / 2 - dep);
@@ -1251,39 +1564,49 @@
       ctx.moveTo(bx + bw + dep, cy - bh / 2 - dep); ctx.lineTo(bx + bw + dep, cy + bh / 2 - dep);
       ctx.lineTo(bx + bw, cy + bh / 2);
       ctx.stroke();
-      /* 前面開一個窗，看得到裡面的刀輪 */
+      /* 前面開一道長窗：看得到刀輪和軸一路連到右邊 */
+      const wl = bx + 22, wr = bx + bw + 4;
       ctx.save();
-      ctx.beginPath(); ctx.ellipse(bx + bw / 2, cy, 38, 42, 0, 0, Math.PI * 2); ctx.clip();
-      ctx.fillStyle = 'rgba(11,26,21,0.85)'; ctx.fillRect(bx, cy - bh, bw, bh * 2);
-      cyl25(ctx, bx + bw / 2 - 24, bx + bw / 2, cy, 28, SML, ang * 1.6, 4);
+      rr4(ctx, wl, AYs - 36, wr - wl, 72, 14); ctx.clip();
+      ctx.fillStyle = 'rgba(11,26,21,0.88)'; ctx.fillRect(wl, AYs - 40, wr - wl, 80);
+      cyl25(ctx, bx + 60, bx + bw + dep, AYs, 8, GRY, ang * 1.6, 0);   // 軸心
+      cyl25(ctx, bx + 34, bx + 88, AYs, 26, SML, ang * 1.6, 4);        // 刀輪 = 小軸 r
       ctx.restore();
-      ctx.strokeStyle = '#a3b8b0'; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.ellipse(bx + bw / 2, cy, 38, 42, 0, 0, Math.PI * 2); ctx.stroke();
-      /* 鉛筆插孔 */
+      ctx.strokeStyle = '#a3b8b0'; ctx.lineWidth = 2.5;
+      rr4(ctx, wl, AYs - 36, wr - wl, 72, 14); ctx.stroke();
+      /* 鉛筆從左邊插進刀輪 */
       ctx.fillStyle = '#ffe066';
-      rr4(ctx, bx - 34, cy - 9, 40, 18, 4); ctx.fill();
-      /* 右側伸出的軸 + 手搖把 */
-      const sx = bx + bw + dep + 24;
-      cyl25(ctx, sx - 32, sx, cy - dep, 10, SML, ang * 1.6, 3);
-      const CR = 80, a = ang * 1.6;
+      rr4(ctx, bx - 38, AYs - 9, 54, 18, 4); ctx.fill();
+      ctx.fillStyle = '#e8c9a0';
+      ctx.beginPath(); ctx.moveTo(bx + 16, AYs - 9); ctx.lineTo(bx + 34, AYs); ctx.lineTo(bx + 16, AYs + 9); ctx.fill();
+      /* 同一根軸從側面穿出來，接手搖把 */
+      const sxe = bx + bw + dep / 2, sx = sxe + 30;
+      cyl25(ctx, sxe, sx, AYs, 9, GRY, ang * 1.6, 0);
+      const CR = 78, a = ang * 1.6;
       ctx.save(); ctx.setLineDash([5, 6]);
       ctx.strokeStyle = 'rgba(77,210,255,0.4)'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.ellipse(sx, cy - dep, CR * SQ, CR, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(sx, AYs, CR * SQ, CR, 0, 0, Math.PI * 2); ctx.stroke();
       ctx.restore();
-      const hxp = sx + CR * SQ * Math.cos(a), hyp = cy - dep + CR * Math.sin(a);
+      const hxp = sx + CR * SQ * Math.cos(a), hyp = AYs + CR * Math.sin(a);
+      ctx.lineCap = 'round';
       ctx.strokeStyle = BIG; ctx.lineWidth = 11;
-      ctx.beginPath(); ctx.moveTo(sx, cy - dep); ctx.lineTo(hxp, hyp); ctx.stroke();
-      ctx.fillStyle = BIG;
-      ctx.beginPath(); ctx.ellipse(hxp, hyp, 12, 18, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = lighten4(BIG, 0.3); ctx.lineWidth = 2; ctx.stroke();
-      label4(ctx, tr('手搖的迴轉半徑 = R', 'crank radius = R'), sx - 20, cy - dep + CR + 30, BIG, 18, 'center');
+      ctx.beginPath(); ctx.moveTo(sx, AYs); ctx.lineTo(hxp, hyp); ctx.stroke();
+      ctx.fillStyle = lighten4(BIG, 0.2);
+      ctx.beginPath(); ctx.ellipse(sx, AYs, 9, 12, 0, 0, Math.PI * 2); ctx.fill();   // 搖把輪轂
+      handMark4(ctx, hxp, hyp, true);
+      tags.push([tr('軸 r（刀輪）', 'Axle r (cutter)'), bx + 6, cy + bh / 2 + 32, SML, 'left']);
+      tags.push([tr('輪 R（搖把半徑）', 'Wheel R (crank)'), 952, cy + bh / 2 + 32, BIG, 'right']);
     }
     ctx.restore();
 
-    label4(ctx, tr('藍色 = 手碰到的大輪 R', 'Blue = the big wheel R you touch'),
-           cx, 352, '#4dd2ff', 19, 'center', true, 352);
-    label4(ctx, tr('橘色 = 真正做事的小軸 r', 'Orange = the small axle r doing the work'),
-           cx, 382, '#ff8040', 19, 'center', true, 352);
+    for (const t of tags) label4(ctx, t[0], t[1], t[2], t[3], 19, t[4] || 'center', true, 170);
+
+    /* 圖例：施力點在哪，就決定省力還是省時 */
+    label4(ctx, tr('藍 = 輪 R　橘 = 軸 r　黃 = 手', 'Blue = wheel R   Orange = axle r   Yellow = hand'),
+           cx, 384, '#f6f3ea', 19, 'center', true, 330);
+    label4(ctx, onAxle ? tr('手在軸上 → 費力、省距離', 'Hand on the axle → more force, less distance')
+                       : tr('手在輪上 → 省力、費距離', 'Hand on the wheel → less force, more distance'),
+           cx, 416, onAxle ? '#ff8040' : '#ffe066', 19, 'center', true, 330);
   }
 
   /* ══════════════════════════════════════════════════════════════
@@ -1882,8 +2205,8 @@
       id: 'q1',
       zh: '下列哪一項是<b>第三類槓桿</b>（施力點在中間，費力但省距離）？',
       en: 'Which one is a <b>third-class lever</b> (effort in the middle: costs force, saves distance)?',
-      opts: [['剪刀', 'Scissors'], ['開瓶器', 'Bottle opener'], ['鑷子', 'Tweezers'], ['蹺蹺板', 'See-saw']],
-      ans: 2,
+      opts: [['鑷子', 'Tweezers'], ['蹺蹺板', 'See-saw'], ['開瓶器', 'Cap opener'], ['剪刀', 'Scissors']],
+      ans: 0,
       fzh: '判斷槓桿分類只看<b>「中間是誰」</b>：<br>· 支點在中間 → 第一類（剪刀、蹺蹺板）<br>· 抗力在中間 → 第二類（開瓶器、鐵撬、獨輪車）<b>一定省力</b><br>· 施力在中間 → 第三類（<b>鑷子</b>、筷子、釣竿）<b>一定費力，但換來靈巧</b>',
       fen: 'Classify by <b>what sits in the middle</b>: fulcrum → first class; load → second class (always saves force); effort → third class (<b>tweezers</b>, chopsticks — costs force, buys precision).'
     },
@@ -1891,8 +2214,8 @@
       id: 'q2',
       zh: '用鐵撬拔釘。支點到鐵釘 <b>5 cm</b>，支點到手 <b>30 cm</b>，鐵釘的阻力是 <b>600 N</b>。<br>手至少要施多少力？',
       en: 'A pry bar: fulcrum to nail <b>5 cm</b>, fulcrum to hand <b>30 cm</b>, nail resists with <b>600 N</b>. Minimum effort?',
-      opts: [['50 N', '50 N'], ['100 N', '100 N'], ['120 N', '120 N'], ['3600 N', '3600 N']],
-      ans: 1,
+      opts: [['50 N', '50 N'], ['120 N', '120 N'], ['100 N', '100 N'], ['3600 N', '3600 N']],
+      ans: 2,
       fzh: '力矩平衡：<b>F施 × L施 = F抗 × L抗</b><br>F施 × 30 = 600 × 5 = 3000<br>→ <b>F施 = 100 N</b>。<br>力臂差 6 倍，力就只要六分之一——但手要走的距離也變成 6 倍。',
       fen: 'Torque balance: F<sub>e</sub> × 30 = 600 × 5 = 3000 → <b>F<sub>e</sub> = 100 N</b>. Six times the arm, one sixth the force — and six times the distance.'
     },
@@ -1900,8 +2223,8 @@
       id: 'q3',
       zh: '一個定滑輪配一個動滑輪，吊起 <b>120 N</b> 的重物（滑輪重與摩擦不計）。<br>手要施多少力？',
       en: 'One fixed plus one movable pulley lift a <b>120 N</b> load (ignore pulley weight and friction). What effort is needed?',
-      opts: [['30 N', '30 N'], ['60 N', '60 N'], ['120 N', '120 N'], ['240 N', '240 N']],
-      ans: 1,
+      opts: [['30 N', '30 N'], ['120 N', '120 N'], ['240 N', '240 N'], ['60 N', '60 N']],
+      ans: 3,
       fzh: '<b>定滑輪只轉方向，不省力</b>；省力的是動滑輪。<br>動滑輪由<b>兩股繩</b>吊著重物，每股各分擔一半 → <b>F = 120 ÷ 2 = 60 N</b>。<br>代價：重物升 1 m，手要拉 <b>2 m</b>。數繩子的股數，就知道省幾倍。',
       fen: 'A fixed pulley only changes direction. The movable one hangs on <b>two rope strands</b>, each taking half → <b>F = 60 N</b>. The price: the load rises 1 m while you pull <b>2 m</b>.'
     },
@@ -1918,8 +2241,8 @@
       id: 'q5',
       zh: '用輪軸提水：大輪半徑 <b>25 cm</b>，小軸半徑 <b>5 cm</b>，水桶重 <b>400 N</b>。<br>手至少要施多少力？',
       en: 'A windlass: wheel radius <b>25 cm</b>, axle radius <b>5 cm</b>, bucket weight <b>400 N</b>. Minimum effort?',
-      opts: [['40 N', '40 N'], ['80 N', '80 N'], ['100 N', '100 N'], ['400 N', '400 N']],
-      ans: 1,
+      opts: [['80 N', '80 N'], ['40 N', '40 N'], ['100 N', '100 N'], ['400 N', '400 N']],
+      ans: 0,
       fzh: '輪軸就是<b>會轉的槓桿</b>，兩個半徑就是兩隻力臂：<br><b>F × R = W × r</b> → F × 25 = 400 × 5 = 2000 → <b>F = 80 N</b>。<br>轉同一圈，手走 2πR、水桶只升 2πr —— 省下的力，又是用距離換的。',
       fen: 'A wheel and axle is a <b>rotating lever</b>; the two radii are the two arms. <b>F × R = W × r</b> → F × 25 = 2000 → <b>F = 80 N</b>. One turn moves the hand 2πR but the bucket only 2πr.'
     },
@@ -2385,23 +2708,28 @@
       dim4(ctx, tx, by + 20, tx + tw, by + 20, '#4dd2ff');
 
       /* ── 捲上去的螺桿 ── */
-      const CX = 700, CR = 38, CTOP = by - th - 14, CH = th + 28;
+      const CX = 700, CR = 38, RY = 12, CTOP = by - th - 14, CH = th + 28;
       const gg = ctx.createLinearGradient(CX - CR, 0, CX + CR, 0);
       gg.addColorStop(0, 'rgba(0,0,0,0.35)');
       gg.addColorStop(0.4, '#5c6b64');
       gg.addColorStop(1, 'rgba(0,0,0,0.35)');
-      ctx.fillStyle = gg; ctx.fillRect(CX - CR, CTOP, CR * 2, CH);
-      ctx.strokeStyle = '#a3b8b0'; ctx.lineWidth = 2.5;
-      ctx.strokeRect(CX - CR, CTOP, CR * 2, CH);
+      /* 柱身：兩側直線 + 底部圓弧（有底面的弧線，才看得出是立體的圓柱） */
+      ctx.fillStyle = gg; ctx.strokeStyle = '#a3b8b0'; ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(CX - CR, CTOP); ctx.lineTo(CX - CR, CTOP + CH);
+      ctx.ellipse(CX, CTOP + CH, CR, RY, 0, Math.PI, 0, true);
+      ctx.lineTo(CX + CR, CTOP); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      /* 頂面 */
       ctx.fillStyle = '#1e2f27';
-      ctx.beginPath(); ctx.ellipse(CX, CTOP, CR, 11, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(CX, CTOP, CR, RY, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
       const pitch = (CH - 20) / turns;
       const total = turns * 2 * Math.PI * prog;
       const thread = (wantFront) => {
         ctx.beginPath(); let pen = false;
         for (let a = 0; a <= total; a += 0.07) {
-          const y = CTOP + 10 + (a / (2 * Math.PI)) * pitch;
+          const y = CTOP + 10 + (a / (2 * Math.PI)) * pitch + RY * 0.8 * Math.cos(a);
           const xx = CX + CR * Math.sin(a);
           const isFront = Math.cos(a) > 0;
           if (isFront === wantFront) { if (pen) ctx.lineTo(xx, y); else { ctx.moveTo(xx, y); pen = true; } }
@@ -2589,5 +2917,322 @@
   applyTab5(currentTab);
   requestAnimationFrame(mainLoop);
 </script>
+<script>
+/* ==================================================================
+   老師講解／學生操作（外層加法：這支獨立 <script> 以外，原有程式與文字一行未動；
+   只有 switchTab 末尾多一行 teachOnTab 掛勾，以及五個分頁鈕多了 data-tab 屬性）
+     ・學生操作＝原本的互動（滑桿、按鈕、段考挑戰）。老師講解：按下去就自動連續播放
+     ・怎麼接：滑桿＝把原本那根 <input> 的值設好並送出 input 事件；按鈕＝直接點原本的按鈕
+         （setTab3Mode／setForcePoint／setWheelItem／setTab4Mode／startInclineAction／startScrewWinding）；
+         不改任何動畫的畫法與計時
+     ・每一步一開始都把「該步驟的完整狀態」設好，所以跳到任一步，狀態和真的播到那一步完全一樣
+     ・暫停：把頁面主迴圈的 requestAnimationFrame 暫時扣住（動畫是逐幀推進的，扣住就凍結），放行後接著走
+     ・段考挑戰：每題「先猜猜看」停 12 秒、倒數，時間到公布答案與解析（不替學生選答案、不計分）
+     ・切回學生模式時，把畫面還原成「剛按下老師講解」那一刻的樣子
+   ================================================================== */
+(function () {
+  'use strict';
+
+  const GUESS_MS = 12000;     // 「先猜猜看」停多久再公布（毫秒）
+  const $ = id => document.getElementById(id);
+  const T = { on: false, stage: null, si: 0, local: 0, S: { f: [] }, paused: false, done: false, last: 0, raf: 0, self: false, lastEl: null };
+
+  /* ── 暫停：扣住頁面主迴圈的 requestAnimationFrame（頁面動畫逐幀推進，沒有用到時鐘） ── */
+  const nativeRAF = window.requestAnimationFrame.bind(window);
+  const nativeCAF = window.cancelAnimationFrame.bind(window);
+  const held = new Map(), alias = new Map(); let fakeId = 1e9;
+  window.requestAnimationFrame = function (cb) {
+    if (T.on && T.paused) { const id = ++fakeId; held.set(id, cb); return id; }
+    return nativeRAF(cb);
+  };
+  window.cancelAnimationFrame = function (id) {
+    if (held.has(id)) { held.delete(id); return; }
+    if (alias.has(id)) { nativeCAF(alias.get(id)); alias.delete(id); return; }
+    nativeCAF(id);
+  };
+  function flushHeld() {
+    held.forEach((cb, id) => { alias.set(id, nativeRAF(cb)); });
+    held.clear();
+    setTimeout(() => alias.clear(), 250);
+  }
+  function setPaused(v) {
+    v = !!v; if (v === T.paused) return;
+    T.paused = v;
+    if (!v) flushHeld();
+  }
+
+  /* ── 小工具：設滑桿（送出原本的 input 事件）、點原本的按鈕 ── */
+  const slide = (id, v) => { const e = $(id); if (!e) return; e.value = String(v); e.dispatchEvent(new Event('input', { bubbles: true })); };
+  const press = prefix => { const b = document.querySelector('button[onclick^="' + prefix + '"]'); if (b) b.click(); };
+  const tabBtn = tab => document.querySelector('.tab-btn[data-tab="' + tab + '"]');
+  function goTab(tab) {
+    T.self = true;
+    try { switchTab(tab, tabBtn(tab)); } finally { T.self = false; }
+  }
+  const N = (zh, en) => () => tr(zh, en);
+  const stageEl = () => document.querySelector('.stage-container');
+
+  /* ── 分頁二：三根滑桿一次設好 ── */
+  const lever = (eff, res, f) => { slide('rng-eff', eff); slide('rng-res', res); slide('rng-res-f', f); animTime = 0; };
+  /* ── 分頁三：輪軸（模式、施力點、實例） ── */
+  const wheel = (fp, item) => { press("setTab3Mode('wheel'"); press("setForcePoint('" + fp + "'"); press("setWheelItem('" + item + "'"); animTime = 0; };
+  /* ── 分頁四：斜面長與高 ── */
+  const incline = (L, h) => { press("setTab4Mode('inclined'"); slide('rng-inc-l', L); slide('rng-inc-h', h); press("startInclineAction('reset')"); };
+
+  /* ── 段考挑戰：逐題公布（只顯示答案與解析，不選答案、不計分） ── */
+  function revealQ4(n) {
+    const q = QUIZ4[n - 1], fb = $(q.id + 'fb'); if (!fb) return;
+    fb.className = 'quiz-fb show ok';
+    fb.innerHTML = tr('✔ 正確答案是 <b>' + 'ABCD'[q.ans] + '</b>', '✔ The answer is <b>' + 'ABCD'[q.ans] + '</b>') + '<br>' + tr(q.fzh, q.fen);
+  }
+  function hideQ4(n) {
+    const fb = $(QUIZ4[n - 1].id + 'fb'); if (!fb) return;
+    fb.className = 'quiz-fb'; fb.innerHTML = '';
+  }
+  function quizWant() {                     // 目前該亮的題數：目前題以前（已公布時含目前這題）
+    if (!T.stage || T.stage.id !== 'tab5') return -1;
+    return T.done ? 5 : T.si + (T.S.revealed ? 1 : 0);
+  }
+  function syncQuiz() {                     // 切語言會把題目重畫一次，公布的狀態要補回來
+    const n = quizWant(); if (n < 0) return;
+    for (let k = 1; k <= 5; k++) {
+      const q = QUIZ4[k - 1], fb = $(q.id + 'fb'); if (!fb) continue;
+      const shown = fb.classList.contains('show');
+      if (k <= n && !shown) revealQ4(k);
+      else if (k > n && shown && picked4[q.id] === undefined) hideQ4(k);
+    }
+  }
+
+  /* ── 舞台與步驟表 ──
+     step = { zh, en, d（這一步總共停多久，毫秒）, enter（一開始做的事：把這一步的完整狀態設好）,
+              acts（[毫秒, 動作] 依時間做的事）, note（控制列上的提示文字）, el（這一步要捲到哪個元素）} */
+  const STAGE = {};
+
+  /* 分頁一：同樣是 200 焦耳——力大路短、力中路中、力小路長 */
+  STAGE.tab1 = { steps: [
+    [100, 2, '力大路短', 'Big force, short path', 'F = 100 N、S = 2 m：力最大、路最短，功是 200 J', 'F = 100 N, S = 2 m: biggest force, shortest path, work = 200 J'],
+    [50, 4, '力中路中', 'Medium force & path', 'F = 50 N、S = 4 m：力少一半、路多一倍，功還是 200 J', 'F = 50 N, S = 4 m: half the force, twice the path, work is still 200 J'],
+    [20, 10, '力小路長', 'Small force, long path', 'F = 20 N、S = 10 m：力再小、路更長，功還是 200 J，右邊那塊面積一樣大', 'F = 20 N, S = 10 m: even less force, a longer path, work is still 200 J - the same area']
+  ].map(a => ({ zh: a[2], en: a[3], d: 8000, el: stageEl,
+    enter: () => { slide('rng-t1-f', a[0]); slide('rng-t1-s', a[1]); animTime = 0; },
+    note: N(a[4], a[5]) })) };
+
+  /* 分頁二：鐵撬拔釘——握遠、握近、釘靠近支點，最後看三類槓桿表 */
+  STAGE.tab2 = { steps: [
+    [30, 5, 600, '預設', 'Default', '握柄 30 cm、釘到支點 5 cm：F = 600 × 5 ÷ 30 = 100 N', 'Effort arm 30 cm, load arm 5 cm: F = 600 × 5 ÷ 30 = 100 N', 7000],
+    [45, 5, 600, '握遠一點', 'Grip farther', '握柄拉長到 45 cm：F ≈ 66.7 N，握得愈遠愈省力', 'Effort arm 45 cm: F is about 66.7 N - the farther you grip, the easier', 7000],
+    [15, 5, 600, '握近一點', 'Grip nearer', '握柄縮到 15 cm：F = 200 N，握近了就費力', 'Effort arm 15 cm: F = 200 N - grip nearer and it gets harder', 7000],
+    [30, 3, 600, '釘靠近支點', 'Nail near fulcrum', '釘子靠近支點（3 cm）：F = 60 N，抗力臂愈短愈輕鬆', 'Nail only 3 cm from the fulcrum: F = 60 N - a shorter load arm is easier', 7000],
+    [30, 5, 600, '三類槓桿', 'Three classes', '看「中間是誰」：支點在中間、抗力在中間、施力在中間', 'Look at who sits in the middle: fulcrum, load, or effort', 10000]
+  ].map((a, i) => ({ zh: a[3], en: a[4], d: a[7], el: i === 4 ? () => $('note-text') : stageEl,
+    enter: () => lever(a[0], a[1], a[2]), note: N(a[5], a[6]) })) };
+
+  /* 分頁三：輪軸（施力在輪上→施力在軸上→六個實例）→ 定滑輪與動滑輪 */
+  const ITEMS = [['pencil', '削鉛筆機', 'Sharpener', '削鉛筆機：手搖長柄是輪、切削滾口是軸，手握大輪最省力', 'Pencil sharpener: the long crank is the wheel, the cutter is the axle'],
+                 ['faucet', '水龍頭', 'Faucet', '水龍頭：十字柄是輪、閥桿是軸，手握大輪就能轉得動', 'Faucet: the cross handle is the wheel, the stem is the axle'],
+                 ['doorknob', '喇叭門把', 'Doorknob', '喇叭門把：大圓球握把是輪、穿過門的金屬軸是軸', 'Doorknob: the round knob is the wheel, the metal shaft through the door is the axle'],
+                 ['screwdriver', '螺絲起子', 'Screwdriver', '螺絲起子：粗手柄是輪、細金屬桿是軸，握粗柄才轉得動螺絲', 'Screwdriver: the fat handle is the wheel, the thin shaft is the axle'],
+                 ['wheel', '方向盤', 'Steering wheel', '方向盤：外圍握圈是輪、中心轉向柱是軸，小力就能轉動笨重的車輪', 'Steering wheel: the rim is the wheel, the column is the axle'],
+                 ['copter', '擀麵棍／竹蜻蜓', 'Rolling pin', '擀麵棍、竹蜻蜓：手搓的是細軸，施力在軸上，費力但很省時', 'Rolling pin / bamboo-copter: the hand turns the thin axle - more force, less time']];
+  STAGE.tab3 = { steps: [
+    { zh: '施力在輪上', en: 'Effort on wheel', d: 8000, el: stageEl, enter: () => wheel('wheel', 'pencil'),
+      note: N('施力在輪上：力只要三分之一，手要走三倍遠', 'Effort on the wheel: one third of the force, three times the path') },
+    { zh: '施力在軸上', en: 'Effort on axle', d: 8000, el: stageEl, enter: () => wheel('axle', 'pencil'),
+      note: N('施力在軸上：力是三倍，手只走三分之一', 'Effort on the axle: three times the force, one third of the path') }
+  ].concat(ITEMS.map(it => ({ zh: it[1], en: it[2], d: 6000, el: stageEl, enter: () => wheel(it[0] === 'copter' ? 'axle' : 'wheel', it[0]), note: N(it[3], it[4]) })))
+   .concat([{ zh: '定滑輪與動滑輪', en: 'Pulleys', d: 10000, el: stageEl,
+     enter: () => { press("setTab3Mode('pulley'"); animTime = 0; },
+     note: N('定滑輪只轉方向；動滑輪力減半，但繩子要多拉一倍', 'Fixed pulley only turns the force; movable pulley halves it but needs twice the rope') }]) };
+
+  /* 分頁四：斜面推上去→直接抬→斜面放緩→螺旋→樓梯與盤山公路 */
+  STAGE.tab4 = { steps: [
+    { zh: '沿斜面推', en: 'Push up the ramp', d: 7000, el: stageEl,
+      enter: () => incline(6, 2), acts: [[900, () => press("startInclineAction('push')")]],
+      note: N('斜面長 6 m、高 2 m：推力 = 120 × 2 ÷ 6 = 40 N，比直接抬 120 N 輕鬆', 'Ramp 6 m long, 2 m high: push = 120 × 2 ÷ 6 = 40 N, far less than lifting 120 N') },
+    { zh: '直接抬', en: 'Lift straight up', d: 7000, el: stageEl,
+      enter: () => incline(6, 2), acts: [[900, () => press("startInclineAction('lift')")]],
+      note: N('直接抬要 120 N，只走 2 m；斜面要走 6 m。兩邊作的功都是 240 J', 'Lifting takes 120 N over 2 m; the ramp takes 40 N over 6 m. Both do 240 J') },
+    { zh: '斜面放緩', en: 'Gentler ramp', d: 7500, el: stageEl,
+      enter: () => incline(10, 2), acts: [[900, () => press("startInclineAction('push')")]],
+      note: N('斜面拉長到 10 m：推力 = 120 × 2 ÷ 10 = 24 N，更省力、路更長', 'Ramp stretched to 10 m: push = 24 N - even easier, but a longer path') },
+    { zh: '螺旋', en: 'Screw', d: 9500, el: stageEl,
+      enter: () => { press("setTab4Mode('screw'"); }, acts: [[900, () => press('startScrewWinding()')]],
+      note: N('螺旋就是捲起來的斜面：斜面愈緩、螺紋愈密、愈省力', 'A screw is a rolled-up ramp: the gentler the ramp, the finer the thread, the easier') },
+    { zh: '樓梯與盤山公路', en: 'Stairs & road', d: 10000, el: stageEl,
+      enter: () => { press("setTab4Mode('apps'"); animTime = 0; },
+      note: N('樓梯是切成一階一階的斜面；盤山公路是攤在山上的螺旋', 'Stairs are a ramp cut into steps; a mountain road is a screw spread over the hill') }
+  ] };
+
+  /* 分頁五：五題，每題先猜 12 秒（倒數），時間到公布答案與解析；老師若自己點了選項，照原本流程 */
+  STAGE.tab5 = { steps: [1, 2, 3, 4, 5].map(n => ({
+    zh: '第 ' + n + ' 題', en: 'Q' + n, d: GUESS_MS + 8000, el: () => document.querySelectorAll('.quiz-item')[n - 1],
+    enter: () => { for (let k = 1; k <= 5; k++) { if (k < n) revealQ4(k); else if (picked4[QUIZ4[k - 1].id] === undefined) hideQ4(k); } },
+    acts: [[GUESS_MS, () => { T.S.revealed = true; revealQ4(n); }]],
+    note: () => T.S.revealed
+      ? tr('✔ 答案與解析已公布，請同學對照圖解', '✔ Answer and explanation revealed - check the figure')
+      : tr('💬 請同學先看圖、先猜一猜（' + Math.max(0, Math.ceil((GUESS_MS - T.local) / 1000)) + ' 秒後公布）',
+           '💬 Ask the class to read the figure and guess (' + Math.max(0, Math.ceil((GUESS_MS - T.local) / 1000)) + 's to the reveal)')
+  })) };
+
+  Object.keys(STAGE).forEach(id => {
+    const st = STAGE[id]; st.id = id; st.total = 0;
+    st.steps.forEach(s => { s.acts = s.acts || []; st.total += s.d; });
+  });
+
+  /* ── 進入老師模式時記下原本的樣子，離開時還原 ── */
+  let SNAP = null;
+  function snapshot() {
+    SNAP = { tab: currentTab, f: t1_f, s: t1_s, eff: t2_arm_eff, res: t2_arm_res, rf: t2_res_force,
+             m3: t3_mode, fp: t3_force, it: t3_wheel_item, m4: t4_mode, len: t4_len, h: t4_h,
+             is: t4_incline_state, ip: t4_incline_prog, ss: t4_screw_state, st: t4_screw_time, picked: Object.assign({}, picked4) };
+  }
+  function restore() {
+    const s = SNAP; if (!s) return;
+    t1_f = s.f; t1_s = s.s; t2_arm_eff = s.eff; t2_arm_res = s.res; t2_res_force = s.rf;
+    t3_mode = s.m3; t3_force = s.fp; t3_wheel_item = s.it; t4_mode = s.m4; t4_len = s.len; t4_h = s.h;
+    Object.keys(picked4).forEach(k => { delete picked4[k]; });
+    Object.assign(picked4, s.picked);
+    switchTab(s.tab, tabBtn(s.tab));          // 用原本的函式重畫控制列、黑板重點與題目
+    t4_incline_state = s.is; t4_incline_prog = s.ip; t4_screw_state = s.ss; t4_screw_time = s.st;
+  }
+
+  /* ── 舞台前進 ── */
+  function scrollToEl(el) {
+    if (el && el.offsetParent !== null && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function startStep(i) {
+    const st = T.stage; if (!st) return;
+    T.si = i; T.local = 0; T.S = { f: [] }; T.done = false;
+    const s = st.steps[i];
+    if (s.enter) s.enter();
+    const el = s.el && s.el();
+    if (el && el !== T.lastEl) { T.lastEl = el; scrollToEl(el); }      // 換到另一個框才捲過去
+    paint();
+  }
+  function jump(i) { setPaused(false); startStep(i); }     // 每一步開頭都是完整狀態，跳過去就和真的播到那裡一樣
+  function enterTab(tab) {
+    T.lastEl = null; setPaused(false);
+    T.stage = STAGE[tab] || null;
+    if (currentTab !== tab) goTab(tab);
+    if (T.stage) startStep(0);
+    paint();
+  }
+
+  /* ── 主迴圈：只有這一條（用原生的 requestAnimationFrame，不受暫停影響） ── */
+  function tick() {
+    if (!T.on) return;
+    T.raf = nativeRAF(tick);
+    const now = performance.now();
+    const real = Math.max(0, now - (T.last || now)); T.last = now;
+    let dt = T.paused ? 0 : Math.min(real, 100);
+    if ($('introScreen')) dt = 0;                   // 封面還在：先不推進，進教室才開始播
+    const st = T.stage;
+    if (st && !T.done && dt > 0) {
+      const s = st.steps[T.si];
+      T.local += dt;
+      s.acts.forEach((a, k) => { if (!T.S.f[k] && T.local >= a[0]) { T.S.f[k] = 1; a[1](); } });
+      if (T.local >= s.d) {
+        if (T.si + 1 < st.steps.length) startStep(T.si + 1);
+        else { T.done = true; T.local = s.d; }
+      }
+    }
+    syncQuiz();
+    paint();
+  }
+
+  /* ── 控制列：兩條，分頁一～四共用一條（放在畫布正下方），分頁五一條（釘在畫面下緣） ── */
+  function makeBar(cls) {
+    const bar = document.createElement('div');
+    bar.className = 'teach-bar ' + cls;
+    bar.innerHTML = '<button type="button" class="teach-btn" data-act="pause"></button><button type="button" class="teach-btn" data-act="replay"></button>' +
+                    '<div class="teach-track"><div class="teach-fill"></div></div><div class="teach-chips"></div><div class="teach-note" aria-live="polite"></div>';
+    bar.addEventListener('click', onBar);
+    return bar;
+  }
+  const barMain = makeBar('tm'), barQuiz = makeBar('tq');
+  stageEl().insertAdjacentElement('afterend', barMain);
+  $('quiz-panel').appendChild(barQuiz);
+
+  function fillChips(bar, st) {
+    bar.dataset.stage = st.id; bar._sig = '';
+    let chips = '';
+    st.steps.forEach((s, i) => {
+      chips += '<button type="button" class="teach-chip" data-i="' + i + '"><b class="teach-n">' + (i + 1) + '</b> <span data-zh="' + s.zh + '" data-en="' + s.en + '">' + (LANG === 'en' ? s.en : s.zh) + '</span></button>';
+    });
+    bar.querySelector('.teach-chips').innerHTML = chips;
+  }
+  function paintBar(bar, st) {
+    if (bar.dataset.stage !== st.id) fillChips(bar, st);
+    const live = T.on && T.stage === st;
+    let note = '';
+    if (live && T.paused) note = tr('⏸ 已暫停', '⏸ Paused');
+    else if (live && T.done) note = tr('✔ 講解完畢；可按「從頭重播」，或點上方的編號回到任一步', '✔ Done. Press Replay, or tap a number to revisit a step');
+    else if (live) note = st.steps[T.si].note();
+    let got = 0;
+    if (live) { for (let i = 0; i < st.steps.length; i++) { const d = st.steps[i].d; if (T.done || T.si > i) got += d; else if (T.si === i) got += Math.min(T.local, d); } }
+    const p = live ? Math.min(100, Math.round(got / st.total * 100)) : 0;
+    const pauseTxt = T.paused ? tr('▶ 繼續', '▶ Resume') : tr('⏸ 暫停', '⏸ Pause');
+    const sig = [note, p, pauseTxt, live, live ? T.si : -1, live && T.done, LANG].join('|');
+    if (bar._sig === sig) return;
+    bar._sig = sig;
+    const pb = bar.querySelector('[data-act="pause"]'), rb = bar.querySelector('[data-act="replay"]');
+    pb.textContent = pauseTxt; pb.disabled = !live || T.done;
+    rb.textContent = tr('↺ 從頭重播', '↺ Replay'); rb.classList.toggle('hot', live && T.done);
+    bar.querySelector('.teach-fill').style.width = p + '%';
+    bar.querySelector('.teach-note').textContent = note;
+    bar.querySelectorAll('.teach-chip').forEach(c => {
+      const i = +c.dataset.i;
+      c.classList.toggle('on', live && i === T.si && !T.done);
+      c.classList.toggle('past', live && (i < T.si || (T.done && i === T.si)));
+    });
+  }
+  function paint() {
+    paintBar(barQuiz, STAGE.tab5);
+    paintBar(barMain, T.stage && T.stage.id !== 'tab5' ? T.stage : STAGE[currentTab] && currentTab !== 'tab5' ? STAGE[currentTab] : STAGE.tab1);
+  }
+
+  /* ── 按鈕：暫停／重播／跳到第幾步 ── */
+  function onBar(e) {
+    if (!T.on) return;
+    const bar = e.currentTarget; if (STAGE[bar.dataset.stage] !== T.stage) return;
+    const chip = e.target.closest('.teach-chip');
+    if (chip) { jump(+chip.dataset.i); paint(); return; }
+    const b = e.target.closest('.teach-btn'); if (!b) return;
+    if (b.dataset.act === 'pause') { if (!T.done) setPaused(!T.paused); }
+    else { T.lastEl = null; setPaused(false); startStep(0); }
+    paint();
+  }
+
+  /* ── 切換模式 ── */
+  window.setMode = function (m) {
+    const teacher = m === 'teacher';
+    if (teacher === T.on) return;
+    $('mode-student').classList.toggle('active', !teacher); $('mode-student').setAttribute('aria-pressed', String(!teacher));
+    $('mode-teacher').classList.toggle('active', teacher); $('mode-teacher').setAttribute('aria-pressed', String(teacher));
+    document.body.classList.toggle('mode-teacher', teacher);
+    if (teacher) {
+      snapshot();
+      Object.keys(picked4).forEach(k => { delete picked4[k]; });     // 老師模式從沒作答的乾淨題目開始
+      if (currentTab === 'tab5') renderQuiz4();
+      T.on = true; T.last = 0;
+      enterTab(currentTab);
+      nativeCAF(T.raf); T.raf = nativeRAF(tick);
+    } else {
+      nativeCAF(T.raf); T.on = false;
+      if (T.paused) setPaused(false);
+      held.clear();
+      T.stage = null;
+      restore();                                   // 回到學生操作：一切還原成剛按下老師講解那一刻的樣子
+      paint();
+    }
+  };
+  window.teachOnTab = function (tab) { if (T.on && !T.self) enterTab(tab); };
+})();
+</script>
+<script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
+<script defer src="work_4_voice_v1.js?v=20261121-auto"></script>
+<script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
+<script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
+<script defer src="assets/visit_counter_1206_v1.js?v=20261207-b"></script>
 </body>
 </html>

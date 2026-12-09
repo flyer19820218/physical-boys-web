@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title data-zh="電路與電流：互動黑板教學" data-en="Circuits & Electric Current: Interactive Blackboard">電路與電流：互動黑板教學</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -409,14 +409,14 @@
 
   /* ── 分頁鈕：三欄兩列、雙行主副標題（配色與 work_4 / electronics_1 一致）──
      選中的那一格是「整塊實心黃 ＋ 深色字 ＋ 外圈黃光」，不是「深底配黃字」。 */
-  .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .tabs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
   .tab-btn {
-    flex: none; min-width: 0; min-height: 136px;
-    flex-direction: column; justify-content: center; gap: 6px;
-    padding: 20px 12px; line-height: 1.4; border-radius: 10px;
+    flex: none; min-width: 0; min-height: 84px;
+    flex-direction: column; justify-content: center; gap: 4px;
+    padding: 10px 6px; line-height: 1.3; border-radius: 10px;
   }
-  .tab-main { font-size: 22px; font-weight: 700; line-height: 1.38; }
-  .tab-sub  { font-size: 17px; font-weight: 700; line-height: 1.3; opacity: 0.82; }
+  .tab-main { font-size: 18px; font-weight: 700; line-height: 1.3; }
+  .tab-sub  { font-size: 14px; font-weight: 700; line-height: 1.25; opacity: 0.82; }
   .tab-btn.active {
     background: var(--chalk-yellow);
     color: var(--bg-base);
@@ -463,8 +463,8 @@
     h2 { font-size: 28px; }
   }
   @media (max-width: 900px) {
-    .tabs { grid-template-columns: 1fr 1fr; }
-    .tab-btn { min-height: 118px; padding: 16px 12px; }
+    .tabs { grid-template-columns: repeat(3, 1fr); }
+    .tab-btn { min-height: 84px; padding: 10px 6px; }
   }
   @media (max-width: 720px) {
     body { font-size: 20px; }
@@ -476,14 +476,14 @@
     .hook-title { font-size: 22px; }
     .hook-text { font-size: 20px; }
     .action-btn { font-size: 19px; padding: 10px 14px; min-height: 48px; }
-    .tab-main { font-size: 19px; }
-    .tab-sub { font-size: 15px; }
+    .tab-main { font-size: 17px; }
+    .tab-sub { font-size: 14px; }
     .note-ul { font-size: 20px; }
     .task-card, .note-ul, .quiz-q { overflow-x: auto; }
   }
   @media (max-width: 480px) {
-    .tabs { grid-template-columns: 1fr; }
-    .tab-btn { min-height: 96px; }
+    .tabs { grid-template-columns: repeat(2, 1fr); }
+    .tab-btn { min-height: 84px; }
   }
 
   /* ── 第三定律：雙語切換是「懸浮按鈕」，不是排在版面裡的一列 ──
@@ -557,11 +557,79 @@
       .home-fab { top: 8px; left: 8px; width: 42px; height: 42px; }
       .home-fab svg { width: 20px; height: 20px; }
     }
+  /* ==================================================================
+     老師講解／學生操作 雙模式（外層加法：學生操作＝原本的樣子，沒有改任何一個原有規則）
+     ================================================================== */
+  .mode-bar { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0 0 22px; }
+  .mode-bar .mode-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .mode-pill {
+    min-height: 52px; padding: 8px 26px; border-radius: 999px; cursor: pointer;
+    font-size: 21px; font-weight: 700; font-family: inherit; line-height: 1.3;
+    background: transparent; color: var(--chalk-muted); border: 2px dashed var(--rule-color);
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: all 0.2s;
+  }
+  .mode-pill:hover:not(.active) { background: var(--bg-panel-hover); color: var(--chalk-white); }
+  .mode-pill.active { background: var(--chalk-yellow); color: var(--bg-base); border: 2px solid var(--chalk-yellow); box-shadow: 0 0 14px rgba(255, 224, 102, 0.35); }
+  .mode-hint { font-size: 17px; color: var(--chalk-muted); text-align: center; line-height: 1.5; max-width: 900px; }
+
+  /* 老師講解的控制列（只在老師模式出現；學生模式整條不顯示）：放在畫布正下方，取代被收起來的學生控制列 */
+  .teach-bar {
+    display: none; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;
+    background: rgba(13, 32, 26, 0.72); border: 2px solid var(--rule-color); border-top: none;
+    border-radius: 0 0 12px 12px; padding: 16px 20px 18px; margin-bottom: 16px;
+  }
+  body.mode-teacher .teach-bar { display: flex; }
+  .teach-btn {
+    min-height: 44px; padding: 6px 18px; border-radius: 8px; cursor: pointer;
+    font-size: 18px; font-weight: 700; font-family: inherit; line-height: 1.3;
+    background: transparent; color: var(--chalk-green); border: 2px solid var(--chalk-green);
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: all 0.2s;
+  }
+  .teach-btn:hover:not(:disabled) { background: var(--chalk-green); color: var(--bg-base); }
+  .teach-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .teach-btn.hot { background: var(--chalk-yellow); color: var(--bg-base); border-color: var(--chalk-yellow); }
+  .teach-track { flex: 1 1 180px; min-width: 120px; height: 10px; border-radius: 6px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
+  .teach-fill { height: 100%; width: 0; background: var(--chalk-yellow); border-radius: 6px; transition: width 0.35s linear; }
+  .teach-chips { flex: 1 1 100%; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }
+  .teach-chip {
+    min-height: 44px; padding: 4px 14px; border-radius: 8px; cursor: pointer;
+    font-size: 18px; font-weight: 700; font-family: inherit; line-height: 1.3;
+    background: transparent; color: var(--chalk-muted); border: 2px dashed var(--rule-color);
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: all 0.2s;
+  }
+  .teach-chip .teach-n { display: inline-block; min-width: 1.2em; text-align: center; margin-right: 2px; }
+  .teach-chip:hover:not(.on) { background: var(--bg-panel-hover); color: var(--chalk-white); border-color: var(--chalk-white); }
+  .teach-chip.past { color: var(--chalk-green); border-color: rgba(51, 204, 153, 0.55); }
+  .teach-chip.on { background: var(--chalk-yellow); color: var(--bg-base); border: 2px solid var(--chalk-yellow); box-shadow: 0 0 12px rgba(255, 224, 102, 0.4); }
+  .teach-note { flex: 1 1 100%; text-align: center; font-size: 18px; line-height: 1.5; color: var(--chalk-yellow); min-height: 1.5em; }
+  /* 老師模式：學生用的控制列（電流大小、剪斷、滑桿、電表接法、選題、開關…）收起來；子分頁標籤留著當進度指示但不能點 */
+  body.mode-teacher .std-only { display: none !important; }
+  .canvas-container { scroll-margin-top: 88px; }   /* 讓出右上角懸浮的語言切換鈕 */
+  @media (max-width: 520px) {
+    .mode-pill { padding: 8px 18px; font-size: 19px; }
+    .teach-bar { padding: 14px 12px 16px; }
+  }
+  body.mode-teacher .sub-tabs { pointer-events: none; }
+  /* 並聯：為什麼電壓相等（1103 新增） */
+  #cvs-t3v { aspect-ratio: 960 / 480; }
+  .pv-question { font-size: 24px; line-height: 1.7; margin: 0 0 18px 0; color: var(--chalk-yellow); font-weight: 700; }
+  .pv-steps {
+    display: flex; flex-wrap: nowrap; gap: 8px; justify-content: flex-start; overflow-x: auto;
+    background: rgba(13, 32, 26, 0.72); border: 2px solid var(--rule-color); border-top: none;
+    border-radius: 0 0 12px 12px; padding: 10px 12px; margin-bottom: 22px;
+  }
+  .pv-steps .action-btn:first-child { margin-left: auto; }
+  .pv-steps .action-btn:last-child { margin-right: auto; }
+  .pv-steps .action-btn { flex: 1 1 0; min-width: 96px; width: auto; white-space: nowrap; font-size: 16px; padding: 6px 10px; min-height: 40px; }
+  .pv-board-title { font-size: 28px; font-weight: 700; color: var(--chalk-green); margin: 0 0 10px 0; }
   </style>
 <link rel="stylesheet" href="assets/home_nav_1011_v1.css">
+<link rel="stylesheet" href="assets/back_nav_1025_v1.css">
+<link rel="stylesheet" href="assets/biology/lesson_quiz_static_1026_v1.css?v=20261028-q1">
 </head>
 <body>
 <a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
+<a href="index.html#physics" class="back-fab" aria-label="回單元總覽" title="回單元總覽 Back to overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></a>
 
 <!-- 第六定律：單元封面（靜態圖，點一下進教材；畫面上不得有任何文字） -->
 <div class="intro-screen" id="introScreen" onclick="introClick()" role="button" tabindex="0"
@@ -579,33 +647,41 @@
   </div>
 
   <header>
-    <h1 data-zh="⚡ 第三單元：串並聯電路與電流" data-en="⚡ Circuits & Electric Current">⚡ 第三單元：串並聯電路與電流</h1>
+    <h1 data-zh="串並聯電路與電流" data-en="Circuits & Electric Current">串並聯電路與電流</h1>
     <p data-zh="電流定義計算、電壓與電流分配規律、實戰考題特訓" data-en="Current Definition, Voltage & Current Division Laws, Practical Exam Practice">電流定義計算、電壓與電流分配規律、實戰考題特訓</p>
   </header>
 
+  <div class="mode-bar" id="modeBar" role="group" aria-label="使用模式">
+    <div class="mode-row">
+      <button class="mode-pill active" id="mode-student" type="button" aria-pressed="true" onclick="setMode('student')" data-zh="✋ 學生操作" data-en="✋ Student: hands-on">✋ 學生操作</button>
+      <button class="mode-pill" id="mode-teacher" type="button" aria-pressed="false" onclick="setMode('teacher')" data-zh="👩‍🏫 老師講解" data-en="👩‍🏫 Teacher: guided tour">👩‍🏫 老師講解</button>
+    </div>
+    <div class="mode-hint" data-zh="老師講解：按下去就自動從頭連續播放，可暫停、重播，也可以點步驟編號跳到那一步。學生操作：維持原本的互動。" data-en="Teacher: press it and everything plays through on its own; pause, replay, or tap a step number to jump. Student: the original hands-on activities.">老師講解：按下去就自動從頭連續播放，可暫停、重播，也可以點步驟編號跳到那一步。學生操作：維持原本的互動。</div>
+  </div>
+
   <!-- 🌟 主分頁（無數字標號） -->
   <div class="tabs">
-    <button class="tab-btn active" id="tab-btn-tab1" type="button" onclick="switchTab('tab1')">
+    <button class="tab-btn active" id="tab-btn-tab1" data-tab="tab1" type="button" onclick="switchTab('tab1')">
       <span class="tab-main" data-zh="電流到底是什麼" data-en="What current really is">電流到底是什麼</span>
       <span class="tab-sub" data-zh="剖開一條導線" data-en="Inside a wire">剖開一條導線</span>
     </button>
-    <button class="tab-btn" id="tab-btn-tab2" type="button" onclick="switchTab('tab2')">
+    <button class="tab-btn" id="tab-btn-tab2" data-tab="tab2" type="button" onclick="switchTab('tab2')">
       <span class="tab-main" data-zh="電流不會用完" data-en="Current is not used up">電流不會用完</span>
       <span class="tab-sub" data-zh="串聯：處處相等" data-en="Series: same everywhere">串聯：處處相等</span>
     </button>
-    <button class="tab-btn" id="tab-btn-tab3" type="button" onclick="switchTab('tab3')">
+    <button class="tab-btn" id="tab-btn-tab3" data-tab="tab3" type="button" onclick="switchTab('tab3')">
       <span class="tab-main" data-zh="分開走再合起來" data-en="Split, then rejoin">分開走再合起來</span>
       <span class="tab-sub" data-zh="並聯：電流相加" data-en="Parallel: currents add">並聯：電流相加</span>
     </button>
-    <button class="tab-btn" id="tab-btn-tab4" type="button" onclick="switchTab('tab4')">
+    <button class="tab-btn" id="tab-btn-tab4" data-tab="tab4" type="button" onclick="switchTab('tab4')">
       <span class="tab-main" data-zh="剖開電表看內阻" data-en="Inside the meters">剖開電表看內阻</span>
       <span class="tab-sub" data-zh="安培計與伏特計" data-en="Ammeter &amp; voltmeter">安培計與伏特計</span>
     </button>
-    <button class="tab-btn" id="tab-btn-tab5" type="button" onclick="switchTab('tab5')">
+    <button class="tab-btn" id="tab-btn-tab5" data-tab="tab5" type="button" onclick="switchTab('tab5')">
       <span class="tab-main" data-zh="段考會考這樣" data-en="Exam-style problems">段考會考這樣</span>
       <span class="tab-sub" data-zh="三道經典大考題" data-en="Three classic problems">三道經典大考題</span>
     </button>
-    <button class="tab-btn danger-tab" id="tab-btn-tab6" type="button" onclick="switchTab('tab6')">
+    <button class="tab-btn danger-tab" id="tab-btn-tab6" data-tab="tab6" type="button" onclick="switchTab('tab6')">
       <span class="tab-main" data-zh="🌟 電子爬得很慢" data-en="🌟 Electrons crawl">🌟 電子爬得很慢</span>
       <span class="tab-sub" data-zh="資優補充：燈為何秒亮" data-en="Advanced: why it lights">資優補充：燈為何秒亮</span>
     </button>
@@ -621,7 +697,7 @@
       </div>
     </div>
     <div class="sub-tabs">
-      <div class="sub-tab-btn active" id="btn-t1-model" onclick="setSubTab(1, 'model')" data-zh="電流微觀模型" data-en="Microscopic Drift Model">電流微觀模型</div>
+      <div class="sub-tab-btn active" id="btn-t1-model" data-sub="micro" onclick="setSubTab(1, 'model')" data-zh="電流微觀模型" data-en="Microscopic Drift Model">電流微觀模型</div>
       <div class="sub-tab-btn" id="btn-t1-quiz" onclick="setSubTab(1, 'quiz')" data-zh="公式推導與計算挑戰" data-en="Calculate & Verify">公式推導與計算挑戰</div>
     </div>
     
@@ -683,13 +759,8 @@
       <div class="content-box" style="border-color: var(--chalk-yellow); padding: 0;">
         <div style="display: flex; justify-content: space-between; align-items: center; padding: 18px 20px 0;">
           <h2 style="margin: 0; border: none; color: var(--chalk-yellow);" data-zh="📝 電流公式特訓" data-en="📝 Current Formula Practice">📝 電流公式特訓</h2>
-          <span id="t1-progress" class="mono" style="color: var(--chalk-muted); font-size: 20px;">1 / 3</span>
         </div>
         <div id="t1-quiz-container" style="display: flex; flex-direction: column; flex: 1;"></div>
-        <div style="display: flex; justify-content: space-between; padding: 14px 20px; border-top: 1px dashed var(--rule-color);">
-          <button class="action-btn" id="btn-t1-prev" onclick="loadQuiz(1, t1_idx - 1)" data-zh="⬅️ 上一題" data-en="⬅️ Previous">⬅️ 上一題</button>
-          <button class="action-btn btn-teal" id="btn-t1-next" onclick="loadQuiz(1, t1_idx + 1)" data-zh="下一題 ➡️" data-en="Next ➡️">下一題 ➡️</button>
-        </div>
       </div>
     </div>
   </div>
@@ -704,7 +775,7 @@
       </div>
     </div>
     <div class="sub-tabs">
-      <div class="sub-tab-btn active" id="btn-t2-model" onclick="setSubTab(2, 'model')" data-zh="串聯流動模型" data-en="Observe Series Flow">串聯流動模型</div>
+      <div class="sub-tab-btn active" id="btn-t2-model" data-sub="series" onclick="setSubTab(2, 'model')" data-zh="串聯流動模型" data-en="Observe Series Flow">串聯流動模型</div>
       <div class="sub-tab-btn" id="btn-t2-quiz" onclick="setSubTab(2, 'quiz')" data-zh="串聯計算挑戰" data-en="Calculate & Verify">串聯計算挑戰</div>
     </div>
     
@@ -764,13 +835,8 @@
       <div class="content-box" style="border-color: var(--chalk-yellow); padding: 0;">
         <div style="display: flex; justify-content: space-between; align-items: center; padding: 18px 20px 0;">
           <h2 style="margin: 0; border: none; color: var(--chalk-yellow);" data-zh="📝 串聯計算特訓" data-en="📝 Series Calculation Practice">📝 串聯計算特訓</h2>
-          <span id="t2-progress" class="mono" style="color: var(--chalk-muted); font-size: 20px;">1 / 3</span>
         </div>
         <div id="t2-quiz-container" style="display: flex; flex-direction: column; flex: 1;"></div>
-        <div style="display: flex; justify-content: space-between; padding: 14px 20px; border-top: 1px dashed var(--rule-color);">
-          <button class="action-btn" id="btn-t2-prev" onclick="loadQuiz(2, t2_idx - 1)" data-zh="⬅️ 上一題" data-en="⬅️ Previous">⬅️ 上一題</button>
-          <button class="action-btn btn-teal" id="btn-t2-next" onclick="loadQuiz(2, t2_idx + 1)" data-zh="下一題 ➡️" data-en="Next ➡️">下一題 ➡️</button>
-        </div>
       </div>
     </div>
   </div>
@@ -785,8 +851,33 @@
       </div>
     </div>
     <div class="sub-tabs">
-      <div class="sub-tab-btn active" id="btn-t3-model" onclick="setSubTab(3, 'model')" data-zh="並聯流動模型" data-en="Observe Parallel Flow">並聯流動模型</div>
+      <div class="sub-tab-btn active" id="btn-t3-model" data-sub="parallel" onclick="setSubTab(3, 'model')" data-zh="並聯流動模型" data-en="Observe Parallel Flow">並聯流動模型</div>
+      <div class="sub-tab-btn" id="btn-t3-par" data-sub="par" onclick="setSubTab(3, 'par')" data-zh="為什麼電壓相等" data-en="Why equal voltage?">為什麼電壓相等</div>
       <div class="sub-tab-btn" id="btn-t3-quiz" onclick="setSubTab(3, 'quiz')" data-zh="並聯計算挑戰" data-en="Calculate & Verify">並聯計算挑戰</div>
+    </div>
+
+    <div id="view-t3-par" style="display: none;">
+      <div class="content-box" style="margin-bottom: 20px;">
+        <h2 data-zh="為什麼並聯的每條支路，電壓都一樣大？" data-en="Why does every parallel branch get the same voltage?">為什麼並聯的每條支路，電壓都一樣大？</h2>
+        <p class="pv-question" data-zh="一顆電子從電池帶出來的能量只有一份。串聯要分給兩顆燈，並聯的電子又走哪一條？" data-en="An electron leaves the battery with just one share of energy. In series it must be split between two bulbs, so what happens to an electron in parallel?">一顆電子從電池帶出來的能量只有一份。串聯要分給兩顆燈，並聯的電子又走哪一條？</p>
+        <div class="canvas-container">
+          <canvas id="cvs-t3v" width="960" height="480"></canvas>
+        </div>
+        <div class="pv-steps">
+          <button class="action-btn" id="btn-pv-1" type="button" onclick="window.parVoltGo&&parVoltGo(1)" data-zh="1 電子的能量" data-en="1 Energy">1 電子的能量</button>
+          <button class="action-btn" id="btn-pv-2" type="button" onclick="window.parVoltGo&&parVoltGo(2)" data-zh="2 串聯分攤" data-en="2 Series">2 串聯分攤</button>
+          <button class="action-btn" id="btn-pv-3" type="button" onclick="window.parVoltGo&&parVoltGo(3)" data-zh="3 只能選一條" data-en="3 Pick one">3 只能選一條</button>
+          <button class="action-btn" id="btn-pv-4" type="button" onclick="window.parVoltGo&&parVoltGo(4)" data-zh="4 花光能量" data-en="4 Spend all">4 花光能量</button>
+          <button class="action-btn" id="btn-pv-5" type="button" onclick="window.parVoltGo&&parVoltGo(5)" data-zh="5 電壓相等" data-en="5 Equal V">5 電壓相等</button>
+        </div>
+        <div class="pv-board-title" data-zh="💡 教學黑板" data-en="💡 Blackboard Notes">💡 教學黑板</div>
+        <ul class="note-ul">
+          <li><b data-zh="電壓就是每顆電子身上的能量：" data-en="Voltage is the energy each electron carries: ">電壓就是每顆電子身上的能量：</b><span data-zh="電池給每顆電子的能量是固定的一份，3.0 V 就是這一份的大小。" data-en="The battery gives every electron one fixed share of energy; 3.0 V is the size of that share.">電池給每顆電子的能量是固定的一份，3.0 V 就是這一份的大小。</span></li>
+          <li><b data-zh="串聯：" data-en="Series: ">串聯：</b><span data-zh="同一顆電子要連續走過兩顆燈，這一份能量分給兩顆燈用，每顆燈只分到一部分，所以電壓要分。" data-en="The same electron passes both bulbs one after the other, so its single share is split between them; each bulb gets only part, so the voltage divides.">同一顆電子要連續走過兩顆燈，這一份能量分給兩顆燈用，每顆燈只分到一部分，所以電壓要分。</span></li>
+          <li><b data-zh="並聯：" data-en="Parallel: ">並聯：</b><span data-zh="一顆電子不能分身，到了分岔口只能選一條支路，那條路上只有一顆燈，所以整份能量都在那顆燈花光。" data-en="An electron cannot split itself: at the fork it takes one branch, with just one bulb on it, so the whole share is spent in that one bulb.">一顆電子不能分身，到了分岔口只能選一條支路，那條路上只有一顆燈，所以整份能量都在那顆燈花光。</span></li>
+          <li><b data-zh="所以：" data-en="So: ">所以：</b><span data-zh="不管電子選哪一條，都是整份能量用在自己那顆燈，每顆燈的電壓都等於電池電壓，V = V₁ = V₂。" data-en="Whichever branch it picks, the whole share goes into its own bulb, so every bulb gets the battery voltage: V = V₁ = V₂.">不管電子選哪一條，都是整份能量用在自己那顆燈，每顆燈的電壓都等於電池電壓，V = V₁ = V₂。</span></li>
+        </ul>
+      </div>
     </div>
     
     <div id="view-t3-model" class="grid-2">
@@ -847,13 +938,8 @@
       <div class="content-box" style="border-color: var(--chalk-yellow); padding: 0;">
         <div style="display: flex; justify-content: space-between; align-items: center; padding: 18px 20px 0;">
           <h2 style="margin: 0; border: none; color: var(--chalk-yellow);" data-zh="📝 並聯計算特訓" data-en="📝 Parallel Calculation Practice">📝 並聯計算特訓</h2>
-          <span id="t3-progress" class="mono" style="color: var(--chalk-muted); font-size: 20px;">1 / 3</span>
         </div>
         <div id="t3-quiz-container" style="display: flex; flex-direction: column; flex: 1;"></div>
-        <div style="display: flex; justify-content: space-between; padding: 14px 20px; border-top: 1px dashed var(--rule-color);">
-          <button class="action-btn" id="btn-t3-prev" onclick="loadQuiz(3, t3_idx - 1)" data-zh="⬅️ 上一題" data-en="⬅️ Previous">⬅️ 上一題</button>
-          <button class="action-btn btn-teal" id="btn-t3-next" onclick="loadQuiz(3, t3_idx + 1)" data-zh="下一題 ➡️" data-en="Next ➡️">下一題 ➡️</button>
-        </div>
       </div>
     </div>
   </div>
@@ -868,8 +954,8 @@
       </div>
     </div>
     <div class="sub-tabs">
-      <div class="sub-tab-btn active" id="btn-t4-model" onclick="setSubTab(4, 'model')" data-zh="測量接線示範" data-en="Wiring Demonstration">測量接線示範</div>
-      <div class="sub-tab-btn" id="btn-t4-why" onclick="setSubTab(4, 'why')" data-zh="內阻設計探究" data-en="Inspect Internal Resistance">內阻設計探究</div>
+      <div class="sub-tab-btn active" id="btn-t4-model" data-sub="wiring" onclick="setSubTab(4, 'model')" data-zh="測量接線示範" data-en="Wiring Demonstration">測量接線示範</div>
+      <div class="sub-tab-btn" id="btn-t4-why" data-sub="design" onclick="setSubTab(4, 'why')" data-zh="內阻設計探究" data-en="Inspect Internal Resistance">內阻設計探究</div>
     </div>
 
     <!-- 視圖一：操作示範 -->
@@ -965,7 +1051,7 @@
   </div>
 
   <!-- 🌟 分頁五：經典大考題特訓 -->
-  <div id="tab5" class="panel">
+  <div id="tab5" class="panel" data-sub="quiz">
     <div class="hook-box">
       <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
       <div class="hook-content">
@@ -1001,7 +1087,7 @@
   </div>
 
   <!-- 分頁六：資優補充 —— 電子爬得很慢，燈卻馬上亮 -->
-  <div id="tab6" class="panel">
+  <div id="tab6" class="panel" data-sub="speed">
     <div class="hook-box">
       <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
       <div class="hook-content">
@@ -1061,6 +1147,7 @@
 
   function setLang(lang) {
     currentLang = lang;
+    document.documentElement.lang = lang === 'en' ? 'en' : 'zh-Hant';
     document.getElementById('btn-lang-zh').classList.toggle('active', lang === 'zh');
     document.getElementById('btn-lang-en').classList.toggle('active', lang === 'en');
 
@@ -1068,9 +1155,6 @@
       el.textContent = (currentLang === 'en') ? el.getAttribute('data-en') : el.getAttribute('data-zh');
     });
 
-    loadQuiz(1, t1_idx);
-    loadQuiz(2, t2_idx);
-    loadQuiz(3, t3_idx);
     loadT5Quiz(t5_idx);
     setT4Why(t4_why_mode);
   }
@@ -1104,13 +1188,17 @@
 
     if (tabId === 'tab1') { if(document.getElementById('view-t1-model').style.display !== 'none') initCvsT1(); }
     if (tabId === 'tab2') { if(document.getElementById('view-t2-model').style.display !== 'none') initCvsT2(); }
-    if (tabId === 'tab3') { if(document.getElementById('view-t3-model').style.display !== 'none') initCvsT3(); }
+    if (tabId === 'tab3') {
+      if(document.getElementById('view-t3-model').style.display !== 'none') initCvsT3();
+      if(document.getElementById('view-t3-par').style.display !== 'none' && typeof initParVolt === 'function') initParVolt();
+    }
     if (tabId === 'tab4') { 
        if(document.getElementById('view-t4-model').style.display !== 'none') initCvsT4(); 
        if(document.getElementById('view-t4-why').style.display !== 'none') initCvsT4Why(); 
     }
     if (tabId === 'tab5') { loadT5Quiz(t5_idx); initCvsT5(); }
     if (tabId === 'tab6') initCvsT6();
+    if (typeof teachOnTab === 'function') teachOnTab(tabId);   /* 老師講解模式：切到新分頁就從頭自動播 */
   }
 
   function setSubTab(tab, sub) {
@@ -1124,7 +1212,14 @@
     let secondView = document.getElementById(`view-t${tab}-quiz`) || document.getElementById(`view-t${tab}-why`);
     if(secondView) secondView.style.display = 'none';
     
-    document.getElementById(`view-t${tab}-${sub}`).style.display = 'grid';
+    /* 並聯分頁多一個「為什麼電壓相等」子分頁（view 不是 grid） */
+    if (tab === 3) {
+      const parBtn = document.getElementById('btn-t3-par'), parView = document.getElementById('view-t3-par');
+      if (parBtn) parBtn.classList.toggle('active', sub === 'par');
+      if (parView) parView.style.display = (sub === 'par') ? 'block' : 'none';
+    }
+    if (!(tab === 3 && sub === 'par')) document.getElementById(`view-t${tab}-${sub}`).style.display = 'grid';
+    if (tab === 3) { cancelAnimationFrame(animFrames['tab3v']); if (sub === 'par' && typeof initParVolt === 'function') initParVolt(); }
 
     if (tab === 1) { if (sub === 'model') initCvsT1(); else cancelAnimationFrame(animFrames['tab1']); }
     if (tab === 2) { if (sub === 'model') initCvsT2(); else cancelAnimationFrame(animFrames['tab2']); }
@@ -2179,9 +2274,9 @@
       e_gauge(ctx, A2, TOP, 0.82, frac, null, 'A₂');
       e_gauge(ctx, A3, 262, 0.82, frac, null, 'A₃');
       const rd = (t2_break ? 0 : 0.6).toFixed(2);
-      e_label(ctx, `A₁ ${rd} A`, A1 + 74, 262, COLOR_YELLOW, 20, 'left', true, 150);
-      e_label(ctx, `A₂ ${rd} A`, A2, TOP - 58, COLOR_YELLOW, 20, 'center', true, 150);
-      e_label(ctx, `A₃ ${rd} A`, A3 - 74, 262, COLOR_YELLOW, 20, 'right', true, 150);
+      e_label(ctx, `A₁ = ${rd} A`, A1 + 74, 262, COLOR_YELLOW, 20, 'left', true, 150);
+      e_label(ctx, `A₂ = ${rd} A`, A2, TOP - 58, COLOR_YELLOW, 20, 'center', true, 150);
+      e_label(ctx, `A₃ = ${rd} A`, A3 - 74, 262, COLOR_YELLOW, 20, 'right', true, 150);
 
       e_label(ctx, t2_break
         ? tr('只有一條路：斷一個，三個安培計同時歸零', 'One path only: break it and all three ammeters drop to zero')
@@ -2237,9 +2332,9 @@
       e_gauge(ctx, 690, TOPB, 0.74, i1 / 1.2, null, 'A₁');
       e_gauge(ctx, 690, MIDB, 0.74, i2 / 1.2, null, 'A₂');
       e_gauge(ctx, 300, BOT, 0.74, it / 2.4, null, 'A');
-      e_label(ctx, `I₁ ${i1.toFixed(1)} A`, 690, TOPB - 52, COLOR_YELLOW, 19, 'center', true, 140);
-      e_label(ctx, `I₂ ${i2.toFixed(1)} A`, 690, MIDB + 60, COLOR_YELLOW, 19, 'center', true, 140);
-      e_label(ctx, `I ${it.toFixed(1)} A`, 300, BOT - 44, COLOR_YELLOW, 19, 'center', true, 140);
+      e_label(ctx, `I₁ = ${i1.toFixed(1)} A`, 690, TOPB - 52, COLOR_YELLOW, 19, 'center', true, 140);
+      e_label(ctx, `I₂ = ${i2.toFixed(1)} A`, 690, MIDB + 60, COLOR_YELLOW, 19, 'center', true, 140);
+      e_label(ctx, `I = ${it.toFixed(1)} A`, 300, BOT - 44, COLOR_YELLOW, 19, 'center', true, 140);
 
       e_label(ctx, tr(`總電流 ＝ 各支路相加　${it.toFixed(1)} = ${i1.toFixed(1)} + ${i2.toFixed(1)}　（兩條支路的電壓都是 3.0 V）`,
                       `Total = sum of the branches: ${it.toFixed(1)} = ${i1.toFixed(1)} + ${i2.toFixed(1)} (both branches see the full 3.0 V)`),
@@ -2319,6 +2414,17 @@
     document.getElementById('btn-t4-why-v').classList.toggle('active', m === 'voltmeter');
     document.getElementById('desc-t4-why-a').style.display = (m === 'ammeter') ? 'flex' : 'none';
     document.getElementById('desc-t4-why-v').style.display = (m === 'voltmeter') ? 'flex' : 'none';
+    updateT4WhyDesignLabels();
+  }
+
+  /* 「設計正確／設計錯誤」兩顆鈕括號裡的內阻要跟著電表走，而且兩種電表剛好相反：
+     安培計（串聯）正確＝內阻極小、錯誤＝極大；伏特計（並聯）正確＝內阻極大、錯誤＝極小。 */
+  function updateT4WhyDesignLabels() {
+    const amm = t4_why_mode === 'ammeter';
+    document.getElementById('btn-t4-why-design-correct').textContent =
+      tr('✅ 設計正確 (內阻' + (amm ? '極小' : '極大') + ')', '✅ Correct design (' + (amm ? 'tiny' : 'huge') + ' internal R)');
+    document.getElementById('btn-t4-why-design-wrong').textContent =
+      tr('❌ 設計錯誤 (內阻' + (amm ? '極大' : '極小') + ')', '❌ Design fault (' + (amm ? 'huge' : 'tiny') + ' internal R)');
   }
 
   function setT4WhyDesign(d) {
@@ -2475,96 +2581,6 @@
   // ==============================================
   // 🌟 雙語 POE 解謎與特訓資料結構
   // ==============================================
-  const t1_quizzes = [
-    { 
-      title_zh: "挑戰一：基本電流計算", title_en: "Task 1: Basic Current Calculation",
-      think_zh: "如果站在導線旁計時，發現 2 秒內共有 10 庫侖的電量通過截面積，那這條導線的電流是多少安培？",
-      think_en: "If 10 Coulombs of charge pass through a wire's cross-section in 2 seconds, what is the current in Amperes?",
-      guide_zh: "套用公式 I = Q / t。將總電量除以總時間。",
-      guide_en: "Apply formula I = Q / t. Divide total charge by total time.",
-      ans_zh: "電流 I = 10 / 2 = <span style=\"color:var(--chalk-yellow);\">5 A</span> (安培)。",
-      ans_en: "Current I = 10 / 2 = <span style=\"color:var(--chalk-yellow);\">5 A</span> (Amperes)."
-    },
-    { 
-      title_zh: "挑戰二：推算總電量", title_en: "Task 2: Total Charge Calculation",
-      think_zh: "如果一條導線上的電流是 3 A，通電 1 分鐘，總共會有多少庫侖的電量流過？",
-      think_en: "If a wire carries a current of 3 A for 1 minute, how many Coulombs of charge flow through it?",
-      guide_zh: "先將時間換算成秒（1 分鐘 = 60 秒），再移項為 Q = I × t。",
-      guide_en: "Convert time to seconds (1 min = 60 s), then rearrange to Q = I × t.",
-      ans_zh: "電量 Q = 3 × 60 = <span style=\"color:var(--chalk-yellow);\">180 C</span> (庫侖)。",
-      ans_en: "Charge Q = 3 × 60 = <span style=\"color:var(--chalk-yellow);\">180 C</span> (Coulombs)."
-    },
-    { 
-      title_zh: "挑戰三：微觀電子數量", title_en: "Task 3: Microscopic Electron Count",
-      think_zh: "已知 1 個電子的電量約為 1.6 × 10⁻¹⁹ C。若電流是 1 A，代表 1 秒內有 1 庫侖電量通過，相當於多少個電子？",
-      think_en: "Given 1 electron charge ≈ 1.6 × 10⁻¹⁹ C. How many electrons correspond to 1 Coulomb passing per second at 1 A?",
-      guide_zh: "1 庫侖相當於將 1 除以單一電子電量：1 / (1.6 × 10⁻¹⁹)。",
-      guide_en: "Divide 1 Coulomb by the charge of a single electron: 1 / (1.6 × 10⁻¹⁹).",
-      ans_zh: "約為 <span style=\"color:var(--chalk-yellow);\">6.25 × 10¹⁸</span> 個電子！",
-      ans_en: "Approximately <span style=\"color:var(--chalk-yellow);\">6.25 × 10¹⁸</span> electrons!"
-    }
-  ];
-
-  const t2_quizzes = [
-    { 
-      title_zh: "挑戰一：串聯電流特性", title_en: "Task 1: Series Current Rule",
-      think_zh: "兩個不同的燈泡串聯。若通過第一個燈泡的電流是 2 A，通過第二個燈泡的電流是多少？",
-      think_en: "Two different bulbs are wired in series. If 2 A flows through bulb 1, what is the current through bulb 2?",
-      guide_zh: "串聯電路只有一條路徑，沒有分岔。",
-      guide_en: "Series circuits have only one single path with no branching nodes.",
-      ans_zh: "電流為 <span style=\"color:var(--chalk-yellow);\">2 A</span>。串聯電路電流處處相等 (I = I₁ = I₂)。",
-      ans_en: "Current is <span style=\"color:var(--chalk-yellow);\">2 A</span>. In series circuits, current is uniform everywhere (I = I₁ = I₂)."
-    },
-    { 
-      title_zh: "挑戰二：串聯分壓原理", title_en: "Task 2: Series Voltage Division",
-      think_zh: "兩個燈泡串聯接在 9 V 電池上。若測出第一個燈泡電壓是 4 V，第二個燈泡電壓是多少？",
-      think_en: "Two bulbs in series connect to a 9 V source. If voltage across bulb 1 is 4 V, what is the voltage across bulb 2?",
-      guide_zh: "串聯總電壓等於各負載電壓之和：V = V₁ + V₂。",
-      guide_en: "Total series voltage equals the sum of individual voltage drops: V = V₁ + V₂.",
-      ans_zh: "電壓為 9 - 4 = <span style=\"color:var(--chalk-yellow);\">5 V</span>。",
-      ans_en: "Voltage is 9 - 4 = <span style=\"color:var(--chalk-yellow);\">5 V</span>."
-    },
-    { 
-      title_zh: "挑戰三：多元件串聯", title_en: "Task 3: Multi-Element Series",
-      think_zh: "三個完全相同的燈泡串聯接在 12 V 電池上，總電流為 1 A。每個燈泡電壓是多少？通過第三個燈泡電流是多少？",
-      think_en: "Three identical bulbs in series on a 12 V battery with total current 1 A. What is each bulb's voltage and bulb 3's current?",
-      guide_zh: "相同燈泡均分總電壓；串聯電流處處相等。",
-      guide_en: "Identical loads divide total voltage equally; current is identical everywhere.",
-      ans_zh: "每個燈泡電壓 <span style=\"color:var(--chalk-yellow);\">4 V</span>，通過第三個燈泡電流依舊是 <span style=\"color:var(--chalk-yellow);\">1 A</span>。",
-      ans_en: "Each bulb voltage is <span style=\"color:var(--chalk-yellow);\">4 V</span>; current through bulb 3 remains <span style=\"color:var(--chalk-yellow);\">1 A</span>."
-    }
-  ];
-
-  const t3_quizzes = [
-    { 
-      title_zh: "挑戰一：並聯電壓特性", title_en: "Task 1: Parallel Voltage Rule",
-      think_zh: "兩個不同的燈泡並聯接在 3 V 電池上。第一個和第二個燈泡兩端電壓各為多少伏特？",
-      think_en: "Two different bulbs in parallel connect to a 3 V battery. What is the voltage across each bulb?",
-      guide_zh: "並聯各分支均直接跨接在電源兩端。",
-      guide_en: "All branches connect across the same two supply terminals.",
-      ans_zh: "皆為 <span style=\"color:var(--chalk-yellow);\">3 V</span>。並聯各分支電壓等於總電壓 (V = V₁ = V₂)。",
-      ans_en: "Both are <span style=\"color:var(--chalk-yellow);\">3 V</span>. In parallel, branch voltage equals source voltage (V = V₁ = V₂)."
-    },
-    { 
-      title_zh: "挑戰二：並聯分流原理", title_en: "Task 2: Parallel Current Division",
-      think_zh: "兩個燈泡並聯，總電流為 5 A。若通過第一個燈泡電流為 2 A，通過第二個燈泡電流是多少？",
-      think_en: "Two parallel bulbs have total current 5 A. If 2 A flows through bulb 1, what is the current through bulb 2?",
-      guide_zh: "總電流在節點分流：I = I₁ + I₂。",
-      guide_en: "Total current divides at the junction: I = I₁ + I₂.",
-      ans_zh: "電流為 5 - 2 = <span style=\"color:var(--chalk-yellow);\">3 A</span>。",
-      ans_en: "Current is 5 - 2 = <span style=\"color:var(--chalk-yellow);\">3 A</span>."
-    },
-    { 
-      title_zh: "挑戰三：多元件並聯", title_en: "Task 3: Multi-Element Parallel",
-      think_zh: "三個相同電阻並聯，通過每個電阻電流皆為 2 A，電池為 6 V。總電流是多少？每個電阻電壓是多少？",
-      think_en: "Three identical parallel resistors each draw 2 A from a 6 V battery. What are total current and branch voltages?",
-      guide_zh: "總電流為各支路電流之和；各支路電壓等於電源電壓。",
-      guide_en: "Total current is the sum of branch currents; branch voltages equal source voltage.",
-      ans_zh: "總電流為 <span style=\"color:var(--chalk-yellow);\">6 A</span>，每個電阻電壓皆為 <span style=\"color:var(--chalk-yellow);\">6 V</span>。",
-      ans_en: "Total current is <span style=\"color:var(--chalk-yellow);\">6 A</span>; each resistor voltage is <span style=\"color:var(--chalk-yellow);\">6 V</span>."
-    }
-  ];
-
   const t5_tasks = [
     { 
       title_zh: "題型一：並聯電路分流計算", 
@@ -2601,45 +2617,7 @@
     }
   ];
 
-  let t1_idx = 0; let t2_idx = 0; let t3_idx = 0; let t5_idx = 0; let t5_answered = false;
-
-  function loadQuiz(tabNum, idx) {
-    let qArray = (tabNum === 1) ? t1_quizzes : (tabNum === 2) ? t2_quizzes : t3_quizzes;
-    if (idx < 0 || idx >= qArray.length) return;
-    if (tabNum === 1) t1_idx = idx; else if (tabNum === 2) t2_idx = idx; else t3_idx = idx;
-    
-    let q = qArray[idx];
-    const container = document.getElementById(`t${tabNum}-quiz-container`);
-    const title = currentLang === 'en' ? q.title_en : q.title_zh;
-    const think = currentLang === 'en' ? q.think_en : q.think_zh;
-    const guide = currentLang === 'en' ? q.guide_en : q.guide_zh;
-    const ans = currentLang === 'en' ? q.ans_en : q.ans_zh;
-
-    container.innerHTML = `
-      <div class="task-card" style="border:none; padding:18px 20px 0;">
-        <div class="task-title">${title}</div>
-        <div class="poe-block poe-think"><div class="poe-header">🤔 1. ${tr('先想一想', 'Hypothesis')}</div><div class="poe-content">${think}</div></div>
-        <div class="poe-block poe-act"><div class="poe-header">👉 2. ${tr('破題引導', 'Method')}</div><div class="poe-content">${guide}</div></div>
-        <div class="poe-block poe-verify" id="t${tabNum}-ans-block" style="display:none;"><div class="poe-header">💡 3. ${tr('解答', 'Solution')}</div><div class="poe-content" style="font-size:20px;">${ans}</div></div>
-        <div style="text-align:right; margin-top:12px; min-height: 44px;">
-            <button class="action-btn btn-teal" id="btn-t${tabNum}-show" onclick="document.getElementById('t${tabNum}-ans-block').style.display='block'; this.style.display='none';">💡 ${tr('揭曉解答', 'Reveal Solution')}</button>
-        </div>
-      </div>
-    `;
-    
-    document.getElementById(`t${tabNum}-progress`).textContent = `${idx + 1} / ${qArray.length}`;
-    document.getElementById(`btn-t${tabNum}-prev`).style.visibility = (idx === 0) ? 'hidden' : 'visible';
-    let nxt = document.getElementById(`btn-t${tabNum}-next`);
-    if(idx === qArray.length - 1) { 
-      nxt.textContent = tr('🎉 完成挑戰', '🎉 Completed'); 
-      nxt.disabled = true; 
-      nxt.classList.remove('btn-teal'); 
-    } else { 
-      nxt.textContent = tr('下一題 ➡️', 'Next ➡️'); 
-      nxt.disabled = false; 
-      nxt.classList.add('btn-teal'); 
-    }
-  }
+  let t5_idx = 0; let t5_answered = false;
 
   function loadT5Quiz(idx) {
     t5_idx = idx; t5_answered = false;
@@ -2790,7 +2768,6 @@
   window.addEventListener('DOMContentLoaded', () => {
     const s3 = document.getElementById('t3-rng-branch');
     if (s3) s3.addEventListener('input', e => setT3Branch(parseInt(e.target.value)));
-    loadQuiz(1, 0); loadQuiz(2, 0); loadQuiz(3, 0);
     switchTab('tab1');
   });
   window.addEventListener('load', () => {
@@ -2799,5 +2776,330 @@
     }
   });
 </script>
+<script>
+/* ==================================================================
+   老師講解模式（外層加法）
+     ・學生操作＝原本的互動，上面的主程式、七張畫布、文字、題庫完全沒動
+     ・老師講解：按下去就自動連續播放
+         六個分頁各一個舞台：把原本要學生按的按鈕（電流大小、剪斷中間、I₁ 滑桿、安培計／伏特計接法、
+         內阻探究的設計正確／錯誤、三種題型、合上開關…）依序自動按一遍；每一步停多久，照 STAGE 表
+         可以暫停、從頭重播，也可以點控制列上的步驟編號跳到那一步
+     ・怎麼接：直接呼叫原本的處理函式（setT1Rate、setT2Break、setT3Branch、setSubTab、setT4Meter、
+         setT4Why、setT4WhyDesign、loadT5Quiz、checkT5Answer、setT6Go），不改任何動畫的畫法與計時
+     ・每一步一開始都把「該步驟的完整狀態」設好，所以跳到任一步，狀態和真的播到那一步完全一樣
+     ・暫停：把原本迴圈的 requestAnimationFrame 暫時扣住，畫面就停住（原版動畫是用畫格數計時，所以一起凍結）
+     ・分頁五「先猜猜看」：停 12 秒、倒數，時間到才公布正解（不替學生選答案）；老師若自己點了選項，照原本流程給對錯回饋，
+         讀完回饋再換下一題；每題至少停 20 秒
+     ・切語言：原本的 setLang 會把題目卡重畫（已公布的答案會被清掉），老師模式下在外層包一層保存／還原，演示不會重播
+     ・切回學生模式時，把畫面還原成「剛按下老師講解」那一刻的樣子
+     ・本頁沒有接地、也沒有電子「有限轉移」的畫面：電路裡的電子是持續流動（電池電路的持續電流），不受 4 顆限制
+   ================================================================== */
+(function () {
+  'use strict';
+
+  /* 每個分頁要播哪個舞台 */
+  const TAB_STAGES = { tab1: ['t1'], tab2: ['t2'], tab3: ['t3'], tab4: ['t4'], tab5: ['t5'], tab6: ['t6'] };
+  /* 舞台 → 畫布 id（控制列放在畫布正下方；分頁四有兩個視圖，各放一條） */
+  const STAGE_CVS = { t1: ['cvs-t1'], t2: ['cvs-t2'], t3: ['cvs-t3'], t4: ['cvs-t4', 'cvs-t4-why'], t5: ['cvs-t5'], t6: ['cvs-t6'] };
+
+  const GUESS_MS = 12000;   // 「先猜猜看」停多久再公布（毫秒）
+  const FEEDBACK_MS = 8000; // 公布（或老師點選項）之後，留多久讓大家讀解析
+
+  const $ = id => document.getElementById(id);
+  const T = { on: false, tab: null, stage: null, si: 0, local: 0, S: { f: [] }, paused: false, done: false, last: 0, raf: 0 };
+
+  /* ── 暫停：扣住原本迴圈的 requestAnimationFrame（畫面凍結），繼續時再放行 ── */
+  const nativeRAF = window.requestAnimationFrame.bind(window);
+  const nativeCAF = window.cancelAnimationFrame.bind(window);
+  const held = new Map(), alias = new Map(); let fakeId = 1e9;
+  window.requestAnimationFrame = function (cb) {
+    if (T.on && T.paused) { const id = ++fakeId; held.set(id, cb); return id; }
+    return nativeRAF(cb);
+  };
+  window.cancelAnimationFrame = function (id) {
+    if (held.has(id)) { held.delete(id); return; }
+    if (alias.has(id)) { nativeCAF(alias.get(id)); alias.delete(id); return; }
+    nativeCAF(id);
+  };
+  function flushHeld() {
+    held.forEach((cb, id) => { alias.set(id, nativeRAF(cb)); });
+    held.clear();
+    setTimeout(() => alias.clear(), 250);
+  }
+  function setPaused(v) { T.paused = !!v; if (!T.paused) flushHeld(); }
+  function redrawOnce() {                       // 暫停中補畫一格（讓畫布文字跟著語言換），畫完仍是凍結
+    const cbs = Array.from(held.values()); held.clear();
+    cbs.forEach(cb => { try { cb(performance.now()); } catch (e) { /* ignore */ } });
+  }
+
+  /* ── 子分頁視圖：只在「真的要換」的時候才呼叫原本的 setSubTab（避免同一張畫布多開一條迴圈） ── */
+  const viewShown = (n, sub) => { const e = $('view-t' + n + '-' + sub); return !!e && e.style.display !== 'none'; };
+  const viewNow = n => viewShown(n, 'model') ? 'model' : (n === 4 ? 'why' : 'quiz');
+  function showView(n, sub) {
+    if (viewShown(n, sub)) return false;
+    setSubTab(n, sub);
+    return true;
+  }
+  const model = n => () => { showView(n, 'model'); };
+
+  /* ── 舞台與步驟表 ──
+     step = { zh, en, d（這一步總共停多久，毫秒）, enter（一開始做的事：把這一步的完整狀態設好）,
+              acts（[毫秒, 動作] 依時間做的事）, tick（逐格做的事，例如滑桿慢慢拉）, note（控制列上的提示文字） } */
+  const STAGE = {};
+
+  /* 分頁一：電流小、中、大 */
+  const t1s = r => () => { model(1)(); if (t1_rate !== r) setT1Rate(r); };
+  STAGE.t1 = { steps: [
+    { zh: '電流小', en: 'Small current', d: 9000, enter: t1s(0) },
+    { zh: '電流中', en: 'Medium', d: 9000, enter: t1s(1) },
+    { zh: '電流大', en: 'Large current', d: 9500, enter: t1s(2) }
+  ] };
+
+  /* 分頁二：接好的串聯，再把中間剪斷（剪斷是原本學生要按的那一下，在這一步的 1.2 秒） */
+  STAGE.t2 = { steps: [
+    { zh: '接好的串聯', en: 'Intact series', d: 10000, enter: () => { model(2)(); setT2Break(false); } },
+    { zh: '把中間剪斷', en: 'Cut in the middle', d: 10500, enter: () => { model(2)(); setT2Break(false); }, acts: [[1200, () => setT2Break(true)]] }
+  ] };
+
+  /* 分頁三：I₁ 滑桿慢慢拉到小、中、大（原本學生拖的那根），逐格呼叫原本的 setT3Branch */
+  const t3ramp = (from, to, ms) => local => {
+    const p = Math.min(1, local / ms), v = Math.round(from + (to - from) * p);
+    if (t3_branch !== v) setT3Branch(v);
+  };
+  const t3s = (from, to) => ({ enter: () => { model(3)(); setT3Branch(from); }, tick: t3ramp(from, to, 2200) });
+  STAGE.t3 = { steps: [
+    Object.assign({ zh: 'I₁ 調小', en: 'Small I₁', d: 8000 }, t3s(6, 2)),
+    Object.assign({ zh: 'I₁ 調中', en: 'Medium I₁', d: 8000 }, t3s(2, 6)),
+    Object.assign({ zh: 'I₁ 調大', en: 'Large I₁', d: 9000 }, t3s(6, 12))
+  ] };
+
+  /* 分頁四：兩個視圖（測量接線示範、內阻設計探究）依序接力，每一步先把視圖與模式設成「該步驟的樣子」 */
+  const t4m = m => () => {
+    if (showView(4, 'model')) scrollToStage('t4'); if (t4_meter !== m) setT4Meter(m);
+    if (t4_why_mode !== 'ammeter') setT4Why('ammeter'); if (t4_why_design !== 'correct') setT4WhyDesign('correct');   /* 看不到的另一個視圖維持原本一進來的樣子，跳步驟時狀態才一致 */
+  };
+  const t4w = (m, dsn) => () => {
+    if (showView(4, 'why')) scrollToStage('t4');
+    if (t4_meter !== 'voltmeter') setT4Meter('voltmeter');   /* 接線示範那邊停在第二步的樣子（伏特計接法） */
+    if (t4_why_mode !== m) setT4Why(m);
+    if (t4_why_design !== dsn) setT4WhyDesign(dsn);
+  };
+  STAGE.t4 = { steps: [
+    { zh: '安培計接法', en: 'Ammeter wiring', d: 8000, enter: t4m('ammeter') },
+    { zh: '伏特計接法', en: 'Voltmeter wiring', d: 8000, enter: t4m('voltmeter') },
+    { zh: '安培計・設計正確', en: 'Ammeter · correct', d: 7000, enter: t4w('ammeter', 'correct') },
+    { zh: '安培計・設計錯誤', en: 'Ammeter · faulty', d: 8000, enter: t4w('ammeter', 'wrong') },
+    { zh: '伏特計・設計正確', en: 'Voltmeter · correct', d: 7000, enter: t4w('voltmeter', 'correct') },
+    { zh: '伏特計・設計錯誤', en: 'Voltmeter · faulty', d: 8500, enter: t4w('voltmeter', 'wrong') }
+  ] };
+
+  /* 分頁五：三題輪播。先猜 12 秒（倒數），時間到公布正解；老師若先點了選項，照原本的對錯回饋，讀完才換題 */
+  function t5Selected() {                          // 目前已公布的是哪個選項（沒公布＝-1）
+    if (!t5_answered) return -1;
+    const w = document.querySelector('#q-options .quiz-opt-btn.wrong');
+    return w ? +w.id.slice(4) : t5_tasks[t5_idx].ans;
+  }
+  const t5s = i => ({
+    d: GUESS_MS + FEEDBACK_MS,
+    enter: () => { loadT5Quiz(i); },
+    acts: [[GUESS_MS, () => { if (!t5_answered) checkT5Answer(t5_tasks[i].ans); }]],
+    tick: (local, S) => {                          // 不論是我公布的還是老師點的，回饋出現後至少再留 FEEDBACK_MS
+      if (t5_answered && S.ans == null) { S.ans = local; S.until = local + FEEDBACK_MS; }
+    },
+    note: (local, S) => t5_answered
+      ? tr('✔ 答案與解析已公布，請同學對照左邊的電路圖', '✔ Answer and explanation revealed; check them against the diagram')
+      : tr('💬 請同學先猜一猜（' + Math.max(0, Math.ceil((GUESS_MS - local) / 1000)) + ' 秒後公布）',
+           '💬 Ask the class to guess (' + Math.max(0, Math.ceil((GUESS_MS - local) / 1000)) + 's to the reveal)')
+  });
+  STAGE.t5 = { steps: [
+    Object.assign({ zh: '題型一', en: 'Problem 1' }, t5s(0)),
+    Object.assign({ zh: '題型二', en: 'Problem 2' }, t5s(1)),
+    Object.assign({ zh: '題型三', en: 'Problem 3' }, t5s(2))
+  ] };
+
+  /* 分頁六：開關還開著 → 合上開關（原本學生按的那一下）→ 接著看電子只爬一點。
+     原版的 setT6Go 只會「合上」，沒有「再打開」，所以回到「還開著」要直接把那兩個變數放回去 */
+  const T6_CLOSE_AT = 800, T6_STEP2 = 6000;
+  function t6Open() { t6_running = false; t6_t = 0; const b = $('btn-t6-go'); if (b) b.classList.remove('active'); }
+  STAGE.t6 = { steps: [
+    { zh: '開關還開著', en: 'Switch open', d: 4000, enter: t6Open },
+    { zh: '合上開關', en: 'Close the switch', d: T6_STEP2, enter: t6Open, acts: [[T6_CLOSE_AT, () => setT6Go()]] },
+    { zh: '電子只爬一點', en: 'Electrons barely move', d: 9000, enter: () => { setT6Go(); t6_t = (T6_STEP2 - T6_CLOSE_AT) / 1000; } }
+  ] };
+
+  Object.keys(STAGE).forEach(id => {
+    const st = STAGE[id]; st.id = id; st.starts = []; st.total = 0;
+    st.steps.forEach(s => { s.acts = s.acts || []; st.starts.push(st.total); st.total += s.d; });
+  });
+
+  /* ── 進入老師模式時記下原本的樣子，離開時用原本的函式還原 ── */
+  let SNAP = null;
+  function snapshot() {
+    SNAP = { t1: t1_rate, t2: t2_break, t3: t3_branch, t4m: t4_meter, t4wm: t4_why_mode, t4wd: t4_why_design,
+             t5i: t5_idx, t5s: t5Selected(), t6r: t6_running, t6t: t6_t, views: [1, 2, 3, 4].map(viewNow) };
+  }
+  function restore() {
+    const s = SNAP; if (!s) return;
+    if (t1_rate !== s.t1) setT1Rate(s.t1);
+    if (t2_break !== s.t2) setT2Break(s.t2);
+    if (t3_branch !== s.t3) setT3Branch(s.t3);
+    if (t4_meter !== s.t4m) setT4Meter(s.t4m);
+    if (t4_why_mode !== s.t4wm) setT4Why(s.t4wm);
+    if (t4_why_design !== s.t4wd) setT4WhyDesign(s.t4wd);
+    [1, 2, 3, 4].forEach(n => { if (viewNow(n) !== s.views[n - 1]) setSubTab(n, s.views[n - 1]); });
+    loadT5Quiz(s.t5i); if (s.t5s >= 0) checkT5Answer(s.t5s);
+    t6_running = s.t6r; t6_t = s.t6t;
+    const b = $('btn-t6-go'); if (b) b.classList.toggle('active', !!s.t6r);
+  }
+
+  /* ── 舞台前進 ── */
+  function startStep(i) {
+    const st = T.stage; if (!st) return;
+    T.si = i; T.local = 0; T.S = { f: [] }; T.done = false;
+    const s = st.steps[i]; if (s.enter) s.enter();
+    if (s.tick) s.tick(0, T.S);
+    paint();
+  }
+  function jump(i) { setPaused(false); startStep(i); }   // 每一步開頭都是完整狀態，跳過去就和真的播到那裡一樣
+  function enterTab(tab) {
+    T.tab = tab; setPaused(false);
+    const id = (TAB_STAGES[tab] || [])[0];
+    T.stage = id ? STAGE[id] : null;
+    if (T.stage) { startStep(0); scrollToStage(id); }
+  }
+  function scrollToStage(id) {
+    const ids = STAGE_CVS[id] || [];
+    for (const cid of ids) {
+      const c = $(cid), el = c && c.closest('.canvas-container');
+      if (el && el.offsetParent !== null) { if (el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+    }
+  }
+
+  /* ── 主迴圈：只有這一條（用原生的 requestAnimationFrame，不受暫停影響；分頁藏起來時瀏覽器自己會停） ── */
+  function tick() {
+    if (!T.on) return;
+    T.raf = nativeRAF(tick);
+    const now = performance.now();
+    const real = Math.max(0, now - (T.last || now)); T.last = now;
+    let dt = T.paused ? 0 : Math.min(real, 100);
+    if ($('introScreen')) dt = 0;                   // 封面還在：先不推進，進教室才開始播
+    const st = T.stage;
+    if (st && !T.done && dt > 0) {
+      const s = st.steps[T.si];
+      T.local += dt;
+      s.acts.forEach((a, k) => { if (!T.S.f[k] && T.local >= a[0]) { T.S.f[k] = 1; a[1](); } });
+      if (s.tick) s.tick(T.local, T.S);
+      if (T.local >= Math.max(s.d, T.S.until || 0)) {
+        if (T.si + 1 < st.steps.length) startStep(T.si + 1);
+        else { T.done = true; T.local = s.d; }
+      }
+    }
+    paint();
+  }
+
+  /* ── 控制列的文字、步驟編號與進度條 ── */
+  function paint() {
+    document.querySelectorAll('.teach-bar').forEach(bar => {
+      const st = STAGE[bar.dataset.stage], live = !!T.stage && T.stage === st;
+      let note = '';
+      if (live && T.paused) note = tr('⏸ 已暫停', '⏸ Paused');
+      else if (live && T.done) note = tr('✔ 講解完畢；可按「從頭重播」，或點上方的編號回到任一步', '✔ Done. Press Replay, or tap a number to revisit a step');
+      else if (live && st.steps[T.si].note) note = st.steps[T.si].note(T.local, T.S);
+      const p = live ? (T.done ? 100 : Math.min(100, Math.round((st.starts[T.si] + Math.min(T.local, st.steps[T.si].d)) / st.total * 100))) : 0;
+      const pauseTxt = T.paused ? tr('▶ 繼續', '▶ Resume') : tr('⏸ 暫停', '⏸ Pause');
+      const sig = [note, p, pauseTxt, live, live ? T.si : -1, live && T.done, currentLang].join('|');
+      if (bar._sig === sig) return;
+      bar._sig = sig;
+      const pb = bar.querySelector('[data-act="pause"]'), rb = bar.querySelector('[data-act="replay"]');
+      pb.textContent = pauseTxt; pb.disabled = !live || T.done;
+      rb.textContent = tr('↺ 從頭重播', '↺ Replay'); rb.classList.toggle('hot', live && T.done);
+      bar.querySelector('.teach-fill').style.width = p + '%';
+      bar.querySelector('.teach-note').textContent = note;
+      bar.querySelectorAll('.teach-chip').forEach((c, i) => {
+        c.classList.toggle('on', live && i === T.si && !T.done);
+        c.classList.toggle('past', live && (i < T.si || (T.done && i === T.si)));
+      });
+    });
+  }
+
+  /* ── 按鈕：暫停／重播／跳到第幾步 ── */
+  function onBar(e) {
+    if (!T.on) return;
+    const bar = e.target.closest('.teach-bar'); if (!bar || STAGE[bar.dataset.stage] !== T.stage) return;
+    const chip = e.target.closest('.teach-chip');
+    if (chip) { jump(+chip.dataset.i); paint(); return; }
+    const b = e.target.closest('.teach-btn'); if (!b) return;
+    if (b.dataset.act === 'pause') { if (!T.done) setPaused(!T.paused); }
+    else { setPaused(false); startStep(0); scrollToStage(T.stage.id); }
+    paint();
+  }
+
+  /* ── 切換模式 ── */
+  window.setMode = function (m) {
+    const teacher = m === 'teacher';
+    if (teacher === T.on) return;
+    $('mode-student').classList.toggle('active', !teacher); $('mode-student').setAttribute('aria-pressed', String(!teacher));
+    $('mode-teacher').classList.toggle('active', teacher); $('mode-teacher').setAttribute('aria-pressed', String(teacher));
+    document.body.classList.toggle('mode-teacher', teacher);
+    if (teacher) {
+      snapshot();
+      T.on = true; T.last = 0; enterTab(currentTab);
+      nativeCAF(T.raf); T.raf = nativeRAF(tick);
+    } else {
+      nativeCAF(T.raf); T.on = false; T.paused = false; flushHeld();
+      T.stage = null;
+      restore();                                   // 回到學生操作：一切還原成剛按下老師講解那一刻的樣子
+    }
+  };
+  window.teachOnTab = function (tabId) { if (T.on) enterTab(tabId); };
+
+  /* 語言切換：原本的 setLang 會順手把分頁五的題目卡重畫（已公布的答案、對錯標記會被清掉），
+     老師模式下先記下來、重畫完再放回去；其他演示狀態與計時都不受影響，所以不會重播。
+     暫停中時補畫一格，讓畫布上的字跟著換 */
+  const origSetLang = window.setLang;
+  window.setLang = function () {
+    if (!T.on) return origSetLang.apply(this, arguments);
+    const sel = t5Selected();
+    const r = origSetLang.apply(this, arguments);
+    if (sel >= 0 && !t5_answered) checkT5Answer(sel);
+    if (T.paused) redrawOnce();
+    paint();
+    return r;
+  };
+
+  /* ── 一次性的準備：每個舞台加控制列，學生專用的控制列在老師模式收起來 ── */
+  function buildBar(id, cvsId) {
+    const st = STAGE[id], cvs = $(cvsId), cc = cvs && cvs.closest('.canvas-container'); if (!cc) return;
+    const bar = document.createElement('div');
+    bar.className = 'teach-bar'; bar.dataset.stage = id;
+    let chips = '';
+    st.steps.forEach((s, i) => {
+      chips += '<button type="button" class="teach-chip" data-i="' + i + '"><b class="teach-n">' + (i + 1) + '</b> <span data-zh="' + s.zh + '" data-en="' + s.en + '">' + s.zh + '</span></button>';
+    });
+    bar.innerHTML = '<button type="button" class="teach-btn" data-act="pause"></button><button type="button" class="teach-btn" data-act="replay"></button>' +
+                    '<div class="teach-track"><div class="teach-fill"></div></div><div class="teach-chips">' + chips + '</div><div class="teach-note" aria-live="polite"></div>';
+    bar.addEventListener('click', onBar);
+    cc.insertAdjacentElement('afterend', bar);
+  }
+  Object.keys(STAGE).forEach(id => STAGE_CVS[id].forEach(c => buildBar(id, c)));
+
+  const hide = el => { if (el) el.classList.add('std-only'); };
+  hide($('btn-t1-lo').closest('.controls'));                    // 分頁一：電流小／中／大
+  hide($('btn-t2-break').closest('.controls'));                 // 分頁二：接好的串聯／剪斷
+  hide($('t3-rng-branch').closest('.controls'));                // 分頁三：I₁ 滑桿
+  hide($('btn-t4-ammeter').closest('.controls'));               // 分頁四（接線示範）：安培計／伏特計接法
+  hide($('btn-t4-why-a').closest('.controls'));                 // 分頁四（內阻探究）：兩種電表、設計正確／錯誤
+  hide($('btn-q1').closest('.controls'));                       // 分頁五：題型一／二／三（老師模式由程式換題）
+  hide($('btn-t6-go').closest('.controls'));                    // 分頁六：合上開關
+})();
+</script>
+<script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
+<script defer src="assets/quiz/quiz_electronics_3_1028_v1.js?v=20261028-q1"></script>
+<script src="electronics_3_parvolt_1103_v1.js?v=20261103-v1" defer></script>
+<script src="electronics_3_voice_v1.js?v=20261121-auto" defer></script>
+<script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
+<script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
+<script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
+<script defer src="assets/visit_counter_1206_v1.js?v=20261207-b"></script>
 </body>
 </html>
