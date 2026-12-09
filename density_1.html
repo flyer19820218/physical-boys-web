@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>理化互動實驗室｜實驗室安全與長度測量</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700;800&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+    
+    <!-- ================= 1. CSS 樣式 (變數、UI、排版、動畫) ================= -->
+    <style>
+        :root {
+            --bg-board: #132a1e;       /* 傳統黑板深黛綠 */
+            --bg-card: #1c3b2b;        /* 粉筆盒/卡片底色 */
+            --bg-darker: #0f2318;      /* 深邃背景 */
+            --chalk-white: #f1f5f9;    /* 粉筆特白 */
+            --chalk-yellow: #fde047;   /* 重點黃 */
+            --chalk-green: #4ade80;    /* 概念綠 */
+            --chalk-pink: #f472b6;     /* 警告/估計紅 */
+            --chalk-blue: #38bdf8;     /* 單位/冷靜藍 */
+            --chalk-orange: #fb923c;   /* 溫熱橘 */
+            --chalk-teal: #2dd4bf;     /* 雙語按鈕青色 */
+            --border-style: 2px dashed rgba(241, 245, 249, 0.3);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html { font-size: 20px; }
+
+        body {
+            background-color: var(--bg-darker);
+            color: var(--chalk-white);
+            font-family: 'Noto Sans TC', "PingFang TC", "Microsoft JhengHei", sans-serif;
+            line-height: 1.8;
+            padding-bottom: 50px;
+        }
+
+        /* 🌟 V4 規範：電影式高畫質單元封面 (統一 GPT 格式) */
+        body.intro-locked { overflow: hidden; }
+        .intro-screen {
+            position: fixed; inset: 0; z-index: 20000; display: grid; place-items: center;
+            overflow: hidden; background: #03130f; cursor: pointer; isolation: isolate;
+            transition: opacity .7s ease, visibility .7s ease;
+        }
+        .intro-screen::before {
+            content: ""; position: absolute; inset: -3%; z-index: -3;
+            background: url("density_1_cover.jpeg") center/cover no-repeat;
+            animation: introZoom 9s ease-out both;
+        }
+        .intro-screen::after {
+            content: ""; position: absolute; inset: 0; z-index: -2;
+            background: linear-gradient(180deg, rgba(1,11,11,.03) 35%, rgba(1,12,10,.26) 67%, rgba(1,12,10,.88) 100%),
+                        radial-gradient(circle at 88% 35%, rgba(255,183,71,.22), transparent 30%);
+        }
+        .intro-screen.exiting { opacity: 0; visibility: hidden; pointer-events: none; }
+        @keyframes introZoom { from { transform: scale(1); } to { transform: scale(1.035); } }
+        @media (prefers-reduced-motion: reduce) { .intro-screen::before { animation: none; } }
+
+        /* 🌟 V4 規範：右上角橫向懸浮雙語切換器 */
+        .floating-lang-container {
+            position: fixed; top: 20px; right: 20px; z-index: 9999;
+            display: flex; flex-direction: row; align-items: center; gap: 8px;
+            padding: 8px 12px; border: 2px solid var(--chalk-teal); border-radius: 12px;
+            background: rgba(15, 35, 24, 0.95); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.8), 0 0 16px rgba(45, 212, 191, 0.2);
+            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+        }
+        .lang-label { color: var(--chalk-teal); font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 700; user-select: none; }
+        .lang-options { display: flex; flex-direction: row; gap: 4px; }
+        .lang-pill {
+            min-width: 58px; min-height: 48px; padding: 8px 12px;
+            border: 2px solid rgba(241, 245, 249, 0.35); border-radius: 8px;
+            background: var(--bg-darker); color: var(--chalk-white);
+            font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 700;
+            cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+            transition: all 0.2s ease; touch-action: manipulation;
+        }
+        .lang-pill.active { background: var(--chalk-teal) !important; color: #0b2b2e !important; border-color: var(--chalk-teal) !important; box-shadow: 0 0 10px rgba(45, 212, 191, 0.5); }
+
+        header {
+            background: linear-gradient(135deg, #0f2318, #183827);
+            border-bottom: 3px solid var(--chalk-green);
+            padding: 1.2rem 1.5rem; text-align: center; box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+            margin-top: 40px;
+        }
+        header h1 { font-size: 2.2rem; color: var(--chalk-yellow); text-shadow: 2px 2px 4px rgba(0,0,0,0.6); margin-bottom: 0.3rem; letter-spacing: 2px; font-weight: 900; }
+        header p { font-size: 1.1rem; color: var(--chalk-green); font-weight: bold; }
+
+        /* 導覽列 */
+        .nav-tabs {
+            display: flex; justify-content: center; background-color: #0d1f15; padding: 0.6rem;
+            gap: 0.8rem; flex-wrap: wrap; border-bottom: 2px solid rgba(241,245,249,0.2);
+        }
+        .tab-btn {
+            padding: 0.7rem 1.4rem; min-height: 48px; border: 2px solid transparent;
+            background-color: transparent; font-size: 1.1rem; font-weight: bold;
+            color: #94a3b8; cursor: pointer; border-radius: 0.6rem; transition: all 0.2s ease;
+            white-space: nowrap; touch-action: manipulation;
+        }
+        .tab-btn:hover { background-color: var(--bg-card); color: var(--chalk-white); }
+        .tab-btn.active { background-color: var(--bg-card); color: var(--chalk-yellow); border: 2px solid var(--chalk-yellow); box-shadow: 0 0 15px rgba(253, 224, 71, 0.3); }
+
+        /* 內容區域 */
+        .container { max-width: 1080px; margin: 1.5rem auto; padding: 0 1.2rem; }
+        .tab-content {
+            display: none; background-color: var(--bg-board); padding: 2rem;
+            border-radius: 1rem; border: 2px solid rgba(241,245,249,0.25);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5); animation: fadeIn 0.3s ease;
+        }
+        .tab-content.active { display: block; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+        h2 { color: var(--chalk-yellow); border-bottom: 3px solid var(--chalk-orange); padding-bottom: 0.5rem; margin-bottom: 1.2rem; font-size: 1.6rem; }
+        h3 { color: var(--chalk-blue); margin: 1.5rem 0 0.8rem 0; font-size: 1.3rem; }
+
+        /* 🌟 V4 曉臻老師專屬 Hook 區塊 */
+        .hook-box { 
+            display: flex; align-items: center; gap: 18px;
+            background: linear-gradient(135deg, rgba(85, 233, 255, 0.12), rgba(85, 233, 255, 0.02)); 
+            border-left: 6px solid var(--chalk-cyan); border-radius: 12px; padding: 16px 20px; margin-bottom: 24px; 
+            box-shadow: 0 4px 20px rgba(85, 233, 255, 0.08);
+            border-right: 1px solid rgba(85, 233, 255, 0.1); border-bottom: 1px solid rgba(85, 233, 255, 0.1); border-top: 1px solid rgba(85, 233, 255, 0.1);
+        }
+        .xiaozhen-logo { width: 64px; height: 64px; border-radius: 50%; background-color: var(--bg-card); border: 3px solid var(--chalk-cyan); display: flex; align-items: center; justify-content: center; font-size: 38px; flex-shrink: 0; box-shadow: 0 0 15px rgba(85, 233, 255, 0.4); overflow: hidden; }
+        .hook-content { flex: 1; line-height: 1.6; }
+        .hook-title { color: var(--chalk-cyan); font-size: 22px; font-weight: 900; margin-bottom: 4px; font-family: 'JetBrains Mono', 'Noto Sans TC', sans-serif; }
+        .hook-text { color: var(--chalk-white); font-size: 20px; font-weight: bold; }
+
+        .concept-box { background-color: var(--bg-card); border-left: 6px solid var(--chalk-green); padding: 1.2rem; margin-bottom: 1.5rem; border-radius: 0 0.6rem 0.6rem 0; box-shadow: inset 0 0 10px rgba(0,0,0,0.2); font-size: 1.1rem; }
+        .interactive-area { background-color: rgba(0, 0, 0, 0.35); border: var(--border-style); padding: 1.5rem; border-radius: 0.8rem; margin-top: 1.5rem; text-align: center; }
+        
+        .btn {
+            background-color: var(--chalk-orange); color: #000; border: none; min-height: 48px;
+            padding: 0.7rem 1.4rem; font-size: 1.1rem; font-weight: bold; border-radius: 0.5rem;
+            cursor: pointer; transition: all 0.2s; margin: 0.4rem 0.5rem; box-shadow: 0 4px 6px rgba(0,0,0,0.3); touch-action: manipulation;
+        }
+        .btn:hover { background-color: #ea580c; color: #fff; transform: translateY(-2px); }
+        .btn-blue { background-color: var(--chalk-blue); color: #000; }
+        .btn-blue:hover { background-color: #0284c7; color: #fff; }
+        .btn-green { background-color: var(--chalk-green); color: #000; }
+        .btn-green:hover { background-color: #16a34a; color: #fff; }
+
+        .hl-yellow { color: var(--chalk-yellow); font-weight: bold; }
+        .hl-green { color: var(--chalk-green); font-weight: bold; }
+        .hl-pink { color: var(--chalk-pink); font-weight: bold; }
+        .hl-blue { color: var(--chalk-blue); font-weight: bold; }
+        .hl-orange { color: var(--chalk-orange); font-weight: bold; }
+        .mono { font-family: 'JetBrains Mono', monospace; font-weight: bold; }
+
+        /* 表格防禦 */
+        table { width: 100%; border-collapse: collapse; margin: 1.5rem 0; background-color: rgba(0,0,0,0.25); font-size: 1.1rem; }
+        th, td { border: 2px solid rgba(241,245,249,0.3); padding: 0.8rem; text-align: center; }
+        th { background-color: var(--bg-card); color: var(--chalk-yellow); font-size: 1.2rem; }
+
+        /* 畫布防禦 */
+        canvas { background-color: #0d1a13; border: 2px solid var(--chalk-yellow); border-radius: 0.6rem; max-width: 100%; height: auto; margin: 1rem auto; display: block; box-shadow: 0 0 15px rgba(0,0,0,0.6); }
+
+        .data-box {
+            display: inline-flex; align-items: center; justify-content: center; min-height: 48px;
+            background: rgba(255,255,255,0.08); border: 2px solid var(--chalk-white); padding: 10px 20px;
+            margin: 5px; border-radius: 8px; font-size: 1.2rem; cursor: pointer; transition: 0.3s; touch-action: manipulation;
+        }
+        .data-box:hover { background: rgba(244, 114, 182, 0.3); border-color: var(--chalk-pink); }
+        .data-box.deleted { text-decoration: line-through; opacity: 0.3; border-color: #64748b; background: transparent; }
+
+        .tool-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem; margin-top: 1rem; }
+        .tool-card { background: var(--bg-card); border: 2px solid var(--chalk-green); padding: 1.5rem; border-radius: 0.8rem; text-align: left; box-shadow: 0 6px 15px rgba(0,0,0,0.3); position: relative; }
+        .tool-card-warning { border-color: var(--chalk-pink); background: rgba(244, 114, 182, 0.08); }
+
+        @media (max-width: 600px) {
+            .floating-lang-container { top: 8px; right: 8px; padding: 6px 8px; }
+            .lang-label { display: none; }
+            header h1 { font-size: 1.6rem; }
+            .data-box { width: 100%; margin: 5px 0; }
+            .hook-box { flex-direction: column; text-align: center; }
+        }
+    
+    /* 🏠 首頁懸浮按鈕（V5：全站導覽，2026-09-25 新增） */
+    .home-fab {
+      position: fixed; top: 16px; left: 20px; z-index: 9999;
+      width: 48px; height: 48px; display: flex; align-items: center; justify-content: center;
+      border-radius: 50%; text-decoration: none;
+      background: rgba(17, 38, 31, 0.92); border: 2px solid #ffe066; color: #f6f3ea;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6), 0 0 14px rgba(255, 224, 102, 0.25);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      transition: transform .15s ease, box-shadow .15s ease, background .15s ease, color .15s ease;
+    }
+    .home-fab svg { width: 24px; height: 24px; display: block; }
+    .home-fab:hover, .home-fab:focus-visible {
+      background: #ffe066; color: #11261f;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6), 0 0 20px rgba(255, 224, 102, 0.55);
+      transform: translateY(-2px);
+    }
+    .home-fab:active { transform: translateY(0); }
+    @media (max-width: 520px) {
+      .home-fab { top: 8px; left: 8px; width: 42px; height: 42px; }
+      .home-fab svg { width: 20px; height: 20px; }
+    }
+  </style>
+<link rel="stylesheet" href="assets/home_nav_1011_v1.css">
+</head>
+<body class="intro-locked">
+<a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
+
+
+    <!-- ================= 2. HTML 結構 ================= -->
+
+    <!-- 🌟 V4 規範：電影式開場動畫 (統一 GPT 格式，無多餘文字) -->
+    <div id="introScreen" class="intro-screen" role="dialog" aria-modal="true" aria-label="單元封面" tabindex="0"></div>
+
+    <!-- 🌟 右上角橫向懸浮雙語切換器 -->
+    <div class="floating-lang-container">
+        <span class="lang-label">Language</span>
+        <div class="lang-options">
+            <button class="lang-pill active" id="btn-lang-zh" onclick="setLang('zh')">中文</button>
+            <button class="lang-pill" id="btn-lang-en" onclick="setLang('en')">EN</button>
+        </div>
+    </div>
+
+    <header>
+        <h1 data-zh="第一節：實驗室安全與長度測量" data-en="Unit 1: Lab Safety & Length Measurement">第一節：實驗室安全與長度測量</h1>
+        <p data-zh="掌握科學探究的基石：精確、客觀與安全" data-en="Mastering the foundation of scientific inquiry: Precision, Objectivity, and Safety">掌握科學探究的基石：精確、客觀與安全</p>
+    </header>
+
+    <nav class="nav-tabs">
+        <button class="tab-btn active" onclick="switchTab('tab1')" data-zh="器材安全與規範" data-en="Equipment Safety">器材安全與規範</button>
+        <button class="tab-btn" onclick="switchTab('tab2')" data-zh="為什麼要測量" data-en="Why Measure?">為什麼要測量</button>
+        <button class="tab-btn" onclick="switchTab('tab3')" data-zh="準確值與估計" data-en="Accuracy & Estimation">準確值與估計</button>
+        <button class="tab-btn" onclick="switchTab('tab4')" data-zh="直尺精密度實戰" data-en="Ruler Precision">直尺精密度實戰</button>
+        <button class="tab-btn" onclick="switchTab('tab5')" data-zh="減少誤差計算" data-en="Error Minimization">減少誤差計算</button>
+    </nav>
+
+    <div class="container">
+        <!-- 🌟 V4 曉臻老師專屬 Hook 區塊 -->
+        <div class="hook-box" id="hookBox">
+            <!-- JS 動態生成 -->
+        </div>
+
+        <!-- 第一分頁：器材安全與規範 -->
+        <section id="tab1" class="tab-content active">
+            <h2 data-zh="⚠️ 實驗室第一保命課：7大常用器材操作規範與考題陷阱" data-en="⚠️ Lab Survival Guide: 7 Common Equipments & Exam Pitfalls">⚠️ 實驗室第一保命課：7大常用器材操作規範與考題陷阱</h2>
+            <div class="concept-box">
+                💡 <strong class="hl-yellow" data-zh="進入實驗室最重要的就是「安全與精確」！" data-en="The most important rules in the lab are 'Safety and Precision'!">進入實驗室最重要的就是「安全與精確」！</strong><br>
+                <span data-zh="不同的化學藥品與玻璃器材都有嚴格的使用紀律。違反操作不僅會造成數據不準確，更可能引發火災、灼傷或爆炸！" data-en="Different chemicals and glassware have strict usage rules. Violations cause inaccurate data and can trigger fires, burns, or explosions!">不同的化學藥品與玻璃器材都有嚴格的使用紀律。違反操作不僅會造成數據不準確，更可能引發火災、灼傷或爆炸！</span><br>
+                👉 <span data-zh="點擊下方常用實驗器材，觀看國中理化考題中最愛考的<span class='hl-pink'>「致命違規操作」</span>與<span class='hl-green'>「正確自救法則」</span>！" data-en="Click the common lab equipment below to view the most tested <span class='hl-pink'>'Fatal Violations'</span> and <span class='hl-green'>'Correct First Aid Rules'</span>!">點擊下方常用實驗器材，觀看國中理化考題中最愛考的<span class="hl-pink">「致命違規操作」</span>與<span class="hl-green">「正確自救法則」</span>！</span>
+            </div>
+
+            <div style="text-align: center; margin: 1.5rem 0;">
+                <button class="btn btn-blue" onclick="showTool('lamp')" data-zh="🔥 酒精燈" data-en="🔥 Alcohol Lamp">🔥 酒精燈</button>
+                <button class="btn btn-green" onclick="showTool('beaker')" data-zh="🥃 燒杯" data-en="🥃 Beaker">🥃 燒杯</button>
+                <button class="btn" onclick="showTool('rod')" data-zh="🥢 玻棒" data-en="🥢 Glass Rod">🥢 玻棒</button>
+                <button class="btn btn-blue" onclick="showTool('temp')" data-zh="🌡️ 溫度計" data-en="🌡️ Thermometer">🌡️ 溫度計</button>
+                <button class="btn btn-green" onclick="showTool('dropper')" data-zh="💧 滴管" data-en="💧 Dropper">💧 滴管</button>
+                <button class="btn" onclick="showTool('tube')" data-zh="🧪 試管" data-en="🧪 Test Tube">🧪 試管</button>
+                <button class="btn btn-blue" onclick="showTool('cylinder')" data-zh="📏 量筒" data-en="📏 Grad. Cylinder">📏 量筒</button>
+            </div>
+
+            <div id="toolDisplayBox" class="tool-grid">
+                <!-- 預設由 JS 渲染 -->
+            </div>
+
+            <div class="interactive-area">
+                <h3 style="margin-top:0;" data-zh="👀 互動檢定：哪一個操作是正確的？" data-en="👀 Interactive Quiz: Which operation is correct?">👀 互動檢定：哪一個操作是正確的？</h3>
+                <p data-zh="將試管中的液體加熱時，試管口的朝向該如何維持？" data-en="When heating liquid in a test tube, how should the tube's mouth be directed?">將試管中的液體加熱時，試管口的朝向該如何維持？</p>
+                <div style="margin-top: 15px;">
+                    <button class="btn btn-green" onclick="customAlert(tr('🎉 正確！試管必須【傾斜約45度】，且【試管口絕對不可對著自己或他人】，以免沸騰液體噴濺傷人！', '🎉 Correct! The tube must be 【tilted at 45 degrees】, and its mouth 【MUST NOT face anyone】 to prevent boiling liquid splashes!'))" data-zh="A. 傾斜45度，管口對無人牆壁" data-en="A. Tilt 45°, aim at empty wall">A. 傾斜45度，管口對無人牆壁</button>
+                    <button class="btn btn-blue" onclick="customAlert(tr('🚨 錯誤！垂直加熱受熱面積太小，液體容易在底部劇烈氣化而【突沸噴出】！', '🚨 Error! Vertical heating makes the heated area too small, causing liquid to vaporize violently and 【bump/splash out】!'))" data-zh="B. 垂直向上，放在火焰正上方" data-en="B. Vertical, right above flame">B. 垂直向上，放在火焰正上方</button>
+                    <button class="btn" onclick="customAlert(tr('🚨 致命錯誤！萬一液體沸騰噴濺，會直接灼傷同學的眼睛和臉部！', '🚨 FATAL ERROR! If the liquid boils and splashes, it will directly burn your classmate\'s eyes and face!'))" data-zh="C. 管口湊近同學叫他幫忙看" data-en="C. Point at classmate to watch">C. 管口湊近同學叫他幫忙看</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 第二分頁：為什麼要測量 -->
+        <section id="tab2" class="tab-content">
+            <h2 data-zh="🌍 為什麼要測量？克服感官錯覺與國際單位制 (SI)" data-en="🌍 Why Measure? Overcoming Illusions & SI Units">🌍 為什麼要測量？克服感官錯覺與國際單位制 (SI)</h2>
+            <div class="concept-box">
+                💡 <strong class="hl-yellow" data-zh="單靠「眼睛看」與「皮膚感覺」可靠嗎？" data-en="Are 'visual estimation' and 'skin feeling' reliable?">單靠「眼睛看」與「皮膚感覺」可靠嗎？</strong><br>
+                <span data-zh="在古時候，人們用「布手知尺、布指知寸」，或是中秋夜尋找鞋碼「22 號」的姑娘！結果發現各國標準不一樣，只報數字會找錯人！" data-en="In ancient times, people used body parts to measure. But standards varied globally; using just numbers led to wrong conclusions!">在古時候，人們用「布手知尺、布指知寸」，或是中秋夜尋找鞋碼「22 號」的姑娘！結果發現各國標準不一樣，只報數字會找錯人！</span><br>
+                👉 <span data-zh="科學探究為了取得精確的數字，必須依賴<span class='hl-green'>「公認的測量工具與統一的標準單位」</span>，這就是 <strong class='hl-blue'>國際單位制 (SI 制)</strong>！" data-en="To get precise numbers, scientific inquiry relies on <span class='hl-green'>'recognized tools and unified standard units'</span>, which is the <strong class='hl-blue'>International System of Units (SI)</strong>!">科學探究為了取得精確的數字，必須依賴<span class="hl-green">「公認的測量工具與統一的標準單位」</span>，這就是 <strong class="hl-blue">國際單位制 (SI 制)</strong>！</span>
+            </div>
+
+            <h3 data-zh="📐 國際單位制 (SI) 核心物理量與常用長度換算" data-en="📐 SI Core Quantities & Length Conversions">📐 國際單位制 (SI) 核心物理量與常用長度換算</h3>
+            <table>
+                <tr>
+                    <th data-zh="物理量" data-en="Physical Quantity">物理量</th>
+                    <th data-zh="國際單位 (SI 制)" data-en="SI Unit">國際單位 (SI 制)</th>
+                    <th data-zh="中文名稱" data-en="Name">中文名稱</th>
+                    <th data-zh="常用換算關係" data-en="Common Conversions">常用換算關係</th>
+                </tr>
+                <tr>
+                    <td class="hl-yellow" data-zh="長度 (Length)" data-en="Length">長度 (Length)</td>
+                    <td class="hl-white mono">m</td>
+                    <td data-zh="公尺 (米)" data-en="Meter">公尺 (米)</td>
+                    <td class="mono">1 km = 1000 m <br> 1 m = 100 cm = 1000 mm <br> 1 mm = 1000 μm = 10<sup>6</sup> nm</td>
+                </tr>
+                <tr>
+                    <td class="hl-green" data-zh="質量 (Mass)" data-en="Mass">質量 (Mass)</td>
+                    <td class="hl-white mono">kg</td>
+                    <td data-zh="公斤 (仟克)" data-en="Kilogram">公斤 (仟克)</td>
+                    <td class="mono">1 kg = 1000 g <br> 1 g = 1000 mg</td>
+                </tr>
+                <tr>
+                    <td class="hl-blue" data-zh="時間 (Time)" data-en="Time">時間 (Time)</td>
+                    <td class="hl-white mono">s</td>
+                    <td data-zh="秒" data-en="Second">秒</td>
+                    <td class="mono">1 min = 60 s <br> 1 h = 3600 s</td>
+                </tr>
+            </table>
+
+            <div class="interactive-area">
+                <h3 style="margin-top:0;" data-zh="👀 互動黑板實驗：眼見真能為憑嗎？(錯視大考驗)" data-en="👀 Interactive Experiment: Seeing is Believing? (Illusion Test)">👀 互動黑板實驗：眼見真能為憑嗎？(錯視大考驗)</h3>
+                <p data-zh="請用眼睛觀察下方兩條粉筆線（甲線與乙線），哪一條看起來比較長？再點擊「用直尺測量」！" data-en="Observe the two chalk lines below (A and B). Which one looks longer? Then click 'Measure with Ruler'!">請用眼睛觀察下方兩條粉筆線（甲線與乙線），哪一條看起來比較長？再點擊「用直尺測量」！</p>
+                <canvas id="illusionCanvas" width="700" height="220" style="aspect-ratio: 700 / 220;"></canvas>
+                <br>
+                <button class="btn btn-blue" onclick="toggleRuler()" data-zh="📏 拿入直尺測量對比" data-en="📏 Measure with Ruler">📏 拿入直尺測量對比</button>
+                <p id="illusionText" class="hl-yellow" style="margin-top:10px;"></p>
+            </div>
+        </section>
+
+        <!-- 第三分頁：準確值與估計 -->
+        <section id="tab3" class="tab-content">
+            <h2 data-zh="📝 測量結果的完整組成：數字 ＋ 單位" data-en="📝 Complete Measurement: Number + Unit">📝 測量結果的完整組成：數字 ＋ 單位</h2>
+            <div class="concept-box">
+                🚨 <strong class="hl-yellow" data-zh="測量結果的鐵則：" data-en="The Iron Rule of Measurement:">測量結果的鐵則：</strong> <br>
+                <span data-zh="一個準確且有科學意義的測量結果，必須同時包含 <strong class='hl-blue'>「數字」</strong> 與 <strong class='hl-green'>「單位」</strong> 兩大部分！" data-en="An accurate and scientifically meaningful measurement must contain both <strong class='hl-blue'>'Number'</strong> and <strong class='hl-green'>'Unit'</strong>!">一個準確且有科學意義的測量結果，必須同時包含 <strong class="hl-blue">「數字」</strong> 與 <strong class="hl-green">「單位」</strong> 兩大部分！</span><br>
+                <span data-zh="其中，數字的部分又必須拆解為：<span class='hl-yellow'>「一組準確值」 ＋ 「一位估計值」</span>！" data-en="The number part must be broken down into: <span class='hl-yellow'>'Accurate Values' + 'One Estimated Digit'</span>!">其中，數字的部分又必須拆解為：<span class="hl-yellow">「一組準確值」 ＋ 「一位估計值」</span>！</span>
+            </div>
+
+            <div style="background: rgba(0,0,0,0.4); padding: 1.5rem; border-radius: 1rem; border: 2px solid var(--chalk-yellow); text-align: center; font-size: 1.4rem; margin: 1.5rem 0;">
+                📏 <span data-zh="測量結果 ＝ <span class='hl-green'>準確值 (最小刻度所在位數)</span> ＋ <span class='hl-pink'>估計值 (最後一位數字)</span> ＋ <span class='hl-blue'>單位</span>" data-en="Measurement = <span class='hl-green'>Accurate Value (To the smallest scale)</span> + <span class='hl-pink'>Estimated Digit (Last digit)</span> + <span class='hl-blue'>Unit</span>">測量結果 ＝ <span class="hl-green">準確值 (最小刻度所在位數)</span> ＋ <span class="hl-pink">估計值 (最後一位數字)</span> ＋ <span class="hl-blue">單位</span></span>
+            </div>
+
+            <h3 data-zh="🧠 為什麼一定要有一位「估計值」？" data-en="🧠 Why must there be an 'Estimated Digit'?">🧠 為什麼一定要有一位「估計值」？</h3>
+            <p data-zh="因為所有的測量儀器都有<strong class='hl-yellow'>「最小刻度」</strong>！當物體的長度剛好落在兩個刻度線之間時（例如介於 8.6 cm ~ 8.7 cm 之間），我們就必須憑視覺去「估計」最後一位數字（例如記作 <strong class='hl-pink'>8.69 cm</strong>）！" data-en="Because all measuring tools have a <strong class='hl-yellow'>'Smallest Scale'</strong>! When an object's length falls between two marks (e.g., between 8.6 & 8.7 cm), we must visually 'estimate' the last digit (e.g., recorded as <strong class='hl-pink'>8.69 cm</strong>)!">因為所有的測量儀器都有<strong class="hl-yellow">「最小刻度」</strong>！當物體的長度剛好落在兩個刻度線之間時（例如介於 8.6 cm ~ 8.7 cm 之間），我們就必須憑視覺去「估計」最後一位數字（例如記作 <strong class="hl-pink">8.69 cm</strong>）！</p>
+            <p style="margin-top: 10px;" data-zh="👉 <span class='hl-pink'>最後一位數字必然是估計值，而倒數第二位數字就是該尺的「最小刻度」所在！</span>凡是測量必有誤差，這誤差就來自估計值！" data-en="👉 <span class='hl-pink'>The last digit is ALWAYS the estimated value, and the second-to-last digit is where the tool's 'smallest scale' lies!</span> Every measurement has error, originating from this estimation!">👉 <span class="hl-pink">最後一位數字必然是估計值，而倒數第二位數字就是該尺的「最小刻度」所在！</span>凡是測量必有誤差，這誤差就來自估計值！</p>
+
+            <div class="interactive-area">
+                <h3 style="margin-top:0;" data-zh="🔍 數字解剖台：觀察測量數值的奧秘" data-en="🔍 Number Anatomy: Unlocking Measurement Values">🔍 數字解剖台：觀察測量數值的奧秘</h3>
+                <p data-zh="點擊下方不同同學記錄的測量數字，黑板自動幫你解剖它的「最小刻度」與「估計值」！" data-en="Click the recorded measurements below, and the board will automatically dissect its 'Smallest Scale' and 'Estimated Digit'!">點擊下方不同同學記錄的測量數字，黑板自動幫你解剖它的「最小刻度」與「估計值」！</p>
+                <div style="margin: 15px 0;">
+                    <button class="btn" onclick="analyzeNumber('15.638', 'cm', '0.01 cm (0.1 mm)', '8 (0.008 cm)', '15.63 cm')" data-zh="原子筆：15.638 cm" data-en="Pen: 15.638 cm">原子筆：15.638 cm</button>
+                    <button class="btn btn-blue" onclick="analyzeNumber('8.69', 'cm', '0.1 cm (1 mm)', '9 (0.09 cm)', '8.6 cm')" data-zh="鋼釘：8.69 cm" data-en="Nail: 8.69 cm">鋼釘：8.69 cm</button>
+                    <button class="btn btn-green" onclick="analyzeNumber('25.0', 'cm', '1 cm', '0 (0.0 cm)', '25 cm')" data-zh="課本：25.0 cm" data-en="Book: 25.0 cm">課本：25.0 cm</button>
+                </div>
+                <div id="analysisBox" style="background: var(--bg-card); padding: 1.2rem; border-radius: 0.8rem; border: 2px dashed var(--chalk-white); text-align: left; max-width: 650px; margin: 0 auto;">
+                    <!-- JS rendered -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 第四分頁：直尺精密度實戰 -->
+        <section id="tab4" class="tab-content">
+            <h2 data-zh="🎯 虛擬刻度尺實戰大挑戰：同一根鋼釘，不同的尺！" data-en="🎯 Virtual Ruler Challenge: Same Nail, Different Rulers!">🎯 虛擬刻度尺實戰大挑戰：同一根鋼釘，不同的尺！</h2>
+            <div class="concept-box">
+                💡 <strong class="hl-yellow" data-zh="使用不同刻度的直尺測量同一物體時，紀錄為何會不同？" data-en="Why do records differ when measuring the same object with different rulers?">使用不同刻度的直尺測量同一物體時，紀錄為何會不同？</strong><br>
+                <span data-zh="請記住：<span class='hl-green'>「最小刻度愈精密（刻度線愈密），測量結果的小數點位數就愈多、愈準確！」</span>" data-en="Remember: <span class='hl-green'>'The more precise the smallest scale (denser marks), the more decimal places and higher accuracy the result has!'</span>">請記住：<span class="hl-green">「最小刻度愈精密（刻度線愈密），測量結果的小數點位數就愈多、愈準確！」</span></span><br>
+                👉 <span data-zh="讀取刻度時，永遠要讀到 <strong class='hl-pink'>「最小刻度的下一位（估計值）」</strong>！" data-en="When reading scales, ALWAYS read to <strong class='hl-pink'>'One place past the smallest scale (Estimated value)'</strong>!">讀取刻度時，永遠要讀到 <strong class="hl-pink">「最小刻度的下一位（估計值）」</strong>！</span>
+            </div>
+
+            <div class="interactive-area">
+                <h3 style="margin-top:0;" data-zh="📏 虛擬實驗室：對照 A 尺與 B 尺的精確度" data-en="📏 Virtual Lab: Compare Precision of Ruler A & B">📏 虛擬實驗室：對照 A 尺與 B 尺的精確度</h3>
+                <p data-zh="現在我們要測量一根黃色鉛筆的長度，請切換不同的尺，觀察讀數該如何記錄！" data-en="Let's measure a yellow pencil. Switch rulers and observe how readings are recorded!">現在我們要測量一根黃色鉛筆的長度，請切換不同的尺，觀察讀數該如何記錄！</p>
+                
+                <div style="margin: 15px 0;">
+                    <button class="btn btn-blue" onclick="switchRuler('A')" data-zh="切換為 A 尺 (最小刻度：1 cm)" data-en="Ruler A (Min Scale: 1 cm)">切換為 A 尺 (最小刻度：1 cm)</button>
+                    <button class="btn btn-green" onclick="switchRuler('B')" data-zh="切換為 B 尺 (最小刻度：0.1 cm)" data-en="Ruler B (Min Scale: 0.1 cm)">切換為 B 尺 (最小刻度：0.1 cm / 1 mm)</button>
+                </div>
+
+                <canvas id="rulerCanvas" width="750" height="240" style="aspect-ratio: 750 / 240;"></canvas>
+                
+                <div id="rulerText" style="background: var(--bg-card); padding: 1rem; border-radius: 0.6rem; border: 2px solid var(--chalk-yellow); margin-top: 10px; font-size: 1.2rem; text-align: left;">
+                    <!-- JS rendered -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 第五分頁：減少誤差計算 -->
+        <section id="tab5" class="tab-content">
+            <h2 data-zh="⚖️ 減少誤差的秘訣：求算平均值與「捨棄不合理數據」" data-en="⚖️ Error Reduction: Averages & Discarding Anomalies">⚖️ 減少誤差的秘訣：求算平均值與「捨棄不合理數據」</h2>
+            <div class="concept-box">
+                💡 <strong class="hl-yellow" data-zh="為什麼要測量好幾次？" data-en="Why measure multiple times?">為什麼要測量好幾次？</strong><br>
+                <span data-zh="因為人為操作與估計總是會有誤差！透過<span class='hl-green'>「多次測量並求平均值」</span>，可以有效提高準確性！" data-en="Because human operation and estimation always contain errors! Through <span class='hl-green'>'Multiple measurements and averaging'</span>, accuracy improves significantly!">因為人為操作與估計總是會有誤差！透過<span class="hl-green">「多次測量並求平均值」</span>，可以有效提高準確性！</span><br>
+                🚨 <strong class="hl-pink" data-zh="段考必考最大陷阱：" data-en="Exam Trap:">段考必考最大陷阱：</strong> <span data-zh="在算平均值之前，<span class='hl-yellow'>必須先剔除（刪除）明顯操作錯誤、不合理的離群數據</span>！而且求出的平均值，小數點位數必須與原測量值的估計位數一致（四捨五入）！" data-en="Before averaging, <span class='hl-yellow'>you MUST discard obviously flawed, unreasonable outliers</span>! The resulting average must have the same decimal places as the original measurements (by rounding).">在算平均值之前，<span class="hl-yellow">必須先剔除（刪除）明顯操作錯誤、不合理的離群數據</span>！而且求出的平均值，小數點位數必須與原測量值的估計位數一致（四捨五入）！</span>
+            </div>
+
+            <div class="interactive-area">
+                <h3 style="margin-top:0;" data-zh="🧮 黑板平均值計算機：實戰自然課本寬度" data-en="🧮 Chalkboard Calculator: Textbook Width Practice">🧮 黑板平均值計算機：實戰自然課本寬度</h3>
+                <p data-zh="五位同學測量同一本課本寬度，數據如下。<strong class='hl-pink'>請先點擊「剔除」有問題的數據，再求平均值！</strong>" data-en="Five students measured the same textbook. <strong class='hl-pink'>Click to 'Discard' the flawed data, then calculate the average!</strong>">五位同學測量同一本課本寬度，數據如下。<strong class="hl-pink">請先點擊「剔除」有問題的數據，再求平均值！</strong></p>
+                
+                <div style="margin: 20px 0;">
+                    <div class="data-box mono" id="d1" onclick="toggleData(1, 19.13)"></div>
+                    <div class="data-box mono" id="d2" onclick="toggleData(2, 19.15)"></div>
+                    <div class="data-box mono" id="d3" onclick="toggleData(3, 19.17)"></div>
+                    <div class="data-box mono" id="d4" onclick="toggleData(4, 29.00)"></div>
+                    <div class="data-box mono" id="d5" onclick="toggleData(5, 19.18)"></div>
+                </div>
+
+                <button class="btn btn-green" onclick="calculateAvg()" style="font-size: 1.3rem;" data-zh="📊 計算黑板平均值" data-en="📊 Calculate Average">📊 計算黑板平均值</button>
+                <button class="btn" onclick="resetData()" data-zh="🔄 重置數據" data-en="🔄 Reset Data">🔄 重置數據</button>
+
+                <div id="avgResult" style="margin-top: 20px; font-size: 1.3rem; background: var(--bg-card); padding: 1.2rem; border-radius: 0.8rem; border: 2px dashed var(--chalk-green); text-align: left;">
+                    <!-- JS rendered -->
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ================= 4. JS 核心邏輯 (Zero Touch 物理與互動運算) ================= -->
+    <script>
+        // --- V4 開場動畫控制 ---
+        const introScreen = document.getElementById('introScreen');
+        let introClosed = false;
+        function enterLesson() {
+            if (introClosed) return;
+            introClosed = true;
+            introScreen.classList.add('exiting');
+            document.body.classList.remove('intro-locked');
+            setTimeout(() => introScreen.remove(), 800);
+        }
+        introScreen.addEventListener('click', enterLesson);
+        document.addEventListener('keydown', enterLesson, { once: true });
+
+        // --- 🌟 曉臻老師 Hook 提問資料庫 ---
+        const hooks = {
+            'tab1': {
+                zh: "如果實驗室的酒精燈不小心打翻起火了，為什麼直接『潑水』反而是最致命的錯誤？",
+                en: "If an alcohol lamp spills and catches fire, why is throwing water on it the deadliest mistake?"
+            },
+            'tab2': {
+                zh: "食譜上常寫『加入少許鹽巴』，你覺得『少許』到底是多少？為什麼科學家最討厭這種詞？",
+                en: "Recipes often say 'add a pinch of salt'. How much is a 'pinch'? Why do scientists hate such vague terms?"
+            },
+            'tab3': {
+                zh: "為什麼用直尺量東西時，最後一個數字總是要我們『用猜的』？難道科學測量不能 100% 完美嗎？",
+                en: "When measuring with a ruler, why must the last digit always be 'guessed'? Can't scientific measurements be 100% perfect?"
+            },
+            'tab4': {
+                zh: "同一根鉛筆，用不同的直尺量出來的數字竟然不一樣！難道是鉛筆自己變長變短了嗎？",
+                en: "The same pencil yields different numbers with different rulers! Did the pencil shrink or grow?"
+            },
+            'tab5': {
+                zh: "如果班上有人量課本寬度，不小心把 19 公分量成 29 公分，算平均值時還要把他的數字加進去嗎？",
+                en: "If someone accidentally measures a 19cm book as 29cm, should we still include their number when calculating the average?"
+            }
+        };
+
+        function updateHookBox() {
+            const activeTab = document.querySelector('.tab-content.active');
+            if (!activeTab) return;
+            const tabId = activeTab.id;
+            const hookBox = document.getElementById('hookBox');
+            if(hookBox && hooks[tabId]) {
+                const titleText = currentLang === 'en' ? "👩🏻‍🏫 Teacher Xiaozhen says:" : "👩🏻‍🏫 曉臻老師說：";
+                const contentText = currentLang === 'en' ? hooks[tabId].en : hooks[tabId].zh;
+                hookBox.innerHTML = `
+                    <div class="xiaozhen-logo">👩🏻‍🏫</div>
+                    <div class="hook-content">
+                        <div class="hook-title">${titleText}</div>
+                        <div class="hook-text">${contentText}</div>
+                    </div>
+                `;
+            }
+        }
+
+        // --- 🌟 雙語切換引擎 ---
+        let currentLang = 'zh';
+
+        function tr(zh, en) {
+            return currentLang === 'en' ? en : zh;
+        }
+
+        function setLang(lang) {
+            currentLang = lang;
+            document.documentElement.lang = lang === 'en' ? 'en' : 'zh-Hant';
+
+            document.getElementById('btn-lang-zh').classList.toggle('active', lang === 'zh');
+            document.getElementById('btn-lang-en').classList.toggle('active', lang === 'en');
+
+            document.querySelectorAll('[data-zh][data-en]').forEach(el => {
+                el.innerHTML = el.getAttribute(`data-${lang}`);
+            });
+            
+            updateHookBox(); // 更新 Hook
+            
+            // 重新渲染動態組件
+            if(currentTool) showTool(currentTool);
+            updateIllusionText();
+            drawIllusion(isRulerShown);
+            
+            if (currentAnalyzed) {
+                analyzeNumber(currentAnalyzed.val, currentAnalyzed.unit, currentAnalyzed.minScale, currentAnalyzed.estDigit, currentAnalyzed.accVal);
+            } else {
+                document.getElementById('analysisBox').innerHTML = tr("👉 請點擊上方數值，觀看解剖報告...", "👉 Click a value above to view its anatomy report...");
+            }
+            
+            switchRuler(currentRulerType);
+            renderDataBoxes();
+            if(avgCalculated) {
+                calculateAvg();
+            } else {
+                document.getElementById('avgResult').innerHTML = tr("👉 點擊上方數據進行剔除，完成後按下計算！", "👉 Click data above to discard, then hit calculate!");
+            }
+        }
+
+        // --- 全域變數 ---
+        let currentTool = 'lamp';
+        let isRulerShown = false;
+        let currentAnalyzed = null;
+        let currentRulerType = 'A';
+        let validData = [true, true, true, true, true];
+        const values = [0, 19.13, 19.15, 19.17, 29.00, 19.18];
+        let avgCalculated = false;
+
+        function customAlert(msg) {
+            alert(msg);
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(tabId).classList.add('active');
+            event.currentTarget.classList.add('active');
+
+            updateHookBox(); // 切換分頁時更新 Hook
+
+            if(tabId === 'tab2') drawIllusion(isRulerShown);
+            if(tabId === 'tab4') switchRuler(currentRulerType);
+        }
+
+        // --- 1. 實驗器材 (酒精燈 Canvas 畫布) ---
+        let lampAnimId;
+        function showTool(type) {
+            currentTool = type;
+            const box = document.getElementById('toolDisplayBox');
+            let html = '';
+            
+            if(type === 'lamp') {
+                html = `
+                    <div class="tool-card" style="position:relative; min-height: 250px;">
+                        <canvas id="lampDemoCanvas" width="120" height="200" style="position:absolute; right:15px; top:15px; background:transparent; border:none; box-shadow:none; margin:0;"></canvas>
+                        
+                        <h3 style="color: var(--chalk-yellow); margin-top: 0;">${tr('✨ 酒精燈：核心功能與正確操作', '✨ Alcohol Lamp: Core Operations')}</h3>
+                        <ul style="list-style-type: none; line-height: 2; padding-right: 120px;">
+                            <li>💡 <strong class="hl-blue">${tr('液量安全標準：', 'Safe Volume:')}</strong> ${tr('燈壺內酒精量維持 <strong class="hl-yellow">1/3 至 2/3 滿</strong>。', 'Keep alcohol volume between <strong class="hl-yellow">1/3 and 2/3</strong> full.')}</li>
+                            <li>🔥 <strong class="hl-green">${tr('外焰加熱：', 'Outer Flame:')}</strong> ${tr('使用溫度最高的<strong class="hl-yellow">「外焰」</strong>進行加熱。', 'Use the hottest <strong class="hl-yellow">"Outer Flame"</strong> for heating.')}</li>
+                            <li>🚒 <strong class="hl-green">${tr('失火自救：', 'Fire Emergency:')}</strong> ${tr('立刻<strong class="hl-yellow">「用濕抹布蓋滅」</strong>！絕不可用水潑。', 'Immediately <strong class="hl-yellow">"cover with a wet cloth"</strong>! Never use water.')}</li>
+                        </ul>
+                    </div>
+                    <div class="tool-card tool-card-warning">
+                        <h3 style="color: var(--chalk-pink); margin-top: 0;">${tr('🚫 酒精燈：實驗室致命禁忌', '🚫 Alcohol Lamp: Fatal Taboos')}</h3>
+                        <ul style="list-style-type: none; line-height: 2;">
+                            <li>🚫 <strong class="hl-pink">${tr('絕對禁止「對燃」：', 'NO Cross-Lighting:')}</strong> ${tr('嚴禁拿已點燃的去點另一顆，易引發大火！', 'Never use a lit lamp to light another; causes severe fires!')}</li>
+                            <li>🚫 <strong class="hl-pink">${tr('絕對禁止「用嘴吹熄」：', 'NO Blowing Out:')}</strong> ${tr('必須使用<strong class="hl-green">「燈帽蓋熄」</strong>！用嘴吹易氣爆。', 'Must use the <strong class="hl-green">"cap to snuff"</strong>! Blowing risks explosion.')}</li>
+                            <li>🚫 <strong class="hl-pink">${tr('嚴禁添加酒精：', 'NO Refilling While Lit:')}</strong> ${tr('必須熄滅冷卻後才能添加。', 'Must extinguish and cool down before refilling.')}</li>
+                        </ul>
+                    </div>
+                `;
+            } else if(type === 'beaker') {
+                html = `
+                    <div class="tool-card">
+                        <h3 style="color: var(--chalk-green); margin-top: 0;">${tr('🥃 燒杯：調配與粗略估量', '🥃 Beaker: Mixing & Rough Est.')}</h3>
+                        <ul style="list-style-type: none; line-height: 2;">
+                            <li>💡 <strong class="hl-blue">${tr('主要用途：', 'Main Use:')}</strong> ${tr('調配溶液或暫裝試劑，刻度僅供「粗估」，不可精確量體積。', 'Mixing solutions; marks are for "rough estimation", not precise volumes.')}</li>
+                            <li>🔥 <strong class="hl-yellow">${tr('隔網均勻受熱：', 'Wire Gauze Heating:')}</strong> ${tr('底部加熱時<strong class="hl-green">「必須墊上陶瓷纖維網」</strong>！', 'When heating, you <strong class="hl-green">"MUST use a ceramic wire gauze"</strong>!')}</li>
+                        </ul>
+                    </div>
+                    <div class="tool-card tool-card-warning">
+                        <h3 style="color: var(--chalk-pink); margin-top: 0;">${tr('🚫 燒杯：實驗室致命禁忌', '🚫 Beaker: Fatal Taboos')}</h3>
+                        <ul style="list-style-type: none; line-height: 2;">
+                            <li>🚫 <strong class="hl-pink">${tr('絕對禁止「直接被火燒」：', 'NO Direct Flame:')}</strong> ${tr('受熱不均會導致玻璃瞬間破裂！', 'Uneven heating causes instant glass shattering!')}</li>
+                            <li>🚫 <strong class="hl-pink">${tr('不可作為乾燒容器：', 'NO Dry Heating:')}</strong> ${tr('燒杯內必須有液體，絕對不可空杯乾燒。', 'Must contain liquid; absolutely no dry heating.')}</li>
+                        </ul>
+                    </div>
+                `;
+            } else if(type === 'rod') {
+                html = `
+                    <div class="tool-card">
+                        <h3 style="color: var(--chalk-yellow); margin-top: 0;">${tr('🥢 玻棒 (玻璃棒)：攪拌與引流', '🥢 Glass Rod: Stir & Decant')}</h3>
+                        <ul style="list-style-type: none; line-height: 2;">
+                            <li>💡 <strong class="hl-green">${tr('加速溶解與均勻：', 'Speed Dissolve:')}</strong> ${tr('「輕緩順時針攪拌」，幫助均勻混合。', '"Stir gently clockwise" to help mixing evenly.')}</li>
+                            <li>💧 <strong class="hl-blue">${tr('引流法則：', 'Decanting Rule:')}</strong> ${tr('倒危險液體時，讓液體<strong class="hl-yellow">「順著玻棒流下」</strong>防止外濺。', 'When pouring dangerous liquids, let it <strong class="hl-yellow">"flow down the rod"</strong> to prevent splashing.')}</li>
+                        </ul>
+                    </div>
+                    <div class="tool-card tool-card-warning">
+                        <h3 style="color: var(--chalk-pink); margin-top: 0;">${tr('🚫 玻棒：實驗室致命禁忌', '🚫 Glass Rod: Fatal Taboos')}</h3>
+                        <ul style="list-style-type: none; line-height: 2;">
+                            <li>🚫 <strong class="hl-pink">${tr('絕對禁止「大力撞擊」：', 'NO Hard Striking:')}</strong> ${tr('切勿敲擊燒杯底部，易戳破玻璃！', 'Do not strike the beaker bottom; easily breaks glass!')}</li>
+                            <li>🚫 <strong class="hl-pink">${tr('不可代替溫度計：', 'NOT a Thermometer:')}</strong> ${tr('無溫度刻度；同時也<strong class="hl-yellow">禁止拿溫度計當玻棒攪拌</strong>！', 'No temp marks; conversely, <strong class="hl-yellow">never stir with a thermometer</strong>!')}</li>
+                        </ul>
+                    </div>
+                `;
+            } else if(type === 'temp') {
+                html = `
+                    <div class="tool-card">
+                        <h3 style="color: var(--chalk-blue); margin-top: 0;">${tr('🌡️ 溫度計：溫度的忠實記錄者', '🌡️ Thermometer: Temp Recorder')}</h3>
+                        <ul style="list-style-type: none; line-height: 2;">
+                            <li>💡 <strong class="hl-green">${tr('液球懸空穩定：', 'Bulb Suspended:')}</strong> ${tr('測量時液囊必須「完全浸入液體中央」。', 'Bulb must be "fully immersed in the center of the liquid".')}</li>
+                            <li>👀 <strong class="hl-yellow">${tr('讀數法則：', 'Reading Rule:')}</strong> ${tr('應留在液體中讀取，視線與液面垂直平行。', 'Read while submerged, eye level perfectly horizontal to meniscus.')}</li>
+                        </ul>
+                    </div>
+                    <div class="tool-card tool-card-warning">
+                        <h3 style="color: var(--chalk-pink); margin-top: 0;">${tr('🚫 溫度計：實驗室致命禁忌', '🚫 Thermometer: Fatal Taboos')}</h3>
+                        <ul style="list-style-type: none; line-height: 2;">
+                            <li>🚫 <strong class="hl-pink">${tr('絕對禁止「當攪拌棒用」：', 'NO Stirring:')}</strong> ${tr('液囊極薄，破裂會造成有毒外漏！', 'Bulb is extremely thin; breaking causes toxic leakage!')}</li>
+                            <li>🚫 <strong class="hl-pink">${tr('嚴禁碰觸杯壁：', 'NO Touching Walls:')}</strong> ${tr('杯底高溫會導致測出錯誤高溫或炸裂！', 'Hot bottom causes false high temp readings or shattering!')}</li>
+                        </ul>
+                    </div>
+                `;
+            } else if(type === 'dropper') {
+                html = `
+                    <div class="tool-card">
+                        <h3 style="color: var(--chalk-green); margin-top: 0;">${tr('💧 滴管：吸取與滴加少量液體', '💧 Dropper: Add Small Amounts')}</h3>
+                        <ul style="list-style-type: none; line-height: 2;">
+                            <li>💡 <strong class="hl-blue">${tr('專管專用與清洗：', 'Dedicated Use:')}</strong> ${tr('換藥品前必須以蒸餾水充分沖洗。', 'Must be thoroughly rinsed with distilled water before changing chemicals.')}</li>
+                            <li>💡 <strong class="hl-yellow">${tr('垂直懸空：', 'Vertical Suspend:')}</strong> ${tr('滴加時管口應「懸空於容器口上方」。', 'Mouth should "suspend above the container opening" when dropping.')}</li>
+                        </ul>
+                    </div>
+                    <div class="tool-card tool-card-warning">
+                        <h3 style="color: var(--chalk-pink); margin-top: 0;">${tr('🚫 滴管：實驗室致命禁忌', '🚫 Dropper: Fatal Taboos')}</h3>
+                        <ul style="list-style-type: none; line-height: 2;">
+                            <li>🚫 <strong class="hl-pink">${tr('絕對禁止「倒持或平放」：', 'NO Inverting/Laying Flat:')}</strong> ${tr('必須<strong class="hl-yellow">「橡皮頭朝上垂直保持」</strong>以免腐蝕！', 'Must be kept <strong class="hl-yellow">"vertical with rubber bulb up"</strong> to prevent corrosion!')}</li>
+                            <li>🚫 <strong class="hl-pink">${tr('嚴禁伸入容器內：', 'NO Reaching Inside:')}</strong> ${tr('不可觸碰管壁，以免汙染整瓶藥劑。', 'Do not touch walls to avoid contaminating the entire bottle.')}</li>
+                        </ul>
+                    </div>
+                `;
+            } else if(type === 'tube') {
+                html = `
+                    <div class="tool-card">
+                        <h3 style="color: var(--chalk-orange); margin-top: 0;">${tr('🧪 試管：化學反應與加熱容器', '🧪 Test Tube: Reaction & Heating')}</h3>
+                        <ul style="list-style-type: none; line-height: 2;">
+                            <li>💡 <strong class="hl-yellow">${tr('液量限制：', 'Volume Limit:')}</strong> ${tr('加熱液體<strong class="hl-pink">絕對不能超過容積 1/3</strong>，否則易噴濺！', 'Heating liquid <strong class="hl-pink">MUST NOT exceed 1/3 volume</strong>, or it will splash!')}</li>
+                            <li>🔥 <strong class="hl-green">${tr('外焰均勻加熱：', 'Even Heating:')}</strong> ${tr('先在外焰來回移動均勻受熱，再固定加熱。', 'Move back and forth in outer flame to heat evenly first.')}</li>
+                        </ul>
+                    </div>
+                    <div class="tool-card tool-card-warning">
+                        <h3 style="color: var(--chalk-pink); margin-top: 0;">${tr('🚫 試管：實驗室致命禁忌', '🚫 Test Tube: Fatal Taboos')}</h3>
+                        <ul style="list-style-type: none; line-height: 2;">
+                            <li>🚫 <strong class="hl-pink">${tr('管口對人禁忌：', 'NO Pointing at People:')}</strong> ${tr('傾斜 45 度且<strong class="hl-yellow">「嚴禁對著自己或同學」</strong>！', 'Tilt 45° and <strong class="hl-yellow">"NEVER point at yourself or others"</strong>!')}</li>
+                            <li>🚫 <strong class="hl-pink">${tr('不可直接用手握：', 'NO Bare Hands:')}</strong> ${tr('必須使用試管夾夾在上端 1/3 處。', 'Must use a tube clamp at the top 1/3.')}</li>
+                        </ul>
+                    </div>
+                `;
+            } else if(type === 'cylinder') {
+                html = `
+                    <div class="tool-card">
+                        <h3 style="color: var(--chalk-blue); margin-top: 0;">${tr('📏 量筒：專門精確測量液體體積', '📏 Grad. Cylinder: Precise Volumes')}</h3>
+                        <ul style="list-style-type: none; line-height: 2;">
+                            <li>💡 <strong class="hl-yellow">${tr('平視讀數法則：', 'Eye-level Rule:')}</strong> ${tr('放平坦桌面，<strong class="hl-green">視線與「液面中央最低處」垂直平行</strong>！', 'Place on flat desk, <strong class="hl-green">eye perfectly horizontal to the meniscus bottom</strong>!')}</li>
+                            <li>👀 <strong class="hl-pink">${tr('視差陷阱：', 'Parallax Trap:')}</strong> ${tr('「俯視」讀數偏大；「仰視」讀數偏小！', '"Looking down" reads too high; "Looking up" reads too low!')}</li>
+                        </ul>
+                    </div>
+                    <div class="tool-card tool-card-warning">
+                        <h3 style="color: var(--chalk-pink); margin-top: 0;">${tr('🚫 量筒：實驗室致命禁忌', '🚫 Grad. Cylinder: Fatal Taboos')}</h3>
+                        <ul style="list-style-type: none; line-height: 2;">
+                            <li>🚫 <strong class="hl-pink">${tr('絕對禁止「配製溶液或反應」：', 'NO Mixing/Reactions:')}</strong> ${tr('刻度受熱會變形失準，放熱反應更可能炸裂玻璃！', 'Heat deforms marks; exothermic rxns may shatter glass!')}</li>
+                            <li>🚫 <strong class="hl-pink">${tr('絕對禁止「直火加熱」：', 'NO Direct Heating:')}</strong> ${tr('僅供測量，絕不可加熱！', 'Only for measuring, absolutely no heating!')}</li>
+                        </ul>
+                    </div>
+                `;
+            }
+            
+            box.innerHTML = html;
+            
+            if(type === 'lamp') {
+                cancelAnimationFrame(lampAnimId);
+                requestAnimationFrame(drawLampAnim);
+            } else {
+                cancelAnimationFrame(lampAnimId);
+            }
+        }
+
+        function drawLampBase(ctx, x, y, frame) {
+            ctx.save();
+            ctx.translate(x, y);
+            
+            ctx.strokeStyle = "#cbd5e1"; 
+            ctx.lineWidth = 6;
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.moveTo(0, -35); 
+            ctx.quadraticCurveTo(15, 0, -10, 36); 
+            ctx.stroke();
+
+            ctx.fillStyle = "rgba(255, 255, 255, 0.1)";
+            ctx.beginPath();
+            ctx.moveTo(-45, 40);
+            ctx.quadraticCurveTo(-50, -5, -20, -30);
+            ctx.lineTo(20, -30);
+            ctx.quadraticCurveTo(50, -5, 45, 40);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = "rgba(0, 150, 255, 0.5)";
+            ctx.beginPath();
+            ctx.moveTo(-43, 38);
+            ctx.quadraticCurveTo(-45, 5, -25, -10);
+            ctx.lineTo(25, -10);
+            ctx.quadraticCurveTo(45, 5, 43, 38);
+            ctx.closePath();
+            ctx.fill();
+            
+            ctx.strokeStyle = "#FFFFFF";
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(-45, 40);
+            ctx.quadraticCurveTo(-50, -5, -20, -30);
+            ctx.lineTo(20, -30);
+            ctx.quadraticCurveTo(50, -5, 45, 40);
+            ctx.closePath();
+            ctx.stroke();
+
+            ctx.fillStyle = "#888"; ctx.fillRect(-15, -35, 30, 5); 
+            ctx.fillStyle = "#D2B48C"; ctx.fillRect(-6, -50, 12, 15); 
+
+            let flicker = Math.sin(frame * 0.2) * 5;
+            ctx.fillStyle = "rgba(255, 165, 0, 0.8)";
+            ctx.beginPath();
+            ctx.moveTo(0, -95 + flicker);
+            ctx.quadraticCurveTo(-20, -60, -6, -50);
+            ctx.lineTo(6, -50);
+            ctx.quadraticCurveTo(20, -60, 0, -95 + flicker);
+            ctx.fill();
+            
+            ctx.fillStyle = "rgba(255, 255, 0, 0.9)";
+            ctx.beginPath();
+            ctx.moveTo(0, -75 + flicker);
+            ctx.quadraticCurveTo(-10, -55, -3, -50);
+            ctx.lineTo(3, -50);
+            ctx.quadraticCurveTo(10, -55, 0, -75 + flicker);
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        function drawLampAnim(now) {
+            const cvs = document.getElementById('lampDemoCanvas');
+            if(!cvs) return;
+            const ctx = cvs.getContext('2d');
+            ctx.clearRect(0,0,cvs.width,cvs.height);
+            drawLampBase(ctx, 60, 140, now/1000 * 60);
+            lampAnimId = requestAnimationFrame(drawLampAnim);
+        }
+
+        // --- 2. 錯視畫布 ---
+        function updateIllusionText() {
+            const textEl = document.getElementById('illusionText');
+            if(isRulerShown) {
+                textEl.innerHTML = tr("✨ 驚人真相：<span class=\"hl-green\">甲、乙線條其實『一模一樣長』！</span> 單靠眼睛看極易產生錯覺，這就是為什麼科學需要準確的『測量工具』！", "✨ Shocking Truth: <span class=\"hl-green\">Line A and B are 'Exactly the same length'!</span> Visual estimation is prone to illusion, which is why science needs 'Measuring Tools'!");
+            } else {
+                textEl.innerHTML = tr("請先用眼睛猜猜看，再按按鈕驗證！", "Guess with your eyes first, then click to verify!");
+            }
+        }
+
+        function drawIllusion(showRuler) {
+            const canvas = document.getElementById('illusionCanvas');
+            if(!canvas) return;
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            ctx.lineWidth = 6;
+            ctx.strokeStyle = '#f1f5f9';
+            ctx.lineCap = 'round';
+
+            // 甲線
+            ctx.beginPath(); ctx.moveTo(200, 60); ctx.lineTo(500, 60); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(160, 30); ctx.lineTo(200, 60); ctx.lineTo(160, 90); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(540, 30); ctx.lineTo(500, 60); ctx.lineTo(540, 90); ctx.stroke();
+            ctx.fillStyle = '#fde047'; ctx.font = 'bold 22px "Noto Sans TC", PingFang TC, sans-serif';
+            ctx.fillText(tr("甲線條", "Line A"), 80, 65);
+
+            // 乙線
+            ctx.beginPath(); ctx.moveTo(200, 160); ctx.lineTo(500, 160); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(240, 130); ctx.lineTo(200, 160); ctx.lineTo(240, 190); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(460, 130); ctx.lineTo(500, 160); ctx.lineTo(460, 190); ctx.stroke();
+            ctx.fillText(tr("乙線條", "Line B"), 80, 165);
+
+            if(showRuler) {
+                ctx.strokeStyle = '#4ade80';
+                ctx.lineWidth = 3;
+                ctx.setLineDash([8, 8]);
+                ctx.beginPath(); ctx.moveTo(200, 20); ctx.lineTo(200, 200); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(500, 20); ctx.lineTo(500, 200); ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = '#f472b6';
+                ctx.fillText(tr("長度完全一樣！ (皆為 300 單位長)", "Exactly the same length! (Both 300 units)"), 200, 215);
+            }
+        }
+
+        function toggleRuler() {
+            isRulerShown = !isRulerShown;
+            drawIllusion(isRulerShown);
+            updateIllusionText();
+        }
+
+        // --- 3. 數字解剖 ---
+        function analyzeNumber(val, unit, minScale, estDigit, accVal) {
+            currentAnalyzed = {val, unit, minScale, estDigit, accVal};
+            const box = document.getElementById('analysisBox');
+            box.innerHTML = `
+                <div style="font-size: 1.4rem; color: var(--chalk-yellow); font-weight: bold; margin-bottom: 8px;">
+                    ${tr('數值紀錄：', 'Recorded Value:')} ${val} ${unit}
+                </div>
+                <ul style="list-style-type: none; line-height: 2;">
+                    <li>🎯 <strong class="hl-green">${tr('準確值：', 'Accurate Value:')}</strong> ${accVal}</li>
+                    <li>🔍 <strong class="hl-pink">${tr('估計值 (最後一位)：', 'Estimated Digit:')}</strong> ${estDigit}</li>
+                    <li>📏 <strong class="hl-blue">${tr('該儀器最小刻度：', 'Tool Min Scale:')}</strong> ${minScale} <br><span style="font-size: 0.9em; color: var(--chalk-muted);">${tr('(即倒數第二位數字所在位置)', '(Located at 2nd to last digit)')}</span></li>
+                </ul>
+            `;
+        }
+
+        // --- 4. 虛擬尺實戰 ---
+        function switchRuler(type) {
+            currentRulerType = type;
+            const canvas = document.getElementById('rulerCanvas');
+            if(!canvas) return;
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const pencilLength = 100 + 5.75 * 80;
+            const bodyEnd = pencilLength - 25; 
+
+            // 畫橘色筆桿
+            ctx.fillStyle = '#fb923c'; 
+            ctx.fillRect(100, 40, bodyEnd - 100, 30);
+            
+            // 畫白色削尖的木頭部分
+            ctx.fillStyle = '#f1f5f9'; 
+            ctx.beginPath(); 
+            ctx.moveTo(pencilLength, 55); 
+            ctx.lineTo(bodyEnd, 40); 
+            ctx.lineTo(bodyEnd, 70); 
+            ctx.fill();
+            
+            // 畫灰色鉛筆芯
+            ctx.fillStyle = '#64748b'; 
+            ctx.beginPath(); 
+            ctx.moveTo(pencilLength, 55); 
+            ctx.lineTo(pencilLength - 10, 49); 
+            ctx.lineTo(pencilLength - 10, 61); 
+            ctx.fill();
+
+            // 尺的基底
+            ctx.fillStyle = '#1e293b'; ctx.fillRect(80, 80, 600, 90);
+            ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3; ctx.strokeRect(80, 80, 600, 90);
+
+            ctx.fillStyle = '#f1f5f9'; ctx.strokeStyle = '#f1f5f9';
+            ctx.font = 'bold 18px "Noto Sans TC", PingFang TC';
+            
+            for(let i=0; i<=6; i++) {
+                let x = 100 + i * 80;
+                ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.moveTo(x, 80); ctx.lineTo(x, 115); ctx.stroke();
+                ctx.fillText(i, x - 5, 140);
+
+                if(type === 'B' && i < 6) {
+                    ctx.lineWidth = 1.5;
+                    for(let j=1; j<10; j++) {
+                        let sx = x + j * 8;
+                        let h = (j === 5) ? 105 : 98;
+                        ctx.beginPath(); ctx.moveTo(sx, 80); ctx.lineTo(sx, h); ctx.stroke();
+                    }
+                }
+            }
+
+            // 對齊參考線
+            ctx.strokeStyle = '#f472b6'; ctx.lineWidth = 3; ctx.setLineDash([6, 6]);
+            ctx.beginPath(); ctx.moveTo(pencilLength, 30); ctx.lineTo(pencilLength, 200); ctx.stroke();
+            ctx.setLineDash([]);
+
+            const textEl = document.getElementById('rulerText');
+            if(type === 'A') {
+                ctx.fillStyle = '#f472b6'; ctx.font = 'bold 20px "Noto Sans TC", PingFang TC';
+                ctx.fillText(tr("▲ 介於 5 cm 與 6 cm 之間，目視約 5.8 cm", "▲ Between 5 & 6 cm, est. 5.8 cm"), pencilLength - 150, 215);
+                textEl.innerHTML = `
+                    🎯 <strong class="hl-yellow">${tr('A 尺測量報告 (最小刻度：1 cm)：', 'Ruler A Report (Min Scale: 1 cm):')}</strong><br>
+                    ${tr('物體介於 5 cm ~ 6 cm 之間。準確值為 <strong class="hl-green">5 cm</strong>，必須往前估計一位小數！', 'Object is between 5 & 6 cm. Accurate value is <strong class="hl-green">5 cm</strong>, must estimate one decimal place!')}<br>
+                    👉 ${tr('正確紀錄結果應為：<span class="hl-pink">5.8 cm</span> (或 5.7 cm)，其中小數點後第一位 8 就是估計值！', 'Correct record: <span class="hl-pink">5.8 cm</span>, where 8 is the estimated digit!')}
+                `;
+            } else {
+                ctx.fillStyle = '#f472b6'; ctx.font = 'bold 20px "Noto Sans TC", PingFang TC';
+                ctx.fillText(tr("▲ 介於 5.7 與 5.8 cm 之間，約 5.75 cm", "▲ Between 5.7 & 5.8 cm, est. 5.75 cm"), pencilLength - 150, 215);
+                textEl.innerHTML = `
+                    🎯 <strong class="hl-yellow">${tr('B 尺測量報告 (最小刻度：0.1 cm / 1 mm)：', 'Ruler B Report (Min Scale: 0.1 cm):')}</strong><br>
+                    ${tr('物體介於 5.7 cm ~ 5.8 cm 之間。準確值為 <strong class="hl-green">5.7 cm</strong>，必須再往下估計一位！', 'Object is between 5.7 & 5.8 cm. Accurate value is <strong class="hl-green">5.7 cm</strong>, must estimate one place further!')}<br>
+                    👉 ${tr('正確紀錄結果應為：<span class="hl-pink">5.75 cm</span> (或 5.76 cm)，準確到了小數點第二位，比 A 尺準確太多了！', 'Correct record: <span class="hl-pink">5.75 cm</span>, accurate to 2 decimal places, much better than Ruler A!')}
+                `;
+            }
+        }
+
+        // --- 5. 平均值計算 ---
+        function renderDataBoxes() {
+           document.getElementById('d1').innerHTML = tr('甲同學：19.13 cm', 'Student A: 19.13 cm');
+           document.getElementById('d2').innerHTML = tr('乙同學：19.15 cm', 'Student B: 19.15 cm');
+           document.getElementById('d3').innerHTML = tr('丙同學：19.17 cm', 'Student C: 19.17 cm');
+           document.getElementById('d4').innerHTML = tr('丁同學：29.00 cm ⚠️', 'Student D: 29.00 cm ⚠️');
+           document.getElementById('d5').innerHTML = tr('戊同學：19.18 cm', 'Student E: 19.18 cm');
+        }
+
+        function toggleData(idx, val) {
+            validData[idx-1] = !validData[idx-1];
+            const el = document.getElementById('d' + idx);
+            if(!validData[idx-1]) el.classList.add('deleted');
+            else el.classList.remove('deleted');
+        }
+
+        function calculateAvg() {
+            avgCalculated = true;
+            let sum = 0; let count = 0;
+            for(let i=0; i<5; i++) {
+                if(validData[i]) { sum += values[i+1]; count++; }
+            }
+
+            const resEl = document.getElementById('avgResult');
+            if(count === 0) {
+                resEl.innerHTML = tr("⚠️ 錯誤：你把所有數據都剔除了，無法計算平均值！", "⚠️ Error: You discarded all data, cannot calculate average!");
+                resEl.style.borderColor = "#ef4444";
+                return;
+            }
+
+            if(validData[3]) {
+                let badAvg = (sum / count).toFixed(2);
+                resEl.innerHTML = `
+                    🚨 <strong class="hl-pink">${tr('段考嚴重警告！你忘了剔除不合理的數據！', 'Exam Warning! You forgot to discard the anomaly!')}</strong><br>
+                    ${tr('丁同學測出的 <strong class="hl-yellow">29.00 cm</strong> 明顯跟其他人相差大約 10 公分，這是人為大失誤！', 'Student D\'s <strong class="hl-yellow">29.00 cm</strong> differs by ~10 cm, a huge human error!')}<br>
+                    ${tr('如果不剔除就算平均，會算錯成 <span style="color:#ef4444; font-weight:bold;">' + badAvg + ' cm</span>！請點擊「丁同學」將其劃掉再重新計算！', 'If not discarded, the average is wrongly <span style="color:#ef4444; font-weight:bold;">' + badAvg + ' cm</span>! Click Student D to cross it out and retry!')}
+                `;
+                resEl.style.borderColor = "#f472b6";
+            } else {
+                let goodAvg = (sum / count).toFixed(4);
+                let roundedAvg = (sum / count).toFixed(2);
+                resEl.innerHTML = `
+                    🎉 <strong class="hl-green">${tr('恭喜你！完美的數據篩選與計算！', 'Congratulations! Perfect data filtering & calculation!')}</strong><br>
+                    ✔ ${tr('已正確剔除不合理離群值 (29.00 cm)，剩餘 ' + count + ' 筆合理測量值。', 'Discarded anomaly (29.00 cm), ' + count + ' valid records left.')}<br>
+                    ✔ ${tr('總和＝' + sum.toFixed(2) + ' cm，除以 ' + count + ' ＝ ' + goodAvg + ' cm。', 'Sum = ' + sum.toFixed(2) + ' cm, divided by ' + count + ' = ' + goodAvg + ' cm.')}<br>
+                    👉 ${tr('依規定「紀錄位數應與原測量值估計位數相同」（四捨五入至小數第二位），最標準的平均值為：<strong class="hl-yellow" style="font-size:1.6rem;">' + roundedAvg + ' cm</strong>！', 'Rule: "Decimals must match original estimation" (round to 2nd decimal). Perfect average: <strong class="hl-yellow" style="font-size:1.6rem;">' + roundedAvg + ' cm</strong>!')}
+                `;
+                resEl.style.borderColor = "#4ade80";
+            }
+        }
+
+        function resetData() {
+            avgCalculated = false;
+            validData = [true, true, true, true, true];
+            for(let i=1; i<=5; i++) {
+                document.getElementById('d' + i).classList.remove('deleted');
+            }
+            document.getElementById('avgResult').innerHTML = tr("👉 點擊上方數據進行剔除，完成後按下計算！", "👉 Click data above to discard, then hit calculate!");
+            document.getElementById('avgResult').style.borderColor = "#4ade80";
+        }
+
+        // 初始載入
+        window.onload = function() {
+            setLang('zh');
+        };
+    </script>
+</body>
+</html>

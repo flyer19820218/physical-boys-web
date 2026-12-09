@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-zh="無所不在的摩擦力｜互動黑板教學" data-en="Friction Is Everywhere | Interactive Blackboard">無所不在的摩擦力｜互動黑板教學</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-base: #11261f;
+    --bg-panel: #17332a;
+    --bg-panel-hover: #1f4236;
+    --chalk-white: #f6f3ea;
+    --chalk-muted: #a3b8b0;
+    --chalk-yellow: #ffe066;
+    --chalk-teal: #4dd2ff;
+    --chalk-coral: #ff8040;
+    --chalk-green: #33cc99;
+    --rule-color: rgba(246, 243, 234, 0.22);
+    --shadow-dark: rgba(9, 20, 16, 0.9);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: max(20px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(60px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+    background-color: var(--bg-base);
+    background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 0), radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 0);
+    background-size: 24px 24px, 16px 16px;
+    background-position: 0 0, 8px 8px;
+    color: var(--chalk-white);
+    font-family: 'Noto Sans TC', sans-serif;
+    font-size: 22px;
+    line-height: 1.65;
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+  }
+  .wrap { width: 100%; max-width: 1080px; margin: 0 auto; }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+  .nw { white-space: nowrap; }
+
+  header { text-align: center; margin-bottom: 20px; padding-top: 40px; }
+  h1 { font-size: 48px; margin: 0 0 8px 0; color: var(--chalk-yellow); letter-spacing: 2px; font-weight: 700; line-height: 1.25; }
+  .subtitle { margin: 0; color: var(--chalk-teal); font-size: 24px; font-weight: 700; }
+
+  .language-switch {
+    position: fixed; z-index: 3000;
+    top: max(16px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right));
+    display: flex; align-items: center; gap: 8px; padding: 8px 12px;
+    border: 2px solid var(--chalk-teal); border-radius: 12px;
+    background: rgba(17, 38, 31, 0.96); box-shadow: 0 8px 24px var(--shadow-dark), 0 0 16px rgba(77, 210, 255, 0.2);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  }
+  .language-label { color: var(--chalk-teal); font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 700; }
+  .lang-btn {
+    min-width: 58px; min-height: 48px; padding: 8px 12px;
+    border: 2px solid rgba(255, 255, 255, 0.35); border-radius: 9px;
+    background: var(--bg-base); color: var(--chalk-white);
+    font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 700;
+    cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .lang-btn.active { background: var(--chalk-teal); color: var(--bg-base); border-color: var(--chalk-teal); }
+  .lang-btn:focus-visible { outline: 3px solid rgba(255, 224, 102, 0.75); outline-offset: 3px; }
+
+  /* ── Hook 小單元（分頁鈕）：選中＝實心黃底＋深色字＋黃光；補充分頁換珊瑚色 ── */
+  .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 24px; }
+  .tab-btn {
+    min-height: 136px; padding: 20px 12px; gap: 6px; line-height: 1.4;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: rgba(255, 255, 255, 0.05); color: var(--chalk-muted);
+    border: 2px dashed var(--rule-color); border-radius: 10px;
+    cursor: pointer; transition: all 0.2s ease; text-align: center; font-family: inherit;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .tab-hook { font-size: 22px; font-weight: 700; line-height: 1.38; }
+  .tab-sub { font-size: 17px; font-weight: 700; line-height: 1.3; opacity: 0.82; }
+  .tab-btn:hover { background: var(--bg-panel-hover); color: var(--chalk-white); border-color: var(--chalk-white); }
+  .tab-btn.active { background: var(--chalk-yellow); color: var(--bg-base); border: 3px solid var(--chalk-yellow); box-shadow: 0 0 20px rgba(255, 224, 102, 0.5); }
+  .tab-btn.active .tab-hook, .tab-btn.active .tab-sub { color: var(--bg-base); }
+  .tab-btn.active .tab-sub { opacity: 0.78; }
+  .tab-btn.danger-tab.active { background: var(--chalk-coral); border-color: var(--chalk-coral); box-shadow: 0 0 20px rgba(255, 128, 64, 0.5); }
+
+  .panel { background: var(--bg-panel); border: 2px solid var(--rule-color); border-radius: 16px; padding: 26px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); }
+  .sub-tabs { display: flex; flex-wrap: wrap; border-bottom: 2px solid var(--rule-color); margin-bottom: 18px; }
+  .sub-tab-btn { font: inherit; font-size: 20px; font-weight: 700; min-height: 54px; padding: 10px 20px; background: none; border: 0; border-bottom: 4px solid transparent; color: var(--chalk-muted); cursor: pointer; }
+  .sub-tab-btn:hover { color: var(--chalk-white); background: rgba(255,255,255,0.05); }
+  .sub-tab-btn.active { color: var(--chalk-yellow); border-bottom-color: var(--chalk-yellow); }
+  .sub-view { display: none; }
+  .sub-view.active { display: block; }
+  .tab-view { display: none; }
+  .tab-view.active { display: block; }
+  .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px dashed var(--rule-color); padding-bottom: 12px; flex-wrap: wrap; gap: 10px; }
+  h2 { margin: 0; font-size: 32px; color: var(--chalk-teal); line-height: 1.3; }
+  .sub-tag { font-size: 22px; color: var(--bg-base); background: var(--chalk-green); padding: 7px 20px; border-radius: 999px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+  .sub-tag.coral { background: var(--chalk-coral); }
+
+  /* ── 曉臻老師 Hook ── */
+  .hook-box {
+    display: flex; align-items: flex-start; gap: 18px;
+    background: linear-gradient(rgba(77, 210, 255, 0.08), rgba(77, 210, 255, 0.08)), var(--bg-panel);
+    border: 2px solid rgba(77, 210, 255, 0.4); border-left: 6px solid var(--chalk-teal);
+    border-radius: 12px; padding: 18px 22px; margin-bottom: 22px;
+  }
+  .xiaozhen-logo {
+    width: 88px; height: 88px; flex: 0 0 88px; overflow: hidden;
+    border: 4px solid #55e9ff; border-radius: 50%; background: rgba(11, 26, 21, 0.6);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .xiaozhen-logo img { width: 100%; height: 100%; object-fit: cover; }
+  .hook-content { flex: 1 1 auto; min-width: 0; }
+  .hook-title { font-size: 26px; font-weight: 700; color: var(--chalk-teal); margin-bottom: 6px; }
+  .hook-text { font-size: 22px; line-height: 1.75; color: var(--chalk-white); }
+  .hook-text b { color: var(--chalk-yellow); }
+
+  /* ── 動畫舞台與步驟鈕 ── */
+  .stage-container { width: 100%; border: 2px solid var(--chalk-yellow); border-radius: 12px; overflow: hidden; background: #0d201a; position: relative; box-shadow: 0 4px 15px var(--shadow-dark); }
+  canvas { display: block; width: 100%; height: auto; aspect-ratio: 960 / 540; }
+  .step-row { display: flex; justify-content: center; gap: 8px; margin: 12px 0 20px; overflow-x: auto; padding-bottom: 2px; }
+  .step-btn {
+    flex: 0 0 auto; min-height: 44px; padding: 6px 14px;
+    font-family: inherit; font-size: 18px; font-weight: 700; line-height: 1.3;
+    border: 2px solid var(--chalk-teal); border-radius: 8px; background: transparent; color: var(--chalk-teal);
+    cursor: pointer; transition: 0.2s; touch-action: manipulation; -webkit-tap-highlight-color: transparent; white-space: nowrap;
+  }
+  .step-btn:hover { background: rgba(77, 210, 255, 0.16); }
+  .step-btn.active { background: var(--chalk-teal); color: var(--bg-base); }
+
+  /* ── 說明與收束 ── */
+  .note { font-size: 22px; color: var(--chalk-white); line-height: 1.85; background: rgba(0, 0, 0, 0.22); padding: 20px 24px; border-radius: 12px; border: 2px solid var(--rule-color); }
+  .note h3 { margin: 0 0 8px; font-size: 28px; color: var(--chalk-yellow); }
+  .note ul { margin: 6px 0 0; padding-left: 26px; }
+  .note li { margin-bottom: 10px; }
+  .note b { color: var(--chalk-yellow); }
+  .closure { margin-top: 22px; border: 2px solid var(--chalk-green); border-radius: 12px; background: rgba(51, 204, 153, 0.09); padding: 16px 24px; }
+  .closure h3 { margin: 0 0 6px; font-size: 28px; color: var(--chalk-green); }
+  .closure ul { margin: 0; padding-left: 26px; }
+  .closure li { margin: 6px 0; }
+  .formula-box { font-family: 'JetBrains Mono', monospace; background: rgba(0, 0, 0, 0.35); padding: 16px 24px; border-radius: 10px; border: 1px dashed var(--chalk-white); margin: 18px 0; text-align: center; font-size: 28px; color: var(--chalk-teal); }
+  .formula-box small { display: block; margin-top: 6px; font-family: 'Noto Sans TC', sans-serif; font-size: 22px; color: var(--chalk-white); font-weight: 500; }
+
+  .be-fig { margin: 0 0 18px; background: #0d201a; border: 2px solid var(--chalk-yellow); border-radius: 12px; padding: 10px 6px 4px; }
+  .be-svg { display: block; width: 100%; height: auto; }
+  .be-fig figcaption { text-align: center; color: var(--chalk-muted); font-size: 20px; padding: 2px 8px 8px; }
+
+  .table-wrap { overflow-x: auto; margin: 18px 0; }
+  .prop-table { width: 100%; min-width: 760px; border-collapse: collapse; background: rgba(255, 255, 255, 0.03); border-radius: 8px; overflow: hidden; }
+  .prop-table th, .prop-table td { padding: 12px 14px; text-align: left; vertical-align: top; border: 1px solid var(--rule-color); font-size: 21px; line-height: 1.6; }
+  .prop-table thead th { text-align: center; font-size: 24px; }
+  .prop-table thead th.fis { background: rgba(255, 128, 64, 0.2); color: var(--chalk-coral); }
+  .prop-table thead th.fus { background: rgba(77, 210, 255, 0.18); color: var(--chalk-teal); }
+  .prop-table tbody th { width: 17%; background: rgba(255, 255, 255, 0.06); color: var(--chalk-yellow); font-size: 21px; }
+
+  /* ── 補充：未來的新星 ── */
+  .fut-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 0 0 18px; }
+  .fut-card { background: rgba(0, 0, 0, 0.22); border: 2px solid var(--rule-color); border-top: 5px solid var(--chalk-coral); border-radius: 12px; padding: 16px 20px; }
+  .fut-card h3 { margin: 0 0 6px; font-size: 26px; color: var(--chalk-coral); }
+  .fut-card p { margin: 0; font-size: 22px; line-height: 1.7; }
+  .fut-card b { color: var(--chalk-yellow); }
+  .react { font-family: 'JetBrains Mono', monospace; font-size: 23px; color: var(--chalk-teal); background: rgba(0, 0, 0, 0.3); border: 1px dashed var(--chalk-teal); border-radius: 8px; padding: 6px 10px; display: inline-block; margin: 6px 0; line-height: 1.6; }
+  .timeline { list-style: none; margin: 0; padding: 0; }
+  .timeline li { display: flex; gap: 14px; align-items: flex-start; margin: 0 0 12px; font-size: 22px; line-height: 1.7; }
+  .tl-date { flex: 0 0 auto; min-width: 150px; text-align: center; font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 20px; color: var(--bg-base); background: var(--chalk-yellow); border-radius: 999px; padding: 3px 12px; margin-top: 3px; }
+  details.src { margin-top: 16px; border: 2px dashed var(--rule-color); border-radius: 10px; padding: 8px 16px; }
+  details.src summary { cursor: pointer; font-size: 22px; font-weight: 700; color: var(--chalk-muted); padding: 6px 0; }
+  details.src ul { margin: 6px 0 8px; padding-left: 24px; font-size: 20px; line-height: 1.7; color: var(--chalk-muted); }
+  details.src a { color: var(--chalk-teal); word-break: break-all; }
+
+  /* ── 電影式封面（點一下進入；封面上沒有任何文字）── */
+  .intro-screen {
+    position: fixed; inset: 0; z-index: 20000; display: grid; place-items: center;
+    overflow: hidden; background: #11261f; cursor: pointer; isolation: isolate;
+    transition: opacity .7s ease, visibility .7s ease;
+  }
+  .intro-screen::before {
+    content: ""; position: absolute; inset: -3%; z-index: -4;
+    background: #11261f url("mechanics_3_cover.jpg") center/cover no-repeat;
+    animation: introZoom 14s ease-out both;
+  }
+  .intro-screen::after {
+    content: ""; position: absolute; inset: 0; z-index: -2;
+    background: linear-gradient(180deg, rgba(1,11,11,.02) 34%, rgba(1,12,10,.22) 65%, rgba(1,12,10,.88) 100%);
+  }
+  .intro-play {
+    align-self: end; justify-self: center; margin-bottom: 9vh; width: 84px; height: 84px; border-radius: 50%;
+    border: 3px solid rgba(255, 224, 102, .9); background: rgba(17, 38, 31, .55);
+    display: grid; place-items: center; animation: introPulse 2.2s ease-in-out infinite;
+  }
+  .intro-play svg { width: 38px; height: 38px; fill: #ffe066; margin-left: 5px; }
+  .intro-screen.exiting { opacity: 0; visibility: hidden; pointer-events: none; }
+  @keyframes introZoom { from { transform: scale(1); } to { transform: scale(1.06); } }
+  @keyframes introPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 224, 102, .45); } 50% { box-shadow: 0 0 0 16px rgba(255, 224, 102, 0); } }
+  @media (prefers-reduced-motion: reduce) { .intro-screen::before, .intro-play { animation: none; } }
+  @media (max-aspect-ratio: 5/4) { .intro-screen::before { inset: 0; background-size: contain; background-position: center; } }
+
+  /* ── 窄螢幕 ── */
+  @media (max-width: 1000px) { .tabs { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 900px) { .tabs { grid-template-columns: 1fr 1fr; } .tab-btn { min-height: 118px; padding: 16px 12px; } .fut-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 640px) {
+    h1 { font-size: 36px; }
+    .hook-box { gap: 14px; padding: 16px; }
+    .xiaozhen-logo { width: 72px; height: 72px; flex: 0 0 72px; }
+    .step-row { justify-content: flex-start; }
+    .timeline li { flex-direction: column; gap: 4px; }
+  }
+  @media (max-width: 520px) { .language-label { display: none; } .language-switch { top: 8px; right: 8px; padding: 6px; } .tabs { grid-template-columns: 1fr; } .panel { padding: 16px; } }
+
+/* 手機整頁直線防護（iOS）：觸控裝置（手機、平板）拿掉整頁點點背景，並關掉 fixed 浮動鈕的毛玻璃；桌面不受影響。 */
+@media (hover: none) and (pointer: coarse) {
+  html, body { background-image: none !important; }
+  .home-fab, .back-fab, a.home-fab, a.back-fab, .floating-lang-container, .language-switcher,
+  #pt-fab, #pt-bar, #pt-menu { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+}
+  /* 老師講解／學生操作 雙模式（外層加法；學生操作＝每步播完停住） */
+  .mode-bar { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0 0 20px; }
+  .mode-bar .mode-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .mode-pill { min-height: 52px; padding: 8px 26px; border-radius: 999px; cursor: pointer; font-size: 21px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: var(--chalk-muted); border: 2px dashed #3b6e52; touch-action: manipulation; transition: all .2s; }
+  .mode-pill:hover:not(.active) { background: rgba(255,255,255,.08); color: var(--chalk-white); }
+  .mode-pill.active { background: var(--chalk-yellow); color: var(--bg-base); border: 2px solid var(--chalk-yellow); box-shadow: 0 0 14px rgba(255,224,102,.35); }
+  .mode-hint { font-size: 17px; color: var(--chalk-muted); text-align: center; line-height: 1.5; max-width: 900px; }
+  .teach-bar { display: none; width: 100%; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  body.mode-teacher .teach-bar { display: flex; }
+  .teach-btn { min-height: 44px; padding: 6px 18px; border-radius: 8px; cursor: pointer; font-size: 18px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: #33cc99; border: 2px solid #33cc99; touch-action: manipulation; transition: all .2s; }
+  .teach-btn:hover { background: #33cc99; color: var(--bg-base); }
+  .teach-track { flex: 1 1 180px; min-width: 120px; height: 10px; border-radius: 6px; background: rgba(255,255,255,.14); overflow: hidden; }
+  .teach-fill { height: 100%; width: 0; background: var(--chalk-yellow); border-radius: 6px; }
+  .teach-note { flex: 1 1 100%; text-align: center; font-size: 18px; line-height: 1.5; color: var(--chalk-yellow); min-height: 1.5em; }
+
+  /* ── mechanics_2 專用：分式、公式、比較表 ── */
+  .math-text { font-family: 'JetBrains Mono', monospace; color: var(--chalk-yellow); font-weight: 700; white-space: nowrap; }
+  .fraction { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 4px; line-height: 1.25; }
+  .fraction > span:first-child { border-bottom: 2px solid currentColor; padding: 0 5px 1px; }
+  .fraction > span:last-child { padding: 1px 5px 0; }
+  .hook-box .hook-text span, .hook-box .hook-text b { font-size: 22px; }
+  .cmp-wrap { overflow-x: auto; margin: 4px 0 20px; }
+  .cmp-table { width: 100%; border-collapse: collapse; font-size: 22px; line-height: 1.6; }
+  .cmp-table th, .cmp-table td { border: 2px solid var(--rule-color); padding: 12px 16px; text-align: center; }
+  .cmp-table thead th { background: rgba(77, 210, 255, 0.12); color: var(--chalk-teal); font-size: 24px; }
+  .cmp-table tbody th { background: rgba(255, 224, 102, 0.08); color: var(--chalk-yellow); text-align: left; width: 28%; }
+  .cmp-table td b { color: var(--chalk-yellow); font-family: 'JetBrains Mono', monospace; font-size: 26px; }
+
+  /* ── mechanics_3：資優補充（紫色，沿用 optics_5 的 gifted 配色）── */
+  .tab-btn.gifted-tab { border: 3px solid #c084fc; background: rgba(88, 28, 135, 0.26); color: #f3e8ff; box-shadow: 0 0 18px rgba(192,132,252,.32), inset 0 0 16px rgba(192,132,252,.12); }
+  .tab-btn.gifted-tab:hover { background: rgba(88, 28, 135, 0.42); color: #fff; border-color: #e9d5ff; }
+  .tab-btn.gifted-tab.active { background: #c084fc; color: #1f102d; border-color: #e9d5ff; box-shadow: 0 0 30px rgba(192,132,252,.72); }
+  .tab-btn.gifted-tab.active .tab-hook, .tab-btn.gifted-tab.active .tab-sub { color: #1f102d; }
+  .sub-tag.gifted { background: #c084fc; color: #1f102d; }
+  .panel.gifted-panel { border-color: rgba(192,132,252,.55); }
+  .gifted-panel .sub-tab-btn.active { color: #e9d5ff; border-bottom-color: #c084fc; }
+  .gifted-panel .step-btn { border-color: #c084fc; color: #e9d5ff; }
+  .gifted-panel .step-btn:hover { background: rgba(192,132,252,.18); }
+  .gifted-panel .step-btn.active { background: #c084fc; color: #1f102d; }
+</style>
+<link rel="stylesheet" href="assets/home_nav_1011_v1.css">
+<link rel="stylesheet" href="assets/back_nav_1025_v1.css">
+<link rel="stylesheet" href="assets/biology/lesson_quiz_static_1026_v1.css?v=20261028-q1">
+</head>
+<body>
+<a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
+<a href="index.html#physics" class="back-fab" aria-label="回單元總覽" title="回單元總覽 Back to overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></a>
+
+<!-- 電影式封面：只有影像，沒有文字；點一下（或按 Enter）進入教材 -->
+<div class="intro-screen" id="introScreen" onclick="dismissIntro()" role="button" tabindex="0" aria-label="點一下進入教材">
+</div>
+
+<div class="wrap">
+  <div class="language-switch" role="group" aria-label="語言切換">
+    <span class="language-label" data-zh="Language" data-en="Language">Language</span>
+    <button class="lang-btn active" type="button" data-lang="zh" aria-pressed="true">中文</button>
+    <button class="lang-btn" type="button" data-lang="en" aria-pressed="false">EN</button>
+  </div>
+
+  <header>
+    <h1 data-zh="無所不在的摩擦力" data-en="Friction Is Everywhere">無所不在的摩擦力</h1>
+    <div class="subtitle" data-zh="從鋸齒咬合、靜摩擦與動摩擦，到影響變因、應用，以及資優班最愛考的疊放木塊" data-en="From interlocking teeth and static vs kinetic friction to what changes it, real uses and the stacked-block puzzles">從鋸齒咬合、靜摩擦與動摩擦，到影響變因、應用，以及資優班最愛考的疊放木塊</div>
+  </header>
+
+  <div class="mode-bar" id="modeBar" role="group" aria-label="使用模式">
+    <div class="mode-row">
+      <button class="mode-pill active" id="mode-student" type="button" aria-pressed="true" data-zh="✋ 學生操作" data-en="✋ Student: hands-on">✋ 學生操作</button>
+      <button class="mode-pill" id="mode-teacher" type="button" aria-pressed="false" data-zh="👩‍🏫 老師講解" data-en="👩‍🏫 Teacher: guided tour">👩‍🏫 老師講解</button>
+    </div>
+    <div class="teach-bar" id="teachBar">
+      <button class="teach-btn" id="teach-pause" type="button" data-zh="⏸ 暫停" data-en="⏸ Pause">⏸ 暫停</button>
+      <button class="teach-btn" id="teach-replay" type="button" data-zh="↺ 從頭重播" data-en="↺ Replay">↺ 從頭重播</button>
+      <div class="teach-track"><div class="teach-fill" id="teach-fill"></div></div>
+      <div class="teach-note" id="teach-note"></div>
+    </div>
+    <div class="mode-hint" data-zh="老師講解：按下去就從這個分頁的第一段開始，自動一段接一段連續播放，可暫停、重播，也可以點步驟編號跳到那一步。學生操作：每個步驟播完就停住，想看下一步請按步驟編號。" data-en="Teacher: starts from the first scene of this tab and plays on its own, scene after scene. You can pause, replay, or tap a step number to jump. Student: each step plays once and stops; tap the next step number to continue.">老師講解：按下去就從這個分頁的第一段開始，自動一段接一段連續播放，可暫停、重播，也可以點步驟編號跳到那一步。學生操作：每個步驟播完就停住，想看下一步請按步驟編號。</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="tab1" type="button">
+      <span class="tab-hook" data-zh="溜冰鞋在冰上滑，柏油路卻滑不動？" data-en="Skates glide on ice but stick on asphalt?">溜冰鞋在冰上滑，柏油路卻滑不動？</span>
+      <span class="tab-sub" data-zh="摩擦力的本質" data-en="What friction is">摩擦力的本質</span>
+    </button>
+    <button class="tab-btn" data-tab="tab2" type="button">
+      <span class="tab-hook" data-zh="衣櫃一推動，反而變輕鬆？" data-en="A wardrobe feels lighter once it moves?">衣櫃一推動，反而變輕鬆？</span>
+      <span class="tab-sub" data-zh="靜摩擦與動摩擦" data-en="Static & kinetic friction">靜摩擦與動摩擦</span>
+    </button>
+    <button class="tab-btn" data-tab="tab3" type="button">
+      <span class="tab-hook" data-zh="同一個木塊，哪一次最難拉動？" data-en="Same block: which pull is hardest?">同一個木塊，哪一次最難拉動？</span>
+      <span class="tab-sub" data-zh="影響摩擦力的變因" data-en="What changes friction">影響摩擦力的變因</span>
+    </button>
+    <button class="tab-btn" data-tab="tab4" type="button">
+      <span class="tab-hook" data-zh="鏈條要上油、煞車皮卻要有紋路？" data-en="Oil the chain, yet groove the brake pad?">鏈條要上油、煞車皮卻要有紋路？</span>
+      <span class="tab-sub" data-zh="增加與減少摩擦" data-en="More & less friction">增加與減少摩擦</span>
+    </button>
+    <button class="tab-btn gifted-tab" data-tab="tab5" type="button">
+      <span class="tab-hook" data-zh="壓在牆上的書，是推力撐住它嗎？" data-en="A book pressed on a wall: is your push holding it up?">壓在牆上的書，是推力撐住它嗎？</span>
+      <span class="tab-sub" data-zh="資優補充" data-en="Advanced extra">資優補充</span>
+    </button>
+  </div>
+
+  <div class="panel tab-view active" id="tab1">
+    <div class="sub-tabs" role="tablist">
+      <button class="sub-tab-btn active" type="button" data-sub="micro" onclick="setSub('tab1','micro')" data-zh="鋸齒咬合" data-en="Interlocking Teeth">鋸齒咬合</button>
+      <button class="sub-tab-btn" type="button" data-sub="dir" onclick="setSub('tab1','dir')" data-zh="方向判定" data-en="Direction">方向判定</button>
+    </div>
+  <div class="sub-view active" id="sv-micro">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="溜冰鞋在冰上可以一路滑出去，換到柏油路上卻寸步難行。" data-en="Skates glide a long way on ice, yet barely move on asphalt.">溜冰鞋在冰上可以一路滑出去，換到柏油路上卻寸步難行。</span><span data-zh="兩種地面摸起來都很平，差別到底在哪？" data-en="Both floors feel flat, so what is the difference?">兩種地面摸起來都很平，差別到底在哪？</span><b data-zh="答案藏在放大一千倍的接觸面裡。" data-en="The answer hides in the contact surface magnified 1000 times.">答案藏在放大一千倍的接觸面裡。</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="鋸齒咬合：摩擦力從哪裡來" data-en="Interlocking Teeth: Where Friction Comes From">鋸齒咬合：摩擦力從哪裡來</h2>
+      <span class="sub-tag" data-zh="接觸力" data-en="Contact force">接觸力</span>
+    </div>
+    <div class="stage-container"><canvas id="cvs-micro" width="960" height="540"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" id="btn-micro-1" type="button" onclick="W5.go('micro',1)" data-zh="1 看起來很平滑" data-en="1 Looks smooth">1 看起來很平滑</button>
+      <button class="step-btn" id="btn-micro-2" type="button" onclick="W5.go('micro',2)" data-zh="2 放大 1000 倍" data-en="2 Zoom in ×1000">2 放大 1000 倍</button>
+      <button class="step-btn" id="btn-micro-3" type="button" onclick="W5.go('micro',3)" data-zh="3 鋸齒咬合" data-en="3 Teeth interlock">3 鋸齒咬合</button>
+      <button class="step-btn" id="btn-micro-4" type="button" onclick="W5.go('micro',4)" data-zh="4 越粗糙越難滑" data-en="4 Rougher, harder to slide">4 越粗糙越難滑</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="看動畫時，想一想" data-en="While you watch, think about">看動畫時，想一想</h3>
+      <ul>
+        <li data-zh="摩擦力是一種<b>接觸力</b>，發生在兩個互相接觸的物體表面之間。" data-en="Friction is a <b>contact force</b> that acts between two surfaces that touch.">摩擦力是一種<b>接觸力</b>，發生在兩個互相接觸的物體表面之間。</li>
+        <li data-zh="看似平滑的表面，放大後其實充滿<b>凹凸不平的鋸齒</b>；兩個表面互相咬合、拉扯，就產生阻力。" data-en="A surface that looks smooth is full of <b>tiny jagged teeth</b> when magnified; when two surfaces interlock and drag, resistance appears.">看似平滑的表面，放大後其實充滿<b>凹凸不平的鋸齒</b>；兩個表面互相咬合、拉扯，就產生阻力。</li>
+        <li data-zh="表面越粗糙，鋸齒咬合得越多，摩擦力越大；冰面比柏油路光滑，咬合少，所以溜冰鞋好滑。" data-en="The rougher the surface, the more the teeth interlock and the bigger the friction. Ice is smoother than asphalt, so skates glide.">表面越粗糙，鋸齒咬合得越多，摩擦力越大；冰面比柏油路光滑，咬合少，所以溜冰鞋好滑。</li>
+        <li data-zh="到下面的探測儀試試看：拉動滑桿施力，觀察放大鏡底下卡住的鋸齒。" data-en="Try the probe below: drag the slider to push and watch the teeth lock under the magnifier.">到下面的探測儀試試看：拉動滑桿施力，觀察放大鏡底下卡住的鋸齒。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="摩擦力是接觸力，只發生在接觸面上" data-en="Friction is a contact force and acts only at the touching surfaces">摩擦力是接觸力，只發生在接觸面上</li>
+        <li data-zh="微觀成因：表面凹凸的鋸齒互相咬合" data-en="Microscopic cause: bumpy teeth interlock">微觀成因：表面凹凸的鋸齒互相咬合</li>
+        <li data-zh="越粗糙，咬合越多，摩擦力越大" data-en="Rougher means more interlocking and bigger friction">越粗糙，咬合越多，摩擦力越大</li>
+      </ul>
+    </div>
+  </div>
+  <div class="sub-view" id="sv-dir">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="你用力往右推一個很重的箱子，它卻一動也不動。" data-en="You push a heavy crate hard to the right, but it does not budge.">你用力往右推一個很重的箱子，它卻一動也不動。</span><span data-zh="箱子明明沒動，地板有給它摩擦力嗎？" data-en="It is not moving, so is the floor giving it any friction?">箱子明明沒動，地板有給它摩擦力嗎？</span><b data-zh="有！只要它「想動」，摩擦力就會出來抵抗。" data-en="Yes! As soon as it &quot;wants to move&quot;, friction rises to resist.">有！只要它「想動」，摩擦力就會出來抵抗。</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="摩擦力的方向：永遠「反」著來" data-en="Direction of Friction: Always Against">摩擦力的方向：永遠「反」著來</h2>
+      <span class="sub-tag coral" data-zh="必考" data-en="Exam key">必考</span>
+    </div>
+    <div class="stage-container"><canvas id="cvs-dir" width="960" height="540"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" id="btn-dir-1" type="button" onclick="W5.go('dir',1)" data-zh="1 往右推" data-en="1 Push right">1 往右推</button>
+      <button class="step-btn" id="btn-dir-2" type="button" onclick="W5.go('dir',2)" data-zh="2 往左推" data-en="2 Push left">2 往左推</button>
+      <button class="step-btn" id="btn-dir-3" type="button" onclick="W5.go('dir',3)" data-zh="3 推不動：運動趨勢" data-en="3 Not moving: tendency">3 推不動：運動趨勢</button>
+      <button class="step-btn" id="btn-dir-4" type="button" onclick="W5.go('dir',4)" data-zh="4 方向口訣" data-en="4 The rule">4 方向口訣</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="看動畫時，想一想" data-en="While you watch, think about">看動畫時，想一想</h3>
+      <ul>
+        <li data-zh="摩擦力的方向，永遠與物體的<b>運動方向</b>或<b>運動趨勢</b>相反（必考）。" data-en="Friction always points opposite to the object&#39;s <b>direction of motion</b> or its <b>tendency to move</b> (exam key).">摩擦力的方向，永遠與物體的<b>運動方向</b>或<b>運動趨勢</b>相反（必考）。</li>
+        <li data-zh="你往右推，摩擦力就向左抵抗；你往左推，摩擦力就向右抵抗。" data-en="Push right and friction resists to the left; push left and friction resists to the right.">你往右推，摩擦力就向左抵抗；你往左推，摩擦力就向右抵抗。</li>
+        <li data-zh="箱子還沒動，但它「有往右動的傾向」，這叫<b>運動趨勢</b>；摩擦力就擋在趨勢的另一邊。" data-en="The crate has not moved yet, but it <b>tends</b> to move right. Friction stands on the opposite side of that tendency.">箱子還沒動，但它「有往右動的傾向」，這叫<b>運動趨勢</b>；摩擦力就擋在趨勢的另一邊。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="摩擦力與運動方向或運動趨勢相反" data-en="Friction opposes the motion or its tendency">摩擦力與運動方向或運動趨勢相反</li>
+        <li data-zh="推右摩擦向左，推左摩擦向右" data-en="Push right, friction left; push left, friction right">推右摩擦向左，推左摩擦向右</li>
+        <li data-zh="沒動也有摩擦力：看運動趨勢" data-en="Even at rest there is friction: look at the tendency">沒動也有摩擦力：看運動趨勢</li>
+      </ul>
+    </div>
+  </div>
+  </div>
+
+  <div class="panel tab-view" id="tab2">
+    <div class="sub-tabs" role="tablist">
+      <button class="sub-tab-btn active" type="button" data-sub="static" onclick="setSub('tab2','static')" data-zh="靜摩擦力" data-en="Static Friction">靜摩擦力</button>
+      <button class="sub-tab-btn" type="button" data-sub="kinetic" onclick="setSub('tab2','kinetic')" data-zh="動摩擦力" data-en="Kinetic Friction">動摩擦力</button>
+    </div>
+  <div class="sub-view active" id="sv-static">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="推一個很重的衣櫃，輕輕推它不動，用力推它還是不動。" data-en="Push a heavy wardrobe gently and it stays; push harder and it still stays.">推一個很重的衣櫃，輕輕推它不動，用力推它還是不動。</span><span data-zh="既然沒動，合力就是零；那地板給衣櫃的摩擦力，到底有多大？" data-en="No motion means zero net force, so how big is the friction from the floor?">既然沒動，合力就是零；那地板給衣櫃的摩擦力，到底有多大？</span><b data-zh="你推多少，它就回推多少，一直到極限。" data-en="It pushes back exactly as much as you push, up to a limit.">你推多少，它就回推多少，一直到極限。</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="靜摩擦力：推多大，它就回推多大" data-en="Static Friction: It Pushes Back as Hard as You Push">靜摩擦力：推多大，它就回推多大</h2>
+      <span class="sub-tag" data-zh="靜摩擦" data-en="Static">靜摩擦</span>
+    </div>
+    <div class="stage-container"><canvas id="cvs-static" width="960" height="540"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" id="btn-static-1" type="button" onclick="W5.go('static',1)" data-zh="1 推 10 gw" data-en="1 Push 10 gw">1 推 10 gw</button>
+      <button class="step-btn" id="btn-static-2" type="button" onclick="W5.go('static',2)" data-zh="2 推 30 gw" data-en="2 Push 30 gw">2 推 30 gw</button>
+      <button class="step-btn" id="btn-static-3" type="button" onclick="W5.go('static',3)" data-zh="3 推到 60 gw" data-en="3 Push to 60 gw">3 推到 60 gw</button>
+      <button class="step-btn" id="btn-static-4" type="button" onclick="W5.go('static',4)" data-zh="4 超過極限" data-en="4 Past the limit">4 超過極限</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="看動畫時，想一想" data-en="While you watch, think about">看動畫時，想一想</h3>
+      <ul>
+        <li data-zh="物體還靜止時，合力為零，所以<b>靜摩擦力 ＝ 外力</b>，會跟著外力自動變大。" data-en="While the object is still at rest the net force is zero, so <b>static friction = applied force</b> and it grows with the push.">物體還靜止時，合力為零，所以<b>靜摩擦力 ＝ 外力</b>，會跟著外力自動變大。</li>
+        <li data-zh="靜摩擦力不是固定值；你推得越用力，它就越大。" data-en="Static friction is not a fixed number; the harder you push, the bigger it gets.">靜摩擦力不是固定值；你推得越用力，它就越大。</li>
+        <li data-zh="推不動的極限點，稱為<b>最大靜摩擦力</b>（這個衣櫃是 60 gw）。" data-en="The limit just before it starts to move is the <b>maximum static friction</b> (60 gw for this wardrobe).">推不動的極限點，稱為<b>最大靜摩擦力</b>（這個衣櫃是 60 gw）。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="靜止時：靜摩擦力 ＝ 外力" data-en="At rest: static friction = applied force">靜止時：靜摩擦力 ＝ 外力</li>
+        <li data-zh="靜摩擦力會隨外力變大，但有上限" data-en="Static friction grows with the push, but has a cap">靜摩擦力會隨外力變大，但有上限</li>
+        <li data-zh="上限叫最大靜摩擦力" data-en="The cap is the maximum static friction">上限叫最大靜摩擦力</li>
+      </ul>
+    </div>
+  </div>
+  <div class="sub-view" id="sv-kinetic">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="衣櫃終於被你推動了，咦？好像沒剛才那麼吃力。" data-en="The wardrobe finally moves — and it feels easier than before.">衣櫃終於被你推動了，咦？好像沒剛才那麼吃力。</span><b data-zh="因為滑動的那一瞬間，摩擦力掉下來了。" data-en="Because the moment it slides, friction drops.">因為滑動的那一瞬間，摩擦力掉下來了。</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="動摩擦力：一滑動，摩擦力掉下來" data-en="Kinetic Friction: It Drops Once Sliding">動摩擦力：一滑動，摩擦力掉下來</h2>
+      <span class="sub-tag" data-zh="動摩擦" data-en="Kinetic">動摩擦</span>
+    </div>
+    <div class="stage-container"><canvas id="cvs-kinetic" width="960" height="540"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" id="btn-kinetic-1" type="button" onclick="W5.go('kinetic',1)" data-zh="1 慢慢加大推力" data-en="1 Push harder slowly">1 慢慢加大推力</button>
+      <button class="step-btn" id="btn-kinetic-2" type="button" onclick="W5.go('kinetic',2)" data-zh="2 突破：碰！" data-en="2 Breakthrough: bang!">2 突破：碰！</button>
+      <button class="step-btn" id="btn-kinetic-3" type="button" onclick="W5.go('kinetic',3)" data-zh="3 滑動中" data-en="3 Sliding">3 滑動中</button>
+      <button class="step-btn" id="btn-kinetic-4" type="button" onclick="W5.go('kinetic',4)" data-zh="4 看折線圖" data-en="4 The graph">4 看折線圖</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="看動畫時，想一想" data-en="While you watch, think about">看動畫時，想一想</h3>
+      <ul>
+        <li data-zh="外力一突破最大靜摩擦力，物體「碰」一聲滑出去，摩擦力瞬間掉下來，變成一個<b>固定不變</b>的數值，稱為<b>動摩擦力</b>（這裡是 40 gw）。" data-en="Once the push beats the maximum static friction the object slides off with a bang, friction drops suddenly to a <b>constant</b> value called <b>kinetic friction</b> (40 gw here).">外力一突破最大靜摩擦力，物體「碰」一聲滑出去，摩擦力瞬間掉下來，變成一個<b>固定不變</b>的數值，稱為<b>動摩擦力</b>（這裡是 40 gw）。</li>
+        <li data-zh="最大靜摩擦力通常<b>大於</b>動摩擦力（60 gw ＞ 40 gw），所以剛推動的瞬間最吃力。" data-en="The maximum static friction is usually <b>larger</b> than kinetic friction (60 gw &gt; 40 gw), so the instant it starts to move is the hardest.">最大靜摩擦力通常<b>大於</b>動摩擦力（60 gw ＞ 40 gw），所以剛推動的瞬間最吃力。</li>
+        <li data-zh="想讓箱子等速滑動，只要推 40 gw 就夠了，所以推動之後覺得變輕鬆。" data-en="To keep the crate sliding at constant speed you only need 40 gw, which is why it feels easier after it moves.">想讓箱子等速滑動，只要推 40 gw 就夠了，所以推動之後覺得變輕鬆。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="推到最大靜摩擦力的瞬間最吃力" data-en="The instant of reaching the maximum static friction is the hardest">推到最大靜摩擦力的瞬間最吃力</li>
+        <li data-zh="滑動後摩擦力變成固定的動摩擦力" data-en="After sliding, friction becomes a constant kinetic friction">滑動後摩擦力變成固定的動摩擦力</li>
+        <li data-zh="動摩擦力比最大靜摩擦力小" data-en="Kinetic friction is smaller than the maximum static friction">動摩擦力比最大靜摩擦力小</li>
+      </ul>
+    </div>
+  </div>
+  </div>
+
+  <div class="panel tab-view" id="tab3">
+    <div class="sub-tabs" role="tablist">
+      <button class="sub-tab-btn active" type="button" data-sub="surface" onclick="setSub('tab3','surface')" data-zh="材質" data-en="Surface">材質</button>
+      <button class="sub-tab-btn" type="button" data-sub="area" onclick="setSub('tab3','area')" data-zh="接觸面積" data-en="Contact Area">接觸面積</button>
+      <button class="sub-tab-btn" type="button" data-sub="normal" onclick="setSub('tab3','normal')" data-zh="正向力" data-en="Normal Force">正向力</button>
+    </div>
+  <div class="sub-view active" id="sv-surface">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="只看木塊，你能猜出哪一次最難拉動嗎？" data-en="Looking only at the block, can you guess which pull is hardest?">只看木塊，你能猜出哪一次最難拉動嗎？</span><span data-zh="別急著相信直覺。" data-en="Do not trust your gut yet.">別急著相信直覺。</span><b data-zh="讓彈簧秤的峰值替你回答。" data-en="Let the scale&#39;s peak reading answer for you.">讓彈簧秤的峰值替你回答。</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="材質：越粗糙，最大靜摩擦力越大" data-en="Surface: Rougher Means a Bigger Maximum Static Friction">材質：越粗糙，最大靜摩擦力越大</h2>
+      <span class="sub-tag" data-zh="控制變因" data-en="Controlled variable">控制變因</span>
+    </div>
+    <div class="stage-container"><canvas id="cvs-surface" width="960" height="540"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" id="btn-surface-1" type="button" onclick="W5.go('surface',1)" data-zh="1 光滑塑膠" data-en="1 Smooth acrylic">1 光滑塑膠</button>
+      <button class="step-btn" id="btn-surface-2" type="button" onclick="W5.go('surface',2)" data-zh="2 木板" data-en="2 Wood">2 木板</button>
+      <button class="step-btn" id="btn-surface-3" type="button" onclick="W5.go('surface',3)" data-zh="3 粗砂紙" data-en="3 Coarse sandpaper">3 粗砂紙</button>
+      <button class="step-btn" id="btn-surface-4" type="button" onclick="W5.go('surface',4)" data-zh="4 比較三次" data-en="4 Compare">4 比較三次</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="看動畫時，想一想" data-en="While you watch, think about">看動畫時，想一想</h3>
+      <ul>
+        <li data-zh="做實驗要<b>控制變因</b>：一次只改一個條件，其他都不動。這裡只換桌面材質，木塊和砝碼都不變。" data-en="A fair test <b>controls variables</b>: change only one thing at a time. Here only the table surface changes; the block and masses stay the same.">做實驗要<b>控制變因</b>：一次只改一個條件，其他都不動。這裡只換桌面材質，木塊和砝碼都不變。</li>
+        <li data-zh="最大靜摩擦力的讀數：光滑塑膠 40 gw、木板 70 gw、粗砂紙 110 gw。" data-en="Maximum static friction: smooth acrylic 40 gw, wood 70 gw, coarse sandpaper 110 gw.">最大靜摩擦力的讀數：光滑塑膠 40 gw、木板 70 gw、粗砂紙 110 gw。</li>
+        <li data-zh="表面越粗糙，鋸齒咬合得越深，要拉動它就越費力。" data-en="The rougher the surface, the deeper the teeth interlock and the harder it is to pull.">表面越粗糙，鋸齒咬合得越深，要拉動它就越費力。</li>
+        <li data-zh="到下面的 3D 實驗室，自己拉拉看。" data-en="Try it yourself in the 3D lab below.">到下面的 3D 實驗室，自己拉拉看。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="只改一個變因，才知道是誰造成差別" data-en="Change one variable at a time to find the cause">只改一個變因，才知道是誰造成差別</li>
+        <li data-zh="材質越粗糙，最大靜摩擦力越大" data-en="Rougher surface, bigger maximum static friction">材質越粗糙，最大靜摩擦力越大</li>
+      </ul>
+    </div>
+  </div>
+  <div class="sub-view" id="sv-area">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="同一個木塊，平放、側放、立起來，接觸桌面的面積完全不同。" data-en="The same block lying flat, on its side or standing up touches the table with very different areas.">同一個木塊，平放、側放、立起來，接觸桌面的面積完全不同。</span><span data-zh="接觸面積越大，是不是就越難拉？" data-en="Is a bigger contact area harder to pull?">接觸面積越大，是不是就越難拉？</span><b data-zh="別急著下結論，讓數據說話。" data-en="Do not jump to a conclusion — let the data speak.">別急著下結論，讓數據說話。</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="接觸面積：翻面不影響" data-en="Contact Area: Flipping the Block Changes Nothing">接觸面積：翻面不影響</h2>
+      <span class="sub-tag coral" data-zh="翻面迷思" data-en="Flip myth">翻面迷思</span>
+    </div>
+    <div class="stage-container"><canvas id="cvs-area" width="960" height="540"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" id="btn-area-1" type="button" onclick="W5.go('area',1)" data-zh="1 大面" data-en="1 Large face">1 大面</button>
+      <button class="step-btn" id="btn-area-2" type="button" onclick="W5.go('area',2)" data-zh="2 中面" data-en="2 Medium face">2 中面</button>
+      <button class="step-btn" id="btn-area-3" type="button" onclick="W5.go('area',3)" data-zh="3 小面" data-en="3 Small face">3 小面</button>
+      <button class="step-btn" id="btn-area-4" type="button" onclick="W5.go('area',4)" data-zh="4 三次一樣" data-en="4 All equal">4 三次一樣</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="看動畫時，想一想" data-en="While you watch, think about">看動畫時，想一想</h3>
+      <ul>
+        <li data-zh="固定木板和 0 顆砝碼，把同一個木塊翻成大、中、小三個面來拉。" data-en="Keep the wood surface and no masses, and pull the same block on its large, medium and small face.">固定木板和 0 顆砝碼，把同一個木塊翻成大、中、小三個面來拉。</li>
+        <li data-zh="三次測得的最大靜摩擦力<b>都是 70 gw</b>：在相同材質、相同正向力的乾摩擦近似下，接觸面積不影響最大靜摩擦力。" data-en="All three readings give <b>70 gw</b>: with the same material and the same normal force, in the dry-friction model, contact area does not change the maximum static friction.">三次測得的最大靜摩擦力<b>都是 70 gw</b>：在相同材質、相同正向力的乾摩擦近似下，接觸面積不影響最大靜摩擦力。</li>
+        <li data-zh="（真實材料的表面狀況、磨耗與污染也可能有些影響，這裡用的是一般乾摩擦的簡化模型。）" data-en="(Real surface condition, wear and dirt can matter a little; this is the simple dry-friction model.)">（真實材料的表面狀況、磨耗與污染也可能有些影響，這裡用的是一般乾摩擦的簡化模型。）</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="翻面、改變接觸面積，最大靜摩擦力不變" data-en="Flipping the block does not change the maximum static friction">翻面、改變接觸面積，最大靜摩擦力不變</li>
+        <li data-zh="和面積無關，變的是別的因素" data-en="Area is not the cause; something else changes it">和面積無關，變的是別的因素</li>
+      </ul>
+    </div>
+  </div>
+  <div class="sub-view" id="sv-normal">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="在木塊上面疊砝碼，是不是更難拉動？" data-en="Stack masses on the block — is it harder to pull?">在木塊上面疊砝碼，是不是更難拉動？</span><span data-zh="砝碼把木塊往桌面壓得更用力，這個垂直壓在接觸面上的力，叫正向力。" data-en="The masses press the block harder onto the table; that force pressing straight onto the surface is the normal force.">砝碼把木塊往桌面壓得更用力，這個垂直壓在接觸面上的力，叫正向力。</span><b data-zh="最大靜摩擦力和正向力，到底是什麼關係？" data-en="What is the relation between maximum static friction and the normal force?">最大靜摩擦力和正向力，到底是什麼關係？</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="正向力：越重，最大靜摩擦力越大" data-en="Normal Force: Heavier Means a Bigger Maximum Static Friction">正向力：越重，最大靜摩擦力越大</h2>
+      <span class="sub-tag" data-zh="正向力" data-en="Normal force">正向力</span>
+    </div>
+    <div class="stage-container"><canvas id="cvs-normal" width="960" height="540"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" id="btn-normal-1" type="button" onclick="W5.go('normal',1)" data-zh="1 0 顆砝碼" data-en="1 No mass">1 0 顆砝碼</button>
+      <button class="step-btn" id="btn-normal-2" type="button" onclick="W5.go('normal',2)" data-zh="2 加 1 顆" data-en="2 Add 1 mass">2 加 1 顆</button>
+      <button class="step-btn" id="btn-normal-3" type="button" onclick="W5.go('normal',3)" data-zh="3 加 2 顆" data-en="3 Add 2 masses">3 加 2 顆</button>
+      <button class="step-btn" id="btn-normal-4" type="button" onclick="W5.go('normal',4)" data-zh="4 找出規律" data-en="4 The pattern">4 找出規律</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="看動畫時，想一想" data-en="While you watch, think about">看動畫時，想一想</h3>
+      <ul>
+        <li data-zh="木塊重 200 gw，每顆砝碼 50 gw；在水平桌面上，<b>正向力 ＝ 總重量</b>。" data-en="The block weighs 200 gw and each mass 50 gw; on a level table the <b>normal force = total weight</b>.">木塊重 200 gw，每顆砝碼 50 gw；在水平桌面上，<b>正向力 ＝ 總重量</b>。</li>
+        <li data-zh="正向力 200、250、300 gw 時，最大靜摩擦力分別是 70、87.5、105 gw。" data-en="With normal forces of 200, 250 and 300 gw, the maximum static friction is 70, 87.5 and 105 gw.">正向力 200、250、300 gw 時，最大靜摩擦力分別是 70、87.5、105 gw。</li>
+        <li data-zh="每次相除都得到 0.35：<b>最大靜摩擦力 ＝ 0.35 × 正向力</b>，兩者成正比；0.35 稱為這塊木板的靜摩擦係數 <span class=&quot;math-text&quot;>μₛ</span>。" data-en="Each ratio is 0.35: <b>maximum static friction = 0.35 × normal force</b>, so they are proportional; 0.35 is the static friction coefficient <span class=&quot;math-text&quot;>μₛ</span> of this wood.">每次相除都得到 0.35：<b>最大靜摩擦力 ＝ 0.35 × 正向力</b>，兩者成正比；0.35 稱為這塊木板的靜摩擦係數 <span class="math-text">μₛ</span>。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="正向力越大，最大靜摩擦力越大（成正比）" data-en="A bigger normal force gives a bigger maximum static friction (proportional)">正向力越大，最大靜摩擦力越大（成正比）</li>
+        <li data-zh="最大靜摩擦力 ＝ 比值 × 正向力" data-en="Maximum static friction = ratio × normal force">最大靜摩擦力 ＝ 比值 × 正向力</li>
+        <li data-zh="水平桌面上，正向力 ＝ 總重量" data-en="On a level table, normal force = total weight">水平桌面上，正向力 ＝ 總重量</li>
+      </ul>
+    </div>
+  </div>
+  </div>
+
+  <div class="panel tab-view" id="tab4">
+    <div class="sub-tabs" role="tablist">
+      <button class="sub-tab-btn active" type="button" data-sub="more" onclick="setSub('tab4','more')" data-zh="增加摩擦" data-en="More Friction">增加摩擦</button>
+      <button class="sub-tab-btn" type="button" data-sub="less" onclick="setSub('tab4','less')" data-zh="減少摩擦" data-en="Less Friction">減少摩擦</button>
+    </div>
+  <div class="sub-view active" id="sv-more">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="沒有摩擦力，我們連走路都會摔倒。" data-en="Without friction we could not even walk without falling.">沒有摩擦力，我們連走路都會摔倒。</span><span data-zh="鞋底、輪胎、雪地上的汽車，都在想辦法讓摩擦力變大。" data-en="Shoe soles, tyres and cars on snow all try to make friction bigger.">鞋底、輪胎、雪地上的汽車，都在想辦法讓摩擦力變大。</span><b data-zh="怎麼做？讓接觸面變粗糙，咬得更緊。" data-en="How? Make the surfaces rougher so they grip harder.">怎麼做？讓接觸面變粗糙，咬得更緊。</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="需要「增加」摩擦力：防止打滑" data-en="When We Need More Friction: Stop the Slip">需要「增加」摩擦力：防止打滑</h2>
+      <span class="sub-tag" data-zh="增加" data-en="More">增加</span>
+    </div>
+    <div class="stage-container"><canvas id="cvs-more" width="960" height="540"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" id="btn-more-1" type="button" onclick="W5.go('more',1)" data-zh="1 鞋底紋路" data-en="1 Shoe tread">1 鞋底紋路</button>
+      <button class="step-btn" id="btn-more-2" type="button" onclick="W5.go('more',2)" data-zh="2 輪胎胎紋" data-en="2 Tyre tread">2 輪胎胎紋</button>
+      <button class="step-btn" id="btn-more-3" type="button" onclick="W5.go('more',3)" data-zh="3 雪地加雪鏈" data-en="3 Snow chains">3 雪地加雪鏈</button>
+      <button class="step-btn" id="btn-more-4" type="button" onclick="W5.go('more',4)" data-zh="4 煞車皮" data-en="4 Brake pads">4 煞車皮</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="看動畫時，想一想" data-en="While you watch, think about">看動畫時，想一想</h3>
+      <ul>
+        <li data-zh="需要<b>增加</b>摩擦力的時候：防止打滑！例如鞋底的防滑紋路、汽車的輪胎胎紋、下雪時綁上的雪鏈。" data-en="When you need <b>more</b> friction — to stop slipping: anti-slip shoe soles, tyre tread, snow chains in winter.">需要<b>增加</b>摩擦力的時候：防止打滑！例如鞋底的防滑紋路、汽車的輪胎胎紋、下雪時綁上的雪鏈。</li>
+        <li data-zh="增加接觸面的粗糙程度，防止騎乘時打滑摔車。" data-en="Rougher contact surfaces keep you from slipping and crashing while riding.">增加接觸面的粗糙程度，防止騎乘時打滑摔車。</li>
+        <li data-zh="腳踏車的煞車皮有紋路，夾住輪子時產生很大的摩擦力，車子才停得下來。" data-en="Bicycle brake pads are grooved; when they clamp the wheel they create a large friction that slows the bike.">腳踏車的煞車皮有紋路，夾住輪子時產生很大的摩擦力，車子才停得下來。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="要防滑、要停下來，就要增加摩擦力" data-en="To stop slipping or to stop moving, increase friction">要防滑、要停下來，就要增加摩擦力</li>
+        <li data-zh="方法：讓接觸面更粗糙" data-en="Method: make the contact surfaces rougher">方法：讓接觸面更粗糙</li>
+      </ul>
+    </div>
+  </div>
+  <div class="sub-view" id="sv-less">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="摩擦力也有壞處：它會把動能變成熱能，白白浪費能量。" data-en="Friction has a cost: it turns motion energy into heat and wastes it.">摩擦力也有壞處：它會把動能變成熱能，白白浪費能量。</span><span data-zh="鏈條、輪軸、船身，都要想辦法把摩擦力變小。" data-en="Chains, axles and ships all try to make friction smaller.">鏈條、輪軸、船身，都要想辦法把摩擦力變小。</span><b data-zh="怎麼做？讓接觸面更光滑。" data-en="How? Make the surfaces smoother.">怎麼做？讓接觸面更光滑。</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="需要「減少」摩擦力：讓它順" data-en="When We Need Less Friction: Keep It Smooth">需要「減少」摩擦力：讓它順</h2>
+      <span class="sub-tag coral" data-zh="減少" data-en="Less">減少</span>
+    </div>
+    <div class="stage-container"><canvas id="cvs-less" width="960" height="540"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" id="btn-less-1" type="button" onclick="W5.go('less',1)" data-zh="1 鏈條上潤滑油" data-en="1 Oil the chain">1 鏈條上潤滑油</button>
+      <button class="step-btn" id="btn-less-2" type="button" onclick="W5.go('less',2)" data-zh="2 軸承加潤滑" data-en="2 Lubricate the bearing">2 軸承加潤滑</button>
+      <button class="step-btn" id="btn-less-3" type="button" onclick="W5.go('less',3)" data-zh="3 流線型設計" data-en="3 Streamlined shape">3 流線型設計</button>
+      <button class="step-btn" id="btn-less-4" type="button" onclick="W5.go('less',4)" data-zh="4 摩擦的代價" data-en="4 The cost of friction">4 摩擦的代價</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="看動畫時，想一想" data-en="While you watch, think about">看動畫時，想一想</h3>
+      <ul>
+        <li data-zh="需要<b>減少</b>摩擦力的時候，第一招是<b>加潤滑油</b>：改變接觸面的性質，讓它變得更光滑。" data-en="To get <b>less</b> friction, the first trick is <b>lubricating oil</b>: it changes the contact surface and makes it smoother.">需要<b>減少</b>摩擦力的時候，第一招是<b>加潤滑油</b>：改變接觸面的性質，讓它變得更光滑。</li>
+        <li data-zh="第二招是<b>流線型設計</b>：減少空氣或水的阻力與摩擦。" data-en="The second trick is a <b>streamlined shape</b>, which cuts air or water resistance.">第二招是<b>流線型設計</b>：減少空氣或水的阻力與摩擦。</li>
+        <li data-zh="摩擦力會把動能轉換成熱能散失；捏煞車時，煞車皮摩擦輪圈就會發熱。" data-en="Friction turns motion energy into heat that is lost; when you brake, the pads rubbing the rim get hot.">摩擦力會把動能轉換成熱能散失；捏煞車時，煞車皮摩擦輪圈就會發熱。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="想省力、省能量，就要減少摩擦力" data-en="To save effort and energy, reduce friction">想省力、省能量，就要減少摩擦力</li>
+        <li data-zh="方法：潤滑油、流線型、讓表面更光滑" data-en="Methods: lubricating oil, streamlining, smoother surfaces">方法：潤滑油、流線型、讓表面更光滑</li>
+        <li data-zh="摩擦把動能變成熱能" data-en="Friction turns motion energy into heat">摩擦把動能變成熱能</li>
+      </ul>
+    </div>
+  </div>
+  </div>
+
+  <div class="panel tab-view gifted-panel" id="tab5">
+    <div class="sub-tabs" role="tablist">
+      <button class="sub-tab-btn active" type="button" data-sub="fridge" onclick="setSub('tab5','fridge')" data-zh="冰箱靠牆" data-en="Fridge on a Wall">冰箱靠牆</button>
+      <button class="sub-tab-btn" type="button" data-sub="ab" onclick="setSub('tab5','ab')" data-zh="A、B 疊放" data-en="Stacked A and B">A、B 疊放</button>
+      <button class="sub-tab-btn" type="button" data-sub="wall" onclick="setSub('tab5','wall')" data-zh="夾在牆間的木塊" data-en="Blocks Between Walls">夾在牆間的木塊</button>
+    </div>
+  <div class="sub-view active" id="sv-fridge">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="如果你用力把一本書壓在牆上不讓它掉下來，是你的推力抵銷了重力嗎？" data-en="If you press a book against a wall so it will not fall, is your push cancelling gravity?">如果你用力把一本書壓在牆上不讓它掉下來，是你的推力抵銷了重力嗎？</span><b data-zh="不是！往下的重力，是被向上的摩擦力撐住的。" data-en="No! Gravity pulling down is held up by friction pushing up.">不是！往下的重力，是被向上的摩擦力撐住的。</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="冰箱靠牆：推力其實是正向力" data-en="Fridge Against a Wall: Your Push Is the Normal Force">冰箱靠牆：推力其實是正向力</h2>
+      <span class="sub-tag gifted" data-zh="資優補充" data-en="Advanced extra">資優補充</span>
+    </div>
+    <div class="stage-container"><canvas id="cvs-fridge" width="960" height="540"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" id="btn-fridge-1" type="button" onclick="W5.go('fridge',1)" data-zh="1 平地推：25 kgw" data-en="1 On the floor: 25 kgw">1 平地推：25 kgw</button>
+      <button class="step-btn" id="btn-fridge-2" type="button" onclick="W5.go('fridge',2)" data-zh="2 比例 1：2" data-en="2 Ratio 1 : 2">2 比例 1：2</button>
+      <button class="step-btn" id="btn-fridge-3" type="button" onclick="W5.go('fridge',3)" data-zh="3 靠牆：重力 50" data-en="3 On the wall: weight 50">3 靠牆：重力 50</button>
+      <button class="step-btn" id="btn-fridge-4" type="button" onclick="W5.go('fridge',4)" data-zh="4 推力 100 kgw" data-en="4 Push 100 kgw">4 推力 100 kgw</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="看動畫時，想一想" data-en="While you watch, think about">看動畫時，想一想</h3>
+      <ul>
+        <li data-zh="<b>題目</b>：質量 50 kg 的冰箱壓在牆上。已知在平地上推動這個冰箱，最少需要 25 kgw 的水平力。現在壓在牆上，最少需要多少推力（kgw），冰箱才不會掉落？" data-en="<b>Problem</b>: A 50 kg fridge is pressed against a wall. On level ground it takes at least 25 kgw of horizontal force to push it. How much push (kgw) is needed at least to keep it from falling against the wall?"><b>題目</b>：質量 50 kg 的冰箱壓在牆上。已知在平地上推動這個冰箱，最少需要 25 kgw 的水平力。現在壓在牆上，最少需要多少推力（kgw），冰箱才不會掉落？</li>
+        <li data-zh="<b>平地</b>：正向力 ＝ 重力 ＝ 50 kgw，最大靜摩擦力 ＝ 25 kgw，所以 最大靜摩擦力 : 正向力 ＝ 25 : 50 ＝ 1 : 2。" data-en="<b>On the floor</b>: normal force = weight = 50 kgw and maximum static friction = 25 kgw, so maximum static friction : normal force = 25 : 50 = 1 : 2."><b>平地</b>：正向力 ＝ 重力 ＝ 50 kgw，最大靜摩擦力 ＝ 25 kgw，所以 最大靜摩擦力 : 正向力 ＝ 25 : 50 ＝ 1 : 2。</li>
+        <li data-zh="<b>靠牆</b>：冰箱要靜止不掉，向上的靜摩擦力必須 ＝ 向下的重力 ＝ 50 kgw。" data-en="<b>On the wall</b>: to stay still, the upward static friction must equal the downward weight, 50 kgw."><b>靠牆</b>：冰箱要靜止不掉，向上的靜摩擦力必須 ＝ 向下的重力 ＝ 50 kgw。</li>
+        <li data-zh="這時你的推力就是<b>正向力</b>；摩擦力是正向力的一半，所以推力 ＝ 50 × 2 ＝ <b>100 kgw</b>。" data-en="Now your push is the <b>normal force</b>; friction is half of it, so the push = 50 × 2 = <b>100 kgw</b>.">這時你的推力就是<b>正向力</b>；摩擦力是正向力的一半，所以推力 ＝ 50 × 2 ＝ <b>100 kgw</b>。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="靠牆時：摩擦力撐住重力，推力是正向力" data-en="On a wall: friction holds the weight and the push is the normal force">靠牆時：摩擦力撐住重力，推力是正向力</li>
+        <li data-zh="最大靜摩擦力 ＝ 正向力的一半（這一題）" data-en="Maximum static friction = half the normal force (this problem)">最大靜摩擦力 ＝ 正向力的一半（這一題）</li>
+        <li data-zh="推力至少 100 kgw" data-en="The push must be at least 100 kgw">推力至少 100 kgw</li>
+      </ul>
+    </div>
+  </div>
+  <div class="sub-view" id="sv-ab">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="A 木塊疊在 B 木塊上，兩個木塊各被一條彈簧拉著，卻都沒動。" data-en="Block A sits on block B; each is pulled by its own spring, yet neither moves.">A 木塊疊在 B 木塊上，兩個木塊各被一條彈簧拉著，卻都沒動。</span><span data-zh="A、B 之間有摩擦力嗎？B 的彈簧又要拉多大？" data-en="Is there friction between A and B? And how hard must B&#39;s spring pull?">A、B 之間有摩擦力嗎？B 的彈簧又要拉多大？</span><b data-zh="從上面的 A 開始，一層一層拆。" data-en="Start with A on top and take it layer by layer.">從上面的 A 開始，一層一層拆。</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="A、B 疊放：作用力與反作用力" data-en="Stacked A and B: Action and Reaction">A、B 疊放：作用力與反作用力</h2>
+      <span class="sub-tag gifted" data-zh="資優補充" data-en="Advanced extra">資優補充</span>
+    </div>
+    <div class="stage-container"><canvas id="cvs-ab" width="960" height="540"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" id="btn-ab-1" type="button" onclick="W5.go('ab',1)" data-zh="1 先看 A" data-en="1 Look at A">1 先看 A</button>
+      <button class="step-btn" id="btn-ab-2" type="button" onclick="W5.go('ab',2)" data-zh="2 反作用力" data-en="2 The reaction">2 反作用力</button>
+      <button class="step-btn" id="btn-ab-3" type="button" onclick="W5.go('ab',3)" data-zh="3 再看 B" data-en="3 Look at B">3 再看 B</button>
+      <button class="step-btn" id="btn-ab-4" type="button" onclick="W5.go('ab',4)" data-zh="4 B 的彈簧讀數" data-en="4 B&#39;s spring reading">4 B 的彈簧讀數</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="看動畫時，想一想" data-en="While you watch, think about">看動畫時，想一想</h3>
+      <ul>
+        <li data-zh="<b>題目</b>：(1) A 木塊所受的摩擦力方向為何？(2) A 的彈簧讀數為 50 gw，B 在地面上的摩擦力為 350 gw，B 的彈簧讀數是多少？（兩木塊皆靜止）" data-en="<b>Problem</b>: (1) Which way is the friction on A? (2) A&#39;s spring reads 50 gw and the ground friction on B is 350 gw. What does B&#39;s spring read? (Both blocks are at rest.)"><b>題目</b>：(1) A 木塊所受的摩擦力方向為何？(2) A 的彈簧讀數為 50 gw，B 在地面上的摩擦力為 350 gw，B 的彈簧讀數是多少？（兩木塊皆靜止）</li>
+        <li data-zh="<b>看 A</b>：A 靜止、合力為零。彈簧往右拉 50 gw，所以 B 一定給 A 一個向左 50 gw 的摩擦力。" data-en="<b>Look at A</b>: A is at rest, so the net force is zero. The spring pulls it 50 gw to the right, so B must give A 50 gw of friction to the left."><b>看 A</b>：A 靜止、合力為零。彈簧往右拉 50 gw，所以 B 一定給 A 一個向左 50 gw 的摩擦力。</li>
+        <li data-zh="<b>作用力與反作用力</b>：B 給 A 向左的摩擦力，A 就必定給 B 向右 50 gw 的摩擦力。" data-en="<b>Action and reaction</b>: B pushes A left, so A must push B right with 50 gw of friction."><b>作用力與反作用力</b>：B 給 A 向左的摩擦力，A 就必定給 B 向右 50 gw 的摩擦力。</li>
+        <li data-zh="<b>看 B</b>：B 有往左滑動的趨勢，地面給它向右 350 gw 的摩擦力；向右的總力 ＝ 50 ＋ 350 ＝ 400 gw。" data-en="<b>Look at B</b>: B tends to slide left, so the ground gives it 350 gw to the right; the total to the right is 50 + 350 = 400 gw."><b>看 B</b>：B 有往左滑動的趨勢，地面給它向右 350 gw 的摩擦力；向右的總力 ＝ 50 ＋ 350 ＝ 400 gw。</li>
+        <li data-zh="B 靜止，所以向左的彈簧拉力 F ＝ <b>400 gw</b>。" data-en="B is at rest, so the spring pulling to the left is F = <b>400 gw</b>.">B 靜止，所以向左的彈簧拉力 F ＝ <b>400 gw</b>。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="一層一層拆：先看 A，再看 B" data-en="Peel it layer by layer: A first, then B">一層一層拆：先看 A，再看 B</li>
+        <li data-zh="A 給 B 的力，是 B 給 A 的反作用力" data-en="The force A gives B is the reaction to the force B gives A">A 給 B 的力，是 B 給 A 的反作用力</li>
+        <li data-zh="B 的彈簧讀數 ＝ 50 ＋ 350 ＝ 400 gw" data-en="B&#39;s spring reading = 50 + 350 = 400 gw">B 的彈簧讀數 ＝ 50 ＋ 350 ＝ 400 gw</li>
+      </ul>
+    </div>
+  </div>
+  <div class="sub-view" id="sv-wall">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="幾塊木塊並排，被左右兩面牆夾住，靜止不動。" data-en="Several blocks side by side are squeezed between two walls and stay still.">幾塊木塊並排，被左右兩面牆夾住，靜止不動。</span><span data-zh="每面牆各撐住多少重量？木塊之間又有沒有摩擦力？" data-en="How much weight does each wall hold, and is there friction between the blocks?">每面牆各撐住多少重量？木塊之間又有沒有摩擦力？</span><b data-zh="把相連的木塊當成一個整體來看！" data-en="Treat the connected blocks as one whole!">把相連的木塊當成一個整體來看！</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="夾在牆間的木塊：當成一個整體" data-en="Blocks Between Walls: Treat Them as One">夾在牆間的木塊：當成一個整體</h2>
+      <span class="sub-tag gifted" data-zh="資優補充" data-en="Advanced extra">資優補充</span>
+    </div>
+    <div class="stage-container"><canvas id="cvs-wall" width="960" height="540"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" id="btn-wall-1" type="button" onclick="W5.go('wall',1)" data-zh="1 雙木塊：整體 2W" data-en="1 Two blocks: 2W">1 雙木塊：整體 2W</button>
+      <button class="step-btn" id="btn-wall-2" type="button" onclick="W5.go('wall',2)" data-zh="2 木塊之間：0" data-en="2 Between blocks: 0">2 木塊之間：0</button>
+      <button class="step-btn" id="btn-wall-3" type="button" onclick="W5.go('wall',3)" data-zh="3 三木塊：整體 3W" data-en="3 Three blocks: 3W">3 三木塊：整體 3W</button>
+      <button class="step-btn" id="btn-wall-4" type="button" onclick="W5.go('wall',4)" data-zh="4 中間的木塊" data-en="4 The middle block">4 中間的木塊</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="看動畫時，想一想" data-en="While you watch, think about">看動畫時，想一想</h3>
+      <ul>
+        <li data-zh="<b>題目</b>：木塊重量皆為 W，且皆為靜止。圖中每一個接觸面與牆面間的摩擦力各為何？" data-en="<b>Problem</b>: Every block weighs W and everything is at rest. What is the friction at each contact surface and at the walls?"><b>題目</b>：木塊重量皆為 W，且皆為靜止。圖中每一個接觸面與牆面間的摩擦力各為何？</li>
+        <li data-zh="把相連的木塊當成<b>一個整體</b>：雙木塊總重 2W，三木塊總重 3W。整體靜止，所以兩側牆壁提供的向上摩擦力總和等於總重，左右牆壁平均分擔。" data-en="Treat the connected blocks as <b>one whole</b>: two blocks weigh 2W, three weigh 3W. Since it is at rest, the upward friction from the two walls adds up to the total weight, shared equally.">把相連的木塊當成<b>一個整體</b>：雙木塊總重 2W，三木塊總重 3W。整體靜止，所以兩側牆壁提供的向上摩擦力總和等於總重，左右牆壁平均分擔。</li>
+        <li data-zh="<b>雙木塊</b>：牆面摩擦力各為 W。兩木塊受力對稱，彼此沒有相對滑動趨勢，所以木塊之間的摩擦力為 0。" data-en="<b>Two blocks</b>: each wall gives W of friction. The two blocks are symmetric with no tendency to slide on each other, so friction between them is 0."><b>雙木塊</b>：牆面摩擦力各為 W。兩木塊受力對稱，彼此沒有相對滑動趨勢，所以木塊之間的摩擦力為 0。</li>
+        <li data-zh="<b>三木塊</b>：牆面摩擦力各為 1.5W。單看中間木塊，重力 W 向下，由左右木塊各提供 0.5W 向上的摩擦力支撐。" data-en="<b>Three blocks</b>: each wall gives 1.5W. For the middle block alone, its weight W pulls down and the two neighbours each give 0.5W upward."><b>三木塊</b>：牆面摩擦力各為 1.5W。單看中間木塊，重力 W 向下，由左右木塊各提供 0.5W 向上的摩擦力支撐。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="相連的木塊先當成整體：牆面摩擦力 ＝ 總重 ÷ 2" data-en="Treat connected blocks as one: wall friction = total weight ÷ 2">相連的木塊先當成整體：牆面摩擦力 ＝ 總重 ÷ 2</li>
+        <li data-zh="雙木塊：牆各 W，木塊之間 0" data-en="Two blocks: W at each wall, 0 between them">雙木塊：牆各 W，木塊之間 0</li>
+        <li data-zh="三木塊：牆各 1.5W，中間木塊左右各 0.5W" data-en="Three blocks: 1.5W at each wall, 0.5W on each side of the middle block">三木塊：牆各 1.5W，中間木塊左右各 0.5W</li>
+      </ul>
+    </div>
+  </div>
+  </div>
+
+</div>
+
+<script>
+  let LANG = 'zh';
+  function tr(zhText, enText) { return LANG === 'en' ? enText : zhText; }
+
+  function applyTranslations() {
+    document.querySelectorAll('[data-zh][data-en]').forEach(el => { el.innerHTML = el.getAttribute('data-' + LANG); });
+    document.querySelectorAll('.lang-btn').forEach(b => {
+      const on = b.dataset.lang === LANG;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+  }
+  function setLanguage(lang) {
+    LANG = lang;
+    document.documentElement.lang = LANG === 'en' ? 'en' : 'zh-Hant';   /* 練習題轉接器看這個屬性 */
+    applyTranslations();
+    document.dispatchEvent(new Event('langchange'));
+  }
+  document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => setLanguage(b.dataset.lang)));
+
+  /* 動畫掛在子頁（sv-*）上；沒有動畫的子頁是整理圖表（老師講解時停 10 秒再接） */
+  const SUB_ANIM = { micro: 'micro', dir: 'dir', static: 'static', kinetic: 'kinetic', surface: 'surface', area: 'area', normal: 'normal', more: 'more', less: 'less', fridge: 'fridge', ab: 'ab', wall: 'wall' };
+  const CUR_SUB = { tab1: 'micro', tab2: 'static', tab3: 'surface', tab4: 'more', tab5: 'fridge' };
+  let currentTab = 'tab1';
+
+  function startCurrent() {
+    if (!window.W5) return;
+    const a = CUR_SUB[currentTab] ? SUB_ANIM[CUR_SUB[currentTab]] : null;
+    if (a) W5.start(a); else W5.stopAll();
+  }
+  function switchTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll('.tab-view').forEach(v => v.classList.toggle('active', v.id === tab));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    if (!document.getElementById('introScreen')) startCurrent();   /* 封面還在的時候，動畫等進場後再開始 */
+    if (window.teachOnTab) teachOnTab(tab);
+  }
+  function setSub(tab, sub) {
+    CUR_SUB[tab] = sub;
+    const p = document.getElementById(tab);
+    p.querySelectorAll('.sub-view').forEach(v => v.classList.toggle('active', v.id === 'sv-' + sub));
+    p.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.sub === sub));
+    if (currentTab === tab && !document.getElementById('introScreen')) startCurrent();
+  }
+  document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+  /* ── 電影式封面 ── */
+  function dismissIntro() {
+    const el = document.getElementById('introScreen');
+    if (!el || el.classList.contains('exiting')) return;
+    el.classList.add('exiting');
+    setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); startCurrent(); }, 720);
+  }
+
+  document.getElementById('introScreen').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dismissIntro(); } });
+  applyTranslations();
+</script>
+<script src="work_5_kit_1103_v1.js?v=20261118-a"></script>
+<script src="mechanics_3_common_1126_v1.js?v=20261126-a"></script>
+<script src="mechanics_3_micro_1126_v1.js?v=20261126-a"></script>
+<script src="mechanics_3_dir_1126_v1.js?v=20261126-a"></script>
+<script src="mechanics_3_static_1126_v1.js?v=20261126-a"></script>
+<script src="mechanics_3_kinetic_1126_v1.js?v=20261126-a"></script>
+<script src="mechanics_3_surface_1126_v1.js?v=20261126-a"></script>
+<script src="mechanics_3_area_1126_v1.js?v=20261126-a"></script>
+<script src="mechanics_3_normal_1126_v1.js?v=20261126-a"></script>
+<script src="mechanics_3_more_1126_v1.js?v=20261126-a"></script>
+<script src="mechanics_3_less_1126_v1.js?v=20261126-a"></script>
+<script src="mechanics_3_fridge_1126_v1.js?v=20261126-a"></script>
+<script src="mechanics_3_ab_1126_v1.js?v=20261126-a"></script>
+<script src="mechanics_3_wall_1126_v1.js?v=20261126-a"></script>
+<script src="mechanics_3_modes_1126_v1.js?v=20261126-a"></script>
+<script src="mechanics_3_lab_probe_1126_v1.js?v=20261126-a"></script>
+<script src="mechanics_3_lab_push_1126_v1.js?v=20261126-a"></script>
+<script src="mechanics_3_lab_friction3d_1126_v1.js?v=20261126-a"></script>
+<script src="mechanics_3_lab_garage_1126_v1.js?v=20261126-a"></script>
+<script src="mechanics_3_lab_wall_1126_v1.js?v=20261126-a"></script>
+<script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
+<script defer src="assets/quiz/quiz_mechanics_3_1126_v1.js?v=20261126-a"></script>
+<script defer src="mechanics_3_voice_v1.js?v=20261126-v3"></script>
+<script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
+</body>
+</html>

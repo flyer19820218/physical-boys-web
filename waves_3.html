@@ -1,0 +1,843 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title data-zh="波動與聲音的世界：回聲與超聲波" data-en="World of Waves & Sound: Echoes & Ultrasound">波動與聲音的世界：回聲與超聲波</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<style>
+  :root {
+    --bg-base: #111e19;
+    --bg-panel: #172a23;
+    --bg-panel-hover: #1f382f;
+    --chalk-white: #ffffff;
+    --chalk-yellow: #ffe066;
+    --chalk-teal: #4dd2ff;
+    --chalk-coral: #ff8040;
+    --chalk-green: #33cc99;
+    --chalk-pink: #ff66b2;
+    --chalk-cyan: #55e9ff;
+    --rule-color: rgba(255, 255, 255, 0.25);
+  }
+  
+  * { box-sizing: border-box; }
+  
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", Arial, sans-serif;
+    background-color: var(--bg-base);
+    color: var(--chalk-white);
+    font-size: 20px; 
+    padding-bottom: 50px;
+  }
+
+  /* 🌟 規範：電影式單元封面 (與 density_1 統一格式) */
+  body.intro-locked { overflow: hidden; }
+  .intro-screen {
+      position: fixed; inset: 0; z-index: 20000; display: grid; place-items: center;
+      overflow: hidden; background: #03130f; cursor: pointer; isolation: isolate;
+      transition: opacity .7s ease, visibility .7s ease;
+  }
+  .intro-screen::before {
+      content: ""; position: absolute; inset: -3%; z-index: -3;
+      /* 👇 老師，圖檔名稱在這裡改！大約第 50 行 */
+      background: url("waves_3_cover.png") center/cover no-repeat;
+      animation: introZoom 9s ease-out both;
+      filter: brightness(0.7) contrast(1.1) saturate(1.1);
+  }
+  .intro-screen::after {
+      content: ""; position: absolute; inset: 0; z-index: -2;
+      background: radial-gradient(circle, rgba(1,11,11,0) 40%, rgba(1,12,10,0.7) 100%);
+      pointer-events: none;
+  }
+  .intro-screen.exiting { opacity: 0; visibility: hidden; pointer-events: none; }
+  @keyframes introZoom { from { transform: scale(1); } to { transform: scale(1.035); } }
+  @media (prefers-reduced-motion: reduce) { .intro-screen::before { animation: none; } }
+
+  /* 🌟 規範：右上角橫向懸浮雙語切換器 */
+  .floating-lang-container {
+    position: fixed; top: 20px; right: 20px; z-index: 9999;
+    display: flex; flex-direction: row; align-items: center; gap: 8px;
+    padding: 8px 12px; border: 2px solid var(--chalk-teal); border-radius: 12px;
+    background: rgba(17, 30, 25, 0.95); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.8), 0 0 16px rgba(77, 210, 255, 0.2);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  }
+  .lang-label { color: var(--chalk-teal); font-family: 'Courier New', Courier, monospace; font-size: 20px; font-weight: 700; user-select: none; margin-left: 4px; }
+  .lang-options { display: flex; flex-direction: row; gap: 4px; }
+  .lang-pill {
+    min-width: 60px; min-height: 48px; padding: 6px 12px; border: 2px solid rgba(255, 255, 255, 0.35); border-radius: 8px;
+    background: transparent; color: #fff; font-family: 'Courier New', Courier, monospace; font-size: 20px; font-weight: 700;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: all 0.2s ease; touch-action: manipulation;
+  }
+  .lang-pill.active { background: var(--chalk-teal) !important; color: #0b1a15 !important; border-color: var(--chalk-teal) !important; box-shadow: 0 0 10px rgba(77, 210, 255, 0.5); }
+
+  .wrap { max-width: 1080px; margin: 60px auto 20px; padding: 0 16px; }
+  
+  header { text-align: center; margin-bottom: 20px; border-bottom: 2px dashed var(--rule-color); padding-bottom: 16px; }
+  h1 { font-size: 40px; margin: 0 0 10px 0; color: var(--chalk-yellow); letter-spacing: 2px; font-weight: 900; }
+  header p { margin: 0; color: #e0e0e0; font-size: 20px; font-weight: bold; }
+
+  /* 導覽列 */
+  .tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; justify-content: center; }
+  .tab-btn {
+    flex: 1; min-width: 220px; min-height: 54px;
+    padding: 12px 10px; font-size: 20px; font-weight: bold;
+    background: rgba(255,255,255,0.08); color: #c0d0c8;
+    border: 2px dashed var(--rule-color); border-radius: 10px;
+    cursor: pointer; transition: all 0.2s; text-align: center;
+    display: flex; align-items: center; justify-content: center; touch-action: manipulation;
+  }
+  .tab-btn:hover { background: var(--bg-panel-hover); color: #ffffff; }
+  .tab-btn.active { background: #223e34; color: var(--chalk-yellow); border: 2px solid var(--chalk-yellow); box-shadow: 0 0 12px rgba(255, 224, 102, 0.3); }
+
+  /* 🌟 V5 曉臻老師專屬 Hook 區塊 */
+  .hook-box { 
+      display: flex; align-items: center; gap: 18px;
+      background: linear-gradient(135deg, rgba(85, 233, 255, 0.12), rgba(85, 233, 255, 0.02)); 
+      border-left: 6px solid var(--chalk-cyan); border-radius: 12px; padding: 16px 20px; margin-bottom: 24px; 
+      box-shadow: 0 4px 20px rgba(85, 233, 255, 0.08);
+      border-right: 1px solid rgba(85, 233, 255, 0.1); border-bottom: 1px solid rgba(85, 233, 255, 0.1); border-top: 1px solid rgba(85, 233, 255, 0.1);
+  }
+  .xiaozhen-logo { width: 64px; height: 64px; border-radius: 50%; background-color: var(--bg-panel); border: 3px solid var(--chalk-cyan); display: flex; align-items: center; justify-content: center; font-size: 38px; flex-shrink: 0; box-shadow: 0 0 15px rgba(85, 233, 255, 0.4); overflow: hidden; }
+  .hook-content { flex: 1; line-height: 1.6; }
+  .hook-title { color: var(--chalk-cyan); font-size: 22px; font-weight: 900; margin-bottom: 4px; font-family: 'Courier New', Courier, monospace; }
+  .hook-text { color: #fff; font-size: 20px; font-weight: bold; }
+
+  /* 面板 */
+  .panel { background: var(--bg-panel); border: 2px solid var(--rule-color); border-radius: 16px; padding: 24px; box-shadow: 0 8px 24px rgba(0,0,0,0.5); }
+  .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px dashed var(--rule-color); padding-bottom: 16px; flex-wrap: wrap; gap: 10px; }
+  h2 { margin: 0; font-size: 28px; color: #ffffff; letter-spacing: 1px; }
+  .sub-tag { font-size: 18px; color: #000000; background: var(--chalk-yellow); padding: 6px 16px; border-radius: 999px; font-weight: 800; }
+
+  /* 題目與控制區 */
+  .problem-box { background: rgba(0,0,0,0.4); padding: 20px; border-radius: 12px; border: 1px solid rgba(255,224,102,0.4); margin-bottom: 20px; }
+  .problem-text { font-size: 22px; line-height: 1.6; color: #ffffff; margin-bottom: 16px; }
+  .problem-text b { color: var(--chalk-yellow); font-size: 26px; }
+  
+  .controls { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: center; }
+  button.action-btn {
+    min-height: 48px; padding: 10px 20px; border: 2px solid var(--chalk-green); background: #111e19; color: var(--chalk-green);
+    border-radius: 8px; cursor: pointer; font-size: 20px; font-weight: bold; transition: 0.2s; touch-action: manipulation;
+  }
+  button.action-btn:hover { background: var(--chalk-green); color: #000000; }
+  button.sol-btn { border-color: var(--chalk-coral); color: var(--chalk-coral); }
+  button.sol-btn:hover { background: var(--chalk-coral); color: #000000; }
+  
+  /* 畫布防禦等比縮放 */
+  #stage-container { width: 100%; border: 2px solid rgba(255,255,255,0.3); border-radius: 12px; overflow: hidden; background: #0c1612; box-shadow: inset 0 0 25px rgba(0,0,0,0.7); position: relative; margin-bottom: 20px; aspect-ratio: 1050 / 350; }
+  canvas { display: block; width: 100%; height: 100%; object-fit: contain; }
+  
+  .stats { display: flex; gap: 24px; font-size: 22px; font-weight: bold; color: #ffffff; margin-top: 20px; background: rgba(0,0,0,0.5); padding: 16px 20px; border-radius: 10px; border: 1px dashed var(--rule-color); flex-wrap: wrap; justify-content: center; }
+  .stats b { margin-left: 6px; font-size: 26px; }
+  
+  .solution-box { display: none; background: rgba(255, 128, 64, 0.1); border-left: 6px solid var(--chalk-coral); padding: 16px 20px; margin-top: 20px; border-radius: 0 10px 10px 0; font-size: 22px; line-height: 1.8; }
+  
+  .note { font-size: 20px; color: #ffffff; margin-top: 20px; line-height: 1.8; background: rgba(255,255,255,0.08); padding: 20px 24px; border-radius: 10px; border-left: 6px solid var(--chalk-yellow); }
+  
+  /* 應用圖卡區 */
+  .app-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+  .app-card { background: rgba(77, 210, 255, 0.1); border: 2px solid var(--chalk-teal); border-radius: 12px; padding: 24px; text-align: center; transition: 0.3s; }
+  .app-card:hover { background: rgba(77, 210, 255, 0.2); transform: translateY(-3px); }
+  .app-card h3 { color: var(--chalk-teal); margin: 0 0 12px 0; font-size: 24px; }
+  .app-card p { margin: 0; font-size: 18px; line-height: 1.6; margin-bottom: 8px;}
+  .app-icon { font-size: 44px; margin-bottom: 12px; }
+
+  @media (max-width: 800px) {
+      .floating-lang-container { top: 8px; right: 8px; padding: 6px 8px; }
+      .lang-label { display: none; }
+      .hook-box { flex-direction: column; text-align: center; }
+  }
+
+    /* 🏠 首頁懸浮按鈕（V5：全站導覽，2026-09-25 新增） */
+    .home-fab {
+      position: fixed; top: 16px; left: 20px; z-index: 9999;
+      width: 48px; height: 48px; display: flex; align-items: center; justify-content: center;
+      border-radius: 50%; text-decoration: none;
+      background: rgba(17, 38, 31, 0.92); border: 2px solid #ffe066; color: #f6f3ea;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6), 0 0 14px rgba(255, 224, 102, 0.25);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      transition: transform .15s ease, box-shadow .15s ease, background .15s ease, color .15s ease;
+    }
+    .home-fab svg { width: 24px; height: 24px; display: block; }
+    .home-fab:hover, .home-fab:focus-visible {
+      background: #ffe066; color: #11261f;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6), 0 0 20px rgba(255, 224, 102, 0.55);
+      transform: translateY(-2px);
+    }
+    .home-fab:active { transform: translateY(0); }
+    @media (max-width: 520px) {
+      .home-fab { top: 8px; left: 8px; width: 42px; height: 42px; }
+      .home-fab svg { width: 20px; height: 20px; }
+    }
+  </style>
+<link rel="stylesheet" href="assets/home_nav_1011_v1.css">
+</head>
+<body class="intro-locked">
+<a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
+
+
+<!-- 🌟 V5 電影式開場動畫 -->
+<div id="introScreen" class="intro-screen" role="dialog" aria-modal="true" aria-label="單元封面" tabindex="0">
+    <div class="intro-gradient"></div>
+</div>
+
+<!-- 🌟 雙語切換器 -->
+<div class="floating-lang-container">
+  <span class="lang-label">Language</span>
+  <div class="lang-options">
+    <button class="lang-pill active" id="btn-lang-zh" onclick="setLang('zh')">中文</button>
+    <button class="lang-pill" id="btn-lang-en" onclick="setLang('en')">EN</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <header>
+    <h1 data-zh="波動與聲音的世界" data-en="World of Waves and Sound">波動與聲音的世界</h1>
+    <p data-zh="國中自然科核心概念：回聲原理、兩山經典計算與超聲波應用" data-en="Core Concepts: Echo Principles, Two-Mountain Math & Ultrasound">國中自然科核心概念：回聲原理、兩山經典計算與超聲波應用</p>
+  </header>
+
+  <div class="tabs">
+    <div class="tab-btn active" onclick="switchTab('tab1')">
+        <span data-zh="一、回聲與原聲" data-en="I. Echo vs Original Sound">一、回聲與原聲</span>
+    </div>
+    <div class="tab-btn" onclick="switchTab('tab2')">
+        <span data-zh="二、經典練習：兩山" data-en="II. Practice: Two Mountains">二、經典練習：兩山</span>
+    </div>
+    <div class="tab-btn" onclick="switchTab('tab3')">
+        <span data-zh="三、超聲波應用" data-en="III. Ultrasound App">三、超聲波應用</span>
+    </div>
+    <div class="tab-btn" onclick="switchTab('tab4')">
+        <span data-zh="四、如何避免回聲" data-en="IV. Preventing Echoes">四、如何避免回聲</span>
+    </div>
+  </div>
+
+  <!-- 🌟 V5 曉臻老師專屬 Hook 區塊 -->
+  <div class="hook-box" id="hookBox">
+      <!-- JS 動態生成 -->
+  </div>
+
+  <div class="panel">
+    <div class="panel-header">
+      <h2 id="panel-title">一、回聲與原聲的差別</h2>
+      <span id="panel-badge" class="sub-tag" style="background:var(--chalk-yellow);">基本概念</span>
+    </div>
+
+    <!-- 練習題與控制區 Tab 2 -->
+    <div class="problem-box" id="problem-tab2" style="display:none;">
+      <div class="problem-text" id="problem-text-zh" style="display:block;">
+        🎯 <b>經典試題：</b><br>某人在兩山之間大喊，<b>1 秒</b> 後聽見第一次回聲，<b>再經過 1 秒</b> 後聽見第二次回聲。<br>若當時聲速為 340 m/s，請問兩山之間的距離為多少公尺？
+      </div>
+      <div class="problem-text" id="problem-text-en" style="display:none;">
+        🎯 <b>Classic Problem:</b><br>A person shouts between two mountains. He hears the 1st echo after <b>1 sec</b>, and the 2nd echo <b>1 sec later</b>.<br>If the sound speed is 340 m/s, what is the distance between the two mountains?
+      </div>
+      <div class="controls">
+        <button class="action-btn" onclick="shout()" id="btn-shout" data-zh="▶️ 播放聲波動畫" data-en="▶️ Play Sound Wave">▶️ 播放聲波動畫</button>
+        <button class="action-btn sol-btn" onclick="toggleSolution()" id="btn-sol" data-zh="📝 顯示解答與算式" data-en="📝 Show Solution">📝 顯示解答與算式</button>
+      </div>
+    </div>
+
+    <!-- 動畫畫布 -->
+    <div id="stage-container">
+      <canvas id="stage"></canvas>
+    </div>
+
+    <!-- 解答顯示區 Tab 2 -->
+    <div class="solution-box" id="solution-tab2">
+      <span style="color:var(--chalk-coral); font-weight:bold;" data-zh="【解答解析】" data-en="[Solution Analysis]">【解答解析】</span><br>
+      <div data-zh="• 第一次回聲時間 (t₁) = <b>1 秒</b> 👉 聲音跑去又回來，單趟 0.5 秒。<br>&nbsp;&nbsp;左山距離 (D₁) = (340 × 1) ÷ 2 = <b style='color:var(--chalk-teal)'>170 m</b><br><br>• 第二次回聲時間 (t₂) = 1 秒 + 再經過 1 秒 = <b>2 秒</b> 👉 單趟 1 秒。<br>&nbsp;&nbsp;右山距離 (D₂) = (340 × 2) ÷ 2 = <b style='color:var(--chalk-coral)'>340 m</b><br><br>• 兩山總距離 = D₁ + D₂ = 170 + 340 = <b style='color:var(--chalk-yellow); font-size:28px;'>510 m</b>" data-en="• 1st Echo Time (t₁) = <b>1 sec</b> 👉 Sound goes & returns, one-way is 0.5 sec.<br>&nbsp;&nbsp;Left Mountain Dist (D₁) = (340 × 1) ÷ 2 = <b style='color:var(--chalk-teal)'>170 m</b><br><br>• 2nd Echo Time (t₂) = 1 sec + 1 sec later = <b>2 sec</b> 👉 One-way is 1 sec.<br>&nbsp;&nbsp;Right Mountain Dist (D₂) = (340 × 2) ÷ 2 = <b style='color:var(--chalk-coral)'>340 m</b><br><br>• Total Distance = D₁ + D₂ = 170 + 340 = <b style='color:var(--chalk-yellow); font-size:28px;'>510 m</b>">
+      <!-- Content populated by JS -->
+      </div>
+    </div>
+
+    <!-- 數據顯示區 Tab 2 -->
+    <div class="stats" id="stats-tab2" style="display:none;">
+      <span data-zh="聲速：<b style='color:var(--chalk-yellow)'>340 m/s</b>" data-en="Speed: <b style='color:var(--chalk-yellow)'>340 m/s</b>">聲速：<b style="color:var(--chalk-yellow)">340 m/s</b></span>
+      <span id="stat-echo1" style="color:var(--chalk-teal);"></span>
+      <span id="stat-echo2" style="color:var(--chalk-coral);"></span>
+    </div>
+
+    <!-- 應用展示區 Tab 3 -->
+    <div class="app-grid" id="app-section" style="display:none;">
+      <div class="app-card">
+        <div class="app-icon">🚢</div>
+        <h3 data-zh="漁船聲納" data-en="Sonar">漁船聲納</h3>
+        <p data-zh="利用超聲波探測魚群位置或海底深度。" data-en="Uses ultrasound to detect fish or ocean depth.">利用超聲波探測魚群位置或海底深度。</p>
+      </div>
+      <div class="app-card">
+        <div class="app-icon">🦇</div>
+        <h3 data-zh="蝙蝠飛行" data-en="Bat Flight">蝙蝠飛行</h3>
+        <p data-zh="蝙蝠可發出超聲波(10~100000Hz)來判別與障礙物的相對距離。" data-en="Bats emit ultrasound (10~100000Hz) to determine obstacle distances.">蝙蝠可發出超聲波(10~100000Hz)來判別與障礙物的相對距離。</p>
+      </div>
+      <div class="app-card">
+        <div class="app-icon">👓</div>
+        <h3 data-zh="超音波清洗機" data-en="Ultrasonic Cleaner">超音波清洗機</h3>
+        <p data-zh="利用超聲波的高頻率振動，清洗浸在溶劑中的機具(如眼鏡)。" data-en="Uses high-frequency vibration to clean items (like glasses) in solvent.">利用超聲波的高頻率振動，清洗浸在溶劑中的機具(如眼鏡)。</p>
+      </div>
+      <div class="app-card">
+        <div class="app-icon">👶</div>
+        <h3 data-zh="超音波掃描" data-en="Ultrasound Scan">超音波掃描</h3>
+        <p data-zh="檢查病患體內情況或孕婦體內的胎兒影像。" data-en="Checks internal organs or fetal images in pregnant women.">檢查病患體內情況或孕婦體內的胎兒影像。</p>
+      </div>
+    </div>
+
+    <!-- 避免回聲區 Tab 4 -->
+    <div class="app-grid" id="echo-prevent-section" style="display:none;">
+      <div class="app-card">
+        <div class="app-icon">🎭</div>
+        <h3 data-zh="吸收聲波" data-en="Absorb Sound">吸收聲波</h3>
+        <p data-zh="在牆壁四周加裝吸音板或呢絨布幔。" data-en="Install sound-absorbing panels or velvet curtains on walls.">在牆壁四周加裝吸音板或呢絨布幔。</p>
+        <p data-zh="使用布面椅套與地毯，吸收聲波能量。" data-en="Use cloth seat covers and carpets to absorb energy.">使用布面椅套與地毯，吸收聲波能量。</p>
+      </div>
+      <div class="app-card">
+        <div class="app-icon">🏛️</div>
+        <h3 data-zh="建築設計" data-en="Arch. Design">建築設計</h3>
+        <p data-zh="音樂廳建築設計採用傾斜的天花板。" data-en="Concert halls use slanted ceilings.">音樂廳建築設計採用傾斜的天花板。</p>
+        <p data-zh="設計不對稱的牆面，破壞原本平整的反射面。" data-en="Asymmetric walls break flat reflective surfaces.">設計不對稱的牆面，破壞原本平整的反射面。</p>
+      </div>
+      <div class="app-card">
+        <div class="app-icon">🧱</div>
+        <h3 data-zh="表面漫射" data-en="Surface Diffuse">表面漫射</h3>
+        <p data-zh="讓聲音產生回聲漫射現象。" data-en="Causes sound to diffuse.">讓聲音產生回聲漫射現象。</p>
+        <p data-zh="聲音遇到不平整表面會呈「球狀」向四面八方散開，無法形成清晰回聲。" data-en="Sound scatters in all directions on uneven surfaces, preventing clear echoes.">聲音遇到不平整表面會呈「球狀」向四面八方散開，無法形成清晰回聲。</p>
+        <p style="color: var(--chalk-yellow); font-weight: bold; margin-top: 8px;" data-zh="※ 漫射依然遵守「反射定律」，不是亂跑，是不平整造成的！" data-en="※ Diffusion STILL obeys 'Law of Reflection'! It scatters due to unevenness.">※ 漫射依然遵守「反射定律」，不是亂跑，是不平整造成的！</p>
+      </div>
+    </div>
+
+    <!-- 重點筆記區 -->
+    <div class="note" id="note-text">
+      <!-- 內容會由 JS 動態切換 -->
+    </div>
+  </div>
+</div>
+
+<script>
+  // ==========================================
+  // 🌟 V5 開場動畫控制
+  // ==========================================
+  const introScreen = document.getElementById('introScreen');
+  let introClosed = false;
+  function enterLesson() {
+      if (introClosed) return;
+      introClosed = true;
+      introScreen.classList.add('exiting');
+      document.body.classList.remove('intro-locked'); // 恢復滾動
+      setTimeout(() => introScreen.remove(), 800);
+  }
+  introScreen.addEventListener('click', enterLesson);
+  document.addEventListener('keydown', enterLesson, { once: true });
+
+  // ==========================================
+  // 🌟 曉臻老師 Hook 提問資料庫
+  // ==========================================
+  const hooks = {
+      'tab1': {
+          zh: "為什麼在空曠的體育館講話會有回音，但在塞滿人的教室裡卻聽不到？回聲跑去哪裡了？",
+          en: "Why are there echoes in an empty gym but not in a crowded classroom? Where do the echoes go?"
+      },
+      'tab2': {
+          zh: "對著山壁大喊，聲音去了一趟又回來，時間該怎麼算才不會被騙？這個「除以二」的陷阱你踩過嗎？",
+          en: "When shouting at a mountain, sound goes and returns. How do you avoid the time trap? Have you fallen for the 'divide by two' trick?"
+      },
+      'tab3': {
+          zh: "蝙蝠明明在黑暗中飛行，為什麼不會撞牆？如果牠們發出的聲音超大聲，為什麼我們根本聽不見？",
+          en: "Bats fly in the dark without crashing. If their calls are super loud, why can't we hear them at all?"
+      },
+      'tab4': {
+          zh: "去看電影或聽音樂會時，為什麼牆壁上都要貼滿奇怪的布和凹凸不平的板子？平滑的牆面難道不好看嗎？",
+          en: "Why do cinemas and concert halls cover their walls with weird fabrics and bumpy panels? Aren't smooth walls prettier?"
+      }
+  };
+
+  function updateHookBox() {
+      const hookBox = document.getElementById('hookBox');
+      if(hookBox && hooks[currentTab]) {
+          const titleText = currentLang === 'en' ? "👩🏻‍🏫 Teacher Xiaozhen says:" : "👩🏻‍🏫 曉臻老師說：";
+          const contentText = currentLang === 'en' ? hooks[currentTab].en : hooks[currentTab].zh;
+          hookBox.innerHTML = `
+              <div class="xiaozhen-logo">👩🏻‍🏫</div>
+              <div class="hook-content">
+                  <div class="hook-title">${titleText}</div>
+                  <div class="hook-text">${contentText}</div>
+              </div>
+          `;
+      }
+  }
+
+  // ==========================================
+  // 🌟 雙語切換系統 (預設繁中絕對防禦)
+  // ==========================================
+  let currentLang = 'zh';
+
+  function tr(zh, en) {
+      return currentLang === 'en' ? en : zh;
+  }
+
+  function setLang(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang === 'en' ? 'en' : 'zh-Hant';
+
+      // 按鈕視覺切換
+      document.getElementById('btn-lang-zh').classList.toggle('active', lang === 'zh');
+      document.getElementById('btn-lang-en').classList.toggle('active', lang === 'en');
+
+      // 替換所有具備 data-zh / data-en 的靜態 HTML
+      document.querySelectorAll('[data-zh][data-en]').forEach(el => {
+          el.innerHTML = el.getAttribute(`data-${lang}`);
+      });
+      
+      // 切換題目語言
+      if (lang === 'en') {
+          document.getElementById('problem-text-zh').style.display = 'none';
+          document.getElementById('problem-text-en').style.display = 'block';
+      } else {
+          document.getElementById('problem-text-zh').style.display = 'block';
+          document.getElementById('problem-text-en').style.display = 'none';
+      }
+      
+      // 重繪與更新 UI
+      updateHookBox();
+      renderUIForTab();
+      updateEchoStats();
+  }
+
+  // ==========================================
+  // 物理繪圖引擎 (100% 絕對鎖死)
+  // ==========================================
+  const canvas = document.getElementById('stage');
+  const ctx = canvas.getContext('2d');
+  
+  const V_WIDTH = 1050;
+  const V_HEIGHT = 350;
+  
+  let currentTab = 'tab1';
+  let aniFrame;
+
+  // 動畫時間變數
+  let tab1Time = 0;
+  let tab4Time = 0;
+
+  // Tab 2 動畫變數 (固定距離題目)
+  const D1 = 170;
+  const D2 = 340;
+  let isShouting = false;
+  let shoutStartTime = 0;
+  let t1_return = false, t2_return = false;
+  let showSol = false;
+
+  function initCanvas() {
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = V_WIDTH * dpr;
+    canvas.height = V_HEIGHT * dpr;
+    ctx.scale(dpr, dpr);
+  }
+
+  function drawArrow(fromX, fromY, toX, toY, color, lineWidth) {
+      const headlen = 12;
+      const dx = toX - fromX;
+      const dy = toY - fromY;
+      const angle = Math.atan2(dy, dx);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = lineWidth;
+      ctx.beginPath();
+      ctx.moveTo(fromX, fromY);
+      ctx.lineTo(toX, toY);
+      ctx.lineTo(toX - headlen * Math.cos(angle - Math.PI / 6), toY - headlen * Math.sin(angle - Math.PI / 6));
+      ctx.moveTo(toX, toY);
+      ctx.lineTo(toX - headlen * Math.cos(angle + Math.PI / 6), toY - headlen * Math.sin(angle + Math.PI / 6));
+      ctx.stroke();
+  }
+
+  function toggleSolution() {
+    showSol = !showSol;
+    document.getElementById('solution-tab2').style.display = showSol ? 'block' : 'none';
+  }
+
+  function switchTab(tab) {
+    currentTab = tab;
+    
+    // 🚨 終極防禦：切換分頁時絕對清空舊動畫，避免加速 Bug
+    cancelAnimationFrame(aniFrame);
+    
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+    document.querySelector(`.tab-btn[onclick="switchTab('${tab}')"]`).classList.add('active');
+    
+    document.getElementById('problem-tab2').style.display = 'none';
+    document.getElementById('stats-tab2').style.display = 'none';
+    document.getElementById('solution-tab2').style.display = 'none';
+    document.getElementById('app-section').style.display = 'none';
+    document.getElementById('echo-prevent-section').style.display = 'none';
+    document.getElementById('stage-container').style.display = 'none';
+    
+    showSol = false;
+    
+    updateHookBox();
+    renderUIForTab();
+  }
+
+  function renderUIForTab() {
+    // 🚨 終極防禦：每次執行 render 時強制砍死殘餘動畫，徹底消滅加速 Bug
+    cancelAnimationFrame(aniFrame);
+
+    const title = document.getElementById('panel-title');
+    const badge = document.getElementById('panel-badge');
+    const note = document.getElementById('note-text');
+
+    if (currentTab === 'tab1') {
+      document.getElementById('stage-container').style.display = 'block';
+      title.textContent = tr('一、回聲與原聲的差別', 'I. Echo vs. Original Sound');
+      badge.textContent = tr('基本概念', 'Basic Concept');
+      badge.style.background = '#ffe066';
+      
+      note.innerHTML = tr(
+        `💡 <b>黑板重點：</b><br>
+        • <b>回聲的產生：</b>聲波傳遞出去時，遇到障礙物反射回來的現象。<br>
+        • <b style="color:var(--chalk-coral)">觀念釐清：</b>真實的聲波是向四面八方擴散的<b>立體「球狀波」</b>，動畫中的圖示是為了幫助理解所做的簡化示意圖！<br>
+        • <b>聽見回聲的條件：</b>人耳需要 0.1 秒來分辨聲音，所以距離障礙物至少要 <b>17 公尺</b> 以上才聽得見回聲！ (340 × 0.1 ÷ 2 = 17)<br>
+        • <b>回聲和原聲的差異：</b>反射後能量會散失，所以只有<b>大小聲 (振幅)</b> 改變。其他的<b>頻率、週期、波長、波速皆相同</b>！`,
+        `💡 <b>Blackboard Notes:</b><br>
+        • <b>Echo Generation:</b> When sound waves hit an obstacle and reflect back.<br>
+        • <b style="color:var(--chalk-coral)">Clarification:</b> Real sound waves spread in all directions as <b>3D "Spherical Waves"</b>. The animation is simplified for understanding!<br>
+        • <b>Condition for Hearing Echoes:</b> The human ear needs 0.1 sec to distinguish sounds, so the obstacle must be at least <b>17 meters</b> away! (340 × 0.1 ÷ 2 = 17)<br>
+        • <b>Echo vs Original:</b> Energy dissipates after reflection, so only <b>Loudness (Amplitude)</b> changes. <b>Freq, Period, Wavelength, Speed remain identical</b>!`
+      );
+      
+      tab1Time = 0;
+      animateTab1();
+    } 
+    else if (currentTab === 'tab2') {
+      document.getElementById('stage-container').style.display = 'block';
+      document.getElementById('problem-tab2').style.display = 'block';
+      document.getElementById('stats-tab2').style.display = 'flex';
+      title.textContent = tr('二、經典練習：兩山之間計算', 'II. Classic Practice: Two Mountains');
+      badge.textContent = tr('實戰演練', 'Practical Drill');
+      badge.style.background = '#4dd2ff';
+      
+      // Reset variables if coming from another tab
+      isShouting = false;
+      t1_return = false; t2_return = false;
+      updateEchoStats();
+      
+      note.innerHTML = tr(
+        `💡 <b>黑板重點：</b><br>
+        • <b>題目陷阱注意：</b>「再經過 1 秒」代表第二次回聲的總時間是 1 + 1 = <b>2 秒</b>。<br>
+        • 解題時，務必將時間<b>除以 2</b> (因為聲音是來回跑的)，再去乘以聲速。`,
+        `💡 <b>Blackboard Notes:</b><br>
+        • <b>Trap Alert:</b> "1 sec later" means the total time for the 2nd echo is 1 + 1 = <b>2 sec</b>.<br>
+        • Always <b>divide time by 2</b> (sound goes back & forth) before multiplying by speed.`
+      );
+      
+      animateTab2();
+    }
+    else if (currentTab === 'tab3') {
+      document.getElementById('app-section').style.display = 'grid';
+      title.textContent = tr('三、超聲波與生活應用', 'III. Ultrasound & Applications');
+      badge.textContent = tr('聽不見的聲音', 'Inaudible Sound');
+      badge.style.background = '#33cc99';
+      
+      note.innerHTML = tr(
+        `💡 <b>黑板重點：</b><br>
+        • <b>人類聽覺範圍：</b>人耳僅能聽見 <b>20 ~ 20000 Hz</b> 的聲音。<br>
+        • <b>什麼是超聲波？</b>頻率超過 <b>20000 Hz</b> 即稱為超聲波。<br>
+        • 因為超聲波頻率高、不易散失，非常適合用來「探測距離」與「震動清洗」！`,
+        `💡 <b>Blackboard Notes:</b><br>
+        • <b>Human Hearing Range:</b> Only <b>20 ~ 20000 Hz</b>.<br>
+        • <b>What is Ultrasound?</b> Freq over <b>20000 Hz</b>.<br>
+        • High freq means less dispersion, perfect for "distance detection" and "vibration cleaning"!`
+      );
+    }
+    else if (currentTab === 'tab4') {
+      document.getElementById('stage-container').style.display = 'block';
+      document.getElementById('echo-prevent-section').style.display = 'grid';
+
+      title.textContent = tr('四、如何避免回聲 (表面漫射)', 'IV. Preventing Echoes (Diffusion)');
+      badge.textContent = tr('生活應用', 'Daily Application');
+      badge.style.background = '#ff8040';
+
+      note.innerHTML = tr(
+        `💡 <b>黑板重點：</b><br>
+        • 音樂廳或劇院的設計，必須避免回聲的干擾。<br>
+        • 主要手法：<b>破壞反射方向</b> (如上方動畫的表面漫射、傾斜天花板) 以及 <b>吸收聲波能量</b> (布料、地毯等軟性材質)。<br>
+        • <b style="color:var(--chalk-coral)">觀念大補帖：</b>漫射依然完全遵守<b>「反射定律」</b>！聲音並沒有亂跑，純粹是因為表面凹凸不平，才導致反射出去的方向各自不同。`,
+        `💡 <b>Blackboard Notes:</b><br>
+        • Concert halls/theaters must avoid echo interference.<br>
+        • Main Methods: <b>Break Reflection Direction</b> (e.g., surface diffusion, slanted ceilings) & <b>Absorb Energy</b> (fabrics, carpets).<br>
+        • <b style="color:var(--chalk-coral)">Key Concept:</b> Diffusion STILL obeys the <b>"Law of Reflection"</b>! Sound doesn't scatter randomly; it reflects differently due to the uneven surface.`
+      );
+
+      tab4Time = 0;
+      animateTab4();
+    }
+  }
+
+  function updateEchoStats() {
+    const echo1Obj = document.getElementById('stat-echo1');
+    const echo2Obj = document.getElementById('stat-echo2');
+    if (!echo1Obj || !echo2Obj) return;
+
+    if (!isShouting && !t1_return && !t2_return) {
+      echo1Obj.innerHTML = tr(`第一次回聲：<b>-- 秒</b>`, `1st Echo: <b>-- sec</b>`);
+      echo2Obj.innerHTML = tr(`第二次回聲：<b>-- 秒</b>`, `2nd Echo: <b>-- sec</b>`);
+    } else {
+      if (t1_return) {
+        echo1Obj.innerHTML = tr(`第一次回聲：<b style="color:#4dd2ff">1.0 秒</b>`, `1st Echo: <b style="color:#4dd2ff">1.0 s</b>`);
+      }
+      if (t2_return) {
+        echo2Obj.innerHTML = tr(`第二次回聲：<b style="color:#ff8040">2.0 秒</b>`, `2nd Echo: <b style="color:#ff8040">2.0 s</b>`);
+      }
+    }
+  }
+
+  // ==== TAB 1: 回聲與原聲 ====
+  function animateTab1() {
+    if(currentTab !== 'tab1') return;
+    ctx.clearRect(0, 0, V_WIDTH, V_HEIGHT);
+    tab1Time += 0.05;
+
+    // 畫牆壁
+    ctx.fillStyle = "#666";
+    ctx.fillRect(800, 50, 40, 250);
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold 20px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+    ctx.fillText(tr("障礙物 (平整牆面)", "Obstacle (Flat Wall)"), 770, 40);
+
+    // 畫人
+    ctx.font = "40px sans-serif";
+    ctx.fillText("🗣️", 160, 210);
+    
+    let wavePos = (tab1Time * 100) % 1400; 
+    
+    if (wavePos < 600) {
+      // 去程
+      ctx.strokeStyle = "#ffe066"; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(180, 190, wavePos, -Math.PI/6, Math.PI/6); ctx.stroke();
+      if(wavePos > 30) { ctx.beginPath(); ctx.arc(180, 190, wavePos-30, -Math.PI/6, Math.PI/6); ctx.stroke(); }
+      if(wavePos > 60) { ctx.beginPath(); ctx.arc(180, 190, wavePos-60, -Math.PI/6, Math.PI/6); ctx.stroke(); }
+      
+      ctx.fillStyle = "#ffe066";
+      ctx.font = "18px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+      ctx.fillText(tr("原聲 (振幅大)", "Original (High Amp)"), 180 + wavePos/2, 130);
+    } 
+    else if (wavePos >= 600 && wavePos < 1200) {
+      // 回程
+      let returnPos = wavePos - 600;
+      ctx.strokeStyle = "rgba(77, 210, 255, 0.6)"; ctx.lineWidth = 2; 
+      ctx.beginPath(); ctx.arc(800, 190, returnPos, Math.PI - Math.PI/6, Math.PI + Math.PI/6); ctx.stroke();
+      if(returnPos > 30) { ctx.beginPath(); ctx.arc(800, 190, returnPos-30, Math.PI - Math.PI/6, Math.PI + Math.PI/6); ctx.stroke(); }
+      if(returnPos > 60) { ctx.beginPath(); ctx.arc(800, 190, returnPos-60, Math.PI - Math.PI/6, Math.PI + Math.PI/6); ctx.stroke(); }
+      
+      ctx.fillStyle = "rgba(77, 210, 255, 0.8)";
+      ctx.font = "18px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+      ctx.fillText(tr("回聲 (反射方向一致，形成清晰回聲)", "Echo (Consistent reflection, clear echo)"), 800 - returnPos/2 - 320, 130);
+    }
+
+    // 重點文字標示
+    ctx.fillStyle = "#33cc99";
+    ctx.font = "bold 22px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(tr("波速、波長、頻率 👉 完全不變！", "Speed, Wavelength, Freq 👉 Absolutely Unchanged!"), V_WIDTH/2, 310);
+    
+    ctx.textAlign = "left";
+    ctx.fillStyle = "rgba(255, 255, 255, 0.5)";
+    ctx.font = "14px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+    ctx.fillText(tr("* 註：真實聲波為向四方擴散的立體「球狀波」，此同心圓僅為幫助理解的平面簡化示意。", "* Note: Real sound is a 3D 'Spherical Wave'. This is a simplified 2D diagram."), 15, 335);
+
+    aniFrame = requestAnimationFrame(animateTab1);
+  }
+
+  // ==== TAB 2: 兩山之間 ====
+  function shout() {
+    isShouting = true;
+    shoutStartTime = Date.now();
+    t1_return = false; t2_return = false;
+    updateEchoStats();
+  }
+
+  function animateTab2() {
+    if(currentTab !== 'tab2') return;
+    ctx.clearRect(0, 0, V_WIDTH, V_HEIGHT);
+    const center = 400;
+    const leftMountainX = center - D1;
+    const rightMountainX = center + D2;
+    
+    // 畫山
+    ctx.fillStyle = "#5c4033";
+    ctx.beginPath(); ctx.moveTo(leftMountainX - 50, 250); ctx.lineTo(leftMountainX + 20, 250); ctx.lineTo(leftMountainX - 15, 100); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.font = "16px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"; ctx.textAlign="center"; 
+    ctx.fillText(tr("山 A", "Mt A"), leftMountainX - 15, 90);
+    
+    ctx.fillStyle = "#5c4033";
+    ctx.beginPath(); ctx.moveTo(rightMountainX - 20, 250); ctx.lineTo(rightMountainX + 50, 250); ctx.lineTo(rightMountainX + 15, 80); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.font = "16px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"; ctx.textAlign="center"; 
+    ctx.fillText(tr("山 B", "Mt B"), rightMountainX + 15, 70);
+
+    // 畫人
+    ctx.font = "30px sans-serif";
+    ctx.fillText("🧍", center, 240);
+
+    // 輔助虛線
+    ctx.strokeStyle = "rgba(255,255,255,0.15)";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([5, 5]);
+    ctx.beginPath(); ctx.moveTo(leftMountainX, 210); ctx.lineTo(center - 15, 210); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(leftMountainX, 230); ctx.lineTo(center - 15, 230); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(center + 15, 210); ctx.lineTo(rightMountainX, 210); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(center + 15, 230); ctx.lineTo(rightMountainX, 230); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // 底部問號標示
+    ctx.strokeStyle = "rgba(255,255,255,0.4)"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(leftMountainX, 280); ctx.lineTo(center, 280); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(center, 280); ctx.lineTo(rightMountainX, 280); ctx.stroke();
+    ctx.font = "18px 'Courier New', Courier, monospace";
+    ctx.fillStyle = "#4dd2ff"; ctx.fillText(`D₁ = ? m`, (leftMountainX + center)/2, 275);
+    ctx.fillStyle = "#ff8040"; ctx.fillText(`D₂ = ? m`, (rightMountainX + center)/2, 275);
+    
+    ctx.textAlign="left"; // reset
+
+    if (isShouting) {
+      let elapsed = ((Date.now() - shoutStartTime) / 1000) * 0.7; 
+      let waveDistance = 340 * elapsed;
+      
+      let targetT1 = 1.0;
+      let targetT2 = 2.0;
+
+      // 左聲波 (山A)
+      if (waveDistance < D1) {
+        drawArrow(center - 15, 210, center - 15 - waveDistance, 210, "#4dd2ff", 5);
+      } else if (elapsed < targetT1) {
+        drawArrow(center - 15, 210, leftMountainX, 210, "#4dd2ff", 5);
+        let returnDist = waveDistance - D1;
+        drawArrow(leftMountainX, 230, leftMountainX + returnDist, 230, "#4dd2ff", 5);
+      } else {
+        drawArrow(center - 15, 210, leftMountainX, 210, "#4dd2ff", 5);
+        drawArrow(leftMountainX, 230, center - 15, 230, "#4dd2ff", 5);
+        if (!t1_return) {
+          t1_return = true;
+          updateEchoStats();
+        }
+      }
+
+      // 右聲波 (山B)
+      if (waveDistance < D2) {
+        drawArrow(center + 15, 210, center + 15 + waveDistance, 210, "#ff8040", 5);
+      } else if (elapsed < targetT2) {
+        drawArrow(center + 15, 210, rightMountainX, 210, "#ff8040", 5);
+        let returnDist = waveDistance - D2;
+        drawArrow(rightMountainX, 230, rightMountainX - returnDist, 230, "#ff8040", 5);
+      } else {
+        drawArrow(center + 15, 210, rightMountainX, 210, "#ff8040", 5);
+        drawArrow(rightMountainX, 230, center + 15, 230, "#ff8040", 5);
+        if (!t2_return) {
+          t2_return = true;
+          updateEchoStats();
+        }
+      }
+      
+      // 碼表
+      ctx.fillStyle = "#ffe066";
+      ctx.font = "bold 24px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+      let displayTime = Math.min(elapsed, Math.max(targetT1, targetT2));
+      ctx.fillText(tr(`⏱️ 碼表：${displayTime.toFixed(1)} 秒`, `⏱️ Timer: ${displayTime.toFixed(1)} s`), 50, 50);
+    } else {
+      ctx.fillStyle = "#ffe066";
+      ctx.font = "bold 24px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+      ctx.fillText(tr(`⏱️ 碼表：0.0 秒`, `⏱️ Timer: 0.0 s`), 50, 50);
+    }
+
+    ctx.fillStyle = "rgba(255, 255, 255, 0.5)";
+    ctx.font = "14px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+    ctx.fillText(tr("* 註：動畫中的線段是為方便計算距離，真實聲波為向外擴散的立體「球狀波」。", "* Note: Lines are for easy dist calc. Real sound is a 3D spherical wave."), 15, 335);
+
+    aniFrame = requestAnimationFrame(animateTab2);
+  }
+
+  // ==== TAB 4: 漫射動畫 ====
+  function animateTab4() {
+    if(currentTab !== 'tab4') return;
+    ctx.clearRect(0, 0, V_WIDTH, V_HEIGHT);
+    tab4Time += 0.015;
+
+    // 繪製不平整的牆面 (凹凸不平)
+    ctx.fillStyle = "#3a4a42";
+    ctx.beginPath();
+    ctx.moveTo(900, 0);
+    ctx.lineTo(750, 0);
+    ctx.lineTo(750, 60);
+    ctx.lineTo(830, 110);
+    ctx.lineTo(760, 160);
+    ctx.lineTo(850, 220);
+    ctx.lineTo(780, 280);
+    ctx.lineTo(840, 350);
+    ctx.lineTo(900, 350);
+    ctx.fill();
+
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(750, 0);
+    ctx.lineTo(750, 60);
+    ctx.lineTo(830, 110);
+    ctx.lineTo(760, 160);
+    ctx.lineTo(850, 220);
+    ctx.lineTo(780, 280);
+    ctx.lineTo(840, 350);
+    ctx.stroke();
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 20px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+    ctx.fillText(tr("不平整表面 (產生漫射)", "Uneven Surface (Diffusion)"), 760, 40);
+
+    const rays = [
+      { y: 80, hitX: 785, angle: Math.PI * 0.75 },
+      { y: 140, hitX: 790, angle: Math.PI * 1.3 },
+      { y: 200, hitX: 820, angle: Math.PI * 0.9 },
+      { y: 260, hitX: 800, angle: Math.PI * 1.25 }
+    ];
+
+    let maxDist = 900;
+    let dist = (tab4Time * 350) % (maxDist + 200); 
+
+    ctx.font = "40px sans-serif";
+    ctx.fillText("📢", 50, 180);
+    ctx.fillStyle = "#ffe066";
+    ctx.font = "16px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+    ctx.fillText(tr("平行原聲", "Parallel Sound"), 50, 220);
+
+    rays.forEach((ray, index) => {
+      if (dist < ray.hitX - 100) {
+        drawArrow(100, ray.y, 100 + dist, ray.y, "#ffe066", 4);
+      } else {
+        drawArrow(100, ray.y, ray.hitX, ray.y, "rgba(255, 224, 102, 0.3)", 2);
+        
+        let bounceDist = dist - (ray.hitX - 100);
+        if (bounceDist < maxDist) {
+          let bx = ray.hitX + bounceDist * Math.cos(ray.angle);
+          let by = ray.y + bounceDist * Math.sin(ray.angle);
+          
+          let color = index % 2 === 0 ? "#4dd2ff" : "#ff8040";
+          drawArrow(ray.hitX, ray.y, bx, by, color, 4);
+        }
+      }
+    });
+
+    ctx.fillStyle = "#33cc99";
+    ctx.font = "bold 22px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+    ctx.fillText(tr("👉 聲波呈「球狀」朝四面八方散開，無法形成清晰的回聲！", "👉 Sound scatters in all directions, unable to form clear echo!"), 150, 305);
+
+    // 強調反射定律的警告標語
+    ctx.fillStyle = "#ff8040";
+    ctx.font = "bold 18px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+    ctx.fillText(tr("⚠️ 漫射依然遵守「反射定律」！聲音沒有亂跑，是不平整表面造成的。", "⚠️ Diffusion STILL obeys 'Law of Reflection'! It's caused by uneven surfaces."), 150, 335);
+
+    aniFrame = requestAnimationFrame(animateTab4);
+  }
+
+  // Init
+  window.onload = function() {
+      initCanvas();
+      setLang('zh'); // Initialize Language and UI, renderUIForTab kills ghost loops.
+  };
+  window.addEventListener('resize', initCanvas);
+
+</script>
+</body>
+</html>

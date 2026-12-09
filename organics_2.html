@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-zh="常見有機物：烴、醇、酸、酯｜互動黑板教學" data-en="Common Organic Compounds: Hydrocarbons, Alcohols, Acids, Esters | Interactive Blackboard">常見有機物：烴、醇、酸、酯｜互動黑板教學</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-base: #11261f;
+    --bg-panel: #17332a;
+    --bg-panel-hover: #1f4236;
+    --chalk-white: #f6f3ea;
+    --chalk-muted: #a3b8b0;
+    --chalk-yellow: #ffe066;
+    --chalk-teal: #4dd2ff;
+    --chalk-coral: #ff8040;
+    --chalk-green: #33cc99;
+    --rule-color: rgba(246, 243, 234, 0.22);
+    --shadow-dark: rgba(9, 20, 16, 0.9);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: max(20px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(60px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+    background-color: var(--bg-base);
+    background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 0), radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 0);
+    background-size: 24px 24px, 16px 16px;
+    background-position: 0 0, 8px 8px;
+    color: var(--chalk-white);
+    font-family: 'Noto Sans TC', sans-serif;
+    font-size: 22px;
+    line-height: 1.65;
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+  }
+  .wrap { width: 100%; max-width: 1080px; margin: 0 auto; }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+  .nw { white-space: nowrap; }
+
+  header { text-align: center; margin-bottom: 20px; padding-top: 40px; }
+  h1 { font-size: 48px; margin: 0 0 8px 0; color: var(--chalk-yellow); letter-spacing: 2px; font-weight: 700; line-height: 1.25; }
+  .subtitle { margin: 0; color: var(--chalk-teal); font-size: 24px; font-weight: 700; }
+
+  .language-switch {
+    position: fixed; z-index: 3000;
+    top: max(16px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right));
+    display: flex; align-items: center; gap: 8px; padding: 8px 12px;
+    border: 2px solid var(--chalk-teal); border-radius: 12px;
+    background: rgba(17, 38, 31, 0.96); box-shadow: 0 8px 24px var(--shadow-dark), 0 0 16px rgba(77, 210, 255, 0.2);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  }
+  .language-label { color: var(--chalk-teal); font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 700; }
+  .lang-btn {
+    min-width: 58px; min-height: 48px; padding: 8px 12px;
+    border: 2px solid rgba(255, 255, 255, 0.35); border-radius: 9px;
+    background: var(--bg-base); color: var(--chalk-white);
+    font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 700;
+    cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .lang-btn.active { background: var(--chalk-teal); color: var(--bg-base); border-color: var(--chalk-teal); }
+  .lang-btn:focus-visible { outline: 3px solid rgba(255, 224, 102, 0.75); outline-offset: 3px; }
+
+  /* ── Hook 小單元（分頁鈕）：選中＝實心黃底＋深色字＋黃光；補充分頁換珊瑚色 ── */
+  .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 24px; }
+  .tab-btn {
+    min-height: 136px; padding: 20px 12px; gap: 6px; line-height: 1.4;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: rgba(255, 255, 255, 0.05); color: var(--chalk-muted);
+    border: 2px dashed var(--rule-color); border-radius: 10px;
+    cursor: pointer; transition: all 0.2s ease; text-align: center; font-family: inherit;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .tab-hook { font-size: 22px; font-weight: 700; line-height: 1.38; }
+  .tab-sub { font-size: 17px; font-weight: 700; line-height: 1.3; opacity: 0.82; }
+  .tab-btn:hover { background: var(--bg-panel-hover); color: var(--chalk-white); border-color: var(--chalk-white); }
+  .tab-btn.active { background: var(--chalk-yellow); color: var(--bg-base); border: 3px solid var(--chalk-yellow); box-shadow: 0 0 20px rgba(255, 224, 102, 0.5); }
+  .tab-btn.active .tab-hook, .tab-btn.active .tab-sub { color: var(--bg-base); }
+  .tab-btn.active .tab-sub { opacity: 0.78; }
+  .tab-btn.danger-tab.active { background: var(--chalk-coral); border-color: var(--chalk-coral); box-shadow: 0 0 20px rgba(255, 128, 64, 0.5); }
+
+  .panel { background: var(--bg-panel); border: 2px solid var(--rule-color); border-radius: 16px; padding: 26px; box-shadow: 0 10px 30px rgba(9, 20, 16, 0.45); }
+  .sub-tabs { display: flex; flex-wrap: wrap; border-bottom: 2px solid var(--rule-color); margin-bottom: 18px; }
+  .sub-tab-btn { font: inherit; font-size: 20px; font-weight: 700; min-height: 54px; padding: 10px 20px; background: none; border: 0; border-bottom: 4px solid transparent; color: var(--chalk-muted); cursor: pointer; }
+  .sub-tab-btn:hover { color: var(--chalk-white); background: rgba(255,255,255,0.05); }
+  .sub-tab-btn.active { color: var(--chalk-yellow); border-bottom-color: var(--chalk-yellow); }
+  .sub-view { display: none; }
+  .sub-view.active { display: block; }
+  .tab-view { display: none; }
+  .tab-view.active { display: block; }
+  .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px dashed var(--rule-color); padding-bottom: 12px; flex-wrap: wrap; gap: 10px; }
+  h2 { margin: 0; font-size: 32px; color: var(--chalk-teal); line-height: 1.3; }
+  .sub-tag { font-size: 22px; color: var(--bg-base); background: var(--chalk-green); padding: 7px 20px; border-radius: 999px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+  .sub-tag.coral { background: var(--chalk-coral); }
+
+  /* ── 曉臻老師 Hook（青色薄膜疊在抬起來的面板色上） ── */
+  .hook-box {
+    display: flex; align-items: flex-start; gap: 18px;
+    background: linear-gradient(rgba(77, 210, 255, 0.08), rgba(77, 210, 255, 0.08)), var(--bg-panel);
+    border: 2px solid rgba(77, 210, 255, 0.4); border-left: 6px solid var(--chalk-teal);
+    border-radius: 12px; padding: 18px 22px; margin-bottom: 22px;
+  }
+  .xiaozhen-logo {
+    width: 88px; height: 88px; flex: 0 0 88px; overflow: hidden;
+    border: 4px solid #55e9ff; border-radius: 50%; background: rgba(11, 26, 21, 0.6);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .xiaozhen-logo img { width: 100%; height: 100%; object-fit: cover; }
+  .hook-content { flex: 1 1 auto; min-width: 0; }
+  .hook-box .hook-title { font-size: 26px; font-weight: 700; color: var(--chalk-teal); margin-bottom: 6px; }
+  .hook-box .hook-text { font-size: 22px; line-height: 1.75; color: var(--chalk-white); }
+  .hook-box .hook-text span, .hook-box .hook-text b { font-size: 22px; }
+  .hook-box .hook-text b { color: var(--chalk-yellow); }
+  .panel > .hook-box { margin-bottom: 22px; }
+
+  /* ── 動畫舞台與步驟鈕 ── */
+  .stage-container { width: 100%; border: 2px solid var(--chalk-yellow); border-radius: 12px; overflow: hidden; background: #0d201a; position: relative; box-shadow: 0 4px 15px var(--shadow-dark); }
+  canvas { display: block; width: 100%; height: auto; aspect-ratio: 960 / 540; }
+  .step-row { display: flex; justify-content: center; gap: 8px; margin: 12px 0 20px; overflow-x: auto; padding-bottom: 2px; }
+  .step-btn {
+    flex: 0 0 auto; min-height: 44px; padding: 6px 14px;
+    font-family: inherit; font-size: 18px; font-weight: 700; line-height: 1.3;
+    border: 2px solid var(--chalk-teal); border-radius: 8px; background: transparent; color: var(--chalk-teal);
+    cursor: pointer; transition: 0.2s; touch-action: manipulation; -webkit-tap-highlight-color: transparent; white-space: nowrap;
+  }
+  .step-btn:hover { background: rgba(77, 210, 255, 0.16); }
+  .step-btn.active { background: var(--chalk-teal); color: var(--bg-base); }
+
+  /* ── 說明與收束 ── */
+  .note { font-size: 22px; color: var(--chalk-white); line-height: 1.85; background: rgba(9, 20, 16, 0.26); padding: 20px 24px; border-radius: 12px; border: 2px solid var(--rule-color); }
+  .note h3 { margin: 0 0 8px; font-size: 28px; color: var(--chalk-yellow); }
+  .note ul { margin: 6px 0 0; padding-left: 26px; }
+  .note li { margin-bottom: 10px; }
+  .note b { color: var(--chalk-yellow); }
+  .closure { margin-top: 22px; border: 2px solid var(--chalk-green); border-radius: 12px; background: rgba(51, 204, 153, 0.09); padding: 16px 24px; }
+  .closure h3 { margin: 0 0 6px; font-size: 28px; color: var(--chalk-green); }
+  .closure ul { margin: 0; padding-left: 26px; }
+  .closure li { margin: 6px 0; }
+  .formula-box { font-family: 'JetBrains Mono', monospace; background: rgba(9, 20, 16, 0.42); padding: 16px 24px; border-radius: 10px; border: 1px dashed var(--chalk-white); margin: 18px 0; text-align: center; font-size: 26px; color: var(--chalk-teal); line-height: 1.5; }
+  .formula-box small { display: block; margin-top: 6px; font-family: 'Noto Sans TC', sans-serif; font-size: 22px; color: var(--chalk-white); font-weight: 500; }
+
+  /* ── 電影式封面（點一下進入；封面上沒有任何文字）── */
+  .intro-screen {
+    position: fixed; inset: 0; z-index: 20000; display: grid; place-items: center;
+    overflow: hidden; background: #11261f; cursor: pointer; isolation: isolate;
+    transition: opacity .7s ease, visibility .7s ease;
+  }
+  .intro-screen::before {
+    content: ""; position: absolute; inset: -3%; z-index: -4;
+    background: #11261f url("assets/covers/organics_2_cover_v1.jpg") center/cover no-repeat;
+    animation: introZoom 14s ease-out both;
+  }
+  .intro-screen::after {
+    content: ""; position: absolute; inset: 0; z-index: -2;
+    background: linear-gradient(180deg, rgba(1,11,11,.02) 34%, rgba(1,12,10,.22) 65%, rgba(1,12,10,.88) 100%);
+  }
+  .intro-screen.exiting { opacity: 0; visibility: hidden; pointer-events: none; }
+  @keyframes introZoom { from { transform: scale(1); } to { transform: scale(1.06); } }
+  @media (prefers-reduced-motion: reduce) { .intro-screen::before { animation: none; } }
+  @media (max-aspect-ratio: 5/4) { .intro-screen::before { inset: 0; background-size: contain; background-position: center; } }
+
+  /* ── 窄螢幕 ── */
+  @media (max-width: 1000px) { .tabs { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 900px) { .tabs { grid-template-columns: 1fr 1fr; } .tab-btn { min-height: 118px; padding: 16px 12px; } }
+  @media (max-width: 720px) {
+    h1 { font-size: 36px; }
+    .hook-box { gap: 14px; padding: 16px; }
+    .xiaozhen-logo { width: 72px; height: 72px; flex: 0 0 72px; }
+    .step-row { justify-content: flex-start; }
+  }
+  @media (max-width: 520px) { .language-label { display: none; } .language-switch { top: 8px; right: 8px; padding: 6px; } .tabs { grid-template-columns: 1fr; } .panel { padding: 16px; } }
+
+  /* 手機整頁直線防護（iOS）：觸控裝置拿掉整頁點點背景，並關掉 fixed 浮動鈕的毛玻璃 */
+  @media (hover: none) and (pointer: coarse) {
+    html, body { background-image: none !important; }
+    .home-fab, .back-fab, a.home-fab, a.back-fab, .language-switch,
+    #pt-fab, #pt-bar, #pt-menu { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  }
+
+  /* 老師講解／學生操作 雙模式（外層加法；學生操作＝每步播完停住） */
+  .mode-bar { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0 0 20px; }
+  .mode-bar .mode-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .mode-pill { min-height: 52px; padding: 8px 26px; border-radius: 999px; cursor: pointer; font-size: 21px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: var(--chalk-muted); border: 2px dashed #3b6e52; touch-action: manipulation; transition: all .2s; }
+  .mode-pill:hover:not(.active) { background: rgba(255,255,255,.08); color: var(--chalk-white); }
+  .mode-pill.active { background: var(--chalk-yellow); color: var(--bg-base); border: 2px solid var(--chalk-yellow); box-shadow: 0 0 14px rgba(255,224,102,.35); }
+  .mode-hint { font-size: 17px; color: var(--chalk-muted); text-align: center; line-height: 1.5; max-width: 900px; }
+  .teach-bar { display: none; width: 100%; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  body.mode-teacher .teach-bar { display: flex; }
+  .teach-btn { min-height: 44px; padding: 6px 18px; border-radius: 8px; cursor: pointer; font-size: 18px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: #33cc99; border: 2px solid #33cc99; touch-action: manipulation; transition: all .2s; }
+  .teach-btn:hover { background: #33cc99; color: var(--bg-base); }
+  .teach-track { flex: 1 1 180px; min-width: 120px; height: 10px; border-radius: 6px; background: rgba(255,255,255,.14); overflow: hidden; }
+  .teach-fill { height: 100%; width: 0; background: var(--chalk-yellow); border-radius: 6px; }
+  .teach-note { flex: 1 1 100%; text-align: center; font-size: 18px; line-height: 1.5; color: var(--chalk-yellow); min-height: 1.5em; }
+
+  /* ── 公式、分式、比較表 ── */
+  .math-text { font-family: 'JetBrains Mono', monospace; color: var(--chalk-yellow); font-weight: 700; white-space: nowrap; }
+  .math-text sub, .math-text sup, .formula-box sub, .formula-box sup { font-size: 0.72em; }
+  .fraction { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 4px; line-height: 1.25; }
+  .fraction > span:first-child { border-bottom: 2px solid currentColor; padding: 0 5px 1px; }
+  .fraction > span:last-child { padding: 1px 5px 0; }
+  .cmp-wrap { overflow-x: auto; margin: 18px 0 20px; }
+  .cmp-table { width: 100%; min-width: 720px; border-collapse: collapse; font-size: 21px; line-height: 1.6; }
+  .cmp-table th, .cmp-table td { border: 2px solid var(--rule-color); padding: 12px 14px; text-align: center; }
+  .cmp-table thead th { background: rgba(77, 210, 255, 0.12); color: var(--chalk-teal); font-size: 23px; }
+  .cmp-table tbody th { background: rgba(255, 224, 102, 0.08); color: var(--chalk-yellow); text-align: left; width: 18%; }
+  .cmp-table td b { color: var(--chalk-yellow); font-family: 'JetBrains Mono', 'Noto Sans TC', monospace; }
+
+  /* ── 原版【互動】石油分餾塔（#tw-stage，100% 沿用原檔樣式與全螢幕版型） ── */
+  .hl-yellow { color: var(--chalk-yellow); }
+  .hl-cyan { color: #4dd2ff; }
+  .hl-coral { color: var(--chalk-coral); }
+  .tw-wrap { margin-top: 18px; }
+  #tw-stage {
+    background: var(--bg-panel); border: 2px solid var(--chalk-coral); border-radius: 16px;
+    padding: 24px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4); margin-top: 0;
+  }
+  #tw-stage > h2 { color: var(--chalk-coral); margin-top: 0; font-size: 30px; }
+  .tw-lead { margin: 0 0 4px; font-size: 22px; line-height: 1.7; }
+  #tw-stage .lab-steps {
+    list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
+    padding: 0; margin: 14px 0 0;
+  }
+  #tw-stage .lab-steps li {
+    margin: 0; padding: 6px 12px; border-radius: 999px; font-size: 18px; font-weight: 700;
+    border: 2px dashed var(--rule-color); color: var(--chalk-muted); line-height: 1.4;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  #tw-stage .lab-steps li .n {
+    font-size: 15px; font-family: 'JetBrains Mono', monospace; width: 22px; height: 22px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.1);
+  }
+  #tw-stage .lab-steps li span { font-size: 18px; }
+  #tw-stage .lab-steps li.done { border-style: solid; border-color: rgba(74, 222, 128, 0.55); color: var(--chalk-green); }
+  #tw-stage .lab-steps li.done .n { background: var(--chalk-green); color: var(--bg-base); }
+  #tw-stage .lab-steps li.now {
+    border-style: solid; border-color: var(--chalk-yellow); background: var(--chalk-yellow); color: var(--bg-base);
+    box-shadow: 0 0 14px rgba(255, 224, 102, 0.45);
+  }
+  #tw-stage .lab-steps li.now .n { background: var(--bg-base); color: var(--chalk-yellow); }
+  #tw-stage .action-btn {
+    background-color: var(--bg-panel); color: var(--chalk-white);
+    border: 2px solid var(--rule-color); min-height: 52px; padding: 10px 20px;
+    border-radius: 8px; cursor: pointer; font-size: 21px; font-weight: 700; font-family: inherit;
+    touch-action: manipulation; transition: all 0.2s;
+    display: inline-flex; align-items: center; justify-content: center; text-align: center;
+  }
+  #tw-stage .action-btn:hover:not(:disabled) { background-color: var(--chalk-green); color: var(--bg-base); }
+  #tw-stage .action-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  #tw-stage .btn-green { border-color: var(--chalk-green); color: var(--chalk-green); }
+  #tw-stage .btn-green:hover:not(:disabled) { background: var(--chalk-green); color: var(--bg-base); }
+  #tw-stage .mode-btn { border-style: dashed; color: var(--chalk-muted); border-color: var(--rule-color); }
+  #tw-stage .mode-btn:hover:not(:disabled) { background: var(--bg-panel-hover); color: var(--chalk-white); }
+  #tw-stage .lab-go { min-width: 280px; font-size: 23px !important; min-height: 60px !important; }
+  #tw-stage .lab-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 14px 0 0; }
+  #tw-stage .lab-controls .action-btn { flex: 1 1 260px; }
+  #tw-stage .tw-tools { display: flex; justify-content: flex-end; margin-top: 12px; }
+  #tw-stage .tw-tools .action-btn { border-color: var(--chalk-teal); color: var(--chalk-teal); }
+  #tw-stage .tw-tools .action-btn:hover:not(:disabled) { background: var(--chalk-teal); color: var(--bg-base); }
+  #tw-stage .tw-key {
+    margin-top: 12px; padding: 12px 16px; text-align: center; font-size: 23px; line-height: 1.6;
+    border: 2px dashed var(--chalk-yellow); border-radius: 10px; background: rgba(255, 224, 102, 0.06);
+  }
+  .tw-key .tw-mix { color: #ff8fb8; font-weight: 700; letter-spacing: 1px; }
+  #tw-stage .v5-cv {
+    width: 100%; margin-top: 16px; border: 2px solid var(--chalk-white); border-bottom: none;
+    border-radius: 12px 12px 0 0; overflow: hidden; background: #0b1a15;
+  }
+  #tw-stage .v5-cv canvas { display: block; width: 100%; height: auto; max-width: none; margin: 0; background: #0b1a15; }
+  #tw-stage .controls {
+    display: flex; flex-direction: column; align-items: center; gap: 12px;
+    border: 2px solid var(--chalk-white); border-top: none; border-radius: 0 0 12px 12px;
+    background: rgba(255, 255, 255, 0.05); padding: 16px 18px; margin-bottom: 4px;
+  }
+  #tw-stage .tw-hint { margin: 0; text-align: center; font-size: 21px; line-height: 1.65; }
+  #tw-stage .ctrl-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; width: 100%; }
+  #tw-stage .ctrl-name { font-weight: 700; color: var(--chalk-muted); min-width: 64px; text-align: center; }
+  #tw-stage .wb-status { width: 100%; text-align: center; line-height: 1.65; color: var(--chalk-white); min-height: 1.4em; }
+  #tw-stage .wb-status b { color: var(--chalk-yellow); }
+  #tw-stage .wb-status .good { color: var(--chalk-green); font-weight: 700; }
+  #tw-stage .wb-status .bad  { color: var(--chalk-coral); font-weight: 700; }
+  #tw-stage .lab-tip {
+    display: flex; align-items: center; gap: 16px; margin-top: 16px;
+    padding: 10px 18px 10px 10px; border-radius: 12px;
+    background: linear-gradient(rgba(255, 224, 102, 0.07), rgba(255, 224, 102, 0.07)), var(--bg-panel);
+    border: 2px solid rgba(255, 224, 102, 0.45); border-left: 6px solid var(--chalk-yellow);
+  }
+  #tw-stage .lab-tip img { width: 84px; height: 148px; flex: 0 0 84px; object-fit: contain; }
+  #tw-stage .lab-tip-body { flex: 1 1 auto; min-width: 0; }
+  #tw-stage .lab-tip-who { font-size: 20px; font-weight: 700; color: var(--chalk-yellow); margin-bottom: 4px; }
+  #tw-stage .lab-tip-text { line-height: 1.7; font-size: 22px; }
+  #tw-stage .lab-tip-text b { color: var(--chalk-yellow); }
+  #tw-stage .lab-note { margin-top: 22px; }
+  #tw-stage .lab-note h3 { font-size: 26px; color: var(--chalk-yellow); margin-bottom: 8px; }
+  #tw-stage .lab-note-table { width: 100%; border-collapse: collapse; }
+  #tw-stage .lab-note-table th, #tw-stage .lab-note-table td {
+    border: 1.5px solid var(--rule-color); text-align: left; vertical-align: top; line-height: 1.6;
+    font-size: 19px; padding: 10px;
+  }
+  #tw-stage .lab-note-table th { background: rgba(255, 224, 102, 0.12); color: var(--chalk-yellow); }
+  #tw-stage .lab-note-table.two-col td:first-child { width: 30%; }
+  #tw-stage .lab-note-table td.q { color: rgba(246, 243, 234, 0.35); }
+  #tw-stage .lab-note-table td.fresh { animation: twNoteIn 1.1s ease; }
+  #tw-stage .lab-note-table b { color: var(--chalk-yellow); }
+  @keyframes twNoteIn { from { background: rgba(255, 224, 102, 0.35); } to { background: transparent; } }
+  body.tw-lock { overflow: hidden; }
+  #tw-stage.tw-full {
+    position: fixed; inset: 0; z-index: 15000; margin: 0; border-radius: 0; border-width: 0;
+    background: var(--bg-base); padding: 12px; display: block; overflow-y: auto; --side: 340px;
+  }
+  #tw-stage.tw-full > * { width: var(--side); margin: 0 0 10px 0; flex-shrink: 0; }
+  #tw-stage.tw-full > h2, #tw-stage.tw-full > .tw-lead, #tw-stage.tw-full .tw-hint { display: none; }
+  #tw-stage.tw-full > .v5-cv {
+    position: fixed; right: 12px; top: 50%; transform: translateY(-50%); margin: 0;
+    width: min(calc(100vw - var(--side) - 36px), calc((100vh - 24px) * 1.5));
+    width: min(calc(100vw - var(--side) - 36px), calc((100dvh - 24px) * 1.5));
+    border-radius: 12px; border-bottom: 2px solid var(--chalk-white);
+  }
+  #tw-stage.tw-full .lab-steps { margin-top: 0; }
+  #tw-stage.tw-full .lab-steps li, #tw-stage.tw-full .lab-steps li span { font-size: 15px; }
+  #tw-stage.tw-full .lab-controls { flex-direction: column; gap: 8px; margin-top: 0; }
+  #tw-stage.tw-full .lab-controls .action-btn { flex: none; width: 100%; }
+  #tw-stage.tw-full .action-btn { min-height: 46px; font-size: 19px; padding: 6px 12px; }
+  #tw-stage.tw-full .tw-tools { margin-top: 0; }
+  #tw-stage.tw-full .tw-tools .action-btn { width: 100%; }
+  #tw-stage.tw-full .tw-key { font-size: 18px; padding: 8px 10px; margin-top: 0; }
+  #tw-stage.tw-full .controls { border: 2px solid var(--rule-color); border-radius: 12px; padding: 10px; gap: 8px; }
+  #tw-stage.tw-full .ctrl-row { flex-direction: column; align-items: stretch; }
+  #tw-stage.tw-full .ctrl-row .action-btn { width: 100%; }
+  #tw-stage.tw-full .wb-status, #tw-stage.tw-full .lab-tip-text { font-size: 18px !important; line-height: 1.55; }
+  #tw-stage.tw-full .lab-tip { margin-top: 0; }
+  #tw-stage.tw-full .lab-tip img { width: 56px; height: 98px; flex: 0 0 56px; }
+  #tw-stage.tw-full .lab-note h3 { font-size: 20px; }
+  #tw-stage.tw-full .lab-note-table th, #tw-stage.tw-full .lab-note-table td { font-size: 15px; padding: 6px; }
+  @media (max-aspect-ratio: 1/1) {
+    #tw-stage.tw-full { --side: 100%; display: flex; flex-direction: column; }
+    #tw-stage.tw-full > .v5-cv { position: static; transform: none; width: 100%; margin-bottom: 10px; order: -1; }
+    #tw-stage.tw-full .lab-controls, #tw-stage.tw-full .ctrl-row { flex-direction: row; flex-wrap: wrap; }
+    #tw-stage.tw-full .lab-controls .action-btn, #tw-stage.tw-full .ctrl-row .action-btn { flex: 1 1 30%; width: auto; }
+  }
+</style>
+<link rel="stylesheet" href="assets/home_nav_1011_v1.css">
+<link rel="stylesheet" href="assets/back_nav_1025_v1.css">
+<link rel="stylesheet" href="assets/biology/lesson_quiz_static_1026_v1.css?v=20261028-q1">
+</head>
+<body>
+<a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
+<a href="index.html#chemistry" class="back-fab" aria-label="回單元總覽" title="回單元總覽 Back to overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></a>
+
+<!-- 電影式封面：只有影像，沒有文字；點一下（或按 Enter）進入教材 -->
+<div class="intro-screen" id="introScreen" onclick="dismissIntro()" role="button" tabindex="0" aria-label="點一下進入教材">
+</div>
+
+<div class="wrap">
+  <div class="language-switch" role="group" aria-label="語言切換">
+    <span class="language-label" data-zh="Language" data-en="Language">Language</span>
+    <button class="lang-btn active" type="button" data-lang="zh" aria-pressed="true">中文</button>
+    <button class="lang-btn" type="button" data-lang="en" aria-pressed="false">EN</button>
+  </div>
+
+  <header>
+    <h1 data-zh="常見有機物：烴、醇、酸、酯" data-en="Common Organic Compounds: Hydrocarbons, Alcohols, Acids, Esters">常見有機物：烴、醇、酸、酯</h1>
+    <div class="subtitle" data-zh="從石油分餾、瓦斯燃燒、醇與酸的解離，到果香酯化反應與生物油脂" data-en="From fractional distillation and gas combustion to alcohol vs acid ionization, fruity esters and fats">從石油分餾、瓦斯燃燒、醇與酸的解離，到果香酯化反應與生物油脂</div>
+  </header>
+
+  <div class="mode-bar" id="modeBar" role="group" aria-label="使用模式">
+    <div class="mode-row">
+      <button class="mode-pill active" id="mode-student" type="button" aria-pressed="true" data-zh="✋ 學生操作" data-en="✋ Student: hands-on">✋ 學生操作</button>
+      <button class="mode-pill" id="mode-teacher" type="button" aria-pressed="false" data-zh="👩‍🏫 老師講解" data-en="👩‍🏫 Teacher: guided tour">👩‍🏫 老師講解</button>
+    </div>
+    <div class="teach-bar" id="teachBar">
+      <button class="teach-btn" id="teach-pause" type="button" data-zh="⏸ 暫停" data-en="⏸ Pause">⏸ 暫停</button>
+      <button class="teach-btn" id="teach-replay" type="button" data-zh="↺ 從頭重播" data-en="↺ Replay">↺ 從頭重播</button>
+      <div class="teach-track"><div class="teach-fill" id="teach-fill"></div></div>
+      <div class="teach-note" id="teach-note"></div>
+    </div>
+    <div class="mode-hint" data-zh="老師講解：按下去就從這個分頁的第一段開始，自動一段接一段連續播放，可暫停、重播，也可以點步驟編號跳到那一步。學生操作：每個步驟播完就停住，想看下一步請按步驟編號。" data-en="Teacher: starts from the first scene of this tab and plays on its own, scene after scene. You can pause, replay, or tap a step number to jump. Student: each step plays once and stops; tap the next step number to continue.">老師講解：按下去就從這個分頁的第一段開始，自動一段接一段連續播放，可暫停、重播，也可以點步驟編號跳到那一步。學生操作：每個步驟播完就停住，想看下一步請按步驟編號。</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="tab1" type="button">
+      <span class="tab-hook" data-zh="原油黑漆漆一桶，怎麼變出瓦斯、汽油和瀝青？" data-en="How do gas, petrol and bitumen come from dark crude oil?">原油黑漆漆一桶，怎麼變出瓦斯、汽油和瀝青？</span>
+      <span class="tab-sub" data-zh="烴類與石油分餾" data-en="Hydrocarbons &amp; distillation">烴類與石油分餾</span>
+    </button>
+    <button class="tab-btn" data-tab="tab2" type="button">
+      <span class="tab-hook" data-zh="瓦斯爐火平常是藍的，為什麼有時變黃還燻黑鍋底？" data-en="Why does a blue stove flame sometimes turn yellow and blacken pots?">瓦斯爐火平常是藍的，為什麼有時變黃還燻黑鍋底？</span>
+      <span class="tab-sub" data-zh="完全燃燒與生活燃料" data-en="Combustion &amp; everyday fuels">完全燃燒與生活燃料</span>
+    </button>
+    <button class="tab-btn" data-tab="tab3" type="button">
+      <span class="tab-hook" data-zh="酒精和醋結構裡都有 OH，為什麼醋是酸的、酒精不是？" data-en="Both have OH — why is vinegar acidic while alcohol is neutral?">酒精和醋結構裡都有 OH，為什麼醋是酸的、酒精不是？</span>
+      <span class="tab-sub" data-zh="醇類與有機酸" data-en="Alcohols &amp; organic acids">醇類與有機酸</span>
+    </button>
+    <button class="tab-btn" data-tab="tab4" type="button">
+      <span class="tab-hook" data-zh="刺鼻的醋酸加上醇類，怎麼變出香蕉的水果香？" data-en="How do sharp acetic acid and an alcohol make a banana scent?">刺鼻的醋酸加上醇類，怎麼變出香蕉的水果香？</span>
+      <span class="tab-sub" data-zh="酯化反應與實驗" data-en="Esterification &amp; lab">酯化反應與實驗</span>
+    </button>
+    <button class="tab-btn" data-tab="tab5" type="button">
+      <span class="tab-hook" data-zh="豬油在室溫會凝固、沙拉油卻是液態，油脂也是酯類嗎？" data-en="Lard is solid at room temp while oil is liquid — are fats esters too?">豬油在室溫會凝固、沙拉油卻是液態，油脂也是酯類嗎？</span>
+      <span class="tab-sub" data-zh="油脂與四大類比較" data-en="Fats &amp; 4-family summary">油脂與四大類比較</span>
+    </button>
+  </div>
+
+  <!-- =========================================================
+       TAB 1：烴類與石油分餾
+       ========================================================= -->
+  <div class="panel tab-view active" id="tab1">
+    <div class="sub-tabs" role="tablist">
+      <button class="sub-tab-btn active" type="button" data-sub="hydro" onclick="setSub('tab1','hydro')" data-zh="碳與氫的積木：烴類" data-en="Hydrocarbons: C and H">碳與氫的積木：烴類</button>
+      <button class="sub-tab-btn" type="button" data-sub="tower" onclick="setSub('tab1','tower')" data-zh="石油分餾塔" data-en="Fractionating Tower">石油分餾塔</button>
+    </div>
+
+    <div class="sub-view active" id="sv-hydro">
+      <div class="hook-box">
+        <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+        <div class="hook-content">
+          <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+          <div class="hook-text"><span data-zh="瓦斯是氣體、汽油是液體、蠟燭的石蠟卻是固體。" data-en="Stove gas is a gas, petrol is a liquid, and candle wax is a solid.">瓦斯是氣體、汽油是液體、蠟燭的石蠟卻是固體。</span><span data-zh="看起來差這麼多，其實它們全都是只用「碳」和「氫」兩種原子拼出來的！" data-en="They look worlds apart, yet every one of them is built from only carbon and hydrogen atoms!">看起來差這麼多，其實它們全都是只用「碳」和「氫」兩種原子拼出來的！</span><b data-zh="為什麼碳鏈越長，狀態就從氣體一路變成液體、固體？" data-en="Why does a longer carbon chain turn a gas into a liquid and then a solid?">為什麼碳鏈越長，狀態就從氣體一路變成液體、固體？</b></div>
+        </div>
+      </div>
+      <div class="panel-header">
+        <h2 data-zh="烴類：只含碳與氫的有機物" data-en="Hydrocarbons: Compounds of Carbon and Hydrogen Only">烴類：只含碳與氫的有機物</h2>
+        <span class="sub-tag" data-zh="烴類定義" data-en="Hydrocarbons">烴類定義</span>
+      </div>
+      <div class="stage-container"><canvas id="cvs-hydro" width="960" height="540"></canvas></div>
+      <div class="step-row">
+        <button class="step-btn active" id="btn-hydro-1" type="button" onclick="W5.go('hydro',1)" data-zh="1 只含碳與氫" data-en="1 Carbon &amp; hydrogen only">1 只含碳與氫</button>
+        <button class="step-btn" id="btn-hydro-2" type="button" onclick="W5.go('hydro',2)" data-zh="2 烷類通式與命名" data-en="2 Alkane formula &amp; names">2 烷類通式與命名</button>
+        <button class="step-btn" id="btn-hydro-3" type="button" onclick="W5.go('hydro',3)" data-zh="3 碳數與三態" data-en="3 Carbons &amp; states">3 碳數與三態</button>
+        <button class="step-btn" id="btn-hydro-4" type="button" onclick="W5.go('hydro',4)" data-zh="4 難溶於水、比水輕" data-en="4 Insoluble &amp; floats">4 難溶於水、比水輕</button>
+      </div>
+      <div class="formula-box" id="fbox-alkane">
+        <span class="mono" data-zh="直鏈烷類通式：C<sub>n</sub>H<sub>2n+2</sub>（例：甲烷 CH<sub>4</sub>、丙烷 C<sub>3</sub>H<sub>8</sub>）" data-en="Straight-chain alkanes: C<sub>n</sub>H<sub>2n+2</sub> (e.g. methane CH<sub>4</sub>, propane C<sub>3</sub>H<sub>8</sub>)">直鏈烷類通式：C<sub>n</sub>H<sub>2n+2</sub>（例：甲烷 CH<sub>4</sub>、丙烷 C<sub>3</sub>H<sub>8</sub>）</span>
+        <small data-zh="碳數 1～10 以甲、乙、丙、丁、戊、己、庚、辛、壬、癸命名；11 個以上直接寫數字（如正二十烷）" data-en="Carbons 1–10 use meth-, eth-, prop-, but-, pent-, hex-, hept-, oct-, non-, dec-; above 10 use numbers (e.g. icosane)">碳數 1～10 以甲、乙、丙、丁、戊、己、庚、辛、壬、癸命名；11 個以上直接寫數字（如正二十烷）</small>
+      </div>
+      <div class="note">
+        <h3 data-zh="看動畫時，想一想" data-en="While you watch, think about">看動畫時，想一想</h3>
+        <ul>
+          <li data-zh="<b>烴</b>（音同「聽」）是<b>只含碳（C）與氫（H）</b>兩種元素的有機化合物，主要來源是<b>石油</b>與<b>天然氣</b>。" data-en="<b>Hydrocarbons</b> contain <b>only carbon (C) and hydrogen (H)</b>; their main sources are <b>petroleum</b> and <b>natural gas</b>."><b>烴</b>（音同「聽」）是<b>只含碳（C）與氫（H）</b>兩種元素的有機化合物，主要來源是<b>石油</b>與<b>天然氣</b>。</li>
+          <li data-zh="補充分類：依結構可分<b>鏈狀烴</b>與<b>環狀烴</b>；除了碳碳單鍵的<b>烷類</b>，還有<b>烯、炔、苯</b>（苯為環狀結構）。" data-en="Extra classification: hydrocarbons form <b>chains</b> or <b>rings</b>; besides single-bonded <b>alkanes</b>, there are <b>alkenes, alkynes and benzene</b> (a ring).">補充分類：依結構可分<b>鏈狀烴</b>與<b>環狀烴</b>；除了碳碳單鍵的<b>烷類</b>，還有<b>烯、炔、苯</b>（苯為環狀結構）。</li>
+          <li data-zh="常溫狀態隨碳數變化：碳數少（C<sub>1</sub>～C<sub>4</sub>，如甲烷、乙烷）為<b>氣態</b>；碳數中等（如正己烷）為<b>液態</b>；碳數更多（如石蠟 C<sub>20</sub>～C<sub>40</sub>）為<b>固態</b>。" data-en="State at room temperature shifts with carbon count: few carbons (C<sub>1</sub>–C<sub>4</sub>, methane, ethane) are <b>gases</b>; medium (hexane) are <b>liquids</b>; many (paraffin wax C<sub>20</sub>–C<sub>40</sub>) are <b>solids</b>.">常溫狀態隨碳數變化：碳數少（C<sub>1</sub>～C<sub>4</sub>，如甲烷、乙烷）為<b>氣態</b>；碳數中等（如正己烷）為<b>液態</b>；碳數更多（如石蠟 C<sub>20</sub>～C<sub>40</sub>）為<b>固態</b>。</li>
+          <li data-zh="物理性質：烴類<b>難溶於水</b>，且密度<b>多半比水小</b>，倒進水裡會浮在上層。" data-en="Physical properties: hydrocarbons are <b>insoluble in water</b> and mostly <b>less dense than water</b>, so they float on water.">物理性質：烴類<b>難溶於水</b>，且密度<b>多半比水小</b>，倒進水裡會浮在上層。</li>
+        </ul>
+      </div>
+      <div class="closure">
+        <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+        <ul>
+          <li data-zh="烴類只含 C 與 H；直鏈烷類通式為 C<sub>n</sub>H<sub>2n+2</sub>" data-en="Hydrocarbons contain only C and H; straight-chain alkanes follow C<sub>n</sub>H<sub>2n+2</sub>">烴類只含 C 與 H；直鏈烷類通式為 C<sub>n</sub>H<sub>2n+2</sub></li>
+          <li data-zh="碳數越多分子越重，常溫狀態由氣態 → 液態 → 固態" data-en="More carbons mean heavier molecules: gas → liquid → solid at room temperature">碳數越多分子越重，常溫狀態由氣態 → 液態 → 固態</li>
+          <li data-zh="烴類難溶於水，密度多半比水小" data-en="Hydrocarbons are insoluble in water and mostly less dense than water">烴類難溶於水，密度多半比水小</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="sub-view" id="sv-tower">
+      <div class="hook-box">
+        <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+        <div class="hook-content">
+          <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+          <div class="hook-text"><span data-zh="剛開採出來的原油又黑又黏，裡面混著幾百種長短不同的烴類。" data-en="Freshly pumped crude oil is dark and thick, mixing hundreds of hydrocarbons of different lengths.">剛開採出來的原油又黑又黏，裡面混著幾百種長短不同的烴類。</span><span data-zh="煉油廠沒有把它們燒掉，卻能一層一層分出石油氣、汽油、柴油和鋪馬路的瀝青。" data-en="Without burning them, a refinery separates them layer by layer into gas, petrol, diesel and road bitumen.">煉油廠沒有把它們燒掉，卻能一層一層分出石油氣、汽油、柴油和鋪馬路的瀝青。</span><b data-zh="分餾塔靠什麼性質分離？分出來的汽油是純物質嗎？" data-en="Which property separates them in the tower, and is the petrol collected a pure substance?">分餾塔靠什麼性質分離？分出來的汽油是純物質嗎？</b></div>
+        </div>
+      </div>
+      <!-- 【互動】石油分餾塔：原版完整全寬舞台，可切換全螢幕操作 -->
+      <div class="tw-wrap">
+        <div class="v5-panel orange v5-full tw-stage" id="tw-stage">
+          <h2 data-zh="🛢️【互動】石油分餾塔" data-en="🛢️ 【Interactive】 Fractional Distillation Tower">🛢️【互動】石油分餾塔</h2>
+          <p class="tw-lead" data-zh="原油是很多種烴混在一起的混合物。分餾塔利用成分的<b class='hl-yellow'>「沸點不同」</b>把它們分開——這是<b class='hl-yellow'>物理變化</b>，沒有產生新物質。" data-en="Crude oil is a mixture of many hydrocarbons. A fractionating tower separates them by their <b class='hl-yellow'>different boiling points</b> — a <b class='hl-yellow'>physical change</b>; no new substances are made.">原油是很多種烴混在一起的混合物。分餾塔利用成分的<b class="hl-yellow">「沸點不同」</b>把它們分開——這是<b class="hl-yellow">物理變化</b>，沒有產生新物質。</p>
+          <ol class="lab-steps" id="tw-steps"></ol>
+          <div class="lab-controls">
+            <button class="action-btn btn-green lab-go" id="tw-go" type="button" onclick="labGo('tw')"></button>
+            <button class="action-btn" id="tw-reset" type="button" onclick="labReset('tw')" data-zh="🔄 重新開始" data-en="🔄 Start over">🔄 重新開始</button>
+          </div>
+          <div class="tw-tools">
+            <button class="action-btn" id="tw-fs" type="button" onclick="twFull()" data-zh="⛶ 全螢幕操作" data-en="⛶ Full screen">⛶ 全螢幕操作</button>
+          </div>
+          <div class="equation-display tw-key" data-zh="<b class='hl-cyan'>沸點低 → 往上跑</b>　<b class='hl-coral'>沸點高 → 留在下面</b><br><span class='tw-mix'>※ 產物皆為混合物</span>" data-en="<b class='hl-cyan'>Low boiling point → rises higher</b>　<b class='hl-coral'>High boiling point → stays lower</b><br><span class='tw-mix'>※ All products are mixtures</span>"><b class="hl-cyan">沸點低 → 往上跑</b>　<b class="hl-coral">沸點高 → 留在下面</b><br><span class="tw-mix">※ 產物皆為混合物</span></div>
+          <div class="v5-cv"><canvas id="twCanvas" width="960" height="640"></canvas></div>
+          <div class="controls">
+            <p class="tw-hint" data-zh="<b class='hl-yellow'>發亮的虛線框可以點</b>：點加熱爐開火、點塔身讓蒸氣上升、點塔板用放大鏡看分子、點閥門收集產物。" data-en="<b class='hl-yellow'>Glowing dashed boxes can be tapped</b>: the furnace to heat, the tower to let the vapour rise, a tray to zoom in on the molecules, and the valves to collect the products."><b class="hl-yellow">發亮的虛線框可以點</b>：點加熱爐開火、點塔身讓蒸氣上升、點塔板用放大鏡看分子、點閥門收集產物。</p>
+            <div class="ctrl-row" id="tw-guess" style="display: none;"></div>
+            <div class="wb-status" id="tw-status"></div>
+          </div>
+          <div class="lab-tip" id="tw-desc">
+            <img id="tw-tip-img" src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師">
+            <div class="lab-tip-body">
+              <div class="lab-tip-who" data-zh="曉臻老師的說明" data-en="Ms. Xiaozhen explains">曉臻老師的說明</div>
+              <div class="lab-tip-text" id="tw-tip-text"></div>
+            </div>
+          </div>
+          <div class="lab-note">
+            <h3 data-zh="📓 我的觀察紀錄" data-en="📓 My Observations">📓 我的觀察紀錄</h3>
+            <table class="lab-note-table two-col" id="tw-note"></table>
+          </div>
+        </div>
+      </div>
+      <div class="closure">
+        <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+        <ul>
+          <li data-zh="石油分餾利用「沸點不同」，屬於物理變化" data-en="Fractional distillation uses different boiling points and is a physical change">石油分餾利用「沸點不同」，屬於物理變化</li>
+          <li data-zh="由上到下沸點漸高：石油氣 → 汽油 → 柴油 → 瀝青" data-en="Top to bottom boiling point rises: petroleum gas → gasoline → diesel → bitumen">由上到下沸點漸高：石油氣 → 汽油 → 柴油 → 瀝青</li>
+          <li data-zh="分餾後各層產物皆為混合物" data-en="Every fraction collected is a mixture">分餾後各層產物皆為混合物</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       TAB 2：完全燃燒與生活燃料
+       ========================================================= -->
+  <div class="panel tab-view" id="tab2">
+    <div class="sub-tabs" role="tablist">
+      <button class="sub-tab-btn active" type="button" data-sub="burn" onclick="setSub('tab2','burn')" data-zh="瓦斯燃燒：空氣夠不夠？" data-en="Gas Combustion: Enough Air?">瓦斯燃燒：空氣夠不夠？</button>
+      <button class="sub-tab-btn" type="button" data-sub="fuels" onclick="setSub('tab2','fuels')" data-zh="生活燃料與無鉛汽油" data-en="Everyday Fuels &amp; Octane">生活燃料與無鉛汽油</button>
+    </div>
+
+    <div class="sub-view active" id="sv-burn">
+      <div class="hook-box">
+        <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+        <div class="hook-content">
+          <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+          <div class="hook-text"><span data-zh="家裡的瓦斯爐平常燒出漂亮的藍色火焰，可是有時候火焰變成黃色，還把鍋底燻得黑黑的。" data-en="A kitchen stove normally burns with a clean blue flame, yet sometimes it turns yellow and blackens the pot.">家裡的瓦斯爐平常燒出漂亮的藍色火焰，可是有時候火焰變成黃色，還把鍋底燻得黑黑的。</span><span data-zh="到了冬天門窗緊閉，熱水器燃燒不完全甚至會釀成中毒意外。" data-en="In winter with windows shut tight, incomplete burning in a water heater can even cause poisoning.">到了冬天門窗緊閉，熱水器燃燒不完全甚至會釀成中毒意外。</span><b data-zh="火焰的顏色，正在警告我們什麼？" data-en="What warning is the colour of the flame giving us?">火焰的顏色，正在警告我們什麼？</b></div>
+        </div>
+      </div>
+      <div class="panel-header">
+        <h2 data-zh="完全燃燒與不完全燃燒" data-en="Complete vs Incomplete Combustion">完全燃燒與不完全燃燒</h2>
+        <span class="sub-tag coral" data-zh="燃燒與安全" data-en="Combustion">燃燒與安全</span>
+      </div>
+      <div class="stage-container"><canvas id="cvs-burn" width="960" height="540"></canvas></div>
+      <div class="step-row">
+        <button class="step-btn active" id="btn-burn-1" type="button" onclick="W5.go('burn',1)" data-zh="1 空氣孔關：黃焰黑煙" data-en="1 Closed: yellow &amp; soot">1 空氣孔關：黃焰黑煙</button>
+        <button class="step-btn" id="btn-burn-2" type="button" onclick="W5.go('burn',2)" data-zh="2 空氣孔開：藍色高溫焰" data-en="2 Open: hot blue flame">2 空氣孔開：藍色高溫焰</button>
+        <button class="step-btn" id="btn-burn-3" type="button" onclick="W5.go('burn',3)" data-zh="3 微觀反應與一氧化碳" data-en="3 Molecules &amp; CO">3 微觀反應與一氧化碳</button>
+        <button class="step-btn" id="btn-burn-4" type="button" onclick="W5.go('burn',4)" data-zh="4 居家通風保安全" data-en="4 Ventilation safety">4 居家通風保安全</button>
+      </div>
+      <div class="formula-box" id="fbox-burn">
+        <span class="mono" data-zh="完全燃燒：CH<sub>4</sub> ＋ 2O<sub>2</sub> → CO<sub>2</sub> ＋ 2H<sub>2</sub>O（藍焰、高溫）" data-en="Complete combustion: CH<sub>4</sub> + 2O<sub>2</sub> → CO<sub>2</sub> + 2H<sub>2</sub>O (blue, hot)">完全燃燒：CH<sub>4</sub> ＋ 2O<sub>2</sub> → CO<sub>2</sub> ＋ 2H<sub>2</sub>O（藍焰、高溫）</span>
+        <small data-zh="氧氣不足（不完全燃燒）：產生黑煙（碳粒 C）與無色無味劇毒的一氧化碳（CO）" data-en="Insufficient oxygen (incomplete): produces black soot (carbon C) and toxic carbon monoxide (CO)">氧氣不足（不完全燃燒）：產生黑煙（碳粒 C）與無色無味劇毒的一氧化碳（CO）</small>
+      </div>
+      <div class="note">
+        <h3 data-zh="看動畫時，想一想" data-en="While you watch, think about">看動畫時，想一想</h3>
+        <ul>
+          <li data-zh="烴類具有<b>可燃性</b>：氧氣充足時<b>完全燃燒</b>，火焰呈<b>藍色</b>、溫度高，產物必為<b>二氧化碳（CO<sub>2</sub>）與水（H<sub>2</sub>O）</b>，白色蒸發皿底部不會變黑。" data-en="Hydrocarbons are <b>combustible</b>: with plenty of oxygen they burn <b>completely</b> with a hot <b>blue flame</b> into <b>CO<sub>2</sub> and H<sub>2</sub>O</b>, leaving a white dish clean.">烴類具有<b>可燃性</b>：氧氣充足時<b>完全燃燒</b>，火焰呈<b>藍色</b>、溫度高，產物必為<b>二氧化碳（CO<sub>2</sub>）與水（H<sub>2</sub>O）</b>，白色蒸發皿底部不會變黑。</li>
+          <li data-zh="當本生燈<b>空氣孔關閉</b>時，空氣混入不足，發生<b>不完全燃燒</b>：未燒完的熾熱<b>碳粒（C）</b>發出黃光並冒黑煙，把蒸發皿燻黑，同時產生有毒的<b>一氧化碳（CO）</b>。" data-en="With the <b>air hole closed</b>, too little air mixes in: glowing unburnt <b>carbon particles (C)</b> make the flame yellow and blacken the dish, while poisonous <b>carbon monoxide (CO)</b> forms.">當本生燈<b>空氣孔關閉</b>時，空氣混入不足，發生<b>不完全燃燒</b>：未燒完的熾熱<b>碳粒（C）</b>發出黃光並冒黑煙，把蒸發皿燻黑，同時產生有毒的<b>一氧化碳（CO）</b>。</li>
+          <li data-zh="使用瓦斯熱水器與瓦斯爐時，務必<b>保持室內通風</b>，避免一氧化碳中毒。" data-en="Always keep <b>good ventilation</b> when using gas water heaters and stoves to prevent CO poisoning.">使用瓦斯熱水器與瓦斯爐時，務必<b>保持室內通風</b>，避免一氧化碳中毒。</li>
+        </ul>
+      </div>
+      <div class="closure">
+        <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+        <ul>
+          <li data-zh="氧氣充足 → 完全燃燒：藍色火焰，生成 CO<sub>2</sub> 與 H<sub>2</sub>O" data-en="Enough oxygen → complete burning: blue flame, making CO<sub>2</sub> and H<sub>2</sub>O">氧氣充足 → 完全燃燒：藍色火焰，生成 CO<sub>2</sub> 與 H<sub>2</sub>O</li>
+          <li data-zh="空氣不足 → 不完全燃燒：黃色火焰、黑煙（碳粒 C）與有毒 CO" data-en="Too little air → incomplete burning: yellow flame, soot (C) and toxic CO">空氣不足 → 不完全燃燒：黃色火焰、黑煙（碳粒 C）與有毒 CO</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="sub-view" id="sv-fuels">
+      <div class="hook-box">
+        <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+        <div class="hook-content">
+          <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+          <div class="hook-text"><span data-zh="大樓廚房接的是管線「天然氣」，小吃攤扛的是鋼瓶「桶裝瓦斯」，加油站又賣 92、95、98 無鉛汽油。" data-en="Apartments pipe in natural gas, food stalls carry LPG cylinders, and stations sell 92, 95 and 98 unleaded petrol.">大樓廚房接的是管線「天然氣」，小吃攤扛的是鋼瓶「桶裝瓦斯」，加油站又賣 92、95、98 無鉛汽油。</span><b data-zh="同樣都是烴類燃料，它們的主要成分和號碼各代表什麼？" data-en="All of them are hydrocarbon fuels — what do their main components and numbers mean?">同樣都是烴類燃料，它們的主要成分和號碼各代表什麼？</b></div>
+        </div>
+      </div>
+      <div class="panel-header">
+        <h2 data-zh="天然氣、液化石油氣與無鉛汽油" data-en="Natural Gas, LPG, and Unleaded Gasoline">天然氣、液化石油氣與無鉛汽油</h2>
+        <span class="sub-tag" data-zh="生活燃料" data-en="Fuels">生活燃料</span>
+      </div>
+      <div class="stage-container"><canvas id="cvs-fuels" width="960" height="540"></canvas></div>
+      <div class="step-row">
+        <button class="step-btn active" id="btn-fuels-1" type="button" onclick="W5.go('fuels',1)" data-zh="1 天然氣 vs 液化石油氣" data-en="1 Natural gas vs LPG">1 天然氣 vs 液化石油氣</button>
+        <button class="step-btn" id="btn-fuels-2" type="button" onclick="W5.go('fuels',2)" data-zh="2 打火機與卡式罐" data-en="2 Lighter &amp; canister">2 打火機與卡式罐</button>
+        <button class="step-btn" id="btn-fuels-3" type="button" onclick="W5.go('fuels',3)" data-zh="3 抗爆震：異辛烷與正庚烷" data-en="3 Anti-knock scale">3 抗爆震：異辛烷與正庚烷</button>
+        <button class="step-btn" id="btn-fuels-4" type="button" onclick="W5.go('fuels',4)" data-zh="4 92・95・98 無鉛汽油" data-en="4 92, 95, 98 unleaded">4 92・95・98 無鉛汽油</button>
+      </div>
+      <div class="note">
+        <h3 data-zh="看動畫時，想一想" data-en="While you watch, think about">看動畫時，想一想</h3>
+        <ul>
+          <li data-zh="<b>天然氣</b>：主要成分是<b>甲烷（CH<sub>4</sub>）</b>（含少量乙烷），常溫下為氣體，不易加壓液化，以<b>管線輸送</b>。" data-en="<b>Natural gas</b>: mainly <b>methane (CH<sub>4</sub>)</b> with a little ethane; a gas at room temperature, delivered through <b>pipes</b>."><b>天然氣</b>：主要成分是<b>甲烷（CH<sub>4</sub>）</b>（含少量乙烷），常溫下為氣體，不易加壓液化，以<b>管線輸送</b>。</li>
+          <li data-zh="<b>液化石油氣（LPG，桶裝瓦斯）</b>：主要成分是<b>丙烷（C<sub>3</sub>H<sub>8</sub>）與丁烷（C<sub>4</sub>H<sub>10</sub>）</b>，加壓成液態裝入鋼瓶；打火機與卡式瓦斯罐主要裝<b>丁烷（C<sub>4</sub>H<sub>10</sub>）</b>。" data-en="<b>Liquefied petroleum gas (LPG)</b>: mainly <b>propane (C<sub>3</sub>H<sub>8</sub>) and butane (C<sub>4</sub>H<sub>10</sub>)</b> compressed into steel cylinders; lighters and portable canisters hold <b>butane</b>."><b>液化石油氣（LPG，桶裝瓦斯）</b>：主要成分是<b>丙烷（C<sub>3</sub>H<sub>8</sub>）與丁烷（C<sub>4</sub>H<sub>10</sub>）</b>，加壓成液態裝入鋼瓶；打火機與卡式瓦斯罐主要裝<b>丁烷（C<sub>4</sub>H<sub>10</sub>）</b>。</li>
+          <li data-zh="補充——<b>辛烷值（抗爆震能力）</b>：將<b>異辛烷</b>抗爆震能力定為 <b>100</b>、<b>正庚烷</b>定為 <b>0</b>。<b>92、95、98 無鉛汽油</b>代表抗爆震能力相當於含 92%、95%、98% 異辛烷（早期含鉛汽油曾加四乙基鉛抗爆震，因鉛毒已禁用）。" data-en="Extra — <b>Octane number (anti-knock rating)</b>: <b>isooctane</b> is set at <b>100</b> and <b>heptane</b> at <b>0</b>. <b>92, 95, 98 unleaded</b> match 92%, 95%, 98% isooctane (old leaded petrol added toxic tetraethyl lead, now banned).">補充——<b>辛烷值（抗爆震能力）</b>：將<b>異辛烷</b>抗爆震能力定為 <b>100</b>、<b>正庚烷</b>定為 <b>0</b>。<b>92、95、98 無鉛汽油</b>代表抗爆震能力相當於含 92%、95%、98% 異辛烷（早期含鉛汽油曾加四乙基鉛抗爆震，因鉛毒已禁用）。</li>
+        </ul>
+      </div>
+      <div class="closure">
+        <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+        <ul>
+          <li data-zh="天然氣＝甲烷 CH<sub>4</sub> 為主（管線）；液化石油氣＝丙烷 C<sub>3</sub>H<sub>8</sub> ＋ 丁烷 C<sub>4</sub>H<sub>10</sub>（鋼瓶）" data-en="Natural gas = mainly methane CH<sub>4</sub> (piped); LPG = propane C<sub>3</sub>H<sub>8</sub> + butane C<sub>4</sub>H<sub>10</sub> (cylinders)">天然氣＝甲烷 CH<sub>4</sub> 為主（管線）；液化石油氣＝丙烷 C<sub>3</sub>H<sub>8</sub> ＋ 丁烷 C<sub>4</sub>H<sub>10</sub>（鋼瓶）</li>
+          <li data-zh="92、95、98 無鉛汽油的號碼代表「抗爆震能力」（異辛烷＝100，正庚烷＝0）" data-en="92, 95, 98 on unleaded petrol indicate knock resistance (isooctane = 100, heptane = 0)">92、95、98 無鉛汽油的號碼代表「抗爆震能力」（異辛烷＝100，正庚烷＝0）</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       TAB 3：醇類與有機酸
+       ========================================================= -->
+  <div class="panel tab-view" id="tab3">
+    <div class="sub-tabs" role="tablist">
+      <button class="sub-tab-btn active" type="button" data-sub="alcohol" onclick="setSub('tab3','alcohol')" data-zh="醇類（−OH）" data-en="Alcohols (−OH)">醇類（−OH）</button>
+      <button class="sub-tab-btn" type="button" data-sub="acid" onclick="setSub('tab3','acid')" data-zh="有機酸（−COOH）" data-en="Organic Acids (−COOH)">有機酸（−COOH）</button>
+    </div>
+
+    <div class="sub-view active" id="sv-alcohol">
+      <div class="hook-box">
+        <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+        <div class="hook-content">
+          <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+          <div class="hook-text"><span data-zh="很多同學一看到乙醇的化學式 C<sub>2</sub>H<sub>5</sub>OH 尾巴有「OH」，就以為它像氫氧化鈉 NaOH 一樣是鹼性的！" data-en="Many students spot the “OH” at the end of ethanol, C<sub>2</sub>H<sub>5</sub>OH, and assume it is alkaline like NaOH!">很多同學一看到乙醇的化學式 C<sub>2</sub>H<sub>5</sub>OH 尾巴有「OH」，就以為它像氫氧化鈉 NaOH 一樣是鹼性的！</span><b data-zh="把酒精倒進水裡，那個 −OH 真的會解離嗎？還有為什麼消毒酒精偏偏選 75%？" data-en="Does ethanol's −OH actually split into ions in water, and why is disinfectant alcohol 75%?">把酒精倒進水裡，那個 −OH 真的會解離嗎？還有為什麼消毒酒精偏偏選 75%？</b></div>
+        </div>
+      </div>
+      <div class="panel-header">
+        <h2 data-zh="醇類（−OH）：不解離的中性有機物" data-en="Alcohols (−OH): Neutral Molecules That Do Not Ionize">醇類（−OH）：不解離的中性有機物</h2>
+        <span class="sub-tag" data-zh="醇類" data-en="Alcohols">醇類</span>
+      </div>
+      <div class="stage-container"><canvas id="cvs-alcohol" width="960" height="540"></canvas></div>
+      <div class="step-row">
+        <button class="step-btn active" id="btn-alcohol-1" type="button" onclick="W5.go('alcohol',1)" data-zh="1 官能基 −OH" data-en="1 The −OH group">1 官能基 −OH</button>
+        <button class="step-btn" id="btn-alcohol-2" type="button" onclick="W5.go('alcohol',2)" data-zh="2 溶於水卻不解離" data-en="2 Dissolves, no ions">2 溶於水卻不解離</button>
+        <button class="step-btn" id="btn-alcohol-3" type="button" onclick="W5.go('alcohol',3)" data-zh="3 甲醇與變性酒精" data-en="3 Methanol &amp; denatured">3 甲醇與變性酒精</button>
+        <button class="step-btn" id="btn-alcohol-4" type="button" onclick="W5.go('alcohol',4)" data-zh="4 75% 酒精殺菌最佳" data-en="4 Why 75% disinfects">4 75% 酒精殺菌最佳</button>
+      </div>
+      <div class="note">
+        <h3 data-zh="看動畫時，想一想" data-en="While you watch, think about">看動畫時，想一想</h3>
+        <ul>
+          <li data-zh="醇類通式為 <b>C<sub>n</sub>H<sub>2n+1</sub>OH</b>，含有官能基 <b>−OH</b>（不是鹼性的氫氧根離子 OH<sup>−</sup>）：在水中<b>不會解離</b>，水溶液呈<b>中性</b>、不導電（非電解質）。" data-en="Alcohols have formula <b>C<sub>n</sub>H<sub>2n+1</sub>OH</b> with functional group <b>−OH</b> (not OH<sup>−</sup> ions): they <b>do not ionize</b> in water, giving a <b>neutral</b>, non-conducting solution.">醇類通式為 <b>C<sub>n</sub>H<sub>2n+1</sub>OH</b>，含有官能基 <b>−OH</b>（不是鹼性的氫氧根離子 OH<sup>−</sup>）：在水中<b>不會解離</b>，水溶液呈<b>中性</b>、不導電（非電解質）。</li>
+          <li data-zh="小分子醇（甲醇、乙醇）可溶於水也可溶於油；碳鏈很長的大分子醇則只溶於油。" data-en="Small alcohols (methanol, ethanol) dissolve in both water and oil; long-chain alcohols dissolve only in oil.">小分子醇（甲醇、乙醇）可溶於水也可溶於油；碳鏈很長的大分子醇則只溶於油。</li>
+          <li data-zh="<b>甲醇（CH<sub>3</sub>OH）</b>：俗稱<b>木精</b>，有劇毒，誤飲會頭昏、<b>失明</b>甚至死亡；工業酒精（<b>變性酒精</b>，如酒精燈燃料）常添加甲醇並染成紫紅色以防誤飲。" data-en="<b>Methanol (CH<sub>3</sub>OH)</b>: wood alcohol, highly toxic — drinking it causes dizziness, <b>blindness</b> or death; industrial <b>denatured alcohol</b> adds methanol and dye."><b>甲醇（CH<sub>3</sub>OH）</b>：俗稱<b>木精</b>，有劇毒，誤飲會頭昏、<b>失明</b>甚至死亡；工業酒精（<b>變性酒精</b>，如酒精燈燃料）常添加甲醇並染成紫紅色以防誤飲。</li>
+          <li data-zh="<b>乙醇（C<sub>2</sub>H<sub>5</sub>OH）</b>：俗稱酒精，<b>70～75% 水溶液</b>能穿透細菌蛋白質外殼使內部徹底變性，殺菌效果比純酒精更好（75% 異丙醇亦常作消毒用）。" data-en="<b>Ethanol (C<sub>2</sub>H<sub>5</sub>OH)</b>: <b>70–75% aqueous solution</b> penetrates bacterial coats to denature inner proteins, disinfecting better than pure ethanol (75% isopropanol is also used)."><b>乙醇（C<sub>2</sub>H<sub>5</sub>OH）</b>：俗稱酒精，<b>70～75% 水溶液</b>能穿透細菌蛋白質外殼使內部徹底變性，殺菌效果比純酒精更好（75% 異丙醇亦常作消毒用）。</li>
+        </ul>
+      </div>
+      <div class="closure">
+        <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+        <ul>
+          <li data-zh="醇類含 −OH 官能基，在水中不解離、呈中性、不導電" data-en="Alcohols have −OH, do not ionize in water, and are neutral and non-conducting">醇類含 −OH 官能基，在水中不解離、呈中性、不導電</li>
+          <li data-zh="甲醇（木精）劇毒致盲；乙醇 75% 水溶液殺菌效果最佳" data-en="Methanol is toxic and causes blindness; 75% ethanol disinfects best">甲醇（木精）劇毒致盲；乙醇 75% 水溶液殺菌效果最佳</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="sub-view" id="sv-acid">
+      <div class="hook-box">
+        <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+        <div class="hook-content">
+          <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+          <div class="hook-text"><span data-zh="醋和酒精一樣都是有機物，結構末端也都有 O−H。" data-en="Vinegar and alcohol are both organic, and both end with an O−H.">醋和酒精一樣都是有機物，結構末端也都有 O−H。</span><span data-zh="只因為旁邊多接了一個碳氧雙鍵變成「−COOH」，醋就能放出氫離子！" data-en="Just because a C=O double bond sits beside it to form “−COOH”, vinegar can release hydrogen ions!">只因為旁邊多接了一個碳氧雙鍵變成「−COOH」，醋就能放出氫離子！</span><b data-zh="還有考試最愛考的陷阱：CH<sub>3</sub>COOH 到底算幾個碳？" data-en="And watch out for the classic exam trap: how many carbons are in CH<sub>3</sub>COOH?">還有考試最愛考的陷阱：CH<sub>3</sub>COOH 到底算幾個碳？</b></div>
+        </div>
+      </div>
+      <div class="panel-header">
+        <h2 data-zh="有機酸（−COOH）：微量解離的弱電解質" data-en="Organic Acids (−COOH): Weak Electrolytes That Partly Ionize">有機酸（−COOH）：微量解離的弱電解質</h2>
+        <span class="sub-tag coral" data-zh="有機酸" data-en="Organic acids">有機酸</span>
+      </div>
+      <div class="stage-container"><canvas id="cvs-acid" width="960" height="540"></canvas></div>
+      <div class="step-row">
+        <button class="step-btn active" id="btn-acid-1" type="button" onclick="W5.go('acid',1)" data-zh="1 羧基 −COOH" data-en="1 Carboxyl −COOH">1 羧基 −COOH</button>
+        <button class="step-btn" id="btn-acid-2" type="button" onclick="W5.go('acid',2)" data-zh="2 微量解離＝弱酸" data-en="2 Partial ionization">2 微量解離＝弱酸</button>
+        <button class="step-btn" id="btn-acid-3" type="button" onclick="W5.go('acid',3)" data-zh="3 必考：數碳陷阱" data-en="3 Carbon-count trap">3 必考：數碳陷阱</button>
+        <button class="step-btn" id="btn-acid-4" type="button" onclick="W5.go('acid',4)" data-zh="4 蟻酸與冰醋酸" data-en="4 Formic &amp; glacial acetic">4 蟻酸與冰醋酸</button>
+      </div>
+      <div class="formula-box" id="fbox-acid">
+        <span class="mono" data-zh="CH<sub>3</sub>COOH ⇌ CH<sub>3</sub>COO<sup>−</sup> ＋ H<sup>+</sup>（微量解離・弱電解質・弱酸性）" data-en="CH<sub>3</sub>COOH ⇌ CH<sub>3</sub>COO<sup>−</sup> + H<sup>+</sup> (trace ionization · weak electrolyte · weak acid)">CH<sub>3</sub>COOH ⇌ CH<sub>3</sub>COO<sup>−</sup> ＋ H<sup>+</sup>（微量解離・弱電解質・弱酸性）</span>
+        <small data-zh="必考提醒：數碳時千萬別漏算 −COOH 裡的碳！HCOOH＝1 碳（甲酸）、CH<sub>3</sub>COOH＝2 碳（乙酸）" data-en="Exam alert: always count the carbon inside −COOH! HCOOH = 1 C (formic), CH<sub>3</sub>COOH = 2 C (acetic)">必考提醒：數碳時千萬別漏算 −COOH 裡的碳！HCOOH＝1 碳（甲酸）、CH<sub>3</sub>COOH＝2 碳（乙酸）</small>
+      </div>
+      <div class="note">
+        <h3 data-zh="看動畫時，想一想" data-en="While you watch, think about">看動畫時，想一想</h3>
+        <ul>
+          <li data-zh="有機酸通式為 <b>C<sub>n</sub>H<sub>2n+1</sub>COOH</b>（n 由 0 起算），含有<b>羧基 −COOH</b>，在水中只有<b>少部分解離</b>釋放 H<sup>+</sup>，屬於<b>弱電解質、弱酸</b>（導電性與反應速率皆弱於稀鹽酸 HCl）。" data-en="Organic acids follow <b>C<sub>n</sub>H<sub>2n+1</sub>COOH</b> (n from 0) with a <b>carboxyl −COOH</b> group; only a <b>small fraction ionizes</b> into H<sup>+</sup>, making them <b>weak electrolytes and weak acids</b>.">有機酸通式為 <b>C<sub>n</sub>H<sub>2n+1</sub>COOH</b>（n 由 0 起算），含有<b>羧基 −COOH</b>，在水中只有<b>少部分解離</b>釋放 H<sup>+</sup>，屬於<b>弱電解質、弱酸</b>（導電性與反應速率皆弱於稀鹽酸 HCl）。</li>
+          <li data-zh="<b>必考數碳陷阱</b>：n＝0 為 <b>HCOOH 甲酸</b>（共 1 個碳）；n＝1 為 <b>CH<sub>3</sub>COOH 乙酸</b>（共 <b>2 個碳</b>）；若遇到 C<sub>5</sub>H<sub>11</sub>COOH，加上 −COOH 的碳共 6 個碳，稱為<b>己酸</b>。" data-en="<b>Carbon-count trap</b>: n = 0 is <b>HCOOH formic acid</b> (1 C); n = 1 is <b>CH<sub>3</sub>COOH acetic acid</b> (<b>2 C</b>); C<sub>5</sub>H<sub>11</sub>COOH has 5 + 1 = 6 carbons, so it is <b>hexanoic acid</b>."><b>必考數碳陷阱</b>：n＝0 為 <b>HCOOH 甲酸</b>（共 1 個碳）；n＝1 為 <b>CH<sub>3</sub>COOH 乙酸</b>（共 <b>2 個碳</b>）；若遇到 C<sub>5</sub>H<sub>11</sub>COOH，加上 −COOH 的碳共 6 個碳，稱為<b>己酸</b>。</li>
+          <li data-zh="<b>甲酸（HCOOH）</b>俗稱<b>蟻酸</b>，存在於螞蟻、蜜蜂毒液中，被叮咬可塗弱鹼性的<b>氨水</b>中和；<b>乙酸（CH<sub>3</sub>COOH）</b>純品在 <b>16.7°C</b> 結成冰狀固體，俗稱<b>冰醋酸</b>，稀釋成 <b>3～5%</b> 即為食用醋。" data-en="<b>Formic acid (HCOOH)</b> is found in ant/bee stings and can be neutralized with <b>ammonia water</b>; pure <b>acetic acid (CH<sub>3</sub>COOH)</b> freezes at <b>16.7°C</b> (<b>glacial acetic acid</b>), and <b>3–5%</b> is table vinegar."><b>甲酸（HCOOH）</b>俗稱<b>蟻酸</b>，存在於螞蟻、蜜蜂毒液中，被叮咬可塗弱鹼性的<b>氨水</b>中和；<b>乙酸（CH<sub>3</sub>COOH）</b>純品在 <b>16.7°C</b> 結成冰狀固體，俗稱<b>冰醋酸</b>，稀釋成 <b>3～5%</b> 即為食用醋。</li>
+        </ul>
+      </div>
+      <div class="closure">
+        <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+        <ul>
+          <li data-zh="有機酸含羧基 −COOH，在水中微量解離出 H<sup>+</sup>，屬弱酸、弱電解質" data-en="Organic acids contain −COOH, partly ionize into H<sup>+</sup>, and are weak acids">有機酸含羧基 −COOH，在水中微量解離出 H<sup>+</sup>，屬弱酸、弱電解質</li>
+          <li data-zh="乙酸 CH<sub>3</sub>COOH 共含 2 個碳；純乙酸 16.7°C 結冰稱冰醋酸" data-en="Acetic acid CH<sub>3</sub>COOH has 2 carbons; pure acetic acid freezes at 16.7°C (glacial)">乙酸 CH<sub>3</sub>COOH 共含 2 個碳；純乙酸 16.7°C 結冰稱冰醋酸</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       TAB 4：酯化反應與實驗
+       ========================================================= -->
+  <div class="panel tab-view" id="tab4">
+    <div class="sub-tabs" role="tablist">
+      <button class="sub-tab-btn active" type="button" data-sub="ester" onclick="setSub('tab4','ester')" data-zh="酯化脫水原理" data-en="Dehydration &amp; Esters">酯化脫水原理</button>
+      <button class="sub-tab-btn" type="button" data-sub="esexp" onclick="setSub('tab4','esexp')" data-zh="熱水浴、分層與搧聞" data-en="Water Bath &amp; Wafting">熱水浴、分層與搧聞</button>
+    </div>
+
+    <div class="sub-view active" id="sv-ester">
+      <div class="hook-box">
+        <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+        <div class="hook-content">
+          <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+          <div class="hook-text"><span data-zh="香蕉、鳳梨、蘋果的迷人果香，很多都來自一種叫「酯」的有機物。" data-en="Much of the lovely aroma of bananas, pineapples and apples comes from organic compounds called esters.">香蕉、鳳梨、蘋果的迷人果香，很多都來自一種叫「酯」的有機物。</span><span data-zh="神奇的是，用刺鼻的乙酸加上戊醇，脫掉一個水分子，就能拼出香蕉香！" data-en="Amazingly, sharp acetic acid plus pentanol, minus one water molecule, builds a banana scent!">神奇的是，用刺鼻的乙酸加上戊醇，脫掉一個水分子，就能拼出香蕉香！</span><b data-zh="脫掉的水是誰出 −OH、誰出 −H？濃硫酸又在裡面忙什麼？" data-en="Who gives −OH, who gives −H to form water, and what does concentrated H<sub>2</sub>SO<sub>4</sub> do?">脫掉的水是誰出 −OH、誰出 −H？濃硫酸又在裡面忙什麼？</b></div>
+        </div>
+      </div>
+      <div class="panel-header">
+        <h2 data-zh="酯化反應：有機酸 ＋ 醇類 ⇌ 酯類 ＋ 水" data-en="Esterification: Organic Acid + Alcohol ⇌ Ester + Water">酯化反應：有機酸 ＋ 醇類 ⇌ 酯類 ＋ 水</h2>
+        <span class="sub-tag" data-zh="酯化反應" data-en="Esterification">酯化反應</span>
+      </div>
+      <div class="stage-container"><canvas id="cvs-ester" width="960" height="540"></canvas></div>
+      <div class="step-row">
+        <button class="step-btn active" id="btn-ester-1" type="button" onclick="W5.go('ester',1)" data-zh="1 有機酸遇上醇類" data-en="1 Acid meets alcohol">1 有機酸遇上醇類</button>
+        <button class="step-btn" id="btn-ester-2" type="button" onclick="W5.go('ester',2)" data-zh="2 酸脫 −OH、醇脫 −H" data-en="2 Lose −OH &amp; −H">2 酸脫 −OH、醇脫 −H</button>
+        <button class="step-btn" id="btn-ester-3" type="button" onclick="W5.go('ester',3)" data-zh="3 濃硫酸雙重功能" data-en="3 Conc. H₂SO₄ roles">3 濃硫酸雙重功能</button>
+        <button class="step-btn" id="btn-ester-4" type="button" onclick="W5.go('ester',4)" data-zh="4 酯的結構與果香" data-en="4 R−COO−R′ &amp; scents">4 酯的結構與果香</button>
+      </div>
+      <div class="formula-box" id="fbox-ester">
+        <span class="mono" data-zh="有機酸（R−COOH）＋ 醇類（R′−OH）⇌ 酯類（R−COO−R′）＋ 水（H<sub>2</sub>O）" data-en="Organic Acid (R−COOH) + Alcohol (R′−OH) ⇌ Ester (R−COO−R′) + Water (H<sub>2</sub>O)">有機酸（R−COOH）＋ 醇類（R′−OH）⇌ 酯類（R−COO−R′）＋ 水（H<sub>2</sub>O）</span>
+        <small data-zh="條件：加入濃硫酸（兼作催化劑與脫水劑）並隔水加熱；例：乙酸 ＋ 戊醇 ⇌ 乙酸戊酯（香蕉香）＋ 水" data-en="Conditions: conc. H<sub>2</sub>SO<sub>4</sub> (catalyst &amp; dehydrating agent) + water bath; e.g. acetic acid + pentanol ⇌ pentyl acetate (banana) + water">條件：加入濃硫酸（兼作催化劑與脫水劑）並隔水加熱；例：乙酸 ＋ 戊醇 ⇌ 乙酸戊酯（香蕉香）＋ 水</small>
+      </div>
+      <div class="note">
+        <h3 data-zh="看動畫時，想一想" data-en="While you watch, think about">看動畫時，想一想</h3>
+        <ul>
+          <li data-zh="酯化反應中，有機酸的 <b>−COOH 提供 −OH</b>、醇類的 <b>−OH 提供 −H</b>，結合成一分子<b>水（H<sub>2</sub>O）</b>，剩下的部分接成酯基 <b>R−COO−R′</b>。" data-en="In esterification, the acid's <b>−COOH provides −OH</b> and the alcohol's <b>−OH provides −H</b> to form <b>H<sub>2</sub>O</b>, linking the rest into <b>R−COO−R′</b>.">酯化反應中，有機酸的 <b>−COOH 提供 −OH</b>、醇類的 <b>−OH 提供 −H</b>，結合成一分子<b>水（H<sub>2</sub>O）</b>，剩下的部分接成酯基 <b>R−COO−R′</b>。</li>
+          <li data-zh="常溫下酯化反應速率很慢且為可逆反應，加入<b>濃硫酸</b>同時扮演<b>催化劑</b>（加快反應速率）與<b>脫水劑</b>（吸走生成的水，促使更多酯生成）。" data-en="Esterification is slow and reversible at room temp; <b>concentrated H<sub>2</sub>SO<sub>4</sub></b> acts as both <b>catalyst</b> (faster rate) and <b>dehydrating agent</b> (absorbs water to favour ester).">常溫下酯化反應速率很慢且為可逆反應，加入<b>濃硫酸</b>同時扮演<b>催化劑</b>（加快反應速率）與<b>脫水劑</b>（吸走生成的水，促使更多酯生成）。</li>
+          <li data-zh="命名規則為「<b>某酸 ＋ 某醇 → 某酸某酯 ＋ 水</b>」：例如乙酸＋戊醇生成<b>乙酸戊酯</b>（俗稱香蕉油，具香蕉香）；乙酸＋乙醇生成<b>乙酸乙酯</b>。" data-en="Naming: <b>acid + alcohol → alkyl alkanoate + water</b>; acetic acid + pentanol makes <b>pentyl acetate</b> (banana scent); acetic acid + ethanol makes <b>ethyl acetate</b>.">命名規則為「<b>某酸 ＋ 某醇 → 某酸某酯 ＋ 水</b>」：例如乙酸＋戊醇生成<b>乙酸戊酯</b>（俗稱香蕉油，具香蕉香）；乙酸＋乙醇生成<b>乙酸乙酯</b>。</li>
+        </ul>
+      </div>
+      <div class="closure">
+        <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+        <ul>
+          <li data-zh="有機酸 ＋ 醇類 ⇌ 酯類（R−COO−R′）＋ 水" data-en="Organic acid + alcohol ⇌ ester (R−COO−R′) + water">有機酸 ＋ 醇類 ⇌ 酯類（R−COO−R′）＋ 水</li>
+          <li data-zh="濃硫酸的作用：催化劑 ＋ 脫水劑" data-en="Concentrated H<sub>2</sub>SO<sub>4</sub>: catalyst + dehydrating agent">濃硫酸的作用：催化劑 ＋ 脫水劑</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="sub-view" id="sv-esexp">
+      <div class="hook-box">
+        <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+        <div class="hook-content">
+          <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+          <div class="hook-text"><span data-zh="做酯化實驗時，老師規定絕對不可以用酒精燈直接燒試管，一定要泡「熱水浴」。" data-en="In the esterification lab, you must never heat the test tube over a naked flame — always use a hot-water bath.">做酯化實驗時，老師規定絕對不可以用酒精燈直接燒試管，一定要泡「熱水浴」。</span><span data-zh="加熱完還得沿著玻璃棒倒進冷水裡，香味才會清楚飄出來！" data-en="Afterwards you pour the mixture down a glass rod into cold water, and the fruity scent floats right out!">加熱完還得沿著玻璃棒倒進冷水裡，香味才會清楚飄出來！</span><b data-zh="為什麼要隔水加熱？倒進冷水後酯會浮在上面還是沉在杯底？" data-en="Why use a water bath, and does the ester float or sink in cold water?">為什麼要隔水加熱？倒進冷水後酯會浮在上面還是沉在杯底？</b></div>
+        </div>
+      </div>
+      <div class="panel-header">
+        <h2 data-zh="酯化實驗關鍵：熱水浴加熱、冷水油水分層與搧聞" data-en="Ester Lab Keys: Hot-Water Bath, Floating Layer &amp; Wafting">酯化實驗關鍵：熱水浴加熱、冷水油水分層與搧聞</h2>
+        <span class="sub-tag coral" data-zh="實驗操作" data-en="Lab safety">實驗操作</span>
+      </div>
+      <div class="stage-container"><canvas id="cvs-esexp" width="960" height="540"></canvas></div>
+      <div class="step-row">
+        <button class="step-btn active" id="btn-esexp-1" type="button" onclick="W5.go('esexp',1)" data-zh="1 加藥與滴濃硫酸" data-en="1 Reagents &amp; H₂SO₄">1 加藥與滴濃硫酸</button>
+        <button class="step-btn" id="btn-esexp-2" type="button" onclick="W5.go('esexp',2)" data-zh="2 熱水浴安全加熱" data-en="2 Hot-water bath">2 熱水浴安全加熱</button>
+        <button class="step-btn" id="btn-esexp-3" type="button" onclick="W5.go('esexp',3)" data-zh="3 沿玻棒倒入冷水" data-en="3 Pour into cold water">3 沿玻棒倒入冷水</button>
+        <button class="step-btn" id="btn-esexp-4" type="button" onclick="W5.go('esexp',4)" data-zh="4 用手搧聞果香" data-en="4 Waft the scent">4 用手搧聞果香</button>
+      </div>
+      <div class="note">
+        <h3 data-zh="看動畫時，想一想" data-en="While you watch, think about">看動畫時，想一想</h3>
+        <ul>
+          <li data-zh="<b>為什麼用熱水浴</b>：醇類與生成的酯類都<b>易揮發且易燃</b>，不可直接接觸火焰；熱水浴可均勻且溫和地加熱。" data-en="<b>Why a hot-water bath</b>: alcohols and esters are <b>volatile and flammable</b>, so avoid open flames; a water bath heats gently and evenly."><b>為什麼用熱水浴</b>：醇類與生成的酯類都<b>易揮發且易燃</b>，不可直接接觸火焰；熱水浴可均勻且溫和地加熱。</li>
+          <li data-zh="<b>為什麼倒入冷水</b>：沿玻璃棒倒入冷水可避免濃硫酸放熱噴濺，並讓未反應完的酸與硫酸溶入下層水中；而<b>酯類難溶於水、密度比水小</b>，會<b>浮在水面上層</b>形成油狀液體，使花果香更明顯。" data-en="<b>Why pour into cold water</b>: pouring down a rod prevents splashing and dissolves leftover acid in water, while the <b>insoluble, less-dense ester floats on top</b> as an oily layer."><b>為什麼倒入冷水</b>：沿玻璃棒倒入冷水可避免濃硫酸放熱噴濺，並讓未反應完的酸與硫酸溶入下層水中；而<b>酯類難溶於水、密度比水小</b>，會<b>浮在水面上層</b>形成油狀液體，使花果香更明顯。</li>
+          <li data-zh="<b>安全聞氣味</b>：必須<b>用手在杯口輕輕搧聞</b>，絕對不可把鼻子直接湊到容器口猛吸。" data-en="<b>Smelling safely</b>: always <b>waft gently with your hand</b> over the beaker — never sniff directly at the rim."><b>安全聞氣味</b>：必須<b>用手在杯口輕輕搧聞</b>，絕對不可把鼻子直接湊到容器口猛吸。</li>
+        </ul>
+      </div>
+      <div class="closure">
+        <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+        <ul>
+          <li data-zh="醇與酯易揮發易燃 → 採用熱水浴加熱，不直接用火燒" data-en="Alcohols &amp; esters are flammable → warm in a hot-water bath, no open flame">醇與酯易揮發易燃 → 採用熱水浴加熱，不直接用火燒</li>
+          <li data-zh="酯類具花果香、難溶於水、密度比水小 → 倒入冷水後浮在上層" data-en="Esters smell fruity, are insoluble and less dense than water → float on cold water">酯類具花果香、難溶於水、密度比水小 → 倒入冷水後浮在上層</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       TAB 5：油脂與四大類比較
+       ========================================================= -->
+  <div class="panel tab-view" id="tab5">
+    <div class="sub-tabs" role="tablist">
+      <button class="sub-tab-btn active" type="button" data-sub="fats" onclick="setSub('tab5','fats')" data-zh="油脂＝三酸甘油酯" data-en="Fats: Triglycerides">油脂＝三酸甘油酯</button>
+      <button class="sub-tab-btn" type="button" data-sub="summary" onclick="setSub('tab5','summary')" data-zh="四大有機物總比較" data-en="4-Family Comparison">四大有機物總比較</button>
+    </div>
+
+    <div class="sub-view active" id="sv-fats">
+      <div class="hook-box">
+        <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+        <div class="hook-content">
+          <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+          <div class="hook-text"><span data-zh="廚房裡的豬油、牛油在室溫下是凝固的一塊，可是橄欖油、大豆油卻是流動的液體。" data-en="Lard and butter sit solid at room temperature, whereas olive oil and soybean oil pour as liquids.">廚房裡的豬油、牛油在室溫下是凝固的一塊，可是橄欖油、大豆油卻是流動的液體。</span><b data-zh="生物體內的油脂竟然也是「酯類」！為什麼動物脂和植物油狀態差這麼多？" data-en="Fats and oils in living things are actually esters! Why do animal fats and plant oils differ in state?">生物體內的油脂竟然也是「酯類」！為什麼動物脂和植物油狀態差這麼多？</b></div>
+        </div>
+      </div>
+      <div class="panel-header">
+        <h2 data-zh="生物體內的酯類：脂肪與油（三酸甘油酯）" data-en="Biological Esters: Fats and Oils (Triglycerides)">生物體內的酯類：脂肪與油（三酸甘油酯）</h2>
+        <span class="sub-tag" data-zh="油脂" data-en="Fats &amp; oils">油脂</span>
+      </div>
+      <div class="stage-container"><canvas id="cvs-fats" width="960" height="540"></canvas></div>
+      <div class="step-row">
+        <button class="step-btn active" id="btn-fats-1" type="button" onclick="W5.go('fats',1)" data-zh="1 甘油＋三個脂肪酸" data-en="1 Glycerol + 3 fatty acids">1 甘油＋三個脂肪酸</button>
+        <button class="step-btn" id="btn-fats-2" type="button" onclick="W5.go('fats',2)" data-zh="2 動物脂：飽和・固態" data-en="2 Animal fat: solid">2 動物脂：飽和・固態</button>
+        <button class="step-btn" id="btn-fats-3" type="button" onclick="W5.go('fats',3)" data-zh="3 植物油：不飽和・液態" data-en="3 Plant oil: liquid">3 植物油：不飽和・液態</button>
+        <button class="step-btn" id="btn-fats-4" type="button" onclick="W5.go('fats',4)" data-zh="4 生理功能與飲食提醒" data-en="4 Functions &amp; health">4 生理功能與飲食提醒</button>
+      </div>
+      <div class="note">
+        <h3 data-zh="看動畫時，想一想" data-en="While you watch, think about">看動畫時，想一想</h3>
+        <ul>
+          <li data-zh="生物體內的油脂由 <b>1 分子甘油（丙三醇）與 3 分子脂肪酸</b>酯化脫水而成，學名稱為<b>三酸甘油酯</b>，屬於含 C、H、O 的<b>大分子酯類</b>，難溶於水且密度比水小。" data-en="Fats and oils form from <b>1 glycerol + 3 fatty acids</b>, called <b>triglycerides</b> — <b>large ester molecules</b> made of C, H and O, insoluble and less dense than water.">生物體內的油脂由 <b>1 分子甘油（丙三醇）與 3 分子脂肪酸</b>酯化脫水而成，學名稱為<b>三酸甘油酯</b>，屬於含 C、H、O 的<b>大分子酯類</b>，難溶於水且密度比水小。</li>
+          <li data-zh="<b>動物性脂肪</b>（豬油、牛油）：富含<b>飽和脂肪酸</b>（碳鏈筆直易緊密堆疊），室溫下呈<b>固態</b>，攝取過多易提高心血管疾病風險。" data-en="<b>Animal fats</b> (lard, butter): rich in <b>saturated fatty acids</b> (straight chains pack tightly), <b>solid</b> at room temp; excess intake raises cardiovascular risk."><b>動物性脂肪</b>（豬油、牛油）：富含<b>飽和脂肪酸</b>（碳鏈筆直易緊密堆疊），室溫下呈<b>固態</b>，攝取過多易提高心血管疾病風險。</li>
+          <li data-zh="<b>植物性油脂</b>（大豆油、橄欖油）：富含<b>不飽和脂肪酸</b>（含雙鍵使碳鏈彎折不易堆疊），室溫下呈<b>液態</b>；但<b>高溫油炸</b>易變質產生有害致癌物。" data-en="<b>Plant oils</b> (soybean, olive): rich in <b>unsaturated fatty acids</b> (bent chains cannot pack), <b>liquid</b> at room temp; avoid overheating, which forms harmful compounds."><b>植物性油脂</b>（大豆油、橄欖油）：富含<b>不飽和脂肪酸</b>（含雙鍵使碳鏈彎折不易堆疊），室溫下呈<b>液態</b>；但<b>高溫油炸</b>易變質產生有害致癌物。</li>
+          <li data-zh="生理功能：能<b>提供熱量、保暖、保護內臟</b>。" data-en="Functions in the body: <b>supply energy, keep warm, and cushion organs</b>.">生理功能：能<b>提供熱量、保暖、保護內臟</b>。</li>
+        </ul>
+      </div>
+      <div class="closure">
+        <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+        <ul>
+          <li data-zh="油脂＝三酸甘油酯（甘油 ＋ 脂肪酸 → 大分子酯類 ＋ 水）" data-en="Fats &amp; oils = triglycerides (glycerol + fatty acids → large ester + water)">油脂＝三酸甘油酯（甘油 ＋ 脂肪酸 → 大分子酯類 ＋ 水）</li>
+          <li data-zh="動物脂：飽和脂肪酸多、室溫固態；植物油：不飽和脂肪酸多、室溫液態" data-en="Animal fat: saturated, solid at room temp; plant oil: unsaturated, liquid at room temp">動物脂：飽和脂肪酸多、室溫固態；植物油：不飽和脂肪酸多、室溫液態</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="sub-view" id="sv-summary">
+      <div class="hook-box">
+        <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+        <div class="hook-content">
+          <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+          <div class="hook-text"><span data-zh="烴、醇、有機酸、酯這四大家族，考卷常把四瓶無色液體擺在一起要你分辨。" data-en="Exams love putting four colourless liquids — a hydrocarbon, alcohol, organic acid and ester — side by side for you to identify.">烴、醇、有機酸、酯這四大家族，考卷常把四瓶無色液體擺在一起要你分辨。</span><b data-zh="只要抓住「官能基、水溶性、酸鹼性」三把鑰匙，一眼就能破案！" data-en="Hold three keys — functional group, water solubility, and acidity — and you can solve every case at a glance!">只要抓住「官能基、水溶性、酸鹼性」三把鑰匙，一眼就能破案！</b></div>
+        </div>
+      </div>
+      <div class="panel-header">
+        <h2 data-zh="烴、醇、有機酸、酯 四大有機物一次比較" data-en="Hydrocarbons, Alcohols, Acids &amp; Esters Compared">烴、醇、有機酸、酯 四大有機物一次比較</h2>
+        <span class="sub-tag" data-zh="總整理" data-en="Summary">總整理</span>
+      </div>
+      <div class="stage-container"><canvas id="cvs-summary" width="960" height="540"></canvas></div>
+      <div class="step-row">
+        <button class="step-btn active" id="btn-summary-1" type="button" onclick="W5.go('summary',1)" data-zh="1 官能基結構" data-en="1 Functional groups">1 官能基結構</button>
+        <button class="step-btn" id="btn-summary-2" type="button" onclick="W5.go('summary',2)" data-zh="2 水溶性與浮沉" data-en="2 Water &amp; floating">2 水溶性與浮沉</button>
+        <button class="step-btn" id="btn-summary-3" type="button" onclick="W5.go('summary',3)" data-zh="3 酸鹼性與導電" data-en="3 Acidity &amp; ions">3 酸鹼性與導電</button>
+        <button class="step-btn" id="btn-summary-4" type="button" onclick="W5.go('summary',4)" data-zh="4 反應關係地圖" data-en="4 Reaction map">4 反應關係地圖</button>
+      </div>
+      <div class="cmp-wrap">
+        <table class="cmp-table">
+          <thead>
+            <tr>
+              <th data-zh="比較項目" data-en="Feature">比較項目</th>
+              <th data-zh="烴類" data-en="Hydrocarbons">烴類</th>
+              <th data-zh="醇類" data-en="Alcohols">醇類</th>
+              <th data-zh="有機酸" data-en="Organic Acids">有機酸</th>
+              <th data-zh="酯類（含油脂）" data-en="Esters (&amp; Fats)">酯類（含油脂）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th data-zh="元素與官能基" data-en="Elements &amp; group">元素與官能基</th>
+              <td data-zh="只含 <b>C、H</b>" data-en="Only <b>C, H</b>">只含 <b>C、H</b></td>
+              <td data-zh="<b>−OH</b>" data-en="<b>−OH</b>"><b>−OH</b></td>
+              <td data-zh="<b>−COOH</b>" data-en="<b>−COOH</b>"><b>−COOH</b></td>
+              <td data-zh="<b>−COO−</b>" data-en="<b>−COO−</b>"><b>−COO−</b></td>
+            </tr>
+            <tr>
+              <th data-zh="對水溶解性" data-en="In water">對水溶解性</th>
+              <td data-zh="難溶（多浮於水）" data-en="Insoluble (floats)">難溶（多浮於水）</td>
+              <td data-zh="小分子易溶於水" data-en="Small ones soluble">小分子易溶於水</td>
+              <td data-zh="小分子易溶於水" data-en="Small ones soluble">小分子易溶於水</td>
+              <td data-zh="難溶（比水輕、浮）" data-en="Insoluble (floats)">難溶（比水輕、浮）</td>
+            </tr>
+            <tr>
+              <th data-zh="酸鹼與導電" data-en="pH &amp; conductivity">酸鹼與導電</th>
+              <td data-zh="中性・不導電" data-en="Neutral · none">中性・不導電</td>
+              <td data-zh="<b>中性</b>・不解離" data-en="<b>Neutral</b> · no ions"><b>中性</b>・不解離</td>
+              <td data-zh="<b>弱酸</b>・弱電解質" data-en="<b>Weak acid</b> · weak"><b>弱酸</b>・弱電解質</td>
+              <td data-zh="中性・不導電" data-en="Neutral · none">中性・不導電</td>
+            </tr>
+            <tr>
+              <th data-zh="代表例子" data-en="Examples">代表例子</th>
+              <td data-zh="甲烷 CH<sub>4</sub>、丙烷" data-en="Methane CH<sub>4</sub>, propane">甲烷 CH<sub>4</sub>、丙烷</td>
+              <td data-zh="甲醇、75% 乙醇" data-en="Methanol, 75% ethanol">甲醇、75% 乙醇</td>
+              <td data-zh="甲酸、乙酸 CH<sub>3</sub>COOH" data-en="Formic, acetic acid">甲酸、乙酸 CH<sub>3</sub>COOH</td>
+              <td data-zh="乙酸戊酯、油脂" data-en="Pentyl acetate, fats">乙酸戊酯、油脂</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="closure">
+        <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+        <ul>
+          <li data-zh="不溶於水且浮在上層：烴類、酯類（酯類具花果香）" data-en="Insoluble and floating on water: hydrocarbons and esters (esters smell fruity)">不溶於水且浮在上層：烴類、酯類（酯類具花果香）</li>
+          <li data-zh="易溶於水（小分子）：醇類（中性不導電）、有機酸（弱酸性、微量解離導電）" data-en="Water-soluble (small molecules): alcohols (neutral) vs organic acids (weakly acidic, partly ionized)">易溶於水（小分子）：醇類（中性不導電）、有機酸（弱酸性、微量解離導電）</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let LANG = 'zh';
+  function tr(zhText, enText) { return LANG === 'en' ? enText : zhText; }
+
+  function applyTranslations() {
+    document.querySelectorAll('[data-zh][data-en]').forEach(el => { el.innerHTML = el.getAttribute('data-' + LANG); });
+    document.querySelectorAll('.lang-btn').forEach(b => {
+      const on = b.dataset.lang === LANG;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+  }
+  function setLanguage(lang) {
+    LANG = lang;
+    document.documentElement.lang = LANG === 'en' ? 'en' : 'zh-Hant';
+    applyTranslations();
+    document.dispatchEvent(new Event('langchange'));
+  }
+  document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => setLanguage(b.dataset.lang)));
+
+  /* 動畫掛在子頁（sv-*）上；tower 為原版 labMake('tw') 互動分餾塔 */
+  const SUB_ANIM = {
+    hydro: 'hydro', tower: null,
+    burn: 'burn', fuels: 'fuels',
+    alcohol: 'alcohol', acid: 'acid',
+    ester: 'ester', esexp: 'esexp',
+    fats: 'fats', summary: 'summary'
+  };
+  const CUR_SUB = { tab1: 'hydro', tab2: 'burn', tab3: 'alcohol', tab4: 'ester', tab5: 'fats' };
+  let currentTab = 'tab1';
+
+  function startCurrent() {
+    if (window.W5) {
+      const a = CUR_SUB[currentTab] ? SUB_ANIM[CUR_SUB[currentTab]] : null;
+      if (a) W5.start(a); else W5.stopAll();
+    }
+    if (window.twEnsureLoop) twEnsureLoop();
+  }
+  function switchTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll('.tab-view').forEach(v => v.classList.toggle('active', v.id === tab));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    if (!document.getElementById('introScreen')) startCurrent();
+    if (window.teachOnTab) teachOnTab(tab);
+  }
+  function setSub(tab, sub) {
+    CUR_SUB[tab] = sub;
+    const p = document.getElementById(tab);
+    p.querySelectorAll('.sub-view').forEach(v => v.classList.toggle('active', v.id === 'sv-' + sub));
+    p.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.sub === sub));
+    if (currentTab === tab && !document.getElementById('introScreen')) startCurrent();
+  }
+  document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+  /* ── 電影式封面 ── */
+  function dismissIntro() {
+    const el = document.getElementById('introScreen');
+    if (!el || el.classList.contains('exiting')) return;
+    el.classList.add('exiting');
+    setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); startCurrent(); }, 720);
+  }
+  document.addEventListener('DOMContentLoaded', () => {
+    const probe = new Image();
+    probe.onerror = () => { const el = document.getElementById('introScreen'); if (el && el.parentNode) { el.parentNode.removeChild(el); startCurrent(); } };
+    probe.src = 'assets/covers/organics_2_cover_v1.jpg';
+  });
+  document.getElementById('introScreen').addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dismissIntro(); }
+  });
+  applyTranslations();
+</script>
+<script src="work_5_kit_1103_v1.js?v=20261129-o2c"></script>
+<script src="organics_2_common_1128_v1.js?v=20261129-o2c"></script>
+<script src="organics_2_hydro_1128_v1.js?v=20261129-o2c"></script>
+<script src="organics_2_tw_orig_1122_v1.js?v=20261129-o2c"></script>
+<script src="organics_2_burn_1128_v1.js?v=20261129-o2c"></script>
+<script src="organics_2_fuels_1128_v1.js?v=20261129-o2c"></script>
+<script src="organics_2_alcohol_1128_v1.js?v=20261129-o2c"></script>
+<script src="organics_2_acid_1128_v1.js?v=20261129-o2c"></script>
+<script src="organics_2_ester_1128_v1.js?v=20261129-o2c"></script>
+<script src="organics_2_esexp_1128_v1.js?v=20261129-o2c"></script>
+<script src="organics_2_fats_1128_v1.js?v=20261129-o2c"></script>
+<script src="organics_2_summary_1128_v1.js?v=20261129-o2c"></script>
+<script src="organics_2_labkit_1128_v1.js?v=20261129-o2c"></script>
+<script src="organics_2_lab_burner_1128_v1.js?v=20261129-o2c"></script>
+<script src="organics_2_lab_acid_1128_v1.js?v=20261129-o2c"></script>
+<script src="organics_2_lab_ester_1128_v1.js?v=20261129-o2c"></script>
+<script src="organics_2_lab_identify_1128_v1.js?v=20261129-o2c"></script>
+<script src="organics_2_modes_1128_v1.js?v=20261129-o2c"></script>
+<script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
+<script defer src="assets/quiz/quiz_organics_2_1128_v1.js?v=20261129-o2c"></script>
+<script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
+</body>
+</html>

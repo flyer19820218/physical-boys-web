@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>人體的運輸｜自然科學</title>
+  <link rel="stylesheet" href="assets/biology/living_book_1008_v1.css">
+  <link rel="stylesheet" href="assets/biology/ch4_cinematic_cover_1009_v1.css?v=20261014-title-focus">
+  <link rel="stylesheet" href="assets/biology/ch4_refinement_1009_v1.css">
+  <link rel="stylesheet" href="assets/biology/chapter4_short_headers_1012_v1.css">
+  <link rel="stylesheet" href="assets/biology/human_transport_upgrade_1012_v1.css?v=20261014-sidecol-v1">
+<link rel="stylesheet" href="assets/home_nav_1011_v1.css">
+</head>
+<body class="home-nav-added bio-v5-short-header human-upgraded">
+<a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
+  <button id="introScreen" class="intro-screen living-cover" type="button" aria-label="開啟互動教材">
+    <img class="cover-backdrop" src="assets/covers/biology_human_1008_v1.png" alt="" aria-hidden="true">
+    <span class="cover-camera"><img class="cover-image" src="assets/covers/biology_human_1008_v1.png" alt="" fetchpriority="high" decoding="async"></span>
+  </button>
+  <div class="floating-lang-container" aria-label="語言">
+    <button type="button" class="lang-btn active" data-lang="zh" aria-pressed="true">中文</button>
+    <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+  </div>
+  <main class="wrap">
+    <header class="hero">
+      <a id="backLink" class="back-link" href="index.html" hidden aria-hidden="true" tabindex="-1" data-legacy-home-link>← 返回自然科學</a>
+      <p id="eyebrow" class="eyebrow" hidden aria-hidden="true"></p>
+      <h1 id="title">人體的運輸</h1>
+      <p id="subtitle"></p>
+    </header>
+    <nav id="lessonTabs" class="tabs" aria-label="學習主題"></nav>
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div><div id="hookTitle" class="hook-title">曉臻老師說：</div><div id="hookText" class="hook-text"></div></div>
+    </div>
+    <p id="lessonBody" class="lesson-body"></p>
+    <section id="bench" class="bench" style="--ar:1.6" aria-label="互動觀察區">
+      <header class="bench-head">
+        <h2 id="benchTitle"></h2>
+        <div class="head-actions">
+          <button id="fullButton" class="primary" type="button">⛶ 全螢幕操作</button>
+          <button id="resetButton" type="button">還原畫面</button>
+        </div>
+      </header>
+      <div id="controls" class="controls"></div>
+      <div class="workspace">
+        <div id="media" class="media">
+          <canvas id="lessonCanvas" width="960" height="600" aria-label="人體內物質的運輸互動圖解"></canvas>
+        </div>
+        <div class="caption" aria-live="polite">
+          <h3 id="captionTitle"></h3>
+          <p id="captionText"></p>
+          <div id="liveStatus" class="live-status"></div>
+          <details class="figure-details">
+            <summary id="detailsTitle">操作提示與圖像來源</summary>
+            <p id="gestureHint" class="gesture-hint"></p>
+            <div id="figureCredits"></div>
+          </details>
+        </div>
+      </div>
+    </section>
+    <section class="closure"><h3 id="closureTitle">把概念帶走</h3><p id="closureText"></p></section>
+    <details id="readingBlock" class="reading-block"><summary id="readingTitle">延伸閱讀與思考</summary><p id="readingText"></p></details>
+    <nav class="chapter-nav" aria-label="相關教材">
+      <a href="biology_plant_structure.html" data-zh="植物的運輸構造" data-en="Plant transport structures">植物的運輸構造</a>
+      <a href="biology_plant_transport.html" data-zh="植物的物質運輸" data-en="Transport in plants">植物的物質運輸</a>
+      <a href="biology_human_transport.html" data-zh="人體的運輸" data-en="Transport in humans">人體的運輸</a>
+      <a href="biology_immune_defense.html" data-zh="人體的防禦" data-en="Human defence">人體的防禦</a>
+      <a href="index.html" data-zh="← 自然科學首頁" data-en="← Science home" hidden aria-hidden="true" tabindex="-1" data-legacy-home-link>← 自然科學首頁</a>
+    </nav>
+    <details class="source-board">
+      <summary id="sourceSummary">圖像來源</summary>
+      <p id="sourceText"></p>
+      <a href="assets/biology/ch4_new_1008_v1/used_sources_1008_v1.json" data-zh="課本原圖紀錄" data-en="Textbook image records">課本原圖紀錄</a>
+    </details>
+    <details id="humanUpgradeCredits">
+      <summary data-zh="醫學動畫、教學模型與查核來源" data-en="Medical animation, models and evidence">醫學動畫、教學模型與查核來源</summary>
+      <p data-zh="止血模型呈現破口外漏、血小板在受損管壁黏附與聚集、纖維蛋白加固血塊，以及封口後持續的管內血流；過程會重疊，動畫不是人體實拍或真實時間。肺細胞養分取用與肺泡氣體交換分窗呈現。腎臟主課程只教細胞交換；過濾與再吸收為延伸閱讀／不考。" data-en="The hemostasis model shows leakage, platelet adhesion and aggregation at the damaged wall, fibrin reinforcement and continued lumen flow after sealing. Mechanisms overlap; this is not footage or real timing. Lung-cell nutrition is separate from alveolar gas exchange. Kidney-cell exchanges are the main lesson; filtration and reabsorption are optional, non-exam material.">止血模型呈現破口外漏、血小板在受損管壁黏附與聚集、纖維蛋白加固血塊，以及封口後持續的管內血流；過程會重疊，動畫不是人體實拍或真實時間。肺細胞養分取用與肺泡氣體交換分窗呈現。腎臟主課程只教細胞交換；過濾與再吸收為延伸閱讀／不考。</p>
+      <p><a href="https://openstax.org/books/anatomy-and-physiology-2e/pages/18-5-hemostasis" target="_blank" rel="noopener" data-zh="科學查核：止血機制" data-en="Science check: hemostasis">科學查核：止血機制</a> · <a href="https://openstax.org/books/anatomy-and-physiology-2e/pages/20-5-circulatory-pathways" target="_blank" rel="noopener" data-zh="科學查核：肺組織養分供應" data-en="Science check: lung-tissue nutrient supply">科學查核：肺組織養分供應</a> · <a href="assets/biology/human_transport_hemostasis_revision_1013_v1.md" data-zh="本次止血與細胞養分修正" data-en="Hemostasis and cell-nutrition revision">本次止血與細胞養分修正</a></p>
+      <p data-zh="瓣膜醫學動畫：RWhitwam，改作自 DrJanaOfficial 的 CG Heart；Wikimedia Commons，CC BY-SA 4.0。保留像素與影格順序，分窗裁切並放慢為 4 秒；不是人體實拍，也未配推測的心音。" data-en="Valve animation: RWhitwam, adapted from DrJanaOfficial’s CG Heart; Wikimedia Commons, CC BY-SA 4.0. Original pixels and frame order retained; cropped into simultaneous windows and slowed to 4 seconds. This is CG, not live footage, and has no guessed sound timing.">瓣膜醫學動畫：RWhitwam，改作自 DrJanaOfficial 的 CG Heart；Wikimedia Commons，CC BY-SA 4.0。保留像素與影格順序，分窗裁切並放慢為 4 秒；不是人體實拍，也未配推測的心音。</p>
+      <p><a href="https://commons.wikimedia.org/wiki/File:Heart_valves_animated.gif" target="_blank" rel="noopener" data-zh="瓣膜動畫原作" data-en="Original valve animation">瓣膜動畫原作</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></p>
+      <p data-zh="S1／S2 聲音是教學合成，不是人體錄音；它只與本站慢速瓣膜模型同步。循環圖的器官是透明底 AI 插圖，箭頭、血流和中文標示由程式控制；器官、血球與旅行時間不是實際比例。" data-en="S1 / S2 are synthesized teaching sounds, synchronized only with this site's slowed valve model. Organ icons are transparent AI illustrations; arrows, flow and labels are code-controlled. Organs, blood cells and travel times are not to scale.">S1／S2 聲音是教學合成，不是人體錄音；它只與本站慢速瓣膜模型同步。循環圖的器官是透明底 AI 插圖，箭頭、血流和中文標示由程式控制；器官、血球與旅行時間不是實際比例。</p>
+      <p><a href="https://www.nhlbi.nih.gov/health/heart/heart-beats" target="_blank" rel="noopener" data-zh="NIH：心搏與心音" data-en="NIH: heartbeats and sounds">NIH：心搏與心音</a> · <a href="https://www.nhlbi.nih.gov/health/heart/blood-flow" target="_blank" rel="noopener" data-zh="NIH：心臟血流" data-en="NIH: blood flow">NIH：心臟血流</a> · <a href="assets/biology/human_transport_research_1012_v1.md" data-zh="完整科學查核" data-en="Full evidence notes">完整科學查核</a></p>
+      <p data-zh="六大交換區為放大的功能模型，不是分子反應計量。三種血管（2026-10-14 重畫）：動脈血流快又有脈動，管內擠滿血球但看不清單顆；微血管管壁只有一層細胞，最細處只容一顆紅血球通過；靜脈瓣膜順流被推開、倒流時閉合，血液暫停。淋巴教材改用本站原創 Canvas 示意圖：全圖（微血管網、盲端淋巴管、血漿 → 組織液 → 淋巴）→ 微血管局部放大 → 盲端淋巴管的「小門」入口 → 淋巴結、頸根部靜脈、上大靜脈、右心房。依課本概念重畫，沒有描摹或顯示任何課本或網路圖片；全圖與放大圖為不同尺度，間隙不是血管破裂。" data-en="The six exchange windows are functional models, not stoichiometry. The three vessels (redrawn 2026-10-14): arteries carry fast, pulsing flow, packed with cells too fast to see singly; a capillary wall is one cell thick and its narrowest part admits one red cell at a time; venous valves open with forward flow and close against backflow, pausing the blood. The lymph lesson now uses original Canvas diagrams: a whole map (capillary network, blind-ended lymphatics, plasma → tissue fluid → lymph) → a capillary close-up → the flap “doors” of a blind-ended lymphatic → nodes, neck veins, superior vena cava and right atrium. Redrawn from textbook concepts without tracing or displaying any textbook or web figure; map and close-ups use different scales, and junction gaps are not vessel rupture.">六大交換區為放大的功能模型，不是分子反應計量。三種血管（2026-10-14 重畫）：動脈血流快又有脈動，管內擠滿血球但看不清單顆；微血管管壁只有一層細胞，最細處只容一顆紅血球通過；靜脈瓣膜順流被推開、倒流時閉合，血液暫停。淋巴教材改用本站原創 Canvas 示意圖：全圖（微血管網、盲端淋巴管、血漿 → 組織液 → 淋巴）→ 微血管局部放大 → 盲端淋巴管的「小門」入口 → 淋巴結、頸根部靜脈、上大靜脈、右心房。依課本概念重畫，沒有描摹或顯示任何課本或網路圖片；全圖與放大圖為不同尺度，間隙不是血管破裂。</p>
+      <p><a href="https://training.seer.cancer.gov/anatomy/lymphatic/components/" target="_blank" rel="noopener" data-zh="NIH／SEER：淋巴管、盲端與回流" data-en="NIH / SEER: lymphatic vessels and return">NIH／SEER：淋巴管、盲端與回流</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2118470/" target="_blank" rel="noopener" data-zh="研究查核：入口瓣與細胞接合" data-en="Research: entry flaps and junctions">研究查核：入口瓣與細胞接合</a> · <a href="assets/biology/human_transport_vessels_lymph_revision_1014_v1.md" data-zh="本次血管與淋巴重畫" data-en="Vessel and lymph redraw notes">本次血管與淋巴重畫</a></p>
+      <p><a href="https://www.niddk.nih.gov/health-information/kidney-disease/kidneys-how-they-work" target="_blank" rel="noopener" data-zh="NIH：腎臟過濾與再吸收" data-en="NIH: filtration and reabsorption">NIH：腎臟過濾與再吸收</a> · <a href="https://www.nhlbi.nih.gov/health/lungs/respiratory-system" target="_blank" rel="noopener" data-zh="NIH：肺泡氣體交換" data-en="NIH: alveolar gas exchange">NIH：肺泡氣體交換</a> · <a href="https://openstax.org/books/anatomy-and-physiology-2e/pages/23-7-chemical-digestion-and-absorption-a-closer-look" target="_blank" rel="noopener" data-zh="OpenStax：葡萄糖吸收" data-en="OpenStax: glucose absorption">OpenStax：葡萄糖吸收</a> · <a href="assets/biology/human_transport_lymph_revision_1013_v2.md" data-zh="淋巴旅程與本輪驗證" data-en="Lymph journey and verification">淋巴旅程與本輪驗證</a></p>
+    </details>
+  </main>
+  <script src="assets/biology/ch4_cinematic_cover_1009_v1.js?v=20261009-leaf3"></script>
+  <script src="assets/biology/living_book_1008_v1.js?v=20261013-numberless-v1"></script>
+  <script src="assets/biology/human_transport_teaching_1012_v1.js?v=20261013-v1"></script>
+  <script src="assets/biology/human_transport_cutaways_1012_v1.js?v=20261014-vessels-v2"></script>
+  <script src="assets/biology/human_transport_circulation_1012_v1.js?v=20261013-hepatic-junction-v1"></script>
+  <script src="assets/biology/human_transport_valve_media_1012_v1.js?v=20261013-v1"></script>
+  <script src="assets/biology/human_transport_exchanges_1013_v1.js?v=20261013-cell-nutrients-v1"></script>
+  <script src="assets/biology/human_transport_lymph_journey_1013_v1.js?v=20261014-lymph-redraw-v2"></script>
+  <script src="assets/biology/human_transport_upgrade_1012_v1.js?v=20261014-sidecol-v1"></script>
+  <script src="assets/biology/human_transport_1008_v1.js?v=20261013-lymph-v1"></script>
+</body>
+</html>

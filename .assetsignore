@@ -1,0 +1,19 @@
+# Do not upload Git, config, or internal docs/tools to Cloudflare Static Assets
+Icon?
+**/Icon?
+.git/
+.gitignore
+.assetsignore
+.DS_Store
+wrangler.jsonc
+AGENTS.md
+AGENTS.local.md
+PROGRESS.md
+README.md
+lessons_md/
+tools/
+docs/
+node_modules/
+.wrangler/
+.cloudflare/
+

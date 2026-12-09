@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-zh="力的本質與彈簧｜互動黑板教學" data-en="The Nature of Force and Springs | Interactive Blackboard">力的本質與彈簧｜互動黑板教學</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-base: #11261f;
+    --bg-panel: #17332a;
+    --bg-panel-hover: #1f4236;
+    --chalk-white: #f6f3ea;
+    --chalk-muted: #a3b8b0;
+    --chalk-yellow: #ffe066;
+    --chalk-teal: #4dd2ff;
+    --chalk-coral: #ff8040;
+    --chalk-green: #33cc99;
+    --rule-color: rgba(246, 243, 234, 0.22);
+    --shadow-dark: rgba(9, 20, 16, 0.9);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: max(20px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(60px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+    background-color: var(--bg-base);
+    background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 0), radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 0);
+    background-size: 24px 24px, 16px 16px;
+    background-position: 0 0, 8px 8px;
+    color: var(--chalk-white);
+    font-family: 'Noto Sans TC', sans-serif;
+    font-size: 22px;
+    line-height: 1.65;
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+  }
+  .wrap { width: 100%; max-width: 1080px; margin: 0 auto; }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+  .nw { white-space: nowrap; }
+
+  header { text-align: center; margin-bottom: 20px; padding-top: 40px; }
+  h1 { font-size: 48px; margin: 0 0 8px 0; color: var(--chalk-yellow); letter-spacing: 2px; font-weight: 700; line-height: 1.25; }
+  .subtitle { margin: 0; color: var(--chalk-teal); font-size: 24px; font-weight: 700; }
+
+  .language-switch {
+    position: fixed; z-index: 3000;
+    top: max(16px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right));
+    display: flex; align-items: center; gap: 8px; padding: 8px 12px;
+    border: 2px solid var(--chalk-teal); border-radius: 12px;
+    background: rgba(17, 38, 31, 0.96); box-shadow: 0 8px 24px var(--shadow-dark), 0 0 16px rgba(77, 210, 255, 0.2);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  }
+  .language-label { color: var(--chalk-teal); font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 700; }
+  .lang-btn {
+    min-width: 58px; min-height: 48px; padding: 8px 12px;
+    border: 2px solid rgba(255, 255, 255, 0.35); border-radius: 9px;
+    background: var(--bg-base); color: var(--chalk-white);
+    font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 700;
+    cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .lang-btn.active { background: var(--chalk-teal); color: var(--bg-base); border-color: var(--chalk-teal); }
+  .lang-btn:focus-visible { outline: 3px solid rgba(255, 224, 102, 0.75); outline-offset: 3px; }
+
+  /* ── Hook 小單元（分頁鈕）：選中＝實心黃底＋深色字＋黃光；補充分頁換珊瑚色 ── */
+  .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 24px; }
+  .tab-btn {
+    min-height: 136px; padding: 20px 12px; gap: 6px; line-height: 1.4;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: rgba(255, 255, 255, 0.05); color: var(--chalk-muted);
+    border: 2px dashed var(--rule-color); border-radius: 10px;
+    cursor: pointer; transition: all 0.2s ease; text-align: center; font-family: inherit;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .tab-hook { font-size: 22px; font-weight: 700; line-height: 1.38; }
+  .tab-sub { font-size: 17px; font-weight: 700; line-height: 1.3; opacity: 0.82; }
+  .tab-btn:hover { background: var(--bg-panel-hover); color: var(--chalk-white); border-color: var(--chalk-white); }
+  .tab-btn.active { background: var(--chalk-yellow); color: var(--bg-base); border: 3px solid var(--chalk-yellow); box-shadow: 0 0 20px rgba(255, 224, 102, 0.5); }
+  .tab-btn.active .tab-hook, .tab-btn.active .tab-sub { color: var(--bg-base); }
+  .tab-btn.active .tab-sub { opacity: 0.78; }
+  .tab-btn.danger-tab.active { background: var(--chalk-coral); border-color: var(--chalk-coral); box-shadow: 0 0 20px rgba(255, 128, 64, 0.5); }
+
+  .panel { background: var(--bg-panel); border: 2px solid var(--rule-color); border-radius: 16px; padding: 26px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); }
+  .sub-tabs { display: flex; flex-wrap: wrap; border-bottom: 2px solid var(--rule-color); margin-bottom: 18px; }
+  .sub-tab-btn { font: inherit; font-size: 20px; font-weight: 700; min-height: 54px; padding: 10px 20px; background: none; border: 0; border-bottom: 4px solid transparent; color: var(--chalk-muted); cursor: pointer; }
+  .sub-tab-btn:hover { color: var(--chalk-white); background: rgba(255,255,255,0.05); }
+  .sub-tab-btn.active { color: var(--chalk-yellow); border-bottom-color: var(--chalk-yellow); }
+  .sub-view { display: none; }
+  .sub-view.active { display: block; }
+  .tab-view { display: none; }
+  .tab-view.active { display: block; }
+  .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px dashed var(--rule-color); padding-bottom: 12px; flex-wrap: wrap; gap: 10px; }
+  h2 { margin: 0; font-size: 32px; color: var(--chalk-teal); line-height: 1.3; }
+  .sub-tag { font-size: 22px; color: var(--bg-base); background: var(--chalk-green); padding: 7px 20px; border-radius: 999px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+  .sub-tag.coral { background: var(--chalk-coral); }
+
+  /* ── 曉臻老師 Hook ── */
+  .hook-box {
+    display: flex; align-items: flex-start; gap: 18px;
+    background: linear-gradient(rgba(77, 210, 255, 0.08), rgba(77, 210, 255, 0.08)), var(--bg-panel);
+    border: 2px solid rgba(77, 210, 255, 0.4); border-left: 6px solid var(--chalk-teal);
+    border-radius: 12px; padding: 18px 22px; margin-bottom: 22px;
+  }
+  .xiaozhen-logo {
+    width: 88px; height: 88px; flex: 0 0 88px; overflow: hidden;
+    border: 4px solid #55e9ff; border-radius: 50%; background: rgba(11, 26, 21, 0.6);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .xiaozhen-logo img { width: 100%; height: 100%; object-fit: cover; }
+  .hook-content { flex: 1 1 auto; min-width: 0; }
+  .hook-title { font-size: 26px; font-weight: 700; color: var(--chalk-teal); margin-bottom: 6px; }
+  .hook-text { font-size: 22px; line-height: 1.75; color: var(--chalk-white); }
+  .hook-text b { color: var(--chalk-yellow); }
+
+  /* ── 動畫舞台與步驟鈕 ── */
+  .stage-container { width: 100%; border: 2px solid var(--chalk-yellow); border-radius: 12px; overflow: hidden; background: #0d201a; position: relative; box-shadow: 0 4px 15px var(--shadow-dark); }
+  canvas { display: block; width: 100%; height: auto; aspect-ratio: 960 / 540; }
+  .step-row { display: flex; justify-content: center; gap: 8px; margin: 12px 0 20px; overflow-x: auto; padding-bottom: 2px; }
+  .step-btn {
+    flex: 0 0 auto; min-height: 44px; padding: 6px 14px;
+    font-family: inherit; font-size: 18px; font-weight: 700; line-height: 1.3;
+    border: 2px solid var(--chalk-teal); border-radius: 8px; background: transparent; color: var(--chalk-teal);
+    cursor: pointer; transition: 0.2s; touch-action: manipulation; -webkit-tap-highlight-color: transparent; white-space: nowrap;
+  }
+  .step-btn:hover { background: rgba(77, 210, 255, 0.16); }
+  .step-btn.active { background: var(--chalk-teal); color: var(--bg-base); }
+
+  /* ── 說明與收束 ── */
+  .note { font-size: 22px; color: var(--chalk-white); line-height: 1.85; background: rgba(0, 0, 0, 0.22); padding: 20px 24px; border-radius: 12px; border: 2px solid var(--rule-color); }
+  .note h3 { margin: 0 0 8px; font-size: 28px; color: var(--chalk-yellow); }
+  .note ul { margin: 6px 0 0; padding-left: 26px; }
+  .note li { margin-bottom: 10px; }
+  .note b { color: var(--chalk-yellow); }
+  .closure { margin-top: 22px; border: 2px solid var(--chalk-green); border-radius: 12px; background: rgba(51, 204, 153, 0.09); padding: 16px 24px; }
+  .closure h3 { margin: 0 0 6px; font-size: 28px; color: var(--chalk-green); }
+  .closure ul { margin: 0; padding-left: 26px; }
+  .closure li { margin: 6px 0; }
+  .formula-box { font-family: 'JetBrains Mono', monospace; background: rgba(0, 0, 0, 0.35); padding: 16px 24px; border-radius: 10px; border: 1px dashed var(--chalk-white); margin: 18px 0; text-align: center; font-size: 28px; color: var(--chalk-teal); }
+  .formula-box small { display: block; margin-top: 6px; font-family: 'Noto Sans TC', sans-serif; font-size: 22px; color: var(--chalk-white); font-weight: 500; }
+
+  .be-fig { margin: 0 0 18px; background: #0d201a; border: 2px solid var(--chalk-yellow); border-radius: 12px; padding: 10px 6px 4px; }
+  .be-svg { display: block; width: 100%; height: auto; }
+  .be-fig figcaption { text-align: center; color: var(--chalk-muted); font-size: 20px; padding: 2px 8px 8px; }
+
+  .table-wrap { overflow-x: auto; margin: 18px 0; }
+  .prop-table { width: 100%; min-width: 760px; border-collapse: collapse; background: rgba(255, 255, 255, 0.03); border-radius: 8px; overflow: hidden; }
+  .prop-table th, .prop-table td { padding: 12px 14px; text-align: left; vertical-align: top; border: 1px solid var(--rule-color); font-size: 21px; line-height: 1.6; }
+  .prop-table thead th { text-align: center; font-size: 24px; }
+  .prop-table thead th.fis { background: rgba(255, 128, 64, 0.2); color: var(--chalk-coral); }
+  .prop-table thead th.fus { background: rgba(77, 210, 255, 0.18); color: var(--chalk-teal); }
+  .prop-table tbody th { width: 17%; background: rgba(255, 255, 255, 0.06); color: var(--chalk-yellow); font-size: 21px; }
+
+  /* ── 補充：未來的新星 ── */
+  .fut-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 0 0 18px; }
+  .fut-card { background: rgba(0, 0, 0, 0.22); border: 2px solid var(--rule-color); border-top: 5px solid var(--chalk-coral); border-radius: 12px; padding: 16px 20px; }
+  .fut-card h3 { margin: 0 0 6px; font-size: 26px; color: var(--chalk-coral); }
+  .fut-card p { margin: 0; font-size: 22px; line-height: 1.7; }
+  .fut-card b { color: var(--chalk-yellow); }
+  .react { font-family: 'JetBrains Mono', monospace; font-size: 23px; color: var(--chalk-teal); background: rgba(0, 0, 0, 0.3); border: 1px dashed var(--chalk-teal); border-radius: 8px; padding: 6px 10px; display: inline-block; margin: 6px 0; line-height: 1.6; }
+  .timeline { list-style: none; margin: 0; padding: 0; }
+  .timeline li { display: flex; gap: 14px; align-items: flex-start; margin: 0 0 12px; font-size: 22px; line-height: 1.7; }
+  .tl-date { flex: 0 0 auto; min-width: 150px; text-align: center; font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 20px; color: var(--bg-base); background: var(--chalk-yellow); border-radius: 999px; padding: 3px 12px; margin-top: 3px; }
+  details.src { margin-top: 16px; border: 2px dashed var(--rule-color); border-radius: 10px; padding: 8px 16px; }
+  details.src summary { cursor: pointer; font-size: 22px; font-weight: 700; color: var(--chalk-muted); padding: 6px 0; }
+  details.src ul { margin: 6px 0 8px; padding-left: 24px; font-size: 20px; line-height: 1.7; color: var(--chalk-muted); }
+  details.src a { color: var(--chalk-teal); word-break: break-all; }
+
+  /* ── 電影式封面（點一下進入；封面上沒有任何文字）── */
+  .intro-screen {
+    position: fixed; inset: 0; z-index: 20000; display: grid; place-items: center;
+    overflow: hidden; background: #11261f; cursor: pointer; isolation: isolate;
+    transition: opacity .7s ease, visibility .7s ease;
+  }
+  .intro-screen::before {
+    content: ""; position: absolute; inset: -3%; z-index: -4;
+    background: #11261f url("mechanics_1_cover.jpg") center/cover no-repeat;
+    animation: introZoom 14s ease-out both;
+  }
+  .intro-screen::after {
+    content: ""; position: absolute; inset: 0; z-index: -2;
+    background: linear-gradient(180deg, rgba(1,11,11,.02) 34%, rgba(1,12,10,.22) 65%, rgba(1,12,10,.88) 100%);
+  }
+  .intro-play {
+    align-self: end; justify-self: center; margin-bottom: 9vh; width: 84px; height: 84px; border-radius: 50%;
+    border: 3px solid rgba(255, 224, 102, .9); background: rgba(17, 38, 31, .55);
+    display: grid; place-items: center; animation: introPulse 2.2s ease-in-out infinite;
+  }
+  .intro-play svg { width: 38px; height: 38px; fill: #ffe066; margin-left: 5px; }
+  .intro-screen.exiting { opacity: 0; visibility: hidden; pointer-events: none; }
+  @keyframes introZoom { from { transform: scale(1); } to { transform: scale(1.06); } }
+  @keyframes introPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 224, 102, .45); } 50% { box-shadow: 0 0 0 16px rgba(255, 224, 102, 0); } }
+  @media (prefers-reduced-motion: reduce) { .intro-screen::before, .intro-play { animation: none; } }
+  @media (max-aspect-ratio: 5/4) { .intro-screen::before { inset: 0; background-size: contain; background-position: center; } }
+
+  /* ── 窄螢幕 ── */
+  @media (max-width: 1000px) { .tabs { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 900px) { .tabs { grid-template-columns: 1fr 1fr; } .tab-btn { min-height: 118px; padding: 16px 12px; } .fut-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 640px) {
+    h1 { font-size: 36px; }
+    .hook-box { gap: 14px; padding: 16px; }
+    .xiaozhen-logo { width: 72px; height: 72px; flex: 0 0 72px; }
+    .step-row { justify-content: flex-start; }
+    .timeline li { flex-direction: column; gap: 4px; }
+  }
+  @media (max-width: 520px) { .language-label { display: none; } .language-switch { top: 8px; right: 8px; padding: 6px; } .tabs { grid-template-columns: 1fr; } .panel { padding: 16px; } }
+
+/* 手機整頁直線防護（iOS）：觸控裝置（手機、平板）拿掉整頁點點背景，並關掉 fixed 浮動鈕的毛玻璃；桌面不受影響。 */
+@media (hover: none) and (pointer: coarse) {
+  html, body { background-image: none !important; }
+  .home-fab, .back-fab, a.home-fab, a.back-fab, .floating-lang-container, .language-switcher,
+  #pt-fab, #pt-bar, #pt-menu { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+}
+  /* 老師講解／學生操作 雙模式（外層加法；學生操作＝每步播完停住） */
+  .mode-bar { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0 0 20px; }
+  .mode-bar .mode-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .mode-pill { min-height: 52px; padding: 8px 26px; border-radius: 999px; cursor: pointer; font-size: 21px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: var(--chalk-muted); border: 2px dashed #3b6e52; touch-action: manipulation; transition: all .2s; }
+  .mode-pill:hover:not(.active) { background: rgba(255,255,255,.08); color: var(--chalk-white); }
+  .mode-pill.active { background: var(--chalk-yellow); color: var(--bg-base); border: 2px solid var(--chalk-yellow); box-shadow: 0 0 14px rgba(255,224,102,.35); }
+  .mode-hint { font-size: 17px; color: var(--chalk-muted); text-align: center; line-height: 1.5; max-width: 900px; }
+  .teach-bar { display: none; width: 100%; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  body.mode-teacher .teach-bar { display: flex; }
+  .teach-btn { min-height: 44px; padding: 6px 18px; border-radius: 8px; cursor: pointer; font-size: 18px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: #33cc99; border: 2px solid #33cc99; touch-action: manipulation; transition: all .2s; }
+  .teach-btn:hover { background: #33cc99; color: var(--bg-base); }
+  .teach-track { flex: 1 1 180px; min-width: 120px; height: 10px; border-radius: 6px; background: rgba(255,255,255,.14); overflow: hidden; }
+  .teach-fill { height: 100%; width: 0; background: var(--chalk-yellow); border-radius: 6px; }
+  .teach-note { flex: 1 1 100%; text-align: center; font-size: 18px; line-height: 1.5; color: var(--chalk-yellow); min-height: 1.5em; }
+
+  /* ── mechanics_1 專用：分式、公式、比較表 ── */
+  .math-text { font-family: 'JetBrains Mono', monospace; color: var(--chalk-yellow); font-weight: 700; white-space: nowrap; }
+  .fraction { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 4px; line-height: 1.25; }
+  .fraction > span:first-child { border-bottom: 2px solid currentColor; padding: 0 5px 1px; }
+  .fraction > span:last-child { padding: 1px 5px 0; }
+  .hook-box .hook-text span, .hook-box .hook-text b { font-size: 22px; }
+  .cmp-wrap { overflow-x: auto; margin: 4px 0 20px; }
+  .cmp-table { width: 100%; border-collapse: collapse; font-size: 22px; line-height: 1.6; }
+  .cmp-table th, .cmp-table td { border: 2px solid var(--rule-color); padding: 12px 16px; text-align: center; }
+  .cmp-table thead th { background: rgba(77, 210, 255, 0.12); color: var(--chalk-teal); font-size: 24px; }
+  .cmp-table tbody th { background: rgba(255, 224, 102, 0.08); color: var(--chalk-yellow); text-align: left; width: 28%; }
+  .cmp-table td b { color: var(--chalk-yellow); font-family: 'JetBrains Mono', monospace; font-size: 26px; }
+</style>
+<link rel="stylesheet" href="assets/home_nav_1011_v1.css">
+<link rel="stylesheet" href="assets/back_nav_1025_v1.css">
+<link rel="stylesheet" href="assets/biology/lesson_quiz_static_1026_v1.css?v=20261028-q1">
+</head>
+<body>
+<a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
+<a href="index.html#physics" class="back-fab" aria-label="回單元總覽" title="回單元總覽 Back to overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></a>
+
+<!-- 電影式封面：只有影像，沒有文字；點一下（或按 Enter）進入教材 -->
+<div class="intro-screen" id="introScreen" onclick="dismissIntro()" role="button" tabindex="0" aria-label="點一下進入教材">
+</div>
+
+<div class="wrap">
+  <div class="language-switch" role="group" aria-label="語言切換">
+    <span class="language-label" data-zh="Language" data-en="Language">Language</span>
+    <button class="lang-btn active" type="button" data-lang="zh" aria-pressed="true">中文</button>
+    <button class="lang-btn" type="button" data-lang="en" aria-pressed="false">EN</button>
+  </div>
+
+  <header>
+    <h1 data-zh="力的本質與彈簧" data-en="The Nature of Force and Springs">力的本質與彈簧</h1>
+    <div class="subtitle" data-zh="從力的效應、質量與重量，到虎克定律與彈簧串並聯" data-en="From the effects of force and mass vs weight to Hooke's law and spring arrays">從力的效應、質量與重量，到虎克定律與彈簧串並聯</div>
+  </header>
+
+  <div class="mode-bar" id="modeBar" role="group" aria-label="使用模式">
+    <div class="mode-row">
+      <button class="mode-pill active" id="mode-student" type="button" aria-pressed="true" data-zh="✋ 學生操作" data-en="✋ Student: hands-on">✋ 學生操作</button>
+      <button class="mode-pill" id="mode-teacher" type="button" aria-pressed="false" data-zh="👩‍🏫 老師講解" data-en="👩‍🏫 Teacher: guided tour">👩‍🏫 老師講解</button>
+    </div>
+    <div class="teach-bar" id="teachBar">
+      <button class="teach-btn" id="teach-pause" type="button" data-zh="⏸ 暫停" data-en="⏸ Pause">⏸ 暫停</button>
+      <button class="teach-btn" id="teach-replay" type="button" data-zh="↺ 從頭重播" data-en="↺ Replay">↺ 從頭重播</button>
+      <div class="teach-track"><div class="teach-fill" id="teach-fill"></div></div>
+      <div class="teach-note" id="teach-note"></div>
+    </div>
+    <div class="mode-hint" data-zh="老師講解：按下去就從這個分頁的第一段開始，自動一段接一段連續播放，可暫停、重播，也可以點步驟編號跳到那一步。學生操作：每個步驟播完就停住，想看下一步請按步驟編號。" data-en="Teacher: starts from the first scene of this tab and plays on its own, scene after scene. You can pause, replay, or tap a step number to jump. Student: each step plays once and stops; tap the next step number to continue.">老師講解：按下去就從這個分頁的第一段開始，自動一段接一段連續播放，可暫停、重播，也可以點步驟編號跳到那一步。學生操作：每個步驟播完就停住，想看下一步請按步驟編號。</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="tab1" type="button">
+      <span class="tab-hook" data-zh="看不見的力，怎麼抓到它？" data-en="How do we catch an invisible force?">看不見的力，怎麼抓到它？</span>
+      <span class="tab-sub" data-zh="力的效應與種類" data-en="Effects & types of force">力的效應與種類</span>
+    </button>
+    <button class="tab-btn" data-tab="tab2" type="button">
+      <span class="tab-hook" data-zh="飛到月球，你會變輕還是變瘦？" data-en="On the Moon: lighter or thinner?">飛到月球，你會變輕還是變瘦？</span>
+      <span class="tab-sub" data-zh="質量與重量" data-en="Mass & weight">質量與重量</span>
+    </button>
+    <button class="tab-btn" data-tab="tab3" type="button">
+      <span class="tab-hook" data-zh="彈簧真的可以無限拉長嗎？" data-en="Can a spring stretch forever?">彈簧真的可以無限拉長嗎？</span>
+      <span class="tab-sub" data-zh="虎克定律與彈性限度" data-en="Hooke's law & elastic limit">虎克定律與彈性限度</span>
+    </button>
+    <button class="tab-btn" data-tab="tab4" type="button">
+      <span class="tab-hook" data-zh="兩條彈簧接成一條會怎樣？" data-en="Two springs joined into one?">兩條彈簧接成一條會怎樣？</span>
+      <span class="tab-sub" data-zh="張力與彈簧串聯" data-en="Tension & springs in series">張力與彈簧串聯</span>
+    </button>
+    <button class="tab-btn" data-tab="tab5" type="button">
+      <span class="tab-hook" data-zh="並排一起拉，力量分工還是加倍？" data-en="Side by side: shared or doubled?">並排一起拉，力量分工還是加倍？</span>
+      <span class="tab-sub" data-zh="彈簧並聯與比較" data-en="Parallel springs & comparison">彈簧並聯與比較</span>
+    </button>
+  </div>
+
+  <div class="panel tab-view active" id="tab1">
+    <div class="sub-tabs" role="tablist">
+      <button class="sub-tab-btn active" type="button" data-sub="effects" onclick="setSub('tab1','effects')" data-zh="力的兩種效應" data-en="Two effects">力的兩種效應</button>
+      <button class="sub-tab-btn" type="button" data-sub="ftypes" onclick="setSub('tab1','ftypes')" data-zh="接觸力與超距力" data-en="Contact or distance">接觸力與超距力</button>
+    </div>
+  <div class="sub-view active" id="sv-effects">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="踢足球的時候，球會先被壓扁，再飛出去。" data-en="When you kick a soccer ball, it squashes first and then flies off.">踢足球的時候，球會先被壓扁，再飛出去。</span><span data-zh="力看不見、摸不著，可是球的「運動」和「形狀」都在變。" data-en="You cannot see a force, yet the ball changes both its motion and its shape.">力看不見、摸不著，可是球的「運動」和「形狀」都在變。</span><b data-zh="只要抓住這兩種變化，就能抓到看不見的力！" data-en="Catch these two changes and you have caught the invisible force!">只要抓住這兩種變化，就能抓到看不見的力！</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="力的兩種效應" data-en="Two Effects of Force">力的兩種效應</h2>
+      <span class="sub-tag" data-zh="力的效應" data-en="Effects">力的效應</span>
+    </div>
+    <div class="stage-container"><canvas id="cvs-effects" width="960" height="540"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" id="btn-effects-1" type="button" onclick="W5.go('effects',1)" data-zh="1 踢球：運動改變" data-en="1 Kick: motion changes">1 踢球：運動改變</button>
+      <button class="step-btn" id="btn-effects-2" type="button" onclick="W5.go('effects',2)" data-zh="2 受力：形狀改變" data-en="2 Push: shape changes">2 受力：形狀改變</button>
+      <button class="step-btn" id="btn-effects-3" type="button" onclick="W5.go('effects',3)" data-zh="3 拉弓、捏黏土" data-en="3 Bow and clay">3 拉弓、捏黏土</button>
+      <button class="step-btn" id="btn-effects-4" type="button" onclick="W5.go('effects',4)" data-zh="4 兩種效應" data-en="4 Two effects">4 兩種效應</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="看動畫時，想一想" data-en="While you watch, think about">看動畫時，想一想</h3>
+      <ul>
+        <li data-zh="有力作用時，可以觀察到兩種現象：<b>改變運動狀態</b>，例如打出全壘打、踢足球。" data-en="When a force acts you can observe two things: a <b>change of motion</b>, such as hitting a home run or kicking a ball.">有力作用時，可以觀察到兩種現象：<b>改變運動狀態</b>，例如打出全壘打、踢足球。</li>
+        <li data-zh="另一種是<b>改變形狀</b>，例如射箭拉弓、捏黏土。" data-en="The other is a <b>change of shape</b>, such as drawing a bow or squeezing clay.">另一種是<b>改變形狀</b>，例如射箭拉弓、捏黏土。</li>
+        <li data-zh="踢足球時兩種效應<b>同時出現</b>：球先被壓扁（形狀變了），再飛出去（運動狀態變了）。" data-en="When you kick a ball both effects appear <b>together</b>: the ball squashes first (shape changes) and then flies off (motion changes).">踢足球時兩種效應<b>同時出現</b>：球先被壓扁（形狀變了），再飛出去（運動狀態變了）。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="力的效應有兩種：改變運動狀態、改變形狀" data-en="A force has two effects: it changes motion or it changes shape">力的效應有兩種：改變運動狀態、改變形狀</li>
+        <li data-zh="力看不見，要從它造成的效應去觀察" data-en="A force is invisible, so we observe it through its effects">力看不見，要從它造成的效應去觀察</li>
+      </ul>
+    </div>
+  </div>
+  <div class="sub-view" id="sv-ftypes">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="腳要碰到球，球才踢得動；可是磁鐵不用碰到鐵釘，鐵釘就飛過去了。" data-en="A foot must touch the ball to kick it, but a magnet pulls a nail without touching it.">腳要碰到球，球才踢得動；可是磁鐵不用碰到鐵釘，鐵釘就飛過去了。</span><span data-zh="蘋果離開樹枝，也沒有人碰它，卻掉向地面。" data-en="An apple leaves its branch and falls to the ground with no one touching it.">蘋果離開樹枝，也沒有人碰它，卻掉向地面。</span><b data-zh="力，一定要接觸才有作用嗎？" data-en="Must a force touch an object to act on it?">力，一定要接觸才有作用嗎？</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="接觸力與超距力" data-en="Contact Force and Action-at-a-Distance Force">接觸力與超距力</h2>
+      <span class="sub-tag" data-zh="力的種類" data-en="Types">力的種類</span>
+    </div>
+    <div class="stage-container"><canvas id="cvs-ftypes" width="960" height="540"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" id="btn-ftypes-1" type="button" onclick="W5.go('ftypes',1)" data-zh="1 接觸力" data-en="1 Contact force">1 接觸力</button>
+      <button class="step-btn" id="btn-ftypes-2" type="button" onclick="W5.go('ftypes',2)" data-zh="2 磁力不用碰" data-en="2 Magnet: no touch">2 磁力不用碰</button>
+      <button class="step-btn" id="btn-ftypes-3" type="button" onclick="W5.go('ftypes',3)" data-zh="3 地球引力" data-en="3 Earth's pull">3 地球引力</button>
+      <button class="step-btn" id="btn-ftypes-4" type="button" onclick="W5.go('ftypes',4)" data-zh="4 力不是物質" data-en="4 Force is not matter">4 力不是物質</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="看動畫時，想一想" data-en="While you watch, think about">看動畫時，想一想</h3>
+      <ul>
+        <li data-zh="<b>接觸力</b>：需要接觸到物體才能產生效應，例如踢球、拉彈簧。" data-en="<b>Contact force</b>: it must touch the object to act, such as kicking a ball or pulling a spring."><b>接觸力</b>：需要接觸到物體才能產生效應，例如踢球、拉彈簧。</li>
+        <li data-zh="<b>超距力</b>（非接觸力）：不需要接觸就能產生效應，例如地球引力、磁力。" data-en="<b>Action-at-a-distance force</b> (non-contact force): it acts without touching, such as Earth's gravity and magnetism."><b>超距力</b>（非接觸力）：不需要接觸就能產生效應，例如地球引力、磁力。</li>
+        <li data-zh="力<b>不是物質</b>：沒有質量、沒有體積，是和能量有關的抽象概念，所以你沒辦法把力裝進瓶子裡。" data-en="A force is <b>not matter</b>: it has no mass and no volume. It is an abstract idea related to energy, so you cannot put a force in a bottle.">力<b>不是物質</b>：沒有質量、沒有體積，是和能量有關的抽象概念，所以你沒辦法把力裝進瓶子裡。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="接觸力：要碰到物體才有作用（踢球、拉彈簧）" data-en="Contact force: it must touch the object (kicking a ball, pulling a spring)">接觸力：要碰到物體才有作用（踢球、拉彈簧）</li>
+        <li data-zh="超距力：不用碰到也有作用（地球引力、磁力）" data-en="Action-at-a-distance force: it acts without touching (gravity, magnetism)">超距力：不用碰到也有作用（地球引力、磁力）</li>
+        <li data-zh="力不是物質，沒有質量也沒有體積" data-en="A force is not matter: no mass and no volume">力不是物質，沒有質量也沒有體積</li>
+      </ul>
+    </div>
+  </div>
+  </div>
+
+  <div class="panel tab-view" id="tab2">
+    <div class="sub-tabs" role="tablist">
+      <button class="sub-tab-btn active" type="button" data-sub="mass" onclick="setSub('tab2','mass')" data-zh="質量" data-en="Mass">質量</button>
+      <button class="sub-tab-btn" type="button" data-sub="weight" onclick="setSub('tab2','weight')" data-zh="重量" data-en="Weight">重量</button>
+    </div>
+  <div class="sub-view active" id="sv-mass">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="太空人飛到月球，站上體重計，數字只剩地球上的六分之一。" data-en="An astronaut flies to the Moon, steps on a scale, and the reading is only a sixth of the one on Earth.">太空人飛到月球，站上體重計，數字只剩地球上的六分之一。</span><span data-zh="他是變瘦了，還是只是變輕了？" data-en="Did the astronaut get thinner, or only lighter?">他是變瘦了，還是只是變輕了？</span><b data-zh="「物質有多少」和「被拉的力有多大」，是兩件不同的事。" data-en="How much matter you have and how hard you are pulled are two different things.">「物質有多少」和「被拉的力有多大」，是兩件不同的事。</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="質量：物質的含量" data-en="Mass: How Much Matter">質量：物質的含量</h2>
+      <span class="sub-tag" data-zh="質量" data-en="Mass">質量</span>
+    </div>
+    <div class="stage-container"><canvas id="cvs-mass" width="960" height="540"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" id="btn-mass-1" type="button" onclick="W5.go('mass',1)" data-zh="1 物質的含量" data-en="1 Amount of matter">1 物質的含量</button>
+      <button class="step-btn" id="btn-mass-2" type="button" onclick="W5.go('mass',2)" data-zh="2 天平比一比" data-en="2 Compare on a balance">2 天平比一比</button>
+      <button class="step-btn" id="btn-mass-3" type="button" onclick="W5.go('mass',3)" data-zh="3 搬到月球" data-en="3 Take it to the Moon">3 搬到月球</button>
+      <button class="step-btn" id="btn-mass-4" type="button" onclick="W5.go('mass',4)" data-zh="4 質量不變" data-en="4 Mass stays">4 質量不變</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="看動畫時，想一想" data-en="While you watch, think about">看動畫時，想一想</h3>
+      <ul>
+        <li data-zh="<b>質量</b>代表物質的含量，不會因為地點改變。這是國中最容易混淆的觀念，請牢記。" data-en="<b>Mass</b> is the amount of matter and does not change with place. This is the idea students mix up most often, so remember it."><b>質量</b>代表物質的含量，不會因為地點改變。這是國中最容易混淆的觀念，請牢記。</li>
+        <li data-zh="測量質量的工具是<b>天平</b>，單位是 kg、g。" data-en="Mass is measured with a <b>balance</b>, in kg or g.">測量質量的工具是<b>天平</b>，單位是 kg、g。</li>
+        <li data-zh="在地球、在月球，同一塊鐵塊的質量都一樣，因為它所含的物質沒有增加也沒有減少。" data-en="On Earth or on the Moon the same iron block has the same mass, because it holds the same amount of matter.">在地球、在月球，同一塊鐵塊的質量都一樣，因為它所含的物質沒有增加也沒有減少。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="質量＝物質的含量，不隨地點改變" data-en="Mass = amount of matter; it does not change with place">質量＝物質的含量，不隨地點改變</li>
+        <li data-zh="測量工具：天平；單位：kg、g" data-en="Tool: balance; units: kg, g">測量工具：天平；單位：kg、g</li>
+      </ul>
+    </div>
+  </div>
+  <div class="sub-view" id="sv-weight">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="同一塊 6 公斤的鐵塊，在地球的彈簧秤上讀 6，搬到月球卻只讀 1。" data-en="The same 6 kg iron block reads 6 on an Earth spring scale but only 1 on the Moon.">同一塊 6 公斤的鐵塊，在地球的彈簧秤上讀 6，搬到月球卻只讀 1。</span><span data-zh="鐵塊沒有少一塊，到底是什麼變了？" data-en="No piece of the block is missing, so what changed?">鐵塊沒有少一塊，到底是什麼變了？</span><b data-zh="重量，是星球拉你的力。" data-en="Weight is the pull of a planet on you.">重量，是星球拉你的力。</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="重量：被星球拉的力" data-en="Weight: The Pull of a Planet">重量：被星球拉的力</h2>
+      <span class="sub-tag" data-zh="重量" data-en="Weight">重量</span>
+    </div>
+    <div class="stage-container"><canvas id="cvs-weight" width="960" height="540"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" id="btn-weight-1" type="button" onclick="W5.go('weight',1)" data-zh="1 重量是超距力" data-en="1 Weight: a distance force">1 重量是超距力</button>
+      <button class="step-btn" id="btn-weight-2" type="button" onclick="W5.go('weight',2)" data-zh="2 彈簧秤量重量" data-en="2 Spring scale">2 彈簧秤量重量</button>
+      <button class="step-btn" id="btn-weight-3" type="button" onclick="W5.go('weight',3)" data-zh="3 月球只有 1/6" data-en="3 Moon: only 1/6">3 月球只有 1/6</button>
+      <button class="step-btn" id="btn-weight-4" type="button" onclick="W5.go('weight',4)" data-zh="4 質量 vs 重量" data-en="4 Mass vs weight">4 質量 vs 重量</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="看動畫時，想一想" data-en="While you watch, think about">看動畫時，想一想</h3>
+      <ul>
+        <li data-zh="<b>重量</b>是一種超距力，和重力場的強弱有關，所以會<b>隨地點改變</b>。" data-en="<b>Weight</b> is an action-at-a-distance force that depends on the strength of the gravitational field, so it <b>changes with place</b>."><b>重量</b>是一種超距力，和重力場的強弱有關，所以會<b>隨地點改變</b>。</li>
+        <li data-zh="測量重量的工具是<b>彈簧秤</b>，單位是 kgw、gw。" data-en="Weight is measured with a <b>spring scale</b>, in kgw or gw.">測量重量的工具是<b>彈簧秤</b>，單位是 kgw、gw。</li>
+        <li data-zh="經典範例：質量 6 kg 的物體，在地球上重 6 kgw；月球引力只有地球的 1/6，所以在月球上只有 <b>1 kgw</b>。" data-en="A classic example: an object of mass 6 kg weighs 6 kgw on Earth. The Moon's gravity is only 1/6 of Earth's, so it weighs just <b>1 kgw</b> there.">經典範例：質量 6 kg 的物體，在地球上重 6 kgw；月球引力只有地球的 1/6，所以在月球上只有 <b>1 kgw</b>。</li>
+        <li data-zh="所以飛到月球，你是<b>變輕</b>，不是變瘦。" data-en="So on the Moon you become <b>lighter</b>, not thinner.">所以飛到月球，你是<b>變輕</b>，不是變瘦。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="重量＝星球拉物體的力，會隨地點改變" data-en="Weight = the pull of a planet; it changes with place">重量＝星球拉物體的力，會隨地點改變</li>
+        <li data-zh="測量工具：彈簧秤；單位：kgw、gw" data-en="Tool: spring scale; units: kgw, gw">測量工具：彈簧秤；單位：kgw、gw</li>
+        <li data-zh="質量不變、重量會變：6 kg 的鐵塊，地球 6 kgw、月球 1 kgw" data-en="Mass stays, weight changes: a 6 kg block is 6 kgw on Earth and 1 kgw on the Moon">質量不變、重量會變：6 kg 的鐵塊，地球 6 kgw、月球 1 kgw</li>
+      </ul>
+    </div>
+  </div>
+  </div>
+
+  <div class="panel tab-view" id="tab3">
+    <div class="sub-tabs" role="tablist">
+      <button class="sub-tab-btn active" type="button" data-sub="hooke" onclick="setSub('tab3','hooke')" data-zh="伸長量與外力" data-en="Stretch and force">伸長量與外力</button>
+      <button class="sub-tab-btn" type="button" data-sub="limit" onclick="setSub('tab3','limit')" data-zh="彈性限度" data-en="Elastic limit">彈性限度</button>
+      <button class="sub-tab-btn" type="button" data-sub="graph" onclick="setSub('tab3','graph')" data-zh="座標圖陷阱" data-en="Graph trap">座標圖陷阱</button>
+    </div>
+  <div class="sub-view active" id="sv-hooke">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="彈簧掛一個 20 gw 的砝碼，伸長 2 公分；掛兩個，就伸長 4 公分。" data-en="Hang a 20 gw weight on a spring and it stretches 2 cm; hang two and it stretches 4 cm.">彈簧掛一個 20 gw 的砝碼，伸長 2 公分；掛兩個，就伸長 4 公分。</span><span data-zh="外力變兩倍，伸長量也變兩倍，這是巧合嗎？" data-en="The force doubles and the stretch doubles. Is that a coincidence?">外力變兩倍，伸長量也變兩倍，這是巧合嗎？</span><b data-zh="這個規律，就是虎克定律。" data-en="This pattern is Hooke's law.">這個規律，就是虎克定律。</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="伸長量與外力成正比" data-en="Stretch Is Proportional to Force">伸長量與外力成正比</h2>
+      <span class="sub-tag" data-zh="虎克定律" data-en="Hooke's law">虎克定律</span>
+    </div>
+    <div class="stage-container"><canvas id="cvs-hooke" width="960" height="540"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" id="btn-hooke-1" type="button" onclick="W5.go('hooke',1)" data-zh="1 原長 10 公分" data-en="1 Natural length 10 cm">1 原長 10 公分</button>
+      <button class="step-btn" id="btn-hooke-2" type="button" onclick="W5.go('hooke',2)" data-zh="2 掛 20 gw" data-en="2 Hang 20 gw">2 掛 20 gw</button>
+      <button class="step-btn" id="btn-hooke-3" type="button" onclick="W5.go('hooke',3)" data-zh="3 掛 40、60 gw" data-en="3 Hang 40 and 60 gw">3 掛 40、60 gw</button>
+      <button class="step-btn" id="btn-hooke-4" type="button" onclick="W5.go('hooke',4)" data-zh="4 比值是定值" data-en="4 The ratio is constant">4 比值是定值</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="看動畫時，想一想" data-en="While you watch, think about">看動畫時，想一想</h3>
+      <ul>
+        <li data-zh="力作用在彈性的物質上，會有規則性的形變，所以可以用彈簧來測量力。" data-en="A force acting on an elastic material causes a regular deformation, so a spring can be used to measure force.">力作用在彈性的物質上，會有規則性的形變，所以可以用彈簧來測量力。</li>
+        <li data-zh="在<b>彈性限度內</b>，彈簧的伸長量會和所施的外力<b>成正比</b>。" data-en="Within the <b>elastic limit</b> the stretch of a spring is <b>proportional</b> to the applied force.">在<b>彈性限度內</b>，彈簧的伸長量會和所施的外力<b>成正比</b>。</li>
+        <li data-zh="公式：<span class=&quot;math-text&quot;><span class=&quot;fraction&quot;><span>F₁</span><span>ΔX₁</span></span> = <span class=&quot;fraction&quot;><span>F₂</span><span>ΔX₂</span></span> = k（定值）</span>，k 就是這條彈簧的「硬度」。" data-en="Formula: <span class=&quot;math-text&quot;><span class=&quot;fraction&quot;><span>F₁</span><span>ΔX₁</span></span> = <span class=&quot;fraction&quot;><span>F₂</span><span>ΔX₂</span></span> = k (a constant)</span>; k tells how stiff the spring is.">公式：<span class="math-text"><span class="fraction"><span>F₁</span><span>ΔX₁</span></span> = <span class="fraction"><span>F₂</span><span>ΔX₂</span></span> = k（定值）</span>，k 就是這條彈簧的「硬度」。</li>
+        <li data-zh="例：掛 20 gw 伸長 2 cm，掛 60 gw 就伸長 6 cm（沒有超過彈性限度）。" data-en="Example: 20 gw stretches it 2 cm, so 60 gw stretches it 6 cm (within the elastic limit).">例：掛 20 gw 伸長 2 cm，掛 60 gw 就伸長 6 cm（沒有超過彈性限度）。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="在彈性限度內，伸長量與外力成正比" data-en="Within the elastic limit, stretch is proportional to force">在彈性限度內，伸長量與外力成正比</li>
+        <li data-zh="<span class=&quot;math-text&quot;><span class=&quot;fraction&quot;><span>F</span><span>ΔX</span></span> = k（定值）</span>" data-en="<span class=&quot;math-text&quot;><span class=&quot;fraction&quot;><span>F</span><span>ΔX</span></span> = k (a constant)</span>"><span class="math-text"><span class="fraction"><span>F</span><span>ΔX</span></span> = k（定值）</span></li>
+      </ul>
+    </div>
+  </div>
+  <div class="sub-view" id="sv-limit">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="彈簧掛得越重，拉得越長。" data-en="The heavier the load, the longer the spring.">彈簧掛得越重，拉得越長。</span><span data-zh="那如果掛得太重，拿掉砝碼以後，彈簧還回得去嗎？" data-en="But if the load is too heavy, will the spring go back after you remove it?">那如果掛得太重，拿掉砝碼以後，彈簧還回得去嗎？</span><b data-zh="彈簧是有「彈性限度」的。" data-en="A spring has an elastic limit.">彈簧是有「彈性限度」的。</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="彈性限度與永久形變" data-en="Elastic Limit and Permanent Deformation">彈性限度與永久形變</h2>
+      <span class="sub-tag" data-zh="彈性限度" data-en="Elastic limit">彈性限度</span>
+    </div>
+    <div class="stage-container"><canvas id="cvs-limit" width="960" height="540"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" id="btn-limit-1" type="button" onclick="W5.go('limit',1)" data-zh="1 限度內：會恢復" data-en="1 Within the limit">1 限度內：會恢復</button>
+      <button class="step-btn" id="btn-limit-2" type="button" onclick="W5.go('limit',2)" data-zh="2 超過彈性限度" data-en="2 Beyond the limit">2 超過彈性限度</button>
+      <button class="step-btn" id="btn-limit-3" type="button" onclick="W5.go('limit',3)" data-zh="3 卸載：永久形變" data-en="3 Unload: it stays bent">3 卸載：永久形變</button>
+      <button class="step-btn" id="btn-limit-4" type="button" onclick="W5.go('limit',4)" data-zh="4 換新彈簧" data-en="4 A new spring">4 換新彈簧</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="看動畫時，想一想" data-en="While you watch, think about">看動畫時，想一想</h3>
+      <ul>
+        <li data-zh="虎克定律有前提：必須在<b>彈性限度</b>（彈性極限）內。" data-en="Hooke's law has a condition: the spring must stay within the <b>elastic limit</b>.">虎克定律有前提：必須在<b>彈性限度</b>（彈性極限）內。</li>
+        <li data-zh="超過彈性限度，彈簧會產生<b>永久形變</b>：把砝碼取下，也回不到原長。" data-en="Beyond the elastic limit the spring gets a <b>permanent deformation</b>: it does not return to its natural length when the weight is removed.">超過彈性限度，彈簧會產生<b>永久形變</b>：把砝碼取下，也回不到原長。</li>
+        <li data-zh="永久形變已經留下來，只有換一條新彈簧才能恢復。" data-en="Once the permanent deformation exists, only a new spring brings things back.">永久形變已經留下來，只有換一條新彈簧才能恢復。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="彈性限度內：卸載後恢復原長，伸長量與外力成正比" data-en="Within the limit: it recovers after unloading and stretch is proportional to force">彈性限度內：卸載後恢復原長，伸長量與外力成正比</li>
+        <li data-zh="超過彈性限度：產生永久形變，不再成正比" data-en="Beyond the limit: permanent deformation, and the proportion no longer holds">超過彈性限度：產生永久形變，不再成正比</li>
+      </ul>
+    </div>
+  </div>
+  <div class="sub-view" id="sv-graph">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="同一個實驗，兩位同學畫出來的圖，一張直線通過原點，另一張卻不通過。" data-en="In the same experiment, one student's line passes through the origin and another's does not.">同一個實驗，兩位同學畫出來的圖，一張直線通過原點，另一張卻不通過。</span><span data-zh="到底誰畫錯了？" data-en="Who drew it wrong?">到底誰畫錯了？</span><b data-zh="兩張都對，差別在於縱軸畫的是什麼。" data-en="Both are right; the difference is what the vertical axis shows.">兩張都對，差別在於縱軸畫的是什麼。</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="看懂彈簧的座標圖" data-en="Reading a Spring Graph">看懂彈簧的座標圖</h2>
+      <span class="sub-tag" data-zh="座標圖" data-en="Graph">座標圖</span>
+    </div>
+    <div class="stage-container"><canvas id="cvs-graph" width="960" height="540"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" id="btn-graph-1" type="button" onclick="W5.go('graph',1)" data-zh="1 畫「伸長量」" data-en="1 Plot the stretch">1 畫「伸長量」</button>
+      <button class="step-btn" id="btn-graph-2" type="button" onclick="W5.go('graph',2)" data-zh="2 畫「總長度」" data-en="2 Plot the total length">2 畫「總長度」</button>
+      <button class="step-btn" id="btn-graph-3" type="button" onclick="W5.go('graph',3)" data-zh="3 兩張並排比" data-en="3 Side by side">3 兩張並排比</button>
+      <button class="step-btn" id="btn-graph-4" type="button" onclick="W5.go('graph',4)" data-zh="4 外力 0 時" data-en="4 When force is 0">4 外力 0 時</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="看動畫時，想一想" data-en="While you watch, think about">看動畫時，想一想</h3>
+      <ul>
+        <li data-zh="<b>陷阱警告</b>：圖表若以「彈簧總長度」為縱軸，直線<b>不會過原點</b>，因為起點是原長。" data-en="<b>Trap!</b> If the vertical axis is the spring's <b>total length</b>, the line <b>does not pass through the origin</b> because it starts at the natural length."><b>陷阱警告</b>：圖表若以「彈簧總長度」為縱軸，直線<b>不會過原點</b>，因為起點是原長。</li>
+        <li data-zh="若以「<b>伸長量</b>」為縱軸，外力 0 時伸長量也是 0，直線<b>一定通過原點</b>。" data-en="If the vertical axis is the <b>stretch</b>, the stretch is 0 when the force is 0, so the line <b>always passes through the origin</b>.">若以「<b>伸長量</b>」為縱軸，外力 0 時伸長量也是 0，直線<b>一定通過原點</b>。</li>
+        <li data-zh="外力是 0 的時候，彈簧的長度就是原長。" data-en="When the force is 0 the spring has its natural length.">外力是 0 的時候，彈簧的長度就是原長。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="縱軸＝伸長量：直線一定通過原點" data-en="Vertical axis = stretch: the line always passes through the origin">縱軸＝伸長量：直線一定通過原點</li>
+        <li data-zh="縱軸＝總長度：直線不通過原點，起點是原長" data-en="Vertical axis = total length: the line misses the origin and starts at the natural length">縱軸＝總長度：直線不通過原點，起點是原長</li>
+      </ul>
+    </div>
+  </div>
+  </div>
+
+  <div class="panel tab-view" id="tab4">
+    <div class="sub-tabs" role="tablist">
+      <button class="sub-tab-btn active" type="button" data-sub="tension" onclick="setSub('tab4','tension')" data-zh="張力" data-en="Tension">張力</button>
+      <button class="sub-tab-btn" type="button" data-sub="series" onclick="setSub('tab4','series')" data-zh="彈簧串聯" data-en="Series">彈簧串聯</button>
+    </div>
+  <div class="sub-view active" id="sv-tension">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="把一條繩子的兩端各用力 F 往外拉。" data-en="Pull both ends of a rope outward, each with a force F.">把一條繩子的兩端各用力 F 往外拉。</span><span data-zh="繩子正中間受到多大的力？" data-en="How big is the force in the very middle of the rope?">繩子正中間受到多大的力？</span><b data-zh="張力，在整條線上處處相同。" data-en="Tension is the same everywhere along the line.">張力，在整條線上處處相同。</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="張力：處處相同" data-en="Tension: The Same Everywhere">張力：處處相同</h2>
+      <span class="sub-tag" data-zh="張力" data-en="Tension">張力</span>
+    </div>
+    <div class="stage-container"><canvas id="cvs-tension" width="960" height="540"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" id="btn-tension-1" type="button" onclick="W5.go('tension',1)" data-zh="1 向外拉開的力" data-en="1 Pulled apart">1 向外拉開的力</button>
+      <button class="step-btn" id="btn-tension-2" type="button" onclick="W5.go('tension',2)" data-zh="2 切開看每一段" data-en="2 Cut and look">2 切開看每一段</button>
+      <button class="step-btn" id="btn-tension-3" type="button" onclick="W5.go('tension',3)" data-zh="3 三個彈簧秤" data-en="3 Three spring scales">3 三個彈簧秤</button>
+      <button class="step-btn" id="btn-tension-4" type="button" onclick="W5.go('tension',4)" data-zh="4 處處相同" data-en="4 The same everywhere">4 處處相同</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="看動畫時，想一想" data-en="While you watch, think about">看動畫時，想一想</h3>
+      <ul>
+        <li data-zh="<b>張力</b>是一種向外側拉開的力。" data-en="<b>Tension</b> is a force that pulls outward."><b>張力</b>是一種向外側拉開的力。</li>
+        <li data-zh="在整個系統（直線上所有的物體），同時都會受到<b>相同的力</b>作用。" data-en="Everything in the system (all objects along the line) feels the <b>same force</b> at the same time.">在整個系統（直線上所有的物體），同時都會受到<b>相同的力</b>作用。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="張力＝向外拉開的力" data-en="Tension = a force that pulls outward">張力＝向外拉開的力</li>
+        <li data-zh="同一條線（系統）上，張力處處相同" data-en="Along one line (system), the tension is the same everywhere">同一條線（系統）上，張力處處相同</li>
+      </ul>
+    </div>
+  </div>
+  <div class="sub-view" id="sv-series">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="把兩條一樣的彈簧頭尾相接，兩端各用力 F 拉。" data-en="Join two identical springs end to end and pull each end with a force F.">把兩條一樣的彈簧頭尾相接，兩端各用力 F 拉。</span><span data-zh="每一條彈簧都受到 F 嗎？總共會伸長多少？" data-en="Does each spring feel F? How much does it stretch in total?">每一條彈簧都受到 F 嗎？總共會伸長多少？</span><b data-zh="串聯：張力貫穿，伸長相加。" data-en="In series the tension runs through and the stretches add up.">串聯：張力貫穿，伸長相加。</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="彈簧串聯（頭尾相連）" data-en="Springs in Series (End to End)">彈簧串聯（頭尾相連）</h2>
+      <span class="sub-tag" data-zh="串聯" data-en="Series">串聯</span>
+    </div>
+    <div class="stage-container"><canvas id="cvs-series" width="960" height="540"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" id="btn-series-1" type="button" onclick="W5.go('series',1)" data-zh="1 單條彈簧" data-en="1 One spring">1 單條彈簧</button>
+      <button class="step-btn" id="btn-series-2" type="button" onclick="W5.go('series',2)" data-zh="2 再串一條" data-en="2 Add another">2 再串一條</button>
+      <button class="step-btn" id="btn-series-3" type="button" onclick="W5.go('series',3)" data-zh="3 伸長量相加" data-en="3 Stretches add up">3 伸長量相加</button>
+      <button class="step-btn" id="btn-series-4" type="button" onclick="W5.go('series',4)" data-zh="4 串三條" data-en="4 Three in series">4 串三條</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="看動畫時，想一想" data-en="While you watch, think about">看動畫時，想一想</h3>
+      <ul>
+        <li data-zh="將數個彈簧串起來變成<b>同一個系統</b>。" data-en="Springs joined in a line form <b>one system</b>.">將數個彈簧串起來變成<b>同一個系統</b>。</li>
+        <li data-zh="無論接上幾個彈簧，每一條的受力情形都一樣（同時向外），每條都受到和總拉力一樣大的力。" data-en="No matter how many springs you add, each one feels the same outward force, as large as the total pull.">無論接上幾個彈簧，每一條的受力情形都一樣（同時向外），每條都受到和總拉力一樣大的力。</li>
+        <li data-zh="總伸長量會<b>相加</b>：兩條各伸長 3 cm，總伸長量是 6 cm。" data-en="The total stretch <b>adds up</b>: two springs that each stretch 3 cm give 6 cm in total.">總伸長量會<b>相加</b>：兩條各伸長 3 cm，總伸長量是 6 cm。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="串聯：每條彈簧受力＝總拉力" data-en="In series each spring feels the full pull">串聯：每條彈簧受力＝總拉力</li>
+        <li data-zh="串聯：總伸長量＝各條伸長量相加" data-en="In series the total stretch = the sum of the stretches">串聯：總伸長量＝各條伸長量相加</li>
+      </ul>
+    </div>
+  </div>
+  </div>
+
+  <div class="panel tab-view" id="tab5">
+    <div class="sub-tabs" role="tablist">
+      <button class="sub-tab-btn active" type="button" data-sub="parallel" onclick="setSub('tab5','parallel')" data-zh="彈簧並聯" data-en="Parallel">彈簧並聯</button>
+      <button class="sub-tab-btn" type="button" data-sub="compare" onclick="setSub('tab5','compare')" data-zh="串並聯比較" data-en="Compare">串並聯比較</button>
+    </div>
+  <div class="sub-view active" id="sv-parallel">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="兩條一樣的彈簧並排，一起吊著同一個重物。" data-en="Hang one load from two identical springs side by side.">兩條一樣的彈簧並排，一起吊著同一個重物。</span><span data-zh="每一條彈簧都要拉住整個重量嗎？" data-en="Must each spring hold the whole weight?">每一條彈簧都要拉住整個重量嗎？</span><b data-zh="並聯：力量分工，伸長減半。" data-en="In parallel the load is shared, and the stretch is halved.">並聯：力量分工，伸長減半。</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="彈簧並聯（平行並列）" data-en="Springs in Parallel (Side by Side)">彈簧並聯（平行並列）</h2>
+      <span class="sub-tag" data-zh="並聯" data-en="Parallel">並聯</span>
+    </div>
+    <div class="stage-container"><canvas id="cvs-parallel" width="960" height="540"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" id="btn-parallel-1" type="button" onclick="W5.go('parallel',1)" data-zh="1 單條彈簧" data-en="1 One spring">1 單條彈簧</button>
+      <button class="step-btn" id="btn-parallel-2" type="button" onclick="W5.go('parallel',2)" data-zh="2 兩條並排" data-en="2 Two side by side">2 兩條並排</button>
+      <button class="step-btn" id="btn-parallel-3" type="button" onclick="W5.go('parallel',3)" data-zh="3 各承受一半" data-en="3 Each holds half">3 各承受一半</button>
+      <button class="step-btn" id="btn-parallel-4" type="button" onclick="W5.go('parallel',4)" data-zh="4 伸長只剩一半" data-en="4 Half the stretch">4 伸長只剩一半</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="看動畫時，想一想" data-en="While you watch, think about">看動畫時，想一想</h3>
+      <ul>
+        <li data-zh="並聯的彈簧把總拉力<b>分散承擔</b>。" data-en="Springs in parallel <b>share</b> the total pull.">並聯的彈簧把總拉力<b>分散承擔</b>。</li>
+        <li data-zh="兩條相同的彈簧並聯，每條只承受<b>一半</b>的力。" data-en="With two identical springs in parallel each one carries only <b>half</b> of the force.">兩條相同的彈簧並聯，每條只承受<b>一半</b>的力。</li>
+        <li data-zh="因此伸長量只有單條彈簧的<b>一半</b>。" data-en="So the stretch is only <b>half</b> of a single spring's stretch.">因此伸長量只有單條彈簧的<b>一半</b>。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="並聯：總拉力由各條分擔，兩條相同時每條受 F/2" data-en="In parallel the pull is shared; with two identical springs each feels F/2">並聯：總拉力由各條分擔，兩條相同時每條受 F/2</li>
+        <li data-zh="並聯：伸長量只有單條的一半" data-en="In parallel the stretch is half of a single spring's">並聯：伸長量只有單條的一半</li>
+      </ul>
+    </div>
+  </div>
+  <div class="sub-view" id="sv-compare">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="兩條一樣的彈簧，串成一條，或是並排一起拉，哪一種比較省力？" data-en="With two identical springs, which is easier: joining them in a line or pulling them side by side?">兩條一樣的彈簧，串成一條，或是並排一起拉，哪一種比較省力？</span><b data-zh="總拉力沒有變，變的是「每條分到多少力」和「總共伸長多少」。" data-en="The total pull does not change; what changes is how much force each spring gets and how far the whole thing stretches.">總拉力沒有變，變的是「每條分到多少力」和「總共伸長多少」。</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="串聯與並聯一次比較" data-en="Series and Parallel Compared">串聯與並聯一次比較</h2>
+      <span class="sub-tag" data-zh="整理" data-en="Summary">整理</span>
+    </div>
+    <div class="cmp-wrap">
+      <table class="cmp-table">
+        <thead><tr>
+          <th></th>
+          <th data-zh="串聯（頭尾相連）" data-en="Series (end to end)">串聯（頭尾相連）</th>
+          <th data-zh="並聯（並排）" data-en="Parallel (side by side)">並聯（並排）</th>
+        </tr></thead>
+        <tbody>
+          <tr><th data-zh="每條彈簧受力" data-en="Force on each spring">每條彈簧受力</th>
+            <td data-zh="<b>F</b>（和總拉力一樣大）" data-en="<b>F</b> (as large as the total pull)"><b>F</b>（和總拉力一樣大）</td>
+            <td data-zh="<b>F／2</b>（各承受一半）" data-en="<b>F/2</b> (each holds half)"><b>F／2</b>（各承受一半）</td></tr>
+          <tr><th data-zh="總伸長量（單條受 F 伸長 X）" data-en="Total stretch (one spring stretches X under F)">總伸長量（單條受 F 伸長 X）</th>
+            <td data-zh="<b>2X</b>（相加）" data-en="<b>2X</b> (they add)"><b>2X</b>（相加）</td>
+            <td data-zh="<b>X／2</b>（只剩一半）" data-en="<b>X/2</b> (only half)"><b>X／2</b>（只剩一半）</td></tr>
+          <tr><th data-zh="一句話" data-en="In one line">一句話</th>
+            <td data-zh="張力貫穿，伸長相加" data-en="Tension runs through, stretches add">張力貫穿，伸長相加</td>
+            <td data-zh="力量分工，伸長減半" data-en="The load is shared, stretch is halved">力量分工，伸長減半</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <h3 data-zh="看動畫時，想一想" data-en="While you watch, think about">看動畫時，想一想</h3>
+      <ul>
+        <li data-zh="串聯：每條都承受完整的 F，伸長量一條一條<b>加起來</b>，整體比較「軟」。" data-en="Series: every spring carries the full F and the stretches <b>add up</b>, so the whole behaves softer.">串聯：每條都承受完整的 F，伸長量一條一條<b>加起來</b>，整體比較「軟」。</li>
+        <li data-zh="並聯：每條只承受一半，伸長量只有單條的<b>一半</b>，整體比較「硬」。" data-en="Parallel: each spring carries half and the stretch is only <b>half</b> of one spring's, so the whole behaves stiffer.">並聯：每條只承受一半，伸長量只有單條的<b>一半</b>，整體比較「硬」。</li>
+        <li data-zh="到實驗室試試看：拉動滑桿，對比內部張力與總伸長量。" data-en="Try the lab below: drag the slider and compare the inner tension with the total stretch.">到實驗室試試看：拉動滑桿，對比內部張力與總伸長量。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="串聯：張力貫穿，伸長相加" data-en="Series: tension runs through and stretches add">串聯：張力貫穿，伸長相加</li>
+        <li data-zh="並聯：力量分工，伸長減半" data-en="Parallel: the load is shared and the stretch is halved">並聯：力量分工，伸長減半</li>
+      </ul>
+    </div>
+  </div>
+  </div>
+</div>
+
+<script>
+  let LANG = 'zh';
+  function tr(zhText, enText) { return LANG === 'en' ? enText : zhText; }
+
+  function applyTranslations() {
+    document.querySelectorAll('[data-zh][data-en]').forEach(el => { el.innerHTML = el.getAttribute('data-' + LANG); });
+    document.querySelectorAll('.lang-btn').forEach(b => {
+      const on = b.dataset.lang === LANG;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+  }
+  function setLanguage(lang) {
+    LANG = lang;
+    document.documentElement.lang = LANG === 'en' ? 'en' : 'zh-Hant';   /* 練習題轉接器看這個屬性 */
+    applyTranslations();
+    document.dispatchEvent(new Event('langchange'));
+  }
+  document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => setLanguage(b.dataset.lang)));
+
+  /* 動畫掛在子頁（sv-*）上；沒有動畫的子頁是整理圖表（老師講解時停 10 秒再接） */
+  const SUB_ANIM = { effects: 'effects', ftypes: 'ftypes', mass: 'mass', weight: 'weight', hooke: 'hooke', limit: 'limit', graph: 'graph', tension: 'tension', series: 'series', parallel: 'parallel', compare: null };
+  const CUR_SUB = { tab1: 'effects', tab2: 'mass', tab3: 'hooke', tab4: 'tension', tab5: 'parallel' };
+  let currentTab = 'tab1';
+
+  function startCurrent() {
+    if (!window.W5) return;
+    const a = CUR_SUB[currentTab] ? SUB_ANIM[CUR_SUB[currentTab]] : null;
+    if (a) W5.start(a); else W5.stopAll();
+  }
+  function switchTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll('.tab-view').forEach(v => v.classList.toggle('active', v.id === tab));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    if (!document.getElementById('introScreen')) startCurrent();   /* 封面還在的時候，動畫等進場後再開始 */
+    if (window.teachOnTab) teachOnTab(tab);
+  }
+  function setSub(tab, sub) {
+    CUR_SUB[tab] = sub;
+    const p = document.getElementById(tab);
+    p.querySelectorAll('.sub-view').forEach(v => v.classList.toggle('active', v.id === 'sv-' + sub));
+    p.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.sub === sub));
+    if (currentTab === tab && !document.getElementById('introScreen')) startCurrent();
+  }
+  document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+  /* ── 電影式封面 ── */
+  function dismissIntro() {
+    const el = document.getElementById('introScreen');
+    if (!el || el.classList.contains('exiting')) return;
+    el.classList.add('exiting');
+    setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); startCurrent(); }, 720);
+  }
+
+  document.getElementById('introScreen').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dismissIntro(); } });
+  applyTranslations();
+</script>
+<script src="work_5_kit_1103_v1.js?v=20261118-a"></script>
+<script src="mechanics_1_effects_1125_v1.js?v=20261125-b"></script>
+<script src="mechanics_1_ftypes_1125_v1.js?v=20261125-a"></script>
+<script src="mechanics_1_mass_1125_v1.js?v=20261125-a"></script>
+<script src="mechanics_1_weight_1125_v1.js?v=20261125-a"></script>
+<script src="mechanics_1_hooke_1125_v1.js?v=20261125-a"></script>
+<script src="mechanics_1_limit_1125_v1.js?v=20261125-a"></script>
+<script src="mechanics_1_graph_1125_v1.js?v=20261125-a"></script>
+<script src="mechanics_1_tension_1125_v1.js?v=20261125-b"></script>
+<script src="mechanics_1_series_1125_v1.js?v=20261125-a"></script>
+<script src="mechanics_1_parallel_1125_v1.js?v=20261125-a"></script>
+<script src="mechanics_1_modes_1125_v1.js?v=20261125-a"></script>
+<script defer src="mechanics_1_voice_v1.js?v=20261125-v1"></script>
+<script src="mechanics_1_lab_force_1125_v1.js?v=20261125-a"></script>
+<script src="mechanics_1_lab_planet_1125_v1.js?v=20261125-a"></script>
+<script src="mechanics_1_lab_spring_1125_v1.js?v=20261125-a"></script>
+<script src="mechanics_1_lab_array_1125_v1.js?v=20261125-a"></script>
+<script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
+<script defer src="assets/quiz/quiz_mechanics_1_1125_v1.js?v=20261125-a"></script>
+<script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
+</body>
+</html>

@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>理化互動實驗室｜質量與體積的測量</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700;800&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+    
+    <!-- ================= 1. CSS 樣式 (變數、UI、排版、動畫) ================= -->
+    <style>
+        :root {
+            --bg-board: #132a1e;       /* 傳統黑板深黛綠 */
+            --bg-card: #1c3b2b;        /* 粉筆盒/卡片底色 */
+            --bg-darker: #0f2318;      /* 深邃背景 */
+            --chalk-white: #f1f5f9;    /* 粉筆特白 */
+            --chalk-yellow: #fde047;   /* 重點黃 */
+            --chalk-green: #4ade80;    /* 概念綠 */
+            --chalk-pink: #f472b6;     /* 警告/估計紅 */
+            --chalk-blue: #38bdf8;     /* 單位/冷靜藍 */
+            --chalk-orange: #fb923c;   /* 溫熱橘 */
+            --chalk-teal: #2dd4bf;     /* 雙語按鈕青色 */
+            --chalk-cyan: #55e9ff;     /* 曉臻 Hook 青色（原本未定義） */
+            --border-style: 2px dashed rgba(241, 245, 249, 0.3);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html { font-size: 20px; }
+
+        body {
+            background-color: var(--bg-darker);
+            color: var(--chalk-white);
+            font-family: 'Noto Sans TC', "PingFang TC", "Microsoft JhengHei", sans-serif;
+            line-height: 1.8;
+            padding-bottom: 50px;
+        }
+
+        /* 🌟 V5 規範：電影式單元封面 (極簡 HTML 結構，禁止多餘文字) */
+        body.intro-locked { overflow: hidden; }
+        .intro-screen {
+            position: fixed; inset: 0; z-index: 20000; display: grid; place-items: center;
+            overflow: hidden; background: #03130f; cursor: pointer; isolation: isolate;
+            transition: opacity .7s ease, visibility .7s ease;
+        }
+        .intro-screen::before {
+            content: ""; position: absolute; inset: -3%; z-index: -3;
+            /* 相對路徑直接調用神級高畫質圖檔 */
+            background: url("density_2_cover.jpeg") center/cover no-repeat;
+            animation: introZoom 9s ease-out both;
+        }
+        .intro-screen::after {
+            content: ""; position: absolute; inset: 0; z-index: -2;
+            background: linear-gradient(180deg, rgba(1,11,11,.03) 35%, rgba(1,12,10,.26) 67%, rgba(1,12,10,.88) 100%),
+                        radial-gradient(circle at 88% 35%, rgba(255,183,71,.22), transparent 30%);
+        }
+        .intro-screen.exiting { opacity: 0; visibility: hidden; pointer-events: none; }
+        @keyframes introZoom { from { transform: scale(1); } to { transform: scale(1.035); } }
+        @media (prefers-reduced-motion: reduce) { .intro-screen::before { animation: none; } }
+
+        /* 🌟 V5 規範：右上角橫向懸浮雙語切換器 */
+        .floating-lang-container {
+            position: fixed; top: 20px; right: 20px; z-index: 9999;
+            display: flex; flex-direction: row; align-items: center; gap: 8px;
+            padding: 8px 12px; border: 2px solid var(--chalk-teal); border-radius: 12px;
+            background: rgba(15, 35, 24, 0.95); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.8), 0 0 16px rgba(45, 212, 191, 0.2);
+            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+        }
+        .lang-label { color: var(--chalk-teal); font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 700; user-select: none; }
+        .lang-options { display: flex; flex-direction: row; gap: 4px; }
+        .lang-pill {
+            min-width: 58px; min-height: 48px; padding: 8px 12px;
+            border: 2px solid rgba(241, 245, 249, 0.35); border-radius: 8px;
+            background: var(--bg-darker); color: var(--chalk-white);
+            font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 700;
+            cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+            transition: all 0.2s ease; touch-action: manipulation;
+        }
+        .lang-pill.active { background: var(--chalk-teal) !important; color: #0b2b2e !important; border-color: var(--chalk-teal) !important; box-shadow: 0 0 10px rgba(45, 212, 191, 0.5); }
+
+        header {
+            background: linear-gradient(135deg, #0f2318, #183827);
+            border-bottom: 3px solid var(--chalk-green);
+            padding: 1.2rem 1.5rem; text-align: center; box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+            margin-top: 40px;
+        }
+        header h1 { font-size: 2.2rem; color: var(--chalk-yellow); text-shadow: 2px 2px 4px rgba(0,0,0,0.6); margin-bottom: 0.3rem; letter-spacing: 2px; font-weight: 900; }
+        header p { font-size: 1.1rem; color: var(--chalk-green); font-weight: bold; }
+
+        /* 導覽列 */
+        .nav-tabs {
+            display: flex; justify-content: center; background-color: #0d1f15; padding: 0.6rem;
+            gap: 0.8rem; flex-wrap: wrap; border-bottom: 2px solid rgba(241,245,249,0.2);
+        }
+        .tab-btn {
+            padding: 0.7rem 1.4rem; min-height: 48px; border: 2px solid transparent;
+            background-color: transparent; font-size: 1.1rem; font-weight: bold;
+            color: #94a3b8; cursor: pointer; border-radius: 0.6rem; transition: all 0.2s ease;
+            white-space: nowrap; touch-action: manipulation;
+        }
+        .tab-btn:hover { background-color: var(--bg-card); color: var(--chalk-white); }
+        .tab-btn.active { background-color: var(--bg-card); color: var(--chalk-yellow); border: 2px solid var(--chalk-yellow); box-shadow: 0 0 15px rgba(253, 224, 71, 0.3); }
+
+        /* 內容區域 */
+        .container { max-width: 1080px; margin: 1.5rem auto; padding: 0 1.2rem; }
+        .tab-content {
+            display: none; background-color: var(--bg-board); padding: 2rem;
+            border-radius: 1rem; border: 2px solid rgba(241,245,249,0.25);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5); animation: fadeIn 0.3s ease;
+        }
+        .tab-content.active { display: block; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+        h2 { color: var(--chalk-yellow); border-bottom: 3px solid var(--chalk-orange); padding-bottom: 0.5rem; margin-bottom: 1.2rem; font-size: 1.6rem; }
+        h3 { color: var(--chalk-blue); margin: 1.5rem 0 0.8rem 0; font-size: 1.3rem; }
+
+        /* 🌟 V5 曉臻老師專屬 Hook 區塊 */
+        .hook-box { 
+            display: flex; align-items: center; gap: 18px;
+            background: linear-gradient(135deg, rgba(85, 233, 255, 0.12), rgba(85, 233, 255, 0.02)); 
+            border-left: 6px solid var(--chalk-cyan); border-radius: 12px; padding: 16px 20px; margin-bottom: 24px; 
+            box-shadow: 0 4px 20px rgba(85, 233, 255, 0.08);
+            border-right: 1px solid rgba(85, 233, 255, 0.1); border-bottom: 1px solid rgba(85, 233, 255, 0.1); border-top: 1px solid rgba(85, 233, 255, 0.1);
+        }
+        .xiaozhen-logo { width: 64px; height: 64px; border-radius: 50%; background-color: var(--bg-card); border: 3px solid var(--chalk-cyan); display: flex; align-items: center; justify-content: center; font-size: 38px; flex-shrink: 0; box-shadow: 0 0 15px rgba(85, 233, 255, 0.4); overflow: hidden; }
+        .hook-content { flex: 1; line-height: 1.6; }
+        .xiaozhen-logo { width: 88px; height: 88px; flex: 0 0 88px; overflow: hidden; border: 4px solid #55e9ff; border-radius: 50%; }
+        .xiaozhen-logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .hook-title { color: var(--chalk-cyan); font-size: 22px; font-weight: 900; margin-bottom: 4px; font-family: 'JetBrains Mono', 'Noto Sans TC', sans-serif; }
+        .hook-text { color: var(--chalk-white); font-size: 20px; font-weight: bold; }
+
+        .concept-box { background-color: var(--bg-card); border-left: 6px solid var(--chalk-green); padding: 1.2rem; margin-bottom: 1.5rem; border-radius: 0 0.6rem 0.6rem 0; box-shadow: inset 0 0 10px rgba(0,0,0,0.2); font-size: 1.1rem; }
+        .interactive-area { background-color: rgba(0, 0, 0, 0.35); border: var(--border-style); padding: 1.5rem; border-radius: 0.8rem; margin-top: 1.5rem; text-align: center; }
+        
+        .btn {
+            background-color: var(--chalk-orange); color: #000; border: none; min-height: 48px;
+            padding: 0.7rem 1.4rem; font-size: 1.1rem; font-weight: bold; border-radius: 0.5rem;
+            cursor: pointer; transition: all 0.2s; margin: 0.4rem 0.5rem; box-shadow: 0 4px 6px rgba(0,0,0,0.3); touch-action: manipulation;
+        }
+        .btn:hover { background-color: #ea580c; color: #fff; transform: translateY(-2px); }
+        .btn-blue { background-color: var(--chalk-blue); color: #000; }
+        .btn-blue:hover { background-color: #0284c7; color: #fff; }
+        .btn-green { background-color: var(--chalk-green); color: #000; }
+        .btn-green:hover { background-color: #16a34a; color: #fff; }
+        .btn-pink { background-color: var(--chalk-pink); color: #000; }
+        .btn-pink:hover { background-color: #db2777; color: #fff; }
+
+        .hl-yellow { color: var(--chalk-yellow); font-weight: bold; }
+        .hl-green { color: var(--chalk-green); font-weight: bold; }
+        .hl-pink { color: var(--chalk-pink); font-weight: bold; }
+        .hl-blue { color: var(--chalk-blue); font-weight: bold; }
+        .hl-orange { color: var(--chalk-orange); font-weight: bold; }
+        .mono { font-family: 'JetBrains Mono', monospace; }
+
+        /* 表格防禦：禁用黑線 */
+        table { width: 100%; border-collapse: collapse; margin: 1.5rem 0; background-color: rgba(0,0,0,0.25); font-size: 1.1rem; }
+        th, td { border: 2px solid rgba(241,245,249,0.3); padding: 0.8rem; text-align: center; }
+        th { background-color: var(--bg-card); color: var(--chalk-yellow); font-size: 1.2rem; }
+
+        /* 畫布防禦 */
+        canvas { background-color: #0d1a13; border: 2px solid var(--chalk-yellow); border-radius: 0.6rem; max-width: 100%; height: auto; margin: 1rem auto; display: block; box-shadow: 0 0 15px rgba(0,0,0,0.6); }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 1rem; }
+        .info-card { background: var(--bg-card); border: 2px solid var(--chalk-green); padding: 1.5rem; border-radius: 0.8rem; text-align: left; box-shadow: 0 6px 15px rgba(0,0,0,0.3); }
+        .info-card-pink { border-color: var(--chalk-pink); background: rgba(244, 114, 182, 0.08); }
+
+        .weight-chip {
+            display: inline-flex; align-items: center; justify-content: center; min-height: 48px;
+            background: rgba(253, 224, 71, 0.15); border: 2px solid var(--chalk-yellow); color: var(--chalk-yellow);
+            padding: 8px 16px; margin: 5px; border-radius: 20px; font-weight: bold; cursor: pointer;
+            transition: 0.2s; touch-action: manipulation; font-family: 'JetBrains Mono', monospace;
+        }
+        .weight-chip:hover { background: var(--chalk-yellow); color: #000; transform: scale(1.05); }
+
+        /* ===== V5 老師講解＋學生實驗：排水法實驗室 ===== */
+        .teacher-box { background: var(--bg-card); border-left: 6px solid var(--chalk-yellow); border-radius: 0 0.6rem 0.6rem 0; padding: 1.2rem; margin: 1.2rem 0; line-height: 1.7; }
+        .vl-points { margin: 10px 0 0 0; padding-left: 1.2rem; }
+        .vl-points li { margin-bottom: 6px; }
+        .vl-steps { margin: 0 0 14px 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+        .vl-steps li { background: var(--bg-card); border-left: 4px solid var(--chalk-green); padding: 8px 12px; border-radius: 6px; }
+        #volumeLabCanvas { width: 100%; max-width: 700px; }
+        .vl-controls { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 12px 0; }
+        .vl-controls .btn { min-height: 48px; }
+        .vl-answer { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center; margin: 10px 0; }
+        .vl-answer input { width: 120px; min-height: 48px; font-size: 1.3rem; padding: 6px 10px; border-radius: 8px; border: 2px solid var(--chalk-yellow); background: var(--bg-darker); color: var(--chalk-white); text-align: center; }
+        .vl-feedback { min-height: 3em; text-align: center; font-size: 1.15rem; font-weight: bold; line-height: 1.6; }
+
+        @media (max-width: 768px) {
+            .grid-2 { grid-template-columns: 1fr; }
+            .floating-lang-container { top: 8px; right: 8px; padding: 6px 8px; }
+            .lang-label { display: none; }
+            header h1 { font-size: 1.6rem; }
+            .hook-box { flex-direction: column; text-align: center; }
+        }
+    
+    /* 🏠 首頁懸浮按鈕（V5：全站導覽，2026-09-25 新增） */
+    .home-fab {
+      position: fixed; top: 16px; left: 20px; z-index: 9999;
+      width: 48px; height: 48px; display: flex; align-items: center; justify-content: center;
+      border-radius: 50%; text-decoration: none;
+      background: rgba(17, 38, 31, 0.92); border: 2px solid #ffe066; color: #f6f3ea;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6), 0 0 14px rgba(255, 224, 102, 0.25);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      transition: transform .15s ease, box-shadow .15s ease, background .15s ease, color .15s ease;
+    }
+    .home-fab svg { width: 24px; height: 24px; display: block; }
+    .home-fab:hover, .home-fab:focus-visible {
+      background: #ffe066; color: #11261f;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6), 0 0 20px rgba(255, 224, 102, 0.55);
+      transform: translateY(-2px);
+    }
+    .home-fab:active { transform: translateY(0); }
+    @media (max-width: 520px) {
+      .home-fab { top: 8px; left: 8px; width: 42px; height: 42px; }
+      .home-fab svg { width: 20px; height: 20px; }
+    }
+        /* ===== V5 新版面：學生操作／老師講解切換 + 卡片式分頁 ===== */
+        .mode-switch { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin: 14px 0 8px 0; }
+        .mode-btn { min-height: 52px; min-width: 200px; padding: 10px 22px; font-size: 22px; font-weight: 700; border-radius: 999px; border: 2px dashed rgba(241, 245, 249, 0.3); background: rgba(255, 255, 255, 0.05); color: var(--chalk-white); cursor: pointer; }
+        .mode-btn:hover { border-color: var(--chalk-white); }
+        .mode-btn.active { background: var(--chalk-yellow); color: #0f2318; border: 3px solid var(--chalk-yellow); box-shadow: 0 0 20px rgba(253, 224, 71, 0.5); }
+        .mode-hint { text-align: center; font-size: 18px; color: var(--chalk-green); margin: 0 0 14px 0; line-height: 1.6; }
+        .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; max-width: 1080px; margin: 0 auto 22px auto; padding: 0 16px; }
+        .tab-btn { min-height: 136px; padding: 20px 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; line-height: 1.4; border: 2px dashed rgba(241, 245, 249, 0.3); border-radius: 10px; background: rgba(255, 255, 255, 0.05); color: var(--chalk-white); cursor: pointer; }
+        .tab-btn:hover { background: var(--bg-card); color: var(--chalk-white); border-color: var(--chalk-white); }
+        .tab-main { font-size: 22px; font-weight: 700; line-height: 1.38; }
+        .tab-sub { font-size: 17px; font-weight: 700; line-height: 1.3; opacity: 0.82; }
+        .tab-btn.active { background: var(--chalk-yellow); color: #0f2318; border: 3px solid var(--chalk-yellow); box-shadow: 0 0 20px rgba(253, 224, 71, 0.5); }
+        .tab-btn.active .tab-main, .tab-btn.active .tab-sub { color: #0f2318; }
+        .tab-btn.active .tab-sub { opacity: 0.78; }
+        @media (max-width: 900px) { .tabs { grid-template-columns: repeat(3, 1fr); } .tab-btn { min-height: 118px; } }
+        @media (max-width: 480px) { .tabs { grid-template-columns: repeat(2, 1fr); } .tab-btn { min-height: 96px; } .tab-main { font-size: 19px; } .tab-sub { font-size: 15px; } }
+        /* 模式切換只改顯示：學生操作＝保留互動、收合講解；老師講解＝收合互動、展開講解 */
+        body.mode-teacher .interactive-area { display: none; }
+        body.mode-student .teacher-box { display: none; }
+  </style>
+<link rel="stylesheet" href="assets/home_nav_1011_v1.css">
+<link rel="stylesheet" href="assets/back_nav_1025_v1.css">
+<link rel="stylesheet" href="assets/biology/lesson_quiz_static_1026_v1.css?v=20261028-q1">
+</head>
+<body class="intro-locked mode-student">
+<a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
+<a href="index.html#physics" class="back-fab" aria-label="回單元總覽" title="回單元總覽 Back to overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></a>
+
+
+    <!-- ================= 2. HTML 結構 (電影開場、導覽、分頁) ================= -->
+
+    <!-- 🌟 V5 電影式開場動畫 -->
+    <div id="introScreen" class="intro-screen" role="dialog" aria-modal="true" aria-label="單元封面" tabindex="0"></div>
+
+    <!-- 🌟 右上角橫向懸浮雙語切換器 -->
+    <div class="floating-lang-container">
+        <span class="lang-label">Language</span>
+        <div class="lang-options">
+            <button class="lang-pill active" id="btn-lang-zh" onclick="setLang('zh')">中文</button>
+            <button class="lang-pill" id="btn-lang-en" onclick="setLang('en')">EN</button>
+        </div>
+    </div>
+
+    <header>
+        <h1 data-zh="質量與體積的測量" data-en="Measuring Mass & Volume">質量與體積的測量</h1>
+        <p data-zh="掌握科學探究的基石：精確、客觀與安全" data-en="Mastering the foundation of scientific inquiry: Precision, Objectivity, and Safety">掌握科學探究的基石：精確、客觀與安全</p>
+    </header>
+
+    <div class="mode-switch" role="group" aria-label="學生操作或老師講解">
+        <button class="mode-btn active" id="modeStudent" type="button" onclick="setLessonMode('student')" data-zh="✋ 學生操作" data-en="✋ Student Lab">✋ 學生操作</button>
+        <button class="mode-btn" id="modeTeacher" type="button" onclick="setLessonMode('teacher')" data-zh="👩🏻‍🏫 老師講解" data-en="👩🏻‍🏫 Teacher Notes">👩🏻‍🏫 老師講解</button>
+    </div>
+    <p class="mode-hint" data-zh="學生操作：保留所有互動，講解收合。老師講解：收合操作區，只看講解重點。" data-en="Student Lab: keep every interaction, notes folded. Teacher Notes: hide the lab, show the key points.">學生操作：保留所有互動，講解收合。老師講解：收合操作區，只看講解重點。</p>
+
+    <nav class="tabs">
+        <button class="tab-btn active" type="button" onclick="switchTab('tab1')">
+            <span class="tab-main" data-zh="質量與重量" data-en="Mass vs. Weight">質量與重量</span>
+            <span class="tab-sub" data-zh="質量不變，重量會變" data-en="Mass stays, weight changes">質量不變，重量會變</span>
+        </button>
+        <button class="tab-btn" type="button" onclick="switchTab('tab2')">
+            <span class="tab-main" data-zh="天平規範" data-en="Balance Rules">天平規範</span>
+            <span class="tab-sub" data-zh="先歸零、物左砝右" data-en="Zero first, object left">先歸零、物左砝右</span>
+        </button>
+        <button class="tab-btn" type="button" onclick="switchTab('tab3')">
+            <span class="tab-main" data-zh="天平實戰" data-en="Balance Lab">天平實戰</span>
+            <span class="tab-sub" data-zh="由大到小加砝碼" data-en="Add weights large to small">由大到小加砝碼</span>
+        </button>
+        <button class="tab-btn" type="button" onclick="switchTab('tab4')">
+            <span class="tab-main" data-zh="排水法測量" data-en="Volume & Displace">排水法測量</span>
+            <span class="tab-sub" data-zh="水位上升＝石頭體積" data-en="Rise in level = stone volume">水位上升＝石頭體積</span>
+        </button>
+        <button class="tab-btn" type="button" onclick="switchTab('tab5')">
+            <span class="tab-main" data-zh="視差檢定" data-en="Parallax Test">視差檢定</span>
+            <span class="tab-sub" data-zh="眼睛要與液面齊平" data-en="Eye level with the meniscus">眼睛要與液面齊平</span>
+        </button>
+    </nav>
+
+    <div class="container">
+        <!-- 🌟 V5 曉臻老師專屬 Hook 區塊 -->
+        <div class="hook-box" id="hookBox">
+            <!-- JS 動態生成 -->
+        </div>
+
+        <!-- 第一分頁：質量與重量差異 -->
+        <section id="tab1" class="tab-content active">
+            <h2 data-zh="🌍 質量 (Mass) vs. 重量 (Weight) 的終極對決" data-en="🌍 Mass vs. Weight: The Ultimate Showdown">🌍 質量 (Mass) vs. 重量 (Weight) 的終極對決</h2>
+            <div class="concept-box">
+                💡 <strong class="hl-yellow" data-zh="為什麼在太空中飄浮的太空人，質量沒有消失？" data-en="Why doesn't a floating astronaut in space lose mass?">為什麼在太空中飄浮的太空人，質量沒有消失？</strong><br>
+                <span data-zh="在日常生活中，我們常把「質量」與「重量」混為一談，但在物理學中，這是兩個完全不同的觀念！" data-en="In daily life, 'mass' and 'weight' are often mixed up, but in physics, they are completely different concepts!">在日常生活中，我們常把「質量」與「重量」混為一談，但在物理學中，這是兩個完全不同的觀念！</span><br>
+                👉 <strong class="hl-green" data-zh="質量：" data-en="Mass:">質量：</strong> <span data-zh="物體內部所含物質的總量。這是物質的本質，<span class='hl-yellow'>「絕對不會隨著地點改變而增減」</span>！" data-en="The total amount of matter inside an object. This is intrinsic and <span class='hl-yellow'>'will absolutely NOT change with location'</span>!">物體內部所含物質的總量。這是物質的本質，<span class="hl-yellow">「絕對不會隨著地點改變而增減」</span>！</span><br>
+                👉 <strong class="hl-pink" data-zh="重量：" data-en="Weight:">重量：</strong> <span data-zh="物體受到該星球「地心引力（重力）」吸引的大小。引力愈大，重量愈重！" data-en="The magnitude of gravitational pull on the object by a planet. Stronger gravity means heavier weight!">物體受到該星球「地心引力（重力）」吸引的大小。引力愈大，重量愈重！</span>
+            </div>
+
+            <h3 data-zh="📊 核心觀念大比拚：" data-en="📊 Core Concepts Comparison:">📊 核心觀念大比拚：</h3>
+            <table>
+                <tr>
+                    <th width="20%" data-zh="比較項目" data-en="Criteria">比較項目</th>
+                    <th width="40%" class="hl-green" data-zh="質量 (Mass)" data-en="Mass (M)">質量 (Mass)</th>
+                    <th width="40%" class="hl-pink" data-zh="重量 (Weight)" data-en="Weight (W)">重量 (Weight)</th>
+                </tr>
+                <tr>
+                    <td class="hl-yellow" data-zh="物理定義" data-en="Definition">物理定義</td>
+                    <td data-zh="物體中所含「物質的多寡」" data-en="Amount of 'matter' in an object">物體中所含「物質的多寡」</td>
+                    <td data-zh="物體受到的「重力（引力）大小」" data-en="Magnitude of 'gravitational pull'">物體受到的「重力（引力）大小」</td>
+                </tr>
+                <tr>
+                    <td class="hl-yellow" data-zh="常用單位" data-en="Common Units">常用單位</td>
+                    <td><strong class="hl-blue">kg, g, mg</strong></td>
+                    <td><strong class="hl-orange">kgw, gw, N</strong></td>
+                </tr>
+                <tr>
+                    <td class="hl-yellow" data-zh="測量工具" data-en="Tools">測量工具</td>
+                    <td data-zh="天平 (上皿天平、三梁天平)" data-en="Balance (Double-pan, Triple-beam)">天平 (上皿天平、三梁天平)</td>
+                    <td data-zh="彈簧秤、磅秤" data-en="Spring Scale, Weighing Scale">彈簧秤、磅秤</td>
+                </tr>
+                <tr>
+                    <td class="hl-yellow" data-zh="隨地點改變？" data-en="Changes with location?">隨地點改變？</td>
+                    <td style="background: rgba(74, 222, 128, 0.1);"><strong class="hl-green" data-zh="絕對不變！" data-en="Absolutely Constant!">絕對不變！</strong><br><span data-zh="(地球、月球、太空皆相同)" data-en="(Same on Earth, Moon, Space)">(地球、月球、太空皆相同)</span></td>
+                    <td style="background: rgba(244, 114, 182, 0.1);"><strong class="hl-pink" data-zh="會隨著引力改變！" data-en="Changes with Gravity!">會隨著引力改變！</strong><br><span data-zh="(月球上的重量只剩地球的 1/6)" data-en="(Weight on Moon is 1/6 of Earth's)">(月球上的重量只剩地球的 1/6)</span></td>
+                </tr>
+            </table>
+
+            <div class="interactive-area">
+                <h3 style="margin-top:0;" data-zh="🚀 宇宙旅行體重計：點擊星球，觀察質量與重量的變化！" data-en="🚀 Space Travel Scale: Click a planet to observe Mass vs Weight!">🚀 宇宙旅行體重計：點擊星球，觀察質量與重量的變化！</h3>
+                <p data-zh="假設有一位在地球上質量為 <strong class='hl-yellow'>60 kg</strong> 的太空人，請帶他到不同星球測試：" data-en="Assume an astronaut has a mass of <strong class='hl-yellow'>60 kg</strong> on Earth. Let's test on different planets:">假設有一位在地球上質量為 <strong class="hl-yellow">60 kg</strong> 的太空人，請帶他到不同星球測試：</p>
+                <div style="margin: 15px 0;">
+                    <button class="btn btn-green" onclick="spaceTravel('earth')" data-zh="🌍 地球表面 (1G 引力)" data-en="🌍 Earth Surface (1G)">🌍 地球表面 (1G 引力)</button>
+                    <button class="btn btn-blue" onclick="spaceTravel('moon')" data-zh="🌕 月球表面 (1/6 引力)" data-en="🌕 Moon Surface (1/6G)">🌕 月球表面 (1/6 引力)</button>
+                    <button class="btn btn-pink" onclick="spaceTravel('space')" data-zh="🛰️ 外太空 (0G 無重力)" data-en="🛰️ Outer Space (0G)">🛰️ 外太空 (0G 無重力真空)</button>
+                    <button class="btn" onclick="spaceTravel('jupiter')" data-zh="🪐 木星表面 (2.5G 超強引力)" data-en="🪐 Jupiter Surface (~2.5G)">🪐 木星表面 (2.5G 超強引力)</button>
+                </div>
+                <div id="spaceDisplay" style="background: var(--bg-card); padding: 1.5rem; border-radius: 0.8rem; border: 2px solid var(--chalk-yellow); max-width: 700px; margin: 0 auto; font-size: 1.3rem;">
+                    <!-- JS Rendered -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 第二分頁：天平結構與規範 -->
+        <section id="tab2" class="tab-content">
+            <h2 data-zh="⚖️ 測量質量的利器：天平操作鐵則與防呆規範" data-en="⚖️ The Weapon of Mass Measurement: Balance Rules & Taboos">⚖️ 測量質量的利器：天平操作鐵則與防呆規範</h2>
+            <div class="concept-box">
+                💡 <strong class="hl-yellow" data-zh="天平的測量原理是什麼？" data-en="What is the measuring principle of a balance?">天平的測量原理是什麼？</strong><br>
+                <span data-zh="天平利用「等臂槓桿原理」與兩側受到的引力平衡來比較質量。因此，<span class='hl-pink'>只要在「有引力」的地方（地球、月球），天平測出的質量結果皆完全相同！</span>但在無重力的外太空中，天平將完全失效！" data-en="The balance uses the 'principle of equal-arm lever' and gravitational balance on both sides to compare mass. Thus, <span class='hl-pink'>as long as there is 'gravity' (Earth, Moon), the measured mass is identical!</span> But in zero-gravity space, the balance fails completely!">天平利用「等臂槓桿原理」與兩側受到的引力平衡來比較質量。因此，<span class="hl-pink">只要在「有引力」的地方（地球、月球），天平測出的質量結果皆完全相同！</span>但在無重力的外太空中，天平將完全失效！</span>
+            </div>
+
+            <div class="grid-2">
+                <div class="info-card">
+                    <h3 style="color: var(--chalk-yellow); margin-top: 0;" data-zh="✅ 實驗室標準操作 4 步曲" data-en="✅ Standard Lab 4-Step Operation">✅ 實驗室標準操作 4 步曲</h3>
+                    <ul style="list-style-type: none; line-height: 2;">
+                        <li data-zh="1️⃣ <strong class='hl-green'>歸零歸位：</strong> 使用前，旋轉兩側的「校準螺絲」，使指針在中央零刻度左右擺動幅度相等或靜止。" data-en="1️⃣ <strong class='hl-green'>Zeroing:</strong> Adjust 'calibration screws' before use so the pointer swings equally around or stops at the central zero mark.">1️⃣ <strong class="hl-green">歸零歸位：</strong> 使用前，旋轉兩側的「校準螺絲」，使指針在中央零刻度左右擺動幅度相等或靜止。</li>
+                        <li data-zh="2️⃣ <strong class='hl-blue'>稱量紙規範：</strong> 稱量化學藥品時，<strong class='hl-yellow'>必須先放妥稱量紙「然後才歸零」</strong>！絕不能歸零後才放紙。" data-en="2️⃣ <strong class='hl-blue'>Weighing Paper:</strong> When weighing chemicals, <strong class='hl-yellow'>place the paper first, THEN zero it</strong>! Never zero before placing the paper.">2️⃣ <strong class="hl-blue">稱量紙規範：</strong> 稱量化學藥品時，<strong class="hl-yellow">必須先放妥稱量紙「然後才歸零」</strong>！絕不能歸零後才放紙。</li>
+                        <li data-zh="3️⃣ <strong class='hl-green'>物左砝右：</strong> 待測物放左秤盤中央；砝碼放右秤盤中央（方便慣用右手者夾取與讀取騎馬數值）。" data-en="3️⃣ <strong class='hl-green'>Object Left, Weight Right:</strong> Object on the left pan; weights on the right (easier for right-handed users to tweak riders).">3️⃣ <strong class="hl-green">物左砝右：</strong> 待測物放左秤盤中央；砝碼放右秤盤中央（方便慣用右手者夾取與讀取騎馬數值）。</li>
+                        <li data-zh="4️⃣ <strong class='hl-blue'>由大到小：</strong> 夾取砝碼時，應由大克數試到小克數，平衡時右盤總和即為物質量。" data-en="4️⃣ <strong class='hl-blue'>Large to Small:</strong> Add weights from largest to smallest. The sum on the right equals the object's mass.">4️⃣ <strong class="hl-blue">由大到小：</strong> 夾取砝碼時，應由大克數試到小克數，平衡時右盤總和即為物質量。</li>
+                    </ul>
+                </div>
+                <div class="info-card info-card-pink">
+                    <h3 style="color: var(--chalk-pink); margin-top: 0;" data-zh="🚫 天平操作致命禁忌" data-en="🚫 Balance Operation Taboos">🚫 天平操作致命禁忌</h3>
+                    <ul style="list-style-type: none; line-height: 2;">
+                        <li data-zh="🚫 <strong class='hl-pink'>嚴禁直接用手拿砝碼：</strong> 手上的汗水與油脂會讓金屬砝碼<strong class='hl-yellow'>「生鏽變重」</strong>，導致未來測出的結果偏小！<strong class='hl-green'>必須使用「鑷子」夾取</strong>。" data-en="🚫 <strong class='hl-pink'>NO bare hands on weights:</strong> Sweat/oil causes metal weights to <strong class='hl-yellow'>'rust and become heavier'</strong>, causing future measurements to be too small! <strong class='hl-green'>Use tweezers</strong>.">🚫 <strong class="hl-pink">嚴禁直接用手拿砝碼：</strong> 手上的汗水與油脂會讓金屬砝碼<strong class="hl-yellow">「生鏽變重」</strong>，導致未來測出的結果偏小！<strong class="hl-green">必須使用「鑷子」夾取</strong>。</li>
+                        <li data-zh="🚫 <strong class='hl-pink'>嚴禁超過稱量上限：</strong> 每個天平都有最高載重限制，超載會損壞中央刀口與靈敏度。" data-en="🚫 <strong class='hl-pink'>NO exceeding limits:</strong> Every balance has a max capacity. Overloading damages the central fulcrum and sensitivity.">🚫 <strong class="hl-pink">嚴禁超過稱量上限：</strong> 每個天平都有最高載重限制，超載會損壞中央刀口與靈敏度。</li>
+                        <li data-zh="🚫 <strong class='hl-pink'>潮濕腐蝕物禁直接上盤：</strong> 潮濕或具腐蝕性的藥品（如氫氧化鈉），必須用燒杯等容器盛裝秤量。" data-en="🚫 <strong class='hl-pink'>NO corrosive/wet items directly on pan:</strong> Corrosive/wet chemicals (e.g., NaOH) must be weighed inside a beaker.">🚫 <strong class="hl-pink">潮濕腐蝕物禁直接上盤：</strong> 潮濕或具腐蝕性的藥品（如氫氧化鈉），必須用燒杯等容器盛裝秤量。</li>
+                    </ul>
+                </div>
+            </div>
+
+            
+        </section>
+
+        <!-- 第三分頁：虛擬天平秤重實戰 -->
+        <section id="tab3" class="tab-content">
+            <h2 data-zh="🎯 虛擬黑板實驗室：等臂天平秤重實戰" data-en="🎯 Virtual Lab: Equal-Arm Balance Practice">🎯 虛擬黑板實驗室：等臂天平秤重實戰</h2>
+            <div class="concept-box">
+                💡 <strong class="hl-yellow" data-zh="實戰挑戰：" data-en="Challenge:">實戰挑戰：</strong> <span data-zh="左盤放有一個神秘的「金黃色礦石」，請點擊按鈕將右邊的砝碼一一加入秤盤，遵循<span class='hl-green'>「由大到小」</span>的原則，直到指針垂直指向中央零刻度！" data-en="Left pan has a mysterious 'Golden Ore'. Click weights to add them to the right pan, following the <span class='hl-green'>'Large to Small'</span> rule until the pointer points straight down to zero!">左盤放有一個神秘的「金黃色礦石」，請點擊按鈕將右邊的砝碼一一加入秤盤，遵循<span class="hl-green">「由大到小」</span>的原則，直到指針垂直指向中央零刻度！</span>
+            </div>
+
+            <div class="interactive-area">
+                <div style="margin-bottom: 15px;">
+                    <strong class="hl-yellow" style="font-size:1.3rem;" data-zh="👉 可用砝碼盒 (點擊放入/移除右秤盤)：" data-en="👉 Available Weights (Click to Add/Remove):">👉 可用砝碼盒 (點擊放入/移除右秤盤)：</strong><br>
+                    <div style="margin-top:10px;">
+                        <span class="weight-chip mono" onclick="toggleWeight(50)">50 g</span>
+                        <span class="weight-chip mono" onclick="toggleWeight(20)">20 g</span>
+                        <span class="weight-chip mono" onclick="toggleWeight(10)">10 g</span>
+                        <span class="weight-chip mono" onclick="toggleWeight(5)">5 g</span>
+                        <span class="weight-chip mono" onclick="toggleWeight(2)">2 g</span>
+                        <span class="weight-chip mono" onclick="toggleWeight(1)">1 g</span>
+                        <span class="weight-chip mono" onclick="toggleWeight(0.5)">0.5 g</span>
+                        <span class="weight-chip mono" onclick="toggleWeight(0.2)">0.2 g</span>
+                    </div>
+                </div>
+
+                <canvas id="balanceCanvas" width="750" height="300" style="aspect-ratio: 750 / 300;"></canvas>
+
+                <div style="display: flex; justify-content: space-around; flex-wrap: wrap; max-width: 600px; margin: 15px auto 0 auto; background: var(--bg-card); padding: 10px; border-radius: 8px; border: 2px solid var(--chalk-green);">
+                    <div><span data-zh="左盤待測物：" data-en="Left Pan Object:">左盤待測物：</span><strong class="hl-yellow" data-zh="神秘礦石" data-en="Mysterious Ore">神秘礦石</strong></div>
+                    <div><span data-zh="右盤砝碼總和：" data-en="Right Pan Total:">右盤砝碼總和：</span><strong class="hl-blue mono" id="totalWeightDisplay">0.0 g</strong></div>
+                </div>
+
+                <p id="balanceStatusText" class="hl-orange" style="margin-top: 15px; font-size: 1.3rem; font-weight: bold;">
+                    <!-- JS Rendered -->
+                </p>
+                <button class="btn btn-blue" onclick="resetBalance()" style="margin-top: 10px;" data-zh="🔄 重置秤重實驗" data-en="🔄 Reset Experiment">🔄 重置秤重實驗</button>
+            </div>
+        </section>
+
+        <!-- 第四分頁：體積測量與排水法 -->
+        <section id="tab4" class="tab-content">
+            <h2 data-zh="📐 體積 (Volume) 的測量：規則公式與三大排水法" data-en="📐 Volume Measurement: Formulas & Water Displacement">📐 體積 (Volume) 的測量：規則公式與三大排水法</h2>
+            <div class="concept-box">
+                💡 <strong class="hl-yellow" data-zh="體積就是「物質所佔有的空間大小」！" data-en="Volume is 'the amount of space matter occupies'!">體積就是「物質所佔有的空間大小」！</strong><br>
+                <span data-zh="常用單位有：" data-en="Common units:">常用單位有：</span><span class="hl-blue" data-zh="立方公尺 (m³)、公升 (L)、毫升 (mL)、立方公分 (cm³ 或 cc)" data-en="Cubic meters (m³), Liters (L), Milliliters (mL), Cubic cm (cm³ or cc)">立方公尺 (m<sup>3</sup>)、公升 (L)、毫升 (mL)、立方公分 (cm<sup>3</sup> 或 cc)</span>。<br>
+                👉 <strong class="hl-green" data-zh="黃金換算尺：" data-en="Golden Conversion:">黃金換算尺：</strong> <span class="hl-yellow mono">1 L = 1000 mL = 1000 cm<sup>3</sup> = 1000 cc</span> <span data-zh="(1 mL 的水體積剛好就是 1 cm³)！" data-en="(1 mL of water volume is exactly 1 cm³)!">(1 mL 的水體積剛好就是 1 cm<sup>3</sup>)！</span>
+            </div>
+
+            <h3 data-zh="🧪 固體體積測量四大策略全攻略：" data-en="🧪 Solid Volume Measurement 4 Strategies:">🧪 固體體積測量四大策略全攻略：</h3>
+            <table>
+                <tr>
+                    <th width="25%" data-zh="物體特性分類" data-en="Object Properties">物體特性分類</th>
+                    <th width="25%" data-zh="適用測量方法" data-en="Suitable Method">適用測量方法</th>
+                    <th width="20%" data-zh="常見代表物體" data-en="Common Objects">常見代表物體</th>
+                    <th width="30%" class="hl-yellow" data-zh="核心計算公式與技巧" data-en="Core Formula & Tips">核心計算公式與技巧</th>
+                </tr>
+                <tr>
+                    <td class="hl-green" data-zh="形狀規則的固體" data-en="Regular Solid">形狀規則的固體</td>
+                    <td data-zh="<strong>數學公式法</strong>" data-en="<strong>Math Formula</strong>"><strong>數學公式法</strong></td>
+                    <td data-zh="正方體、圓柱體、長方體" data-en="Cube, Cylinder, Block">正方體、圓柱體、長方體金屬塊</td>
+                    <td data-zh="長方體 ＝ 長 × 寬 × 高<br>圓柱體 ＝ 底面積 × 高" data-en="Block = L × W × H<br>Cyl. = Base Area × H">長方體 ＝ 長 × 寬 × 高<br>圓柱體 ＝ 底面積 × 高</td>
+                </tr>
+                <tr>
+                    <td class="hl-blue" data-zh="不規則 ＋ 會沉入水底<br>(不溶於水)" data-en="Irregular + Sinks<br>(Insoluble in water)">不規則 ＋ 會沉入水底<br>(不溶於水)</td>
+                    <td data-zh="<strong>直接排水法</strong>" data-en="<strong>Direct Displacement</strong>"><strong>直接排水法</strong></td>
+                    <td data-zh="石頭、螺絲釘、金屬戒指" data-en="Stone, Screw, Metal Ring">石頭、螺絲釘、金屬戒指</td>
+                    <td data-zh="物體體積 V ＝ <br><span class='hl-yellow'>沉入後總水位 － 原本純水位</span>" data-en="Object Vol V = <br><span class='hl-yellow'>Final Water Level - Initial Level</span>">物體體積 V ＝ <br><span class="hl-yellow">沉入後總水位 － 原本純水位</span></td>
+                </tr>
+                <tr>
+                    <td class="hl-orange" data-zh="不規則 ＋ 會浮在水面<br>(不溶於水)" data-en="Irregular + Floats<br>(Insoluble in water)">不規則 ＋ 會浮在水面<br>(不溶於水)</td>
+                    <td data-zh="<strong>重錘排水法</strong><br>(綁鐵塊拉入水底)" data-en="<strong>Sinker Displacement</strong><br>(Tied to iron block)"><strong>重錘排水法</strong><br>(綁鐵塊拉入水底)</td>
+                    <td data-zh="乒乓球、木塊、軟木塞" data-en="Ping-pong ball, Wood block">乒乓球、木塊、軟木塞</td>
+                    <td data-zh="物體體積 V ＝ <br><span class='hl-yellow'>(水＋重錘＋物體) － (水＋重錘)</span><br><small>※細繩體積極小可忽略</small>" data-en="Object Vol V = <br><span class='hl-yellow'>(Water+Sinker+Obj) - (Water+Sinker)</span><br><small>※String vol negligible</small>">物體體積 V ＝ <br><span class="hl-yellow">(水＋重錘＋物體) － (水＋重錘)</span><br><small>※細繩體積極小可忽略不計</small></td>
+                </tr>
+                <tr>
+                    <td class="hl-pink" data-zh="不規則 ＋ 會溶解於水" data-en="Irregular + Soluble in water">不規則 ＋ 會溶解於水</td>
+                    <td data-zh="<strong>飽和溶液排水法</strong><br>或改用非水溶劑" data-en="<strong>Saturated Solution Method</strong><br>or Non-aqueous solvent"><strong>飽和溶液排水法</strong><br>或改用非水溶劑</td>
+                    <td data-zh="食鹽顆粒、冰糖塊、方糖" data-en="Salt grains, Sugar cubes">食鹽顆粒、冰糖塊、方糖</td>
+                    <td data-zh="將待測物投入<strong class='hl-green'>「該物質的飽和溶液」</strong>或酒精/油中，使其不再溶解，再以排水法計算！" data-en="Drop into <strong class='hl-green'>'Saturated solution of the substance'</strong> or alcohol/oil so it won't dissolve, then use displacement!">將待測物投入<strong class="hl-green">「該物質的飽和溶液」</strong>或酒精/油中，使其不再溶解，再以排水法計算！</td>
+                </tr>
+            </table>
+
+            <div class="teacher-box">
+                👩‍🏫 <strong class="hl-yellow" data-zh="老師講解：石頭長得不規則，怎麼量它的體積？" data-en="Teacher's explanation: How do we measure the volume of an irregular stone?">老師講解：石頭長得不規則，怎麼量它的體積？</strong><br>
+                <span data-zh="沒有公式能套，所以改用<span class='hl-green'>「水位變化」</span>來量：" data-en="No formula fits, so we use the <span class='hl-green'>change in water level</span> instead:">沒有公式能套，所以改用<span class="hl-green">「水位變化」</span>來量：</span>
+                <ul class="vl-points">
+                    <li data-zh="石頭放進水裡，會把同體積的水擠上來，所以 <strong class='hl-green'>水位上升的體積 ＝ 石頭的體積</strong>。" data-en="The stone pushes out an equal volume of water, so <strong class='hl-green'>rise in water level = stone's volume</strong>.">石頭放進水裡，會把同體積的水擠上來，所以 <strong class="hl-green">水位上升的體積 ＝ 石頭的體積</strong>。</li>
+                    <li data-zh="要減的是<strong class='hl-yellow'>原水位</strong>：總水位裡本來就有水，只有「新水位 − 原水位」才是石頭。" data-en="Subtract the <strong class='hl-yellow'>starting level</strong>: the new total already contains the original water, so only (new level − starting level) is the stone.">要減的是<strong class="hl-yellow">原水位</strong>：總水位裡本來就有水，只有「新水位 − 原水位」才是石頭。</li>
+                    <li data-zh="讀數要<strong class='hl-blue'>平視液面最低處</strong>（見「視差檢定」分頁）。" data-en="Read with your eye <strong class='hl-blue'>level with the lowest point of the meniscus</strong> (see the Parallax Test tab).">讀數要<strong class="hl-blue">平視液面最低處</strong>（見「視差檢定」分頁）。</li>
+                    <li data-zh="<strong class='hl-blue'>1 mL ＝ 1 cm³</strong>，量筒讀到的 mL 可以直接換成 cm³。" data-en="<strong class='hl-blue'>1 mL = 1 cm³</strong>, so a reading in mL converts directly to cm³."><strong class="hl-blue">1 mL ＝ 1 cm³</strong>，量筒讀到的 mL 可以直接換成 cm³。</li>
+                    <li data-zh="⚠️ 方糖會溶解，水位不再代表它的體積，排水法失效，要改用「飽和溶液排水法」（見上方表格）。" data-en="⚠️ A sugar cube dissolves, so the water level no longer shows its volume. Displacement fails; use the saturated-solution method (see the table above).">⚠️ 方糖會溶解，水位不再代表它的體積，排水法失效，要改用「飽和溶液排水法」（見上方表格）。</li>
+                </ul>
+            </div>
+
+            <div class="interactive-area" id="volumeLab">
+                <h3 style="margin-top:0;" data-zh="🧪 學生操作：排水法實驗室" data-en="🧪 Student Lab: Water Displacement">🧪 學生操作：排水法實驗室</h3>
+                <p data-zh="量筒裡原本有 <strong class='hl-blue mono'>50 mL</strong> 的水。請依序操作，<strong class='hl-yellow'>先讀原水位</strong>，放入石頭後再讀新水位。" data-en="The cylinder starts with <strong class='hl-blue mono'>50 mL</strong> of water. Work in order: <strong class='hl-yellow'>read the starting level first</strong>, then read the level after the stone goes in.">量筒裡原本有 <strong class="hl-blue mono">50 mL</strong> 的水。請依序操作，<strong class="hl-yellow">先讀原水位</strong>，放入石頭後再讀新水位。</p>
+                <ol class="vl-steps">
+                    <li data-zh="① 讀原水位：平視，對準液面最低處。" data-en="① Read the starting level: eye-level, at the lowest point of the meniscus.">① 讀原水位：平視，對準液面最低處。</li>
+                    <li data-zh="② 點選一顆石頭放入量筒，等它沉到底。" data-en="② Pick a stone and drop it in. Wait until it sinks to the bottom.">② 點選一顆石頭放入量筒，等它沉到底。</li>
+                    <li data-zh="③ 讀新水位，用「新水位 − 原水位」算出體積。" data-en="③ Read the new level. Compute: new level − starting level.">③ 讀新水位，用「新水位 − 原水位」算出體積。</li>
+                    <li data-zh="④ 把答案填進下方輸入框，按「檢查」。" data-en="④ Enter your answer below and press Check.">④ 把答案填進下方輸入框，按「檢查」。</li>
+                </ol>
+                <canvas id="volumeLabCanvas" width="700" height="420" style="aspect-ratio: 700 / 420;"></canvas>
+                <div class="vl-controls">
+                    <button class="btn btn-blue" onclick="vlDrop('small')" data-zh="🪨 放入小石頭" data-en="🪨 Drop Small Stone">🪨 放入小石頭</button>
+                    <button class="btn btn-pink" onclick="vlDrop('large')" data-zh="🪨 放入大石頭" data-en="🪨 Drop Large Stone">🪨 放入大石頭</button>
+                    <button class="btn btn-green" onclick="vlReset()" data-zh="🔄 重新放水" data-en="🔄 Refill Water">🔄 重新放水</button>
+                </div>
+                <div class="vl-answer">
+                    <label for="vlInput" data-zh="石頭的體積 ＝" data-en="Stone volume =">石頭的體積 ＝</label>
+                    <input id="vlInput" type="number" inputmode="numeric" min="0" max="60" step="1" placeholder="?">
+                    <span class="mono">cm³</span>
+                    <button class="btn btn-blue" onclick="vlCheck()" data-zh="✅ 檢查" data-en="✅ Check">✅ 檢查</button>
+                </div>
+                <div id="vlFeedback" class="vl-feedback" aria-live="polite"></div>
+            </div>
+
+        </section>
+
+        <!-- 第五分頁：量筒讀數視差檢定 -->
+        <section id="tab5" class="tab-content">
+            <h2 data-zh="👀 量筒讀數視差檢定：俯視、平視與仰視的考題陷阱" data-en="👀 Parallax Test: Trap of Looking Down, Level, and Up">👀 量筒讀數視差檢定：俯視、平視與仰視的考題陷阱</h2>
+            <div class="concept-box">
+                💡 <strong class="hl-yellow" data-zh="為什麼觀察量筒水面一定要「平視」？" data-en="Why MUST we look at the meniscus at 'eye-level'?">為什麼觀察量筒水面一定要「平視」？</strong><br>
+                <span data-zh="量筒是測量液體體積的專用玻璃儀器。因為水和玻璃壁有附著力，水面中央會呈現<span class='hl-blue'>「下凹」</span>的弧形（水銀則是上凸）。" data-en="Cylinders are for liquid volume. Due to adhesion with glass, water forms a <span class='hl-blue'>'concave'</span> meniscus (mercury is convex).">量筒是測量液體體積的專用玻璃儀器。因為水和玻璃壁有附著力，水面中央會呈現<span class="hl-blue">「下凹」</span>的弧形（水銀則是上凸）。</span><br>
+                👉 <strong class="hl-green" data-zh="黃金讀數法則：" data-en="Golden Reading Rule:">黃金讀數法則：</strong> <span class="hl-yellow" data-zh="量筒需放在平坦桌面上，眼睛視線必須與「液面中央最低處（或上凸最高處）」垂直平行切齊！" data-en="Place cylinder on flat desk, eye must be perfectly horizontal to the 'lowest point of the central meniscus (or highest for convex)'!">量筒需放在平坦桌面上，<span class="hl-yellow">眼睛視線必須與「液面中央最低處（或上凸最高處）」垂直平行切齊</span>！</span>
+            </div>
+
+            <div class="interactive-area">
+                <h3 style="margin-top:0;" data-zh="📐 視差光路模擬器：點擊觀察眼睛位置如何扭曲數值！" data-en="📐 Parallax Light-Path Simulator: See how eye position distorts values!">📐 視差光路模擬器：點擊觀察眼睛位置如何扭曲數值！</h3>
+                <p data-zh="量筒內真正的水體積是 <strong class='hl-green mono'>50.0 mL</strong>。請點擊不同視線，觀察看進去的數值會發生什麼誤差：" data-en="Actual water volume is <strong class='hl-green mono'>50.0 mL</strong>. Click different views to see the error in reading:">量筒內真正的水體積是 <strong class="hl-green mono">50.0 mL</strong>。請點擊不同視線，觀察看進去的數值會發生什麼誤差：</p>
+                
+                <div style="margin: 15px 0;">
+                    <button class="btn btn-pink" onclick="checkParallax('top')" data-zh="👀 俯視 (由上往下看)" data-en="👀 Look Down">👀 俯視 (由上往下看)</button>
+                    <button class="btn btn-green" onclick="checkParallax('mid')" data-zh="🎯 平視 (切齊液面中央最低處)" data-en="🎯 Eye-level">🎯 平視 (切齊液面中央最低處)</button>
+                    <button class="btn btn-blue" onclick="checkParallax('bot')" data-zh="👀 仰視 (由下往上看)" data-en="👀 Look Up">👀 仰視 (由下往上看)</button>
+                </div>
+
+                <canvas id="cylinderCanvas" width="700" height="260" style="aspect-ratio: 700 / 260;"></canvas>
+
+                <div id="parallaxTextBox" style="background: var(--bg-card); padding: 1.2rem; border-radius: 0.8rem; border: 2px dashed var(--chalk-white); text-align: left; max-width: 650px; margin: 10px auto 0 auto;">
+                    <!-- JS Rendered -->
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ================= 3. JS 核心邏輯 (Zero Touch 物理與互動運算) ================= -->
+    <script>
+        // --- 確保切換分頁時的安全機制 (SOP V5) ---
+        function killAllSims() {
+            // 排水法實驗室是本單元唯一的 requestAnimationFrame 動畫：切換分頁時取消並解除防重複旗標
+            if (vlRafId !== null) { cancelAnimationFrame(vlRafId); vlRafId = null; }
+            vlAnimating = false;   // 回到分頁時 drawVolumeLab() 會直接畫出最後的靜止畫面
+        }
+
+        // --- V5 開場動畫控制 ---
+        const introScreen = document.getElementById('introScreen');
+        let introClosed = false;
+        function enterLesson() {
+            if (introClosed) return;
+            introClosed = true;
+            introScreen.classList.add('exiting');
+            document.body.classList.remove('intro-locked'); // 恢復滾動
+            setTimeout(() => introScreen.remove(), 800);
+        }
+        introScreen.addEventListener('click', enterLesson);
+        document.addEventListener('keydown', enterLesson, { once: true });
+
+        // --- 🌟 曉臻老師 Hook 提問資料庫 ---
+        const hooks = {
+            'tab1': {
+                zh: "想一秒減肥成功？飛去月球量體重馬上剩下六分之一！但你的身體真的變瘦了嗎？",
+                en: "Want an instant weight loss? Fly to the Moon and your weight drops to 1/6! But did your body actually get thinner?"
+            },
+            'tab2': {
+                zh: "如果你不小心拿了『生鏽的砝碼』去秤黃金賣給別人，你到底是賺到了，還是賠慘了？",
+                en: "If you accidentally use a 'rusted weight' to weigh and sell gold to someone, are you making a huge profit or taking a terrible loss?"
+            },
+            'tab3': {
+                zh: "用天平秤未知物體時，為什麼規定一定要『從最重的砝碼』開始放？從輕的慢慢加難道不行嗎？",
+                en: "When weighing an unknown object, why must we start with the 'heaviest weight'? What's wrong with starting from the lightest one?"
+            },
+            'tab4': {
+                zh: "把石頭丟進水裡看水位上升，可以測出體積。那如果是一顆會溶化的『方糖』，該怎麼用量筒測量它有多大？",
+                en: "Dropping a stone into water to measure volume is easy. But how do you use a graduated cylinder to measure a 'sugar cube' that dissolves in water?"
+            },
+            'tab5': {
+                zh: "量筒裡的水面為什麼總是『微微下凹』像個笑臉？如果你站著『由上往下』看，讀出來的數字會比實際多還是少？",
+                en: "Why does the water surface in a cylinder always curve into a 'concave' smile? If you look 'down' at it, will the reading be higher or lower than reality?"
+            }
+        };
+
+        function updateHookBox() {
+            const activeTab = document.querySelector('.tab-content.active');
+            if (!activeTab) return;
+            const tabId = activeTab.id;
+            const hookBox = document.getElementById('hookBox');
+            if(hookBox && hooks[tabId]) {
+                const titleText = currentLang === 'en' ? "👩🏻‍🏫 Teacher Xiaozhen says:" : "👩🏻‍🏫 曉臻老師說：";
+                const contentText = currentLang === 'en' ? hooks[tabId].en : hooks[tabId].zh;
+                hookBox.innerHTML = `
+                    <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+                    <div class="hook-content">
+                        <div class="hook-title">${titleText}</div>
+                        <div class="hook-text">${contentText}</div>
+                    </div>
+                `;
+            }
+        }
+
+        // --- 🌟 雙語切換引擎 ---
+        let currentLang = 'zh';
+
+        function tr(zh, en) {
+            return currentLang === 'en' ? en : zh;
+        }
+
+        function setLang(lang) {
+            currentLang = lang;
+            document.documentElement.lang = lang === 'en' ? 'en' : 'zh-Hant';
+
+            document.getElementById('btn-lang-zh').classList.toggle('active', lang === 'zh');
+            document.getElementById('btn-lang-en').classList.toggle('active', lang === 'en');
+
+            document.querySelectorAll('[data-zh][data-en]').forEach(el => {
+                el.innerHTML = el.getAttribute(`data-${lang}`);
+            });
+            
+            updateHookBox(); // 更新 Hook
+            
+            // 重新渲染動態組件
+            spaceTravel(currentPlanet);
+            drawBalance();
+            checkParallax(currentParallaxMode);
+            drawVolumeLab();
+        }
+
+        // --- 全域變數 ---
+        let currentPlanet = 'earth';
+        let currentParallaxMode = 'mid';
+
+        const targetMass = 68.5; // 未知礦石質量
+        let currentWeights = []; // 右盤砝碼
+        let currentSum = 0;
+
+        // ==========================================
+        // UI & 邏輯控制 (Zero Touch 保留原創邏輯)
+        // ==========================================
+        function switchTab(tabId) {
+            killAllSims();
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(tabId).classList.add('active');
+            event.currentTarget.classList.add('active');
+
+            updateHookBox();
+
+            if(tabId === 'tab3') drawBalance();
+            if(tabId === 'tab5') checkParallax(currentParallaxMode);
+            if(tabId === 'tab4') drawVolumeLab();
+        }
+
+        // --- 1. 宇宙旅行體重計 ---
+        function spaceTravel(planet) {
+            currentPlanet = planet;
+            const box = document.getElementById('spaceDisplay');
+            if(planet === 'earth') {
+                box.innerHTML = `
+                    <div style="color:var(--chalk-green); font-weight:bold; font-size:1.5rem; margin-bottom:10px;">${tr('🌍 地球表面 (1G 標準引力)', '🌍 Earth Surface (1G Standard Gravity)')}</div>
+                    👉 ${tr('質量 (Mass)', 'Mass (M)')} ＝ <strong class="hl-yellow mono" style="font-size:1.6rem;">60 kg</strong> ${tr('(物質總量)', '(Total Matter)')}<br>
+                    👉 ${tr('重量 (Weight)', 'Weight (W)')} ＝ <strong class="hl-green mono" style="font-size:1.6rem;">60 kgw</strong> ${tr('(約 588 牛頓)', '(~588 Newtons)')}<br>
+                    <small style="color:#cbd5e1;">${tr('說明：地球上，1公斤質量的物體會受到 1公斤重 (kgw) 的引力。', 'Note: On Earth, 1 kg of mass receives 1 kgw of gravitational pull.')}</small>
+                `;
+            } else if(planet === 'moon') {
+                box.innerHTML = `
+                    <div style="color:var(--chalk-blue); font-weight:bold; font-size:1.5rem; margin-bottom:10px;">${tr('🌕 月球表面 (1/6 地球引力)', '🌕 Moon Surface (1/6 Earth Gravity)')}</div>
+                    👉 ${tr('質量 (Mass)', 'Mass (M)')} ＝ <strong class="hl-yellow mono" style="font-size:1.6rem;">60 kg</strong> <span class="hl-green">${tr('(完全不變！)', '(Absolutely Constant!)')}</span><br>
+                    👉 ${tr('重量 (Weight)', 'Weight (W)')} ＝ <strong class="hl-pink mono" style="font-size:1.6rem;">10 kgw</strong> <span class="hl-pink">${tr('(只剩 1/6！)', '(Only 1/6 left!)')}</span><br>
+                    <small style="color:#cbd5e1;">${tr('說明：月球引力小，整個人變輕了可以跳超高，但身體肌肉骨骼的物質含量(質量)完全沒少！', 'Note: Gravity is weak, you feel lighter, but your body\'s matter (mass) didn\'t decrease!')}</small>
+                `;
+            } else if(planet === 'space') {
+                box.innerHTML = `
+                    <div style="color:var(--chalk-pink); font-weight:bold; font-size:1.5rem; margin-bottom:10px;">${tr('🛰️ 外太空真空 (0G 無重力狀態)', '🛰️ Outer Space (0G Zero Gravity)')}</div>
+                    👉 ${tr('質量 (Mass)', 'Mass (M)')} ＝ <strong class="hl-yellow mono" style="font-size:1.6rem;">60 kg</strong> <span class="hl-green">${tr('(完全不變！)', '(Absolutely Constant!)')}</span><br>
+                    👉 ${tr('重量 (Weight)', 'Weight (W)')} ＝ <strong class="hl-pink mono" style="font-size:1.6rem;">0 kgw</strong> <span class="hl-pink">${tr('(完全無重量/漂浮！)', '(Weightless / Floating!)')}</span><br>
+                    <small style="color:#cbd5e1;">${tr('說明：無重力下彈簧秤讀數為零，天平也無法秤重，但撞到他依然會超痛，因為「質量(慣性)」猶存！', 'Note: Spring scale reads zero, balance fails, but crashing into him still hurts because "Mass (Inertia)" exists!')}</small>
+                `;
+            } else if(planet === 'jupiter') {
+                box.innerHTML = `
+                    <div style="color:var(--chalk-orange); font-weight:bold; font-size:1.5rem; margin-bottom:10px;">${tr('🪐 木星表面 (約 2.5 倍超強引力)', '🪐 Jupiter Surface (~2.5G Strong Gravity)')}</div>
+                    👉 ${tr('質量 (Mass)', 'Mass (M)')} ＝ <strong class="hl-yellow mono" style="font-size:1.6rem;">60 kg</strong> <span class="hl-green">${tr('(完全不變！)', '(Absolutely Constant!)')}</span><br>
+                    👉 ${tr('重量 (Weight)', 'Weight (W)')} ＝ <strong class="hl-orange mono" style="font-size:1.6rem;">150 kgw</strong> <span class="hl-orange">${tr('(重到走不動！)', '(Too heavy to walk!)')}</span><br>
+                    <small style="color:#cbd5e1;">${tr('說明：超巨大引力讓你連抬手都很困難，但你身上的物質總量(質量)依然是 60 kg！', 'Note: Massive gravity makes moving hard, but your total matter (mass) is still 60 kg!')}</small>
+                `;
+            }
+        }
+
+        // --- 2. 虛擬天平 ---
+        function toggleWeight(w) {
+            const idx = currentWeights.indexOf(w);
+            if(idx > -1) {
+                currentWeights.splice(idx, 1);
+            } else {
+                currentWeights.push(w);
+            }
+            currentSum = currentWeights.reduce((a, b) => a + b, 0);
+            document.getElementById('totalWeightDisplay').innerText = `${currentSum.toFixed(1)} g`;
+            drawBalance();
+        }
+
+        function resetBalance() {
+            currentWeights = [];
+            currentSum = 0;
+            document.getElementById('totalWeightDisplay').innerText = "0.0 g";
+            drawBalance();
+        }
+
+        function drawBalance() {
+            const canvas = document.getElementById('balanceCanvas');
+            if(!canvas) return;
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // 計算傾斜角度 (差值大於 20g 達到最大傾斜)
+            let diff = targetMass - currentSum;
+            let tilt = Math.max(-0.25, Math.min(0.25, diff * 0.012)); // 正代表左重(逆時針)
+
+            // 1. 畫底座與中央立柱
+            ctx.fillStyle = '#1e3a29';
+            ctx.fillRect(300, 240, 150, 40);
+            ctx.strokeStyle = '#4ade80';
+            ctx.lineWidth = 4;
+            ctx.strokeRect(300, 240, 150, 40);
+            
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillRect(365, 100, 20, 140);
+
+            // 2. 畫中央刻度表與指針
+            ctx.save();
+            ctx.translate(375, 110);
+            // 刻度尺背板
+            ctx.fillStyle = '#0f2318';
+            ctx.fillRect(-40, 40, 80, 30);
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(-40, 40, 80, 30);
+            // 零刻度線
+            ctx.beginPath(); ctx.moveTo(0, 40); ctx.lineTo(0, 55); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(-15, 40); ctx.lineTo(-15, 50); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(15, 40); ctx.lineTo(15, 50); ctx.stroke();
+
+            // 旋轉槓桿系統
+            ctx.rotate(-tilt); // 逆時針傾斜
+
+            // 橫樑
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 8;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(-220, 0);
+            ctx.lineTo(220, 0);
+            ctx.stroke();
+
+            // 垂直指針 (往下指)
+            ctx.strokeStyle = '#ff5e4d';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(0, 65);
+            ctx.stroke();
+            ctx.fillStyle = '#ff5e4d';
+            ctx.beginPath(); ctx.arc(0, 65, 5, 0, Math.PI*2); ctx.fill();
+
+            // 左秤盤與神秘礦石
+            ctx.strokeStyle = '#f1f5f9';
+            ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(-220, 0); ctx.lineTo(-220, 80); ctx.stroke();
+            ctx.beginPath(); ctx.ellipse(-220, 80, 60, 12, 0, 0, Math.PI*2); ctx.stroke();
+            // 礦石
+            ctx.fillStyle = '#fde047';
+            ctx.beginPath(); ctx.arc(-220, 60, 22, 0, Math.PI*2); ctx.fill();
+            ctx.fillStyle = '#0f2318'; ctx.font = 'bold 14px sans-serif'; ctx.fillText("?", -225, 65);
+
+            // 右秤盤與砝碼堆
+            ctx.strokeStyle = '#f1f5f9';
+            ctx.beginPath(); ctx.moveTo(220, 0); ctx.lineTo(220, 80); ctx.stroke();
+            ctx.beginPath(); ctx.ellipse(220, 80, 60, 12, 0, 0, Math.PI*2); ctx.stroke();
+            // 畫出砝碼
+            let wy = 75;
+            currentWeights.forEach((w, i) => {
+                ctx.fillStyle = '#38bdf8';
+                let wh = Math.min(25, Math.max(8, w * 0.4));
+                let ww = Math.min(40, Math.max(15, w * 0.6));
+                ctx.fillRect(220 - ww/2, wy - wh, ww, wh);
+                ctx.strokeStyle = '#f1f5f9'; ctx.lineWidth = 1.5;
+                ctx.strokeRect(220 - ww/2, wy - wh, ww, wh);
+                wy -= (wh + 2);
+            });
+
+            ctx.restore();
+
+            // 更新狀態文字
+            updateBalanceStatus(diff);
+        }
+
+        function updateBalanceStatus(diff) {
+            const statusEl = document.getElementById('balanceStatusText');
+            if(!statusEl) return;
+
+            if(Math.abs(diff) < 0.1) {
+                statusEl.innerHTML = `🎉 <strong class="hl-green">${tr('天平完美平衡！', 'Balance is Perfectly Balanced!')}</strong> ${tr('指針垂直指向中央零刻度！', 'Pointer aims perfectly at zero!')}<br>👉 ${tr('待測礦石的正確質量 ＝', 'Correct mass of Ore =')} <strong class="hl-yellow mono" style="font-size:1.6rem;">${currentSum.toFixed(1)} g</strong>！`;
+                statusEl.style.color = "var(--chalk-green)";
+            } else if(diff > 0) {
+                statusEl.innerHTML = `⚖️ <strong class="hl-orange">${tr('天平向左傾斜！', 'Balance Tilts Left!')}</strong> ${tr('(左邊礦石較重)', '(Left Ore is heavier)')}<br>👉 ${tr('右秤盤砝碼還不夠，請繼續用鑷子夾入砝碼...', 'Not enough weights on the right pan, keep adding...')}`;
+                statusEl.style.color = "var(--chalk-orange)";
+            } else {
+                statusEl.innerHTML = `⚖️ <strong class="hl-pink">${tr('天平向右傾斜！', 'Balance Tilts Right!')}</strong> ${tr('(右邊砝碼太重了)', '(Right weights are too heavy)')}<br>👉 ${tr('砝碼加太多了！請試著點擊移除大砝碼，換成小克數...', 'Too many weights! Try clicking to remove large ones and use smaller ones...')}`;
+                statusEl.style.color = "var(--chalk-pink)";
+            }
+        }
+
+        // --- 3. 量筒視差檢定 ---
+        function checkParallax(mode) {
+            currentParallaxMode = mode;
+            const canvas = document.getElementById('cylinderCanvas');
+            if(!canvas) return;
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // 1. 畫量筒
+            ctx.strokeStyle = '#f1f5f9';
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.moveTo(300, 40); ctx.lineTo(300, 220); ctx.lineTo(400, 220); ctx.lineTo(400, 40);
+            ctx.stroke();
+
+            // 2. 畫水體與下凹液面 (真正的 50 mL 在 Y=130)
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.3)';
+            ctx.fillRect(303, 130, 94, 87);
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(303, 125);
+            ctx.quadraticCurveTo(350, 138, 397, 125); // 下凹最低點在 (350, 132)
+            ctx.stroke();
+
+            // 3. 畫刻度線
+            ctx.fillStyle = '#f1f5f9'; ctx.font = 'bold 16px sans-serif';
+            for(let i=0; i<=4; i++) {
+                let y = 60 + i * 35; // 60 是 70mL, 95 是 60mL, 130 是 50mL
+                let ml = 70 - i * 10;
+                ctx.beginPath(); ctx.moveTo(300, y); ctx.lineTo(315, y); ctx.stroke();
+                ctx.fillText(`${ml}`, 265, y + 5);
+            }
+
+            // 4. 根據眼睛位置畫視線與光路
+            ctx.lineWidth = 3;
+            ctx.setLineDash([8, 6]);
+            const box = document.getElementById('parallaxTextBox');
+
+            if(mode === 'top') {
+                // 俯視
+                ctx.strokeStyle = '#f472b6';
+                ctx.beginPath(); ctx.moveTo(520, 70); ctx.lineTo(300, 145); ctx.stroke();
+                ctx.fillStyle = '#f472b6'; ctx.font = 'bold 24px PingFang TC, sans-serif'; ctx.fillText(tr("👀 俯視", "👀 Look Down"), 530, 75);
+                
+                box.innerHTML = `
+                    <div style="font-size: 1.4rem; color: var(--chalk-pink); font-weight: bold; margin-bottom: 8px;">
+                        ${tr('👀 俯視 (由上往下斜看) ➡️ 讀數偏大！', '👀 Looking Down ➡️ Reading too high!')}
+                    </div>
+                    ${tr('因為視線從高處斜下看穿過刻度筒壁，視線會對齊到下凹水面的「上方刻度線」！', 'Looking diagonally down aligns the sight with a scale mark HIGHER than the meniscus bottom!')}<br>
+                    👉 ${tr('真正體積是 <strong class="hl-green mono">50.0 mL</strong>，但俯視會看錯讀成 <strong class="hl-pink mono">52.0 mL</strong> (高估)！', 'Actual volume is <strong class="hl-green mono">50.0 mL</strong>, but looking down reads <strong class="hl-pink mono">52.0 mL</strong> (Overestimated)!')}
+                `;
+            } else if(mode === 'mid') {
+                // 平視
+                ctx.strokeStyle = '#4ade80';
+                ctx.beginPath(); ctx.moveTo(520, 132); ctx.lineTo(300, 132); ctx.stroke();
+                ctx.fillStyle = '#4ade80'; ctx.font = 'bold 24px PingFang TC, sans-serif'; ctx.fillText(tr("🎯 平視", "🎯 Eye-level"), 530, 138);
+
+                box.innerHTML = `
+                    <div style="font-size: 1.4rem; color: var(--chalk-green); font-weight: bold; margin-bottom: 8px;">
+                        ${tr('🎯 平視 (視線切齊中央最低處) ➡️ 正確讀數！', '🎯 Eye-level (Aligned with lowest point) ➡️ Correct reading!')}
+                    </div>
+                    ${tr('眼睛視線與量筒中央下凹液面的最低點完全水平平行。', 'Eye line is perfectly horizontal with the lowest point of the concave meniscus.')}<br>
+                    👉 ${tr('讀出精確且正確的絕對體積：<strong class="hl-yellow mono" style="font-size:1.5rem;">50.0 mL</strong>！', 'Reads precise and correct absolute volume: <strong class="hl-yellow mono" style="font-size:1.5rem;">50.0 mL</strong>!')}
+                `;
+            } else if(mode === 'bot') {
+                // 仰視
+                ctx.strokeStyle = '#38bdf8';
+                ctx.beginPath(); ctx.moveTo(520, 190); ctx.lineTo(300, 120); ctx.stroke();
+                ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 24px PingFang TC, sans-serif'; ctx.fillText(tr("👀 仰視", "👀 Look Up"), 530, 195);
+
+                box.innerHTML = `
+                    <div style="font-size: 1.4rem; color: var(--chalk-blue); font-weight: bold; margin-bottom: 8px;">
+                        ${tr('👀 仰視 (由下往上斜看) ➡️ 讀數偏小！', '👀 Looking Up ➡️ Reading too low!')}
+                    </div>
+                    ${tr('視線從低處往上看，光線會對齊到下凹水面的「下方刻度線」！', 'Looking diagonally up aligns the sight with a scale mark LOWER than the meniscus bottom!')}<br>
+                    👉 ${tr('真正體積是 <strong class="hl-green mono">50.0 mL</strong>，但仰視會看錯讀成 <strong class="hl-blue mono">48.0 mL</strong> (低估)！', 'Actual volume is <strong class="hl-green mono">50.0 mL</strong>, but looking up reads <strong class="hl-blue mono">48.0 mL</strong> (Underestimated)!')}
+                `;
+            }
+            ctx.setLineDash([]);
+        }
+
+        // ===== 排水法實驗室（Canvas 動畫：石頭落下 → 水花 → 沉底 → 水位上升） =====
+        const VL_BASE = 50;                              // 原水位 (mL)
+        const VL_STONES = {                              // 石頭體積 (cm³) 不顯示在畫面上
+            small: { vol: 20, rx: 30, ry: 23, shape: [1.00, 0.84, 0.96, 0.80, 1.00, 0.88, 0.93, 0.82] },
+            large: { vol: 35, rx: 42, ry: 32, shape: [0.94, 1.00, 0.82, 0.97, 0.86, 1.00, 0.80, 0.95, 0.88] }
+        };
+        const VL_T_DROP = 600, VL_T_RISE = 800, VL_T_SINK = 800, VL_T_SPLASH = 700;
+        const VL_T_TOTAL = VL_T_DROP + Math.max(VL_T_RISE, VL_T_SINK, VL_T_SPLASH);
+        const VL_GEO = { xL: 250, xR: 400, yTop: 26, y0: 396, y100: 46 };   // 量筒內壁與 0 / 100 mL 的 Y 座標
+        const VL_FONT = '"Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif';
+
+        let vlStone = null;        // 目前量筒內的石頭：null / 'small' / 'large'
+        let vlAnimating = false;   // 動畫防重複啟動旗標
+        let vlRafId = null;        // requestAnimationFrame id
+        let vlAnimStart = 0;       // 動畫起始時間戳
+        let vlFb = null;           // 目前回饋訊息（存狀態，切換語言時可重繪）
+
+        function vlY(ml) { return VL_GEO.y0 - (VL_GEO.y0 - VL_GEO.y100) * ml / 100; }
+        function vlEaseOut(p) { p = Math.max(0, Math.min(1, p)); return 1 - Math.pow(1 - p, 3); }
+
+        function vlSetFeedback(fb) {
+            vlFb = fb;
+            vlRenderFeedback();
+        }
+
+        function vlRenderFeedback() {
+            const el = document.getElementById('vlFeedback');
+            if (!el) return;
+            if (!vlFb) { el.innerHTML = ''; return; }
+            let color = 'var(--chalk-yellow)';
+            let html = '';
+            if (vlFb.type === 'needStone') {
+                html = tr('🪨 請先放入一顆石頭，等它沉到底，再讀新水位。', '🪨 Drop a stone in first, wait until it sinks, then read the new level.');
+            } else if (vlFb.type === 'refill') {
+                color = 'var(--chalk-orange)';
+                html = tr('⚠️ 量筒裡已經有一顆石頭了！請先按「重新放水」，再放下一顆。', '⚠️ There is already a stone in the cylinder! Press "Refill Water" first, then drop the next one.');
+            } else if (vlFb.type === 'noInput') {
+                html = tr('✏️ 請先在輸入框填入一個整數（單位 cm³）。', '✏️ Type a whole number (in cm³) in the box first.');
+            } else if (vlFb.type === 'correct') {
+                color = 'var(--chalk-green)';
+                const lv = VL_BASE + vlFb.vol;
+                html = tr(`🎉 答對了！新水位 ${lv} mL − 原水位 ${VL_BASE} mL ＝ ${vlFb.vol} cm³`,
+                          `🎉 Correct! New level ${lv} mL − starting level ${VL_BASE} mL = ${vlFb.vol} cm³`)
+                     + '<br><span style="color: var(--chalk-white); font-weight: normal;">'
+                     + tr('（1 mL ＝ 1 cm³，水位上升的體積就是石頭的體積）', '(1 mL = 1 cm³, so the rise in water level is the stone\'s volume)')
+                     + '</span>';
+            } else if (vlFb.type === 'wrong') {
+                color = 'var(--chalk-pink)';
+                html = tr('🤔 還不對喔！請再讀一次新水位，注意平視液面最低處；體積 ＝ 新水位 − 原水位',
+                          '🤔 Not yet! Read the new level again, eye-level at the lowest point of the meniscus; volume = new level − starting level');
+            }
+            el.style.color = color;
+            el.innerHTML = html;
+        }
+
+        function vlDrop(size) {
+            if (!VL_STONES[size]) return;
+            if (vlStone !== null || vlAnimating) {
+                vlSetFeedback({ type: 'refill' });
+                return;
+            }
+            vlStone = size;
+            vlSetFeedback(null);
+            const input = document.getElementById('vlInput');
+            if (input) input.value = '';
+            vlAnimating = true;
+            vlAnimStart = 0;
+            if (vlRafId !== null) cancelAnimationFrame(vlRafId);
+            vlRafId = requestAnimationFrame(vlTick);
+        }
+
+        function vlTick(ts) {
+            vlRafId = null;
+            if (!vlAnimating) return;
+            if (!vlAnimStart) vlAnimStart = ts;
+            const elapsed = ts - vlAnimStart;
+            if (elapsed >= VL_T_TOTAL) {
+                vlAnimating = false;       // 動畫結束：畫最後一張靜止畫面後不再排程
+                vlRenderScene(VL_T_TOTAL);
+                return;
+            }
+            vlRenderScene(elapsed);
+            vlRafId = requestAnimationFrame(vlTick);
+        }
+
+        function vlReset() {
+            if (vlRafId !== null) { cancelAnimationFrame(vlRafId); vlRafId = null; }
+            vlAnimating = false;
+            vlAnimStart = 0;
+            vlStone = null;
+            const input = document.getElementById('vlInput');
+            if (input) input.value = '';
+            vlSetFeedback(null);
+            vlRenderScene(VL_T_TOTAL);
+        }
+
+        function vlCheck() {
+            if (vlStone === null) {
+                vlSetFeedback({ type: 'needStone' });
+                return;
+            }
+            const input = document.getElementById('vlInput');
+            const raw = input ? input.value.trim() : '';
+            const val = Number(raw);
+            if (raw === '' || !Number.isFinite(val)) {
+                vlSetFeedback({ type: 'noInput' });
+                return;
+            }
+            const vol = VL_STONES[vlStone].vol;
+            if (Number.isInteger(val) && val === vol) {
+                vlSetFeedback({ type: 'correct', vol: vol });
+            } else {
+                vlSetFeedback({ type: 'wrong' });
+            }
+        }
+
+        function vlStonePath(ctx, cx, cy, st) {
+            const n = st.shape.length;
+            const pts = [];
+            for (let i = 0; i < n; i++) {
+                const a = (Math.PI * 2 * i) / n - 0.35;
+                pts.push([cx + Math.cos(a) * st.rx * st.shape[i], cy + Math.sin(a) * st.ry * st.shape[i]]);
+            }
+            ctx.beginPath();
+            for (let i = 0; i < n; i++) {
+                const p = pts[i], q = pts[(i + 1) % n];
+                const mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2;
+                if (i === 0) {
+                    const o = pts[n - 1];
+                    ctx.moveTo((o[0] + p[0]) / 2, (o[1] + p[1]) / 2);
+                }
+                ctx.quadraticCurveTo(p[0], p[1], mx, my);   // 圓角化的不規則多邊形
+            }
+            ctx.closePath();
+        }
+
+        function vlRenderScene(elapsed) {
+            const canvas = document.getElementById('volumeLabCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const G = VL_GEO;
+            const cxMid = (G.xL + G.xR) / 2;
+            const st = vlStone ? VL_STONES[vlStone] : null;
+            const settled = elapsed >= VL_T_TOTAL;
+            const tW = elapsed - VL_T_DROP;            // 入水後經過的時間 (ms)
+
+            // --- 目前水位與石頭位置 ---
+            let level = VL_BASE;
+            let stoneY = 0;
+            if (st) {
+                const yStart = -st.ry;                                  // 從量筒上方（畫面外）落下
+                const yHit = vlY(VL_BASE) - st.ry;                      // 石頭底部碰到水面
+                const yRest = G.y0 - st.ry * 0.9;                       // 沉到筒底
+                if (tW < 0) {
+                    const p = elapsed / VL_T_DROP;
+                    stoneY = yStart + (yHit - yStart) * p * p;          // 等加速落下
+                } else {
+                    stoneY = yHit + (yRest - yHit) * vlEaseOut(tW / VL_T_SINK);
+                    level = VL_BASE + st.vol * vlEaseOut(tW / VL_T_RISE);   // 水位平滑上升到 50 + 體積
+                }
+            }
+            const yL = vlY(level);
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.save();
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            // 1. 石頭（先畫，水再蓋上去，看起來像泡在水裡）
+            if (st) {
+                vlStonePath(ctx, cxMid, stoneY, st);
+                ctx.fillStyle = 'rgba(203, 213, 225, 0.8)';
+                ctx.fill();
+                ctx.strokeStyle = '#f1f5f9';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(cxMid - st.rx * 0.45, stoneY - st.ry * 0.2);
+                ctx.lineTo(cxMid - st.rx * 0.1, stoneY + st.ry * 0.15);
+                ctx.lineTo(cxMid + st.rx * 0.3, stoneY - st.ry * 0.05);
+                ctx.moveTo(cxMid + st.rx * 0.1, stoneY + st.ry * 0.45);
+                ctx.lineTo(cxMid + st.rx * 0.4, stoneY + st.ry * 0.3);
+                ctx.stroke();
+            }
+
+            // 2. 水體與下凹液面（最低點在中央，與視差分頁一致）
+            const xa = G.xL + 3, xb = G.xR - 3, rim = 4;
+            ctx.beginPath();
+            ctx.moveTo(xa, yL - rim);
+            ctx.quadraticCurveTo(cxMid, yL + rim, xb, yL - rim);       // 曲線中央最低點正好落在 yL
+            ctx.lineTo(xb, G.y0);
+            ctx.lineTo(xa, G.y0);
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.3)';
+            ctx.fill();
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(xa, yL - rim);
+            ctx.quadraticCurveTo(cxMid, yL + rim, xb, yL - rim);
+            ctx.stroke();
+
+            // 3. 入水瞬間的水花與漣漪（只在動畫期間出現）
+            if (st && tW >= 0 && tW < VL_T_SPLASH) {
+                const sp = tW / VL_T_SPLASH;
+                ctx.strokeStyle = '#38bdf8';
+                ctx.fillStyle = '#38bdf8';
+                for (let k = 0; k < 2; k++) {
+                    const rp = sp - k * 0.25;
+                    if (rp <= 0) continue;
+                    ctx.globalAlpha = Math.max(0, 1 - rp);
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    ctx.ellipse(cxMid, yL, Math.min(70, 14 + rp * 62), 3 + rp * 5, 0, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+                const tt = tW / 1000;
+                for (let i = 0; i < 8; i++) {
+                    const dir = i % 2 === 0 ? -1 : 1;
+                    const vx = dir * (35 + i * 11);
+                    const vy = -(150 + ((i * 37) % 80));
+                    const dx = cxMid + vx * tt;
+                    const dy = yL - 4 + vy * tt + 0.5 * 520 * tt * tt;      // 水珠從目前液面往上噴
+                    if (dx < G.xL + 8 || dx > G.xR - 8 || dy > yL) continue;
+                    ctx.globalAlpha = Math.max(0, 1 - sp);
+                    ctx.beginPath();
+                    ctx.arc(dx, dy, 3.5 - (i % 3) * 0.6, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.globalAlpha = 1;
+            }
+
+            // 4. 讀數輔助線（靜止時才畫）：原水位（黃）、新水位（綠）
+            ctx.textBaseline = 'middle';
+            ctx.textAlign = 'left';
+            ctx.font = 'bold 20px ' + VL_FONT;
+            const xGuide = G.xR + 26;
+            ctx.setLineDash([7, 6]);
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = '#fde047';
+            ctx.globalAlpha = st ? 0.9 : 0;
+            if (st) {
+                ctx.beginPath(); ctx.moveTo(G.xL + 40, vlY(VL_BASE)); ctx.lineTo(xGuide, vlY(VL_BASE)); ctx.stroke();
+            }
+            ctx.globalAlpha = 1;
+            if (st && settled) {
+                ctx.strokeStyle = '#4ade80';
+                ctx.beginPath(); ctx.moveTo(G.xL + 40, yL); ctx.lineTo(xGuide, yL); ctx.stroke();
+            } else if (!st) {
+                ctx.strokeStyle = '#fde047';
+                ctx.beginPath(); ctx.moveTo(G.xL + 40, yL); ctx.lineTo(xGuide, yL); ctx.stroke();
+            }
+            ctx.setLineDash([]);
+            ctx.fillStyle = '#fde047';
+            ctx.fillText(tr('◀ 原水位', '◀ Starting level'), xGuide + 6, vlY(VL_BASE));
+            if (st && settled) {
+                ctx.fillStyle = '#4ade80';
+                ctx.fillText(tr('◀ 新水位', '◀ New level'), xGuide + 6, yL);
+            }
+
+            // 5. 量筒筒壁、筒口與底座
+            ctx.strokeStyle = '#f1f5f9';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(G.xL - 9, G.yTop - 4);
+            ctx.lineTo(G.xL, G.yTop + 6);
+            ctx.lineTo(G.xL, G.y0 + 2);
+            ctx.lineTo(G.xR, G.y0 + 2);
+            ctx.lineTo(G.xR, G.yTop + 6);
+            ctx.lineTo(G.xR + 9, G.yTop - 4);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(G.xL - 34, G.y0 + 12);
+            ctx.lineTo(G.xR + 34, G.y0 + 12);
+            ctx.stroke();
+
+            // 6. 刻度：每 1 mL 短線、每 5 mL 中線、每 10 mL 長線＋數字
+            ctx.fillStyle = '#f1f5f9';
+            ctx.font = 'bold 18px "JetBrains Mono", monospace';
+            ctx.textAlign = 'right';
+            ctx.lineCap = 'butt';
+            for (let ml = 0; ml <= 100; ml++) {
+                const y = vlY(ml);
+                let len = 12, lw = 1.5;
+                if (ml % 10 === 0) { len = 36; lw = 2.5; }
+                else if (ml % 5 === 0) { len = 24; lw = 2; }
+                ctx.lineWidth = lw;
+                ctx.beginPath();
+                ctx.moveTo(G.xL + 2, y);
+                ctx.lineTo(G.xL + 2 + len, y);
+                ctx.stroke();
+                if (ml % 10 === 0) ctx.fillText(String(ml), G.xL - 14, y);
+            }
+            ctx.textAlign = 'left';
+            ctx.font = 'bold 20px "JetBrains Mono", monospace';
+            ctx.fillText('mL', G.xL - 92, vlY(100));
+
+            // 7. 文字說明（左下：讀數提醒；右下：狀態）
+            ctx.font = 'bold 18px ' + VL_FONT;
+            ctx.fillStyle = '#f1f5f9';
+            ctx.textAlign = 'left';
+            const tipLines = tr('平視液面\n最低處讀數\n最小刻度 1 mL', 'Read at eye\nlevel, lowest\npoint. 1 mL/tick').split('\n');
+            tipLines.forEach((line, i) => ctx.fillText(line, 16, 300 + i * 26));
+
+            let statusText, statusColor = '#f1f5f9';
+            if (!st) { statusText = tr('① 先讀原水位\n② 再放入石頭', '① Read the level\n② Then drop a stone'); }
+            else if (!settled) { statusText = tr('石頭下沉中…\n水位上升！', 'Stone sinking…\nWater rising!'); statusColor = '#38bdf8'; }
+            else { statusText = tr('③ 讀新水位\n新水位 − 原水位 ＝ ？', '③ Read the new level\nnew − starting = ?'); statusColor = '#4ade80'; }
+            ctx.fillStyle = statusColor;
+            statusText.split('\n').forEach((line, i) => ctx.fillText(line, G.xR + 50, 340 + i * 28));
+
+            ctx.restore();
+        }
+
+        function drawVolumeLab() {
+            vlRenderFeedback();                       // 語言切換時回饋文字一併更新
+            if (vlAnimating) {
+                if (vlRafId === null) vlRafId = requestAnimationFrame(vlTick);   // 動畫中由迴圈自己重畫
+                return;
+            }
+            vlRenderScene(VL_T_TOTAL);                // 靜止畫面：保留目前水位與石頭
+        }
+
+        // --- 學生操作／老師講解 模式切換（只改顯示，不動互動邏輯） ---
+        function setLessonMode(mode) {
+            const isTeacher = mode === 'teacher';
+            document.body.classList.toggle('mode-teacher', isTeacher);
+            document.body.classList.toggle('mode-student', !isTeacher);
+            document.getElementById('modeStudent').classList.toggle('active', !isTeacher);
+            document.getElementById('modeTeacher').classList.toggle('active', isTeacher);
+        }
+
+        // 初始載入
+        window.onload = function() {
+            setLang('zh');
+        };
+    </script>
+<script src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt" defer></script>
+<script src="assets/quiz/quiz_density_2_1028_v1.js?v=20261028-q1" defer></script>
+<script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
+</body>
+</html>

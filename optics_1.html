@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title data-zh="國中自然 光學｜光的直進與針孔成像" data-en="Optics | Rectilinear Propagation & Pinhole Imaging">國中自然 光學｜光的直進與針孔成像</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --board: #1c3d34;
+      --board-dark: #11261f;
+      --chalk: #f2ecd9;
+      --chalk-dim: #c9c2ab;
+      --chalk-yellow: #fde047;
+      --chalk-green: #4ade80;
+      --chalk-pink: #f472b6;
+      --chalk-blue: #38bdf8;
+      --chalk-gray: #9fb0a8;
+      --chalk-orange: #fb923c;
+      --chalk-cyan: #55e9ff;
+      --x-color: #5fb0ff;
+      --v-color: #ef6a5a;
+      --frame: #5c4a33;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--board-dark);
+      color: var(--chalk);
+      font-family: 'Noto Sans TC', sans-serif;
+      font-size: 20px;
+      padding-bottom: 60px;
+    }
+
+    /* 🌟 V5 規範：電影式單元封面 (與 density_1 統一格式，絕不再改！) */
+    body.intro-locked { overflow: hidden; }
+    .intro-screen {
+        position: fixed; inset: 0; z-index: 20000; display: grid; place-items: center;
+        overflow: hidden; background: #03130f; cursor: pointer; isolation: isolate;
+        transition: opacity .7s ease, visibility .7s ease;
+    }
+    .intro-screen::before {
+        content: ""; position: absolute; inset: -3%; z-index: -3;
+        /* 👇 老師，圖檔名稱在這裡改！大約第 50 行 */
+        background: url("optics_1_cover.jpeg") center/cover no-repeat;
+        animation: introZoom 9s ease-out both;
+        filter: brightness(0.7) contrast(1.1) saturate(1.1);
+    }
+    .intro-screen::after {
+        content: ""; position: absolute; inset: 0; z-index: -2;
+        background: radial-gradient(circle, rgba(1,11,11,0) 40%, rgba(1,12,10,0.7) 100%);
+        pointer-events: none;
+    }
+    .intro-screen.exiting { opacity: 0; visibility: hidden; pointer-events: none; }
+    @keyframes introZoom { from { transform: scale(1); } to { transform: scale(1.035); } }
+    @media (prefers-reduced-motion: reduce) { .intro-screen::before { animation: none; } }
+
+    /* 🌟 規範：右上角橫向懸浮雙語切換器 */
+    .floating-lang-container {
+      position: fixed; top: 20px; right: 20px; z-index: 9999;
+      display: flex; flex-direction: row; align-items: center; gap: 8px;
+      padding: 8px 12px; border: 2px solid var(--chalk-blue); border-radius: 12px;
+      background: rgba(17, 38, 31, 0.95); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.8), 0 0 16px rgba(56, 189, 248, 0.2);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    }
+    .lang-label { color: var(--chalk-blue); font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 700; user-select: none; margin-left: 4px; }
+    .lang-options { display: flex; flex-direction: row; gap: 4px; }
+    .lang-pill {
+      min-width: 60px; min-height: 48px; padding: 6px 12px; border: 2px solid rgba(255, 255, 255, 0.35); border-radius: 8px;
+      background: transparent; color: #fff; font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: all 0.2s ease; touch-action: manipulation;
+    }
+    .lang-pill.active { background: var(--chalk-blue) !important; color: #0b1a15 !important; border-color: var(--chalk-blue) !important; box-shadow: 0 0 10px rgba(56, 189, 248, 0.5); }
+
+    .wrap { max-width: 1080px; margin: 60px auto 20px; padding: 0 16px; }
+
+    header { text-align: center; margin-bottom: 24px; }
+    header .eyebrow { font-family: 'JetBrains Mono', monospace; font-size: 20px; letter-spacing: 0.15em; color: var(--chalk-dim); text-transform: uppercase; }
+    h1 { font-size: 40px; font-weight: 700; margin: 6px 0 10px; text-shadow: 0 0 14px rgba(242, 236, 217, 0.15); color: var(--chalk-yellow); }
+    header p { color: var(--chalk-green); max-width: 850px; margin: 0 auto; line-height: 1.6; font-size: 22px; font-weight: bold; }
+
+    /* 🌟 V5 曉臻老師專屬 Hook 區塊 */
+    .hook-box { 
+        display: flex; align-items: center; gap: 18px;
+        background: linear-gradient(135deg, rgba(85, 233, 255, 0.12), rgba(85, 233, 255, 0.02)); 
+        border-left: 6px solid var(--chalk-cyan); border-radius: 12px; padding: 16px 20px; margin-bottom: 24px; 
+        box-shadow: 0 4px 20px rgba(85, 233, 255, 0.08);
+        border-right: 1px solid rgba(85, 233, 255, 0.1); border-bottom: 1px solid rgba(85, 233, 255, 0.1); border-top: 1px solid rgba(85, 233, 255, 0.1);
+    }
+    .xiaozhen-logo { width: 64px; height: 64px; border-radius: 50%; background-color: var(--board); border: 3px solid var(--chalk-cyan); display: flex; align-items: center; justify-content: center; font-size: 38px; flex-shrink: 0; box-shadow: 0 0 15px rgba(85, 233, 255, 0.4); overflow: hidden; }
+    .hook-content { flex: 1; line-height: 1.6; }
+    .hook-title { color: var(--chalk-cyan); font-size: 22px; font-weight: 900; margin-bottom: 4px; font-family: 'JetBrains Mono', monospace; }
+    .hook-text { color: #fff; font-size: 20px; font-weight: bold; }
+
+    .board {
+      background: var(--board);
+      border: 10px solid var(--frame);
+      border-radius: 6px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.4), inset 0 0 60px rgba(0, 0, 0, 0.25);
+      padding: 24px 20px;
+      margin-bottom: 20px;
+      position: relative;
+    }
+    .board::before {
+      content: ''; position: absolute; inset: 0;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 5px 5px; pointer-events: none; border-radius: 6px;
+    }
+
+    .board h2 {
+      font-size: 28px; margin: 0 0 16px; font-weight: 700;
+      color: var(--chalk-yellow); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    }
+
+    /* 分頁切換按鈕 */
+    .mode-switch { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+    .mode-switch button {
+      font-family: 'Noto Sans TC', sans-serif; font-size: 22px; font-weight: 700;
+      background: rgba(0, 0, 0, 0.25); color: var(--chalk-dim); border: 2px dashed rgba(242, 236, 217, 0.3);
+      padding: 14px 10px; min-height: 56px; border-radius: 10px; cursor: pointer; transition: all .15s; text-align: center;
+      touch-action: manipulation;
+    }
+    .mode-switch button:hover { background: rgba(255, 255, 255, 0.05); border-color: rgba(242, 236, 217, 0.6); color: var(--chalk); }
+    .mode-switch button.active {
+      background: var(--chalk-yellow); color: var(--board-dark); border-color: var(--chalk-yellow); border-style: solid;
+      box-shadow: 0 4px 12px rgba(242, 214, 117, 0.25);
+    }
+
+    .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-bottom: 10px; background: rgba(0, 0, 0, 0.15); padding: 16px; border-radius: 8px; }
+    .control label { display: flex; justify-content: space-between; font-size: 20px; color: var(--chalk-dim); margin-bottom: 8px; font-family: 'JetBrains Mono', 'Noto Sans TC', monospace; font-weight: bold; }
+    .control label span.val { color: var(--chalk-yellow); font-weight: 700; }
+    input[type=range] { width: 100%; accent-color: var(--chalk-yellow); height: 8px; background: transparent; cursor: pointer; min-height: 44px; touch-action: manipulation; }
+
+    .presets { display: flex; gap: 12px; margin-top: 12px; flex-wrap: wrap; align-items: center; justify-content: center; }
+    .presets span { font-size: 20px; color: var(--chalk-dim); font-weight: bold; }
+    .presets button {
+      font-family: 'Noto Sans TC', sans-serif; background: transparent; border: 2px dashed var(--chalk-dim);
+      color: var(--chalk); padding: 10px 18px; min-height: 48px; border-radius: 18px; font-size: 20px; cursor: pointer; transition: all .15s; font-weight: bold;
+      touch-action: manipulation;
+    }
+    .presets button:hover { border-color: var(--chalk-yellow); color: var(--chalk-yellow); background: rgba(242, 214, 117, 0.1); }
+
+    .visual-card { width: 100%; background: rgba(0, 0, 0, 0.28); border: 1px solid rgba(242, 236, 217, 0.12); border-radius: 8px; padding: 16px; display: flex; flex-direction: column; align-items: center; position: relative; overflow: hidden; margin-top: 16px; }
+    svg { width: 100%; height: auto; display: block; overflow: visible; aspect-ratio: 600 / 320; }
+    
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-top: 16px; }
+    .stat { background: rgba(0, 0, 0, 0.3); border-radius: 8px; padding: 14px 10px; text-align: center; border: 1px dashed var(--chalk-dim); }
+    .stat .k { font-family: 'Noto Sans TC', sans-serif; font-size: 20px; color: var(--chalk-dim); font-weight: bold; }
+    .stat .v { font-family: 'JetBrains Mono', monospace; font-size: 28px; color: var(--chalk-yellow); font-weight: 700; margin-top: 8px; }
+    .math-text { font-family: 'JetBrains Mono', monospace; font-weight: bold; }
+
+    .explain-box { margin-top: 18px; background: rgba(0, 0, 0, 0.18); border-left: 6px solid var(--chalk-yellow); border-radius: 0 8px 8px 0; padding: 16px 20px; }
+    .explain-box h3 { color: var(--chalk-yellow); margin: 0 0 10px; font-size: 24px; font-weight: 700; }
+    .explain-box p { margin: 0; font-size: 20px; line-height: 1.8; color: var(--chalk); }
+    
+    /* 垂直分式 */
+    .math-eq { display: inline-flex; align-items: center; vertical-align: middle; gap: 6px; font-family: 'JetBrains Mono', monospace; font-weight: bold; }
+    .fraction { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 2px; }
+    .fraction .num { border-bottom: 2px solid currentColor; padding: 2px 4px; line-height: 1.2; }
+    .fraction .den { padding: 2px 4px; line-height: 1.2; }
+    .formula-highlight { background: rgba(242, 214, 117, 0.15); padding: 6px 12px; border-radius: 6px; color: var(--chalk-yellow); display: inline-flex; margin: 6px 0; }
+
+    .quiz-box { background: rgba(95, 176, 255, 0.1); border: 2px dashed var(--x-color); border-radius: 8px; padding: 18px 20px; margin-bottom: 16px; }
+    .quiz-box h4 { margin: 0 0 10px 0; color: var(--x-color); font-size: 24px; font-weight: 700; }
+    .quiz-box p { margin: 6px 0; font-size: 20px; line-height: 1.8; }
+    
+    footer { text-align: center; color: var(--chalk-dim); font-size: 20px; margin-top: 28px; font-family: 'JetBrains Mono', monospace; opacity: 0.7; font-weight: bold; }
+
+    @media (max-width: 768px) {
+      .floating-lang-container { top: 8px; right: 8px; padding: 6px 8px; }
+      .lang-label { display: none; }
+      .mode-switch { grid-template-columns: 1fr; }
+      .hook-box { flex-direction: column; text-align: center; }
+    }
+  
+    /* 🏠 首頁懸浮按鈕（V5：全站導覽，2026-09-25 新增） */
+    .home-fab {
+      position: fixed; top: 16px; left: 20px; z-index: 9999;
+      width: 48px; height: 48px; display: flex; align-items: center; justify-content: center;
+      border-radius: 50%; text-decoration: none;
+      background: rgba(17, 38, 31, 0.92); border: 2px solid #ffe066; color: #f6f3ea;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6), 0 0 14px rgba(255, 224, 102, 0.25);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      transition: transform .15s ease, box-shadow .15s ease, background .15s ease, color .15s ease;
+    }
+    .home-fab svg { width: 24px; height: 24px; display: block; }
+    .home-fab:hover, .home-fab:focus-visible {
+      background: #ffe066; color: #11261f;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6), 0 0 20px rgba(255, 224, 102, 0.55);
+      transform: translateY(-2px);
+    }
+    .home-fab:active { transform: translateY(0); }
+    @media (max-width: 520px) {
+      .home-fab { top: 8px; left: 8px; width: 42px; height: 42px; }
+      .home-fab svg { width: 20px; height: 20px; }
+    }
+  </style>
+<link rel="stylesheet" href="assets/home_nav_1011_v1.css">
+</head>
+<body class="intro-locked">
+<a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
+
+
+  <!-- 🌟 V5 電影式開場動畫 -->
+  <div id="introScreen" class="intro-screen" role="dialog" aria-modal="true" aria-label="單元封面" tabindex="0">
+      <!-- ⚠️ 格式已淨化：背景圖移至上方第 50 行的 CSS 內 -->
+  </div>
+
+  <!-- 🌟 右上角橫向懸浮雙語切換器 -->
+  <div class="floating-lang-container">
+    <span class="lang-label">Language</span>
+    <div class="lang-options">
+      <button class="lang-pill active" id="btn-lang-zh" onclick="setLang('zh')">中文</button>
+      <button class="lang-pill" id="btn-lang-en" onclick="setLang('en')">EN</button>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <header>
+      <div class="eyebrow">Optics Curriculum</div>
+      <h1 data-zh="光的直進與針孔成像" data-en="Rectilinear Propagation & Pinhole Imaging">光的直進與針孔成像</h1>
+      <p data-zh="透過光學滑軌模擬器，觀察光源、障礙物與屏幕的相對位置，視覺化探索光的直線前進、影子生成與成像規律。" data-en="Use the optical rail simulator to observe relative positions, exploring rectilinear propagation, shadows, and imaging laws.">透過光學滑軌模擬器，觀察光源、障礙物與屏幕的相對位置，視覺化探索光的直線前進、影子生成與成像規律。</p>
+    </header>
+
+    <!-- 🌟 V5 曉臻老師專屬 Hook 區塊 -->
+    <div class="hook-box" id="hookBox">
+        <!-- JS 動態生成 -->
+    </div>
+
+    <div class="board">
+      <h2 data-zh="選擇互動單元" data-en="Select Interactive Unit">選擇互動單元</h2>
+      <div class="mode-switch">
+        <button class="active" data-mode="shadow" data-zh="光的直進與影子" data-en="Light & Shadows">光的直進與影子</button>
+        <button data-mode="pinhole" data-zh="針孔光學模擬" data-en="Pinhole Simulation">針孔光學模擬</button>
+        <button data-mode="quiz" data-zh="考題實戰" data-en="Exam Practice">考題實戰</button>
+      </div>
+
+      <div class="controls" id="controlsBox"></div>
+      <div class="presets" id="presetsBox"></div>
+      
+      <div class="visual-card">
+        <svg id="visualSvg" viewBox="-300 -160 600 320">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
+              <path d="M 0 2 L 10 5 L 0 8 z" fill="var(--chalk-dim)" />
+            </marker>
+          </defs>
+          <g id="drawLayer"></g>
+        </svg>
+      </div>
+      
+      <div class="stats-grid" id="statsGrid"></div>
+    </div>
+
+    <div class="board">
+      <h2 data-zh="重點觀念與解析" data-en="Key Concepts & Analysis">重點觀念與解析</h2>
+      <div id="quizContainer"></div>
+      <div class="explain-box" id="explainBox"></div>
+    </div>
+
+    <footer data-zh="國中自然 光學單元 視覺化黑板教材" data-en="Middle School Science - Optics Visual Blackboard">國中自然 光學單元 視覺化黑板教材</footer>
+  </div>
+
+  <script>
+    (function() {
+      // 🌟 V5 開場動畫控制
+      const introScreen = document.getElementById('introScreen');
+      let introClosed = false;
+      function enterLesson() {
+          if (introClosed) return;
+          introClosed = true;
+          introScreen.classList.add('exiting');
+          document.body.classList.remove('intro-locked');
+          setTimeout(() => introScreen.remove(), 800);
+      }
+      introScreen.addEventListener('click', enterLesson);
+
+      let currentLang = 'zh';
+      let currentMode = 'shadow';
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+
+      const controlsBox = document.getElementById('controlsBox');
+      const presetsBox = document.getElementById('presetsBox');
+      const drawLayer = document.getElementById('drawLayer');
+      const statsGrid = document.getElementById('statsGrid');
+      const explainBox = document.getElementById('explainBox');
+      const quizContainer = document.getElementById('quizContainer');
+
+      const params = {
+        shadow: { lightSize: 14, objHeight: 60 },
+        pinhole: { objX: -100, holeX: 0, screenX: 100, h: 40, holes: '1' },
+        quiz: { holeX: -50 }
+      };
+
+      // 🌟 曉臻老師 Hook 提問資料庫
+      const hooks = {
+          'shadow': {
+              zh: "為什麼在路燈下走路，影子有時候很清晰，有時候邊緣卻糊糊的？難道影子也會「失焦」嗎？",
+              en: "Why under a streetlamp are shadows sometimes crisp and sometimes blurry? Do shadows lose focus?"
+          },
+          'pinhole': {
+              zh: "為什麼透過一個小小的圓孔看出去，世界會變成「上下顛倒、左右相反」？如果我在紙上戳三個洞，會看到三個顛倒的世界嗎？",
+              en: "Why does looking through a tiny hole turn the world upside down? If I poke three holes, will I see three inverted worlds?"
+          },
+          'quiz': {
+              zh: "當你把針孔往物體靠近時，牆上的畫面會變大還是變小？這可是段考最愛考的「相似三角形」魔王題！",
+              en: "When you move the pinhole closer to the object, does the image on the wall get larger or smaller? Exam trap alert!"
+          }
+      };
+
+      function updateHookBox() {
+          const hookBox = document.getElementById('hookBox');
+          if(hookBox && hooks[currentMode]) {
+              const titleText = currentLang === 'en' ? "👩🏻‍🏫 Teacher Xiaozhen says:" : "👩🏻‍🏫 曉臻老師說：";
+              const contentText = currentLang === 'en' ? hooks[currentMode].en : hooks[currentMode].zh;
+              hookBox.innerHTML = `
+                  <div class="xiaozhen-logo">👩🏻‍🏫</div>
+                  <div class="hook-content">
+                      <div class="hook-title">${titleText}</div>
+                      <div class="hook-text">${contentText}</div>
+                  </div>
+              `;
+          }
+      }
+
+      function tr(zh, en) {
+        return currentLang === 'en' ? en : zh;
+      }
+
+      window.setLang = function(lang) {
+        currentLang = lang;
+        document.documentElement.lang = lang === 'en' ? 'en' : 'zh-Hant';
+
+        document.getElementById('btn-lang-zh').classList.toggle('active', lang === 'zh');
+        document.getElementById('btn-lang-en').classList.toggle('active', lang === 'en');
+
+        document.querySelectorAll('[data-zh][data-en]').forEach(el => {
+          el.innerHTML = el.getAttribute(`data-${lang}`);
+        });
+
+        initUI();
+      };
+
+      function createSvgEl(tag, attrs) {
+        const el = document.createElementNS(SVG_NS, tag);
+        if (attrs) { 
+          for (let key in attrs) {
+            if (key === 'style') el.style.cssText = attrs[key];
+            else el.setAttribute(key, attrs[key]);
+          }
+        }
+        return el;
+      }
+
+      function addText(parent, x, y, txt, anchor, color, size, weight='normal') {
+        const t = createSvgEl('text', { 
+          x: x, 
+          y: y, 
+          'text-anchor': anchor, 
+          fill: color, 
+          'font-size': size, 
+          'font-weight': weight, 
+          'font-family': 'Noto Sans TC, sans-serif' 
+        });
+        t.textContent = txt;
+        parent.appendChild(t);
+      }
+
+      function initUI() {
+        updateHookBox();
+        renderControls();
+        renderPresets();
+        updateSimulation();
+      }
+
+      function renderControls() {
+        controlsBox.replaceChildren();
+        presetsBox.replaceChildren();
+        quizContainer.replaceChildren();
+        const m = currentMode;
+        const p = params[m];
+
+        const addSlider = (id, labelZh, labelEn, min, max, step, val, unit, onChange) => {
+          const div = document.createElement('div');
+          div.className = 'control';
+          div.innerHTML = `
+            <label>${tr(labelZh, labelEn)} <span class="val" id="val_${id}">${val} ${unit}</span></label>
+            <input type="range" id="inp_${id}" min="${min}" max="${max}" step="${step}" value="${val}">
+          `;
+          controlsBox.appendChild(div);
+          div.querySelector('input').addEventListener('input', (e) => {
+            let newVal = parseFloat(e.target.value);
+            newVal = onChange(newVal);
+            e.target.value = newVal;
+            document.getElementById(`val_${id}`).textContent = `${newVal} ${unit}`;
+            updateSimulation();
+          });
+        };
+
+        if (m === 'shadow') {
+          addSlider('lightSize', '光源大小 (點 ↔ 擴展)', 'Light Size (Point ↔ Ext)', 2, 36, 2, p.lightSize, 'cm', v => { p.lightSize = v; return v; });
+          addSlider('objHeight', '障礙物大小', 'Obstacle Height', 30, 90, 5, p.objHeight, 'cm', v => { p.objHeight = v; return v; });
+        } else if (m === 'pinhole') {
+          addSlider('objX', '物體位置 (左側)', 'Obj Pos (Left)', -250, -20, 5, p.objX, 'cm', v => {
+            p.objX = v;
+            if(p.holeX <= p.objX + 10) { p.holeX = p.objX + 10; document.getElementById('inp_holeX').value = p.holeX; document.getElementById('val_holeX').textContent = p.holeX + ' cm'; }
+            return v;
+          });
+          addSlider('holeX', '針孔位置', 'Pinhole Pos', -200, 200, 5, p.holeX, 'cm', v => {
+            let val = v;
+            if(val <= p.objX + 10) val = p.objX + 10;
+            if(val >= p.screenX - 10) val = p.screenX - 10;
+            p.holeX = val; return val;
+          });
+          addSlider('screenX', '屏幕位置 (右側)', 'Screen Pos (Right)', 20, 250, 5, p.screenX, 'cm', v => {
+            p.screenX = v;
+            if(p.holeX >= p.screenX - 10) { p.holeX = p.screenX - 10; document.getElementById('inp_holeX').value = p.holeX; document.getElementById('val_holeX').textContent = p.holeX + ' cm'; }
+            return v;
+          });
+          
+          const div = document.createElement('div');
+          div.className = 'control';
+          div.innerHTML = `
+            <label>${tr('紙板孔洞類型', 'Pinhole Type')} <span class="val">${tr('點擊切換', 'Click to switch')}</span></label>
+            <div style="display:flex; gap:8px; margin-top:4px;">
+              <button type="button" style="flex:1; padding:10px; border-radius:6px; border:2px solid var(--chalk-dim); background:${p.holes === '1' ? 'var(--chalk-yellow)' : 'transparent'}; color:${p.holes === '1' ? 'var(--board-dark)' : 'var(--chalk)'}; cursor:pointer; font-weight:bold; font-size:1.05rem; touch-action:manipulation;" onclick="setHole('1')">${tr('1洞', '1 Hole')}</button>
+              <button type="button" style="flex:1; padding:10px; border-radius:6px; border:2px solid var(--chalk-dim); background:${p.holes === '2' ? 'var(--chalk-yellow)' : 'transparent'}; color:${p.holes === '2' ? 'var(--board-dark)' : 'var(--chalk)'}; cursor:pointer; font-weight:bold; font-size:1.05rem; touch-action:manipulation;" onclick="setHole('2')">${tr('2洞', '2 Holes')}</button>
+              <button type="button" style="flex:1; padding:10px; border-radius:6px; border:2px solid var(--chalk-dim); background:${p.holes === '3' ? 'var(--chalk-yellow)' : 'transparent'}; color:${p.holes === '3' ? 'var(--board-dark)' : 'var(--chalk)'}; cursor:pointer; font-weight:bold; font-size:1.05rem; touch-action:manipulation;" onclick="setHole('3')">${tr('3洞', '3 Holes')}</button>
+              <button type="button" style="flex:1; padding:10px; border-radius:6px; border:2px solid var(--chalk-dim); background:${p.holes === 'large' ? 'var(--chalk-yellow)' : 'transparent'}; color:${p.holes === 'large' ? 'var(--board-dark)' : 'var(--chalk)'}; cursor:pointer; font-weight:bold; font-size:1.05rem; touch-action:manipulation;" onclick="setHole('large')">${tr('大洞', 'Large')}</button>
+            </div>
+          `;
+          controlsBox.appendChild(div);
+          window.setHole = (val) => { p.holes = val; renderControls(); renderPresets(); updateSimulation(); };
+          
+        } else if (m === 'quiz') {
+          addSlider('holeX', '移動針孔位置解答', 'Move Pinhole to Solve', -90, 90, 2, p.holeX, 'cm', v => { p.holeX = v; return v; });
+          
+          quizContainer.innerHTML = `
+            <div class="quiz-box">
+              <h4>${tr('隨堂考題挑戰', 'Quiz Challenge')}</h4>
+              <p>${tr('<b>題目一：</b>原本物高 8cm，物距 10cm。請問屏幕放在另一側距離針孔多少距離時，像高會變成 24cm？', '<b>Q1:</b> Obj height 8cm, obj dist 10cm. At what screen dist will image height be 24cm?')}</p>
+              <p>${tr('<b>題目二：</b>承上題，針孔要向何處移動，成像大小會變成物體高的 4 倍大？', '<b>Q2:</b> Continuing, which way should pinhole move so image is 4x object height?')}</p>
+            </div>
+          `;
+        }
+      }
+
+      function renderPresets() {
+        presetsBox.replaceChildren();
+        if(currentMode !== 'pinhole') return;
+        
+        const span = document.createElement('span');
+        span.textContent = tr('快速設定：', 'Presets:');
+        presetsBox.appendChild(span);
+        
+        const p = params.pinhole;
+        const addBtn = (labelZh, labelEn, action) => {
+          const b = document.createElement('button');
+          b.textContent = tr(labelZh, labelEn);
+          b.onclick = () => { action(); renderControls(); renderPresets(); updateSimulation(); };
+          presetsBox.appendChild(b);
+        };
+        addBtn('1:1 等大成像', '1:1 Same Size', () => { p.objX = -100; p.holeX = 0; p.screenX = 100; });
+        addBtn('針孔近物 (像放大)', 'Near Obj (Magnify)', () => { p.objX = -100; p.holeX = -50; p.screenX = 100; });
+        addBtn('針孔遠物 (像縮小)', 'Far Obj (Shrink)', () => { p.objX = -100; p.holeX = 50; p.screenX = 100; });
+      }
+
+      function updateSimulation() {
+        while (drawLayer.firstChild) {
+          drawLayer.removeChild(drawLayer.firstChild);
+        }
+        statsGrid.replaceChildren();
+        const m = currentMode;
+        
+        drawLayer.appendChild(createSvgEl('line', { x1: -280, y1: 0, x2: 280, y2: 0, stroke: 'var(--chalk-dim)', 'stroke-width': 1, 'stroke-dasharray': '5 5', opacity: 0.5 }));
+        
+        const addStat = (kZh, kEn, v) => {
+          const d = document.createElement('div'); d.className = 'stat';
+          d.innerHTML = `<div class="k">${tr(kZh, kEn)}</div><div class="v">${v}</div>`; statsGrid.appendChild(d);
+        };
+
+        if (m === 'shadow') {
+          const p = params.shadow;
+          const lightX = -200, objX = -50, screenX = 200;
+          
+          drawLayer.appendChild(createSvgEl('circle', { cx: lightX, cy: 0, r: p.lightSize + 8, fill: '#f2d675', opacity: 0.25 }));
+          drawLayer.appendChild(createSvgEl('circle', { cx: lightX, cy: 0, r: p.lightSize, fill: '#f2d675' }));
+          addText(drawLayer, lightX, p.lightSize + 28, p.lightSize <= 4 ? tr('點光源', 'Point Light') : tr('擴展光源', 'Ext Light'), 'middle', '#f2d675', 20, 'bold');
+          
+          drawLayer.appendChild(createSvgEl('rect', { x: objX - 10, y: -p.objHeight/2, width: 20, height: p.objHeight, fill: '#5c4a33' }));
+          addText(drawLayer, objX, p.objHeight/2 + 28, tr('不透明物體', 'Opaque Obj'), 'middle', '#c9c2ab', 20);
+          
+          drawLayer.appendChild(createSvgEl('line', { x1: screenX, y1: -150, x2: screenX, y2: 150, stroke: '#ffffff', 'stroke-width': 6 }));
+          
+          const topLight = -p.lightSize, botLight = p.lightSize;
+          const topObj = -p.objHeight/2, botObj = p.objHeight/2;
+          
+          const drawRay = (y1, y2, opacity) => {
+            const slope = (y2 - y1) / (objX - lightX);
+            const yAtScreen = y1 + slope * (screenX - lightX);
+            drawLayer.appendChild(createSvgEl('line', { x1: lightX, y1: y1, x2: screenX, y2: yAtScreen, stroke: '#f2d675', 'stroke-width': 1.5, opacity: opacity }));
+            return yAtScreen;
+          };
+
+          const s1 = drawRay(topLight, topObj, 0.45); 
+          const s2 = drawRay(botLight, botObj, 0.45); 
+          const s3 = drawRay(topLight, botObj, 0.45); 
+          const s4 = drawRay(botLight, topObj, 0.45); 
+
+          const umbraTop = Math.max(s1, s4);
+          const umbraBot = Math.min(s2, s3);
+          const penumbraTop = Math.min(s1, s4);
+          const penumbraBot = Math.max(s2, s3);
+          
+          if (penumbraTop < umbraTop && Math.abs(umbraTop - penumbraTop) > 4) {
+              drawLayer.appendChild(createSvgEl('line', { x1: screenX, y1: penumbraTop, x2: screenX, y2: umbraTop, stroke: '#8899a6', 'stroke-width': 8 }));
+              addText(drawLayer, screenX + 15, (penumbraTop + umbraTop)/2 + 6, tr('半影區', 'Penumbra'), 'start', 'var(--chalk-gray)', 20, 'bold');
+          }
+          if (umbraBot < penumbraBot && Math.abs(penumbraBot - umbraBot) > 4) {
+              drawLayer.appendChild(createSvgEl('line', { x1: screenX, y1: umbraBot, x2: screenX, y2: penumbraBot, stroke: '#8899a6', 'stroke-width': 8 }));
+              addText(drawLayer, screenX + 15, (umbraBot + penumbraBot)/2 + 6, tr('半影區', 'Penumbra'), 'start', 'var(--chalk-gray)', 20, 'bold');
+          }
+
+          if (umbraTop < umbraBot) {
+              drawLayer.appendChild(createSvgEl('line', { x1: screenX, y1: umbraTop, x2: screenX, y2: umbraBot, stroke: '#051510', 'stroke-width': 8 }));
+              addText(drawLayer, screenX + 15, (umbraTop + umbraBot)/2 + 6, tr('本影區', 'Umbra'), 'start', 'var(--v-color)', 22, 'bold');
+          }
+          
+          explainBox.innerHTML = tr(`
+            <h3>光的直進與影子的生成</h3>
+            <p>當光在均勻介質中直線前進遇到障礙物時，後方光線完全被遮擋、到達不了的區域稱為「<b>本影區</b>」。<br>
+            當光源體積較大（擴展光源），本影區上下兩側只有部分光線被遮擋的灰色過渡地帶，則稱為「<b>半影區</b>」。隨著光源變大，半影區範圍會跟著明顯增加！</p>
+          `, `
+            <h3>Rectilinear Propagation & Shadow</h3>
+            <p>When light travels straight and hits an obstacle, the area where no light reaches is the "<b>Umbra</b>".<br>
+            For an extended light source, the gray transition zones where light is partially blocked are "<b>Penumbra</b>". As the source grows, the penumbra increases significantly!</p>
+          `);
+          
+        } else if (m === 'pinhole' || m === 'quiz') {
+          
+          let pVal, qVal, objH, holePositions = [0], isLargeHole = false;
+          let objX, screenX, holeX;
+
+          if (m === 'pinhole') {
+            const p = params.pinhole;
+            objX = p.objX; holeX = p.holeX; screenX = p.screenX; objH = p.h;
+            pVal = holeX - objX; qVal = screenX - holeX;
+            const hType = p.holes;
+            if (hType === '2') holePositions = [-30, 30];
+            else if (hType === '3') holePositions = [-40, 0, 40];
+            else if (hType === 'large') { isLargeHole = true; holePositions = [-15, -10, -5, 0, 5, 10, 15]; }
+          } else if (m === 'quiz') {
+            const p = params.quiz;
+            const SCALE = 5;
+            objH = 8 * SCALE; 
+            objX = -100; screenX = 100; holeX = p.holeX;
+            pVal = holeX - objX; qVal = screenX - holeX;
+          }
+
+          drawLayer.appendChild(createSvgEl('line', { x1: holeX, y1: -140, x2: holeX, y2: 140, stroke: '#8f8a80', 'stroke-width': 4 }));
+          holePositions.forEach(hy => {
+              const hs = isLargeHole ? 35 : 12;
+              drawLayer.appendChild(createSvgEl('line', { x1: holeX, y1: hy - hs/2, x2: holeX, y2: hy + hs/2, stroke: 'var(--board-dark)', 'stroke-width': 6 }));
+          });
+          addText(drawLayer, holeX - 5, -120, tr('針孔', 'Pinhole'), 'end', '#8f8a80', 18, 'bold');
+
+          drawLayer.appendChild(createSvgEl('line', { x1: screenX, y1: -140, x2: screenX, y2: 140, stroke: '#ffffff', 'stroke-width': 6, opacity: 0.9 }));
+          addText(drawLayer, screenX + 10, -120, tr('屏幕', 'Screen'), 'start', '#ffffff', 18, 'bold');
+          
+          drawLayer.appendChild(createSvgEl('line', { x1: objX, y1: 0, x2: objX, y2: -objH, stroke: '#ef6a5a', 'stroke-width': 6, 'stroke-linecap': 'round' }));
+          drawLayer.appendChild(createSvgEl('polygon', { points: `${objX},-${objH+8} ${objX-6},-${objH-2} ${objX+6},-${objH-2}`, fill: '#ef6a5a' }));
+          
+          let mainImgH = 0;
+          let topImgY_master = 0;
+          let botImgY_master = 0;
+          let imgColorMaster = '';
+
+          holePositions.forEach((hy, idx) => {
+              const opacity = isLargeHole ? 0.15 : 0.6;
+              const topSlope = (hy - (-objH)) / (holeX - objX);
+              const topImgY = hy + topSlope * (screenX - holeX);
+              drawLayer.appendChild(createSvgEl('line', { x1: objX, y1: -objH, x2: screenX, y2: topImgY, stroke: '#f2d675', 'stroke-width': 1.5, opacity: opacity }));
+
+              const botSlope = (hy - 0) / (holeX - objX);
+              const botImgY = hy + botSlope * (screenX - holeX);
+              drawLayer.appendChild(createSvgEl('line', { x1: objX, y1: 0, x2: screenX, y2: botImgY, stroke: '#f2d675', 'stroke-width': 1.5, opacity: opacity }));
+
+              const imgColor = isLargeHole ? 'rgba(95, 176, 255, 0.2)' : '#5fb0ff';
+              drawLayer.appendChild(createSvgEl('line', { x1: screenX, y1: botImgY, x2: screenX, y2: topImgY, stroke: imgColor, 'stroke-width': 6, 'stroke-linecap': 'round' }));
+              drawLayer.appendChild(createSvgEl('polygon', { points: `${screenX},${topImgY+8} ${screenX-6},${topImgY-2} ${screenX+6},${topImgY-2}`, fill: imgColor }));
+              
+              if (hy === 0 || idx === 0) {
+                mainImgH = Math.abs(topImgY - botImgY);
+                topImgY_master = topImgY;
+                botImgY_master = botImgY;
+                imgColorMaster = isLargeHole ? '#5fb0ff' : imgColor;
+              }
+          });
+
+          drawLayer.appendChild(createSvgEl('path', { d: `M ${objX},130 L ${holeX},130`, stroke: 'var(--chalk-dim)', 'stroke-width': 1, fill: 'none', 'marker-end': 'url(#arrow)', 'marker-start': 'url(#arrow)' }));
+          drawLayer.appendChild(createSvgEl('path', { d: `M ${holeX},130 L ${screenX},130`, stroke: 'var(--chalk-dim)', 'stroke-width': 1, fill: 'none', 'marker-end': 'url(#arrow)', 'marker-start': 'url(#arrow)' }));
+          
+          let trueP = pVal, trueQ = qVal, trueObjH = objH, trueImgH = mainImgH;
+          if (m === 'quiz') {
+            trueP = pVal / 5; trueQ = qVal / 5; trueObjH = 8; trueImgH = mainImgH / 5;
+          }
+
+          addText(drawLayer, (objX+holeX)/2, 148, `p = ${trueP.toFixed(1)}`, 'middle', 'var(--chalk-dim)', 16);
+          addText(drawLayer, (holeX+screenX)/2, 148, `q = ${trueQ.toFixed(1)}`, 'middle', 'var(--chalk-dim)', 16);
+
+          addText(drawLayer, objX - 15, -objH/2 + 5, `${trueObjH.toFixed(1)} cm`, 'end', '#ef6a5a', 18, 'bold');
+          if (mainImgH > 0 && !isLargeHole) {
+            addText(drawLayer, screenX + 15, (topImgY_master + botImgY_master)/2 + 5, `${trueImgH.toFixed(1)} cm`, 'start', imgColorMaster, 18, 'bold');
+          }
+
+          const mag = (trueQ / trueP).toFixed(2);
+          addStat('物距 <span class="math-text">p</span>', 'Obj Dist <span class="math-text">p</span>', `${trueP.toFixed(1)} cm`);
+          addStat('像距 <span class="math-text">q</span>', 'Img Dist <span class="math-text">q</span>', `${trueQ.toFixed(1)} cm`);
+          addStat('物高 <span class="math-text">h<sub>o</sub></span>', 'Obj H <span class="math-text">h<sub>o</sub></span>', `${trueObjH.toFixed(1)} cm`);
+          addStat('像高 <span class="math-text">h<sub>i</sub></span>', 'Img H <span class="math-text">h<sub>i</sub></span>', `${trueImgH.toFixed(1)} cm`);
+          addStat('倍率 <span class="math-text">M</span>', 'Mag <span class="math-text">M</span>', `${mag} ${tr('倍', 'x')}`);
+
+          if (m === 'pinhole') {
+            let extraZh = ''; let extraEn = '';
+            if (params.pinhole.holes === '2') {
+              extraZh = '兩個孔洞會各自獨立成像，在屏幕上形成<b>兩個互不干擾的倒立實像</b>。';
+              extraEn = 'Two holes form <b>two independent inverted real images</b> without interference.';
+            } else if (params.pinhole.holes === '3') {
+              extraZh = '三個孔洞會形成<b>三個獨立的倒立實像</b>，且排列形狀與孔洞方向完全上下顛倒。';
+              extraEn = 'Three holes form <b>three inverted real images</b>, arranged upside down compared to the holes.';
+            } else if (params.pinhole.holes === 'large') {
+              extraZh = '大孔可視為無數微小孔洞的集合。無數倒立實像互相交疊，造成<b>成像邊緣模糊</b>，最終輪廓甚至會接近孔洞本身的形狀，但整體亮度增加。';
+              extraEn = 'A large hole is a collection of tiny holes. Overlapping images cause <b>blurred edges</b>, adopting the hole\'s shape while increasing brightness.';
+            }
+
+            explainBox.innerHTML = tr(`
+              <h3>針孔成像幾何規律</h3>
+              <p>光線直進穿過小孔，在屏幕上形成<b>倒立實像</b>。利用相似三角形原理，可得必考比例公式：</p>
+              <div class="math-eq formula-highlight">
+                <div class="fraction"><span class="num">h<sub>i</sub></span><span class="den">h<sub>o</sub></span></div>
+                <span> ＝ </span>
+                <div class="fraction"><span class="num">q</span><span class="den">p</span></div>
+              </div>。<br>
+              <p>當物距 (p) 小於像距 (q) 時，成像放大；反之則縮小。<br>
+              ${extraZh ? '<br>'+extraZh : ''}</p>
+            `, `
+              <h3>Pinhole Geometry Rules</h3>
+              <p>Light travels straight through the hole, forming an <b>inverted real image</b>. Using similar triangles gives the ratio formula:</p>
+              <div class="math-eq formula-highlight">
+                <div class="fraction"><span class="num">h<sub>i</sub></span><span class="den">h<sub>o</sub></span></div>
+                <span> ＝ </span>
+                <div class="fraction"><span class="num">q</span><span class="den">p</span></div>
+              </div>.<br>
+              <p>When object dist (p) < image dist (q), the image magnifies; otherwise it shrinks.<br>
+              ${extraEn ? '<br>'+extraEn : ''}</p>
+            `);
+          } else if (m === 'quiz') {
+            explainBox.innerHTML = tr(`
+              <h3>隨堂測驗解答與觀念解析</h3>
+              <p><b>題目一解析：</b>根據公式：</p>
+              <div class="math-eq formula-highlight">
+                <div class="fraction"><span class="num">24</span><span class="den">8</span></div>
+                <span> ＝ </span>
+                <div class="fraction"><span class="num">q</span><span class="den">10</span></div>
+              </div>
+              <p>解得像距 <b style="color:var(--chalk-yellow);">q = 30 cm</b>。</p>
+              <br>
+              <p><b>題目二解析：</b>物屏總距離固定為 p + q = 10 + 30 = 40 cm。若像高變成 4 倍，代表 q = 4p。<br>
+              代入總長度：p + 4p = 40，解得 <b style="color:var(--chalk-green);">p = 8 cm</b>。<br>
+              原本物距為 10 cm，現在變為 8 cm，代表 <b style="color:var(--chalk-pink);">針孔需向物體方向移動 2 cm</b>。</p>
+            `, `
+              <h3>Quiz Solution & Concept Analysis</h3>
+              <p><b>Q1 Analysis:</b> Using the formula:</p>
+              <div class="math-eq formula-highlight">
+                <div class="fraction"><span class="num">24</span><span class="den">8</span></div>
+                <span> ＝ </span>
+                <div class="fraction"><span class="num">q</span><span class="den">10</span></div>
+              </div>
+              <p>Solving gives image distance <b style="color:var(--chalk-yellow);">q = 30 cm</b>.</p>
+              <br>
+              <p><b>Q2 Analysis:</b> Total distance is fixed at p + q = 10 + 30 = 40 cm. For 4x magnification, q = 4p.<br>
+              Substitute: p + 4p = 40, solving gives <b style="color:var(--chalk-green);">p = 8 cm</b>.<br>
+              Original p was 10 cm, now 8 cm, meaning <b style="color:var(--chalk-pink);">the pinhole must move 2 cm towards the object</b>.</p>
+            `);
+          }
+        }
+      }
+
+      document.querySelectorAll('.mode-switch button').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          document.querySelectorAll('.mode-switch button').forEach(b => b.classList.remove('active'));
+          e.currentTarget.classList.add('active');
+          currentMode = e.currentTarget.dataset.mode;
+          initUI();
+        });
+      });
+
+      window.onload = function() {
+        setLang('zh'); 
+      };
+    })();
+  </script>
+</body>
+</html>

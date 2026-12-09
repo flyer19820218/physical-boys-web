@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-zh="聚合物與衣料纖維｜互動黑板教學" data-en="Polymers and Textile Fibers | Interactive Blackboard">聚合物與衣料纖維｜互動黑板教學</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-base: #11261f;
+    --bg-panel: #17332a;
+    --bg-panel-hover: #1f4236;
+    --chalk-white: #f6f3ea;
+    --chalk-muted: #a3b8b0;
+    --chalk-yellow: #ffe066;
+    --chalk-teal: #4dd2ff;
+    --chalk-coral: #ff8040;
+    --chalk-green: #33cc99;
+    --rule-color: rgba(246, 243, 234, 0.22);
+    --shadow-dark: rgba(9, 20, 16, 0.9);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: max(20px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(60px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+    background-color: var(--bg-base);
+    color: var(--chalk-white);
+    font-family: 'Noto Sans TC', sans-serif;
+    font-size: 22px;
+    line-height: 1.65;
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+  }
+  .wrap { width: 100%; max-width: 1080px; margin: 0 auto; }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+  .nw { white-space: nowrap; }
+
+  header { text-align: center; margin-bottom: 20px; padding-top: 40px; }
+  h1 { font-size: 48px; margin: 0 0 8px 0; color: var(--chalk-yellow); letter-spacing: 2px; font-weight: 700; line-height: 1.25; }
+  .subtitle { margin: 0; color: var(--chalk-teal); font-size: 24px; font-weight: 700; }
+
+  .language-switch {
+    position: fixed; z-index: 3000;
+    top: max(16px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right));
+    display: flex; align-items: center; gap: 8px; padding: 8px 12px;
+    border: 2px solid var(--chalk-teal); border-radius: 12px;
+    background: rgba(17, 38, 31, 0.96); box-shadow: 0 8px 24px var(--shadow-dark), 0 0 16px rgba(77, 210, 255, 0.2);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  }
+  .language-label { color: var(--chalk-teal); font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 700; }
+  .lang-btn {
+    min-width: 58px; min-height: 48px; padding: 8px 12px;
+    border: 2px solid rgba(255, 255, 255, 0.35); border-radius: 9px;
+    background: var(--bg-base); color: var(--chalk-white);
+    font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 700;
+    cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .lang-btn.active { background: var(--chalk-teal); color: var(--bg-base); border-color: var(--chalk-teal); }
+  .lang-btn:focus-visible { outline: 3px solid rgba(255, 224, 102, 0.75); outline-offset: 3px; }
+
+  /* ── Hook 小單元（分頁鈕）：選中＝實心黃底＋深色字＋黃光；補充分頁換珊瑚色 ── */
+  .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 24px; }
+  .tab-btn {
+    min-height: 136px; padding: 20px 12px; gap: 6px; line-height: 1.4;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: rgba(255, 255, 255, 0.05); color: var(--chalk-muted);
+    border: 2px dashed var(--rule-color); border-radius: 10px;
+    cursor: pointer; transition: all 0.2s ease; text-align: center; font-family: inherit;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .tab-hook { font-size: 22px; font-weight: 700; line-height: 1.38; }
+  .tab-sub { font-size: 17px; font-weight: 700; line-height: 1.3; opacity: 0.82; }
+  .tab-btn:hover { background: var(--bg-panel-hover); color: var(--chalk-white); border-color: var(--chalk-white); }
+  .tab-btn.active { background: var(--chalk-yellow); color: var(--bg-base); border: 3px solid var(--chalk-yellow); box-shadow: 0 0 20px rgba(255, 224, 102, 0.5); }
+  .tab-btn.active .tab-hook, .tab-btn.active .tab-sub { color: var(--bg-base); }
+  .tab-btn.active .tab-sub { opacity: 0.78; }
+  .tab-btn.danger-tab.active { background: var(--chalk-coral); border-color: var(--chalk-coral); box-shadow: 0 0 20px rgba(255, 128, 64, 0.5); }
+
+  .panel { background: var(--bg-panel); border: 2px solid var(--rule-color); border-radius: 16px; padding: 26px; box-shadow: 0 10px 30px rgba(9, 20, 16, 0.45); }
+  .sub-tabs { display: flex; flex-wrap: wrap; border-bottom: 2px solid var(--rule-color); margin-bottom: 18px; }
+  .sub-tab-btn { font: inherit; font-size: 20px; font-weight: 700; min-height: 54px; padding: 10px 20px; background: none; border: 0; border-bottom: 4px solid transparent; color: var(--chalk-muted); cursor: pointer; }
+  .sub-tab-btn:hover { color: var(--chalk-white); background: rgba(255,255,255,0.05); }
+  .sub-tab-btn.active { color: var(--chalk-yellow); border-bottom-color: var(--chalk-yellow); }
+  .sub-view { display: none; }
+  .sub-view.active { display: block; }
+  .tab-view { display: none; }
+  .tab-view.active { display: block; }
+  .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px dashed var(--rule-color); padding-bottom: 12px; flex-wrap: wrap; gap: 10px; }
+  h2 { margin: 0; font-size: 32px; color: var(--chalk-teal); line-height: 1.3; }
+  .sub-tag { font-size: 22px; color: var(--bg-base); background: var(--chalk-green); padding: 7px 20px; border-radius: 999px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+  .sub-tag.coral { background: var(--chalk-coral); }
+
+  /* ── 曉臻老師 Hook（青色薄膜疊在抬起來的面板色上，照 astronomy_universe_1 複製） ── */
+  .hook-box {
+    display: flex; align-items: flex-start; gap: 18px;
+    background: linear-gradient(rgba(77, 210, 255, 0.08), rgba(77, 210, 255, 0.08)), var(--bg-panel);
+    border: 2px solid rgba(77, 210, 255, 0.4); border-left: 6px solid var(--chalk-teal);
+    border-radius: 12px; padding: 18px 22px; margin-bottom: 22px;
+  }
+  .xiaozhen-logo {
+    width: 88px; height: 88px; flex: 0 0 88px; overflow: hidden;
+    border: 4px solid #55e9ff; border-radius: 50%; background: rgba(11, 26, 21, 0.6);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .xiaozhen-logo img { width: 100%; height: 100%; object-fit: cover; }
+  .hook-content { flex: 1 1 auto; min-width: 0; }
+  .hook-box .hook-title { font-size: 26px; font-weight: 700; color: var(--chalk-teal); margin-bottom: 6px; }
+  .hook-box .hook-text { font-size: 22px; line-height: 1.75; color: var(--chalk-white); }
+  .hook-box .hook-text span, .hook-box .hook-text b { font-size: 22px; }
+  .hook-box .hook-text b { color: var(--chalk-yellow); }
+  .panel > .hook-box { margin-bottom: 22px; }
+
+  /* ── 動畫舞台與步驟鈕 ── */
+  .stage-container { width: 100%; border: 2px solid var(--chalk-yellow); border-radius: 12px; overflow: hidden; background: #0d201a; position: relative; box-shadow: 0 4px 15px var(--shadow-dark); }
+  canvas { display: block; width: 100%; height: auto; aspect-ratio: 960 / 540; }
+  .step-row { display: flex; justify-content: center; gap: 8px; margin: 12px 0 20px; overflow-x: auto; padding-bottom: 2px; }
+  .step-btn {
+    flex: 0 0 auto; min-height: 44px; padding: 6px 14px;
+    font-family: inherit; font-size: 18px; font-weight: 700; line-height: 1.3;
+    border: 2px solid var(--chalk-teal); border-radius: 8px; background: transparent; color: var(--chalk-teal);
+    cursor: pointer; transition: 0.2s; touch-action: manipulation; -webkit-tap-highlight-color: transparent; white-space: nowrap;
+  }
+  .step-btn:hover { background: rgba(77, 210, 255, 0.16); }
+  .step-btn.active { background: var(--chalk-teal); color: var(--bg-base); }
+
+  /* ── 說明、公式框、比較表與概念收束 ── */
+  .note { font-size: 22px; color: var(--chalk-white); line-height: 1.85; background: rgba(9, 20, 16, 0.28); padding: 20px 24px; border-radius: 12px; border: 2px solid var(--rule-color); }
+  .note h3 { margin: 0 0 8px; font-size: 28px; color: var(--chalk-yellow); }
+  .note ul { margin: 6px 0 0; padding-left: 26px; }
+  .note li { margin-bottom: 10px; }
+  .note b { color: var(--chalk-yellow); }
+  .closure { margin-top: 22px; border: 2px solid var(--chalk-green); border-radius: 12px; background: rgba(51, 204, 153, 0.09); padding: 16px 24px; }
+  .closure h3 { margin: 0 0 6px; font-size: 28px; color: var(--chalk-green); }
+  .closure ul { margin: 0; padding-left: 26px; }
+  .closure li { margin: 6px 0; }
+  .formula-box { font-family: 'JetBrains Mono', monospace; background: rgba(9, 20, 16, 0.42); padding: 16px 24px; border-radius: 10px; border: 1px dashed var(--chalk-white); margin: 18px 0; text-align: center; font-size: 26px; color: var(--chalk-teal); line-height: 1.5; }
+  .formula-box small { display: block; margin-top: 6px; font-family: 'Noto Sans TC', sans-serif; font-size: 22px; color: var(--chalk-white); font-weight: 500; }
+
+  .math-text { font-family: 'JetBrains Mono', monospace; color: var(--chalk-yellow); font-weight: 700; white-space: nowrap; }
+  .math-text sub, .math-text sup, .formula-box sub, .formula-box sup { font-size: 0.72em; }
+  .fraction { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 4px; line-height: 1.25; }
+  .fraction > span:first-child { border-bottom: 2px solid currentColor; padding: 0 5px 1px; }
+  .fraction > span:last-child { padding: 1px 5px 0; }
+
+  .cmp-wrap { overflow-x: auto; margin: 18px 0 20px; }
+  .cmp-table { width: 100%; min-width: 720px; border-collapse: collapse; font-size: 21px; line-height: 1.6; }
+  .cmp-table th, .cmp-table td { border: 2px solid var(--rule-color); padding: 12px 14px; text-align: center; }
+  .cmp-table thead th { background: rgba(77, 210, 255, 0.12); color: var(--chalk-teal); font-size: 23px; }
+  .cmp-table tbody th { background: rgba(255, 224, 102, 0.08); color: var(--chalk-yellow); text-align: left; width: 19%; }
+  .cmp-table td b { color: var(--chalk-yellow); }
+
+  /* ── 電影式封面（點一下進入；封面上沒有任何文字）── */
+  .intro-screen {
+    position: fixed; inset: 0; z-index: 20000; display: grid; place-items: center;
+    overflow: hidden; background: #11261f; cursor: pointer; isolation: isolate;
+    transition: opacity .7s ease, visibility .7s ease;
+  }
+  .intro-screen::before {
+    content: ""; position: absolute; inset: -3%; z-index: -4;
+    background: #11261f url("assets/covers/organics_3_cover_v1.jpg") center/cover no-repeat;
+    animation: introZoom 14s ease-out both;
+  }
+  .intro-screen::after {
+    content: ""; position: absolute; inset: 0; z-index: -2;
+    background: linear-gradient(180deg, rgba(1,11,11,.04) 32%, rgba(1,12,10,.24) 66%, rgba(1,12,10,.86) 100%);
+  }
+  .intro-screen.exiting { opacity: 0; visibility: hidden; pointer-events: none; }
+  @keyframes introZoom { from { transform: scale(1); } to { transform: scale(1.06); } }
+  @media (prefers-reduced-motion: reduce) { .intro-screen::before { animation: none; } }
+  @media (max-aspect-ratio: 5/4) { .intro-screen::before { inset: 0; background-size: contain; background-position: center; } }
+
+  /* ── 窄螢幕響應式 ── */
+  @media (max-width: 1000px) { .tabs { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 960px) { header { padding-top: 68px; } }
+  @media (max-width: 900px) { .tabs { grid-template-columns: 1fr 1fr; } .tab-btn { min-height: 118px; padding: 16px 12px; } }
+  @media (max-width: 720px) {
+    h1 { font-size: 36px; }
+    .hook-box { gap: 14px; padding: 16px; }
+    .xiaozhen-logo { width: 72px; height: 72px; flex: 0 0 72px; }
+    .step-row { justify-content: flex-start; }
+  }
+  @media (max-width: 520px) {
+    .language-label { display: none; }
+    .language-switch { top: 8px; right: 8px; padding: 6px; }
+    .tabs { grid-template-columns: 1fr; }
+    .panel { padding: 16px; }
+  }
+
+  /* 手機整頁直線防護（iOS）：觸控裝置拿掉點點背景並關閉 fixed 浮動鈕毛玻璃 */
+  @media (hover: none) and (pointer: coarse) {
+    html, body { background-image: none !important; }
+    .home-fab, .back-fab, a.home-fab, a.back-fab, .language-switch,
+    #pt-fab, #pt-bar, #pt-menu { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  }
+
+  /* ── 老師講解／學生操作 雙模式 ── */
+  .mode-bar { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0 0 20px; }
+  .mode-bar .mode-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .mode-pill { min-height: 52px; padding: 8px 26px; border-radius: 999px; cursor: pointer; font-size: 21px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: var(--chalk-muted); border: 2px dashed #3b6e52; touch-action: manipulation; transition: all .2s; }
+  .mode-pill:hover:not(.active) { background: rgba(255,255,255,.08); color: var(--chalk-white); }
+  .mode-pill.active { background: var(--chalk-yellow); color: var(--bg-base); border: 2px solid var(--chalk-yellow); box-shadow: 0 0 14px rgba(255,224,102,.35); }
+  .mode-hint { font-size: 17px; color: var(--chalk-muted); text-align: center; line-height: 1.5; max-width: 900px; }
+  .teach-bar { display: none; width: 100%; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  body.mode-teacher .teach-bar { display: flex; }
+  .teach-btn { min-height: 44px; padding: 6px 18px; border-radius: 8px; cursor: pointer; font-size: 18px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: #33cc99; border: 2px solid #33cc99; touch-action: manipulation; transition: all .2s; }
+  .teach-btn:hover { background: #33cc99; color: var(--bg-base); }
+  .teach-track { flex: 1 1 180px; min-width: 120px; height: 10px; border-radius: 6px; background: rgba(255,255,255,.14); overflow: hidden; }
+  .teach-fill { height: 100%; width: 0; background: var(--chalk-yellow); border-radius: 6px; }
+  .teach-note { flex: 1 1 100%; text-align: center; font-size: 18px; line-height: 1.5; color: var(--chalk-yellow); min-height: 1.5em; }
+</style>
+<link rel="stylesheet" href="assets/home_nav_1011_v1.css">
+<link rel="stylesheet" href="assets/back_nav_1025_v1.css">
+<link rel="stylesheet" href="assets/biology/lesson_quiz_static_1026_v1.css?v=20261028-q1">
+</head>
+<body>
+<a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
+<a href="index.html#chemistry" class="back-fab" aria-label="回單元總覽" title="回單元總覽 Back to overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></a>
+
+<!-- 電影式封面：只有影像，沒有任何文字；點一下（或按 Enter）進入教材 -->
+<div class="intro-screen" id="introScreen" onclick="dismissIntro()" role="button" tabindex="0" aria-label="點一下進入教材"></div>
+
+<div class="wrap">
+  <div class="language-switch" role="group" aria-label="語言切換">
+    <span class="language-label" data-zh="Language" data-en="Language">Language</span>
+    <button class="lang-btn active" id="btn-lang-zh" type="button" data-lang="zh" aria-pressed="true">中文</button>
+    <button class="lang-btn" id="btn-lang-en" type="button" data-lang="en" aria-pressed="false">EN</button>
+  </div>
+
+  <header>
+    <h1 data-zh="聚合物與衣料纖維" data-en="Polymers and Textile Fibers">聚合物與衣料纖維</h1>
+    <div class="subtitle" data-zh="從單體串成巨鏈、白膠變史萊姆、熱塑與熱固塑膠，到衣料纖維的燃燒鑑識" data-en="From monomers linking into giant chains, slime cross-linking, and plastics under heat to forensic burn tests of textile fibers">從單體串成巨鏈、白膠變史萊姆、熱塑與熱固塑膠，到衣料纖維的燃燒鑑識</div>
+  </header>
+
+  <div class="mode-bar" id="modeBar" role="group" aria-label="使用模式">
+    <div class="mode-row">
+      <button class="mode-pill active" id="mode-student" type="button" aria-pressed="true" data-zh="✋ 學生操作" data-en="✋ Student: hands-on">✋ 學生操作</button>
+      <button class="mode-pill" id="mode-teacher" type="button" aria-pressed="false" data-zh="👩‍🏫 老師講解" data-en="👩‍🏫 Teacher: guided tour">👩‍🏫 老師講解</button>
+    </div>
+    <div class="teach-bar" id="teachBar">
+      <button class="teach-btn" id="teach-pause" type="button" data-zh="⏸ 暫停" data-en="⏸ Pause">⏸ 暫停</button>
+      <button class="teach-btn" id="teach-replay" type="button" data-zh="↺ 從頭重播" data-en="↺ Replay">↺ 從頭重播</button>
+      <div class="teach-track"><div class="teach-fill" id="teach-fill"></div></div>
+      <div class="teach-note" id="teach-note"></div>
+    </div>
+    <div class="mode-hint" data-zh="老師講解：按下去就從這個分頁的第一段開始，自動一段接一段連續播放，可暫停、重播，也可以點步驟編號跳到那一步。學生操作：每個步驟播完就停住，想看下一步請按步驟編號。" data-en="Teacher: starts from the first scene of this tab and plays on its own, scene after scene. You can pause, replay, or tap a step number to jump. Student: each step plays once and stops; tap the next step number to continue.">老師講解：按下去就從這個分頁的第一段開始，自動一段接一段連續播放，可暫停、重播，也可以點步驟編號跳到那一步。學生操作：每個步驟播完就停住，想看下一步請按步驟編號。</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="tab1" type="button">
+      <span class="tab-hook" data-zh="水、葡萄糖和澱粉都有碳氫氧，誰才算「聚合物」？" data-en="Water, glucose and starch all have C, H and O — which is a polymer?">水、葡萄糖和澱粉都有碳氫氧，誰才算「聚合物」？</span>
+      <span class="tab-sub" data-zh="聚合物與史萊姆" data-en="Polymers &amp; slime">聚合物與史萊姆</span>
+    </button>
+    <button class="tab-btn" data-tab="tab2" type="button">
+      <span class="tab-hook" data-zh="保鮮膜遇熱熔成一團，為什麼美耐皿碗裝熱湯卻不熔化？" data-en="Cling film melts near heat — why doesn't a melamine bowl melt in hot soup?">保鮮膜遇熱熔成一團，為什麼美耐皿碗裝熱湯卻不熔化？</span>
+      <span class="tab-sub" data-zh="鏈狀與網狀塑膠" data-en="Chain vs network">鏈狀與網狀塑膠</span>
+    </button>
+    <button class="tab-btn" data-tab="tab3" type="button">
+      <span class="tab-hook" data-zh="飲料杯底印著 PE、PP、PS，裝熱豆漿選錯會發生什麼事？" data-en="Cups are stamped PE, PP or PS — what happens if hot soy milk goes in the wrong one?">飲料杯底印著 PE、PP、PS，裝熱豆漿選錯會發生什麼事？</span>
+      <span class="tab-sub" data-zh="常見塑膠與環保" data-en="Plastics &amp; recycling">常見塑膠與環保</span>
+    </button>
+    <button class="tab-btn" data-tab="tab4" type="button">
+      <span class="tab-hook" data-zh="嫘縈用木漿做、耐綸用石油做，為什麼都叫「人造纖維」？" data-en="Rayon comes from wood pulp and nylon from oil — why are both man-made fibers?">嫘縈用木漿做、耐綸用石油做，為什麼都叫「人造纖維」？</span>
+      <span class="tab-sub" data-zh="衣料纖維與洗滌" data-en="Fiber types &amp; care">衣料纖維與洗滌</span>
+    </button>
+    <button class="tab-btn" data-tab="tab5" type="button">
+      <span class="tab-hook" data-zh="三塊剪掉標籤的布料長得一模一樣，燒一燒怎麼馬上破案？" data-en="Three unlabeled fabrics look identical — how does a burn test solve the case?">三塊剪掉標籤的布料長得一模一樣，燒一燒怎麼馬上破案？</span>
+      <span class="tab-sub" data-zh="燃燒鑑識與補充" data-en="Burn test &amp; extra">燃燒鑑識與補充</span>
+    </button>
+  </div>
+
+  <!-- =========================================================
+       TAB 1：聚合物與史萊姆
+       ========================================================= -->
+  <div class="panel tab-view active" id="tab1">
+    <div class="sub-tabs" role="tablist">
+      <button class="sub-tab-btn active" type="button" data-sub="mono" onclick="setSub('tab1','mono')" data-zh="單體串成巨鏈" data-en="Monomers to Polymers">單體串成巨鏈</button>
+      <button class="sub-tab-btn" type="button" data-sub="slime" onclick="setSub('tab1','slime')" data-zh="天然與合成・史萊姆" data-en="Natural, Synthetic &amp; Slime">天然與合成・史萊姆</button>
+    </div>
+
+    <div class="sub-view active" id="sv-mono">
+      <div class="hook-box">
+        <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+        <div class="hook-content">
+          <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+          <div class="hook-text"><span data-zh="米飯裡的澱粉、棉花裡的纖維素，吃進肚子分解後竟然全變成同一種小分子「葡萄糖」。" data-en="Starch in rice and cellulose in cotton look nothing alike, yet both break down into the exact same small molecule: glucose.">米飯裡的澱粉、棉花裡的纖維素，吃進肚子分解後竟然全變成同一種小分子「葡萄糖」。</span><span data-zh="反過來，成千上萬個小分子像迴紋針一節節扣起來，就能變出截然不同的巨大材料！" data-en="Conversely, chaining thousands of small molecules together like paper clips creates giant materials!">反過來，成千上萬個小分子像迴紋針一節節扣起來，就能變出截然不同的巨大材料！</span><b data-zh="到底要符合什麼條件才算「聚合物」？葡萄糖本身算不算聚合物？" data-en="What makes a molecule a polymer, and does glucose itself count as one?">到底要符合什麼條件才算「聚合物」？葡萄糖本身算不算聚合物？</b></div>
+        </div>
+      </div>
+      <div class="panel-header">
+        <h2 data-zh="什麼是聚合物：由成千上萬個「單體」連接而成的巨大分子" data-en="What Is a Polymer: Giant Molecules Linked from Thousands of Monomers">什麼是聚合物：由成千上萬個「單體」連接而成的巨大分子</h2>
+        <span class="sub-tag" data-zh="微觀聚合物" data-en="Polymers">微觀聚合物</span>
+      </div>
+      <div class="stage-container"><canvas id="cvs-mono" width="960" height="540"></canvas></div>
+      <div class="step-row">
+        <button class="step-btn active" id="btn-mono-1" type="button" onclick="W5.go('mono',1)" data-zh="1 小分子 vs 巨分子" data-en="1 Small vs giant">1 小分子 vs 巨分子</button>
+        <button class="step-btn" id="btn-mono-2" type="button" onclick="W5.go('mono',2)" data-zh="2 澱粉與纖維素" data-en="2 Starch &amp; cellulose">2 澱粉與纖維素</button>
+        <button class="step-btn" id="btn-mono-3" type="button" onclick="W5.go('mono',3)" data-zh="3 蛋白質與胺基酸" data-en="3 Proteins &amp; amino acids">3 蛋白質與胺基酸</button>
+        <button class="step-btn" id="btn-mono-4" type="button" onclick="W5.go('mono',4)" data-zh="4 必考陷阱快篩" data-en="4 Exam trap check">4 必考陷阱快篩</button>
+      </div>
+      <div class="formula-box">
+        <span class="mono" data-zh="許多小分子「單體」 ──聚合連接──▶ 一個「聚合物」（巨大分子，含數千個以上原子）" data-en="Thousands of small &quot;Monomers&quot; ──polymerize──▶ One giant &quot;Polymer&quot; (thousands+ of atoms)">許多小分子「單體」 ──聚合連接──▶ 一個「聚合物」（巨大分子，含數千個以上原子）</span>
+        <small data-zh="必背對應：澱粉／纖維素／肝糖的單體 ＝ 葡萄糖；蛋白質的單體 ＝ 胺基酸" data-en="Key pairs: Monomer of starch / cellulose / glycogen = Glucose; Monomer of protein = Amino acid">必背對應：澱粉／纖維素／肝糖的單體 ＝ 葡萄糖；蛋白質的單體 ＝ 胺基酸</small>
+      </div>
+      <div class="note">
+        <h3 data-zh="看動畫時，想一想" data-en="While you watch, think about">看動畫時，想一想</h3>
+        <ul>
+          <li data-zh="<b>聚合物</b>（又稱高分子化合物、巨大分子）是由數千到數十萬個小分子「<b>單體</b>」一個接一個透過化學鍵連結而成，總原子數達<b>數千個以上</b>。" data-en="<b>Polymers</b> (macromolecules) are built by linking thousands to hundreds of thousands of small <b>monomers</b> together, containing <b>thousands or more atoms</b>."><b>聚合物</b>（又稱高分子化合物、巨大分子）是由數千到數十萬個小分子「<b>單體</b>」一個接一個透過化學鍵連結而成，總原子數達<b>數千個以上</b>。</li>
+          <li data-zh="常見天然聚合物的單體：<b>澱粉、纖維素、肝糖</b>的單體皆為<b>葡萄糖</b>；<b>蛋白質</b>（如蠶絲、羊毛、肌肉）的單體為<b>胺基酸</b>。" data-en="Monomers of common natural polymers: <b>starch, cellulose, and glycogen</b> are all made of <b>glucose</b>; <b>proteins</b> (silk, wool, muscle) are made of <b>amino acids</b>.">常見天然聚合物的單體：<b>澱粉、纖維素、肝糖</b>的單體皆為<b>葡萄糖</b>；<b>蛋白質</b>（如蠶絲、羊毛、肌肉）的單體為<b>胺基酸</b>。</li>
+          <li data-zh="<b>必考易錯提醒</b>：水（H<sub>2</sub>O）、二氧化碳（CO<sub>2</sub>）、<b>葡萄糖</b>（C<sub>6</sub>H<sub>12</sub>O<sub>6</sub>）、<b>胺基酸</b>、乙烯、油脂（三酸甘油酯）原子數都不多，全都屬於<b>小分子（或單體）</b>，<b>絕對不是聚合物</b>！" data-en="<b>Classic exam trap</b>: Water (H<sub>2</sub>O), CO<sub>2</sub>, <b>glucose</b>, <b>amino acids</b>, ethene, and fats are all <b>small molecules (or monomers)</b> — definitely <b>NOT polymers</b>!"><b>必考易錯提醒</b>：水（H<sub>2</sub>O）、二氧化碳（CO<sub>2</sub>）、<b>葡萄糖</b>（C<sub>6</sub>H<sub>12</sub>O<sub>6</sub>）、<b>胺基酸</b>、乙烯、油脂（三酸甘油酯）原子數都不多，全都屬於<b>小分子（或單體）</b>，<b>絕對不是聚合物</b>！</li>
+        </ul>
+      </div>
+      <div class="closure">
+        <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+        <ul>
+          <li data-zh="聚合物由數千個以上原子構成，由許多小分子「單體」串連而成" data-en="Polymers contain thousands+ of atoms linked from many small monomers">聚合物由數千個以上原子構成，由許多小分子「單體」串連而成</li>
+          <li data-zh="澱粉、纖維素、肝糖的單體是葡萄糖；蛋白質的單體是胺基酸" data-en="Glucose builds starch, cellulose &amp; glycogen; amino acids build proteins">澱粉、纖維素、肝糖的單體是葡萄糖；蛋白質的單體是胺基酸</li>
+          <li data-zh="葡萄糖、胺基酸、水、二氧化碳都是小分子，不是聚合物" data-en="Glucose, amino acids, water, and CO₂ are small molecules, NOT polymers">葡萄糖、胺基酸、水、二氧化碳都是小分子，不是聚合物</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="sub-view" id="sv-slime">
+      <div class="hook-box">
+        <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+        <div class="hook-content">
+          <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+          <div class="hook-text"><span data-zh="書桌上的白膠本來是稠稠、會流動的液體，只要加一點硼砂水攪一攪，馬上變成Q彈可拉長的史萊姆！" data-en="White glue on your desk is a thick, flowing liquid, yet stirring in a little borax solution turns it into bouncy, stretchy slime!">書桌上的白膠本來是稠稠、會流動的液體，只要加一點硼砂水攪一攪，馬上變成Q彈可拉長的史萊姆！</span><b data-zh="硼砂在白膠的長鏈分子之間做了什麼事？為什麼慢慢拉會變長、用力一扯卻斷掉？" data-en="What does borax do between the glue's long chains, and why does slime stretch slowly yet snap when yanked?">硼砂在白膠的長鏈分子之間做了什麼事？為什麼慢慢拉會變長、用力一扯卻斷掉？</b></div>
+        </div>
+      </div>
+      <div class="panel-header">
+        <h2 data-zh="天然與合成聚合物・史萊姆的分子搭橋機制" data-en="Natural vs Synthetic Polymers &amp; Slime Cross-Linking">天然與合成聚合物・史萊姆的分子搭橋機制</h2>
+        <span class="sub-tag coral" data-zh="分類與交聯" data-en="Cross-linking">分類與交聯</span>
+      </div>
+      <div class="stage-container"><canvas id="cvs-slime" width="960" height="540"></canvas></div>
+      <div class="step-row">
+        <button class="step-btn active" id="btn-slime-1" type="button" onclick="W5.go('slime',1)" data-zh="1 天然 vs 合成聚合物" data-en="1 Natural vs synthetic">1 天然 vs 合成聚合物</button>
+        <button class="step-btn" id="btn-slime-2" type="button" onclick="W5.go('slime',2)" data-zh="2 白膠裡的長鏈分子" data-en="2 Long chains in glue">2 白膠裡的長鏈分子</button>
+        <button class="step-btn" id="btn-slime-3" type="button" onclick="W5.go('slime',3)" data-zh="3 硼砂水搭橋成網" data-en="3 Borax cross-linking">3 硼砂水搭橋成網</button>
+        <button class="step-btn" id="btn-slime-4" type="button" onclick="W5.go('slime',4)" data-zh="4 慢拉變長・快拉斷裂" data-en="4 Slow stretch vs fast snap">4 慢拉變長・快拉斷裂</button>
+      </div>
+      <div class="note">
+        <h3 data-zh="看動畫時，想一想" data-en="While you watch, think about">看動畫時，想一想</h3>
+        <ul>
+          <li data-zh="<b>依來源分類</b>：<b>天然聚合物</b>由生物體製造（如<b>澱粉、纖維素、肝糖、蛋白質、天然橡膠</b>）；<b>合成聚合物</b>由人類以石油化學原料人工合成（如<b>各種塑膠、合成纖維、合成橡膠、輪胎</b>）。" data-en="<b>By origin</b>: <b>Natural polymers</b> come from living things (<b>starch, cellulose, glycogen, proteins, natural rubber</b>); <b>synthetic polymers</b> are man-made from petrochemicals (<b>plastics, synthetic fibers, synthetic rubber, tires</b>)."><b>依來源分類</b>：<b>天然聚合物</b>由生物體製造（如<b>澱粉、纖維素、肝糖、蛋白質、天然橡膠</b>）；<b>合成聚合物</b>由人類以石油化學原料人工合成（如<b>各種塑膠、合成纖維、合成橡膠、輪胎</b>）。</li>
+          <li data-zh="<b>史萊姆原理</b>：白膠（或透明膠水）含有長鏈狀的<b>聚乙烯醇（PVA）</b>聚合物，原本分子鏈彼此獨立滑動；加入<b>硼砂水</b>後，硼砂在長鏈分子之間<b>「搭橋」連結成網狀結構</b>，使分子鏈不易滑開，形成有彈性的史萊姆。" data-en="<b>Slime science</b>: White/clear glue contains long <b>polyvinyl alcohol (PVA)</b> chains that slide past each other; adding <b>borax</b> builds cross-link <b>bridges</b> between chains into a stretchy network."><b>史萊姆原理</b>：白膠（或透明膠水）含有長鏈狀的<b>聚乙烯醇（PVA）</b>聚合物，原本分子鏈彼此獨立滑動；加入<b>硼砂水</b>後，硼砂在長鏈分子之間<b>「搭橋」連結成網狀結構</b>，使分子鏈不易滑開，形成有彈性的史萊姆。</li>
+          <li data-zh="慢慢拉時分子網有時間伸展重排而變長；猛力快拉時超過交聯橋負荷，當場斷成兩截。操作後務必<b>徹底洗手</b>，不可放入口中。" data-en="Pulled slowly, the network stretches long; yanked suddenly, it snaps cleanly. Always <b>wash hands</b> after handling slime.">慢慢拉時分子網有時間伸展重排而變長；猛力快拉時超過交聯橋負荷，當場斷成兩截。操作後務必<b>徹底洗手</b>，不可放入口中。</li>
+        </ul>
+      </div>
+      <div class="closure">
+        <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+        <ul>
+          <li data-zh="天然聚合物：澱粉、纖維素、肝糖、蛋白質、天然橡膠" data-en="Natural polymers: starch, cellulose, glycogen, proteins, natural rubber">天然聚合物：澱粉、纖維素、肝糖、蛋白質、天然橡膠</li>
+          <li data-zh="合成聚合物：塑膠、合成纖維（耐綸、聚酯）、合成橡膠、輪胎" data-en="Synthetic polymers: plastics, synthetic fibers, synthetic rubber, tires">合成聚合物：塑膠、合成纖維（耐綸、聚酯）、合成橡膠、輪胎</li>
+          <li data-zh="白膠加硼砂水變史萊姆：硼砂把長鏈分子連結成可拉長的網狀結構" data-en="Glue + borax = slime: borax links long chains into a stretchy network">白膠加硼砂水變史萊姆：硼砂把長鏈分子連結成可拉長的網狀結構</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       TAB 2：鏈狀與網狀塑膠
+       ========================================================= -->
+  <div class="panel tab-view" id="tab2">
+    <div class="sub-tabs" role="tablist">
+      <button class="sub-tab-btn active" type="button" data-sub="thermo" onclick="setSub('tab2','thermo')" data-zh="鏈狀聚合物（熱塑性）" data-en="Chain (Thermoplastics)">鏈狀聚合物（熱塑性）</button>
+      <button class="sub-tab-btn" type="button" data-sub="set" onclick="setSub('tab2','set')" data-zh="網狀聚合物（熱固性）" data-en="Network (Thermosets)">網狀聚合物（熱固性）</button>
+    </div>
+
+    <div class="sub-view active" id="sv-thermo">
+      <div class="hook-box">
+        <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+        <div class="hook-content">
+          <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+          <div class="hook-text"><span data-zh="保鮮膜一靠近剛起鍋的熱湯鍋，邊緣馬上縮起來甚至熔成一團；寶特瓶回收廠也靠加熱把舊瓶子重新塑形。" data-en="Plastic cling film shrinks and melts near a hot pot, and recycling plants remelt old drink bottles into new shapes.">保鮮膜一靠近剛起鍋的熱湯鍋，邊緣馬上縮起來甚至熔成一團；寶特瓶回收廠也靠加熱把舊瓶子重新塑形。</span><b data-zh="這種「受熱會變軟熔化、冷卻又變硬」的塑膠，微觀分子長什麼模樣？" data-en="What does the microscopic structure look like inside plastics that melt when hot and harden when cooled?">這種「受熱會變軟熔化、冷卻又變硬」的塑膠，微觀分子長什麼模樣？</b></div>
+        </div>
+      </div>
+      <div class="panel-header">
+        <h2 data-zh="鏈狀聚合物（熱塑性）：受熱滑動熔化、冷卻變硬可回收" data-en="Chain Polymers (Thermoplastics): Melt When Heated, Reshape &amp; Recycle">鏈狀聚合物（熱塑性）：受熱滑動熔化、冷卻變硬可回收</h2>
+        <span class="sub-tag" data-zh="熱塑性塑膠" data-en="Thermoplastics">熱塑性塑膠</span>
+      </div>
+      <div class="stage-container"><canvas id="cvs-thermo" width="960" height="540"></canvas></div>
+      <div class="step-row">
+        <button class="step-btn active" id="btn-thermo-1" type="button" onclick="W5.go('thermo',1)" data-zh="1 鏈狀結構像麵條" data-en="1 Chain structure">1 鏈狀結構像麵條</button>
+        <button class="step-btn" id="btn-thermo-2" type="button" onclick="W5.go('thermo',2)" data-zh="2 受熱滑動熔化" data-en="2 Melts when heated">2 受熱滑動熔化</button>
+        <button class="step-btn" id="btn-thermo-3" type="button" onclick="W5.go('thermo',3)" data-zh="3 冷卻定型可重塑" data-en="3 Reshapes &amp; recycles">3 冷卻定型可重塑</button>
+        <button class="step-btn" id="btn-thermo-4" type="button" onclick="W5.go('thermo',4)" data-zh="4 五大鏈狀塑膠家族" data-en="4 Five chain plastics">4 五大鏈狀塑膠家族</button>
+      </div>
+      <div class="note">
+        <h3 data-zh="看動畫時，想一想" data-en="While you watch, think about">看動畫時，想一想</h3>
+        <ul>
+          <li data-zh="<b>鏈狀聚合物</b>：分子呈一條條長鏈狀排列，像一碗義大利麵條，鏈與鏈之間沒有共價橫橋綁死。" data-en="<b>Chain polymers</b>: molecules form long separate strands like noodles, with no covalent cross-links between chains."><b>鏈狀聚合物</b>：分子呈一條條長鏈狀排列，像一碗義大利麵條，鏈與鏈之間沒有共價橫橋綁死。</li>
+          <li data-zh="<b>熱塑性</b>：加熱時長鏈彼此滑開而<b>熔化變軟</b>，注入模具冷卻後又<b>變硬定型</b>，可以重複塑形，因此<b>具有可回收性</b>。" data-en="<b>Thermoplasticity</b>: heated chains slide apart so the plastic <b>melts and softens</b>; cooled in a mould it <b>hardens</b> again, making it <b>recyclable</b>."><b>熱塑性</b>：加熱時長鏈彼此滑開而<b>熔化變軟</b>，注入模具冷卻後又<b>變硬定型</b>，可以重複塑形，因此<b>具有可回收性</b>。</li>
+          <li data-zh="常見例子：<b>PE（聚乙烯，保鮮膜／塑膠袋）、PP（聚丙烯，吸管／豆漿瓶）、PET（寶特瓶／聚酯纖維）、PVC（聚氯乙烯，水管）、PS（聚苯乙烯，發泡成保麗龍）</b>。" data-en="Examples: <b>PE (cling film, bags), PP (straws, soy-milk bottles), PET (drink bottles), PVC (pipes), and PS (foamed into Styrofoam)</b>.">常見例子：<b>PE（聚乙烯，保鮮膜／塑膠袋）、PP（聚丙烯，吸管／豆漿瓶）、PET（寶特瓶／聚酯纖維）、PVC（聚氯乙烯，水管）、PS（聚苯乙烯，發泡成保麗龍）</b>。</li>
+        </ul>
+      </div>
+      <div class="closure">
+        <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+        <ul>
+          <li data-zh="鏈狀聚合物＝熱塑性塑膠：加熱熔化變軟，冷卻變硬，可回收再製" data-en="Chain polymers = thermoplastics: melt when hot, harden when cool, recyclable">鏈狀聚合物＝熱塑性塑膠：加熱熔化變軟，冷卻變硬，可回收再製</li>
+          <li data-zh="PE、PP、PET、PVC、PS 全都屬於鏈狀（熱塑性）聚合物" data-en="PE, PP, PET, PVC, and PS are all chain (thermoplastic) polymers">PE、PP、PET、PVC、PS 全都屬於鏈狀（熱塑性）聚合物</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="sub-view" id="sv-set">
+      <div class="hook-box">
+        <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+        <div class="hook-content">
+          <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+          <div class="hook-text"><span data-zh="小吃店常見的美耐皿碗裝進熱湯不會熔成一灘，汽車輪胎在高速公路劇烈摩擦發熱也不會融化成液體。" data-en="A melamine soup bowl stays firm in hot broth, and car tires do not melt into puddles on a blazing highway.">小吃店常見的美耐皿碗裝進熱湯不會熔成一灘，汽車輪胎在高速公路劇烈摩擦發熱也不會融化成液體。</span><b data-zh="如果把美耐皿一路加熱到 300°C 極限高溫，它最後會熔化還是發生別的事？" data-en="If you crank the heat all the way up to 300 °C, will melamine finally melt — or suffer a different fate?">如果把美耐皿一路加熱到 300°C 極限高溫，它最後會熔化還是發生別的事？</b></div>
+        </div>
+      </div>
+      <div class="panel-header">
+        <h2 data-zh="網狀聚合物（熱固性）：立體鍵結鎖死、加熱不熔只會碳化" data-en="Network Polymers (Thermosets): 3D Cross-Linked, Never Melt, Only Char">網狀聚合物（熱固性）：立體鍵結鎖死、加熱不熔只會碳化</h2>
+        <span class="sub-tag coral" data-zh="熱固性塑膠" data-en="Thermosets">熱固性塑膠</span>
+      </div>
+      <div class="stage-container"><canvas id="cvs-set" width="960" height="540"></canvas></div>
+      <div class="step-row">
+        <button class="step-btn active" id="btn-set-1" type="button" onclick="W5.go('set',1)" data-zh="1 立體網狀交聯" data-en="1 3D network links">1 立體網狀交聯</button>
+        <button class="step-btn" id="btn-set-2" type="button" onclick="W5.go('set',2)" data-zh="2 150°C 不熔化" data-en="2 Rigid at 150 °C">2 150°C 不熔化</button>
+        <button class="step-btn" id="btn-set-3" type="button" onclick="W5.go('set',3)" data-zh="3 300°C 碳化燒焦" data-en="3 Chars at 300 °C">3 300°C 碳化燒焦</button>
+        <button class="step-btn" id="btn-set-4" type="button" onclick="W5.go('set',4)" data-zh="4 鏈狀 vs 網狀對決" data-en="4 Chain vs network">4 鏈狀 vs 網狀對決</button>
+      </div>
+      <div class="cmp-wrap">
+        <table class="cmp-table">
+          <thead>
+            <tr>
+              <th data-zh="比較項目" data-en="Feature">比較項目</th>
+              <th data-zh="鏈狀聚合物（熱塑性）" data-en="Chain Polymer (Thermoplastic)">鏈狀聚合物（熱塑性）</th>
+              <th data-zh="網狀聚合物（熱固性）" data-en="Network Polymer (Thermoset)">網狀聚合物（熱固性）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th data-zh="微觀結構" data-en="Microstructure">微觀結構</th>
+              <td data-zh="長鏈並列無橫橋（像<b>麵條</b>）" data-en="Separate chains (like <b>noodles</b>)">長鏈並列無橫橋（像<b>麵條</b>）</td>
+              <td data-zh="分子間有<b>立體網狀鍵結</b>（像烤熟餅乾）" data-en="<b>3D cross-linked</b> network (like baked cookies)">分子間有<b>立體網狀鍵結</b>（像烤熟餅乾）</td>
+            </tr>
+            <tr>
+              <th data-zh="加熱變化" data-en="Effect of heat">加熱變化</th>
+              <td data-zh="<b>熔化變軟</b>，冷卻後變硬" data-en="<b>Melts &amp; softens</b>; hardens when cooled"><b>熔化變軟</b>，冷卻後變硬</td>
+              <td data-zh="<b>不會熔化</b>，過高溫直接<b>碳化燒焦</b>" data-en="<b>Never melts</b>; excessive heat <b>chars</b> it"><b>不會熔化</b>，過高溫直接<b>碳化燒焦</b></td>
+            </tr>
+            <tr>
+              <th data-zh="回收再製" data-en="Recyclability">回收再製</th>
+              <td data-zh="<b>可重新塑形回收</b>" data-en="<b>Recyclable</b> by remelting"><b>可重新塑形回收</b></td>
+              <td data-zh="<b>不可熔化回收再製</b>" data-en="<b>Non-recyclable</b> by melting"><b>不可熔化回收再製</b></td>
+            </tr>
+            <tr>
+              <th data-zh="代表例子" data-en="Examples">代表例子</th>
+              <td data-zh="<b>PE、PP、PET、PVC、PS</b>" data-en="<b>PE, PP, PET, PVC, PS</b>"><b>PE、PP、PET、PVC、PS</b></td>
+              <td data-zh="<b>美耐皿（尿素／三聚氰胺樹脂）、環氧樹脂、輪胎</b>" data-en="<b>Melamine/urea resin, epoxy resin, tires</b>"><b>美耐皿（尿素／三聚氰胺樹脂）、環氧樹脂、輪胎</b></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note">
+        <h3 data-zh="看動畫時，想一想" data-en="While you watch, think about">看動畫時，想一想</h3>
+        <ul>
+          <li data-zh="<b>網狀聚合物（熱固性）</b>：成型後分子鏈之間有堅固的<b>立體共價鍵結</b>，受熱時分子無法滑開，因此<b>不會熔化變軟</b>；溫度過高只會直接斷鍵分解、<b>碳化燒焦</b>，<b>不可回收再製</b>。" data-en="<b>Network polymers (thermosets)</b>: 3D cross-links prevent chains from sliding, so they <b>never melt</b>; excessive heat decomposes and <b>chars</b> them, making them <b>non-recyclable</b>."><b>網狀聚合物（熱固性）</b>：成型後分子鏈之間有堅固的<b>立體共價鍵結</b>，受熱時分子無法滑開，因此<b>不會熔化變軟</b>；溫度過高只會直接斷鍵分解、<b>碳化燒焦</b>，<b>不可回收再製</b>。</li>
+          <li data-zh="<b>實驗安全</b>：加熱塑膠會釋出刺鼻有害氣體，必須<b>戴護目鏡、保持通風</b>並隔盤加熱，絕對不可直接放入火焰燃燒或湊近猛吸。" data-en="<b>Lab safety</b>: Heating plastics releases harmful fumes — always <b>wear goggles, ventilate well</b>, and never burn plastics in an open flame."><b>實驗安全</b>：加熱塑膠會釋出刺鼻有害氣體，必須<b>戴護目鏡、保持通風</b>並隔盤加熱，絕對不可直接放入火焰燃燒或湊近猛吸。</li>
+        </ul>
+      </div>
+      <div class="closure">
+        <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+        <ul>
+          <li data-zh="網狀聚合物＝熱固性：分子立體交聯，加熱不熔化、過高溫只會碳化，不可回收" data-en="Network polymers = thermosets: 3D cross-linked, never melt, only char, non-recyclable">網狀聚合物＝熱固性：分子立體交聯，加熱不熔化、過高溫只會碳化，不可回收</li>
+          <li data-zh="代表例子：美耐皿餐具、尿素甲醛樹脂、環氧樹脂、輪胎" data-en="Examples: melamine tableware, urea-formaldehyde resin, epoxy resin, tires">代表例子：美耐皿餐具、尿素甲醛樹脂、環氧樹脂、輪胎</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       TAB 3：常見塑膠與環保
+       ========================================================= -->
+  <div class="panel tab-view" id="tab3">
+    <div class="sub-tabs" role="tablist">
+      <button class="sub-tab-btn active" type="button" data-sub="codes" onclick="setSub('tab3','codes')" data-zh="常見塑膠小檔案" data-en="Common Plastic Profiles">常見塑膠小檔案</button>
+      <button class="sub-tab-btn" type="button" data-sub="eco" onclick="setSub('tab3','eco')" data-zh="塑膠回收與聚乳酸" data-en="Recycling &amp; Biodegradable PLA">塑膠回收與聚乳酸</button>
+    </div>
+
+    <div class="sub-view active" id="sv-codes">
+      <div class="hook-box">
+        <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+        <div class="hook-content">
+          <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+          <div class="hook-text"><span data-zh="早餐店的熱豆漿杯、裝冷飲的寶特瓶、泡麵的保麗龍碗，翻開底部都印著不同的英文代號。" data-en="Hot soy-milk cups, clear soda bottles, and foam noodle bowls all carry different letters stamped underneath.">早餐店的熱豆漿杯、裝冷飲的寶特瓶、泡麵的保麗龍碗，翻開底部都印著不同的英文代號。</span><b data-zh="哪一種塑膠耐熱高達 167°C 能用蒸氣消毒？哪兩種一破 60～90°C 就可能釋出毒物？" data-en="Which plastic endures 167 °C for steam sterilization, and which two release toxins above 60–90 °C?">哪一種塑膠耐熱高達 167°C 能用蒸氣消毒？哪兩種一破 60～90°C 就可能釋出毒物？</b></div>
+        </div>
+      </div>
+      <div class="panel-header">
+        <h2 data-zh="補充：五大常見塑膠的用途與耐熱界線" data-en="Extra: Uses and Heat Limits of Five Common Plastics">補充：五大常見塑膠的用途與耐熱界線</h2>
+        <span class="sub-tag" data-zh="補充" data-en="Extra">補充</span>
+      </div>
+      <div class="stage-container"><canvas id="cvs-codes" width="960" height="540"></canvas></div>
+      <div class="step-row">
+        <button class="step-btn active" id="btn-codes-1" type="button" onclick="W5.go('codes',1)" data-zh="1 PE 與耐熱王 PP" data-en="1 PE vs heat-safe PP">1 PE 與耐熱王 PP</button>
+        <button class="step-btn" id="btn-codes-2" type="button" onclick="W5.go('codes',2)" data-zh="2 PVC 與 PS 保麗龍" data-en="2 PVC &amp; PS Styrofoam">2 PVC 與 PS 保麗龍</button>
+        <button class="step-btn" id="btn-codes-3" type="button" onclick="W5.go('codes',3)" data-zh="3 PET 變身聚酯衣" data-en="3 PET to polyester cloth">3 PET 變身聚酯衣</button>
+        <button class="step-btn" id="btn-codes-4" type="button" onclick="W5.go('codes',4)" data-zh="4 溫度安全尺總覽" data-en="4 Temperature safety scale">4 溫度安全尺總覽</button>
+      </div>
+      <div class="note">
+        <h3 data-zh="看動畫時，想一想" data-en="While you watch, think about">看動畫時，想一想</h3>
+        <ul>
+          <li data-zh="<b>PP 聚丙烯</b>：熔點約 <b>167°C</b>、耐酸鹼且耐熱，可用<b>蒸氣消毒</b>；常做豆漿瓶、吸管、水桶、微波餐盒。" data-en="<b>PP (Polypropylene)</b>: melts at ~<b>167 °C</b>, heat-resistant and <b>steam-sterilizable</b>; used for soy-milk bottles, straws, buckets."><b>PP 聚丙烯</b>：熔點約 <b>167°C</b>、耐酸鹼且耐熱，可用<b>蒸氣消毒</b>；常做豆漿瓶、吸管、水桶、微波餐盒。</li>
+          <li data-zh="<b>PE 聚乙烯</b>：常做塑膠袋、塑膠薄膜（保鮮膜）、牛奶桶。" data-en="<b>PE (Polyethylene)</b>: used for plastic bags, cling film, and milk jugs."><b>PE 聚乙烯</b>：常做塑膠袋、塑膠薄膜（保鮮膜）、牛奶桶。</li>
+          <li data-zh="<b>PVC 聚氯乙烯</b>：常做電線外皮、水管、雨衣、玩具；超過 <b>60°C</b> 易釋出致癌物質。" data-en="<b>PVC (Polyvinyl chloride)</b>: cable insulation, pipes, toys; above <b>60 °C</b> it can release carcinogens."><b>PVC 聚氯乙烯</b>：常做電線外皮、水管、雨衣、玩具；超過 <b>60°C</b> 易釋出致癌物質。</li>
+          <li data-zh="<b>PS 聚苯乙烯</b>：未發泡時透明硬而脆，<b>發泡後就是保麗龍</b>；<b>70～90°C</b> 會變形並釋出有毒物質。" data-en="<b>PS (Polystyrene)</b>: hard and brittle, <b>foamed into Styrofoam</b>; releases toxic substances at <b>70–90 °C</b>."><b>PS 聚苯乙烯</b>：未發泡時透明硬而脆，<b>發泡後就是保麗龍</b>；<b>70～90°C</b> 會變形並釋出有毒物質。</li>
+          <li data-zh="<b>PET 聚酯類</b>：常做寶特瓶（裝常溫冷飲），回收後也能抽絲紡成衣料的<b>聚酯纖維</b>。" data-en="<b>PET</b>: clear drink bottles; recycled PET can also be spun into <b>polyester fiber</b>."><b>PET 聚酯類</b>：常做寶特瓶（裝常溫冷飲），回收後也能抽絲紡成衣料的<b>聚酯纖維</b>。</li>
+        </ul>
+      </div>
+      <div class="closure">
+        <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+        <ul>
+          <li data-zh="PP 聚丙烯熔點約 167°C 最耐熱；PS 聚苯乙烯發泡即為保麗龍" data-en="PP melts at ~167 °C (most heat-resistant); foamed PS is Styrofoam">PP 聚丙烯熔點約 167°C 最耐熱；PS 聚苯乙烯發泡即為保麗龍</li>
+          <li data-zh="PVC（>60°C）與 PS（70～90°C）遇高溫易釋出有害物質；PET 寶特瓶可再製聚酯纖維" data-en="PVC (>60 °C) and PS (70–90 °C) release hazards when hot; PET recycles into polyester">PVC（>60°C）與 PS（70～90°C）遇高溫易釋出有害物質；PET 寶特瓶可再製聚酯纖維</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="sub-view" id="sv-eco">
+      <div class="hook-box">
+        <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+        <div class="hook-content">
+          <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+          <div class="hook-text"><span data-zh="我們隨手用五分鐘就丟掉的塑膠吸管和塑膠袋，埋進土裡過了幾百年都不會腐爛。" data-en="A plastic bag or straw used for five minutes can sit in soil or the ocean for centuries without rotting.">我們隨手用五分鐘就丟掉的塑膠吸管和塑膠袋，埋進土裡過了幾百年都不會腐爛。</span><b data-zh="科學家用玉米澱粉研發出哪一種「能被微生物分解」的環保塑膠？" data-en="Which eco-friendly plastic made from plant starch can actually be broken down by microbes?">科學家用玉米澱粉研發出哪一種「能被微生物分解」的環保塑膠？</b></div>
+        </div>
+      </div>
+      <div class="panel-header">
+        <h2 data-zh="塑膠污染對策與生物可分解塑膠：聚乳酸（PLA）" data-en="Plastic Pollution Solutions &amp; Biodegradable Polylactic Acid (PLA)">塑膠污染對策與生物可分解塑膠：聚乳酸（PLA）</h2>
+        <span class="sub-tag coral" data-zh="環保回收" data-en="Eco &amp; PLA">環保回收</span>
+      </div>
+      <div class="stage-container"><canvas id="cvs-eco" width="960" height="540"></canvas></div>
+      <div class="step-row">
+        <button class="step-btn active" id="btn-eco-1" type="button" onclick="W5.go('eco',1)" data-zh="1 百年難分解垃圾" data-en="1 Persistent waste">1 百年難分解垃圾</button>
+        <button class="step-btn" id="btn-eco-2" type="button" onclick="W5.go('eco',2)" data-zh="2 減塑三行動" data-en="2 Reuse, reduce, recycle">2 減塑三行動</button>
+        <button class="step-btn" id="btn-eco-3" type="button" onclick="W5.go('eco',3)" data-zh="3 玉米變聚乳酸 PLA" data-en="3 Corn to PLA">3 玉米變聚乳酸 PLA</button>
+        <button class="step-btn" id="btn-eco-4" type="button" onclick="W5.go('eco',4)" data-zh="4 生物分解循環" data-en="4 Bio-cycle">4 生物分解循環</button>
+      </div>
+      <div class="note">
+        <h3 data-zh="看動畫時，想一想" data-en="While you watch, think about">看動畫時，想一想</h3>
+        <ul>
+          <li data-zh="傳統石化塑膠極難被自然界微生物分解，隨意丟棄會造成嚴重的土地與海洋垃圾污染。" data-en="Conventional plastics resist microbial breakdown, causing lasting land and ocean pollution.">傳統石化塑膠極難被自然界微生物分解，隨意丟棄會造成嚴重的土地與海洋垃圾污染。</li>
+          <li data-zh="日常應落實<b>重複使用（Reuse）、垃圾減量（Reduce）、資源分類回收（Recycle）</b>。" data-en="Practise <b>reuse, waste reduction, and sorted recycling</b> every day.">日常應落實<b>重複使用（Reuse）、垃圾減量（Reduce）、資源分類回收（Recycle）</b>。</li>
+          <li data-zh="<b>聚乳酸（PLA）</b>：以玉米、馬鈴薯等植物澱粉發酵成乳酸再聚合而成，屬於<b>可被生物分解的環保塑膠</b>（但不耐高溫，多作冷飲杯與生鮮托盤）。" data-en="<b>Polylactic acid (PLA)</b>: polymerized from fermented plant starch, a <b>biodegradable eco-plastic</b> (used mainly for cold cups and trays)."><b>聚乳酸（PLA）</b>：以玉米、馬鈴薯等植物澱粉發酵成乳酸再聚合而成，屬於<b>可被生物分解的環保塑膠</b>（但不耐高溫，多作冷飲杯與生鮮托盤）。</li>
+        </ul>
+      </div>
+      <div class="closure">
+        <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+        <ul>
+          <li data-zh="減塑對策：重複使用、垃圾減量、資源分類回收" data-en="Plastic solutions: reuse, waste reduction, sorted recycling">減塑對策：重複使用、垃圾減量、資源分類回收</li>
+          <li data-zh="可被生物分解的環保塑膠代表：聚乳酸（PLA）" data-en="Biodegradable eco-plastic: polylactic acid (PLA)">可被生物分解的環保塑膠代表：聚乳酸（PLA）</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       TAB 4：衣料纖維與洗滌
+       ========================================================= -->
+  <div class="panel tab-view" id="tab4">
+    <div class="sub-tabs" role="tablist">
+      <button class="sub-tab-btn active" type="button" data-sub="natural" onclick="setSub('tab4','natural')" data-zh="天然纖維（植物 vs 動物）" data-en="Natural Fibers">天然纖維（植物 vs 動物）</button>
+      <button class="sub-tab-btn" type="button" data-sub="manmade" onclick="setSub('tab4','manmade')" data-zh="人造纖維（再生 vs 合成）" data-en="Man-Made Fibers">人造纖維（再生 vs 合成）</button>
+    </div>
+
+    <div class="sub-view active" id="sv-natural">
+      <div class="hook-box">
+        <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+        <div class="hook-content">
+          <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+          <div class="hook-text"><span data-zh="夏天穿純棉T恤特別吸汗涼爽，冬天穿羊毛毛衣或蠶絲被特別溫暖。" data-en="Pure cotton T-shirts feel cool and absorbent in summer, while wool sweaters and silk quilts keep us cozy in winter.">夏天穿純棉T恤特別吸汗涼爽，冬天穿羊毛毛衣或蠶絲被特別溫暖。</span><span data-zh="可是如果拿洗棉T恤的強鹼肥皂去搓洗昂貴的羊毛衣，整件毛衣就會縮水變硬毀掉！" data-en="Yet if you scrub an expensive wool sweater with alkaline laundry soap, it shrinks, stiffens, and gets ruined!">可是如果拿洗棉T恤的強鹼肥皂去搓洗昂貴的羊毛衣，整件毛衣就會縮水變硬毀掉！</span><b data-zh="植物纖維和動物纖維的化學成分差在哪裡？為什麼羊毛怕鹼？" data-en="How do plant and animal fibers differ chemically, and why does alkali damage wool and silk?">植物纖維和動物纖維的化學成分差在哪裡？為什麼羊毛怕鹼？</b></div>
+        </div>
+      </div>
+      <div class="panel-header">
+        <h2 data-zh="天然纖維：植物纖維（纖維素）與動物纖維（蛋白質）" data-en="Natural Fibers: Plant Cellulose vs Animal Protein">天然纖維：植物纖維（纖維素）與動物纖維（蛋白質）</h2>
+        <span class="sub-tag" data-zh="天然纖維" data-en="Natural fibers">天然纖維</span>
+      </div>
+      <div class="stage-container"><canvas id="cvs-natural" width="960" height="540"></canvas></div>
+      <div class="step-row">
+        <button class="step-btn active" id="btn-natural-1" type="button" onclick="W5.go('natural',1)" data-zh="1 衣料纖維分類樹" data-en="1 Fiber family tree">1 衣料纖維分類樹</button>
+        <button class="step-btn" id="btn-natural-2" type="button" onclick="W5.go('natural',2)" data-zh="2 植物纖維：棉與麻" data-en="2 Plant: cotton &amp; linen">2 植物纖維：棉與麻</button>
+        <button class="step-btn" id="btn-natural-3" type="button" onclick="W5.go('natural',3)" data-zh="3 動物纖維：蠶絲與羊毛" data-en="3 Animal: silk &amp; wool">3 動物纖維：蠶絲與羊毛</button>
+        <button class="step-btn" id="btn-natural-4" type="button" onclick="W5.go('natural',4)" data-zh="4 洗滌禁忌：不耐鹼" data-en="4 Damaged by alkali">4 洗滌禁忌：不耐鹼</button>
+      </div>
+      <div class="note">
+        <h3 data-zh="看動畫時，想一想" data-en="While you watch, think about">看動畫時，想一想</h3>
+        <ul>
+          <li data-zh="<b>植物纖維（棉、麻）</b>：主要成分是<b>纖維素</b>（由葡萄糖單體構成），<b>容易吸水</b>、透氣舒適。" data-en="<b>Plant fibers (cotton, linen)</b>: mainly <b>cellulose</b> (built from glucose), <b>absorb water well</b> and breathe easily."><b>植物纖維（棉、麻）</b>：主要成分是<b>纖維素</b>（由葡萄糖單體構成），<b>容易吸水</b>、透氣舒適。</li>
+          <li data-zh="<b>動物纖維（蠶絲、羊毛）</b>：主要成分是<b>蛋白質</b>（由胺基酸單體構成），<b>保暖性佳</b>（蠶絲光滑柔軟不易皺、羊毛捲曲蓬鬆易染色）。" data-en="<b>Animal fibers (silk, wool)</b>: mainly <b>protein</b> (built from amino acids), <b>very warm</b> (silk is smooth and crease-resistant; wool is fluffy and dyes easily)."><b>動物纖維（蠶絲、羊毛）</b>：主要成分是<b>蛋白質</b>（由胺基酸單體構成），<b>保暖性佳</b>（蠶絲光滑柔軟不易皺、羊毛捲曲蓬鬆易染色）。</li>
+          <li data-zh="<b>洗衣必考重點</b>：蛋白質<b>不耐鹼</b>，因此蠶絲與羊毛衣物<b>不可用鹼性肥皂洗滌</b>（否則蛋白質受損變質），應改用中性洗劑。" data-en="<b>Laundry exam key</b>: Protein is <b>damaged by alkali</b> — never wash wool or silk with <b>alkaline soap</b>; use neutral detergent instead."><b>洗衣必考重點</b>：蛋白質<b>不耐鹼</b>，因此蠶絲與羊毛衣物<b>不可用鹼性肥皂洗滌</b>（否則蛋白質受損變質），應改用中性洗劑。</li>
+        </ul>
+      </div>
+      <div class="closure">
+        <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+        <ul>
+          <li data-zh="植物纖維（棉、麻）成分為纖維素，易吸水" data-en="Plant fibers (cotton, linen) are cellulose and absorb water well">植物纖維（棉、麻）成分為纖維素，易吸水</li>
+          <li data-zh="動物纖維（蠶絲、羊毛）成分為蛋白質，保暖但不耐鹼，不可用鹼性肥皂洗" data-en="Animal fibers (silk, wool) are protein — warm, but damaged by alkaline soap">動物纖維（蠶絲、羊毛）成分為蛋白質，保暖但不耐鹼，不可用鹼性肥皂洗</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="sub-view" id="sv-manmade">
+      <div class="hook-box">
+        <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+        <div class="hook-content">
+          <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+          <div class="hook-text"><span data-zh="翻開衣服洗標常看到「嫘縈（Rayon）」和「聚酯纖維、耐綸（Nylon）」，課本說它們都叫「人造纖維」。" data-en="Clothing tags often list rayon alongside nylon and polyester, and all of them fall under man-made fibers.">翻開衣服洗標常看到「嫘縈（Rayon）」和「聚酯纖維、耐綸（Nylon）」，課本說它們都叫「人造纖維」。</span><b data-zh="為什麼嫘縈吸汗又透氣、燒起來有燒紙味，耐綸和聚酯卻不吸水、燒起來結成黑硬球？" data-en="Why does rayon absorb sweat and smell like burning paper, whereas nylon and polyester repel water and melt into hard beads?">為什麼嫘縈吸汗又透氣、燒起來有燒紙味，耐綸和聚酯卻不吸水、燒起來結成黑硬球？</b></div>
+        </div>
+      </div>
+      <div class="panel-header">
+        <h2 data-zh="人造纖維兩大支：再生纖維（嫘縈）vs 合成纖維（耐綸、聚酯）" data-en="Two Branches of Man-Made Fibers: Regenerated (Rayon) vs Synthetic (Nylon, Polyester)">人造纖維兩大支：再生纖維（嫘縈）vs 合成纖維（耐綸、聚酯）</h2>
+        <span class="sub-tag coral" data-zh="人造纖維" data-en="Man-made fibers">人造纖維</span>
+      </div>
+      <div class="stage-container"><canvas id="cvs-manmade" width="960" height="540"></canvas></div>
+      <div class="step-row">
+        <button class="step-btn active" id="btn-manmade-1" type="button" onclick="W5.go('manmade',1)" data-zh="1 再生纖維：嫘縈" data-en="1 Regenerated: rayon">1 再生纖維：嫘縈</button>
+        <button class="step-btn" id="btn-manmade-2" type="button" onclick="W5.go('manmade',2)" data-zh="2 合成纖維：耐綸聚酯" data-en="2 Synthetic: nylon &amp; polyester">2 合成纖維：耐綸聚酯</button>
+        <button class="step-btn" id="btn-manmade-3" type="button" onclick="W5.go('manmade',3)" data-zh="3 吸水 vs 強韌實測" data-en="3 Water vs strength">3 吸水 vs 強韌實測</button>
+        <button class="step-btn" id="btn-manmade-4" type="button" onclick="W5.go('manmade',4)" data-zh="4 四大纖維總整理" data-en="4 4-family summary">4 四大纖維總整理</button>
+      </div>
+      <div class="cmp-wrap">
+        <table class="cmp-table">
+          <thead>
+            <tr>
+              <th data-zh="分類" data-en="Category">分類</th>
+              <th data-zh="植物纖維" data-en="Plant Fiber">植物纖維</th>
+              <th data-zh="動物纖維" data-en="Animal Fiber">動物纖維</th>
+              <th data-zh="再生纖維（人造）" data-en="Regenerated (Man-made)">再生纖維（人造）</th>
+              <th data-zh="合成纖維（人造）" data-en="Synthetic (Man-made)">合成纖維（人造）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th data-zh="主要成分" data-en="Component">主要成分</th>
+              <td data-zh="<b>纖維素</b>" data-en="<b>Cellulose</b>"><b>纖維素</b></td>
+              <td data-zh="<b>蛋白質</b>" data-en="<b>Protein</b>"><b>蛋白質</b></td>
+              <td data-zh="植物<b>纖維素</b>化學再製" data-en="Treated <b>cellulose</b>">植物<b>纖維素</b>化學再製</td>
+              <td data-zh="<b>石油化學製品</b>合成" data-en="<b>Petrochemical</b> polymer"><b>石油化學製品</b>合成</td>
+            </tr>
+            <tr>
+              <th data-zh="代表衣料" data-en="Examples">代表衣料</th>
+              <td data-zh="棉、麻" data-en="Cotton, linen">棉、麻</td>
+              <td data-zh="蠶絲、羊毛" data-en="Silk, wool">蠶絲、羊毛</td>
+              <td data-zh="<b>嫘縈</b>、醋酸纖維" data-en="<b>Rayon</b>, acetate"><b>嫘縈</b>、醋酸纖維</td>
+              <td data-zh="<b>耐綸</b>、聚酯（達克綸）、壓克力（奧綸）" data-en="<b>Nylon</b>, polyester, acrylic"><b>耐綸</b>、聚酯（達克綸）、壓克力（奧綸）</td>
+            </tr>
+            <tr>
+              <th data-zh="關鍵特性" data-en="Key traits">關鍵特性</th>
+              <td data-zh="<b>易吸水</b>、透氣" data-en="<b>Absorbs water</b> well"><b>易吸水</b>、透氣</td>
+              <td data-zh="保暖、<b>不耐鹼</b>" data-en="Warm · <b>Damaged by alkali</b>">保暖、<b>不耐鹼</b></td>
+              <td data-zh="<b>吸水性佳</b>、易染色" data-en="<b>Absorbent</b>, easy to dye"><b>吸水性佳</b>、易染色</td>
+              <td data-zh="強韌不易破、不縮水，但<b>吸水性差</b>" data-en="Tough, no shrink, <b>poor absorbency</b>">強韌不易破、不縮水，但<b>吸水性差</b></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="closure">
+        <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+        <ul>
+          <li data-zh="再生纖維（嫘縈、醋酸纖維）：由植物纖維經化學處理再製，吸水性佳、易染色" data-en="Regenerated fibers (rayon, acetate): chemically treated plant cellulose — absorbent and easy to dye">再生纖維（嫘縈、醋酸纖維）：由植物纖維經化學處理再製，吸水性佳、易染色</li>
+          <li data-zh="合成纖維（耐綸、達克綸／聚酯、奧綸／壓克力）：石化合成，便宜強韌不縮水，但吸水性差" data-en="Synthetic fibers (nylon, polyester, acrylic): petrochemical — tough and shrink-proof, but absorb water poorly">合成纖維（耐綸、達克綸／聚酯、奧綸／壓克力）：石化合成，便宜強韌不縮水，但吸水性差</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       TAB 5：燃燒鑑識與機能布料補充
+       ========================================================= -->
+  <div class="panel tab-view" id="tab5">
+    <div class="sub-tabs" role="tablist">
+      <button class="sub-tab-btn active" type="button" data-sub="burnfib" onclick="setSub('tab5','burnfib')" data-zh="纖維燃燒鑑識法" data-en="Burn-Test Identification">纖維燃燒鑑識法</button>
+      <button class="sub-tab-btn" type="button" data-sub="smart" onclick="setSub('tab5','smart')" data-zh="補充：機能性布料" data-en="Extra: Functional Fabrics">補充：機能性布料</button>
+    </div>
+
+    <div class="sub-view active" id="sv-burnfib">
+      <div class="hook-box">
+        <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+        <div class="hook-content">
+          <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+          <div class="hook-text"><span data-zh="三塊剪掉洗標的布料擺在桌上，肉眼看起來幾乎一模一樣。" data-en="Three fabric swatches with their tags cut off sit on the bench, looking nearly identical.">三塊剪掉洗標的布料擺在桌上，肉眼看起來幾乎一模一樣。</span><span data-zh="不用昂貴儀器，只要抽出一小撮纖維在酒精燈上燒燒看、用手搧聞氣味、再捏捏冷卻後的灰燼，馬上就能破案！" data-en="Without fancy instruments, holding a thread in a flame, wafting the smell, and pinching the cooled ash solves the mystery!">不用昂貴儀器，只要抽出一小撮纖維在酒精燈上燒燒看、用手搧聞氣味、再捏捏冷卻後的灰燼，馬上就能破案！</span><b data-zh="燒紙味、燒焦羽毛味、還有末端結成捏不碎的堅硬黑球，各代表哪一類纖維？" data-en="Which fiber smells like burning paper, which smells like burnt feathers, and which forms hard black beads?">燒紙味、燒焦羽毛味、還有末端結成捏不碎的堅硬黑球，各代表哪一類纖維？</b></div>
+        </div>
+      </div>
+      <div class="panel-header">
+        <h2 data-zh="衣料纖維燃燒檢驗：氣味與灰燼是破案關鍵" data-en="Combustion Testing of Textile Fibers: Odor and Residue">衣料纖維燃燒檢驗：氣味與灰燼是破案關鍵</h2>
+        <span class="sub-tag coral" data-zh="燃燒鑑識" data-en="Forensics">燃燒鑑識</span>
+      </div>
+      <div class="stage-container"><canvas id="cvs-burnfib" width="960" height="540"></canvas></div>
+      <div class="step-row">
+        <button class="step-btn active" id="btn-burnfib-1" type="button" onclick="W5.go('burnfib',1)" data-zh="1 棉麻與嫘縈" data-en="1 Cotton, linen &amp; rayon">1 棉麻與嫘縈</button>
+        <button class="step-btn" id="btn-burnfib-2" type="button" onclick="W5.go('burnfib',2)" data-zh="2 蠶絲與羊毛" data-en="2 Silk &amp; wool">2 蠶絲與羊毛</button>
+        <button class="step-btn" id="btn-burnfib-3" type="button" onclick="W5.go('burnfib',3)" data-zh="3 耐綸與聚酯" data-en="3 Nylon &amp; polyester">3 耐綸與聚酯</button>
+        <button class="step-btn" id="btn-burnfib-4" type="button" onclick="W5.go('burnfib',4)" data-zh="4 鑑識三關鍵總表" data-en="4 Summary key">4 鑑識三關鍵總表</button>
+      </div>
+      <div class="note">
+        <h3 data-zh="看動畫時，想一想" data-en="While you watch, think about">看動畫時，想一想</h3>
+        <ul>
+          <li data-zh="<b>植物纖維（棉、麻）＆ 再生纖維（嫘縈）</b>：主要成分皆為<b>纖維素</b>（與紙張相同），燃燒迅速、有<b>燒紙味</b>，灰燼呈<b>灰色易碎粉末</b>。" data-en="<b>Plant fibers (cotton, linen) &amp; regenerated fibers (rayon)</b>: both are <b>cellulose</b> (like paper), burning with a <b>burning-paper smell</b> and <b>brittle gray powdery ash</b>."><b>植物纖維（棉、麻）＆ 再生纖維（嫘縈）</b>：主要成分皆為<b>纖維素</b>（與紙張相同），燃燒迅速、有<b>燒紙味</b>，灰燼呈<b>灰色易碎粉末</b>。</li>
+          <li data-zh="<b>動物纖維（蠶絲、羊毛）</b>：主要成分為<b>蛋白質</b>（與頭髮、羽毛相同），燃燒較慢、有<b>燒焦羽毛（頭髮）味</b>，黑褐色灰燼<b>一捏就碎</b>。" data-en="<b>Animal fibers (silk, wool)</b>: made of <b>protein</b> (like hair and feathers), burning with a <b>burnt-feather smell</b> and dark ash that <b>crushes easily</b>."><b>動物纖維（蠶絲、羊毛）</b>：主要成分為<b>蛋白質</b>（與頭髮、羽毛相同），燃燒較慢、有<b>燒焦羽毛（頭髮）味</b>，黑褐色灰燼<b>一捏就碎</b>。</li>
+          <li data-zh="<b>合成纖維（耐綸、聚酯纖維）</b>：屬石化熱塑性高分子，遇火末端會<b>熔化捲縮</b>、冒黑煙，冷卻後形成捏不碎的<b>堅硬黑色小球</b>。" data-en="<b>Synthetic fibers (nylon, polyester)</b>: thermoplastic polymers whose tips <b>melt and curl</b> away from fire, cooling into <b>hard dark beads</b>."><b>合成纖維（耐綸、聚酯纖維）</b>：屬石化熱塑性高分子，遇火末端會<b>熔化捲縮</b>、冒黑煙，冷卻後形成捏不碎的<b>堅硬黑色小球</b>。</li>
+        </ul>
+      </div>
+      <div class="closure">
+        <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+        <ul>
+          <li data-zh="纖維素（棉、麻、嫘縈）：燒紙味 ＋ 灰色易碎粉末" data-en="Cellulose (cotton, linen, rayon): burning-paper odor + gray powdery ash">纖維素（棉、麻、嫘縈）：燒紙味 ＋ 灰色易碎粉末</li>
+          <li data-zh="蛋白質（蠶絲、羊毛）：燒焦羽毛味 ＋ 灰燼一捏就碎" data-en="Protein (silk, wool): burnt-feather odor + crushable ash">蛋白質（蠶絲、羊毛）：燒焦羽毛味 ＋ 灰燼一捏就碎</li>
+          <li data-zh="合成纖維（耐綸、聚酯）：末端熔化捲縮 ＋ 堅硬黑色小球" data-en="Synthetic (nylon, polyester): melts &amp; curls + hard dark beads">合成纖維（耐綸、聚酯）：末端熔化捲縮 ＋ 堅硬黑色小球</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="sub-view" id="sv-smart">
+      <div class="hook-box">
+        <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+        <div class="hook-content">
+          <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+          <div class="hook-text"><span data-zh="前面學到傳統合成纖維雖然結實卻「不吸水、容易悶汗」，可是現在運動員穿的排汗衣和除臭襪卻大多是科技改良纖維！" data-en="Traditional synthetic fibers trap sweat, yet modern athletes wear high-tech wicking jerseys and deodorizing socks!">前面學到傳統合成纖維雖然結實卻「不吸水、容易悶汗」，可是現在運動員穿的排汗衣和除臭襪卻大多是科技改良纖維！</span><b data-zh="除臭襪裡加了什麼奈米粒子抑菌？防水透濕衣的孔隙大小又藏著什麼玄機？" data-en="Which nanoparticles stop sock odor, and what size trick lets waterproof jackets breathe out sweat vapor?">除臭襪裡加了什麼奈米粒子抑菌？防水透濕衣的孔隙大小又藏著什麼玄機？</b></div>
+        </div>
+      </div>
+      <div class="panel-header">
+        <h2 data-zh="補充：機能性布料——奈米銀除臭襪與排汗透濕衣" data-en="Extra: Functional Fabrics — Nano-Silver Socks &amp; Breathable Wicking Cloth">補充：機能性布料——奈米銀除臭襪與排汗透濕衣</h2>
+        <span class="sub-tag" data-zh="補充" data-en="Extra">補充</span>
+      </div>
+      <div class="stage-container"><canvas id="cvs-smart" width="960" height="540"></canvas></div>
+      <div class="step-row">
+        <button class="step-btn active" id="btn-smart-1" type="button" onclick="W5.go('smart',1)" data-zh="1 汗水與細菌異味" data-en="1 Sweat &amp; bacteria">1 汗水與細菌異味</button>
+        <button class="step-btn" id="btn-smart-2" type="button" onclick="W5.go('smart',2)" data-zh="2 除臭襪：奈米銀" data-en="2 Nano-silver socks">2 除臭襪：奈米銀</button>
+        <button class="step-btn" id="btn-smart-3" type="button" onclick="W5.go('smart',3)" data-zh="3 透濕孔隙尺度" data-en="3 Micropore scale">3 透濕孔隙尺度</button>
+        <button class="step-btn" id="btn-smart-4" type="button" onclick="W5.go('smart',4)" data-zh="4 毛細導汗快乾" data-en="4 Capillary wicking">4 毛細導汗快乾</button>
+      </div>
+      <div class="note">
+        <h3 data-zh="看動畫時，想一想" data-en="While you watch, think about">看動畫時，想一想</h3>
+        <ul>
+          <li data-zh="<b>除臭襪</b>：在纖維中加入<b>奈米銀</b>微粒，能有效抑制分解汗液的細菌繁殖，減少異味。" data-en="<b>Deodorizing socks</b>: incorporate <b>nano-silver</b> particles in the fibers to inhibit odor-causing bacteria."><b>除臭襪</b>：在纖維中加入<b>奈米銀</b>微粒，能有效抑制分解汗液的細菌繁殖，減少異味。</li>
+          <li data-zh="<b>防水透濕排汗布料</b>：布料薄膜孔隙<b>比液態水珠小、但比水蒸氣分子大</b>，能擋住外面的雨水，同時讓體表蒸發的汗氣順利排出。" data-en="<b>Breathable waterproof fabric</b>: micropores are <b>smaller than liquid water drops yet larger than water vapor molecules</b>, blocking rain while letting sweat vapor escape."><b>防水透濕排汗布料</b>：布料薄膜孔隙<b>比液態水珠小、但比水蒸氣分子大</b>，能擋住外面的雨水，同時讓體表蒸發的汗氣順利排出。</li>
+          <li data-zh="<b>吸濕排汗衣</b>：異形斷面纖維表面的微溝槽可利用<b>毛細現象</b>將汗水迅速導向外層擴散蒸發，保持身體乾爽。" data-en="<b>Wicking shirts</b>: micro-grooved fibers pull sweat outward by <b>capillary action</b> to spread and evaporate rapidly."><b>吸濕排汗衣</b>：異形斷面纖維表面的微溝槽可利用<b>毛細現象</b>將汗水迅速導向外層擴散蒸發，保持身體乾爽。</li>
+        </ul>
+      </div>
+      <div class="closure">
+        <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+        <ul>
+          <li data-zh="除臭襪：加入奈米銀抑菌除臭" data-en="Deodorizing socks: contain nano-silver to inhibit bacteria">除臭襪：加入奈米銀抑菌除臭</li>
+          <li data-zh="透濕排汗衣：孔隙比水珠小、比水蒸氣大，並藉毛細現象導汗快乾" data-en="Breathable wicking wear: pores smaller than water drops but larger than water vapor">透濕排汗衣：孔隙比水珠小、比水蒸氣大，並藉毛細現象導汗快乾</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let LANG = 'zh';
+  function tr(zhText, enText) { return LANG === 'en' ? enText : zhText; }
+
+  function applyTranslations() {
+    document.querySelectorAll('[data-zh][data-en]').forEach(el => { el.innerHTML = el.getAttribute('data-' + LANG); });
+    document.querySelectorAll('.lang-btn').forEach(b => {
+      const on = b.dataset.lang === LANG;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+  }
+  function setLanguage(lang) {
+    LANG = lang;
+    document.documentElement.lang = LANG === 'en' ? 'en' : 'zh-Hant';
+    applyTranslations();
+    document.dispatchEvent(new Event('langchange'));
+  }
+  function setLang(lang) { setLanguage(lang); }
+  document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => setLanguage(b.dataset.lang)));
+
+  const SUB_ANIM = {
+    mono: 'mono', slime: 'slime',
+    thermo: 'thermo', set: 'set',
+    codes: 'codes', eco: 'eco',
+    natural: 'natural', manmade: 'manmade',
+    burnfib: 'burnfib', smart: 'smart'
+  };
+  const CUR_SUB = { tab1: 'mono', tab2: 'thermo', tab3: 'codes', tab4: 'natural', tab5: 'burnfib' };
+  let currentTab = 'tab1';
+
+  function startCurrent() {
+    if (!window.W5) return;
+    const a = CUR_SUB[currentTab] ? SUB_ANIM[CUR_SUB[currentTab]] : null;
+    if (a) W5.start(a); else W5.stopAll();
+  }
+  function switchTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll('.tab-view').forEach(v => v.classList.toggle('active', v.id === tab));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    if (!document.getElementById('introScreen')) startCurrent();
+    if (window.teachOnTab) teachOnTab(tab);
+  }
+  function setSub(tab, sub) {
+    CUR_SUB[tab] = sub;
+    const p = document.getElementById(tab);
+    p.querySelectorAll('.sub-view').forEach(v => v.classList.toggle('active', v.id === 'sv-' + sub));
+    p.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.sub === sub));
+    if (currentTab === tab && !document.getElementById('introScreen')) startCurrent();
+  }
+  document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+  /* ── 電影式封面 ── */
+  function dismissIntro() {
+    const el = document.getElementById('introScreen');
+    if (!el || el.classList.contains('exiting')) return;
+    el.classList.add('exiting');
+    setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); startCurrent(); }, 720);
+  }
+  document.addEventListener('DOMContentLoaded', () => {
+    const probe = new Image();
+    probe.onerror = () => { const el = document.getElementById('introScreen'); if (el && el.parentNode) { el.parentNode.removeChild(el); startCurrent(); } };
+    probe.src = 'assets/covers/organics_3_cover_v1.jpg';
+  });
+  document.getElementById('introScreen').addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dismissIntro(); }
+  });
+  applyTranslations();
+</script>
+<script src="work_5_kit_1103_v1.js?v=20261130-o3d"></script>
+<script src="organics_3_common_1129_v1.js?v=20261130-o3d"></script>
+<script src="organics_3_mono_1129_v1.js?v=20261130-o3d"></script>
+<script src="organics_3_slime_1129_v1.js?v=20261130-o3d"></script>
+<script src="organics_3_thermo_1129_v1.js?v=20261130-o3d"></script>
+<script src="organics_3_set_1129_v1.js?v=20261130-o3d"></script>
+<script src="organics_3_codes_1129_v1.js?v=20261130-o3d"></script>
+<script src="organics_3_eco_1129_v1.js?v=20261130-o3d"></script>
+<script src="organics_3_natural_1129_v1.js?v=20261130-o3d"></script>
+<script src="organics_3_manmade_1129_v1.js?v=20261130-o3d"></script>
+<script src="organics_3_burnfib_1129_v1.js?v=20261130-o3d"></script>
+<script src="organics_3_smart_1129_v1.js?v=20261130-o3d"></script>
+<script src="organics_3_labkit_1129_v1.js?v=20261130-o3d"></script>
+<script src="organics_3_lab_slime_1129_v1.js?v=20261130-o3d"></script>
+<script src="organics_3_lab_plastics_1129_v1.js?v=20261130-o3d"></script>
+<script src="organics_3_lab_cup_1129_v1.js?v=20261130-o3d"></script>
+<script src="organics_3_lab_wash_1129_v1.js?v=20261130-o3d"></script>
+<script src="organics_3_lab_burnfib_1129_v1.js?v=20261130-o3d"></script>
+<script src="organics_3_modes_1129_v1.js?v=20261130-o3d"></script>
+<script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
+<script defer src="assets/quiz/quiz_organics_3_1129_v1.js?v=20261130-o3d"></script>
+<script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
+</body>
+</html>

@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="description" content="黎明國中自然互動教材：板塊交界、板塊分離、隱沒、碰撞造山與全球地震火山分布。">
+<title>板塊交界與地表變動｜黎明國中自然互動教材</title>
+
+<!-- ★ 導入 D3.js 與 TopoJSON 渲染真實地球儀 ★ -->
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<script src="https://unpkg.com/topojson-client@3"></script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg-base:#11261f;
+  --bg-panel:#16382d;
+  --bg-canvas:#10323a;
+  --chalk-white:#ffffff;
+  --chalk-yellow:#fff36a;
+  --chalk-cyan:#55e9ff;
+  --chalk-orange:#ffb347;
+  --chalk-green:#9af06f;
+  --chalk-pink:#ff78b7;
+  --chalk-purple:#dd8cff;
+  --chalk-red:#ff6f76;
+  --chalk-muted:#b4c7be;
+  --continent:#e4c46d;
+  --ocean-crust:#516b78;
+  --mantle:#d96749;
+  --deep-mantle:#b84f42;
+  --sea:#2f87a9;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  min-height:100vh;
+  padding:24px 0 80px;
+  overflow-x:hidden;
+  color:var(--chalk-white);
+  font-family:'Noto Sans TC',sans-serif;
+  font-size:20px;
+  line-height:1.7;
+  background-color:var(--bg-base);
+  background-image:
+    radial-gradient(rgba(255,255,255,.035) 1px,transparent 1px),
+    radial-gradient(rgba(255,255,255,.018) 1px,transparent 1px);
+  background-size:3px 3px,7px 7px;
+  background-position:0 0,2px 3px;
+}
+body.intro-locked{overflow:hidden}
+button,input{font:inherit}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.wrap{width:100%;max-width:1080px;margin:0 auto;padding:0 18px}
+.hero{text-align:center;border-bottom:3px solid var(--chalk-cyan);padding:58px 8px 20px;margin-bottom:20px}
+.hero h1{margin:0;color:var(--chalk-yellow);font-size:clamp(34px,5vw,48px);letter-spacing:2px}
+.hero p{margin:8px 0 0;color:var(--chalk-muted)}
+.floating-lang-container{position:fixed;top:16px;right:20px;z-index:9999;display:flex;align-items:center;gap:10px;padding:8px 10px;border:3px solid var(--chalk-cyan);border-radius:16px;background:rgba(9,35,31,.96);box-shadow:0 10px 26px rgba(3,14,12,.42);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:opacity .35s ease,visibility .35s ease}
+.intro-locked .floating-lang-container{opacity:0;visibility:hidden;pointer-events:none}
+.lang-label{color:var(--chalk-cyan);font-weight:900;font-size:18px}.lang-options{display:flex;gap:6px}.lang-pill{min-width:62px;min-height:48px;padding:10px 14px;border:3px solid #72847f;border-radius:10px;background:#10221f;color:#fff;font:900 18px/1 'Noto Sans TC',sans-serif;cursor:pointer}.lang-pill.active{border-color:var(--chalk-cyan);background:var(--chalk-cyan);color:#09231f;box-shadow:0 0 14px rgba(85,233,255,.45)}
+.intro-screen{position:fixed;inset:0;z-index:20000;display:grid;place-items:center;overflow:hidden;background:#03130f;cursor:pointer;isolation:isolate;transition:opacity .7s ease,visibility .7s ease}.intro-screen::before{content:"";position:absolute;inset:-5%;z-index:-3;background:url("earth_plates_2_cover.png") center/cover no-repeat;animation:introZoom 12s ease-out both}.intro-screen::after{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(180deg,rgba(1,11,11,.01) 42%,rgba(1,12,10,.08) 72%,rgba(1,12,10,.30) 100%)}.intro-screen.exiting{opacity:0;visibility:hidden;pointer-events:none}@keyframes introZoom{from{transform:scale(1.01) translate3d(-.5%,.35%,0)}to{transform:scale(1.075) translate3d(.7%,-.45%,0)}}
+.hook-box{display:flex;align-items:center;gap:18px;margin:0 0 22px;padding:16px 20px;border:1px solid rgba(85,233,255,.18);border-left:6px solid var(--chalk-cyan);border-radius:14px;background:linear-gradient(135deg,rgba(85,233,255,.13),rgba(85,233,255,.025));box-shadow:0 8px 24px rgba(3,14,12,.24)}.xiaozhen-logo{width:64px;height:64px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;border:3px solid var(--chalk-cyan);border-radius:50%;background:#0b2b26;font-size:37px;box-shadow:0 0 18px rgba(85,233,255,.35)}.hook-content{min-width:0;line-height:1.55}.hook-title{margin-bottom:3px;color:var(--chalk-cyan);font-size:21px;font-weight:900}.hook-text{color:#fff;font-size:19px;font-weight:800}
+.tab-container{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin:0 0 20px}
+.tab-button,.action-btn,.practice-btn,.choice-btn{
+  border:2px solid var(--chalk-muted);
+  border-radius:11px;
+  background:rgba(8,35,28,.78);
+  color:var(--chalk-white);
+  padding:9px 14px;
+  font-weight:900;
+  cursor:pointer;
+  transition:transform .18s ease,background-color .18s ease,border-color .18s ease;
+}
+.tab-button:hover,.action-btn:hover,.practice-btn:hover,.choice-btn:hover{transform:translateY(-2px);background:rgba(255,255,255,.08)}
+.tab-button.active{background:var(--chalk-cyan);color:var(--bg-base);border-color:var(--chalk-cyan)}
+.tab-content{display:none;animation:fadeIn .28s ease}
+.tab-content.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.grid-2col{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.panel{background:var(--bg-panel);border:2px solid var(--chalk-muted);border-radius:16px;padding:18px 20px;min-width:0}
+.panel h2{margin:0 0 12px;color:var(--chalk-yellow);font-size:30px;line-height:1.35}
+.panel h3{margin:14px 0 8px;color:var(--chalk-pink);font-size:24px}
+.panel p{margin:8px 0}
+ul{padding-left:26px;margin:8px 0}li{margin:8px 0}
+.nowrap{white-space:nowrap}
+.math-text{font-family:'JetBrains Mono',monospace;color:var(--chalk-orange);font-weight:900}
+.mission-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
+.mission-step{border:1.5px dashed var(--chalk-muted);border-radius:10px;padding:9px;text-align:center;background:rgba(255,255,255,.025);font-size:17px}
+.mission-step b{color:var(--chalk-yellow)}
+.canvas-wrap{width:100%;border:3px solid var(--chalk-cyan);border-radius:14px;background:var(--bg-canvas);overflow:hidden}
+.rect-canvas{display:block;width:100%;height:auto;aspect-ratio:10/6}
+.mobile-view-hint{display:none;margin:0 0 14px;padding:10px 12px;border:2px solid var(--chalk-orange);border-radius:12px;background:rgba(255,179,71,.08);color:var(--chalk-yellow);font-weight:900;text-align:center}
+.controls{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin-top:12px}
+.action-btn.active-btn,.choice-btn.selected{background:var(--chalk-cyan);color:var(--bg-base);border-color:var(--chalk-cyan)}
+.action-btn.success{border-color:var(--chalk-green)}
+.action-btn.warning{border-color:var(--chalk-orange)}
+.action-btn.danger{border-color:var(--chalk-pink)}
+.slider-block{display:grid;grid-template-columns:150px 1fr 84px;gap:10px;align-items:center;margin:12px 0}
+.slider-block label{font-weight:900;white-space:nowrap}
+.slider-value{text-align:right;font-family:'JetBrains Mono',monospace;color:var(--chalk-cyan);font-weight:900;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--chalk-cyan)}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.metric{border:1.5px solid rgba(255,255,255,.22);border-radius:12px;padding:11px;text-align:center;background:rgba(8,35,28,.42)}
+.metric-label{display:block;color:var(--chalk-muted);font-size:16px}
+.metric-value{display:block;color:var(--chalk-cyan);font-family:'JetBrains Mono','Noto Sans TC',sans-serif;font-size:22px;font-weight:900;white-space:nowrap}
+.result-box{margin-top:12px;border:2px solid var(--chalk-cyan);border-radius:12px;padding:12px 14px;background:rgba(85,233,255,.05);font-weight:700;min-height:62px}
+.key-box{border:2px dashed var(--chalk-pink);border-radius:12px;padding:12px 14px;margin-top:12px;background:rgba(255,120,183,.05)}
+.practice-box{margin-top:18px;border:2px solid var(--chalk-purple);border-radius:15px;padding:16px;background:rgba(221,140,255,.035)}
+.practice-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.practice-btn{border-color:var(--chalk-purple)}
+.practice-btn.active{background:var(--chalk-purple);color:var(--bg-base)}
+.practice-step{display:none}.practice-step.active{display:block}
+.practice-step h3{margin:0 0 6px;color:var(--chalk-yellow)}
+.choice-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:10px}
+.choice-btn{text-align:center}
+.choice-btn.correct{background:rgba(154,240,111,.18);border-color:var(--chalk-green)}
+.choice-btn.wrong{background:rgba(255,111,118,.16);border-color:var(--chalk-red)}
+.tool-note{font-size:16px;color:var(--chalk-muted);text-align:center;margin-top:8px}
+.small-note{font-size:16px;color:var(--chalk-muted)}
+.summary-flow{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin-top:12px}
+.summary-box{border:2px solid var(--chalk-green);border-radius:12px;padding:12px;text-align:center;background:rgba(154,240,111,.05)}
+.summary-arrow{color:var(--chalk-cyan);font-size:28px;font-weight:900}
+.concept-closure{margin-top:16px;padding:13px 16px;border-left:6px solid var(--chalk-green);border-radius:12px;background:rgba(154,240,111,.07);color:var(--chalk-white);font-weight:800}.concept-closure strong{color:var(--chalk-green)}
+@media(prefers-reduced-motion:reduce){.intro-screen::before{animation:none}.tab-content{animation:none}}
+@media(max-width:768px){
+  body{font-size:20px;padding-top:12px}.wrap{padding:0 8px}.grid-2col{grid-template-columns:1fr}.mission-row{grid-template-columns:1fr 1fr}
+  .hero{padding:54px 4px 14px;margin-bottom:14px}.hero h1{font-size:30px}.hero p{font-size:17px;line-height:1.55}.floating-lang-container{top:8px;right:8px;padding:6px}.lang-label{display:none}.lang-pill{min-width:54px;min-height:44px;padding:9px 10px;font-size:16px}.hook-box{flex-direction:column;text-align:center;padding:14px}.hook-text{font-size:17px}.intro-screen::before{inset:0;background-size:contain;background-repeat:no-repeat}
+  .tab-container{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}.tab-button{width:100%;padding:9px 6px;font-size:17px}
+  .slider-block{grid-template-columns:108px 1fr 66px}.metrics{grid-template-columns:1fr}.panel{padding:13px}.panel h2{font-size:26px}.choice-grid{grid-template-columns:1fr}
+  .summary-flow{grid-template-columns:1fr}.summary-arrow{transform:rotate(90deg)}
+  .controls{gap:7px}.action-btn,.choice-btn,.practice-btn{padding:9px 10px;font-size:18px}
+  .mission-step{font-size:15px;padding:7px}
+  .canvas-wrap{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-x pinch-zoom; cursor:grab;}
+  .canvas-wrap:active{cursor:grabbing;}
+  .rect-canvas{width:680px;min-width:680px;max-width:none;height:auto;aspect-ratio:10/6}
+  .mobile-view-hint{display:block}
+}
+@media(max-width:768px) and (orientation:landscape){
+  .rect-canvas{width:100%;min-width:0;max-width:100%}
+  .mobile-view-hint{display:none}
+  .tab-container{grid-template-columns:repeat(5,1fr)}
+  .tab-button{font-size:15px;padding:7px 4px}
+}
+
+    /* 🏠 首頁懸浮按鈕（V5：全站導覽，2026-09-25 新增） */
+    .home-fab {
+      position: fixed; top: 16px; left: 20px; z-index: 9999;
+      width: 48px; height: 48px; display: flex; align-items: center; justify-content: center;
+      border-radius: 50%; text-decoration: none;
+      background: rgba(17, 38, 31, 0.92); border: 2px solid #ffe066; color: #f6f3ea;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6), 0 0 14px rgba(255, 224, 102, 0.25);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      transition: transform .15s ease, box-shadow .15s ease, background .15s ease, color .15s ease;
+    }
+    .home-fab svg { width: 24px; height: 24px; display: block; }
+    .home-fab:hover, .home-fab:focus-visible {
+      background: #ffe066; color: #11261f;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6), 0 0 20px rgba(255, 224, 102, 0.55);
+      transform: translateY(-2px);
+    }
+    .home-fab:active { transform: translateY(0); }
+    @media (max-width: 520px) {
+      .home-fab { top: 8px; left: 8px; width: 42px; height: 42px; }
+      .home-fab svg { width: 20px; height: 20px; }
+    }
+  </style>
+<link rel="stylesheet" href="assets/home_nav_1011_v1.css">
+</head>
+<body class="intro-locked">
+<a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
+
+<div id="introScreen" class="intro-screen" role="dialog" aria-modal="true" aria-label="板塊交界與地表變動單元封面" tabindex="0"></div>
+<div class="floating-lang-container" role="group" aria-label="Language 語言切換">
+  <span class="lang-label">Language</span>
+  <div class="lang-options"><button class="lang-pill active" id="btn-lang-zh" type="button">中文</button><button class="lang-pill" id="btn-lang-en" type="button">EN</button></div>
+</div>
+<div class="wrap">
+  <header class="hero">
+    <h1>板塊交界與地表變動</h1>
+    <p>板塊不是靜止拼圖。看懂它們如何分離、隱沒與碰撞，就能解釋許多山脈、海溝、地震與火山。</p>
+  </header>
+
+  <nav class="tab-container" aria-label="單元分頁">
+    <button type="button" class="tab-button active" data-tab="tab-map">🌍 全球板塊</button>
+    <button type="button" class="tab-button" data-tab="tab-diverge">↔️ 板塊分離</button>
+    <button type="button" class="tab-button" data-tab="tab-subduct">🌋 海洋隱沒</button>
+    <button type="button" class="tab-button" data-tab="tab-collision">⛰ 大陸碰撞</button>
+    <button type="button" class="tab-button" data-tab="tab-evidence">🗺️ 地震火山</button>
+  </nav>
+  <div class="hook-box" id="hookBox" aria-live="polite" data-voice-hook="earth-plates-map"></div>
+  <div class="mobile-view-hint">📱 手機直向：部分互動圖可左右滑動；旋轉成橫向可一次看完整畫面。</div>
+
+  <!-- 全球板塊 -->
+  <section id="tab-map" class="tab-content active">
+    <div class="mission-row">
+      <div class="mission-step"><b>① 看海陸</b><br>先看真實地形</div>
+      <div class="mission-step"><b>② 開板塊</b><br>觀察交界線</div>
+      <div class="mission-step"><b>③ 找臺灣</b><br>定位交界位置</div>
+      <div class="mission-step"><b>④ 下結論</b><br>交界≠海岸</div>
+    </div>
+    <div class="grid-2col">
+      <article class="panel" style="border-color:var(--chalk-yellow)">
+        <h2>板塊交界不是海岸線</h2>
+        <p>岩石圈分成許多板塊。板塊交界有些隱藏在深海海底，有些則直接穿過陸地。因此<strong style="color:var(--chalk-cyan)">板塊交界不等於海岸線，也不等於國界</strong>。</p>
+        <ul>
+          <li>先用滑鼠拖曳、旋轉觀察真實的地球海陸輪廓。</li>
+          <li>打開板塊交界，比較虛線與海岸線是否重合。</li>
+          <li>最後定位臺灣，觀察它為什麼地質活動特別頻繁。</li>
+        </ul>
+        <div class="key-box"><strong>今天先記一件事：</strong>板塊交界是一條<strong>地殼岩石圈破裂的界線</strong>，不是地表能直接看到的海岸線。</div>
+      </article>
+      <article class="panel" style="border-color:var(--chalk-cyan)">
+        <h2>【互動】全球板塊 3D 儀</h2>
+        <div class="canvas-wrap"><canvas id="mapCanvas" class="rect-canvas" width="1000" height="600" aria-label="全球板塊、海陸與臺灣位置示意"></canvas></div>
+        <div class="controls">
+          <button type="button" class="action-btn map-layer active-btn" data-layer="coast">🌎 海陸</button>
+          <button type="button" class="action-btn map-layer" data-layer="plates">🧩 板塊</button>
+          <button type="button" class="action-btn map-layer" data-layer="activity">🔥 地震火山</button>
+          <button type="button" id="taiwanBtn" class="action-btn warning">🇹🇼 找臺灣</button>
+        </div>
+        <p style="color:var(--chalk-pink); text-align:center; font-weight:900; margin-top:8px;">👉 請用滑鼠 / 手指直接拖曳旋轉地球儀</p>
+        <div class="metrics">
+          <div class="metric"><span class="metric-label">目前圖層</span><span id="mapLayerMetric" class="metric-value">海陸</span></div>
+          <div class="metric"><span class="metric-label">板塊交界</span><span id="mapBoundaryMetric" class="metric-value">隱藏</span></div>
+          <div class="metric"><span class="metric-label">臺灣位置</span><span id="mapTaiwanMetric" class="metric-value">待尋找</span></div>
+        </div>
+        <div id="mapResult" class="result-box" aria-live="polite">載入真實地理數據中...</div>
+      </article>
+    </div>
+    <div class="practice-box" data-practice="map">
+      <div class="practice-tabs"><button type="button" class="practice-btn active" data-step="question">❓ 問題</button><button type="button" class="practice-btn" data-step="hint">💡 提示</button><button type="button" class="practice-btn" data-step="answer">✅ 解答</button></div>
+      <div class="practice-step active" data-content="question"><h3>問題</h3><p>板塊交界一定沿著各大洲的海岸線分布嗎？</p></div>
+      <div class="practice-step" data-content="hint"><h3>提示</h3><p>打開「板塊」圖層轉一轉，看看有沒有板塊交界是直接橫跨在茫茫大海中央（如大西洋）或直接切過陸地的？</p></div>
+      <div class="practice-step" data-content="answer"><h3>解答</h3><p><strong style="color:var(--chalk-red)">不一定。</strong>板塊交界可以位在海底（如中洋脊），也可以穿過陸地，所以板塊交界絕對不等於海岸線。</p></div>
+    </div>
+    <div class="concept-closure"><strong>概念收束：</strong>板塊交界可以位在海底或穿過陸地，因此不等於海岸線或國界。</div>
+  </section>
+
+  <!-- 板塊分離 -->
+  <section id="tab-diverge" class="tab-content">
+    <div class="mission-row">
+      <div class="mission-step"><b>① 向兩側拉</b><br>板塊分離</div>
+      <div class="mission-step"><b>② 岩漿上升</b><br>填入裂隙</div>
+      <div class="mission-step"><b>③ 冷卻凝固</b><br>形成新地殼</div>
+      <div class="mission-step"><b>④ 看年齡</b><br>中央新、兩側老</div>
+    </div>
+    <div class="grid-2col">
+      <article class="panel" style="border-color:var(--chalk-cyan)">
+        <h2>分離會形成新的海洋地殼</h2>
+        <p>海底板塊互相分離時，中央深處的裂隙會讓地函岩漿上升。岩漿冷卻後形成新的海洋地殼，長期累積就會形成高聳的<strong style="color:var(--chalk-green)">中洋脊</strong>。</p>
+        <ul>
+          <li>板塊移動方向：向兩側分離。</li>
+          <li>中央特徵：岩漿頻繁上升、形成新地殼與淺層地震。</li>
+          <li>地殼年齡：越靠近中洋脊越年輕。</li>
+        </ul>
+        <div class="key-box"><strong>判讀口訣：</strong><span class="nowrap">中央最新，向外越老。</span><br><strong style="color:var(--chalk-cyan)">真實案例：</strong>冰島正好位在中洋脊上，所以能直接看到中央較年輕、兩側較古老的岩石分布。</div>
+      </article>
+      <article class="panel" style="border-color:var(--chalk-cyan)">
+        <h2>【互動】海底擴張實驗</h2>
+        <div class="canvas-wrap"><canvas id="divergeCanvas" class="rect-canvas" width="1000" height="600" aria-label="板塊分離、中洋脊與新海洋地殼形成"></canvas></div>
+        <div class="controls">
+          <button type="button" class="action-btn diverge-mode active-btn" data-mode="ocean">🌊 海底擴張</button>
+          <button type="button" class="action-btn diverge-mode" data-mode="iceland">🧊 冰島案例</button>
+          <button type="button" id="divergePlay" class="action-btn success">▶️ 自動拉開</button>
+          <button type="button" id="divergeReset" class="action-btn">↻ 重置</button>
+        </div>
+        <div id="divergeSliderWrap" class="slider-block"><label for="divergeRange">分離程度</label><input id="divergeRange" type="range" min="0" max="100" step="1" value="45"><span id="divergeValue" class="slider-value">45%</span></div>
+        <div class="metrics">
+          <div class="metric"><span class="metric-label">交界地形</span><span id="divergeFeatureMetric" class="metric-value">中洋脊</span></div>
+          <div class="metric"><span class="metric-label">中央地殼</span><span id="divergeAgeMetric" class="metric-value">最新</span></div>
+          <div class="metric"><span class="metric-label">板塊方向</span><span id="divergeMotionMetric" class="metric-value">向兩側</span></div>
+        </div>
+        <div id="divergeResult" class="result-box" aria-live="polite">拖曳分離程度，觀察中央新地殼生成，以及離中洋脊越遠地殼越老。</div>
+      </article>
+    </div>
+    <div class="practice-box" data-practice="diverge">
+      <div class="practice-tabs"><button type="button" class="practice-btn active" data-step="question">❓ 問題</button><button type="button" class="practice-btn" data-step="hint">💡 提示</button><button type="button" class="practice-btn" data-step="answer">✅ 解答</button></div>
+      <div class="practice-step active" data-content="question"><h3>問題</h3><p>海底中洋脊附近的海洋地殼，通常比遠離中洋脊的地殼年輕還是老？</p></div>
+      <div class="practice-step" data-content="hint"><h3>提示</h3><p>新的岩漿是從哪裡上升並冷卻形成地殼的？</p></div>
+      <div class="practice-step" data-content="answer"><h3>解答</h3><p><strong style="color:var(--chalk-yellow)">較年輕。</strong>新海洋地殼在中洋脊的裂隙處持續形成，之後隨板塊向兩側緩慢移動，因此距離中洋脊越遠，代表它生成的年代越久遠，年齡越老。</p></div>
+    </div>
+    <div class="concept-closure"><strong>概念收束：</strong>板塊分離 → 岩漿上升冷卻 → 形成新海洋地殼；中央最新，向外越老。</div>
+  </section>
+
+  <!-- 海洋隱沒 -->
+  <section id="tab-subduct" class="tab-content">
+    <div class="mission-row">
+      <div class="mission-step"><b>① 比密度</b><br>海洋較大</div>
+      <div class="mission-step"><b>② 看箭頭</b><br>板塊互相靠近</div>
+      <div class="mission-step"><b>③ 看隱沒帶</b><br>震源由淺變深</div>
+      <div class="mission-step"><b>④ 看大陸側</b><br>部分熔融形成火山</div>
+    </div>
+    <div class="grid-2col">
+      <article class="panel" style="border-color:var(--chalk-orange)">
+        <h2>海洋地殼通常向下隱沒</h2>
+        <p>海洋地殼與大陸地殼互相推擠時，平均密度較大的<strong style="color:var(--chalk-cyan)">海洋地殼</strong>通常會向下插進地函中，這稱為「隱沒」。</p>
+        <ul>
+          <li>交界處會被往下拉扯，形成深凹的<strong style="color:var(--chalk-green)">海溝</strong>。</li>
+          <li>隱沒帶的摩擦與錯動，會引發由淺到深的頻繁地震。</li>
+          <li>下沉的板塊受熱與壓力影響，部分岩石熔融後，岩漿向上噴發形成火山。</li>
+        </ul>
+        <div class="key-box"><strong>畫面要抓三件事：</strong>海溝在交界點、海洋板塊沿斜向隱沒帶下沉、火山出現在大陸側較內陸的位置。<br><strong style="color:var(--chalk-orange)">真實速度非常慢：</strong>板塊通常每年只移動數公分，較快者約可達十多公分；圖中的箭頭只表示方向。</div>
+      </article>
+      <article class="panel" style="border-color:var(--chalk-orange)">
+        <h2>【圖解】隱沒帶與地震深度</h2>
+        <div class="canvas-wrap"><canvas id="subductCanvas" class="rect-canvas" width="1000" height="600" aria-label="海洋板塊隱沒、海溝、淺中深層地震與火山"></canvas></div>
+        <div class="key-box" style="margin-top:14px"><strong style="color:var(--chalk-cyan)">箭頭＝板塊移動方向</strong>　｜　實際板塊通常每年僅移動<strong style="color:var(--chalk-yellow)">數公分～十多公分</strong>，所以本圖不做快速位移動畫。</div>
+        <div class="metrics">
+          <div class="metric"><span class="metric-label">下沉板塊</span><span id="subductPlateMetric" class="metric-value">海洋</span></div>
+          <div class="metric"><span class="metric-label">交界地形</span><span id="subductFeatureMetric" class="metric-value">海溝</span></div>
+          <div class="metric"><span class="metric-label">大陸側</span><span id="subductVolcanoMetric" class="metric-value">火山</span></div>
+        </div>
+        <div id="subductResult" class="result-box" aria-live="polite">海洋板塊沿隱沒帶斜向下沉；海溝附近多為淺層地震，往大陸內側震源逐漸變深，上方地函局部熔融形成岩漿。</div>
+      </article>
+    </div>
+    <div class="practice-box" data-practice="subduct">
+      <div class="practice-tabs"><button type="button" class="practice-btn active" data-step="question">❓ 問題</button><button type="button" class="practice-btn" data-step="hint">💡 提示</button><button type="button" class="practice-btn" data-step="answer">✅ 解答</button></div>
+      <div class="practice-step active" data-content="question"><h3>問題</h3><p>海洋地殼與大陸地殼互相推擠時，為什麼通常是海洋地殼向下隱沒？</p></div>
+      <div class="practice-step" data-content="hint"><h3>提示</h3><p>比較兩種地殼的「平均密度」。</p></div>
+      <div class="practice-step" data-content="answer"><h3>解答</h3><p>因為<strong style="color:var(--chalk-cyan)">海洋地殼平均密度較大</strong>，互相推擠時就像重的東西會沉入水底一樣，海洋地殼通常較容易向下隱沒，形成海溝，並伴隨地震與火山活動。</p></div>
+    </div>
+    <div class="concept-closure"><strong>概念收束：</strong>較密的海洋板塊隱沒 → 形成海溝與深淺不一的地震 → 大陸側出現火山弧。</div>
+  </section>
+
+  <!-- 大陸碰撞 -->
+  <section id="tab-collision" class="tab-content">
+    <div class="mission-row">
+      <div class="mission-step"><b>① 兩側推擠</b><br>都是大陸</div>
+      <div class="mission-step"><b>② 岩層彎曲</b><br>產生褶皺</div>
+      <div class="mission-step"><b>③ 地殼縮短</b><br>厚度增加</div>
+      <div class="mission-step"><b>④ 地表隆起</b><br>形成山脈</div>
+    </div>
+    <div class="grid-2col">
+      <article class="panel" style="border-color:var(--chalk-green)">
+        <h2>大陸碰撞會增厚、隆起</h2>
+        <p>當兩邊都是平均密度較小的大陸地殼時，互相推擠不容易像海洋地殼那樣深深隱沒，而是彼此硬碰硬，受到強烈擠壓後<strong style="color:var(--chalk-yellow)">縮短、增厚並隆起</strong>。</p>
+        <ul>
+          <li>岩層會發生彎曲，形成「褶皺」。</li>
+          <li>地殼水平方向的寬度縮短。</li>
+          <li>地殼垂直方向的厚度增加，地表隆起形成高聳的褶皺山脈（如喜馬拉雅山脈）。</li>
+        </ul>
+        <div class="key-box"><strong>注意：</strong>這不是整片地表往下陷，而是地殼受到擠壓後向上隆起並向下增厚。</div>
+      </article>
+      <article class="panel" style="border-color:var(--chalk-green)">
+        <h2>【互動】造山壓縮機</h2>
+        <div class="canvas-wrap"><canvas id="collisionCanvas" class="rect-canvas" width="1000" height="600" aria-label="大陸地殼碰撞、褶皺、增厚與造山"></canvas></div>
+        <div class="controls">
+          <button type="button" id="collisionPlay" class="action-btn success">▶️ 自動推擠</button>
+          <button type="button" id="collisionGhost" class="action-btn warning">👻 原始地表</button>
+          <button type="button" id="collisionReset" class="action-btn">↻ 重置</button>
+        </div>
+        <div class="slider-block"><label for="collisionRange">擠壓程度</label><input id="collisionRange" type="range" min="0" max="100" step="1" value="35"><span id="collisionValue" class="slider-value">35%</span></div>
+        <div class="metrics">
+          <div class="metric"><span class="metric-label">水平寬度</span><span id="collisionWidthMetric" class="metric-value">縮短</span></div>
+          <div class="metric"><span class="metric-label">地殼厚度</span><span id="collisionThickMetric" class="metric-value">增加</span></div>
+          <div class="metric"><span class="metric-label">地表結果</span><span id="collisionFeatureMetric" class="metric-value">山脈</span></div>
+        </div>
+        <div id="collisionResult" class="result-box" aria-live="polite">拖曳擠壓程度，觀察岩層如何從近乎水平逐步彎曲、增厚並向上隆起造山。</div>
+      </article>
+    </div>
+    <div class="practice-box" data-practice="collision">
+      <div class="practice-tabs"><button type="button" class="practice-btn active" data-step="question">❓ 問題</button><button type="button" class="practice-btn" data-step="hint">💡 提示</button><button type="button" class="practice-btn" data-step="answer">✅ 解答</button></div>
+      <div class="practice-step active" data-content="question"><h3>問題</h3><p>兩個大陸地殼互相碰撞時，交界處的地殼通常會發生什麼改變？</p></div>
+      <div class="practice-step" data-content="hint"><h3>提示</h3><p>想像從左右擠壓一疊柔軟的厚紙板，它的寬度與厚度會怎麼變？</p></div>
+      <div class="practice-step" data-content="answer"><h3>解答</h3><p>地殼會受到強大擠壓力而<strong style="color:var(--chalk-yellow)">縮短、增厚並向上隆起</strong>，岩層常發生褶皺彎曲，最後造就了世界上最壯觀的高聳山脈。</p></div>
+    </div>
+    <div class="concept-closure"><strong>概念收束：</strong>大陸碰撞 → 地殼縮短、褶皺、增厚 → 地表隆起形成山脈。</div>
+  </section>
+
+  <!-- 地震火山：第 5 分頁，2D 全球實際分布圖 -->
+  <section id="tab-evidence" class="tab-content">
+    <div class="mission-row">
+      <div class="mission-step"><b>① 看藍點</b><br>地震集中在哪</div>
+      <div class="mission-step"><b>② 看紅點</b><br>火山集中在哪</div>
+      <div class="mission-step"><b>③ 看橘線</b><br>比對板塊交界</div>
+      <div class="mission-step"><b>④ 下結論</b><br>三者高度重疊</div>
+    </div>
+    <div class="grid-2col">
+      <article class="panel" style="border-color:var(--chalk-pink)">
+        <h2>全球活動帶不是隨機分布</h2>
+        <p>這一頁改用<strong style="color:var(--chalk-yellow)">平面的 2D 世界圖</strong>，一次看完整個地球，特別適合比較地震、火山與板塊交界的空間關係。</p>
+        <div class="summary-flow">
+          <div class="summary-box"><strong style="color:var(--chalk-pink)">地震、火山</strong><br>呈帶狀集中</div>
+          <div class="summary-arrow">→</div>
+          <div class="summary-box"><strong style="color:var(--chalk-orange)">板塊交界</strong><br>位置高度重疊</div>
+        </div>
+        <div class="key-box"><strong>會考重點：</strong>全球大多數地震與許多活火山都集中在板塊交界附近；最明顯的例子就是<strong>環太平洋火山地震帶</strong>。</div>
+      </article>
+      <article class="panel" style="border-color:var(--chalk-pink)">
+        <h2>【互動】全球地震火山 2D 圖</h2>
+        <div class="canvas-wrap" id="evidence-container"><canvas id="evidenceCanvas" class="rect-canvas" width="1000" height="600" aria-label="全球地震、火山與板塊交界二維分布圖"></canvas></div>
+        <div class="controls">
+          <button type="button" class="action-btn evidence-layer active-btn" data-layer="all">🌍 綜合圖</button>
+          <button type="button" class="action-btn evidence-layer" data-layer="quakes">🔵 聚焦地震</button>
+          <button type="button" class="action-btn evidence-layer warning" data-layer="volcanoes">🔴 聚焦火山</button>
+          <button type="button" class="action-btn evidence-layer" data-layer="boundaries">🟠 聚焦交界</button>
+        </div>
+        <p style="color:var(--chalk-cyan); text-align:center; font-weight:900; margin-top:8px;">👉 點選「聚焦」，其餘資訊會淡化，降低視覺負荷。</p>
+        <div class="metrics">
+          <div class="metric"><span class="metric-label">地震</span><span id="quakeMetric" class="metric-value">顯示</span></div>
+          <div class="metric"><span class="metric-label">火山</span><span id="volcanoMetric" class="metric-value">顯示</span></div>
+          <div class="metric"><span class="metric-label">板塊交界</span><span id="boundaryMetric" class="metric-value">顯示</span></div>
+        </div>
+        <div id="evidenceResult" class="result-box" aria-live="polite">先看綜合圖：藍點、紅點與橘色交界線是否經常出現在相同區域？</div>
+      </article>
+    </div>
+    <div class="practice-box" data-practice="evidence">
+      <div class="practice-tabs"><button type="button" class="practice-btn active" data-step="question">❓ 問題</button><button type="button" class="practice-btn" data-step="hint">💡 提示</button><button type="button" class="practice-btn" data-step="answer">✅ 解答</button></div>
+      <div class="practice-step active" data-content="question"><h3>問題</h3><p>全球的地震與火山，為什麼大多呈帶狀集中分布？</p></div>
+      <div class="practice-step" data-content="hint"><h3>提示</h3><p>分別聚焦「地震」、「火山」與「板塊交界」，比較三者的位置。</p></div>
+      <div class="practice-step" data-content="answer"><h3>解答</h3><p>因為板塊交界是板塊相對運動最明顯的區域，岩層容易斷裂錯動，也常伴隨岩漿活動，所以<strong style="color:var(--chalk-cyan)">地震與火山常集中在板塊交界附近</strong>。</p></div>
+    </div>
+    <div class="concept-closure"><strong>概念收束：</strong>地震與火山呈帶狀集中，且與板塊交界高度重疊，成為板塊運動的重要證據。</div>
+  </section>
+</div>
+
+<script>
+'use strict';
+let currentLang='zh';
+const tr=(zh,en)=>currentLang==='en'?en:zh;
+const STATIC_EN={
+  '板塊交界與地表變動':'Plate Boundaries and Surface Changes','板塊交界與地表變動｜黎明國中自然互動教材':'Plate Boundaries and Surface Changes | Liming Interactive Science',
+  '板塊不是靜止拼圖。看懂它們如何分離、隱沒與碰撞，就能解釋許多山脈、海溝、地震與火山。':'Plates are not a motionless puzzle. Their separation, subduction, and collision explain many mountains, trenches, earthquakes, and volcanoes.',
+  '🌍 全球板塊':'🌍 Global Plates','↔️ 板塊分離':'↔️ Divergent Boundary','🌋 海洋隱沒':'🌋 Oceanic Subduction','⛰ 大陸碰撞':'⛰ Continental Collision','🗺️ 地震火山':'🗺️ Earthquakes & Volcanoes',
+  '📱 手機直向：部分互動圖可左右滑動；旋轉成橫向可一次看完整畫面。':'📱 In portrait view, swipe some diagrams sideways; rotate to landscape to see the full model.',
+  '① 看海陸':'① View Land & Sea','先看真實地形':'Start with real geography','② 開板塊':'② Show Plates','觀察交界線':'Observe boundaries','③ 找臺灣':'③ Find Taiwan','定位交界位置':'Locate the boundary','④ 下結論':'④ Conclude','交界≠海岸':'Boundary ≠ coastline',
+  '板塊交界不是海岸線':'Plate Boundaries Are Not Coastlines','岩石圈分成許多板塊。板塊交界有些隱藏在深海海底，有些則直接穿過陸地。因此':'The lithosphere is divided into many plates. Some boundaries lie deep beneath the ocean, while others cross continents. Therefore, ','板塊交界不等於海岸線，也不等於國界':'plate boundaries are neither coastlines nor national borders','先用滑鼠拖曳、旋轉觀察真實的地球海陸輪廓。':'Drag to rotate the globe and observe real land–sea outlines.','打開板塊交界，比較虛線與海岸線是否重合。':'Show plate boundaries and compare the dashed lines with coastlines.','最後定位臺灣，觀察它為什麼地質活動特別頻繁。':'Locate Taiwan and see why its geological activity is so frequent.','今天先記一件事：':'Remember this first: ','板塊交界是一條':'A plate boundary is a ','地殼岩石圈破裂的界線':'fracture boundary in the lithosphere','，不是地表能直接看到的海岸線。':', not a coastline visible at the surface.',
+  '【互動】全球板塊 3D 儀':'[Interactive] 3D Global Plates','🌎 海陸':'🌎 Land & Sea','🧩 板塊':'🧩 Plates','🔥 地震火山':'🔥 Quakes & Volcanoes','🇹🇼 找臺灣':'🇹🇼 Find Taiwan','👉 請用滑鼠 / 手指直接拖曳旋轉地球儀':'👉 Drag with a mouse or finger to rotate the globe','目前圖層':'Current layer','海陸':'Land & sea','板塊交界':'Plate boundaries','隱藏':'Hidden','臺灣位置':'Taiwan location','待尋找':'Not found','載入真實地理數據中...':'Loading real geographic data…',
+  '❓ 問題':'❓ Question','💡 提示':'💡 Hint','✅ 解答':'✅ Answer','問題':'Question','提示':'Hint','解答':'Answer','板塊交界一定沿著各大洲的海岸線分布嗎？':'Do plate boundaries always follow continental coastlines?','打開「板塊」圖層轉一轉，看看有沒有板塊交界是直接橫跨在茫茫大海中央（如大西洋）或直接切過陸地的？':'Turn on the Plates layer. Can you find boundaries crossing the middle of an ocean, such as the Atlantic, or cutting across land?','不一定。':'Not necessarily.','板塊交界可以位在海底（如中洋脊），也可以穿過陸地，所以板塊交界絕對不等於海岸線。':'Boundaries may lie on the seafloor, such as mid-ocean ridges, or cross land. They are not the same as coastlines.',
+  '① 向兩側拉':'① Pull Apart','板塊分離':'Plates separate','② 岩漿上升':'② Magma Rises','填入裂隙':'Fills the gap','③ 冷卻凝固':'③ Cool & Solidify','形成新地殼':'New crust forms','④ 看年齡':'④ Compare Ages','中央新、兩側老':'Young center, older sides','分離會形成新的海洋地殼':'Divergence Creates New Oceanic Crust','海底板塊互相分離時，中央深處的裂隙會讓地函岩漿上升。岩漿冷卻後形成新的海洋地殼，長期累積就會形成高聳的':'When seafloor plates separate, mantle magma rises through the central gap. It cools into new oceanic crust and gradually builds a high ','中洋脊':'mid-ocean ridge','板塊移動方向：向兩側分離。':'Plate motion: away from the center.','中央特徵：岩漿頻繁上升、形成新地殼與淺層地震。':'At the center: rising magma, new crust, and shallow earthquakes.','地殼年齡：越靠近中洋脊越年輕。':'Crustal age: younger closer to the ridge.','判讀口訣：':'Reading rule: ','中央最新，向外越老。':'Youngest at the center, older outward.','真實案例：':'Real example: ','冰島正好位在中洋脊上，所以能直接看到中央較年輕、兩側較古老的岩石分布。':'Iceland sits directly on a mid-ocean ridge, so younger central rocks and older rocks on both sides can be observed on land.','【互動】海底擴張實驗':'[Interactive] Seafloor-Spreading Lab','🌊 海底擴張':'🌊 Seafloor Spreading','🧊 冰島案例':'🧊 Iceland Case','▶️ 自動拉開':'▶️ Auto Separate','↻ 重置':'↻ Reset','分離程度':'Degree of separation','交界地形':'Boundary feature','中央地殼':'Central crust','最新':'Youngest','板塊方向':'Plate direction','向兩側':'Outward','拖曳分離程度，觀察中央新地殼生成，以及離中洋脊越遠地殼越老。':'Drag the slider to observe new crust forming at the center and older crust farther from the ridge.','海底中洋脊附近的海洋地殼，通常比遠離中洋脊的地殼年輕還是老？':'Is oceanic crust near a mid-ocean ridge usually younger or older than crust farther away?','新的岩漿是從哪裡上升並冷卻形成地殼的？':'Where does new magma rise and cool to form crust?','較年輕。':'Younger.','新海洋地殼在中洋脊的裂隙處持續形成，之後隨板塊向兩側緩慢移動，因此距離中洋脊越遠，代表它生成的年代越久遠，年齡越老。':'New oceanic crust continually forms at the ridge gap and slowly moves outward with the plates. Greater distance therefore means an older formation age.',
+  '① 比密度':'① Compare Density','海洋較大':'Oceanic is denser','② 看箭頭':'② Follow Arrows','板塊互相靠近':'Plates converge','③ 看隱沒帶':'③ Trace Subduction','震源由淺變深':'Quakes deepen','④ 看大陸側':'④ Check Landward Side','部分熔融形成火山':'Melting forms volcanoes','海洋地殼通常向下隱沒':'Oceanic Crust Usually Subducts','海洋地殼與大陸地殼互相推擠時，平均密度較大的':'When oceanic and continental crust converge, the denser ','海洋地殼':'oceanic crust','通常會向下插進地函中，這稱為「隱沒」。':'usually sinks into the mantle. This is called subduction.','交界處會被往下拉扯，形成深凹的':'The boundary is pulled downward, forming a deep ','海溝':'trench','隱沒帶的摩擦與錯動，會引發由淺到深的頻繁地震。':'Friction and faulting along the subduction zone produce frequent earthquakes from shallow to deep.','下沉的板塊受熱與壓力影響，部分岩石熔融後，岩漿向上噴發形成火山。':'Heat and pressure affect the descending plate; partial melting produces magma that rises and forms volcanoes.','畫面要抓三件事：':'Watch for three things: ','海溝在交界點、海洋板塊沿斜向隱沒帶下沉、火山出現在大陸側較內陸的位置。':'the trench at the boundary, the oceanic plate descending along an inclined zone, and volcanoes farther inland on the continental side.','真實速度非常慢：':'The real speed is very slow: ','板塊通常每年只移動數公分，較快者約可達十多公分；圖中的箭頭只表示方向。':'plates usually move only a few centimeters per year; faster ones may exceed ten centimeters. Arrows show direction only.','【圖解】隱沒帶與地震深度':'[Diagram] Subduction and Earthquake Depth','箭頭＝板塊移動方向':'Arrows = plate-motion direction','｜ 實際板塊通常每年僅移動':' | Real plates usually move only ','數公分～十多公分':'a few to over ten centimeters per year','，所以本圖不做快速位移動畫。':', so this diagram does not use fast motion.','下沉板塊':'Descending plate','海洋':'Oceanic','大陸側':'Continental side','火山':'Volcanoes','海洋板塊沿隱沒帶斜向下沉；海溝附近多為淺層地震，往大陸內側震源逐漸變深，上方地函局部熔融形成岩漿。':'The oceanic plate descends along the subduction zone. Earthquakes are shallow near the trench and deepen landward; partial melting above produces magma.','海洋地殼與大陸地殼互相推擠時，為什麼通常是海洋地殼向下隱沒？':'Why does oceanic crust usually subduct when it converges with continental crust?','比較兩種地殼的「平均密度」。':'Compare the average densities of the two crust types.','因為':'Because ','海洋地殼平均密度較大':'oceanic crust has greater average density','，互相推擠時就像重的東西會沉入水底一樣，海洋地殼通常較容易向下隱沒，形成海溝，並伴隨地震與火山活動。':', it tends to sink during convergence, forming a trench and accompanying earthquakes and volcanism.',
+  '① 兩側推擠':'① Push Together','都是大陸':'Both are continental','② 岩層彎曲':'② Layers Bend','產生褶皺':'Folds form','③ 地殼縮短':'③ Crust Shortens','厚度增加':'Thickness increases','④ 地表隆起':'④ Surface Rises','形成山脈':'Mountains form','大陸碰撞會增厚、隆起':'Continental Collision Thickens and Raises Crust','當兩邊都是平均密度較小的大陸地殼時，互相推擠不容易像海洋地殼那樣深深隱沒，而是彼此硬碰硬，受到強烈擠壓後':'When both sides are lower-density continental crust, neither readily subducts deeply. They collide and, under strong compression, ','縮短、增厚並隆起':'shorten, thicken, and rise','縮短、增厚並向上隆起':'shorten, thicken, and rise','岩層會發生彎曲，形成「褶皺」。':'Rock layers bend into folds.','地殼水平方向的寬度縮短。':'The crust shortens horizontally.','地殼垂直方向的厚度增加，地表隆起形成高聳的褶皺山脈（如喜馬拉雅山脈）。':'The crust thickens vertically and the surface rises into high fold mountains such as the Himalayas.','注意：':'Note: ','這不是整片地表往下陷，而是地殼受到擠壓後向上隆起並向下增厚。':'The whole surface does not sink. Compression raises the crust upward while thickening it downward.','【互動】造山壓縮機':'[Interactive] Mountain-Building Press','▶️ 自動推擠':'▶️ Auto Compress','👻 原始地表':'👻 Original Surface','擠壓程度':'Compression','水平寬度':'Horizontal width','縮短':'Shorter','地殼厚度':'Crustal thickness','增加':'Greater','地表結果':'Surface result','山脈':'Mountains','拖曳擠壓程度，觀察岩層如何從近乎水平逐步彎曲、增厚並向上隆起造山。':'Drag the slider to watch nearly horizontal layers bend, thicken, and rise into mountains.','兩個大陸地殼互相碰撞時，交界處的地殼通常會發生什麼改變？':'What usually happens to the crust where two continental plates collide?','想像從左右擠壓一疊柔軟的厚紙板，它的寬度與厚度會怎麼變？':'Imagine squeezing a stack of soft cardboard from both sides. How do its width and thickness change?','地殼會受到強大擠壓力而':'Strong compression causes the crust to ','，岩層常發生褶皺彎曲，最後造就了世界上最壯觀的高聳山脈。':'. Rock layers fold and eventually build some of the world’s highest mountains.',
+  '① 看藍點':'① View Blue Dots','地震集中在哪':'Where quakes cluster','② 看紅點':'② View Red Dots','火山集中在哪':'Where volcanoes cluster','③ 看橘線':'③ View Orange Lines','比對板塊交界':'Compare boundaries','三者高度重疊':'Strong overlap','全球活動帶不是隨機分布':'Global Activity Belts Are Not Random','這一頁改用':'This page uses a ','平面的 2D 世界圖':'flat 2D world map','，一次看完整個地球，特別適合比較地震、火山與板塊交界的空間關係。':' to show the whole globe at once and compare earthquakes, volcanoes, and plate boundaries.','地震、火山':'Earthquakes & volcanoes','呈帶狀集中':'Cluster in belts','位置高度重疊':'Strong spatial overlap','會考重點：':'Exam focus: ','全球大多數地震與許多活火山都集中在板塊交界附近；最明顯的例子就是':'Most earthquakes and many active volcanoes cluster near plate boundaries. The clearest example is the ','環太平洋火山地震帶':'Pacific Ring of Fire','【互動】全球地震火山 2D 圖':'[Interactive] Global Earthquake–Volcano Map','🌍 綜合圖':'🌍 Combined','🔵 聚焦地震':'🔵 Focus Quakes','🔴 聚焦火山':'🔴 Focus Volcanoes','🟠 聚焦交界':'🟠 Focus Boundaries','👉 點選「聚焦」，其餘資訊會淡化，降低視覺負荷。':'👉 Select a focus; other information fades to reduce visual load.','地震':'Earthquakes','顯示':'Shown','先看綜合圖：藍點、紅點與橘色交界線是否經常出現在相同區域？':'Start with the combined map: do blue dots, red dots, and orange boundaries often occur in the same regions?','全球的地震與火山，為什麼大多呈帶狀集中分布？':'Why do most earthquakes and volcanoes form concentrated belts?','分別聚焦「地震」、「火山」與「板塊交界」，比較三者的位置。':'Focus on earthquakes, volcanoes, and plate boundaries in turn, then compare their locations.','因為板塊交界是板塊相對運動最明顯的區域，岩層容易斷裂錯動，也常伴隨岩漿活動，所以':'Plate boundaries are where relative plate motion is strongest. Rocks fracture and slip, often with magma activity, so ','地震與火山常集中在板塊交界附近':'earthquakes and volcanoes often cluster near plate boundaries',
+  '概念收束：':'Concept closure: ','板塊交界可以位在海底或穿過陸地，因此不等於海岸線或國界。':'Plate boundaries may lie beneath oceans or cross land, so they are not coastlines or national borders.','板塊分離 → 岩漿上升冷卻 → 形成新海洋地殼；中央最新，向外越老。':'Plate divergence → magma rises and cools → new oceanic crust forms; youngest at the center and older outward.','較密的海洋板塊隱沒 → 形成海溝與深淺不一的地震 → 大陸側出現火山弧。':'Denser oceanic plate subducts → trench and earthquakes at increasing depths → volcanic arc on the continental side.','大陸碰撞 → 地殼縮短、褶皺、增厚 → 地表隆起形成山脈。':'Continental collision → crust shortens, folds, and thickens → the surface rises into mountains.','地震與火山呈帶狀集中，且與板塊交界高度重疊，成為板塊運動的重要證據。':'Earthquakes and volcanoes cluster in belts that strongly overlap plate boundaries, providing key evidence of plate motion.'
+};
+const originalText=new WeakMap();
+function translateStatic(){const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let node;while((node=walker.nextNode())){if(['SCRIPT','STYLE'].includes(node.parentElement?.tagName))continue;if(!originalText.has(node))originalText.set(node,node.nodeValue);const raw=originalText.get(node),key=raw.trim();if(STATIC_EN[key])node.nodeValue=currentLang==='en'?raw.replace(key,STATIC_EN[key]):raw;}}
+const hooks={
+  'tab-map':{voice:'earth-plates-map',zh:'封面是夏威夷火山，但夏威夷其實不在典型板塊交界上。既然多數火山靠近交界，為什麼它是例外？先從真正的板塊邊界找起。',en:'The cover shows a Hawaiian volcano, yet Hawaii is not on a typical plate boundary. If most volcanoes occur near boundaries, why is Hawaii an exception? First, find the actual plate boundaries.'},
+  'tab-diverge':{voice:'earth-plates-diverge',zh:'大西洋底下像有一條看不見的輸送帶：中央不斷長出新地殼，兩側卻越來越老。沒有誰在拉輸送帶，海底怎麼會自己向外展開？',en:'The Atlantic seafloor acts like a hidden conveyor belt: new crust forms at the center while both sides grow older. What makes the seafloor spread outward?'},
+  'tab-subduct':{voice:'earth-plates-subduct',zh:'兩塊板塊迎面相撞，為什麼不是一起往上拱，而常是海洋板塊鑽到大陸下面？真正決定誰下沉的，不是厚薄，而是平均密度。',en:'When two plates collide, why do they not both rise? Oceanic crust often dives beneath a continent. The deciding factor is not thickness, but average density.'},
+  'tab-collision':{voice:'earth-plates-collision',zh:'喜馬拉雅山上竟然找得到海洋生物化石。海底的岩層怎麼會被送到世界屋脊？把兩塊大陸慢慢推在一起，答案就會浮上來。',en:'Marine fossils can be found high in the Himalayas. How did seafloor rocks reach the roof of the world? Slowly push two continents together and the answer rises into view.'},
+  'tab-evidence':{voice:'earth-plates-evidence',zh:'如果把全球地震與火山的位置全部畫出來，它們不是散亂的點，而像替地球描出一圈圈接縫。這些接縫究竟在告訴我們什麼？',en:'Plot every earthquake and volcano on Earth and they do not look random—they trace seams around the planet. What are those seams telling us?'}
+};
+function updateHookBox(){const id=document.querySelector('.tab-content.active')?.id,h=hooks[id],box=document.getElementById('hookBox');if(!h||!box)return;box.dataset.voiceHook=h.voice;box.innerHTML=`<div class="xiaozhen-logo" aria-hidden="true">👩🏻‍🏫</div><div class="hook-content"><div class="hook-title">${tr('曉臻老師說：','Teacher Xiaozhen says:')}</div><div class="hook-text">${tr(h.zh,h.en)}</div></div>`;}
+const CANVAS_EN={
+  '先認海陸分布，再切換圖層。用滑鼠拖曳轉地球。':'Start with land and sea, then switch layers. Drag to rotate Earth.','亮青虛線＝板塊交界；它不等於海岸線，也不等於國界。':'Cyan dashed lines = plate boundaries; not coastlines or borders.','粉紅＝地震；橘色＝火山；兩者大多沿著板塊交界分布。':'Pink = earthquakes; orange = volcanoes; most follow plate boundaries.','臺灣':'Taiwan','位在歐亞與菲律賓海板塊交界':'At the Eurasian–Philippine Sea plate boundary',
+  '海底分離：中洋脊':'Seafloor divergence: mid-ocean ridge','海水':'Seawater','海洋地殼':'Oceanic crust','中洋脊':'Mid-ocean ridge','最年輕（新地殼）':'Youngest (new crust)','中央持續生成新地殼，原有地殼被推向兩側。':'New crust forms at the center and older crust moves outward.','冰島：中洋脊露出海面':'Iceland: ridge above sea level','冰島地質年代分布圖載入中…':'Loading Iceland geologic-age map…','中央最年輕，往兩側越老。':'Youngest at center, older outward.','海洋地殼 ＋ 大陸地殼':'Oceanic crust + continental crust','海溝':'Trench','隱沒方向':'Subduction direction','淺層地震':'Shallow quakes','中層地震':'Intermediate quakes','深層地震':'Deep quakes','部分熔融':'Partial melting','大陸地殼':'Continental crust','火山弧':'Volcanic arc','板塊通常每年只移動數公分，較快者約可達十多公分；箭頭只表示方向。':'Plates move only centimeters per year; arrows show direction only.','大陸地殼 ＋ 大陸地殼':'Continental crust + continental crust','原始地表':'Original surface','擠壓':'Compression','褶皺＋隆起':'Folding + uplift','地殼水平縮短':'Horizontal shortening','地殼厚度增加':'Crustal thickening','只看國中核心：縮短 → 褶皺 → 增厚 → 隆起成山。':'Core model: shorten → fold → thicken → uplift into mountains.',
+  '地震火山':'Quakes & volcanoes','顯示':'Shown','聚焦':'Focused','淡化':'Faded','已定位':'Located','臺灣剛好位在兩大板塊交界上，因此地震與造山活動特別頻繁。':'Taiwan lies at the boundary of two plates, so earthquakes and mountain building are especially active.','先看真實的地理輪廓，再打開「板塊」圖層比對交界位置。':'Start with real geography, then show Plates to compare boundary locations.','轉轉地球看看，板塊交界可以直接橫跨海洋中央（中洋脊）或穿過陸地，所以它不會沿著海岸線走。':'Rotate Earth: boundaries can cross ocean centers or continents, so they do not follow coastlines.','全球地震與火山在地球表面呈現巨大的環狀分布（如環太平洋）。':'Earthquakes and volcanoes form immense belts around Earth, such as the Pacific Ring of Fire.','綜合判讀：藍點、紅點與橘色板塊交界線高度重疊。':'Combined view: blue dots, red dots, and orange boundaries strongly overlap.','聚焦地震：藍點呈明顯帶狀，尤其環太平洋最密集。':'Earthquake focus: blue dots form clear belts, densest around the Pacific.','聚焦火山：許多活火山沿板塊交界排列。':'Volcano focus: many active volcanoes line plate boundaries.','聚焦板塊交界：再回想地震與火山剛才集中在哪裡。':'Boundary focus: recall where earthquakes and volcanoes clustered.','地震不是均勻散布，而是沿著板塊交界形成明顯的活動帶。':'Earthquakes are not evenly spread; they form clear activity belts along plate boundaries.','活火山也高度集中在板塊交界附近，但並非每一段板塊交界都有火山。':'Active volcanoes also cluster near plate boundaries, but not every boundary segment has volcanoes.','把板塊交界和前兩張聚焦圖比較，就能看到三者高度重疊。':'Compare boundaries with the two focus maps to see their strong overlap.','冰島':'Iceland','中央最新':'Youngest at center','向兩側':'Outward','緩坡':'Gentle slope'
+};
+function canvasText(value){if(currentLang!=='en')return String(value);let out=String(value);Object.entries({...STATIC_EN,...CANVAS_EN}).sort((a,b)=>b[0].length-a[0].length).forEach(([zh,en])=>{out=out.split(zh).join(en)});return out;}
+function dismissIntro(){const intro=document.getElementById('introScreen');if(!intro||intro.classList.contains('exiting'))return;intro.classList.add('exiting');document.body.classList.remove('intro-locked');window.setTimeout(()=>intro.remove(),760);}
+const COLORS={
+  white:'#ffffff',yellow:'#fff36a',cyan:'#55e9ff',orange:'#ffb347',green:'#9af06f',pink:'#ff78b7',purple:'#dd8cff',red:'#ff6f76',muted:'#b4c7be',
+  continent:'#e4c46d',oceanCrust:'#516b78',mantle:'#d96749',deepMantle:'#b84f42',sea:'#2f87a9',canvas:'#10323a'
+};
+const TAU=Math.PI*2;
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function lerp(a,b,t){return a+(b-a)*t}
+function canvasContext(id){const c=document.getElementById(id);return c?{canvas:c,ctx:c.getContext('2d')}:null}
+function safeDraw(id,fn){const item=canvasContext(id);if(!item)return;const wrap=item.canvas.parentElement;const run=()=>{if(!wrap||wrap.getBoundingClientRect().width<=0){setTimeout(run,80);return}fn(item.ctx)};setTimeout(run,25)}
+function clearCanvas(ctx){ctx.save();ctx.fillStyle=COLORS.canvas;ctx.fillRect(0,0,1000,600);ctx.restore()}
+function line(ctx,pts,color,width=3,dash=[]){ctx.save();ctx.strokeStyle=color;ctx.lineWidth=width;ctx.setLineDash(dash);ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();pts.forEach((p,i)=>{i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])});ctx.stroke();ctx.restore()}
+function label(ctx,text,x,y,color=COLORS.white,align='left',size=20,maxWidth=900){ctx.save();ctx.fillStyle=color;ctx.font=`900 ${size}px 'Noto Sans TC',sans-serif`;ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillText(canvasText(text),x,y,maxWidth);ctx.restore()}
+function arrow(ctx,x1,y1,x2,y2,color=COLORS.cyan,width=7){const a=Math.atan2(y2-y1,x2-x1),head=18;line(ctx,[[x1,y1],[x2,y2]],color,width);ctx.save();ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-head*Math.cos(a-Math.PI/6),y2-head*Math.sin(a-Math.PI/6));ctx.lineTo(x2-head*Math.cos(a+Math.PI/6),y2-head*Math.sin(a+Math.PI/6));ctx.closePath();ctx.fill();ctx.restore()}
+function glowDot(ctx,x,y,r,color,alpha=.95){ctx.save();ctx.globalAlpha=alpha;ctx.shadowColor=color;ctx.shadowBlur=24;ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();ctx.fillStyle='rgba(255,255,255,.82)';ctx.beginPath();ctx.arc(x-r*.28,y-r*.28,r*.32,0,TAU);ctx.fill();ctx.restore()}
+
+// ---------- D3 地球儀引擎 ----------
+let worldTopo=null, d3Proj=null;
+let globeRot=[-121,-24]; // 預設視角：臺灣 (東經 121, 北緯 24 -> 旋轉設為負值)
+
+const ICELAND_AGE_MAP_SRC='earth_plates_2_iceland_age.png';
+const icelandAgeMapImg=new Image();
+icelandAgeMapImg.onload=()=>{if(typeof divergeState!=='undefined' && divergeState.mode==='iceland') updateDiverge();};
+icelandAgeMapImg.src=ICELAND_AGE_MAP_SRC;
+
+const mapState={layer:'coast',taiwan:false};
+const evidenceState={focus:'all'};
+const evidenceImages={};
+evidenceImages.all=new Image(); evidenceImages.all.src='earth_plates_2_evidence_all.png';
+evidenceImages.quakes=new Image(); evidenceImages.quakes.src='earth_plates_2_evidence_quakes.png';
+evidenceImages.volcanoes=new Image(); evidenceImages.volcanoes.src='earth_plates_2_evidence_volcanoes.png';
+evidenceImages.boundaries=new Image(); evidenceImages.boundaries.src='earth_plates_2_evidence_boundaries.png';
+
+// 手工定義重要板塊交界線的經緯度 (經度, 緯度)
+const plateLinesGeo = [
+    // 環太平洋火山帶 (西側)
+    [[170, 55], [150, 45], [143, 35], [121, 24], [121, 15], [128, -5], [140, -10], [170, -25], [180, -40]],
+    // 環太平洋火山帶 (東側)
+    [[-150, 60], [-135, 55], [-125, 40], [-115, 30], [-105, 20], [-90, 15], [-85, 5], [-80, -5], [-75, -20], [-72, -35], [-75, -50]],
+    // 大西洋中洋脊
+    [[-15, 65], [-25, 50], [-35, 30], [-40, 10], [-25, -10], [-15, -30], [-10, -50]],
+    // 喜馬拉雅-阿爾卑斯帶
+    [[10, 40], [20, 35], [40, 38], [60, 30], [80, 28], [95, 25], [95, 10], [105, -5], [120, -10]],
+    // 納斯卡與科科斯板塊
+    [[-105, 20], [-95, 0], [-85, 5]],
+    [[-95, 0], [-110, -20], [-115, -40], [-75, -50]],
+    // 南極環線
+    [[-75, -50], [-30, -55], [20, -50], [80, -50], [140, -60], [180, -60], [-120, -60], [-75, -50]],
+    // 太平洋-南極海嶺
+    [[180, -40], [-160, -50], [-120, -60]],
+    // 東非大裂谷
+    [[40, 15], [40, 0], [35, -10], [35, -20]]
+];
+
+const quakesGeo=[]; const volcanoesGeo=[];
+// 沿著交界線隨機產生點位
+plateLinesGeo.forEach(line=>{
+    for(let i=0; i<line.length-1; i++){
+        let p1=line[i], p2=line[i+1];
+        let steps=Math.ceil(Math.max(Math.abs(p2[0]-p1[0]), Math.abs(p2[1]-p1[1])) / 3);
+        for(let j=0; j<=steps; j++){
+            let lon = p1[0] + (p2[0]-p1[0])*(j/steps) + (Math.random()-0.5)*4;
+            let lat = p1[1] + (p2[1]-p1[1])*(j/steps) + (Math.random()-0.5)*4;
+            quakesGeo.push([lon, lat]);
+            if(Math.random() > 0.6) volcanoesGeo.push([lon + (Math.random()-0.5)*3, lat + (Math.random()-0.5)*3]);
+        }
+    }
+});
+
+function initD3() {
+    if(typeof d3 === 'undefined') { setTimeout(initD3, 100); return; }
+    fetch("https://unpkg.com/world-atlas@2.0.2/countries-110m.json")
+        .then(r=>r.json())
+        .then(data=>{
+            worldTopo = topojson.feature(data, data.objects.countries);
+            d3Proj = d3.geoOrthographic().scale(270).translate([500, 300]).clipAngle(90).rotate(globeRot);
+
+            d3.selectAll("#mapCanvas, #evidenceCanvas").call(d3.drag().on("drag", e => {
+                const r = d3Proj.rotate();
+                const sens = 75 / d3Proj.scale();
+                globeRot = [r[0] + e.dx * sens, r[1] - e.dy * sens];
+                d3Proj.rotate(globeRot);
+                // 拖曳時只重繪當前啟用的分頁地圖
+                const active = document.querySelector('.tab-content.active');
+                if(active && active.id === 'tab-map') safeDraw('mapCanvas', drawMap);
+                if(active && active.id === 'tab-evidence') safeDraw('evidenceCanvas', drawEvidence);
+            }));
+
+            updateMap();
+            updateEvidence();
+        })
+        .catch(e=>{
+            console.error("載入地圖失敗", e);
+            document.getElementById('mapResult').textContent = "需要網路連線以載入真實地球儀數據。";
+            document.getElementById('evidenceResult').textContent = "需要網路連線以載入真實地球儀數據。";
+        });
+}
+
+function drawWorldD3(ctx) {
+    clearCanvas(ctx);
+    if(!worldTopo) {
+        label(ctx, "🌎 載入真實地球數據中...", 500, 300, COLORS.yellow, 'center', 24);
+        return;
+    }
+
+    d3Proj.rotate(globeRot);
+    const pathFn = d3.geoPath().projection(d3Proj).context(ctx);
+
+    // 1. 海洋 (水圈)
+    ctx.fillStyle = '#0a4d68';
+    ctx.beginPath(); pathFn({type: "Sphere"}); ctx.fill();
+    ctx.lineWidth = 3; ctx.strokeStyle = "rgba(255,255,255,0.4)"; ctx.stroke();
+
+    // 2. 經緯線網格
+    ctx.beginPath(); pathFn(d3.geoGraticule()());
+    ctx.strokeStyle = "rgba(255,255,255,0.1)"; ctx.lineWidth = 1; ctx.stroke();
+
+    // 3. 大陸 (岩石圈)
+    ctx.fillStyle = '#2e8b57';
+    ctx.strokeStyle = '#1b5233'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); pathFn(worldTopo); ctx.fill(); ctx.stroke();
+}
+
+function drawPlateLinesD3(ctx) {
+    const pathFn = d3.geoPath().projection(d3Proj).context(ctx);
+    ctx.strokeStyle = COLORS.cyan; ctx.lineWidth = 4; ctx.setLineDash([8, 6]);
+    ctx.beginPath();
+    plateLinesGeo.forEach(line => { pathFn({type: "LineString", coordinates: line}); });
+    ctx.stroke(); ctx.setLineDash([]);
+}
+
+function drawDotOnGlobe(ctx, lon, lat, color, r, isGlow=false, isVolcano=false) {
+    const testPath = d3.geoPath().projection(d3Proj);
+    // 利用 D3 判斷該座標點是否在地球的「正面」(若在背面會回傳空)
+    if (testPath({type: "Point", coordinates: [lon, lat]})) {
+        const p = d3Proj([lon, lat]);
+        if(isVolcano) {
+            ctx.save(); ctx.fillStyle = color; ctx.shadowColor = color; ctx.shadowBlur = 12;
+            ctx.beginPath(); ctx.moveTo(p[0], p[1]-r*1.5); ctx.lineTo(p[0]-r, p[1]+r); ctx.lineTo(p[0]+r, p[1]+r); ctx.closePath(); ctx.fill(); ctx.restore();
+        } else if(isGlow) {
+            glowDot(ctx, p[0], p[1], r, color, 0.95);
+        } else {
+            ctx.fillStyle = color; ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, TAU); ctx.fill();
+        }
+        return p;
+    }
+    return null;
+}
+
+function drawMap(ctx){
+    drawWorldD3(ctx);
+    if(!worldTopo) return;
+
+    if(mapState.layer==='plates' || mapState.layer==='activity') drawPlateLinesD3(ctx);
+    if(mapState.layer==='activity') {
+        quakesGeo.forEach(p => drawDotOnGlobe(ctx, p[0], p[1], COLORS.pink, 4, true));
+        volcanoesGeo.forEach(p => drawDotOnGlobe(ctx, p[0], p[1], COLORS.orange, 6, false, true));
+    }
+    if(mapState.taiwan){
+        const p = drawDotOnGlobe(ctx, 121, 23.5, COLORS.yellow, 8, true);
+        if(p) {
+            label(ctx, '臺灣', p[0]+15, p[1], COLORS.yellow, 'left', 22);
+            label(ctx, '位在歐亞與菲律賓海板塊交界', p[0]+15, p[1]+30, COLORS.yellow, 'left', 16);
+        }
+    }
+    if(mapState.layer==='coast') label(ctx,'先認海陸分布，再切換圖層。用滑鼠拖曳轉地球。',500,570,COLORS.white,'center',18);
+    if(mapState.layer==='plates') label(ctx,'亮青虛線＝板塊交界；它不等於海岸線，也不等於國界。',500,570,COLORS.cyan,'center',18);
+    if(mapState.layer==='activity') label(ctx,'粉紅＝地震；橘色＝火山；兩者大多沿著板塊交界分布。',500,570,COLORS.white,'center',18);
+}
+
+function updateMap(){
+    safeDraw('mapCanvas',drawMap);
+    document.getElementById('mapLayerMetric').textContent=canvasText(mapState.layer==='coast'?'海陸':mapState.layer==='plates'?'板塊交界':'地震火山');
+    document.getElementById('mapBoundaryMetric').textContent=canvasText(mapState.layer==='coast'?'隱藏':'顯示');
+    document.getElementById('mapTaiwanMetric').textContent=canvasText(mapState.taiwan?'已定位':'待尋找');
+    document.getElementById('mapResult').textContent=canvasText(mapState.taiwan?'臺灣剛好位在兩大板塊交界上，因此地震與造山活動特別頻繁。':mapState.layer==='coast'?'先看真實的地理輪廓，再打開「板塊」圖層比對交界位置。':mapState.layer==='plates'?'轉轉地球看看，板塊交界可以直接橫跨海洋中央（中洋脊）或穿過陸地，所以它不會沿著海岸線走。':'全球地震與火山在地球表面呈現巨大的環狀分布（如環太平洋）。');
+}
+
+function drawEvidence(ctx){
+    clearCanvas(ctx);
+    const key=evidenceState.focus;
+    const img=evidenceImages[key]||evidenceImages.all;
+    const draw=()=>{
+        clearCanvas(ctx);
+        const iw=img.naturalWidth||1672, ih=img.naturalHeight||941;
+        const scale=Math.min(1000/iw,560/ih);
+        const w=iw*scale, h=ih*scale;
+        const x=(1000-w)/2, y=8+(552-h)/2;
+        ctx.drawImage(img,x,y,w,h);
+        const msg=key==='all'?'綜合判讀：藍點、紅點與橘色板塊交界線高度重疊。':key==='quakes'?'聚焦地震：藍點呈明顯帶狀，尤其環太平洋最密集。':key==='volcanoes'?'聚焦火山：許多活火山沿板塊交界排列。':'聚焦板塊交界：再回想地震與火山剛才集中在哪裡。';
+        label(ctx,msg,500,582,key==='boundaries'?COLORS.orange:COLORS.white,'center',18);
+    };
+    if(img.complete&&img.naturalWidth>0) draw(); else img.onload=()=>safeDraw('evidenceCanvas',drawEvidence);
+}
+function updateEvidence(){
+    safeDraw('evidenceCanvas',drawEvidence);
+    const f=evidenceState.focus;
+    const state=k=>canvasText(f==='all'?'顯示':(f===k?'聚焦':'淡化'));
+    document.getElementById('quakeMetric').textContent=state('quakes');
+    document.getElementById('volcanoMetric').textContent=state('volcanoes');
+    document.getElementById('boundaryMetric').textContent=state('boundaries');
+    let text='先看綜合圖：藍點、紅點與橘色交界線是否經常出現在相同區域？';
+    if(f==='quakes') text='地震不是均勻散布，而是沿著板塊交界形成明顯的活動帶。';
+    if(f==='volcanoes') text='活火山也高度集中在板塊交界附近，但並非每一段板塊交界都有火山。';
+    if(f==='boundaries') text='把板塊交界和前兩張聚焦圖比較，就能看到三者高度重疊。';
+    document.getElementById('evidenceResult').textContent=canvasText(text);
+}
+
+// ---------- 板塊分離 ----------
+const divergeState={amount:45,mode:'ocean',running:false,raf:0,last:0,phase:0};
+function updateDivergeControlUI(){
+  const slider=document.getElementById('divergeSliderWrap');
+  const play=document.getElementById('divergePlay');
+  if(!slider||!play) return;
+  const ocean=divergeState.mode==='ocean';
+  slider.style.display=ocean?'flex':'none';
+  play.style.display=ocean?'inline-flex':'none';
+}
+function drawDiverge(ctx){
+  clearCanvas(ctx);
+  const a=divergeState.amount/100;
+  ctx.fillStyle='#173b43';ctx.fillRect(0,0,1000,110);
+
+  if(divergeState.mode==='ocean'){
+    label(ctx,'海底分離：中洋脊',500,48,COLORS.yellow,'center',27);
+    const seaY=150;
+    const crustTop=300;
+    const crustBottom=340;
+    const mantleTop=340;
+    const ridgeHalf=65+55*a;
+    const feederHalf=12+8*a;
+
+    ctx.fillStyle=COLORS.mantle;ctx.fillRect(0,mantleTop,1000,260);
+    ctx.fillStyle=COLORS.sea;ctx.fillRect(0,seaY,1000,crustTop-seaY);
+    line(ctx,[[0,seaY],[1000,seaY]],COLORS.cyan,4);
+
+    const topLine=x=>{
+      const dx=Math.abs(x-500);
+      if(dx<=ridgeHalf){ return crustTop-12*(1-dx/ridgeHalf); }
+      return crustTop;
+    };
+
+    function fillCrustBand(x1,x2,color){
+      ctx.fillStyle=color;ctx.beginPath();
+      for(let x=x1;x<=x2;x+=4){const y=topLine(x);if(x===x1)ctx.moveTo(x,y);else ctx.lineTo(x,y)}
+      for(let x=x2;x>=x1;x-=4)ctx.lineTo(x,crustBottom);
+      ctx.closePath();ctx.fill();
+    }
+
+    fillCrustBand(0,220,'#7c5b55');
+    fillCrustBand(220,360,'#a16f58');
+    fillCrustBand(360,500-ridgeHalf,'#c9895c');
+    fillCrustBand(500+ridgeHalf,640,'#c9895c');
+    fillCrustBand(640,780,'#a16f58');
+    fillCrustBand(780,1000,'#7c5b55');
+    fillCrustBand(500-ridgeHalf,500+ridgeHalf,COLORS.mantle);
+
+    // 中央裂隙與岩漿上湧
+    ctx.fillStyle='#1a3942';ctx.beginPath();
+    ctx.moveTo(500-feederHalf,topLine(500-feederHalf));
+    ctx.lineTo(500,520);
+    ctx.lineTo(500+feederHalf,topLine(500+feederHalf));
+    ctx.lineTo(500+feederHalf,crustBottom);
+    ctx.lineTo(500-feederHalf,crustBottom);
+    ctx.closePath();ctx.fill();
+
+    ctx.save();ctx.fillStyle=COLORS.mantle;ctx.shadowColor=COLORS.orange;ctx.shadowBlur=24;
+    ctx.beginPath();ctx.moveTo(500,518);ctx.bezierCurveTo(484,470,490,400,494,332);ctx.lineTo(506,332);ctx.bezierCurveTo(510,400,516,470,500,518);ctx.closePath();ctx.fill();ctx.restore();
+    for(let i=0;i<6;i++){const t=(divergeState.phase*.8+i/6)%1;glowDot(ctx,500,500-145*t,6,COLORS.yellow,.88)}
+    arrow(ctx,500,486,500,348,COLORS.yellow,8);
+
+    // 頂面與外移箭頭
+    ctx.strokeStyle=COLORS.green;ctx.lineWidth=5;ctx.beginPath();
+    for(let x=0;x<=1000;x+=4){const y=topLine(x);if(x===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)}
+    ctx.stroke();
+    arrow(ctx,450,214,250,214,COLORS.cyan,10);
+    arrow(ctx,550,214,750,214,COLORS.cyan,10);
+
+    label(ctx,'海水',96,206,COLORS.white,'left',20);
+    label(ctx,'海洋地殼',210,326,COLORS.white,'center',18);
+    label(ctx,'中洋脊',500,198,COLORS.yellow,'center',25);
+    label(ctx,'最年輕（新地殼）',500,350,COLORS.yellow,'center',18);
+    label(ctx,'中央持續生成新地殼，原有地殼被推向兩側。',500,570,COLORS.white,'center',19);
+  }else{
+    label(ctx,'冰島：中洋脊露出海面',500,48,COLORS.yellow,'center',27);
+    const maxW=820,maxH=440;
+    if(icelandAgeMapImg.complete && icelandAgeMapImg.naturalWidth){
+      const ratio=Math.min(maxW/icelandAgeMapImg.naturalWidth,maxH/icelandAgeMapImg.naturalHeight);
+      const w=icelandAgeMapImg.naturalWidth*ratio;
+      const h=icelandAgeMapImg.naturalHeight*ratio;
+      const x=(1000-w)/2;
+      const y=110;
+      ctx.save();
+      ctx.fillStyle='#d8e4ea';
+      ctx.fillRect(x-12,y-12,w+24,h+24);
+      ctx.drawImage(icelandAgeMapImg,x,y,w,h);
+      ctx.restore();
+    }else{
+      ctx.fillStyle='#c7d9dc';
+      ctx.fillRect(120,130,760,420);
+      label(ctx,'冰島地質年代分布圖載入中…',500,340,COLORS.white,'center',24);
+    }
+    label(ctx,'中央最年輕，往兩側越老。',500,570,COLORS.white,'center',19);
+  }
+}
+function updateDiverge(){
+  updateDivergeControlUI();
+  safeDraw('divergeCanvas',drawDiverge);
+  const ocean=divergeState.mode==='ocean';
+  document.getElementById('divergeValue').textContent=ocean?`${Math.round(divergeState.amount)}%`:'—';
+  document.getElementById('divergeFeatureMetric').textContent=canvasText(ocean?'中洋脊':'冰島');
+  document.getElementById('divergeAgeMetric').textContent=canvasText('中央最新');
+  document.getElementById('divergeMotionMetric').textContent=canvasText('向兩側');
+  document.getElementById('divergeResult').textContent=ocean
+    ? tr(`分離程度 ${Math.round(divergeState.amount)}%：兩側海洋地殼向外分離，中央岩漿冷卻後形成新的海洋地殼。`,`Separation ${Math.round(divergeState.amount)}%: oceanic crust moves outward while magma cools into new crust at the center.`)
+    : tr('冰島橫跨大西洋中洋脊；島中央的岩石年代最年輕，往左右兩側越遠，岩石年代越古老。','Iceland crosses the Mid-Atlantic Ridge. Its central rocks are youngest, and rocks become older toward both sides.');
+}
+function animateDiverge(ts){
+  if(divergeState.mode!=='ocean'){divergeState.running=false;document.getElementById('divergePlay').textContent=tr('▶️ 自動拉開','▶️ Auto Separate');return}
+  if(!divergeState.running)return;
+  if(!divergeState.last)divergeState.last=ts;
+  const dt=Math.min(40,ts-divergeState.last);divergeState.last=ts;divergeState.phase+=dt*.006;
+  divergeState.amount=Math.min(100,divergeState.amount+dt*.018);
+  document.getElementById('divergeRange').value=Math.round(divergeState.amount);updateDiverge();
+  if(divergeState.amount>=100){divergeState.running=false;document.getElementById('divergePlay').textContent=tr('▶️ 自動拉開','▶️ Auto Separate');return}
+  divergeState.raf=requestAnimationFrame(animateDiverge);
+}
+
+// ---------- 隱沒 ----------
+const subductState={amount:90,running:false,raf:0,last:0,phase:0};
+function drawSubduct(ctx){
+  clearCanvas(ctx);
+  ctx.fillStyle='#173b43';ctx.fillRect(0,0,1000,110);
+  label(ctx,'海洋地殼 ＋ 大陸地殼',500,48,COLORS.yellow,'center',27);
+
+  const seaY=178;
+  const oceanFloorY=282;
+  // 地函直接作為整個剖面的底層背景。後續海水、海洋地殼與大陸地殼覆蓋其上，
+  // 因此大陸地殼下方會直接接地函，不會再出現任何深色空隙或額外假構造。
+  ctx.fillStyle=COLORS.mantle;ctx.fillRect(0,seaY,1000,422);
+
+  // 海水：只存在於海面與海床之間，完全水平。
+  ctx.fillStyle=COLORS.sea;
+  ctx.beginPath();
+  ctx.moveTo(0,seaY);ctx.lineTo(465,seaY);
+  ctx.lineTo(438,294);ctx.lineTo(390,oceanFloorY);ctx.lineTo(0,oceanFloorY);
+  ctx.closePath();ctx.fill();
+  line(ctx,[[0,seaY],[465,seaY]],COLORS.cyan,4);
+
+  // 海洋板塊：由水平海底平順彎入隱沒帶。
+  const slabTop=[[0,oceanFloorY],[350,oceanFloorY],[405,286],[450,303],[500,332],[555,367],[615,410],[675,458],[735,515]];
+  const slabBottom=[[760,548],[698,498],[638,452],[578,410],[523,373],[472,340],[416,326],[350,325],[0,325]];
+  ctx.fillStyle=COLORS.oceanCrust;
+  ctx.beginPath();
+  slabTop.concat(slabBottom).forEach((pt,i)=>i?ctx.lineTo(pt[0],pt[1]):ctx.moveTo(pt[0],pt[1]));
+  ctx.closePath();ctx.fill();
+
+  // 只保留一條板塊上表面線，避免多餘內部線條。
+  ctx.save();ctx.strokeStyle=COLORS.cyan;ctx.lineWidth=4;ctx.lineCap='round';ctx.beginPath();
+  ctx.moveTo(0,oceanFloorY);ctx.lineTo(350,oceanFloorY);
+  ctx.bezierCurveTo(420,282,492,326,558,371);
+  ctx.bezierCurveTo(625,417,690,470,735,515);
+  ctx.stroke();ctx.restore();
+
+  // 大陸地殼：只畫有限厚度；其下方直接露出同一個橘紅色地函背景。
+  const landTop=[[465,seaY],[560,164],[720,118],[1000,202]];
+  const landBottom=[[1000,286],[720,205],[575,238],[510,264],[465,244]];
+  ctx.fillStyle=COLORS.continent;
+  ctx.beginPath();
+  landTop.concat(landBottom).forEach((pt,i)=>i?ctx.lineTo(pt[0],pt[1]):ctx.moveTo(pt[0],pt[1]));
+  ctx.closePath();ctx.fill();
+  line(ctx,landTop,COLORS.green,5);
+
+  // 海溝：只標在真正交界凹陷處。
+  label(ctx,'海溝',430,250,COLORS.green,'center',21);
+  arrow(ctx,432,260,442,295,COLORS.green,5);
+
+  // 板塊運動方向：靜態箭頭，不做高速動畫。
+  arrow(ctx,215,145,405,145,COLORS.cyan,10);
+  arrow(ctx,850,145,665,145,COLORS.cyan,10);
+  arrow(ctx,455,315,535,365,COLORS.cyan,7);
+  arrow(ctx,575,392,655,452,COLORS.cyan,7);
+  label(ctx,'隱沒方向',610,345,COLORS.cyan,'center',17);
+
+  // 地震沿隱沒帶：淺 → 中 → 深。
+  const qShallow=[[430,302],[468,326],[505,348]];
+  const qMid=[[548,376],[590,408],[632,441]];
+  const qDeep=[[680,480],[720,514]];
+  qShallow.forEach(p=>glowDot(ctx,p[0],p[1],7,COLORS.yellow,.96));
+  qMid.forEach(p=>glowDot(ctx,p[0],p[1],8,COLORS.orange,.96));
+  qDeep.forEach(p=>glowDot(ctx,p[0],p[1],8,COLORS.pink,.96));
+  label(ctx,'淺層地震',380,334,COLORS.yellow,'right',16);
+  label(ctx,'中層地震',590,360,COLORS.orange,'center',16);
+  label(ctx,'深層地震',770,515,COLORS.pink,'left',16);
+
+  // 上方地函部分熔融，岩漿再上升形成火山弧。
+  const meltX=690,meltY=365;
+  ctx.save();ctx.fillStyle=COLORS.orange;ctx.globalAlpha=.62;ctx.shadowColor=COLORS.orange;ctx.shadowBlur=16;
+  ctx.beginPath();ctx.ellipse(meltX,meltY,36,52,-.12,0,TAU);ctx.fill();ctx.restore();
+  label(ctx,'部分熔融',650,392,COLORS.yellow,'right',16);
+
+  const volcanoX=748,volcanoBase=174;
+  ctx.fillStyle='#c75c43';ctx.beginPath();ctx.moveTo(volcanoX-38,volcanoBase);ctx.lineTo(volcanoX,volcanoBase-68);ctx.lineTo(volcanoX+38,volcanoBase);ctx.closePath();ctx.fill();
+  ctx.fillStyle=COLORS.orange;ctx.beginPath();ctx.moveTo(volcanoX-12,volcanoBase-50);ctx.lineTo(volcanoX,volcanoBase-70);ctx.lineTo(volcanoX+12,volcanoBase-50);ctx.closePath();ctx.fill();
+  ctx.save();ctx.strokeStyle=COLORS.orange;ctx.lineWidth=8;ctx.shadowColor=COLORS.orange;ctx.shadowBlur=14;ctx.beginPath();ctx.moveTo(meltX+8,meltY-30);ctx.bezierCurveTo(710,305,730,238,748,volcanoBase-55);ctx.stroke();ctx.restore();
+
+  label(ctx,'海水',92,220,COLORS.white,'left',19);
+  label(ctx,'海洋地殼',205,308,COLORS.white,'center',18);
+  label(ctx,'大陸地殼',850,238,COLORS.yellow,'center',19);
+  label(ctx,'火山弧',748,92,COLORS.orange,'center',21);
+  label(ctx,'板塊通常每年只移動數公分，較快者約可達十多公分；箭頭只表示方向。',500,570,COLORS.white,'center',17);
+}
+function updateSubduct(){
+  safeDraw('subductCanvas',drawSubduct);
+  const v=document.getElementById('subductValue');if(v)v.textContent='—';
+  document.getElementById('subductPlateMetric').textContent=tr('海洋','Oceanic');
+  document.getElementById('subductFeatureMetric').textContent=canvasText('海溝');
+  document.getElementById('subductVolcanoMetric').textContent=canvasText('火山弧');
+  document.getElementById('subductResult').textContent=tr('海洋板塊沿隱沒帶斜向下沉；海溝附近多為淺層地震，往大陸內側震源逐漸變深，上方地函局部熔融形成岩漿。','The oceanic plate descends along the subduction zone. Earthquakes deepen landward from the trench, while partial melting above produces magma.');
+}
+function animateSubduct(ts){return}
+
+// ---------- 大陸碰撞 ----------
+const collisionState={amount:35,running:false,raf:0,last:0,ghost:false};
+function foldY(x,amount){const a=amount/100;const dx=(x-500)/270;return 335-130*a*Math.exp(-dx*dx*1.5)-20*a*Math.sin((x-150)/72)*Math.exp(-dx*dx*.8)}
+function drawCollision(ctx){
+  clearCanvas(ctx);const a=collisionState.amount/100;
+  ctx.fillStyle='#173b43';ctx.fillRect(0,0,1000,110);label(ctx,'大陸地殼 ＋ 大陸地殼',500,48,COLORS.yellow,'center',27);
+  ctx.fillStyle=COLORS.mantle;ctx.fillRect(0,485,1000,115);
+  if(collisionState.ghost){line(ctx,[[95,315],[905,315]],COLORS.pink,4,[12,9]);label(ctx,'原始地表',850,292,COLORS.pink,'center',18)}
+
+  const left=95+95*a,right=905-95*a;
+  const layers=[{off:0,c:'#e8cf78'},{off:34,c:'#d39c5e'},{off:68,c:'#b97952'},{off:102,c:'#94644e'}];
+  layers.forEach((L,idx)=>{
+    const top=[];for(let x=left;x<=right;x+=12)top.push([x,foldY(x,collisionState.amount)+L.off]);
+    const bottom=[];for(let x=right;x>=left;x-=12)bottom.push([x,foldY(x,collisionState.amount)+L.off+31]);
+    ctx.fillStyle=L.c;ctx.beginPath();top.concat(bottom).forEach((p,i)=>{i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])});ctx.closePath();ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,.18)';ctx.lineWidth=2;ctx.stroke();
+  });
+
+  arrow(ctx,220,165,405,165,COLORS.cyan,10);arrow(ctx,780,165,595,165,COLORS.cyan,10);
+  label(ctx,'擠壓',500,165,COLORS.cyan,'center',20);
+  label(ctx,'褶皺＋隆起',500,205-75*a,COLORS.green,'center',24);
+  label(ctx,'地殼水平縮短',215,545,COLORS.yellow,'center',18);label(ctx,'地殼水平縮短',785,545,COLORS.yellow,'center',18);
+  label(ctx,'地殼厚度增加',500,452,COLORS.orange,'center',20);
+  label(ctx,'只看國中核心：縮短 → 褶皺 → 增厚 → 隆起成山。',500,575,COLORS.white,'center',19);
+}
+function updateCollision(){
+  safeDraw('collisionCanvas',drawCollision);
+  document.getElementById('collisionValue').textContent=`${Math.round(collisionState.amount)}%`;
+  document.getElementById('collisionWidthMetric').textContent=canvasText('縮短');
+  document.getElementById('collisionThickMetric').textContent=canvasText('增加');
+  document.getElementById('collisionFeatureMetric').textContent=canvasText(collisionState.amount>18?'山脈':'緩坡');
+  document.getElementById('collisionResult').textContent=tr(`擠壓程度 ${Math.round(collisionState.amount)}%：兩塊大陸地殼互相推擠，岩層褶皺、水平縮短、整體增厚並向上隆起形成山脈。`,`Compression ${Math.round(collisionState.amount)}%: two continental plates converge; layers fold, shorten, thicken, and rise into mountains.`);
+}
+function animateCollision(ts){
+  if(!collisionState.running)return;if(!collisionState.last)collisionState.last=ts;
+  const dt=Math.min(40,ts-collisionState.last);collisionState.last=ts;
+  collisionState.amount=Math.min(100,collisionState.amount+dt*.018);
+  document.getElementById('collisionRange').value=Math.round(collisionState.amount);updateCollision();
+  if(collisionState.amount>=100){collisionState.running=false;document.getElementById('collisionPlay').textContent=tr('▶️ 自動推擠','▶️ Auto Compress');return}
+  collisionState.raf=requestAnimationFrame(animateCollision);
+}
+
+function killAllSims(){divergeState.running=false;subductState.running=false;collisionState.running=false;if(divergeState.raf)cancelAnimationFrame(divergeState.raf);if(subductState.raf)cancelAnimationFrame(subductState.raf);if(collisionState.raf)cancelAnimationFrame(collisionState.raf);divergeState.raf=null;subductState.raf=null;collisionState.raf=null;divergeState.last=0;subductState.last=0;collisionState.last=0;document.getElementById('divergePlay').textContent=tr('▶️ 自動拉開','▶️ Auto Separate');document.getElementById('collisionPlay').textContent=tr('▶️ 自動推擠','▶️ Auto Compress')}
+function drawActiveTab(){
+    const active=document.querySelector('.tab-content.active');
+    if(!active) return;
+    const id=active.id;
+    if(id==='tab-map') updateMap();
+    if(id==='tab-diverge') updateDiverge();
+    if(id==='tab-subduct') updateSubduct();
+    if(id==='tab-collision') updateCollision();
+    if(id==='tab-evidence') updateEvidence();
+}
+function setLang(lang){
+  currentLang=lang==='en'?'en':'zh';
+  document.documentElement.lang=currentLang==='en'?'en':'zh-Hant';
+  document.title=tr('板塊交界與地表變動｜黎明國中自然互動教材','Plate Boundaries and Surface Changes | Liming Interactive Science');
+  document.getElementById('btn-lang-zh')?.classList.toggle('active',currentLang==='zh');
+  document.getElementById('btn-lang-en')?.classList.toggle('active',currentLang==='en');
+  translateStatic();
+  updateHookBox();
+  document.getElementById('divergePlay').textContent=divergeState.running?tr('⏸ 暫停','⏸ Pause'):tr('▶️ 自動拉開','▶️ Auto Separate');
+  document.getElementById('collisionPlay').textContent=collisionState.running?tr('⏸ 暫停','⏸ Pause'):tr('▶️ 自動推擠','▶️ Auto Compress');
+  setTimeout(drawActiveTab,40);
+}
+
+// ---------- 事件綁定 ----------
+document.querySelectorAll('.tab-button').forEach(btn=>btn.addEventListener('click',()=>{killAllSims();document.querySelectorAll('.tab-button').forEach(b=>b.classList.remove('active'));document.querySelectorAll('.tab-content').forEach(s=>s.classList.remove('active'));btn.classList.add('active');const target=document.getElementById(btn.dataset.tab);if(target)target.classList.add('active');updateHookBox();setTimeout(drawActiveTab,80)}));
+document.querySelectorAll('.practice-box').forEach(box=>{box.querySelectorAll('.practice-btn').forEach(btn=>btn.addEventListener('click',()=>{box.querySelectorAll('.practice-btn').forEach(b=>b.classList.remove('active'));box.querySelectorAll('.practice-step').forEach(s=>s.classList.remove('active'));btn.classList.add('active');const step=box.querySelector(`[data-content="${btn.dataset.step}"]`);if(step)step.classList.add('active')}))});
+
+document.querySelectorAll('.map-layer').forEach(btn=>btn.addEventListener('click',()=>{mapState.layer=btn.dataset.layer;document.querySelectorAll('.map-layer').forEach(b=>b.classList.remove('active-btn'));btn.classList.add('active-btn');updateMap()}));
+document.getElementById('taiwanBtn').addEventListener('click',()=>{mapState.taiwan=!mapState.taiwan;document.getElementById('taiwanBtn').classList.toggle('active-btn',mapState.taiwan);updateMap()});
+
+document.querySelectorAll('.diverge-mode').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.diverge-mode').forEach(b=>b.classList.remove('active-btn'));btn.classList.add('active-btn');divergeState.mode=btn.dataset.mode||'ocean';if(divergeState.mode!=='ocean'){divergeState.running=false;if(divergeState.raf)cancelAnimationFrame(divergeState.raf);divergeState.raf=null;document.getElementById('divergePlay').textContent=tr('▶️ 自動拉開','▶️ Auto Separate');}updateDiverge()}));
+document.getElementById('divergeRange').addEventListener('input',e=>{divergeState.amount=Number(e.target.value);updateDiverge()});
+document.getElementById('divergePlay').addEventListener('click',()=>{if(divergeState.mode!=='ocean') return; divergeState.running=!divergeState.running;document.getElementById('divergePlay').textContent=divergeState.running?tr('⏸ 暫停','⏸ Pause'):tr('▶️ 自動拉開','▶️ Auto Separate');if(divergeState.running){divergeState.last=0;divergeState.raf=requestAnimationFrame(animateDiverge)}});
+document.getElementById('divergeReset').addEventListener('click',()=>{divergeState.running=false;if(divergeState.raf)cancelAnimationFrame(divergeState.raf);divergeState.raf=null;divergeState.amount=45;divergeState.phase=0;divergeState.last=0;divergeState.mode='ocean';document.getElementById('divergeRange').value=45;document.querySelectorAll('.diverge-mode').forEach(b=>b.classList.toggle('active-btn',b.dataset.mode==='ocean'));document.getElementById('divergePlay').textContent=tr('▶️ 自動拉開','▶️ Auto Separate');updateDiverge()});
+
+
+document.getElementById('collisionRange').addEventListener('input',e=>{collisionState.amount=Number(e.target.value);updateCollision()});
+document.getElementById('collisionPlay').addEventListener('click',()=>{collisionState.running=!collisionState.running;document.getElementById('collisionPlay').textContent=collisionState.running?tr('⏸ 暫停','⏸ Pause'):tr('▶️ 自動推擠','▶️ Auto Compress');if(collisionState.running){collisionState.last=0;collisionState.raf=requestAnimationFrame(animateCollision)}});
+document.getElementById('collisionGhost').addEventListener('click',()=>{collisionState.ghost=!collisionState.ghost;document.getElementById('collisionGhost').classList.toggle('active-btn',collisionState.ghost);updateCollision()});
+document.getElementById('collisionReset').addEventListener('click',()=>{collisionState.running=false;if(collisionState.raf)cancelAnimationFrame(collisionState.raf);collisionState.raf=null;collisionState.amount=35;collisionState.ghost=false;collisionState.last=0;document.getElementById('collisionRange').value=35;document.getElementById('collisionPlay').textContent=tr('▶️ 自動推擠','▶️ Auto Compress');document.getElementById('collisionGhost').classList.remove('active-btn');updateCollision()});
+
+document.querySelectorAll('.evidence-layer').forEach(btn=>btn.addEventListener('click',()=>{evidenceState.focus=btn.dataset.layer;document.querySelectorAll('.evidence-layer').forEach(b=>b.classList.remove('active-btn'));btn.classList.add('active-btn');updateEvidence()}));
+
+window.addEventListener('resize',()=>setTimeout(drawActiveTab,120),{passive:true});
+window.addEventListener('orientationchange',()=>setTimeout(drawActiveTab,220),{passive:true});
+document.getElementById('btn-lang-zh').addEventListener('click',()=>setLang('zh'));
+document.getElementById('btn-lang-en').addEventListener('click',()=>setLang('en'));
+document.getElementById('introScreen').addEventListener('click',dismissIntro);
+document.getElementById('introScreen').addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' ')dismissIntro()});
+window.addEventListener('keydown',event=>{if(document.getElementById('introScreen')&&!['Tab','Shift','Control','Alt','Meta'].includes(event.key))dismissIntro()});
+window.addEventListener('load',()=>setTimeout(()=>{
+    translateStatic();
+    updateHookBox();
+    initD3(); // 啟動 D3 地球儀引擎
+    updateDiverge();
+    updateSubduct();
+    updateCollision();
+    updateEvidence();
+},120));
+</script>
+</body>
+</html>

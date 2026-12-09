@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-zh="大氣壓力與浮力｜互動黑板教學" data-en="Atmospheric Pressure and Buoyancy | Interactive Blackboard">大氣壓力與浮力｜互動黑板教學</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-base: #11261f;
+    --bg-panel: #17332a;
+    --bg-panel-hover: #1f4236;
+    --chalk-white: #f6f3ea;
+    --chalk-muted: #a3b8b0;
+    --chalk-yellow: #ffe066;
+    --chalk-teal: #4dd2ff;
+    --chalk-coral: #ff8040;
+    --chalk-green: #33cc99;
+    --rule-color: rgba(246, 243, 234, 0.22);
+    --shadow-dark: rgba(9, 20, 16, 0.9);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: max(20px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(60px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+    background-color: var(--bg-base);
+    background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 0), radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 0);
+    background-size: 24px 24px, 16px 16px;
+    background-position: 0 0, 8px 8px;
+    color: var(--chalk-white);
+    font-family: 'Noto Sans TC', sans-serif;
+    font-size: 22px;
+    line-height: 1.65;
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+  }
+  .wrap { width: 100%; max-width: 1080px; margin: 0 auto; }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+  .nw { white-space: nowrap; }
+
+  header { text-align: center; margin-bottom: 20px; padding-top: 40px; }
+  h1 { font-size: 48px; margin: 0 0 8px 0; color: var(--chalk-yellow); letter-spacing: 2px; font-weight: 700; line-height: 1.25; }
+  .subtitle { margin: 0; color: var(--chalk-teal); font-size: 24px; font-weight: 700; }
+
+  .language-switch {
+    position: fixed; z-index: 3000;
+    top: max(16px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right));
+    display: flex; align-items: center; gap: 8px; padding: 8px 12px;
+    border: 2px solid var(--chalk-teal); border-radius: 12px;
+    background: rgba(17, 38, 31, 0.96); box-shadow: 0 8px 24px var(--shadow-dark), 0 0 16px rgba(77, 210, 255, 0.2);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  }
+  .language-label { color: var(--chalk-teal); font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 700; }
+  .lang-btn {
+    min-width: 58px; min-height: 48px; padding: 8px 12px;
+    border: 2px solid rgba(255, 255, 255, 0.35); border-radius: 9px;
+    background: var(--bg-base); color: var(--chalk-white);
+    font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 700;
+    cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .lang-btn.active { background: var(--chalk-teal); color: var(--bg-base); border-color: var(--chalk-teal); }
+  .lang-btn:focus-visible { outline: 3px solid rgba(255, 224, 102, 0.75); outline-offset: 3px; }
+
+  /* ── Hook 小單元（分頁鈕）：選中＝實心黃底＋深色字＋黃光；補充分頁換珊瑚色 ── */
+  .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 24px; }
+  .tab-btn {
+    min-height: 136px; padding: 20px 12px; gap: 6px; line-height: 1.4;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: rgba(255, 255, 255, 0.05); color: var(--chalk-muted);
+    border: 2px dashed var(--rule-color); border-radius: 10px;
+    cursor: pointer; transition: all 0.2s ease; text-align: center; font-family: inherit;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .tab-hook { font-size: 22px; font-weight: 700; line-height: 1.38; }
+  .tab-sub { font-size: 17px; font-weight: 700; line-height: 1.3; opacity: 0.82; }
+  .tab-btn:hover { background: var(--bg-panel-hover); color: var(--chalk-white); border-color: var(--chalk-white); }
+  .tab-btn.active { background: var(--chalk-yellow); color: var(--bg-base); border: 3px solid var(--chalk-yellow); box-shadow: 0 0 20px rgba(255, 224, 102, 0.5); }
+  .tab-btn.active .tab-hook, .tab-btn.active .tab-sub { color: var(--bg-base); }
+  .tab-btn.active .tab-sub { opacity: 0.78; }
+  .tab-btn.danger-tab.active { background: var(--chalk-coral); border-color: var(--chalk-coral); box-shadow: 0 0 20px rgba(255, 128, 64, 0.5); }
+
+  .panel { background: var(--bg-panel); border: 2px solid var(--rule-color); border-radius: 16px; padding: 26px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); }
+  .sub-tabs { display: flex; flex-wrap: wrap; border-bottom: 2px solid var(--rule-color); margin-bottom: 18px; }
+  .sub-tab-btn { font: inherit; font-size: 20px; font-weight: 700; min-height: 54px; padding: 10px 20px; background: none; border: 0; border-bottom: 4px solid transparent; color: var(--chalk-muted); cursor: pointer; }
+  .sub-tab-btn:hover { color: var(--chalk-white); background: rgba(255,255,255,0.05); }
+  .sub-tab-btn.active { color: var(--chalk-yellow); border-bottom-color: var(--chalk-yellow); }
+  .sub-view { display: none; }
+  .sub-view.active { display: block; }
+  .tab-view { display: none; }
+  .tab-view.active { display: block; }
+  .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px dashed var(--rule-color); padding-bottom: 12px; flex-wrap: wrap; gap: 10px; }
+  h2 { margin: 0; font-size: 32px; color: var(--chalk-teal); line-height: 1.3; }
+  .sub-tag { font-size: 22px; color: var(--bg-base); background: var(--chalk-green); padding: 7px 20px; border-radius: 999px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+  .sub-tag.coral { background: var(--chalk-coral); }
+
+  /* ── 曉臻老師 Hook ── */
+  .hook-box {
+    display: flex; align-items: flex-start; gap: 18px;
+    background: linear-gradient(rgba(77, 210, 255, 0.08), rgba(77, 210, 255, 0.08)), var(--bg-panel);
+    border: 2px solid rgba(77, 210, 255, 0.4); border-left: 6px solid var(--chalk-teal);
+    border-radius: 12px; padding: 18px 22px; margin-bottom: 22px;
+  }
+  .xiaozhen-logo {
+    width: 88px; height: 88px; flex: 0 0 88px; overflow: hidden;
+    border: 4px solid #55e9ff; border-radius: 50%; background: rgba(11, 26, 21, 0.6);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .xiaozhen-logo img { width: 100%; height: 100%; object-fit: cover; }
+  .hook-content { flex: 1 1 auto; min-width: 0; }
+  .hook-title { font-size: 26px; font-weight: 700; color: var(--chalk-teal); margin-bottom: 6px; }
+  .hook-text { font-size: 22px; line-height: 1.75; color: var(--chalk-white); }
+  .hook-text b { color: var(--chalk-yellow); }
+
+  /* ── 動畫舞台與步驟鈕 ── */
+  .stage-container { width: 100%; border: 2px solid var(--chalk-yellow); border-radius: 12px; overflow: hidden; background: #0d201a; position: relative; box-shadow: 0 4px 15px var(--shadow-dark); }
+  canvas { display: block; width: 100%; height: auto; aspect-ratio: 960 / 540; }
+  .step-row { display: flex; justify-content: center; gap: 8px; margin: 12px 0 20px; overflow-x: auto; padding-bottom: 2px; }
+  .step-btn {
+    flex: 0 0 auto; min-height: 44px; padding: 6px 14px;
+    font-family: inherit; font-size: 18px; font-weight: 700; line-height: 1.3;
+    border: 2px solid var(--chalk-teal); border-radius: 8px; background: transparent; color: var(--chalk-teal);
+    cursor: pointer; transition: 0.2s; touch-action: manipulation; -webkit-tap-highlight-color: transparent; white-space: nowrap;
+  }
+  .step-btn:hover { background: rgba(77, 210, 255, 0.16); }
+  .step-btn.active { background: var(--chalk-teal); color: var(--bg-base); }
+
+  /* ── 說明與收束 ── */
+  .note { font-size: 22px; color: var(--chalk-white); line-height: 1.85; background: rgba(0, 0, 0, 0.22); padding: 20px 24px; border-radius: 12px; border: 2px solid var(--rule-color); }
+  .note h3 { margin: 0 0 8px; font-size: 28px; color: var(--chalk-yellow); }
+  .note ul { margin: 6px 0 0; padding-left: 26px; }
+  .note li { margin-bottom: 10px; }
+  .note b { color: var(--chalk-yellow); }
+  .closure { margin-top: 22px; border: 2px solid var(--chalk-green); border-radius: 12px; background: rgba(51, 204, 153, 0.09); padding: 16px 24px; }
+  .closure h3 { margin: 0 0 6px; font-size: 28px; color: var(--chalk-green); }
+  .closure ul { margin: 0; padding-left: 26px; }
+  .closure li { margin: 6px 0; }
+  .formula-box { font-family: 'JetBrains Mono', monospace; background: rgba(0, 0, 0, 0.35); padding: 16px 24px; border-radius: 10px; border: 1px dashed var(--chalk-white); margin: 18px 0; text-align: center; font-size: 28px; color: var(--chalk-teal); }
+  .formula-box small { display: block; margin-top: 6px; font-family: 'Noto Sans TC', sans-serif; font-size: 22px; color: var(--chalk-white); font-weight: 500; }
+
+  .be-fig { margin: 0 0 18px; background: #0d201a; border: 2px solid var(--chalk-yellow); border-radius: 12px; padding: 10px 6px 4px; }
+  .be-svg { display: block; width: 100%; height: auto; }
+  .be-fig figcaption { text-align: center; color: var(--chalk-muted); font-size: 20px; padding: 2px 8px 8px; }
+
+  .table-wrap { overflow-x: auto; margin: 18px 0; }
+  .prop-table { width: 100%; min-width: 760px; border-collapse: collapse; background: rgba(255, 255, 255, 0.03); border-radius: 8px; overflow: hidden; }
+  .prop-table th, .prop-table td { padding: 12px 14px; text-align: left; vertical-align: top; border: 1px solid var(--rule-color); font-size: 21px; line-height: 1.6; }
+  .prop-table thead th { text-align: center; font-size: 24px; }
+  .prop-table thead th.fis { background: rgba(255, 128, 64, 0.2); color: var(--chalk-coral); }
+  .prop-table thead th.fus { background: rgba(77, 210, 255, 0.18); color: var(--chalk-teal); }
+  .prop-table tbody th { width: 17%; background: rgba(255, 255, 255, 0.06); color: var(--chalk-yellow); font-size: 21px; }
+
+  /* ── 補充：未來的新星 ── */
+  .fut-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 0 0 18px; }
+  .fut-card { background: rgba(0, 0, 0, 0.22); border: 2px solid var(--rule-color); border-top: 5px solid var(--chalk-coral); border-radius: 12px; padding: 16px 20px; }
+  .fut-card h3 { margin: 0 0 6px; font-size: 26px; color: var(--chalk-coral); }
+  .fut-card p { margin: 0; font-size: 22px; line-height: 1.7; }
+  .fut-card b { color: var(--chalk-yellow); }
+  .react { font-family: 'JetBrains Mono', monospace; font-size: 23px; color: var(--chalk-teal); background: rgba(0, 0, 0, 0.3); border: 1px dashed var(--chalk-teal); border-radius: 8px; padding: 6px 10px; display: inline-block; margin: 6px 0; line-height: 1.6; }
+  .timeline { list-style: none; margin: 0; padding: 0; }
+  .timeline li { display: flex; gap: 14px; align-items: flex-start; margin: 0 0 12px; font-size: 22px; line-height: 1.7; }
+  .tl-date { flex: 0 0 auto; min-width: 150px; text-align: center; font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 20px; color: var(--bg-base); background: var(--chalk-yellow); border-radius: 999px; padding: 3px 12px; margin-top: 3px; }
+  details.src { margin-top: 16px; border: 2px dashed var(--rule-color); border-radius: 10px; padding: 8px 16px; }
+  details.src summary { cursor: pointer; font-size: 22px; font-weight: 700; color: var(--chalk-muted); padding: 6px 0; }
+  details.src ul { margin: 6px 0 8px; padding-left: 24px; font-size: 20px; line-height: 1.7; color: var(--chalk-muted); }
+  details.src a { color: var(--chalk-teal); word-break: break-all; }
+
+  /* ── 電影式封面（點一下進入；封面上沒有任何文字）── */
+  .intro-screen {
+    position: fixed; inset: 0; z-index: 20000; display: grid; place-items: center;
+    overflow: hidden; background: #11261f; cursor: pointer; isolation: isolate;
+    transition: opacity .7s ease, visibility .7s ease;
+  }
+  .intro-screen::before {
+    content: ""; position: absolute; inset: -3%; z-index: -4;
+    background: #11261f url("mechanics_5_cover.jpg") center/cover no-repeat;
+    animation: introZoom 14s ease-out both;
+  }
+  .intro-screen::after {
+    content: ""; position: absolute; inset: 0; z-index: -2;
+    background: linear-gradient(180deg, rgba(1,11,11,.02) 34%, rgba(1,12,10,.22) 65%, rgba(1,12,10,.88) 100%);
+  }
+  .intro-play {
+    align-self: end; justify-self: center; margin-bottom: 9vh; width: 84px; height: 84px; border-radius: 50%;
+    border: 3px solid rgba(255, 224, 102, .9); background: rgba(17, 38, 31, .55);
+    display: grid; place-items: center; animation: introPulse 2.2s ease-in-out infinite;
+  }
+  .intro-play svg { width: 38px; height: 38px; fill: #ffe066; margin-left: 5px; }
+  .intro-screen.exiting { opacity: 0; visibility: hidden; pointer-events: none; }
+  @keyframes introZoom { from { transform: scale(1); } to { transform: scale(1.06); } }
+  @keyframes introPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 224, 102, .45); } 50% { box-shadow: 0 0 0 16px rgba(255, 224, 102, 0); } }
+  @media (prefers-reduced-motion: reduce) { .intro-screen::before, .intro-play { animation: none; } }
+  @media (max-aspect-ratio: 5/4) { .intro-screen::before { inset: 0; background-size: contain; background-position: center; } }
+
+  /* ── 窄螢幕 ── */
+  @media (max-width: 1000px) { .tabs { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 900px) { .tabs { grid-template-columns: 1fr 1fr; } .tab-btn { min-height: 118px; padding: 16px 12px; } .fut-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 640px) {
+    h1 { font-size: 36px; }
+    .hook-box { gap: 14px; padding: 16px; }
+    .xiaozhen-logo { width: 72px; height: 72px; flex: 0 0 72px; }
+    .step-row { justify-content: flex-start; }
+    .timeline li { flex-direction: column; gap: 4px; }
+  }
+  @media (max-width: 520px) { .language-label { display: none; } .language-switch { top: 8px; right: 8px; padding: 6px; } .tabs { grid-template-columns: 1fr; } .panel { padding: 16px; } }
+
+/* 手機整頁直線防護（iOS）：觸控裝置（手機、平板）拿掉整頁點點背景，並關掉 fixed 浮動鈕的毛玻璃；桌面不受影響。 */
+@media (hover: none) and (pointer: coarse) {
+  html, body { background-image: none !important; }
+  .home-fab, .back-fab, a.home-fab, a.back-fab, .floating-lang-container, .language-switcher,
+  #pt-fab, #pt-bar, #pt-menu { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+}
+  /* 老師講解／學生操作 雙模式（外層加法；學生操作＝每步播完停住） */
+  .mode-bar { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0 0 20px; }
+  .mode-bar .mode-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .mode-pill { min-height: 52px; padding: 8px 26px; border-radius: 999px; cursor: pointer; font-size: 21px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: var(--chalk-muted); border: 2px dashed #3b6e52; touch-action: manipulation; transition: all .2s; }
+  .mode-pill:hover:not(.active) { background: rgba(255,255,255,.08); color: var(--chalk-white); }
+  .mode-pill.active { background: var(--chalk-yellow); color: var(--bg-base); border: 2px solid var(--chalk-yellow); box-shadow: 0 0 14px rgba(255,224,102,.35); }
+  .mode-hint { font-size: 17px; color: var(--chalk-muted); text-align: center; line-height: 1.5; max-width: 900px; }
+  .teach-bar { display: none; width: 100%; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  body.mode-teacher .teach-bar { display: flex; }
+  .teach-btn { min-height: 44px; padding: 6px 18px; border-radius: 8px; cursor: pointer; font-size: 18px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: #33cc99; border: 2px solid #33cc99; touch-action: manipulation; transition: all .2s; }
+  .teach-btn:hover { background: #33cc99; color: var(--bg-base); }
+  .teach-track { flex: 1 1 180px; min-width: 120px; height: 10px; border-radius: 6px; background: rgba(255,255,255,.14); overflow: hidden; }
+  .teach-fill { height: 100%; width: 0; background: var(--chalk-yellow); border-radius: 6px; }
+  .teach-note { flex: 1 1 100%; text-align: center; font-size: 18px; line-height: 1.5; color: var(--chalk-yellow); min-height: 1.5em; }
+
+  /* ── mechanics_2 專用：分式、公式、比較表 ── */
+  .math-text { font-family: 'JetBrains Mono', monospace; color: var(--chalk-yellow); font-weight: 700; white-space: nowrap; }
+  .fraction { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 4px; line-height: 1.25; }
+  .fraction > span:first-child { border-bottom: 2px solid currentColor; padding: 0 5px 1px; }
+  .fraction > span:last-child { padding: 1px 5px 0; }
+  .hook-box .hook-text span, .hook-box .hook-text b { font-size: 22px; }
+  .cmp-wrap { overflow-x: auto; margin: 4px 0 20px; }
+  .cmp-table { width: 100%; border-collapse: collapse; font-size: 22px; line-height: 1.6; }
+  .cmp-table th, .cmp-table td { border: 2px solid var(--rule-color); padding: 12px 16px; text-align: center; }
+  .cmp-table thead th { background: rgba(77, 210, 255, 0.12); color: var(--chalk-teal); font-size: 24px; }
+  .cmp-table tbody th { background: rgba(255, 224, 102, 0.08); color: var(--chalk-yellow); text-align: left; width: 28%; }
+  .cmp-table td b { color: var(--chalk-yellow); font-family: 'JetBrains Mono', monospace; font-size: 26px; }
+
+  /* ── mechanics_4：資優補充（紫色，沿用 optics_5 的 gifted 配色）── */
+  .tab-btn.gifted-tab { border: 3px solid #c084fc; background: rgba(88, 28, 135, 0.26); color: #f3e8ff; box-shadow: 0 0 18px rgba(192,132,252,.32), inset 0 0 16px rgba(192,132,252,.12); }
+  .tab-btn.gifted-tab:hover { background: rgba(88, 28, 135, 0.42); color: #fff; border-color: #e9d5ff; }
+  .tab-btn.gifted-tab.active { background: #c084fc; color: #1f102d; border-color: #e9d5ff; box-shadow: 0 0 30px rgba(192,132,252,.72); }
+  .tab-btn.gifted-tab.active .tab-hook, .tab-btn.gifted-tab.active .tab-sub { color: #1f102d; }
+  .sub-tag.gifted { background: #c084fc; color: #1f102d; }
+  .panel.gifted-panel { border-color: rgba(192,132,252,.55); }
+  .gifted-panel .sub-tab-btn.active { color: #e9d5ff; border-bottom-color: #c084fc; }
+  .gifted-panel .step-btn { border-color: #c084fc; color: #e9d5ff; }
+  .gifted-panel .step-btn:hover { background: rgba(192,132,252,.18); }
+  .gifted-panel .step-btn.active { background: #c084fc; color: #1f102d; }
+</style>
+<link rel="stylesheet" href="assets/home_nav_1011_v1.css">
+<link rel="stylesheet" href="assets/back_nav_1025_v1.css">
+<link rel="stylesheet" href="assets/biology/lesson_quiz_static_1026_v1.css?v=20261028-q1">
+</head>
+<body>
+<a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
+<a href="index.html#physics" class="back-fab" aria-label="回單元總覽" title="回單元總覽 Back to overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></a>
+
+<!-- 電影式封面：只有影像，沒有文字；點一下（或按 Enter）進入教材 -->
+<div class="intro-screen" id="introScreen" onclick="dismissIntro()" role="button" tabindex="0" aria-label="點一下進入教材">
+</div>
+
+<div class="wrap">
+  <div class="language-switch" role="group" aria-label="語言切換">
+    <span class="language-label" data-zh="Language" data-en="Language">Language</span>
+    <button class="lang-btn active" type="button" data-lang="zh" aria-pressed="true">中文</button>
+    <button class="lang-btn" type="button" data-lang="en" aria-pressed="false">EN</button>
+  </div>
+
+  <header>
+    <h1 data-zh="大氣壓力與浮力" data-en="Atmospheric Pressure and Buoyancy">大氣壓力與浮力</h1>
+    <div class="subtitle" data-zh="從吸管、馬德堡半球與托里切利氣壓計，到皇冠、曹沖稱象、大船入港：空氣和水怎麼往上托、往內壓" data-en="From straws, Magdeburg hemispheres and Torricelli's barometer to crowns, Cao Chong's boat and ships entering port: how air and water press and lift">從吸管、馬德堡半球與托里切利氣壓計，到皇冠、曹沖稱象、大船入港：空氣和水怎麼往上托、往內壓</div>
+  </header>
+
+  <div class="mode-bar" id="modeBar" role="group" aria-label="使用模式">
+    <div class="mode-row">
+      <button class="mode-pill active" id="mode-student" type="button" aria-pressed="true" data-zh="✋ 學生操作" data-en="✋ Student: hands-on">✋ 學生操作</button>
+      <button class="mode-pill" id="mode-teacher" type="button" aria-pressed="false" data-zh="👩‍🏫 老師講解" data-en="👩‍🏫 Teacher: guided tour">👩‍🏫 老師講解</button>
+    </div>
+    <div class="teach-bar" id="teachBar">
+      <button class="teach-btn" id="teach-pause" type="button" data-zh="⏸ 暫停" data-en="⏸ Pause">⏸ 暫停</button>
+      <button class="teach-btn" id="teach-replay" type="button" data-zh="↺ 從頭重播" data-en="↺ Replay">↺ 從頭重播</button>
+      <div class="teach-track"><div class="teach-fill" id="teach-fill"></div></div>
+      <div class="teach-note" id="teach-note"></div>
+    </div>
+    <div class="mode-hint" data-zh="老師講解：按下去就從這個分頁的第一段開始，自動一段接一段連續播放，可暫停、重播，也可以點步驟編號跳到那一步。學生操作：每個步驟播完就停住，想看下一步請按步驟編號。" data-en="Teacher: starts from the first scene of this tab and plays on its own, scene after scene. You can pause, replay, or tap a step number to jump. Student: each step plays once and stops; tap the next step number to continue.">老師講解：按下去就從這個分頁的第一段開始，自動一段接一段連續播放，可暫停、重播，也可以點步驟編號跳到那一步。學生操作：每個步驟播完就停住，想看下一步請按步驟編號。</div>
+  </div>
+
+    <div class="tabs">
+    <button class="tab-btn active" data-tab="tab1" type="button">
+      <span class="tab-hook" data-zh="用吸管喝飲料，真的是嘴巴把它「吸」上來的嗎？" data-en="Drinking through a straw: does your mouth really pull the drink up?">用吸管喝飲料，真的是嘴巴把它「吸」上來的嗎？</span>
+      <span class="tab-sub" data-zh="大氣壓力" data-en="Air pressure">大氣壓力</span>
+    </button>
+    <button class="tab-btn" data-tab="tab2" type="button">
+      <span class="tab-hook" data-zh="玻璃管倒插在水銀槽裡，水銀為什麼不會全部流光？" data-en="Why does the mercury not all drain from a tube stood upside down in a mercury bath?">玻璃管倒插在水銀槽裡，水銀為什麼不會全部流光？</span>
+      <span class="tab-sub" data-zh="托里切利實驗" data-en="Torricelli's experiment">托里切利實驗</span>
+    </button>
+    <button class="tab-btn" data-tab="tab3" type="button">
+      <span class="tab-hook" data-zh="不能熔化皇冠，怎麼知道它是不是純金？" data-en="How can you tell whether a crown is pure gold without melting it?">不能熔化皇冠，怎麼知道它是不是純金？</span>
+      <span class="tab-sub" data-zh="阿基米德原理" data-en="Archimedes' principle">阿基米德原理</span>
+    </button>
+    <button class="tab-btn" data-tab="tab4" type="button">
+      <span class="tab-hook" data-zh="大船從海裡開進淡水河，為什麼會往下沉一點？" data-en="Why does a big ship sit lower when it sails from the sea into a river?">大船從海裡開進淡水河，為什麼會往下沉一點？</span>
+      <span class="tab-sub" data-zh="沉浮與浮力" data-en="Sinking and floating">沉浮與浮力</span>
+    </button>
+    <button class="tab-btn gifted-tab" data-tab="tab5" type="button">
+      <span class="tab-hook" data-zh="冰塊融化後，杯子裡的水面會升、會降，還是不變？" data-en="When the ice melts, does the water level rise, fall or stay the same?">冰塊融化後，杯子裡的水面會升、會降，還是不變？</span>
+      <span class="tab-sub" data-zh="資優補充" data-en="Advanced extra">資優補充</span>
+    </button>
+  </div>
+  <div class="panel tab-view active" id="tab1">
+    <div class="sub-tabs" role="tablist">
+      <button class="sub-tab-btn active" type="button" data-sub="straw" onclick="setSub('tab1','straw')" data-zh="吸管與吸盤" data-en="Straw and Suction Cup">吸管與吸盤</button>
+      <button class="sub-tab-btn" type="button" data-sub="magde" onclick="setSub('tab1','magde')" data-zh="馬德堡半球" data-en="Magdeburg Hemispheres">馬德堡半球</button>
+    </div>
+  <div class="sub-view active" id="sv-straw">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="我們生活在空氣的海洋底部，頭上那一大片空氣疊起來是有重量的。" data-en="We live at the bottom of an ocean of air, and all the air piled overhead has weight.">我們生活在空氣的海洋底部，頭上那一大片空氣疊起來是有重量的。</span><span data-zh="那為什麼用吸管喝飲料時，我們會覺得是在「吸」？" data-en="So why does drinking through a straw feel like sucking?">那為什麼用吸管喝飲料時，我們會覺得是在「吸」？</span><b data-zh="其實是大氣壓力把飲料「壓」進你的嘴裡。" data-en="In fact, the atmosphere pushes the drink into your mouth.">其實是大氣壓力把飲料「壓」進你的嘴裡。</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="吸管的真相：不是吸，是壓" data-en="The Straw Secret: Pushed, Not Sucked">吸管的真相：不是吸，是壓</h2>
+      <span class="sub-tag" data-zh="大氣壓力" data-en="Air pressure">大氣壓力</span>
+    </div>
+    <div class="stage-container"><canvas id="cvs-straw" width="960" height="540"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" id="btn-straw-1" type="button" onclick="W5.go('straw',1)" data-zh="1 空氣有重量" data-en="1 Air has weight">1 空氣有重量</button>
+      <button class="step-btn" id="btn-straw-2" type="button" onclick="W5.go('straw',2)" data-zh="2 吸走管內空氣" data-en="2 Remove the air in the straw">2 吸走管內空氣</button>
+      <button class="step-btn" id="btn-straw-3" type="button" onclick="W5.go('straw',3)" data-zh="3 大氣壓壓飲料" data-en="3 The air pushes the drink">3 大氣壓壓飲料</button>
+      <button class="step-btn" id="btn-straw-4" type="button" onclick="W5.go('straw',4)" data-zh="4 吸盤" data-en="4 Suction cups">4 吸盤</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="看動畫時，想一想" data-en="While you watch, think about">看動畫時，想一想</h3>
+      <ul>
+        <li data-zh="空氣雖然輕，但整層大氣疊起來的重量，會對地面每 1 cm² 施加約 <b>1033.6 gw</b> 的壓力，這就是<b>大氣壓力</b>（約 1 atm，差不多每 cm² 壓著 1 公斤重）。" data-en="Air is light, but the whole atmosphere piled up presses on every 1 cm² of the ground with about <b>1033.6 gw</b>. This is <b>atmospheric pressure</b> (about 1 atm, roughly 1 kgw on each cm²).">空氣雖然輕，但整層大氣疊起來的重量，會對地面每 1 cm² 施加約 <b>1033.6 gw</b> 的壓力，這就是<b>大氣壓力</b>（約 1 atm，差不多每 cm² 壓著 1 公斤重）。</li>
+        <li data-zh="大氣壓力從四面八方壓向所有物體，杯子裡的飲料表面也一樣受到大氣壓力。" data-en="The air presses on everything from all directions, including the surface of the drink in the cup.">大氣壓力從四面八方壓向所有物體，杯子裡的飲料表面也一樣受到大氣壓力。</li>
+        <li data-zh="<b>吸管的真相</b>：我們不是把飲料「吸」上來；是吸走管內的空氣，管內壓力變小，管外的大氣壓力就把飲料<b>「壓」</b>進管子裡。" data-en="<b>The straw's secret</b>: we do not pull the drink up. We remove the air in the straw, the pressure inside drops, and the air outside <b>pushes</b> the drink up the tube."><b>吸管的真相</b>：我們不是把飲料「吸」上來；是吸走管內的空氣，管內壓力變小，管外的大氣壓力就把飲料<b>「壓」</b>進管子裡。</li>
+        <li data-zh="吸盤：壓平時把裡面的空氣擠出去，外面的大氣壓力就把吸盤壓在牆上；馬桶疏通器也是同樣的道理。" data-en="Suction cup: pressing it flat squeezes the air out, and the outside air pushes it against the wall. A plunger works the same way.">吸盤：壓平時把裡面的空氣擠出去，外面的大氣壓力就把吸盤壓在牆上；馬桶疏通器也是同樣的道理。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="大氣壓力：空氣的重量造成的壓力，約 1033.6 gw/cm²" data-en="Atmospheric pressure comes from the weight of air: about 1033.6 gw/cm²">大氣壓力：空氣的重量造成的壓力，約 1033.6 gw/cm²</li>
+        <li data-zh="管內壓力小於管外大氣壓力，飲料就被壓進管子" data-en="Lower pressure inside the straw than outside, so the drink is pushed in">管內壓力小於管外大氣壓力，飲料就被壓進管子</li>
+        <li data-zh="吸管、吸盤、疏通器：都是「裡面壓力小、外面大氣壓力大」" data-en="Straws, suction cups and plungers: low pressure inside, atmospheric pressure outside">吸管、吸盤、疏通器：都是「裡面壓力小、外面大氣壓力大」</li>
+      </ul>
+    </div>
+  </div>
+  <div class="sub-view" id="sv-magde">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="1654 年，有人把兩個空心銅半球合起來，再把裡面的空氣抽走。" data-en="In 1654, two hollow copper hemispheres were joined and the air inside was pumped out.">1654 年，有人把兩個空心銅半球合起來，再把裡面的空氣抽走。</span><span data-zh="接著左右各牽 8 匹馬，居然要用盡力氣才拉得開！" data-en="Eight horses on each side then had to pull with all their might to separate them!">接著左右各牽 8 匹馬，居然要用盡力氣才拉得開！</span><b data-zh="不是半球黏住了，是外面的大氣壓力把它們壓在一起。" data-en="The halves are not stuck: the outside air is pressing them together.">不是半球黏住了，是外面的大氣壓力把它們壓在一起。</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="馬德堡半球：看不見的巨大壓力" data-en="Magdeburg Hemispheres: A Huge Unseen Pressure">馬德堡半球：看不見的巨大壓力</h2>
+      <span class="sub-tag" data-zh="實驗" data-en="Experiment">實驗</span>
+    </div>
+    <div class="stage-container"><canvas id="cvs-magde" width="960" height="540"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" id="btn-magde-1" type="button" onclick="W5.go('magde',1)" data-zh="1 合起來還沒抽氣" data-en="1 Joined, not pumped">1 合起來還沒抽氣</button>
+      <button class="step-btn" id="btn-magde-2" type="button" onclick="W5.go('magde',2)" data-zh="2 抽走內部空氣" data-en="2 Pump the air out">2 抽走內部空氣</button>
+      <button class="step-btn" id="btn-magde-3" type="button" onclick="W5.go('magde',3)" data-zh="3 大氣壓往內壓" data-en="3 The air presses inward">3 大氣壓往內壓</button>
+      <button class="step-btn" id="btn-magde-4" type="button" onclick="W5.go('magde',4)" data-zh="4 八匹馬拉開" data-en="4 Eight horses pull">4 八匹馬拉開</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="看動畫時，想一想" data-en="While you watch, think about">看動畫時，想一想</h3>
+      <ul>
+        <li data-zh="還沒抽氣時，半球裡面和外面都有大氣壓力，兩邊互相抵消，輕輕就能拉開。" data-en="Before pumping, air presses on the hemispheres from inside and outside. The two cancel, so they pull apart easily.">還沒抽氣時，半球裡面和外面都有大氣壓力，兩邊互相抵消，輕輕就能拉開。</li>
+        <li data-zh="抽走內部空氣後，裡面的壓力幾乎是零，外面約 1 atm 的大氣壓力卻還在，從四面八方把兩個半球<b>壓在一起</b>。" data-en="After the air inside is pumped out, the inside pressure is almost zero, but the outside air still presses with about 1 atm from every direction and <b>squeezes the halves together</b>.">抽走內部空氣後，裡面的壓力幾乎是零，外面約 1 atm 的大氣壓力卻還在，從四面八方把兩個半球<b>壓在一起</b>。</li>
+        <li data-zh="要左右各 8 匹馬一起用力，才「碰」一聲拉開。" data-en="It took 8 horses on each side pulling together before the halves came apart with a bang.">要左右各 8 匹馬一起用力，才「碰」一聲拉開。</li>
+        <li data-zh="是外面的空氣把它們壓住，不是真空把它們「吸」住。" data-en="The outside air presses them shut; a vacuum does not “suck” them together.">是外面的空氣把它們壓住，不是真空把它們「吸」住。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="抽氣前內外壓力相同，輕輕就拉開" data-en="Before pumping, inside and outside match, so they come apart easily">抽氣前內外壓力相同，輕輕就拉開</li>
+        <li data-zh="抽氣後內部壓力很小，外面大氣壓力把半球壓緊" data-en="After pumping, the inside pressure is tiny and the outside air presses the halves together">抽氣後內部壓力很小，外面大氣壓力把半球壓緊</li>
+        <li data-zh="抽得越乾淨，需要的拉力越大" data-en="The better the vacuum, the bigger the pull needed">抽得越乾淨，需要的拉力越大</li>
+      </ul>
+    </div>
+  </div>
+  </div>
+
+  <div class="panel tab-view" id="tab2">
+    <div class="sub-tabs" role="tablist">
+      <button class="sub-tab-btn active" type="button" data-sub="torr" onclick="setSub('tab2','torr')" data-zh="水銀柱" data-en="The Mercury Column">水銀柱</button>
+      <button class="sub-tab-btn" type="button" data-sub="tilt" onclick="setSub('tab2','tilt')" data-zh="垂直高度不變" data-en="Vertical Height">垂直高度不變</button>
+      <button class="sub-tab-btn" type="button" data-sub="water" onclick="setSub('tab2','water')" data-zh="水柱挑戰" data-en="The Water Column">水柱挑戰</button>
+    </div>
+  <div class="sub-view active" id="sv-torr">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="把裝滿水銀的玻璃管倒插進水銀槽，放開手指，水銀會往下掉。" data-en="Fill a glass tube with mercury, turn it upside down into a mercury bath and let go: the mercury sinks.">把裝滿水銀的玻璃管倒插進水銀槽，放開手指，水銀會往下掉。</span><span data-zh="但它不會掉光，會停在比槽面高約 76 公分的地方。" data-en="But it does not all fall out. It stops about 76 cm above the bath.">但它不會掉光，會停在比槽面高約 76 公分的地方。</span><b data-zh="是外面的大氣壓力，把水銀柱撐住的。" data-en="The outside air pressure is what holds the mercury up.">是外面的大氣壓力，把水銀柱撐住的。</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="托里切利實驗：大氣壓力撐住水銀柱" data-en="Torricelli's Experiment: The Air Holds Up the Mercury">托里切利實驗：大氣壓力撐住水銀柱</h2>
+      <span class="sub-tag" data-zh="實驗" data-en="Experiment">實驗</span>
+    </div>
+    <div class="stage-container"><canvas id="cvs-torr" width="960" height="540"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" id="btn-torr-1" type="button" onclick="W5.go('torr',1)" data-zh="1 裝滿水銀倒插" data-en="1 Fill and invert">1 裝滿水銀倒插</button>
+      <button class="step-btn" id="btn-torr-2" type="button" onclick="W5.go('torr',2)" data-zh="2 停在 76 cm" data-en="2 It stops at 76 cm">2 停在 76 cm</button>
+      <button class="step-btn" id="btn-torr-3" type="button" onclick="W5.go('torr',3)" data-zh="3 大氣壓撐住" data-en="3 The air holds it up">3 大氣壓撐住</button>
+      <button class="step-btn" id="btn-torr-4" type="button" onclick="W5.go('torr',4)" data-zh="4 算出 1 atm" data-en="4 Work out 1 atm">4 算出 1 atm</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="看動畫時，想一想" data-en="While you watch, think about">看動畫時，想一想</h3>
+      <ul>
+        <li data-zh="玻璃管裝滿水銀（Hg，密度 D ＝ 13.6 gw/cm³），用手指堵住管口，倒插進水銀槽再放手。" data-en="Fill a glass tube with mercury (Hg, density D = 13.6 gw/cm³), block the end with a finger, invert it into the mercury bath and let go.">玻璃管裝滿水銀（Hg，密度 D ＝ 13.6 gw/cm³），用手指堵住管口，倒插進水銀槽再放手。</li>
+        <li data-zh="水銀下降到管內液面比槽面高約 <b>76 cm</b> 就停住；管頂上方沒有空氣，是真空。" data-en="The mercury drops until its level in the tube is about <b>76 cm</b> above the bath, then stops. Above it is a vacuum.">水銀下降到管內液面比槽面高約 <b>76 cm</b> 就停住；管頂上方沒有空氣，是真空。</li>
+        <li data-zh="在槽面同一條水平線上：管外受<b>大氣壓力</b>，管內是 76 cm 水銀柱的壓力，兩者相等，水銀柱才不會掉下來。" data-en="On the horizontal line level with the bath surface, the outside is pushed by <b>atmospheric pressure</b> and the inside by the 76 cm mercury column. The two are equal, so the column stays up.">在槽面同一條水平線上：管外受<b>大氣壓力</b>，管內是 76 cm 水銀柱的壓力，兩者相等，水銀柱才不會掉下來。</li>
+        <li data-zh="<b>1 atm</b> ＝ 13.6 × 76 ＝ <b>1033.6 gw/cm²</b>（利用 P ＝ h × D）。" data-en="<b>1 atm</b> = 13.6 × 76 = <b>1033.6 gw/cm²</b> (using P = h × D)."><b>1 atm</b> ＝ 13.6 × 76 ＝ <b>1033.6 gw/cm²</b>（利用 P ＝ h × D）。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="大氣壓力可以撐起約 76 cm 高的水銀柱" data-en="The atmosphere can hold up a column of mercury about 76 cm high">大氣壓力可以撐起約 76 cm 高的水銀柱</li>
+        <li data-zh="1 atm ＝ 76 cmHg ＝ 1033.6 gw/cm²" data-en="1 atm = 76 cmHg = 1033.6 gw/cm²">1 atm ＝ 76 cmHg ＝ 1033.6 gw/cm²</li>
+        <li data-zh="管頂是真空，水銀柱的壓力等於大氣壓力" data-en="The top of the tube is a vacuum; the mercury column's pressure equals atmospheric pressure">管頂是真空，水銀柱的壓力等於大氣壓力</li>
+      </ul>
+    </div>
+  </div>
+  <div class="sub-view" id="sv-tilt">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="把托里切利的玻璃管往旁邊傾斜，管子裡的水銀柱會變長。" data-en="Tilt Torricelli's tube to one side and the mercury column in it gets longer.">把托里切利的玻璃管往旁邊傾斜，管子裡的水銀柱會變長。</span><span data-zh="那它的「高度」會不會跟著變？" data-en="Does its height change too?">那它的「高度」會不會跟著變？</span><b data-zh="只有垂直高度才算數：傾斜、換粗管都還是 76 cm。" data-en="Only the vertical height counts: tilt it or use a wider tube and it is still 76 cm.">只有垂直高度才算數：傾斜、換粗管都還是 76 cm。</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="垂直高度：不看長短，不看粗細" data-en="Vertical Height: Not Length, Not Width">垂直高度：不看長短，不看粗細</h2>
+      <span class="sub-tag" data-zh="變因" data-en="Variables">變因</span>
+    </div>
+    <div class="stage-container"><canvas id="cvs-tilt" width="960" height="540"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" id="btn-tilt-1" type="button" onclick="W5.go('tilt',1)" data-zh="1 傾斜管子" data-en="1 Tilt the tube">1 傾斜管子</button>
+      <button class="step-btn" id="btn-tilt-2" type="button" onclick="W5.go('tilt',2)" data-zh="2 換成粗管" data-en="2 A wider tube">2 換成粗管</button>
+      <button class="step-btn" id="btn-tilt-3" type="button" onclick="W5.go('tilt',3)" data-zh="3 混入空氣" data-en="3 Let air in">3 混入空氣</button>
+      <button class="step-btn" id="btn-tilt-4" type="button" onclick="W5.go('tilt',4)" data-zh="4 上高山" data-en="4 Climb a mountain">4 上高山</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="看動畫時，想一想" data-en="While you watch, think about">看動畫時，想一想</h3>
+      <ul>
+        <li data-zh="傾斜時水銀柱的<b>長度</b>變長（傾斜 37° 時長約 95 cm，因為 76 ÷ 0.8 ＝ 95），但<b>垂直高度</b>仍是 76 cm，因為液體壓力只跟垂直深度有關。" data-en="When the tube leans, the mercury <b>length</b> grows (about 95 cm at 37°, since 76 ÷ 0.8 = 95), but the <b>vertical height</b> is still 76 cm, because liquid pressure depends only on vertical depth.">傾斜時水銀柱的<b>長度</b>變長（傾斜 37° 時長約 95 cm，因為 76 ÷ 0.8 ＝ 95），但<b>垂直高度</b>仍是 76 cm，因為液體壓力只跟垂直深度有關。</li>
+        <li data-zh="換成粗管：水銀的量變多了，垂直高度還是 76 cm，壓力和管子粗細無關。" data-en="A wider tube holds more mercury, yet the vertical height is still 76 cm. Pressure does not depend on tube width.">換成粗管：水銀的量變多了，垂直高度還是 76 cm，壓力和管子粗細無關。</li>
+        <li data-zh="管頂混入空氣：管頂不再是真空，空氣也會往下壓，水銀柱的垂直高度會<b>變低</b>。" data-en="Air in the top of the tube: it is no longer a vacuum, the trapped air pushes down too, and the vertical height <b>drops</b>.">管頂混入空氣：管頂不再是真空，空氣也會往下壓，水銀柱的垂直高度會<b>變低</b>。</li>
+        <li data-zh="上高山：頭上的空氣變少，大氣壓力變小，水銀柱也跟著變低（約 3000 m 高時約 53 cm）。" data-en="On a mountain: less air overhead means lower atmospheric pressure, so the column is lower too (about 53 cm at roughly 3000 m).">上高山：頭上的空氣變少，大氣壓力變小，水銀柱也跟著變低（約 3000 m 高時約 53 cm）。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="水銀柱看的是垂直高度" data-en="What counts is the vertical height of the column">水銀柱看的是垂直高度</li>
+        <li data-zh="傾斜、換粗細管，都不會改變垂直高度 76 cm" data-en="Tilting or changing the tube width does not change the 76 cm">傾斜、換粗細管，都不會改變垂直高度 76 cm</li>
+        <li data-zh="混入空氣或到高處，垂直高度變低" data-en="Trapped air or a higher place makes the height lower">混入空氣或到高處，垂直高度變低</li>
+      </ul>
+    </div>
+  </div>
+  <div class="sub-view" id="sv-water">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="如果把水銀換成清水，同樣的大氣壓力能撐起多高的水柱？" data-en="If we swap the mercury for water, how tall a column can the same air pressure hold up?">如果把水銀換成清水，同樣的大氣壓力能撐起多高的水柱？</span><span data-zh="水比水銀輕得多，答案可能會嚇你一跳。" data-en="Water is far lighter than mercury, so the answer may surprise you.">水比水銀輕得多，答案可能會嚇你一跳。</span><b data-zh="密度越小的液體，要撐住同樣的壓力，液柱就要越高。" data-en="The lighter the liquid, the taller the column needed to balance the same pressure.">密度越小的液體，要撐住同樣的壓力，液柱就要越高。</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="換成水柱：要多高才夠？" data-en="A Water Column: How Tall Must It Be?">換成水柱：要多高才夠？</h2>
+      <span class="sub-tag" data-zh="計算" data-en="Calculation">計算</span>
+    </div>
+    <div class="stage-container"><canvas id="cvs-water" width="960" height="540"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" id="btn-water-1" type="button" onclick="W5.go('water',1)" data-zh="1 水銀 76 cm" data-en="1 Mercury: 76 cm">1 水銀 76 cm</button>
+      <button class="step-btn" id="btn-water-2" type="button" onclick="W5.go('water',2)" data-zh="2 換成清水" data-en="2 Swap in water">2 換成清水</button>
+      <button class="step-btn" id="btn-water-3" type="button" onclick="W5.go('water',3)" data-zh="3 列式計算" data-en="3 Work it out">3 列式計算</button>
+      <button class="step-btn" id="btn-water-4" type="button" onclick="W5.go('water',4)" data-zh="4 十公尺高" data-en="4 Ten metres tall">4 十公尺高</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="看動畫時，想一想" data-en="While you watch, think about">看動畫時，想一想</h3>
+      <ul>
+        <li data-zh="<b>題目</b>：把密度 13.6 的水銀換成清水（密度 1.0），1 大氣壓力可以撐起多高的水柱？" data-en="<b>Problem</b>: replace mercury (density 13.6) with water (density 1.0). How tall a water column can 1 atm hold up?"><b>題目</b>：把密度 13.6 的水銀換成清水（密度 1.0），1 大氣壓力可以撐起多高的水柱？</li>
+        <li data-zh="水柱的壓力要等於大氣壓力：P<sub>水</sub> ＝ P<sub>氣</sub>，h × 1.0 ＝ 1033.6。" data-en="The water column's pressure must equal atmospheric pressure: P(water) = P(air), so h × 1.0 = 1033.6.">水柱的壓力要等於大氣壓力：P<sub>水</sub> ＝ P<sub>氣</sub>，h × 1.0 ＝ 1033.6。</li>
+        <li data-zh="水柱高度 h ＝ 1033.6 cm，約 <b>10.3 m</b>，大約三層樓高！" data-en="The water column is h = 1033.6 cm, about <b>10.3 m</b>, roughly three storeys tall!">水柱高度 h ＝ 1033.6 cm，約 <b>10.3 m</b>，大約三層樓高！</li>
+        <li data-zh="所以氣壓計用水銀不用水：水銀的密度是水的 13.6 倍，管子可以短 13.6 倍。" data-en="That is why barometers use mercury, not water: mercury is 13.6 times denser, so the tube can be 13.6 times shorter.">所以氣壓計用水銀不用水：水銀的密度是水的 13.6 倍，管子可以短 13.6 倍。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="P ＝ h × D：同樣的壓力，h 和 D 成反比" data-en="P = h × D: for the same pressure, h and D are inversely proportional">P ＝ h × D：同樣的壓力，h 和 D 成反比</li>
+        <li data-zh="1 atm 能撐起約 10.3 m 的水柱" data-en="1 atm can hold up a water column about 10.3 m high">1 atm 能撐起約 10.3 m 的水柱</li>
+        <li data-zh="氣壓計用密度大的水銀，管子才不會太長" data-en="Barometers use dense mercury so the tube need not be too long">氣壓計用密度大的水銀，管子才不會太長</li>
+      </ul>
+    </div>
+  </div>
+  </div>
+
+  <div class="panel tab-view" id="tab3">
+    <div class="sub-tabs" role="tablist">
+      <button class="sub-tab-btn active" type="button" data-sub="crown" onclick="setSub('tab3','crown')" data-zh="皇冠難題" data-en="The Crown Puzzle">皇冠難題</button>
+      <button class="sub-tab-btn" type="button" data-sub="archi" onclick="setSub('tab3','archi')" data-zh="浮力＝排開液重" data-en="Buoyancy = Displaced Weight">浮力＝排開液重</button>
+      <button class="sub-tab-btn" type="button" data-sub="cao" onclick="setSub('tab3','cao')" data-zh="曹沖稱象" data-en="Weighing the Elephant">曹沖稱象</button>
+    </div>
+  <div class="sub-view active" id="sv-crown">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="國王懷疑金匠在皇冠裡摻了便宜的金屬，卻不准阿基米德敲、切或熔化它。" data-en="The king suspected the goldsmith had mixed a cheaper metal into the crown, yet Archimedes was not allowed to hit, cut or melt it.">國王懷疑金匠在皇冠裡摻了便宜的金屬，卻不准阿基米德敲、切或熔化它。</span><span data-zh="已知皇冠和純金塊一樣重，你會怎麼比？" data-en="The crown weighs the same as a block of pure gold. How would you compare them?">已知皇冠和純金塊一樣重，你會怎麼比？</span><b data-zh="關鍵不是形狀，而是它排開了多少水。" data-en="The key is not the shape but how much water each one pushes aside.">關鍵不是形狀，而是它排開了多少水。</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="國王的難題：不破壞皇冠，怎麼驗真假" data-en="The King's Puzzle: Testing a Crown Without Harming It">國王的難題：不破壞皇冠，怎麼驗真假</h2>
+      <span class="sub-tag" data-zh="阿基米德" data-en="Archimedes">阿基米德</span>
+    </div>
+    <div class="stage-container"><canvas id="cvs-crown" width="960" height="540"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" id="btn-crown-1" type="button" onclick="W5.go('crown',1)" data-zh="1 同重的兩件物品" data-en="1 Two items, same weight">1 同重的兩件物品</button>
+      <button class="step-btn" id="btn-crown-2" type="button" onclick="W5.go('crown',2)" data-zh="2 浸入同樣的水" data-en="2 Into the same water">2 浸入同樣的水</button>
+      <button class="step-btn" id="btn-crown-3" type="button" onclick="W5.go('crown',3)" data-zh="3 比較排出的水" data-en="3 Compare the spilled water">3 比較排出的水</button>
+      <button class="step-btn" id="btn-crown-4" type="button" onclick="W5.go('crown',4)" data-zh="4 比密度" data-en="4 Compare densities">4 比密度</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="看動畫時，想一想" data-en="While you watch, think about">看動畫時，想一想</h3>
+      <ul>
+        <li data-zh="皇冠與純金塊一樣重（各 1930 gw），不能敲、不能切、不能熔。" data-en="The crown and the pure gold block weigh the same (1930 gw each). No hitting, cutting or melting allowed.">皇冠與純金塊一樣重（各 1930 gw），不能敲、不能切、不能熔。</li>
+        <li data-zh="完全浸入同樣的水中，<b>排開的水的體積＝物體的體積</b>：純金塊排出 100 cm³，皇冠排出 125 cm³。" data-en="Fully immersed in the same water, <b>the volume of water pushed aside = the volume of the object</b>: the gold block displaces 100 cm³, the crown 125 cm³.">完全浸入同樣的水中，<b>排開的水的體積＝物體的體積</b>：純金塊排出 100 cm³，皇冠排出 125 cm³。</li>
+        <li data-zh="重量相同但體積較大，代表<b>平均密度較小</b>：皇冠 1930 ÷ 125 ≈ 15.4 gw/cm³，小於純金的 19.3 gw/cm³，所以皇冠不是純金。" data-en="Same weight but bigger volume means a <b>smaller average density</b>: the crown is 1930 ÷ 125 ≈ 15.4 gw/cm³, below pure gold's 19.3 gw/cm³, so it is not pure gold.">重量相同但體積較大，代表<b>平均密度較小</b>：皇冠 1930 ÷ 125 ≈ 15.4 gw/cm³，小於純金的 19.3 gw/cm³，所以皇冠不是純金。</li>
+        <li data-zh="真正關鍵不是形狀，而是排開水的體積。" data-en="What matters is not the shape but the volume of water displaced.">真正關鍵不是形狀，而是排開水的體積。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="完全浸入時，排開水的體積就是物體的體積" data-en="Fully immersed, the displaced volume equals the object's volume">完全浸入時，排開水的體積就是物體的體積</li>
+        <li data-zh="同樣重，體積大的密度小（D ＝ M ÷ V）" data-en="With the same weight, the bigger one is less dense (D = M ÷ V)">同樣重，體積大的密度小（D ＝ M ÷ V）</li>
+        <li data-zh="皇冠排開較多水，所以不是純金" data-en="The crown displaces more water, so it is not pure gold">皇冠排開較多水，所以不是純金</li>
+      </ul>
+    </div>
+  </div>
+  <div class="sub-view" id="sv-archi">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="把鐵塊放進水裡，彈簧秤的讀數會變小，好像鐵塊變輕了。" data-en="Lower an iron block into water and the spring scale reads less, as if the block got lighter.">把鐵塊放進水裡，彈簧秤的讀數會變小，好像鐵塊變輕了。</span><span data-zh="少掉的重量到哪裡去了？" data-en="Where did the missing weight go?">少掉的重量到哪裡去了？</span><b data-zh="水往上托住它：浮力，剛好等於它排開的那些水的重量。" data-en="The water pushes it up: the buoyant force equals the weight of the water it displaces.">水往上托住它：浮力，剛好等於它排開的那些水的重量。</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="阿基米德原理：浮力 ＝ 排開液體的重量" data-en="Archimedes' Principle: Buoyancy = Weight of Displaced Liquid">阿基米德原理：浮力 ＝ 排開液體的重量</h2>
+      <span class="sub-tag" data-zh="重點" data-en="Key idea">重點</span>
+    </div>
+    <div class="stage-container"><canvas id="cvs-archi" width="960" height="540"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" id="btn-archi-1" type="button" onclick="W5.go('archi',1)" data-zh="1 空氣中稱重" data-en="1 Weigh in air">1 空氣中稱重</button>
+      <button class="step-btn" id="btn-archi-2" type="button" onclick="W5.go('archi',2)" data-zh="2 慢慢放入水中" data-en="2 Lower it into water">2 慢慢放入水中</button>
+      <button class="step-btn" id="btn-archi-3" type="button" onclick="W5.go('archi',3)" data-zh="3 讀數與溢水" data-en="3 Reading and spilled water">3 讀數與溢水</button>
+      <button class="step-btn" id="btn-archi-4" type="button" onclick="W5.go('archi',4)" data-zh="4 為什麼有浮力" data-en="4 Why there is a lift">4 為什麼有浮力</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="看動畫時，想一想" data-en="While you watch, think about">看動畫時，想一想</h3>
+      <ul>
+        <li data-zh="鐵塊掛在彈簧秤上，空氣中讀數是 <b>150 gw</b>；溢水杯裝滿水，旁邊放一個空的接水杯。" data-en="An iron block hangs from a spring scale and reads <b>150 gw</b> in air. A full overflow can sits next to an empty catch cup.">鐵塊掛在彈簧秤上，空氣中讀數是 <b>150 gw</b>；溢水杯裝滿水，旁邊放一個空的接水杯。</li>
+        <li data-zh="完全沒入水中後，讀數變成 <b>120 gw</b>，少了 30 gw；溢進接水杯的水，剛好重 <b>30 gw</b>（30 cm³）。" data-en="Fully submerged, the reading drops to <b>120 gw</b>, 30 gw less, and the water spilled into the cup weighs exactly <b>30 gw</b> (30 cm³).">完全沒入水中後，讀數變成 <b>120 gw</b>，少了 30 gw；溢進接水杯的水，剛好重 <b>30 gw</b>（30 cm³）。</li>
+        <li data-zh="<b>阿基米德原理</b>：浮力等於排開的流體重量，B ＝ W<sub>排開液體</sub> ＝ V<sub>排開</sub> × D<sub>液體</sub> ＝ 30 × 1.0 ＝ 30 gw。" data-en="<b>Archimedes' principle</b>: buoyancy equals the weight of displaced fluid, B = W(displaced) = V(displaced) × D(liquid) = 30 × 1.0 = 30 gw."><b>阿基米德原理</b>：浮力等於排開的流體重量，B ＝ W<sub>排開液體</sub> ＝ V<sub>排開</sub> × D<sub>液體</sub> ＝ 30 × 1.0 ＝ 30 gw。</li>
+        <li data-zh="成因：物體下表面比較深，受到向上的液體壓力大於上表面向下的壓力，合力向上，就是浮力。" data-en="Why: the lower face is deeper, so the upward liquid pressure beats the downward pressure on the top. The net force upward is buoyancy.">成因：物體下表面比較深，受到向上的液體壓力大於上表面向下的壓力，合力向上，就是浮力。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="浮力 B ＝ 排開液體的重量" data-en="Buoyancy B = weight of the displaced liquid">浮力 B ＝ 排開液體的重量</li>
+        <li data-zh="B ＝ V排開 × D液體；完全沒入時 V排開 ＝ V物" data-en="B = V(displaced) × D(liquid); fully submerged, V(displaced) = V(object)">B ＝ V排開 × D液體；完全沒入時 V排開 ＝ V物</li>
+        <li data-zh="彈簧秤少掉的讀數 ＝ 浮力 ＝ 接到的溢水重" data-en="The scale's lost reading = buoyancy = weight of the spilled water">彈簧秤少掉的讀數 ＝ 浮力 ＝ 接到的溢水重</li>
+      </ul>
+    </div>
+  </div>
+  <div class="sub-view" id="sv-cao">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="古代沒有能秤大象的磅秤，曹沖只用一艘船和幾籃石頭就解決了。" data-en="No ancient scale could weigh an elephant, yet Cao Chong solved it with one boat and a few baskets of stones.">古代沒有能秤大象的磅秤，曹沖只用一艘船和幾籃石頭就解決了。</span><span data-zh="大象和石頭，怎麼會一樣重？" data-en="How can an elephant and a pile of stones weigh the same?">大象和石頭，怎麼會一樣重？</span><b data-zh="只要船下沉到同一條水線，排開的水重就一樣。" data-en="If the boat sinks to the same waterline, it displaces the same weight of water.">只要船下沉到同一條水線，排開的水重就一樣。</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="曹沖稱象：用水線換成重量" data-en="Cao Chong's Elephant: Turning a Waterline into Weight">曹沖稱象：用水線換成重量</h2>
+      <span class="sub-tag" data-zh="應用" data-en="Application">應用</span>
+    </div>
+    <div class="stage-container"><canvas id="cvs-cao" width="960" height="540"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" id="btn-cao-1" type="button" onclick="W5.go('cao',1)" data-zh="1 大象上船" data-en="1 Elephant aboard">1 大象上船</button>
+      <button class="step-btn" id="btn-cao-2" type="button" onclick="W5.go('cao',2)" data-zh="2 標記水線" data-en="2 Mark the waterline">2 標記水線</button>
+      <button class="step-btn" id="btn-cao-3" type="button" onclick="W5.go('cao',3)" data-zh="3 換成石頭" data-en="3 Swap in stones">3 換成石頭</button>
+      <button class="step-btn" id="btn-cao-4" type="button" onclick="W5.go('cao',4)" data-zh="4 秤石頭" data-en="4 Weigh the stones">4 秤石頭</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="看動畫時，想一想" data-en="While you watch, think about">看動畫時，想一想</h3>
+      <ul>
+        <li data-zh="大象上船，船下沉；在水面和船身的交界處畫一條<b>水線</b>記號，再請大象下船。" data-en="The elephant boards and the boat sinks. Mark the <b>waterline</b> where the water meets the hull, then let the elephant off.">大象上船，船下沉；在水面和船身的交界處畫一條<b>水線</b>記號，再請大象下船。</li>
+        <li data-zh="改放石頭，直到船再下沉到同一條水線。每籃石頭重 500 kgw，放了 6 籃。" data-en="Load stones until the boat sinks to the same line. Each basket weighs 500 kgw, and 6 baskets go in.">改放石頭，直到船再下沉到同一條水線。每籃石頭重 500 kgw，放了 6 籃。</li>
+        <li data-zh="同一條水線 → 排開相同重量的水 → 浮力相同 → 船加貨物的總重相同。" data-en="The same waterline → the same weight of displaced water → the same buoyancy → the same total weight of boat plus load.">同一條水線 → 排開相同重量的水 → 浮力相同 → 船加貨物的總重相同。</li>
+        <li data-zh="船＋大象 ＝ 船＋石頭，兩邊都有同一艘船，所以<b>大象重量 ＝ 石頭總重 ＝ 6 × 500 ＝ 3000 kgw</b>。" data-en="Boat + elephant = boat + stones. The boat appears on both sides, so <b>elephant = stones = 6 × 500 = 3000 kgw</b>.">船＋大象 ＝ 船＋石頭，兩邊都有同一艘船，所以<b>大象重量 ＝ 石頭總重 ＝ 6 × 500 ＝ 3000 kgw</b>。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="同一條水線，排開的水重相同，浮力相同" data-en="Same waterline: same displaced water, same buoyancy">同一條水線，排開的水重相同，浮力相同</li>
+        <li data-zh="浮體靜止時，浮力 ＝ 總重量" data-en="A floating object at rest: buoyancy = total weight">浮體靜止時，浮力 ＝ 總重量</li>
+        <li data-zh="把不能直接秤的大象，換成可以分批秤的石頭" data-en="Replace what cannot be weighed with stones that can be weighed in batches">把不能直接秤的大象，換成可以分批秤的石頭</li>
+      </ul>
+    </div>
+  </div>
+  </div>
+
+  <div class="panel tab-view" id="tab4">
+    <div class="sub-tabs" role="tablist">
+      <button class="sub-tab-btn active" type="button" data-sub="sinkfloat" onclick="setSub('tab4','sinkfloat')" data-zh="沉體與浮體" data-en="Sinkers and Floaters">沉體與浮體</button>
+      <button class="sub-tab-btn" type="button" data-sub="ship" onclick="setSub('tab4','ship')" data-zh="大船入港" data-en="A Ship Enters the River">大船入港</button>
+      <button class="sub-tab-btn" type="button" data-sub="bubble" onclick="setSub('tab4','bubble')" data-zh="海底氣泡" data-en="The Rising Bubble">海底氣泡</button>
+    </div>
+  <div class="sub-view active" id="sv-sinkfloat">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="木塊丟進水裡會浮，鐵塊丟進水裡會沉。" data-en="A block of wood floats, a lump of iron sinks.">木塊丟進水裡會浮，鐵塊丟進水裡會沉。</span><span data-zh="是誰決定了它們的命運？" data-en="What decides their fate?">是誰決定了它們的命運？</span><b data-zh="是密度：物體比液體密度小就浮，比液體大就沉。" data-en="Density: lighter than the liquid floats, denser than the liquid sinks.">是密度：物體比液體密度小就浮，比液體大就沉。</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="沉體與浮體：密度的對決" data-en="Sinkers and Floaters: A Duel of Densities">沉體與浮體：密度的對決</h2>
+      <span class="sub-tag" data-zh="觀念" data-en="Concept">觀念</span>
+    </div>
+    <div class="stage-container"><canvas id="cvs-sinkfloat" width="960" height="540"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" id="btn-sinkfloat-1" type="button" onclick="W5.go('sinkfloat',1)" data-zh="1 沉體" data-en="1 A sinker">1 沉體</button>
+      <button class="step-btn" id="btn-sinkfloat-2" type="button" onclick="W5.go('sinkfloat',2)" data-zh="2 浮體" data-en="2 A floater">2 浮體</button>
+      <button class="step-btn" id="btn-sinkfloat-3" type="button" onclick="W5.go('sinkfloat',3)" data-zh="3 浮體：B ＝ W" data-en="3 Floater: B = W">3 浮體：B ＝ W</button>
+      <button class="step-btn" id="btn-sinkfloat-4" type="button" onclick="W5.go('sinkfloat',4)" data-zh="4 同一木塊換液體" data-en="4 Same wood, new liquid">4 同一木塊換液體</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="看動畫時，想一想" data-en="While you watch, think about">看動畫時，想一想</h3>
+      <ul>
+        <li data-zh="<b>沉體</b>（D<sub>物</sub> ＞ D<sub>液</sub>）：沉到底部；完全沒入，排開液體體積<b>等於</b>物體全部體積，浮力小於物重。" data-en="<b>Sinker</b> (D(object) > D(liquid)): it sinks to the bottom, fully submerged, so the displaced volume <b>equals</b> its whole volume, and buoyancy is less than its weight."><b>沉體</b>（D<sub>物</sub> ＞ D<sub>液</sub>）：沉到底部；完全沒入，排開液體體積<b>等於</b>物體全部體積，浮力小於物重。</li>
+        <li data-zh="<b>浮體</b>（D<sub>物</sub> ＜ D<sub>液</sub>）：浮在液面，只有一部分在液面下。" data-en="<b>Floater</b> (D(object) < D(liquid)): it floats with only part of it below the surface."><b>浮體</b>（D<sub>物</sub> ＜ D<sub>液</sub>）：浮在液面，只有一部分在液面下。</li>
+        <li data-zh="浮體靜止，合力為零，所以<b>浮力 B ＝ 物重 W</b>；排開的液體重量也等於物重。" data-en="A floater at rest has no net force, so <b>buoyancy B = weight W</b>, and the displaced liquid also weighs W.">浮體靜止，合力為零，所以<b>浮力 B ＝ 物重 W</b>；排開的液體重量也等於物重。</li>
+        <li data-zh="同一個木塊（重 60 gw）放進清水與濃鹽水（D ＝ 1.2）都是浮體：浮力都等於 60 gw，一樣大；只是在鹽水裡排開的體積較少（50 cm³ ＜ 60 cm³）。" data-en="The same block of wood (60 gw) floats in both water and brine (D = 1.2). Buoyancy is 60 gw in both, equal; it just displaces less in brine (50 cm³ < 60 cm³).">同一個木塊（重 60 gw）放進清水與濃鹽水（D ＝ 1.2）都是浮體：浮力都等於 60 gw，一樣大；只是在鹽水裡排開的體積較少（50 cm³ ＜ 60 cm³）。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="沉體：V排開 ＝ V物，B ＜ W" data-en="Sinker: V(displaced) = V(object), B < W">沉體：V排開 ＝ V物，B ＜ W</li>
+        <li data-zh="浮體：B ＝ W，只有部分體積在液面下" data-en="Floater: B = W, with only part of it below the surface">浮體：B ＝ W，只有部分體積在液面下</li>
+        <li data-zh="同一個浮體換液體，浮力不變，排開體積改變" data-en="The same floater in another liquid: same buoyancy, different displaced volume">同一個浮體換液體，浮力不變，排開體積改變</li>
+      </ul>
+    </div>
+  </div>
+  <div class="sub-view" id="sv-ship">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="大船從海裡開進淡水河，船身會往下沉一點。" data-en="A big ship sails from the sea into a river and sits a little lower.">大船從海裡開進淡水河，船身會往下沉一點。</span><span data-zh="船沒有加貨，重量也沒變，是誰讓它吃水加深？" data-en="No cargo was added and its weight did not change. So what made it sink lower?">船沒有加貨，重量也沒變，是誰讓它吃水加深？</span><b data-zh="淡水比海水輕，要排開更多水，才托得住同一個重量。" data-en="Fresh water is lighter than sea water, so the ship must push aside more of it to hold the same weight.">淡水比海水輕，要排開更多水，才托得住同一個重量。</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="大船入港：吃水加深" data-en="Entering Port: The Ship Sits Lower">大船入港：吃水加深</h2>
+      <span class="sub-tag" data-zh="應用" data-en="Application">應用</span>
+    </div>
+    <div class="stage-container"><canvas id="cvs-ship" width="960" height="540"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" id="btn-ship-1" type="button" onclick="W5.go('ship',1)" data-zh="1 海水中航行" data-en="1 Sailing in sea water">1 海水中航行</button>
+      <button class="step-btn" id="btn-ship-2" type="button" onclick="W5.go('ship',2)" data-zh="2 駛過交界" data-en="2 Crossing the boundary">2 駛過交界</button>
+      <button class="step-btn" id="btn-ship-3" type="button" onclick="W5.go('ship',3)" data-zh="3 淡水河中" data-en="3 In the river">3 淡水河中</button>
+      <button class="step-btn" id="btn-ship-4" type="button" onclick="W5.go('ship',4)" data-zh="4 B ＝ W 不變" data-en="4 B = W stays">4 B ＝ W 不變</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="看動畫時，想一想" data-en="While you watch, think about">看動畫時，想一想</h3>
+      <ul>
+        <li data-zh="船是浮體，所以<b>B ＝ W</b>；重量不變，浮力也不變。" data-en="A ship is a floater, so <b>B = W</b>. Its weight stays the same, so buoyancy stays the same.">船是浮體，所以<b>B ＝ W</b>；重量不變，浮力也不變。</li>
+        <li data-zh="根據 B ＝ V<sub>排開</sub> × D<sub>液</sub>：淡水的密度 D 比較小，船必須排開<b>更多</b>水，船身就下沉，吃水加深。" data-en="From B = V(displaced) × D(liquid): fresh water has a smaller D, so the ship must displace <b>more</b> water, and it sinks lower.">根據 B ＝ V<sub>排開</sub> × D<sub>液</sub>：淡水的密度 D 比較小，船必須排開<b>更多</b>水，船身就下沉，吃水加深。</li>
+        <li data-zh="例：船重 1030 公噸重。海水（D ＝ 1.03）要排開 1000 m³；淡水（D ＝ 1.00）要排開 1030 m³。" data-en="Example: a ship weighing 1030 tonne-force. In sea water (D = 1.03) it displaces 1000 m³; in fresh water (D = 1.00) it displaces 1030 m³.">例：船重 1030 公噸重。海水（D ＝ 1.03）要排開 1000 m³；淡水（D ＝ 1.00）要排開 1030 m³。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="浮體的浮力 ＝ 物重，船重不變，浮力不變" data-en="A floater's buoyancy equals its weight; same weight, same buoyancy">浮體的浮力 ＝ 物重，船重不變，浮力不變</li>
+        <li data-zh="液體密度變小，排開的體積就要變大" data-en="A less dense liquid means a larger displaced volume">液體密度變小，排開的體積就要變大</li>
+        <li data-zh="從海水到淡水：吃水加深" data-en="From sea water to fresh water: the ship sits lower">從海水到淡水：吃水加深</li>
+      </ul>
+    </div>
+  </div>
+  <div class="sub-view" id="sv-bubble">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="深海吐出的小氣泡，往上飄的時候會越來越大，還越飄越快。" data-en="A bubble released in deep water grows bigger as it rises, and it speeds up.">深海吐出的小氣泡，往上飄的時候會越來越大，還越飄越快。</span><span data-zh="是什麼在偷偷幫它加力？" data-en="What is quietly giving it more lift?">是什麼在偷偷幫它加力？</span><b data-zh="越往上水壓越小，氣泡膨脹，排開的水變多，浮力就變大。" data-en="Higher up the water pressure falls, the bubble expands, it displaces more water, and the buoyancy grows.">越往上水壓越小，氣泡膨脹，排開的水變多，浮力就變大。</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="海底氣泡：越浮越大" data-en="The Deep-Sea Bubble: Bigger as It Rises">海底氣泡：越浮越大</h2>
+      <span class="sub-tag" data-zh="應用" data-en="Application">應用</span>
+    </div>
+    <div class="stage-container"><canvas id="cvs-bubble" width="960" height="540"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" id="btn-bubble-1" type="button" onclick="W5.go('bubble',1)" data-zh="1 深海釋放" data-en="1 Released deep down">1 深海釋放</button>
+      <button class="step-btn" id="btn-bubble-2" type="button" onclick="W5.go('bubble',2)" data-zh="2 往上，水壓變小" data-en="2 Up: less pressure">2 往上，水壓變小</button>
+      <button class="step-btn" id="btn-bubble-3" type="button" onclick="W5.go('bubble',3)" data-zh="3 氣泡膨脹" data-en="3 The bubble expands">3 氣泡膨脹</button>
+      <button class="step-btn" id="btn-bubble-4" type="button" onclick="W5.go('bubble',4)" data-zh="4 浮力變大" data-en="4 Buoyancy grows">4 浮力變大</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="看動畫時，想一想" data-en="While you watch, think about">看動畫時，想一想</h3>
+      <ul>
+        <li data-zh="深度 h 變小 → 水壓 P ＝ h × D 變小。" data-en="Smaller depth h → smaller water pressure P = h × D.">深度 h 變小 → 水壓 P ＝ h × D 變小。</li>
+        <li data-zh="壓力變小，氣泡裡的氣體膨脹，<b>體積 V 變大</b> → 排開更多水 → <b>浮力 B ＝ V<sub>排開</sub> × D<sub>液</sub> 變大</b>。" data-en="Lower pressure lets the gas inside expand, so its <b>volume V grows</b> → more water displaced → <b>buoyancy B = V(displaced) × D(liquid) grows</b>.">壓力變小，氣泡裡的氣體膨脹，<b>體積 V 變大</b> → 排開更多水 → <b>浮力 B ＝ V<sub>排開</sub> × D<sub>液</sub> 變大</b>。</li>
+        <li data-zh="氣泡的質量不變、體積變大 → 氣體的<b>密度 D 變小</b>。" data-en="The bubble's mass stays the same while its volume grows → the gas <b>density D falls</b>.">氣泡的質量不變、體積變大 → 氣體的<b>密度 D 變小</b>。</li>
+        <li data-zh="浮力越來越大，氣泡就越飄越快。" data-en="The buoyancy keeps growing, so the bubble rises faster and faster.">浮力越來越大，氣泡就越飄越快。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="越往上，水壓越小" data-en="Higher up, the water pressure is smaller">越往上，水壓越小</li>
+        <li data-zh="氣泡膨脹，V 變大，浮力 B 變大" data-en="The bubble expands: V grows, so buoyancy B grows">氣泡膨脹，V 變大，浮力 B 變大</li>
+        <li data-zh="質量不變、體積變大，氣體密度變小" data-en="Same mass, larger volume: the gas density falls">質量不變、體積變大，氣體密度變小</li>
+      </ul>
+    </div>
+  </div>
+  </div>
+
+  <div class="panel tab-view gifted-panel" id="tab5">
+    <div class="sub-tabs" role="tablist">
+      <button class="sub-tab-btn active" type="button" data-sub="ice" onclick="setSub('tab5','ice')" data-zh="冰塊陷阱" data-en="The Ice Trap">冰塊陷阱</button>
+      <button class="sub-tab-btn" type="button" data-sub="vol" onclick="setSub('tab5','vol')" data-zh="同體積比浮力" data-en="Same Volume, Compare Buoyancy">同體積比浮力</button>
+    </div>
+  <div class="sub-view active" id="sv-ice">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="一杯清水和一杯濃食鹽水，各放進相同質量的冰塊。" data-en="Put equal-mass ice cubes into a glass of fresh water and a glass of strong brine.">一杯清水和一杯濃食鹽水，各放進相同質量的冰塊。</span><span data-zh="冰塊融化後，兩杯的液面會怎麼變？" data-en="When the ice melts, what happens to the two water levels?">冰塊融化後，兩杯的液面會怎麼變？</span><b data-zh="比一比：融化的水體積，和冰塊原本排開的體積，誰比較大。" data-en="Compare the volume of the melted water with the volume the ice was displacing.">比一比：融化的水體積，和冰塊原本排開的體積，誰比較大。</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="冰塊陷阱：液面升降" data-en="The Ice Trap: Rising or Falling Levels">冰塊陷阱：液面升降</h2>
+      <span class="sub-tag gifted" data-zh="資優補充" data-en="Advanced extra">資優補充</span>
+    </div>
+    <div class="stage-container"><canvas id="cvs-ice" width="960" height="540"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" id="btn-ice-1" type="button" onclick="W5.go('ice',1)" data-zh="1 清水：冰排開多少" data-en="1 Water: what the ice displaces">1 清水：冰排開多少</button>
+      <button class="step-btn" id="btn-ice-2" type="button" onclick="W5.go('ice',2)" data-zh="2 清水：融化後" data-en="2 Water: after melting">2 清水：融化後</button>
+      <button class="step-btn" id="btn-ice-3" type="button" onclick="W5.go('ice',3)" data-zh="3 鹽水：冰排開多少" data-en="3 Brine: what the ice displaces">3 鹽水：冰排開多少</button>
+      <button class="step-btn" id="btn-ice-4" type="button" onclick="W5.go('ice',4)" data-zh="4 鹽水：融化後" data-en="4 Brine: after melting">4 鹽水：融化後</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="看動畫時，想一想" data-en="While you watch, think about">看動畫時，想一想</h3>
+      <ul>
+        <li data-zh="冰塊重 90 gw，浮在液面，所以 B ＝ W ＝ 90 gw。冰變成水，<b>總質量不變</b>，仍是 90 gw、體積 90 cm³。" data-en="The ice weighs 90 gw and floats, so B = W = 90 gw. Melting keeps the <b>total mass</b>: it is still 90 gw of water, with a volume of 90 cm³.">冰塊重 90 gw，浮在液面，所以 B ＝ W ＝ 90 gw。冰變成水，<b>總質量不變</b>，仍是 90 gw、體積 90 cm³。</li>
+        <li data-zh="<b>清水（D ＝ 1）</b>：冰排開 90 cm³；融化的水剛好是 90 cm³，補滿那個「坑洞」，液面<b>不變</b>。" data-en="<b>Fresh water (D = 1)</b>: the ice displaces 90 cm³; the melted water is exactly 90 cm³ and fills the “hole”, so the level <b>stays the same</b>."><b>清水（D ＝ 1）</b>：冰排開 90 cm³；融化的水剛好是 90 cm³，補滿那個「坑洞」，液面<b>不變</b>。</li>
+        <li data-zh="<b>濃鹽水（D ＝ 1.2）</b>：冰只要排開 90 ÷ 1.2 ＝ 75 cm³ 就浮得住。" data-en="<b>Strong brine (D = 1.2)</b>: the ice only needs to displace 90 ÷ 1.2 = 75 cm³ to float."><b>濃鹽水（D ＝ 1.2）</b>：冰只要排開 90 ÷ 1.2 ＝ 75 cm³ 就浮得住。</li>
+        <li data-zh="融化後是 90 cm³ 的清水，比 75 cm³ 的「坑洞」大，多出的 15 cm³ 使液面<b>上升</b>。" data-en="The melted fresh water is 90 cm³, larger than the 75 cm³ “hole”, so the extra 15 cm³ makes the level <b>rise</b>.">融化後是 90 cm³ 的清水，比 75 cm³ 的「坑洞」大，多出的 15 cm³ 使液面<b>上升</b>。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="清水：V排開 ＝ V融化，液面不變" data-en="Fresh water: V(displaced) = V(melted), level unchanged">清水：V排開 ＝ V融化，液面不變</li>
+        <li data-zh="濃鹽水：V排開 ＜ V融化，液面上升" data-en="Brine: V(displaced) < V(melted), level rises">濃鹽水：V排開 ＜ V融化，液面上升</li>
+        <li data-zh="冰變水，總質量不變，體積要和排開的體積比" data-en="Melting keeps the mass; compare the new volume with the displaced volume">冰變水，總質量不變，體積要和排開的體積比</li>
+      </ul>
+    </div>
+  </div>
+  <div class="sub-view" id="sv-vol">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="四個體積一樣的物體泡在同一杯水裡：有的浮在水面，有的懸在水中，有的沉在杯底。" data-en="Four objects of equal volume sit in the same water: one floats high, one floats lower, one hangs in the middle, one lies on the bottom.">四個體積一樣的物體泡在同一杯水裡：有的浮在水面，有的懸在水中，有的沉在杯底。</span><span data-zh="誰受到的浮力最大？" data-en="Which one feels the biggest buoyancy?">誰受到的浮力最大？</span><b data-zh="看誰泡在水裡的體積最多。" data-en="Look at who has the most volume under water.">看誰泡在水裡的體積最多。</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="同體積比浮力：A、B、C、D" data-en="Equal Volumes, Compare Buoyancy: A, B, C, D">同體積比浮力：A、B、C、D</h2>
+      <span class="sub-tag gifted" data-zh="資優補充" data-en="Advanced extra">資優補充</span>
+    </div>
+    <div class="stage-container"><canvas id="cvs-vol" width="960" height="540"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" id="btn-vol-1" type="button" onclick="W5.go('vol',1)" data-zh="1 四個物體" data-en="1 Four objects">1 四個物體</button>
+      <button class="step-btn" id="btn-vol-2" type="button" onclick="W5.go('vol',2)" data-zh="2 找出泡在水裡的部分" data-en="2 Find the submerged part">2 找出泡在水裡的部分</button>
+      <button class="step-btn" id="btn-vol-3" type="button" onclick="W5.go('vol',3)" data-zh="3 比較 V排開" data-en="3 Compare V(displaced)">3 比較 V排開</button>
+      <button class="step-btn" id="btn-vol-4" type="button" onclick="W5.go('vol',4)" data-zh="4 排出大小" data-en="4 Rank the buoyancies">4 排出大小</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="看動畫時，想一想" data-en="While you watch, think about">看動畫時，想一想</h3>
+      <ul>
+        <li data-zh="四個物體體積都是 100 cm³，放在同一杯清水（D ＝ 1）中：A、B 浮在水面，C 懸在水中，D 沉在杯底。" data-en="All four objects have a volume of 100 cm³ and sit in the same fresh water (D = 1): A and B float, C hangs in the middle, D rests on the bottom.">四個物體體積都是 100 cm³，放在同一杯清水（D ＝ 1）中：A、B 浮在水面，C 懸在水中，D 沉在杯底。</li>
+        <li data-zh="浮力 B ＝ V<sub>排開</sub> × D<sub>液</sub>，液體相同，只要比<b>誰泡在水裡的體積最多</b>。" data-en="Buoyancy B = V(displaced) × D(liquid). The liquid is the same, so just compare <b>who has the most volume under water</b>.">浮力 B ＝ V<sub>排開</sub> × D<sub>液</sub>，液體相同，只要比<b>誰泡在水裡的體積最多</b>。</li>
+        <li data-zh="A 泡 40 cm³、B 泡 70 cm³、C 和 D 完全沒入（100 cm³）。" data-en="A has 40 cm³ under water, B has 70 cm³, and C and D are fully submerged (100 cm³).">A 泡 40 cm³、B 泡 70 cm³、C 和 D 完全沒入（100 cm³）。</li>
+        <li data-zh="浮力：B<sub>C</sub> ＝ B<sub>D</sub> ＝ 100 gw ＞ B<sub>B</sub> ＝ 70 gw ＞ B<sub>A</sub> ＝ 40 gw。" data-en="Buoyancy: B(C) = B(D) = 100 gw > B(B) = 70 gw > B(A) = 40 gw.">浮力：B<sub>C</sub> ＝ B<sub>D</sub> ＝ 100 gw ＞ B<sub>B</sub> ＝ 70 gw ＞ B<sub>A</sub> ＝ 40 gw。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="同一種液體：浮力只看排開的體積" data-en="In one liquid, buoyancy depends only on the displaced volume">同一種液體：浮力只看排開的體積</li>
+        <li data-zh="完全沒入的物體，浮力一樣大" data-en="Fully submerged objects have equal buoyancy">完全沒入的物體，浮力一樣大</li>
+        <li data-zh="B_C ＝ B_D ＞ B_B ＞ B_A" data-en="B_C = B_D > B_B > B_A">B_C ＝ B_D ＞ B_B ＞ B_A</li>
+      </ul>
+    </div>
+  </div>
+  </div>
+
+</div>
+
+<script>
+  let LANG = 'zh';
+  function tr(zhText, enText) { return LANG === 'en' ? enText : zhText; }
+
+  function applyTranslations() {
+    document.querySelectorAll('[data-zh][data-en]').forEach(el => { el.innerHTML = el.getAttribute('data-' + LANG); });
+    document.querySelectorAll('.lang-btn').forEach(b => {
+      const on = b.dataset.lang === LANG;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+  }
+  function setLanguage(lang) {
+    LANG = lang;
+    document.documentElement.lang = LANG === 'en' ? 'en' : 'zh-Hant';   /* 練習題轉接器看這個屬性 */
+    applyTranslations();
+    document.dispatchEvent(new Event('langchange'));
+  }
+  document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => setLanguage(b.dataset.lang)));
+
+  /* 動畫掛在子頁（sv-*）上；沒有動畫的子頁是整理圖表（老師講解時停 10 秒再接） */
+  const SUB_ANIM = { straw: 'straw', magde: 'magde', torr: 'torr', tilt: 'tilt', water: 'water', crown: 'crown', archi: 'archi', cao: 'cao', sinkfloat: 'sinkfloat', ship: 'ship', bubble: 'bubble', ice: 'ice', vol: 'vol' };
+  const CUR_SUB = { tab1: 'straw', tab2: 'torr', tab3: 'crown', tab4: 'sinkfloat', tab5: 'ice' };
+  let currentTab = 'tab1';
+
+  function startCurrent() {
+    if (!window.W5) return;
+    const a = CUR_SUB[currentTab] ? SUB_ANIM[CUR_SUB[currentTab]] : null;
+    if (a) W5.start(a); else W5.stopAll();
+  }
+  function switchTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll('.tab-view').forEach(v => v.classList.toggle('active', v.id === tab));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    if (!document.getElementById('introScreen')) startCurrent();   /* 封面還在的時候，動畫等進場後再開始 */
+    if (window.teachOnTab) teachOnTab(tab);
+  }
+  function setSub(tab, sub) {
+    CUR_SUB[tab] = sub;
+    const p = document.getElementById(tab);
+    p.querySelectorAll('.sub-view').forEach(v => v.classList.toggle('active', v.id === 'sv-' + sub));
+    p.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.sub === sub));
+    if (currentTab === tab && !document.getElementById('introScreen')) startCurrent();
+  }
+  document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+  /* ── 電影式封面 ── */
+  function dismissIntro() {
+    const el = document.getElementById('introScreen');
+    if (!el || el.classList.contains('exiting')) return;
+    el.classList.add('exiting');
+    setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); startCurrent(); }, 720);
+  }
+
+  document.getElementById('introScreen').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dismissIntro(); } });
+  applyTranslations();
+</script>
+<script src="work_5_kit_1103_v1.js?v=20261118-a"></script>
+<script src="mechanics_3_common_1126_v1.js?v=20261126-a"></script>
+<script src="mechanics_4_common_1126_v1.js?v=20261126-a"></script>
+<script src="mechanics_5_common_1127_v1.js?v=20261127-a"></script>
+<script src="mechanics_5_straw_1127_v1.js?v=20261127-a"></script>
+<script src="mechanics_5_magde_1127_v1.js?v=20261127-a"></script>
+<script src="mechanics_5_torr_1127_v1.js?v=20261127-a"></script>
+<script src="mechanics_5_tilt_1127_v1.js?v=20261127-a"></script>
+<script src="mechanics_5_water_1127_v1.js?v=20261127-a"></script>
+<script src="mechanics_5_crown_1127_v1.js?v=20261127-a"></script>
+<script src="mechanics_5_archi_1127_v1.js?v=20261127-a"></script>
+<script src="mechanics_5_cao_1127_v1.js?v=20261127-a"></script>
+<script src="mechanics_5_sinkfloat_1127_v1.js?v=20261127-a"></script>
+<script src="mechanics_5_ship_1127_v1.js?v=20261127-a"></script>
+<script src="mechanics_5_bubble_1127_v1.js?v=20261127-a"></script>
+<script src="mechanics_5_ice_1127_v1.js?v=20261127-a"></script>
+<script src="mechanics_5_vol_1127_v1.js?v=20261127-a"></script>
+<script src="mechanics_5_modes_1127_v1.js?v=20261127-a"></script>
+<script src="mechanics_4_labkit_1126_v1.js?v=20261126-a"></script>
+<script src="mechanics_5_lab_magde_1127_v1.js?v=20261127-a"></script>
+<script src="mechanics_5_lab_torr_1127_v1.js?v=20261127-b"></script>
+<script src="mechanics_5_lab_archi_1127_v1.js?v=20261127-b"></script>
+<script src="mechanics_5_lab_cao_1127_v1.js?v=20261127-a"></script>
+<script src="mechanics_5_lab_float_1127_v1.js?v=20261127-a"></script>
+<script src="mechanics_5_lab_ice_1127_v1.js?v=20261127-a"></script>
+<script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
+<script defer src="assets/quiz/quiz_mechanics_5_1127_v1.js?v=20261127-a"></script>
+<script defer src="mechanics_5_voice_v1.js?v=20261127-a"></script>
+<script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
+</body>
+</html>
