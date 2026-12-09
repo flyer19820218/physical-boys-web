@@ -883,9 +883,6 @@
         // 第三分頁的舊曲線畫布已換成 W5 步驟動畫（conc3_curve_1209_v1.js）＋動手做（conc3_lab_curve_1209_v1.js）。
         // 第四分頁的舊滑桿＋推導區也換成 W5 步驟動畫（conc3_cryst_1209_v1.js）＋動手做（conc3_lab_cryst_1209_v1.js）。
         // 上面三個常數保留：conc3_curve_1209_v1.js 會讀 SOL_TEMPS／SOL_DATA（沒有時才用檔內備份值），tab3 曲線與 tab4 的 110 g、30 g 都是這份資料。
-        // 暫時墊片：concerntration_3_tour_1207_v1.js（老師講解劇本）還會呼叫 updateTempCurve、updateCrystalCalc，改劇本前先留空函式避免報錯。
-        window.updateTempCurve = function () {};
-        window.updateCrystalCalc = function () {};
 
         // --- 1. 分頁切換 ---
         function switchTab(tabId, button) {
@@ -900,8 +897,6 @@
         }
 
         // --- 2. 第一分頁：溶解度 vs 溶解量 → 改成 W5 步驟動畫（conc3_sol_1209_v1.js）＋動手做（conc3_lab_sol_1209_v1.js）---
-        // 暫時墊片：concerntration_3_tour_1207_v1.js（老師講解劇本）還會呼叫 testSolubility，改劇本前先留空函式避免報錯。
-        window.testSolubility = function () {};
 
         // --- 3. 第二分頁：重量百分比上下分式計算 ---
         function updateWtCalc() {
@@ -1083,7 +1078,7 @@
 <script defer src="conc3_lab_cryst_1209_v1.js?v=20261209-a"></script>
 <script defer src="conc3_gas_1209_v1.js?v=20261209-a"></script>
 <script defer src="conc3_anim_boot_1209_v1.js?v=20261209-a"></script>
-<script src="concerntration_3_tour_1207_v1.js?v=20261208-a"></script>
+<script src="concerntration_3_tour_1207_v1.js?v=20261209-a"></script>
 <script src="assets/electrolyte_modes_1207_v1.js?v=20261207-c"></script>
 <script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
 <script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
