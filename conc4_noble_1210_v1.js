@@ -127,6 +127,7 @@
   const SIM_FPS = 60, SIM_T = 14.2;
   const SIM = (function () {
     const A = ATOMS.map(a => Object.assign({}, a)), n = A.length, sub = 4, dt = 1 / (SIM_FPS * sub);
+    const FLOOR = BOX.y1 - 16;   /* 盒底裝了點火電極（高 8px）：原子在電極上方就彈回，不會穿過電極 */
     const frames = [];
     for (let f = 0; f <= SIM_T * SIM_FPS; f++) {
       frames.push(A.map(a => [a.x, a.y]));
@@ -136,7 +137,7 @@
           if (a.x < BOX.x0 + a.r) { a.x = BOX.x0 + a.r; a.vx = Math.abs(a.vx); }
           if (a.x > BOX.x1 - a.r) { a.x = BOX.x1 - a.r; a.vx = -Math.abs(a.vx); }
           if (a.y < BOX.y0 + a.r) { a.y = BOX.y0 + a.r; a.vy = Math.abs(a.vy); }
-          if (a.y > BOX.y1 - a.r) { a.y = BOX.y1 - a.r; a.vy = -Math.abs(a.vy); }
+          if (a.y > FLOOR - a.r) { a.y = FLOOR - a.r; a.vy = -Math.abs(a.vy); }
         });
         for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
           const p = A[i], q = A[j], dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy), md = p.r + q.r;
@@ -205,8 +206,8 @@
     T(c, pa, L('氦 He、氖 Ne、氬 Ar', 'He, Ne, Ar'), (BOX.x0 + BOX.x1) / 2, 104, YEL, 24, 'center', false, 400);
     T(c, pa, L('對照：氫氣 H₂＋氧氣 O₂', 'Compare: H₂ + O₂'), (RB.x0 + RB.x1) / 2, 104, CORAL, 24, 'center', false, 400);
     /* 點火棒 */
-    const ig = E(u, 4.6, 5.6), igTop = lerp(384, 330, ig), spk = seg(u, 6.0, 7.4) > 0 && u < 7.4 ? 1 : 0;
-    igniter(c, 250, igTop, 384, ig); igniter(c, 710, igTop, 384, ig);
+    const ig = E(u, 4.6, 5.6), igTop = lerp(384, 376, ig), spk = seg(u, 6.0, 7.4) > 0 && u < 7.4 ? 1 : 0;
+    igniter(c, 250, igTop, 388, ig); igniter(c, 710, igTop, 388, ig);   /* 電極從盒底下方穿過底板，只露出盒內一小段 */
     const pos = simAt(u);
     ATOMS.forEach((a, i) => noble(c, pos[i][0], pos[i][1], a.el, a.r, pa));
     rightMix(c, u, t, pa);
@@ -229,8 +230,8 @@
     if (lh > 0.02) { h2(c, 600, 410, 0, lh); o2(c, 744, 410, 0, lh); }
     T(c, lh, 'H₂', 626, 410, WHITE, 22, 'left', true); T(c, lh, 'O₂', 774, 410, CORAL, 22, 'left', true);
     P(c, E(u, 8.8, 9.4), '2H₂ + O₂ → 2H₂O', 710, 410, CORAL, 22, 'center', true);
-    P(c, E(u, 2.2, 2.8), L('單一原子：撞到就彈開，不結合', 'Single atoms: they bounce apart, never bond'), 250, 456, YEL, 22, 'center', false, 440);
-    P(c, E(u, 7.6, 8.2), L('火花：沒有反應', 'Spark: no reaction'), 250, 300, GOOD, 22, 'center', false, 300);
+    P(c, E(u, 2.2, 2.8) * (1 - E(u, 7.2, 7.6)), L('單一原子：撞到就彈開，不結合', 'Single atoms: they bounce apart, never bond'), 250, 456, YEL, 22, 'center', false, 440);
+    P(c, E(u, 7.6, 8.2), L('火花：沒有反應', 'Spark: no reaction'), 250, 456, GOOD, 22, 'center', false, 300);   /* 放在盒子外，不蓋住原子 */
     P(c, E(u, 7.4, 8.0), L('遇火爆燃，生成水', 'Burns explosively → water'), 710, 456, CORAL, 22, 'center', false, 420);
     caption(c, E(u, 10.6, 11.2), L('惰性氣體很安定：不容易和其他物質反應', 'Noble gases are very stable: they hardly react with anything'), YEL);
   }
@@ -328,7 +329,7 @@
           }
         }
       }
-      T(c, E(u, 0.2, 0.8), L(b.name[0], b.name[1]), b.x, 130, b.fire ? '#ff9d9d' : TEAL, 24, 'center', false, 300);
+      T(c, E(u, 0.2, 0.8), L(b.name[0], b.name[1]), b.x, 102, b.fire ? '#ff9d9d' : TEAL, 24, 'center', false, 300);
     });
     /* 比空氣輕 */
     const aUp = E(u, 1.2, 1.8) * (1 - E(u, 3.4, 3.9));
@@ -337,7 +338,7 @@
       BAL.forEach(b => { const k = frac(t * 0.6); W5.arrow(c, b.x + 80, 300 - k * 20, b.x + 80, 240 - k * 20, TEAL, 4, 12); });
       c.restore();
     }
-    P(c, E(u, 1.2, 1.8), L('兩個都比空氣輕，會往上飄', 'Both are lighter than air: they float'), 480, 176, TEAL, 22, 'center', false, 520);
+    P(c, E(u, 1.2, 1.8) * (1 - E(u, 6.2, 6.7)), L('兩個都比空氣輕，會往上飄', 'Both are lighter than air: they float'), 480, 470, TEAL, 22, 'center', false, 520);
     P(c, E(u, 7.0, 7.6), L('氫氣：遇火爆燃！', 'Hydrogen: explodes in flame!'), BAL[0].x, 470, CORAL, 22, 'center', false, 360);
     P(c, E(u, 11.9, 12.5), L('氦氣：只破掉，不燃燒', 'Helium: just pops, no fire'), BAL[1].x, 470, GOOD, 22, 'center', false, 360);
     caption(c, E(u, 13.2, 13.8), L('氦氣輕又不會燃燒：氣球、飛船用氦氣比氫氣安全', 'Helium is light and won’t burn: safer than hydrogen for balloons and airships'), YEL);
@@ -498,9 +499,9 @@
     const u = s.u, t = s.t;
     C3.backdrop(c, { bench: B4 });
     plates(c);
-    const go = seg(u, 1.4, 12.0), tx = lerp(150, 470, go), arcOn = u > 1.0 ? 1 : 0, ty = SEAM - 12;
+    const go = seg(u, 1.4, 12.0), tx = lerp(230, 480, go), arcOn = u > 1.0 ? 1 : 0, ty = SEAM - 12;
     /* 焊道：有氬氣保護＝光亮 */
-    bead(c, 150, tx - 6, SEAM, true, tx);
+    bead(c, 230, tx - 6, SEAM, true, tx);
     /* 氬氣鋼瓶與管子 */
     const cyX = 46;
     c.save();
@@ -510,8 +511,11 @@
     c.restore();
     T(c, 1, 'Ar', cyX, 300, WHITE, 22, 'center', true);
     const tail = torch(c, tx, ty);
+    /* 軟管：從鋼瓶閥門右側的出口水平接出，另一端沿焊槍軸線接進槍尾；兩端切線連續，控制點長度隨距離縮放，焊槍靠近鋼瓶時也不打結 */
+    const OUT = [cyX + 18, 192], dH = Math.hypot(tail[0] - OUT[0], tail[1] - OUT[1]), kH = dH * 0.38;
+    c.save(); c.fillStyle = '#9aa8ad'; c.fillRect(cyX + 6, 188, 14, 8); c.restore();
     c.save(); c.strokeStyle = '#26292b'; c.lineWidth = 9; c.lineCap = 'round';
-    c.beginPath(); c.moveTo(tail[0], tail[1]); c.bezierCurveTo(tail[0] - 40, tail[1] - 50, cyX + 60, 140, cyX, 182); c.stroke();
+    c.beginPath(); c.moveTo(OUT[0], OUT[1]); c.bezierCurveTo(OUT[0] + kH, OUT[1] + kH * 0.15, tail[0] + AXIS[0] * kH, tail[1] + AXIS[1] * kH, tail[0], tail[1]); c.stroke();
     c.strokeStyle = 'rgba(255,255,255,0.15)'; c.lineWidth = 2; c.stroke(); c.restore();
     /* 氬氣罩：從噴嘴口往下罩住熔池 */
     const sa = E(u, 0.4, 1.0);
@@ -543,14 +547,15 @@
     const ma = E(u, 2.2, 2.8);
     if (ma > 0.02) {
       /* 3 個雙原子分子，各走自己的方向（避開左上方的焊槍）：只沿著方向一進一退，彼此距離遠大於一顆原子直徑 */
-      [[-158, 'O'], [-80, 'N'], [-34, 'O']].forEach(([deg, el], i) => {
+      /* 角度、距離範圍都避開左邊的鋼瓶、右邊的說明框與焊槍本身 */
+      [[-150, 'O', 100, 128], [-80, 'N', 140, 170], [-45, 'O', 100, 124]].forEach(([deg, el, d0, d1], i) => {
         const an = deg * Math.PI / 180, tri = Math.abs(frac(t * (0.32 + 0.08 * i) + i * 0.37) * 2 - 1);
-        const d = lerp(108, 150, tri), x = tx + Math.cos(an) * d * 1.1, y = SEAM - 10 + Math.sin(an) * d * 0.95;
+        const d = lerp(d0, d1, tri), x = tx + Math.cos(an) * d * 1.1, y = SEAM - 10 + Math.sin(an) * d * 0.95;
         o2(c, x, y, t * (0.8 + 0.3 * i) + i, ma, el);
       });
     }
     T(c, E(u, 0.3, 0.9), L('焊槍', 'Torch'), tail[0] - 14, tail[1] - 16, WHITE, 22, 'right', false, 120);
-    T(c, sa, L('氬氣 Ar', 'Argon Ar'), tx + 70, SEAM - 24, AR, 22, 'left', false, 140);
+    T(c, sa, L('氬氣 Ar', 'Argon Ar'), Math.min(tx + 70, 508), SEAM - 24, AR, 22, 'left', false, 104);   /* 不碰右邊的說明框（x 626） */
     T(c, E(u, 2.8, 3.4), L('空氣（O₂、N₂）被擋在外面', 'Air (O₂, N₂) is kept out'), 330, 112, CORAL, 22, 'center', false, 420);
     /* 右上：焊道比一比 */
     const ca = E(u, 6.0, 6.6), CX = 626, CW = 316;

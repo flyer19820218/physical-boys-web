@@ -440,11 +440,13 @@
     }
   }
   /* 水槽 (x0, JCY, 倒立) ⇄ 桌面 (JX_UP, JCY_UP, 正立) 的路徑；k＝0 在水槽、1 在桌面 */
+  /* 水槽 ↔ 桌面的路徑（2026-12-10 修：不穿槽壁，與動畫 conc4_o2 相同）：
+     槽內先直直往上提到瓶口高過槽緣（瓶身始終在兩槽壁之間）→ 槽上方往右移並翻正 → 槽外右側垂直放到桌面。k＝0 在槽中、1 在桌面 */
   function arcPose(k, x0) {
-    const P0 = [x0, JCY], P1 = [762, 190], P2 = [JX_UP, JCY_UP];
-    const x = (1 - k) * (1 - k) * P0[0] + 2 * (1 - k) * k * P1[0] + k * k * P2[0];
-    const y = (1 - k) * (1 - k) * P0[1] + 2 * (1 - k) * k * (P1[1] * 2 - (P0[1] + P2[1]) / 2) + k * k * P2[1];
-    return { x, y, ang: Math.PI * k };
+    const yA = 144, xA = 764, yB = 150;
+    if (k < 0.36) { const e = ease(k / 0.36); return { x: lerp(x0, xA, e), y: lerp(JCY, yA, e), ang: 0 }; }
+    if (k < 0.74) { const e = ease((k - 0.36) / 0.38); return { x: lerp(xA, JX_UP, e * e), y: lerp(yA, yB, e), ang: Math.PI * e }; }
+    const e = ease((k - 0.74) / 0.26); return { x: JX_UP, y: lerp(yB, JCY_UP, e), ang: Math.PI };
   }
 
   /* ══════════════ 氣泡 ══════════════ */
@@ -848,14 +850,14 @@
       const full = a.k === 'jarFull';
       const fillK = full ? E(at, 0, 0.9) : 0, plK = full ? E(at, 0.9, 1.3) : 0, mv = full ? E(at, 1.3, 3.0) : E(at, 0.2, 2.0), out = full ? E(at, 3.0, 3.6) : 0;
       if (mv < 1) { const p = arcPose(1 - mv, JX_WAIT); J = { x: p.x, y: p.y, ang: p.ang, water: full ? (mv > 0 ? 1 : fillK) : 0, fromBase: mv <= 0, plate: plK, plateOff: 0, inTrough: false }; }
-      else J = { x: JX_WAIT, y: JCY, ang: 0, water: full ? 1 : 0, plate: full ? 1 - out : 0, plateOff: out * 130, inTrough: true };
+      else J = { x: JX_WAIT, y: JCY, ang: 0, water: full ? 1 : 0, plate: full ? 1 - out : 0, plateOff: -52 * out, inTrough: true };   /* 玻璃片在水中往左抽出一小段並淡出，不碰槽壁 */
     } else if (S.jar === 'bench') J = { x: JX_UP, y: JCY_UP, ang: Math.PI, water: 0, inTrough: false };
     else if (S.jar === 'trough' || S.jar === 'col') {
       let x = S.jar === 'col' ? JX_COL : JX_WAIT, plate = 0, plateOff = 0;
       if (a && a.k === 'collect') x = lerp(JX_WAIT, JX_COL, E(at, 0, a.d));
       if (a && a.k === 'lift') {
         const aside = E(at, 0, 0.5), pl = E(at, 0.5, 1.4), lf = E(at, 1.6, 3.4);
-        x = JX_COL + 64 * aside; plate = pl; plateOff = (1 - pl) * 140;
+        x = JX_COL + 64 * aside; plate = pl; plateOff = (1 - pl) * 88;
         if (lf > 0) { const p = arcPose(lf, JX_COL + 64); J = { x: p.x, y: p.y, ang: p.ang, water: 0, plate: 1, inTrough: false }; }
       }
       if (!J) J = { x, y: JCY, ang: 0, water: 1 - S.jarGas, plate, plateOff, inTrough: true };

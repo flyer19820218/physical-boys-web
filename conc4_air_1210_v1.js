@@ -600,19 +600,19 @@
     const drawJar = (J, rich) => {
       const inner = cc => {
         const cbot = jy - 18, ftop = candle(cc, J.x, cbot, 70, rich ? 92 : 44, t, rich ? 2 : 0);
-        /* O₂ 流進火焰 */
-        const n = rich ? 60 : 16, per = rich ? 0.22 : 0.85;
-        for (let k = 0; k < n; k++) {
-          const b = 0.2 + k * per, age = u - b; if (age < 0 || age > 1.5) continue;
-          const f = ease(age / 1.5), sx = J.x + (hash(k * 3.3 + (rich ? 1 : 7)) - 0.5) * (J.w - 30), sy = jy - jh + 50 + hash(k * 1.9 + 4) * 120;
-          const x = lerp(sx, J.x, f), y = lerp(sy, ftop - (rich ? 20 : 8), f);
-          mol(cc, 'O2', x, y, 7, k + t, { a: 1 - E(age, 1.15, 1.5), lab: 0, glow: YEL, glowA: E(age, 1.0, 1.4) });
-        }
-        if (!rich) {
-          for (let i = 0; i < 6; i++) {
-            const p = bounce(i * 9 + 501, t, J.x - J.w / 2 + 16, jy - jh + 40, J.x + J.w / 2 - 16, jy - 130, 40);
-            mol(cc, 'N2', p.x, p.y, 7, i + t * 0.8, { lab: 0 });
+        /* O₂ 流進火焰（2026-12-10 修：不黏成一團）：左右各一條路線，從瓶壁旁斜斜流到火焰兩側就消失（被消耗）；
+           同一條路線上前後兩個分子的間距 ≥ 一個分子長＋一顆原子直徑，兩條路線的終點相隔 ≥ 36px */
+        const fH = rich ? 92 : 44, P = rich ? 0.9 : 1.8, TT = 1.6;
+        [-1, 1].forEach((sd, ln) => {
+          const x0 = J.x + sd * 42, y0 = jy - jh + 30, x1 = J.x + sd * 18, y1 = ftop + fH * 0.5;
+          for (let k = 0; k < 12; k++) {
+            const b = 0.2 + ln * P / 2 + k * P, age = u - b; if (age < 0 || age > TT) continue;
+            const f = age / TT;
+            mol(cc, 'O2', lerp(x0, x1, f), lerp(y0, y1, f), 7, sd * 0.9 + 0.3 * Math.sin(t + k), { a: E(age, 0, 0.2) * (1 - E(age, TT - 0.35, TT)), lab: 0, glow: YEL, glowA: E(age, TT - 0.6, TT - 0.2) });
           }
+        });
+        if (!rich) {   /* 空氣中的 N₂：停在火焰正上方的中間帶，小幅抖動、不碰 O₂ 路線 */
+          [[J.x, jy - jh + 32], [J.x, jy - jh + 72]].forEach((q, i) => mol(cc, 'N2', q[0] + Math.sin(t * 1.7 + i) * 2, q[1] + Math.cos(t * 1.3 + i) * 2, 7, i * 1.3 + t * 0.6, { lab: 0 }));
         }
       };
       if (HAS_GLASS) ChemGlass.jar(c, { x: J.x, y: jy, w: J.w, h: jh, gas: rich ? '74,222,128' : null, gasA: rich ? 0.6 : 0, inner });
@@ -649,14 +649,13 @@
     });
     /* 水滴 */
     [[420, 318], [505, 318], [560, 320]].forEach(([dx, dy], i) => C3.drop(c, dx, dy, 5 + i % 2, 'rgba(159,214,242,0.85)'));
-    /* 空氣裡還在亂動的 O₂ */
-    for (let i = 0; i < 4; i++) { const p = bounce(i * 13 + 701, t, 350, 160, 610, 260, 35); mol(c, 'O2', p.x, p.y, 9, t * 0.7 + i, { lab: 0 }); }
-    /* O₂ 落下 */
+    /* 空氣裡的 O₂：三個固定位置小幅抖動（彼此相隔 80px） */
+    [390, 470, 550].forEach((x, i) => mol(c, 'O2', x + Math.sin(t * 1.3 + i * 2) * 3, 160 + Math.cos(t * 1.1 + i) * 3, 9, t * 0.7 + i * 1.7, { lab: 0 }));
+    /* O₂ 一次一個、垂直落到鏽斑位置，碰到鐵釘前就淡出（被消耗）；前一個消失後下一個才接近，不會疊在一起 */
     RUST.forEach((r, i) => {
-      const age = u - (r.t - 1.0); if (age < 0) return;
+      const age = u - (r.t - 1.0); if (age < 0 || age > 1.1) return;
       const xx = lerp(x0 + 20, x1 - 30, r.f), f = ease(clamp01(age / 1.0));
-      const sx = xx + (hash(i * 2.7) - 0.5) * 70, sy = 150 + hash(i * 1.1) * 40;
-      mol(c, 'O2', lerp(sx, xx, f), lerp(sy, y - 14, f), 9, t + i, { a: 1 - E(age, 1.0, 1.4), lab: 0, glow: CORAL, glowA: E(age, 0.8, 1.2) * (1 - E(age, 1.2, 1.5)) });
+      mol(c, 'O2', xx, lerp(215, y - 14, f), 9, t + i, { a: E(age, 0, 0.15) * (1 - E(age, 0.9, 1.1)), lab: 0, glow: CORAL, glowA: E(age, 0.7, 0.95) * (1 - E(age, 0.95, 1.1)) });
     });
     c.restore();
     T(c, a, L('鐵 ＋ 氧氣 ＋ 水', 'Iron + O₂ + water'), 480, 404, WHITE, 22, 'center', false, 280);
@@ -669,17 +668,18 @@
     const my = box ? box.y + box.h * 0.42 : 340, faceL = box ? box.x + box.w * 0.13 : 738, faceR = box ? box.x + box.w * 0.88 : 844;
     const T0 = 7.4, PER = 3.0;
     /* 吸氣：O₂ 從右邊飛進嘴；呼氣：CO₂ 從嘴往左上飄出 */
-    for (let k = 0; k < 18; k++) {
-      const cyc = Math.floor(k / 6), j = k % 6, b = T0 + cyc * PER + j * 0.16, age = u - b;
+    /* 2026-12-10 修：一次只有一個 O₂ 飛進嘴、一次只有一個 CO₂ 飄出（不黏成一串） */
+    for (let k = 0; k < 6; k++) {
+      const cyc = Math.floor(k / 2), j = k % 2, b = T0 + cyc * PER + j * 1.45, age = u - b;
       if (age < 0 || age > 1.3) continue;
       const f = ease(age / 1.3), sy = 250 + hash(k * 2.1) * 100, sx = 925;
-      mol(c, 'O2', lerp(sx, faceR + 6, f), lerp(sy, my, f), 9, k + t, { a: a * (1 - E(age, 0.95, 1.3)), lab: 0 });
+      mol(c, 'O2', lerp(sx, faceR + 6, f), lerp(sy, my, f), 9, k + t, { a: a * E(age, 0, 0.15) * (1 - E(age, 0.95, 1.3)), lab: 0 });
     }
-    for (let k = 0; k < 12; k++) {
-      const cyc = Math.floor(k / 4), j = k % 4, b = T0 + 1.5 + cyc * PER + j * 0.2, age = u - b;
-      if (age < 0 || age > 1.5) continue;
-      const f = ease(age / 1.5), ex = 662 + hash(k * 3.9) * 12, ey = my - 24 + hash(k * 1.3) * 56;
-      mol(c, 'CO2', lerp(faceL - 10, ex, f), lerp(my, ey, f), 7, 0.3 + k, { a: a * E(age, 0, 0.2) * (1 - E(age, 1.1, 1.5)), lab: 0 });
+    for (let k = 0; k < 6; k++) {
+      const cyc = Math.floor(k / 2), j = k % 2, b = T0 + 1.5 + cyc * PER + j * 1.5, age = u - b;
+      if (age < 0 || age > 1.45) continue;
+      const f = ease(age / 1.45), ex = 668, ey = my - 30 + j * 50;
+      mol(c, 'CO2', lerp(faceL - 10, ex, f), lerp(my, ey, f), 7, 0.3 + k, { a: a * E(age, 0, 0.2) * (1 - E(age, 1.05, 1.45)), lab: 0 });
     }
     /* 胸口亮一下（吸氣時） */
     const ph = u > T0 ? ((u - T0) % PER) / PER : -1;
@@ -787,16 +787,13 @@
         c.beginPath(); c.moveTo(ax + Math.cos(an) * rr, ay - 4 + Math.sin(an) * rr); c.lineTo(ax + Math.cos(an) * (rr + 7), ay - 4 + Math.sin(an) * (rr + 7)); c.stroke();
       }
     }
-    /* 氬原子：從槍口流出，罩在焊接處上方 */
-    const list = [];
-    for (let k = 0; k < 7; k++) {
-      const per = 2.8, ph = ((u - 1.0 + k * per / 7) / per);
-      if (u < 1.0 + 0.0 || ph < 0) continue;
-      const f = ph % 1, an = Math.PI * (1.12 + 0.76 * hash(k * 2.3 + Math.floor(ph) * 0.37));
-      const tx = ax + Math.cos(an) * 60, ty = ay + Math.sin(an) * 48;
-      const m = ease(clamp01(f / 0.45));
-      const x = lerp(nx + 6, tx, m) + Math.sin(t * 3 + k) * 3 * m, y = lerp(ny - 6, ty, m) + Math.cos(t * 2.6 + k) * 3 * m;
-      list.push({ kind: 'Ar', x, y, r: 12, ang: 0, a: E(f, 0.08, 0.22) * (1 - E(f, 0.85, 1)) });
+    /* 氬原子：單一原子，一次只有一顆從槍口流出，滑到保護罩裡三個固定位置之一（彼此間距 ≥ 一顆原子直徑，路徑也不擦過別的原子），停留後淡出 */
+    const list = [], SL = [[-58, -14], [-16, -66], [60, -10]], IV = 0.9, CYC = IV * SL.length;
+    for (let k = 0; k < 12; k++) {
+      const b = 1.0 + k * IV, age = u - b; if (age < 0 || age > CYC - 0.1) continue;
+      const sl = SL[k % SL.length], m = ease(clamp01(age / 0.7));
+      const x = lerp(nx - 2, ax + sl[0], m) + Math.sin(t * 3 + k) * 1.5 * m, y = lerp(ny + 4, ay + sl[1], m) + Math.cos(t * 2.6 + k) * 1.5 * m;
+      list.push({ kind: 'Ar', x, y, r: 8.5, ang: 0, a: E(age, 0, 0.15) * (1 - E(age, CYC - 0.5, CYC - 0.1)) });
     }
     molGroup(c, list);
     c.restore();
@@ -886,19 +883,18 @@
       c.fillStyle = 'rgba(200,240,255,0.85)'; c.beginPath(); c.arc(x, y + slide, 1.5 + 2.8 * g, 0, TAU); c.fill();
       c.fillStyle = 'rgba(255,255,255,0.9)'; c.beginPath(); c.arc(x - 1, y + slide - 1, 0.9 * g, 0, TAU); c.fill();
     }
-    /* 水氣分子：在空氣中亂動，靠近杯子就凝結消失；另有幾個一直在空氣中 */
-    for (let k = 0; k < 4; k++) {
-      const p = bounce(k * 17 + 901, t, k % 2 ? gx + 70 : 655, 190, k % 2 ? 925 : gx - 70, 360, 30);
-      mol(c, 'H2O', p.x, p.y, 9, -Math.PI / 2 + Math.sin(t + k) * 0.6, { lab: 0, a: E(u, 6.6, 7.2) });
-    }
-    for (let k = 0; k < 9; k++) {
-      const b = 6.8 + k * 0.55, age = u - b, side = k % 2 ? 1 : -1;
-      const sx = gx + side * (118 + hash(k * 1.7) * 18), sy = 210 + hash(k * 2.9) * 150;
-      if (age < 0) { if (u > 6.6) mol(c, 'H2O', sx + Math.sin(t * 2 + k) * 6, sy + Math.cos(t * 1.7 + k) * 6, 9, -Math.PI / 2 + Math.sin(t + k), { lab: 0, a: E(u, 6.6, 7.0) }); continue; }
-      if (age > 1.4) continue;
-      const f = ease(age / 1.2), tx = gx + side * 44, ty = lerp(top + 30, bot - 20, hash(k * 4.3));
-      mol(c, 'H2O', lerp(sx, tx, f), lerp(sy, ty, f), 9, -Math.PI / 2, { lab: 0, a: 1 - E(age, 1.0, 1.4) });
-    }
+    /* 水氣分子（2026-12-10 修：不黏在一起）：杯子左右各一欄固定位置（上下相隔 50px），只小幅抖動；
+       下面三排依序沿自己那一排水平飛向杯壁、碰到杯壁前淡出（凝結成水珠）；最上面兩個一直留在空氣中 */
+    const wa = E(u, 6.6, 7.2);
+    [-1, 1].forEach((side, si) => [200, 250, 300, 350].forEach((y, r) => {
+      const x0 = side < 0 ? 688 : 892, jx = Math.sin(t * 2 + r + si) * 3, jy = Math.cos(t * 1.7 + r * 2 + si) * 3, ang = -Math.PI / 2 + Math.sin(t + r + si) * 0.5;
+      if (r === 0) { mol(c, 'H2O', x0 + jx, y + jy, 9, ang, { lab: 0, a: wa }); return; }
+      const b = 6.9 + ((r - 1) * 2 + si) * 0.55, age = u - b;
+      if (age < 0) { mol(c, 'H2O', x0 + jx, y + jy, 9, ang, { lab: 0, a: wa }); return; }
+      if (age > 1.3) return;
+      const half = lerp(wT, wB, (y - top) / (bot - top)) / 2, tx = gx + side * (half + 16), f = ease(age / 1.2);
+      mol(c, 'H2O', lerp(x0 + jx, tx, f), y + jy * (1 - f), 9, ang, { lab: 0, a: wa * (1 - E(age, 0.9, 1.3)) });
+    }));
     c.restore();
     T(c, a * E(u, 8.4, 9.0), L('冰飲杯外凝結水珠', 'Droplets on a cold cup'), 791, 414, TEAL, 22, 'center', false, 290);
     T(c, a * E(u, 8.8, 9.4), L('含量隨天氣、地點改變', 'Varies with weather'), 791, 446, WHITE, 22, 'center', false, 290);

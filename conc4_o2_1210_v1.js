@@ -701,7 +701,8 @@
     const fA = E(u, 0, 0.8), fDy = -40 * (1 - E(u, 0, 2.4));
     const rubA = E(u, 6.6, 7.4), trA = E(u, 7.2, 8.0), tubeA = E(u, 7.8, 8.6);
     const jA = E(u, 8.6, 9.2), jDrop = E(u, 8.6, 10.4), plOut = E(u, 10.8, 11.8);
-    const jarSt = jA > 0.02 ? { x: JX_WAIT, y: JCY - 90 * (1 - jDrop), water: 1, plate: 1 - plOut, plateOff: plOut * 130, a: jA, inTrough: true } : null;
+    /* 玻璃片在水中往左抽出一小段（停在導管口右邊、不碰槽壁），同時在槽內淡出 */
+    const jarSt = jA > 0.02 ? { x: JX_WAIT, y: JCY - 90 * (1 - jDrop), water: 1, plate: 1 - E(u, 11.2, 11.9), plateOff: -52 * plOut, a: jA, inTrough: true } : null;
     apparatus(c, { t, surf: W1, fA, fDy, rubberA: rubA, troughA: trA, tubeA, jar: jarSt });
     /* 標示：漏斗、橡皮管、集氣瓶 */
     const aF = E(u, 1.2, 1.8);
@@ -792,20 +793,22 @@
   }
 
   /* ══════════════ 第 4 步：排水集氣 ══════════════ */
-  /* 取出、翻正：從水槽中 (600, JCY, 0) 經 (762, 190, π/2) 到桌面 (893, JCY_UP, π) */
+  /* 取出、翻正（2026-12-10 修：不穿槽壁）：
+     A 瓶口朝下、蓋著玻璃片，在槽內往上提（順便往右一點，瓶身始終在兩槽壁之間），直到瓶口高過槽緣；
+     B 在水槽上方往右移、同時翻正（最低點始終高於槽緣）；C 移到槽外右側後垂直放到桌面。 */
   function liftPose(k) {
-    const P0 = [JX_COL + 64, JCY], P1 = [762, 190], P2 = [JX_UP, JCY_UP];
-    const x = (1 - k) * (1 - k) * P0[0] + 2 * (1 - k) * k * P1[0] * 1 + k * k * P2[0];
-    const y = (1 - k) * (1 - k) * P0[1] + 2 * (1 - k) * k * (P1[1] * 2 - (P0[1] + P2[1]) / 2) + k * k * P2[1];
-    return { x, y, ang: Math.PI * k };
+    const x0 = JX_COL + 64, yA = 144, xA = 764, yB = 150;
+    if (k < 0.36) { const e = ease(k / 0.36); return { x: lerp(x0, xA, e), y: lerp(JCY, yA, e), ang: 0 }; }
+    if (k < 0.74) { const e = ease((k - 0.36) / 0.38); return { x: lerp(xA, JX_UP, e * e), y: lerp(yA, yB, e), ang: Math.PI * e }; }
+    const e = ease((k - 0.74) / 0.26); return { x: JX_UP, y: lerp(yB, JCY_UP, e), ang: Math.PI };
   }
   function step4(c, s) {
     const u = s.u, t = s.t;
     C3.backdrop(c, { bench: BENCH });
-    const slide = E(u, 4.4, 6.2), aside = E(u, 11.9, 12.5), fill = seg(u, 6.4, 11.0), plateIn = E(u, 12.4, 13.6), lift = E(u, 14.0, 16.4);
+    const slide = E(u, 4.4, 6.2), aside = E(u, 11.9, 12.5), fill = seg(u, 6.4, 11.0), plateIn = E(u, 12.4, 13.6), lift = seg(u, 14.0, 16.7);
     let J;
     if (lift <= 0.001) {
-      J = { x: lerp(JX_WAIT, JX_COL, slide) + 64 * aside, y: JCY, water: 1 - fill, plate: plateIn, plateOff: (1 - plateIn) * 140, inTrough: true, overflow: 0 };
+      J = { x: lerp(JX_WAIT, JX_COL, slide) + 64 * aside, y: JCY, water: 1 - fill, plate: plateIn, plateOff: (1 - plateIn) * 88, inTrough: true, overflow: 0 };   /* 玻璃片從槽內右側滑入（右緣最遠 x≈805，不穿槽壁） */
     } else {
       const p = liftPose(lift);
       J = { x: p.x, y: p.y, ang: p.ang, water: 0, plate: 1, plateOff: 0, inTrough: false };

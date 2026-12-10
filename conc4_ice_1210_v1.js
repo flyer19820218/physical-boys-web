@@ -306,25 +306,19 @@
         o.push({ x, y, ang: ((k + 8) % 2 ? 0.52 : -0.52), row: r, dx: x - LP.x, i: o.length });
       }
     });
-    /* 會飛走的：第 1 排 5 顆、第 2 排 4 顆（都在放大鏡中間看得到的位置） */
-    const r0 = o.filter(m => m.row === 0 && Math.abs(m.dx) <= 130), r1 = o.filter(m => m.row === 1 && Math.abs(m.dx) <= 40);
-    const ord0 = [2, 0, 4, 1, 3], ord1 = [1, 0];
-    r0.forEach((m, j) => { m.td = 3.0 + ord0[j] * 0.95; });
-    r1.forEach((m, j) => { m.td = 8.4 + ord1[j] * 1.1; });
-    o.forEach(m => {
-      if (m.td == null) return;
-      const h = hash(m.i * 4.1 + 2.2);
-      m.vx = (h - 0.5) * 150; m.vy = 70 + hash(m.i * 1.9) * 50; m.w = (hash(m.i * 6.7) - 0.5) * 3;
-    });
+    /* 會飛走的 7 顆（第 1 排 5 顆、第 2 排 2 顆）：各有自己的「落腳點」，排成兩排、彼此間距 ≥ 70px
+       （CO₂ 半長 25px＋一顆球直徑 18px），飛到之後只在落腳點附近小幅漂動、轉動，任何時刻都不會疊在一起。
+       先出發的去上排、後出發的去下排，路徑幾乎垂直、互不交叉。 */
+    const fly = o.filter(m => (m.row === 0 && Math.abs(m.dx) <= 130) || (m.row === 1 && Math.abs(m.dx) <= 40)).sort((p, q) => p.x - q.x);
+    const HOME = [[520, 215], [562, 135], [605, 215], [647, 135], [690, 215], [732, 135], [770, 215]];
+    const TD = [5.7, 3.0, 8.4, 3.9, 9.5, 4.8, 6.6];
+    fly.forEach((m, j) => { m.td = TD[j]; m.hx = HOME[j][0]; m.hy = HOME[j][1]; m.w = (hash(m.i * 6.7) - 0.5) * 2; });
     return o;
   })();
-  const GBOX = { x0: 512, x1: 768, y0: 108, y1: 236 };
-  function gasPos(m, dt) {
-    const d = m.vy * dt, lift = m.y - GBOX.y1;
-    let y;
-    if (d < lift) y = m.y - d;
-    else { const dd = d - lift, Lr = GBOX.y1 - GBOX.y0, mm = dd % (2 * Lr); y = GBOX.y1 - (mm < Lr ? mm : 2 * Lr - mm); }
-    return { x: refl(m.x + m.vx * dt, GBOX.x0, GBOX.x1), y };
+  const FLY = 1.8;                                    /* 從固體表面飛到落腳點的秒數 */
+  function gasPos(m, dt, t) {
+    const k = ease(clamp01(dt / FLY)), wob = clamp01((dt - FLY) / 0.6) * 5;
+    return { x: lerp(m.x, m.hx, k) + Math.sin(t * 1.3 + m.i) * wob, y: lerp(m.y, m.hy, k) + Math.cos(t * 1.1 + m.i * 1.7) * wob };
   }
   function micro2(c, u, t) {
     const cx = LP.x, cy = LP.y, r = LP.r;
@@ -359,7 +353,7 @@
     LAT.forEach(m => {
       let x = m.x, y = m.y, ang = m.ang;
       if (m.td != null && u >= m.td) {
-        const dt = u - m.td, p = gasPos(m, dt);
+        const dt = u - m.td, p = gasPos(m, dt, t);
         x = p.x; y = p.y; ang = m.ang + m.w * dt;
       } else {
         const amp = 1.0 + (m.td != null ? 4 * seg(u, m.td - 1.8, m.td) : 0);
@@ -404,20 +398,14 @@
 
   /* ══════════════ 第 3 步：水蒸氣遇冷凝結成小水滴 ══════════════ */
   const D3 = dishGeo(215, BENCH, 140);
-  const CL = [{ x: 566, y: 322 }, { x: 640, y: 338 }, { x: 714, y: 318 }, { x: 604, y: 262 }];
-  const SLOT = [[0, 0], [-15, -6], [14, -8], [-10, 13], [12, 12]];
-  const WAT = (function () {
-    const o = [];
-    for (let k = 0; k < 4; k++) for (let j = 0; j < 5; j++) o.push({ k, j, tj: 3.6 + k * 1.7 + j * 0.28 });
-    for (let f = 0; f < 4; f++) o.push({ k: -1 });
-    o.forEach((m, i) => {
-      m.x0 = 510 + hash(i * 3.3 + 1) * 260; m.y0 = 110 + hash(i * 7.1 + 2) * 170;
-      const a = hash(i * 9.9) * TAU, sp = 110 + hash(i * 2.2) * 60;
-      m.vx = Math.cos(a) * sp; m.vy = Math.sin(a) * sp; m.ang = hash(i * 5.5) * TAU; m.w = (hash(i * 4.4) - 0.5) * 4;
-    });
-    return o;
-  })();
-  const CO2G = [0, 1, 2, 3].map(i => ({ x0: 530 + hash(i * 8.1 + 3) * 220, y0: 120 + hash(i * 6.3 + 5) * 150, vx: (hash(i * 1.3) - 0.5) * 160, vy: (hash(i * 2.9) - 0.5) * 140, ang: hash(i * 3.9) * 3, w: (hash(i * 7.3) - 0.5) * 3 }));
+  /* 3 顆小水滴，各由正上方一欄的 3 個水分子聚成（最低的先下來，路徑只在自己那一欄，不穿過別的分子）。
+     水分子、CO₂ 都有固定的落腳點，彼此間距 ≥ 一顆球直徑；聚在小水滴框內的不算。 */
+  const CL = [{ x: 570, y: 330 }, { x: 640, y: 340 }, { x: 710, y: 330 }];
+  const SLOT = [[0, 6], [-12, -8], [12, -8]];
+  const WAT = [];
+  CL.forEach((q, k) => [[-20, 245], [20, 205], [-20, 165]].forEach((h, j) => WAT.push({ k, j, tj: 3.6 + k * 1.6 + j * 0.5, hx: q.x + h[0], hy: h[1], ang: hash(k * 3 + j) * TAU, w: (hash(k * 5 + j * 2.3) - 0.5) * 3, i: k * 3 + j })));
+  const CO2G = [{ x: 605, y: 112, ang: 0.3, w: 0.9 }, { x: 680, y: 112, ang: 1.9, w: -0.7 }];
+  const DROP_DONE = k => 3.6 + k * 1.6 + 2 * 0.5 + 0.5;
   const VBOX = { x0: 500, x1: 780, y0: 100, y1: 296 };
   function micro3(c, u, t) {
     const cx = LP.x, cy = LP.y, r = LP.r;
@@ -435,30 +423,26 @@
     cg.addColorStop(0, 'rgba(120,200,255,0)'); cg.addColorStop(1, 'rgba(120,200,255,0.22)');
     c.fillStyle = cg; c.fillRect(cx - r, 290, 2 * r, 90);
     /* CO₂ 分子（看不見的氣體） */
-    CO2G.forEach(m => C3.co2(c, refl(m.x0 + m.vx * u, VBOX.x0, VBOX.x1), refl(m.y0 + m.vy * u, VBOX.y0, 360), 8, m.ang + m.w * u, { label: false }));
+    CO2G.forEach((m, i) => C3.co2(c, m.x + Math.sin(t * 1.2 + i) * 2, m.y + Math.cos(t * 1.4 + i) * 2, 8, m.ang + m.w * u, { label: false }));
     /* 小水滴外框（聚好之後出現） */
     CL.forEach((q, k) => {
-      const done = 3.6 + k * 1.7 + 4 * 0.28 + 0.5, a = E(u, done, done + 0.6);
+      const done = DROP_DONE(k), a = E(u, done, done + 0.6);
       if (a <= 0.02) return;
       const bob = Math.sin(t * 1.6 + k) * 2;
       c.save(); c.globalAlpha *= a;
       c.fillStyle = 'rgba(170,220,250,0.28)'; c.beginPath(); c.arc(q.x, q.y + bob, 30, 0, TAU); c.fill();
       c.restore();
     });
-    /* 水分子 */
+    /* 水分子：在自己的落腳點小幅抖動 → 依序沿自己那一欄往下聚成小水滴 */
     WAT.forEach(m => {
-      const fx = refl(m.x0 + m.vx * u, VBOX.x0, VBOX.x1), fy = refl(m.y0 + m.vy * u, VBOX.y0, VBOX.y1), fa = m.ang + m.w * u;
-      let x = fx, y = fy, ang = fa;
-      if (m.k >= 0) {
-        const q = CL[m.k], bob = Math.sin(t * 1.6 + m.k) * 2;
-        const tx = q.x + SLOT[m.j][0] + Math.sin(t * 9 + m.j) * 1.2, ty = q.y + bob + SLOT[m.j][1] + Math.cos(t * 8 + m.j) * 1.2;
-        const k = ease(seg(u, m.tj - 1.2, m.tj));
-        x = lerp(fx, tx, k); y = lerp(fy, ty, k); ang = lerp(fa, -Math.PI / 2 + m.j * 1.3, k);
-      }
-      C3.h2o(c, x, y, 8, ang, { label: false });
+      const fx = m.hx + Math.sin(t * 2.1 + m.i) * 3, fy = m.hy + Math.cos(t * 1.7 + m.i * 1.3) * 3, fa = m.ang + m.w * u;
+      const q = CL[m.k], bob = Math.sin(t * 1.6 + m.k) * 2;
+      const tx = q.x + SLOT[m.j][0] + Math.sin(t * 9 + m.j) * 1.2, ty = q.y + bob + SLOT[m.j][1] + Math.cos(t * 8 + m.j) * 1.2;
+      const k = ease(seg(u, m.tj - 1.2, m.tj));
+      C3.h2o(c, lerp(fx, tx, k), lerp(fy, ty, k), 8, lerp(fa, -Math.PI / 2 + m.j * 1.3, k), { label: false });
     });
     CL.forEach((q, k) => {
-      const done = 3.6 + k * 1.7 + 4 * 0.28 + 0.5, a = E(u, done, done + 0.6);
+      const done = DROP_DONE(k), a = E(u, done, done + 0.6);
       if (a <= 0.02) return;
       const bob = Math.sin(t * 1.6 + k) * 2;
       c.save(); c.globalAlpha *= a;
