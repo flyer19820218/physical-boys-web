@@ -4,9 +4,6 @@
   const $ = id => document.getElementById(id);
   const ok = fn => () => { try { return fn(); } catch (e) { return true; } };
   const air = k => () => showAir(k, $('btn-air-' + k));
-  const co2 = n => () => showCo2Step(n);
-  const C2S = ['放入大理石', '加水蓋過固體', '裝上薊頭漏斗', '接好側管與裝置', '漏斗加入稀鹽酸', '開始排水集氣'];
-  const C2E = ['Add marble', 'Cover the solid with water', 'Fit the thistle funnel', 'Connect the delivery tube and setup', 'Add dilute hydrochloric acid through the funnel', 'Begin collecting gas over water'];
   const dry = (x, y) => () => moveDryIceTo(x, y);
   window.EL_TOUR = {
     tabFn: 'switchTab',
@@ -38,11 +35,15 @@
         ]
       },
       tab3: {
-        reset: co2(1),
+        reset: () => { if (window.C4Co2Lab) C4Co2Lab.reset(); if (window.W5 && W5.info('co2') && window.EL_TOUR.current() === 'tab3') W5.start('co2'); },
         steps: [
-          { zh: '原理：大理石的碳酸鈣加稀鹽酸，產生二氧化碳', en: 'Principle: calcium carbonate in marble plus dilute HCl gives carbon dioxide', wait: 5, scroll: '.concept-box' },
-          ...C2S.map((s, i) => ({ zh: `步驟 ${i + 1}：${s}`, en: `Step ${i + 1}: ${C2E[i]}`, act: co2(i + 1), wait: 3.5, until: i === 5 ? ok(() => gasCollectionProgress.CO2 >= 1) : undefined, scroll: '#co2Canvas' })),
-          { zh: '收集後用石灰水檢驗：二氧化碳會使石灰水變混濁', en: 'Test with limewater: carbon dioxide turns it cloudy', act: () => showCo2Step('test', $('btn-co2-test')), wait: 7, scroll: '#co2Canvas' }
+          ...[['同一套裝置，固體換成大理石', 'Same apparatus, now with marble'],
+              ['加入稀鹽酸，碳酸鈣反應產生二氧化碳', 'Add dilute HCl: calcium carbonate releases carbon dioxide'],
+              ['可以用排水集氣法，也可以用向上排氣法收集', 'Collect it over water, or by upward delivery'],
+              ['檢驗：線香熄滅，澄清石灰水變混濁', 'Test: the splint goes out and limewater turns cloudy'],
+              ['比一比：氧氣助燃，二氧化碳不助燃也不可燃', 'Compare: oxygen supports burning; carbon dioxide does not burn or support burning']]
+            .map((t, i) => ({ zh: t[0], en: t[1], act: () => W5.go('co2', i + 1), until: () => W5.isPaused('co2'), wait: 3, scroll: '#cvs-co2' })),
+          { zh: '動手做：辨認三瓶未知氣體', en: 'Hands-on: identify the three unknown gases', act: () => { if (window.C4Co2Lab) C4Co2Lab.demo(); }, until: () => !window.C4Co2Lab || !C4Co2Lab.busy(), wait: 3, scroll: '#lab-co2' }
         ]
       },
       tab4: {

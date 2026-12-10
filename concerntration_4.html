@@ -821,30 +821,19 @@
                     <div class="hook-text"><span data-zh="在大理石上滴稀鹽酸，馬上就會冒出氣泡。" data-en="Drip dilute hydrochloric acid on marble and bubbles appear at once.">在大理石上滴稀鹽酸，馬上就會冒出氣泡。</span><b data-zh="這是什麼氣體？要怎麼收集，又怎麼證明它是二氧化碳？" data-en="What gas is it, how do we collect it, and how do we prove it is carbon dioxide?">這是什麼氣體？要怎麼收集，又怎麼證明它是二氧化碳？</b></div>
                 </div>
             </div>
+            <div class="stage-container"><canvas id="cvs-co2" width="960" height="540" role="img" aria-label="二氧化碳製備與檢驗步驟動畫"></canvas></div>
+            <div class="step-row">
+                <button class="step-btn active" id="btn-co2-1" type="button" onclick="W5.go('co2',1)" data-zh="1 換裝大理石" data-en="1 Load marble">1 換裝大理石</button>
+                <button class="step-btn" id="btn-co2-2" type="button" onclick="W5.go('co2',2)" data-zh="2 加入稀鹽酸" data-en="2 Add dilute HCl">2 加入稀鹽酸</button>
+                <button class="step-btn" id="btn-co2-3" type="button" onclick="W5.go('co2',3)" data-zh="3 兩種收集法" data-en="3 Two ways to collect">3 兩種收集法</button>
+                <button class="step-btn" id="btn-co2-4" type="button" onclick="W5.go('co2',4)" data-zh="4 檢驗二氧化碳" data-en="4 Test for CO₂">4 檢驗二氧化碳</button>
+                <button class="step-btn" id="btn-co2-5" type="button" onclick="W5.go('co2',5)" data-zh="5 和氧氣比一比" data-en="5 Compare with O₂">5 和氧氣比一比</button>
+            </div>
             <h2 data-zh="🧪 實驗室製備二氧化碳與檢驗" data-en="🧪 Lab Prep & Testing of Carbon Dioxide">🧪 實驗室製備二氧化碳與檢驗</h2>
             <div class="concept-box">
                 <span data-zh="💡 <strong class='hl-yellow'>製備原理</strong><br>將大理石主要成分碳酸鈣 (<span class='math-font'>CaCO<sub>3</sub></span>) 置於錐形瓶中，並加入<span class='hl-pink'>稀鹽酸</span>，反應後即產生大量二氧化碳氣體。<br>👉 <strong class='hl-blue'>收集方法：</strong> 二氧化碳略溶於水，同樣可使用<strong class='hl-yellow'>排水集氣法</strong>進行收集。" data-en="💡 <strong class='hl-yellow'>Preparation Principle</strong><br>Place Calcium Carbonate (<span class='math-font'>CaCO<sub>3</sub></span>), the main component of marble, into a flask and add <span class='hl-pink'>dilute hydrochloric acid</span> to produce abundant CO₂ gas.<br>👉 <strong class='hl-blue'>Collection Method:</strong> CO₂ is slightly soluble in water and can also be collected via the <strong class='hl-yellow'>water displacement method</strong>.">💡 <strong class="hl-yellow">製備原理</strong><br>將大理石主要成分碳酸鈣 (<span class="math-font">CaCO<sub>3</sub></span>) 置於錐形瓶中，並加入<span class="hl-pink">稀鹽酸</span>，反應後即產生大量二氧化碳氣體。<br>👉 <strong class="hl-blue">收集方法：</strong> 二氧化碳略溶於水，同樣可使用<strong class="hl-yellow">排水集氣法</strong>進行收集。</span>
             </div>
 
-            <div class="interactive-area">
-                <h3 style="margin-top:0;" data-zh="🧪 虛擬實驗：製備與性質檢驗" data-en="🧪 Virtual Lab: Prep & Property Testing">🧪 虛擬實驗：製備與性質檢驗</h3>
-                <p data-zh="先依序完成六步製備；收集後再進行石灰水檢驗：" data-en="Complete the six preparation steps in order, then perform the limewater test:">先依序完成六步製備；收集後再進行石灰水檢驗：</p>
-                <div class="assembly-steps" id="co2AssemblySteps">
-                    <button class="assembly-step-btn active" data-step="1" onclick="showCo2Step(1, this)"><span class="assembly-step-no">1</span><span data-zh="放入大理石" data-en="Add marble solid">放入大理石</span></button>
-                    <button class="assembly-step-btn" data-step="2" onclick="showCo2Step(2, this)"><span class="assembly-step-no">2</span><span data-zh="加水蓋過固體" data-en="Cover solid with water">加水蓋過固體</span></button>
-                    <button class="assembly-step-btn" data-step="3" onclick="showCo2Step(3, this)"><span class="assembly-step-no">3</span><span data-zh="裝上薊頭漏斗" data-en="Fit thistle funnel">裝上薊頭漏斗</span></button>
-                    <button class="assembly-step-btn" data-step="4" onclick="showCo2Step(4, this)"><span class="assembly-step-no">4</span><span data-zh="接好側管與裝置" data-en="Connect delivery setup">接好側管與裝置</span></button>
-                    <button class="assembly-step-btn" data-step="5" onclick="showCo2Step(5, this)"><span class="assembly-step-no">5</span><span data-zh="漏斗加入稀鹽酸" data-en="Add dilute HCl">漏斗加入稀鹽酸</span></button>
-                    <button class="assembly-step-btn" data-step="6" onclick="showCo2Step(6, this)"><span class="assembly-step-no">6</span><span data-zh="開始排水集氣" data-en="Begin gas collection">開始排水集氣</span></button>
-                </div>
-                <div class="extension-row">
-                    <button class="btn btn-pink" id="btn-co2-test" onclick="showCo2Step('test', this)" data-zh="收集後：石灰水檢驗" data-en="After collection: Limewater test">收集後：石灰水檢驗</button>
-                </div>
-                <canvas id="co2Canvas" width="750" height="360"></canvas>
-                <div id="co2Text" style="background: var(--bg-card); padding: 1.5rem; border-radius: 12px; border: 2px dashed var(--chalk-green); text-align: left; max-width: 750px; margin: 20px auto 0 auto; font-size: 1.25rem;">
-                    <!-- JS 動態寫入 -->
-                </div>
-            </div>
         </section>
 
         <!-- ================= 乾冰與氣體 (🌟 新增專屬動畫) ================= -->
@@ -2190,15 +2179,17 @@
 <script defer src="work_5_kit_1103_v1.js?v=20261103-a"></script>
 <script defer src="chem3_common_1203_v1.js?v=20261209-sp"></script>
 <script defer src="conc4_air_1210_v1.js?v=20261210-a"></script>
-<script defer src="conc4_o2_1210_v1.js?v=20261210-a"></script>
+<script defer src="conc4_o2_1210_v1.js?v=20261210-d"></script>
 <script defer src="chem3_labkit_1203_v1.js?v=20261206-c2e"></script>
-<script defer src="conc4_lab_o2_1210_v1.js?v=20261210-a"></script>
-<script defer src="conc4_anim_boot_1210_v1.js?v=20261210-b"></script>
+<script defer src="conc4_lab_o2_1210_v1.js?v=20261210-d"></script>
+<script defer src="conc4_co2_1210_v1.js?v=20261210-f"></script>
+<script defer src="conc4_lab_co2_1210_v1.js?v=20261210-d"></script>
+<script defer src="conc4_anim_boot_1210_v1.js?v=20261210-c"></script>
 <script defer src="assets/quiz_last_1207_v1.js?v=20261207-a"></script>
 <script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
 <script defer src="assets/quiz/quiz_concerntration_4_1028_v1.js?v=20261028-q1"></script>
 <script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
-<script src="concerntration_4_tour_1207_v1.js?v=20261210-b"></script>
+<script src="concerntration_4_tour_1207_v1.js?v=20261210-d"></script>
 <script src="assets/electrolyte_modes_1207_v1.js?v=20261207-c"></script>
 <script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
 <script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>

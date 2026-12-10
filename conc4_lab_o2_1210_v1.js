@@ -67,20 +67,33 @@
     if (G && G.shadow) { G.shadow(c, x, y, w, a); return; }
     c.save(); c.fillStyle = 'rgba(0,10,6,' + 0.3 * a + ')'; ell(c, x, y, w / 2, 7); c.fill(); c.restore();
   }
-  function glassPipe(c, path, w, inside) {
-    c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
-    path(); c.strokeStyle = 'rgba(205,236,248,0.9)'; c.lineWidth = w; c.stroke();
-    path(); c.strokeStyle = inside || 'rgba(32,70,78,0.9)'; c.lineWidth = w - 3.6; c.stroke();
-    path(); c.strokeStyle = 'rgba(170,222,240,0.28)'; c.lineWidth = w - 3.6; c.stroke();
-    c.translate(-w * 0.2, -w * 0.2); path(); c.strokeStyle = 'rgba(255,255,255,0.8)'; c.lineWidth = 1.5; c.stroke();
+  /* ── 玻璃導管、橡皮管（2026-12-10 老師指定照 chem1_measure_1205_v1.js 的 glassTube／rubberHose 畫法）──
+     玻璃管：外框＋管身＋高光，平頭管口；橡皮管：深色外框 14px＋管身 10px＋高光，兩端箍口沿切線套住玻璃管。
+     接點規則：橡皮管起點在玻璃管末端往回 12px（套住玻璃管），第一、最後一個控制點沿玻璃管的方向，切線連續、沒有折角。 */
+  const HOSE = '#6f817c', HOSE_D = '#27332f', RUBBER = '#a83a2c', RUB_D = '#5e1d15';
+  function glassPipe(c, path, w) {
+    const W = w || 9;
+    c.save(); c.lineCap = 'butt'; c.lineJoin = 'round';
+    c.strokeStyle = 'rgba(120,150,165,0.95)'; c.lineWidth = W; path(); c.stroke();
+    c.strokeStyle = 'rgba(205,232,245,0.75)'; c.lineWidth = W * 0.61; path(); c.stroke();
+    c.translate(-W * 0.22, -W * 0.22); c.strokeStyle = 'rgba(255,255,255,0.5)'; c.lineWidth = 1.2; path(); c.stroke();
     c.restore();
   }
-  function rubberPipe(c, path, w) {
-    c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
-    path(); c.strokeStyle = '#6e2f10'; c.lineWidth = w; c.stroke();
-    path(); c.strokeStyle = '#b45309'; c.lineWidth = w - 3; c.stroke();
-    path(); c.strokeStyle = '#d9772f'; c.lineWidth = w - 8; c.stroke();
-    c.translate(-0.8, -2.4); path(); c.strokeStyle = 'rgba(255,214,170,0.6)'; c.lineWidth = 2; c.stroke();
+  /* 從玻璃管末端 (ex, ey)、方向 (dx, dy) 接出的橡皮管，接到另一段玻璃管起點 (gx, gy)、方向 (ux, uy)（玻璃管往前走的方向）；k1、k2＝兩端切線長 */
+  function hoseJoin(ex, ey, dx, dy, gx, gy, ux, uy, k1, k2) {
+    const d = Math.hypot(dx, dy) || 1, u = Math.hypot(ux, uy) || 1; dx /= d; dy /= d; ux /= u; uy /= u;
+    const S = [ex - dx * 12, ey - dy * 12], Q = [gx + ux * 12, gy + uy * 12];
+    return [S, [S[0] + dx * k1, S[1] + dy * k1], [Q[0] - ux * k2, Q[1] - uy * k2], Q];
+  }
+  function hose(c, P, a) {
+    if (a != null && a <= 0.02) return;
+    const path = oy => { c.beginPath(); c.moveTo(P[0][0], P[0][1] + oy); c.bezierCurveTo(P[1][0], P[1][1] + oy, P[2][0], P[2][1] + oy, P[3][0], P[3][1] + oy); };
+    const collar = (p, q) => { c.save(); c.translate(p[0], p[1]); c.rotate(Math.atan2(p[1] - q[1], p[0] - q[0])); c.fillStyle = HOSE_D; c.fillRect(-5, -8, 6, 16); c.restore(); };
+    c.save(); if (a != null) c.globalAlpha *= Math.min(1, a); c.lineCap = 'butt';
+    c.strokeStyle = HOSE_D; c.lineWidth = 14; path(0); c.stroke();
+    c.strokeStyle = HOSE; c.lineWidth = 10; path(0); c.stroke();
+    c.strokeStyle = 'rgba(255,255,255,0.2)'; c.lineWidth = 2.5; path(-2.5); c.stroke();
+    collar(P[0], P[1]); collar(P[3], P[2]);
     c.restore();
   }
   function bubble(c, x, y, r, a) {
@@ -172,8 +185,8 @@
     [330, 355, 380].forEach((y, i) => { const w = halfW(y); c.beginPath(); c.moveTo(FX + w * 0.3, y); c.lineTo(FX + w * (i === 1 ? 0.62 : 0.5), y); c.stroke(); });
     c.strokeStyle = EDGE; c.lineWidth = 3.4; ell(c, FX, NT, NR + 2.6, RIMRY + 1, 0, Math.PI); c.stroke();
     c.strokeStyle = 'rgba(214,240,250,0.6)'; c.lineWidth = 1.5; ell(c, FX, NT, NR + 2.6, RIMRY + 1, Math.PI, TAU); c.stroke();
-    glassPipe(c, () => { c.beginPath(); c.moveTo(ARM.x0, ARM.y0); c.lineTo(ARM.x1, ARM.y1); }, 14, 'rgba(60,100,110,0.55)');
-    c.strokeStyle = EDGE; c.lineWidth = 1.6; ell(c, ARM.x1 + 0.5, ARM.y1, 2.6, 7); c.stroke();
+    glassPipe(c, () => { c.beginPath(); c.moveTo(ARM.x0, ARM.y0); c.lineTo(ARM.x1, ARM.y1); }, 9);
+    c.strokeStyle = EDGE; c.lineWidth = 1.4; ell(c, ARM.x1 + 0.5, ARM.y1, 1.8, 4.5); c.stroke();
     c.restore();
   }
 
@@ -272,13 +285,13 @@
     const yt = STOP.yt + dy, yb = STOP.yb + dy;
     c.save(); c.globalAlpha *= a;
     const sg = c.createLinearGradient(FX - 33, 0, FX + 33, 0);
-    sg.addColorStop(0, '#2f383e'); sg.addColorStop(0.32, '#6d7b85'); sg.addColorStop(0.55, '#53636f'); sg.addColorStop(1, '#262e33');
+    sg.addColorStop(0, '#6e241b'); sg.addColorStop(0.32, '#c2523f'); sg.addColorStop(0.55, RUBBER); sg.addColorStop(1, RUB_D);   /* 紅橡皮塞（同 chem1_measure） */
     c.fillStyle = sg;
     c.beginPath(); c.moveTo(FX - 33, yt); c.lineTo(FX - 25, yb); c.ellipse(FX, yb, 25, 4.5, 0, Math.PI, 0, true); c.lineTo(FX + 33, yt); c.closePath(); c.fill();
-    c.fillStyle = '#7d8b95'; ell(c, FX, yt, 33, 6); c.fill();
-    c.strokeStyle = 'rgba(190,205,215,0.55)'; c.lineWidth = 1.2; ell(c, FX, yt, 33, 6); c.stroke();
+    c.fillStyle = '#c0584a'; ell(c, FX, yt, 33, 6); c.fill();
+    c.strokeStyle = 'rgba(255,190,170,0.5)'; c.lineWidth = 1.2; ell(c, FX, yt, 33, 6); c.stroke();
     c.fillStyle = 'rgba(255,255,255,0.16)'; c.fillRect(FX - 26, yt + 5, 4, yb - yt - 7);
-    c.fillStyle = '#1d2428'; ell(c, FX, yt, 8.5, 2.4); c.fill();
+    c.fillStyle = '#3a120d'; ell(c, FX, yt, 8.5, 2.4); c.fill();
     c.restore();
   }
 
@@ -314,62 +327,107 @@
     c.beginPath(); c.moveTo(454, 250);
     c.arcTo(505, 250, 505, 300, 16); c.arcTo(505, 414, 560, 414, 14); c.arcTo(TIP.x, 414, TIP.x, 370, 14); c.lineTo(TIP.x, TIP.y);
   };
-  const rubberPath = c => () => { c.beginPath(); c.moveTo(ARM.x1 - 6, ARM.y1); c.bezierCurveTo(300, 330, 430, 330, 466, 250); };
+  /* 橡皮管：套住側管末端 → 套住水槽導管的起點 (454,250)（導管往右走），兩端切線連續 */
+  const HOSE_P = hoseJoin(ARM.x1, ARM.y1, ARM.x1 - ARM.x0, ARM.y1 - ARM.y0, 454, 250, 1, 0, 80, 80);
 
-  /* ══════════════ 集氣瓶（抄自 conc4_o2；加 fromBase：正立裝水時水從瓶底往上） ══════════════ */
-  const JW = 96, JH = 208, JRY = 10, JT = 170, JM = 378, JCY = (JT + JM) / 2;
+  /* ══════════════ 集氣瓶＝廣口瓶 ══════════════ */
+  const JW = 96, JH = 208, JRY = JW * 0.13, JT = 170, JM = 378, JCY = (JT + JM) / 2;
   const JX_WAIT = 728, JX_COL = TIP.x, JX_UP = 886, JCY_UP = BENCH - JH / 2 - JRY;
+  const JAR_GAS = null, JAR_GA = [0.26, 0.12];
+  /* ══════════════ 廣口瓶（集氣用）：輪廓與 ChemGlass.wideJar 完全相同（2026-12-10 老師指正：排水集氣法用廣口瓶） ══════════════
+     wideJar 本身不能倒置、不能分前後兩層，所以照它的同一組 path 在這裡畫（不改 ChemGlass）：
+       ry＝0.13w、瓶頸半寬 nr＝0.32w、瓶頸下緣 top＋max(18, 0.13h)、肩膀 top＋max(46, 0.3h)、外翻瓶唇 nr＋5、唇高 7。
+     (x, y)＝瓶身中心（瓶口橢圓中心與瓶底橢圓中心的中點）；ang＝0 倒立（瓶口朝下）、ang＝π 正立。
+     o.w／o.h 瓶寬、總高；o.water 0～1 從瓶口算起被水佔的長度比例；o.fromBase 正立時水從瓶底往上；o.cover 氣體段加深；
+     o.gas 'r,g,b' 氣體淡色；o.plate 0～1 玻璃片（沿瓶口平移 o.plateOff）；o.part 'back'｜'front'｜省略＝全畫；o.shadow 桌面陰影 */
+  function wjGeo(w, h) {
+    const hh = h / 2, ry = w * 0.13, nr = w * 0.32, nry = ry * nr / (w / 2), top = -hh, bot = hh;
+    return { w, h, hh, ry, nr, nry, top, bot, neckBot: top + Math.max(18, h * 0.13), shY: top + Math.max(46, h * 0.3), lr: nr + 5, lry: nry * (nr + 5) / nr };
+  }
+  /* 正立座標（瓶口 top 在上）高度 yy 處的內半寬 */
+  function wjHalf(g, yy) {
+    if (yy <= g.neckBot) return g.nr;
+    if (yy >= g.shY) return g.w / 2;
+    return g.nr + (g.w / 2 - g.nr) * Math.sin((yy - g.neckBot) / (g.shY - g.neckBot) * Math.PI / 2);
+  }
+  /* 畫面上高度 sy 處（瓶身中心 cy，倒立或正立）的外半寬：給繞瓶外的氣泡、標示用 */
+  function wjHalfAt(cy, sy, inverted, w, h) { const g = wjGeo(w || JW, h || JH); return wjHalf(g, inverted ? cy - sy : sy - cy); }
+  function wjSide(c, g) {
+    const x0 = -g.w / 2, x1 = g.w / 2, nr = g.nr, nb = g.neckBot, sh = g.shY;
+    c.beginPath(); c.moveTo(-nr, g.top);
+    c.lineTo(-nr, nb); c.bezierCurveTo(-nr - 4, nb + (sh - nb) * 0.45, x0, nb + (sh - nb) * 0.35, x0, sh);
+    c.lineTo(x0, g.bot); c.ellipse(0, g.bot, g.w / 2, g.ry, 0, Math.PI, 0, true); c.lineTo(x1, sh);
+    c.bezierCurveTo(x1, nb + (sh - nb) * 0.35, nr + 4, nb + (sh - nb) * 0.45, nr, nb);
+    c.lineTo(nr, g.top); c.ellipse(0, g.top, nr, g.nry, 0, 0, Math.PI, true); c.closePath();
+  }
   function jar(c, x, y, ang, o) {
     o = o || {}; const a = o.a == null ? 1 : o.a; if (a <= 0.02) return;
-    const hw = JW / 2, hh = JH / 2, part = o.part || 'all';
-    if (o.shadow && part !== 'front') shadow(c, x, BENCH, JW * 1.35, o.shadow);
-    c.save(); c.globalAlpha *= a; c.translate(x, y); c.rotate(ang); c.lineJoin = 'round';
-    const body = () => { c.beginPath(); c.moveTo(-hw, -hh); c.lineTo(-hw, hh); c.ellipse(0, hh, hw, JRY, 0, Math.PI, 0, true); c.lineTo(hw, -hh); c.ellipse(0, -hh, hw, JRY, 0, 0, Math.PI, true); c.closePath(); };
+    const g = wjGeo(o.w || JW, o.h || JH), part = o.part || 'all', hw = g.w / 2, wall = 5, nb = g.neckBot, sh = g.shY;
+    if (o.shadow && part !== 'front') shadow(c, x, BENCH, g.w * 1.3, o.shadow);
+    c.save(); c.globalAlpha *= a; c.translate(x, y); c.rotate(ang + Math.PI); c.lineJoin = 'round'; c.lineCap = 'round';
     if (part !== 'front') {
-      c.fillStyle = cylGrad(c, -hw, hw, '160,210,225', 0.18); body(); c.fill();
-      const wl = clamp01(o.water || 0);
-      let w0, w1;                                   /* 水佔的局部 y 範圍 */
-      if (o.fromBase) { w0 = -hh + 8; w1 = -hh + 8 + wl * (JH - 8); } else { w0 = hh - wl * (JH - 6); w1 = hh + JRY; }
-      c.save(); body(); c.clip();
-      if (wl < 1 && o.cover) { c.fillStyle = 'rgba(16,44,38,0.6)'; c.fillRect(-hw, -hh - JRY, JW, w0 + hh + JRY); }
-      if (wl < 1) { c.fillStyle = 'rgba(225,240,245,0.07)'; c.fillRect(-hw, -hh - JRY, JW, JH + JRY * 2); }
+      c.fillStyle = cylGrad(c, -hw, hw, '160,210,225', 0.2); wjSide(c, g); c.fill();
+      c.strokeStyle = 'rgba(200,235,248,0.5)'; c.lineWidth = 1.6; ell(c, 0, g.top, g.nr, g.nry, Math.PI, TAU); c.stroke();
+      c.strokeStyle = 'rgba(200,235,248,0.22)'; c.lineWidth = 1.4; ell(c, 0, sh, hw - 2, g.ry, Math.PI, TAU); c.stroke();
+      const wl = clamp01(o.water || 0), lo = g.top - g.lry - 4, hi = g.bot + g.ry + 2;
+      let w0, w1;                                   /* 水佔的範圍（正立座標） */
+      if (o.fromBase) { w1 = hi; w0 = wl >= 0.995 ? lo : g.bot - 4 - wl * (g.h - 8); }
+      else { w0 = lo; w1 = wl >= 0.995 ? hi : g.top + wl * (g.h - 6); }
+      c.save(); wjSide(c, g); c.clip();
+      if (wl < 1) {
+        const g0 = o.fromBase ? lo : w1, g1 = o.fromBase ? w0 : hi;
+        if (o.cover) { c.fillStyle = 'rgba(16,44,38,0.6)'; c.fillRect(-hw - 2, g0, g.w + 4, g1 - g0); }
+        const gas = o.gas || JAR_GAS;
+        if (gas) {
+          const gg = c.createLinearGradient(0, g.bot, 0, g.top);
+          gg.addColorStop(0, 'rgba(' + gas + ',' + JAR_GA[0] + ')'); gg.addColorStop(1, 'rgba(' + gas + ',' + JAR_GA[1] + ')');
+          c.fillStyle = gg;
+        } else c.fillStyle = 'rgba(225,240,245,0.07)';
+        c.fillRect(-hw - 2, g0, g.w + 4, g1 - g0);
+      }
       if (wl > 0.002) {
         const wg = c.createLinearGradient(-hw, 0, hw, 0);
         wg.addColorStop(0, 'rgba(60,200,240,0.62)'); wg.addColorStop(0.3, 'rgba(85,233,255,0.4)'); wg.addColorStop(0.65, 'rgba(60,200,240,0.46)'); wg.addColorStop(1, 'rgba(10,130,190,0.66)');
-        c.fillStyle = wg; const yy0 = Math.max(-hh - JRY, w0); c.fillRect(-hw, yy0, JW, Math.min(hh + JRY, w1) - yy0);
+        c.fillStyle = wg; c.fillRect(-hw - 2, w0, g.w + 4, w1 - w0);
       }
       c.restore();
       if (wl > 0.01 && wl < 0.99) {
-        const sy = o.fromBase ? w1 : w0;
-        c.fillStyle = 'rgba(140,235,255,0.32)'; ell(c, 0, sy, hw - 4, 7); c.fill();
-        c.strokeStyle = 'rgba(200,250,255,0.85)'; c.lineWidth = 1.6; ell(c, 0, sy, hw - 4, 7, 0, Math.PI); c.stroke();
+        const sy = o.fromBase ? w0 : w1, rx = wjHalf(g, sy) - 3, ry = Math.max(2, rx * 0.15);
+        c.fillStyle = 'rgba(140,235,255,0.32)'; ell(c, 0, sy, rx, ry); c.fill();
+        c.strokeStyle = 'rgba(200,250,255,0.85)'; c.lineWidth = 1.6; ell(c, 0, sy, rx, ry, 0, Math.PI); c.stroke();
       }
     }
     if (part !== 'back') {
-      c.strokeStyle = EDGE; c.lineWidth = 3.2;
-      c.beginPath(); c.moveTo(-hw, -hh); c.lineTo(-hw, hh); c.moveTo(hw, -hh); c.lineTo(hw, hh); c.stroke();
+      const x0 = -hw, x1 = hw, nr = g.nr;
+      c.strokeStyle = EDGE; c.lineWidth = 3;
+      c.beginPath(); c.moveTo(-nr, g.top); c.lineTo(-nr, nb); c.bezierCurveTo(-nr - 4, nb + (sh - nb) * 0.45, x0, nb + (sh - nb) * 0.35, x0, sh);
+      c.lineTo(x0, g.bot); c.ellipse(0, g.bot, hw, g.ry, 0, Math.PI, 0, true); c.lineTo(x1, sh);
+      c.bezierCurveTo(x1, nb + (sh - nb) * 0.35, nr + 4, nb + (sh - nb) * 0.45, nr, nb); c.lineTo(nr, g.top); c.stroke();
       c.strokeStyle = 'rgba(214,240,250,0.35)'; c.lineWidth = 1.2;
-      c.beginPath(); c.moveTo(-hw + 5, -hh + 10); c.lineTo(-hw + 5, hh - 3); c.moveTo(hw - 5, -hh + 10); c.lineTo(hw - 5, hh - 3); c.stroke();
-      const hl = c.createLinearGradient(0, -hh, 0, hh);
-      hl.addColorStop(0, 'rgba(255,255,255,0)'); hl.addColorStop(0.12, 'rgba(255,255,255,0.45)'); hl.addColorStop(0.9, 'rgba(255,255,255,0.25)'); hl.addColorStop(1, 'rgba(255,255,255,0)');
-      c.fillStyle = hl; c.fillRect(-hw + 11, -hh + 8, 4, JH - 16);
-      c.fillStyle = 'rgba(255,255,255,0.12)'; c.fillRect(hw - 15, -hh + 16, 2.5, JH - 34);
-      const cap = c.createLinearGradient(-hw, 0, hw, 0);
-      cap.addColorStop(0, 'rgba(150,200,218,0.85)'); cap.addColorStop(0.35, 'rgba(225,244,250,0.85)'); cap.addColorStop(1, 'rgba(120,180,205,0.85)');
-      c.fillStyle = cap; c.beginPath(); c.moveTo(-hw, -hh); c.lineTo(-hw, -hh + 8); c.ellipse(0, -hh + 8, hw, JRY, 0, Math.PI, 0, true); c.lineTo(hw, -hh); c.ellipse(0, -hh, hw, JRY, 0, 0, Math.PI, false); c.closePath(); c.fill();
-      c.fillStyle = 'rgba(200,232,244,0.82)'; ell(c, 0, -hh, hw, JRY); c.fill();
-      c.fillStyle = 'rgba(255,255,255,0.35)'; ell(c, -hw * 0.25, -hh - 2, hw * 0.45, JRY * 0.4); c.fill();
-      c.strokeStyle = EDGE; c.lineWidth = 2.5; ell(c, 0, -hh, hw, JRY); c.stroke();
-      c.beginPath(); c.ellipse(0, -hh + 8, hw, JRY, 0, 0, Math.PI); c.stroke();
-      c.strokeStyle = 'rgba(255,255,255,0.45)'; c.lineWidth = 1.4; ell(c, 0, -hh, hw - 10, JRY - 4); c.stroke();
-      c.strokeStyle = 'rgba(225,240,245,0.45)'; c.lineWidth = 7; ell(c, 0, hh, hw - 1, JRY); c.stroke();
-      c.strokeStyle = EDGE; c.lineWidth = 3; ell(c, 0, hh, hw + 1, JRY + 1); c.stroke();
+      c.beginPath(); c.moveTo(x0 + wall, sh + 4); c.lineTo(x0 + wall, g.bot - 4); c.moveTo(x1 - wall, sh + 4); c.lineTo(x1 - wall, g.bot - 4);
+      c.moveTo(-nr + 4, g.top + 10); c.lineTo(-nr + 4, nb); c.moveTo(nr - 4, g.top + 10); c.lineTo(nr - 4, nb); c.stroke();
+      c.strokeStyle = 'rgba(214,240,250,0.4)'; c.lineWidth = 1.4; ell(c, 0, nb + 1, nr + 1, g.nry, 0, Math.PI); c.stroke();
+      const hl = c.createLinearGradient(0, sh, 0, g.bot);
+      hl.addColorStop(0, 'rgba(255,255,255,0)'); hl.addColorStop(0.12, 'rgba(255,255,255,0.42)'); hl.addColorStop(0.9, 'rgba(255,255,255,0.28)'); hl.addColorStop(1, 'rgba(255,255,255,0)');
+      c.fillStyle = hl; c.fillRect(x0 + g.w * 0.12, sh, Math.max(3, g.w * 0.045), g.bot - sh - 6);
+      c.fillStyle = 'rgba(255,255,255,0.12)'; c.fillRect(x1 - g.w * 0.16, sh + 8, Math.max(2, g.w * 0.025), g.bot - sh - 22);
+      c.fillStyle = 'rgba(255,255,255,0.3)'; c.fillRect(-nr * 0.7, g.top + 10, 3, nb - g.top - 8);
+      c.strokeStyle = 'rgba(255,255,255,0.28)'; c.lineWidth = 3;
+      c.beginPath(); c.moveTo(-nr - 2, nb + 6); c.quadraticCurveTo(x0 + 8, nb + (sh - nb) * 0.4, x0 + 10, sh + 6); c.stroke();
+      const lr = g.lr, lry = g.lry, lh = 7;
+      c.fillStyle = 'rgba(215,240,250,0.32)';
+      c.beginPath(); c.moveTo(-lr, g.top); c.lineTo(-lr, g.top + lh); c.ellipse(0, g.top + lh, lr, lry, 0, Math.PI, 0, true); c.lineTo(lr, g.top); c.ellipse(0, g.top, lr, lry, 0, 0, Math.PI, false); c.closePath(); c.fill();
+      c.strokeStyle = EDGE; c.lineWidth = 2.4;
+      c.beginPath(); c.moveTo(-lr, g.top); c.lineTo(-lr, g.top + lh); c.ellipse(0, g.top + lh, lr, lry, 0, Math.PI, 0, true); c.lineTo(lr, g.top); c.stroke();
+      ell(c, 0, g.top, lr, lry); c.stroke();
+      c.strokeStyle = 'rgba(225,240,245,0.5)'; c.lineWidth = 1.4; ell(c, 0, g.top, nr - 1, g.nry * 0.92); c.stroke();
     }
     c.restore();
-    const pa = clamp01(o.plate || 0);
+    /* 玻璃片：整片蓋住瓶口（外翻瓶唇）橢圓，前後緣都超出瓶唇 */
+    const pa = clamp01(o.plate == null ? 0 : o.plate);
     if (part !== 'back' && pa > 0.02) {
-      const mx = x - Math.sin(ang) * (hh + 2), my = y + Math.cos(ang) * (hh + 2), a2 = ang < Math.PI / 2 ? ang : ang - Math.PI;
-      const off = o.plateOff || 0, pw = JW + 20, y0 = -JRY - 6, y1 = JRY + 6, sk = 7;
+      const mx = x - Math.sin(ang) * (g.hh + 2), my = y + Math.cos(ang) * (g.hh + 2), a2 = ang < Math.PI / 2 ? ang : ang - Math.PI;
+      const off = o.plateOff || 0, pw = 2 * g.lr + 22, y0 = -g.lry - 6, y1 = g.lry + 6, sk = 7;
       c.save(); c.globalAlpha *= a * pa; c.translate(mx, my); c.rotate(a2); c.translate(off, 0);
       c.fillStyle = 'rgba(205,238,250,0.32)'; c.strokeStyle = 'rgba(225,245,252,0.95)'; c.lineWidth = 1.7;
       c.beginPath(); c.moveTo(-pw / 2 + sk, y0); c.lineTo(pw / 2 + sk, y0); c.lineTo(pw / 2 - sk, y1); c.lineTo(-pw / 2 - sk, y1); c.closePath(); c.fill(); c.stroke();
@@ -781,7 +839,7 @@
     /* 1. 水槽、導管、集氣瓶（在水槽中） */
     troughBack(c);
     const tubeA = S.tube ? 1 : a && a.k === 'tube' ? E(at, 0, a.d) : 0;
-    if (tubeA > 0.02) { c.save(); c.globalAlpha *= tubeA; glassPipe(c, tubePath(c), 10, 'rgba(40,120,150,0.75)'); c.restore(); }
+    if (tubeA > 0.02) { c.save(); c.globalAlpha *= tubeA; glassPipe(c, tubePath(c), 9); c.restore(); }
     let J = null;                                   /* {x,y,ang,water,plate,plateOff,inTrough,fromBase} */
     if (a && (a.k === 'jarFull' || a.k === 'jarEmpty')) {
       const full = a.k === 'jarFull';
@@ -801,7 +859,7 @@
     } else if (S.jar === 'up') J = { x: JX_UP, y: JCY_UP, ang: Math.PI, water: 0, plate: 1, plateOff: 0, inTrough: false, up: true };
 
     const inT = J && J.inTrough;
-    const tipInJar = inT && Math.abs(J.x - TIP.x) < JW / 2 - 8;
+    const tipInJar = inT && Math.abs(J.x - TIP.x) < JW * 0.32 - 6;          /* 導管口要在窄瓶口正下方 */
     const jarSurfY = inT ? (J.y + JH / 2) - clamp01(J.water) * (JH - 6) : 0;
     if (inT) jar(c, J.x, J.y, 0, Object.assign({ cover: true, part: 'back' }, J));
     if (V.tip > 0.02) {
@@ -813,7 +871,7 @@
     if (V.over > 0.02 && inT) {
       for (let i = 0; i < 4; i++) {
         const side = i % 2 ? 1 : -1, cyc = (t * 0.9 + i * 0.27) % 1, y = JM + 6 - cyc * (JM + 6 - TR.surf - 2);
-        bubble(c, J.x + side * (JW / 2 + 6 + cyc * 4), y, 2.8 + (i % 2), V.over);
+        bubble(c, J.x + side * (wjHalfAt(J.y, y, true) + 6 + cyc * 4), y, 2.8 + (i % 2), V.over);   /* 從瓶口冒出、沿瓶肩瓶身外側上升 */
       }
     }
     if (inT) {
@@ -837,7 +895,7 @@
     flaskFront(c);
     if (fShow && fA > 0.02) { c.save(); c.beginPath(); c.rect(0, 0, 960, STOP.yt + fDy); c.clip(); funnel(c, fo); c.restore(); }
     const rubA = S.tube ? 1 : a && a.k === 'tube' ? E(at, 0, a.d * 0.7) : 0;
-    if (rubA > 0.02) { c.save(); c.globalAlpha *= rubA; rubberPipe(c, rubberPath(c), 13); c.restore(); }
+    hose(c, HOSE_P, rubA);
     if (pour && pour.into === 'funnel' && pour.app > 0.01)
       ChemPour.pourAlongRod(c, { rod: { tx: 142, ty: 74, bx: 194, by: 114 }, u: 0.1, R: 17, H: 40, f0: 0.6, f1: 0.05,
         pour: pour.pk, app: pour.app, from: { x: 70, y: 96 }, surfY: CT + 30, col: POUR_COL, t, rodA: pour.app });
@@ -858,7 +916,7 @@
     let plateOffUp = 0, testK = 0;
     if (J && J.up) {
       testK = S.tested ? 99 : a && a.k === 'test' ? at : 0;
-      plateOffUp = -62 * E(testK, 0, 0.8);
+      plateOffUp = -88 * E(testK, 0, 0.8);   /* 玻璃片整片移離窄瓶口，線香才不會碰到 */
     }
     if (J && !inT) {
       if (J.up && testK > 0) {
@@ -882,7 +940,7 @@
 
   function drawSplint(c, S, k) {
     const ang = -Math.PI / 2 - 0.12, ins = E(k, 0.6, 2.0);
-    const tipX = JX_UP - 10, tipY = 336, back = (1 - ins) * 170;
+    const tipX = JX_UP - 2, tipY = 336, back = (1 - ins) * 170;   /* 從窄瓶口正中伸入，不碰瓶頸 */
     const ox = tipX + Math.cos(ang) * back, oy = tipY + Math.sin(ang) * back;
     const p = purity(S), target = p >= 0.9 ? 1 : p >= 0.4 ? 0.3 + 0.25 * (p - 0.4) / 0.5 : 0;   /* 純氧＝大火焰；混空氣＝小火苗；幾乎空氣＝只有火星 */
     const inside = k > 1.7;
