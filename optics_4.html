@@ -486,6 +486,8 @@
 
     .visual-card { width: 100%; background: rgba(0, 0, 0, 0.28); border: 1px solid rgba(242, 236, 217, 0.12); border-radius: 8px; padding: 16px; display: flex; flex-direction: column; align-items: center; position: relative; overflow: hidden; margin-top: 16px; }
     svg { width: 100%; height: auto; display: block; overflow: visible; aspect-ratio: 1000 / 600; }
+    #visualSvg { touch-action: none; cursor: grab; }
+    #visualSvg.dragging { cursor: grabbing; }
     
     .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-top: 16px; }
     .stat { background: rgba(0, 0, 0, 0.3); border-radius: 8px; padding: 14px 10px; text-align: center; border: 1px dashed var(--chalk-dim); }
@@ -814,8 +816,8 @@
 
       const params = {
         intro: {},
-        convex: { uRatio: 3.0 }, 
-        concave: { uRatio: 3.0 },
+        convex: { uRatio: 3.0, objDy: 0 }, 
+        concave: { uRatio: 3.0, objDy: 0 },
         hyperopia: { power: 0 }, 
         myopia: { power: 0 },
         lab3d: {}
@@ -1578,7 +1580,10 @@
         };
 
         if (m === 'convex' || m === 'concave') {
-          addSlider('uRatio', '物體位置 (物距 u)', 'Object Position (u)', 0.5, 3.5, 0.1, p.uRatio, 'f', v => { p.uRatio = v; return v; });
+          const hint = document.createElement('div');
+          hint.className = 'control';
+          hint.innerHTML = `<div style="font-weight:700;">${tr('👆 直接拖曳蠟燭：左右改物距，上下移動蠟燭（不一定要在主光軸上）；點兩下回到光軸', '👆 Drag the candle directly: left/right changes object distance, up/down moves it off the axis; double-click to return to the axis')}</div>`;
+          controlsBox.appendChild(hint);
         } else if (m === 'hyperopia' || m === 'myopia') {
           addSlider('power', '鏡片矯正強度', 'Lens Correction Power', 0, 100, 1, p.power, '%', v => { p.power = v; return v; });
         }
@@ -1604,6 +1609,7 @@
           addBtn('C (1.5f)', () => { p.uRatio = 1.5; });
           addBtn('D (f)', () => { p.uRatio = 1.0; });
           addBtn('E (0.5f)', () => { p.uRatio = 0.5; });
+          addBtn('↺ 回到光軸', () => { p.objDy = 0; });
         }
       }
 
@@ -1686,7 +1692,9 @@
           const u_ratio = params[m].uRatio;
           const u = F_LEN * u_ratio;
           const obj_x = CX - u;
-          const obj_top_y = CY - OBJ_H;
+          const objDy = params[m].objDy || 0;
+          const objBaseY = CY + objDy;
+          const obj_top_y = objBaseY - OBJ_H;
 
           // 主軸與透鏡
           drawLayer.appendChild(createSvgEl('line', { x1: 20, y1: CY, x2: V_WIDTH - 20, y2: CY, stroke: 'rgba(255,255,255,0.6)', 'stroke-width': 2 }));
@@ -1703,14 +1711,16 @@
           });
 
           // 繪製物體：燃燒的蠟燭（取代原本的黃色箭頭）
-          drawCandle(drawLayer, obj_x, CY, obj_top_y, {});
+          drawCandle(drawLayer, obj_x, objBaseY, obj_top_y, {});
           addText(drawLayer, obj_x, obj_top_y - 42, tr('蠟燭', 'Candle'), 'middle', '#ffe066', 18, 'bold');
+          addStat('燭底離軸', 'Base Offset', `${objDy > 0 ? '+' : ''}${Math.round(objDy)} px`);
 
           if (m === 'concave') {
             const v = -(u * F_LEN) / (u + F_LEN);
             const m_mag = Math.abs(v) / u;
             const img_x = CX + v;
-            const img_top_y = CY - OBJ_H * m_mag;
+            const img_top_y = CY - m_mag * (OBJ_H - objDy);
+            const imgBaseY = CY + m_mag * objDy;
 
             // 射線 1 (平行光 -> 發散)
             drawLayer.appendChild(createSvgEl('line', { x1: obj_x, y1: obj_top_y, x2: CX, y2: obj_top_y, stroke: '#ff8040', 'stroke-width': 3 }));
@@ -1724,7 +1734,7 @@
             drawLayer.appendChild(createSvgEl('line', { x1: CX, y1: CY, x2: img_x, y2: img_top_y, stroke: '#4dd2ff', 'stroke-width': 2, 'stroke-dasharray': '6 6' }));
 
             // 繪製虛像：燃燒的蠟燭（虛線，正立）
-            drawCandle(drawLayer, img_x, CY, img_top_y, { dashed: true });
+            drawCandle(drawLayer, img_x, imgBaseY, img_top_y, { dashed: true });
             addText(drawLayer, img_x, img_top_y - 42, tr('虛像', 'Virtual'), 'middle', '#4dd2ff', 16, 'bold');
 
             addStat('物距 <span class="math-text">u</span>', 'Obj Dist <span class="math-text">u</span>', `${u_ratio.toFixed(2)} f`);
@@ -1762,7 +1772,8 @@
               const v = (u * F_LEN) / (u - F_LEN);
               const m_mag = v / u;
               const img_x = CX + v;
-              const img_top_y = CY + OBJ_H * m_mag;
+              const img_top_y = CY + m_mag * (OBJ_H - objDy);
+              const imgBaseY = CY - m_mag * objDy;
 
               drawLayer.appendChild(createSvgEl('line', { x1: obj_x, y1: obj_top_y, x2: CX, y2: obj_top_y, stroke: '#ff8040', 'stroke-width': 3 }));
               const slope1 = (CY - obj_top_y) / F_LEN;
@@ -1773,7 +1784,7 @@
               drawRay(drawLayer, obj_x, obj_top_y, extX, CY + slope2 * (extX - CX), '#33cc99', 3, false, true);
 
               if (img_x < V_WIDTH - 40) {
-                drawCandle(drawLayer, img_x, CY, img_top_y, {});
+                drawCandle(drawLayer, img_x, imgBaseY, img_top_y, {});
                 addText(drawLayer, img_x, img_top_y + 58, tr('實像', 'Real'), 'middle', '#4dd2ff', 18, 'bold');
               }
 
@@ -1789,7 +1800,8 @@
               const v = (u * F_LEN) / (F_LEN - u); // 正值表示鏡前
               const m_mag = v / u;
               const img_x = CX - v; 
-              const img_top_y = CY - OBJ_H * m_mag;
+              const img_top_y = CY - m_mag * (OBJ_H - objDy);
+              const imgBaseY = CY + m_mag * objDy;
 
               drawLayer.appendChild(createSvgEl('line', { x1: obj_x, y1: obj_top_y, x2: CX, y2: obj_top_y, stroke: '#ff8040', 'stroke-width': 3 }));
               const slope1 = (CY - obj_top_y) / F_LEN;
@@ -1801,7 +1813,7 @@
               drawLayer.appendChild(createSvgEl('line', { x1: obj_x, y1: obj_top_y, x2: Math.max(20, img_x), y2: CY + slope2 * (Math.max(20, img_x) - CX), stroke: '#4dd2ff', 'stroke-width': 2, 'stroke-dasharray': '6 6' }));
 
               if (img_x > 40) {
-                drawCandle(drawLayer, img_x, CY, img_top_y, { dashed: true });
+                drawCandle(drawLayer, img_x, imgBaseY, img_top_y, { dashed: true });
                 addText(drawLayer, img_x, img_top_y - 42, tr('放大虛像', 'Virtual Image'), 'middle', '#4dd2ff', 18, 'bold');
               }
 
@@ -1813,13 +1825,13 @@
             explainBox.innerHTML = tr(`
               <h3>💡 老師精闢解析：凸透鏡的六大成像區塊</h3>
               <p>凸透鏡為會聚透鏡，成像變化多端，是考試的絕對重點！<br>
-              請拉動上方滑桿，觀察物距與成像的關係：<br>
+              直接拖曳蠟燭，觀察物距與成像的關係：左右移動改物距，上下移動蠟燭，燭底不一定要在主光軸上。<br>
               當物距 <span class="math-eq">u > f</span> 時，在鏡後形成<b>倒立實像</b>，且「物近像遠像變大」。<br>
               當物距小於焦距 <span class="math-eq">u < f</span> 時，光線發散無法在鏡後交會，但在鏡前反向延伸會交會，化身為<b>放大鏡</b>，形成正立放大虛像！</p>
             `, `
               <h3>💡 Teacher's Analysis: 6 Imaging Zones of Convex Lens</h3>
               <p>Convex lenses converge light, creating versatile images that are heavily tested!<br>
-              Drag the slider to observe:<br>
+              Drag the candle directly: left/right changes object distance, up/down moves it off the axis.<br>
               When <span class="math-eq">u > f</span>, it forms an <b>inverted real image</b> behind the lens. As the object approaches f, the image moves further away and gets larger.<br>
               When <span class="math-eq">u < f</span>, refracted rays diverge but their backward extensions meet in front of the lens. It becomes a <b>magnifying glass</b>, forming an upright magnified virtual image!</p>
             `);
@@ -2037,6 +2049,50 @@
         window.OPT4.teacherShow = show;
       })();
 
+
+      function setupCandleDrag() {
+        const svg = document.getElementById('visualSvg');
+        if (!svg) return;
+        let dragging = false, grabDX = 0, grabDY = 0;
+        const toSvg = (e) => {
+          const r = svg.getBoundingClientRect();
+          return { x: (e.clientX - r.left) / r.width * V_WIDTH, y: (e.clientY - r.top) / r.height * V_HEIGHT };
+        };
+        svg.addEventListener('pointerdown', (e) => {
+          if (currentMode !== 'convex' && currentMode !== 'concave') return;
+          const p = params[currentMode];
+          const pt = toSvg(e);
+          const objX = CX - p.uRatio * F_LEN;
+          const objBaseY = CY + (p.objDy || 0);
+          const objTipY = objBaseY - OBJ_H;
+          if (Math.abs(pt.x - objX) > 70 || pt.y < objTipY - 70 || pt.y > objBaseY + 30) return;
+          dragging = true;
+          grabDX = pt.x - objX; grabDY = pt.y - objBaseY;
+          try { svg.setPointerCapture(e.pointerId); } catch (_) {}
+          svg.classList.add('dragging');
+          e.preventDefault();
+        });
+        svg.addEventListener('pointermove', (e) => {
+          if (!dragging) return;
+          const p = params[currentMode];
+          const pt = toSvg(e);
+          const objX = pt.x - grabDX;
+          p.uRatio = Math.round(Math.min(3.5, Math.max(0.5, (CX - objX) / F_LEN)) * 100) / 100;
+          p.objDy = Math.round(Math.min(60, Math.max(-60, (pt.y - grabDY) - CY)));
+          updateSimulation();
+          e.preventDefault();
+        });
+        const endDrag = () => { dragging = false; svg.classList.remove('dragging'); };
+        svg.addEventListener('pointerup', endDrag);
+        svg.addEventListener('pointercancel', endDrag);
+        svg.addEventListener('dblclick', () => {
+          if (currentMode !== 'convex' && currentMode !== 'concave') return;
+          params[currentMode].objDy = 0;
+          updateSimulation();
+        });
+      }
+
+      setupCandleDrag();
       setupLab3D();
       initUI();
       setLang('zh');
