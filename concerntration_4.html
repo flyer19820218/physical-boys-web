@@ -661,7 +661,7 @@
 <link rel="stylesheet" href="assets/biology/lesson_quiz_static_1026_v1.css?v=20261028-q1">
 <link rel="stylesheet" href="assets/lesson_ui_organics_1207_v1.css?v=20261207-c">
 <link rel="stylesheet" href="assets/conc_ui_1207_v1.css?v=20261208-f">
-<link rel="stylesheet" href="conc4_anim_1210_v1.css?v=20261210-a">
+<link rel="stylesheet" href="conc4_anim_1210_v1.css?v=20261210-g">
 </head>
 <body>
 <a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
@@ -838,35 +838,70 @@
 
         <!-- ================= 乾冰與氣體 (🌟 新增專屬動畫) ================= -->
         <section id="tab4" class="tab-content">
-                        <div class="hook-box">
+            <div class="sub-tabs" role="tablist">
+                <button class="sub-tab-btn active" type="button" data-sub="ice" onclick="setSub4('ice')" data-zh="乾冰與白霧" data-en="Dry ice and mist">乾冰與白霧</button>
+                <button class="sub-tab-btn" type="button" data-sub="noble" onclick="setSub4('noble')" data-zh="惰性氣體" data-en="Noble gases">惰性氣體</button>
+            </div>
+
+            <div class="sub-view active" id="sv-ice">
+            <div class="hook-box">
                 <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
                 <div class="hook-content">
                     <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
                     <div class="hook-text"><span data-zh="舞台上乾冰旁邊飄著一團白霧，看起來很像煙。" data-en="White mist drifts around dry ice on stage and looks like smoke.">舞台上乾冰旁邊飄著一團白霧，看起來很像煙。</span><span data-zh="可是二氧化碳氣體本身是看不見的。" data-en="But carbon dioxide gas itself is invisible.">可是二氧化碳氣體本身是看不見的。</span><b data-zh="那團白霧到底是什麼？" data-en="So what is that mist?">那團白霧到底是什麼？</b></div>
                 </div>
             </div>
-            <h2 data-zh="🧊 常見氣體性質與生活現象" data-en="🧊 Common Gas Properties & Life Phenomena">🧊 常見氣體性質與生活現象</h2>
+            <div class="stage-container"><canvas id="cvs-ice" width="960" height="540" role="img" aria-label="乾冰昇華與白霧步驟動畫"></canvas></div>
+            <div class="step-row">
+                <button class="step-btn active" id="btn-ice-1" type="button" onclick="W5.go('ice',1)" data-zh="1 冰塊和乾冰" data-en="1 Ice vs dry ice">1 冰塊和乾冰</button>
+                <button class="step-btn" id="btn-ice-2" type="button" onclick="W5.go('ice',2)" data-zh="2 昇華" data-en="2 Sublimation">2 昇華</button>
+                <button class="step-btn" id="btn-ice-3" type="button" onclick="W5.go('ice',3)" data-zh="3 水氣遇冷" data-en="3 Vapor cools">3 水氣遇冷</button>
+                <button class="step-btn" id="btn-ice-4" type="button" onclick="W5.go('ice',4)" data-zh="4 白霧往下沉" data-en="4 Mist sinks">4 白霧往下沉</button>
+                <button class="step-btn" id="btn-ice-5" type="button" onclick="W5.go('ice',5)" data-zh="5 乾冰的用途" data-en="5 Uses">5 乾冰的用途</button>
+            </div>
+            <h2 data-zh="🧊 乾冰與白霧" data-en="🧊 Dry Ice and White Mist">🧊 乾冰與白霧</h2>
             <div class="concept-box">
                 <span data-zh="💡 <strong class='hl-yellow'>乾冰昇華現象</strong><br>固態二氧化碳俗稱<strong class='hl-pink'>乾冰</strong>。在常溫常壓下，乾冰會由固態直接轉變為氣態，此過程稱為<strong class='hl-yellow'>昇華</strong>，並會吸收大量熱量。<br>🚨 <strong class='hl-orange'>常見迷思 (必考陷阱！)：</strong> 舞臺上常見的白霧，是空氣中的水氣因乾冰吸熱降溫而凝結成的<span class='hl-green'>「液態小水滴」</span>，絕對不是二氧化碳氣體！" data-en="💡 <strong class='hl-yellow'>Dry Ice Sublimation</strong><br>Solid CO₂ is commonly known as <strong class='hl-pink'>Dry Ice</strong>. At room temp, it changes directly from solid to gas. This process is <strong class='hl-yellow'>sublimation</strong> and absorbs massive heat.<br>🚨 <strong class='hl-orange'>Common Myth (Exam Trap!):</strong> The white mist seen on stage is moisture in the air condensed into <span class='hl-green'>'liquid water droplets'</span> due to cooling, absolutely NOT CO₂ gas!">💡 <strong class="hl-yellow">乾冰昇華現象</strong><br>固態二氧化碳俗稱<strong class="hl-pink">乾冰</strong>。在常溫常壓下，乾冰會由固態直接轉變為氣態，此過程稱為<strong class="hl-yellow">昇華</strong>，並會吸收大量熱量。<br>🚨 <strong class="hl-orange">常見迷思 (必考陷阱！)：</strong> 舞臺上常見的白霧，是空氣中的水氣因乾冰吸熱降溫而凝結成的<span class="hl-green">「液態小水滴」</span>，絕對不是二氧化碳氣體！</span>
             </div>
 
             <!-- 🌟 乾冰動態展示區 -->
             <div class="interactive-area">
-                <h3 style="margin-top:0;" data-zh="💨 動態微觀還原：乾冰周圍的白霧到底是什麼？" data-en="💨 Dynamic Micro-View: What is the white mist around dry ice?">💨 動態微觀還原：乾冰周圍的白霧到底是什麼？</h3>
+                <h3 style="margin-top:0;" data-zh="🖐️ 動手做：拖動乾冰，白霧跟著誰走？" data-en="🖐️ Hands-on: drag the dry ice and follow the mist">🖐️ 動手做：拖動乾冰，白霧跟著誰走？</h3>
                 <p class="lab-canvas-caption" data-zh="用手指或滑鼠拖曳培養皿裡的乾冰，觀察白霧如何跟著移動。" data-en="Drag the dry ice inside the petri dish and observe how the mist follows it.">用手指或滑鼠拖曳培養皿裡的乾冰，觀察白霧如何跟著移動。</p>
                 <canvas id="dryIceCanvas" width="750" height="360"></canvas>
             </div>
 
-            <div class="grid-2">
-                <div class="info-card">
+            <div class="info-card">
                     <h3 style="color: var(--chalk-yellow); margin-top: 0;" data-zh="🧊 乾冰的應用" data-en="🧊 Dry Ice Applications">🧊 乾冰的應用</h3>
                     <p data-zh="👉 <strong class='hl-green'>冷卻保鮮：</strong> 乾冰溫度極低 (-78.5°C)，昇華時不產生液體，常應用於冷凍食品保存或特殊冷鏈運輸。" data-en="👉 <strong class='hl-green'>Cooling & Preservation:</strong> Extremely cold (-78.5°C), sublimates without liquid, used for frozen food transport.">👉 <strong class="hl-green">冷卻保鮮：</strong> 乾冰溫度極低 (-78.5°C)，昇華時不產生液體，常應用於冷凍食品保存或特殊冷鏈運輸。</p>
                     <p style="margin-top: 10px; color: var(--chalk-blue);" data-zh="👉 <strong class='hl-pink'>現象解析：</strong> 肉眼可見的白霧為液態水滴；水蒸氣與二氧化碳皆為無色且肉眼不可見。" data-en="👉 <strong class='hl-pink'>Phenomenon Analysis:</strong> Visible white mist is liquid water droplets; both water vapor and CO₂ gas are colorless and invisible.">👉 <strong class="hl-pink">現象解析：</strong> 肉眼可見的白霧為液態水滴；水蒸氣與二氧化碳皆為無色且肉眼不可見。</p>
                 </div>
-                <div class="info-card info-card-pink">
+            </div>
+
+            <div class="sub-view" id="sv-noble">
+            <div class="hook-box">
+                <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+                <div class="hook-content">
+                    <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+                    <div class="hook-text"><span data-zh="飄在空中的氣球，裡面常灌一種很輕的氣體：氦氣。" data-en="Floating balloons are often filled with a very light gas: helium.">飄在空中的氣球，裡面常灌一種很輕的氣體：氦氣。</span><span data-zh="氫氣比氦氣更輕，卻很少拿來灌氣球。" data-en="Hydrogen is even lighter, yet it is rarely used in balloons.">氫氣比氦氣更輕，卻很少拿來灌氣球。</span><b data-zh="為什麼寧可用氦氣？" data-en="Why prefer helium?">為什麼寧可用氦氣？</b></div>
+                </div>
+            </div>
+            <div class="stage-container"><canvas id="cvs-noble" width="960" height="540" role="img" aria-label="惰性氣體步驟動畫"></canvas></div>
+            <div class="step-row">
+                <button class="step-btn active" id="btn-noble-1" type="button" onclick="W5.go('noble',1)" data-zh="1 很安定" data-en="1 Very stable">1 很安定</button>
+                <button class="step-btn" id="btn-noble-2" type="button" onclick="W5.go('noble',2)" data-zh="2 氦：氣球" data-en="2 Helium">2 氦：氣球</button>
+                <button class="step-btn" id="btn-noble-3" type="button" onclick="W5.go('noble',3)" data-zh="3 氖：霓虹燈" data-en="3 Neon">3 氖：霓虹燈</button>
+                <button class="step-btn" id="btn-noble-4" type="button" onclick="W5.go('noble',4)" data-zh="4 氬：保護氣體" data-en="4 Argon">4 氬：保護氣體</button>
+                <button class="step-btn" id="btn-noble-5" type="button" onclick="W5.go('noble',5)" data-zh="5 整理" data-en="5 Summary">5 整理</button>
+            </div>
+            <h2 data-zh="🎈 惰性氣體" data-en="🎈 Noble Gases">🎈 惰性氣體</h2>
+            <div class="concept-box">
+                <span data-zh="💡 <strong class='hl-yellow'>惰性氣體</strong>：氦、氖、氬等氣體化學性質很<strong class='hl-pink'>安定</strong>，通常不和其他物質反應，也不能燃燒。它們以<strong class='hl-green'>單一原子</strong>的形式存在。" data-en="💡 <strong class='hl-yellow'>Noble gases</strong>: helium, neon, argon and others are very <strong class='hl-pink'>stable</strong>. They normally do not react and do not burn. They exist as <strong class='hl-green'>single atoms</strong>.">💡 <strong class="hl-yellow">惰性氣體</strong>：氦、氖、氬等氣體化學性質很<strong class="hl-pink">安定</strong>，通常不和其他物質反應，也不能燃燒。它們以<strong class="hl-green">單一原子</strong>的形式存在。</span>
+            </div>
+            <div class="info-card info-card-pink">
                     <h3 style="color: var(--chalk-pink); margin-top: 0;" data-zh="🎈 惰性氣體特性" data-en="🎈 Noble Gas Properties">🎈 惰性氣體特性</h3>
                     <p data-zh="👉 <strong class='hl-blue'>氦 (<span class='math-font'>He</span>)：</strong> 密度極小且化學性質安全，常代替易燃的氫氣用於填充飛船與氣球。" data-en="👉 <strong class='hl-blue'>Helium (<span class='math-font'>He</span>):</strong> Low density & chemically safe, replaces flammable hydrogen in airships/balloons.">👉 <strong class="hl-blue">氦 (<span class="math-font">He</span>)：</strong> 密度極小且化學性質安全，常代替易燃的氫氣用於填充飛船與氣球。</p>
-                    <p style="margin-top: 10px; color: var(--chalk-green);" data-zh="👉 <strong class='hl-yellow'>氖 (<span class='math-font'>Ne</span>)：</strong> 於真空管中通電會發出紅光，常用於霓虹燈管。" data-en="👉 <strong class='hl-yellow'>Neon (<span class='math-font'>Ne</span>):</strong> Emits red light when electrified in vacuum tubes, used in neon signs.">👉 <strong class="hl-yellow">氖 (<span class="math-font">Ne</span>)：</strong> 於真空管中通電會發出紅光，常用於霓虹燈管。</p>
+                    <p style="margin-top: 10px; color: var(--chalk-green);" data-zh="👉 <strong class='hl-yellow'>氖 (<span class='math-font'>Ne</span>)：</strong> 裝在低壓玻璃管中通電會發出橘紅色光，常用於霓虹燈管。" data-en="👉 <strong class='hl-yellow'>Neon (<span class='math-font'>Ne</span>):</strong> Glows orange-red when electrified in a low-pressure glass tube, used in neon signs.">👉 <strong class="hl-yellow">氖 (<span class="math-font">Ne</span>)：</strong> 裝在低壓玻璃管中通電會發出橘紅色光，常用於霓虹燈管。</p>
                     <p style="margin-top: 10px; color: var(--chalk-orange);" data-zh="👉 <strong class='hl-pink'>氬 (<span class='math-font'>Ar</span>)：</strong> 空氣中含量最多的惰性氣體，金屬焊接時用作保護氣體，隔絕空氣防止氧化。" data-en="👉 <strong class='hl-pink'>Argon (<span class='math-font'>Ar</span>):</strong> Most abundant noble gas in air, used as shielding gas in welding to prevent oxidation.">👉 <strong class="hl-pink">氬 (<span class="math-font">Ar</span>)：</strong> 空氣中含量最多的惰性氣體，金屬焊接時用作保護氣體，隔絕空氣防止氧化。</p>
                 </div>
             </div>
@@ -945,7 +980,7 @@
             
             // 處理乾冰專屬動畫迴圈
             if(tabId === 'tab4') {
-                mistParticles = []; // 重置粒子
+                resetDryIceMist(4); // 重置粒子並預跑 4 秒：一切進來就看得到白霧
                 renderDryIceCanvas(0);
             }
         }
@@ -1924,86 +1959,9 @@
 
             drawPetriDish(ctx);
 
-            // 白霧是液態小水滴：先下沉到培養皿，再沿皿面向兩側擴散。
-            if (dt > 0 && mistParticles.length < 150 && Math.random() < dt * 34) {
-                const side = Math.random() < 0.5 ? -1 : 1;
-                mistParticles.push({
-                    x: dryIceX + (Math.random() - 0.5) * 66,
-                    y: dryIceY + 12 + Math.random() * 18,
-                    vx: side * (10 + Math.random() * 20),
-                    vy: 10 + Math.random() * 17,
-                    radius: 5 + Math.random() * 11,
-                    life: 1.7 + Math.random() * 1.3,
-                    maxLife: 3,
-                    spilled: false
-                });
-            }
-
-            mistParticles.forEach(p => {
-                if (dt > 0) {
-                    p.x += p.vx * dt;
-                    p.y += p.vy * dt;
-                    p.life -= dt;
-                    p.radius += dt * 1.8;
-                    if (!p.spilled && p.y >= 270) {
-                        p.y = 270;
-                        p.vy = 0;
-                        p.vx += (p.x < 375 ? -1 : 1) * 7 * dt;
-                        if (Math.abs(p.x - 375) > 154) p.spilled = true;
-                    }
-                    if (p.spilled) {
-                        p.vy = 9;
-                        if (p.y > 310) p.y = 310;
-                    }
-                }
-                const alpha = Math.max(0, Math.min(0.5, p.life / p.maxLife));
-                const fog = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.radius);
-                fog.addColorStop(0, `rgba(255, 255, 255, ${alpha})`);
-                fog.addColorStop(0.55, `rgba(225, 239, 241, ${alpha * 0.72})`);
-                fog.addColorStop(1, 'rgba(225, 239, 241, 0)');
-                ctx.fillStyle = fog;
-                ctx.beginPath();
-                ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-                ctx.fill();
-            });
-            mistParticles = mistParticles.filter(p => p.life > 0 && p.x > 20 && p.x < 730);
-
-            // 低伏在皿面的連續霧層，與離散水滴粒子疊合後更接近真實白霧。
-            ctx.save();
-            ctx.translate(dryIceX + 5, dryIceY + 31);
-            ctx.scale(1, 0.32);
-            const mistPool = ctx.createRadialGradient(0, 0, 4, 0, 0, 82 + Math.sin(gasSceneClock * 1.3) * 5);
-            mistPool.addColorStop(0, 'rgba(250, 253, 253, 0.72)');
-            mistPool.addColorStop(0.45, 'rgba(207, 231, 235, 0.48)');
-            mistPool.addColorStop(1, 'rgba(173, 205, 211, 0)');
-            ctx.fillStyle = mistPool;
-            ctx.beginPath();
-            ctx.arc(0, 0, 86, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
-
-            // 貼著皿面的扁平霧團；不向上飄成「氣體」，只沿低處緩慢流動。
-            ctx.save();
-            ctx.shadowColor = 'rgba(37, 70, 68, 0.32)';
-            ctx.shadowBlur = 9;
-            for (let i = 0; i < 7; i++) {
-                const spread = (i - 3) * 24;
-                const drift = Math.sin(gasSceneClock * 0.72 + i * 1.4) * 7;
-                const pulse = 1 + Math.sin(gasSceneClock * 1.05 + i) * 0.12;
-                ctx.fillStyle = `rgba(244, 250, 250, ${0.22 + (i % 3) * 0.035})`;
-                ctx.beginPath();
-                ctx.ellipse(
-                    dryIceX + spread + drift,
-                    dryIceY + 34 + Math.abs(Math.sin(gasSceneClock * 0.8 + i)) * 4,
-                    (25 + (i % 3) * 5) * pulse,
-                    (7 + (i % 2) * 3) * pulse,
-                    0,
-                    0,
-                    Math.PI * 2
-                );
-                ctx.fill();
-            }
-            ctx.restore();
+            // 白霧是液態小水滴：貼著乾冰生出 → 沿皿底往外流 → 溢出皿緣 → 沿桌面往兩側與前方流開（1210：柔邊 sprite＋低解析暫存畫布）
+            if (dt > 0) stepDryIceMist(dt);
+            drawDryIceMist(ctx, 'back');
 
             drawDryIceBlock(ctx);
 
@@ -2013,6 +1971,8 @@
             ctx.beginPath();
             ctx.ellipse(375, 255, 170, 42, 0, 0, Math.PI);
             ctx.stroke();
+
+            drawDryIceMist(ctx, 'front');
 
             // 1208 refine：字放大到 22px，框寬依字量（英文較長）
             ctx.font = 'bold 22px "PingFang TC", "Noto Sans TC", sans-serif';
@@ -2040,6 +2000,78 @@
             ctx.moveTo(560, 281);
             ctx.lineTo(524, 270);
             ctx.stroke();
+        }
+
+        // ── 1210：乾冰白霧（預先畫好的柔邊 sprite；每顆霧有自己的位置，拖走乾冰後舊霧留在原地漸散） ──
+        let dryMistSprites = null, dryMistBuf = null;
+        function dryMistSprite(rgb) {
+            const cv = document.createElement('canvas'); cv.width = cv.height = 96;
+            const g = cv.getContext('2d'), gr = g.createRadialGradient(48, 48, 0, 48, 48, 48);
+            for (let i = 0; i <= 10; i++) { const r = i / 10; gr.addColorStop(r, `rgba(${rgb},${(Math.exp(-r * r * 4.2) * (1 - r * r * r)).toFixed(4)})`); }
+            g.fillStyle = gr; g.fillRect(0, 0, 96, 96); return cv;
+        }
+        function spawnDryMist() {
+            const a = Math.random() * Math.PI * 2, v = 16 + Math.random() * 26;
+            mistParticles.push({
+                x: dryIceX + 8 + Math.cos(a) * 52, y: dryIceY + 34 + Math.sin(a) * 13,
+                vx: Math.cos(a) * v * 1.25, vy: Math.sin(a) * v * 0.4 + 3,
+                h: 6 + Math.random() * 18, r: 10 + Math.random() * 8,
+                life: 0, max: 4.8 + Math.random() * 3.2, phase: 0, seed: Math.random() * 6.28
+            });
+        }
+        function stepDryIceMist(dt) {
+            const n = Math.min(4, Math.floor(dt * 58) + (Math.random() < (dt * 58) % 1 ? 1 : 0));
+            for (let i = 0; i < n && mistParticles.length < 320; i++) spawnDryMist();
+            mistParticles.forEach(p => {
+                p.life += dt;
+                p.h -= p.h * 1.6 * dt;                                     // 冷霧往下沉、貼著底面
+                const fr = p.phase === 0 ? 0.12 : p.phase === 1 ? 0.05 : 0.32;
+                p.vx *= 1 - fr * dt; p.vy *= 1 - fr * dt;
+                if (p.phase === 2) p.vy += 70 * dt;                        // 桌子前緣：往下流
+                p.x += p.vx * dt; p.y += p.vy * dt;
+                p.r += dt * (p.phase === 0 ? 5 : 9);
+                if (p.phase === 0) {
+                    const e = Math.pow((p.x - 375) / 163, 2) + Math.pow((p.y - 268) / 38, 2);
+                    if (e >= 1) { p.phase = 1; p.h = 16; const k = 1.25; p.vx *= k; p.vy = Math.abs(p.vy) * k + (p.y > 268 ? 8 : -2); }   // 越過皿緣、沿皿壁往下
+                } else if (p.phase === 1 && p.y >= 326) { p.phase = 2; p.vx *= 0.6; p.vy = 18; }
+            });
+            mistParticles = mistParticles.filter(p => p.life < p.max && p.x > -40 && p.x < 790 && p.y < 400);
+        }
+        function resetDryIceMist(preSeconds) {
+            mistParticles = [];
+            for (let t = 0; t < (preSeconds || 0); t += 1 / 30) stepDryIceMist(1 / 30);
+        }
+        function drawDryIceMist(ctx, layer) {
+            if (!dryMistSprites) dryMistSprites = { w: dryMistSprite('252,254,255') };
+            if (!dryMistBuf) { dryMistBuf = document.createElement('canvas'); dryMistBuf.width = 250; dryMistBuf.height = 120; }
+            const b = dryMistBuf.getContext('2d');
+            b.setTransform(1, 0, 0, 1, 0, 0); b.globalAlpha = 1; b.clearRect(0, 0, 250, 120);
+            b.setTransform(1 / 3, 0, 0, 1 / 3, 0, 0);
+            const front = layer === 'front', baseY = dryIceY + 34;
+            const puff = (spr, x, y, r, a) => { if (a <= 0.004) return; b.globalAlpha = Math.min(1, a); b.drawImage(spr, x - r, y - r, r * 2, r * 2); };
+            if (!front) {   // 乾冰底部一圈持續生出的濃霧
+                for (let i = 0; i < 10; i++) {
+                    const a = i / 10 * Math.PI * 2 + gasSceneClock * 0.3, pul = 1 + 0.15 * Math.sin(gasSceneClock * 1.4 + i * 1.7);
+                    const x = dryIceX + 8 + Math.cos(a) * 50, y = baseY + Math.sin(a) * 12;
+                    if (y > baseY + 4) continue;
+                    puff(dryMistSprites.w, x, y - 8, 30 * pul, 0.6);
+                }
+            }
+            mistParticles.forEach(p => {
+                const inFront = p.phase > 0 ? p.y > 262 : p.y > baseY + 2;
+                if (inFront !== front) return;
+                const fadeIn = Math.min(1, p.life / 0.5), fadeOut = Math.pow(Math.max(0, 1 - p.life / p.max), 0.9);
+                const a = fadeIn * fadeOut, wob = Math.sin(gasSceneClock * 1.2 + p.seed) * 3;
+                puff(dryMistSprites.w, p.x + wob, p.y - p.h, p.r * 1.4, a * 0.55);
+            });
+            if (front) {   // 乾冰前方的霧（擋住一點點乾冰底部）
+                for (let i = 0; i < 8; i++) {
+                    const a = i / 7 * Math.PI, pul = 1 + 0.15 * Math.sin(gasSceneClock * 1.3 + i * 2.1);
+                    puff(dryMistSprites.w, dryIceX + 8 + Math.cos(a) * 56, baseY + Math.sin(a) * 12 - 4, 26 * pul, 0.5);
+                }
+            }
+            ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+            ctx.drawImage(dryMistBuf, 0, 0, 750, 360); ctx.restore();
         }
 
         function canvasPointFromPointer(canvas, event) {
@@ -2184,12 +2216,14 @@
 <script defer src="conc4_lab_o2_1210_v1.js?v=20261210-d"></script>
 <script defer src="conc4_co2_1210_v1.js?v=20261210-f"></script>
 <script defer src="conc4_lab_co2_1210_v1.js?v=20261210-d"></script>
-<script defer src="conc4_anim_boot_1210_v1.js?v=20261210-c"></script>
+<script defer src="conc4_ice_1210_v1.js?v=20261210-g"></script>
+<script defer src="conc4_noble_1210_v1.js?v=20261210-h"></script>
+<script defer src="conc4_anim_boot_1210_v1.js?v=20261210-g"></script>
 <script defer src="assets/quiz_last_1207_v1.js?v=20261207-a"></script>
 <script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
 <script defer src="assets/quiz/quiz_concerntration_4_1028_v1.js?v=20261028-q1"></script>
 <script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
-<script src="concerntration_4_tour_1207_v1.js?v=20261210-d"></script>
+<script src="concerntration_4_tour_1207_v1.js?v=20261210-g"></script>
 <script src="assets/electrolyte_modes_1207_v1.js?v=20261207-c"></script>
 <script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
 <script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>

@@ -3,10 +3,11 @@
  * 只做：切分頁時啟動該分頁動畫、停掉其他；進頁面時啟動目前分頁動畫。不改動畫、不開新 rAF。 */
 (function () {
   'use strict';
-  const MAP = { tab1: 'air', tab2: 'o2', tab3: 'co2' };
+  const MAP = { tab1: 'air', tab2: 'o2', tab3: 'co2', tab4: 'ice' };
+  let sub4 = 'ice';   /* 分頁 4 的子分頁：ice（乾冰）／noble（惰性氣體） */
   function activeTab() { const t = document.querySelector('.tab-content.active'); return t ? t.id : 'tab1'; }
   function startFor(id) {
-    const name = MAP[id];
+    const name = id === 'tab4' ? sub4 : MAP[id];
     if (!window.W5) return;
     if (!name || !W5.info(name)) { W5.stopAll(); return; }
     W5.start(name);
@@ -22,6 +23,13 @@
     }
     startFor(activeTab());
   }
+  window.setSub4 = function (sub) {
+    const p = document.getElementById('tab4'); if (!p) return;
+    sub4 = sub;
+    p.querySelectorAll('.sub-view').forEach(v => v.classList.toggle('active', v.id === 'sv-' + sub));
+    p.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.sub === sub));
+    if (p.classList.contains('active')) startFor('tab4');
+  };
   window.c4AnimStart = startFor;
   if (document.readyState === 'complete') boot(); else window.addEventListener('load', boot);
 })();

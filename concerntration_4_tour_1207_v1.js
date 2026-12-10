@@ -47,12 +47,22 @@
         ]
       },
       tab4: {
-        reset: dry(375, 230),
+        reset: () => { if (window.setSub4) setSub4('ice'); dry(375, 230)(); if (window.W5 && W5.info('ice') && window.EL_TOUR.current() === 'tab4') W5.start('ice'); },
         steps: [
-          { zh: '乾冰是固態二氧化碳，常溫下直接昇華成氣體並吸收大量熱', en: 'Dry ice is solid CO₂; at room temperature it sublimes straight to gas and absorbs a lot of heat', wait: 5, scroll: '.concept-box' },
-          { zh: '乾冰放在培養皿中，周圍的水氣被冷卻成小水滴，形成白霧', en: 'Dry ice sits in a petri dish; the cold turns nearby water vapor into droplets, forming mist', act: dry(375, 230), wait: 7, scroll: '#dryIceCanvas' },
-          { zh: '把乾冰往左移，白霧跟著它移動', en: 'Move the dry ice left — the mist follows it', act: dry(300, 232), wait: 6, scroll: '#dryIceCanvas' },
-          { zh: '再移到右邊，白霧是液態小水滴，不是二氧化碳氣體', en: 'Now to the right — the mist is liquid droplets, not carbon dioxide gas', act: dry(450, 232), wait: 6, scroll: '#dryIceCanvas' }
+          ...[['冰塊熔化變成水；乾冰是固態二氧化碳，直接變小、不留液體', 'Ice melts into water; dry ice is solid CO₂ and shrinks without leaving liquid'],
+              ['乾冰由固態直接變成氣體，這叫昇華，過程中吸收大量熱', 'Dry ice turns straight from solid to gas: sublimation, which absorbs heat'],
+              ['空氣中的水蒸氣遇冷凝結成小水滴，這就是白霧', 'Water vapor in the air condenses into tiny droplets: that is the mist'],
+              ['白霧又冷又重，所以貼著桌面往下流', 'The cold mist is dense, so it flows downward'],
+              ['乾冰可以冷藏運送、製造舞台白霧，但不能直接用手拿', 'Dry ice keeps goods cold and makes stage fog; never touch it with bare hands']]
+            .map((t, i) => ({ zh: t[0], en: t[1], act: () => { setSub4('ice'); W5.go('ice', i + 1); }, until: () => W5.isPaused('ice'), wait: 3, scroll: '#cvs-ice' })),
+          { zh: '動手做：把乾冰往左移，白霧跟著它走', en: 'Hands-on: move the dry ice left and the mist follows', act: () => { setSub4('ice'); dry(300, 232)(); }, wait: 6, scroll: '#dryIceCanvas' },
+          { zh: '再移到右邊：看得見的白霧是液態小水滴，不是二氧化碳氣體', en: 'Now to the right: the visible mist is liquid droplets, not CO₂ gas', act: dry(450, 232), wait: 6, scroll: '#dryIceCanvas' },
+          ...[['惰性氣體很安定，以單一原子的形式存在', 'Noble gases are very stable and exist as single atoms'],
+              ['氦氣很輕又不會燃燒，所以用來灌氣球', 'Helium is light and does not burn, so it fills balloons'],
+              ['氖氣通電會發出橘紅色的光，用在霓虹燈', 'Neon glows orange-red when electrified: neon signs'],
+              ['氬氣在焊接時擋住空氣，保護高溫的金屬', 'Argon keeps air away from hot metal during welding'],
+              ['整理：惰性氣體安定，用途都和不易反應有關', 'Summary: noble gases are stable, and their uses rely on that']]
+            .map((t, i) => ({ zh: t[0], en: t[1], act: () => { setSub4('noble'); W5.go('noble', i + 1); }, until: () => W5.isPaused('noble'), wait: 3, scroll: '#cvs-noble' }))
         ]
       }
     },
