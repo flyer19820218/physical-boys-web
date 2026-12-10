@@ -239,6 +239,9 @@
 
   /* ══════════════ 薊頭漏斗（管口高度可變）、橡皮塞 ══════════════ */
   const CT = 72, CRX = 36, STEM = 7;
+  /* 倒液進薊頭漏斗的玻璃棒（老師 2026-12-10 退回「倒到外面去了」後重定）：上端高出杯口、從上方斜著進杯口
+     （穿過杯口平面 y 72 時 x≈197，在杯口 164～236 內、離左緣 33），下端靠在杯內右壁；燒杯尖嘴貼在棒上 y≈46，比杯口高 26；燒杯頂不碰畫布頂的進度條 */
+  const FROD = { tx: 152, ty: 30, bx: 222, by: 96, u: 0.242 };
   const TIP_LOW = 388, TIP_HIGH = 296;
   const STOP = { yt: 138, yb: 176 };
   function funnelOutline(c, dy, tip) {
@@ -897,8 +900,8 @@
     const rubA = S.tube ? 1 : a && a.k === 'tube' ? E(at, 0, a.d * 0.7) : 0;
     hose(c, HOSE_P, rubA);
     if (pour && pour.into === 'funnel' && pour.app > 0.01)
-      ChemPour.pourAlongRod(c, { rod: { tx: 142, ty: 74, bx: 194, by: 114 }, u: 0.1, R: 17, H: 40, f0: 0.6, f1: 0.05,
-        pour: pour.pk, app: pour.app, from: { x: 70, y: 96 }, surfY: CT + 30, col: POUR_COL, t, rodA: pour.app });
+      ChemPour.pourAlongRod(c, { rod: FROD, u: FROD.u, R: 19, H: 44, f0: 0.6, f1: 0.05,
+        pour: pour.pk, app: pour.app, from: { x: 70, y: 54 }, surfY: CT + 20, col: POUR_COL, t, rodA: pour.app });
 
     /* 3. 跑掉的氣體 */
     gasPuffs(c, FX, NT - 8 + (fShow && fA > 0.5 ? fDy : 0), 6, -90, t, V.neck);

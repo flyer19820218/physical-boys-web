@@ -254,6 +254,9 @@
 
   /* ══════════════ 薊頭漏斗、橡皮塞 ══════════════ */
   const CT = 72, CRX = 36, STEM = 7, TIPY = 388;
+  /* 倒液進薊頭漏斗的玻璃棒（老師 2026-12-10 退回「倒到外面去了」後重定）：上端高出杯口、從上方斜著進杯口
+     （穿過杯口平面 y 72 時 x≈197，在杯口 164～236 內、離左緣 33），下端靠在杯內右壁；燒杯尖嘴貼在棒上 y≈46，比杯口高 26；燒杯頂不碰畫布頂的進度條 */
+  const FROD = { tx: 152, ty: 30, bx: 222, by: 96, u: 0.242 };
   const STOP = { yt: 138, yb: 176 };
   function funnelOutline(c, dy) {
     c.moveTo(FX - CRX, CT + dy);
@@ -732,8 +735,8 @@
     const sc = lerp(1, SC_END, ease(seg(u, 1.6, 14.0)));
     apparatus(c, { t, surf, sc, fA: 1, cup, full: cup > 0.02, stemLift: 10 * bub, rubberA: 1, troughA: 1, tubeA: 1,
       tipA: E(u, 2.2, 2.8), flaskBub: bub });
-    if (pApp > 0.01) ChemPour.pourAlongRod(c, { rod: { tx: 142, ty: 74, bx: 194, by: 114 }, u: 0.1, R: 17, H: 40, f0: 0.6, f1: 0.05,
-      pour: pK, app: pApp, from: { x: 70, y: 96 }, surfY: CT + 30, col: POUR_COL, t, rodA: pApp });
+    if (pApp > 0.01) ChemPour.pourAlongRod(c, { rod: FROD, u: FROD.u, R: 19, H: 44, f0: 0.6, f1: 0.05,
+      pour: pK, app: pApp, from: { x: 70, y: 54 }, surfY: CT + 20, col: POUR_COL, t, rodA: pApp });
     T(c, E(u, 0.4, 0.9) * (1 - E(u, 3.6, 4.2)), L('稀鹽酸', 'Dilute HCl'), 165, 206, TEAL, 22, 'right');
     T(c, E(u, 1.6, 2.1), L('大理石表面冒泡！', 'Fizzing!'), 370, 130, YEL, 22, 'center', false, 190);
     const aS = E(u, 11.4, 12.0);
