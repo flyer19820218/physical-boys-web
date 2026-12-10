@@ -4,10 +4,7 @@
   const $ = id => document.getElementById(id);
   const ok = fn => () => { try { return fn(); } catch (e) { return true; } };
   const air = k => () => showAir(k, $('btn-air-' + k));
-  const o2 = n => () => showO2Step(n);
   const co2 = n => () => showCo2Step(n);
-  const O2S = ['放入二氧化錳（催化劑）', '加水蓋過固體', '裝上薊頭漏斗', '接好側管與裝置', '漏斗加入雙氧水', '開始排水集氣'];
-  const O2E = ['Add MnO₂ (the catalyst)', 'Cover the solid with water', 'Fit the thistle funnel', 'Connect the delivery tube and setup', 'Add hydrogen peroxide through the funnel', 'Begin collecting gas over water'];
   const C2S = ['放入大理石', '加水蓋過固體', '裝上薊頭漏斗', '接好側管與裝置', '漏斗加入稀鹽酸', '開始排水集氣'];
   const C2E = ['Add marble', 'Cover the solid with water', 'Fit the thistle funnel', 'Connect the delivery tube and setup', 'Add dilute hydrochloric acid through the funnel', 'Begin collecting gas over water'];
   const dry = (x, y) => () => moveDryIceTo(x, y);
@@ -29,11 +26,15 @@
         ]
       },
       tab2: {
-        reset: o2(1),
+        reset: () => { if (window.C4O2Lab) C4O2Lab.reset(); if (window.W5 && W5.info('o2') && window.EL_TOUR.current() === 'tab2') W5.start('o2'); },
         steps: [
-          { zh: '原理：雙氧水加二氧化錳（催化劑）會很快分解出氧氣', en: 'Principle: hydrogen peroxide with MnO₂ (a catalyst) quickly releases oxygen', wait: 5, scroll: '.concept-box' },
-          ...O2S.map((s, i) => ({ zh: `步驟 ${i + 1}：${s}`, en: `Step ${i + 1}: ${O2E[i]}`, act: o2(i + 1), wait: 3.5, until: i === 5 ? ok(() => gasCollectionProgress.O2 >= 1) : undefined, scroll: '#o2ApparatusCanvas' })),
-          { zh: '氧氣不易溶於水，所以用排水集氣法收集；收滿後在水中蓋上玻璃片，取出正放', en: 'Oxygen is not very soluble, so it is collected over water; when the jar is full, cover it under water and keep it upright', wait: 4, scroll: '#o2ApparatusCanvas' }
+          ...[['裝入二氧化錳，加少量水蓋過固體', 'Put in MnO₂ and just cover it with water'],
+              ['裝上薊頭漏斗形成液封，再接好導管與水槽', 'Fit the thistle funnel (liquid seal), then connect the tube and trough'],
+              ['倒入雙氧水，二氧化錳是催化劑，很快冒出氧氣', 'Add hydrogen peroxide; MnO₂ is the catalyst and oxygen bubbles out'],
+              ['先排掉裝置內的空氣，再用排水集氣法收集', 'Let the trapped air out first, then collect over water'],
+              ['用點燃的線香檢驗：在氧氣中燒得更旺', 'Test with a glowing splint: it burns more fiercely in oxygen']]
+            .map((t, i) => ({ zh: t[0], en: t[1], act: () => W5.go('o2', i + 1), until: () => W5.isPaused('o2'), wait: 3, scroll: '#cvs-o2' })),
+          { zh: '動手做：把裝置組起來', en: 'Hands-on: assemble the apparatus', act: () => { if (window.C4O2Lab) C4O2Lab.demo(); }, until: () => !window.C4O2Lab || !C4O2Lab.busy(), wait: 3, scroll: '#lab-o2' }
         ]
       },
       tab3: {

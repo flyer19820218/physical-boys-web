@@ -3,7 +3,7 @@
  * 只做：切分頁時啟動該分頁動畫、停掉其他；進頁面時啟動目前分頁動畫。不改動畫、不開新 rAF。 */
 (function () {
   'use strict';
-  const MAP = { tab1: 'air' };
+  const MAP = { tab1: 'air', tab2: 'o2' };
   function activeTab() { const t = document.querySelector('.tab-content.active'); return t ? t.id : 'tab1'; }
   function startFor(id) {
     const name = MAP[id];

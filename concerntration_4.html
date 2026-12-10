@@ -797,29 +797,19 @@
                     <div class="hook-text"><span data-zh="雙氧水放著會慢慢分解，加入一點黑色的二氧化錳，就會冒出大量氣泡。" data-en="Hydrogen peroxide decomposes slowly, but a little black manganese dioxide makes it bubble hard.">雙氧水放著會慢慢分解，加入一點黑色的二氧化錳，就會冒出大量氣泡。</span><b data-zh="這些氣泡是什麼氣體？要怎麼把它收集起來？" data-en="What gas is it, and how do we collect it?">這些氣泡是什麼氣體？要怎麼把它收集起來？</b></div>
                 </div>
             </div>
+            <div class="stage-container"><canvas id="cvs-o2" width="960" height="540" role="img" aria-label="氧氣製備步驟動畫"></canvas></div>
+            <div class="step-row">
+                <button class="step-btn active" id="btn-o2-1" type="button" onclick="W5.go('o2',1)" data-zh="1 裝固體和水" data-en="1 Solid and water">1 裝固體和水</button>
+                <button class="step-btn" id="btn-o2-2" type="button" onclick="W5.go('o2',2)" data-zh="2 裝漏斗、接導管" data-en="2 Funnel and tube">2 裝漏斗、接導管</button>
+                <button class="step-btn" id="btn-o2-3" type="button" onclick="W5.go('o2',3)" data-zh="3 倒入雙氧水" data-en="3 Add H₂O₂">3 倒入雙氧水</button>
+                <button class="step-btn" id="btn-o2-4" type="button" onclick="W5.go('o2',4)" data-zh="4 排水集氣" data-en="4 Collect over water">4 排水集氣</button>
+                <button class="step-btn" id="btn-o2-5" type="button" onclick="W5.go('o2',5)" data-zh="5 線香檢驗" data-en="5 Splint test">5 線香檢驗</button>
+            </div>
             <h2 data-zh="⚗️ 實驗室製備氧氣" data-en="⚗️ Lab Preparation of Oxygen">⚗️ 實驗室製備氧氣</h2>
             <div class="concept-box">
                 <span data-zh="💡 <strong class='hl-yellow'>製備原理</strong><br>雙氧水 (<span class='math-font'>H<sub>2</sub>O<sub>2</sub></span>) 在常溫下會緩慢分解。實驗中藉由加入<span class='hl-green'>二氧化錳 (<span class='math-font'>MnO<sub>2</sub></span>) 作為催化劑</span>，以大幅加快分解速率。<br>👉 <strong class='hl-pink'>收集方法：</strong> 氧氣<strong class='hl-yellow'>難溶於水</strong>，故採用<strong class='hl-yellow'>排水集氣法</strong>收集，可獲得純度較高的氧氣。" data-en="💡 <strong class='hl-yellow'>Preparation Principle</strong><br>Hydrogen peroxide (<span class='math-font'>H<sub>2</sub>O<sub>2</sub></span>) decomposes slowly at room temp. Adding <span class='hl-green'>Manganese Dioxide (<span class='math-font'>MnO<sub>2</sub></span>) as a catalyst</span> greatly accelerates decomposition.<br>👉 <strong class='hl-pink'>Collection Method:</strong> Oxygen is <strong class='hl-yellow'>slightly soluble in water</strong>, so it is collected via the <strong class='hl-yellow'>water displacement method</strong> for higher purity.">💡 <strong class="hl-yellow">製備原理</strong><br>雙氧水 (<span class="math-font">H<sub>2</sub>O<sub>2</sub></span>) 在常溫下會緩慢分解。實驗中藉由加入<span class="hl-green">二氧化錳 (<span class="math-font">MnO<sub>2</sub></span>) 作為催化劑</span>，以大幅加快分解速率。<br>👉 <strong class="hl-pink">收集方法：</strong> 氧氣<strong class="hl-yellow">難溶於水</strong>，故採用<strong class="hl-yellow">排水集氣法</strong>收集，可獲得純度較高的氧氣。</span>
             </div>
 
-            <div class="interactive-area">
-                <h3 style="margin-top:0;" data-zh="🎨 實驗裝置圖解：氧氣製備與收集" data-en="🎨 Lab Apparatus Diagram: O₂ Prep & Collection">🎨 實驗裝置圖解：氧氣製備與收集</h3>
-                <p data-zh="依序點擊 1～6，組裝裝置並啟動排水集氣：" data-en="Select steps 1–6 in order to assemble the apparatus and begin water-displacement collection:">依序點擊 1～6，組裝裝置並啟動排水集氣：</p>
-                <div class="assembly-steps" id="o2AssemblySteps">
-                    <button class="assembly-step-btn active" data-step="1" onclick="showO2Step(1, this)"><span class="assembly-step-no">1</span><span data-zh="放入二氧化錳" data-en="Add MnO₂ solid">放入二氧化錳</span></button>
-                    <button class="assembly-step-btn" data-step="2" onclick="showO2Step(2, this)"><span class="assembly-step-no">2</span><span data-zh="加水蓋過固體" data-en="Cover solid with water">加水蓋過固體</span></button>
-                    <button class="assembly-step-btn" data-step="3" onclick="showO2Step(3, this)"><span class="assembly-step-no">3</span><span data-zh="裝上薊頭漏斗" data-en="Fit thistle funnel">裝上薊頭漏斗</span></button>
-                    <button class="assembly-step-btn" data-step="4" onclick="showO2Step(4, this)"><span class="assembly-step-no">4</span><span data-zh="接好側管與裝置" data-en="Connect delivery setup">接好側管與裝置</span></button>
-                    <button class="assembly-step-btn" data-step="5" onclick="showO2Step(5, this)"><span class="assembly-step-no">5</span><span data-zh="漏斗加入雙氧水" data-en="Add H₂O₂ via funnel">漏斗加入雙氧水</span></button>
-                    <button class="assembly-step-btn" data-step="6" onclick="showO2Step(6, this)"><span class="assembly-step-no">6</span><span data-zh="開始排水集氣" data-en="Begin gas collection">開始排水集氣</span></button>
-                </div>
-
-                <canvas id="o2ApparatusCanvas" width="750" height="360"></canvas>
-
-                <div id="o2ApparatusText" style="background: var(--bg-card); padding: 1.5rem; border-radius: 12px; border: 2px dashed var(--chalk-green); text-align: left; max-width: 750px; margin: 20px auto 0 auto; font-size: 1.25rem;">
-                    <!-- JS 動態寫入 -->
-                </div>
-            </div>
         </section>
 
         <!-- ================= 二氧化碳 ================= -->
@@ -2200,12 +2190,15 @@
 <script defer src="work_5_kit_1103_v1.js?v=20261103-a"></script>
 <script defer src="chem3_common_1203_v1.js?v=20261209-sp"></script>
 <script defer src="conc4_air_1210_v1.js?v=20261210-a"></script>
-<script defer src="conc4_anim_boot_1210_v1.js?v=20261210-a"></script>
+<script defer src="conc4_o2_1210_v1.js?v=20261210-a"></script>
+<script defer src="chem3_labkit_1203_v1.js?v=20261206-c2e"></script>
+<script defer src="conc4_lab_o2_1210_v1.js?v=20261210-a"></script>
+<script defer src="conc4_anim_boot_1210_v1.js?v=20261210-b"></script>
 <script defer src="assets/quiz_last_1207_v1.js?v=20261207-a"></script>
 <script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
 <script defer src="assets/quiz/quiz_concerntration_4_1028_v1.js?v=20261028-q1"></script>
 <script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
-<script src="concerntration_4_tour_1207_v1.js?v=20261210-a"></script>
+<script src="concerntration_4_tour_1207_v1.js?v=20261210-b"></script>
 <script src="assets/electrolyte_modes_1207_v1.js?v=20261207-c"></script>
 <script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
 <script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
