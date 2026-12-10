@@ -485,7 +485,7 @@
     .presets button:hover { border-color: var(--chalk-yellow); color: var(--chalk-yellow); background: rgba(242, 214, 117, 0.1); }
 
     .visual-card { width: 100%; background: rgba(0, 0, 0, 0.28); border: 1px solid rgba(242, 236, 217, 0.12); border-radius: 8px; padding: 16px; display: flex; flex-direction: column; align-items: center; position: relative; overflow: hidden; margin-top: 16px; }
-    svg { width: 100%; height: auto; display: block; overflow: visible; aspect-ratio: 1000 / 480; }
+    svg { width: 100%; height: auto; display: block; overflow: visible; aspect-ratio: 1000 / 600; }
     
     .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-top: 16px; }
     .stat { background: rgba(0, 0, 0, 0.3); border-radius: 8px; padding: 14px 10px; text-align: center; border: 1px dashed var(--chalk-dim); }
@@ -683,7 +683,7 @@
         <div class="presets" id="presetsBox"></div>
 
         <div class="visual-card">
-          <svg id="visualSvg" viewBox="0 0 1000 480">
+          <svg id="visualSvg" viewBox="0 0 1000 600">
             <g id="drawLayer"></g>
           </svg>
         </div>
@@ -859,9 +859,9 @@
       }
 
       const V_WIDTH = 1000;
-      const V_HEIGHT = 480;
+      const V_HEIGHT = 600;
       const CX = 500;
-      const CY = 240;
+      const CY = 300;
       const F_LEN = 140;
       const OBJ_H = 100;
 
@@ -1620,7 +1620,7 @@
         };
 
         if (m === 'intro') {
-          const cy1 = 120;
+          const cy1 = 150;
           drawLayer.appendChild(createSvgEl('line', { x1: 20, y1: cy1, x2: V_WIDTH-20, y2: cy1, stroke: 'rgba(255,255,255,0.4)', 'stroke-width': 2 }));
 
           drawCustomLensSection(drawLayer, 120, cy1, 'bi-convex', tr('雙凸透鏡', 'Biconvex'));
@@ -1643,9 +1643,9 @@
           addText(drawLayer, focusX1 - 30, cy1 + 32, tr("實焦點 F", "Real Focus F"), 'start', '#ffffff', 18, 'bold');
           drawLayer.appendChild(createSvgEl('circle', { cx: focusX1, cy: cy1, r: 6, fill: '#ff8040' }));
 
-          drawLayer.appendChild(createSvgEl('line', { x1: 30, y1: 250, x2: V_WIDTH-30, y2: 250, stroke: 'rgba(255,255,255,0.4)', 'stroke-width': 2, 'stroke-dasharray': '8 8' }));
+          drawLayer.appendChild(createSvgEl('line', { x1: 30, y1: 300, x2: V_WIDTH-30, y2: 300, stroke: 'rgba(255,255,255,0.4)', 'stroke-width': 2, 'stroke-dasharray': '8 8' }));
 
-          const cy2 = 380;
+          const cy2 = 450;
           drawLayer.appendChild(createSvgEl('line', { x1: 20, y1: cy2, x2: V_WIDTH-20, y2: cy2, stroke: 'rgba(255,255,255,0.4)', 'stroke-width': 2 }));
 
           drawCustomLensSection(drawLayer, 120, cy2, 'bi-concave', tr('雙凹透鏡', 'Biconcave'));
