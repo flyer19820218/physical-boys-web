@@ -901,19 +901,23 @@
         opts = opts || {};
         const inverted = tipY > baseY;
         const h = Math.abs(tipY - baseY);
-        const w = 18;
+        // 等比例放大：燭身寬 = 高 x 0.30（物體高 100 時寬 30，比原來 18 粗約 67%；
+        // 像高 50 時寬 15、像高 200 時寬 60，放大像也等比例變粗，不再只有變長）。
+        const w = h * 0.30;
         const y0 = Math.min(baseY, tipY);
         const dir = inverted ? 1 : -1;
-        const glow = createSvgEl('circle', { cx: x, cy: tipY + dir * 14, r: 18, fill: 'rgba(251,146,60,0.18)', class: 'candle-glow' });
+        // 火焰、光暈跟著比例放大，但上限 1.6 倍，避免 2 倍放大像時火焰衝出畫布。
+        const fs = Math.min(h / 100, 1.6);
+        const glow = createSvgEl('circle', { cx: x, cy: tipY + dir * 14 * fs, r: 22 * fs, fill: 'rgba(251,146,60,0.18)', class: 'candle-glow' });
         parent.appendChild(glow);
         const body = createSvgEl('rect', { x: x - w / 2, y: y0, width: w, height: h, fill: '#fde68a', stroke: '#92400e', 'stroke-width': 1.5, rx: 2 });
         if (opts.dashed) { body.setAttribute('fill-opacity', '0.4'); body.setAttribute('stroke-dasharray', '5 3'); }
         parent.appendChild(body);
-        parent.appendChild(createSvgEl('line', { x1: x, y1: tipY, x2: x, y2: tipY + dir * 6, stroke: '#78350f', 'stroke-width': 2 }));
-        const flame = createSvgEl('path', { d: `M ${x} ${tipY + dir * 26} Q ${x + 9} ${tipY + dir * 10} ${x} ${tipY + dir * 4} Q ${x - 9} ${tipY + dir * 10} ${x} ${tipY + dir * 26}`, fill: '#fb923c', class: 'candle-flame ' + (inverted ? 'flame-down' : 'flame-up') });
+        parent.appendChild(createSvgEl('line', { x1: x, y1: tipY, x2: x, y2: tipY + dir * 7 * fs, stroke: '#78350f', 'stroke-width': 2 }));
+        const flame = createSvgEl('path', { d: `M ${x} ${tipY + dir * 32 * fs} Q ${x + 14 * fs} ${tipY + dir * 12 * fs} ${x} ${tipY + dir * 4 * fs} Q ${x - 14 * fs} ${tipY + dir * 12 * fs} ${x} ${tipY + dir * 32 * fs}`, fill: '#fb923c', class: 'candle-flame ' + (inverted ? 'flame-down' : 'flame-up') });
         if (opts.dashed) flame.setAttribute('fill-opacity', '0.5');
         parent.appendChild(flame);
-        const inner = createSvgEl('path', { d: `M ${x} ${tipY + dir * 18} Q ${x + 5} ${tipY + dir * 8} ${x} ${tipY + dir * 4} Q ${x - 5} ${tipY + dir * 8} ${x} ${tipY + dir * 18}`, fill: '#fde047', class: 'candle-flame-inner ' + (inverted ? 'flame-down' : 'flame-up') });
+        const inner = createSvgEl('path', { d: `M ${x} ${tipY + dir * 20 * fs} Q ${x + 7 * fs} ${tipY + dir * 8 * fs} ${x} ${tipY + dir * 4 * fs} Q ${x - 7 * fs} ${tipY + dir * 8 * fs} ${x} ${tipY + dir * 20 * fs}`, fill: '#fde047', class: 'candle-flame-inner ' + (inverted ? 'flame-down' : 'flame-up') });
         if (opts.dashed) inner.setAttribute('fill-opacity', '0.5');
         parent.appendChild(inner);
       }
@@ -1700,7 +1704,7 @@
 
           // 繪製物體：燃燒的蠟燭（取代原本的黃色箭頭）
           drawCandle(drawLayer, obj_x, CY, obj_top_y, {});
-          addText(drawLayer, obj_x, obj_top_y - 34, tr('蠟燭', 'Candle'), 'middle', '#ffe066', 18, 'bold');
+          addText(drawLayer, obj_x, obj_top_y - 42, tr('蠟燭', 'Candle'), 'middle', '#ffe066', 18, 'bold');
 
           if (m === 'concave') {
             const v = -(u * F_LEN) / (u + F_LEN);
@@ -1721,7 +1725,7 @@
 
             // 繪製虛像：燃燒的蠟燭（虛線，正立）
             drawCandle(drawLayer, img_x, CY, img_top_y, { dashed: true });
-            addText(drawLayer, img_x, img_top_y - 34, tr('虛像', 'Virtual'), 'middle', '#4dd2ff', 16, 'bold');
+            addText(drawLayer, img_x, img_top_y - 42, tr('虛像', 'Virtual'), 'middle', '#4dd2ff', 16, 'bold');
 
             addStat('物距 <span class="math-text">u</span>', 'Obj Dist <span class="math-text">u</span>', `${u_ratio.toFixed(2)} f`);
             addStat('像距 <span class="math-text">v</span>', 'Img Dist <span class="math-text">v</span>', `${(Math.abs(v) / F_LEN).toFixed(2)} f ${tr('(鏡前)', '(Front)')}`);
@@ -1770,7 +1774,7 @@
 
               if (img_x < V_WIDTH - 40) {
                 drawCandle(drawLayer, img_x, CY, img_top_y, {});
-                addText(drawLayer, img_x, img_top_y + 52, tr('實像', 'Real'), 'middle', '#4dd2ff', 18, 'bold');
+                addText(drawLayer, img_x, img_top_y + 58, tr('實像', 'Real'), 'middle', '#4dd2ff', 18, 'bold');
               }
 
               let imgTypeZh = "倒立相等實像"; let imgTypeEn = "Inverted Same-size Real";
@@ -1798,7 +1802,7 @@
 
               if (img_x > 40) {
                 drawCandle(drawLayer, img_x, CY, img_top_y, { dashed: true });
-                addText(drawLayer, img_x, img_top_y - 34, tr('放大虛像', 'Virtual Image'), 'middle', '#4dd2ff', 18, 'bold');
+                addText(drawLayer, img_x, img_top_y - 42, tr('放大虛像', 'Virtual Image'), 'middle', '#4dd2ff', 18, 'bold');
               }
 
               addStat('像距 <span class="math-text">v</span>', 'Img Dist <span class="math-text">v</span>', `${(v / F_LEN).toFixed(2)} f ${tr('(鏡前)', '(Front)')}`);
