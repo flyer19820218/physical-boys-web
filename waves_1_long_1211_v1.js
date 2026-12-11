@@ -9,7 +9,9 @@
      波的時間 tw：第 1、2 步＝(這一步在迴圈的起點＋u) − 0.6；第 3 步接著播到 tw＝19 定格
        （tw＝19 時密部中心在離板 120、360、600 px，疏部中心在 240、480、720 px）。
    空氣（步驟 4、5）：A＝20 px、分子間距 21 px（0.52 < 1）；第 4 步從靜止開始發聲，第 5 步接著播。
-   March：touch_ready 圖，「前臂＋手掌」那一塊跟著推板前後平移（不畫手），肩膀到袖口補一段同色袖子。
+   彈簧推板（2026-12-11 老師：不畫人、不畫手）：推板左邊接一根短桿和橘色握柄（波源），跟著推板前後動，下方標「波源」。
+     拿掉人後波源左移 2 圈、彈簧多 2 圈（圈距 SP 不變，紅圈仍是離板第 15 圈，所以各段出現時間不變）。
+   第 4、5 步右邊聽聲音的人（touch_water）保留。
    ================================================================== */
 (function () {
   'use strict';
@@ -17,7 +19,7 @@
   const COL = W5.COL, ease = W5.ease, clamp01 = W5.clamp01, lerp = W5.lerp, TAU = Math.PI * 2;
   const L = WV.L, T = M3.T, P = M3.P, fin = M3.fin, seg = (u, a, b) => clamp01((u - a) / (b - a));
 
-  M3.preload(['touch_ready', 'touch_water']);
+  M3.preload(['touch_water']);
 
   /* ── 時間 ── */
   const STEPS = [9, 9.5, 9.5, 10, 9.5];
@@ -26,13 +28,11 @@
   const LAM = WV.LAMBDA, V = WV.SPEED, PER = WV.PERIOD;
 
   /* ── 彈簧場景 ── */
-  const SC = 0.774, MX = 66, BASE = 512;
-  const IMG = { cx: 70, sole: 471, root: [104, 193], palm: [200, 172] };
-  const XP = MX + (IMG.palm[0] - IMG.cx) * SC;        /* 推板左面（手掌接觸處）≈ 166.6 */
+  const XE = 946, SP = (XE - 180.62) / 32, NC = 34, H = 140;   /* 圈距和原本一樣（原本 X0≈180.6、32 圈） */
+  const X0 = XE - NC * SP;                             /* 推板右面＝彈簧起點＝波源 ≈ 132.8 */
   const PLATE_W = 14;
-  const X0 = XP + PLATE_W;                             /* 推板右面＝彈簧起點＝波源 ≈ 180.6 */
-  const RY = BASE - (IMG.sole - IMG.palm[1]) * SC;     /* 彈簧中線 ≈ 280.6 */
-  const XE = 946, NC = 32, SP = (XE - X0) / NC, H = 140;
+  const XP = X0 - PLATE_W;                             /* 推板左面 ≈ 118.8 */
+  const RY = 280.574;                                  /* 彈簧中線（和原本一樣） */
   const A_S = 28, WS = { A: A_S, x0: X0, start: 0 };
   const IM = 15, XM = X0 + IM * SP;                    /* 紅色記號圈（原位 ≈ 539.6） */
   const dS = (x, tw) => WV.wave(x, tw, WS);
@@ -44,6 +44,7 @@
   }
 
   /* ── 空氣場景 ── */
+  const BASE = 512;                                    /* 地面（喇叭架、聽的人站的位置） */
   const AY = 300, SPK_S = 1.9, XC = 170;               /* 空氣中線、喇叭倍率、振膜（紙盆前緣）靜止位置 */
   const SPK_X = XC - 16 * SPK_S;
   const AX0 = XC + 12, AX1 = 784, AN = 29, AROWS = 8, AGAP = 25, AR = 6.5;
@@ -98,24 +99,18 @@
   /* 中心點附近的標籤，靠近兩端淡出 */
   const edgeA = (x, lo, hi) => clamp01((x - lo) / 40) * clamp01((hi - x) / 12);
 
-  /* ── March（前臂＋手掌跟著推板前後平移） ── */
-  const SLEEVE = '#345078', SLEEVE_INK = '#141a26';
-  function march(c, D) {
-    const im = M3.marchImg('touch_ready'); if (!im) return;
-    const left = MX - IMG.cx * SC, top = BASE - IMG.sole * SC;
-    const [rx, ry] = IMG.root, dx = D / SC;
-    const pieceClip = () => { c.rect(104, 140, 110, 74); c.rect(130, 128, 84, 12); };
-    c.save(); c.globalAlpha *= 0.4; c.fillStyle = M3.INK;
-    c.beginPath(); c.ellipse(MX, BASE + 3, 58, 7, 0, 0, TAU); c.fill(); c.restore();
-    c.save(); c.translate(left, top); c.scale(SC, SC);
-    c.lineCap = 'round';
-    const sx = 86, ex = rx + 6 + dx;
-    c.strokeStyle = SLEEVE_INK; c.lineWidth = 34; c.beginPath(); c.moveTo(sx, ry - 2); c.lineTo(ex, ry - 2); c.stroke();
-    c.strokeStyle = SLEEVE; c.lineWidth = 27; c.beginPath(); c.moveTo(sx, ry - 2); c.lineTo(ex, ry - 2); c.stroke();
-    c.save(); c.translate(dx, 0); c.beginPath(); pieceClip(); c.clip(); c.drawImage(im, 0, 0); c.restore();
-    c.beginPath(); c.rect(0, 0, im.naturalWidth, im.naturalHeight); pieceClip(); c.clip('evenodd');
-    c.drawImage(im, 0, 0);
+  /* ── 波源：推板左邊的短桿＋橘色握柄，跟著推板前後動 ── */
+  const HX = XP - 60;                                  /* 握柄中心（靜止時） */
+  function source(c, D) {
+    const hx = HX + D;
+    c.save(); c.lineCap = 'round';
+    c.strokeStyle = 'rgba(11,26,21,0.85)'; c.lineWidth = 11; c.beginPath(); c.moveTo(hx, RY); c.lineTo(XP + D, RY); c.stroke();
+    c.strokeStyle = '#c9d4da'; c.lineWidth = 7; c.beginPath(); c.moveTo(hx, RY); c.lineTo(XP + D, RY); c.stroke();
     c.restore();
+    W5.glow(c, hx, RY, 34, COL.orange, 0.3);
+    c.save(); W5.rr(c, hx - 12, RY - 24, 24, 48, 8); c.fillStyle = COL.orange; c.fill();
+    c.strokeStyle = '#f6f3ea'; c.lineWidth = 2; c.stroke(); c.restore();
+    T(c, 1, L('波源', 'Source'), HX - 10, RY + 50, COL.orange, 24);
   }
   /* 推板（金屬板，右面接彈簧） */
   function plate(c, x) {
@@ -149,13 +144,11 @@
   }
   function springScene(c, tw, o) {
     o = o || {};
-    c.save(); c.strokeStyle = 'rgba(246,243,234,0.22)'; c.lineWidth = 2;
-    c.beginPath(); c.moveTo(0, BASE + 2); c.lineTo(960, BASE + 2); c.stroke(); c.restore();
     if (o.shadeA) shade(c, o.shadeA, X0, XE, RY, H + 34, tw, dS, strainS);
     const D = dS(X0, tw);
     const r = spring(c, tw);
+    source(c, D);
     plate(c, X0 + D);
-    march(c, D);
     if (o.dot !== false) WV.dot(c, r.mx, RY - H / 2, { r: 10 });
     return { D, mx: r.mx };
   }
@@ -175,7 +168,7 @@
     WV.vline(c, XM, RY - H / 2 - 22, RY + H / 2 + 20, { a: aR * 0.8 });
     hRange(c, XM, A_S, RY - H / 2 - 16, RY + H / 2 + 14, aR);
     const sc = springScene(c, tw);
-    /* 手的推拉方向 */
+    /* 波源的推拉方向 */
     WV.vibArrow(c, XP, RY - H / 2 - 44, { dir: 'h', len: 2 * A_S + 18, a: fin(s, 1, LEAD, 0.5) });
     void sc;
     T(c, fin(s, 1, LEAD, 0.5), L('推、拉', 'Push, pull'), XP + 52, RY - H / 2 - 44, WV.C.vib, 24, 'left');

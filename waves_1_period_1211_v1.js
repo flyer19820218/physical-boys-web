@@ -8,9 +8,9 @@
      波前位置 ＝ X0 ＋ τ·LAM（波速＝λ/T，全課一致）。
      第 1～4 步各把 τ 從 (n−1)/4 慢動作播到 n/4（2.4 秒，等速），然後定格標註；
      第 5 步 τ 從 1 播到 2（3.6 秒），再定格講 T 與 f。
-   畫面：左 March 抓繩端（波源，橘圈）；繩下方黃色尺＝波前累積距離（¼λ、½λ…）；右上時鐘＝時間進度（¼T…）。
+   畫面：左邊繩端是波源（直立導軌上的橘色握柄＋橘圈，左邊標「波源」）；繩下方黃色尺＝波前累積距離（¼λ、½λ…）；右上時鐘＝時間進度（¼T…）。
    前面幾步的繩形以淡虛線留著比較；波源以前停過的位置留淡橘圈。
-   March：沿用 wtrans 的作法（touch_ready 圖，前臂那一塊以袖口為軸轉＋平移，手掌落在繩端；不畫手）。
+   2026-12-11 老師：不畫人、不畫手；原本的 March 拿掉，波源左移、繩子拉長。
    ================================================================== */
 (function () {
   'use strict';
@@ -18,14 +18,10 @@
   const COL = W5.COL, clamp01 = W5.clamp01, lerp = W5.lerp, TAU = Math.PI * 2;
   const L = WV.L, T = M3.T, P = M3.P, fin = M3.fin;
 
-  M3.preload(['touch_ready']);
-
   /* ── 版面常數 ── */
   const STEPS = [9, 9, 9, 10, 10.5];
-  const SC = 0.774, MX = 66, BASE = 482;
-  const IMG = { cx: 70, sole: 471, root: [104, 193], palm: [183, 174] };
-  const X0 = MX + (IMG.palm[0] - IMG.cx) * SC;          /* 波源（繩端）x ≈ 153.5 */
-  const RY = BASE - (IMG.sole - IMG.palm[1]) * SC;       /* 平衡位置 y ≈ 252 */
+  const X0 = 120;                                        /* 波源（繩端）x；原本有 March 時是 153.5 */
+  const RY = 252.122;                                    /* 平衡位置 y（和原本一樣） */
   const A = 85, LAM = 360;                               /* 振幅、波長（px） */
   const RL = 392, RLAB = 424;                            /* 尺的 y、尺上刻度字的 y */
   const CK = { x: 866, y: 118, r: 60 };                  /* 時鐘 */
@@ -46,37 +42,26 @@
   }
   const qLabel = q => QZH[q] + ' T';
 
-  /* ── March（前臂跟著繩端上下；與 wtrans 同法） ── */
-  const SLEEVE = '#345078', SLEEVE_INK = '#141a26';
-  function march(c, D) {
-    const im = M3.marchImg('touch_ready'); if (!im) return { x: X0, y: RY - D };
-    const left = MX - IMG.cx * SC, top = BASE - IMG.sole * SC;
-    const [rx, ry] = IMG.root, vx = IMG.palm[0] - rx, vy = IMG.palm[1] - ry;
-    const Do = D / SC;
-    const phi = -Math.max(-0.3, Math.min(0.3, Do * 0.006));
-    const yr = vx * Math.sin(phi) + vy * Math.cos(phi), xr = vx * Math.cos(phi) - vy * Math.sin(phi);
-    const t = (vy - Do) - yr;
-    const palm = { x: left + (rx + xr) * SC, y: top + (ry + yr + t) * SC };
-    const pieceClip = () => { c.rect(104, 150, 110, 64); c.rect(130, 136, 84, 14); };
-    c.save(); c.globalAlpha *= 0.4; c.fillStyle = M3.INK;
-    c.beginPath(); c.ellipse(MX, BASE + 3, 58, 7, 0, 0, TAU); c.fill(); c.restore();
-    c.save(); c.translate(left, top); c.scale(SC, SC);
-    const sx = 88, sy = ry, ex = rx + 4, ey = ry + t;
-    c.lineCap = 'round';
-    c.strokeStyle = SLEEVE_INK; c.lineWidth = 34; c.beginPath(); c.moveTo(sx, sy); c.lineTo(ex, ey); c.stroke();
-    c.strokeStyle = SLEEVE; c.lineWidth = 27; c.beginPath(); c.moveTo(sx, sy); c.lineTo(ex, ey); c.stroke();
-    c.save(); c.translate(rx, ry + t); c.rotate(phi); c.translate(-rx, -ry);
-    c.beginPath(); pieceClip(); c.clip(); c.drawImage(im, 0, 0); c.restore();
-    c.beginPath(); c.rect(0, 0, im.naturalWidth, im.naturalHeight); pieceClip(); c.clip('evenodd');
-    c.drawImage(im, 0, 0);
+  /* ── 波源：直立導軌＋橘色握柄，左邊標「波源」 ── */
+  const RAIL = A + 24;
+  function rail(c) {
+    c.save();
+    W5.rr(c, X0 - 7, RY - RAIL, 14, 2 * RAIL, 7); c.fillStyle = 'rgba(11,26,21,0.85)'; c.fill();
+    c.strokeStyle = 'rgba(246,243,234,0.45)'; c.lineWidth = 2; c.stroke();
+    c.strokeStyle = 'rgba(246,243,234,0.25)'; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(X0, RY - RAIL + 8); c.lineTo(X0, RY + RAIL - 8); c.stroke();
     c.restore();
-    return palm;
+    T(c, 1, L('波源', 'Source'), X0 - 30, RY, C_SRC, 24, 'right');
+  }
+  function handle(c, y) {
+    c.save(); W5.rr(c, X0 - 11, y - 9, 22, 18, 6); c.fillStyle = C_SRC; c.fill();
+    c.strokeStyle = '#f6f3ea'; c.lineWidth = 2; c.stroke(); c.restore();
   }
 
   /* ── 繩 ── */
   function rope(c, tau, palm) {
     const path = () => {
-      c.beginPath(); c.moveTo(palm.x - 4, palm.y);
+      c.beginPath(); c.moveTo(X0, palm.y);
       for (let x = X0 + 3; x <= XEND + 0.1; x += 3) c.lineTo(x, RY - disp(x, tau));
     };
     c.save(); c.lineJoin = 'round'; c.lineCap = 'round';
@@ -109,6 +94,7 @@
       c.beginPath(); c.arc(X0, srcY(q / 4), 13, 0, TAU); c.stroke(); c.restore();
     }));
     W5.glow(c, palm.x, palm.y, 34, C_SRC, 0.35);
+    handle(c, palm.y);
     c.save(); c.strokeStyle = C_SRC; c.lineWidth = 4; c.beginPath(); c.arc(X0, palm.y, 15, 0, TAU); c.stroke(); c.restore();
   }
 
@@ -183,12 +169,10 @@
   /* ── 共用場景 ── */
   function scene(c, s, tau, o) {
     o = o || {};
-    /* 地面（只在 March 腳下） */
-    c.save(); c.strokeStyle = 'rgba(246,243,234,0.22)'; c.lineWidth = 2;
-    c.beginPath(); c.moveTo(0, BASE + 2); c.lineTo(230, BASE + 2); c.stroke(); c.restore();
+    rail(c);
     eqLine(c);
     (o.ghosts || []).forEach(q => ghost(c, q / 4, 1));
-    const palm = march(c, disp(X0 + 0.0001, tau));
+    const palm = { x: X0, y: srcY(tau) };        /* 波源（繩端）目前位置 */
     rope(c, tau, palm);
     sourceMark(c, palm, o.pastQ || []);
     const front = X0 + tau * LAM;
@@ -249,7 +233,7 @@
     P(c, 1 - aDef, L('繼續抖：第 2 次', 'Keep shaking: shake #2'), 480, 40, COL.white, 28);
     P(c, aDef, L('週期 T：抖 1 次的時間　頻率 f：每秒抖幾次', 'T: time for 1 shake    f: shakes per second'), 480, 40, COL.white, 24);
     const front = X0 + tau * LAM;
-    const sc = scene(c, s, tau, { pastQ: [1, 2, 3], frontLabelA: clamp01((720 - front) / 60) });
+    const sc = scene(c, s, tau, { pastQ: [1, 2, 3], frontLabelA: clamp01((X0 + 566.5 - front) / 60) });
     /* 尺：延伸到 2λ，只標整數 λ */
     ruler(c, { front: sc.front, maxQ: 8, reachedQ: Math.floor(tau * 4 + 1e-6), cur: done ? 8 : 4, curA: done ? fin(s, 5, R5_1 + 0.2, 0.5) : 0, onlyWhole: true });
     /* 時鐘：第 2 圈 */

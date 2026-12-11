@@ -4,12 +4,12 @@
    依賴：W5（work_5_kit）→ M3（mechanics_3_common）→ WV（waves_common）
    ------------------------------------------------------------------
    全課用同一條繩、同一個時間軸：
-     波的時間 tw ＝（這一步在迴圈裡的起點＋u）− 0.6 s；tw < 0 繩子靜止，tw＝0 時 March 開始甩。
+     波的時間 tw ＝（這一步在迴圈裡的起點＋u）− 0.6 s；tw < 0 繩子靜止，tw＝0 時波源開始甩。
      位移 ＝ WV.wave(x, tw, {A:1, x0:X0, start:0}) × 振幅(發出這一段波的時刻)
        → 波形速度 λ/T＝120 px/s、λ＝240 px、T＝2 s（WV 常數）；振幅在第 4 步「用力甩」之後才變大，
-         大振幅的那一段從手邊一路往右傳（仍是同一條公式）。
+         大振幅的那一段從波源一路往右傳（仍是同一條公式）。
      第 3 步 tw＝20 定格（之後第 4 步開頭也停在這一格）；第 4 步重新播 4 秒到 tw＝24 再定格，第 5 步沿用。
-   March：touch_ready 圖，把「前臂＋手掌」那一塊圖以袖口為軸轉動，讓手掌剛好落在繩端的位置（不畫手）。
+   波源（2026-12-11 老師：不畫人、不畫手）：繩端接一個橘色握柄，沿一條直立導軌上下動，左邊標「波源」。
    ================================================================== */
 (function () {
   'use strict';
@@ -17,21 +17,17 @@
   const COL = W5.COL, ease = W5.ease, clamp01 = W5.clamp01, lerp = W5.lerp, TAU = Math.PI * 2;
   const L = WV.L, T = M3.T, P = M3.P, fin = M3.fin, seg = (u, a, b) => clamp01((u - a) / (b - a));
 
-  M3.preload(['touch_ready']);
-
   /* ── 版面常數 ── */
   const STEPS = [9, 9, 9.5, 10, 9.5];
   const OFF = [0]; STEPS.forEach(d => OFF.push(OFF[OFF.length - 1] + d));
   const LEAD = 0.6;                         /* 第 1 步開頭繩子先靜止 0.6 秒 */
-  const SC = 0.774, MX = 66, BASE = 512;      /* March 大小、身體中線、腳底 */
-  const IMG = { cx: 70, sole: 471, root: [104, 193], palm: [183, 174] };
-  const X0 = MX + (IMG.palm[0] - IMG.cx) * SC;           /* 繩端（波源）x ≈ 153.5 */
-  const RY = BASE - (IMG.sole - IMG.palm[1]) * SC;        /* 平衡位置 y ≈ 282 */
+  const X0 = 120;                            /* 繩端（波源）x；原本 March 站在左邊時是 153.5，拿掉人後左移、繩子變長 */
+  const RY = 282.122;                       /* 平衡位置 y（和原本一樣） */
   const A1 = 58, A2 = 95, T_HARD = 20;      /* 一般甩、用力甩；tw ≥ 20 發出去的波是大振幅 */
   const LAM = WV.LAMBDA, V = WV.SPEED;
-  const XM = X0 + 420;                      /* 紅色記號（離手 420 px；定格時剛好在波峰） */
+  const XM = X0 + 420;                      /* 紅色記號（離波源 420 px；定格時剛好在波峰） */
   const XEND = 960;
-  const xd = d => X0 + d;                   /* 離手 d 的位置 */
+  const xd = d => X0 + d;                   /* 離波源 d 的位置 */
   const C_A = COL.orange, C_CREST = COL.green, C_TROUGH = COL.pink, C_EQ = 'rgba(246,243,234,0.8)';
 
   /* ── 波 ── */
@@ -50,50 +46,32 @@
     return 24;
   }
 
-  /* ── March（前臂跟著繩端上下） ──
-     前臂＋袖口那一塊圖（原圖 x ≥ 104）以袖口根部 R 為軸小角度轉（最多 ±0.3 rad），其餘的高度差用「整塊上下平移 t」補；
-     肩膀到袖口之間補一段同色袖子（上臂），畫在身體圖底下，所以肩膀接縫藏在外套裡、袖子不脫節。 */
-  const SLEEVE = '#345078', SLEEVE_INK = '#141a26';
-  function march(c, D, a) {
-    const im = M3.marchImg('touch_ready'); if (!im) return { x: X0, y: RY };
-    const left = MX - IMG.cx * SC, top = BASE - IMG.sole * SC;
-    const [rx, ry] = IMG.root, vx = IMG.palm[0] - rx, vy = IMG.palm[1] - ry;
-    const Do = D / SC;                                         /* 原圖單位：手掌要往上移多少 */
-    const phi = -Math.max(-0.3, Math.min(0.3, Do * 0.006));    /* 小角度（往上甩＝逆時針） */
-    const yr = vx * Math.sin(phi) + vy * Math.cos(phi), xr = vx * Math.cos(phi) - vy * Math.sin(phi);
-    const t = (vy - Do) - yr;                                  /* 剩下的高度差靠整塊平移 */
-    const palm = { x: left + (rx + xr) * SC, y: top + (ry + yr + t) * SC };
-    const pieceClip = () => { c.rect(104, 150, 110, 64); c.rect(130, 136, 84, 14); };
-    M3.withA(c, a, () => {
-      c.save(); c.globalAlpha *= 0.4; c.fillStyle = M3.INK;
-      c.beginPath(); c.ellipse(MX, BASE + 3, 58, 7, 0, 0, TAU); c.fill(); c.restore();
-      c.save(); c.translate(left, top); c.scale(SC, SC);
-      /* 上臂（袖子）：肩膀 → 袖口根部 */
-      const sx = 88, sy = ry, ex = rx + 4, ey = ry + t;
-      c.lineCap = 'round';
-      c.strokeStyle = SLEEVE_INK; c.lineWidth = 34; c.beginPath(); c.moveTo(sx, sy); c.lineTo(ex, ey); c.stroke();
-      c.strokeStyle = SLEEVE; c.lineWidth = 27; c.beginPath(); c.moveTo(sx, sy); c.lineTo(ex, ey); c.stroke();
-      /* 前臂＋手掌（含袖口） */
-      c.save(); c.translate(rx, ry + t); c.rotate(phi); c.translate(-rx, -ry);
-      c.beginPath(); pieceClip(); c.clip(); c.drawImage(im, 0, 0); c.restore();
-      /* 身體（挖掉前臂那一塊） */
-      c.beginPath(); c.rect(0, 0, im.naturalWidth, im.naturalHeight); pieceClip(); c.clip('evenodd');
-      c.drawImage(im, 0, 0);
-      c.restore();
-    });
-    return palm;
+  /* ── 波源：直立導軌＋橘色握柄（握柄中心＝繩端），左邊標「波源」 ── */
+  const RAIL = A2 + 22;
+  function rail(c) {
+    c.save();
+    W5.rr(c, X0 - 7, RY - RAIL, 14, 2 * RAIL, 7); c.fillStyle = 'rgba(11,26,21,0.85)'; c.fill();
+    c.strokeStyle = 'rgba(246,243,234,0.45)'; c.lineWidth = 2; c.stroke();
+    c.strokeStyle = 'rgba(246,243,234,0.25)'; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(X0, RY - RAIL + 8); c.lineTo(X0, RY + RAIL - 8); c.stroke();
+    c.restore();
+    T(c, 1, L('波源', 'Source'), X0 - 26, RY, C_A, 24, 'right');
+  }
+  function handle(c, y) {
+    W5.glow(c, X0, y, 30, C_A, 0.3);
+    c.save(); W5.rr(c, X0 - 15, y - 13, 30, 26, 7); c.fillStyle = C_A; c.fill();
+    c.strokeStyle = '#f6f3ea'; c.lineWidth = 2; c.stroke();
+    c.beginPath(); c.arc(X0, y, 4, 0, TAU); c.fillStyle = 'rgba(11,26,21,0.7)'; c.fill(); c.restore();
   }
 
-  /* ── 場景：地板、March、繩、紅色記號 ── */
+  /* ── 場景：波源、繩、紅色記號 ── */
   function scene(c, s, tw, o) {
     o = o || {};
-    c.save(); c.strokeStyle = 'rgba(246,243,234,0.22)'; c.lineWidth = 2;
-    c.beginPath(); c.moveTo(0, BASE + 2); c.lineTo(960, BASE + 2); c.stroke(); c.restore();
-    const D = disp(X0, tw);
-    const palm = march(c, D, 1);
-    /* 繩：深色底＋淡色繩身，從手掌接到畫面右緣（繩子很長，另一頭在畫面外） */
+    const y0 = RY - disp(X0, tw);
+    rail(c);
+    /* 繩：深色底＋淡色繩身，從波源接到畫面右緣（繩子很長，另一頭在畫面外） */
     const path = () => {
-      c.beginPath(); c.moveTo(palm.x - 4, palm.y);
+      c.beginPath(); c.moveTo(X0, y0);
       for (let x = X0 + 4; x <= XEND + 0.1; x += 3) c.lineTo(x, RY - disp(x, tw));
     };
     c.save(); c.lineJoin = 'round'; c.lineCap = 'round';
@@ -101,8 +79,9 @@
     path(); c.strokeStyle = '#efe6cf'; c.lineWidth = 6; c.stroke();
     c.setLineDash([3, 9]); c.lineDashOffset = 0; path(); c.strokeStyle = 'rgba(150,128,90,0.55)'; c.lineWidth = 2; c.stroke();
     c.restore();
+    handle(c, y0);
     if (o.marker !== false) WV.dot(c, XM, RY - disp(XM, tw), { r: 10 });
-    return palm;
+    return { x: X0, y: y0 };
   }
 
   /* 平衡位置虛線＋標籤 */
@@ -149,13 +128,13 @@
     });
   }
 
-  /* 定格時（tw＝20、24）波峰、波谷位置：離手 d＝180＋240k 是波峰，60＋240k 是波谷 */
+  /* 定格時（tw＝20、24）波峰、波谷位置：離波源 d＝180＋240k 是波峰，60＋240k 是波谷 */
   const CRESTS = [180, 420, 660].map(xd), TROUGHS = [60, 300, 540].map(xd);
 
   /* ═══════════ 第 1 步：甩出一個波 ═══════════ */
   function step1(c, s) {
     const u = s.u, tw = twOf(s);
-    P(c, fin(s, 1, 0.2, 0.5), L('抓住繩子一端，上下甩', 'Hold one end and shake it up and down'), 480, 40, COL.white, 26);
+    P(c, fin(s, 1, 0.2, 0.5), L('把繩子一端上下甩', 'Shake one end of the rope up and down'), 480, 40, COL.white, 26);
     /* 紅色記號的上下範圍、原位 */
     const tHit = LEAD + (XM - X0) / V;
     const aR = fin(s, 1, tHit + 0.3, 0.6);
