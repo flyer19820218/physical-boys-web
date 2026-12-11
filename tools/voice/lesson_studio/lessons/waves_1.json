@@ -1,188 +1,217 @@
 {
-  "_note": "waves_1：分頁用 switchTab（無子頁，步驟數登記在分頁名下）。intro 1＝開場框＋兩張分類卡（卡片區）、2＝左卡（依介質需求）亮起、3＝右卡（依振動方向）亮起、4＝動畫畫布（波速 1.0）、5＝動畫畫布放慢（波速 0.4）；transverse 1＝原圖、2＝標示波峰／波谷、3＝標示振幅、4＝標示多種波長、5＝振幅狀態＋捲到名詞解釋（能量越強）、6＝波長狀態＋捲到名詞解釋（對應點）；longitudinal 1＝原圖、2＝標示密部、3＝標示疏部、4＝標示波長；propagation 1～9＝時間滑桿 0、1/4T、1/2T、3/4T、1T、1又1/4T、1又1/2T、1又3/4T、2T（步驟＝格數＋1）、10＝2T 狀態＋捲到名詞解釋；example 1＝看題目原圖、2＝畫出下一瞬間的波、3＝標示介質運動方向、4＝方向狀態＋捲到解題必殺技、5＝方向狀態＋捲到隨堂選擇題。範例題五個介質點由左到右，答案：第一點向下、第二點向上、第三點向上、第四點向下、第五點向下。",
-  "lesson": "waves_1",
-  "page": "waves_1.html",
-  "script": "tools/voice/lesson_studio/scripts/waves_1_script.txt",
-  "expect_lines": 83,
-  "expect_chorus": [
-    4,
-    9,
-    20,
-    39,
-    49,
-    65,
-    79,
-    83
+ "_note": "waves_1 波的傳遞與力學波（2026-12-11 整課重做）：5 分頁各一支 5 步 W5 動畫（tab1 wtypes／tab2 wtrans／tab3 wlong／tab4 wperiod／tab5 wexample）。步驟編號＝動畫步驟鈕；sub 一律 null，播放器用頁面的 TAB_ANIM 對照。",
+ "lesson": "waves_1",
+ "page": "waves_1.html",
+ "script": "tools/voice/lesson_studio/scripts/waves_1_script.txt",
+ "expect_lines": 72,
+ "expect_chorus": [
+  4,
+  11,
+  20,
+  34,
+  46,
+  54,
+  68,
+  72
+ ],
+ "cuts": {
+  "海浪往岸邊來，保麗龍為什麼只上下晃？": [
+   "tab1",
+   null
   ],
-  "cuts": {
-    "保麗龍為什麼不會被沖上岸？": [
-      "intro",
-      null
-    ],
-    "橫波的高低起伏，名詞怎麼認？": [
-      "transverse",
-      null
-    ],
-    "講話又沒吹風，聲音怎麼傳過去的？": [
-      "longitudinal",
-      null
-    ],
-    "看到閃電，為什麼過幾秒才聽到雷聲？": [
-      "propagation",
-      null
-    ],
-    "只要知道波往哪走，就能猜出介質下一秒？": [
-      "example",
-      null
-    ]
-  },
-  "steps": {
-    "intro": 5,
-    "transverse": 6,
-    "longitudinal": 4,
-    "propagation": 10,
-    "example": 5
-  },
-  "at": {
-    "1": [
-      "intro",
-      null,
-      1
-    ],
-    "10": [
-      "intro",
-      null,
-      2
-    ],
-    "15": [
-      "intro",
-      null,
-      3
-    ],
-    "21": [
-      "intro",
-      null,
-      4
-    ],
-    "24": [
-      "intro",
-      null,
-      5
-    ],
-    "29": [
-      "transverse",
-      null,
-      2
-    ],
-    "31": [
-      "transverse",
-      null,
-      3
-    ],
-    "33": [
-      "transverse",
-      null,
-      5
-    ],
-    "34": [
-      "transverse",
-      null,
-      4
-    ],
-    "37": [
-      "transverse",
-      null,
-      6
-    ],
-    "43": [
-      "longitudinal",
-      null,
-      2
-    ],
-    "45": [
-      "longitudinal",
-      null,
-      3
-    ],
-    "47": [
-      "longitudinal",
-      null,
-      4
-    ],
-    "54": [
-      "propagation",
-      null,
-      2
-    ],
-    "56": [
-      "propagation",
-      null,
-      3
-    ],
-    "58": [
-      "propagation",
-      null,
-      4
-    ],
-    "62": [
-      "propagation",
-      null,
-      9
-    ],
-    "70": [
-      "example",
-      null,
-      2
-    ],
-    "73": [
-      "example",
-      null,
-      3
-    ],
-    "78": [
-      "example",
-      null,
-      4
-    ],
-    "81": [
-      "example",
-      null,
-      5
-    ],
-    "64": [
-      "propagation",
-      null,
-      10
-    ]
-  },
-  "acts": {
-    "59": [
-      [
-        0.24,
-        "propagation",
-        null,
-        5
-      ]
-    ],
-    "61": [
-      [
-        0.27,
-        "propagation",
-        null,
-        6
-      ],
-      [
-        0.45,
-        "propagation",
-        null,
-        7
-      ],
-      [
-        0.62,
-        "propagation",
-        null,
-        8
-      ]
-    ]
-  }
+  "甩一下繩子，跑到另一頭的是什麼？": [
+   "tab2",
+   null
+  ],
+  "沒有吹出風，聲音怎麼傳到耳朵？": [
+   "tab3",
+   null
+  ],
+  "波源抖一次，波會往前走多遠？": [
+   "tab4",
+   null
+  ],
+  "一張波形圖，怎麼看出下一刻往哪動？": [
+   "tab5",
+   null
+  ]
+ },
+ "steps": {
+  "tab1": 5,
+  "tab2": 5,
+  "tab3": 5,
+  "tab4": 5,
+  "tab5": 5
+ },
+ "at": {
+  "1": [
+   "tab1",
+   null,
+   1
+  ],
+  "5": [
+   "tab1",
+   null,
+   1
+  ],
+  "9": [
+   "tab1",
+   null,
+   2
+  ],
+  "12": [
+   "tab1",
+   null,
+   3
+  ],
+  "15": [
+   "tab1",
+   null,
+   4
+  ],
+  "21": [
+   "tab2",
+   null,
+   1
+  ],
+  "22": [
+   "tab2",
+   null,
+   1
+  ],
+  "23": [
+   "tab2",
+   null,
+   2
+  ],
+  "25": [
+   "tab2",
+   null,
+   3
+  ],
+  "28": [
+   "tab2",
+   null,
+   4
+  ],
+  "31": [
+   "tab2",
+   null,
+   5
+  ],
+  "33": [
+   "tab2",
+   null,
+   5
+  ],
+  "35": [
+   "tab3",
+   null,
+   1
+  ],
+  "36": [
+   "tab3",
+   null,
+   1
+  ],
+  "38": [
+   "tab3",
+   null,
+   2
+  ],
+  "40": [
+   "tab3",
+   null,
+   3
+  ],
+  "42": [
+   "tab3",
+   null,
+   4
+  ],
+  "44": [
+   "tab3",
+   null,
+   5
+  ],
+  "47": [
+   "tab4",
+   null,
+   1
+  ],
+  "49": [
+   "tab4",
+   null,
+   1
+  ],
+  "50": [
+   "tab4",
+   null,
+   2
+  ],
+  "53": [
+   "tab4",
+   null,
+   4
+  ],
+  "58": [
+   "tab5",
+   null,
+   1
+  ],
+  "60": [
+   "tab5",
+   null,
+   2
+  ],
+  "61": [
+   "tab5",
+   null,
+   3
+  ],
+  "64": [
+   "tab5",
+   null,
+   4
+  ],
+  "66": [
+   "tab5",
+   null,
+   5
+  ]
+ },
+ "acts": {
+  "18": [
+   [
+    0.35,
+    "tab1",
+    null,
+    5
+   ]
+  ],
+  "26": [
+   [
+    0.2,
+    "tab2",
+    null,
+    4
+   ]
+  ],
+  "51": [
+   [
+    0.1,
+    "tab4",
+    null,
+    3
+   ]
+  ],
+  "55": [
+   [
+    0.45,
+    "tab4",
+    null,
+    5
+   ]
+  ]
+ }
 }

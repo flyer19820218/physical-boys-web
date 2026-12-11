@@ -9,6 +9,7 @@
   var STAGE_URL = 'audio/waves_1/stage.json';
   // 音檔與網頁同一個網域（audio/waves_1/mp3/）：iPad Safari 對 GitHub Release 的下載網址（octet-stream＋attachment）常常無法播放。
   var AUDIO_BASE = 'audio/waves_1/mp3/';
+  var AUDIO_VER = '?v=20261211-v2'; // 重錄音檔時改這個版本號，避免瀏覽器播到舊的快取音檔
   var AUDIO_FALLBACK = AUDIO_BASE; // 本課沒有 GitHub Release 備援：載入失敗就直接改用字數估時，講解不中斷
   var player = null; // 全程只用同一個 Audio 元素：iOS 只在「使用者點擊」那一刻解鎖，新建的 Audio 之後自動播放會被擋
   var SEC_PER_CHAR = 0.3; // 音檔載入失敗時，依字數估一個等待秒數，讓講解不中斷
@@ -49,7 +50,6 @@
       '.vx-pin.show{display:block}',
       'body.vx-show{padding-bottom:280px}',
       '.tl-g{transition:opacity .3s ease,box-shadow .25s ease}.tl-dim{opacity:.28}.tl-cur{box-shadow:0 0 0 4px rgba(255,224,102,.35)}',
-      '#stage-container,#note-text,.card-grid,#hookBox{scroll-margin-top:60px}',
       '@media (max-width:620px){.vx-av{height:78px}.vx-txt{font-size:17px}.vx-bub{padding:8px 10px 12px}body.vx-show{padding-bottom:240px}}'
     ].join('\n');
     document.head.appendChild(s);
@@ -116,10 +116,16 @@
     // 老師講解模式的自動導覽會自己換分頁，和語音同時跑就會對不上：語音播放中一律留在學生操作。
     // 播放中若有人按了「老師講解」，就切回學生操作，並把目前這一句的畫面重新套上。
     new MutationObserver(function () {
-      if (state === 'idle' || !document.body.classList.contains('mode-teacher')) return;
+      if ((state === 'idle' && !(ui.panel && ui.panel.classList.contains('show'))) || !document.body.classList.contains('mode-teacher')) return;
       var sb = document.getElementById('mode-student'); if (sb) sb.click();
       if (cur.tab) goto(cur.tab, cur.sub, cur.step, false);
+      var v = viewOf(cur.tab, cur.sub, cur.step); if (v) bringIntoView(v);   // 老師模式會自己捲動頁面，切回後再把畫面放回字幕框上方
+      if (state === 'paused') { thaw(); freeze(); }   // 切回學生模式會重新開始動畫：暫停中要再凍一次
     }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    // 換句時頭像圖片晚一點才載入、寬度改變，字幕會從兩行變三行，字幕框與黃條跟著長高（iPad 橫式就會蓋到畫布下緣）：
+    // 面板大小一變就重新檢查畫面位置。
+    if (window.ResizeObserver) new ResizeObserver(function () { if (state === 'playing') reView(); }).observe(ui.panel);
+    else [ui.avL, ui.avR].forEach(function (im) { im.addEventListener('load', function () { if (state === 'playing') reView(); }); });
     ui.start.addEventListener('click', start);
     ui.pause.addEventListener('click', pause);
     ui.stop.addEventListener('click', stop);
@@ -186,98 +192,129 @@
   }
 
   // ─── 切頁與畫面場景（本課專用）───
-  // 本課（waves_1）頁面用 switchTab('intro'|'transverse'|…) 切分頁，沒有子頁；畫面全靠頁面原有的全域函式／按鈕（不改任何既有程式）。
-  // 步驟對照（與 lessons/waves_1.json 的 _note 相同）：
-  //   intro：1＝開場框＋兩張分類卡、2＝左卡亮起、3＝右卡亮起、4＝動畫畫布（波速 1.0）、5＝動畫畫布放慢（波速 0.4）
-  //   transverse：1＝原圖、2＝波峰／波谷、3＝振幅、4＝波長、5＝振幅狀態＋捲到名詞解釋、6＝波長狀態＋捲到名詞解釋
-  //   longitudinal：1＝原圖、2＝密部、3＝疏部、4＝波長
-  //   propagation：1～9＝時間滑桿 0、¼T、½T、¾T、1T、1¼T、1½T、1¾T、2T；10＝2T 狀態＋捲到名詞解釋
-  //   example：1＝原圖、2＝下一瞬間虛線波、3＝垂直箭頭、4＝箭頭狀態＋捲到解題必殺技、5＝箭頭狀態＋捲到隨堂選擇題
+  // waves_1：.tab-btn[data-tab] 切分頁（或頁面的 switchTab），W5.go(動畫名, 步驟) 播某一步；播放中一律學生模式（播完一步就停）。
+  // 5 個分頁各一支 W5 動畫：tab1 wtypes／tab2 wtrans／tab3 wlong／tab4 wperiod／tab5 wexample。stage 的 {tab, sub, step}：sub＝動畫名。
   var cur = { tab: null, sub: null, step: 0 };
-  var saved = null;   // 開始播放前的波速／播放狀態，停止時還原
+  var ANIM = { wtypes: 1, wtrans: 1, wlong: 1, wperiod: 1, wexample: 1 };
   function $(id) { return document.getElementById(id); }
-  function btnOf(call) { return document.querySelector('button[onclick^="' + call + '"]'); }
-  function clearTimers() {}
-  function unfitWire() {}
-  function cards() { return Array.prototype.slice.call(document.querySelectorAll('.card-grid > .card')); }
-  function markCards(n) { // n＝第幾張卡亮起（0＝都不標）
-    cards().forEach(function (c, i) {
-      c.classList.toggle('tl-g', n > 0); c.classList.toggle('tl-cur', n === i + 1); c.classList.toggle('tl-dim', n > 0 && n !== i + 1);
-    });
+  // 每個畫面要讓學生看到哪一段：動畫畫布（整個 .stage-container），放不下就整張縮小
+  function viewOf(tab, sub, step) {
+    if (!tab || !sub) return null;
+    var cv = $('cvs-' + sub);
+    if (!cv) return null;
+    var p = cv.parentElement, ce = p && /stage-container/.test(p.className) ? p : cv;
+    return { k: sub, topEl: ce, fit: ce, pad: FIX_PAD, anchor: 'top' };
   }
-  function setSpeed(v) { if (typeof changeSpeed === 'function') changeSpeed(v - animSpeed); }
-  function hlBtn(state) { var b = btnOf("setHighlight('" + state + "'"); if (b) b.click(); }
-  var HS = {
-    transverse: ['none', 'peaks', 'amplitude', 'wavelength', 'amplitude', 'wavelength'],
-    longitudinal: ['none', 'dense', 'sparse', 'wavelength'],
-    example: ['none', 'step2', 'step3', 'step3', 'step3']
-  };
-  var SCENES = {
-    intro: function (step) {
-      if (!isPlaying) togglePlay();
-      setSpeed(step === 5 ? 0.4 : 1.0);
-      markCards(step === 2 ? 1 : (step === 3 ? 2 : 0));
-    },
-    transverse: function (step) { hlBtn(HS.transverse[step - 1]); },
-    longitudinal: function (step) { hlBtn(HS.longitudinal[step - 1]); },
-    propagation: function (step) {
-      var ph = Math.min(step, 9) - 1, sl = $('timeSlider'); if (sl) sl.value = String(ph);
-      updateManualPhase(); drawFrame();
-    },
-    example: function (step) { hlBtn(HS.example[step - 1]); }
-  };
-  // 每個畫面要讓學生看到哪一段：{ k: 比對用的名稱, topEl/botEl: 範圍的頭與尾, anchor: 放不下時對齊上緣（top）或下緣（bottom） }
-  function stageView(key) { return { k: 'stage:' + key, topEl: $('btn-group'), botEl: $('stage-container') }; }
-  function noteView() { return { k: 'note', topEl: $('stage-container'), botEl: $('note-text'), anchor: 'bottom' }; }
-  function viewOf(key, step) {
-    if (!key) return null;
-    if (key === 'intro') return step <= 3 ? { k: 'cards', topEl: $('hookBox'), botEl: document.querySelector('.card-grid') } : stageView('intro');
-    if (key === 'transverse') return step >= 5 ? noteView() : stageView(key);
-    if (key === 'propagation') return step === 10 ? noteView() : stageView(key);
-    if (key === 'example') return step === 5 ? { k: 'mcq', topEl: $('mcq-example') } : (step === 4 ? noteView() : stageView(key));
-    return stageView(key);
-  }
-
+  var sceneTimer = 0;
   function sceneOf(tab, sub, stepNo, anim) {
     stepNo = stepNo || 1;
-    var key = sub || tab;
-    var btn = document.querySelector('.tab-btn[data-tab="' + tab + '"]');
+    if (tab && !sub && typeof TAB_ANIM !== 'undefined') sub = TAB_ANIM[tab];   // stage 的 sub 是 null：用頁面的分頁→動畫對照
+    if (window.W5) W5.mode = 'step';
     var changedTab = false;
-    if (btn && !btn.classList.contains('active')) { btn.click(); changedTab = true; }
+    var intro = $('introScreen'); if (intro && window.dismissIntro) { try { dismissIntro(); } catch (e) {} }
+    var btn = document.querySelector('.tab-btn[data-tab="' + tab + '"]');
     try {
-      if (SCENES[key]) SCENES[key](stepNo, anim, changedTab);
-    } catch (e) { if (window.console) console.warn('[有聲講解] 場景失敗', key, e); }
+      if (typeof currentTab !== 'undefined' && currentTab !== tab) { if (btn) btn.click(); else window.switchTab(tab); changedTab = true; }
+      else if (btn && !btn.classList.contains('active')) { btn.click(); changedTab = true; }
+      if (sub && ANIM[sub] && window.W5) W5.go(sub, stepNo);
+    } catch (e) { if (window.console) console.warn('[有聲講解] 場景失敗', tab, sub, stepNo, e); }
     var prev = cur;
-    var prevKey = prev.sub || prev.tab;
     cur = { tab: tab, sub: sub, step: stepNo };
-    if (key !== 'intro') markCards(0);
-    var nv = viewOf(key, stepNo), pv = viewOf(prevKey, prev.step);
-    if (nv && (changedTab || !pv || pv.k !== nv.k)) bringIntoView(nv);
+    var nv = viewOf(tab, sub, stepNo), pv = viewOf(prev.tab, prev.sub, prev.step);
+    if (nv && (changedTab || !pv || pv.k !== nv.k)) {
+      bringIntoView(nv);
+      clearTimeout(sceneTimer);
+      sceneTimer = setTimeout(function () { if (state !== 'idle' && cur.tab === tab && cur.step === stepNo) reView(); }, 450);
+    }
   }
+
   var goto = sceneOf;
 
-  // 把一段範圍（頭 top～尾 bot）捲到字幕框上方：放得下就置中；放不下就依 anchor 對齊上緣或下緣
+  // 把一段範圍（頭 topEl～尾 botEl）捲到字幕框上方：放得下就置中；放不下就依 anchor 對齊上緣或下緣
   function visBottom() { // 字幕框（有釘選黃條時用黃條）的上緣
     var t = ui.panel.querySelector('.vx-bub').getBoundingClientRect().top;
     if (ui.pin.classList.contains('show')) t = Math.min(t, ui.pin.getBoundingClientRect().top);
     return t;
   }
-  function bringIntoView(v) {
-    var a = v && (v.topEl || $(v.top)), b = v && (v.botEl || (v.bot ? $(v.bot) : a));
-    if (!a || !b || !a.getBoundingClientRect) return;
-    var ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
-    var top = ra.top, bot = Math.max(ra.bottom, rb.bottom);
-    var panelTop = visBottom();
-    if (top >= 56 && bot <= panelTop - 8) return; // 已完整在畫面內，不動
-    var room = panelTop - 8 - 56 - (bot - top);
-    var y;
-    if (room >= 0) y = window.pageYOffset + top - 56 - room / 2;
-    else if (v.anchor === 'bottom') y = window.pageYOffset + bot - (panelTop - 8);
-    else y = window.pageYOffset + top - 56;
+  // 平滑捲動還在半路時，要用「捲動的目的地」判斷，不能用半路上的瞬間位置
+  var goalY = null, goalT = 0;
+  function scrollGoal(y) {
+    goalY = Math.max(0, y); goalT = Date.now();
     try { window.scrollTo({ top: y, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, y); }
   }
+  // 捲動規則（2026-11-25 依 iPad 橫式 1180×820、桌機 1280×900 截圖調整）：
+  // ① 動畫畫布（578 px 高，最上面 32 px 是進度條）：放得下就置中於「上緣 56」與「字幕框／黃條」之間；
+  //    iPad 橫式字幕三行＋黃條時黃條上緣約 616 px，留 56 放不下 → 改成畫布下緣貼齊黃條（上緣讓到 30 左右，
+  //    左上／右上的固定按鈕只蓋到進度條）。
+  // ② 動手做（畫布 552＋結果框 100～140）：畫布最上面就是標題列（例：「兩條並聯」「③磁鐵｜超距力」），
+  //    上緣要讓開右上角固定的「Language」切換鈕（底在 85 px）→ 上緣至少 88（pad）。畫布＋結果框放得下就置中；
+  //    放不下就只保住畫布（core）：畫布上緣對齊 88，結果框露出多少算多少；連畫布都放不下（iPad）就畫布下緣貼齊黃條。
+  var TOP_PAD = 56, BOT_PAD = 6;
+  // 左上「首頁／返回」、右上「Language」固定鈕的底約在 85 px（organics_1 2026-11-28 iPad 1180×820 實測）：畫布上緣一律讓到 FIX_PAD 之下，放不下就縮畫布
+  var FIX_PAD = 92;
+  // 畫布整張必須在字幕框上方的主畫面裡（老師 2026-11-26 第 N 次強調）：放不下就用 CSS 把畫布外框縮小（置中），播完／停止還原。
+  var fitted = [];
+  function unfitAll(except) {
+    fitted = fitted.filter(function (e) {
+      if (e === except) return true;
+      e.style.maxWidth = ''; e.style.marginLeft = ''; e.style.marginRight = ''; return false;
+    });
+  }
+  function fitView(v) {
+    var e = v && v.fit; unfitAll(e);
+    if (!e || !e.getBoundingClientRect) return;
+    e.style.maxWidth = ''; e.style.marginLeft = ''; e.style.marginRight = '';   // 先量自然大小（同一個執行回合內還原再縮，不會閃）
+    var avail = visBottom() - BOT_PAD - (v.pad || TOP_PAD), r = e.getBoundingClientRect();
+    if (avail < 200 || r.height <= avail) return;
+    e.style.maxWidth = Math.floor(r.width * avail / r.height / (window.__tvZoom || 1)) + 'px'; e.style.marginLeft = 'auto'; e.style.marginRight = 'auto';
+    if (fitted.indexOf(e) < 0) fitted.push(e);
+  }
+  function bringIntoView(v) {
+    fitView(v);
+    var a = v && v.topEl, b = v && (v.botEl || a);
+    if (!a || !b || !a.getBoundingClientRect) return;
+    var ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+    var base = (goalY != null && Date.now() - goalT < 900) ? goalY : window.pageYOffset;
+    var dy = base - window.pageYOffset;
+    var top = ra.top - dy, bot = Math.max(ra.bottom, rb.bottom) - dy;
+    var limit = visBottom() - BOT_PAD, pad = v.pad || TOP_PAD;
+    var y = null, okTop, okBot;
+    if (bot - top <= limit - pad) {                       // 整段放得下：置中
+      okTop = pad; okBot = limit;
+      if (!(top >= okTop && bot <= okBot)) y = base + top - pad - (limit - pad - (bot - top)) / 2;
+    } else if (v.core && v.core.getBoundingClientRect) {   // 動手做：整段放不下，只保住畫布
+      var rc = v.core.getBoundingClientRect(), ct = rc.top - dy, cb = rc.bottom - dy;
+      if (cb - ct <= limit - pad) { if (Math.abs(ct - pad) > 3) y = base + ct - pad; }          // 畫布上緣對齊 pad，結果框露出一部分
+      else if (!(ct >= Math.max(0, limit - (cb - ct) - 24) && cb <= limit)) y = base + cb - limit; // 畫布下緣貼齊黃條
+    } else if (bot - top <= limit) {                      // 動畫畫布：上緣留 56 放不下 → 下緣貼齊黃條／字幕框
+      if (!(top >= Math.max(0, limit - (bot - top) - 24) && bot <= limit)) y = base + bot - limit;
+    } else {                                               // 怎樣都放不下
+      y = v.anchor === 'bottom' ? base + bot - limit : base + top - 8;
+      if (Math.abs(y - base) < 4) y = null;
+    }
+    if (y != null) scrollGoal(y);
+  }
+  function reView() {   // 字幕換句（行數變了）或黃條出現後，畫面若被蓋到就再捲一點
+    if (!cur.tab || state === 'idle') return;
+    var v = viewOf(cur.tab, cur.sub, cur.step); if (v) bringIntoView(v);
+  }
 
-  // ─── 自動螢光筆：唸到哪裡，就依語音進度在畫面上一筆筆畫出黃色螢光線（外加一層，pointer-events:none，不碰頁面原有內容與畫布）───
+  // ─── 暫停：凍住 W5 動畫 ───
+  var frozen = null;
+  function freeze() {
+    if (frozen) return;
+    frozen = { w5: null };
+    try {
+      var a = cur.sub && ANIM[cur.sub] ? cur.sub : null;
+      if (a && window.W5 && W5.info(a) && W5.info(a).running && !W5.isPaused(a)) { W5.pause(a); frozen.w5 = a; }
+    } catch (e) { if (window.console) console.warn('[有聲講解] 凍結失敗', e); }
+  }
+  function thaw() {
+    var f = frozen; frozen = null;
+    if (f && f.w5 && window.W5) { try { W5.resume(f.w5); } catch (e) {} }
+  }
+
+  // ─── 自動螢光筆（AGENTS_VOICE 8-1）───
   function unionRect(els) {
     var L = 1e9, T = 1e9, R = -1e9, B = -1e9, n = 0;
     els.forEach(function (e) {
@@ -287,63 +324,35 @@
     });
     return n ? { left: L, top: T, width: R - L, height: B - T } : null;
   }
-  function R_(f) { return function () { return unionRect(f()); }; }
-  // 畫布上的一塊區域：用畫布邏輯座標（1000×450）換算成螢幕位置
-  function cv(x, y, w, h) {
-    return function () {
-      var c = $('stage'); if (!c) return null;
-      var r = c.getBoundingClientRect(); if (!r.width) return null;
-      var sx = r.width / 1000, sy = r.height / 450;
-      return { left: r.left + x * sx, top: r.top + y * sy, width: w * sx, height: h * sy };
-    };
+  // 「f ＝ 1 ÷ T」：優先畫在動畫畫布上（wperiod 第 5 步 5.6 秒起，畫布座標中心 (430,100)、32px 字），畫面不必離開動畫；
+  // 畫布上的公式還沒出現就先不畫；不是在第 5 步（例如從進度條跳進來）才退回分頁 4 說明清單裡的文字。
+  function freqFormula() {
+    var cv = $('cvs-wperiod');
+    if (cv && window.W5 && W5.info('wperiod')) {
+      var inf = W5.info('wperiod'), T = W5.progress('wperiod') * inf.total;
+      if (T >= inf.bounds[4] - 0.01) {
+        if (T - inf.bounds[4] < 5.9) return null;   // 公式 5.6 秒才淡入
+        var rc = cv.getBoundingClientRect(), k = rc.width / (cv.width || 960);
+        if (!rc.width) return null;
+        return { left: rc.left + 372 * k, top: rc.top + 84 * k, width: 116 * k, height: 32 * k };
+      }
+    }
+    var li = Array.prototype.filter.call(document.querySelectorAll('#tab4 .note li'), function (x) { return /f = 1/.test(x.textContent); })[0];
+    if (!li) return null;
+    var tw = document.createTreeWalker(li, NodeFilter.SHOW_TEXT), t;
+    while ((t = tw.nextNode())) {
+      var i = t.textContent.indexOf('f = 1');
+      if (i >= 0) { var j = t.textContent.indexOf('T', i); var rg = document.createRange(); rg.setStart(t, i); rg.setEnd(t, j >= 0 ? j + 1 : t.textContent.length); var r = rg.getBoundingClientRect(); return r.width ? r : null; }
+    }
+    return null;
   }
-  function cardTerm(c, n) { return R_(function () { var cs = cards()[c]; return [cs && cs.querySelectorAll('.term')[n]]; }); }
-  function noteLi(n) { return R_(function () { return [document.querySelectorAll('#note-text li')[n]]; }); }
-  function noteB() { return R_(function () { return [document.querySelector('#note-text > b')]; }); }
-  // 例題五個介質點（A～E）：原位置到虛線波之間的垂直箭頭範圍（與頁面 example 的畫法相同：波長 400、振幅 110、位移 40）
-  function ptBox(i) {
-    var x = [100, 180, 300, 380, 500][i], k = 2 * Math.PI / 400;
-    var y0 = 225 - 110 * Math.sin(k * x), y1 = 225 - 110 * Math.sin(k * (x - 40));
-    return cv(x - 40, Math.min(y0, y1) - 16, 64, Math.abs(y1 - y0) + 32);
+  var HL = {};
+  Object.defineProperty(window, '__vxHL', { value: HL, configurable: true });
+  function hlLines() {   // 依字幕內容找出唸公式的那一句（改稿插句也不會錯位）
+    items.forEach(function (it) {
+      if (it.kind === 'line' && /頻率等於一除以週期/.test(it.text)) HL[it.id] = [{ a: 0.50, b: 0.80, r: freqFormula }];
+    });
   }
-  function ptDot(i) { var x = [100, 180, 300, 380, 500][i], y = 225 - 110 * Math.sin(2 * Math.PI / 400 * x); return cv(x - 34, y - 34, 56, 56); }
-  function many(fs) { return function () { return unionRect(fs.map(function (f) { return { getBoundingClientRect: function () { var r = f(); return r ? { left: r.left, top: r.top, right: r.left + r.width, bottom: r.top + r.height, width: r.width, height: r.height } : { width: 0, height: 0 }; } }; })); }; }
-  var HL = {
-    '12': [{ a: 0.30, b: 0.75, r: cardTerm(0, 0) }],
-    '14': [{ a: 0.25, b: 0.70, r: cardTerm(0, 1) }],
-    '17': [{ a: 0.10, b: 0.45, r: cardTerm(1, 0) }],
-    '19': [{ a: 0.10, b: 0.45, r: cardTerm(1, 1) }],
-    '21': [{ a: 0.28, b: 0.39, r: cv(30, 26, 240, 34) }, { a: 0.42, b: 0.52, r: cv(30, 226, 240, 34) }, { a: 0.66, b: 0.76, r: cv(480, 60, 40, 120) }, { a: 0.76, b: 0.87, r: cv(465, 270, 70, 100) }],
-    '23': [{ a: 0.23, b: 0.39, r: cv(480, 60, 40, 120) }, { a: 0.44, b: 0.59, r: cv(465, 270, 70, 100) }],
-    '51': [{ a: 0.48, b: 0.90, r: noteLi(0) }],
-    '52': [{ a: 0.05, b: 0.80, r: cv(0, 188, 62, 52) }],
-    '64': [{ a: 0.03, b: 0.16, r: noteB() }, { a: 0.26, b: 0.58, r: noteLi(1) }],
-    '67': [{ a: 0.53, b: 0.64, r: cv(745, 40, 215, 50) }, { a: 0.68, b: 0.72, r: ptDot(0) }, { a: 0.72, b: 0.77, r: ptDot(1) }, { a: 0.77, b: 0.81, r: ptDot(2) }, { a: 0.81, b: 0.86, r: ptDot(3) }, { a: 0.86, b: 0.90, r: ptDot(4) }],
-    '69': [{ a: 0.24, b: 0.78, r: cv(745, 40, 215, 50) }],
-    '28': [{ a: 0.08, b: 0.75, r: cv(12, 192, 112, 32) }],
-    '29': [{ a: 0.30, b: 0.52, r: cv(38, 86, 78, 36) }, { a: 0.62, b: 0.92, r: cv(188, 336, 78, 36) }],
-    '31': [{ a: 0.05, b: 0.28, r: cv(20, 118, 150, 110) }, { a: 0.34, b: 0.60, r: cv(170, 222, 150, 112) }],
-    '33': [{ a: 0.20, b: 0.78, r: noteLi(1) }],
-    '35': [{ a: 0.10, b: 0.90, r: cv(60, 36, 330, 70) }],
-    '36': [{ a: 0.08, b: 0.42, r: cv(210, 345, 330, 66) }, { a: 0.50, b: 0.96, r: cv(140, 180, 320, 56) }],
-    '37': [{ a: 0.28, b: 0.96, r: noteLi(2) }],
-    '43': [{ a: 0.50, b: 0.76, r: cv(110, 98, 80, 220) }, { a: 0.76, b: 0.98, r: cv(410, 98, 80, 220) }],
-    '44': [{ a: 0.10, b: 0.50, r: cv(110, 98, 80, 220) }, { a: 0.50, b: 0.92, r: cv(410, 98, 80, 220) }],
-    '45': [{ a: 0.50, b: 0.76, r: cv(250, 98, 100, 220) }, { a: 0.76, b: 0.98, r: cv(550, 98, 100, 220) }],
-    '46': [{ a: 0.10, b: 0.50, r: cv(250, 98, 100, 220) }, { a: 0.50, b: 0.92, r: cv(550, 98, 100, 220) }],
-    '47': [{ a: 0.08, b: 0.52, r: cv(140, 56, 330, 56) }, { a: 0.52, b: 0.98, r: cv(290, 340, 330, 58) }],
-    '53': [{ a: 0.62, b: 0.98, r: R_(function () { return [$('timeReadout')]; }) }],
-    '59': [{ a: 0.66, b: 0.90, r: cv(0, 36, 420, 70) }],
-    '62': [{ a: 0.50, b: 0.96, r: cv(728, 228, 175, 34) }],
-    '63': [{ a: 0.45, b: 0.96, r: cv(0, 36, 420, 70) }],
-    '70': [{ a: 0.45, b: 1.00, r: cv(745, 92, 245, 36) }],
-    '72': [{ a: 0.04, b: 0.26, r: cv(745, 40, 215, 50) }, { a: 0.30, b: 0.92, r: cv(745, 92, 245, 36) }],
-    '73': [{ a: 0.41, b: 0.50, r: ptBox(0) }, { a: 0.50, b: 0.59, r: ptBox(1) }, { a: 0.60, b: 0.68, r: ptBox(2) }, { a: 0.68, b: 0.76, r: ptBox(3) }, { a: 0.76, b: 0.86, r: ptBox(4) }],
-    '74': [{ a: 0.05, b: 0.95, r: ptBox(0) }],
-    '75': [{ a: 0.05, b: 0.95, r: ptBox(1) }],
-    '76': [{ a: 0.02, b: 0.32, r: ptBox(2) }, { a: 0.36, b: 0.58, r: ptBox(3) }, { a: 0.62, b: 0.98, r: ptBox(4) }],
-    '78': [{ a: 0.08, b: 0.30, r: noteB() }, { a: 0.46, b: 0.70, r: noteLi(1) }, { a: 0.72, b: 0.92, r: noteLi(2) }]
-  };
   var hlTimer = 0, hlSegs = [], hlLayer = null;
   function hlClear() {
     if (hlTimer) { clearInterval(hlTimer); hlTimer = 0; }
@@ -372,10 +381,12 @@
         var p = Math.max(0, Math.min(1, (f - g.sg.a) / (g.sg.b - g.sg.a)));
         if (!r || p <= 0) { g.el.style.display = 'none'; return; }
         g.el.style.display = 'block';
-        if (!g.seen) { // 標記處若被字幕框擋住或在畫面外，先把它捲到字幕框上方
+        if (g.scrolled && !g.back && f > Math.min(0.97, g.sg.b + 0.08)) { g.back = 1; setTimeout(reView, 60); }   // 畫完馬上拉回動畫
+        if (!g.seen) { // 公式若被字幕框擋住或在畫面外，先把它捲到字幕框上方
           g.seen = 1;
-          var pt = visBottom();
+          var pt = ui.panel.querySelector('.vx-bub').getBoundingClientRect().top;
           if (r.top + r.height > pt - 12 || r.top < 56) {
+            g.scrolled = 1;
             var y = window.pageYOffset + r.top - Math.max(70, (pt - r.height) / 2 - 20);
             try { window.scrollTo({ top: y, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, y); }
           }
@@ -447,7 +458,7 @@
     text = (stage.pins && stage.pins[text]) || displayText(text);   // 釘選黃條的數字也轉阿拉伯數字（stage.pins）
     ui.pin.textContent = text || '';
     ui.pin.classList.toggle('show', !!text);
-    if (text && cur.tab) { var pv = viewOf(cur.sub || cur.tab, cur.step); if (pv) bringIntoView(pv); } // 黃條出現後，把目前畫面重新對齊到黃條上方
+    if (text) reView();   // 黃條出現會擋住畫面下緣：需要時再往上捲一點
   }
 
   // ─── 計時（＊停）可暫停 ───
@@ -486,14 +497,14 @@
     var a = player;
     a.onended = a.onerror = null;
     a.dataset.tried = '';
-    a.src = AUDIO_BASE + encodeURIComponent(it.file);
+    a.src = AUDIO_BASE + encodeURIComponent(it.file) + AUDIO_VER;
     return a;
   }
 
   function preloadNext() { // 先把下一句抓進瀏覽器快取
     for (var i = idx + 1; i < items.length; i++) {
       if (items[i].kind === 'line') {
-        try { fetch(AUDIO_BASE + encodeURIComponent(items[i].file), { cache: 'force-cache' }).catch(function () {}); } catch (e) {}
+        try { fetch(AUDIO_BASE + encodeURIComponent(items[i].file) + AUDIO_VER, { cache: 'force-cache' }).catch(function () {}); } catch (e) {}
         return;
       }
     }
@@ -504,6 +515,7 @@
     stopActs(); hlClear();
     if (at) goto(at.tab, at.sub, at.step, true);
     showSub(it);
+    reView();   // 字幕由兩行變三行時字幕框會長高（iPad 橫式），畫布下緣可能被蓋住
     var n = lineNo() + 1;
     progress(n - 1);
     var a = audio = getAudio(it);
@@ -549,7 +561,7 @@
   function start() {
     if (state === 'playing') return;
     if (state === 'paused') {
-      state = 'playing'; refresh();
+      state = 'playing'; refresh(); thaw();
       if (audio && audio.paused) {
         var p = audio.play(); if (p && p.catch) p.catch(function () {});
       } else if (waitDone) {
@@ -561,9 +573,8 @@
     if (document.body.classList.contains('mode-teacher')) {
       var sb = document.getElementById('mode-student'); if (sb) sb.click();
     }
-    saved = { speed: animSpeed, playing: isPlaying };
     idx = 0; token++; state = 'playing'; setPin(''); progress(0); refresh();
-    cur = { tab: null, sub: null, step: 0 }; // 從頭播：第一個畫面一定要捲到電路圖，不管上次停在哪
+    cur = { tab: null, sub: null, step: 0 }; // 從頭播：第一個畫面一定要捲到動畫，不管上次停在哪
     step();
   }
 
@@ -575,7 +586,7 @@
       if (it.kind === 'marker') {
         var m = /^[＊*]\s*(切頁|停|釘選)\s*[：:]\s*(.+)$/.exec(it.text || '');
         if (m && m[1] === '切頁') { var c = stage.cuts[m[2].trim()]; if (c) want = { tab: c.tab, sub: c.sub, step: 1 }; pin = ''; }
-        else if (m && m[1] === '釘選') pin = m[2].trim();
+        else if (m && m[1] === '釘選') pin = (stage.pins && stage.pins[m[2].trim()]) || m[2].trim();
       } else if (it.kind === 'line') {
         var a = stage.at[it.id];
         if (a) want = { tab: a.tab, sub: a.sub, step: a.step };
@@ -610,32 +621,29 @@
     if (state !== 'playing') return;
     state = 'paused';
     if (audio && !audio.paused) audio.pause();
+    freeze();
     if (timer) { waitLeft = Math.max(0, waitLeft - (Date.now() - waitStart)); clearWait(); }
     refresh();
   }
 
   function halt() {
     cancelAnimationFrame(raf);
-    token++; clearWait(); waitDone = null; stopActs(); hlClear(); clearTimers();
+    token++; clearWait(); waitDone = null; stopActs(); hlClear(); thaw();
     if (audio) { audio.onended = audio.onerror = null; try { audio.pause(); } catch (e) {} }
     audio = null;
   }
 
-  function restoreLive() { // 把波速與播放狀態還原成按下「有聲講解」之前的樣子
-    if (!saved) return;
-    try { setSpeed(saved.speed); if (isPlaying !== saved.playing) togglePlay(); } catch (e) {}
-    saved = null;
-  }
-
   function stop() {
-    halt(); state = 'idle'; idx = 0; unfitWire(); restoreLive();
+    halt(); state = 'idle'; idx = 0;
+    unfitAll();      // 畫布縮小的還原
     setPin(''); progress(0);
     if (ui.sub) ui.sub.textContent = '按 ▶ 聽彥君老師與曉臻助教講解。';
     refresh();
   }
 
   function finish() {
-    halt(); state = 'idle'; idx = 0; setPin(''); unfitWire(); restoreLive();
+    halt(); state = 'idle'; idx = 0; setPin('');
+    unfitAll();
     progress(total);
     ui.sub.textContent = '講解結束，可以按 ▶ 重聽。';
     refresh();
@@ -658,6 +666,7 @@
       stage.cuts = stage.cuts || {}; stage.at = stage.at || {}; stage.subs = stage.subs || {};
       total = items.filter(function (i) { return i.kind === 'line'; }).length;
       if (!total) return;
+      hlLines();
       buildUI();
     }).catch(function (e) {
       if (window.console) console.info('[有聲講解] 未啟用：', e && e.message);

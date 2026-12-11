@@ -3,13 +3,13 @@
    5 步：1 看題目　2 波往哪走　3 畫下一刻　4 畫垂直箭頭　5 公布答案
    依賴：W5（work_5_kit）→ M3（mechanics_3_common）→ WV（waves_common）
    ------------------------------------------------------------------
-   題目：橫波向右傳（和題庫 #tab5 一致），繩上 A～E 五個介質點，問下一刻往上還是往下。
+   題目：橫波向右傳（和題庫 #tab5 一致），繩上 甲～戊（英文版 A～E）五個介質點，問下一刻往上還是往下。
    波形一律用同一條公式：位移 ＝ AMP × WV.wave(x, τ, {A:1, lambda:LAM, T:1, x0:XC, dir:+1, phase0:π/2})
      → τ＝0 時 XC 是波峰；τ 增加，整個波形往右移 τ·LAM。
    「下一刻」＝ τ＝DT（DT·LAM＝SHIFT＝50 px，小於 λ/4＝75 px）。
    每個點的答案 ＝ sign(位移(DT) − 位移(0))，程式算，不手填；箭頭從原位置垂直畫到 τ＝DT 的波形上（尖端剛好在虛線上）。
    第 5 步把實線繩真的從 τ＝0 播到 τ＝DT（介質點只上下動）來驗證，最後停在「下一刻」。
-   和動手做（lab_dir：P Q R S、λ 340、答案列在底部）刻意不同：A～E、λ 300、珠串繩、答案直接寫在點旁。
+   和動手做（lab_dir：P Q R S、λ 340、答案列在底部）刻意不同：甲～戊／A～E、λ 300、珠串繩、答案直接寫在點旁。
    ================================================================== */
 (function () {
   'use strict';
@@ -30,7 +30,7 @@
   const C_DASH = WV.C.go, C_VIB = WV.C.vib;
 
   /* ── 五個介質點：答案用公式算 ── */
-  const NAMES = ['A', 'B', 'C', 'D', 'E'];
+  const NAMES = ['A', 'B', 'C', 'D', 'E'], NAMES_ZH = ['甲', '乙', '丙', '丁', '戊'];   /* 中文用天干（旁白稿不放英文字母） */
   const PX = [185, 335, 560, 710, 810];    /* 上升段零點、下降段零點、波峰、波谷、波峰前的上升段 */
   const PTS = PX.map((x, i) => {
     const y = yAt(x, 0), y1 = yAt(x, DT);
@@ -41,9 +41,11 @@
     /* 名字放在箭頭的反側；斜坡上的點再往「離繩比較遠」的一側偏 */
     const ly = y + dir * 38;
     const sx = flat ? 0 : (dir > 0 ? (slope > 0 ? -1 : 1) : (slope > 0 ? 1 : -1));
-    return { name: NAMES[i], x, y, y1, dir, slope, extreme, lx: x + sx * 22, ly, align: sx < 0 ? 'right' : sx > 0 ? 'left' : 'center' };
+    return { name: NAMES[i], zh: NAMES_ZH[i], x, y, y1, dir, slope, extreme, lx: x + sx * 22, ly, align: sx < 0 ? 'right' : sx > 0 ? 'left' : 'center' };
   });
-  WV._exampleAnswers = PTS.map(p => p.name + (p.dir > 0 ? '↑' : '↓'));   /* 檢查用 */
+  WV._exampleAnswers = PTS.map(p => p.zh + p.name + (p.dir > 0 ? '↑' : '↓'));   /* 檢查用 */
+
+  const nm = p => L(p.zh, p.name);
 
   /* ── 畫法 ── */
   function eqLine(c, a) {
@@ -88,8 +90,8 @@
       const sc = o.pop ? 0.6 + 0.4 * ease(a) : 1;
       WV.dot(c, p.x, yAt(p.x, tau), { r: 11 * sc, a });
       const aAns = o.ans || 0;
-      if (aAns < 0.98) T(c, a * (1 - aAns), p.name, p.lx, p.ly, COL.white, 30, p.align);
-      if (aAns > 0.02) P(c, aAns, p.name + (p.dir > 0 ? ' ↑ ' + L('往上', 'up') : ' ↓ ' + L('往下', 'down')), p.lx + (p.align === 'right' ? 12 : p.align === 'left' ? -12 : 0), p.ly + p.dir * 4, C_VIB, 26, p.align);
+      if (aAns < 0.98) T(c, a * (1 - aAns), nm(p), p.lx, p.ly, COL.white, 30, p.align);
+      if (aAns > 0.02) P(c, aAns, nm(p) + (p.dir > 0 ? ' ↑ ' + L('往上', 'up') : ' ↓ ' + L('往下', 'down')), p.lx + (p.align === 'right' ? 12 : p.align === 'left' ? -12 : 0), p.ly + p.dir * 4, C_VIB, 26, p.align);
     });
   }
   /* 問號（第 1、2 步）：在名字的另一側（箭頭會出現的地方） */
@@ -117,7 +119,7 @@
 
   /* ═══════════ 第 1 步：看題目 ═══════════ */
   function step1(c, s) {
-    title(c, fin(s, 1, 0.2, 0.5), '例題：波往右傳，A～E 下一刻往上還是往下？', 'The wave moves right. Next moment: A–E up or down?');
+    title(c, fin(s, 1, 0.2, 0.5), '例題：波往右傳，甲～戊下一刻往上還是往下？', 'The wave moves right. Next moment: A–E up or down?');
     eqLine(c, fin(s, 1, 0.6, 0.6));
     rope(c, 0, fin(s, 1, 0.6, 0.8));
     points(c, s, 0, { pop: 1.6 });
@@ -208,8 +210,8 @@
     rope(c, tau, 1);
     PTS.forEach(p => vArrow(c, p, 1, 1 - 0.45 * run));
     points(c, s, tau, { ans: fin(s, 5, 0.8, 0.6) });
-    const ups = PTS.filter(p => p.dir > 0).map(p => p.name).join(L('、', ', '));
-    const downs = PTS.filter(p => p.dir < 0).map(p => p.name).join(L('、', ', '));
+    const ups = PTS.filter(p => p.dir > 0).map(nm).join(L('、', ', '));
+    const downs = PTS.filter(p => p.dir < 0).map(nm).join(L('、', ', '));
     M3.caption(c, fin(s, 5, 6.8, 0.6), L('往上：' + ups + '　　往下：' + downs, 'Up: ' + ups + '     Down: ' + downs), COL.yellow, 480, 505, 28);
   }
 

@@ -1,165 +1,184 @@
-// waves_1 逐句模擬：以假音訊（真實時間流動，每句 1.5～3 秒）逐句播放整課，
-//  ・每句開始、句中（每 40ms 輪詢）、結束時讀頁面狀態（分頁、角度、推車／煞車、書包情境、路線、兩人時間、題目公布），與 stage.json 推算的期望比對
-//  ・全程不得出現 body.mode-teacher；每句結束時該畫面要在字幕框上方露出（至少 50%），公布答案的句子要完整露出解析（至少 90%）
-// 用法：先在 repo 根目錄 python3 -m http.server 8803，再 NODE_PATH=$(npm root -g) node tools/voice/lesson_studio/sim/sim_lines_waves_1.js [輸出 json 路徑]
+// waves_1 逐句模擬：假音訊（每句用真實 mp3 長度，ffprobe 量；量不到就 1.6 秒；FAST=1 時一律 1.6 秒），開啟「有聲講解」整課播一遍，依字幕文字對回第幾句，
+// 每句結束前取最後一次的畫面（分頁／子頁／動畫步驟／動手做實驗台狀態）與 lessons/waves_1.json 的 cuts／at／acts 推算的期望比對。
+// 另外量：畫布（或動手做的畫布）是否整個在字幕框上方、是否出現 body.mode-teacher、js 錯誤；
+// 播放 3 秒後故意硬點「老師講解」，驗證播放器會立刻切回學生模式。
+// 用法：repo 根目錄 本機伺服器 8803（python3 -m http.server 8803），再：
+//   NODE_PATH=$(npm root -g) node tools/voice/lesson_studio/sim/sim_lines_waves_1.js [輸出 json]
+//   環境變數：SMOKE=秒數（只跑前幾秒，不報「沒觀察到」）、V=1（每句印一行）、SHOTS=資料夾（每句句首截圖）、VW／VH＝視窗寬高（預設 iPad 橫式 1180×820；另跑 1180×740、820×1180）
 const { chromium } = require('playwright');
-const fs = require('fs');
-const path = require('path');
+const fs = require('fs'), path = require('path');
 const REPO = path.resolve(__dirname, '../../../..');
-const AUDIO = path.join(REPO, 'audio/waves_1/');
-const manifest = JSON.parse(fs.readFileSync(AUDIO + 'manifest.json', 'utf8'));
-const stage = JSON.parse(fs.readFileSync(AUDIO + 'stage.json', 'utf8'));
-const OUT = process.argv[2] || path.join(process.env.TMPDIR || '/tmp', 'sim_w1_result.json');
-
-// ── 期望狀態：只比對該場景相關欄位（與 waves_1_voice_v1.js 的 SCENES 對照）──
-const HS = {
-  transverse: ['none', 'peaks', 'amplitude', 'wavelength', 'amplitude', 'wavelength'],
-  longitudinal: ['none', 'dense', 'sparse', 'wavelength'],
-  example: ['none', 'step2', 'step3', 'step3', 'step3']
-};
-function want(tab, sub, step) {
-  step = step || 1;
-  const w = { tab };
-  if (tab === 'intro') {
-    Object.assign(w, { sp: step === 5 ? '0.4' : '1.0', card: step === 2 ? 1 : (step === 3 ? 2 : 0), play: true });
-    w.cvs = step <= 3 ? 'cards' : 'stage';
-  } else if (tab === 'propagation') { w.ph = Math.min(step, 9) - 1; w.cvs = step === 10 ? 'note' : 'stage'; }
-  else {
-    w.hs = HS[tab][step - 1];
-    w.cvs = (tab === 'transverse' && step >= 5) || (tab === 'example' && step === 4) ? 'note' : (tab === 'example' && step === 5 ? 'mcq' : 'stage');
+const cfg = JSON.parse(fs.readFileSync(REPO + '/tools/voice/lesson_studio/lessons/waves_1.json', 'utf8'));
+const manifest = JSON.parse(fs.readFileSync(REPO + '/audio/waves_1/manifest.json', 'utf8'));
+const stage = JSON.parse(fs.readFileSync(REPO + '/audio/waves_1/stage.json', 'utf8'));
+const OUT = process.argv[2] || path.join(process.env.TMPDIR || '/tmp', 'sim_waves_1_result.json');
+const SMOKE = Number(process.env.SMOKE || 0);
+// 每句音檔的真實長度：讓動畫步驟（W5 每步 7～10 秒）與旁白的時間關係和實際播放一樣
+const DUR = {};
+if (!process.env.FAST) {
+  const { execFileSync } = require('child_process');
+  for (const it of manifest.items) if (it.kind === 'line') {
+    try { DUR[it.file] = Number(execFileSync('ffprobe', ['-v', 'quiet', '-show_entries', 'format=duration', '-of', 'csv=p=0', REPO + '/audio/waves_1/mp3/' + it.file]).toString().trim()) || 1.6; }
+    catch (e) { DUR[it.file] = 1.6; }
   }
-  return w;
 }
-const fmt = s => s.tab + (s.sub ? '/' + s.sub : '') + '#' + (s.step || 1);
+// 每支動畫每一步「最後一段字出現」的秒數（W5.debug 的 boxes 量的；waves_1_*_1211_v1.js 的步驟秒數不變就不用重量； 以 W5.seek＋W5.debug 每 0.05 秒取樣量得，
+// 只會跳動的數字（例：水位 12.3 cm）不算新字：比對前把數字換成 #）。seal#4「大氣壓 1033」是 9.35 秒通氣孔打開後才換上的標籤，算進去。
+// 換到別的畫面之前，這一步要播到「最後一段字出現後 0.8 秒」，否則算「動畫被截斷」。
+const LASTTXT = fs.existsSync(__dirname + '/lasttxt_waves_1.json') ? JSON.parse(fs.readFileSync(__dirname + '/lasttxt_waves_1.json', 'utf8')) : {};
 
-// ── 依序套用 cut / at / acts，得到每句的期望狀態 ──
-const lines = [];
-let cur = null;
+const TABANIM = { tab1: 'wtypes', tab2: 'wtrans', tab3: 'wlong', tab4: 'wperiod', tab5: 'wexample' };
+// 期望畫面：每句「結束時」的狀態（cut → 步驟 1；at；acts 取最後一筆）
+const lines = []; let cur = null;
 for (const it of manifest.items) {
   if (it.kind === 'marker') {
     const m = /^[＊*]\s*切頁\s*[：:]\s*(.+)$/.exec(it.text || '');
     if (m && stage.cuts[m[1].trim()]) { const c = stage.cuts[m[1].trim()]; cur = { tab: c.tab, sub: c.sub, step: 1 }; }
     continue;
   }
-  const a = stage.at[it.id];
-  if (a) cur = { tab: a.tab, sub: a.sub, step: a.step || 1 };
-  const seq = [cur];
-  for (const x of (stage.acts && stage.acts[it.id]) || []) { cur = { tab: x[1], sub: x[2], step: x[3] }; seq.push(cur); }
-  lines.push({ id: it.id, file: it.file, speaker: it.speaker, text: it.text, seq });
+  const a = stage.at[it.id]; if (a) cur = { tab: a.tab, sub: a.sub, step: a.step || 1 };
+  for (const x of (stage.acts && stage.acts[it.id]) || []) cur = { tab: x[1], sub: x[2], step: x[3] || 1 };
+  if (cur && !cur.sub) cur = { tab: cur.tab, sub: TABANIM[cur.tab], step: cur.step };
+  lines.push({ id: it.id, text: stage.subs && stage.subs[it.id] || it.text, want: cur });
 }
+const PAUSE = {}; { let lastId = null; for (const it of manifest.items) { if (it.kind === 'line') lastId = it.id; else { const m = /^[＊*]\s*停\s*[：:]\s*([0-9.]+)/.exec(it.text || ''); if (m && lastId) PAUSE[lastId] = (PAUSE[lastId] || 0) + Number(m[1]); } } }
+const norm = s => String(s || '').replace(/[\s，。、；：？！「」（）,.?!:;"'“”…—\-]/g, '');
+const lineNorm = lines.map(l => norm(l.text));
+
+const STATIC = new Set([]);
+const isLab = () => false;
+function okState(w, g) { return !w || (g.tab === w.tab && g.sub === w.sub && g.step === w.step); }
 
 (async () => {
-  const browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  const browser = await chromium.launch({ args: ['--no-sandbox'] });
+  const page = await browser.newPage({ viewport: { width: Number(process.env.VW || 1180), height: Number(process.env.VH || 820) } });
   const errors = [];
-  page.on('pageerror', e => errors.push('pageerror: ' + e.message));
-  await page.addInitScript(() => {
-    window.__log = []; window.__teacherSeen = 0;
-    window.__snap = () => {
-      const g = f => { try { return f(); } catch (e) { return null; } };
-      const tb = document.querySelector('.tab-btn.active');
-      const cs = Array.from(document.querySelectorAll('.card-grid > .card'));
-      return {
-        tab: tb ? tb.dataset.tab : null,
-        hs: g(() => highlightState), ph: g(() => manualPhase), sp: g(() => animSpeed.toFixed(1)), play: g(() => isPlaying),
-        card: cs.findIndex(c => c.classList.contains('tl-cur')) + 1,
-        teacher: document.body.classList.contains('mode-teacher')
-      };
+  page.on('pageerror', e => errors.push('PAGEERR ' + e.message));
+  page.on('console', m => { if (m.type() === 'error' && !/favicon|404|ERR_TUNNEL|Failed to load resource/.test(m.text())) errors.push('CONSOLE ' + m.text()); });
+  await page.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
+  await page.addInitScript(DUR => {
+    const durOf = src => { const m = /([^/?]+\.mp3)/.exec(decodeURIComponent(src || '')); return (m && DUR[m[1]]) || 1.6; };
+    window.Audio = function () {
+      const a = { src: '', currentTime: 0, paused: true, dataset: {}, preload: '', onended: null, onerror: null, _t: 0 };
+      Object.defineProperty(a, 'duration', { get: () => durOf(a.src) });
+      a.play = () => { a.paused = false; clearInterval(a._t); const t0 = performance.now() - a.currentTime * 1000, d = a.duration;
+        a._t = setInterval(() => { a.currentTime = (performance.now() - t0) / 1000; if (a.currentTime >= d) { clearInterval(a._t); a.paused = true; a.onended && a.onended(); } }, 40); return Promise.resolve(); };
+      a.pause = () => { a.paused = true; clearInterval(a._t); };
+      a.load = () => {}; a.addEventListener = () => {}; a.removeEventListener = () => {};
+      return a;
     };
-    // 畫面露出比例（扣掉底部字幕框）
-    const elOf = id => {
-      if (id === 'cards') return document.querySelector('.card-grid');
-      if (id === 'stage') return document.getElementById('stage-container');
-      if (id === 'note') return document.getElementById('note-text');
-      if (id === 'mcq') return document.getElementById('mcq-example');
-      return null;
-    };
-    window.__inView = id => { const c = elOf(id);
-      if (!c) return null; const r = c.getBoundingClientRect();
-      const bub = document.querySelector('.vx-bub'); const top = bub ? bub.getBoundingClientRect().top : innerHeight;
-      return Math.round(Math.max(0, Math.min(r.bottom, top) - Math.max(r.top, 0)) / Math.max(1, Math.min(r.height, top)) * 100); };
-    class FakeAudio {
-      constructor() { this._t0 = 0; this.duration = NaN; this.paused = true; this.onended = null; this.onerror = null; this.dataset = {}; this.preload = 'auto'; this._src = ''; this._poll = 0; }
-      set src(v) { this._src = v; } get src() { return this._src; }
-      get currentTime() { return this.paused || !this._t0 ? 0 : (performance.now() - this._t0) / 1000; }
-      set currentTime(v) {}
-      play() {
-        const self = this, src = this._src, txt = (document.querySelector('.vx-txt') || {}).textContent || '';
-        this.duration = Math.min(3, Math.max(1.5, txt.length * 0.07));
-        this.paused = false; this._t0 = performance.now();
-        const rec = { src, start: window.__snap(), polls: [] };
-        window.__log.push(rec);
-        clearInterval(this._poll);
-        this._poll = setInterval(() => { const s = window.__snap(); if (s.teacher) window.__teacherSeen++; rec.polls.push(s); }, 40);
-        setTimeout(() => {
-          if (self._src !== src) return;
-          clearInterval(self._poll);
-          rec.hl = Array.from(document.querySelectorAll('.vx-hl')).map(e => { const r = e.getBoundingClientRect(); return { disp: e.style.display, w: r.width, h: r.height, top: r.top, bottom: r.bottom, left: r.left, right: r.right }; });
-          rec.panelTop = (document.querySelector('.vx-bub') || { getBoundingClientRect: () => ({ top: innerHeight }) }).getBoundingClientRect().top;
-          rec.end = window.__snap(); rec.view = {};
-          ['cards', 'stage', 'note', 'mcq'].forEach(id => rec.view[id] = window.__inView(id));
-          self.paused = true; if (self.onended) self.onended();
-        }, this.duration * 1000);
-        return Promise.resolve();
-      }
-      pause() { this.paused = true; }
-    }
-    window.Audio = FakeAudio;
-  });
-  await page.goto('http://127.0.0.1:8803/waves_1.html?v=sim' + Date.now(), { waitUntil: 'load' });
-  await page.waitForSelector('.vx-open', { timeout: 15000 });
-  await page.click('#introScreen', { force: true }).catch(() => {});
+  }, DUR);
+  await page.goto('http://127.0.0.1:8803/waves_1.html?r=' + Date.now(), { waitUntil: 'load' });
   await page.waitForTimeout(800);
-  await page.click('.vx-open');
-  await page.click('button[aria-label="開始／繼續"]');
-  const shots = { '12': 1.0, '14': 1.0, '17': 1.0, '19': 1.0, '28': 1.2, '29': 1.4, '31': 1.6, '33': 1.4, '35': 1.0, '36': 1.6, '37': 1.6, '43': 1.5, '44': 1.2, '45': 1.5, '46': 1.2, '47': 1.6, '53': 1.6, '59': 1.5, '62': 1.5, '63': 1.4, '70': 1.5, '72': 1.2, '73': 1.5, '74': 1.4, '75': 1.4, '76': 1.8, '78': 1.8, '81': 1.5 };
-  const t0 = Date.now();
-  const shotDone = {};
-  while (true) {
-    const st = await page.evaluate(() => ({ done: ((document.querySelector('.vx-txt') || {}).textContent || '').includes('講解結束'), src: (window.__log[window.__log.length - 1] || {}).src }));
-    if (st.done) break;
-    if (Date.now() - t0 > 900000) { console.log('TIMEOUT'); break; }
-    const m = st.src && st.src.match(/(\d{3})_/);
-    const k = m ? String(+m[1]).padStart(2, '0') : null;
-    if (k && shots[k] !== undefined && !shotDone[k]) {
-      shotDone[k] = 1;
-      await page.waitForTimeout(Math.round(shots[k] * 1000));
-      await page.screenshot({ path: path.join(path.dirname(OUT), 'shot_' + k + '.png') });
+  await page.click('#introScreen', { force: true }).catch(() => {});   // 先點封面（本頁沒有 introScreen 之外的遮罩）
+  await page.waitForTimeout(1500);
+  await page.click('.vx-open');                                           // 打開面板就自動開始播
+  await page.waitForTimeout(300);
+  
+
+  const seen = {}, started = Date.now(), limit = SMOKE ? SMOKE * 1000 : 25 * 60 * 1000;
+  let last = 0, teacherSeen = 0, probed = false, probeReverted = null, pastEnd = 0;
+  while (Date.now() - started < limit) {
+    const st = await page.evaluate(() => {
+      const bub = document.querySelector('.vx-bub'), pin = document.querySelector('.vx-pin.show');
+      const top = bub ? (pin ? Math.min(bub.getBoundingClientRect().top, pin.getBoundingClientRect().top) : bub.getBoundingClientRect().top) : 0;
+      const tabEl = document.querySelector('.tab-btn.active'), tab = tabEl ? tabEl.dataset.tab : null;
+      const sub = tab ? TAB_ANIM[tab] : null;
+      let step = null; const row = document.querySelector('#' + tab + ' .step-row');
+      if (row) { const bt = row.querySelector('.step-btn.active'); step = bt ? Array.from(row.querySelectorAll('.step-btn')).indexOf(bt) + 1 : null; }
+      const lab = null;
+      const rect = el => el ? el.getBoundingClientRect() : null;
+      const cv = document.getElementById('cvs-' + sub), sc = cv && cv.parentElement;
+      const r1 = rect(sc), r2 = null, r3 = null;
+      const fixes = Array.from(document.querySelectorAll('.home-fab, .back-fab, .language-switch')).map(e => e.getBoundingClientRect()).filter(r => r.width > 0);
+      const fixOver = rc => { if (!rc) return null; let b = -1; fixes.forEach(f => { if (f.right > rc.left && f.left < rc.right && f.bottom > rc.top && f.top < rc.bottom) b = Math.max(b, f.bottom); }); return b < 0 ? null : b; };
+      let u = null;   // 目前這一步已經播了幾秒（W5 學生模式播完會停在該步結尾）
+      if (window.W5 && sub && W5.info(sub) && step) { const inf = W5.info(sub); u = W5.progress(sub) * inf.total - inf.bounds[step - 1]; }
+      return {
+        txt: (document.querySelector('.vx-txt') || {}).textContent || '', tab, sub, step, lab, bubTop: top,
+        animTop: r1 ? r1.top : null, animBot: r1 ? r1.bottom : null,
+        labTop: r2 ? r2.top : null, labBot: r2 ? r2.bottom : null, resBot: r3 ? r3.bottom : null,
+        animFix: fixOver(r1), labFix: fixOver(r2), vh: innerHeight,
+        teacher: document.body.classList.contains('mode-teacher'), mode: window.W5 && W5.mode, u
+      };
+    });
+    const idx = lineNorm.indexOf(norm(st.txt));
+    if (idx >= 0) {
+      const n = idx + 1;
+      if (!seen[n]) {
+        seen[n] = { st0: st }; if (n > 1 && SMOKE === 0 && process.env.V) console.log('line', n);
+        // SHOTS=資料夾：每句剛開始、與上一句結束前的畫面各存一張（shot_<句號>a.png＝句首；上一句的 b＝下一句出現前最後一刻）
+        if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, 'shot_' + String(n).padStart(3, '0') + 'a.png') }).catch(() => {});
+        seen[n].t0 = Date.now();
+      }
+      // SHOTS：句尾（b，音檔 95%）與＊停結束前（c）各再存一張，看句中換的畫面與動手做的結果
+      if (process.env.SHOTS && seen[n].t0) {
+        const it = manifest.items.find(x => x.kind === 'line' && x.id === lines[n - 1].id), d = DUR[it.file] || 1.6, el = (Date.now() - seen[n].t0) / 1000, pz = PAUSE[lines[n - 1].id] || 0;
+        if (process.env.MIDSHOT && !seen[n].m && el >= d * Number(process.env.MIDSHOT)) { seen[n].m = 1; await page.screenshot({ path: path.join(process.env.SHOTS, 'shot_' + String(n).padStart(3, '0') + 'm.png') }).catch(() => {}); }   // MIDSHOT=0.7：句中再存一張（看螢光筆）
+        if (!seen[n].b && el >= d * 0.95) { seen[n].b = 1; await page.screenshot({ path: path.join(process.env.SHOTS, 'shot_' + String(n).padStart(3, '0') + 'b.png') }).catch(() => {}); }
+        if (pz && !seen[n].c && el >= d + pz - 0.5) { seen[n].c = 1; await page.screenshot({ path: path.join(process.env.SHOTS, 'shot_' + String(n).padStart(3, '0') + 'c.png') }).catch(() => {}); }
+      }
+      seen[n].last = st; last = Math.max(last, n);
+      if (st.teacher) teacherSeen++;
+    } else if (/講解結束/.test(st.txt)) { pastEnd++; }
+    if (last >= lines.length && (seen[lines.length] && Date.now() - started > 0) && /講解結束/.test(st.txt)) break;
+    if (!probed && last >= 3) {   // 故意硬點「老師講解」：播放器要立刻切回學生操作
+      probed = true;
+      await page.evaluate(() => document.getElementById('mode-teacher').click());   // 不用 page.click：它會先把頁面捲到按鈕，干擾畫面位置的量測
+      await page.waitForTimeout(400);
+      probeReverted = await page.evaluate(() => !document.body.classList.contains('mode-teacher'));
     }
     await page.waitForTimeout(100);
   }
-  const log = await page.evaluate(() => window.__log);
-  const teacherSeen = await page.evaluate(() => window.__teacherSeen);
-  await browser.close();
 
-  const NOSTATE = ['cvs', 'see'];   // 這兩個是「要露出哪裡」，不是頁面狀態
-  const match = (w, s) => !!s && Object.keys(w).filter(k => !NOSTATE.includes(k)).every(k => s[k] === w[k]);
-  const diff = (w, s) => Object.keys(w).filter(k => !NOSTATE.includes(k) && (!s || s[k] !== w[k])).map(k => `${k}=${s ? JSON.stringify(s[k]) : '∅'}≠${JSON.stringify(w[k])}`);
-  let bad = 0; const rows = [];
-  console.log('played:', log.length, 'expected:', lines.length, ' 真實時間：', Math.round((Date.now() - t0) / 1000) + 's');
-  for (let i = 0; i < lines.length; i++) {
-    const e = lines[i], r = log[i], probs = [];
-    if (!r) { bad++; console.log('MISSING', e.id); continue; }
-    if (r.src.indexOf(e.file) < 0) probs.push('file ' + r.src);
-    const W = e.seq.map(s => want(s.tab, s.sub, s.step));
-    if (!match(W[0], r.start)) probs.push('開始：' + diff(W[0], r.start).join(','));
-    let k = 0;
-    for (const s of [r.start, ...r.polls, r.end]) { if (k < W.length && match(W[k], s)) k++; }
-    if (k < W.length) probs.push('句中未出現第 ' + (k + 1) + ' 個狀態 ' + fmt(e.seq[k]));
-    const last = W[W.length - 1];
-    if (!match(last, r.end)) probs.push('結束：' + diff(last, r.end).join(','));
-    const vis = last.cvs ? r.view && r.view[last.cvs] : null;
-    if (last.cvs && !(vis >= 50)) probs.push(`畫布 ${last.cvs} 只露出 ${vis}%`);
-    for (const id of last.see || []) { const v = r.view && r.view[id]; if (!(v >= 90)) probs.push(`${id} 只露出 ${v}%`); }
-    const HLN = { 12: 1, 21: 4, 23: 2, 51: 1, 52: 1, 64: 2, 67: 6, 69: 1, 14: 1, 17: 1, 19: 1, 28: 1, 29: 2, 31: 2, 33: 1, 35: 1, 36: 2, 37: 1, 43: 2, 44: 2, 45: 2, 46: 2, 47: 2, 53: 1, 59: 1, 62: 1, 63: 1, 70: 1, 72: 2, 73: 5, 74: 1, 75: 1, 76: 3, 78: 3 };
-    const hn = HLN[+e.id] || 0;
-    if ((r.hl || []).length !== hn) probs.push('螢光筆段數 ' + (r.hl || []).length + '≠' + hn);
-    (r.hl || []).forEach((g, gi) => { if (g.disp !== 'block' || g.w < 10) probs.push('螢光筆第' + (gi + 1) + '段沒畫出 ' + g.disp + ' w=' + Math.round(g.w)); else if (g.top < 40 || g.bottom > r.panelTop + 2) probs.push('螢光筆第' + (gi + 1) + '段不在可視範圍 top=' + Math.round(g.top) + ' bottom=' + Math.round(g.bottom) + ' panelTop=' + Math.round(r.panelTop)); });
-    rows.push({ id: e.id, who: e.speaker, text: e.text.slice(0, 14), expect: e.seq.map(fmt).join(' → '), view: vis, ok: !probs.length, probs });
-    if (probs.length) { bad++; console.log(`✗ #${e.id} ${e.text.slice(0, 16)} [${e.seq.map(fmt).join('→')}] → ${probs.join('; ')}`); }
+  const report = [], viewBad = [], viewPart = [];
+  let mismatches = 0;
+  for (let n = 1; n <= lines.length; n++) {
+    const s = seen[n]; if (!s) { if (!SMOKE) { mismatches++; report.push({ n, problem: '沒有觀察到這一句' }); } continue; }
+    const w = lines[n - 1].want, g = s.last;
+    if (!okState(w, g)) {
+      mismatches++;
+      report.push({ n, want: w ? w.tab + '/' + w.sub + '#' + w.step : null, got: g.tab + '/' + g.sub + '#' + g.step + (g.lab ? ' lab=' + JSON.stringify(g.lab) : ''), text: lines[n - 1].text.slice(0, 24) });
+    }
+    // 畫面在字幕框上方露出多少（動手做看畫布頂～結果框底，其餘看動畫畫布）：少於 50% 算不合格；沒完整露出的另列參考
+    if (w && okState(w, g)) {
+      const t0 = isLab(w) ? g.labTop : g.animTop, t1 = isLab(w) ? g.labBot : g.animBot;   // 老師 2026-11-26：只看畫布，結果框、按鈕不算
+      if (t0 != null && t1 > t0) {
+        const fx = isLab(w) ? g.labFix : g.animFix;   // 左上／右上固定鈕若壓到畫布，被壓的部分也不算露出
+        const shown = Math.max(0, Math.min(t1, g.bubTop) - Math.max(t0, 0, fx || 0)) / (t1 - t0);
+        const rec = { n, what: isLab(w) ? 'lab' : w.sub, top: Math.round(t0), bot: Math.round(t1), bubTop: Math.round(g.bubTop), fix: fx == null ? null : Math.round(fx), shown: +shown.toFixed(2) };
+        if (shown < 0.99) viewBad.push(rec); else if (rec.top < 8) viewPart.push(rec);   // 畫布必須 100% 在字幕框上方（<0.99 就算不合格）
+      }
+    }
   }
-  fs.writeFileSync(OUT, JSON.stringify({ rows, teacherSeen, errors }, null, 1));
-  console.log('mode-teacher 出現次數：', teacherSeen);
-  console.log('mismatches:', bad);
+  // 動畫被截斷：這一句之後畫面換到別的分頁／子頁／步驟時，這一步要已經播到最後一段字出現後 0.8 秒
+  const cutEarly = [];
+  for (let n = 1; n < lines.length; n++) {
+    const w = lines[n - 1].want, nx = lines[n].want, s = seen[n];
+    if (!w || !s || isLab(w) || STATIC.has(w.sub) || !LASTTXT[w.sub]) continue;
+    if (nx && nx.tab === w.tab && nx.sub === w.sub && nx.step === w.step) continue;   // 下一句同一畫面（含「重播同一步」）
+    // 下一句若沒有 at、只用 acts 在句中換畫面，這一步還會再播「比例 × 下一句長度」秒
+    const nid = lines[n].id, nf = file => DUR[file] || 1.6;
+    let extra = 0;
+    if (!stage.at[nid] && stage.acts && stage.acts[nid] && stage.acts[nid].length) {
+      const it = manifest.items.find(x => x.kind === 'line' && x.id === nid); extra = stage.acts[nid][0][0] * nf(it && it.file);
+    }
+    const need = LASTTXT[w.sub][w.step - 1] + 0.8, u = s.last.u == null ? null : s.last.u + extra;
+    if (u != null && u < need) cutEarly.push({ n, scene: w.sub + '#' + w.step, played: +u.toFixed(1), need });
+  }
+  const shownAll = [];
+  for (let n = 1; n <= lines.length; n++) { const s = seen[n], w = lines[n - 1].want; if (!s || !w) continue; const g = s.last, t0 = isLab(w) ? g.labTop : g.animTop, t1 = isLab(w) ? g.labBot : g.animBot, fx = isLab(w) ? g.labFix : g.animFix; if (t0 != null && t1 > t0) shownAll.push(Math.max(0, Math.min(t1, g.bubTop) - Math.max(t0, 0, fx || 0)) / (t1 - t0)); }
+  const result = { vw: Number(process.env.VW || 1180), vh: Number(process.env.VH || 820), minShown: shownAll.length ? +Math.min(...shownAll).toFixed(3) : null, observed: Object.keys(seen).length, lines: lines.length, mismatches, teacherSeen, probeReverted, errors, report, viewBad, viewPart, cutEarly };
+  fs.writeFileSync(OUT, JSON.stringify(result, null, 2), 'utf8');
+  console.log('viewport', result.vw + '×' + result.vh, '畫布最小露出比例', result.minShown);
+  console.log('lines observed:', result.observed, '/', lines.length);
+  console.log('mismatches:', mismatches);
+  report.slice(0, 60).forEach(r => console.log('  ', JSON.stringify(r)));
   console.log('js errors:', errors.length ? errors : 'none');
+  console.log('mode-teacher 出現次數：', teacherSeen, '（硬點老師講解後立刻切回學生：', probeReverted, '）');
+  console.log('畫面在字幕框上方畫布沒有 100% 露出的句子數：', viewBad.length, viewBad.map(v => v.n).join(','));
+  viewBad.slice(0, 40).forEach(v => console.log('   ', JSON.stringify(v)));
+  console.log('（參考）露出 50% 以上但沒有完整露出的句子數：', viewPart.length, viewPart.map(v => v.n + '(' + v.shown + ')').join(','));
+  console.log('動畫被截斷（換畫面時最後一段字還沒出現或剛出現）：', cutEarly.length, cutEarly.map(c => c.n + ' ' + c.scene + ' ' + c.played + '/' + c.need).join('；'));
+  await browser.close();
 })().catch(e => { console.error('FAIL', e); process.exit(1); });

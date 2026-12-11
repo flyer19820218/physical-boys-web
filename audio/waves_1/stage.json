@@ -1,160 +1,184 @@
 {
   "page": "waves_1.html",
   "cuts": {
-    "保麗龍為什麼不會被沖上岸？": {
-      "tab": "intro",
+    "海浪往岸邊來，保麗龍為什麼只上下晃？": {
+      "tab": "tab1",
       "sub": null
     },
-    "橫波的高低起伏，名詞怎麼認？": {
-      "tab": "transverse",
+    "甩一下繩子，跑到另一頭的是什麼？": {
+      "tab": "tab2",
       "sub": null
     },
-    "講話又沒吹風，聲音怎麼傳過去的？": {
-      "tab": "longitudinal",
+    "沒有吹出風，聲音怎麼傳到耳朵？": {
+      "tab": "tab3",
       "sub": null
     },
-    "看到閃電，為什麼過幾秒才聽到雷聲？": {
-      "tab": "propagation",
+    "波源抖一次，波會往前走多遠？": {
+      "tab": "tab4",
       "sub": null
     },
-    "只要知道波往哪走，就能猜出介質下一秒？": {
-      "tab": "example",
+    "一張波形圖，怎麼看出下一刻往哪動？": {
+      "tab": "tab5",
       "sub": null
     }
   },
   "at": {
     "01": {
-      "tab": "intro",
+      "tab": "tab1",
       "sub": null,
       "step": 1
     },
-    "10": {
-      "tab": "intro",
+    "05": {
+      "tab": "tab1",
+      "sub": null,
+      "step": 1
+    },
+    "09": {
+      "tab": "tab1",
       "sub": null,
       "step": 2
+    },
+    "12": {
+      "tab": "tab1",
+      "sub": null,
+      "step": 3
     },
     "15": {
-      "tab": "intro",
+      "tab": "tab1",
       "sub": null,
-      "step": 3
+      "step": 4
     },
     "21": {
-      "tab": "intro",
+      "tab": "tab2",
       "sub": null,
-      "step": 4
+      "step": 1
     },
-    "24": {
-      "tab": "intro",
+    "22": {
+      "tab": "tab2",
       "sub": null,
-      "step": 5
+      "step": 1
     },
-    "29": {
-      "tab": "transverse",
+    "23": {
+      "tab": "tab2",
       "sub": null,
       "step": 2
+    },
+    "25": {
+      "tab": "tab2",
+      "sub": null,
+      "step": 3
+    },
+    "28": {
+      "tab": "tab2",
+      "sub": null,
+      "step": 4
     },
     "31": {
-      "tab": "transverse",
-      "sub": null,
-      "step": 3
-    },
-    "33": {
-      "tab": "transverse",
+      "tab": "tab2",
       "sub": null,
       "step": 5
     },
-    "34": {
-      "tab": "transverse",
+    "33": {
+      "tab": "tab2",
       "sub": null,
-      "step": 4
+      "step": 5
     },
-    "37": {
-      "tab": "transverse",
+    "35": {
+      "tab": "tab3",
       "sub": null,
-      "step": 6
+      "step": 1
     },
-    "43": {
-      "tab": "longitudinal",
+    "36": {
+      "tab": "tab3",
+      "sub": null,
+      "step": 1
+    },
+    "38": {
+      "tab": "tab3",
       "sub": null,
       "step": 2
     },
-    "45": {
-      "tab": "longitudinal",
+    "40": {
+      "tab": "tab3",
       "sub": null,
       "step": 3
+    },
+    "42": {
+      "tab": "tab3",
+      "sub": null,
+      "step": 4
+    },
+    "44": {
+      "tab": "tab3",
+      "sub": null,
+      "step": 5
     },
     "47": {
-      "tab": "longitudinal",
+      "tab": "tab4",
       "sub": null,
-      "step": 4
+      "step": 1
     },
-    "54": {
-      "tab": "propagation",
+    "49": {
+      "tab": "tab4",
+      "sub": null,
+      "step": 1
+    },
+    "50": {
+      "tab": "tab4",
       "sub": null,
       "step": 2
     },
-    "56": {
-      "tab": "propagation",
+    "53": {
+      "tab": "tab4",
       "sub": null,
-      "step": 3
+      "step": 4
     },
     "58": {
-      "tab": "propagation",
+      "tab": "tab5",
       "sub": null,
-      "step": 4
+      "step": 1
     },
-    "62": {
-      "tab": "propagation",
-      "sub": null,
-      "step": 9
-    },
-    "64": {
-      "tab": "propagation",
-      "sub": null,
-      "step": 10
-    },
-    "70": {
-      "tab": "example",
+    "60": {
+      "tab": "tab5",
       "sub": null,
       "step": 2
     },
-    "73": {
-      "tab": "example",
+    "61": {
+      "tab": "tab5",
       "sub": null,
       "step": 3
     },
-    "78": {
-      "tab": "example",
+    "64": {
+      "tab": "tab5",
       "sub": null,
       "step": 4
     },
-    "81": {
-      "tab": "example",
+    "66": {
+      "tab": "tab5",
       "sub": null,
       "step": 5
     }
   },
   "subs": {
-    "10": "先來替波分類。第 1 種分法，看它需不需要介質。介質，就是波傳遞時所靠的東西，像是水、空氣、繩子。",
-    "15": "第 2 種分法，看介質的振動方向，和波前進的方向，是互相垂直，還是互相平行。",
-    "16": "如果 2 個方向互相垂直呢？",
-    "36": "可以，波谷到波谷也可以。不只這樣，平衡位置上，2 個對應的點之間，也是一個波長。",
-    "37": "千萬別死背成只有波峰到波峰。重點是，2 個點的位置和運動狀態要一模一樣。",
-    "47": "縱波的波長，是相鄰 2 個密部中心的距離。相鄰 2 個疏部中心的距離，也是一個波長。",
-    "53": "對。我們向右拖動時間，每拖一格，就是過了 1/4 個週期。現在時間是 0，波源還在平衡位置。",
-    "54": "過了 1/4 個週期，波源移到最高點，波形開始往前傳。",
-    "55": "再過 1/4 個週期呢？",
-    "58": "沒錯。3/4 個週期，波源在最低點，波形繼續往右。",
-    "61": "對。再看下去，1 又 1/4 個週期、1 又 1/2 個週期，波源繼續上下振動，波也繼續往右傳。",
-    "62": "到了 2 個週期，波源完成兩次完整振動，波就前進了 2 個波長。",
-    "67": "其實只要 3 個步驟，一步一步來。先看題目：橫波向右前進，從左數過來，有 5 個介質點。",
-    "69": "第 1 步，先確認波的前進方向，這題是向右。",
-    "70": "第 2 步，在原來波形的右邊一點點，輕輕畫出下一瞬間的虛線波形。",
-    "73": "第 3 步，橫波的介質只能上下動，所以從每個原來的點，畫垂直的箭頭，去找虛線波。",
-    "74": "第 1 個點在波峰，虛線波比它低，箭頭向下，所以它往下動。",
-    "75": "第 2 個點，虛線波在它的上面，箭頭向上，它往上動。",
-    "76": "第 3 個點在波谷，虛線波比它高，往上動。第 4 個點，虛線波在下面，往下動。第 5 個點在波峰，和第 1 個點一樣，往下動。",
-    "80": "我們來整理一下，今天的重點有 3 個：波傳遞的是能量，不是物質；橫波垂直、縱波平行；一個週期，波前進一個波長。"
+    "02": "老師，波不就是水面 1 圈 1 圈的波紋嗎？這樣也要上一整課？",
+    "19": "2 個方向互相平行的，叫做縱波。",
+    "28": "不是喔，那是 2 倍的振幅，考試最愛在這裡挖洞。",
+    "31": "相鄰 2 個波峰的距離，是一個波長。相鄰 2 個波谷的距離，也是一個波長。",
+    "33": "不只。2 個位置和運動方向都一模一樣的相鄰點，距離也是一個波長。",
+    "36": "先看彈簧。我們把一端前後推拉，紅色那 1 圈只左右來回，波卻一直往右傳。",
+    "40": "縱波的波長，是相鄰 2 個密部中心的距離。2 個疏部中心的距離也可以。",
+    "49": "過了 1/4 個週期，手從平衡位置到最高點，波往前走了 1/4 個波長。",
+    "50": "過了 1/2 個週期，手回到平衡位置，波走到 1/2 個波長。",
+    "51": "再過 1/4 個週期，手就到最低點了吧？",
+    "52": "沒錯。3/4 個週期，手在最低點，波走了 3/4 個波長。",
+    "55": "繼續抖第 2 次，波就前進 2 個波長。",
+    "57": "比如 1 秒鐘抖兩次，頻率就是 2 赫茲，週期就是 0.5 秒。",
+    "59": "看題目。繩上標了 5 個點，從左到右是甲、乙、丙、丁、戊。",
+    "60": "第 1 步，先確認波往哪邊傳。這一題是往右。",
+    "61": "第 2 步，把整個波形往右移一小段，畫成虛線，這就是下一刻的樣子。",
+    "63": "移太多，點可能已經掉頭了。不到 1/4 個波長，才看得準。",
+    "64": "第 3 步，橫波的介質只能上下動，所以從每個點畫垂直箭頭，畫到虛線為止。",
+    "70": "最後 2 個分頁下面還有動手做，每個分頁都有隨堂選擇題，我要自己試試看。"
   },
   "avatars": {
     "01": {
@@ -178,345 +202,305 @@
       "曉臻": "assets/characters/xiaozhen/teaching.png"
     },
     "06": {
-      "彥君": "assets/characters/yanjun/flask_pointer.png",
+      "彥君": "assets/characters/yanjun/long_pointer.png",
       "曉臻": "assets/characters/xiaozhen/teaching.png"
     },
     "07": {
-      "彥君": "assets/characters/yanjun/flask_pointer.png",
-      "曉臻": "assets/characters/xiaozhen/normal.png"
+      "彥君": "assets/characters/yanjun/open_hands.png",
+      "曉臻": "assets/characters/xiaozhen/teaching.png"
     },
     "08": {
-      "彥君": "assets/characters/yanjun/long_pointer.png",
+      "彥君": "assets/characters/yanjun/open_hands.png",
       "曉臻": "assets/characters/xiaozhen/normal.png"
     },
     "09": {
       "彥君": "assets/characters/yanjun/globe_pointer.png",
-      "曉臻": "assets/characters/xiaozhen/experimenting.png"
+      "曉臻": "assets/characters/xiaozhen/normal.png"
     },
     "10": {
-      "彥君": "assets/characters/yanjun/pointer_board.png",
-      "曉臻": "assets/characters/xiaozhen/experimenting.png"
+      "彥君": "assets/characters/yanjun/flask_pointer.png",
+      "曉臻": "assets/characters/xiaozhen/normal.png"
     },
     "11": {
       "彥君": "assets/characters/yanjun/pointer_board.png",
-      "曉臻": "assets/characters/xiaozhen/thinking.png"
+      "曉臻": "assets/characters/xiaozhen/experimenting.png"
     },
     "12": {
-      "彥君": "assets/characters/yanjun/open_hands.png",
-      "曉臻": "assets/characters/xiaozhen/thinking.png"
+      "彥君": "assets/characters/yanjun/book_thumbs.png",
+      "曉臻": "assets/characters/xiaozhen/experimenting.png"
     },
     "13": {
-      "彥君": "assets/characters/yanjun/open_hands.png",
-      "曉臻": "assets/characters/xiaozhen/pointing.png"
+      "彥君": "assets/characters/yanjun/book_thumbs.png",
+      "曉臻": "assets/characters/xiaozhen/thinking.png"
     },
     "14": {
-      "彥君": "assets/characters/yanjun/book_thumbs.png",
-      "曉臻": "assets/characters/xiaozhen/pointing.png"
+      "彥君": "assets/characters/yanjun/laser_pen.png",
+      "曉臻": "assets/characters/xiaozhen/thinking.png"
     },
     "15": {
       "彥君": "assets/characters/yanjun/long_pointer.png",
-      "曉臻": "assets/characters/xiaozhen/pointing.png"
+      "曉臻": "assets/characters/xiaozhen/thinking.png"
     },
     "16": {
-      "彥君": "assets/characters/yanjun/long_pointer.png",
-      "曉臻": "assets/characters/xiaozhen/normal.png"
+      "彥君": "assets/characters/yanjun/pointer_board.png",
+      "曉臻": "assets/characters/xiaozhen/thinking.png"
     },
     "17": {
-      "彥君": "assets/characters/yanjun/globe_pointer.png",
-      "曉臻": "assets/characters/xiaozhen/normal.png"
+      "彥君": "assets/characters/yanjun/pointer_board.png",
+      "曉臻": "assets/characters/xiaozhen/pointing.png"
     },
     "18": {
       "彥君": "assets/characters/yanjun/globe_pointer.png",
-      "曉臻": "assets/characters/xiaozhen/teaching.png"
+      "曉臻": "assets/characters/xiaozhen/pointing.png"
     },
     "19": {
-      "彥君": "assets/characters/yanjun/pointer_board.png",
-      "曉臻": "assets/characters/xiaozhen/teaching.png"
+      "彥君": "assets/characters/yanjun/book_thumbs.png",
+      "曉臻": "assets/characters/xiaozhen/pointing.png"
     },
     "20": {
-      "彥君": "assets/characters/yanjun/open_hands.png",
-      "曉臻": "assets/characters/xiaozhen/reading.png"
+      "彥君": "assets/characters/yanjun/long_pointer.png",
+      "曉臻": "assets/characters/xiaozhen/normal.png"
     },
     "21": {
       "彥君": "assets/characters/yanjun/long_pointer.png",
-      "曉臻": "assets/characters/xiaozhen/reading.png"
+      "曉臻": "assets/characters/xiaozhen/teaching.png"
     },
     "22": {
-      "彥君": "assets/characters/yanjun/long_pointer.png",
-      "曉臻": "assets/characters/xiaozhen/pointing.png"
+      "彥君": "assets/characters/yanjun/pointer_board.png",
+      "曉臻": "assets/characters/xiaozhen/teaching.png"
     },
     "23": {
-      "彥君": "assets/characters/yanjun/book_thumbs.png",
-      "曉臻": "assets/characters/xiaozhen/pointing.png"
+      "彥君": "assets/characters/yanjun/globe_pointer.png",
+      "曉臻": "assets/characters/xiaozhen/teaching.png"
     },
     "24": {
-      "彥君": "assets/characters/yanjun/pointer_board.png",
-      "曉臻": "assets/characters/xiaozhen/pointing.png"
+      "彥君": "assets/characters/yanjun/globe_pointer.png",
+      "曉臻": "assets/characters/xiaozhen/reading.png"
     },
     "25": {
-      "彥君": "assets/characters/yanjun/pointer_board.png",
-      "曉臻": "assets/characters/xiaozhen/normal.png"
+      "彥君": "assets/characters/yanjun/open_hands.png",
+      "曉臻": "assets/characters/xiaozhen/reading.png"
     },
     "26": {
-      "彥君": "assets/characters/yanjun/globe_pointer.png",
-      "曉臻": "assets/characters/xiaozhen/normal.png"
+      "彥君": "assets/characters/yanjun/book_thumbs.png",
+      "曉臻": "assets/characters/xiaozhen/reading.png"
     },
     "27": {
-      "彥君": "assets/characters/yanjun/globe_pointer.png",
+      "彥君": "assets/characters/yanjun/book_thumbs.png",
       "曉臻": "assets/characters/xiaozhen/thinking.png"
     },
     "28": {
-      "彥君": "assets/characters/yanjun/long_pointer.png",
+      "彥君": "assets/characters/yanjun/clipboard_write.png",
       "曉臻": "assets/characters/xiaozhen/thinking.png"
     },
     "29": {
-      "彥君": "assets/characters/yanjun/open_hands.png",
+      "彥君": "assets/characters/yanjun/flask_pointer.png",
       "曉臻": "assets/characters/xiaozhen/thinking.png"
     },
     "30": {
-      "彥君": "assets/characters/yanjun/open_hands.png",
-      "曉臻": "assets/characters/xiaozhen/teaching.png"
+      "彥君": "assets/characters/yanjun/pointer_board.png",
+      "曉臻": "assets/characters/xiaozhen/thinking.png"
     },
     "31": {
-      "彥君": "assets/characters/yanjun/book_thumbs.png",
-      "曉臻": "assets/characters/xiaozhen/teaching.png"
+      "彥君": "assets/characters/yanjun/long_pointer.png",
+      "曉臻": "assets/characters/xiaozhen/thinking.png"
     },
     "32": {
-      "彥君": "assets/characters/yanjun/book_thumbs.png",
-      "曉臻": "assets/characters/xiaozhen/pointing.png"
-    },
-    "33": {
-      "彥君": "assets/characters/yanjun/flask_pointer.png",
-      "曉臻": "assets/characters/xiaozhen/pointing.png"
-    },
-    "34": {
-      "彥君": "assets/characters/yanjun/pointer_board.png",
-      "曉臻": "assets/characters/xiaozhen/pointing.png"
-    },
-    "35": {
-      "彥君": "assets/characters/yanjun/pointer_board.png",
-      "曉臻": "assets/characters/xiaozhen/normal.png"
-    },
-    "36": {
       "彥君": "assets/characters/yanjun/long_pointer.png",
       "曉臻": "assets/characters/xiaozhen/normal.png"
     },
-    "37": {
-      "彥君": "assets/characters/yanjun/laser_pen.png",
+    "33": {
+      "彥君": "assets/characters/yanjun/globe_pointer.png",
       "曉臻": "assets/characters/xiaozhen/normal.png"
     },
+    "34": {
+      "彥君": "assets/characters/yanjun/open_hands.png",
+      "曉臻": "assets/characters/xiaozhen/pointing.png"
+    },
+    "35": {
+      "彥君": "assets/characters/yanjun/open_hands.png",
+      "曉臻": "assets/characters/xiaozhen/teaching.png"
+    },
+    "36": {
+      "彥君": "assets/characters/yanjun/pointer_board.png",
+      "曉臻": "assets/characters/xiaozhen/teaching.png"
+    },
+    "37": {
+      "彥君": "assets/characters/yanjun/long_pointer.png",
+      "曉臻": "assets/characters/xiaozhen/teaching.png"
+    },
     "38": {
-      "彥君": "assets/characters/yanjun/laser_pen.png",
+      "彥君": "assets/characters/yanjun/long_pointer.png",
       "曉臻": "assets/characters/xiaozhen/reading.png"
     },
     "39": {
       "彥君": "assets/characters/yanjun/globe_pointer.png",
-      "曉臻": "assets/characters/xiaozhen/teaching.png"
+      "曉臻": "assets/characters/xiaozhen/reading.png"
     },
     "40": {
-      "彥君": "assets/characters/yanjun/globe_pointer.png",
-      "曉臻": "assets/characters/xiaozhen/thinking.png"
+      "彥君": "assets/characters/yanjun/open_hands.png",
+      "曉臻": "assets/characters/xiaozhen/reading.png"
     },
     "41": {
       "彥君": "assets/characters/yanjun/pointer_board.png",
-      "曉臻": "assets/characters/xiaozhen/thinking.png"
+      "曉臻": "assets/characters/xiaozhen/reading.png"
     },
     "42": {
       "彥君": "assets/characters/yanjun/pointer_board.png",
-      "曉臻": "assets/characters/xiaozhen/normal.png"
+      "曉臻": "assets/characters/xiaozhen/thinking.png"
     },
     "43": {
-      "彥君": "assets/characters/yanjun/book_thumbs.png",
-      "曉臻": "assets/characters/xiaozhen/normal.png"
+      "彥君": "assets/characters/yanjun/long_pointer.png",
+      "曉臻": "assets/characters/xiaozhen/thinking.png"
     },
     "44": {
-      "彥君": "assets/characters/yanjun/book_thumbs.png",
-      "曉臻": "assets/characters/xiaozhen/pointing.png"
+      "彥君": "assets/characters/yanjun/globe_pointer.png",
+      "曉臻": "assets/characters/xiaozhen/thinking.png"
     },
     "45": {
-      "彥君": "assets/characters/yanjun/long_pointer.png",
-      "曉臻": "assets/characters/xiaozhen/pointing.png"
+      "彥君": "assets/characters/yanjun/flask_pointer.png",
+      "曉臻": "assets/characters/xiaozhen/thinking.png"
     },
     "46": {
-      "彥君": "assets/characters/yanjun/long_pointer.png",
-      "曉臻": "assets/characters/xiaozhen/teaching.png"
+      "彥君": "assets/characters/yanjun/pointer_board.png",
+      "曉臻": "assets/characters/xiaozhen/experimenting.png"
     },
     "47": {
-      "彥君": "assets/characters/yanjun/globe_pointer.png",
-      "曉臻": "assets/characters/xiaozhen/teaching.png"
+      "彥君": "assets/characters/yanjun/pointer_board.png",
+      "曉臻": "assets/characters/xiaozhen/normal.png"
     },
     "48": {
-      "彥君": "assets/characters/yanjun/globe_pointer.png",
-      "曉臻": "assets/characters/xiaozhen/reading.png"
+      "彥君": "assets/characters/yanjun/long_pointer.png",
+      "曉臻": "assets/characters/xiaozhen/normal.png"
     },
     "49": {
-      "彥君": "assets/characters/yanjun/pointer_board.png",
+      "彥君": "assets/characters/yanjun/globe_pointer.png",
       "曉臻": "assets/characters/xiaozhen/normal.png"
     },
     "50": {
-      "彥君": "assets/characters/yanjun/pointer_board.png",
-      "曉臻": "assets/characters/xiaozhen/thinking.png"
+      "彥君": "assets/characters/yanjun/open_hands.png",
+      "曉臻": "assets/characters/xiaozhen/normal.png"
     },
     "51": {
       "彥君": "assets/characters/yanjun/open_hands.png",
-      "曉臻": "assets/characters/xiaozhen/thinking.png"
+      "曉臻": "assets/characters/xiaozhen/pointing.png"
     },
     "52": {
-      "彥君": "assets/characters/yanjun/open_hands.png",
+      "彥君": "assets/characters/yanjun/book_thumbs.png",
       "曉臻": "assets/characters/xiaozhen/pointing.png"
     },
     "53": {
-      "彥君": "assets/characters/yanjun/long_pointer.png",
+      "彥君": "assets/characters/yanjun/pointer_board.png",
       "曉臻": "assets/characters/xiaozhen/pointing.png"
     },
     "54": {
-      "彥君": "assets/characters/yanjun/globe_pointer.png",
-      "曉臻": "assets/characters/xiaozhen/pointing.png"
+      "彥君": "assets/characters/yanjun/long_pointer.png",
+      "曉臻": "assets/characters/xiaozhen/teaching.png"
     },
     "55": {
       "彥君": "assets/characters/yanjun/globe_pointer.png",
       "曉臻": "assets/characters/xiaozhen/teaching.png"
     },
     "56": {
-      "彥君": "assets/characters/yanjun/pointer_board.png",
+      "彥君": "assets/characters/yanjun/book_thumbs.png",
       "曉臻": "assets/characters/xiaozhen/teaching.png"
     },
     "57": {
       "彥君": "assets/characters/yanjun/pointer_board.png",
-      "曉臻": "assets/characters/xiaozhen/normal.png"
+      "曉臻": "assets/characters/xiaozhen/teaching.png"
     },
     "58": {
-      "彥君": "assets/characters/yanjun/book_thumbs.png",
-      "曉臻": "assets/characters/xiaozhen/normal.png"
+      "彥君": "assets/characters/yanjun/pointer_board.png",
+      "曉臻": "assets/characters/xiaozhen/thinking.png"
     },
     "59": {
       "彥君": "assets/characters/yanjun/long_pointer.png",
-      "曉臻": "assets/characters/xiaozhen/normal.png"
+      "曉臻": "assets/characters/xiaozhen/thinking.png"
     },
     "60": {
-      "彥君": "assets/characters/yanjun/long_pointer.png",
+      "彥君": "assets/characters/yanjun/globe_pointer.png",
       "曉臻": "assets/characters/xiaozhen/thinking.png"
     },
     "61": {
-      "彥君": "assets/characters/yanjun/globe_pointer.png",
+      "彥君": "assets/characters/yanjun/open_hands.png",
       "曉臻": "assets/characters/xiaozhen/thinking.png"
     },
     "62": {
-      "彥君": "assets/characters/yanjun/pointer_board.png",
-      "曉臻": "assets/characters/xiaozhen/thinking.png"
+      "彥君": "assets/characters/yanjun/open_hands.png",
+      "曉臻": "assets/characters/xiaozhen/normal.png"
     },
     "63": {
       "彥君": "assets/characters/yanjun/pointer_board.png",
-      "曉臻": "assets/characters/xiaozhen/pointing.png"
+      "曉臻": "assets/characters/xiaozhen/normal.png"
     },
     "64": {
-      "彥君": "assets/characters/yanjun/open_hands.png",
-      "曉臻": "assets/characters/xiaozhen/pointing.png"
+      "彥君": "assets/characters/yanjun/long_pointer.png",
+      "曉臻": "assets/characters/xiaozhen/normal.png"
     },
     "65": {
-      "彥君": "assets/characters/yanjun/long_pointer.png",
-      "曉臻": "assets/characters/xiaozhen/teaching.png"
+      "彥君": "assets/characters/yanjun/globe_pointer.png",
+      "曉臻": "assets/characters/xiaozhen/normal.png"
     },
     "66": {
-      "彥君": "assets/characters/yanjun/long_pointer.png",
+      "彥君": "assets/characters/yanjun/open_hands.png",
       "曉臻": "assets/characters/xiaozhen/normal.png"
     },
     "67": {
-      "彥君": "assets/characters/yanjun/globe_pointer.png",
-      "曉臻": "assets/characters/xiaozhen/normal.png"
+      "彥君": "assets/characters/yanjun/open_hands.png",
+      "曉臻": "assets/characters/xiaozhen/praising.png"
     },
     "68": {
-      "彥君": "assets/characters/yanjun/globe_pointer.png",
-      "曉臻": "assets/characters/xiaozhen/reading.png"
+      "彥君": "assets/characters/yanjun/pointer_board.png",
+      "曉臻": "assets/characters/xiaozhen/pointing.png"
     },
     "69": {
-      "彥君": "assets/characters/yanjun/pointer_board.png",
-      "曉臻": "assets/characters/xiaozhen/reading.png"
+      "彥君": "assets/characters/yanjun/flask_pointer.png",
+      "曉臻": "assets/characters/xiaozhen/pointing.png"
     },
     "70": {
-      "彥君": "assets/characters/yanjun/open_hands.png",
-      "曉臻": "assets/characters/xiaozhen/reading.png"
+      "彥君": "assets/characters/yanjun/flask_pointer.png",
+      "曉臻": "assets/characters/xiaozhen/experimenting.png"
     },
     "71": {
-      "彥君": "assets/characters/yanjun/open_hands.png",
-      "曉臻": "assets/characters/xiaozhen/thinking.png"
+      "彥君": "assets/characters/yanjun/long_pointer.png",
+      "曉臻": "assets/characters/xiaozhen/experimenting.png"
     },
     "72": {
-      "彥君": "assets/characters/yanjun/long_pointer.png",
-      "曉臻": "assets/characters/xiaozhen/thinking.png"
-    },
-    "73": {
-      "彥君": "assets/characters/yanjun/globe_pointer.png",
-      "曉臻": "assets/characters/xiaozhen/thinking.png"
-    },
-    "74": {
-      "彥君": "assets/characters/yanjun/pointer_board.png",
-      "曉臻": "assets/characters/xiaozhen/thinking.png"
-    },
-    "75": {
-      "彥君": "assets/characters/yanjun/open_hands.png",
-      "曉臻": "assets/characters/xiaozhen/thinking.png"
-    },
-    "76": {
-      "彥君": "assets/characters/yanjun/long_pointer.png",
-      "曉臻": "assets/characters/xiaozhen/thinking.png"
-    },
-    "77": {
-      "彥君": "assets/characters/yanjun/long_pointer.png",
-      "曉臻": "assets/characters/xiaozhen/pointing.png"
-    },
-    "78": {
-      "彥君": "assets/characters/yanjun/globe_pointer.png",
-      "曉臻": "assets/characters/xiaozhen/pointing.png"
-    },
-    "79": {
-      "彥君": "assets/characters/yanjun/pointer_board.png",
-      "曉臻": "assets/characters/xiaozhen/normal.png"
-    },
-    "80": {
       "彥君": "assets/characters/yanjun/open_hands.png",
       "曉臻": "assets/characters/xiaozhen/normal.png"
-    },
-    "81": {
-      "彥君": "assets/characters/yanjun/open_hands.png",
-      "曉臻": "assets/characters/xiaozhen/experimenting.png"
-    },
-    "82": {
-      "彥君": "assets/characters/yanjun/long_pointer.png",
-      "曉臻": "assets/characters/xiaozhen/experimenting.png"
-    },
-    "83": {
-      "彥君": "assets/characters/yanjun/globe_pointer.png",
-      "曉臻": "assets/characters/xiaozhen/teaching.png"
     }
   },
   "acts": {
-    "59": [
+    "18": [
       [
-        0.24,
-        "propagation",
+        0.35,
+        "tab1",
         null,
         5
       ]
     ],
-    "61": [
+    "26": [
       [
-        0.27,
-        "propagation",
+        0.2,
+        "tab2",
         null,
-        6
-      ],
+        4
+      ]
+    ],
+    "51": [
+      [
+        0.1,
+        "tab4",
+        null,
+        3
+      ]
+    ],
+    "55": [
       [
         0.45,
-        "propagation",
+        "tab4",
         null,
-        7
-      ],
-      [
-        0.62,
-        "propagation",
-        null,
-        8
+        5
       ]
     ]
   }
