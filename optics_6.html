@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-zh="光的干涉與繞射｜互動黑板教學" data-en="Interference and Diffraction of Light">光的干涉與繞射｜互動黑板教學</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-base: #11261f;
+    --bg-panel: #17332a;
+    --bg-panel-hover: #1f4236;
+    --chalk-white: #f6f3ea;
+    --chalk-muted: #a3b8b0;
+    --chalk-yellow: #ffe066;
+    --chalk-teal: #4dd2ff;
+    --chalk-coral: #ff8040;
+    --chalk-green: #33cc99;
+    --rule-color: rgba(246, 243, 234, 0.22);
+    --shadow-dark: rgba(9, 20, 16, 0.9);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: max(20px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(60px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+    background-color: var(--bg-base);
+    color: var(--chalk-white);
+    font-family: 'Noto Sans TC', sans-serif;
+    font-size: 22px;
+    line-height: 1.65;
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+  }
+  .wrap { width: 100%; max-width: 1080px; margin: 0 auto; }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+  .nw { white-space: nowrap; }
+
+  header { text-align: center; margin-bottom: 24px; padding-top: 40px; padding-bottom: 16px; }
+  h1 { font-size: 48px; margin: 0 0 8px 0; color: var(--chalk-yellow); letter-spacing: 2px; font-weight: 700; line-height: 1.25; }
+  .subtitle { margin: 0; color: var(--chalk-teal); font-size: 24px; font-weight: 700; }
+
+  .language-switch {
+    position: fixed; z-index: 3000;
+    top: max(16px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right));
+    display: flex; align-items: center; gap: 8px; padding: 8px 12px;
+    border: 2px solid var(--chalk-teal); border-radius: 12px;
+    background: rgba(17, 38, 31, 0.96); box-shadow: 0 8px 24px var(--shadow-dark), 0 0 16px rgba(77, 210, 255, 0.2);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  }
+  .language-label { color: var(--chalk-teal); font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 700; }
+  .lang-btn {
+    min-width: 58px; min-height: 48px; padding: 8px 12px;
+    border: 2px solid rgba(255, 255, 255, 0.35); border-radius: 9px;
+    background: var(--bg-base); color: var(--chalk-white);
+    font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 700;
+    cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .lang-btn.active { background: var(--chalk-teal); color: var(--bg-base); border-color: var(--chalk-teal); }
+  .lang-btn:focus-visible { outline: 3px solid rgba(255, 224, 102, 0.75); outline-offset: 3px; }
+
+  /* ── Hook 小單元（分頁鈕）：選中＝實心黃底＋深色字＋黃光；補充分頁換珊瑚色 ── */
+  .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 24px; }
+  .tab-btn {
+    min-height: 136px; padding: 20px 12px; gap: 6px; line-height: 1.4;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: rgba(255, 255, 255, 0.05); color: var(--chalk-muted);
+    border: 2px dashed var(--rule-color); border-radius: 10px;
+    cursor: pointer; transition: all 0.2s ease; text-align: center; font-family: inherit;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .tab-hook { font-size: 22px; font-weight: 700; line-height: 1.38; }
+  .tab-sub { font-size: 17px; font-weight: 700; line-height: 1.3; opacity: 0.82; }
+  .tab-btn:hover { background: var(--bg-panel-hover); color: var(--chalk-white); border-color: var(--chalk-white); }
+  .tab-btn.active { background: var(--chalk-yellow); color: var(--bg-base); border: 3px solid var(--chalk-yellow); box-shadow: 0 0 20px rgba(255, 224, 102, 0.5); }
+  .tab-btn.active .tab-hook, .tab-btn.active .tab-sub { color: var(--bg-base); }
+  .tab-btn.active .tab-sub { opacity: 0.78; }
+  .tab-btn.danger-tab.active { background: var(--chalk-coral); border-color: var(--chalk-coral); box-shadow: 0 0 20px rgba(255, 128, 64, 0.5); }
+
+  .panel { background: var(--bg-panel); border: 2px solid var(--rule-color); border-radius: 16px; padding: 26px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); }
+  .sub-tabs { display: flex; flex-wrap: wrap; border-bottom: 2px solid var(--rule-color); margin-bottom: 18px; }
+  .sub-tab-btn { font: inherit; font-size: 20px; font-weight: 700; min-height: 54px; padding: 10px 20px; background: none; border: 0; border-bottom: 4px solid transparent; color: var(--chalk-muted); cursor: pointer; }
+  .sub-tab-btn:hover { color: var(--chalk-white); background: rgba(255,255,255,0.05); }
+  .sub-tab-btn.active { color: var(--chalk-yellow); border-bottom-color: var(--chalk-yellow); }
+  .sub-view { display: none; }
+  .sub-view.active { display: block; }
+  .tab-view { display: none; }
+  .tab-view.active { display: block; }
+  .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px dashed var(--rule-color); padding-bottom: 12px; flex-wrap: wrap; gap: 10px; }
+  h2 { margin: 0; font-size: 32px; color: var(--chalk-teal); line-height: 1.3; }
+  .sub-tag { font-size: 22px; color: var(--bg-base); background: var(--chalk-green); padding: 7px 20px; border-radius: 999px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+  .sub-tag.coral { background: var(--chalk-coral); }
+
+  /* ── 曉臻老師 Hook ── */
+  .hook-box {
+    display: flex; align-items: flex-start; gap: 18px;
+    background: linear-gradient(rgba(77, 210, 255, 0.08), rgba(77, 210, 255, 0.08)), var(--bg-panel);
+    border: 2px solid rgba(77, 210, 255, 0.4); border-left: 6px solid var(--chalk-teal);
+    border-radius: 12px; padding: 18px 22px; margin-bottom: 22px;
+  }
+  .xiaozhen-logo {
+    width: 88px; height: 88px; flex: 0 0 88px; overflow: hidden;
+    border: 4px solid #55e9ff; border-radius: 50%; background: rgba(11, 26, 21, 0.6);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .xiaozhen-logo img { width: 100%; height: 100%; object-fit: cover; }
+  .hook-content { flex: 1 1 auto; min-width: 0; }
+  .hook-title { font-size: 26px; font-weight: 700; color: var(--chalk-teal); margin-bottom: 6px; }
+  .hook-text { font-size: 22px; line-height: 1.75; color: var(--chalk-white); }
+  .hook-text b { color: var(--chalk-yellow); }
+
+  /* ── 動畫舞台與步驟鈕 ── */
+  .stage-container { width: 100%; border: 2px solid var(--chalk-yellow); border-radius: 12px; overflow: hidden; background: #0d201a; position: relative; box-shadow: 0 4px 15px var(--shadow-dark); }
+  canvas { display: block; width: 100%; height: auto; aspect-ratio: 960 / 540; }
+  .step-row { display: flex; justify-content: center; gap: 8px; margin: 12px 0 20px; overflow-x: auto; padding-bottom: 2px; }
+  .step-btn {
+    flex: 0 0 auto; min-height: 44px; padding: 6px 14px;
+    font-family: inherit; font-size: 18px; font-weight: 700; line-height: 1.3;
+    border: 2px solid var(--chalk-teal); border-radius: 8px; background: transparent; color: var(--chalk-teal);
+    cursor: pointer; transition: 0.2s; touch-action: manipulation; -webkit-tap-highlight-color: transparent; white-space: nowrap;
+  }
+  .step-btn:hover { background: rgba(77, 210, 255, 0.16); }
+  .step-btn.active { background: var(--chalk-teal); color: var(--bg-base); }
+
+  /* ── 說明與收束 ── */
+  .note { font-size: 22px; color: var(--chalk-white); line-height: 1.85; background: rgba(0, 0, 0, 0.22); padding: 20px 24px; border-radius: 12px; border: 2px solid var(--rule-color); }
+  .note h3 { margin: 0 0 8px; font-size: 28px; color: var(--chalk-yellow); }
+  .note ul { margin: 6px 0 0; padding-left: 26px; }
+  .note li { margin-bottom: 10px; }
+  .note b { color: var(--chalk-yellow); }
+  .closure { margin-top: 22px; border: 2px solid var(--chalk-green); border-radius: 12px; background: rgba(51, 204, 153, 0.09); padding: 16px 24px; }
+  .closure h3 { margin: 0 0 6px; font-size: 28px; color: var(--chalk-green); }
+  .closure ul { margin: 0; padding-left: 26px; }
+  .closure li { margin: 6px 0; }
+  .formula-box { font-family: 'JetBrains Mono', monospace; background: rgba(0, 0, 0, 0.35); padding: 16px 24px; border-radius: 10px; border: 1px dashed var(--chalk-white); margin: 18px 0; text-align: center; font-size: 28px; color: var(--chalk-teal); }
+  .formula-box small { display: block; margin-top: 6px; font-family: 'Noto Sans TC', sans-serif; font-size: 22px; color: var(--chalk-white); font-weight: 500; }
+
+  .be-fig { margin: 0 0 18px; background: #0d201a; border: 2px solid var(--chalk-yellow); border-radius: 12px; padding: 10px 6px 4px; }
+  .be-svg { display: block; width: 100%; height: auto; }
+  .be-fig figcaption { text-align: center; color: var(--chalk-muted); font-size: 20px; padding: 2px 8px 8px; }
+
+  .table-wrap { overflow-x: auto; margin: 18px 0; }
+  .prop-table { width: 100%; min-width: 760px; border-collapse: collapse; background: rgba(255, 255, 255, 0.03); border-radius: 8px; overflow: hidden; }
+  .prop-table th, .prop-table td { padding: 12px 14px; text-align: left; vertical-align: top; border: 1px solid var(--rule-color); font-size: 21px; line-height: 1.6; }
+  .prop-table thead th { text-align: center; font-size: 24px; }
+  .prop-table thead th.fis { background: rgba(255, 128, 64, 0.2); color: var(--chalk-coral); }
+  .prop-table thead th.fus { background: rgba(77, 210, 255, 0.18); color: var(--chalk-teal); }
+  .prop-table tbody th { width: 17%; background: rgba(255, 255, 255, 0.06); color: var(--chalk-yellow); font-size: 21px; }
+
+  /* ── 補充：未來的新星 ── */
+  .fut-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 0 0 18px; }
+  .fut-card { background: rgba(0, 0, 0, 0.22); border: 2px solid var(--rule-color); border-top: 5px solid var(--chalk-coral); border-radius: 12px; padding: 16px 20px; }
+  .fut-card h3 { margin: 0 0 6px; font-size: 26px; color: var(--chalk-coral); }
+  .fut-card p { margin: 0; font-size: 22px; line-height: 1.7; }
+  .fut-card b { color: var(--chalk-yellow); }
+  .react { font-family: 'JetBrains Mono', monospace; font-size: 23px; color: var(--chalk-teal); background: rgba(0, 0, 0, 0.3); border: 1px dashed var(--chalk-teal); border-radius: 8px; padding: 6px 10px; display: inline-block; margin: 6px 0; line-height: 1.6; }
+  .timeline { list-style: none; margin: 0; padding: 0; }
+  .timeline li { display: flex; gap: 14px; align-items: flex-start; margin: 0 0 12px; font-size: 22px; line-height: 1.7; }
+  .tl-date { flex: 0 0 auto; min-width: 150px; text-align: center; font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 20px; color: var(--bg-base); background: var(--chalk-yellow); border-radius: 999px; padding: 3px 12px; margin-top: 3px; }
+  details.src { margin-top: 16px; border: 2px dashed var(--rule-color); border-radius: 10px; padding: 8px 16px; }
+  details.src summary { cursor: pointer; font-size: 22px; font-weight: 700; color: var(--chalk-muted); padding: 6px 0; }
+  details.src ul { margin: 6px 0 8px; padding-left: 24px; font-size: 20px; line-height: 1.7; color: var(--chalk-muted); }
+  details.src a { color: var(--chalk-teal); word-break: break-all; }
+
+  /* ── 電影式封面（點一下進入；封面上沒有任何文字）── */
+  .intro-screen {
+    position: fixed; inset: 0; z-index: 20000; display: grid; place-items: center;
+    overflow: hidden; background: #11261f; cursor: pointer; isolation: isolate;
+    transition: opacity .7s ease, visibility .7s ease;
+  }
+  .intro-screen::before {
+    content: ""; position: absolute; inset: -3%; z-index: -4;
+    background: #11261f url("optics_6_cover.jpg") center/cover no-repeat;
+    animation: introZoom 14s ease-out both;
+  }
+  .intro-screen::after {
+    content: ""; position: absolute; inset: 0; z-index: -2;
+    background: linear-gradient(180deg, rgba(1,11,11,.02) 34%, rgba(1,12,10,.22) 65%, rgba(1,12,10,.88) 100%);
+  }
+  .intro-play {
+    align-self: end; justify-self: center; margin-bottom: 9vh; width: 84px; height: 84px; border-radius: 50%;
+    border: 3px solid rgba(255, 224, 102, .9); background: rgba(17, 38, 31, .55);
+    display: grid; place-items: center; animation: introPulse 2.2s ease-in-out infinite;
+  }
+  .intro-play svg { width: 38px; height: 38px; fill: #ffe066; margin-left: 5px; }
+  .intro-screen.exiting { opacity: 0; visibility: hidden; pointer-events: none; }
+  @keyframes introZoom { from { transform: scale(1); } to { transform: scale(1.06); } }
+  @keyframes introPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 224, 102, .45); } 50% { box-shadow: 0 0 0 16px rgba(255, 224, 102, 0); } }
+  @media (prefers-reduced-motion: reduce) { .intro-screen::before, .intro-play { animation: none; } }
+  @media (max-aspect-ratio: 5/4) { .intro-screen::before { inset: 0; background-size: contain; background-position: center; } }
+
+  /* ── 窄螢幕 ── */
+  @media (max-width: 1000px) { .tabs { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 900px) { .tabs { grid-template-columns: 1fr 1fr; } .tab-btn { min-height: 118px; padding: 16px 12px; } .fut-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 640px) {
+    h1 { font-size: 36px; }
+    .hook-box { gap: 14px; padding: 16px; }
+    .xiaozhen-logo { width: 72px; height: 72px; flex: 0 0 72px; }
+    .step-row { justify-content: flex-start; }
+    .timeline li { flex-direction: column; gap: 4px; }
+  }
+  @media (max-width: 520px) { .language-label { display: none; } .language-switch { top: 8px; right: 8px; padding: 6px; } .tabs { grid-template-columns: 1fr; } .panel { padding: 16px; } }
+
+/* 手機整頁直線防護（iOS）：觸控裝置（手機、平板）拿掉整頁點點背景，並關掉 fixed 浮動鈕的毛玻璃；桌面不受影響。 */
+@media (hover: none) and (pointer: coarse) {
+  html, body { background-image: none !important; }
+  .home-fab, .back-fab, a.home-fab, a.back-fab, .floating-lang-container, .language-switcher,
+  #pt-fab, #pt-bar, #pt-menu { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+}
+  /* 老師講解／學生操作 雙模式（外層加法；學生操作＝每步播完停住） */
+  .mode-bar { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0 0 20px; }
+  .mode-bar .mode-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .mode-pill { min-height: 52px; padding: 8px 26px; border-radius: 999px; cursor: pointer; font-size: 21px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: var(--chalk-muted); border: 2px dashed #3b6e52; touch-action: manipulation; transition: all .2s; }
+  .mode-pill:hover:not(.active) { background: rgba(255,255,255,.08); color: var(--chalk-white); }
+  .mode-pill.active { background: var(--chalk-yellow); color: var(--bg-base); border: 2px solid var(--chalk-yellow); box-shadow: 0 0 14px rgba(255,224,102,.35); }
+  .mode-hint { font-size: 17px; color: var(--chalk-muted); text-align: center; line-height: 1.5; max-width: 900px; }
+  .teach-bar { display: none; width: 100%; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  body.mode-teacher .teach-bar { display: flex; }
+  .teach-btn { min-height: 44px; padding: 6px 18px; border-radius: 8px; cursor: pointer; font-size: 18px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: #33cc99; border: 2px solid #33cc99; touch-action: manipulation; transition: all .2s; }
+  .teach-btn:hover { background: #33cc99; color: var(--bg-base); }
+  .teach-track { flex: 1 1 180px; min-width: 120px; height: 10px; border-radius: 6px; background: rgba(255,255,255,.14); overflow: hidden; }
+  .teach-fill { height: 100%; width: 0; background: var(--chalk-yellow); border-radius: 6px; }
+  .teach-note { flex: 1 1 100%; text-align: center; font-size: 18px; line-height: 1.5; color: var(--chalk-yellow); min-height: 1.5em; }
+
+  /* ── mechanics_2 專用：分式、公式、比較表 ── */
+  .math-text { font-family: 'JetBrains Mono', monospace; color: var(--chalk-yellow); font-weight: 700; white-space: nowrap; }
+  .fraction { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 4px; line-height: 1.25; }
+  .fraction > span:first-child { border-bottom: 2px solid currentColor; padding: 0 5px 1px; }
+  .fraction > span:last-child { padding: 1px 5px 0; }
+  .hook-box .hook-text span, .hook-box .hook-text b { font-size: 22px; }
+  .cmp-wrap { overflow-x: auto; margin: 4px 0 20px; }
+  .cmp-table { width: 100%; border-collapse: collapse; font-size: 22px; line-height: 1.6; }
+  .cmp-table th, .cmp-table td { border: 2px solid var(--rule-color); padding: 12px 16px; text-align: center; }
+  .cmp-table thead th { background: rgba(77, 210, 255, 0.12); color: var(--chalk-teal); font-size: 24px; }
+  .cmp-table tbody th { background: rgba(255, 224, 102, 0.08); color: var(--chalk-yellow); text-align: left; width: 28%; }
+  .cmp-table td b { color: var(--chalk-yellow); font-family: 'JetBrains Mono', monospace; font-size: 26px; }
+
+  /* ── organics_1：資優補充（紫色，沿用 optics_5 的 gifted 配色）── */
+  .tab-btn.gifted-tab { border: 3px solid #c084fc; background: rgba(88, 28, 135, 0.26); color: #f3e8ff; box-shadow: 0 0 18px rgba(192,132,252,.32), inset 0 0 16px rgba(192,132,252,.12); }
+  .tab-btn.gifted-tab:hover { background: rgba(88, 28, 135, 0.42); color: #fff; border-color: #e9d5ff; }
+  .tab-btn.gifted-tab.active { background: #c084fc; color: #1f102d; border-color: #e9d5ff; box-shadow: 0 0 30px rgba(192,132,252,.72); }
+  .tab-btn.gifted-tab.active .tab-hook, .tab-btn.gifted-tab.active .tab-sub { color: #1f102d; }
+  .sub-tag.gifted { background: #c084fc; color: #1f102d; }
+  .panel.gifted-panel { border-color: rgba(192,132,252,.55); }
+  .gifted-panel .sub-tab-btn.active { color: #e9d5ff; border-bottom-color: #c084fc; }
+  .gifted-panel .step-btn { border-color: #c084fc; color: #e9d5ff; }
+  .gifted-panel .step-btn:hover { background: rgba(192,132,252,.18); }
+  .gifted-panel .step-btn.active { background: #c084fc; color: #1f102d; }
+
+  .tab-hook { word-break: keep-all; overflow-wrap: anywhere; }
+  /* waves：分類卡 */
+  .two-col { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:0 0 20px; }
+  @media (max-width:760px){ .two-col{grid-template-columns:1fr;} }
+</style>
+<link rel="stylesheet" href="assets/home_nav_1011_v1.css">
+<link rel="stylesheet" href="assets/back_nav_1025_v1.css">
+<link rel="stylesheet" href="assets/biology/lesson_quiz_static_1026_v1.css?v=20261028-q1">
+</head>
+<body>
+<a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
+<a href="index_classic.html#advanced" class="back-fab" aria-label="回單元總覽" title="回單元總覽 Back to overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></a>
+
+<!-- 電影式封面：只有影像，沒有文字；點一下（或按 Enter）進入教材 -->
+<div class="intro-screen" id="introScreen" onclick="dismissIntro()" role="button" tabindex="0" aria-label="點一下進入教材">
+</div>
+
+<div class="wrap">
+  <div class="language-switch" role="group" aria-label="語言切換">
+    <span class="language-label" data-zh="Language" data-en="Language">Language</span>
+    <button class="lang-btn active" type="button" data-lang="zh" aria-pressed="true">中文</button>
+    <button class="lang-btn" type="button" data-lang="en" aria-pressed="false">EN</button>
+  </div>
+
+  <header>
+    <h1 data-zh="光的干涉與繞射" data-en="Interference and Diffraction">光的干涉與繞射</h1>
+    <div class="subtitle" data-zh="亮帶和暗帶，都是兩段路差幾個波長決定的" data-en="Bright or dark depends on how many wavelengths the paths differ by">亮帶和暗帶，都是兩段路差幾個波長決定的</div>
+  </header>
+
+  <div class="mode-bar" id="modeBar" role="group" aria-label="使用模式">
+    <div class="mode-row">
+      <button class="mode-pill active" id="mode-student" type="button" aria-pressed="true" data-zh="✋ 學生操作" data-en="✋ Student">✋ 學生操作</button>
+      <button class="mode-pill" id="mode-teacher" type="button" aria-pressed="false" data-zh="👩‍🏫 老師講解" data-en="👩‍🏫 Teacher">👩‍🏫 老師講解</button>
+    </div>
+    <div class="teach-bar" id="teachBar">
+      <button class="teach-btn" id="teach-pause" type="button" data-zh="⏸ 暫停" data-en="⏸ Pause">⏸ 暫停</button>
+      <button class="teach-btn" id="teach-replay" type="button" data-zh="↺ 從頭重播" data-en="↺ Replay">↺ 從頭重播</button>
+      <div class="teach-track"><div class="teach-fill" id="teach-fill"></div></div>
+      <div class="teach-note" id="teach-note"></div>
+    </div>
+    <div class="mode-hint" data-zh="老師講解：按下去就從這個分頁的動畫開始連續播放，可暫停、重播，也可以點步驟編號跳到那一步。學生操作：每個步驟播完停住，按下一個編號才繼續。" data-en="Teacher: the tab’s animation plays through; pause, replay or tap a step. Student: each step stops until you tap the next.">老師講解：按下去就從這個分頁的動畫開始連續播放，可暫停、重播，也可以點步驟編號跳到那一步。學生操作：每個步驟播完停住，按下一個編號才繼續。</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="tab1" type="button">
+      <span class="tab-hook" data-zh="兩道波撞在一起，&lt;wbr&gt;會越撞越大嗎？" data-en="Two waves collide. Bigger?">兩道波撞在一起，<wbr>會越撞越大嗎？</span>
+      <span class="tab-sub" data-zh="波的重疊" data-en="Superposition">波的重疊</span>
+    </button>
+    <button class="tab-btn" data-tab="tab2" type="button">
+      <span class="tab-hook" data-zh="水面上，為什麼&lt;wbr&gt;有些地方&lt;wbr&gt;永遠不動？" data-en="Why do some spots never move?">水面上，為什麼<wbr>有些地方<wbr>永遠不動？</span>
+      <span class="tab-sub" data-zh="路程差" data-en="Path difference">路程差</span>
+    </button>
+    <button class="tab-btn" data-tab="tab3" type="button">
+      <span class="tab-hook" data-zh="光加光，&lt;wbr&gt;怎麼會&lt;wbr&gt;變成暗的？" data-en="How can light plus light be dark?">光加光，<wbr>怎麼會<wbr>變成暗的？</span>
+      <span class="tab-sub" data-zh="雙狹縫干涉" data-en="Double slit">雙狹縫干涉</span>
+    </button>
+    <button class="tab-btn" data-tab="tab4" type="button">
+      <span class="tab-hook" data-zh="亮帶太擠&lt;wbr&gt;看不清，&lt;wbr&gt;要改什麼？" data-en="Fringes too crowded. Change what?">亮帶太擠<wbr>看不清，<wbr>要改什麼？</span>
+      <span class="tab-sub" data-zh="亮帶間距" data-en="Fringe spacing">亮帶間距</span>
+    </button>
+    <button class="tab-btn" data-tab="tab5" type="button">
+      <span class="tab-hook" data-zh="只開一條縫，&lt;wbr&gt;怎麼還有&lt;wbr&gt;暗帶？" data-en="One slit, still dark bands?">只開一條縫，<wbr>怎麼還有<wbr>暗帶？</span>
+      <span class="tab-sub" data-zh="單狹縫繞射" data-en="Single slit">單狹縫繞射</span>
+    </button>
+  </div>
+  <div class="panel tab-view active" id="tab1">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="兩個人同時抖一條繩子的兩端。" data-en="Two people flick the two ends of one rope.">兩個人同時抖一條繩子的兩端。</span><span data-zh="兩個凸起正面撞上，會彈回去，還是穿過去？" data-en="When the two bumps meet, do they bounce or pass through?">兩個凸起正面撞上，會彈回去，還是穿過去？</span><b data-zh="撞在一起的那一瞬間，高度怎麼算？" data-en="At that instant, how high is the rope?">撞在一起的那一瞬間，高度怎麼算？</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="波會重疊，也會各走各的" data-en="Waves overlap, then carry on">波會重疊，也會各走各的</h2>
+      <span class="sub-tag gifted" data-zh="高中先修" data-en="Pre-high-school">高中先修</span>
+    </div>
+    <div class="stage-container"><canvas id="cvs-osup" width="960" height="540"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" id="btn-osup-1" type="button" onclick="W5.go('osup',1)" data-zh="1 面對面來" data-en="1 Head on">1 面對面來</button>
+      <button class="step-btn" id="btn-osup-2" type="button" onclick="W5.go('osup',2)" data-zh="2 同相加倍" data-en="2 In phase">2 同相加倍</button>
+      <button class="step-btn" id="btn-osup-3" type="button" onclick="W5.go('osup',3)" data-zh="3 一上一下" data-en="3 Opposite">3 一上一下</button>
+      <button class="step-btn" id="btn-osup-4" type="button" onclick="W5.go('osup',4)" data-zh="4 錯開幾個波長" data-en="4 Shifted">4 錯開幾個波長</button>
+      <button class="step-btn" id="btn-osup-5" type="button" onclick="W5.go('osup',5)" data-zh="5 補充：駐波" data-en="5 Standing wave">5 補充：駐波</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="看動畫時，想一想" data-en="While you watch">看動畫時，想一想</h3>
+      <ul>
+        <li data-zh="&lt;b&gt;重疊原理&lt;/b&gt;：重疊處的位移＝兩個波各自位移相加（向上算正、向下算負）。" data-en="&lt;b&gt;Superposition&lt;/b&gt;: add the two displacements (up is positive, down is negative)."><b>重疊原理</b>：重疊處的位移＝兩個波各自位移相加（向上算正、向下算負）。</li>
+        <li data-zh="穿過之後，兩個波的形狀和速率都&lt;b&gt;沒有改變&lt;/b&gt;。" data-en="After passing, each wave keeps its shape and speed.">穿過之後，兩個波的形狀和速率都<b>沒有改變</b>。</li>
+        <li data-zh="只看兩個一模一樣的連續波錯開多少：錯開整數個波長會加強，錯開半個波長會抵消。" data-en="For two identical waves: a shift of whole wavelengths reinforces, a half-wavelength shift cancels.">只看兩個一模一樣的連續波錯開多少：錯開整數個波長會加強，錯開半個波長會抵消。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="步調一致相遇＝&lt;b&gt;建設性干涉&lt;/b&gt;（變大）；步調相反相遇＝&lt;b&gt;破壞性干涉&lt;/b&gt;（抵消）。" data-en="Meeting in step is &lt;b&gt;constructive&lt;/b&gt;; meeting out of step is &lt;b&gt;destructive&lt;/b&gt;.">步調一致相遇＝<b>建設性干涉</b>（變大）；步調相反相遇＝<b>破壞性干涉</b>（抵消）。</li>
+        <li data-zh="駐波是重疊的一個特例：兩個相同的波&lt;b&gt;反方向&lt;/b&gt;行進，疊出不會前進的波形。" data-en="A standing wave is a special case: two identical waves travelling in &lt;b&gt;opposite&lt;/b&gt; directions.">駐波是重疊的一個特例：兩個相同的波<b>反方向</b>行進，疊出不會前進的波形。</li>
+      </ul>
+    </div>
+  </div>
+  <div class="panel tab-view" id="tab2">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="水面上兩根小棒，一起一下一下點水。" data-en="Two rods tap the water together.">水面上兩根小棒，一起一下一下點水。</span><span data-zh="有些地方水花很大，有些地方卻幾乎不動。" data-en="Some places splash a lot while others barely move.">有些地方水花很大，有些地方卻幾乎不動。</span><b data-zh="不動的地方，是波沒有傳到嗎？" data-en="Did the waves never reach the still places?">不動的地方，是波沒有傳到嗎？</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="數一數：到兩個波源差幾個波長" data-en="Count the path difference">數一數：到兩個波源差幾個波長</h2>
+      <span class="sub-tag gifted" data-zh="高中先修" data-en="Pre-high-school">高中先修</span>
+    </div>
+    <div class="stage-container"><canvas id="cvs-opath" width="960" height="540"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" id="btn-opath-1" type="button" onclick="W5.go('opath',1)" data-zh="1 一個波源" data-en="1 One source">1 一個波源</button>
+      <button class="step-btn" id="btn-opath-2" type="button" onclick="W5.go('opath',2)" data-zh="2 兩個波源" data-en="2 Two sources">2 兩個波源</button>
+      <button class="step-btn" id="btn-opath-3" type="button" onclick="W5.go('opath',3)" data-zh="3 差整數個波長" data-en="3 Whole wavelengths">3 差整數個波長</button>
+      <button class="step-btn" id="btn-opath-4" type="button" onclick="W5.go('opath',4)" data-zh="4 差半個波長" data-en="4 Half wavelength">4 差半個波長</button>
+      <button class="step-btn" id="btn-opath-5" type="button" onclick="W5.go('opath',5)" data-zh="5 腹線與節線" data-en="5 Lines">5 腹線與節線</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="看動畫時，想一想" data-en="While you watch">看動畫時，想一想</h3>
+      <ul>
+        <li data-zh="&lt;b&gt;路程差&lt;/b&gt;：某一點到兩個波源的距離相減。" data-en="&lt;b&gt;Path difference&lt;/b&gt;: subtract the two distances from a point to the sources."><b>路程差</b>：某一點到兩個波源的距離相減。</li>
+        <li data-zh="兩個波源要&lt;b&gt;同步&lt;/b&gt;振動（同時出波峰），下面的規則才成立。" data-en="The rules below hold when both sources vibrate &lt;b&gt;in step&lt;/b&gt;.">兩個波源要<b>同步</b>振動（同時出波峰），下面的規則才成立。</li>
+        <li data-zh="不動的地方兩個波&lt;b&gt;都有傳到&lt;/b&gt;，只是一個要它往上、一個要它往下。" data-en="Both waves reach the still spots; one pushes up while the other pushes down.">不動的地方兩個波<b>都有傳到</b>，只是一個要它往上、一個要它往下。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="路程差＝0、1λ、2λ…（整數個波長）：振動最大，連起來叫&lt;b&gt;腹線&lt;/b&gt;。" data-en="Difference of 0, 1λ, 2λ…: largest vibration (&lt;b&gt;antinodal lines&lt;/b&gt;).">路程差＝0、1λ、2λ…（整數個波長）：振動最大，連起來叫<b>腹線</b>。</li>
+        <li data-zh="路程差＝½λ、1½λ…（差半個）：幾乎不動，連起來叫&lt;b&gt;節線&lt;/b&gt;。" data-en="Difference of ½λ, 1½λ…: almost still (&lt;b&gt;nodal lines&lt;/b&gt;).">路程差＝½λ、1½λ…（差半個）：幾乎不動，連起來叫<b>節線</b>。</li>
+      </ul>
+    </div>
+  </div>
+  <div class="panel tab-view" id="tab3">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="一束雷射照在刻了兩條細縫的板子上。" data-en="A laser shines on a plate with two narrow slits.">一束雷射照在刻了兩條細縫的板子上。</span><span data-zh="屏幕上不是兩條亮線，而是一整排亮暗相間的條紋。" data-en="The screen shows not two lines but a row of bright and dark fringes.">屏幕上不是兩條亮線，而是一整排亮暗相間的條紋。</span><b data-zh="暗的地方，兩條縫的光明明都照得到啊？" data-en="Light from both slits reaches the dark places, so why are they dark?">暗的地方，兩條縫的光明明都照得到啊？</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="楊氏雙狹縫：光也會干涉" data-en="Young&#x27;s double slit">楊氏雙狹縫：光也會干涉</h2>
+      <span class="sub-tag gifted" data-zh="高中先修" data-en="Pre-high-school">高中先修</span>
+    </div>
+    <div class="stage-container"><canvas id="cvs-odouble" width="960" height="540"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" id="btn-odouble-1" type="button" onclick="W5.go('odouble',1)" data-zh="1 雷射過兩縫" data-en="1 Two slits">1 雷射過兩縫</button>
+      <button class="step-btn" id="btn-odouble-2" type="button" onclick="W5.go('odouble',2)" data-zh="2 兩個新波源" data-en="2 New sources">2 兩個新波源</button>
+      <button class="step-btn" id="btn-odouble-3" type="button" onclick="W5.go('odouble',3)" data-zh="3 中央亮帶" data-en="3 Centre">3 中央亮帶</button>
+      <button class="step-btn" id="btn-odouble-4" type="button" onclick="W5.go('odouble',4)" data-zh="4 暗帶與亮帶" data-en="4 Dark and bright">4 暗帶與亮帶</button>
+      <button class="step-btn" id="btn-odouble-5" type="button" onclick="W5.go('odouble',5)" data-zh="5 找位置" data-en="5 Position">5 找位置</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="看動畫時，想一想" data-en="While you watch">看動畫時，想一想</h3>
+      <ul>
+        <li data-zh="&lt;b&gt;惠更斯原理&lt;/b&gt;：波到達狹縫時，狹縫可以看成一個新的小波源。" data-en="&lt;b&gt;Huygens&lt;/b&gt;: each slit acts like a new small source."><b>惠更斯原理</b>：波到達狹縫時，狹縫可以看成一個新的小波源。</li>
+        <li data-zh="兩條縫由同一束光照亮，所以兩個新波源&lt;b&gt;步調一致&lt;/b&gt;。" data-en="Both slits are lit by one beam, so the two sources are &lt;b&gt;in step&lt;/b&gt;.">兩條縫由同一束光照亮，所以兩個新波源<b>步調一致</b>。</li>
+        <li data-zh="動畫把兩縫距離和角度放大了很多倍，實際上亮帶非常靠近中央。" data-en="The slit gap and angles are hugely exaggerated here.">動畫把兩縫距離和角度放大了很多倍，實際上亮帶非常靠近中央。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="路程差＝mλ → &lt;b&gt;亮帶&lt;/b&gt;；路程差＝(m＋½)λ → &lt;b&gt;暗帶&lt;/b&gt;（m＝0、1、2…）。" data-en="Difference mλ → &lt;b&gt;bright&lt;/b&gt;; (m+½)λ → &lt;b&gt;dark&lt;/b&gt;.">路程差＝mλ → <b>亮帶</b>；路程差＝(m＋½)λ → <b>暗帶</b>（m＝0、1、2…）。</li>
+        <li data-zh="角度很小時，用相似三角形：路程差 ÷ d ≈ y ÷ L。" data-en="For small angles, similar triangles give: difference ÷ d ≈ y ÷ L.">角度很小時，用相似三角形：路程差 ÷ d ≈ y ÷ L。</li>
+      </ul>
+    </div>
+    <details class="src">
+      <summary data-zh="進階筆記：用角度寫" data-en="Advanced note: the angle form">進階筆記：用角度寫</summary>
+      <ul>
+        <li data-zh="θ 是縫到屏幕上那一點的方向和中央線的夾角。亮帶：&lt;span class=&quot;math-text&quot;&gt;d sinθ ＝ mλ&lt;/span&gt;。" data-en="θ is the direction angle. Bright: &lt;span class=&quot;math-text&quot;&gt;d sinθ = mλ&lt;/span&gt;.">θ 是縫到屏幕上那一點的方向和中央線的夾角。亮帶：<span class="math-text">d sinθ ＝ mλ</span>。</li>
+        <li data-zh="θ 很小時 sinθ ≈ y ÷ L，就回到相似三角形的結果。" data-en="For small θ, sinθ ≈ y ÷ L.">θ 很小時 sinθ ≈ y ÷ L，就回到相似三角形的結果。</li>
+      </ul>
+    </details>
+  </div>
+  <div class="panel tab-view" id="tab4">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="雷射筆打出的條紋，擠到數不清。" data-en="The fringes are too crowded to count.">雷射筆打出的條紋，擠到數不清。</span><span data-zh="你可以換顏色、移屏幕，或換一片兩縫距離不同的板子。" data-en="You may change the colour, move the screen, or swap the slit plate.">你可以換顏色、移屏幕，或換一片兩縫距離不同的板子。</span><b data-zh="哪一種做法能讓亮帶分得更開？" data-en="Which change spreads the bright bands apart?">哪一種做法能讓亮帶分得更開？</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="亮帶間距由什麼決定" data-en="What sets the fringe spacing">亮帶間距由什麼決定</h2>
+      <span class="sub-tag gifted" data-zh="高中先修" data-en="Pre-high-school">高中先修</span>
+    </div>
+    <div class="stage-container"><canvas id="cvs-ospace" width="960" height="540"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" id="btn-ospace-1" type="button" onclick="W5.go('ospace',1)" data-zh="1 量間距" data-en="1 Measure">1 量間距</button>
+      <button class="step-btn" id="btn-ospace-2" type="button" onclick="W5.go('ospace',2)" data-zh="2 紅光換藍光" data-en="2 Red to blue">2 紅光換藍光</button>
+      <button class="step-btn" id="btn-ospace-3" type="button" onclick="W5.go('ospace',3)" data-zh="3 屏幕拉遠" data-en="3 Farther screen">3 屏幕拉遠</button>
+      <button class="step-btn" id="btn-ospace-4" type="button" onclick="W5.go('ospace',4)" data-zh="4 兩縫靠近" data-en="4 Closer slits">4 兩縫靠近</button>
+      <button class="step-btn" id="btn-ospace-5" type="button" onclick="W5.go('ospace',5)" data-zh="5 合成公式" data-en="5 Formula">5 合成公式</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="看動畫時，想一想" data-en="While you watch">看動畫時，想一想</h3>
+      <ul>
+        <li data-zh="&lt;b&gt;Δy&lt;/b&gt;：相鄰兩條亮帶中心的距離（相鄰兩暗帶也一樣）。" data-en="&lt;b&gt;Δy&lt;/b&gt;: distance between neighbouring bright centres."><b>Δy</b>：相鄰兩條亮帶中心的距離（相鄰兩暗帶也一樣）。</li>
+        <li data-zh="&lt;span class=&quot;math-text&quot;&gt;Δy ＝ λL ÷ d&lt;/span&gt;：λ 波長、L 縫到屏幕的距離、d 兩縫的距離。" data-en="&lt;span class=&quot;math-text&quot;&gt;Δy = λL ÷ d&lt;/span&gt;: λ wavelength, L slit-to-screen distance, d slit separation."><span class="math-text">Δy ＝ λL ÷ d</span>：λ 波長、L 縫到屏幕的距離、d 兩縫的距離。</li>
+        <li data-zh="計算時單位要先換成一樣的（例如全部換成公尺）。" data-en="Convert everything to the same unit before calculating.">計算時單位要先換成一樣的（例如全部換成公尺）。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="波長愈長、屏幕愈遠，亮帶&lt;b&gt;愈開&lt;/b&gt;；兩縫距離愈大，亮帶&lt;b&gt;愈密&lt;/b&gt;。" data-en="Longer wavelength or farther screen: &lt;b&gt;wider&lt;/b&gt;. Larger slit gap: &lt;b&gt;tighter&lt;/b&gt;.">波長愈長、屏幕愈遠，亮帶<b>愈開</b>；兩縫距離愈大，亮帶<b>愈密</b>。</li>
+        <li data-zh="紅光波長比藍光長，所以紅光的條紋比藍光寬。" data-en="Red has a longer wavelength than blue, so red fringes are wider.">紅光波長比藍光長，所以紅光的條紋比藍光寬。</li>
+      </ul>
+    </div>
+  </div>
+  <div class="panel tab-view" id="tab5">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="把板子換成只有一條縫。" data-en="Now use a plate with only one slit.">把板子換成只有一條縫。</span><span data-zh="照理說屏幕上應該只有一條亮線，卻出現寬寬的中央亮帶和旁邊的暗帶。" data-en="Instead of one line there is a wide centre band with dark bands beside it.">照理說屏幕上應該只有一條亮線，卻出現寬寬的中央亮帶和旁邊的暗帶。</span><b data-zh="只有一條縫，是誰和誰在抵消？" data-en="With one slit, what is cancelling what?">只有一條縫，是誰和誰在抵消？</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="一條縫也會產生亮帶和暗帶" data-en="One slit also makes bands">一條縫也會產生亮帶和暗帶</h2>
+      <span class="sub-tag gifted" data-zh="高中先修" data-en="Pre-high-school">高中先修</span>
+    </div>
+    <div class="stage-container"><canvas id="cvs-osingle" width="960" height="540"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" id="btn-osingle-1" type="button" onclick="W5.go('osingle',1)" data-zh="1 寬縫像影子" data-en="1 Wide slit">1 寬縫像影子</button>
+      <button class="step-btn" id="btn-osingle-2" type="button" onclick="W5.go('osingle',2)" data-zh="2 窄縫散開" data-en="2 Narrow slit">2 窄縫散開</button>
+      <button class="step-btn" id="btn-osingle-3" type="button" onclick="W5.go('osingle',3)" data-zh="3 切兩半抵消" data-en="3 Split in half">3 切兩半抵消</button>
+      <button class="step-btn" id="btn-osingle-4" type="button" onclick="W5.go('osingle',4)" data-zh="4 中央最寬" data-en="4 Wide centre">4 中央最寬</button>
+      <button class="step-btn" id="btn-osingle-5" type="button" onclick="W5.go('osingle',5)" data-zh="5 單縫比雙縫" data-en="5 Compare">5 單縫比雙縫</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="看動畫時，想一想" data-en="While you watch">看動畫時，想一想</h3>
+      <ul>
+        <li data-zh="&lt;b&gt;繞射&lt;/b&gt;：波通過窄縫後會向兩旁散開。" data-en="&lt;b&gt;Diffraction&lt;/b&gt;: a wave spreads out after a narrow gap."><b>繞射</b>：波通過窄縫後會向兩旁散開。</li>
+        <li data-zh="同一條縫上的&lt;b&gt;每一點&lt;/b&gt;都可以看成小波源，是它們彼此干涉。" data-en="Every point across the slit is a small source, and they interfere with each other.">同一條縫上的<b>每一點</b>都可以看成小波源，是它們彼此干涉。</li>
+        <li data-zh="縫愈窄，中央亮帶反而&lt;b&gt;愈寬&lt;/b&gt;。" data-en="The narrower the slit, the &lt;b&gt;wider&lt;/b&gt; the centre band.">縫愈窄，中央亮帶反而<b>愈寬</b>。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="單狹縫：縫兩邊緣的路程差＝1λ、2λ…（整數個波長）時是&lt;b&gt;暗帶&lt;/b&gt;（正中央除外）。" data-en="Single slit: edge-to-edge difference of 1λ, 2λ… gives &lt;b&gt;dark&lt;/b&gt; (centre excluded).">單狹縫：縫兩邊緣的路程差＝1λ、2λ…（整數個波長）時是<b>暗帶</b>（正中央除外）。</li>
+        <li data-zh="中央亮帶寬度是其他亮帶的&lt;b&gt;兩倍&lt;/b&gt;，而且最亮。" data-en="The centre band is &lt;b&gt;twice&lt;/b&gt; as wide as the others and brightest.">中央亮帶寬度是其他亮帶的<b>兩倍</b>，而且最亮。</li>
+        <li data-zh="和雙狹縫比對時，先問：「比的是哪兩段路？」" data-en="Before comparing with two slits, ask: which two paths?">和雙狹縫比對時，先問：「比的是哪兩段路？」</li>
+      </ul>
+    </div>
+    <details class="src">
+      <summary data-zh="進階筆記：用角度寫" data-en="Advanced note: the angle form">進階筆記：用角度寫</summary>
+      <ul>
+        <li data-zh="暗帶：&lt;span class=&quot;math-text&quot;&gt;a sinθ ＝ mλ&lt;/span&gt;（m＝±1、±2…），a 是縫寬。" data-en="Dark: &lt;span class=&quot;math-text&quot;&gt;a sinθ = mλ&lt;/span&gt; (m = ±1, ±2…), a is the slit width.">暗帶：<span class="math-text">a sinθ ＝ mλ</span>（m＝±1、±2…），a 是縫寬。</li>
+        <li data-zh="角度很小時，中央亮帶寬度約為 &lt;span class=&quot;math-text&quot;&gt;2λL ÷ a&lt;/span&gt;。" data-en="For small angles the centre band is about &lt;span class=&quot;math-text&quot;&gt;2λL ÷ a&lt;/span&gt; wide.">角度很小時，中央亮帶寬度約為 <span class="math-text">2λL ÷ a</span>。</li>
+      </ul>
+    </details>
+  </div>
+</div>
+
+<script>
+  let LANG = 'zh';
+  function tr(zhText, enText) { return LANG === 'en' ? enText : zhText; }
+  function applyTranslations() {
+    document.querySelectorAll('[data-zh][data-en]').forEach(el => { el.innerHTML = el.getAttribute('data-' + LANG); });
+    document.querySelectorAll('.lang-btn').forEach(b => {
+      const on = b.dataset.lang === LANG;
+      b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on));
+    });
+  }
+  function setLanguage(lang) {
+    LANG = lang;
+    document.documentElement.lang = LANG === 'en' ? 'en' : 'zh-Hant';
+    applyTranslations();
+    document.dispatchEvent(new Event('langchange'));
+  }
+  document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => setLanguage(b.dataset.lang)));
+
+  /* 每個分頁一支步驟動畫 */
+  const TAB_ANIM = { tab1: 'osup', tab2: 'opath', tab3: 'odouble', tab4: 'ospace', tab5: 'osingle' };
+  let currentTab = 'tab1';
+  function startCurrent() { if (window.W5) W5.start(TAB_ANIM[currentTab]); }
+  function switchTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll('.tab-view').forEach(v => v.classList.toggle('active', v.id === tab));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    if (!document.getElementById('introScreen')) startCurrent();
+    if (window.teachOnTab) teachOnTab(tab);
+  }
+  document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+  function dismissIntro() {
+    const el = document.getElementById('introScreen');
+    if (!el || el.classList.contains('exiting')) return;
+    el.classList.add('exiting');
+    setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); startCurrent(); }, 720);
+  }
+  document.getElementById('introScreen').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dismissIntro(); } });
+  applyTranslations();
+</script>
+<script src="work_5_kit_1103_v1.js?v=20261118-a"></script>
+<script src="mechanics_3_common_1126_v1.js?v=20261126-a"></script>
+<script src="optics_6_common_1211_v1.js?v=20261211-a"></script>
+<script src="optics_6_super_1211_v1.js?v=20261211-a"></script>
+<script src="optics_6_path_1211_v1.js?v=20261211-a"></script>
+<script src="optics_6_double_1211_v1.js?v=20261211-a"></script>
+<script src="optics_6_spacing_1211_v1.js?v=20261211-a"></script>
+<script src="optics_6_single_1211_v1.js?v=20261211-a"></script>
+<script src="organics_1_labkit_1127_v1.js?v=20261128-d"></script>
+<script src="optics_6_lab_spacing_1211_v1.js?v=20261211-a"></script>
+<script>window.OPT6_LABS = { tab4: ['spacing'] };</script>
+<script src="optics_6_modes_1211_v1.js?v=20261211-a"></script>
+<script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
+<script defer src="assets/quiz/quiz_optics_6_1211_v1.js?v=20261211-a"></script>
+<script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
+<script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
+<script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
+<script defer src="assets/visit_counter_1206_v1.js?v=20261207-b"></script>
+</body>
+</html>

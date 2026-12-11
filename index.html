@@ -42,6 +42,10 @@
     <button id="btnBack" class="fab" type="button" hidden aria-label="回星球" title="回星球 Back to planet">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.6 2.4 3.9 5.2 3.9 8.5S14.600 18.100 12 20.500C9.400 18.100 8.100 15.300 8.100 12S9.400 5.900 12 3.500Z"/></svg>
     </button>
+    <a id="linkAdvanced" class="fab classic" href="index_classic.html#advanced" title="科學班高中先修課程 Pre-high-school science" aria-label="科學班高中先修課程">
+      <span aria-hidden="true" style="font-size:20px;line-height:1">🎓</span>
+      <span class="classic-text">科學班先修</span>
+    </a>
     <div class="spacer"></div>
     <button id="btnSearch" class="fab" type="button" aria-label="搜尋課程" title="搜尋課程 Search" aria-expanded="false">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.500 4.500"/></svg>
@@ -136,6 +140,13 @@
 </div>
 <noscript><p style="color:#f6f3ea;padding:24px;font:22px sans-serif">這個頁面需要 JavaScript。請改用<a href="index_classic.html" style="color:#f2d675">舊版清單</a>。</p></noscript>
 <script type="module" src="assets/museum/museum_v1.js?v=20261117e"></script>
+<script>
+  /* 科學班先修入口的中英切換（星球本體的語言鍵由 museum 模組處理，這裡只換這顆的字） */
+  document.getElementById('langSwitch').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-lang]'); if (!b) return;
+    document.querySelector('#linkAdvanced .classic-text').textContent = b.dataset.lang === 'en' ? 'Pre-high-school' : '科學班先修';
+  });
+</script>
 <script defer src="assets/visit_counter_1206_v1.js?v=20261207-b" data-visit-badge></script>
 </body>
 </html>

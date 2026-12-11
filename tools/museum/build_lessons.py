@@ -65,6 +65,10 @@ def build():
     pos = {i: src.index('<div id="%s" class="subject-section' % i) for i in ids}
     order = sorted(ids, key=lambda i: pos[i])
     footer = src.index('<footer')
+    # 「科學班高中先修課程」區塊只在清單頁，不算進星球四館
+    extra = src.find('<div id="advanced" class="subject-section')
+    if extra >= 0:
+        footer = min(footer, extra)
     bounds = {}
     for k, i in enumerate(order):
         bounds[i] = (pos[i], pos[order[k + 1]] if k + 1 < len(order) else footer)

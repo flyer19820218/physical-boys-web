@@ -1,0 +1,72 @@
+/* Multiple-choice practice for optics_6.html (2026-12-11): question, hint (shown when wrong), answer (shown when right).
+ * Rendered by ../biology/lesson_quiz_static_1026_v1.js. */
+(()=>{'use strict';
+const LQ=window.LessonQuiz;if(!LQ||!LQ.addStatic)return;const {P,Q}=LQ;
+LQ.addStatic('optics_6',{
+ '#tab1':[
+  Q(P(`兩個一模一樣的脈波都向上，完全重疊的瞬間，繩子高度如何？`,`Two identical upward pulses fully overlap. How high is the rope?`),
+   [P(`完全變成一條直線`,`Completely flat line`),P(`變成單一脈波的兩倍`,`Twice a single pulse`),P(`和單一脈波一樣高`,`Same as a single pulse`),P(`變成單一脈波的四倍`,`Four times a single pulse`)],1,
+   P(`重疊處的位移是兩個波的位移相加：A＋A＝2A。`,`Displacements add where waves overlap: A + A = 2A.`),
+   P(`重疊原理就是把位移加起來。`,`Superposition means adding displacements.`)),
+  Q(P(`一個凸起和一個凹下的脈波（大小相同）相遇後，會怎樣？`,`A crest pulse and an equal trough pulse meet. What happens afterwards?`),
+   [P(`合成一個更大的脈波`,`Merge into one tall pulse`),P(`各自照原樣繼續前進`,`Both just go on unchanged`),P(`互相彈開後往回前進`,`Both bounce straight back`),P(`兩個脈波永遠消失不見`,`Both vanish forever`)],1,
+   P(`重疊的瞬間雖然抵消成平的，之後兩個波仍照原來的形狀和速率前進。`,`They cancel only while overlapping, then continue with the same shape and speed.`),
+   P(`看第 3 步：平掉之後發生什麼事？`,`Step 3: what happens after the flat moment?`)),
+  Q(P(`兩個相同的連續波同方向前進，哪一種錯開量會讓它們互相抵消？`,`Two identical waves travel together. Which shift makes them cancel?`),
+   [P(`錯開一個半的波長`,`A 1.5-wavelength shift`),P(`錯開剛好一個波長`,`A 1-wavelength shift`),P(`完全不錯開也不延後`,`A shift of zero at all`),P(`錯開剛好兩個波長`,`A 2-wavelength shift`)],0,
+   P(`錯開半個波長的奇數倍（½λ、1½λ…）時，波峰對波谷，互相抵消。`,`Odd multiples of half a wavelength put crests on troughs.`),
+   P(`波峰要對到波谷。`,`A crest has to meet a trough.`))],
+ '#tab2':[
+  Q(P(`兩個同步的點波源，某點到兩波源的距離為 12 cm 和 18 cm，波長 3 cm。該點如何？`,`Two in-step sources; a point is 12 cm and 18 cm away; λ = 3 cm. What happens there?`),
+   [P(`幾乎不動，位在節線上`,`Still, on a nodal line`),P(`振動大小只有一半而已`,`Only half as much shaking`),P(`波根本傳不到那個地方`,`No wave ever gets there`),P(`振動最大，位在腹線上`,`Largest, antinodal line`)],3,
+   P(`路程差 18－12＝6 cm＝2λ，是整數個波長，所以振動最大。`,`Difference 6 cm = 2λ, a whole number, so it is antinodal.`),
+   P(`先算路程差，再除以波長。`,`Find the difference, then divide by λ.`)),
+  Q(P(`承上，若另一點的路程差是 7.5 cm（波長 3 cm），該點如何？`,`With λ = 3 cm, another point has a path difference of 7.5 cm. What happens?`),
+   [P(`波長在該點變成一半長`,`Wavelength halves there`),P(`振動頻率變成原來兩倍`,`Frequency doubles there`),P(`幾乎不動，位在節線上`,`Still, on the nodal line`),P(`振動最大，位在腹線上`,`Biggest, on antinode line`)],2,
+   P(`7.5÷3＝2.5，差了兩個半波長，一個波峰碰到另一個波谷。`,`7.5 ÷ 3 = 2.5, so a crest meets a trough.`),
+   P(`看看商是不是剛好有「0.5」。`,`Is there a half in the quotient?`)),
+  Q(P(`節線上的水面幾乎不動，最合理的原因是什麼？`,`Why is the water on a nodal line almost still?`),
+   [P(`兩個波都沒有傳到那裡`,`Neither wave reaches it`),P(`其中一個波被另一個擋住`,`One wave blocks the other`),P(`兩個波傳到時剛好相反`,`Waves arrive out of step`),P(`那裡的水比其他地方重`,`The water is heavier there`)],2,
+   P(`兩波都有傳到，但一個要水面往上、一個要往下，加起來是零。`,`Both arrive, one pushing up and one down, so the sum is zero.`),
+   P(`回想重疊原理。`,`Think of superposition.`))],
+ '#tab3':[
+  Q(P(`雙狹縫實驗的中央亮帶，兩條縫到該處的路程差是多少？`,`At the central bright fringe of a double slit, the path difference is:`),
+   [P(`是兩個波長`,`Two λ`),P(`是零個波長`,`Zero λ`),P(`是半個波長`,`Half λ`),P(`是一個波長`,`One λ`)],1,
+   P(`中央點到兩條縫一樣遠，路程差是 0，兩波同步抵達。`,`The centre is equally far from both slits.`),
+   P(`中央點離兩條縫哪個遠？`,`Which slit is farther from the centre?`)),
+  Q(P(`第一暗帶處，兩條縫到該點的路程差是多少？`,`At the first dark fringe of a double slit, the path difference is:`),
+   [P(`¼ 個波長`,`¼ λ`),P(`½ 個波長`,`½ λ`),P(`2 個波長`,`2 λ`),P(`1 個波長`,`1 λ`)],1,
+   P(`第一暗帶是第一次讓兩波完全相反的地方：差半個波長。`,`The first full cancellation happens at half a wavelength.`),
+   P(`從中央往外，路程差由 0 慢慢變大。`,`Moving outward the difference grows from 0.`)),
+  Q(P(`如果把雙狹縫的其中一條遮住，原本的暗帶位置最可能會怎樣？`,`If one of the two slits is covered, a former dark position will most likely:`),
+   [P(`維持完全沒有光`,`Stay completely dark`),P(`改發出別的顏色`,`Turn another colour`),P(`變得會有光照到`,`Receive some light`),P(`變得比原來更暗`,`Become even darker`)],2,
+   P(`暗帶是兩道光互相抵消造成的；少了一道就無法抵消。（單一窄縫的光仍會散開照到那裡。）`,`Darkness came from cancellation; with one beam gone it cannot cancel.`),
+   P(`暗帶是「誰和誰」抵消出來的？`,`Which two cancel to make it dark?`))],
+ '#tab4':[
+  Q(P(`雙狹縫實驗中，把紅光換成藍光（其他不變），亮帶間距會如何？`,`Replace red light with blue in a double slit. The spacing will:`),
+   [P(`不變，只換顏色`,`Stay the same`),P(`變大，條紋更開`,`Get larger`),P(`條紋會完全消失`,`Vanish fully`),P(`變小，條紋更密`,`Get smaller`)],3,
+   P(`藍光波長比紅光短，Δy＝λL/d，所以間距變小。`,`Blue has a shorter wavelength, so Δy = λL/d shrinks.`),
+   P(`比較紅光和藍光的波長。`,`Compare the two wavelengths.`)),
+  Q(P(`屏幕距離變成 2 倍，兩縫距離也變成 2 倍，亮帶間距會如何？`,`The screen distance doubles and the slit gap also doubles. The spacing:`),
+   [P(`變成原本兩倍`,`Gets doubled`),P(`變成原本一半`,`Gets halved`),P(`變成原本四倍`,`Grows fourfold`),P(`和原本一樣大`,`Is unchanged`)],3,
+   P(`Δy＝λL/d，分子和分母同時變 2 倍，互相抵消。`,`L and d both double, so λL/d is unchanged.`),
+   P(`L 在分子，d 在分母。`,`L is on top, d is below.`)),
+  Q(P(`λ＝500 nm、L＝2 m、d＝0.5 mm，亮帶間距是多少？`,`λ = 500 nm, L = 2 m, d = 0.5 mm. What is the fringe spacing?`),
+   [P(`2 mm`,`2 mm`),P(`20 mm`,`20 mm`),P(`5 mm`,`5 mm`),P(`0.2 mm`,`0.2 mm`)],0,
+   P(`Δy＝(500×10⁻⁹×2)÷(0.5×10⁻³)＝2×10⁻³ m＝2 mm。`,`Δy = (500×10⁻⁹ × 2) ÷ (0.5×10⁻³) = 2 mm.`),
+   P(`先把單位全部換成公尺。`,`Convert everything to metres first.`))],
+ '#tab5':[
+  Q(P(`單狹縫繞射中，把縫變得更窄，中央亮帶會如何？`,`In single-slit diffraction, narrowing the slit makes the central band:`),
+   [P(`變得更寬`,`Get wider`),P(`寬度不變`,`Stay equal`),P(`變得更窄`,`Get thinner`),P(`立刻消失`,`Disappear`)],0,
+   P(`中央亮帶寬度約 2λL/a，縫寬 a 變小，亮帶變寬（也會變暗）。`,`Width is about 2λL/a: a smaller a gives a wider (and dimmer) band.`),
+   P(`和直覺相反。`,`It is the opposite of intuition.`)),
+  Q(P(`單狹縫兩邊緣到屏幕某點的路程差恰好是 1 個波長，該點是什麼？`,`The two edges of a single slit differ by exactly one wavelength to a point. That point is:`),
+   [P(`第一暗帶`,`First dark band`),P(`中央亮帶`,`Central bright`),P(`第一亮帶`,`First side bright`),P(`最亮的地方`,`Brightest spot`)],0,
+   P(`把縫分成上下兩半，一一配對的兩點都差半個波長，全部抵消。`,`Split the slit in halves: every pair differs by half a wavelength and cancels.`),
+   P(`把縫切成兩半想想看。`,`Think of the slit as two halves.`)),
+  Q(P(`下列哪一項最能分辨單狹縫與雙狹縫的條紋？`,`Which feature best tells single-slit from double-slit patterns?`),
+   [P(`雙縫不能用雷射做出來`,`Double: lasers fail`),P(`雙縫只會出現一條亮線`,`Double: only one line`),P(`單縫完全看不到暗帶`,`Single: no dark bands`),P(`單縫的中央亮帶特別寬`,`Single: wider centre`)],3,
+   P(`單狹縫中央亮帶寬度是其他亮帶的兩倍且最亮；理想雙狹縫的亮帶等寬。`,`A single slit has a centre twice as wide; ideal double-slit fringes are evenly spaced.`),
+   P(`比較兩種條紋的寬度。`,`Compare the band widths.`))]
+});
+})();

@@ -286,6 +286,7 @@
   .c-8 .cat-head h2, .c-8 .cat-num, .c-8 .card-title { color: var(--chalk-coral); }
   .c-9 .cat-head h2, .c-9 .cat-num, .c-9 .card-title { color: var(--chalk-yellow); }
   .c-10 .cat-head h2, .c-10 .cat-num, .c-10 .card-title { color: var(--chalk-teal); }
+  .c-adv .cat-head h2, .c-adv .cat-num, .c-adv .card-title { color: #c084fc; }
 
   .card-thumb {
     display: block;
@@ -428,6 +429,7 @@
       <button class="sub-btn active" data-zh="🍎 ⚡ 物理與力學" data-en="🍎 ⚡ Physics & Mechanics" onclick="switchSubject('physics', this)" style="border-color: var(--chalk-yellow); color: var(--chalk-yellow);">🍎 ⚡ 物理與力學</button>
       <button class="sub-btn" data-zh="🧪 ⚗️ 化學與反應" data-en="🧪 ⚗️ Chemistry" onclick="switchSubject('chemistry', this)">🧪 ⚗️ 化學與反應</button>
       <button class="sub-btn" data-zh="🌍 🔭 地科與天文" data-en="🌍 🔭 Earth & Space Science" onclick="switchSubject('earth', this)">🌍 🔭 地科與天文</button>
+      <button class="sub-btn" data-zh="🎓 科學班高中先修課程" data-en="🎓 Science Class: Pre-high-school" onclick="switchSubject('advanced', this)">🎓 科學班高中先修課程</button>
     </nav>
   </header>
 
@@ -994,7 +996,24 @@
     </section>
   </div>
 
-  <footer>
+    <!-- ========================================== -->
+  <!-- 🎓 科學班高中先修課程                         -->
+  <!-- ========================================== -->
+  <div id="advanced" class="subject-section">
+    <svg class="wave-divider" viewBox="0 0 800 36" preserveAspectRatio="none" style="color: #c084fc;"><path d="M0,18 C 100,0 200,36 300,18 C 400,0 500,36 600,18 C 700,0 800,36 800,18" stroke="currentColor"/></svg>
+    <section class="category c-adv">
+      <div class="cat-head">
+        <span class="cat-num">01</span>
+        <h2>💡 波動光學</h2>
+        <span class="cat-count">1 個</span>
+      </div>
+      <ul class="cards">
+        <li><a class="card" href="optics_6.html" target="_blank"><span class="card-art"><img src="assets/index_covers/menu_1008_v2/optics_6.jpg" alt="" loading="lazy" decoding="async" width="960" height="640"></span><span class="card-copy"><span class="card-title">光的干涉與繞射</span><span class="card-sub">🌈 波的重疊與路程差、雙狹縫與單狹縫的亮帶暗帶、亮帶間距</span></span></a></li>
+      </ul>
+    </section>
+  </div>
+
+<footer>
     <span id="footerText">物理與自然教學實驗室 © 自然科學與數理互動教學總庫</span>
   </footer>
 
@@ -1028,6 +1047,9 @@
     } else if (subjectId === 'biology') {
       btnElement.style.borderColor = 'var(--chalk-green)';
       btnElement.style.color = 'var(--chalk-green)';
+    } else if (subjectId === 'advanced') {
+      btnElement.style.borderColor = '#c084fc';
+      btnElement.style.color = '#c084fc';
     }
   }
 
@@ -1089,6 +1111,8 @@
   INDEX_CARD_EN["biology_environmental_conservation.html"] = ["Conservation and sustainable living","Fishways, corridors, species and habitat protection, everyday actions and cultural context; originals and observation records ★"];
   INDEX_CATEGORY_EN["🌦️ 大氣與天氣"] = "🌦️ Atmosphere & Weather";
   INDEX_CATEGORY_EN["🌏 全球氣候變遷"] = "🌏 Global Climate Change";
+  INDEX_CARD_EN["optics_6.html"] = ["Interference and Diffraction of Light","🌈 Superposition and path difference, bright and dark fringes from one and two slits, fringe spacing"];
+  INDEX_CATEGORY_EN["💡 波動光學"] = "💡 Wave Optics";
   INDEX_CARD_EN["weather_atmosphere_1.html"] = ["Earth's Atmosphere","🌍 The weight and pressure of air, composition and layers, a world with and without air, and pollution and acid-rain labs ★"];
   INDEX_CARD_EN["weather_cloud_rain_2.html"] = ["Water Vapour, Clouds and Rain","☁️ Relative humidity and dew point, how rising air makes clouds, the three cloud types, and fog, dew, frost, rain, snow and graupel labs ★"];
   INDEX_CARD_EN["weather_wind_3.html"] = ["Air Pressure and Wind","🌬️ How pressure differences make wind, wind direction and speed, reading isobars, and the Coriolis effect with 3D highs and lows ★"];
@@ -1181,7 +1205,7 @@
   // index_classic.html#biology 這類網址：直接開啟該科的總覽（課程頁的回總覽箭頭現在連到伽利略星球 index.html#biology）
   (function () {
     var id = (location.hash || '').replace('#', '');
-    if (['physics', 'chemistry', 'earth', 'biology'].indexOf(id) === -1) return;
+    if (['physics', 'chemistry', 'earth', 'biology', 'advanced'].indexOf(id) === -1) return;
     var btn = document.querySelector('.sub-btn[onclick*="\'' + id + '\'"]');
     if (!btn || typeof switchSubject !== 'function') return;
     switchSubject(id, btn);
