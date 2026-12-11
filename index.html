@@ -33,6 +33,10 @@
 <meta name="description" content="伽利略星球：用手轉動一顆小行星，走進物理、化學、地科、生物四座館，逛完所有自然科學互動課程。">
 <title>伽利略星球｜自然科學</title>
 <link rel="stylesheet" href="assets/museum/museum.css?v=20261117e">
+<style>
+  /* 左上角是「累計瀏覽」計數（visit_counter），入口鈕放右邊；直式平板寬度不夠時只留圖示，才不會蓋到它 */
+  @media (min-width:700px) and (max-width:900px) { #linkAdvanced { width:44px; padding:0; } #linkAdvanced .classic-text { display:none; } }
+</style>
 </head>
 <body class="booting">
 <div id="app">
@@ -42,11 +46,11 @@
     <button id="btnBack" class="fab" type="button" hidden aria-label="回星球" title="回星球 Back to planet">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.6 2.4 3.9 5.2 3.9 8.5S14.600 18.100 12 20.500C9.400 18.100 8.100 15.300 8.100 12S9.400 5.900 12 3.500Z"/></svg>
     </button>
+    <div class="spacer"></div>
     <a id="linkAdvanced" class="fab classic" href="index_classic.html#advanced" title="科學班高中先修課程 Pre-high-school science" aria-label="科學班高中先修課程">
       <span aria-hidden="true" style="font-size:20px;line-height:1">🎓</span>
       <span class="classic-text">科學班先修</span>
     </a>
-    <div class="spacer"></div>
     <button id="btnSearch" class="fab" type="button" aria-label="搜尋課程" title="搜尋課程 Search" aria-expanded="false">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.500 4.500"/></svg>
     </button>
