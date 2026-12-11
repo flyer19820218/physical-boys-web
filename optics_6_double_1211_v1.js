@@ -451,17 +451,17 @@
     T(c, aN, 'θ', S1.x + 50 * Math.cos(Math.PI / 2 - TH / 2), S1.y + 50 * Math.sin(Math.PI / 2 - TH / 2), C.sum, 22, 'center', true);
     slitNames(c, 1);
     plateName(c, 1); screenName(c, 1); notToScale(c);
-    titles(c, u, [[-1, 99, L('用兩個相似三角形找亮帶位置', 'Similar triangles locate the fringes')]]);
-    /* 右欄：推導 */
+    titles(c, u, [[-1, 99, L('用 d sinθ 找亮帶位置', 'Locate fringes with d sinθ')]]);
+    /* 右欄：推導（主線 d sinθ，小角度再換成 y） */
     T(c, aN, L('Δ ＝ 路程差', 'Δ = path difference'), PCX, 96, C.sum, 22);
-    T(c, fin(s, 5, 5.4, 0.4), L('兩個三角形相似', 'Similar triangles'), PCX, 138, COL.white, 22);
-    P(c, fin(s, 5, 5.8, 0.4), 'Δ ÷ d ≈ y ÷ L', PCX, 182, COL.white, 24, 'center', true);
-    T(c, fin(s, 5, 6.6, 0.4), L('亮帶：Δ ＝ mλ', 'Bright: Δ = mλ'), PCX, 240, C.bright, 22);
-    P(c, fin(s, 5, 7.0, 0.4), 'y = mλL / d', PCX, 282, C.bright, 24, 'center', true);
-    T(c, fin(s, 5, 7.8, 0.4), L('暗帶：Δ ＝ (m＋½)λ', 'Dark: Δ = (m + ½)λ'), PCX, 338, C.dark, 22);
-    P(c, fin(s, 5, 8.2, 0.4), 'y = (m + ½)λL / d', PCX, 380, C.dark, 24, 'center', true);
-    T(c, fin(s, 5, 8.6, 0.4), 'm = 0, 1, 2, …', PCX, 426, COL.dim, 22, 'center', true);
-    T(c, fin(s, 5, 9.0, 0.4), L('θ 很小時：斜邊 ≈ L', 'Small θ: hypotenuse ≈ L'), PCX, 476, COL.dim, 22);
+    P(c, fin(s, 5, 5.2, 0.4), 'Δ ＝ d sinθ', PCX, 140, C.sum, 26, 'center', true);
+    T(c, fin(s, 5, 6.0, 0.4), L('亮帶：d sinθ ＝ mλ', 'Bright: d sinθ = mλ'), PCX, 192, C.bright, 22);
+    T(c, fin(s, 5, 6.8, 0.4), L('暗帶：d sinθ ＝ (m＋½)λ', 'Dark: d sinθ = (m + ½)λ'), PCX, 232, C.dark, 22);
+    T(c, fin(s, 5, 7.6, 0.4), 'm = 0, 1, 2, …', PCX, 272, COL.dim, 22, 'center', true);
+    T(c, fin(s, 5, 8.2, 0.4), L('θ 很小時才能用', 'Only for small θ'), PCX, 328, COL.white, 22);
+    P(c, fin(s, 5, 8.4, 0.4), 'sinθ ≈ tanθ ＝ y / L', PCX, 370, COL.white, 22, 'center', true);
+    P(c, fin(s, 5, 9.0, 0.4), 'y ≈ mλL / d', PCX, 424, C.bright, 24, 'center', true);
+    P(c, fin(s, 5, 9.4, 0.4), 'y ≈ (m + ½)λL / d', PCX, 478, C.dark, 24, 'center', true);
   }
 
   const STEPS = [null, step1, step2, step3, step4, step5];
