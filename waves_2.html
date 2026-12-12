@@ -1,1078 +1,559 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-<meta charset="utf-8">
-<title data-zh="波動與聲音的世界：波速、介質與聲速" data-en="World of Waves & Sound: Wave Speed, Medium & Sound Speed">波動與聲音的世界：波速、介質與聲速</title>
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-zh="聲波傳播與聲速計算｜互動黑板教學" data-en="Sound Waves and the Speed of Sound">聲波傳播與聲速計算｜互動黑板教學</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg-base: #111e19;
-    --bg-panel: #172a23;
-    --bg-panel-hover: #1f382f;
-    --chalk-white: #ffffff;
+    --bg-base: #11261f;
+    --bg-panel: #17332a;
+    --bg-panel-hover: #1f4236;
+    --chalk-white: #f6f3ea;
+    --chalk-muted: #a3b8b0;
     --chalk-yellow: #ffe066;
     --chalk-teal: #4dd2ff;
     --chalk-coral: #ff8040;
     --chalk-green: #33cc99;
-    --chalk-pink: #ff66b2;
-    --chalk-cyan: #55e9ff;
-    --rule-color: rgba(255, 255, 255, 0.25);
+    --rule-color: rgba(246, 243, 234, 0.22);
+    --shadow-dark: rgba(9, 20, 16, 0.9);
   }
-  
   * { box-sizing: border-box; }
-  
   body {
     margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", Arial, sans-serif;
+    padding: max(20px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(60px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
     background-color: var(--bg-base);
+    background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 0), radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 0);
+    background-size: 24px 24px, 16px 16px;
+    background-position: 0 0, 8px 8px;
     color: var(--chalk-white);
-    font-size: 20px; 
-    padding-bottom: 50px;
+    font-family: 'Noto Sans TC', sans-serif;
+    font-size: 22px;
+    line-height: 1.65;
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
   }
+  .wrap { width: 100%; max-width: 1080px; margin: 0 auto; }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+  .nw { white-space: nowrap; }
 
-  /* 🌟 規範：電影式單元封面 (與 density_1 統一格式，絕不再改！) */
-  body.intro-locked { overflow: hidden; }
+  header { text-align: center; margin-bottom: 24px; padding-top: 40px; padding-bottom: 16px; }
+  h1 { font-size: 48px; margin: 0 0 8px 0; color: var(--chalk-yellow); letter-spacing: 2px; font-weight: 700; line-height: 1.25; }
+  .subtitle { margin: 0; color: var(--chalk-teal); font-size: 24px; font-weight: 700; }
+
+  .language-switch {
+    position: fixed; z-index: 3000;
+    top: max(16px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right));
+    display: flex; align-items: center; gap: 8px; padding: 8px 12px;
+    border: 2px solid var(--chalk-teal); border-radius: 12px;
+    background: rgba(17, 38, 31, 0.96); box-shadow: 0 8px 24px var(--shadow-dark), 0 0 16px rgba(77, 210, 255, 0.2);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  }
+  .language-label { color: var(--chalk-teal); font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 700; }
+  .lang-btn {
+    min-width: 58px; min-height: 48px; padding: 8px 12px;
+    border: 2px solid rgba(255, 255, 255, 0.35); border-radius: 9px;
+    background: var(--bg-base); color: var(--chalk-white);
+    font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 700;
+    cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .lang-btn.active { background: var(--chalk-teal); color: var(--bg-base); border-color: var(--chalk-teal); }
+  .lang-btn:focus-visible { outline: 3px solid rgba(255, 224, 102, 0.75); outline-offset: 3px; }
+
+  /* ── Hook 小單元（分頁鈕）：選中＝實心黃底＋深色字＋黃光；補充分頁換珊瑚色 ── */
+  .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 24px; }
+  .tab-btn {
+    min-height: 136px; padding: 20px 12px; gap: 6px; line-height: 1.4;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: rgba(255, 255, 255, 0.05); color: var(--chalk-muted);
+    border: 2px dashed var(--rule-color); border-radius: 10px;
+    cursor: pointer; transition: all 0.2s ease; text-align: center; font-family: inherit;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .tab-hook { font-size: 22px; font-weight: 700; line-height: 1.38; }
+  .tab-sub { font-size: 17px; font-weight: 700; line-height: 1.3; opacity: 0.82; }
+  .tab-btn:hover { background: var(--bg-panel-hover); color: var(--chalk-white); border-color: var(--chalk-white); }
+  .tab-btn.active { background: var(--chalk-yellow); color: var(--bg-base); border: 3px solid var(--chalk-yellow); box-shadow: 0 0 20px rgba(255, 224, 102, 0.5); }
+  .tab-btn.active .tab-hook, .tab-btn.active .tab-sub { color: var(--bg-base); }
+  .tab-btn.active .tab-sub { opacity: 0.78; }
+  .tab-btn.danger-tab.active { background: var(--chalk-coral); border-color: var(--chalk-coral); box-shadow: 0 0 20px rgba(255, 128, 64, 0.5); }
+
+  .panel { background: var(--bg-panel); border: 2px solid var(--rule-color); border-radius: 16px; padding: 26px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); }
+  .sub-tabs { display: flex; flex-wrap: wrap; border-bottom: 2px solid var(--rule-color); margin-bottom: 18px; }
+  .sub-tab-btn { font: inherit; font-size: 20px; font-weight: 700; min-height: 54px; padding: 10px 20px; background: none; border: 0; border-bottom: 4px solid transparent; color: var(--chalk-muted); cursor: pointer; }
+  .sub-tab-btn:hover { color: var(--chalk-white); background: rgba(255,255,255,0.05); }
+  .sub-tab-btn.active { color: var(--chalk-yellow); border-bottom-color: var(--chalk-yellow); }
+  .sub-view { display: none; }
+  .sub-view.active { display: block; }
+  .tab-view { display: none; }
+  .tab-view.active { display: block; }
+  .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px dashed var(--rule-color); padding-bottom: 12px; flex-wrap: wrap; gap: 10px; }
+  h2 { margin: 0; font-size: 32px; color: var(--chalk-teal); line-height: 1.3; }
+  .sub-tag { font-size: 22px; color: var(--bg-base); background: var(--chalk-green); padding: 7px 20px; border-radius: 999px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+  .sub-tag.coral { background: var(--chalk-coral); }
+
+  /* ── 曉臻老師 Hook ── */
+  .hook-box {
+    display: flex; align-items: flex-start; gap: 18px;
+    background: linear-gradient(rgba(77, 210, 255, 0.08), rgba(77, 210, 255, 0.08)), var(--bg-panel);
+    border: 2px solid rgba(77, 210, 255, 0.4); border-left: 6px solid var(--chalk-teal);
+    border-radius: 12px; padding: 18px 22px; margin-bottom: 22px;
+  }
+  .xiaozhen-logo {
+    width: 88px; height: 88px; flex: 0 0 88px; overflow: hidden;
+    border: 4px solid #55e9ff; border-radius: 50%; background: rgba(11, 26, 21, 0.6);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .xiaozhen-logo img { width: 100%; height: 100%; object-fit: cover; }
+  .hook-content { flex: 1 1 auto; min-width: 0; }
+  .hook-title { font-size: 26px; font-weight: 700; color: var(--chalk-teal); margin-bottom: 6px; }
+  .hook-text { font-size: 22px; line-height: 1.75; color: var(--chalk-white); }
+  .hook-text b { color: var(--chalk-yellow); }
+
+  /* ── 動畫舞台與步驟鈕 ── */
+  .stage-container { width: 100%; border: 2px solid var(--chalk-yellow); border-radius: 12px; overflow: hidden; background: #0d201a; position: relative; box-shadow: 0 4px 15px var(--shadow-dark); }
+  canvas { display: block; width: 100%; height: auto; aspect-ratio: 960 / 540; }
+  .step-row { display: flex; justify-content: center; gap: 8px; margin: 12px 0 20px; overflow-x: auto; padding-bottom: 2px; }
+  .step-btn {
+    flex: 0 0 auto; min-height: 44px; padding: 6px 14px;
+    font-family: inherit; font-size: 18px; font-weight: 700; line-height: 1.3;
+    border: 2px solid var(--chalk-teal); border-radius: 8px; background: transparent; color: var(--chalk-teal);
+    cursor: pointer; transition: 0.2s; touch-action: manipulation; -webkit-tap-highlight-color: transparent; white-space: nowrap;
+  }
+  .step-btn:hover { background: rgba(77, 210, 255, 0.16); }
+  .step-btn.active { background: var(--chalk-teal); color: var(--bg-base); }
+
+  /* ── 說明與收束 ── */
+  .note { font-size: 22px; color: var(--chalk-white); line-height: 1.85; background: rgba(0, 0, 0, 0.22); padding: 20px 24px; border-radius: 12px; border: 2px solid var(--rule-color); }
+  .note h3 { margin: 0 0 8px; font-size: 28px; color: var(--chalk-yellow); }
+  .note ul { margin: 6px 0 0; padding-left: 26px; }
+  .note li { margin-bottom: 10px; }
+  .note b { color: var(--chalk-yellow); }
+  .closure { margin-top: 22px; border: 2px solid var(--chalk-green); border-radius: 12px; background: rgba(51, 204, 153, 0.09); padding: 16px 24px; }
+  .closure h3 { margin: 0 0 6px; font-size: 28px; color: var(--chalk-green); }
+  .closure ul { margin: 0; padding-left: 26px; }
+  .closure li { margin: 6px 0; }
+  .formula-box { font-family: 'JetBrains Mono', monospace; background: rgba(0, 0, 0, 0.35); padding: 16px 24px; border-radius: 10px; border: 1px dashed var(--chalk-white); margin: 18px 0; text-align: center; font-size: 28px; color: var(--chalk-teal); }
+  .formula-box small { display: block; margin-top: 6px; font-family: 'Noto Sans TC', sans-serif; font-size: 22px; color: var(--chalk-white); font-weight: 500; }
+
+  .be-fig { margin: 0 0 18px; background: #0d201a; border: 2px solid var(--chalk-yellow); border-radius: 12px; padding: 10px 6px 4px; }
+  .be-svg { display: block; width: 100%; height: auto; }
+  .be-fig figcaption { text-align: center; color: var(--chalk-muted); font-size: 20px; padding: 2px 8px 8px; }
+
+  .table-wrap { overflow-x: auto; margin: 18px 0; }
+  .prop-table { width: 100%; min-width: 760px; border-collapse: collapse; background: rgba(255, 255, 255, 0.03); border-radius: 8px; overflow: hidden; }
+  .prop-table th, .prop-table td { padding: 12px 14px; text-align: left; vertical-align: top; border: 1px solid var(--rule-color); font-size: 21px; line-height: 1.6; }
+  .prop-table thead th { text-align: center; font-size: 24px; }
+  .prop-table thead th.fis { background: rgba(255, 128, 64, 0.2); color: var(--chalk-coral); }
+  .prop-table thead th.fus { background: rgba(77, 210, 255, 0.18); color: var(--chalk-teal); }
+  .prop-table tbody th { width: 17%; background: rgba(255, 255, 255, 0.06); color: var(--chalk-yellow); font-size: 21px; }
+
+  /* ── 補充：未來的新星 ── */
+  .fut-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 0 0 18px; }
+  .fut-card { background: rgba(0, 0, 0, 0.22); border: 2px solid var(--rule-color); border-top: 5px solid var(--chalk-coral); border-radius: 12px; padding: 16px 20px; }
+  .fut-card h3 { margin: 0 0 6px; font-size: 26px; color: var(--chalk-coral); }
+  .fut-card p { margin: 0; font-size: 22px; line-height: 1.7; }
+  .fut-card b { color: var(--chalk-yellow); }
+  .react { font-family: 'JetBrains Mono', monospace; font-size: 23px; color: var(--chalk-teal); background: rgba(0, 0, 0, 0.3); border: 1px dashed var(--chalk-teal); border-radius: 8px; padding: 6px 10px; display: inline-block; margin: 6px 0; line-height: 1.6; }
+  .timeline { list-style: none; margin: 0; padding: 0; }
+  .timeline li { display: flex; gap: 14px; align-items: flex-start; margin: 0 0 12px; font-size: 22px; line-height: 1.7; }
+  .tl-date { flex: 0 0 auto; min-width: 150px; text-align: center; font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 20px; color: var(--bg-base); background: var(--chalk-yellow); border-radius: 999px; padding: 3px 12px; margin-top: 3px; }
+  details.src { margin-top: 16px; border: 2px dashed var(--rule-color); border-radius: 10px; padding: 8px 16px; }
+  details.src summary { cursor: pointer; font-size: 22px; font-weight: 700; color: var(--chalk-muted); padding: 6px 0; }
+  details.src ul { margin: 6px 0 8px; padding-left: 24px; font-size: 20px; line-height: 1.7; color: var(--chalk-muted); }
+  details.src a { color: var(--chalk-teal); word-break: break-all; }
+
+  /* ── 電影式封面（點一下進入；封面上沒有任何文字）── */
   .intro-screen {
-      position: fixed; inset: 0; z-index: 20000; display: grid; place-items: center;
-      overflow: hidden; background: #03130f; cursor: pointer; isolation: isolate;
-      transition: opacity .7s ease, visibility .7s ease;
+    position: fixed; inset: 0; z-index: 20000; display: grid; place-items: center;
+    overflow: hidden; background: #11261f; cursor: pointer; isolation: isolate;
+    transition: opacity .7s ease, visibility .7s ease;
   }
   .intro-screen::before {
-      content: ""; position: absolute; inset: -3%; z-index: -3;
-      /* 👇 老師，圖檔名稱在這裡改！大約第 50 行 */
-      background: url("waves_2_cover.jpeg") center/cover no-repeat;
-      animation: introZoom 6s ease-out both;
-      filter: brightness(0.7) contrast(1.1) saturate(1.1);
+    content: ""; position: absolute; inset: -3%; z-index: -4;
+    background: #11261f url("waves_2_cover.jpeg") center/cover no-repeat;
+    animation: introZoom 14s ease-out both;
   }
   .intro-screen::after {
-      content: ""; position: absolute; inset: 0; z-index: -2;
-      background: radial-gradient(circle, rgba(1,11,11,0) 40%, rgba(1,12,10,0.7) 100%);
-      pointer-events: none;
+    content: ""; position: absolute; inset: 0; z-index: -2;
+    background: linear-gradient(180deg, rgba(1,11,11,.02) 34%, rgba(1,12,10,.22) 65%, rgba(1,12,10,.88) 100%);
   }
+  .intro-play {
+    align-self: end; justify-self: center; margin-bottom: 9vh; width: 84px; height: 84px; border-radius: 50%;
+    border: 3px solid rgba(255, 224, 102, .9); background: rgba(17, 38, 31, .55);
+    display: grid; place-items: center; animation: introPulse 2.2s ease-in-out infinite;
+  }
+  .intro-play svg { width: 38px; height: 38px; fill: #ffe066; margin-left: 5px; }
   .intro-screen.exiting { opacity: 0; visibility: hidden; pointer-events: none; }
-  @keyframes introZoom { from { transform: scale(1); } to { transform: scale(1.035); } }
-  @media (prefers-reduced-motion: reduce) { .intro-screen::before { animation: none; } }
+  @keyframes introZoom { from { transform: scale(1); } to { transform: scale(1.06); } }
+  @keyframes introPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 224, 102, .45); } 50% { box-shadow: 0 0 0 16px rgba(255, 224, 102, 0); } }
+  @media (prefers-reduced-motion: reduce) { .intro-screen::before, .intro-play { animation: none; } }
+  @media (max-aspect-ratio: 5/4) { .intro-screen::before { inset: 0; background-size: contain; background-position: center; } }
 
-  /* 🌟 規範：右上角橫向懸浮雙語切換器 */
-  .floating-lang-container {
-    position: fixed;
-    top: 20px;
-    right: 20px;
-    z-index: 9999;
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 12px;
-    border: 2px solid var(--chalk-teal);
-    border-radius: 12px;
-    background: rgba(17, 30, 25, 0.95);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.8), 0 0 16px rgba(77, 210, 255, 0.2);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+  /* ── 窄螢幕 ── */
+  @media (max-width: 1000px) { .tabs { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 900px) { .tabs { grid-template-columns: 1fr 1fr; } .tab-btn { min-height: 118px; padding: 16px 12px; } .fut-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 640px) {
+    h1 { font-size: 36px; }
+    .hook-box { gap: 14px; padding: 16px; }
+    .xiaozhen-logo { width: 72px; height: 72px; flex: 0 0 72px; }
+    .step-row { justify-content: flex-start; }
+    .timeline li { flex-direction: column; gap: 4px; }
   }
-  .lang-label {
-    color: var(--chalk-teal);
-    font-family: 'Courier New', Courier, monospace;
-    font-size: 20px;
-    font-weight: 700;
-    user-select: none;
-    margin-left: 4px;
-  }
-  .lang-options {
-    display: flex;
-    flex-direction: row;
-    gap: 4px;
-  }
-  .lang-pill {
-    min-width: 60px;
-    min-height: 48px; /* 觸控防禦 */
-    padding: 6px 12px;
-    border: 2px solid rgba(255, 255, 255, 0.35);
-    border-radius: 8px;
-    background: transparent;
-    color: #fff;
-    font-family: 'Courier New', Courier, monospace;
-    font-size: 20px;
-    font-weight: 700;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.2s ease;
-    touch-action: manipulation;
-  }
-  .lang-pill.active {
-    background: var(--chalk-teal) !important;
-    color: #0b1a15 !important;
-    border-color: var(--chalk-teal) !important;
-    box-shadow: 0 0 10px rgba(77, 210, 255, 0.5);
-  }
+  @media (max-width: 520px) { .language-label { display: none; } .language-switch { top: 8px; right: 8px; padding: 6px; } .tabs { grid-template-columns: 1fr; } .panel { padding: 16px; } }
 
-  .wrap { max-width: 1080px; margin: 60px auto 20px; padding: 0 16px; }
-  
-  header { text-align: center; margin-bottom: 20px; border-bottom: 2px dashed var(--rule-color); padding-bottom: 16px; }
-  h1 { font-size: 40px; margin: 0 0 10px 0; color: var(--chalk-yellow); letter-spacing: 2px; font-weight: 900; }
-  header p { margin: 0; color: #e0e0e0; font-size: 20px; font-weight: bold; }
-
-  /* 導覽列 */
-  .tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; justify-content: center; }
-  .tab-btn {
-    flex: 1; min-width: 250px; min-height: 54px;
-    padding: 12px 10px; font-size: 20px; font-weight: bold;
-    background: rgba(255,255,255,0.08); color: #c0d0c8;
-    border: 2px dashed var(--rule-color); border-radius: 10px;
-    cursor: pointer; transition: all 0.2s; text-align: center;
-    display: flex; align-items: center; justify-content: center;
-    touch-action: manipulation;
-  }
-  .tab-btn:hover { background: var(--bg-panel-hover); color: #ffffff; }
-  .tab-btn.active { background: #223e34; color: var(--chalk-yellow); border: 2px solid var(--chalk-yellow); box-shadow: 0 0 12px rgba(255, 224, 102, 0.3); }
-
-  /* 🌟 V5 曉臻老師專屬 Hook 區塊 */
-  .hook-box { 
-      display: flex; align-items: center; gap: 18px;
-      background: linear-gradient(135deg, rgba(85, 233, 255, 0.12), rgba(85, 233, 255, 0.02)); 
-      border-left: 6px solid var(--chalk-cyan); border-radius: 12px; padding: 16px 20px; margin-bottom: 24px; 
-      box-shadow: 0 4px 20px rgba(85, 233, 255, 0.08);
-      border-right: 1px solid rgba(85, 233, 255, 0.1); border-bottom: 1px solid rgba(85, 233, 255, 0.1); border-top: 1px solid rgba(85, 233, 255, 0.1);
-  }
-  .xiaozhen-logo { width: 64px; height: 64px; border-radius: 50%; background-color: var(--bg-panel); border: 3px solid var(--chalk-cyan); display: flex; align-items: center; justify-content: center; font-size: 38px; flex-shrink: 0; box-shadow: 0 0 15px rgba(85, 233, 255, 0.4); overflow: hidden; }
-  .hook-content { flex: 1; line-height: 1.6; }
-  .hook-title { color: var(--chalk-cyan); font-size: 22px; font-weight: 900; margin-bottom: 4px; font-family: 'Courier New', Courier, monospace; }
-  .hook-text { color: #fff; font-size: 20px; font-weight: bold; }
-
-  /* 面板 */
-  .panel { background: var(--bg-panel); border: 2px solid var(--rule-color); border-radius: 16px; padding: 24px; box-shadow: 0 8px 24px rgba(0,0,0,0.5); }
-  .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px dashed var(--rule-color); padding-bottom: 16px; flex-wrap: wrap; gap: 10px; }
-  h2 { margin: 0; font-size: 28px; color: #ffffff; letter-spacing: 1px; }
-  .sub-tag { font-size: 18px; color: #000000; background: var(--chalk-yellow); padding: 6px 16px; border-radius: 999px; font-weight: 800; }
-
-  /* 控制區 */
-  .controls { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: center; margin-bottom: 20px; background: rgba(0,0,0,0.4); padding: 16px 20px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); min-height: 64px; }
-  .control-group { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 320px; }
-  input[type=range] { flex: 1; height: 48px; accent-color: var(--chalk-yellow); cursor: pointer; min-width: 100px; }
-  
-  button.action-btn {
-    min-height: 48px;
-    padding: 10px 20px; border: 2px solid var(--chalk-green);
-    background: #111e19; color: var(--chalk-green);
-    border-radius: 8px; cursor: pointer; font-size: 20px; font-weight: bold; transition: 0.2s;
-    touch-action: manipulation;
-  }
-  button.action-btn:hover { background: var(--chalk-green); color: #000000; }
-  
-  .readout-badge { font-weight: bold; color: #000000; padding: 8px 16px; border-radius: 8px; min-width: 120px; text-align: center; font-size: 20px; display: inline-block;}
-
-  /* 畫布防禦等比縮放 */
-  #stage-container { width: 100%; border: 2px solid rgba(255,255,255,0.3); border-radius: 12px; overflow: hidden; background: #0c1612; box-shadow: inset 0 0 25px rgba(0,0,0,0.7); position: relative; aspect-ratio: 1000 / 350; }
-  canvas { display: block; width: 100%; height: 100%; object-fit: contain; }
-  
-  .stats { display: flex; gap: 24px; font-size: 22px; font-weight: bold; color: #ffffff; margin-top: 20px; background: rgba(0,0,0,0.5); padding: 16px 20px; border-radius: 10px; border: 1px dashed var(--rule-color); flex-wrap: wrap; align-items: center; justify-content: center; }
-  .stats b { margin-left: 6px; font-size: 26px; }
-  
-  .note { font-size: 20px; color: #ffffff; margin-top: 20px; line-height: 1.8; background: rgba(255,255,255,0.08); padding: 20px 24px; border-radius: 10px; border-left: 6px solid var(--chalk-yellow); }
-  
-  /* 測驗區 */
-  .quiz-box { background: rgba(255, 128, 64, 0.15); border: 2px solid var(--chalk-coral); border-radius: 10px; padding: 20px; margin-top: 24px; }
-  .quiz-box h3 { margin: 0 0 12px 0; color: var(--chalk-coral); font-size: 24px; }
-  .quiz-box p { margin: 12px 0; font-size: 20px; line-height: 1.6; display: flex; align-items: center; flex-wrap: wrap; gap: 8px;}
-  .quiz-input { height: 48px; padding: 8px 12px; font-size: 20px; font-weight: bold; border-radius: 6px; border: 2px solid #ccc; width: 140px; text-align: center; }
-  .quiz-btn { height: 48px; padding: 8px 16px; font-size: 20px; font-weight: bold; background: var(--chalk-coral); color: #000; border: none; border-radius: 6px; cursor: pointer; transition: 0.2s; touch-action: manipulation;}
-  .quiz-btn:hover { background: #ff9966; }
-  .quiz-result { margin-left: 12px; font-weight: bold; font-size: 22px; }
-
-  .highlight { color: var(--chalk-coral); font-weight: bold; }
-
-  @media (max-width: 800px) {
-      .floating-lang-container { top: 8px; right: 8px; padding: 6px 8px; }
-      .lang-label { display: none; }
-      .hook-box { flex-direction: column; text-align: center; }
-  }
-
-    /* 🏠 首頁懸浮按鈕（V5：全站導覽，2026-09-25 新增） */
-    .home-fab {
-      position: fixed; top: 16px; left: 20px; z-index: 9999;
-      width: 48px; height: 48px; display: flex; align-items: center; justify-content: center;
-      border-radius: 50%; text-decoration: none;
-      background: rgba(17, 38, 31, 0.92); border: 2px solid #ffe066; color: #f6f3ea;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6), 0 0 14px rgba(255, 224, 102, 0.25);
-      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-      transition: transform .15s ease, box-shadow .15s ease, background .15s ease, color .15s ease;
-    }
-    .home-fab svg { width: 24px; height: 24px; display: block; }
-    .home-fab:hover, .home-fab:focus-visible {
-      background: #ffe066; color: #11261f;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6), 0 0 20px rgba(255, 224, 102, 0.55);
-      transform: translateY(-2px);
-    }
-    .home-fab:active { transform: translateY(0); }
-    @media (max-width: 520px) {
-      .home-fab { top: 8px; left: 8px; width: 42px; height: 42px; }
-      .home-fab svg { width: 20px; height: 20px; }
-    }
-
-  /* ==================================================================
-     老師講解／學生操作 雙模式（外層加法：學生操作＝原本的樣子，沒有改任何一個原有規則）
-     ================================================================== */
-  .mode-bar { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0 0 22px; }
+/* 手機整頁直線防護（iOS）：觸控裝置（手機、平板）拿掉整頁點點背景，並關掉 fixed 浮動鈕的毛玻璃；桌面不受影響。 */
+@media (hover: none) and (pointer: coarse) {
+  html, body { background-image: none !important; }
+  .home-fab, .back-fab, a.home-fab, a.back-fab, .floating-lang-container, .language-switcher,
+  #pt-fab, #pt-bar, #pt-menu { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+}
+  /* 老師講解／學生操作 雙模式（外層加法；學生操作＝每步播完停住） */
+  .mode-bar { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0 0 20px; }
   .mode-bar .mode-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
-  .mode-pill {
-    min-height: 52px; padding: 8px 26px; border-radius: 999px; cursor: pointer;
-    font-size: 21px; font-weight: 700; font-family: inherit; line-height: 1.3;
-    background: transparent; color: #c0d0c8; border: 2px dashed var(--rule-color);
-    touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: all 0.2s;
-  }
-  .mode-pill:hover:not(.active) { background: var(--bg-panel-hover); color: #fff; }
-  .mode-pill.active { background: var(--chalk-yellow); color: var(--bg-base); border: 2px solid var(--chalk-yellow); box-shadow: 0 0 14px rgba(255, 224, 102, 0.35); }
-  .mode-hint { font-size: 17px; color: #c0d0c8; text-align: center; line-height: 1.5; max-width: 900px; }
-
-  /* 老師講解的控制列（只在老師模式出現）：放在畫布正下方 */
-  .teach-bar {
-    display: none; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;
-    background: rgba(13, 32, 26, 0.72); border: 2px solid var(--rule-color); border-top: none;
-    border-radius: 0 0 12px 12px; padding: 16px 20px 18px; margin-top: -2px;
-  }
+  .mode-pill { min-height: 52px; padding: 8px 26px; border-radius: 999px; cursor: pointer; font-size: 21px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: var(--chalk-muted); border: 2px dashed #3b6e52; touch-action: manipulation; transition: all .2s; }
+  .mode-pill:hover:not(.active) { background: rgba(255,255,255,.08); color: var(--chalk-white); }
+  .mode-pill.active { background: var(--chalk-yellow); color: var(--bg-base); border: 2px solid var(--chalk-yellow); box-shadow: 0 0 14px rgba(255,224,102,.35); }
+  .mode-hint { font-size: 17px; color: var(--chalk-muted); text-align: center; line-height: 1.5; max-width: 900px; }
+  .teach-bar { display: none; width: 100%; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
   body.mode-teacher .teach-bar { display: flex; }
-  .teach-btn {
-    min-height: 44px; padding: 6px 18px; border-radius: 8px; cursor: pointer;
-    font-size: 18px; font-weight: 700; font-family: inherit; line-height: 1.3;
-    background: transparent; color: var(--chalk-green); border: 2px solid var(--chalk-green);
-    touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: all 0.2s;
-  }
-  .teach-btn:hover:not(:disabled) { background: var(--chalk-green); color: var(--bg-base); }
-  .teach-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-  .teach-btn.hot { background: var(--chalk-yellow); color: var(--bg-base); border-color: var(--chalk-yellow); }
-  .teach-track { flex: 1 1 180px; min-width: 120px; height: 10px; border-radius: 6px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
-  .teach-fill { height: 100%; width: 0; background: var(--chalk-yellow); border-radius: 6px; transition: width 0.35s linear; }
-  .teach-chips { flex: 1 1 100%; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }
-  .teach-chip {
-    min-height: 44px; padding: 4px 14px; border-radius: 8px; cursor: pointer;
-    font-size: 18px; font-weight: 700; font-family: inherit; line-height: 1.3;
-    background: transparent; color: #c0d0c8; border: 2px dashed var(--rule-color);
-    touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: all 0.2s;
-  }
-  .teach-chip .teach-n { display: inline-block; min-width: 1.2em; text-align: center; margin-right: 2px; }
-  .teach-chip:hover:not(.on) { background: var(--bg-panel-hover); color: #fff; border-color: #fff; }
-  .teach-chip.past { color: var(--chalk-green); border-color: rgba(51, 204, 153, 0.55); }
-  .teach-chip.on { background: var(--chalk-yellow); color: var(--bg-base); border: 2px solid var(--chalk-yellow); box-shadow: 0 0 12px rgba(255, 224, 102, 0.4); }
+  .teach-btn { min-height: 44px; padding: 6px 18px; border-radius: 8px; cursor: pointer; font-size: 18px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: #33cc99; border: 2px solid #33cc99; touch-action: manipulation; transition: all .2s; }
+  .teach-btn:hover { background: #33cc99; color: var(--bg-base); }
+  .teach-track { flex: 1 1 180px; min-width: 120px; height: 10px; border-radius: 6px; background: rgba(255,255,255,.14); overflow: hidden; }
+  .teach-fill { height: 100%; width: 0; background: var(--chalk-yellow); border-radius: 6px; }
   .teach-note { flex: 1 1 100%; text-align: center; font-size: 18px; line-height: 1.5; color: var(--chalk-yellow); min-height: 1.5em; }
-  /* 老師模式：學生用的控制列（滑桿、發射／重置鈕）收起來 */
-  body.mode-teacher .controls { display: none !important; }
-  #stage-container { scroll-margin-top: 88px; }   /* 讓出右上角懸浮的語言切換鈕 */
-  @media (max-width: 520px) {
-    .mode-pill { padding: 8px 18px; font-size: 19px; }
-    .teach-bar { padding: 14px 12px 16px; }
-  }
-  </style>
+
+  /* ── mechanics_2 專用：分式、公式、比較表 ── */
+  .math-text { font-family: 'JetBrains Mono', monospace; color: var(--chalk-yellow); font-weight: 700; white-space: nowrap; }
+  .fraction { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 4px; line-height: 1.25; }
+  .fraction > span:first-child { border-bottom: 2px solid currentColor; padding: 0 5px 1px; }
+  .fraction > span:last-child { padding: 1px 5px 0; }
+  .hook-box .hook-text span, .hook-box .hook-text b { font-size: 22px; }
+  .cmp-wrap { overflow-x: auto; margin: 4px 0 20px; }
+  .cmp-table { width: 100%; border-collapse: collapse; font-size: 22px; line-height: 1.6; }
+  .cmp-table th, .cmp-table td { border: 2px solid var(--rule-color); padding: 12px 16px; text-align: center; }
+  .cmp-table thead th { background: rgba(77, 210, 255, 0.12); color: var(--chalk-teal); font-size: 24px; }
+  .cmp-table tbody th { background: rgba(255, 224, 102, 0.08); color: var(--chalk-yellow); text-align: left; width: 28%; }
+  .cmp-table td b { color: var(--chalk-yellow); font-family: 'JetBrains Mono', monospace; font-size: 26px; }
+
+  /* ── organics_1：資優補充（紫色，沿用 optics_5 的 gifted 配色）── */
+  .tab-btn.gifted-tab { border: 3px solid #c084fc; background: rgba(88, 28, 135, 0.26); color: #f3e8ff; box-shadow: 0 0 18px rgba(192,132,252,.32), inset 0 0 16px rgba(192,132,252,.12); }
+  .tab-btn.gifted-tab:hover { background: rgba(88, 28, 135, 0.42); color: #fff; border-color: #e9d5ff; }
+  .tab-btn.gifted-tab.active { background: #c084fc; color: #1f102d; border-color: #e9d5ff; box-shadow: 0 0 30px rgba(192,132,252,.72); }
+  .tab-btn.gifted-tab.active .tab-hook, .tab-btn.gifted-tab.active .tab-sub { color: #1f102d; }
+  .sub-tag.gifted { background: #c084fc; color: #1f102d; }
+  .panel.gifted-panel { border-color: rgba(192,132,252,.55); }
+  .gifted-panel .sub-tab-btn.active { color: #e9d5ff; border-bottom-color: #c084fc; }
+  .gifted-panel .step-btn { border-color: #c084fc; color: #e9d5ff; }
+  .gifted-panel .step-btn:hover { background: rgba(192,132,252,.18); }
+  .gifted-panel .step-btn.active { background: #c084fc; color: #1f102d; }
+
+  .tab-hook { word-break: keep-all; overflow-wrap: anywhere; }
+  /* waves：分類卡 */
+  .two-col { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:0 0 20px; }
+  @media (max-width:760px){ .two-col{grid-template-columns:1fr;} }
+</style>
 <link rel="stylesheet" href="assets/home_nav_1011_v1.css">
 <link rel="stylesheet" href="assets/back_nav_1025_v1.css">
 <link rel="stylesheet" href="assets/biology/lesson_quiz_static_1026_v1.css?v=20261028-q1">
-<style id="xz-avatar-fix">.xiaozhen-logo{overflow:hidden;padding:0;font-size:0;display:flex;align-items:center;justify-content:center}.xiaozhen-logo img{width:100%;height:100%;object-fit:cover;object-position:center 20%;display:block}</style>
 </head>
-<body class="intro-locked">
+<body>
 <a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
 <a href="index.html#physics" class="back-fab" aria-label="回單元總覽" title="回單元總覽 Back to overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></a>
 
-
-<!-- 🌟 V5 電影式開場動畫 -->
-<div id="introScreen" class="intro-screen" role="dialog" aria-modal="true" aria-label="單元封面" tabindex="0">
-    <!-- ⚠️ 格式已淨化：背景圖移至上方第 50 行的 CSS 內 -->
-</div>
-
-<!-- 🌟 雙語切換器 -->
-<div class="floating-lang-container">
-  <span class="lang-label">Language</span>
-  <div class="lang-options">
-    <button class="lang-pill active" id="btn-lang-zh" onclick="setLang('zh')">中文</button>
-    <button class="lang-pill" id="btn-lang-en" onclick="setLang('en')">EN</button>
-  </div>
+<!-- 電影式封面：只有影像，沒有文字；點一下（或按 Enter）進入教材 -->
+<div class="intro-screen" id="introScreen" onclick="dismissIntro()" role="button" tabindex="0" aria-label="點一下進入教材">
 </div>
 
 <div class="wrap">
+  <div class="language-switch" role="group" aria-label="語言切換">
+    <span class="language-label" data-zh="Language" data-en="Language">Language</span>
+    <button class="lang-btn active" type="button" data-lang="zh" aria-pressed="true">中文</button>
+    <button class="lang-btn" type="button" data-lang="en" aria-pressed="false">EN</button>
+  </div>
+
   <header>
-    <h1 data-zh="波動與聲音的世界" data-en="World of Waves and Sound">波動與聲音的世界</h1>
-    <p data-zh="波速定義、介質傳播差異與影響因素" data-en="Wave Speed, Medium Propagation & Influencing Factors">波速定義、介質傳播差異與影響因素</p>
+    <h1 data-zh="聲波傳播與聲速計算" data-en="Sound Waves and the Speed of Sound">聲波傳播與聲速計算</h1>
+    <div class="subtitle" data-zh="波速等於頻率乘波長；聲音靠介質傳播，快慢由介質與溫度決定" data-en="Speed = frequency × wavelength; sound needs a medium, and its speed depends on the medium and temperature">波速等於頻率乘波長；聲音靠介質傳播，快慢由介質與溫度決定</div>
   </header>
 
   <div class="mode-bar" id="modeBar" role="group" aria-label="使用模式">
     <div class="mode-row">
-      <button class="mode-pill active" id="mode-student" type="button" aria-pressed="true" onclick="setMode('student')" data-zh="✋ 學生操作" data-en="✋ Student: hands-on">✋ 學生操作</button>
-      <button class="mode-pill" id="mode-teacher" type="button" aria-pressed="false" onclick="setMode('teacher')" data-zh="👩‍🏫 老師講解" data-en="👩‍🏫 Teacher: guided tour">👩‍🏫 老師講解</button>
+      <button class="mode-pill active" id="mode-student" type="button" aria-pressed="true" data-zh="✋ 學生操作" data-en="✋ Student">✋ 學生操作</button>
+      <button class="mode-pill" id="mode-teacher" type="button" aria-pressed="false" data-zh="👩‍🏫 老師講解" data-en="👩‍🏫 Teacher">👩‍🏫 老師講解</button>
     </div>
-    <div class="mode-hint" data-zh="老師講解：按下去就自動從頭連續播放，可暫停、重播，也可以點步驟編號跳到那一步。學生操作：維持原本的互動。" data-en="Teacher: press it and everything plays through on its own; pause, replay, or tap a step number to jump. Student: the original hands-on activities.">老師講解：按下去就自動從頭連續播放，可暫停、重播，也可以點步驟編號跳到那一步。學生操作：維持原本的互動。</div>
+    <div class="teach-bar" id="teachBar">
+      <button class="teach-btn" id="teach-pause" type="button" data-zh="⏸ 暫停" data-en="⏸ Pause">⏸ 暫停</button>
+      <button class="teach-btn" id="teach-replay" type="button" data-zh="↺ 從頭重播" data-en="↺ Replay">↺ 從頭重播</button>
+      <div class="teach-track"><div class="teach-fill" id="teach-fill"></div></div>
+      <div class="teach-note" id="teach-note"></div>
+    </div>
+    <div class="mode-hint" data-zh="老師講解：按下去就從這個分頁的動畫開始連續播放，可暫停、重播，也可以點步驟編號跳到那一步。學生操作：每個步驟播完停住，按下一個編號才繼續。" data-en="Teacher: the tab's animation plays through; pause, replay or tap a step. Student: each step stops until you tap the next.">老師講解：按下去就從這個分頁的動畫開始連續播放，可暫停、重播，也可以點步驟編號跳到那一步。學生操作：每個步驟播完停住，按下一個編號才繼續。</div>
   </div>
 
   <div class="tabs">
-    <div class="tab-btn active" data-tab="tab1" onclick="switchTab('tab1')">
-        <span data-zh="一、波速的定義與實戰" data-en="I. Wave Speed & Practice">一、波速的定義與實戰</span>
-    </div>
-    <div class="tab-btn" data-tab="tab2" onclick="switchTab('tab2')">
-        <span data-zh="二、聲波的傳播與介質" data-en="II. Sound Waves & Medium">二、聲波的傳播與介質</span>
-    </div>
-    <div class="tab-btn" data-tab="tab3" onclick="switchTab('tab3')">
-        <span data-zh="三、影響聲速的因素" data-en="III. Factors Affecting Sound">三、影響聲速的因素</span>
-    </div>
+    <button class="tab-btn active" data-tab="tab1" type="button">
+      <span class="tab-hook" data-zh="講話很快，&lt;wbr&gt;聲音為什麼沒&lt;wbr&gt;比較早到？" data-en="Talk fast: why does sound not arrive sooner?">講話很快，<wbr>聲音為什麼沒<wbr>比較早到？</span>
+      <span class="tab-sub" data-zh="波速公式 v = f × λ" data-en="Wave speed v = f × λ">波速公式 v = f × λ</span>
+    </button>
+    <button class="tab-btn" data-tab="tab2" type="button">
+      <span class="tab-hook" data-zh="知道週期和波速，&lt;wbr&gt;怎麼算出波長？" data-en="Given period and speed, how do you find the wavelength?">知道週期和波速，<wbr>怎麼算出波長？</span>
+      <span class="tab-sub" data-zh="波速、週期與波長的換算" data-en="Converting v, T, f and λ">波速、週期與波長的換算</span>
+    </button>
+    <button class="tab-btn" data-tab="tab3" type="button">
+      <span class="tab-hook" data-zh="太空船爆炸，&lt;wbr&gt;為什麼聽不到&lt;wbr&gt;轟隆聲？" data-en="A spaceship explodes: why no boom?">太空船爆炸，<wbr>為什麼聽不到<wbr>轟隆聲？</span>
+      <span class="tab-sub" data-zh="聲波的傳播與介質" data-en="Sound waves and the medium">聲波的傳播與介質</span>
+    </button>
+    <button class="tab-btn" data-tab="tab4" type="button">
+      <span class="tab-hook" data-zh="同一聲敲擊，&lt;wbr&gt;鋼、水、空氣&lt;wbr&gt;誰先到？" data-en="One knock: steel, water or air, who arrives first?">同一聲敲擊，<wbr>鋼、水、空氣<wbr>誰先到？</span>
+      <span class="tab-sub" data-zh="聲音在固體、液體、氣體" data-en="Sound in solids, liquids and gases">聲音在固體、液體、氣體</span>
+    </button>
+    <button class="tab-btn" data-tab="tab5" type="button">
+      <span class="tab-hook" data-zh="冬夜的鐘聲特別清楚，&lt;wbr&gt;聲音怕冷嗎？" data-en="Winter-night bells ring clear: does sound fear the cold?">冬夜的鐘聲特別清楚，<wbr>聲音怕冷嗎？</span>
+      <span class="tab-sub" data-zh="影響聲速的因素" data-en="What changes the speed of sound">影響聲速的因素</span>
+    </button>
   </div>
-
-  <!-- 🌟 V5 曉臻老師專屬 Hook 區塊 -->
-  <div class="hook-box" id="hookBox">
-      <!-- JS 動態生成 -->
-  </div>
-
-  <div class="panel">
+  <div class="panel tab-view active" id="tab1">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="波速只跟「介質」有關，同一種介質裡，聲音跑的速度是固定的。" data-en="Wave speed depends only on the medium; in one medium sound always runs at the same speed.">波速只跟「介質」有關，同一種介質裡，聲音跑的速度是固定的。</span><span data-zh="那為什麼有人講話特別快，聲音卻沒有比較早傳到你的耳朵？" data-en="So why does a very fast talker not reach your ears sooner?">那為什麼有人講話特別快，聲音卻沒有比較早傳到你的耳朵？</span><b data-zh="先數一數：一秒鐘走了幾個波，每個波有多長。" data-en="First count: how many waves in one second, and how long is each?">先數一數：一秒鐘走了幾個波，每個波有多長。</b></div>
+      </div>
+    </div>
     <div class="panel-header">
-      <h2 id="panel-title">一、波速的定義 (一秒鐘走多遠)</h2>
-      <span id="panel-badge" class="sub-tag" style="background:var(--chalk-yellow);">靜態波形推導</span>
+      <h2 data-zh="波速：一秒鐘走多遠" data-en="Wave speed: how far in one second">波速：一秒鐘走多遠</h2>
+      <span class="sub-tag" data-zh="v = f × λ" data-en="v = f × λ">v = f × λ</span>
     </div>
-
-    <!-- 控制區 Tab 1 -->
-    <div class="controls" id="controls-tab1">
-      <div class="control-group">
-        <label style="color:var(--chalk-teal); font-weight:bold;" data-zh="頻率 f (1秒產生幾個波)：" data-en="Freq f (Waves per sec):">頻率 f (1秒產生幾個波)：</label>
-        <input id="rng-freq" type="range" min="1" max="5" step="1" value="3" />
-        <span id="val-freq" class="readout-badge" style="background:var(--chalk-teal);">3 Hz</span>
+    <div class="stage-container"><canvas id="cvs-wspeed" width="960" height="540"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" id="btn-wspeed-1" type="button" onclick="W5.go('wspeed',1)" data-zh="1 一秒幾個波" data-en="1 Waves per second">1 一秒幾個波</button>
+      <button class="step-btn" id="btn-wspeed-2" type="button" onclick="W5.go('wspeed',2)" data-zh="2 每個波多長" data-en="2 One wavelength">2 每個波多長</button>
+      <button class="step-btn" id="btn-wspeed-3" type="button" onclick="W5.go('wspeed',3)" data-zh="3 一秒走多遠" data-en="3 Distance in 1 s">3 一秒走多遠</button>
+      <button class="step-btn" id="btn-wspeed-4" type="button" onclick="W5.go('wspeed',4)" data-zh="4 抖更快" data-en="4 Shake faster">4 抖更快</button>
+      <button class="step-btn" id="btn-wspeed-5" type="button" onclick="W5.go('wspeed',5)" data-zh="5 換介質" data-en="5 New medium">5 換介質</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="看動畫時，想一想" data-en="While you watch">看動畫時，想一想</h3>
+      <ul>
+        <li data-zh="&lt;b&gt;頻率 f&lt;/b&gt;：波源每秒振動幾次，也就是 1 秒內產生幾個波，單位 Hz。" data-en="&lt;b&gt;Frequency f&lt;/b&gt;: vibrations of the source per second, i.e. waves made in 1 s, in Hz."><b>頻率 f</b>：波源每秒振動幾次，也就是 1 秒內產生幾個波，單位 Hz。</li>
+        <li data-zh="&lt;b&gt;波長 λ&lt;/b&gt;：一個完整波的長度。" data-en="&lt;b&gt;Wavelength λ&lt;/b&gt;: the length of one complete wave."><b>波長 λ</b>：一個完整波的長度。</li>
+        <li data-zh="1 秒內共有 f 個波，每個長 λ，排在一起的總長度就是波速：&lt;b&gt;v = f × λ&lt;/b&gt;。" data-en="f waves in 1 s, each λ long: laid end to end they give the speed, &lt;b&gt;v = f × λ&lt;/b&gt;.">1 秒內共有 f 個波，每個長 λ，排在一起的總長度就是波速：<b>v = f × λ</b>。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="波速是波形&lt;b&gt;每秒鐘前進的距離&lt;/b&gt;，公式是 &lt;b&gt;v = f × λ&lt;/b&gt;。" data-en="Wave speed is the distance the wave pattern advances &lt;b&gt;each second&lt;/b&gt;: &lt;b&gt;v = f × λ&lt;/b&gt;.">波速是波形<b>每秒鐘前進的距離</b>，公式是 <b>v = f × λ</b>。</li>
+        <li data-zh="波速只和&lt;b&gt;介質&lt;/b&gt;有關；同一種介質中，頻率變大，波長就變短，波速不變。" data-en="Speed depends only on the &lt;b&gt;medium&lt;/b&gt;; in the same medium a higher frequency means a shorter wavelength, same speed.">波速只和<b>介質</b>有關；同一種介質中，頻率變大，波長就變短，波速不變。</li>
+      </ul>
+    </div>
+  </div>
+  <div class="panel tab-view" id="tab2">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="考卷說：彈簧波的波速是 120 cm/s，週期是 1/4 秒。" data-en="A test says a spring wave has speed 120 cm/s and period 1/4 s.">考卷說：彈簧波的波速是 120 cm/s，週期是 1/4 秒。</span><span data-zh="題目沒有給頻率，也沒有給波長，卻問你波長有多長。" data-en="It gives neither the frequency nor the wavelength, yet asks for the wavelength.">題目沒有給頻率，也沒有給波長，卻問你波長有多長。</span><b data-zh="把週期換成頻率，再用 v = f × λ 倒推。" data-en="Turn the period into a frequency, then work back from v = f × λ.">把週期換成頻率，再用 v = f × λ 倒推。</b></div>
       </div>
-      <div class="control-group">
-        <label style="color:var(--chalk-coral); font-weight:bold;" data-zh="單一波長 (λ)：" data-en="Wavelength (λ):">單一波長 (λ)：</label>
-        <input id="rng-wave" type="range" min="2" max="10" step="1" value="4" />
-        <span id="val-wave" class="readout-badge" style="background:var(--chalk-coral);">4 cm</span>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="週期、頻率、波長一起算" data-en="Period, frequency and wavelength together">週期、頻率、波長一起算</h2>
+      <span class="sub-tag" data-zh="λ = v ÷ f" data-en="λ = v ÷ f">λ = v ÷ f</span>
+    </div>
+    <div class="stage-container"><canvas id="cvs-wconv" width="960" height="540"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" id="btn-wconv-1" type="button" onclick="W5.go('wconv',1)" data-zh="1 週期 ¼ 秒" data-en="1 Period ¼ s">1 週期 ¼ 秒</button>
+      <button class="step-btn" id="btn-wconv-2" type="button" onclick="W5.go('wconv',2)" data-zh="2 換成頻率" data-en="2 To frequency">2 換成頻率</button>
+      <button class="step-btn" id="btn-wconv-3" type="button" onclick="W5.go('wconv',3)" data-zh="3 算波長" data-en="3 Find λ">3 算波長</button>
+      <button class="step-btn" id="btn-wconv-4" type="button" onclick="W5.go('wconv',4)" data-zh="4 驗算" data-en="4 Check">4 驗算</button>
+      <button class="step-btn" id="btn-wconv-5" type="button" onclick="W5.go('wconv',5)" data-zh="5 換週期" data-en="5 New period">5 換週期</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="看動畫時，想一想" data-en="While you watch">看動畫時，想一想</h3>
+      <ul>
+        <li data-zh="&lt;b&gt;頻率與週期&lt;/b&gt;：f = 1 ÷ T，週期 ¼ 秒的波源，1 秒內振動 4 次。" data-en="&lt;b&gt;Frequency and period&lt;/b&gt;: f = 1 ÷ T; a ¼ s period means 4 vibrations in 1 s."><b>頻率與週期</b>：f = 1 ÷ T，週期 ¼ 秒的波源，1 秒內振動 4 次。</li>
+        <li data-zh="&lt;b&gt;倒推波長&lt;/b&gt;：v = f × λ，所以 λ = v ÷ f。" data-en="&lt;b&gt;Work back&lt;/b&gt;: from v = f × λ, λ = v ÷ f."><b>倒推波長</b>：v = f × λ，所以 λ = v ÷ f。</li>
+        <li data-zh="同一條彈簧（波速不變）：週期變長、頻率變小，波長就變長。" data-en="Same spring (speed unchanged): a longer period means a lower frequency and a longer wavelength.">同一條彈簧（波速不變）：週期變長、頻率變小，波長就變長。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="&lt;b&gt;f = 1 ÷ T&lt;/b&gt;，&lt;b&gt;v = f × λ&lt;/b&gt;，&lt;b&gt;λ = v ÷ f&lt;/b&gt;：三個式子可以來回換算。" data-en="&lt;b&gt;f = 1 ÷ T&lt;/b&gt;, &lt;b&gt;v = f × λ&lt;/b&gt;, &lt;b&gt;λ = v ÷ f&lt;/b&gt;: the three formulas convert both ways."><b>f = 1 ÷ T</b>，<b>v = f × λ</b>，<b>λ = v ÷ f</b>：三個式子可以來回換算。</li>
+        <li data-zh="算完把答案代回 v = f × λ，看有沒有回到原來的波速。" data-en="After solving, put the answer back into v = f × λ and check you recover the speed.">算完把答案代回 v = f × λ，看有沒有回到原來的波速。</li>
+      </ul>
+    </div>
+  </div>
+  <div class="panel tab-view" id="tab3">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="科幻電影裡，太空船一爆炸，總是傳來巨大的「轟隆」聲。" data-en="In sci-fi films an exploding spaceship always booms.">科幻電影裡，太空船一爆炸，總是傳來巨大的「轟隆」聲。</span><span data-zh="可是在外太空，根本沒有人聽得到任何聲音。" data-en="Yet in outer space nobody can hear anything.">可是在外太空，根本沒有人聽得到任何聲音。</span><b data-zh="聲音到底是怎麼從喇叭跑到你的耳朵？" data-en="How does sound get from a speaker to your ear?">聲音到底是怎麼從喇叭跑到你的耳朵？</b></div>
       </div>
     </div>
-
-    <!-- 控制區 Tab 2 -->
-    <div class="controls" id="controls-tab2" style="display:none;">
-      <button class="action-btn" onclick="startRace()" data-zh="▶ 點擊發射聲波測試" data-en="▶ Click to Fire Sound Wave">▶ 點擊發射聲波測試</button>
-      <button class="action-btn" style="border-color:#ff8040; color:#ff8040;" onclick="resetRace()" data-zh="↺ 重置" data-en="↺ Reset">↺ 重置</button>
-      <span style="color:#ffffff; font-weight:bold; margin-left:15px; font-size: 20px;" data-zh="觀察右方橘色分子，證明介質只在原地來回振動！" data-en="Observe the orange particle to prove the medium only vibrates in place!">觀察右方橘色分子，證明介質只在原地來回振動！</span>
+    <div class="panel-header">
+      <h2 data-zh="聲音是縱波，要靠介質傳" data-en="Sound is a longitudinal wave and needs a medium">聲音是縱波，要靠介質傳</h2>
+      <span class="sub-tag" data-zh="縱波" data-en="Longitudinal">縱波</span>
     </div>
-
-    <!-- 控制區 Tab 3 -->
-    <div class="controls" id="controls-tab3" style="display:none;">
-      <div class="control-group">
-        <label style="color:var(--chalk-green); font-weight:bold;" data-zh="環境溫度 (t)：" data-en="Ambient Temp (t):">環境溫度 (t)：</label>
-        <input id="rng-temp" type="range" min="0" max="40" step="1" value="15" />
-        <span id="val-temp" class="readout-badge" style="background:var(--chalk-green);">15 °C</span>
+    <div class="stage-container"><canvas id="cvs-wsound" width="960" height="540"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" id="btn-wsound-1" type="button" onclick="W5.go('wsound',1)" data-zh="1 喇叭推擠空氣" data-en="1 Speaker pushes air">1 喇叭推擠空氣</button>
+      <button class="step-btn" id="btn-wsound-2" type="button" onclick="W5.go('wsound',2)" data-zh="2 疏部與密部" data-en="2 Sparse and dense">2 疏部與密部</button>
+      <button class="step-btn" id="btn-wsound-3" type="button" onclick="W5.go('wsound',3)" data-zh="3 分子留在原地" data-en="3 Molecules stay">3 分子留在原地</button>
+      <button class="step-btn" id="btn-wsound-4" type="button" onclick="W5.go('wsound',4)" data-zh="4 抽走空氣" data-en="4 Remove the air">4 抽走空氣</button>
+      <button class="step-btn" id="btn-wsound-5" type="button" onclick="W5.go('wsound',5)" data-zh="5 外太空" data-en="5 Outer space">5 外太空</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="看動畫時，想一想" data-en="While you watch">看動畫時，想一想</h3>
+      <ul>
+        <li data-zh="聲音由物體的&lt;b&gt;快速振動&lt;/b&gt;產生，是一種&lt;b&gt;縱波（疏密波）&lt;/b&gt;：空氣分子前後振動，方向和波前進的方向平行。" data-en="Sound comes from a &lt;b&gt;rapidly vibrating&lt;/b&gt; object and is a &lt;b&gt;longitudinal (compression) wave&lt;/b&gt;: air molecules vibrate parallel to the wave direction.">聲音由物體的<b>快速振動</b>產生，是一種<b>縱波（疏密波）</b>：空氣分子前後振動，方向和波前進的方向平行。</li>
+        <li data-zh="聲音需要物質幫忙傳遞，這個物質叫&lt;b&gt;介質&lt;/b&gt;；真空中沒有介質，聲音就傳不出去。" data-en="Sound needs matter to carry it, called the &lt;b&gt;medium&lt;/b&gt;; with no medium (a vacuum) it cannot travel.">聲音需要物質幫忙傳遞，這個物質叫<b>介質</b>；真空中沒有介質，聲音就傳不出去。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="聲波是&lt;b&gt;縱波&lt;/b&gt;，波在傳，介質只在原地前後振動。" data-en="Sound is a &lt;b&gt;longitudinal wave&lt;/b&gt;: the wave travels, the medium only vibrates back and forth in place.">聲波是<b>縱波</b>，波在傳，介質只在原地前後振動。</li>
+        <li data-zh="聲音必須靠&lt;b&gt;介質&lt;/b&gt;傳播；&lt;b&gt;真空不能傳聲&lt;/b&gt;，所以太空船爆炸其實沒有聲音。" data-en="Sound needs a &lt;b&gt;medium&lt;/b&gt;; a &lt;b&gt;vacuum cannot carry sound&lt;/b&gt;, so an exploding spaceship is really silent.">聲音必須靠<b>介質</b>傳播；<b>真空不能傳聲</b>，所以太空船爆炸其實沒有聲音。</li>
+      </ul>
+    </div>
+  </div>
+  <div class="panel tab-view" id="tab4">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="同一個聲音，可以在空氣裡傳，也可以在水裡傳，還可以在鋼軌裡傳。" data-en="One sound can travel in air, in water, or in a steel rail.">同一個聲音，可以在空氣裡傳，也可以在水裡傳，還可以在鋼軌裡傳。</span><span data-zh="三種介質，聲音跑的速度會一樣嗎？" data-en="Does it run at the same speed in all three?">三種介質，聲音跑的速度會一樣嗎？</span><b data-zh="我們來辦一場介質賽跑。" data-en="Let us hold a race between the media.">我們來辦一場介質賽跑。</b></div>
       </div>
-      <span style="color:#ffffff; font-weight:bold; margin-left:15px; font-size: 20px;" data-zh="濕度影響：濕度愈大，聲速愈快！" data-en="Humidity: Higher humidity, faster sound speed!">濕度影響：濕度愈大，聲速愈快！</span>
     </div>
-
-    <div id="stage-container">
-      <canvas id="stage"></canvas>
+    <div class="panel-header">
+      <h2 data-zh="介質賽跑：固體 &gt; 液體 &gt; 氣體" data-en="Media race: solid &gt; liquid &gt; gas">介質賽跑：固體 > 液體 > 氣體</h2>
+      <span class="sub-tag" data-zh="聲速比較" data-en="Sound speeds">聲速比較</span>
     </div>
-
-    <div class="teach-bar" id="teachBar">
-      <button class="teach-btn" id="teach-pause" type="button"></button>
-      <button class="teach-btn" id="teach-replay" type="button"></button>
-      <div class="teach-track"><div class="teach-fill" id="teach-fill"></div></div>
-      <div class="teach-chips" id="teach-chips"></div>
-      <div class="teach-note" id="teach-note" aria-live="polite"></div>
+    <div class="stage-container"><canvas id="cvs-wmedia" width="960" height="540"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" id="btn-wmedia-1" type="button" onclick="W5.go('wmedia',1)" data-zh="1 空氣" data-en="1 Air">1 空氣</button>
+      <button class="step-btn" id="btn-wmedia-2" type="button" onclick="W5.go('wmedia',2)" data-zh="2 水" data-en="2 Water">2 水</button>
+      <button class="step-btn" id="btn-wmedia-3" type="button" onclick="W5.go('wmedia',3)" data-zh="3 鋼" data-en="3 Steel">3 鋼</button>
+      <button class="step-btn" id="btn-wmedia-4" type="button" onclick="W5.go('wmedia',4)" data-zh="4 同時出發" data-en="4 The race">4 同時出發</button>
+      <button class="step-btn" id="btn-wmedia-5" type="button" onclick="W5.go('wmedia',5)" data-zh="5 比一比" data-en="5 Compare">5 比一比</button>
     </div>
-
-    <!-- 數據顯示區 -->
-    <div class="stats" id="stats-box">
-      <span id="stat1"></span>
-      <span id="stat2"></span>
-      <span id="stat3"></span>
+    <div class="note">
+      <h3 data-zh="看動畫時，想一想" data-en="While you watch">看動畫時，想一想</h3>
+      <ul>
+        <li data-zh="聲音在不同介質中的速度不同：&lt;b&gt;固體 &gt; 液體 &gt; 氣體&lt;/b&gt;。" data-en="Sound speed differs by medium: &lt;b&gt;solid &gt; liquid &gt; gas&lt;/b&gt;.">聲音在不同介質中的速度不同：<b>固體 > 液體 > 氣體</b>。</li>
+        <li data-zh="例如：&lt;b&gt;鋼約 5200 m/s&lt;/b&gt;、&lt;b&gt;水約 1490 m/s&lt;/b&gt;、&lt;b&gt;空氣約 343 m/s&lt;/b&gt;。" data-en="For example: &lt;b&gt;steel about 5200 m/s&lt;/b&gt;, &lt;b&gt;water about 1490 m/s&lt;/b&gt;, &lt;b&gt;air about 343 m/s&lt;/b&gt;.">例如：<b>鋼約 5200 m/s</b>、<b>水約 1490 m/s</b>、<b>空氣約 343 m/s</b>。</li>
+      </ul>
     </div>
-
-    <!-- 測驗區 Tab 1 (Ex1 & Ex2) -->
-    <div id="quiz-section-tab1"></div>
-
-    <!-- 測驗區 Tab 3 (聲速計算) -->
-    <div id="quiz-section-tab3" style="display:none;"></div>
-
-    <!-- 重點筆記區 -->
-    <div class="note" id="note-text"></div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="聲速由&lt;b&gt;介質&lt;/b&gt;決定：&lt;b&gt;固體 &gt; 液體 &gt; 氣體&lt;/b&gt;。" data-en="Sound speed is set by the &lt;b&gt;medium&lt;/b&gt;: &lt;b&gt;solid &gt; liquid &gt; gas&lt;/b&gt;.">聲速由<b>介質</b>決定：<b>固體 > 液體 > 氣體</b>。</li>
+        <li data-zh="鋼 5200 m/s &gt; 水 1490 m/s &gt; 空氣 343 m/s。" data-en="Steel 5200 m/s &gt; water 1490 m/s &gt; air 343 m/s.">鋼 5200 m/s > 水 1490 m/s > 空氣 343 m/s。</li>
+      </ul>
+    </div>
+  </div>
+  <div class="panel tab-view" id="tab5">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="寒冷的冬夜，遠處車站的鐘聲聽起來特別清楚。" data-en="On a cold winter night, a far-off station bell sounds especially clear.">寒冷的冬夜，遠處車站的鐘聲聽起來特別清楚。</span><span data-zh="難道聲音也會「怕冷」，所以跑得比較慢嗎？" data-en="Does sound &quot;fear the cold&quot; and run slower?">難道聲音也會「怕冷」，所以跑得比較慢嗎？</span><b data-zh="氣溫到底怎麼影響聲速？" data-en="How exactly does temperature change the speed of sound?">氣溫到底怎麼影響聲速？</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="氣溫愈高，聲速愈快" data-en="Warmer air, faster sound">氣溫愈高，聲速愈快</h2>
+      <span class="sub-tag" data-zh="v = 331 + 0.6 t" data-en="v = 331 + 0.6 t">v = 331 + 0.6 t</span>
+    </div>
+    <div class="stage-container"><canvas id="cvs-wtemp" width="960" height="540"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" id="btn-wtemp-1" type="button" onclick="W5.go('wtemp',1)" data-zh="1 0°C" data-en="1 0°C">1 0°C</button>
+      <button class="step-btn" id="btn-wtemp-2" type="button" onclick="W5.go('wtemp',2)" data-zh="2 15°C" data-en="2 15°C">2 15°C</button>
+      <button class="step-btn" id="btn-wtemp-3" type="button" onclick="W5.go('wtemp',3)" data-zh="3 40°C" data-en="3 40°C">3 40°C</button>
+      <button class="step-btn" id="btn-wtemp-4" type="button" onclick="W5.go('wtemp',4)" data-zh="4 每升 1°C" data-en="4 Per 1°C">4 每升 1°C</button>
+      <button class="step-btn" id="btn-wtemp-5" type="button" onclick="W5.go('wtemp',5)" data-zh="5 其他因素" data-en="5 Other factors">5 其他因素</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="看動畫時，想一想" data-en="While you watch">看動畫時，想一想</h3>
+      <ul>
+        <li data-zh="&lt;b&gt;溫度&lt;/b&gt;：溫度愈高，聲速愈快。空氣中 &lt;b&gt;v = 331 + 0.6 × t&lt;/b&gt;（t 是氣溫，單位 °C）。" data-en="&lt;b&gt;Temperature&lt;/b&gt;: the hotter the air, the faster the sound; in air &lt;b&gt;v = 331 + 0.6 × t&lt;/b&gt; (t in °C)."><b>溫度</b>：溫度愈高，聲速愈快。空氣中 <b>v = 331 + 0.6 × t</b>（t 是氣溫，單位 °C）。</li>
+        <li data-zh="&lt;b&gt;濕度&lt;/b&gt;：濕度愈大，波速愈快。&lt;b&gt;風向&lt;/b&gt;：順風會加速聲音傳遞。" data-en="&lt;b&gt;Humidity&lt;/b&gt;: more humid air carries sound faster. &lt;b&gt;Wind&lt;/b&gt;: sound with the wind goes faster."><b>濕度</b>：濕度愈大，波速愈快。<b>風向</b>：順風會加速聲音傳遞。</li>
+        <li data-zh="聲音的&lt;b&gt;大小（響度）&lt;/b&gt;和&lt;b&gt;高低（音調）&lt;/b&gt;不會影響聲音的傳播速度。" data-en="&lt;b&gt;Loudness&lt;/b&gt; and &lt;b&gt;pitch&lt;/b&gt; do &lt;b&gt;not&lt;/b&gt; change how fast sound travels.">聲音的<b>大小（響度）</b>和<b>高低（音調）</b>不會影響聲音的傳播速度。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="空氣中 &lt;b&gt;v = 331 + 0.6 × t&lt;/b&gt;：氣溫每升高 1°C，聲速增加 0.6 m/s。" data-en="In air &lt;b&gt;v = 331 + 0.6 × t&lt;/b&gt;: each 1°C rise adds 0.6 m/s.">空氣中 <b>v = 331 + 0.6 × t</b>：氣溫每升高 1°C，聲速增加 0.6 m/s。</li>
+        <li data-zh="溫度、濕度、風向會影響聲速；&lt;b&gt;響度和音調不會&lt;/b&gt;。" data-en="Temperature, humidity and wind change the speed; &lt;b&gt;loudness and pitch do not&lt;/b&gt;.">溫度、濕度、風向會影響聲速；<b>響度和音調不會</b>。</li>
+      </ul>
+    </div>
   </div>
 </div>
 
 <script>
-  // ==========================================
-  // 🌟 V5 開場動畫控制
-  // ==========================================
-  const introScreen = document.getElementById('introScreen');
-  let introClosed = false;
-  function enterLesson() {
-      if (introClosed) return;
-      introClosed = true;
-      introScreen.classList.add('exiting');
-      document.body.classList.remove('intro-locked'); // 恢復滾動
-      setTimeout(() => introScreen.remove(), 800);
-  }
-  introScreen.addEventListener('click', enterLesson);
-  document.addEventListener('keydown', enterLesson, { once: true });
-
-  // ==========================================
-  // 🌟 曉臻老師 Hook 提問資料庫
-  // ==========================================
-  const hooks = {
-      'tab1': {
-          zh: "如果波速只跟「介質」有關，那為什麼有些人講話特別快，聲音還是沒有比較早傳到你的耳朵裡？",
-          en: "If wave speed only depends on the 'medium,' why doesn't someone speaking really fast reach your ears sooner?"
-      },
-      'tab2': {
-          zh: "在科幻電影裡，太空船爆炸時總是會發出巨大的「轟隆」聲，但其實外太空根本聽不到任何聲音！這是為什麼？",
-          en: "In sci-fi movies, exploding spaceships always make a loud 'BOOM', but in reality, outer space is completely silent! Why is that?"
-      },
-      'tab3': {
-          zh: "為什麼在寒冷的冬夜，遠處車站的鐘聲聽起來特別清楚？難道聲音也會「怕冷」而跑得比較慢嗎？",
-          en: "Why do train station bells sound so clear from far away on a cold winter night? Does sound get 'cold' and run slower?"
-      }
-  };
-
-  function updateHookBox() {
-      const hookBox = document.getElementById('hookBox');
-      if(hookBox && hooks[currentTab]) {
-          const titleText = currentLang === 'en' ? "Teacher Xiaozhen says:" : "曉臻老師說：";
-          const contentText = currentLang === 'en' ? hooks[currentTab].en : hooks[currentTab].zh;
-          hookBox.innerHTML = `
-              <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
-              <div class="hook-content">
-                  <div class="hook-title">${titleText}</div>
-                  <div class="hook-text">${contentText}</div>
-              </div>
-          `;
-      }
-  }
-
-  // ==========================================
-  // 🌟 雙語切換系統 (預設繁中絕對防禦)
-  // ==========================================
-  let currentLang = 'zh';
-
-  function tr(zh, en) {
-      return currentLang === 'en' ? en : zh;
-  }
-
-  function setLang(lang) {
-      currentLang = lang;
-      document.documentElement.lang = lang === 'en' ? 'en' : 'zh-Hant';
-
-      // 按鈕視覺切換
-      document.getElementById('btn-lang-zh').classList.toggle('active', lang === 'zh');
-      document.getElementById('btn-lang-en').classList.toggle('active', lang === 'en');
-
-      // 替換所有具備 data-zh / data-en 的靜態 HTML
-      document.querySelectorAll('[data-zh][data-en]').forEach(el => {
-          el.innerHTML = el.getAttribute(`data-${lang}`);
-      });
-      
-      updateHookBox(); // 更新 Hook
-      renderUIForTab(); // 重新渲染動態注入的 UI
-      
-  }
-
-  // ==========================================
-  // 物理繪圖引擎 (100% 絕對鎖死)
-  // ==========================================
-  const canvas = document.getElementById('stage');
-  const ctx = canvas.getContext('2d');
-  
-  const V_WIDTH = 1000;
-  const V_HEIGHT = 350;
-  
-  let currentTab = 'tab1';
-  let aniFrame;
-  let frameCounter = 0; 
-
-  // Tab 1
-  const rngFreq = document.getElementById('rng-freq');
-  const rngWave = document.getElementById('rng-wave');
-  const valFreq = document.getElementById('val-freq');
-  const valWave = document.getElementById('val-wave');
-
-  // Tab 2
-  let raceProgress = { air: 0, water: 0, steel: 0 };
-  let isRacing = false;
-  const speeds = { air: 34.3, water: 149.0, steel: 520.0 }; 
-  let particles = [];
-
-  function initParticles() {
-    particles = [];
-    particles.push({ bx: 70, by: 0, r: 70, angle: 0, isTarget: true });
-
-    for(let i = 0; i < 400; i++) {
-      let r = Math.random() * 130 + 15;
-      let angle = Math.random() * Math.PI * 2;
-      particles.push({
-        bx: Math.cos(angle) * r,
-        by: Math.sin(angle) * r,
-        r: r,
-        angle: angle,
-        isTarget: false
-      });
-    }
-  }
-
-  // Tab 3
-  const rngTemp = document.getElementById('rng-temp');
-  const valTemp = document.getElementById('val-temp');
-
-  // 通用安全繪製圓角矩形
-  function drawRoundRect(c, x, y, w, h, r, color) {
-    c.save();
-    c.fillStyle = color;
-    c.beginPath();
-    c.moveTo(x + r, y);
-    c.lineTo(x + w - r, y);
-    c.quadraticCurveTo(x + w, y, x + w, y + r);
-    c.lineTo(x + w, y + h - r);
-    c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-    c.lineTo(x + r, y + h);
-    c.quadraticCurveTo(x, y + h, x, y + h - r);
-    c.lineTo(x, y + r);
-    c.quadraticCurveTo(x, y, x + r, y);
-    c.fill();
-    c.restore();
-  }
-
-  function initCanvas() {
-    const dpr = window.devicePixelRatio || 1;
-    canvas.width = V_WIDTH * dpr;
-    canvas.height = V_HEIGHT * dpr;
-    ctx.scale(dpr, dpr);
-    
-    if (currentTab === 'tab1') updateTab1Stats();
-    else if (currentTab === 'tab3') updateTab3Stats();
-  }
-
-  // ==== TAB 1: 靜態推導 與 測驗 ====
-  function drawStaticArrow(x1, x2, y, color, label) {
-    ctx.save();
-    ctx.strokeStyle = color;
-    ctx.fillStyle = color;
-    ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x2, y); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x1+10, y-6); ctx.lineTo(x1+10, y+6); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(x2, y); ctx.lineTo(x2-10, y-6); ctx.lineTo(x2-10, y+6); ctx.fill();
-    ctx.font = "bold 22px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans TC', sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText(label, (x1+x2)/2, y - 12);
-    ctx.restore();
-  }
-
-  function updateTab1Stats() {
-    if(currentTab !== 'tab1') return;
-    const f = parseInt(rngFreq.value);
-    const lam = parseInt(rngWave.value);
-    const v = f * lam;
-
-    valFreq.textContent = `${f} Hz`;
-    valWave.textContent = `${lam} cm`;
-    
-    document.getElementById('stat1').innerHTML = tr(
-        `1 秒內產生了 <b style="color:var(--chalk-teal);">${f} 個波</b>`,
-        `${f} waves generated in <b style="color:var(--chalk-teal);">1 sec</b>`
-    );
-    document.getElementById('stat2').innerHTML = tr(
-        `每個波長為 <b style="color:var(--chalk-coral);">${lam} cm</b>`,
-        `Each wavelength is <b style="color:var(--chalk-coral);">${lam} cm</b>`
-    );
-    document.getElementById('stat3').innerHTML = tr(
-        `所以波速 v = <b style="color:var(--chalk-yellow); font-family:monospace;">${v} cm/s</b>`,
-        `So wave speed v = <b style="color:var(--chalk-yellow); font-family:monospace;">${v} cm/s</b>`
-    );
-
-    renderTab1Static(f, lam);
-  }
-
-  function renderTab1Static(f, lam) {
-    ctx.clearRect(0, 0, V_WIDTH, V_HEIGHT);
-    const cy = 180;
-    const amp = 60;
-    
-    const boxStart = 100;
-    const boxEnd = 900;
-    const waveVisualLength = (boxEnd - boxStart) / f;
-
-    ctx.strokeStyle = "rgba(255,255,255,0.5)";
-    ctx.lineWidth = 2;
-    ctx.setLineDash([5, 5]);
-    ctx.beginPath(); ctx.moveTo(boxStart, cy); ctx.lineTo(boxEnd + 20, cy); ctx.stroke();
-    
-    ctx.setLineDash([]);
-    ctx.beginPath(); ctx.moveTo(boxStart, 40); ctx.lineTo(boxStart, V_HEIGHT - 30); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(boxEnd, 40); ctx.lineTo(boxEnd, V_HEIGHT - 30); ctx.stroke();
-    
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "bold 26px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans TC', sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText(tr("【 經 過 1 秒 鐘 的 距 離 】", "【 Distance traveled in 1 sec 】"), (boxStart + boxEnd)/2, 35);
-
-    ctx.strokeStyle = "#ffe066";
-    ctx.lineWidth = 5;
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
-    ctx.beginPath();
-    for(let x = boxStart; x <= boxEnd; x += 2) {
-      const progress = (x - boxStart) / (boxEnd - boxStart);
-      const y = cy - Math.sin(progress * f * Math.PI * 2) * amp;
-      if (x === boxStart) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    }
-    ctx.stroke();
-
-    drawStaticArrow(boxStart, boxStart + waveVisualLength, cy + amp + 30, "#ff8040", tr(`1個波長 (λ) = ${lam} cm`, `1 Wavelength (λ) = ${lam} cm`));
-    drawStaticArrow(boxStart, boxEnd, cy + amp + 80, "#33cc99", tr(`波速 (v) = 共 ${f} 個波 × ${lam} cm = ${f*lam} cm/s`, `Speed (v) = ${f} waves × ${lam} cm = ${f*lam} cm/s`));
-  }
-
-      // ==== TAB 2: 介質賽跑 與 空氣分子振動 ====
-  function startRace() {
-    if(!isRacing) {
-      isRacing = true;
-      raceProgress = { air: 0, water: 0, steel: 0 };
-    }
-  }
-  function resetRace() {
-    isRacing = false;
-    raceProgress = { air: 0, water: 0, steel: 0 };
-  }
-
-  function drawTrack(y, label, progress, color, speedText) {
-    ctx.strokeStyle = "rgba(255,255,255,0.3)";
-    ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(150, y); ctx.lineTo(650, y); ctx.stroke();
-
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "bold 22px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans TC', sans-serif";
-    ctx.textAlign = "right";
-    ctx.fillText(label, 130, y + 6);
-    
-    ctx.fillStyle = "rgba(255,255,255,0.7)";
-    ctx.font = "18px 'Courier New', Courier, monospace";
-    ctx.fillText(speedText, 130, y + 26);
-
-    const x = 150 + progress;
-    ctx.fillStyle = color;
-    ctx.beginPath(); ctx.arc(x, y, 12, 0, Math.PI*2); ctx.fill();
-    
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(x, y, 20, -Math.PI/4, Math.PI/4); ctx.stroke();
-    ctx.beginPath(); ctx.arc(x, y, 30, -Math.PI/4, Math.PI/4); ctx.stroke();
-  }
-
-  function animateTab2() {
-    if(currentTab !== 'tab2') return;
-    ctx.clearRect(0, 0, V_WIDTH, V_HEIGHT);
-    frameCounter++;
-
-    const target = 650 - 150;
-    if(isRacing) {
-      if(raceProgress.steel < target) raceProgress.steel += speeds.steel * 0.04;
-      if(raceProgress.water < target) raceProgress.water += speeds.water * 0.04;
-      if(raceProgress.air < target) raceProgress.air += speeds.air * 0.04;
-      
-      if(raceProgress.steel > target) raceProgress.steel = target;
-      if(raceProgress.water > target) raceProgress.water = target;
-      if(raceProgress.air > target) raceProgress.air = target;
-    }
-
-    drawTrack(100, tr("氣體 (空氣)", "Gas (Air)"), raceProgress.air, "#ffe066", "343 m/s");
-    drawTrack(200, tr("液體 (水)", "Liquid (Water)"), raceProgress.water, "#4dd2ff", "1490 m/s");
-    drawTrack(300, tr("固體 (鋼)", "Solid (Steel)"), raceProgress.steel, "#ff8040", "5200 m/s");
-
-    ctx.fillStyle = "#33cc99";
-    ctx.font = "bold 24px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans TC', sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText(tr("終點", "Finish"), 650, 45);
-    ctx.strokeStyle = "#33cc99";
-    ctx.setLineDash([5, 5]);
-    ctx.beginPath(); ctx.moveTo(650, 55); ctx.lineTo(650, V_HEIGHT - 30); ctx.stroke();
-    ctx.setLineDash([]);
-
-    const cx = 850, cy = 180;
-    
-    ctx.fillStyle = "#ffe066";
-    ctx.font = "bold 22px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans TC', sans-serif";
-    ctx.fillText(tr("縱波模擬 (分子推擠)", "Longitudinal Anim"), cx, 45);
-
-    ctx.save();
-    
-    let waveSpeed = 0.8;
-    let waveFreq = 0.12;
-    let maxAmplitude = 8;
-
-    particles.forEach(p => {
-      let phase = (p.r - frameCounter * waveSpeed) * waveFreq;
-      let displacement = Math.sin(phase) * maxAmplitude;
-      
-      let damp = Math.min((p.r - 10) / 20, 1);
-      if (damp < 0) damp = 0;
-
-      let currentX = cx + p.bx + Math.cos(p.angle) * displacement * damp;
-      let currentY = cy + p.by + Math.sin(p.angle) * displacement * damp;
-
-      if (p.isTarget) {
-        ctx.fillStyle = "#ff8040"; 
-        ctx.beginPath(); ctx.arc(currentX, currentY, 8, 0, Math.PI*2); ctx.fill();
-        ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = 2;
-        ctx.stroke();
-      } else {
-        ctx.fillStyle = "rgba(77, 210, 255, 0.7)";
-        ctx.beginPath(); ctx.arc(currentX, currentY, 3, 0, Math.PI*2); ctx.fill();
-      }
+  let LANG = 'zh';
+  function tr(zhText, enText) { return LANG === 'en' ? enText : zhText; }
+  function applyTranslations() {
+    document.querySelectorAll('[data-zh][data-en]').forEach(el => { el.innerHTML = el.getAttribute('data-' + LANG); });
+    document.querySelectorAll('.lang-btn').forEach(b => {
+      const on = b.dataset.lang === LANG;
+      b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on));
     });
-
-    const vibrate = Math.sin(frameCounter * 0.4) * 2;
-    ctx.strokeStyle = "#ffffff";
-    ctx.lineWidth = 5;
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
-    
-    ctx.beginPath();
-    ctx.moveTo(cx, cy + 25); ctx.lineTo(cx, cy + 5);
-    ctx.moveTo(cx - 10 - vibrate, cy - 20);
-    ctx.lineTo(cx - 10, cy + 5);
-    ctx.lineTo(cx + 10, cy + 5);
-    ctx.lineTo(cx + 10 + vibrate, cy - 20);
-    ctx.stroke();
-
-    ctx.restore();
-
-    aniFrame = requestAnimationFrame(animateTab2);
   }
-
-  // ==== TAB 3: 溫度與測驗 ====
-  function updateTab3Stats() {
-    if(currentTab !== 'tab3') return;
-    const t = parseInt(rngTemp.value);
-    valTemp.textContent = `${t} °C`;
-    
-    renderTab3Static(t);
+  function setLanguage(lang) {
+    LANG = lang;
+    document.documentElement.lang = LANG === 'en' ? 'en' : 'zh-Hant';
+    applyTranslations();
+    document.dispatchEvent(new Event('langchange'));
   }
+  document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => setLanguage(b.dataset.lang)));
 
-  function renderTab3Static(t) {
-    ctx.clearRect(0, 0, V_WIDTH, V_HEIGHT);
-    const v = 331 + 0.6 * t;
-    
-    function drawCenteredSegments(segments, y, defaultFont) {
-      ctx.save();
-      let totalWidth = 0;
-      segments.forEach(seg => {
-        ctx.font = seg.font || defaultFont;
-        seg.width = ctx.measureText(seg.text).width;
-        totalWidth += seg.width;
-      });
-      
-      let currentX = (V_WIDTH - totalWidth) / 2;
-      segments.forEach(seg => {
-        ctx.font = seg.font || defaultFont;
-        ctx.fillStyle = seg.color;
-        ctx.textAlign = "left";
-        ctx.fillText(seg.text, currentX, y);
-        currentX += seg.width;
-      });
-      ctx.restore();
-    }
-
-    // 1. 當前氣溫標示
-    const topFont = "bold 28px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans TC', sans-serif";
-    drawCenteredSegments([
-      { text: tr("當前氣溫：", "Current Temp: "), color: "#ffffff" },
-      { text: `${t}`, color: "#e64dff", font: "bold 32px 'Courier New', Courier, monospace" },
-      { text: " °C", color: "#ffffff" }
-    ], 70, topFont);
-    
-    // 2. 溫度計
-    drawRoundRect(ctx, V_WIDTH/2 - 180, 100, 360, 60, 30, "rgba(255,255,255,0.2)");
-    const fillWidth = 40 + (t / 40) * 310;
-    drawRoundRect(ctx, V_WIDTH/2 - 175, 105, fillWidth, 50, 25, "#ff8040");
-    
-    // 3. 公式主角化
-    ctx.save();
-    const eqFont = "bold 44px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans TC', sans-serif";
-    const monoFont = "bold 44px 'Courier New', Courier, monospace";
-    ctx.shadowColor = "rgba(0, 0, 0, 0.9)";
-    ctx.shadowBlur = 8;
-    ctx.shadowOffsetX = 2;
-    ctx.shadowOffsetY = 2;
-    
-    drawCenteredSegments([
-      { text: tr("計算聲速：", "Calc Speed: "), color: "#ffe066" },
-      { text: "v = 331 + 0.6 × ", color: "#ffe066", font: monoFont },
-      { text: `${t}`, color: "#e64dff", font: monoFont },
-      { text: ` = ${v.toFixed(1)} m/s`, color: "#ffe066", font: monoFont }
-    ], 260, eqFont);
-    ctx.restore();
-  }
-
-    // ==========================================
-  // 分頁切換與 UI 動態重建
-  // ==========================================
+  /* 每個分頁一支步驟動畫 */
+  const TAB_ANIM = { tab1: 'wspeed', tab2: 'wconv', tab3: 'wsound', tab4: 'wmedia', tab5: 'wtemp' };
+  let currentTab = 'tab1';
+  function startCurrent() { if (window.W5) W5.start(TAB_ANIM[currentTab]); }
   function switchTab(tab) {
     currentTab = tab;
-    cancelAnimationFrame(aniFrame); // 🚨 防暴衝
-    
-    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
-    document.querySelector(`.tab-btn[onclick="switchTab('${tab}')"]`).classList.add('active');
-    
-    document.getElementById('controls-tab1').style.display = 'none';
-    document.getElementById('controls-tab2').style.display = 'none';
-    document.getElementById('controls-tab3').style.display = 'none';
-    
-    document.getElementById('quiz-section-tab1').style.display = 'none';
-    document.getElementById('quiz-section-tab3').style.display = 'none';
-    
-    updateHookBox();
-    renderUIForTab();
+    document.querySelectorAll('.tab-view').forEach(v => v.classList.toggle('active', v.id === tab));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    if (!document.getElementById('introScreen')) startCurrent();
+    if (window.teachOnTab) teachOnTab(tab);
   }
+  document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
 
-  function renderUIForTab() {
-    cancelAnimationFrame(aniFrame); // 🚨 徹底消滅加速 Bug
-
-    const title = document.getElementById('panel-title');
-    const badge = document.getElementById('panel-badge');
-    const note = document.getElementById('note-text');
-    const stats = document.getElementById('stats-box');
-
-    if (currentTab === 'tab1') {
-      document.getElementById('controls-tab1').style.display = 'flex';
-      document.getElementById('quiz-section-tab1').style.display = 'block';
-      title.textContent = tr('一、波速的定義 (一秒鐘走多遠)', 'I. Def of Wave Speed (Dist per sec)');
-      badge.textContent = tr('靜態波形推導', 'Static Waveform Derivation');
-      badge.style.background = '#ffe066';
-      stats.style.display = 'flex';
-      
-      note.innerHTML = tr(
-        `💡 <b>黑板重點：</b><br>
-        • <b>波速 (v) 的定義：</b>波形每秒鐘前進的距離。<br>
-        • <b>公式推導：</b>因為 1 秒內會產生 f 個波 (頻率)，而每個波的長度是 λ (波長)，所以全部排在一起的總長度就是 f × λ。<br>
-        • 結論：<b style="font-family:monospace;">波速 (v) = 頻率 (f) × 波長 (λ)</b>。波速只和「介質」有關（相同的介質波速相同）！`,
-        
-        `💡 <b>Blackboard Notes:</b><br>
-        • <b>Def of Wave Speed (v):</b> Distance a wave travels in 1 second.<br>
-        • <b>Derivation:</b> Since f waves (Frequency) are made in 1 sec, and each wave is λ (Wavelength) long, the total length is f × λ.<br>
-        • Conclusion: <b style="font-family:monospace;">Speed (v) = Freq (f) × Wavelength (λ)</b>. Speed depends ONLY on the "Medium" (same medium, same speed)!`
-      );
-      
-      updateTab1Stats();
-    } 
-    else if (currentTab === 'tab2') {
-      document.getElementById('controls-tab2').style.display = 'flex';
-      title.textContent = tr('二、聲波的傳播與介質', 'II. Sound Propagation & Medium');
-      badge.textContent = tr('介質賽跑與分子振動', 'Medium Race & Vibration');
-      badge.style.background = '#4dd2ff';
-      stats.style.display = 'none';
-      
-      resetRace();
-      initParticles();
-      frameCounter = 0;
-      
-      note.innerHTML = tr(
-        `💡 <b>黑板重點：</b><br>
-        • 聲音是由於物體快速振動所產生的，是一種<b class="highlight-coral">縱波(疏密波)</b>（請觀察右方橘色粒子，波往外傳遞，但介質只在原地平行振動！）。<br>
-        • 聲音傳遞需要物質幫忙，該物質稱為介質。<span class="highlight-pink">若處於真空狀態，則無法傳播。</span><br>
-        • 介質排列地愈緊密，則速度愈快。<br>
-        • 聲音的傳播速度：<b class="highlight-teal">固體 > 液體 > 氣體</b>。例如：鋼(5200m/s) > 水(1490m/s) > 空氣(343m/s)。`,
-
-        `💡 <b>Blackboard Notes:</b><br>
-        • Sound is produced by rapid vibration and is a <b class="highlight-coral">Longitudinal Wave</b> (Observe the orange particle: wave moves out, but medium vibrates in place!).<br>
-        • Sound needs matter to travel, called a medium. <span class="highlight-pink">It CANNOT travel in a vacuum.</span><br>
-        • The denser the medium particles, the faster the speed.<br>
-        • Sound speed: <b class="highlight-teal">Solid > Liquid > Gas</b>. Ex: Steel (5200m/s) > Water (1490m/s) > Air (343m/s).`
-      );
-      
-      animateTab2();
-    }
-    else if (currentTab === 'tab3') {
-      document.getElementById('controls-tab3').style.display = 'flex';
-      document.getElementById('quiz-section-tab3').style.display = 'block';
-      title.textContent = tr('三、影響聲波的因素與計算', 'III. Factors of Sound Speed & Calc');
-      badge.textContent = tr('溫度與濕度', 'Temp & Humidity');
-      badge.style.background = '#33cc99';
-      stats.style.display = 'none';
-      
-      note.innerHTML = tr(
-        `💡 <b>黑板重點：</b><br>
-        • <b>溫度：</b>溫度愈高，聲速愈快。公式：<b style="font-family:monospace; color:var(--chalk-teal);">v = 331 + 0.6 × t</b>。<br>
-        • <b>濕度：</b>濕度愈大波速愈快。<br>
-        • <b>風向：</b>順風會加速聲音傳遞。<br>
-        • <b>注意：</b>聲音的大小(響度)和高低(音調) <b class="highlight-pink">不會</b> 影響聲音的傳播速度喔！`,
-
-        `💡 <b>Blackboard Notes:</b><br>
-        • <b>Temperature:</b> Higher temp, faster speed. Formula: <b style="font-family:monospace; color:var(--chalk-teal);">v = 331 + 0.6 × t</b>.<br>
-        • <b>Humidity:</b> Higher humidity, faster speed.<br>
-        • <b>Wind:</b> Tailwind speeds up propagation.<br>
-        • <b>Note:</b> Loudness and Pitch <b class="highlight-pink">DO NOT</b> affect the speed of sound!`
-      );
-      
-      updateTab3Stats();
-    }
+  function dismissIntro() {
+    const el = document.getElementById('introScreen');
+    if (!el || el.classList.contains('exiting')) return;
+    el.classList.add('exiting');
+    setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); startCurrent(); }, 720);
   }
-
-  // 綁定事件
-  ['input', 'change'].forEach(evt => {
-    rngFreq.addEventListener(evt, updateTab1Stats);
-    rngWave.addEventListener(evt, updateTab1Stats);
-    rngTemp.addEventListener(evt, updateTab3Stats);
-  });
-
-  // Init
-  window.onload = function() {
-      initCanvas();
-      setLang('zh'); // Initialize Language and UI, renderUIForTab kills ghost loops.
-  };
-  window.addEventListener('resize', initCanvas);
+  document.getElementById('introScreen').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dismissIntro(); } });
+  applyTranslations();
 </script>
-<script>
-/* ==================================================================
-   老師講解／學生操作 雙模式（外層加法；上面的原有程式一行都沒改）
-   ・學生操作＝原本的互動（頻率、波長、溫度滑桿，發射／重置鈕）。
-   ・老師講解＝按下去就自動從頭連續播：每個分頁依序走完它的步驟（直接呼叫頁面原本的滑桿、startRace／resetRace、updateTab1Stats／updateTab3Stats），
-     可暫停、從頭重播、點步驟編號跳到那一步。切回學生操作時，畫面還原成「剛按下老師講解」那一刻的樣子。
-   ・只借用原本的全域變數與函式，不碰任何繪圖座標與物理。
-   ================================================================== */
-(function () {
-  'use strict';
-  const $ = id => document.getElementById(id);
-  const L = (zh, en) => ({ zh: zh, en: en });
-  const say = o => (currentLang === 'en' ? o.en : o.zh);
-
-  // 設定滑桿並呼叫頁面原本的更新函式（與學生拖動滑桿時做的事完全相同）
-  const setT1 = (f, lam) => { rngFreq.value = String(f); rngWave.value = String(lam); updateTab1Stats(); };
-  const setT3 = t => { rngTemp.value = String(t); updateTab3Stats(); };
-  const race = () => { resetRace(); startRace(); };
-  const raceEnd = () => { isRacing = true; raceProgress = { air: 500, water: 500, steel: 500 }; };
-
-  const STEPS = {
-    tab1: [
-      { ms: 9000, label: L('每秒 3 個波', '3 waves/sec'),
-        note: L('頻率 3 赫茲、波長 4 公分：1 秒內走了 3 × 4 = 12 公分，波速 12 cm/s。', 'Frequency 3 Hz, wavelength 4 cm: in 1 s the wave covers 3 × 4 = 12 cm, so v = 12 cm/s.'),
-        go() { setT1(3, 4); } },
-      { ms: 8000, label: L('頻率加快', 'Higher f'),
-        note: L('頻率調到 5 赫茲：1 秒內擠進 5 個波，總長度變成 5 × 4 = 20 公分。', 'Frequency 5 Hz: 5 waves in 1 s, total length 5 × 4 = 20 cm.'),
-        go() { setT1(5, 4); } },
-      { ms: 8000, label: L('波長變長', 'Longer λ'),
-        note: L('波長調到 8 公分：3 個波，每個 8 公分，1 秒走 3 × 8 = 24 公分。', 'Wavelength 8 cm: 3 waves of 8 cm each, 3 × 8 = 24 cm in 1 s.'),
-        go() { setT1(3, 8); } },
-      { ms: 8000, label: L('兩個都變', 'Both change'),
-        note: L('頻率 5、波長 8：v = 5 × 8 = 40 cm/s。公式 v = f × λ 把三件事綁在一起。', 'f = 5, λ = 8: v = 5 × 8 = 40 cm/s. The formula v = f × λ ties the three together.'),
-        go() { setT1(5, 8); } }
-    ],
-    tab2: [
-      { ms: 8000, label: L('分子振動', 'Particles'),
-        note: L('右邊是縱波模擬：波往外傳，但橘色分子只在原地來回振動。', 'Right side: a longitudinal wave. The wave spreads out, but the orange particle only vibrates in place.'),
-        go() { resetRace(); } },
-      { ms: 10000, label: L('發射聲波', 'Fire!'),
-        note: L('三個聲波同時出發：鋼最先到，水第二，空氣最慢。', 'Three sound waves start together: steel arrives first, water second, air last.'),
-        go() { race(); } },
-      { ms: 8000, label: L('比較結果', 'Result'),
-        note: L('固體 > 液體 > 氣體：鋼 5200、水 1490、空氣 343 公尺／秒。', 'Solid > liquid > gas: steel 5200, water 1490, air 343 m/s.'),
-        go() { raceEnd(); } }
-    ],
-    tab3: [
-      { ms: 9000, label: L('15°C', '15°C'),
-        note: L('氣溫 15°C：v = 331 + 0.6 × 15 = 340 公尺／秒。', 'At 15°C: v = 331 + 0.6 × 15 = 340 m/s.'),
-        go() { setT3(15); } },
-      { ms: 7000, label: L('0°C', '0°C'),
-        note: L('氣溫降到 0°C：v = 331 公尺／秒，聲音變慢了。', 'Down to 0°C: v = 331 m/s. Sound is slower.'),
-        go() { setT3(0); } },
-      { ms: 7000, label: L('40°C', '40°C'),
-        note: L('氣溫升到 40°C：v = 331 + 0.6 × 40 = 355 公尺／秒，聲音變快了。', 'Up to 40°C: v = 331 + 0.6 × 40 = 355 m/s. Sound is faster.'),
-        go() { setT3(40); } },
-      { ms: 8000, label: L('25°C', '25°C'),
-        note: L('每升高 1°C，聲速增加 0.6 公尺／秒；25°C 時是 346 公尺／秒。', 'Every +1°C adds 0.6 m/s; at 25°C it is 346 m/s.'),
-        go() { setT3(25); } }
-    ]
-  };
-  const totalMs = tab => STEPS[tab].reduce((s, x) => s + x.ms, 0);
-
-  const T = { on: false, tab: null, si: 0, elapsed: 0, paused: false, done: false, timer: 0, last: 0 };
-  let snap = null;
-
-  function fillBar() {
-    const f = $('teach-fill'); if (!f || !T.tab) return;
-    const st = STEPS[T.tab]; let before = 0;
-    for (let i = 0; i < T.si; i++) before += st[i].ms;
-    const cur = T.done ? st[T.si].ms : Math.min(T.elapsed, st[T.si].ms);
-    f.style.width = (100 * (before + cur) / totalMs(T.tab)) + '%';
-  }
-  function paintBtns() {
-    const p = $('teach-pause'), r = $('teach-replay'); if (!p || !r) return;
-    p.textContent = T.paused ? tr('▶ 繼續', '▶ Resume') : tr('⏸ 暫停', '⏸ Pause');
-    p.disabled = T.done;
-    r.textContent = tr('↺ 從頭重播', '↺ Replay');
-    r.classList.toggle('hot', T.done);
-  }
-  function paintChips() {
-    const box = $('teach-chips'); if (!box || !T.tab) return;
-    box.innerHTML = '';
-    STEPS[T.tab].forEach((s, i) => {
-      const b = document.createElement('button');
-      b.type = 'button'; b.className = 'teach-chip' + (i === T.si ? ' on' : (i < T.si ? ' past' : ''));
-      b.innerHTML = '<span class="teach-n">' + (i + 1) + '</span>' + say(s.label).replace(/&/g, '&amp;').replace(/</g, '&lt;');
-      b.addEventListener('click', () => { if (T.done) T.paused = false; goStep(i); });
-      box.appendChild(b);
-    });
-    const n = $('teach-note'); if (n) n.textContent = say(STEPS[T.tab][T.si].note);
-  }
-  function setPaused(v) {
-    T.paused = !!v;
-    paintBtns();
-  }
-  function goStep(i) {
-    T.si = i; T.elapsed = 0; T.done = false;
-    STEPS[T.tab][i].go();
-    paintChips(); paintBtns(); fillBar();
-  }
-  function finish() { T.done = true; fillBar(); paintBtns(); }
-  function enterTab(tab) {
-    if (!STEPS[tab]) return;
-    T.tab = tab; T.paused = false; T.done = false;
-    goStep(0);
-    const s = $('stage-container');
-    if (s && s.scrollIntoView) { try { s.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { s.scrollIntoView(); } }
-  }
-  function tick() {
-    const now = performance.now(), dt = now - T.last; T.last = now;
-    if (!T.on || T.paused || T.done || !T.tab) return;
-    const arr = STEPS[T.tab]; T.elapsed += dt;
-    if (T.elapsed >= arr[T.si].ms) { if (T.si + 1 < arr.length) goStep(T.si + 1); else finish(); }
-    fillBar();
-  }
-
-  $('teach-pause').addEventListener('click', () => { if (!T.done) setPaused(!T.paused); });
-  $('teach-replay').addEventListener('click', () => { T.paused = false; goStep(0); });
-
-  // 切分頁：老師模式下從該分頁的第 1 步重新開始；學生模式完全照原本
-  const _switchTab = window.switchTab;
-  window.switchTab = function (tab) { _switchTab.apply(this, arguments); if (T.on) enterTab(tab); };
-  // 切語言：原本的 setLang 會把畫布重畫；老師模式再補畫自己的按鈕與提示
-  const _setLang = window.setLang;
-  window.setLang = function () {
-    _setLang.apply(this, arguments);
-    if (T.on && T.tab) { paintChips(); paintBtns(); }
-  };
-
-  window.setMode = function (m) {
-    const teacher = m === 'teacher';
-    if (teacher === T.on) return;
-    $('mode-student').classList.toggle('active', !teacher); $('mode-student').setAttribute('aria-pressed', String(!teacher));
-    $('mode-teacher').classList.toggle('active', teacher); $('mode-teacher').setAttribute('aria-pressed', String(teacher));
-    document.body.classList.toggle('mode-teacher', teacher);
-    if (teacher) {
-      snap = { tab: currentTab, f: rngFreq.value, lam: rngWave.value, temp: rngTemp.value };
-      T.on = true; T.last = performance.now();
-      T.timer = setInterval(tick, 100);
-      enterTab(currentTab);
-    } else {
-      T.on = false; clearInterval(T.timer); T.timer = 0; T.tab = null;
-      if (snap) {                                    // 還原成「剛按下老師講解」那一刻
-        rngFreq.value = snap.f; rngWave.value = snap.lam; rngTemp.value = snap.temp;
-        if (currentTab !== snap.tab) window.switchTab(snap.tab);
-        else renderUIForTab();                       // 同一分頁：重畫（賽跑會歸零、滑桿讀數回到原值）
-        snap = null;
-      }
-    }
-  };
-})();
-</script>
-<script src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt" defer></script>
-<script src="assets/quiz/quiz_waves_2_1028_v1.js?v=20261028-q1" defer></script>
-<script defer src="waves_2_voice_v1.js?v=20261121-auto"></script>
+<script src="work_5_kit_1103_v1.js?v=20261118-a"></script>
+<script src="mechanics_3_common_1126_v1.js?v=20261126-a"></script>
+<script src="waves_common_1211_v1.js?v=20261211-a"></script>
+<script src="waves_2_speed_1212_v1.js?v=20261212-c"></script>
+<script src="waves_2_conv_1212_v1.js?v=20261212-c"></script>
+<script src="waves_2_sound_1212_v1.js?v=20261212-c"></script>
+<script src="waves_2_media_1212_v1.js?v=20261212-c"></script>
+<script src="waves_2_temp_1212_v1.js?v=20261212-c"></script>
+<script src="organics_1_labkit_1127_v1.js?v=20261128-d"></script>
+<script src="waves_2_lab_speed_1212_v1.js?v=20261212-c"></script>
+<script src="waves_2_lab_temp_1212_v1.js?v=20261212-c"></script>
+<script>window.WAVES_LABS = { tab1: ['speed'], tab5: ['temp'] };</script>
+<script src="waves_modes_1211_v1.js?v=20261211-a"></script>
+<script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
+<script defer src="assets/quiz/quiz_waves_2_1212_v1.js?v=20261212-a"></script>
 <script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
 <script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
 <script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
