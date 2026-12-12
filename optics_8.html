@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-zh="面鏡、薄透鏡公式與光學儀器｜互動黑板教學" data-en="Mirrors, Thin-Lens Equation and Optical Instruments">面鏡、薄透鏡公式與光學儀器｜互動黑板教學</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-base: #11261f;
+    --bg-panel: #17332a;
+    --bg-panel-hover: #1f4236;
+    --chalk-white: #f6f3ea;
+    --chalk-muted: #a3b8b0;
+    --chalk-yellow: #ffe066;
+    --chalk-teal: #4dd2ff;
+    --chalk-coral: #ff8040;
+    --chalk-green: #33cc99;
+    --rule-color: rgba(246, 243, 234, 0.22);
+    --shadow-dark: rgba(9, 20, 16, 0.9);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: max(20px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(60px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+    background-color: var(--bg-base);
+    color: var(--chalk-white);
+    font-family: 'Noto Sans TC', sans-serif;
+    font-size: 22px;
+    line-height: 1.65;
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+  }
+  .wrap { width: 100%; max-width: 1080px; margin: 0 auto; }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+  .nw { white-space: nowrap; }
+  .ref-link { color: var(--chalk-teal); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+  .ref-link:hover { color: var(--chalk-yellow); }
+
+  header { text-align: center; margin-bottom: 24px; padding: 66px 200px 16px; }
+  @media (max-width: 1120px) { header { padding: 80px 16px 16px; } }
+  h1 { font-size: 48px; margin: 0 0 8px 0; color: var(--chalk-yellow); letter-spacing: 2px; font-weight: 700; line-height: 1.25; }
+  .subtitle { margin: 0; color: var(--chalk-teal); font-size: 24px; font-weight: 700; }
+
+  .language-switch {
+    position: fixed; z-index: 3000;
+    top: max(16px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right));
+    display: flex; align-items: center; gap: 8px; padding: 8px 12px;
+    border: 2px solid var(--chalk-teal); border-radius: 12px;
+    background: rgba(17, 38, 31, 0.96); box-shadow: 0 8px 24px var(--shadow-dark), 0 0 16px rgba(77, 210, 255, 0.2);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  }
+  .language-label { color: var(--chalk-teal); font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 700; }
+  .lang-btn {
+    min-width: 58px; min-height: 48px; padding: 8px 12px;
+    border: 2px solid rgba(255, 255, 255, 0.35); border-radius: 9px;
+    background: var(--bg-base); color: var(--chalk-white);
+    font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 700;
+    cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .lang-btn.active { background: var(--chalk-teal); color: var(--bg-base); border-color: var(--chalk-teal); }
+  .lang-btn:focus-visible { outline: 3px solid rgba(255, 224, 102, 0.75); outline-offset: 3px; }
+
+  /* ── Hook 小單元（分頁鈕）：選中＝實心黃底＋深色字＋黃光 ── */
+  .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 24px; }
+  .tab-btn {
+    min-height: 136px; padding: 20px 12px; gap: 6px; line-height: 1.4;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: rgba(255, 255, 255, 0.05); color: var(--chalk-muted);
+    border: 2px dashed var(--rule-color); border-radius: 10px;
+    cursor: pointer; transition: all 0.2s ease; text-align: center; font-family: inherit;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .tab-hook { font-size: 22px; font-weight: 700; line-height: 1.38; word-break: keep-all; overflow-wrap: anywhere; }
+  .tab-sub { font-size: 17px; font-weight: 700; line-height: 1.3; opacity: 0.82; }
+  .tab-btn:hover { background: var(--bg-panel-hover); color: var(--chalk-white); border-color: var(--chalk-white); }
+  .tab-btn.active { background: var(--chalk-yellow); color: var(--bg-base); border: 3px solid var(--chalk-yellow); box-shadow: 0 0 20px rgba(255, 224, 102, 0.5); }
+  .tab-btn.active .tab-hook, .tab-btn.active .tab-sub { color: var(--bg-base); }
+  .tab-btn.active .tab-sub { opacity: 0.78; }
+
+  .panel { background: var(--bg-panel); border: 2px solid var(--rule-color); border-radius: 16px; padding: 26px; box-shadow: 0 10px 30px rgba(9, 20, 16, 0.55); }
+  .tab-view { display: none; }
+  .tab-view.active { display: block; }
+  .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px dashed var(--rule-color); padding-bottom: 12px; flex-wrap: wrap; gap: 10px; }
+  h2 { margin: 0; font-size: 32px; color: var(--chalk-teal); line-height: 1.3; }
+  .sub-tag { font-size: 22px; color: var(--bg-base); background: var(--chalk-green); padding: 7px 20px; border-radius: 999px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+  .sub-tag.gifted { background: #c084fc; color: #1f102d; }
+
+  /* ── 曉臻老師 Hook（青色薄膜疊在抬起來的面板色上） ── */
+  .hook-box {
+    display: flex; align-items: flex-start; gap: 18px;
+    background: linear-gradient(rgba(77, 210, 255, 0.08), rgba(77, 210, 255, 0.08)), var(--bg-panel);
+    border: 2px solid rgba(77, 210, 255, 0.4); border-left: 6px solid var(--chalk-teal);
+    border-radius: 12px; padding: 18px 22px; margin-bottom: 22px;
+  }
+  .panel > .hook-box { margin-bottom: 22px; }
+  .xiaozhen-logo {
+    width: 88px; height: 88px; flex: 0 0 88px; overflow: hidden;
+    border: 4px solid #55e9ff; border-radius: 50%; background: rgba(11, 26, 21, 0.6);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .xiaozhen-logo img { width: 100%; height: 100%; object-fit: cover; }
+  .hook-content { flex: 1 1 auto; min-width: 0; }
+  .hook-box .hook-title { font-size: 26px; font-weight: 700; color: var(--chalk-teal); margin-bottom: 6px; }
+  .hook-box .hook-text { font-size: 22px; line-height: 1.75; color: var(--chalk-white); }
+  .hook-box .hook-text b { color: var(--chalk-yellow); }
+  .hook-box .hook-text span, .hook-box .hook-text b { font-size: 22px; }
+
+  /* ── 動畫舞台與步驟鈕 ── */
+  .stage-container { width: 100%; border: 2px solid var(--chalk-yellow); border-radius: 12px; overflow: hidden; background: #0d201a; position: relative; box-shadow: 0 4px 15px var(--shadow-dark); }
+  canvas { display: block; width: 100%; height: auto; aspect-ratio: 960 / 540; }
+  .step-row { display: flex; justify-content: center; gap: 8px; margin: 12px 0 20px; overflow-x: auto; padding-bottom: 2px; }
+  .step-btn {
+    flex: 0 0 auto; min-height: 44px; padding: 6px 14px;
+    font-family: inherit; font-size: 18px; font-weight: 700; line-height: 1.3;
+    border: 2px solid var(--chalk-teal); border-radius: 8px; background: transparent; color: var(--chalk-teal);
+    cursor: pointer; transition: 0.2s; touch-action: manipulation; -webkit-tap-highlight-color: transparent; white-space: nowrap;
+  }
+  .step-btn:hover { background: rgba(77, 210, 255, 0.16); }
+  .step-btn.active { background: var(--chalk-teal); color: var(--bg-base); }
+
+  /* ── 說明與收束 ── */
+  .note { font-size: 22px; color: var(--chalk-white); line-height: 1.85; background: rgba(9, 20, 16, 0.34); padding: 20px 24px; border-radius: 12px; border: 2px solid var(--rule-color); }
+  .note h3 { margin: 0 0 8px; font-size: 28px; color: var(--chalk-yellow); }
+  .note ul { margin: 6px 0 0; padding-left: 26px; }
+  .note li { margin-bottom: 10px; }
+  .note b { color: var(--chalk-yellow); }
+  .closure { margin-top: 22px; border: 2px solid var(--chalk-green); border-radius: 12px; background: rgba(51, 204, 153, 0.09); padding: 16px 24px; }
+  .closure h3 { margin: 0 0 6px; font-size: 28px; color: var(--chalk-green); }
+  .closure ul { margin: 0; padding-left: 26px; }
+  .closure li { margin: 6px 0; }
+  .closure b { color: var(--chalk-yellow); }
+
+  /* ── 電影式封面（點一下進入；封面上沒有任何文字）── */
+  .intro-screen {
+    position: fixed; inset: 0; z-index: 20000; display: grid; place-items: center;
+    overflow: hidden; background: #11261f; cursor: pointer; isolation: isolate;
+    transition: opacity .7s ease, visibility .7s ease;
+  }
+  .intro-screen::before {
+    content: ""; position: absolute; inset: -3%; z-index: -4;
+    background: #11261f url("optics_8_cover.jpg") center/cover no-repeat;
+    animation: introZoom 14s ease-out both;
+  }
+  .intro-screen::after {
+    content: ""; position: absolute; inset: 0; z-index: -2;
+    background: linear-gradient(180deg, rgba(1,11,11,.02) 34%, rgba(1,12,10,.22) 65%, rgba(1,12,10,.88) 100%);
+  }
+  .intro-screen.exiting { opacity: 0; visibility: hidden; pointer-events: none; }
+  @keyframes introZoom { from { transform: scale(1); } to { transform: scale(1.06); } }
+  @media (prefers-reduced-motion: reduce) { .intro-screen::before { animation: none; } }
+  @media (max-aspect-ratio: 5/4) { .intro-screen::before { inset: 0; background-size: contain; background-position: center; } }
+
+  /* ── 窄螢幕 ── */
+  @media (max-width: 1000px) { .tabs { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 900px) { .tabs { grid-template-columns: 1fr 1fr; } .tab-btn { min-height: 118px; padding: 16px 12px; } }
+  @media (max-width: 720px) { .xiaozhen-logo { width: 72px; height: 72px; flex: 0 0 72px; } }
+  @media (max-width: 640px) {
+    h1 { font-size: 36px; }
+    .hook-box { gap: 14px; padding: 16px; }
+    .step-row { justify-content: flex-start; }
+  }
+  @media (max-width: 520px) { .language-label { display: none; } .language-switch { top: 8px; right: 8px; padding: 6px; } .tabs { grid-template-columns: 1fr; } .panel { padding: 16px; } }
+
+  /* 手機整頁直線防護（iOS） */
+  @media (hover: none) and (pointer: coarse) {
+    html, body { background-image: none !important; }
+    .home-fab, .back-fab, a.home-fab, a.back-fab, .floating-lang-container, .language-switcher,
+    #pt-fab, #pt-bar, #pt-menu { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  }
+
+  /* 老師講解／學生操作 雙模式（不顯示浮動講解字幕） */
+  .mode-bar { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0 0 20px; }
+  .mode-bar .mode-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .mode-pill { min-height: 52px; padding: 8px 26px; border-radius: 999px; cursor: pointer; font-size: 21px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: var(--chalk-muted); border: 2px dashed #3b6e52; touch-action: manipulation; transition: all .2s; }
+  .mode-pill:hover:not(.active) { background: rgba(255,255,255,.08); color: var(--chalk-white); }
+  .mode-pill.active { background: var(--chalk-yellow); color: var(--bg-base); border: 2px solid var(--chalk-yellow); box-shadow: 0 0 14px rgba(255,224,102,.35); }
+  .mode-hint { font-size: 17px; color: var(--chalk-muted); text-align: center; line-height: 1.5; max-width: 900px; }
+  .teach-bar { display: none; width: 100%; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  body.mode-teacher .teach-bar { display: flex; }
+  .teach-btn { min-height: 44px; padding: 6px 18px; border-radius: 8px; cursor: pointer; font-size: 18px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: #33cc99; border: 2px solid #33cc99; touch-action: manipulation; transition: all .2s; }
+  .teach-btn:hover { background: #33cc99; color: var(--bg-base); }
+  .teach-track { flex: 1 1 180px; min-width: 120px; height: 10px; border-radius: 6px; background: rgba(255,255,255,.14); overflow: hidden; }
+  .teach-fill { height: 100%; width: 0; background: var(--chalk-yellow); border-radius: 6px; }
+  .teach-note { display: none; }
+
+  /* 分式、公式、詳細推導與考題解析 */
+  .math-text { font-family: 'JetBrains Mono', monospace; color: var(--chalk-yellow); font-weight: 700; white-space: nowrap; }
+  .fraction { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 4px; line-height: 1.25; }
+  .fraction > span:first-child { border-bottom: 2px solid currentColor; padding: 0 5px 1px; }
+  .fraction > span:last-child { padding: 1px 5px 0; }
+  .derive, .exam { margin-top: 22px; border: 2px solid var(--rule-color); border-radius: 12px; background: rgba(9, 20, 16, 0.34); padding: 18px 22px; font-size: 22px; line-height: 1.85; }
+  .derive > h3, .exam > h3 { margin: 0 0 12px; font-size: 28px; color: var(--chalk-yellow); }
+  .derive ol { list-style: none; margin: 0; padding: 0; }
+  .dstep { border-top: 2px dashed var(--rule-color); padding: 14px 0 6px; }
+  .dstep h4 { margin: 0 0 6px; font-size: 24px; color: var(--chalk-teal); display: flex; align-items: center; gap: 10px; }
+  .dnum { flex: 0 0 34px; height: 34px; border-radius: 50%; background: var(--chalk-teal); color: #11261f; display: grid; place-items: center; font-size: 20px; font-family: 'JetBrains Mono', monospace; font-weight: 700; }
+  .dstep p, .exq p { margin: 8px 0; }
+  .derive b, .exam b { color: var(--chalk-yellow); }
+  .eq { font-family: 'JetBrains Mono', 'Noto Sans TC', monospace; font-size: 24px; font-weight: 700; text-align: center; color: var(--chalk-white); background: rgba(255,224,102,0.08); border-radius: 8px; padding: 8px 10px; margin: 8px 0; line-height: 1.7; overflow-wrap: anywhere; }
+  .eq .fraction { color: var(--chalk-yellow); }
+  .dfig { margin: 8px 0; background: #0d201a; border: 1px solid var(--rule-color); border-radius: 10px; padding: 6px; }
+  .dfig svg { display: block; width: 100%; height: auto; font-family: 'Noto Sans TC', 'JetBrains Mono', sans-serif; }
+  .cmp-wrap { overflow-x: auto; margin: 10px 0; }
+  .cmp { width: 100%; border-collapse: collapse; font-size: 22px; line-height: 1.6; }
+  .cmp th, .cmp td { border: 2px solid var(--rule-color); padding: 10px 12px; text-align: center; }
+  .cmp th { color: var(--chalk-teal); background: rgba(77, 210, 255, 0.08); }
+  .exq-hint { margin: 0 0 8px; color: var(--chalk-muted); }
+  .exq { border-top: 2px dashed var(--rule-color); padding: 14px 0 8px; }
+  .exq-tag { display: inline-block; font-size: 20px; font-weight: 700; background: #c084fc; color: #11261f; border-radius: 999px; padding: 2px 14px; }
+  .exq-opts { list-style: none; margin: 6px 0; padding: 0; }
+  .exq-opts li { margin: 4px 0; }
+  .sol summary { cursor: pointer; display: inline-block; min-height: 44px; line-height: 40px; padding: 0 18px; border: 2px solid var(--chalk-yellow); border-radius: 22px; color: var(--chalk-yellow); font-weight: 700; }
+  .sol > div { border-left: 4px solid var(--chalk-green); padding-left: 14px; margin-top: 10px; }
+  @media (max-width: 640px) { .derive, .exam { padding: 14px 12px; } .eq { font-size: 20px; } .cmp { font-size: 18px; } .dfig { overflow-x: auto; } .dfig svg { min-width: 640px; } }
+</style>
+<link rel="stylesheet" href="assets/home_nav_1011_v1.css">
+<link rel="stylesheet" href="assets/back_nav_1025_v1.css">
+<link rel="stylesheet" href="assets/biology/lesson_quiz_static_1026_v1.css?v=20261028-q1">
+</head>
+<body>
+<a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
+<a href="index_classic.html#advanced" class="back-fab" aria-label="回單元總覽" title="回單元總覽 Back to overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></a>
+
+<!-- 電影式封面：只有影像，沒有文字；點一下（或按 Enter）進入教材 -->
+<div class="intro-screen" id="introScreen" onclick="dismissIntro()" role="button" tabindex="0" aria-label="點一下進入教材">
+</div>
+
+<div class="wrap">
+  <div class="language-switch" role="group" aria-label="語言切換">
+    <span class="language-label" data-zh="Language" data-en="Language">Language</span>
+    <button class="lang-btn active" type="button" data-lang="zh" aria-pressed="true">中文</button>
+    <button class="lang-btn" type="button" data-lang="en" aria-pressed="false">EN</button>
+  </div>
+
+  <header>
+    <h1 data-zh="面鏡、薄透鏡公式與光學儀器" data-en="Mirrors, Thin-Lens Equation &amp; Instruments">面鏡、薄透鏡公式與光學儀器</h1>
+    <div class="subtitle" data-zh="不管反射或折射，近軸成像的位置與倍率都收斂成 1/p ＋ 1/q ＝ 1/f" data-en="By reflection or refraction, paraxial image position and size obey 1/p + 1/q = 1/f">不管反射或折射，近軸成像的位置與倍率都收斂成 1/p ＋ 1/q ＝ 1/f</div>
+  </header>
+
+  <div class="mode-bar" id="modeBar" role="group" aria-label="使用模式">
+    <div class="mode-row">
+      <button class="mode-pill active" id="mode-student" type="button" aria-pressed="true" data-zh="✋ 學生操作" data-en="✋ Student">✋ 學生操作</button>
+      <button class="mode-pill" id="mode-teacher" type="button" aria-pressed="false" data-zh="👩‍🏫 老師講解" data-en="👩‍🏫 Teacher">👩‍🏫 老師講解</button>
+    </div>
+    <div class="teach-bar" id="teachBar">
+      <button class="teach-btn" id="teach-pause" type="button" data-zh="⏸ 暫停" data-en="⏸ Pause">⏸ 暫停</button>
+      <button class="teach-btn" id="teach-replay" type="button" data-zh="↺ 從頭重播" data-en="↺ Replay">↺ 從頭重播</button>
+      <div class="teach-track"><div class="teach-fill" id="teach-fill"></div></div>
+      <div class="teach-note" id="teach-note"></div>
+    </div>
+    <div class="mode-hint" data-zh="老師講解：按下去就從這個分頁的動畫開始連續播放，可暫停、重播，也可以點步驟編號跳到那一步。學生操作：每個步驟播完停住，按下一個編號才繼續。" data-en="Teacher: the tab&#x27;s animation plays through; pause, replay or tap a step. Student: each step stops until you tap the next.">老師講解：按下去就從這個分頁的動畫開始連續播放，可暫停、重播，也可以點步驟編號跳到那一步。學生操作：每個步驟播完停住，按下一個編號才繼續。</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="tab1" type="button">
+      <span class="tab-hook" data-zh="湯匙凹面照自己，&lt;wbr&gt;為什麼會&lt;wbr&gt;上下顛倒？" data-en="Why does a spoon&#x27;s bowl flip your reflection?">湯匙凹面照自己，<wbr>為什麼會<wbr>上下顛倒？</span>
+      <span class="tab-sub" data-zh="球面鏡與焦距" data-en="Spherical mirrors">球面鏡與焦距</span>
+    </button>
+    <button class="tab-btn" data-tab="tab2" type="button">
+      <span class="tab-hook" data-zh="物距和像距一起變，&lt;wbr&gt;藏著什麼&lt;wbr&gt;定值？" data-en="Object and image move: what sum stays fixed?">物距和像距一起變，<wbr>藏著什麼<wbr>定值？</span>
+      <span class="tab-sub" data-zh="高斯成像公式" data-en="Gaussian equation">高斯成像公式</span>
+    </button>
+    <button class="tab-btn" data-tab="tab3" type="button">
+      <span class="tab-hook" data-zh="兩片透鏡貼在一起，&lt;wbr&gt;焦距怎麼&lt;wbr&gt;變短了？" data-en="Stack two lenses: why does focal length shrink?">兩片透鏡貼在一起，<wbr>焦距怎麼<wbr>變短了？</span>
+      <span class="tab-sub" data-zh="雙透鏡與密接組合" data-en="Lens combinations">雙透鏡與密接組合</span>
+    </button>
+    <button class="tab-btn" data-tab="tab4" type="button">
+      <span class="tab-hook" data-zh="玻璃凸透鏡放進油裡，&lt;wbr&gt;怎麼變成&lt;wbr&gt;發散？" data-en="Put a glass convex lens in oil: why diverge?">玻璃凸透鏡放進油裡，<wbr>怎麼變成<wbr>發散？</span>
+      <span class="tab-sub" data-zh="造鏡者與水中透鏡" data-en="Lensmaker &amp; media">造鏡者與水中透鏡</span>
+    </button>
+    <button class="tab-btn" data-tab="tab5" type="button">
+      <span class="tab-hook" data-zh="同樣兩片凸透鏡，&lt;wbr&gt;怎麼看細菌&lt;wbr&gt;又看星？" data-en="Two convex lenses: microscope or telescope?">同樣兩片凸透鏡，<wbr>怎麼看細菌<wbr>又看星？</span>
+      <span class="tab-sub" data-zh="顯微鏡與望遠鏡" data-en="Optical instruments">顯微鏡與望遠鏡</span>
+    </button>
+  </div>
+
+  <!-- ==================== 分頁 1：球面鏡與 f = R / 2 ==================== -->
+  <div class="panel tab-view active" id="tab1">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="拿不鏽鋼湯匙凸起背面照自己，永遠是正立縮小的像；翻到凹面遠看卻變成上下顛倒，湊很近又突然翻正放大！" data-en="Look at the back of a spoon and your face is always upright and small; flip to the hollow side from afar and you turn upside down, yet up close you flip upright and magnified! ">拿不鏽鋼湯匙凸起背面照自己，永遠是正立縮小的像；翻到凹面遠看卻變成上下顛倒，湊很近又突然翻正放大！</span><span data-zh="球面鏡是從半徑為 R、球心為 C 的球殼切下一小塊，球面上每一點的半徑剛好就是法線。" data-en="A spherical mirror is a cap of radius R and centre C, where every radius line is perpendicular to the mirror surface. ">球面鏡是從半徑為 R、球心為 C 的球殼切下一小塊，球面上每一點的半徑剛好就是法線。</span><b data-zh="當平行主軸的光打在靠近中央的球面上，為什麼焦點 F 剛好落在半徑的一半 R ÷ 2？" data-en="When rays parallel to the axis strike near the centre, why does the focus F land right at half the radius, R ÷ 2?">當平行主軸的光打在靠近中央的球面上，為什麼焦點 F 剛好落在半徑的一半 R ÷ 2？</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="球面鏡近軸聚焦：為什麼焦距 f ＝ R ÷ 2" data-en="Paraxial spherical mirrors: why f = R ÷ 2">球面鏡近軸聚焦：為什麼焦距 f ＝ R ÷ 2</h2>
+      <span class="sub-tag gifted" data-zh="高中先修" data-en="Pre-high-school">高中先修</span>
+    </div>
+    <div class="stage-container"><canvas id="cvs-omirror" width="960" height="540"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" id="btn-omirror-1" type="button" onclick="W5.go('omirror',1)" data-zh="1 半徑即法線" data-en="1 Radius = normal">1 半徑即法線</button>
+      <button class="step-btn" id="btn-omirror-2" type="button" onclick="W5.go('omirror',2)" data-zh="2 推導 f＝R/2" data-en="2 Prove f = R/2">2 推導 f＝R/2</button>
+      <button class="step-btn" id="btn-omirror-3" type="button" onclick="W5.go('omirror',3)" data-zh="3 凹面鏡成像" data-en="3 Concave image">3 凹面鏡成像</button>
+      <button class="step-btn" id="btn-omirror-4" type="button" onclick="W5.go('omirror',4)" data-zh="4 凸面鏡虛像" data-en="4 Convex mirror">4 凸面鏡虛像</button>
+      <button class="step-btn" id="btn-omirror-5" type="button" onclick="W5.go('omirror',5)" data-zh="5 球面像差補充" data-en="5 Aberration">5 球面像差補充</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="看動畫時，想一想" data-en="While you watch">看動畫時，想一想</h3>
+      <ul>
+        <li data-zh="&lt;b&gt;球心 C 的物理意義&lt;/b&gt;：圓的半徑永遠垂直於切線，所以通過球心 C 射向鏡面的光線入射角為 &lt;span class=&quot;math-text&quot;&gt;0°&lt;/span&gt;，必沿原路反射回去。" data-en="&lt;b&gt;Role of centre C&lt;/b&gt;: any radius is perpendicular to the surface, so a ray through C hits at &lt;span class=&quot;math-text&quot;&gt;0°&lt;/span&gt; and reflects straight back along itself."><b>球心 C 的物理意義</b>：圓的半徑永遠垂直於切線，所以通過球心 C 射向鏡面的光線入射角為 <span class="math-text">0°</span>，必沿原路反射回去。</li>
+        <li data-zh="&lt;b&gt;凹面鏡 vs. 凸透鏡完全同構&lt;/b&gt;：凹面鏡（&lt;span class=&quot;math-text&quot;&gt;f ＝ +R/2&lt;/span&gt;）所有成像分區和凸透鏡一模一樣，唯一差別是面鏡的&lt;b&gt;實像在鏡前&lt;/b&gt;（光真反射回來交會）、&lt;b&gt;虛像在鏡後&lt;/b&gt;。" data-en="&lt;b&gt;Concave mirror matches convex lens&lt;/b&gt;: with &lt;span class=&quot;math-text&quot;&gt;f = +R/2&lt;/span&gt;, every object zone behaves just like a convex lens, except real images form &lt;b&gt;in front of&lt;/b&gt; the mirror and virtual images behind."><b>凹面鏡 vs. 凸透鏡完全同構</b>：凹面鏡（<span class="math-text">f ＝ +R/2</span>）所有成像分區和凸透鏡一模一樣，唯一差別是面鏡的<b>實像在鏡前</b>（光真反射回來交會）、<b>虛像在鏡後</b>。</li>
+        <li data-zh="平面鏡對稱成像與路口廣角鏡生活實例，可複習：&lt;a class=&quot;ref-link&quot; href=&quot;optics_2.html&quot; target=&quot;_blank&quot;&gt;平面鏡與反射定律（國中篇）&lt;/a&gt;。" data-en="For plane mirrors and wide-angle road mirrors, review &lt;a class=&quot;ref-link&quot; href=&quot;optics_2.html&quot; target=&quot;_blank&quot;&gt;Plane Mirrors &amp; Reflection&lt;/a&gt;.">平面鏡對稱成像與路口廣角鏡生活實例，可複習：<a class="ref-link" href="optics_2.html" target="_blank">平面鏡與反射定律（國中篇）</a>。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="&lt;b&gt;球面鏡近軸焦距&lt;/b&gt;：凹面鏡為會聚鏡 &lt;span class=&quot;math-text&quot;&gt;f ＝ +R ÷ 2&lt;/span&gt;；凸面鏡為發散鏡 &lt;span class=&quot;math-text&quot;&gt;f ＝ −R ÷ 2&lt;/span&gt;（光色改變不影響面鏡焦距！）。" data-en="&lt;b&gt;Paraxial mirror focal length&lt;/b&gt;: concave &lt;span class=&quot;math-text&quot;&gt;f = +R ÷ 2&lt;/span&gt; (converging); convex &lt;span class=&quot;math-text&quot;&gt;f = −R ÷ 2&lt;/span&gt; (diverging), independent of light colour!"><b>球面鏡近軸焦距</b>：凹面鏡為會聚鏡 <span class="math-text">f ＝ +R ÷ 2</span>；凸面鏡為發散鏡 <span class="math-text">f ＝ −R ÷ 2</span>（光色改變不影響面鏡焦距！）。</li>
+        <li data-zh="離主軸太遠的邊緣平行光會聚在比 F 更靠近鏡面的位置（&lt;b&gt;球面像差&lt;/b&gt;）；天文反射望遠鏡與探照燈改用&lt;b&gt;拋物面鏡&lt;/b&gt;即可完全消除。" data-en="Marginal rays focus closer than F (&lt;b&gt;spherical aberration&lt;/b&gt;); a &lt;b&gt;parabolic mirror&lt;/b&gt; brings all parallel rays to one exact focus.">離主軸太遠的邊緣平行光會聚在比 F 更靠近鏡面的位置（<b>球面像差</b>）；天文反射望遠鏡與探照燈改用<b>拋物面鏡</b>即可完全消除。</li>
+      </ul>
+    </div>
+    <section class="derive">
+      <h3 data-zh="詳細推導：等腰三角形證明 f ＝ R ÷ 2" data-en="Full derivation: proving f = R ÷ 2 via an isosceles triangle">詳細推導：等腰三角形證明 f ＝ R ÷ 2</h3>
+      <ol>
+        <li class="dstep">
+          <h4><span class="dnum">1</span><span data-zh="反射定律加上平行線內錯角" data-en="Law of reflection plus alternate interior angles">反射定律加上平行線內錯角</span></h4>
+          <p data-zh="平行主軸的光打在鏡面 M 點，連球心半徑 MC 為法線：反射角等於入射角 &lt;span class=&quot;math-text&quot;&gt;∠CMF ＝ θ&lt;/span&gt;；又入射光平行主軸 CV，內錯角相等 &lt;span class=&quot;math-text&quot;&gt;∠MCF ＝ θ&lt;/span&gt;，因此 &lt;b&gt;△CMF 是等腰三角形（CF ＝ MF）&lt;/b&gt;。從 F 向 MC 中點作垂線，由餘弦定義精確解得：" data-en="A ray parallel to axis CV strikes M. Radius MC is the normal, so &lt;span class=&quot;math-text&quot;&gt;∠CMF = θ&lt;/span&gt;; by alternate interior angles &lt;span class=&quot;math-text&quot;&gt;∠MCF = θ&lt;/span&gt; too, making &lt;b&gt;△CMF isosceles (CF = MF)&lt;/b&gt;. Dropping a perpendicular from F to the midpoint of MC gives:">平行主軸的光打在鏡面 M 點，連球心半徑 MC 為法線：反射角等於入射角 <span class="math-text">∠CMF ＝ θ</span>；又入射光平行主軸 CV，內錯角相等 <span class="math-text">∠MCF ＝ θ</span>，因此 <b>△CMF 是等腰三角形（CF ＝ MF）</b>。從 F 向 MC 中點作垂線，由餘弦定義精確解得：</p>
+          <div class="eq" data-zh="CF ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;R / 2&lt;/span&gt;&lt;span&gt;cosθ&lt;/span&gt;&lt;/span&gt;　→　VF ＝ R − CF ＝ R（1 − &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;1&lt;/span&gt;&lt;span&gt;2 cosθ&lt;/span&gt;&lt;/span&gt;）" data-en="CF ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;R / 2&lt;/span&gt;&lt;span&gt;cosθ&lt;/span&gt;&lt;/span&gt;　→　VF ＝ R − CF ＝ R（1 − &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;1&lt;/span&gt;&lt;span&gt;2 cosθ&lt;/span&gt;&lt;/span&gt;）">CF ＝ <span class="fraction"><span>R / 2</span><span>cosθ</span></span>　→　VF ＝ R − CF ＝ R（1 − <span class="fraction"><span>1</span><span>2 cosθ</span></span>）</div>
+        </li>
+        <li class="dstep">
+          <h4><span class="dnum">2</span><span data-zh="近軸近似（θ 很小，cosθ ≈ 1）" data-en="Paraxial limit (small θ, cosθ ≈ 1)">近軸近似（θ 很小，cosθ ≈ 1）</span></h4>
+          <p data-zh="當入射光靠近主軸（近軸光線，&lt;span class=&quot;math-text&quot;&gt;θ → 0°&lt;/span&gt;）時，&lt;span class=&quot;math-text&quot;&gt;cosθ ≈ 1&lt;/span&gt;，所有近軸平行光都收斂到同一個焦點 F：" data-en="For rays close to the principal axis (&lt;span class=&quot;math-text&quot;&gt;θ → 0°&lt;/span&gt;), &lt;span class=&quot;math-text&quot;&gt;cosθ ≈ 1&lt;/span&gt;, so all paraxial rays meet at one focus F:">當入射光靠近主軸（近軸光線，<span class="math-text">θ → 0°</span>）時，<span class="math-text">cosθ ≈ 1</span>，所有近軸平行光都收斂到同一個焦點 F：</p>
+          <div class="eq" data-zh="f ＝ VF ≈ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;R&lt;/span&gt;&lt;span&gt;2&lt;/span&gt;&lt;/span&gt;" data-en="f ＝ VF ≈ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;R&lt;/span&gt;&lt;span&gt;2&lt;/span&gt;&lt;/span&gt;">f ＝ VF ≈ <span class="fraction"><span>R</span><span>2</span></span></div>
+        </li>
+      </ol>
+    </section>
+  </div>
+
+  <!-- ==================== 分頁 2：高斯成像公式與放大率 ==================== -->
+  <div class="panel tab-view" id="tab2">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="國中背過凸透鏡「物近像遠像變大」，但當物體放在焦距 10 cm 的凸透鏡前 30 cm 時，像究竟落在幾公分處？" data-en="You learned qualitatively that moving an object closer pushes the real image farther and larger — but for f = 10 cm and p = 30 cm, exactly where does the image land? ">國中背過凸透鏡「物近像遠像變大」，但當物體放在焦距 10 cm 的凸透鏡前 30 cm 時，像究竟落在幾公分處？</span><span data-zh="只要畫出「過光心不偏折」與「平行主軸過焦點」兩條光線，主軸上下就自然長出兩對相似直角三角形。" data-en="Draw just two rays — one straight through the optical centre and one parallel to the axis through the focus — and two pairs of similar right triangles appear automatically. ">只要畫出「過光心不偏折」與「平行主軸過焦點」兩條光線，主軸上下就自然長出兩對相似直角三角形。</span><b data-zh="把這兩對相似三角形的邊長比例消掉像高與物高，會長出哪一條四鏡通用的黃金公式？" data-en="Eliminate the object and image heights between those two triangle ratios: what universal equation emerges for all mirrors and lenses?">把這兩對相似三角形的邊長比例消掉像高與物高，會長出哪一條四鏡通用的黃金公式？</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="高斯成像公式 1/p ＋ 1/q ＝ 1/f 與放大率推導" data-en="Gaussian equation 1/p + 1/q = 1/f and magnification">高斯成像公式 1/p ＋ 1/q ＝ 1/f 與放大率推導</h2>
+      <span class="sub-tag gifted" data-zh="高中先修" data-en="Pre-high-school">高中先修</span>
+    </div>
+    <div class="stage-container"><canvas id="cvs-ogauss" width="960" height="540"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" id="btn-ogauss-1" type="button" onclick="W5.go('ogauss',1)" data-zh="1 光心相似△" data-en="1 Centre triangles">1 光心相似△</button>
+      <button class="step-btn" id="btn-ogauss-2" type="button" onclick="W5.go('ogauss',2)" data-zh="2 焦點相似△" data-en="2 Focus triangles">2 焦點相似△</button>
+      <button class="step-btn" id="btn-ogauss-3" type="button" onclick="W5.go('ogauss',3)" data-zh="3 合成高斯式" data-en="3 Combine to 1/f">3 合成高斯式</button>
+      <button class="step-btn" id="btn-ogauss-4" type="button" onclick="W5.go('ogauss',4)" data-zh="4 正負號通則" data-en="4 Sign rules">4 正負號通則</button>
+      <button class="step-btn" id="btn-ogauss-5" type="button" onclick="W5.go('ogauss',5)" data-zh="5 物像最短 4f" data-en="5 Min gap 4f">5 物像最短 4f</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="看動畫時，想一想" data-en="While you watch">看動畫時，想一想</h3>
+      <ul>
+        <li data-zh="&lt;b&gt;一套正負號通殺四種鏡&lt;/b&gt;：① 會聚元件（凸透鏡、凹面鏡）&lt;span class=&quot;math-text&quot;&gt;f &gt; 0&lt;/span&gt;，發散元件（凹透鏡、凸面鏡）&lt;span class=&quot;math-text&quot;&gt;f &lt; 0&lt;/span&gt;；② 光線真交會的&lt;b&gt;實像&lt;/b&gt; &lt;span class=&quot;math-text&quot;&gt;q &gt; 0&lt;/span&gt;，反向延長的&lt;b&gt;虛像&lt;/b&gt; &lt;span class=&quot;math-text&quot;&gt;q &lt; 0&lt;/span&gt;；③ 橫向放大率 &lt;span class=&quot;math-text&quot;&gt;m ＝ −q ÷ p&lt;/span&gt;（&lt;span class=&quot;math-text&quot;&gt;m &lt; 0&lt;/span&gt; 倒立、&lt;span class=&quot;math-text&quot;&gt;m &gt; 0&lt;/span&gt; 正立）。" data-en="&lt;b&gt;One sign convention for all four elements&lt;/b&gt;: (1) converging &lt;span class=&quot;math-text&quot;&gt;f &gt; 0&lt;/span&gt;, diverging &lt;span class=&quot;math-text&quot;&gt;f &lt; 0&lt;/span&gt;; (2) real image &lt;span class=&quot;math-text&quot;&gt;q &gt; 0&lt;/span&gt;, virtual image &lt;span class=&quot;math-text&quot;&gt;q &lt; 0&lt;/span&gt;; (3) lateral magnification &lt;span class=&quot;math-text&quot;&gt;m = −q ÷ p&lt;/span&gt; (&lt;span class=&quot;math-text&quot;&gt;m &lt; 0&lt;/span&gt; inverted, &lt;span class=&quot;math-text&quot;&gt;m &gt; 0&lt;/span&gt; upright)."><b>一套正負號通殺四種鏡</b>：① 會聚元件（凸透鏡、凹面鏡）<span class="math-text">f &gt; 0</span>，發散元件（凹透鏡、凸面鏡）<span class="math-text">f &lt; 0</span>；② 光線真交會的<b>實像</b> <span class="math-text">q &gt; 0</span>，反向延長的<b>虛像</b> <span class="math-text">q &lt; 0</span>；③ 橫向放大率 <span class="math-text">m ＝ −q ÷ p</span>（<span class="math-text">m &lt; 0</span> 倒立、<span class="math-text">m &gt; 0</span> 正立）。</li>
+        <li data-zh="&lt;b&gt;牛頓成像式（資優速算）&lt;/b&gt;：把 &lt;span class=&quot;math-text&quot;&gt;1/p ＋ 1/q ＝ 1/f&lt;/span&gt; 通分移項即得 &lt;span class=&quot;math-text&quot;&gt;(p − f)(q − f) ＝ f²&lt;/span&gt;——物離焦點的距離乘以像離焦點的距離恆為 &lt;span class=&quot;math-text&quot;&gt;f²&lt;/span&gt;！" data-en="&lt;b&gt;Newtonian form&lt;/b&gt;: clearing fractions gives &lt;span class=&quot;math-text&quot;&gt;(p − f)(q − f) = f²&lt;/span&gt; — distances measured from the two focal points multiply to &lt;span class=&quot;math-text&quot;&gt;f²&lt;/span&gt;!"><b>牛頓成像式（資優速算）</b>：把 <span class="math-text">1/p ＋ 1/q ＝ 1/f</span> 通分移項即得 <span class="math-text">(p − f)(q − f) ＝ f²</span>——物離焦點的距離乘以像離焦點的距離恆為 <span class="math-text">f²</span>！</li>
+        <li data-zh="凸透鏡六區間定性作圖與近視／遠視矯正，可回顧：&lt;a class=&quot;ref-link&quot; href=&quot;optics_4.html&quot; target=&quot;_blank&quot;&gt;光學透鏡與視力矯正（國中篇）&lt;/a&gt;。" data-en="For qualitative ray zones and myopia/hyperopia correction, review &lt;a class=&quot;ref-link&quot; href=&quot;optics_4.html&quot; target=&quot;_blank&quot;&gt;Lenses &amp; Vision Correction&lt;/a&gt;.">凸透鏡六區間定性作圖與近視／遠視矯正，可回顧：<a class="ref-link" href="optics_4.html" target="_blank">光學透鏡與視力矯正（國中篇）</a>。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="&lt;b&gt;高斯成像公式與橫向放大率&lt;/b&gt;：&lt;span class=&quot;math-text&quot;&gt;1/p ＋ 1/q ＝ 1/f&lt;/span&gt;，&lt;span class=&quot;math-text&quot;&gt;m ＝ −q/p ＝ −f/(p − f)&lt;/span&gt;（單一元件必滿足「實像必倒立、虛像必正立」）。" data-en="&lt;b&gt;Gaussian formula &amp; magnification&lt;/b&gt;: &lt;span class=&quot;math-text&quot;&gt;1/p + 1/q = 1/f&lt;/span&gt;, &lt;span class=&quot;math-text&quot;&gt;m = −q/p = −f/(p − f)&lt;/span&gt; (for a single element: real is inverted, virtual is upright)."><b>高斯成像公式與橫向放大率</b>：<span class="math-text">1/p ＋ 1/q ＝ 1/f</span>，<span class="math-text">m ＝ −q/p ＝ −f/(p − f)</span>（單一元件必滿足「實像必倒立、虛像必正立」）。</li>
+        <li data-zh="&lt;b&gt;凸透鏡物與實像屏最短距離&lt;/b&gt;：&lt;span class=&quot;math-text&quot;&gt;L_min ＝ 4f&lt;/span&gt;（發生在 &lt;span class=&quot;math-text&quot;&gt;p ＝ q ＝ 2f&lt;/span&gt;）；當物屏距離 &lt;span class=&quot;math-text&quot;&gt;L &gt; 4f&lt;/span&gt; 時，移動透鏡有&lt;b&gt;兩個共軛位置&lt;/b&gt;可在屏上成清晰實像。" data-en="&lt;b&gt;Minimum object-to-real-image distance&lt;/b&gt;: &lt;span class=&quot;math-text&quot;&gt;L_min = 4f&lt;/span&gt; (at &lt;span class=&quot;math-text&quot;&gt;p = q = 2f&lt;/span&gt;); for &lt;span class=&quot;math-text&quot;&gt;L &gt; 4f&lt;/span&gt;, two conjugate lens positions focus onto the screen."><b>凸透鏡物與實像屏最短距離</b>：<span class="math-text">L_min ＝ 4f</span>（發生在 <span class="math-text">p ＝ q ＝ 2f</span>）；當物屏距離 <span class="math-text">L &gt; 4f</span> 時，移動透鏡有<b>兩個共軛位置</b>可在屏上成清晰實像。</li>
+      </ul>
+    </div>
+    <section class="exam">
+      <h3 data-zh="大考經典題解析" data-en="Worked exam problem">大考經典題解析</h3>
+      <p class="exq-hint" data-zh="先自己算，再點「看解析」。" data-en="Try first, then open the solution.">先自己算，再點「看解析」。</p>
+      <article class="exq">
+        <div class="exq-tag" data-zh="分科／指考實驗經典題｜共軛透鏡法測焦距與物高" data-en="Exam Classic | Conjugate lens positions">分科／指考實驗經典題｜共軛透鏡法測焦距與物高</div>
+        <p class="exq-stem" data-zh="發光物體與固定光屏相距 90 cm，在兩者之間移動一片凸透鏡，發現恰有兩個位置可在光屏上形成清晰實像，且這兩個透鏡位置相距 30 cm。若兩次實像的高度分別為 h₁ 與 h₂（已知 h₁ ＝ 16 cm 且 h₁ &gt; h₂），求此凸透鏡的焦距 f 與原物體高度 h₀？" data-en="A glowing object and a fixed screen are 90 cm apart. Moving a convex lens between them yields two sharp real-image positions 30 cm apart. If the larger image height is h₁ = 16 cm, find the focal length f and true object height h₀.">發光物體與固定光屏相距 90 cm，在兩者之間移動一片凸透鏡，發現恰有兩個位置可在光屏上形成清晰實像，且這兩個透鏡位置相距 30 cm。若兩次實像的高度分別為 h₁ 與 h₂（已知 h₁ ＝ 16 cm 且 h₁ &gt; h₂），求此凸透鏡的焦距 f 與原物體高度 h₀？</p>
+        <ul class="exq-opts">
+          <li data-zh="(A) f ＝ 20 cm，h₀ ＝ 8 cm" data-en="(A) f = 20 cm, h₀ = 8 cm">(A) f ＝ 20 cm，h₀ ＝ 8 cm</li>
+          <li data-zh="(B) f ＝ 20 cm，h₀ ＝ 12 cm" data-en="(B) f = 20 cm, h₀ = 12 cm">(B) f ＝ 20 cm，h₀ ＝ 12 cm</li>
+          <li data-zh="(C) f ＝ 22.5 cm，h₀ ＝ 8 cm" data-en="(C) f = 22.5 cm, h₀ = 8 cm">(C) f ＝ 22.5 cm，h₀ ＝ 8 cm</li>
+          <li data-zh="(D) f ＝ 15 cm，h₀ ＝ 4 cm" data-en="(D) f = 15 cm, h₀ = 4 cm">(D) f ＝ 15 cm，h₀ ＝ 4 cm</li>
+        </ul>
+        <details class="sol"><summary data-zh="看解析" data-en="Show solution">看解析</summary>
+          <div>
+            <p data-zh="&lt;b&gt;答案：(A) f ＝ 20 cm，h₀ ＝ 8 cm&lt;/b&gt;" data-en="&lt;b&gt;Answer: (A) f = 20 cm, h₀ = 8 cm&lt;/b&gt;"><b>答案：(A) f ＝ 20 cm，h₀ ＝ 8 cm</b></p>
+            <p data-zh="由光路可逆性，兩共軛位置的物距與像距剛好互換！設第一次 &lt;span class=&quot;math-text&quot;&gt;p ＋ q ＝ 90&lt;/span&gt; 且 &lt;span class=&quot;math-text&quot;&gt;q − p ＝ 30&lt;/span&gt;，立刻解出 &lt;span class=&quot;math-text&quot;&gt;p ＝ 30 cm、q ＝ 60 cm&lt;/span&gt;：" data-en="By optical reversibility, p and q swap between the two positions! From &lt;span class=&quot;math-text&quot;&gt;p + q = 90&lt;/span&gt; and &lt;span class=&quot;math-text&quot;&gt;q − p = 30&lt;/span&gt;, we get &lt;span class=&quot;math-text&quot;&gt;p = 30 cm, q = 60 cm&lt;/span&gt;:">由光路可逆性，兩共軛位置的物距與像距剛好互換！設第一次 <span class="math-text">p ＋ q ＝ 90</span> 且 <span class="math-text">q − p ＝ 30</span>，立刻解出 <span class="math-text">p ＝ 30 cm、q ＝ 60 cm</span>：</p>
+            <div class="eq" data-zh="&lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;1&lt;/span&gt;&lt;span&gt;f&lt;/span&gt;&lt;/span&gt; ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;1&lt;/span&gt;&lt;span&gt;30&lt;/span&gt;&lt;/span&gt; ＋ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;1&lt;/span&gt;&lt;span&gt;60&lt;/span&gt;&lt;/span&gt; ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;1&lt;/span&gt;&lt;span&gt;20&lt;/span&gt;&lt;/span&gt;　→　f ＝ 20 cm" data-en="&lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;1&lt;/span&gt;&lt;span&gt;f&lt;/span&gt;&lt;/span&gt; ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;1&lt;/span&gt;&lt;span&gt;30&lt;/span&gt;&lt;/span&gt; ＋ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;1&lt;/span&gt;&lt;span&gt;60&lt;/span&gt;&lt;/span&gt; ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;1&lt;/span&gt;&lt;span&gt;20&lt;/span&gt;&lt;/span&gt;　→　f ＝ 20 cm"><span class="fraction"><span>1</span><span>f</span></span> ＝ <span class="fraction"><span>1</span><span>30</span></span> ＋ <span class="fraction"><span>1</span><span>60</span></span> ＝ <span class="fraction"><span>1</span><span>20</span></span>　→　f ＝ 20 cm</div>
+            <p data-zh="第一次放大率 &lt;span class=&quot;math-text&quot;&gt;|m₁| ＝ 60 ÷ 30 ＝ 2&lt;/span&gt;，已知大像 &lt;span class=&quot;math-text&quot;&gt;h₁ ＝ 2 h₀ ＝ 16 cm → h₀ ＝ 8 cm&lt;/span&gt;（且小像 &lt;span class=&quot;math-text&quot;&gt;h₂ ＝ 4 cm&lt;/span&gt;，滿足幾何平均 &lt;span class=&quot;math-text&quot;&gt;h₀ ＝ √(h₁h₂)&lt;/span&gt;）。" data-en="First magnification &lt;span class=&quot;math-text&quot;&gt;|m₁| = 60 ÷ 30 = 2&lt;/span&gt;, so &lt;span class=&quot;math-text&quot;&gt;h₁ = 2h₀ = 16 cm → h₀ = 8 cm&lt;/span&gt; (and &lt;span class=&quot;math-text&quot;&gt;h₂ = 4 cm&lt;/span&gt;, obeying &lt;span class=&quot;math-text&quot;&gt;h₀ = √(h₁h₂)&lt;/span&gt;).">第一次放大率 <span class="math-text">|m₁| ＝ 60 ÷ 30 ＝ 2</span>，已知大像 <span class="math-text">h₁ ＝ 2 h₀ ＝ 16 cm → h₀ ＝ 8 cm</span>（且小像 <span class="math-text">h₂ ＝ 4 cm</span>，滿足幾何平均 <span class="math-text">h₀ ＝ √(h₁h₂)</span>）。</p>
+          </div>
+        </details>
+      </article>
+    </section>
+  </div>
+
+  <!-- ==================== 分頁 3：雙透鏡與密接組合 ==================== -->
+  <div class="panel tab-view" id="tab3">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="真實相機鏡頭與眼鏡疊戴都不只一片鏡片：第一片透鏡成的像，對第二片透鏡來說就是它的「物」。" data-en="Real camera lenses and stacked eyeglasses use multiple lenses: the image formed by the first lens acts as the object for the second lens. ">真實相機鏡頭與眼鏡疊戴都不只一片鏡片：第一片透鏡成的像，對第二片透鏡來說就是它的「物」。</span><span data-zh="如果第一片透鏡匯聚的光束還沒來得及交會成實像，半路就被第二片透鏡攔截，這時物距竟然要代負數（虛物）！" data-en="If the converging beam from the first lens is intercepted by the second lens before coming to a focus, its object distance becomes negative — a virtual object! ">如果第一片透鏡匯聚的光束還沒來得及交會成實像，半路就被第二片透鏡攔截，這時物距竟然要代負數（虛物）！</span><b data-zh="把兩片薄透鏡緊貼在一起時，兩次成像公式相加會合成什麼超簡潔的等效焦距？" data-en="Press two thin lenses into direct contact: adding the two Gaussian equations together produces what simple combined focal length?">把兩片薄透鏡緊貼在一起時，兩次成像公式相加會合成什麼超簡潔的等效焦距？</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="連續成像法、虛物觀念與密接薄透鏡公式" data-en="Successive imaging, virtual objects &amp; lenses in contact">連續成像法、虛物觀念與密接薄透鏡公式</h2>
+      <span class="sub-tag gifted" data-zh="高中先修" data-en="Pre-high-school">高中先修</span>
+    </div>
+    <div class="stage-container"><canvas id="cvs-ocombo" width="960" height="540"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" id="btn-ocombo-1" type="button" onclick="W5.go('ocombo',1)" data-zh="1 接力成像" data-en="1 Two steps">1 接力成像</button>
+      <button class="step-btn" id="btn-ocombo-2" type="button" onclick="W5.go('ocombo',2)" data-zh="2 攔截與虛物" data-en="2 Virtual object">2 攔截與虛物</button>
+      <button class="step-btn" id="btn-ocombo-3" type="button" onclick="W5.go('ocombo',3)" data-zh="3 密接公式" data-en="3 Contact formula">3 密接公式</button>
+      <button class="step-btn" id="btn-ocombo-4" type="button" onclick="W5.go('ocombo',4)" data-zh="4 凸配凹與度數" data-en="4 Dioptres">4 凸配凹與度數</button>
+      <button class="step-btn" id="btn-ocombo-5" type="button" onclick="W5.go('ocombo',5)" data-zh="5 透鏡配平面鏡" data-en="5 Lens + mirror">5 透鏡配平面鏡</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="看動畫時，想一想" data-en="While you watch">看動畫時，想一想</h3>
+      <ul>
+        <li data-zh="&lt;b&gt;兩鏡相距 d 的接力通式&lt;/b&gt;：第一片算出 &lt;span class=&quot;math-text&quot;&gt;q₁&lt;/span&gt; 後，第二片的物距永遠是 &lt;span class=&quot;math-text&quot;&gt;p₂ ＝ d − q₁&lt;/span&gt;！若 &lt;span class=&quot;math-text&quot;&gt;d &gt; q₁&lt;/span&gt; 為實物（&lt;span class=&quot;math-text&quot;&gt;p₂ &gt; 0&lt;/span&gt;）；若 &lt;span class=&quot;math-text&quot;&gt;d &lt; q₁&lt;/span&gt; 光束半路被攔截，即為&lt;b&gt;虛物&lt;/b&gt;（&lt;span class=&quot;math-text&quot;&gt;p₂ &lt; 0&lt;/span&gt;），照代高斯公式完全成立。" data-en="&lt;b&gt;Two lenses separated by d&lt;/b&gt;: after finding &lt;span class=&quot;math-text&quot;&gt;q₁&lt;/span&gt;, the second object distance is always &lt;span class=&quot;math-text&quot;&gt;p₂ = d − q₁&lt;/span&gt;. If &lt;span class=&quot;math-text&quot;&gt;d &lt; q₁&lt;/span&gt;, the intercepted converging beam acts as a &lt;b&gt;virtual object&lt;/b&gt; (&lt;span class=&quot;math-text&quot;&gt;p₂ &lt; 0&lt;/span&gt;) and obeys the same Gaussian formula."><b>兩鏡相距 d 的接力通式</b>：第一片算出 <span class="math-text">q₁</span> 後，第二片的物距永遠是 <span class="math-text">p₂ ＝ d − q₁</span>！若 <span class="math-text">d &gt; q₁</span> 為實物（<span class="math-text">p₂ &gt; 0</span>）；若 <span class="math-text">d &lt; q₁</span> 光束半路被攔截，即為<b>虛物</b>（<span class="math-text">p₂ &lt; 0</span>），照代高斯公式完全成立。</li>
+        <li data-zh="&lt;b&gt;總橫向放大率&lt;/b&gt;：多次連續成像時，總放大率等於各次放大率相乘 &lt;span class=&quot;math-text&quot;&gt;m_總 ＝ m₁ × m₂&lt;/span&gt;。" data-en="&lt;b&gt;Total magnification&lt;/b&gt;: multiply each stage&#x27;s magnification: &lt;span class=&quot;math-text&quot;&gt;m_total = m₁ × m₂&lt;/span&gt;."><b>總橫向放大率</b>：多次連續成像時，總放大率等於各次放大率相乘 <span class="math-text">m_總 ＝ m₁ × m₂</span>。</li>
+        <li data-zh="&lt;b&gt;屈光度（眼鏡度數）&lt;/b&gt;：物理定義 &lt;span class=&quot;math-text&quot;&gt;D ＝ 1 ÷ f(公尺)&lt;/span&gt;（單位：屈光度 dioptre），台灣眼鏡行的「度數」為 &lt;span class=&quot;math-text&quot;&gt;100 × D&lt;/span&gt;（例：近視 500 度 ＝ &lt;span class=&quot;math-text&quot;&gt;f ＝ −0.20 m ＝ −20 cm&lt;/span&gt;）。" data-en="&lt;b&gt;Optical power (dioptres)&lt;/b&gt;: &lt;span class=&quot;math-text&quot;&gt;D = 1 ÷ f(m)&lt;/span&gt;; Taiwanese eyeglass degree is &lt;span class=&quot;math-text&quot;&gt;100 × D&lt;/span&gt; (e.g. −500 degrees means &lt;span class=&quot;math-text&quot;&gt;D = −5.0&lt;/span&gt;, &lt;span class=&quot;math-text&quot;&gt;f = −20 cm&lt;/span&gt;)."><b>屈光度（眼鏡度數）</b>：物理定義 <span class="math-text">D ＝ 1 ÷ f(公尺)</span>（單位：屈光度 dioptre），台灣眼鏡行的「度數」為 <span class="math-text">100 × D</span>（例：近視 500 度 ＝ <span class="math-text">f ＝ −0.20 m ＝ −20 cm</span>）。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="&lt;b&gt;密接薄透鏡等效焦距&lt;/b&gt;：&lt;span class=&quot;math-text&quot;&gt;1/f_合 ＝ 1/f₁ ＋ 1/f₂&lt;/span&gt;（凸透鏡代正、凹透鏡代負），本質就是兩片鏡片的屈光度（度數）直接相加。" data-en="&lt;b&gt;Thin lenses in contact&lt;/b&gt;: &lt;span class=&quot;math-text&quot;&gt;1/f_eq = 1/f₁ + 1/f₂&lt;/span&gt; (convex positive, concave negative) — optical powers add directly."><b>密接薄透鏡等效焦距</b>：<span class="math-text">1/f_合 ＝ 1/f₁ ＋ 1/f₂</span>（凸透鏡代正、凹透鏡代負），本質就是兩片鏡片的屈光度（度數）直接相加。</li>
+      </ul>
+    </div>
+    <section class="derive">
+      <h3 data-zh="詳細推導：兩片密接薄透鏡 1/f ＝ 1/f₁ ＋ 1/f₂" data-en="Full derivation: thin lenses in contact 1/f = 1/f₁ + 1/f₂">詳細推導：兩片密接薄透鏡 1/f ＝ 1/f₁ ＋ 1/f₂</h3>
+      <ol>
+        <li class="dstep">
+          <h4><span class="dnum">1</span><span data-zh="令兩鏡距離 d → 0，第一片的像變成第二片的物（p₂ ＝ −q₁）" data-en="Set separation d → 0 so p₂ = −q₁">令兩鏡距離 d → 0，第一片的像變成第二片的物（p₂ ＝ −q₁）</span></h4>
+          <p data-zh="對第一片透鏡（焦距 &lt;span class=&quot;math-text&quot;&gt;f₁&lt;/span&gt;）與緊貼的第二片透鏡（焦距 &lt;span class=&quot;math-text&quot;&gt;f₂&lt;/span&gt;，間距 &lt;span class=&quot;math-text&quot;&gt;d ＝ 0 → p₂ ＝ −q₁&lt;/span&gt;）分別寫出高斯公式：" data-en="Write the Gaussian equation for lens 1 (&lt;span class=&quot;math-text&quot;&gt;f₁&lt;/span&gt;) and immediately adjacent lens 2 (&lt;span class=&quot;math-text&quot;&gt;f₂&lt;/span&gt;, with &lt;span class=&quot;math-text&quot;&gt;d = 0 → p₂ = −q₁&lt;/span&gt;):">對第一片透鏡（焦距 <span class="math-text">f₁</span>）與緊貼的第二片透鏡（焦距 <span class="math-text">f₂</span>，間距 <span class="math-text">d ＝ 0 → p₂ ＝ −q₁</span>）分別寫出高斯公式：</p>
+          <div class="eq" data-zh="&lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;1&lt;/span&gt;&lt;span&gt;p₁&lt;/span&gt;&lt;/span&gt; ＋ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;1&lt;/span&gt;&lt;span&gt;q₁&lt;/span&gt;&lt;/span&gt; ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;1&lt;/span&gt;&lt;span&gt;f₁&lt;/span&gt;&lt;/span&gt;　，　&lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;1&lt;/span&gt;&lt;span&gt;−q₁&lt;/span&gt;&lt;/span&gt; ＋ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;1&lt;/span&gt;&lt;span&gt;q₂&lt;/span&gt;&lt;/span&gt; ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;1&lt;/span&gt;&lt;span&gt;f₂&lt;/span&gt;&lt;/span&gt;" data-en="&lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;1&lt;/span&gt;&lt;span&gt;p₁&lt;/span&gt;&lt;/span&gt; ＋ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;1&lt;/span&gt;&lt;span&gt;q₁&lt;/span&gt;&lt;/span&gt; ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;1&lt;/span&gt;&lt;span&gt;f₁&lt;/span&gt;&lt;/span&gt;　,　&lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;1&lt;/span&gt;&lt;span&gt;−q₁&lt;/span&gt;&lt;/span&gt; ＋ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;1&lt;/span&gt;&lt;span&gt;q₂&lt;/span&gt;&lt;/span&gt; ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;1&lt;/span&gt;&lt;span&gt;f₂&lt;/span&gt;&lt;/span&gt;"><span class="fraction"><span>1</span><span>p₁</span></span> ＋ <span class="fraction"><span>1</span><span>q₁</span></span> ＝ <span class="fraction"><span>1</span><span>f₁</span></span>　，　<span class="fraction"><span>1</span><span>−q₁</span></span> ＋ <span class="fraction"><span>1</span><span>q₂</span></span> ＝ <span class="fraction"><span>1</span><span>f₂</span></span></div>
+          <p data-zh="兩式直接相加，中間項 &lt;span class=&quot;math-text&quot;&gt;±1/q₁&lt;/span&gt; 消去，對照單一等效透鏡 &lt;span class=&quot;math-text&quot;&gt;1/p₁ ＋ 1/q₂ ＝ 1/f_合&lt;/span&gt; 即得：" data-en="Adding both equations cancels &lt;span class=&quot;math-text&quot;&gt;±1/q₁&lt;/span&gt;; comparing with &lt;span class=&quot;math-text&quot;&gt;1/p₁ + 1/q₂ = 1/f_eq&lt;/span&gt; yields:">兩式直接相加，中間項 <span class="math-text">±1/q₁</span> 消去，對照單一等效透鏡 <span class="math-text">1/p₁ ＋ 1/q₂ ＝ 1/f_合</span> 即得：</p>
+          <div class="eq" data-zh="&lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;1&lt;/span&gt;&lt;span&gt;f_合&lt;/span&gt;&lt;/span&gt; ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;1&lt;/span&gt;&lt;span&gt;f₁&lt;/span&gt;&lt;/span&gt; ＋ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;1&lt;/span&gt;&lt;span&gt;f₂&lt;/span&gt;&lt;/span&gt;" data-en="&lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;1&lt;/span&gt;&lt;span&gt;f_eq&lt;/span&gt;&lt;/span&gt; ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;1&lt;/span&gt;&lt;span&gt;f₁&lt;/span&gt;&lt;/span&gt; ＋ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;1&lt;/span&gt;&lt;span&gt;f₂&lt;/span&gt;&lt;/span&gt;"><span class="fraction"><span>1</span><span>f_合</span></span> ＝ <span class="fraction"><span>1</span><span>f₁</span></span> ＋ <span class="fraction"><span>1</span><span>f₂</span></span></div>
+        </li>
+      </ol>
+    </section>
+  </div>
+
+  <!-- ==================== 分頁 4：造鏡者公式與水中透鏡 ==================== -->
+  <div class="panel tab-view" id="tab4">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="我們常說「中間厚、邊緣薄」的凸透鏡會聚光線，但若在水底做出一個凸透鏡形狀的空氣泡，平行光穿過去反而會散開！" data-en="We usually say a lens thicker in the middle converges light — yet an air bubble shaped like a convex lens underwater actually diverges light! ">我們常說「中間厚、邊緣薄」的凸透鏡會聚光線，但若在水底做出一個凸透鏡形狀的空氣泡，平行光穿過去反而會散開！</span><span data-zh="透鏡焦距由兩面曲率半徑與「鏡片對環境的相對折射率 n_鏡 ÷ n_介」共同決定。" data-en="A lens&#x27;s focal length depends on both surface curvatures and the relative index n_lens ÷ n_medium. ">透鏡焦距由兩面曲率半徑與「鏡片對環境的相對折射率 n_鏡 ÷ n_介」共同決定。</span><b data-zh="把空氣中焦距 f 的玻璃凸透鏡泡進水裡，焦距變幾倍？泡進折射率比玻璃更大的油裡又會怎樣？" data-en="Dip a glass convex lens into water — by what factor does f grow? And what happens in oil of higher refractive index than glass?">把空氣中焦距 f 的玻璃凸透鏡泡進水裡，焦距變幾倍？泡進折射率比玻璃更大的油裡又會怎樣？</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="造鏡者公式：曲率與環境介質如何決定焦距" data-en="Lensmaker&#x27;s equation and immersed lenses">造鏡者公式：曲率與環境介質如何決定焦距</h2>
+      <span class="sub-tag gifted" data-zh="高中先修" data-en="Pre-high-school">高中先修</span>
+    </div>
+    <div class="stage-container"><canvas id="cvs-omaker" width="960" height="540"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" id="btn-omaker-1" type="button" onclick="W5.go('omaker',1)" data-zh="1 造鏡者公式" data-en="1 Lensmaker">1 造鏡者公式</button>
+      <button class="step-btn" id="btn-omaker-2" type="button" onclick="W5.go('omaker',2)" data-zh="2 曲率與平凸" data-en="2 Curvature">2 曲率與平凸</button>
+      <button class="step-btn" id="btn-omaker-3" type="button" onclick="W5.go('omaker',3)" data-zh="3 泡進水中變 4 倍" data-en="3 In water (4x)">3 泡進水中變 4 倍</button>
+      <button class="step-btn" id="btn-omaker-4" type="button" onclick="W5.go('omaker',4)" data-zh="4 高折射率油反轉" data-en="4 Flip in oil">4 高折射率油反轉</button>
+      <button class="step-btn" id="btn-omaker-5" type="button" onclick="W5.go('omaker',5)" data-zh="5 色差 f_紫 &lt; f_紅" data-en="5 Chromatic">5 色差 f_紫 &lt; f_紅</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="看動畫時，想一想" data-en="While you watch">看動畫時，想一想</h3>
+      <ul>
+        <li data-zh="&lt;b&gt;薄透鏡造鏡者公式&lt;/b&gt;：&lt;span class=&quot;math-text&quot;&gt;1/f ＝ (n_鏡/n_介 − 1)(1/R₁ ＋ 1/R₂)&lt;/span&gt;（國中／台灣高中常用符號約定：凸面曲率半徑取正、凹面取負、平面 &lt;span class=&quot;math-text&quot;&gt;R ＝ ∞ → 1/R ＝ 0&lt;/span&gt;）。" data-en="&lt;b&gt;Lensmaker&#x27;s equation&lt;/b&gt;: &lt;span class=&quot;math-text&quot;&gt;1/f = (n_lens/n_med − 1)(1/R₁ + 1/R₂)&lt;/span&gt; (taking convex surface radii positive, concave negative, and flat &lt;span class=&quot;math-text&quot;&gt;R = ∞ → 1/R = 0&lt;/span&gt;)."><b>薄透鏡造鏡者公式</b>：<span class="math-text">1/f ＝ (n_鏡/n_介 − 1)(1/R₁ ＋ 1/R₂)</span>（國中／台灣高中常用符號約定：凸面曲率半徑取正、凹面取負、平面 <span class="math-text">R ＝ ∞ → 1/R ＝ 0</span>）。</li>
+        <li data-zh="&lt;b&gt;會聚或發散不是只看形狀&lt;/b&gt;：當 &lt;span class=&quot;math-text&quot;&gt;n_鏡 &gt; n_介&lt;/span&gt; 時，中間厚＝會聚、中間薄＝發散；一旦 &lt;span class=&quot;math-text&quot;&gt;n_鏡 &lt; n_介&lt;/span&gt;（例如水中空氣泡、高折射率油中的玻璃鏡），會聚與發散性質&lt;b&gt;全部反轉&lt;/b&gt;！" data-en="&lt;b&gt;Shape alone does not decide&lt;/b&gt;: when &lt;span class=&quot;math-text&quot;&gt;n_lens &gt; n_med&lt;/span&gt;, thick-middle converges; when &lt;span class=&quot;math-text&quot;&gt;n_lens &lt; n_med&lt;/span&gt; (air bubble in water, glass in high-n oil), converging and diverging roles &lt;b&gt;reverse completely&lt;/b&gt;!"><b>會聚或發散不是只看形狀</b>：當 <span class="math-text">n_鏡 &gt; n_介</span> 時，中間厚＝會聚、中間薄＝發散；一旦 <span class="math-text">n_鏡 &lt; n_介</span>（例如水中空氣泡、高折射率油中的玻璃鏡），會聚與發散性質<b>全部反轉</b>！</li>
+        <li data-zh="色散折射率 &lt;span class=&quot;math-text&quot;&gt;n_紫 &gt; n_紅&lt;/span&gt; 的成因，可對照上一課：&lt;a class=&quot;ref-link&quot; href=&quot;optics_7.html&quot; target=&quot;_blank&quot;&gt;光的折射與司乃耳定律&lt;/a&gt;。" data-en="For why &lt;span class=&quot;math-text&quot;&gt;n_violet &gt; n_red&lt;/span&gt;, compare with &lt;a class=&quot;ref-link&quot; href=&quot;optics_7.html&quot; target=&quot;_blank&quot;&gt;Refraction &amp; Snell&#x27;s Law&lt;/a&gt;.">色散折射率 <span class="math-text">n_紫 &gt; n_紅</span> 的成因，可對照上一課：<a class="ref-link" href="optics_7.html" target="_blank">光的折射與司乃耳定律</a>。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="玻璃（&lt;span class=&quot;math-text&quot;&gt;n ＝ 1.5&lt;/span&gt;）透鏡在空氣中 &lt;span class=&quot;math-text&quot;&gt;(1.5 − 1) ＝ 0.5&lt;/span&gt;，移入水中（&lt;span class=&quot;math-text&quot;&gt;n ＝ 4/3&lt;/span&gt;）變成 &lt;span class=&quot;math-text&quot;&gt;(1.5 ÷ 4/3 − 1) ＝ 1/8&lt;/span&gt;，因此&lt;b&gt;水中焦距變為空氣中的 4 倍&lt;/b&gt;！" data-en="For glass (&lt;span class=&quot;math-text&quot;&gt;n = 1.5&lt;/span&gt;), &lt;span class=&quot;math-text&quot;&gt;(n_lens/n_med − 1)&lt;/span&gt; drops from &lt;span class=&quot;math-text&quot;&gt;0.5&lt;/span&gt; in air to &lt;span class=&quot;math-text&quot;&gt;1/8&lt;/span&gt; in water (&lt;span class=&quot;math-text&quot;&gt;4/3&lt;/span&gt;), making &lt;b&gt;focal length 4 times longer underwater&lt;/b&gt;!">玻璃（<span class="math-text">n ＝ 1.5</span>）透鏡在空氣中 <span class="math-text">(1.5 − 1) ＝ 0.5</span>，移入水中（<span class="math-text">n ＝ 4/3</span>）變成 <span class="math-text">(1.5 ÷ 4/3 − 1) ＝ 1/8</span>，因此<b>水中焦距變為空氣中的 4 倍</b>！</li>
+        <li data-zh="同一片空氣中的凸透鏡對紫光折射率較大，故&lt;b&gt;紫光焦距比紅光短（f_紫 &lt; f_紅）&lt;/b&gt;；反之球面鏡靠反射，紅光與紫光焦距完全相同。" data-en="In air, a convex glass lens focuses violet closer than red (&lt;b&gt;f_violet &lt; f_red&lt;/b&gt;), whereas spherical mirrors focus all colours at the same &lt;span class=&quot;math-text&quot;&gt;R/2&lt;/span&gt;.">同一片空氣中的凸透鏡對紫光折射率較大，故<b>紫光焦距比紅光短（f_紫 &lt; f_紅）</b>；反之球面鏡靠反射，紅光與紫光焦距完全相同。</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ==================== 分頁 5：光學儀器（顯微鏡與望遠鏡） ==================== -->
+  <div class="panel tab-view" id="tab5">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="拆開複式顯微鏡與克卜勒天文望遠鏡，鏡筒前後兩端竟然都是「物鏡＋目鏡」兩片凸透鏡！" data-en="Open up a compound microscope and a Keplerian astronomical telescope: both tubes hold two convex lenses — an objective and an eyepiece! ">拆開複式顯微鏡與克卜勒天文望遠鏡，鏡筒前後兩端竟然都是「物鏡＋目鏡」兩片凸透鏡！</span><span data-zh="兩種儀器都是先用物鏡在鏡筒內成一個倒立實像，再讓這個實像落在目鏡焦點內，拿目鏡當放大鏡觀察。" data-en="Both instruments form an inverted real intermediate image inside the tube with the objective, then place that image inside the eyepiece&#x27;s focal length to view as a magnifier. ">兩種儀器都是先用物鏡在鏡筒內成一個倒立實像，再讓這個實像落在目鏡焦點內，拿目鏡當放大鏡觀察。</span><b data-zh="為什麼看細菌的顯微鏡物鏡焦距要極短，看星星的望遠鏡物鏡焦距卻要極長？" data-en="Why must a microscope&#x27;s objective have a tiny focal length, whereas a telescope&#x27;s objective needs a very long focal length?">為什麼看細菌的顯微鏡物鏡焦距要極短，看星星的望遠鏡物鏡焦距卻要極長？</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="複式顯微鏡與折射望遠鏡：兩次成像與角放大率" data-en="Compound microscope &amp; refracting telescope">複式顯微鏡與折射望遠鏡：兩次成像與角放大率</h2>
+      <span class="sub-tag gifted" data-zh="高中先修" data-en="Pre-high-school">高中先修</span>
+    </div>
+    <div class="stage-container"><canvas id="cvs-oinstr" width="960" height="540"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" id="btn-oinstr-1" type="button" onclick="W5.go('oinstr',1)" data-zh="1 放大鏡視角" data-en="1 Magnifier">1 放大鏡視角</button>
+      <button class="step-btn" id="btn-oinstr-2" type="button" onclick="W5.go('oinstr',2)" data-zh="2 顯微鏡光路" data-en="2 Microscope">2 顯微鏡光路</button>
+      <button class="step-btn" id="btn-oinstr-3" type="button" onclick="W5.go('oinstr',3)" data-zh="3 顯微鏡倍率" data-en="3 Micro power">3 顯微鏡倍率</button>
+      <button class="step-btn" id="btn-oinstr-4" type="button" onclick="W5.go('oinstr',4)" data-zh="4 天文望遠鏡" data-en="4 Telescope">4 天文望遠鏡</button>
+      <button class="step-btn" id="btn-oinstr-5" type="button" onclick="W5.go('oinstr',5)" data-zh="5 兩儀器總整理" data-en="5 Comparison">5 兩儀器總整理</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="看動畫時，想一想" data-en="While you watch">看動畫時，想一想</h3>
+      <ul>
+        <li data-zh="&lt;b&gt;人眼看得多大由「視角」決定&lt;/b&gt;：一般正常眼睛最近能看清的&lt;b&gt;明視距離&lt;/b&gt;約 &lt;span class=&quot;math-text&quot;&gt;D ＝ 25 cm&lt;/span&gt;；單片凸透鏡（焦距 &lt;span class=&quot;math-text&quot;&gt;f_e&lt;/span&gt;）當放大鏡時，把物放在焦點上讓眼睛放鬆看無限遠，角放大率為 &lt;span class=&quot;math-text&quot;&gt;M_e ＝ 25 ÷ f_e&lt;/span&gt;。" data-en="&lt;b&gt;Apparent size depends on visual angle&lt;/b&gt;: the normal near point is &lt;span class=&quot;math-text&quot;&gt;D = 25 cm&lt;/span&gt;; placing an object at focus &lt;span class=&quot;math-text&quot;&gt;f_e&lt;/span&gt; for relaxed viewing gives angular magnification &lt;span class=&quot;math-text&quot;&gt;M_e = 25 ÷ f_e&lt;/span&gt;."><b>人眼看得多大由「視角」決定</b>：一般正常眼睛最近能看清的<b>明視距離</b>約 <span class="math-text">D ＝ 25 cm</span>；單片凸透鏡（焦距 <span class="math-text">f_e</span>）當放大鏡時，把物放在焦點上讓眼睛放鬆看無限遠，角放大率為 <span class="math-text">M_e ＝ 25 ÷ f_e</span>。</li>
+        <li data-zh="&lt;b&gt;複式顯微鏡&lt;/b&gt;：標本貼近短焦距物鏡焦點外（&lt;span class=&quot;math-text&quot;&gt;f_o &lt; p_o &lt; 2f_o&lt;/span&gt;）→ 先成&lt;b&gt;倒立放大實像&lt;/b&gt;；再經目鏡成&lt;b&gt;倒立放大虛像&lt;/b&gt;（相對原物上下顛倒、左右相反）。" data-en="&lt;b&gt;Compound microscope&lt;/b&gt;: specimen just outside short &lt;span class=&quot;math-text&quot;&gt;f_o&lt;/span&gt; (&lt;span class=&quot;math-text&quot;&gt;f_o &lt; p_o &lt; 2f_o&lt;/span&gt;) → &lt;b&gt;inverted magnified real image&lt;/b&gt; → eyepiece forms a &lt;b&gt;final inverted virtual image&lt;/b&gt;."><b>複式顯微鏡</b>：標本貼近短焦距物鏡焦點外（<span class="math-text">f_o &lt; p_o &lt; 2f_o</span>）→ 先成<b>倒立放大實像</b>；再經目鏡成<b>倒立放大虛像</b>（相對原物上下顛倒、左右相反）。</li>
+        <li data-zh="&lt;b&gt;克卜勒天文望遠鏡&lt;/b&gt;：星體在無限遠，平行光聚在長焦距物鏡焦平面（&lt;span class=&quot;math-text&quot;&gt;F_o&lt;/span&gt;）成&lt;b&gt;倒立縮小實像&lt;/b&gt;；當 &lt;span class=&quot;math-text&quot;&gt;F_o&lt;/span&gt; 與目鏡焦點 &lt;span class=&quot;math-text&quot;&gt;F_e&lt;/span&gt; 重合時，鏡筒長 &lt;span class=&quot;math-text&quot;&gt;L ＝ f_o ＋ f_e&lt;/span&gt;，角放大率 &lt;span class=&quot;math-text&quot;&gt;M ＝ f_o ÷ f_e&lt;/span&gt;！" data-en="&lt;b&gt;Keplerian telescope&lt;/b&gt;: distant starlight focuses at long &lt;span class=&quot;math-text&quot;&gt;F_o&lt;/span&gt; as an &lt;b&gt;inverted diminished real image&lt;/b&gt;; aligning &lt;span class=&quot;math-text&quot;&gt;F_o&lt;/span&gt; with &lt;span class=&quot;math-text&quot;&gt;F_e&lt;/span&gt; gives tube length &lt;span class=&quot;math-text&quot;&gt;L = f_o + f_e&lt;/span&gt; and angular magnification &lt;span class=&quot;math-text&quot;&gt;M = f_o ÷ f_e&lt;/span&gt;!"><b>克卜勒天文望遠鏡</b>：星體在無限遠，平行光聚在長焦距物鏡焦平面（<span class="math-text">F_o</span>）成<b>倒立縮小實像</b>；當 <span class="math-text">F_o</span> 與目鏡焦點 <span class="math-text">F_e</span> 重合時，鏡筒長 <span class="math-text">L ＝ f_o ＋ f_e</span>，角放大率 <span class="math-text">M ＝ f_o ÷ f_e</span>！</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="顯微鏡要放大微小近物，&lt;b&gt;物鏡與目鏡焦距都要短&lt;/b&gt;；天文望遠鏡要把遠處微小視角拉開，&lt;b&gt;物鏡焦距要長、口徑要大（聚光強），目鏡焦距要短&lt;/b&gt;。" data-en="A microscope needs &lt;b&gt;both f_o and f_e short&lt;/b&gt;; an astronomical telescope needs a &lt;b&gt;long-f_o, wide-aperture objective and a short-f_e eyepiece&lt;/b&gt;.">顯微鏡要放大微小近物，<b>物鏡與目鏡焦距都要短</b>；天文望遠鏡要把遠處微小視角拉開，<b>物鏡焦距要長、口徑要大（聚光強），目鏡焦距要短</b>。</li>
+      </ul>
+    </div>
+    <section class="derive">
+      <h3 data-zh="詳細整理：複式顯微鏡 vs. 克卜勒折射望遠鏡比較表" data-en="Comparison: Compound Microscope vs. Keplerian Telescope">詳細整理：複式顯微鏡 vs. 克卜勒折射望遠鏡比較表</h3>
+      <div class="cmp-wrap">
+        <table class="cmp">
+          <tr>
+            <th data-zh="比較項目" data-en="Feature">比較項目</th>
+            <th data-zh="複式顯微鏡" data-en="Compound Microscope">複式顯微鏡</th>
+            <th data-zh="克卜勒天文望遠鏡" data-en="Keplerian Telescope">克卜勒天文望遠鏡</th>
+          </tr>
+          <tr>
+            <th data-zh="焦距配置" data-en="Focal lengths">焦距配置</th>
+            <td data-zh="f_o 極短、f_e 短" data-en="Very short f_o, short f_e">f_o 極短、f_e 短</td>
+            <td data-zh="&lt;b&gt;f_o 極長&lt;/b&gt;、f_e 短" data-en="&lt;b&gt;Very long f_o&lt;/b&gt;, short f_e"><b>f_o 極長</b>、f_e 短</td>
+          </tr>
+          <tr>
+            <th data-zh="物體位置" data-en="Object position">物體位置</th>
+            <td data-zh="f_o &lt; p_o &lt; 2f_o（極近）" data-en="f_o &lt; p_o &lt; 2f_o (very close)">f_o &lt; p_o &lt; 2f_o（極近）</td>
+            <td data-zh="p_o → ∞（極遠平行光）" data-en="p_o → ∞ (distant parallel rays)">p_o → ∞（極遠平行光）</td>
+          </tr>
+          <tr>
+            <th data-zh="物鏡第一次成像" data-en="1st image (objective)">物鏡第一次成像</th>
+            <td data-zh="倒立&lt;b&gt;放大&lt;/b&gt;實像" data-en="Inverted &lt;b&gt;magnified&lt;/b&gt; real">倒立<b>放大</b>實像</td>
+            <td data-zh="倒立&lt;b&gt;縮小&lt;/b&gt;實像（於 F_o）" data-en="Inverted &lt;b&gt;diminished&lt;/b&gt; real (at F_o)">倒立<b>縮小</b>實像（於 F_o）</td>
+          </tr>
+          <tr>
+            <th data-zh="目鏡最終成像" data-en="Final image (eyepiece)">目鏡最終成像</th>
+            <td data-zh="倒立放大虛像" data-en="Inverted magnified virtual">倒立放大虛像</td>
+            <td data-zh="倒立放大虛像" data-en="Inverted magnified virtual">倒立放大虛像</td>
+          </tr>
+          <tr>
+            <th data-zh="放大率公式（放鬆看遠）" data-en="Magnification (relaxed)">放大率公式（放鬆看遠）</th>
+            <td data-zh="|M| ≈ (L ÷ f_o) × (25 ÷ f_e)" data-en="|M| ≈ (L ÷ f_o) × (25 ÷ f_e)">|M| ≈ (L ÷ f_o) × (25 ÷ f_e)</td>
+            <td data-zh="|M| ＝ f_o ÷ f_e（筒長 f_o＋f_e）" data-en="|M| = f_o ÷ f_e (length f_o + f_e)">|M| ＝ f_o ÷ f_e（筒長 f_o＋f_e）</td>
+          </tr>
+        </table>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+  let LANG = 'zh';
+  function tr(zhText, enText) { return LANG === 'en' ? enText : zhText; }
+  function applyTranslations() {
+    document.querySelectorAll('[data-zh][data-en]').forEach(el => { el.innerHTML = el.getAttribute('data-' + LANG); });
+    document.querySelectorAll('.lang-btn').forEach(b => {
+      const on = b.dataset.lang === LANG;
+      b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on));
+    });
+  }
+  function setLanguage(lang) {
+    LANG = lang;
+    document.documentElement.lang = LANG === 'en' ? 'en' : 'zh-Hant';
+    applyTranslations();
+    document.dispatchEvent(new Event('langchange'));
+  }
+  document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => setLanguage(b.dataset.lang)));
+
+  /* 每個分頁一支步驟動畫 */
+  const TAB_ANIM = { tab1: 'omirror', tab2: 'ogauss', tab3: 'ocombo', tab4: 'omaker', tab5: 'oinstr' };
+  let currentTab = 'tab1';
+  function startCurrent() { if (window.W5) W5.start(TAB_ANIM[currentTab]); }
+  function switchTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll('.tab-view').forEach(v => v.classList.toggle('active', v.id === tab));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    if (!document.getElementById('introScreen')) startCurrent();
+    if (window.teachOnTab) teachOnTab(tab);
+  }
+  document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+  function dismissIntro() {
+    const el = document.getElementById('introScreen');
+    if (!el || el.classList.contains('exiting')) return;
+    el.classList.add('exiting');
+    setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); startCurrent(); }, 720);
+  }
+  document.getElementById('introScreen').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dismissIntro(); } });
+  applyTranslations();
+</script>
+<script src="work_5_kit_1103_v1.js?v=20261118-a"></script>
+<script src="mechanics_3_common_1126_v1.js?v=20261126-a"></script>
+<script src="optics_8_common_1212_v1.js?v=20261212-a"></script>
+<script src="optics_8_mirror_1212_v1.js?v=20261212-a"></script>
+<script src="optics_8_gauss_1212_v1.js?v=20261212-a"></script>
+<script src="optics_8_combo_1212_v1.js?v=20261212-a"></script>
+<script src="optics_8_maker_1212_v1.js?v=20261212-a"></script>
+<script src="optics_8_instr_1212_v1.js?v=20261212-a"></script>
+<script src="organics_1_labkit_1127_v1.js?v=20261128-d"></script>
+<script src="optics_8_lab_bench_1212_v1.js?v=20261212-a"></script>
+<script>window.OPT8_LABS = { tab4: ['bench'] };</script>
+<script src="optics_8_modes_1212_v1.js?v=20261212-a"></script>
+<script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
+<script defer src="assets/quiz/quiz_optics_8_1212_v1.js?v=20261212-a"></script>
+<script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
+<script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
+<script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
+<script defer src="assets/visit_counter_1206_v1.js?v=20261207-b"></script>
+</body>
+</html>

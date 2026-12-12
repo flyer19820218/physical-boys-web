@@ -1,0 +1,72 @@
+/* Multiple-choice practice for optics_8.html (2026-12-12): question, options, answerIdx, explanation, hint.
+ * Rendered by ../biology/lesson_quiz_static_1026_v1.js. */
+(()=>{'use strict';
+const LQ=window.LessonQuiz;if(!LQ||!LQ.addStatic)return;const {P,Q}=LQ;
+LQ.addStatic('optics_8',{
+ '#tab1':[
+  Q(P(`曲率半徑 R ＝ 40 cm 的凹面鏡前 30 cm 處放置一支蠟燭，近軸成像的位置與性質為何？`,`A candle stands 30 cm in front of a concave mirror of radius R = 40 cm. Where and what is its image?`),
+   [P(`鏡前 60 cm 倒立實像`,`60 cm in front, real`),P(`鏡後 60 cm 正立虛像`,`60 cm behind, virtual`),P(`鏡前 12 cm 倒立實像`,`12 cm in front, real`),P(`鏡後 12 cm 正立虛像`,`12 cm behind, virtual`)],0,
+   P(`凹面鏡 f ＝ +R/2 ＝ +20 cm；代入 1/30 ＋ 1/q ＝ 1/20 得 1/q ＝ 1/60 → q ＝ +60 cm（鏡前倒立放大實像）。`,`f = +R/2 = +20 cm; 1/30 + 1/q = 1/20 gives q = +60 cm (inverted magnified real image in front).`),
+   P(`先用 f ＝ +R/2 算出焦距 20 cm，再代 1/p ＋ 1/q ＝ 1/f。`,`First find f = +R/2 = 20 cm, then apply 1/p + 1/q = 1/f.`)),
+  Q(P(`路口轉角凸面鏡的曲率半徑為 60 cm，一輛機車停在鏡前 60 cm 處，其虛像位於何處？`,`A scooter is 60 cm in front of a convex traffic mirror of radius 60 cm. Where does its virtual image form?`),
+   [P(`鏡後 15 cm 處`,`15 cm behind`),P(`鏡後 20 cm 處`,`20 cm behind`),P(`鏡後 30 cm 處`,`30 cm behind`),P(`鏡前 20 cm 處`,`20 cm in front`)],1,
+   P(`凸面鏡焦距代負值 f ＝ −60/2 ＝ −30 cm；由 1/60 ＋ 1/q ＝ −1/30 得 1/q ＝ −3/60 ＝ −1/20 → q ＝ −20 cm（鏡後 20 cm）。`,`Convex mirror f = -30 cm; 1/60 + 1/q = -1/30 gives 1/q = -1/20, so q = -20 cm (20 cm behind).`),
+   P(`凸面鏡是發散面鏡，焦距 f 記得代負號 −30 cm！`,`A convex mirror diverges rays: remember to use negative f = -30 cm!`)),
+  Q(P(`大孔徑球面凹面鏡產生「球面像差」時，離主軸較遠的邊緣平行光反射後會交主軸於何處？`,`In spherical aberration of a wide concave mirror, where do outer marginal parallel rays cross the axis?`),
+   [P(`比近軸焦點更靠近鏡面頂點`,`Closer to mirror vertex`),P(`比近軸焦點更靠近球心位置`,`Closer to sphere centre`),P(`與近軸焦點完全重合於一點`,`Right on paraxial focus`),P(`發散開來不會與主軸相交了`,`Diverging away from axis`)],0,
+   P(`由等腰三角形知 CF ＝ R/(2 cosθ) ＞ R/2，故離鏡面頂點距離 VF ＝ R − CF ＜ R/2，邊緣光會提早交在更靠近頂點處。`,`CF = R/(2 cosθ) > R/2, so vertex distance VF = R - CF < R/2: outer rays cross closer to the vertex.`),
+   P(`回想第 5 步大孔徑凹面鏡邊緣橘色反射光交叉的位置。`,`Recall where the coral outer rays crossed in Step 5.`))],
+ '#tab2':[
+  Q(P(`把物體放在焦距為 20 cm 的「凹透鏡」前方 20 cm 處，所成的像位置與橫向放大率為何？`,`An object sits 20 cm in front of a concave lens of focal length 20 cm. Find image distance and magnification.`),
+   [P(`鏡前 10 cm，放大率 +0.5`,`10 cm front, m = +0.5`),P(`鏡後 10 cm，放大率 −0.5`,`10 cm back, m = -0.5`),P(`鏡前 40 cm，放大率 +2.0`,`40 cm front, m = +2.0`),P(`鏡後 40 cm，放大率 −2.0`,`40 cm back, m = -2.0`)],0,
+   P(`凹透鏡代 f ＝ −20 cm：1/20 ＋ 1/q ＝ −1/20 → 1/q ＝ −1/10 → q ＝ −10 cm（鏡前虛像），m ＝ −(−10)/20 ＝ +0.5。`,`Concave f = -20 cm: 1/20 + 1/q = -1/20 → q = -10 cm (in front), m = -(-10)/20 = +0.5.`),
+   P(`凹透鏡的焦距是負數 f ＝ −20 cm，不是 +20 cm 喔！`,`A concave lens has negative focal length f = -20 cm!`)),
+  Q(P(`利用焦距 f ＝ 15 cm 的薄凸透鏡把燭火的實像投射在紙屏上，燭火與紙屏之間的最短距離為何？`,`Using a convex lens (f = 15 cm) to project a real flame image onto a screen, what is the minimum flame-screen gap?`),
+   [P(`15 cm`,`15 cm`),P(`30 cm`,`30 cm`),P(`45 cm`,`45 cm`),P(`60 cm`,`60 cm`)],3,
+   P(`由牛頓式 (p−f)(q−f) ＝ f² 與算幾不等式知，當 p ＝ q ＝ 2f 時總距離最短 L_min ＝ 4f ＝ 4 × 15 ＝ 60 cm。`,`Minimum real object-to-image distance occurs at p = q = 2f: L_min = 4f = 60 cm.`),
+   P(`成實像時物與像的最短距離為 4f（發生在 p ＝ q ＝ 2f）。`,`Minimum object-screen distance for a real image is 4f.`)),
+  Q(P(`共軛成像實驗中，固定蠟燭與屏幕，移動中間凸透鏡可在屏上先後得到高 9.0 cm 與 1.0 cm 的兩次清晰實像，則原燭火高度為何？`,`With candle and screen fixed, two lens positions give sharp real images of heights 9.0 cm and 1.0 cm. True flame height:`),
+   [P(`2.5 cm`,`2.5 cm`),P(`3.0 cm`,`3.0 cm`),P(`4.0 cm`,`4.0 cm`),P(`5.0 cm`,`5.0 cm`)],1,
+   P(`兩共軛位置的物距與像距互換，放大率互為倒數 m₁ m₂ ＝ 1 → (h₁/h_o)(h₂/h_o) ＝ 1，故 h_o ＝ √(9.0 × 1.0) ＝ 3.0 cm。`,`At conjugate positions m₁ m₂ = 1, so h_o = √(h₁ h₂) = √(9.0 × 1.0) = 3.0 cm.`),
+   P(`共軛兩次的放大率乘積等於 1，原物高是兩次像高的幾何平均數！`,`Conjugate magnifications are reciprocals: take the geometric mean √(h₁ h₂).`))],
+ '#tab3':[
+  Q(P(`將焦距 +15 cm 的薄凸透鏡與焦距 30 cm 的薄凹透鏡緊密貼合，組合後的等效焦距為何？`,`A thin convex lens (+15 cm) and a thin concave lens (-30 cm) are placed in close contact. Equivalent focal length:`),
+   [P(`+10 cm（會聚）`,`+10 cm (converging)`),P(`+30 cm（會聚）`,`+30 cm (converging)`),P(`−30 cm（發散）`,`-30 cm (diverging)`),P(`−10 cm（發散）`,`-10 cm (diverging)`)],1,
+   P(`密接公式 1/f_合 ＝ 1/(+15) ＋ 1/(−30) ＝ 2/30 − 1/30 ＝ +1/30，故等效焦距 f_合 ＝ +30 cm（仍為會聚）。`,`1/f_eq = 1/15 + 1/(-30) = +1/30, giving f_eq = +30 cm (converging).`),
+   P(`凸透鏡代 +15、凹透鏡代 −30，用倒數相加 1/f₁ ＋ 1/f₂。`,`Add reciprocals with signs: 1/(+15) + 1/(-30).`)),
+  Q(P(`一束原本要會聚於某點的光束，在會聚點前方 20 cm 處被一片焦距 20 cm 的凹透鏡攔截，穿過凹透鏡後光束會如何？`,`A converging beam aimed at a point 20 cm behind a concave lens (f = -20 cm) hits the lens. How does it emerge?`),
+   [P(`變成平行主軸的光束射出`,`Exits as parallel beam`),P(`提前在鏡後 10 cm 處聚焦`,`Focuses 10 cm behind`),P(`延後在鏡後 40 cm 處聚焦`,`Focuses 40 cm behind`),P(`原路折返聚回入射側焦點`,`Reflects back to front`)],0,
+   P(`被攔截的會聚點在鏡後 20 cm，即虛物 p ＝ −20 cm；代入凹透鏡 f ＝ −20 cm 得 1/(−20) ＋ 1/q ＝ 1/(−20) → 1/q ＝ 0 → q ＝ ∞（平行光射出）！`,`Virtual object p = -20 cm with f = -20 cm gives 1/(-20) + 1/q = 1/(-20) → 1/q = 0, exiting parallel!`),
+   P(`會聚點在透鏡後方 20 cm 代表「虛物 p ＝ −20 cm」，代進高斯公式算 1/q。`,`A target point 20 cm behind the lens is a virtual object p = -20 cm.`)),
+  Q(P(`焦距 18 cm 的凸透鏡後方 10 cm 處垂直放一面平面鏡。點光源放在凸透鏡前多遠處，反射光能剛好聚回光源本身？`,`A plane mirror sits 10 cm behind a convex lens (f = 18 cm). At what object distance p do reflected rays refocus onto the source?`),
+   [P(`8.0 cm`,`8.0 cm`),P(`10 cm`,`10 cm`),P(`18 cm`,`18 cm`),P(`36 cm`,`36 cm`)],2,
+   P(`自準直法：當點光源放在焦點 p ＝ f ＝ 18 cm 處，過透鏡成平行光垂直打在平面鏡上原路折返，再聚回原位置（與平面鏡距離無關）。`,`At p = f = 18 cm, rays exit parallel, hit the plane mirror normally, and refocus right back at p = 18 cm.`),
+   P(`想讓光線垂直打在平面鏡上原路彈回，穿過凸透鏡後必須變成什麼光？`,`To bounce straight back off the plane mirror, rays leaving the lens must be parallel.`))],
+ '#tab4':[
+  Q(P(`折射率 1.5 的玻璃做成等雙凸透鏡（兩面曲率半徑皆 R）時空氣中焦距為 20 cm；若改磨成一面曲率 R、另一面平面的平凸透鏡，焦距變為多少？`,`An equiconvex glass lens (R, R) has f = 20 cm in air. Grinding one face flat into plano-convex (R, ∞) changes f to:`),
+   [P(`10 cm`,`10 cm`),P(`20 cm`,`20 cm`),P(`30 cm`,`30 cm`),P(`40 cm`,`40 cm`)],3,
+   P(`由造鏡者公式 1/f ∝ (1/R₁ ＋ 1/R₂)，等雙凸為 2/R，平凸（R₂＝∞ → 1/R₂＝0）變為 1/R，折光能力減半，焦距變為 2 倍 ＝ 40 cm。`,`1/f is proportional to (1/R₁ + 1/R₂): going from 2/R to 1/R halves power and doubles f to 40 cm.`),
+   P(`平面曲率半徑為無限大（1/∞ ＝ 0），比較 2/R 與 1/R 的倒數。`,`A flat face has 1/R₂ = 0; compare 1/R against 2/R.`)),
+  Q(P(`一片折射率 3/2 的玻璃凸透鏡在空氣（n＝1）中測得焦距為 12 cm，將它完全浸入水（n＝4/3）中後，焦距變為多少？`,`A glass convex lens (n = 3/2) has f = 12 cm in air. Immersed completely in water (n = 4/3), its focal length becomes:`),
+   [P(`9.0 cm`,`9.0 cm`),P(`16 cm`,`16 cm`),P(`36 cm`,`36 cm`),P(`48 cm`,`48 cm`)],3,
+   P(`空氣中 (3/2 − 1) ＝ 1/2；水中 ((3/2)÷(4/3) − 1) ＝ 9/8 − 1 ＝ 1/8，偏折項變為 1/4 倍，故焦距變為 4 倍：12 × 4 ＝ 48 cm。`,`(n_L/n_M - 1) drops from 1/2 in air to 1/8 in water, making focal length 4 times longer: 48 cm.`),
+   P(`比較空氣中的 (1.5 − 1) 與水中的 (1.5 ÷ 4/3 − 1) 相差幾倍。`,`Compare (1.5 - 1) in air with (1.5 / (4/3) - 1) in water.`)),
+  Q(P(`平行白光射入空氣中的同一片薄玻璃凸透鏡時，因色散產生「色差」，紅光焦距 f_紅 與紫光焦距 f_紫 的關係為何？`,`Parallel white light enters a convex glass lens in air. Due to chromatic aberration, how do f_red and f_violet compare?`),
+   [P(`紫光焦距較短（f_紫 < f_紅）`,`Violet shorter (f_V < f_R)`),P(`紅光焦距較短（f_紅 < f_紫）`,`Red is shorter (f_R < f_V)`),P(`兩色焦距相等（f_紫 ＝ f_紅）`,`Both equal (f_V = f_R)`),P(`紫光發散開來，只有紅光聚焦`,`Violet diverges, red focuses`)],0,
+   P(`玻璃對紫光折射率較大（n_紫 ＞ n_紅），代入造鏡者公式得 1/f_紫 ＞ 1/f_紅，故紫光偏折較劇烈、焦距較短（f_紫 ＜ f_紅）。`,`Since n_violet > n_red in glass, 1/f_violet > 1/f_red, so violet focuses closer (f_violet < f_red).`),
+   P(`折射率越大的色光轉彎越猛，會更早還是更晚聚到主軸上？`,`Does higher refractive index bend rays to focus closer or farther?`))],
+ '#tab5':[
+  Q(P(`正常人眼明視距離為 25 cm，拿一片焦距 5.0 cm 的凸透鏡當放大鏡，將小昆蟲放在焦點處讓眼睛放鬆觀察，角放大率為幾倍？`,`With near point 25 cm, using a 5.0 cm convex magnifier with the specimen at focus (relaxed eye) gives angular magnification:`),
+   [P(`4.0 倍`,`4.0x`),P(`5.0 倍`,`5.0x`),P(`10 倍`,`10x`),P(`20 倍`,`20x`)],1,
+   P(`物放焦點讓眼睛放鬆看無限遠時，角放大率 M_e ＝ D ÷ f_e ＝ 25 ÷ 5.0 ＝ 5.0 倍。`,`For relaxed viewing at infinity, angular magnification is M_e = D / f_e = 25 / 5.0 = 5.0x.`),
+   P(`放鬆觀察無限遠的放大鏡角放大率公式：M_e ＝ 25 ÷ f_e。`,`Use relaxed-eye magnifier power M_e = 25 / f_e.`)),
+  Q(P(`克卜勒天文望遠鏡的物鏡焦距 100 cm、目鏡焦距 4.0 cm，調整至對準極遠恆星且眼睛放鬆看無限遠時，鏡筒長與角放大率分別為何？`,`A Keplerian telescope has f_o = 100 cm and f_e = 4.0 cm. Adjusted for relaxed star viewing, find tube length and magnification.`),
+   [P(`筒長 96 cm，放大 25 倍`,`L = 96 cm, M = 25x`),P(`筒長 104 cm，放大 25 倍`,`L = 104 cm, M = 25x`),P(`筒長 104 cm，放大 400 倍`,`L = 104 cm, M = 400x`),P(`筒長 96 cm，放大 400 倍`,`L = 96 cm, M = 400x`)],1,
+   P(`物鏡焦點與目鏡焦點重合時，鏡筒長 L ＝ f_o ＋ f_e ＝ 100 ＋ 4.0 ＝ 104 cm，角放大率 |M| ＝ f_o ÷ f_e ＝ 100 ÷ 4.0 ＝ 25 倍。`,`With F_o and F_e aligned, tube length L = 100 + 4.0 = 104 cm and |M| = 100 / 4.0 = 25x.`),
+   P(`兩焦點重合時，筒長為兩焦距相加、放大率為兩焦距相除。`,`Tube length is f_o + f_e; magnification is f_o / f_e.`)),
+  Q(P(`比較「複式顯微鏡」與「克卜勒天文望遠鏡」的物鏡設計與第一次成像性質，下列敘述何者正確？`,`Comparing the objective lens and its first intermediate image in a compound microscope vs. a Keplerian telescope:`),
+   [P(`顯微鏡物鏡短焦成放大實像，望遠鏡物鏡長焦成縮小實像`,`Micro: short f_o mag. real; Tele: long f_o dim. real`),P(`顯微鏡物鏡長焦成放大實像，望遠鏡物鏡短焦成縮小實像`,`Micro: long f_o mag. real; Tele: short f_o dim. real`),P(`兩種儀器的物鏡皆用極短焦距，且皆先成倒立放大實像`,`Both use tiny f_o and form magnified real 1st images`),P(`兩種儀器的物鏡皆用極長焦距，且皆先成正立放大虛像`,`Both use long f_o and form upright virtual 1st images`)],0,
+   P(`顯微鏡看極近標本需極短 f_o 先成倒立放大實像；天文望遠鏡看無限遠星體需極長 f_o 在焦平面成倒立縮小實像。`,`Microscope uses tiny f_o for an inverted magnified real image; telescope uses long f_o for a diminished real image at F_o.`),
+   P(`回想分頁 5 比較表：誰看近處微小標本、誰看無限遠處平行星光？`,`Check Tab 5's table: one views a close specimen, the other views distant parallel starlight.`))]
+});
+})();
