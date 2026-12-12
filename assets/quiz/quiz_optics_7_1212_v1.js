@@ -1,0 +1,72 @@
+/* Multiple-choice practice for optics_7.html (2026-12-12): question, options, answerIdx, explanation, hint.
+ * Rendered by ../biology/lesson_quiz_static_1026_v1.js. */
+(()=>{'use strict';
+const LQ=window.LessonQuiz;if(!LQ||!LQ.addStatic)return;const {P,Q}=LQ;
+LQ.addStatic('optics_7',{
+ '#tab1':[
+  Q(P(`單色光由空氣斜射入水中時，下列哪一組物理量的變化完全正確？`,`Monochromatic light enters water obliquely from air. Which change is right?`),
+   [P(`頻率變小，波長不變`,`Lower f, constant λ`),P(`頻率不變，波長變短`,`Fixed f, shorter λ`),P(`頻率變大，波長變長`,`Higher f, longer λ`),P(`頻率不變，波長變長`,`Fixed f, longer λ`)],1,
+   P(`跨過界面時每秒通過的波前數不變，故頻率 f 不變；水中波速變慢，由 v＝fλ 知波長變短。`,`Frequency f stays fixed at the boundary; slower speed in water makes λ = v/f shorter.`),
+   P(`界面上波峰不會堆積或消失，先判斷頻率變不變。`,`Wave crests cannot pile up at the surface: check frequency first.`)),
+  Q(P(`光由介質一射入介質二，波速比 v₁ : v₂ ＝ √3 : 1。若入射角為 60°，折射角為幾度？`,`Wave speeds satisfy v₁ : v₂ = √3 : 1. If the incident angle is 60°, find θ₂.`),
+   [P(`20 度`,`20°`),P(`30 度`,`30°`),P(`45 度`,`45°`),P(`60 度`,`60°`)],1,
+   P(`sin60° ÷ sinθ₂ ＝ √3 ÷ 1 → (√3/2) ÷ sinθ₂ ＝ √3 → sinθ₂ ＝ 1/2，故 θ₂ ＝ 30°。`,`sin60° / sinθ₂ = √3 / 1 → (√3/2) / sinθ₂ = √3 → sinθ₂ = 1/2, so θ₂ = 30°.`),
+   P(`成正比的是 sinθ，不是角度 θ 本身！`,`Use the ratio of sines sinθ₁ / sinθ₂, not θ₁ / θ₂!`)),
+  Q(P(`惠更斯波前推導司乃耳定律時，上下兩個直角三角形共用了哪一段幾何邊？`,`In the Huygens wavefront proof of Snell's law, what side do both right triangles share?`),
+   [P(`界面上的斜邊線段`,`Hypotenuse on surface`),P(`介質一的波前寬度`,`Wavefront in medium 1`),P(`介質二的折射波長`,`Wavelength in medium 2`),P(`垂直界面的法線段`,`Segment along normal`)],0,
+   P(`兩直角三角形分別以 v₁T 與 v₂T 為對邊，並共用界面上的同一段斜邊 AB'，相除即可消去 AB'。`,`Opposite sides are v₁T and v₂T, sharing hypotenuse AB' along the boundary.`),
+   P(`回想第 3 步畫在界面上的黃色粗線段。`,`Recall the bold yellow segment on the boundary in Step 3.`))],
+ '#tab2':[
+  Q(P(`光從空氣（n＝1）以入射角 53° 射入某液體，測得折射角為 37°，該液體折射率約為多少？`,`Light from air (n = 1) at 53° refracts at 37° in a liquid. Its refractive index is:`),
+   [P(`3/4`,`3/4`),P(`4/3`,`4/3`),P(`5/3`,`5/3`),P(`5/4`,`5/4`)],1,
+   P(`由 1 × sin53° ＝ n × sin37° → 4/5 ＝ n × (3/5)，解得 n ＝ 4/3。`,`1 × sin53° = n × sin37° → 4/5 = n × (3/5), giving n = 4/3.`),
+   P(`代入 n₁ sin53° ＝ n₂ sin37°（sin53°≈4/5，sin37°≈3/5）。`,`Use sin53° ≈ 4/5 and sin37° ≈ 3/5 in Snell's law.`)),
+  Q(P(`光由空氣依序穿過平行堆疊的水層與玻璃板，最後射回空氣。若最初入射角為 40°，最後出射角為何？`,`Light from air at 40° passes through parallel layers of water and glass back to air. Exit angle:`),
+   [P(`小於 40 度`,`Under 40°`),P(`等於 40 度`,`Equal 40°`),P(`大於 40 度`,`Above 40°`),P(`發生全反射`,`Total TIR`)],1,
+   P(`多層平行介質滿足連等式 1·sin40° ＝ n_水 sinθ₂ ＝ n_玻 sinθ₃ ＝ 1·sinθ₄，頭尾相等得 θ₄ ＝ 40°。`,`By the parallel-layer chain rule, 1·sin40° = 1·sinθ₄, so θ₄ = 40°.`),
+   P(`所有界面互相平行時，可以直接把第一層和最後一層連等。`,`With all boundaries parallel, equate the first and last media directly.`)),
+  Q(P(`單色光斜向穿過空氣中的平行厚玻璃磚，若只把玻璃磚換成更厚的同材質玻璃磚，出射光會如何？`,`A ray obliquely crosses a parallel glass slab. Using a thicker slab of the same glass makes the exit ray:`),
+   [P(`偏折角變大且不平行`,`Turn more, non-parallel`),P(`方向不變但側移變大`,`Stay parallel, shift more`),P(`方向不變且側移變小`,`Stay parallel, shift less`),P(`在底面發生全反射了`,`Totally reflect inside`)],1,
+   P(`出射角仍等於原入射角（與原方向平行），但側向位移 Δx ＝ d sin(θ₁−θ₂)/cosθ₂ 與厚度 d 成正比變大。`,`Exit direction stays parallel to the incident ray, while Δx grows proportionally with d.`),
+   P(`檢查側移公式 Δx 裡厚度 d 在分子還是分母。`,`Check how thickness d enters the lateral shift formula Δx.`))],
+ '#tab3':[
+  Q(P(`泳池實際水深 2.0 m（水的折射率 4/3），人從池邊接近正上方垂直往下看，池底視深為多少？`,`A pool is 2.0 m deep (water n = 4/3). Viewed nearly straight down from air, its apparent depth is:`),
+   [P(`1.2 m`,`1.2 m`),P(`1.5 m`,`1.5 m`),P(`2.0 m`,`2.0 m`),P(`2.7 m`,`2.7 m`)],1,
+   P(`正視視深 h' ＝ h × (n_觀 ÷ n_物) ＝ 2.0 × (1 ÷ 4/3) ＝ 1.5 m。`,`h' = h × (n_obs / n_obj) = 2.0 × (1 / (4/3)) = 1.5 m.`),
+   P(`觀察者在空氣（n_觀＝1），物體在水中（n_物＝4/3）。`,`Observer is in air (1), object is in water (4/3).`)),
+  Q(P(`水底的魚（水中 n＝4/3）從正下方抬頭看水面正上方 90 cm 處的蜻蜓，蜻蜓看起來離水面多高？`,`A fish in water (n = 4/3) looks straight up at a dragonfly 90 cm above the water. Apparent height:`),
+   [P(`60 cm`,`60 cm`),P(`67.5 cm`,`67.5 cm`),P(`90 cm`,`90 cm`),P(`120 cm`,`120 cm`)],3,
+   P(`觀察者是魚（n_觀＝4/3）、蜻蜓在空氣（n_物＝1），視高 h' ＝ 90 × (4/3 ÷ 1) ＝ 120 cm。`,`Observer is the fish (4/3) and object is in air (1): h' = 90 × (4/3) = 120 cm.`),
+   P(`誰是觀察者，誰的折射率就放在分子！`,`Put the observer's refractive index in the numerator!`)),
+  Q(P(`從空氣正上方隔著一塊厚 6.0 cm、折射率 1.5 的平行玻璃板看桌上的字，字看起來往上浮起多少？`,`Viewing print straight down through a 6.0 cm glass plate (n = 1.5), how much higher does the print appear?`),
+   [P(`1.5 cm`,`1.5 cm`),P(`2.0 cm`,`2.0 cm`),P(`4.0 cm`,`4.0 cm`),P(`4.5 cm`,`4.5 cm`)],1,
+   P(`玻璃板視厚 d' ＝ 6.0 ÷ 1.5 ＝ 4.0 cm，因此字看似往上浮起（拉近）了 6.0 − 4.0 ＝ 2.0 cm。`,`Apparent thickness is 6.0 / 1.5 = 4.0 cm, so the print shifts up by 6.0 - 4.0 = 2.0 cm.`),
+   P(`題目問的是「往上浮起多少（d − d/n）」，不是視深本身喔！`,`Note it asks for the upward shift (d - d/n), not the apparent thickness itself!`))],
+ '#tab4':[
+  Q(P(`某透明寶石對空氣（n＝1）的臨界角恰好為 30°，則此寶石的折射率為多少？`,`A gem has a critical angle of 30° against air (n = 1). Its refractive index is:`),
+   [P(`1.41`,`1.41`),P(`1.50`,`1.50`),P(`1.73`,`1.73`),P(`2.00`,`2.00`)],3,
+   P(`由 sinθ_c ＝ 1 ÷ n → sin30° ＝ 1/2 ＝ 1 ÷ n，解得 n ＝ 2.00。`,`sinθ_c = 1 / n → sin30° = 1/2 = 1 / n, so n = 2.00.`),
+   P(`臨界角公式 sinθ_c ＝ n₂ ÷ n₁。`,`Apply sinθ_c = n₂ / n₁.`)),
+  Q(P(`在折射率 n ＝ √2 的平靜液體底部、深 h 處放一個點光源，液面上能透出光線的圓形亮區半徑為何？`,`A point lamp sits at depth h in a liquid of index n = √2. Radius of the bright circle on top:`),
+   [P(`0.5 h`,`0.5 h`),P(`0.7 h`,`0.7 h`),P(`1.0 h`,`1.0 h`),P(`1.4 h`,`1.4 h`)],2,
+   P(`sinθ_c ＝ 1/√2 → θ_c ＝ 45°，故圓窗半徑 R ＝ h tan45° ＝ 1.0 h（或代 h/√(n²−1) ＝ h/1 ＝ h）。`,`sinθ_c = 1/√2 → θ_c = 45°, so radius R = h tan45° = 1.0 h.`),
+   P(`先由 sinθ_c ＝ 1/n 求出臨界角，再算 R ＝ h tanθ_c。`,`Find θ_c from sinθ_c = 1/n, then compute R = h tanθ_c.`)),
+  Q(P(`光纖由內層核心（折射率 n₁）與外層包層（折射率 n₂）組成，欲利用全反射傳輸光訊號，必須滿足？`,`An optical fibre has core index n₁ and cladding index n₂. Trapping light by total reflection requires:`),
+   [P(`n₁ > n₂，側壁角大於臨界角`,`n₁ > n₂, wall angle > θ_c`),P(`n₁ < n₂，側壁角大於臨界角`,`n₁ < n₂, wall angle > θ_c`),P(`n₁ > n₂，側壁角小於臨界角`,`n₁ > n₂, wall angle < θ_c`),P(`n₁ < n₂，側壁角小於臨界角`,`n₁ < n₂, wall angle < θ_c`)],0,
+   P(`光在核心內傳播並在核心與包層界面全反射，必須「內密外疏（n₁ > n₂）」且側壁入射角大於臨界角。`,`Total reflection at the core-cladding wall requires n₁ > n₂ and incidence angle > θ_c.`),
+   P(`全反射一定要從折射率大的介質射向折射率小的介質。`,`Total reflection only happens going from higher n to lower n.`))],
+ '#tab5':[
+  Q(P(`單色光通過頂角 A ＝ 60° 的三稜鏡，左面入射角 50°、右面出射角 42°，此光線的總偏向角 δ 為幾度？`,`A ray enters a 60° prism at 50° and exits the second face at 42°. Total deviation δ is:`),
+   [P(`22 度`,`22°`),P(`32 度`,`32°`),P(`46 度`,`46°`),P(`92 度`,`92°`)],1,
+   P(`代入偏向角公式 δ ＝ θ₁ ＋ θ₂' − A ＝ 50° ＋ 42° − 60° ＝ 32°。`,`δ = θ₁ + θ₂' - A = 50° + 42° - 60° = 32°.`),
+   P(`三稜鏡偏向角公式：δ ＝ θ₁ ＋ θ₂' − A。`,`Use the prism deviation relation δ = θ₁ + θ₂' - A.`)),
+  Q(P(`紅光與紫光在同一塊普通玻璃中傳播時，關於兩者物理性質的比較，下列何者正確？`,`Comparing red and violet light travelling inside the same piece of ordinary glass, which is right?`),
+   [P(`紅光折射率大，波速較慢`,`Red: larger n, slower v`),P(`紫光折射率大，波速較慢`,`Violet: high n, slow v`),P(`紫光折射率大，波速較快`,`Violet: high n, fast v`),P(`兩色折射率同，波速相同`,`Same index, same speed`)],1,
+   P(`正常色散介質中，紫光頻率高、波速較慢（v_紫 < v_紅），由 n＝c/v 知紫光折射率較大（n_紫 > n_紅）。`,`In glass, violet travels slower than red (v_violet < v_red), so n_violet > n_red.`),
+   P(`回想三稜鏡色散裡誰轉彎轉得比較多，再由 n＝c/v 判斷波速。`,`Which colour bends more in a prism? Then use n = c/v for speed.`)),
+  Q(P(`一束包含紅、綠、紫三色的細光束由水中斜射向空氣，慢慢加大入射角時，哪一種色光會最先發生全反射？`,`A narrow red-green-violet beam shines from water to air. As θ₁ increases, which totally reflects first?`),
+   [P(`紅光最先全反射`,`Red comes first`),P(`綠光最先全反射`,`Green is first`),P(`紫光最先全反射`,`Violet is first`),P(`三色同時全反射`,`All 3 at a time`)],2,
+   P(`因為 n_紫 > n_綠 > n_紅，由 sinθ_c ＝ 1/n 知 θ_c(紫) 最小，因此加大入射角時紫光最先達到臨界角而全反射。`,`Since n_violet is largest, sinθ_c = 1/n makes θ_c(violet) smallest — violet reflects totally first.`),
+   P(`比較三色光的折射率 n，再代入 sinθ_c ＝ 1/n 看誰的臨界角最小。`,`Compare n for the three colours, then check sinθ_c = 1/n for the smallest θ_c.`))]
+});
+})();

@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-zh="光的折射與司乃耳定律｜互動黑板教學" data-en="Refraction and Snell&#x27;s Law">光的折射與司乃耳定律｜互動黑板教學</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-base: #11261f;
+    --bg-panel: #17332a;
+    --bg-panel-hover: #1f4236;
+    --chalk-white: #f6f3ea;
+    --chalk-muted: #a3b8b0;
+    --chalk-yellow: #ffe066;
+    --chalk-teal: #4dd2ff;
+    --chalk-coral: #ff8040;
+    --chalk-green: #33cc99;
+    --rule-color: rgba(246, 243, 234, 0.22);
+    --shadow-dark: rgba(9, 20, 16, 0.9);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: max(20px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(60px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+    background-color: var(--bg-base);
+    color: var(--chalk-white);
+    font-family: 'Noto Sans TC', sans-serif;
+    font-size: 22px;
+    line-height: 1.65;
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+  }
+  .wrap { width: 100%; max-width: 1080px; margin: 0 auto; }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+  .nw { white-space: nowrap; }
+  .ref-link { color: var(--chalk-teal); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+  .ref-link:hover { color: var(--chalk-yellow); }
+
+  header { text-align: center; margin-bottom: 24px; padding: 66px 200px 16px; }
+  @media (max-width: 1120px) { header { padding: 80px 16px 16px; } }
+  h1 { font-size: 48px; margin: 0 0 8px 0; color: var(--chalk-yellow); letter-spacing: 2px; font-weight: 700; line-height: 1.25; }
+  .subtitle { margin: 0; color: var(--chalk-teal); font-size: 24px; font-weight: 700; }
+
+  .language-switch {
+    position: fixed; z-index: 3000;
+    top: max(16px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right));
+    display: flex; align-items: center; gap: 8px; padding: 8px 12px;
+    border: 2px solid var(--chalk-teal); border-radius: 12px;
+    background: rgba(17, 38, 31, 0.96); box-shadow: 0 8px 24px var(--shadow-dark), 0 0 16px rgba(77, 210, 255, 0.2);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  }
+  .language-label { color: var(--chalk-teal); font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 700; }
+  .lang-btn {
+    min-width: 58px; min-height: 48px; padding: 8px 12px;
+    border: 2px solid rgba(255, 255, 255, 0.35); border-radius: 9px;
+    background: var(--bg-base); color: var(--chalk-white);
+    font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 700;
+    cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .lang-btn.active { background: var(--chalk-teal); color: var(--bg-base); border-color: var(--chalk-teal); }
+  .lang-btn:focus-visible { outline: 3px solid rgba(255, 224, 102, 0.75); outline-offset: 3px; }
+
+  /* ── Hook 小單元（分頁鈕）：選中＝實心黃底＋深色字＋黃光 ── */
+  .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 24px; }
+  .tab-btn {
+    min-height: 136px; padding: 20px 12px; gap: 6px; line-height: 1.4;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: rgba(255, 255, 255, 0.05); color: var(--chalk-muted);
+    border: 2px dashed var(--rule-color); border-radius: 10px;
+    cursor: pointer; transition: all 0.2s ease; text-align: center; font-family: inherit;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .tab-hook { font-size: 22px; font-weight: 700; line-height: 1.38; word-break: keep-all; overflow-wrap: anywhere; }
+  .tab-sub { font-size: 17px; font-weight: 700; line-height: 1.3; opacity: 0.82; }
+  .tab-btn:hover { background: var(--bg-panel-hover); color: var(--chalk-white); border-color: var(--chalk-white); }
+  .tab-btn.active { background: var(--chalk-yellow); color: var(--bg-base); border: 3px solid var(--chalk-yellow); box-shadow: 0 0 20px rgba(255, 224, 102, 0.5); }
+  .tab-btn.active .tab-hook, .tab-btn.active .tab-sub { color: var(--bg-base); }
+  .tab-btn.active .tab-sub { opacity: 0.78; }
+
+  .panel { background: var(--bg-panel); border: 2px solid var(--rule-color); border-radius: 16px; padding: 26px; box-shadow: 0 10px 30px rgba(9, 20, 16, 0.55); }
+  .tab-view { display: none; }
+  .tab-view.active { display: block; }
+  .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px dashed var(--rule-color); padding-bottom: 12px; flex-wrap: wrap; gap: 10px; }
+  h2 { margin: 0; font-size: 32px; color: var(--chalk-teal); line-height: 1.3; }
+  .sub-tag { font-size: 22px; color: var(--bg-base); background: var(--chalk-green); padding: 7px 20px; border-radius: 999px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+  .sub-tag.gifted { background: #c084fc; color: #1f102d; }
+
+  /* ── 曉臻老師 Hook（青色薄膜疊在抬起來的面板色上） ── */
+  .hook-box {
+    display: flex; align-items: flex-start; gap: 18px;
+    background: linear-gradient(rgba(77, 210, 255, 0.08), rgba(77, 210, 255, 0.08)), var(--bg-panel);
+    border: 2px solid rgba(77, 210, 255, 0.4); border-left: 6px solid var(--chalk-teal);
+    border-radius: 12px; padding: 18px 22px; margin-bottom: 22px;
+  }
+  .panel > .hook-box { margin-bottom: 22px; }
+  .xiaozhen-logo {
+    width: 88px; height: 88px; flex: 0 0 88px; overflow: hidden;
+    border: 4px solid #55e9ff; border-radius: 50%; background: rgba(11, 26, 21, 0.6);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .xiaozhen-logo img { width: 100%; height: 100%; object-fit: cover; }
+  .hook-content { flex: 1 1 auto; min-width: 0; }
+  .hook-box .hook-title { font-size: 26px; font-weight: 700; color: var(--chalk-teal); margin-bottom: 6px; }
+  .hook-box .hook-text { font-size: 22px; line-height: 1.75; color: var(--chalk-white); }
+  .hook-box .hook-text b { color: var(--chalk-yellow); }
+  .hook-box .hook-text span, .hook-box .hook-text b { font-size: 22px; }
+
+  /* ── 動畫舞台與步驟鈕 ── */
+  .stage-container { width: 100%; border: 2px solid var(--chalk-yellow); border-radius: 12px; overflow: hidden; background: #0d201a; position: relative; box-shadow: 0 4px 15px var(--shadow-dark); }
+  canvas { display: block; width: 100%; height: auto; aspect-ratio: 960 / 540; }
+  .step-row { display: flex; justify-content: center; gap: 8px; margin: 12px 0 20px; overflow-x: auto; padding-bottom: 2px; }
+  .step-btn {
+    flex: 0 0 auto; min-height: 44px; padding: 6px 14px;
+    font-family: inherit; font-size: 18px; font-weight: 700; line-height: 1.3;
+    border: 2px solid var(--chalk-teal); border-radius: 8px; background: transparent; color: var(--chalk-teal);
+    cursor: pointer; transition: 0.2s; touch-action: manipulation; -webkit-tap-highlight-color: transparent; white-space: nowrap;
+  }
+  .step-btn:hover { background: rgba(77, 210, 255, 0.16); }
+  .step-btn.active { background: var(--chalk-teal); color: var(--bg-base); }
+
+  /* ── 說明與收束 ── */
+  .note { font-size: 22px; color: var(--chalk-white); line-height: 1.85; background: rgba(9, 20, 16, 0.34); padding: 20px 24px; border-radius: 12px; border: 2px solid var(--rule-color); }
+  .note h3 { margin: 0 0 8px; font-size: 28px; color: var(--chalk-yellow); }
+  .note ul { margin: 6px 0 0; padding-left: 26px; }
+  .note li { margin-bottom: 10px; }
+  .note b { color: var(--chalk-yellow); }
+  .closure { margin-top: 22px; border: 2px solid var(--chalk-green); border-radius: 12px; background: rgba(51, 204, 153, 0.09); padding: 16px 24px; }
+  .closure h3 { margin: 0 0 6px; font-size: 28px; color: var(--chalk-green); }
+  .closure ul { margin: 0; padding-left: 26px; }
+  .closure li { margin: 6px 0; }
+  .closure b { color: var(--chalk-yellow); }
+
+  /* ── 電影式封面（點一下進入；封面上沒有任何文字）── */
+  .intro-screen {
+    position: fixed; inset: 0; z-index: 20000; display: grid; place-items: center;
+    overflow: hidden; background: #11261f; cursor: pointer; isolation: isolate;
+    transition: opacity .7s ease, visibility .7s ease;
+  }
+  .intro-screen::before {
+    content: ""; position: absolute; inset: -3%; z-index: -4;
+    background: #11261f url("optics_7_cover.jpg") center/cover no-repeat;
+    animation: introZoom 14s ease-out both;
+  }
+  .intro-screen::after {
+    content: ""; position: absolute; inset: 0; z-index: -2;
+    background: linear-gradient(180deg, rgba(1,11,11,.02) 34%, rgba(1,12,10,.22) 65%, rgba(1,12,10,.88) 100%);
+  }
+  .intro-screen.exiting { opacity: 0; visibility: hidden; pointer-events: none; }
+  @keyframes introZoom { from { transform: scale(1); } to { transform: scale(1.06); } }
+  @media (prefers-reduced-motion: reduce) { .intro-screen::before { animation: none; } }
+  @media (max-aspect-ratio: 5/4) { .intro-screen::before { inset: 0; background-size: contain; background-position: center; } }
+
+  /* ── 窄螢幕 ── */
+  @media (max-width: 1000px) { .tabs { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 900px) { .tabs { grid-template-columns: 1fr 1fr; } .tab-btn { min-height: 118px; padding: 16px 12px; } }
+  @media (max-width: 720px) { .xiaozhen-logo { width: 72px; height: 72px; flex: 0 0 72px; } }
+  @media (max-width: 640px) {
+    h1 { font-size: 36px; }
+    .hook-box { gap: 14px; padding: 16px; }
+    .step-row { justify-content: flex-start; }
+  }
+  @media (max-width: 520px) { .language-label { display: none; } .language-switch { top: 8px; right: 8px; padding: 6px; } .tabs { grid-template-columns: 1fr; } .panel { padding: 16px; } }
+
+  /* 手機整頁直線防護（iOS） */
+  @media (hover: none) and (pointer: coarse) {
+    html, body { background-image: none !important; }
+    .home-fab, .back-fab, a.home-fab, a.back-fab, .floating-lang-container, .language-switcher,
+    #pt-fab, #pt-bar, #pt-menu { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  }
+
+  /* 老師講解／學生操作 雙模式（不顯示浮動講解字幕） */
+  .mode-bar { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0 0 20px; }
+  .mode-bar .mode-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .mode-pill { min-height: 52px; padding: 8px 26px; border-radius: 999px; cursor: pointer; font-size: 21px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: var(--chalk-muted); border: 2px dashed #3b6e52; touch-action: manipulation; transition: all .2s; }
+  .mode-pill:hover:not(.active) { background: rgba(255,255,255,.08); color: var(--chalk-white); }
+  .mode-pill.active { background: var(--chalk-yellow); color: var(--bg-base); border: 2px solid var(--chalk-yellow); box-shadow: 0 0 14px rgba(255,224,102,.35); }
+  .mode-hint { font-size: 17px; color: var(--chalk-muted); text-align: center; line-height: 1.5; max-width: 900px; }
+  .teach-bar { display: none; width: 100%; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  body.mode-teacher .teach-bar { display: flex; }
+  .teach-btn { min-height: 44px; padding: 6px 18px; border-radius: 8px; cursor: pointer; font-size: 18px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: #33cc99; border: 2px solid #33cc99; touch-action: manipulation; transition: all .2s; }
+  .teach-btn:hover { background: #33cc99; color: var(--bg-base); }
+  .teach-track { flex: 1 1 180px; min-width: 120px; height: 10px; border-radius: 6px; background: rgba(255,255,255,.14); overflow: hidden; }
+  .teach-fill { height: 100%; width: 0; background: var(--chalk-yellow); border-radius: 6px; }
+  .teach-note { display: none; }
+
+  /* 分式、公式、詳細推導與考題解析（沿用 optics_6） */
+  .math-text { font-family: 'JetBrains Mono', monospace; color: var(--chalk-yellow); font-weight: 700; white-space: nowrap; }
+  .fraction { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 4px; line-height: 1.25; }
+  .fraction > span:first-child { border-bottom: 2px solid currentColor; padding: 0 5px 1px; }
+  .fraction > span:last-child { padding: 1px 5px 0; }
+  .derive, .exam { margin-top: 22px; border: 2px solid var(--rule-color); border-radius: 12px; background: rgba(9, 20, 16, 0.34); padding: 18px 22px; font-size: 22px; line-height: 1.85; }
+  .derive > h3, .exam > h3 { margin: 0 0 12px; font-size: 28px; color: var(--chalk-yellow); }
+  .derive ol { list-style: none; margin: 0; padding: 0; }
+  .dstep { border-top: 2px dashed var(--rule-color); padding: 14px 0 6px; }
+  .dstep h4 { margin: 0 0 6px; font-size: 24px; color: var(--chalk-teal); display: flex; align-items: center; gap: 10px; }
+  .dnum { flex: 0 0 34px; height: 34px; border-radius: 50%; background: var(--chalk-teal); color: #11261f; display: grid; place-items: center; font-size: 20px; font-family: 'JetBrains Mono', monospace; font-weight: 700; }
+  .dstep p, .exq p { margin: 8px 0; }
+  .derive b, .exam b { color: var(--chalk-yellow); }
+  .eq { font-family: 'JetBrains Mono', 'Noto Sans TC', monospace; font-size: 24px; font-weight: 700; text-align: center; color: var(--chalk-white); background: rgba(255,224,102,0.08); border-radius: 8px; padding: 8px 10px; margin: 8px 0; line-height: 1.7; overflow-wrap: anywhere; }
+  .eq .fraction { color: var(--chalk-yellow); }
+  .dfig { margin: 8px 0; background: #0d201a; border: 1px solid var(--rule-color); border-radius: 10px; padding: 6px; }
+  .dfig svg { display: block; width: 100%; height: auto; font-family: 'Noto Sans TC', 'JetBrains Mono', sans-serif; }
+  .cmp-wrap { overflow-x: auto; margin: 10px 0; }
+  .cmp { width: 100%; border-collapse: collapse; font-size: 22px; line-height: 1.6; }
+  .cmp th, .cmp td { border: 2px solid var(--rule-color); padding: 10px 12px; text-align: center; }
+  .cmp th { color: var(--chalk-teal); background: rgba(77, 210, 255, 0.08); }
+  .exq-hint { margin: 0 0 8px; color: var(--chalk-muted); }
+  .exq { border-top: 2px dashed var(--rule-color); padding: 14px 0 8px; }
+  .exq-tag { display: inline-block; font-size: 20px; font-weight: 700; background: #c084fc; color: #11261f; border-radius: 999px; padding: 2px 14px; }
+  .exq-opts { list-style: none; margin: 6px 0; padding: 0; }
+  .exq-opts li { margin: 4px 0; }
+  .sol summary { cursor: pointer; display: inline-block; min-height: 44px; line-height: 40px; padding: 0 18px; border: 2px solid var(--chalk-yellow); border-radius: 22px; color: var(--chalk-yellow); font-weight: 700; }
+  .sol > div { border-left: 4px solid var(--chalk-green); padding-left: 14px; margin-top: 10px; }
+  @media (max-width: 640px) { .derive, .exam { padding: 14px 12px; } .eq { font-size: 20px; } .cmp { font-size: 18px; } .dfig { overflow-x: auto; } .dfig svg { min-width: 640px; } }
+</style>
+<link rel="stylesheet" href="assets/home_nav_1011_v1.css">
+<link rel="stylesheet" href="assets/back_nav_1025_v1.css">
+<link rel="stylesheet" href="assets/biology/lesson_quiz_static_1026_v1.css?v=20261028-q1">
+</head>
+<body>
+<a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
+<a href="index_classic.html#advanced" class="back-fab" aria-label="回單元總覽" title="回單元總覽 Back to overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></a>
+
+<!-- 電影式封面：只有影像，沒有文字；點一下（或按 Enter）進入教材 -->
+<div class="intro-screen" id="introScreen" onclick="dismissIntro()" role="button" tabindex="0" aria-label="點一下進入教材">
+</div>
+
+<div class="wrap">
+  <div class="language-switch" role="group" aria-label="語言切換">
+    <span class="language-label" data-zh="Language" data-en="Language">Language</span>
+    <button class="lang-btn active" type="button" data-lang="zh" aria-pressed="true">中文</button>
+    <button class="lang-btn" type="button" data-lang="en" aria-pressed="false">EN</button>
+  </div>
+
+  <header>
+    <h1 data-zh="光的折射與司乃耳定律" data-en="Refraction and Snell&#x27;s Law">光的折射與司乃耳定律</h1>
+    <div class="subtitle" data-zh="波前過界面時一邊先變慢，整個偏折角都由 n₁ sinθ₁ ＝ n₂ sinθ₂ 決定" data-en="One side of the wavefront slows first; every bend obeys n₁ sinθ₁ = n₂ sinθ₂">波前過界面時一邊先變慢，整個偏折角都由 n₁ sinθ₁ ＝ n₂ sinθ₂ 決定</div>
+  </header>
+
+  <div class="mode-bar" id="modeBar" role="group" aria-label="使用模式">
+    <div class="mode-row">
+      <button class="mode-pill active" id="mode-student" type="button" aria-pressed="true" data-zh="✋ 學生操作" data-en="✋ Student">✋ 學生操作</button>
+      <button class="mode-pill" id="mode-teacher" type="button" aria-pressed="false" data-zh="👩‍🏫 老師講解" data-en="👩‍🏫 Teacher">👩‍🏫 老師講解</button>
+    </div>
+    <div class="teach-bar" id="teachBar">
+      <button class="teach-btn" id="teach-pause" type="button" data-zh="⏸ 暫停" data-en="⏸ Pause">⏸ 暫停</button>
+      <button class="teach-btn" id="teach-replay" type="button" data-zh="↺ 從頭重播" data-en="↺ Replay">↺ 從頭重播</button>
+      <div class="teach-track"><div class="teach-fill" id="teach-fill"></div></div>
+      <div class="teach-note" id="teach-note"></div>
+    </div>
+    <div class="mode-hint" data-zh="老師講解：按下去就從這個分頁的動畫開始連續播放，可暫停、重播，也可以點步驟編號跳到那一步。學生操作：每個步驟播完停住，按下一個編號才繼續。" data-en="Teacher: the tab&#x27;s animation plays through; pause, replay or tap a step. Student: each step stops until you tap the next.">老師講解：按下去就從這個分頁的動畫開始連續播放，可暫停、重播，也可以點步驟編號跳到那一步。學生操作：每個步驟播完停住，按下一個編號才繼續。</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="tab1" type="button">
+      <span class="tab-hook" data-zh="光變慢了，為什麼&lt;wbr&gt;不是角度&lt;wbr&gt;成正比？" data-en="Light slows down. Why aren&#x27;t angles in ratio?">光變慢了，為什麼<wbr>不是角度<wbr>成正比？</span>
+      <span class="tab-sub" data-zh="波前與折射定律" data-en="Wavefronts &amp; Snell">波前與折射定律</span>
+    </button>
+    <button class="tab-btn" data-tab="tab2" type="button">
+      <span class="tab-hook" data-zh="斜穿過厚玻璃磚，&lt;wbr&gt;光出來會&lt;wbr&gt;歪去哪？" data-en="Through a glass slab, where does it shift?">斜穿過厚玻璃磚，<wbr>光出來會<wbr>歪去哪？</span>
+      <span class="tab-sub" data-zh="折射率與平行板" data-en="Index &amp; slabs">折射率與平行板</span>
+    </button>
+    <button class="tab-btn" data-tab="tab3" type="button">
+      <span class="tab-hook" data-zh="水底看起來變淺，&lt;wbr&gt;到底變成&lt;wbr&gt;幾分之幾？" data-en="How shallow does the bottom really look?">水底看起來變淺，<wbr>到底變成<wbr>幾分之幾？</span>
+      <span class="tab-sub" data-zh="視深公式推導" data-en="Apparent depth">視深公式推導</span>
+    </button>
+    <button class="tab-btn" data-tab="tab4" type="button">
+      <span class="tab-hook" data-zh="魚從水底抬頭看，&lt;wbr&gt;為什麼只見&lt;wbr&gt;圓窗？" data-en="Why does a fish see a round sky window?">魚從水底抬頭看，<wbr>為什麼只見<wbr>圓窗？</span>
+      <span class="tab-sub" data-zh="全反射與光纖" data-en="Total reflection">全反射與光纖</span>
+    </button>
+    <button class="tab-btn" data-tab="tab5" type="button">
+      <span class="tab-hook" data-zh="紅光和紫光，&lt;wbr&gt;誰會先發生&lt;wbr&gt;全反射？" data-en="Red or violet: which reflects totally first?">紅光和紫光，<wbr>誰會先發生<wbr>全反射？</span>
+      <span class="tab-sub" data-zh="三稜鏡與色散" data-en="Prisms &amp; dispersion">三稜鏡與色散</span>
+    </button>
+  </div>
+
+  <!-- ==================== 分頁 1：波前與司乃耳定律 ==================== -->
+  <div class="panel tab-view active" id="tab1">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="光從空氣斜射進水裡會偏向法線，但把入射角變兩倍，折射角卻不是變兩倍。" data-en="Light bending into water leans toward the normal, yet doubling the incident angle does not double the refracted angle. ">光從空氣斜射進水裡會偏向法線，但把入射角變兩倍，折射角卻不是變兩倍。</span><span data-zh="把一排平行波前斜切過界面，先碰水的一端先變慢，另一端還在空氣裡快跑。" data-en="As parallel wavefronts cross the surface, the end that touches water slows first while the other end runs fast in air. ">把一排平行波前斜切過界面，先碰水的一端先變慢，另一端還在空氣裡快跑。</span><b data-zh="畫出這兩個共用斜邊的直角三角形，真正成固定比值的是什麼？" data-en="Draw the two right triangles sharing the interface segment: what ratio truly stays constant?">畫出這兩個共用斜邊的直角三角形，真正成固定比值的是什麼？</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="惠更斯波前：用幾何推導司乃耳定律" data-en="Huygens wavefronts: deriving Snell&#x27;s law">惠更斯波前：用幾何推導司乃耳定律</h2>
+      <span class="sub-tag gifted" data-zh="高中先修" data-en="Pre-high-school">高中先修</span>
+    </div>
+    <div class="stage-container"><canvas id="cvs-owave" width="960" height="540"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" id="btn-owave-1" type="button" onclick="W5.go('owave',1)" data-zh="1 波前過界面" data-en="1 Wavefronts">1 波前過界面</button>
+      <button class="step-btn" id="btn-owave-2" type="button" onclick="W5.go('owave',2)" data-zh="2 頻率不變" data-en="2 Same frequency">2 頻率不變</button>
+      <button class="step-btn" id="btn-owave-3" type="button" onclick="W5.go('owave',3)" data-zh="3 共用斜邊" data-en="3 Shared hypotenuse">3 共用斜邊</button>
+      <button class="step-btn" id="btn-owave-4" type="button" onclick="W5.go('owave',4)" data-zh="4 推導 sin 比值" data-en="4 Sine ratio">4 推導 sin 比值</button>
+      <button class="step-btn" id="btn-owave-5" type="button" onclick="W5.go('owave',5)" data-zh="5 換角度驗證" data-en="5 Test angles">5 換角度驗證</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="看動畫時，想一想" data-en="While you watch">看動畫時，想一想</h3>
+      <ul>
+        <li data-zh="&lt;b&gt;波前與光線永遠垂直&lt;/b&gt;：所以「光線與法線的夾角 θ」必然等於「波前與界面的夾角 θ」。" data-en="&lt;b&gt;Wavefronts are perpendicular to rays&lt;/b&gt;: the angle θ between ray and normal equals the angle θ between wavefront and surface."><b>波前與光線永遠垂直</b>：所以「光線與法線的夾角 θ」必然等於「波前與界面的夾角 θ」。</li>
+        <li data-zh="波跨過界面時，每秒到達界面的波峰數不能憑空增加或消失，因此&lt;b&gt;頻率 f 與週期 T 絕對不變&lt;/b&gt;；由 &lt;span class=&quot;math-text&quot;&gt;v ＝ fλ&lt;/span&gt; 可知波長與波速成正比。" data-en="Wave crests cannot pile up or vanish at the boundary, so &lt;b&gt;frequency f and period T stay constant&lt;/b&gt;; from &lt;span class=&quot;math-text&quot;&gt;v = fλ&lt;/span&gt;, wavelength scales with speed.">波跨過界面時，每秒到達界面的波峰數不能憑空增加或消失，因此<b>頻率 f 與週期 T 絕對不變</b>；由 <span class="math-text">v ＝ fλ</span> 可知波長與波速成正比。</li>
+        <li data-zh="國中學過的車輪定性比喻與反射定律已不再重講，想複習可點：&lt;a class=&quot;ref-link&quot; href=&quot;optics_3.html&quot; target=&quot;_blank&quot;&gt;光的折射與全反射（國中基礎篇）&lt;/a&gt;、&lt;a class=&quot;ref-link&quot; href=&quot;optics_2.html&quot; target=&quot;_blank&quot;&gt;平面鏡與反射定律&lt;/a&gt;。" data-en="For qualitative review of refraction and reflection, see &lt;a class=&quot;ref-link&quot; href=&quot;optics_3.html&quot; target=&quot;_blank&quot;&gt;Refraction Basics&lt;/a&gt; and &lt;a class=&quot;ref-link&quot; href=&quot;optics_2.html&quot; target=&quot;_blank&quot;&gt;Plane Mirrors &amp; Reflection&lt;/a&gt;.">國中學過的車輪定性比喻與反射定律已不再重講，想複習可點：<a class="ref-link" href="optics_3.html" target="_blank">光的折射與全反射（國中基礎篇）</a>、<a class="ref-link" href="optics_2.html" target="_blank">平面鏡與反射定律</a>。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="&lt;b&gt;司乃耳折射定律（波速與波長型）&lt;/b&gt;：&lt;span class=&quot;math-text&quot;&gt;sinθ₁ ÷ sinθ₂ ＝ v₁ ÷ v₂ ＝ λ₁ ÷ λ₂&lt;/span&gt;（定值）。" data-en="&lt;b&gt;Snell&#x27;s law (speed &amp; wavelength form)&lt;/b&gt;: &lt;span class=&quot;math-text&quot;&gt;sinθ₁ ÷ sinθ₂ = v₁ ÷ v₂ = λ₁ ÷ λ₂&lt;/span&gt; (constant)."><b>司乃耳折射定律（波速與波長型）</b>：<span class="math-text">sinθ₁ ÷ sinθ₂ ＝ v₁ ÷ v₂ ＝ λ₁ ÷ λ₂</span>（定值）。</li>
+        <li data-zh="成正比的是&lt;b&gt;角度的正弦值 sinθ&lt;/b&gt;，不是角度 θ 本身；光進慢介質時 &lt;span class=&quot;math-text&quot;&gt;v&lt;/span&gt; 變小、&lt;span class=&quot;math-text&quot;&gt;λ&lt;/span&gt; 變短、&lt;span class=&quot;math-text&quot;&gt;θ&lt;/span&gt; 偏向法線。" data-en="It is &lt;b&gt;sinθ&lt;/b&gt; (not θ itself) that scales with wave speed; in a slower medium &lt;span class=&quot;math-text&quot;&gt;v&lt;/span&gt; drops, &lt;span class=&quot;math-text&quot;&gt;λ&lt;/span&gt; shortens, and &lt;span class=&quot;math-text&quot;&gt;θ&lt;/span&gt; bends toward the normal.">成正比的是<b>角度的正弦值 sinθ</b>，不是角度 θ 本身；光進慢介質時 <span class="math-text">v</span> 變小、<span class="math-text">λ</span> 變短、<span class="math-text">θ</span> 偏向法線。</li>
+      </ul>
+    </div>
+    <section class="derive">
+      <h3 data-zh="詳細推導：從波前直角三角形到司乃耳定律" data-en="Full derivation: from Huygens triangles to Snell&#x27;s law">詳細推導：從波前直角三角形到司乃耳定律</h3>
+      <ol>
+        <li class="dstep">
+          <h4><span class="dnum">1</span><span data-zh="取相隔一個週期 T 的兩道波前" data-en="Take two wavefronts separated by one period T">取相隔一個週期 T 的兩道波前</span></h4>
+          <figure class="dfig">
+            <svg viewBox="0 0 920 340" role="img" aria-label="波前折射幾何：直角三角形 ABB' 與 AA'B' 共用斜邊 AB'">
+              <rect x="20" y="175" width="880" height="150" rx="8" fill="#1e4e5f" fill-opacity="0.35"/>
+              <line x1="20" y1="175" x2="900" y2="175" stroke="#f6f3ea" stroke-width="3"/>
+              <line x1="240" y1="30" x2="240" y2="315" stroke="#a3b8b0" stroke-width="2" stroke-dasharray="7 7"/>
+              <line x1="240" y1="175" x2="365" y2="70" stroke="#4dd2ff" stroke-width="4"/>
+              <line x1="365" y1="70" x2="490" y2="175" stroke="#ffe066" stroke-width="4"/>
+              <line x1="240" y1="175" x2="304" y2="255" stroke="#ff8040" stroke-width="4"/>
+              <line x1="304" y1="255" x2="490" y2="175" stroke="#33cc99" stroke-width="4"/>
+              <line x1="240" y1="175" x2="490" y2="175" stroke="#ffe066" stroke-width="6"/>
+              <line x1="156" y1="75" x2="240" y2="175" stroke="#ffe066" stroke-width="3" stroke-dasharray="5 5"/>
+              <circle cx="240" cy="175" r="7" fill="#ffe066"/>
+              <circle cx="365" cy="70" r="7" fill="#4dd2ff"/>
+              <circle cx="490" cy="175" r="7" fill="#ffe066"/>
+              <circle cx="304" cy="255" r="7" fill="#ff8040"/>
+              <text x="218" y="165" fill="#ffe066" font-size="24" font-weight="700" text-anchor="middle">A</text>
+              <text x="368" y="52" fill="#4dd2ff" font-size="24" font-weight="700" text-anchor="middle">B</text>
+              <text x="506" y="165" fill="#ffe066" font-size="24" font-weight="700" text-anchor="start">B&#x27;</text>
+              <text x="296" y="286" fill="#ff8040" font-size="24" font-weight="700" text-anchor="middle">A&#x27;</text>
+              <text x="292" y="165" fill="#4dd2ff" font-size="23" font-weight="700">θ₁</text>
+              <text x="415" y="200" fill="#33cc99" font-size="23" font-weight="700">θ₂</text>
+              <text x="452" y="114" fill="#ffe066" font-size="24" font-weight="700">v₁T ＝ λ₁</text>
+              <text x="205" y="232" fill="#ff8040" font-size="24" font-weight="700">v₂T ＝ λ₂</text>
+              <text x="690" y="95" fill="#4dd2ff" font-size="23" font-weight="700" text-anchor="middle" data-zh="介質一（波速 v₁，較快）" data-en="Medium 1 (speed v₁, faster)">介質一（波速 v₁，較快）</text>
+              <text x="690" y="265" fill="#ff8040" font-size="23" font-weight="700" text-anchor="middle" data-zh="介質二（波速 v₂，較慢）" data-en="Medium 2 (speed v₂, slower)">介質二（波速 v₂，較慢）</text>
+            </svg>
+          </figure>
+          <p data-zh="t＝0 時，入射波前 &lt;b&gt;AB&lt;/b&gt; 的左端 A 剛好碰到界面；經過一個週期 &lt;b&gt;T&lt;/b&gt; 後，右端 B 在介質一走 &lt;span class=&quot;math-text&quot;&gt;BB&#x27; ＝ v₁T ＝ λ₁&lt;/span&gt; 到達界面上的 B&#x27;，同一時間 A 發出的子波在介質二走 &lt;span class=&quot;math-text&quot;&gt;AA&#x27; ＝ v₂T ＝ λ₂&lt;/span&gt;，形成新波前 &lt;b&gt;A&#x27;B&#x27;&lt;/b&gt;。" data-en="At t = 0, end A of wavefront &lt;b&gt;AB&lt;/b&gt; touches the boundary. One period &lt;b&gt;T&lt;/b&gt; later, B travels &lt;span class=&quot;math-text&quot;&gt;BB&#x27; = v₁T = λ₁&lt;/span&gt; to B&#x27; on the surface, while the wavelet from A travels &lt;span class=&quot;math-text&quot;&gt;AA&#x27; = v₂T = λ₂&lt;/span&gt; in medium 2, forming wavefront &lt;b&gt;A&#x27;B&#x27;&lt;/b&gt;.">t＝0 時，入射波前 <b>AB</b> 的左端 A 剛好碰到界面；經過一個週期 <b>T</b> 後，右端 B 在介質一走 <span class="math-text">BB' ＝ v₁T ＝ λ₁</span> 到達界面上的 B'，同一時間 A 發出的子波在介質二走 <span class="math-text">AA' ＝ v₂T ＝ λ₂</span>，形成新波前 <b>A'B'</b>。</p>
+        </li>
+        <li class="dstep">
+          <h4><span class="dnum">2</span><span data-zh="兩個直角三角形共用斜邊 AB&#x27;" data-en="Two right triangles share hypotenuse AB&#x27;">兩個直角三角形共用斜邊 AB'</span></h4>
+          <p data-zh="光線垂直於波前，所以 &lt;span class=&quot;math-text&quot;&gt;∠B ＝ 90°&lt;/span&gt;、&lt;span class=&quot;math-text&quot;&gt;∠A&#x27; ＝ 90°&lt;/span&gt;；幾何互餘可得 &lt;span class=&quot;math-text&quot;&gt;∠BAB&#x27; ＝ θ₁&lt;/span&gt;、&lt;span class=&quot;math-text&quot;&gt;∠A&#x27;B&#x27;A ＝ θ₂&lt;/span&gt;：" data-en="Rays are perpendicular to wavefronts, so &lt;span class=&quot;math-text&quot;&gt;∠B = 90°&lt;/span&gt; and &lt;span class=&quot;math-text&quot;&gt;∠A&#x27; = 90°&lt;/span&gt;; complementary angles give &lt;span class=&quot;math-text&quot;&gt;∠BAB&#x27; = θ₁&lt;/span&gt; and &lt;span class=&quot;math-text&quot;&gt;∠A&#x27;B&#x27;A = θ₂&lt;/span&gt;:">光線垂直於波前，所以 <span class="math-text">∠B ＝ 90°</span>、<span class="math-text">∠A' ＝ 90°</span>；幾何互餘可得 <span class="math-text">∠BAB' ＝ θ₁</span>、<span class="math-text">∠A'B'A ＝ θ₂</span>：</p>
+          <div class="eq" data-zh="sinθ₁ ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;v₁T&lt;/span&gt;&lt;span&gt;AB&#x27;&lt;/span&gt;&lt;/span&gt;　　sinθ₂ ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;v₂T&lt;/span&gt;&lt;span&gt;AB&#x27;&lt;/span&gt;&lt;/span&gt;" data-en="sinθ₁ ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;v₁T&lt;/span&gt;&lt;span&gt;AB&#x27;&lt;/span&gt;&lt;/span&gt;　　sinθ₂ ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;v₂T&lt;/span&gt;&lt;span&gt;AB&#x27;&lt;/span&gt;&lt;/span&gt;">sinθ₁ ＝ <span class="fraction"><span>v₁T</span><span>AB'</span></span>　　sinθ₂ ＝ <span class="fraction"><span>v₂T</span><span>AB'</span></span></div>
+          <p data-zh="兩式相除，共用的斜邊 &lt;span class=&quot;math-text&quot;&gt;AB&#x27;&lt;/span&gt; 與週期 &lt;span class=&quot;math-text&quot;&gt;T&lt;/span&gt; 同時約掉，即得司乃耳定律：" data-en="Dividing the two equations cancels both &lt;span class=&quot;math-text&quot;&gt;AB&#x27;&lt;/span&gt; and &lt;span class=&quot;math-text&quot;&gt;T&lt;/span&gt;, yielding Snell&#x27;s law:">兩式相除，共用的斜邊 <span class="math-text">AB'</span> 與週期 <span class="math-text">T</span> 同時約掉，即得司乃耳定律：</p>
+          <div class="eq" data-zh="&lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;sinθ₁&lt;/span&gt;&lt;span&gt;sinθ₂&lt;/span&gt;&lt;/span&gt; ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;v₁&lt;/span&gt;&lt;span&gt;v₂&lt;/span&gt;&lt;/span&gt; ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;λ₁&lt;/span&gt;&lt;span&gt;λ₂&lt;/span&gt;&lt;/span&gt;" data-en="&lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;sinθ₁&lt;/span&gt;&lt;span&gt;sinθ₂&lt;/span&gt;&lt;/span&gt; ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;v₁&lt;/span&gt;&lt;span&gt;v₂&lt;/span&gt;&lt;/span&gt; ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;λ₁&lt;/span&gt;&lt;span&gt;λ₂&lt;/span&gt;&lt;/span&gt;"><span class="fraction"><span>sinθ₁</span><span>sinθ₂</span></span> ＝ <span class="fraction"><span>v₁</span><span>v₂</span></span> ＝ <span class="fraction"><span>λ₁</span><span>λ₂</span></span></div>
+        </li>
+      </ol>
+    </section>
+  </div>
+
+  <!-- ==================== 分頁 2：折射率與平行玻璃磚 ==================== -->
+  <div class="panel tab-view" id="tab2">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="把真空光速 c 除以介質裡的光速 v，定義成絕對折射率 n ＝ c ÷ v，司乃耳定律就能寫成超對稱的 n₁ sinθ₁ ＝ n₂ sinθ₂。" data-en="Define refractive index n = c ÷ v, and Snell&#x27;s law becomes the symmetric n₁ sinθ₁ = n₂ sinθ₂. ">把真空光速 c 除以介質裡的光速 v，定義成絕對折射率 n ＝ c ÷ v，司乃耳定律就能寫成超對稱的 n₁ sinθ₁ ＝ n₂ sinθ₂。</span><span data-zh="現在把一束雷射斜射進上下表面平行的厚玻璃磚，進去偏向法線一次，出來又偏離法線一次。" data-en="Now shine a laser obliquely through a thick parallel-sided glass slab: it bends in once, then bends out once. ">現在把一束雷射斜射進上下表面平行的厚玻璃磚，進去偏向法線一次，出來又偏離法線一次。</span><b data-zh="穿出玻璃磚後的光線，會歪去新方向，還是只往旁邊平移一段距離？" data-en="Does the emerging ray head in a new direction, or simply shift sideways parallel to the original ray?">穿出玻璃磚後的光線，會歪去新方向，還是只往旁邊平移一段距離？</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="折射率 n 與平行介質：方向不變、位置側移" data-en="Refractive index n and parallel slabs">折射率 n 與平行介質：方向不變、位置側移</h2>
+      <span class="sub-tag gifted" data-zh="高中先修" data-en="Pre-high-school">高中先修</span>
+    </div>
+    <div class="stage-container"><canvas id="cvs-osnell" width="960" height="540"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" id="btn-osnell-1" type="button" onclick="W5.go('osnell',1)" data-zh="1 定義折射率" data-en="1 Define n">1 定義折射率</button>
+      <button class="step-btn" id="btn-osnell-2" type="button" onclick="W5.go('osnell',2)" data-zh="2 算折射角" data-en="2 Solve θ₂">2 算折射角</button>
+      <button class="step-btn" id="btn-osnell-3" type="button" onclick="W5.go('osnell',3)" data-zh="3 多層平行板" data-en="3 Multi-layer">3 多層平行板</button>
+      <button class="step-btn" id="btn-osnell-4" type="button" onclick="W5.go('osnell',4)" data-zh="4 玻璃磚側移" data-en="4 Lateral shift">4 玻璃磚側移</button>
+      <button class="step-btn" id="btn-osnell-5" type="button" onclick="W5.go('osnell',5)" data-zh="5 厚度與角度" data-en="5 Thickness &amp; angle">5 厚度與角度</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="看動畫時，想一想" data-en="While you watch">看動畫時，想一想</h3>
+      <ul>
+        <li data-zh="&lt;b&gt;絕對折射率&lt;/b&gt; &lt;span class=&quot;math-text&quot;&gt;n ＝ c ÷ v ≥ 1&lt;/span&gt;（沒有單位）：折射率愈大，代表光在裡面的波速愈慢、波長愈短（&lt;span class=&quot;math-text&quot;&gt;λ ＝ λ₀ ÷ n&lt;/span&gt;）。" data-en="&lt;b&gt;Absolute refractive index&lt;/b&gt; &lt;span class=&quot;math-text&quot;&gt;n = c ÷ v ≥ 1&lt;/span&gt; (dimensionless): larger n means slower speed and shorter wavelength (&lt;span class=&quot;math-text&quot;&gt;λ = λ₀ ÷ n&lt;/span&gt;)."><b>絕對折射率</b> <span class="math-text">n ＝ c ÷ v ≥ 1</span>（沒有單位）：折射率愈大，代表光在裡面的波速愈慢、波長愈短（<span class="math-text">λ ＝ λ₀ ÷ n</span>）。</li>
+        <li data-zh="&lt;b&gt;多層平行界面連等式&lt;/b&gt;：所有法線互相平行，上一層的折射角就是下一層的入射角，因此 &lt;span class=&quot;math-text&quot;&gt;n₁ sinθ₁ ＝ n₂ sinθ₂ ＝ n₃ sinθ₃ ＝ …&lt;/span&gt;，可直接跳過中間層把頭尾相連！" data-en="&lt;b&gt;Parallel layers chain rule&lt;/b&gt;: all normals are parallel, so &lt;span class=&quot;math-text&quot;&gt;n₁ sinθ₁ = n₂ sinθ₂ = n₃ sinθ₃ = …&lt;/span&gt; — connect the first and last media directly!"><b>多層平行界面連等式</b>：所有法線互相平行，上一層的折射角就是下一層的入射角，因此 <span class="math-text">n₁ sinθ₁ ＝ n₂ sinθ₂ ＝ n₃ sinθ₃ ＝ …</span>，可直接跳過中間層把頭尾相連！</li>
+        <li data-zh="平行玻璃磚兩側都是同一種空氣（&lt;span class=&quot;math-text&quot;&gt;n₁&lt;/span&gt;），所以出射角必等於入射角，光線&lt;b&gt;與原方向平行、只產生側向位移 d sin(θ₁ − θ₂) ÷ cosθ₂&lt;/b&gt;。" data-en="With the same air (&lt;span class=&quot;math-text&quot;&gt;n₁&lt;/span&gt;) on both sides of a slab, the exit angle equals the entry angle: the ray emerges &lt;b&gt;parallel with lateral shift d sin(θ₁ − θ₂) ÷ cosθ₂&lt;/b&gt;.">平行玻璃磚兩側都是同一種空氣（<span class="math-text">n₁</span>），所以出射角必等於入射角，光線<b>與原方向平行、只產生側向位移 d sin(θ₁ − θ₂) ÷ cosθ₂</b>。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="&lt;b&gt;司乃耳定律標準式&lt;/b&gt;：&lt;span class=&quot;math-text&quot;&gt;n₁ sinθ₁ ＝ n₂ sinθ₂&lt;/span&gt;（大 n 配小角，小 n 配大角）。" data-en="&lt;b&gt;Standard Snell&#x27;s law&lt;/b&gt;: &lt;span class=&quot;math-text&quot;&gt;n₁ sinθ₁ = n₂ sinθ₂&lt;/span&gt; (larger n pairs with smaller θ)."><b>司乃耳定律標準式</b>：<span class="math-text">n₁ sinθ₁ ＝ n₂ sinθ₂</span>（大 n 配小角，小 n 配大角）。</li>
+        <li data-zh="厚度 d 的平行磚：磚愈厚、入射角 θ₁ 愈大、折射率 n 愈大，側向位移 &lt;b&gt;Δx&lt;/b&gt; 就愈大。" data-en="For a slab of thickness d: larger d, larger θ₁, or larger n produces a larger lateral shift &lt;b&gt;Δx&lt;/b&gt;.">厚度 d 的平行磚：磚愈厚、入射角 θ₁ 愈大、折射率 n 愈大，側向位移 <b>Δx</b> 就愈大。</li>
+      </ul>
+    </div>
+    <section class="derive">
+      <h3 data-zh="詳細推導：平行玻璃磚的側向位移 Δx" data-en="Full derivation: lateral shift Δx through a parallel slab">詳細推導：平行玻璃磚的側向位移 Δx</h3>
+      <ol>
+        <li class="dstep">
+          <h4><span class="dnum">1</span><span data-zh="先求光在磚內走過的斜邊長 AB" data-en="Find the path length AB inside the slab">先求光在磚內走過的斜邊長 AB</span></h4>
+          <p data-zh="設玻璃磚厚度為 &lt;b&gt;d&lt;/b&gt;，光在頂面 A 點折射角為 &lt;span class=&quot;math-text&quot;&gt;θ₂&lt;/span&gt;，射至底面 B 點。法線垂足 N 與 A、B 構成直角三角形：" data-en="Let slab thickness be &lt;b&gt;d&lt;/b&gt;; the ray refracts at angle &lt;span class=&quot;math-text&quot;&gt;θ₂&lt;/span&gt; at top point A and hits bottom point B:">設玻璃磚厚度為 <b>d</b>，光在頂面 A 點折射角為 <span class="math-text">θ₂</span>，射至底面 B 點。法線垂足 N 與 A、B 構成直角三角形：</p>
+          <div class="eq" data-zh="cosθ₂ ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;d&lt;/span&gt;&lt;span&gt;AB&lt;/span&gt;&lt;/span&gt;　→　AB ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;d&lt;/span&gt;&lt;span&gt;cosθ₂&lt;/span&gt;&lt;/span&gt;" data-en="cosθ₂ ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;d&lt;/span&gt;&lt;span&gt;AB&lt;/span&gt;&lt;/span&gt;　→　AB ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;d&lt;/span&gt;&lt;span&gt;cosθ₂&lt;/span&gt;&lt;/span&gt;">cosθ₂ ＝ <span class="fraction"><span>d</span><span>AB</span></span>　→　AB ＝ <span class="fraction"><span>d</span><span>cosθ₂</span></span></div>
+        </li>
+        <li class="dstep">
+          <h4><span class="dnum">2</span><span data-zh="向原入射延長線作垂線求側移 Δx" data-en="Drop a perpendicular to the original line of travel">向原入射延長線作垂線求側移 Δx</span></h4>
+          <p data-zh="原入射方向與磚內光線 AB 的夾角為偏折角 &lt;span class=&quot;math-text&quot;&gt;(θ₁ − θ₂)&lt;/span&gt;。從 B 向原入射延長線作垂線，斜邊就是 AB：" data-en="The ray inside is deflected by &lt;span class=&quot;math-text&quot;&gt;(θ₁ − θ₂)&lt;/span&gt; from the original line. Dropping a perpendicular from B gives:">原入射方向與磚內光線 AB 的夾角為偏折角 <span class="math-text">(θ₁ − θ₂)</span>。從 B 向原入射延長線作垂線，斜邊就是 AB：</p>
+          <div class="eq" data-zh="Δx ＝ AB sin(θ₁ − θ₂) ＝ d · &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;sin(θ₁ − θ₂)&lt;/span&gt;&lt;span&gt;cosθ₂&lt;/span&gt;&lt;/span&gt;" data-en="Δx ＝ AB sin(θ₁ − θ₂) ＝ d · &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;sin(θ₁ − θ₂)&lt;/span&gt;&lt;span&gt;cosθ₂&lt;/span&gt;&lt;/span&gt;">Δx ＝ AB sin(θ₁ − θ₂) ＝ d · <span class="fraction"><span>sin(θ₁ − θ₂)</span><span>cosθ₂</span></span></div>
+        </li>
+      </ol>
+    </section>
+  </div>
+
+  <!-- ==================== 分頁 3：視深公式推導 ==================== -->
+  <div class="panel tab-view" id="tab3">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="站在泳池邊往下看，池底磁磚好像浮上來了，但到底變成原本深度的幾分之幾？" data-en="Looking straight down into a pool, the tiles look raised — but to what fraction of the true depth? ">站在泳池邊往下看，池底磁磚好像浮上來了，但到底變成原本深度的幾分之幾？</span><span data-zh="眼睛瞳孔很小，從正上方往下看時，能進眼睛的光線角度 θ 都非常小，這時 tanθ 和 sinθ 幾乎相等。" data-en="Because your pupil is tiny, rays entering from nearly straight below have very small angles θ, where tanθ ≈ sinθ. ">眼睛瞳孔很小，從正上方往下看時，能進眼睛的光線角度 θ 都非常小，這時 tanθ 和 sinθ 幾乎相等。</span><b data-zh="把這條小角度近似代進司乃耳定律，視深和實深的比值剛好是什麼？" data-en="Substitute this small-angle approximation into Snell&#x27;s law: what is the exact ratio of apparent depth to real depth?">把這條小角度近似代進司乃耳定律，視深和實深的比值剛好是什麼？</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="視深與實深：近軸近似下的定量公式" data-en="Apparent depth in the small-angle limit">視深與實深：近軸近似下的定量公式</h2>
+      <span class="sub-tag gifted" data-zh="高中先修" data-en="Pre-high-school">高中先修</span>
+    </div>
+    <div class="stage-container"><canvas id="cvs-odepth" width="960" height="540"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" id="btn-odepth-1" type="button" onclick="W5.go('odepth',1)" data-zh="1 兩光找虛像" data-en="1 Virtual image">1 兩光找虛像</button>
+      <button class="step-btn" id="btn-odepth-2" type="button" onclick="W5.go('odepth',2)" data-zh="2 共用水平邊" data-en="2 Shared base x">2 共用水平邊</button>
+      <button class="step-btn" id="btn-odepth-3" type="button" onclick="W5.go('odepth',3)" data-zh="3 小角度公式" data-en="3 Paraxial formula">3 小角度公式</button>
+      <button class="step-btn" id="btn-odepth-4" type="button" onclick="W5.go('odepth',4)" data-zh="4 魚看人與多層" data-en="4 Fish &amp; layers">4 魚看人與多層</button>
+      <button class="step-btn" id="btn-odepth-5" type="button" onclick="W5.go('odepth',5)" data-zh="5 斜看會更淺" data-en="5 Oblique view">5 斜看會更淺</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="看動畫時，想一想" data-en="While you watch">看動畫時，想一想</h3>
+      <ul>
+        <li data-zh="&lt;b&gt;近軸近似&lt;/b&gt;：當 θ 很小（接近正上方垂直視線）時，&lt;span class=&quot;math-text&quot;&gt;cosθ ≈ 1&lt;/span&gt;，因此 &lt;span class=&quot;math-text&quot;&gt;tanθ ＝ sinθ ÷ cosθ ≈ sinθ&lt;/span&gt;。" data-en="&lt;b&gt;Paraxial approximation&lt;/b&gt;: for small θ (looking nearly straight down), &lt;span class=&quot;math-text&quot;&gt;cosθ ≈ 1&lt;/span&gt;, so &lt;span class=&quot;math-text&quot;&gt;tanθ = sinθ ÷ cosθ ≈ sinθ&lt;/span&gt;."><b>近軸近似</b>：當 θ 很小（接近正上方垂直視線）時，<span class="math-text">cosθ ≈ 1</span>，因此 <span class="math-text">tanθ ＝ sinθ ÷ cosθ ≈ sinθ</span>。</li>
+        <li data-zh="公式記法：&lt;b&gt;誰是觀察者，誰的折射率就在分子&lt;/b&gt;——&lt;span class=&quot;math-text&quot;&gt;h&#x27; ＝ h × (n_觀 ÷ n_物)&lt;/span&gt;。人在空氣（n＝1）看水底（n＝4/3），視深變 &lt;span class=&quot;math-text&quot;&gt;3/4&lt;/span&gt;；魚在水中看岸上，視高變 &lt;span class=&quot;math-text&quot;&gt;4/3&lt;/span&gt;。" data-en="Memory rule: &lt;b&gt;the observer&#x27;s index goes on top&lt;/b&gt; — &lt;span class=&quot;math-text&quot;&gt;h&#x27; = h × (n_obs ÷ n_obj)&lt;/span&gt;. From air (1) into water (4/3), depth becomes &lt;span class=&quot;math-text&quot;&gt;3/4&lt;/span&gt;; from water to air, height becomes &lt;span class=&quot;math-text&quot;&gt;4/3&lt;/span&gt;.">公式記法：<b>誰是觀察者，誰的折射率就在分子</b>——<span class="math-text">h' ＝ h × (n_觀 ÷ n_物)</span>。人在空氣（n＝1）看水底（n＝4/3），視深變 <span class="math-text">3/4</span>；魚在水中看岸上，視高變 <span class="math-text">4/3</span>。</li>
+        <li data-zh="碗底硬幣浮起、溪邊叉魚瞄下方等生活實例，可回顧：&lt;a class=&quot;ref-link&quot; href=&quot;optics_3.html&quot; target=&quot;_blank&quot;&gt;光的折射與全反射（國中基礎篇）&lt;/a&gt;。" data-en="For everyday examples such as the floating coin and spearfishing, review &lt;a class=&quot;ref-link&quot; href=&quot;optics_3.html&quot; target=&quot;_blank&quot;&gt;Refraction Basics&lt;/a&gt;.">碗底硬幣浮起、溪邊叉魚瞄下方等生活實例，可回顧：<a class="ref-link" href="optics_3.html" target="_blank">光的折射與全反射（國中基礎篇）</a>。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="&lt;b&gt;正視視深公式&lt;/b&gt;：&lt;span class=&quot;math-text&quot;&gt;h&#x27; ÷ h ＝ n_觀 ÷ n_物&lt;/span&gt;；若在空氣中正視多層透明介質，總視深直接相加 &lt;span class=&quot;math-text&quot;&gt;h&#x27; ＝ h₁/n₁ ＋ h₂/n₂ ＋ …&lt;/span&gt;。" data-en="&lt;b&gt;Normal-view apparent depth&lt;/b&gt;: &lt;span class=&quot;math-text&quot;&gt;h&#x27; ÷ h = n_obs ÷ n_obj&lt;/span&gt;; from air through stacked layers, add each layer: &lt;span class=&quot;math-text&quot;&gt;h&#x27; = h₁/n₁ + h₂/n₂ + …&lt;/span&gt;."><b>正視視深公式</b>：<span class="math-text">h' ÷ h ＝ n_觀 ÷ n_物</span>；若在空氣中正視多層透明介質，總視深直接相加 <span class="math-text">h' ＝ h₁/n₁ ＋ h₂/n₂ ＋ …</span>。</li>
+        <li data-zh="&lt;b&gt;限制條件&lt;/b&gt;：此公式只在「從正上方附近看（小角度）」成立；斜看水底時角度大，虛像會比 &lt;span class=&quot;math-text&quot;&gt;h ÷ n&lt;/span&gt; 更淺。" data-en="&lt;b&gt;Limitation&lt;/b&gt;: valid only near normal viewing (small angles); viewing obliquely makes the bottom look even shallower than &lt;span class=&quot;math-text&quot;&gt;h ÷ n&lt;/span&gt;."><b>限制條件</b>：此公式只在「從正上方附近看（小角度）」成立；斜看水底時角度大，虛像會比 <span class="math-text">h ÷ n</span> 更淺。</li>
+      </ul>
+    </div>
+    <section class="derive">
+      <h3 data-zh="詳細推導：正上方視深與多層介質疊加" data-en="Full derivation: normal-view apparent depth &amp; stacked media">詳細推導：正上方視深與多層介質疊加</h3>
+      <ol>
+        <li class="dstep">
+          <h4><span class="dnum">1</span><span data-zh="共用水平距離 x 的兩個直角三角形" data-en="Two right triangles sharing horizontal base x">共用水平距離 x 的兩個直角三角形</span></h4>
+          <p data-zh="物點 O 在折射率 &lt;span class=&quot;math-text&quot;&gt;n_物&lt;/span&gt;、深度 &lt;b&gt;h&lt;/b&gt; 處；一道垂直光直接穿出界面 M，另一道以小角 &lt;span class=&quot;math-text&quot;&gt;θ₁&lt;/span&gt; 射至距離 &lt;b&gt;x&lt;/b&gt; 的 P 點，折射進觀察者所在介質 &lt;span class=&quot;math-text&quot;&gt;n_觀&lt;/span&gt;（折射角 &lt;span class=&quot;math-text&quot;&gt;θ₂&lt;/span&gt;），反向延長交垂直線於虛像 I（深度 &lt;b&gt;h&#x27;&lt;/b&gt;）：" data-en="Object O lies at depth &lt;b&gt;h&lt;/b&gt; in medium &lt;span class=&quot;math-text&quot;&gt;n_obj&lt;/span&gt;. One ray exits straight up at M; a nearby ray at small angle &lt;span class=&quot;math-text&quot;&gt;θ₁&lt;/span&gt; hits P at distance &lt;b&gt;x&lt;/b&gt;, refracts at &lt;span class=&quot;math-text&quot;&gt;θ₂&lt;/span&gt; into &lt;span class=&quot;math-text&quot;&gt;n_obs&lt;/span&gt;, and projects back to virtual image I at depth &lt;b&gt;h&#x27;&lt;/b&gt;:">物點 O 在折射率 <span class="math-text">n_物</span>、深度 <b>h</b> 處；一道垂直光直接穿出界面 M，另一道以小角 <span class="math-text">θ₁</span> 射至距離 <b>x</b> 的 P 點，折射進觀察者所在介質 <span class="math-text">n_觀</span>（折射角 <span class="math-text">θ₂</span>），反向延長交垂直線於虛像 I（深度 <b>h'</b>）：</p>
+          <div class="eq" data-zh="tanθ₁ ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;x&lt;/span&gt;&lt;span&gt;h&lt;/span&gt;&lt;/span&gt;　　tanθ₂ ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;x&lt;/span&gt;&lt;span&gt;h&#x27;&lt;/span&gt;&lt;/span&gt;　→　&lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;h&#x27;&lt;/span&gt;&lt;span&gt;h&lt;/span&gt;&lt;/span&gt; ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;tanθ₁&lt;/span&gt;&lt;span&gt;tanθ₂&lt;/span&gt;&lt;/span&gt;" data-en="tanθ₁ ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;x&lt;/span&gt;&lt;span&gt;h&lt;/span&gt;&lt;/span&gt;　　tanθ₂ ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;x&lt;/span&gt;&lt;span&gt;h&#x27;&lt;/span&gt;&lt;/span&gt;　→　&lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;h&#x27;&lt;/span&gt;&lt;span&gt;h&lt;/span&gt;&lt;/span&gt; ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;tanθ₁&lt;/span&gt;&lt;span&gt;tanθ₂&lt;/span&gt;&lt;/span&gt;">tanθ₁ ＝ <span class="fraction"><span>x</span><span>h</span></span>　　tanθ₂ ＝ <span class="fraction"><span>x</span><span>h'</span></span>　→　<span class="fraction"><span>h'</span><span>h</span></span> ＝ <span class="fraction"><span>tanθ₁</span><span>tanθ₂</span></span></div>
+        </li>
+        <li class="dstep">
+          <h4><span class="dnum">2</span><span data-zh="小角度 tanθ ≈ sinθ 代入司乃耳定律" data-en="Apply tanθ ≈ sinθ and Snell&#x27;s law">小角度 tanθ ≈ sinθ 代入司乃耳定律</span></h4>
+          <p data-zh="正上方觀察時 &lt;span class=&quot;math-text&quot;&gt;θ₁、θ₂ → 0&lt;/span&gt;，故 &lt;span class=&quot;math-text&quot;&gt;tanθ₁ ÷ tanθ₂ ≈ sinθ₁ ÷ sinθ₂&lt;/span&gt;，由 &lt;span class=&quot;math-text&quot;&gt;n_物 sinθ₁ ＝ n_觀 sinθ₂&lt;/span&gt; 立得：" data-en="Near normal viewing, &lt;span class=&quot;math-text&quot;&gt;θ₁, θ₂ → 0&lt;/span&gt;, so &lt;span class=&quot;math-text&quot;&gt;tanθ₁ ÷ tanθ₂ ≈ sinθ₁ ÷ sinθ₂&lt;/span&gt;; using &lt;span class=&quot;math-text&quot;&gt;n_obj sinθ₁ = n_obs sinθ₂&lt;/span&gt;:">正上方觀察時 <span class="math-text">θ₁、θ₂ → 0</span>，故 <span class="math-text">tanθ₁ ÷ tanθ₂ ≈ sinθ₁ ÷ sinθ₂</span>，由 <span class="math-text">n_物 sinθ₁ ＝ n_觀 sinθ₂</span> 立得：</p>
+          <div class="eq" data-zh="&lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;h&#x27;&lt;/span&gt;&lt;span&gt;h&lt;/span&gt;&lt;/span&gt; ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;n_觀&lt;/span&gt;&lt;span&gt;n_物&lt;/span&gt;&lt;/span&gt;　→　h&#x27; ＝ h · &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;n_觀&lt;/span&gt;&lt;span&gt;n_物&lt;/span&gt;&lt;/span&gt;" data-en="&lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;h&#x27;&lt;/span&gt;&lt;span&gt;h&lt;/span&gt;&lt;/span&gt; ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;n_obs&lt;/span&gt;&lt;span&gt;n_obj&lt;/span&gt;&lt;/span&gt;　→　h&#x27; ＝ h · &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;n_obs&lt;/span&gt;&lt;span&gt;n_obj&lt;/span&gt;&lt;/span&gt;"><span class="fraction"><span>h'</span><span>h</span></span> ＝ <span class="fraction"><span>n_觀</span><span>n_物</span></span>　→　h' ＝ h · <span class="fraction"><span>n_觀</span><span>n_物</span></span></div>
+          <p data-zh="隔著厚度 &lt;b&gt;d&lt;/b&gt;、折射率 &lt;b&gt;n&lt;/b&gt; 的玻璃板正視桌面上的字，字看似往上浮起的高度（拉近量）為 &lt;span class=&quot;math-text&quot;&gt;Δh ＝ d − d/n ＝ d(1 − 1/n)&lt;/span&gt;。" data-en="Viewing print through a glass plate of thickness &lt;b&gt;d&lt;/b&gt; and index &lt;b&gt;n&lt;/b&gt; raises its apparent position by &lt;span class=&quot;math-text&quot;&gt;Δh = d − d/n = d(1 − 1/n)&lt;/span&gt;.">隔著厚度 <b>d</b>、折射率 <b>n</b> 的玻璃板正視桌面上的字，字看似往上浮起的高度（拉近量）為 <span class="math-text">Δh ＝ d − d/n ＝ d(1 − 1/n)</span>。</p>
+        </li>
+      </ol>
+    </section>
+    <section class="exam">
+      <h3 data-zh="經典考題解析" data-en="Worked exam problem">經典考題解析</h3>
+      <p class="exq-hint" data-zh="先自己算，再點「看解析」。" data-en="Try first, then open the solution.">先自己算，再點「看解析」。</p>
+      <article class="exq">
+        <div class="exq-tag" data-zh="高中分科／資優經典題｜雙層液體視深" data-en="Classic Problem | Two-layer apparent depth">高中分科／資優經典題｜雙層液體視深</div>
+        <p class="exq-stem" data-zh="燒杯底部有一枚硬幣，杯中下層裝深 16 cm 的水（n ＝ 4/3），水面上再浮一層厚 15 cm 的透明油（n ＝ 1.5，與水不互溶）。人從空氣（n ＝ 1）正上方垂直往下看，硬幣看起來距離油面多深？" data-en="A coin sits at the bottom of a beaker under 16 cm of water (n = 4/3) topped by 15 cm of oil (n = 1.5). Viewed straight down from air (n = 1), how deep below the oil surface does the coin appear?">燒杯底部有一枚硬幣，杯中下層裝深 16 cm 的水（n ＝ 4/3），水面上再浮一層厚 15 cm 的透明油（n ＝ 1.5，與水不互溶）。人從空氣（n ＝ 1）正上方垂直往下看，硬幣看起來距離油面多深？</p>
+        <ul class="exq-opts">
+          <li data-zh="(A) 20 cm" data-en="(A) 20 cm">(A) 20 cm</li>
+          <li data-zh="(B) 22 cm" data-en="(B) 22 cm">(B) 22 cm</li>
+          <li data-zh="(C) 24 cm" data-en="(C) 24 cm">(C) 24 cm</li>
+          <li data-zh="(D) 31 cm" data-en="(D) 31 cm">(D) 31 cm</li>
+        </ul>
+        <details class="sol"><summary data-zh="看解析" data-en="Show solution">看解析</summary>
+          <div>
+            <p data-zh="&lt;b&gt;答案：(B) 22 cm&lt;/b&gt;" data-en="&lt;b&gt;Answer: (B) 22 cm&lt;/b&gt;"><b>答案：(B) 22 cm</b></p>
+            <p data-zh="分兩次成像推導會發現中間介質折射率恰好對消，在空氣正視多層平行介質時，各層等效視深可直接相加：" data-en="Tracing two successive images cancels the middle index; from air, each layer contributes hᵢ ÷ nᵢ independently:">分兩次成像推導會發現中間介質折射率恰好對消，在空氣正視多層平行介質時，各層等效視深可直接相加：</p>
+            <div class="eq" data-zh="h&#x27; ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;16&lt;/span&gt;&lt;span&gt;4/3&lt;/span&gt;&lt;/span&gt; ＋ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;15&lt;/span&gt;&lt;span&gt;1.5&lt;/span&gt;&lt;/span&gt; ＝ 12 ＋ 10 ＝ 22 cm" data-en="h&#x27; ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;16&lt;/span&gt;&lt;span&gt;4/3&lt;/span&gt;&lt;/span&gt; ＋ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;15&lt;/span&gt;&lt;span&gt;1.5&lt;/span&gt;&lt;/span&gt; ＝ 12 ＋ 10 ＝ 22 cm">h' ＝ <span class="fraction"><span>16</span><span>4/3</span></span> ＋ <span class="fraction"><span>15</span><span>1.5</span></span> ＝ 12 ＋ 10 ＝ 22 cm</div>
+          </div>
+        </details>
+      </article>
+    </section>
+  </div>
+
+  <!-- ==================== 分頁 4：全反射、司乃耳之窗與光纖 ==================== -->
+  <div class="panel tab-view" id="tab4">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="光從慢介質射向快介質（n₁ &gt; n₂）時，折射角比入射角大，會先一步貼平界面衝到 90°。" data-en="When light goes from a slower medium to a faster one (n₁ &gt; n₂), the refracted angle grows faster and hits 90° first. ">光從慢介質射向快介質（n₁ &gt; n₂）時，折射角比入射角大，會先一步貼平界面衝到 90°。</span><span data-zh="如果你潛進平靜的泳池底抬頭看，整個岸上 180° 的天空會被壓縮進頭頂一扇明亮的圓窗，窗外的水面全都變成鏡子！" data-en="Dive to the bottom of a calm pool and look up: the entire 180° sky squeezes into one bright round window, while the surface outside turns into a mirror! ">如果你潛進平靜的泳池底抬頭看，整個岸上 180° 的天空會被壓縮進頭頂一扇明亮的圓窗，窗外的水面全都變成鏡子！</span><b data-zh="這扇水下圓窗的半徑，還有光纖能鎖住光的最大入射角，怎麼用臨界角算出來？" data-en="How do we calculate the radius of this underwater window and the maximum acceptance angle of an optical fibre?">這扇水下圓窗的半徑，還有光纖能鎖住光的最大入射角，怎麼用臨界角算出來？</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="全反射定量：臨界角、水下圓窗與光纖" data-en="Critical angle, Snell&#x27;s window &amp; optical fibres">全反射定量：臨界角、水下圓窗與光纖</h2>
+      <span class="sub-tag gifted" data-zh="高中先修" data-en="Pre-high-school">高中先修</span>
+    </div>
+    <div class="stage-container"><canvas id="cvs-otir" width="960" height="540"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" id="btn-otir-1" type="button" onclick="W5.go('otir',1)" data-zh="1 算臨界角" data-en="1 Critical angle">1 算臨界角</button>
+      <button class="step-btn" id="btn-otir-2" type="button" onclick="W5.go('otir',2)" data-zh="2 兩大條件" data-en="2 Two conditions">2 兩大條件</button>
+      <button class="step-btn" id="btn-otir-3" type="button" onclick="W5.go('otir',3)" data-zh="3 司乃耳之窗" data-en="3 Snell&#x27;s window">3 司乃耳之窗</button>
+      <button class="step-btn" id="btn-otir-4" type="button" onclick="W5.go('otir',4)" data-zh="4 全反射稜鏡" data-en="4 45° prism">4 全反射稜鏡</button>
+      <button class="step-btn" id="btn-otir-5" type="button" onclick="W5.go('otir',5)" data-zh="5 光纖最大角" data-en="5 Optical fibre">5 光纖最大角</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="看動畫時，想一想" data-en="While you watch">看動畫時，想一想</h3>
+      <ul>
+        <li data-zh="&lt;b&gt;全反射兩大必要條件&lt;/b&gt;：① 光由&lt;b&gt;密介質射向疏介質&lt;/b&gt;（&lt;span class=&quot;math-text&quot;&gt;n₁ &gt; n₂&lt;/span&gt;）；② 入射角大於臨界角（&lt;span class=&quot;math-text&quot;&gt;θ₁ &gt; θ_c&lt;/span&gt;，其中 &lt;span class=&quot;math-text&quot;&gt;sinθ_c ＝ n₂ ÷ n₁&lt;/span&gt;）。" data-en="&lt;b&gt;Two conditions for total internal reflection&lt;/b&gt;: (1) denser to rarer medium (&lt;span class=&quot;math-text&quot;&gt;n₁ &gt; n₂&lt;/span&gt;); (2) angle exceeds the critical angle (&lt;span class=&quot;math-text&quot;&gt;θ₁ &gt; θ_c&lt;/span&gt;, where &lt;span class=&quot;math-text&quot;&gt;sinθ_c = n₂ ÷ n₁&lt;/span&gt;)."><b>全反射兩大必要條件</b>：① 光由<b>密介質射向疏介質</b>（<span class="math-text">n₁ &gt; n₂</span>）；② 入射角大於臨界角（<span class="math-text">θ₁ &gt; θ_c</span>，其中 <span class="math-text">sinθ_c ＝ n₂ ÷ n₁</span>）。</li>
+        <li data-zh="玻璃（&lt;span class=&quot;math-text&quot;&gt;n ≈ 1.5&lt;/span&gt;）對空氣的臨界角約 &lt;span class=&quot;math-text&quot;&gt;41.8° &lt; 45°&lt;/span&gt;，因此等腰直角稜鏡不用鍍銀就能在 &lt;span class=&quot;math-text&quot;&gt;45°&lt;/span&gt; 斜面做到 100% 反射，沒有金屬吸收損耗（雙筒望遠鏡與潛望鏡都用它）。" data-en="For glass (&lt;span class=&quot;math-text&quot;&gt;n ≈ 1.5&lt;/span&gt;) in air, &lt;span class=&quot;math-text&quot;&gt;θ_c ≈ 41.8° &lt; 45°&lt;/span&gt;, so a 45°-45°-90° prism reflects 100% of the light without silvering loss.">玻璃（<span class="math-text">n ≈ 1.5</span>）對空氣的臨界角約 <span class="math-text">41.8° &lt; 45°</span>，因此等腰直角稜鏡不用鍍銀就能在 <span class="math-text">45°</span> 斜面做到 100% 反射，沒有金屬吸收損耗（雙筒望遠鏡與潛望鏡都用它）。</li>
+        <li data-zh="沙漠下蜃景與海面上蜃景的定性成因，可回顧：&lt;a class=&quot;ref-link&quot; href=&quot;optics_3.html&quot; target=&quot;_blank&quot;&gt;光的折射與全反射（國中基礎篇）&lt;/a&gt;。" data-en="For desert and sea mirages, review &lt;a class=&quot;ref-link&quot; href=&quot;optics_3.html&quot; target=&quot;_blank&quot;&gt;Refraction Basics&lt;/a&gt;.">沙漠下蜃景與海面上蜃景的定性成因，可回顧：<a class="ref-link" href="optics_3.html" target="_blank">光的折射與全反射（國中基礎篇）</a>。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="&lt;b&gt;水下司乃耳之窗（深度 h）&lt;/b&gt;：圓窗半徑 &lt;span class=&quot;math-text&quot;&gt;R ＝ h tanθ_c ＝ h ÷ √(n² − 1)&lt;/span&gt;（點光源放水深 h 處，能透出水面的圓形亮區半徑也是同一個式子）。" data-en="&lt;b&gt;Snell&#x27;s window at depth h&lt;/b&gt;: radius &lt;span class=&quot;math-text&quot;&gt;R = h tanθ_c = h ÷ √(n² − 1)&lt;/span&gt; (also the bright circle radius for a point lamp at depth h)."><b>水下司乃耳之窗（深度 h）</b>：圓窗半徑 <span class="math-text">R ＝ h tanθ_c ＝ h ÷ √(n² − 1)</span>（點光源放水深 h 處，能透出水面的圓形亮區半徑也是同一個式子）。</li>
+        <li data-zh="&lt;b&gt;光纖結構&lt;/b&gt;：內層核心 &lt;span class=&quot;math-text&quot;&gt;n₁&lt;/span&gt; 必須大於外層包層 &lt;span class=&quot;math-text&quot;&gt;n₂&lt;/span&gt;；從空氣端面射入時，能全反射鎖住光的最大條件為 &lt;span class=&quot;math-text&quot;&gt;sinθ₀ ≤ √(n₁² − n₂²)&lt;/span&gt;。" data-en="&lt;b&gt;Optical fibre&lt;/b&gt;: core &lt;span class=&quot;math-text&quot;&gt;n₁&lt;/span&gt; must exceed cladding &lt;span class=&quot;math-text&quot;&gt;n₂&lt;/span&gt;; from air into the end face, light stays trapped when &lt;span class=&quot;math-text&quot;&gt;sinθ₀ ≤ √(n₁² − n₂²)&lt;/span&gt;."><b>光纖結構</b>：內層核心 <span class="math-text">n₁</span> 必須大於外層包層 <span class="math-text">n₂</span>；從空氣端面射入時，能全反射鎖住光的最大條件為 <span class="math-text">sinθ₀ ≤ √(n₁² − n₂²)</span>。</li>
+      </ul>
+    </div>
+    <section class="derive">
+      <h3 data-zh="詳細推導：光纖端面最大入射角（數值孔徑 NA）" data-en="Full derivation: optical fibre acceptance angle (numerical aperture)">詳細推導：光纖端面最大入射角（數值孔徑 NA）</h3>
+      <ol>
+        <li class="dstep">
+          <h4><span class="dnum">1</span><span data-zh="先看側壁全反射條件，再倒推端面折射角" data-en="Work backward from total reflection at the side wall">先看側壁全反射條件，再倒推端面折射角</span></h4>
+          <p data-zh="光從空氣（&lt;span class=&quot;math-text&quot;&gt;n₀ ＝ 1&lt;/span&gt;）以 &lt;span class=&quot;math-text&quot;&gt;θ₀&lt;/span&gt; 射入垂直端面，在核心（&lt;span class=&quot;math-text&quot;&gt;n₁&lt;/span&gt;）折射角為 &lt;span class=&quot;math-text&quot;&gt;α&lt;/span&gt;，接著打在水平側壁（外包層 &lt;span class=&quot;math-text&quot;&gt;n₂&lt;/span&gt;）上的入射角為 &lt;span class=&quot;math-text&quot;&gt;β ＝ 90° − α&lt;/span&gt;。要發生全反射：" data-en="Light enters the vertical end face from air (&lt;span class=&quot;math-text&quot;&gt;n₀ = 1&lt;/span&gt;) at &lt;span class=&quot;math-text&quot;&gt;θ₀&lt;/span&gt;, refracts to &lt;span class=&quot;math-text&quot;&gt;α&lt;/span&gt; in the core (&lt;span class=&quot;math-text&quot;&gt;n₁&lt;/span&gt;), and hits the horizontal cladding wall (&lt;span class=&quot;math-text&quot;&gt;n₂&lt;/span&gt;) at &lt;span class=&quot;math-text&quot;&gt;β = 90° − α&lt;/span&gt;. Total reflection requires:">光從空氣（<span class="math-text">n₀ ＝ 1</span>）以 <span class="math-text">θ₀</span> 射入垂直端面，在核心（<span class="math-text">n₁</span>）折射角為 <span class="math-text">α</span>，接著打在水平側壁（外包層 <span class="math-text">n₂</span>）上的入射角為 <span class="math-text">β ＝ 90° − α</span>。要發生全反射：</p>
+          <div class="eq" data-zh="sinβ ≥ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;n₂&lt;/span&gt;&lt;span&gt;n₁&lt;/span&gt;&lt;/span&gt;　→　cosα ≥ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;n₂&lt;/span&gt;&lt;span&gt;n₁&lt;/span&gt;&lt;/span&gt;" data-en="sinβ ≥ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;n₂&lt;/span&gt;&lt;span&gt;n₁&lt;/span&gt;&lt;/span&gt;　→　cosα ≥ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;n₂&lt;/span&gt;&lt;span&gt;n₁&lt;/span&gt;&lt;/span&gt;">sinβ ≥ <span class="fraction"><span>n₂</span><span>n₁</span></span>　→　cosα ≥ <span class="fraction"><span>n₂</span><span>n₁</span></span></div>
+        </li>
+        <li class="dstep">
+          <h4><span class="dnum">2</span><span data-zh="換成 sinα 並代入端面司乃耳定律" data-en="Convert to sinα and apply Snell&#x27;s law at the end face">換成 sinα 並代入端面司乃耳定律</span></h4>
+          <p data-zh="由 &lt;span class=&quot;math-text&quot;&gt;sin²α ＝ 1 − cos²α&lt;/span&gt; 與端面 &lt;span class=&quot;math-text&quot;&gt;1 · sinθ₀ ＝ n₁ sinα&lt;/span&gt;，立刻解出端面最大容許角（這數值稱為光纖的&lt;b&gt;數值孔徑 NA&lt;/b&gt;）：" data-en="Using &lt;span class=&quot;math-text&quot;&gt;sin²α = 1 − cos²α&lt;/span&gt; and &lt;span class=&quot;math-text&quot;&gt;1 · sinθ₀ = n₁ sinα&lt;/span&gt; at the end face gives the acceptance condition (&lt;b&gt;numerical aperture NA&lt;/b&gt;):">由 <span class="math-text">sin²α ＝ 1 − cos²α</span> 與端面 <span class="math-text">1 · sinθ₀ ＝ n₁ sinα</span>，立刻解出端面最大容許角（這數值稱為光纖的<b>數值孔徑 NA</b>）：</p>
+          <div class="eq" data-zh="sinθ₀ ＝ n₁√(1 − cos²α) ≤ √(n₁² − n₂²)" data-en="sinθ₀ ＝ n₁√(1 − cos²α) ≤ √(n₁² − n₂²)">sinθ₀ ＝ n₁√(1 − cos²α) ≤ √(n₁² − n₂²)</div>
+        </li>
+      </ol>
+    </section>
+  </div>
+
+  <!-- ==================== 分頁 5：三稜鏡偏向角與色散 ==================== -->
+  <div class="panel tab-view" id="tab5">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="同一塊玻璃對不同頻率的色光，折射率其實不一樣：紫光頻率高、在玻璃裡走得比紅光慢，所以 n_紫 &gt; n_紅。" data-en="A single piece of glass has slightly different indices for different frequencies: violet travels slower than red in glass, so n_violet &gt; n_red. ">同一塊玻璃對不同頻率的色光，折射率其實不一樣：紫光頻率高、在玻璃裡走得比紅光慢，所以 n_紫 &gt; n_紅。</span><span data-zh="把光送進頂角 A 的三稜鏡會連續轉彎兩次；把紅、綠、紫混合光從水底斜射向空氣，三色光的臨界角也不同。" data-en="Through a prism of apex angle A, light bends twice; shining a red-green-violet beam from water toward air also gives each colour a different critical angle. ">把光送進頂角 A 的三稜鏡會連續轉彎兩次；把紅、綠、紫混合光從水底斜射向空氣，三色光的臨界角也不同。</span><b data-zh="慢慢加大水下入射角時，紅光和紫光誰會先一步消失、發生全反射？" data-en="As you slowly increase the underwater incident angle, which colour vanishes into total internal reflection first: red or violet?">慢慢加大水下入射角時，紅光和紫光誰會先一步消失、發生全反射？</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="三稜鏡偏向角與色散：n(f) 如何決定偏折與臨界角" data-en="Prism deviation and dispersion">三稜鏡偏向角與色散：n(f) 如何決定偏折與臨界角</h2>
+      <span class="sub-tag gifted" data-zh="高中先修" data-en="Pre-high-school">高中先修</span>
+    </div>
+    <div class="stage-container"><canvas id="cvs-oprism" width="960" height="540"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" id="btn-oprism-1" type="button" onclick="W5.go('oprism',1)" data-zh="1 兩次折射" data-en="1 Two bends">1 兩次折射</button>
+      <button class="step-btn" id="btn-oprism-2" type="button" onclick="W5.go('oprism',2)" data-zh="2 偏向角公式" data-en="2 Deviation δ">2 偏向角公式</button>
+      <button class="step-btn" id="btn-oprism-3" type="button" onclick="W5.go('oprism',3)" data-zh="3 最小偏向角" data-en="3 Minimum δ">3 最小偏向角</button>
+      <button class="step-btn" id="btn-oprism-4" type="button" onclick="W5.go('oprism',4)" data-zh="4 色散與折射率" data-en="4 Dispersion">4 色散與折射率</button>
+      <button class="step-btn" id="btn-oprism-5" type="button" onclick="W5.go('oprism',5)" data-zh="5 紫光先全反射" data-en="5 TIR colour order">5 紫光先全反射</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="看動畫時，想一想" data-en="While you watch">看動畫時，想一想</h3>
+      <ul>
+        <li data-zh="&lt;b&gt;三稜鏡幾何兩式&lt;/b&gt;：頂角 &lt;span class=&quot;math-text&quot;&gt;A ＝ θ₂ ＋ θ₁&#x27;&lt;/span&gt;（兩內角和）；總偏向角 &lt;span class=&quot;math-text&quot;&gt;δ ＝ (θ₁ − θ₂) ＋ (θ₂&#x27; − θ₁&#x27;) ＝ θ₁ ＋ θ₂&#x27; − A&lt;/span&gt;。" data-en="&lt;b&gt;Two prism relations&lt;/b&gt;: apex angle &lt;span class=&quot;math-text&quot;&gt;A = θ₂ + θ₁&#x27;&lt;/span&gt;; total deviation &lt;span class=&quot;math-text&quot;&gt;δ = (θ₁ − θ₂) + (θ₂&#x27; − θ₁&#x27;) = θ₁ + θ₂&#x27; − A&lt;/span&gt;."><b>三稜鏡幾何兩式</b>：頂角 <span class="math-text">A ＝ θ₂ ＋ θ₁'</span>（兩內角和）；總偏向角 <span class="math-text">δ ＝ (θ₁ − θ₂) ＋ (θ₂' − θ₁') ＝ θ₁ ＋ θ₂' − A</span>。</li>
+        <li data-zh="&lt;b&gt;正常色散的因果鏈&lt;/b&gt;：在一般玻璃與水中，頻率 &lt;span class=&quot;math-text&quot;&gt;f_紫 &gt; f_紅&lt;/span&gt; → 介質中波速 &lt;span class=&quot;math-text&quot;&gt;v_紫 &lt; v_紅&lt;/span&gt; → 折射率 &lt;span class=&quot;math-text&quot;&gt;n_紫 &gt; n_紅&lt;/span&gt; → 偏向角 &lt;span class=&quot;math-text&quot;&gt;δ_紫 &gt; δ_紅&lt;/span&gt;、且臨界角 &lt;span class=&quot;math-text&quot;&gt;θ_c(紫) &lt; θ_c(紅)&lt;/span&gt;！" data-en="&lt;b&gt;Normal dispersion chain&lt;/b&gt;: in glass or water, &lt;span class=&quot;math-text&quot;&gt;f_violet &gt; f_red&lt;/span&gt; → &lt;span class=&quot;math-text&quot;&gt;v_violet &lt; v_red&lt;/span&gt; → &lt;span class=&quot;math-text&quot;&gt;n_violet &gt; n_red&lt;/span&gt; → &lt;span class=&quot;math-text&quot;&gt;δ_violet &gt; δ_red&lt;/span&gt; and &lt;span class=&quot;math-text&quot;&gt;θ_c(violet) &lt; θ_c(red)&lt;/span&gt;!"><b>正常色散的因果鏈</b>：在一般玻璃與水中，頻率 <span class="math-text">f_紫 &gt; f_紅</span> → 介質中波速 <span class="math-text">v_紫 &lt; v_紅</span> → 折射率 <span class="math-text">n_紫 &gt; n_紅</span> → 偏向角 <span class="math-text">δ_紫 &gt; δ_紅</span>、且臨界角 <span class="math-text">θ_c(紫) &lt; θ_c(紅)</span>！</li>
+        <li data-zh="雨滴內部一次反射成「虹」（42°）、兩次反射成「霓」（51°）的完整圓錐分析，請看：&lt;a class=&quot;ref-link&quot; href=&quot;optics_5.html&quot; target=&quot;_blank&quot;&gt;光與顏色：虹與霓資優解析&lt;/a&gt;。" data-en="For the 42° primary and 51° secondary rainbow cone analysis, see &lt;a class=&quot;ref-link&quot; href=&quot;optics_5.html&quot; target=&quot;_blank&quot;&gt;Light &amp; Colour: Rainbows&lt;/a&gt;.">雨滴內部一次反射成「虹」（42°）、兩次反射成「霓」（51°）的完整圓錐分析，請看：<a class="ref-link" href="optics_5.html" target="_blank">光與顏色：虹與霓資優解析</a>。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="&lt;b&gt;最小偏向角測折射率&lt;/b&gt;：當左右光路對稱（&lt;span class=&quot;math-text&quot;&gt;θ₁ ＝ θ₂&#x27;&lt;/span&gt;、&lt;span class=&quot;math-text&quot;&gt;θ₂ ＝ θ₁&#x27; ＝ A/2&lt;/span&gt;）時偏向角最小，代回司乃耳定律得 &lt;span class=&quot;math-text&quot;&gt;n ＝ sin[(A ＋ δ_min)/2] ÷ sin(A/2)&lt;/span&gt;。" data-en="&lt;b&gt;Minimum deviation&lt;/b&gt;: occurs at symmetric passage (&lt;span class=&quot;math-text&quot;&gt;θ₁ = θ₂&#x27;&lt;/span&gt;, &lt;span class=&quot;math-text&quot;&gt;θ₂ = θ₁&#x27; = A/2&lt;/span&gt;), giving &lt;span class=&quot;math-text&quot;&gt;n = sin[(A + δ_min)/2] ÷ sin(A/2)&lt;/span&gt;."><b>最小偏向角測折射率</b>：當左右光路對稱（<span class="math-text">θ₁ ＝ θ₂'</span>、<span class="math-text">θ₂ ＝ θ₁' ＝ A/2</span>）時偏向角最小，代回司乃耳定律得 <span class="math-text">n ＝ sin[(A ＋ δ_min)/2] ÷ sin(A/2)</span>。</li>
+        <li data-zh="&lt;b&gt;紅光 vs. 紫光秒殺表&lt;/b&gt;：紫光的折射率大 → 波速慢、波長短、過稜鏡偏折大、過平行磚側移大、看水底視深較淺、臨界角較小（&lt;b&gt;最先全反射&lt;/b&gt;）。" data-en="&lt;b&gt;Red vs. Violet summary&lt;/b&gt;: violet has larger n → slower speed, shorter λ, larger prism bend, larger slab shift, shallower apparent depth, and smaller θ_c (&lt;b&gt;first to totally reflect&lt;/b&gt;)."><b>紅光 vs. 紫光秒殺表</b>：紫光的折射率大 → 波速慢、波長短、過稜鏡偏折大、過平行磚側移大、看水底視深較淺、臨界角較小（<b>最先全反射</b>）。</li>
+      </ul>
+    </div>
+    <section class="derive">
+      <h3 data-zh="詳細整理：紅光與紫光在同一玻璃／水中的全方位比較" data-en="Complete comparison: red vs. violet light in glass or water">詳細整理：紅光與紫光在同一玻璃／水中的全方位比較</h3>
+      <div class="cmp-wrap">
+        <table class="cmp">
+          <tr>
+            <th data-zh="物理量" data-en="Quantity">物理量</th>
+            <th data-zh="紅光（低頻）" data-en="Red (lower f)">紅光（低頻）</th>
+            <th data-zh="紫光（高頻）" data-en="Violet (higher f)">紫光（高頻）</th>
+            <th data-zh="依據公式" data-en="Formula">依據公式</th>
+          </tr>
+          <tr>
+            <th data-zh="真空光速" data-en="Speed in vacuum">真空光速</th>
+            <td data-zh="一樣快（c）" data-en="Equal (c)">一樣快（c）</td>
+            <td data-zh="一樣快（c）" data-en="Equal (c)">一樣快（c）</td>
+            <td>c ＝ 3×10⁸ m/s</td>
+          </tr>
+          <tr>
+            <th data-zh="玻璃中波速 v" data-en="Speed in glass v">玻璃中波速 v</th>
+            <td data-zh="&lt;b&gt;較快&lt;/b&gt;" data-en="&lt;b&gt;Faster&lt;/b&gt;"><b>較快</b></td>
+            <td data-zh="較慢" data-en="Slower">較慢</td>
+            <td>v ＝ c ÷ n</td>
+          </tr>
+          <tr>
+            <th data-zh="折射率 n" data-en="Refractive index n">折射率 n</th>
+            <td data-zh="較小" data-en="Smaller">較小</td>
+            <td data-zh="&lt;b&gt;較大&lt;/b&gt;" data-en="&lt;b&gt;Larger&lt;/b&gt;"><b>較大</b></td>
+            <td data-zh="n_紫 &gt; n_紅" data-en="n_violet &gt; n_red">n_紫 &gt; n_紅</td>
+          </tr>
+          <tr>
+            <th data-zh="三稜鏡偏向角 δ" data-en="Prism deviation δ">三稜鏡偏向角 δ</th>
+            <td data-zh="較小" data-en="Smaller">較小</td>
+            <td data-zh="&lt;b&gt;較大&lt;/b&gt;" data-en="&lt;b&gt;Larger&lt;/b&gt;"><b>較大</b></td>
+            <td>n₁ sinθ₁ ＝ n₂ sinθ₂</td>
+          </tr>
+          <tr>
+            <th data-zh="對空氣臨界角 θ_c" data-en="Critical angle θ_c">對空氣臨界角 θ_c</th>
+            <td data-zh="&lt;b&gt;較大&lt;/b&gt;（最後全反射）" data-en="&lt;b&gt;Larger&lt;/b&gt; (last TIR)"><b>較大</b>（最後全反射）</td>
+            <td data-zh="較小（最先全反射）" data-en="Smaller (first TIR)">較小（最先全反射）</td>
+            <td>sinθ_c ＝ 1 ÷ n</td>
+          </tr>
+        </table>
+      </div>
+    </section>
+    <section class="exam">
+      <h3 data-zh="大考經典題解析" data-en="Past exam questions">大考經典題解析</h3>
+      <p class="exq-hint" data-zh="先自己判斷，再點「看解析」。" data-en="Try first, then open the solution.">先自己判斷，再點「看解析」。</p>
+      <article class="exq">
+        <div class="exq-tag" data-zh="學測／指考經典題｜白光穿過平行玻璃磚" data-en="Exam Classic | White light through a parallel slab">學測／指考經典題｜白光穿過平行玻璃磚</div>
+        <p class="exq-stem" data-zh="一束極細的「紅光＋紫光」重合白光，從空氣斜向射入一塊上下表面平行的厚玻璃磚，再從底面穿出回到空氣中。關於穿出底面後的紅光與紫光，下列敘述何者正確？" data-en="A narrow beam combining red and violet light enters a thick parallel-sided glass slab obliquely from air and exits the bottom back into air. Which statement about the two emerging rays is correct?">一束極細的「紅光＋紫光」重合白光，從空氣斜向射入一塊上下表面平行的厚玻璃磚，再從底面穿出回到空氣中。關於穿出底面後的紅光與紫光，下列敘述何者正確？</p>
+        <ul class="exq-opts">
+          <li data-zh="(A) 兩光依然重合為同一條光線" data-en="(A) They stay merged as a single ray">(A) 兩光依然重合為同一條光線</li>
+          <li data-zh="(B) 兩光分開且互相平行，紫光側移量較大" data-en="(B) Separated and parallel; violet shifts more">(B) 兩光分開且互相平行，紫光側移量較大</li>
+          <li data-zh="(C) 兩光分開且夾角越來越大，紫光偏折較多" data-en="(C) Diverging further apart; violet bends more">(C) 兩光分開且夾角越來越大，紫光偏折較多</li>
+          <li data-zh="(D) 紫光會在底面發生全反射而穿不出玻璃磚" data-en="(D) Violet undergoes total reflection at the bottom">(D) 紫光會在底面發生全反射而穿不出玻璃磚</li>
+        </ul>
+        <details class="sol"><summary data-zh="看解析" data-en="Show solution">看解析</summary>
+          <div>
+            <p data-zh="&lt;b&gt;答案：(B)&lt;/b&gt;" data-en="&lt;b&gt;Answer: (B)&lt;/b&gt;"><b>答案：(B)</b></p>
+            <p data-zh="① 兩側都是空氣（n ＝ 1），由平行介質連等式 &lt;span class=&quot;math-text&quot;&gt;1 · sinθ_入 ＝ n sinθ₂ ＝ 1 · sinθ_出&lt;/span&gt;，無論紅光或紫光，出射角都必等於原入射角 &lt;span class=&quot;math-text&quot;&gt;θ_入&lt;/span&gt;！所以&lt;b&gt;絕不可能在底面全反射（D 錯），且兩道出射光都平行於原入射方向（C 錯）&lt;/b&gt;。" data-en="(1) Both sides are air (n = 1), so &lt;span class=&quot;math-text&quot;&gt;1 · sinθ_in = n sinθ₂ = 1 · sinθ_out&lt;/span&gt; for each colour: &lt;b&gt;total reflection at the bottom is impossible (D wrong), and both exit rays are parallel to the incident ray (C wrong)&lt;/b&gt;.">① 兩側都是空氣（n ＝ 1），由平行介質連等式 <span class="math-text">1 · sinθ_入 ＝ n sinθ₂ ＝ 1 · sinθ_出</span>，無論紅光或紫光，出射角都必等於原入射角 <span class="math-text">θ_入</span>！所以<b>絕不可能在底面全反射（D 錯），且兩道出射光都平行於原入射方向（C 錯）</b>。</p>
+            <p data-zh="② 因為 &lt;span class=&quot;math-text&quot;&gt;n_紫 &gt; n_紅&lt;/span&gt;，在磚內 &lt;span class=&quot;math-text&quot;&gt;θ₂(紫) &lt; θ₂(紅)&lt;/span&gt;，紫光在磚內偏向法線更多，側向位移 &lt;span class=&quot;math-text&quot;&gt;Δx&lt;/span&gt; 較大，因此兩光分開成兩條平行光束（B 對、A 錯）。" data-en="(2) Because &lt;span class=&quot;math-text&quot;&gt;n_violet &gt; n_red&lt;/span&gt;, &lt;span class=&quot;math-text&quot;&gt;θ₂(violet) &lt; θ₂(red)&lt;/span&gt; inside the slab, giving violet a larger lateral shift &lt;span class=&quot;math-text&quot;&gt;Δx&lt;/span&gt; — two separated parallel rays (B right, A wrong).">② 因為 <span class="math-text">n_紫 &gt; n_紅</span>，在磚內 <span class="math-text">θ₂(紫) &lt; θ₂(紅)</span>，紫光在磚內偏向法線更多，側向位移 <span class="math-text">Δx</span> 較大，因此兩光分開成兩條平行光束（B 對、A 錯）。</p>
+          </div>
+        </details>
+      </article>
+    </section>
+  </div>
+</div>
+
+<script>
+  let LANG = 'zh';
+  function tr(zhText, enText) { return LANG === 'en' ? enText : zhText; }
+  function applyTranslations() {
+    document.querySelectorAll('[data-zh][data-en]').forEach(el => { el.innerHTML = el.getAttribute('data-' + LANG); });
+    document.querySelectorAll('.lang-btn').forEach(b => {
+      const on = b.dataset.lang === LANG;
+      b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on));
+    });
+  }
+  function setLanguage(lang) {
+    LANG = lang;
+    document.documentElement.lang = LANG === 'en' ? 'en' : 'zh-Hant';
+    applyTranslations();
+    document.dispatchEvent(new Event('langchange'));
+  }
+  document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => setLanguage(b.dataset.lang)));
+
+  /* 每個分頁一支步驟動畫 */
+  const TAB_ANIM = { tab1: 'owave', tab2: 'osnell', tab3: 'odepth', tab4: 'otir', tab5: 'oprism' };
+  let currentTab = 'tab1';
+  function startCurrent() { if (window.W5) W5.start(TAB_ANIM[currentTab]); }
+  function switchTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll('.tab-view').forEach(v => v.classList.toggle('active', v.id === tab));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    if (!document.getElementById('introScreen')) startCurrent();
+    if (window.teachOnTab) teachOnTab(tab);
+  }
+  document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+  function dismissIntro() {
+    const el = document.getElementById('introScreen');
+    if (!el || el.classList.contains('exiting')) return;
+    el.classList.add('exiting');
+    setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); startCurrent(); }, 720);
+  }
+  document.getElementById('introScreen').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dismissIntro(); } });
+  applyTranslations();
+</script>
+<script src="work_5_kit_1103_v1.js?v=20261118-a"></script>
+<script src="mechanics_3_common_1126_v1.js?v=20261126-a"></script>
+<script src="optics_7_common_1212_v1.js?v=20261212-b"></script>
+<script src="optics_7_wave_1212_v1.js?v=20261212-b"></script>
+<script src="optics_7_snell_1212_v1.js?v=20261212-b"></script>
+<script src="optics_7_depth_1212_v1.js?v=20261212-b"></script>
+<script src="optics_7_tir_1212_v1.js?v=20261212-b"></script>
+<script src="optics_7_prism_1212_v1.js?v=20261212-b"></script>
+<script src="organics_1_labkit_1127_v1.js?v=20261128-d"></script>
+<script src="optics_7_lab_snell_1212_v1.js?v=20261212-b"></script>
+<script>window.OPT7_LABS = { tab4: ['snell'] };</script>
+<script src="optics_7_modes_1212_v1.js?v=20261212-b"></script>
+<script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
+<script defer src="assets/quiz/quiz_optics_7_1212_v1.js?v=20261212-b"></script>
+<script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
+<script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
+<script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
+<script defer src="assets/visit_counter_1206_v1.js?v=20261207-b"></script>
+</body>
+</html>
