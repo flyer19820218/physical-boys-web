@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>光的本質、光速測量與生活光學</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-base: #11261f;
+    --bg-panel: #17332a;
+    --bg-panel-hover: #1e4236;
+    --chalk-white: #f6f3ea;
+    --chalk-muted: #a3b8b0;
+    --chalk-yellow: #ffe066;
+    --chalk-teal: #4dd2ff;
+    --chalk-coral: #ff8040;
+    --chalk-green: #33cc99;
+    --rule-color: rgba(246, 243, 234, 0.22);
+    --shadow-dark: rgba(9, 20, 16, 0.55);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; background-color: var(--bg-base); color: var(--chalk-white);
+    font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 22px; line-height: 1.7; overflow-x: hidden;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px 60px; }
+
+  /* ── 右上語言切換 ── */
+  .language-switch {
+    position: fixed; top: 16px; right: 16px; z-index: 1900;
+    display: flex; align-items: center; gap: 6px; padding: 6px 10px;
+    border-radius: 999px; background: rgba(17, 38, 31, 0.92);
+    border: 2px solid var(--rule-color); box-shadow: 0 6px 16px var(--shadow-dark);
+  }
+  .language-label { font-size: 15px; color: var(--chalk-muted); padding: 0 4px 0 6px; font-family: 'JetBrains Mono', monospace; }
+  .lang-btn {
+    border: 1.5px solid transparent; background: transparent; color: var(--chalk-muted);
+    font-family: 'Noto Sans TC', 'JetBrains Mono', sans-serif; font-size: 16px; font-weight: 700;
+    padding: 6px 14px; min-height: 44px; border-radius: 999px; cursor: pointer; transition: 0.2s;
+  }
+  .lang-btn:hover { color: var(--chalk-white); }
+  .lang-btn.active { background: var(--chalk-teal); color: var(--bg-base); border-color: var(--chalk-teal); }
+
+  /* ── 頁首（左右預留空間避開固定導覽與語言鈕） ── */
+  header { text-align: center; padding: 66px 200px 16px; margin-bottom: 18px; }
+  h1 {
+    margin: 0 0 10px; font-size: 48px; font-weight: 700; color: var(--chalk-yellow);
+    letter-spacing: 1px; line-height: 1.25; text-shadow: 2px 2px 6px var(--shadow-dark);
+  }
+  .subtitle { font-size: 24px; font-weight: 700; color: var(--chalk-teal); line-height: 1.5; }
+  @media (max-width: 1120px) { header { padding: 80px 16px 16px; } }
+
+  /* ── 五個分頁鈕（補充／超綱分頁採用 danger-tab 珊瑚色與 ★ 資優高中記號） ── */
+  .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 22px; }
+  .tab-btn {
+    min-height: 92px; padding: 14px 10px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    background: rgba(255, 255, 255, 0.05); color: var(--chalk-muted);
+    border: 2px dashed var(--rule-color); border-radius: 10px;
+    cursor: pointer; transition: all 0.2s ease; text-align: center; font-family: inherit;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .tab-hook { font-size: 22px; font-weight: 700; line-height: 1.38; word-break: keep-all; overflow-wrap: anywhere; }
+  .tab-sub { font-size: 17px; font-weight: 700; line-height: 1.3; opacity: 0.85; }
+  .tab-btn:hover { background: var(--bg-panel-hover); color: var(--chalk-white); border-color: var(--chalk-white); }
+  .tab-btn.active { background: var(--chalk-yellow); color: var(--bg-base); border: 3px solid var(--chalk-yellow); box-shadow: 0 0 20px rgba(255, 224, 102, 0.5); }
+  .tab-btn.active .tab-hook, .tab-btn.active .tab-sub { color: var(--bg-base); }
+  .tab-btn.active .tab-sub { opacity: 0.82; }
+  /* ★ 資優高中（超綱）分頁鈕特殊記號 */
+  .tab-btn.danger-tab {
+    border: 2.5px solid rgba(255, 128, 64, 0.68);
+    background: rgba(255, 128, 64, 0.09);
+    color: var(--chalk-white);
+  }
+  .tab-btn.danger-tab .tab-sub { color: var(--chalk-coral); opacity: 1; }
+  .tab-btn.danger-tab:hover { background: rgba(255, 128, 64, 0.20); border-color: var(--chalk-coral); }
+  .tab-btn.danger-tab.active {
+    background: var(--chalk-coral); color: var(--bg-base);
+    border: 3px solid var(--chalk-coral); box-shadow: 0 0 22px rgba(255, 128, 64, 0.55);
+  }
+  .tab-btn.danger-tab.active .tab-hook, .tab-btn.danger-tab.active .tab-sub { color: var(--bg-base); }
+
+  .panel { background: var(--bg-panel); border: 2px solid var(--rule-color); border-radius: 16px; padding: 26px; box-shadow: 0 10px 30px rgba(9, 20, 16, 0.55); }
+  .panel.elite-panel { border-color: rgba(255, 128, 64, 0.52); }
+  .tab-view { display: none; }
+  .tab-view.active { display: block; }
+  .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px dashed var(--rule-color); padding-bottom: 12px; flex-wrap: wrap; gap: 10px; }
+  h2 { margin: 0; font-size: 32px; color: var(--chalk-teal); line-height: 1.3; }
+  .tag-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .sub-tag { font-size: 22px; color: var(--bg-base); background: var(--chalk-green); padding: 7px 20px; border-radius: 999px; font-weight: 700; font-family: 'JetBrains Mono', 'Noto Sans TC', monospace; }
+  .sub-tag.gifted { background: #c084fc; color: #1f102d; }
+  .sub-tag.elite {
+    background: linear-gradient(135deg, #ff8040, #ffe066);
+    color: #11261f;
+    border: 2px solid #ffe066;
+    box-shadow: 0 0 16px rgba(255, 128, 64, 0.42);
+  }
+
+  /* ── 曉臻老師 Hook（青色薄膜疊在抬起來的面板色上） ── */
+  .hook-box {
+    display: flex; align-items: flex-start; gap: 18px;
+    background: linear-gradient(rgba(77, 210, 255, 0.08), rgba(77, 210, 255, 0.08)), var(--bg-panel);
+    border: 2px solid rgba(77, 210, 255, 0.4); border-left: 6px solid var(--chalk-teal);
+    border-radius: 12px; padding: 18px 22px; margin-bottom: 22px;
+  }
+  .panel > .hook-box { margin-bottom: 22px; }
+  .xiaozhen-logo {
+    width: 88px; height: 88px; flex: 0 0 88px; overflow: hidden;
+    border: 4px solid #55e9ff; border-radius: 50%; background: rgba(11, 26, 21, 0.6);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .xiaozhen-logo img { width: 100%; height: 100%; object-fit: cover; }
+  .hook-content { flex: 1 1 auto; min-width: 0; }
+  .hook-box .hook-title { font-size: 26px; font-weight: 700; color: var(--chalk-teal); margin-bottom: 6px; }
+  .hook-box .hook-text { font-size: 22px; line-height: 1.75; color: var(--chalk-white); }
+  .hook-box .hook-text b { color: var(--chalk-yellow); }
+  .hook-box .hook-text span, .hook-box .hook-text b { font-size: 22px; }
+
+  /* ── 動畫舞台與步驟鈕 ── */
+  .stage-container { width: 100%; border: 2px solid var(--chalk-yellow); border-radius: 12px; overflow: hidden; background: #0d201a; position: relative; box-shadow: 0 4px 15px var(--shadow-dark); }
+  canvas { display: block; width: 100%; height: auto; aspect-ratio: 960 / 540; }
+  .step-row { display: flex; justify-content: center; gap: 8px; margin: 12px 0 20px; overflow-x: auto; padding-bottom: 2px; }
+  .step-btn {
+    flex: 0 0 auto; min-height: 44px; padding: 6px 14px;
+    font-family: inherit; font-size: 18px; font-weight: 700; line-height: 1.3;
+    border: 2px solid var(--chalk-teal); border-radius: 8px; background: transparent; color: var(--chalk-teal);
+    cursor: pointer; transition: 0.2s; touch-action: manipulation; -webkit-tap-highlight-color: transparent; white-space: nowrap;
+  }
+  .step-btn:hover { background: rgba(77, 210, 255, 0.16); }
+  .step-btn.active { background: var(--chalk-teal); color: var(--bg-base); }
+
+  /* ── 說明與收束 ── */
+  .note { font-size: 22px; color: var(--chalk-white); line-height: 1.85; background: rgba(9, 20, 16, 0.34); padding: 20px 24px; border-radius: 12px; border: 2px solid var(--rule-color); }
+  .note h3 { margin: 0 0 8px; font-size: 28px; color: var(--chalk-yellow); }
+  .note ul { margin: 6px 0 0; padding-left: 26px; }
+  .note li { margin-bottom: 10px; }
+  .note b { color: var(--chalk-yellow); }
+  .closure { margin-top: 22px; border: 2px solid var(--chalk-green); border-radius: 12px; background: rgba(51, 204, 153, 0.09); padding: 16px 24px; }
+  .closure h3 { margin: 0 0 6px; font-size: 28px; color: var(--chalk-green); }
+  .closure ul { margin: 0; padding-left: 26px; }
+  .closure li { margin: 6px 0; }
+  .closure b { color: var(--chalk-yellow); }
+  .ref-link { color: var(--chalk-teal); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+  .ref-link:hover { color: var(--chalk-yellow); }
+  .elite-inline {
+    display: inline-block; font-size: 18px; font-weight: 700; padding: 2px 12px; margin-right: 6px;
+    border-radius: 999px; background: linear-gradient(135deg, #ff8040, #ffe066); color: #11261f;
+    vertical-align: middle;
+  }
+
+  /* ── 電影式封面（點一下進入；封面上沒有任何文字）── */
+  .intro-screen {
+    position: fixed; inset: 0; z-index: 20000; display: grid; place-items: center;
+    overflow: hidden; background: #11261f; cursor: pointer; isolation: isolate;
+    transition: opacity .7s ease, visibility .7s ease;
+  }
+  .intro-screen::before {
+    content: ""; position: absolute; inset: -3%; z-index: -4;
+    background: #11261f url("optics_9_cover.jpg") center/cover no-repeat;
+    animation: introZoom 14s ease-out both;
+  }
+  .intro-screen::after {
+    content: ""; position: absolute; inset: 0; z-index: -2;
+    background: linear-gradient(180deg, rgba(1,11,11,.02) 34%, rgba(1,12,10,.22) 65%, rgba(1,12,10,.88) 100%);
+  }
+  .intro-screen.exiting { opacity: 0; visibility: hidden; pointer-events: none; }
+  @keyframes introZoom { from { transform: scale(1); } to { transform: scale(1.06); } }
+  @media (prefers-reduced-motion: reduce) { .intro-screen::before { animation: none; } }
+  @media (max-aspect-ratio: 5/4) { .intro-screen::before { inset: 0; background-size: contain; background-position: center; } }
+
+  /* ── 窄螢幕 ── */
+  @media (max-width: 1000px) { .tabs { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 900px) { .tabs { grid-template-columns: 1fr 1fr; } .tab-btn { min-height: 118px; padding: 16px 12px; } }
+  @media (max-width: 720px) { .xiaozhen-logo { width: 72px; height: 72px; flex: 0 0 72px; } }
+  @media (max-width: 640px) {
+    h1 { font-size: 36px; }
+    .hook-box { gap: 14px; padding: 16px; }
+    .step-row { justify-content: flex-start; }
+  }
+  @media (max-width: 520px) { .language-label { display: none; } .language-switch { top: 8px; right: 8px; padding: 6px; } .tabs { grid-template-columns: 1fr; } .panel { padding: 16px; } }
+
+  /* 手機整頁直線防護（iOS） */
+  @media (hover: none) and (pointer: coarse) {
+    html, body { background-image: none !important; }
+    .home-fab, .back-fab, a.home-fab, a.back-fab, .floating-lang-container, .language-switcher,
+    #pt-fab, #pt-bar, #pt-menu { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  }
+
+  /* 老師講解／學生操作 雙模式 */
+  .mode-bar { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0 0 20px; }
+  .mode-bar .mode-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .mode-pill { min-height: 52px; padding: 8px 26px; border-radius: 999px; cursor: pointer; font-size: 21px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: var(--chalk-muted); border: 2px dashed #3b6e52; touch-action: manipulation; transition: all .2s; }
+  .mode-pill:hover:not(.active) { background: rgba(255,255,255,.08); color: var(--chalk-white); }
+  .mode-pill.active { background: var(--chalk-yellow); color: var(--bg-base); border: 2px solid var(--chalk-yellow); box-shadow: 0 0 14px rgba(255,224,102,.35); }
+  .mode-hint { font-size: 17px; color: var(--chalk-muted); text-align: center; line-height: 1.5; max-width: 900px; }
+  .teach-bar { display: none; width: 100%; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  body.mode-teacher .teach-bar { display: flex; }
+  .teach-btn { min-height: 44px; padding: 6px 18px; border-radius: 8px; cursor: pointer; font-size: 18px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: #33cc99; border: 2px solid #33cc99; touch-action: manipulation; transition: all .2s; }
+  .teach-btn:hover { background: #33cc99; color: var(--bg-base); }
+  .teach-track { flex: 1 1 180px; min-width: 120px; height: 10px; border-radius: 6px; background: rgba(255,255,255,.14); overflow: hidden; }
+  .teach-fill { height: 100%; width: 0; background: var(--chalk-yellow); border-radius: 6px; }
+  .teach-note { display: none; }
+
+  /* 分式、公式、詳細推導與比較表 */
+  .math-text { font-family: 'JetBrains Mono', monospace; color: var(--chalk-yellow); font-weight: 700; white-space: nowrap; }
+  .fraction { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 4px; line-height: 1.25; }
+  .fraction > span:first-child { border-bottom: 2px solid currentColor; padding: 0 5px 1px; }
+  .fraction > span:last-child { padding: 1px 5px 0; }
+  .derive { margin-top: 22px; border: 2px solid var(--rule-color); border-radius: 12px; background: rgba(9, 20, 16, 0.34); padding: 18px 22px; font-size: 22px; line-height: 1.85; }
+  .derive.elite-box { border-color: rgba(255, 128, 64, 0.55); }
+  .derive > h3 { margin: 0 0 12px; font-size: 28px; color: var(--chalk-yellow); }
+  .derive ol { list-style: none; margin: 0; padding: 0; }
+  .dstep { border-top: 2px dashed var(--rule-color); padding: 14px 0 6px; }
+  .dstep h4 { margin: 0 0 6px; font-size: 24px; color: var(--chalk-teal); display: flex; align-items: center; gap: 10px; }
+  .dnum { flex: 0 0 34px; height: 34px; border-radius: 50%; background: var(--chalk-teal); color: #11261f; display: grid; place-items: center; font-size: 20px; font-family: 'JetBrains Mono', monospace; font-weight: 700; }
+  .dstep p { margin: 8px 0; }
+  .derive b { color: var(--chalk-yellow); }
+  .eq { font-family: 'JetBrains Mono', 'Noto Sans TC', monospace; font-size: 24px; font-weight: 700; text-align: center; color: var(--chalk-white); background: rgba(255,224,102,0.08); border-radius: 8px; padding: 8px 10px; margin: 8px 0; line-height: 1.7; overflow-wrap: anywhere; }
+  .eq .fraction { color: var(--chalk-yellow); }
+  .cmp-wrap { overflow-x: auto; margin: 10px 0; }
+  .cmp { width: 100%; border-collapse: collapse; font-size: 22px; line-height: 1.6; }
+  .cmp th, .cmp td { border: 2px solid var(--rule-color); padding: 10px 12px; text-align: center; }
+  .cmp th { color: var(--chalk-teal); background: rgba(77, 210, 255, 0.08); }
+  @media (max-width: 640px) { .derive { padding: 14px 12px; } .eq { font-size: 20px; } .cmp { font-size: 18px; } }
+  /* 手機：長公式（.math-text 預設 nowrap）要能換行，否則整頁被撐寬 */
+  @media (max-width: 640px) { .math-text { white-space: normal; } .closure li, .note li, .derive p { overflow-wrap: anywhere; } }
+</style>
+<link rel="stylesheet" href="assets/home_nav_1011_v1.css">
+<link rel="stylesheet" href="assets/back_nav_1025_v1.css">
+<link rel="stylesheet" href="assets/biology/lesson_quiz_static_1026_v1.css?v=20261028-q1">
+</head>
+<body>
+<a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
+<a href="index_classic.html#advanced" class="back-fab" aria-label="回單元總覽" title="回單元總覽 Back to overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></a>
+
+<!-- 電影式封面：只有影像，沒有文字；點一下（或按 Enter）進入教材 -->
+<div class="intro-screen" id="introScreen" onclick="dismissIntro()" role="button" tabindex="0" aria-label="點一下進入教材">
+</div>
+
+<div class="wrap">
+  <div class="language-switch" role="group" aria-label="語言切換">
+    <span class="language-label" data-zh="Language" data-en="Language">Language</span>
+    <button class="lang-btn active" type="button" data-lang="zh" aria-pressed="true">中文</button>
+    <button class="lang-btn" type="button" data-lang="en" aria-pressed="false">EN</button>
+  </div>
+
+  <header>
+    <h1 data-zh="光的本質、光速測量與生活光學" data-en="Nature of Light, Speed &amp; Everyday Optics">光的本質、光速測量與生活光學</h1>
+    <div class="subtitle" data-zh="從微粒與波動兩百年論戰、齒輪測光速，到雨後虹霓、肥皂泡彩紋與偏光太陽眼鏡" data-en="From the particle-wave rivalry and cogwheel light-speed tests to rainbows, thin films, and polarization">從微粒與波動兩百年論戰、齒輪測光速，到雨後虹霓、肥皂泡彩紋與偏光太陽眼鏡</div>
+  </header>
+
+  <div class="mode-bar" id="modeBar" role="group" aria-label="使用模式">
+    <div class="mode-row">
+      <button class="mode-pill active" id="mode-student" type="button" aria-pressed="true" data-zh="✋ 學生操作" data-en="✋ Student">✋ 學生操作</button>
+      <button class="mode-pill" id="mode-teacher" type="button" aria-pressed="false" data-zh="👩‍🏫 老師講解" data-en="👩‍🏫 Teacher">👩‍🏫 老師講解</button>
+    </div>
+    <div class="teach-bar" id="teachBar">
+      <button class="teach-btn" id="teach-pause" type="button" data-zh="⏸ 暫停" data-en="⏸ Pause">⏸ 暫停</button>
+      <button class="teach-btn" id="teach-replay" type="button" data-zh="↺ 從頭重播" data-en="↺ Replay">↺ 從頭重播</button>
+      <div class="teach-track"><div class="teach-fill" id="teach-fill"></div></div>
+      <div class="teach-note" id="teach-note"></div>
+    </div>
+    <div class="mode-hint" data-zh="老師講解：按下去就從這個分頁的動畫開始連續播放，可暫停、重播，也可以點步驟編號跳到那一步。學生操作：每個步驟播完停住，按下一個編號才繼續。" data-en="Teacher: the tab&#x27;s animation plays through; pause, replay or tap a step. Student: each step stops until you tap the next.">老師講解：按下去就從這個分頁的動畫開始連續播放，可暫停、重播，也可以點步驟編號跳到那一步。學生操作：每個步驟播完停住，按下一個編號才繼續。</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="tab1" type="button">
+      <span class="tab-hook" data-zh="光到底是粒子，&lt;wbr&gt;還是一道波？" data-en="Is light a stream of particles or a wave?">光到底是粒子，<wbr>還是一道波？</span>
+      <span class="tab-sub" data-zh="微粒說與波動說" data-en="Particles vs. waves">微粒說與波動說</span>
+    </button>
+    <button class="tab-btn danger-tab" data-tab="tab2" type="button">
+      <span class="tab-hook" data-zh="光一秒繞地球七圈半，&lt;wbr&gt;怎麼量？" data-en="Light circles Earth 7.5x/s: how measure it?">光一秒繞地球七圈半，<wbr>怎麼量？</span>
+      <span class="tab-sub" data-zh="★ 資優高中｜菲左測光速" data-en="★ Gifted HS | Fizeau speed">★ 資優高中｜菲左測光速</span>
+    </button>
+    <button class="tab-btn" data-tab="tab3" type="button">
+      <span class="tab-hook" data-zh="為什麼霓的顏色&lt;wbr&gt;跟虹剛好顛倒？" data-en="Why are a secondary bow&#x27;s colours reversed?">為什麼霓的顏色<wbr>跟虹剛好顛倒？</span>
+      <span class="tab-sub" data-zh="虹與霓的水滴光路" data-en="Primary &amp; secondary bows">虹與霓的水滴光路</span>
+    </button>
+    <button class="tab-btn danger-tab" data-tab="tab4" type="button">
+      <span class="tab-hook" data-zh="肥皂泡沒加色素，&lt;wbr&gt;彩光哪來的？" data-en="Soap water is clear: why colourful bubbles?">肥皂泡沒加色素，<wbr>彩光哪來的？</span>
+      <span class="tab-sub" data-zh="★ 資優高中｜薄膜與鍍膜" data-en="★ Gifted HS | Thin films">★ 資優高中｜薄膜與鍍膜</span>
+    </button>
+    <button class="tab-btn danger-tab" data-tab="tab5" type="button">
+      <span class="tab-hook" data-zh="太陽眼鏡怎麼&lt;wbr&gt;只擋水面反光？" data-en="How do sunglasses block water glare only?">太陽眼鏡怎麼<wbr>只擋水面反光？</span>
+      <span class="tab-sub" data-zh="★ 資優高中｜偏振與消眩光" data-en="★ Gifted HS | Polarization">★ 資優高中｜偏振與消眩光</span>
+    </button>
+  </div>
+
+  <!-- ==================== 分頁 1：微粒說與波動說歷史演進 ==================== -->
+  <div class="panel tab-view active" id="tab1">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="十七世紀起，牛頓主張光是一顆顆高速飛行的「微粒」，惠更斯則主張光是一層層推進的「波動」，兩派都能解釋直線傳播與反射。" data-en="Starting in the 17th century, Newton argued light is a stream of fast corpuscles, while Huygens argued light is an advancing wave — both explained straight rays and reflection. ">十七世紀起，牛頓主張光是一顆顆高速飛行的「微粒」，惠更斯則主張光是一層層推進的「波動」，兩派都能解釋直線傳播與反射。</span><span data-zh="但遇到「光從空氣斜射入水偏向法線」時，兩派做出了完全相反的賭注！" data-en="Yet when explaining why light bends toward the normal entering water, the two camps made opposite bets! ">但遇到「光從空氣斜射入水偏向法線」時，兩派做出了完全相反的賭注！</span><b data-zh="微粒說與波動說誰猜水中光速比較快？最後又是哪兩個實驗一舉翻盤定勝負？" data-en="Which theory predicted faster light in water — and which two experiments settled the rivalry?">微粒說與波動說誰猜水中光速比較快？最後又是哪兩個實驗一舉翻盤定勝負？</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="微粒說與波動說：橫跨兩百年的光本質論戰" data-en="Particles vs. Waves: the two-century debate on light">微粒說與波動說：橫跨兩百年的光本質論戰</h2>
+      <span class="sub-tag gifted" data-zh="高中先修" data-en="Pre-high-school">高中先修</span>
+    </div>
+    <div class="stage-container"><canvas id="cvs-onature" width="960" height="540"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" id="btn-onature-1" type="button" onclick="W5.go('onature',1)" data-zh="1 兩大陣營對決" data-en="1 Two camps">1 兩大陣營對決</button>
+      <button class="step-btn" id="btn-onature-2" type="button" onclick="W5.go('onature',2)" data-zh="2 水中光速賭注" data-en="2 Water speed bet">2 水中光速賭注</button>
+      <button class="step-btn" id="btn-onature-3" type="button" onclick="W5.go('onature',3)" data-zh="3 干涉與帕松亮點" data-en="3 Poisson spot">3 干涉與帕松亮點</button>
+      <button class="step-btn" id="btn-onature-4" type="button" onclick="W5.go('onature',4)" data-zh="4 傅科水中測速" data-en="4 Foucault test">4 傅科水中測速</button>
+      <button class="step-btn" id="btn-onature-5" type="button" onclick="W5.go('onature',5)" data-zh="5 電磁波與波粒二象" data-en="5 Modern synthesis">5 電磁波與波粒二象</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="看動畫時，想一想" data-en="While you watch">看動畫時，想一想</h3>
+      <ul>
+        <li data-zh="&lt;b&gt;牛頓微粒說的死穴&lt;/b&gt;：微粒說假設水面會對光粒子施加垂直向下的吸引力，平行界面分量不變、鉛直分量變大才偏向法線，因此錯誤推論&lt;b&gt;「水中光速大於空氣中光速（v_水 &gt; c）」&lt;/b&gt;，且無法解釋兩束光交叉不碰撞、干涉與繞射。" data-en="&lt;b&gt;Fatal flaw of Newton&#x27;s corpuscular theory&lt;/b&gt;: assuming water pulls light corpuscles downward to bend them toward the normal, it wrongly predicted &lt;b&gt;faster light in water than in air (v_water &gt; c)&lt;/b&gt;, and failed on interference and diffraction."><b>牛頓微粒說的死穴</b>：微粒說假設水面會對光粒子施加垂直向下的吸引力，平行界面分量不變、鉛直分量變大才偏向法線，因此錯誤推論<b>「水中光速大於空氣中光速（v_水 &gt; c）」</b>，且無法解釋兩束光交叉不碰撞、干涉與繞射。</li>
+        <li data-zh="&lt;b&gt;惠更斯波動說的逆轉&lt;/b&gt;：波前進入水中因為&lt;b&gt;減速（v_水 &lt; c）&lt;/b&gt;才會轉向法線（詳見 &lt;a class=&quot;ref-link&quot; href=&quot;optics_7.html&quot; target=&quot;_blank&quot;&gt;光的折射與司乃耳定律&lt;/a&gt;）；1801 年楊氏雙狹縫干涉（詳見 &lt;a class=&quot;ref-link&quot; href=&quot;optics_6.html&quot; target=&quot;_blank&quot;&gt;光的干涉與繞射&lt;/a&gt;）、1818 年圓盤陰影中心的&lt;b&gt;帕松亮點&lt;/b&gt;，以及 1850 年傅科實測水中光速較慢，讓波動說全面勝出。" data-en="&lt;b&gt;Triumph of Huygens&#x27;s wave theory&lt;/b&gt;: wavefronts bend toward the normal because light &lt;b&gt;slows down in water (v_water &lt; c)&lt;/b&gt; (see &lt;a class=&quot;ref-link&quot; href=&quot;optics_7.html&quot; target=&quot;_blank&quot;&gt;Refraction &amp; Snell&#x27;s Law&lt;/a&gt;); Young&#x27;s double slit (&lt;a class=&quot;ref-link&quot; href=&quot;optics_6.html&quot; target=&quot;_blank&quot;&gt;Interference &amp; Diffraction&lt;/a&gt;), &lt;b&gt;Poisson&#x27;s bright spot&lt;/b&gt;, and Foucault&#x27;s 1850 water-speed measurement proved wave theory right."><b>惠更斯波動說的逆轉</b>：波前進入水中因為<b>減速（v_水 &lt; c）</b>才會轉向法線（詳見 <a class="ref-link" href="optics_7.html" target="_blank">光的折射與司乃耳定律</a>）；1801 年楊氏雙狹縫干涉（詳見 <a class="ref-link" href="optics_6.html" target="_blank">光的干涉與繞射</a>）、1818 年圓盤陰影中心的<b>帕松亮點</b>，以及 1850 年傅科實測水中光速較慢，讓波動說全面勝出。</li>
+        <li data-zh="&lt;b&gt;現代物理的統一&lt;/b&gt;：馬克士威證實光是&lt;b&gt;不需介質（以太）的電磁橫波&lt;/b&gt;；二十世紀愛因斯坦以「光子」解釋光電效應（注意光子在水中並非古典微粒，巨觀波速仍比空氣慢），確立光兼具&lt;b&gt;波粒二象性&lt;/b&gt;。" data-en="&lt;b&gt;Modern synthesis&lt;/b&gt;: Maxwell showed light is an &lt;b&gt;electromagnetic wave needing no medium&lt;/b&gt;; Einstein&#x27;s photon later explained the photoelectric effect, establishing &lt;b&gt;wave-particle duality&lt;/b&gt;."><b>現代物理的統一</b>：馬克士威證實光是<b>不需介質（以太）的電磁橫波</b>；二十世紀愛因斯坦以「光子」解釋光電效應（注意光子在水中並非古典微粒，巨觀波速仍比空氣慢），確立光兼具<b>波粒二象性</b>。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="必考判準：古典&lt;b&gt;微粒說預測 v_水 &gt; v_空（錯）&lt;/b&gt;；&lt;b&gt;波動說預測 v_水 &lt; v_空（對）&lt;/b&gt;，由傅科旋轉鏡實驗直接驗證。" data-en="Key exam contrast: classical &lt;b&gt;corpuscular theory predicted v_water &gt; v_air (wrong)&lt;/b&gt;; &lt;b&gt;wave theory predicted v_water &lt; v_air (correct)&lt;/b&gt;, confirmed by Foucault.">必考判準：古典<b>微粒說預測 v_水 &gt; v_空（錯）</b>；<b>波動說預測 v_水 &lt; v_空（對）</b>，由傅科旋轉鏡實驗直接驗證。</li>
+      </ul>
+    </div>
+    <section class="derive">
+      <h3 data-zh="詳細整理：牛頓微粒說 vs. 惠更斯波動說對照表" data-en="Comparison: Newton&#x27;s Corpuscular Theory vs. Huygens&#x27;s Wave Theory">詳細整理：牛頓微粒說 vs. 惠更斯波動說對照表</h3>
+      <div class="cmp-wrap">
+        <table class="cmp">
+          <tr>
+            <th data-zh="比較現象" data-en="Phenomenon">比較現象</th>
+            <th data-zh="牛頓微粒說（17 世紀）" data-en="Newton&#x27;s Corpuscles">牛頓微粒說（17 世紀）</th>
+            <th data-zh="惠更斯／楊氏波動說" data-en="Huygens / Young Waves">惠更斯／楊氏波動說</th>
+          </tr>
+          <tr>
+            <th data-zh="直線傳播與反射" data-en="Rectilinear &amp; reflection">直線傳播與反射</th>
+            <td data-zh="可解釋（彈性碰撞反射）" data-en="Explained (elastic bounce)">可解釋（彈性碰撞反射）</td>
+            <td data-zh="可解釋（波長極短、波前反射）" data-en="Explained (tiny λ, wavefronts)">可解釋（波長極短、波前反射）</td>
+          </tr>
+          <tr>
+            <th data-zh="折射與水中光速預測" data-en="Refraction &amp; speed in water">折射與水中光速預測</th>
+            <td data-zh="預測 &lt;b&gt;v_水 &gt; v_空&lt;/b&gt;（與實驗不符 ✘）" data-en="Predicted &lt;b&gt;v_water &gt; v_air&lt;/b&gt; (Wrong ✘)">預測 <b>v_水 &gt; v_空</b>（與實驗不符 ✘）</td>
+            <td data-zh="預測 &lt;b&gt;v_水 &lt; v_空&lt;/b&gt;（傅科實測吻合 ✔）" data-en="Predicted &lt;b&gt;v_water &lt; v_air&lt;/b&gt; (Confirmed ✔)">預測 <b>v_水 &lt; v_空</b>（傅科實測吻合 ✔）</td>
+          </tr>
+          <tr>
+            <th data-zh="干涉、繞射與偏振" data-en="Interference, diffraction, polarization">干涉、繞射與偏振</th>
+            <td data-zh="無法解釋亮暗條紋與帕松亮點 ✘" data-en="Cannot explain fringes or Poisson spot ✘">無法解釋亮暗條紋與帕松亮點 ✘</td>
+            <td data-zh="完美解釋干涉、繞射與橫波偏振 ✔" data-en="Explains fringes, diffraction &amp; polarization ✔">完美解釋干涉、繞射與橫波偏振 ✔</td>
+          </tr>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== 分頁 2：菲左齒輪與邁克生八面鏡測光速（★ 資優高中） ==================== -->
+  <div class="panel elite-panel tab-view" id="tab2">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="伽利略曾派兩個人站上相距幾公里的山頂互掀燈罩測光速，結果光來回不到十萬分之一秒，量到的全是人類手按燈罩的反應時間！" data-en="Galileo once stationed two observers with lanterns on hilltops kilometres apart, but light made the round trip in microseconds — all they measured was human reaction time! ">伽利略曾派兩個人站上相距幾公里的山頂互掀燈罩測光速，結果光來回不到十萬分之一秒，量到的全是人類手按燈罩的反應時間！</span><span data-zh="1849 年法國物理學家菲左靈機一動，改用一顆每圈 720 齒的高速旋轉齒輪當作超快機械快門。" data-en="In 1849 Fizeau replaced human hands with a spinning 720-tooth cogwheel acting as an ultrafast mechanical shutter. ">1849 年法國物理學家菲左靈機一動，改用一顆每圈 720 齒的高速旋轉齒輪當作超快機械快門。</span><b data-zh="當從齒縫射出的光跑了 8.63 公里折返回來，剛好撞上下一顆轉過來的齒牙被擋住時，光速要怎麼算出來？" data-en="When light leaving a gap travels 8.63 km and returns just as the next tooth rotates in to block it, how do we calculate c?">當從齒縫射出的光跑了 8.63 公里折返回來，剛好撞上下一顆轉過來的齒牙被擋住時，光速要怎麼算出來？</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="光速測量史：羅默木衛蝕、菲左齒輪與旋轉八面鏡" data-en="Measuring the speed of light: Romer, Fizeau &amp; Michelson">光速測量史：羅默木衛蝕、菲左齒輪與旋轉八面鏡</h2>
+      <span class="sub-tag elite" data-zh="★ 資優高中" data-en="★ Gifted HS">★ 資優高中</span>
+    </div>
+    <div class="stage-container"><canvas id="cvs-ospeed" width="960" height="540"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" id="btn-ospeed-1" type="button" onclick="W5.go('ospeed',1)" data-zh="1 木衛一蝕天文法" data-en="1 Romer&#x27;s Io">1 木衛一蝕天文法</button>
+      <button class="step-btn" id="btn-ospeed-2" type="button" onclick="W5.go('ospeed',2)" data-zh="2 菲左旋轉齒輪" data-en="2 Fizeau wheel">2 菲左旋轉齒輪</button>
+      <button class="step-btn" id="btn-ospeed-3" type="button" onclick="W5.go('ospeed',3)" data-zh="3 首次遮光 c=4NLf" data-en="3 First dark 4NLf">3 首次遮光 c=4NLf</button>
+      <button class="step-btn" id="btn-ospeed-4" type="button" onclick="W5.go('ospeed',4)" data-zh="4 亮暗交替週期" data-en="4 Bright-dark cycles">4 亮暗交替週期</button>
+      <button class="step-btn" id="btn-ospeed-5" type="button" onclick="W5.go('ospeed',5)" data-zh="5 邁克生八面鏡" data-en="5 Michelson 16Lf">5 邁克生八面鏡</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="看動畫時，想一想" data-en="While you watch">看動畫時，想一想</h3>
+      <ul>
+        <li data-zh="&lt;span class=&quot;elite-inline&quot;&gt;★ 資優高中&lt;/span&gt;&lt;b&gt;菲左旋轉齒輪（1849，史上首次地面測光速）&lt;/b&gt;：齒輪共 &lt;span class=&quot;math-text&quot;&gt;N&lt;/span&gt; 齒（即 &lt;span class=&quot;math-text&quot;&gt;N&lt;/span&gt; 個齒牙＋&lt;span class=&quot;math-text&quot;&gt;N&lt;/span&gt; 個等寬齒縫，分成 &lt;span class=&quot;math-text&quot;&gt;2N&lt;/span&gt; 等份），轉速為每秒 &lt;span class=&quot;math-text&quot;&gt;f&lt;/span&gt; 轉。光來回距離 &lt;span class=&quot;math-text&quot;&gt;2L&lt;/span&gt; 的時間 &lt;span class=&quot;math-text&quot;&gt;Δt ＝ 2L ÷ c&lt;/span&gt; 剛好等於齒輪轉過「半個齒距（&lt;span class=&quot;math-text&quot;&gt;1/(2N)&lt;/span&gt; 圈）」的時間 &lt;span class=&quot;math-text&quot;&gt;1 ÷ (2Nf)&lt;/span&gt; 時第一次完全變暗，解得 &lt;span class=&quot;math-text&quot;&gt;c ＝ 4NLf&lt;/span&gt;！" data-en="&lt;span class=&quot;elite-inline&quot;&gt;★ Gifted HS&lt;/span&gt;&lt;b&gt;Fizeau&#x27;s cogwheel (1849, first terrestrial c measurement)&lt;/b&gt;: a wheel of &lt;span class=&quot;math-text&quot;&gt;N&lt;/span&gt; teeth + &lt;span class=&quot;math-text&quot;&gt;N&lt;/span&gt; equal gaps (&lt;span class=&quot;math-text&quot;&gt;2N&lt;/span&gt; segments) spins at &lt;span class=&quot;math-text&quot;&gt;f&lt;/span&gt; rev/s. First eclipse occurs when round-trip time &lt;span class=&quot;math-text&quot;&gt;2L/c&lt;/span&gt; equals the time &lt;span class=&quot;math-text&quot;&gt;1/(2Nf)&lt;/span&gt; to rotate by half a tooth pitch, yielding &lt;span class=&quot;math-text&quot;&gt;c = 4NLf&lt;/span&gt;!"><span class="elite-inline">★ 資優高中</span><b>菲左旋轉齒輪（1849，史上首次地面測光速）</b>：齒輪共 <span class="math-text">N</span> 齒（即 <span class="math-text">N</span> 個齒牙＋<span class="math-text">N</span> 個等寬齒縫，分成 <span class="math-text">2N</span> 等份），轉速為每秒 <span class="math-text">f</span> 轉。光來回距離 <span class="math-text">2L</span> 的時間 <span class="math-text">Δt ＝ 2L ÷ c</span> 剛好等於齒輪轉過「半個齒距（<span class="math-text">1/(2N)</span> 圈）」的時間 <span class="math-text">1 ÷ (2Nf)</span> 時第一次完全變暗，解得 <span class="math-text">c ＝ 4NLf</span>！</li>
+        <li data-zh="&lt;b&gt;邁克生旋轉八面鏡&lt;/b&gt;：遠方山頭距離 &lt;span class=&quot;math-text&quot;&gt;L ≈ 35.4 km&lt;/span&gt;，光來回 &lt;span class=&quot;math-text&quot;&gt;2L&lt;/span&gt; 的時間內八面鏡最少要轉過 &lt;span class=&quot;math-text&quot;&gt;1/8&lt;/span&gt; 圈，才能讓下一面鏡子恢復一模一樣的角度把光送進觀測望遠鏡，因此 &lt;span class=&quot;math-text&quot;&gt;2L/c ＝ 1/(8f) → c ＝ 16Lf&lt;/span&gt;。" data-en="&lt;b&gt;Michelson&#x27;s rotating octagonal mirror&lt;/b&gt;: over &lt;span class=&quot;math-text&quot;&gt;L ≈ 35.4 km&lt;/span&gt;, the octagon rotates at least &lt;span class=&quot;math-text&quot;&gt;1/8&lt;/span&gt; turn during &lt;span class=&quot;math-text&quot;&gt;2L/c&lt;/span&gt; so the next face aligns with the telescope: &lt;span class=&quot;math-text&quot;&gt;2L/c = 1/(8f) → c = 16Lf&lt;/span&gt;."><b>邁克生旋轉八面鏡</b>：遠方山頭距離 <span class="math-text">L ≈ 35.4 km</span>，光來回 <span class="math-text">2L</span> 的時間內八面鏡最少要轉過 <span class="math-text">1/8</span> 圈，才能讓下一面鏡子恢復一模一樣的角度把光送進觀測望遠鏡，因此 <span class="math-text">2L/c ＝ 1/(8f) → c ＝ 16Lf</span>。</li>
+        <li data-zh="&lt;b&gt;現代標準定義&lt;/b&gt;：1983 年起國際度量衡大會將真空光速定為精確常數 &lt;span class=&quot;math-text&quot;&gt;c ＝ 299,792,458 m/s&lt;/span&gt;（計算常取 &lt;span class=&quot;math-text&quot;&gt;3.0 × 10&lt;sup&gt;8&lt;/sup&gt; m/s&lt;/span&gt;），反過來定義「1 公尺」的長度！" data-en="&lt;b&gt;Modern SI definition&lt;/b&gt;: since 1983, vacuum light speed is fixed exactly at &lt;span class=&quot;math-text&quot;&gt;c = 299,792,458 m/s&lt;/span&gt;, defining the metre itself!"><b>現代標準定義</b>：1983 年起國際度量衡大會將真空光速定為精確常數 <span class="math-text">c ＝ 299,792,458 m/s</span>（計算常取 <span class="math-text">3.0 × 10<sup>8</sup> m/s</span>），反過來定義「1 公尺」的長度！</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="&lt;b&gt;菲左第 k 次遮光暗點&lt;/b&gt;：轉過 &lt;span class=&quot;math-text&quot;&gt;1, 3, 5…&lt;/span&gt; 個半齒距（&lt;span class=&quot;math-text&quot;&gt;f_k ＝ (2k − 1) f₁&lt;/span&gt;）為暗；轉過 &lt;span class=&quot;math-text&quot;&gt;2, 4, 6…&lt;/span&gt; 個半齒距（&lt;span class=&quot;math-text&quot;&gt;2f₁, 4f₁…&lt;/span&gt;）從後面的齒縫穿回再度最亮！" data-en="&lt;b&gt;Fizeau&#x27;s k-th eclipse&lt;/b&gt;: odd multiples of the first dark speed (&lt;span class=&quot;math-text&quot;&gt;f_k = (2k − 1) f₁&lt;/span&gt;) block the return beam; even multiples (&lt;span class=&quot;math-text&quot;&gt;2f₁, 4f₁…&lt;/span&gt;) pass through subsequent gaps brightly!"><b>菲左第 k 次遮光暗點</b>：轉過 <span class="math-text">1, 3, 5…</span> 個半齒距（<span class="math-text">f_k ＝ (2k − 1) f₁</span>）為暗；轉過 <span class="math-text">2, 4, 6…</span> 個半齒距（<span class="math-text">2f₁, 4f₁…</span>）從後面的齒縫穿回再度最亮！</li>
+      </ul>
+    </div>
+    <section class="derive elite-box">
+      <h3 data-zh="★ 資優高中推導：菲左齒輪 c ＝ 4NLf 與邁克生正 n 面鏡" data-en="★ Gifted HS Derivation: Fizeau c = 4NLf &amp; Michelson n-gon mirror">★ 資優高中推導：菲左齒輪 c ＝ 4NLf 與邁克生正 n 面鏡</h3>
+      <ol>
+        <li class="dstep">
+          <h4><span class="dnum">1</span><span data-zh="光來回時間 ＝ 齒輪由齒縫中心轉到相鄰齒牙中心的時間" data-en="Equate light round-trip time to half-pitch rotation time">光來回時間 ＝ 齒輪由齒縫中心轉到相鄰齒牙中心的時間</span></h4>
+          <p data-zh="設齒輪到遠方反射鏡距離為 &lt;span class=&quot;math-text&quot;&gt;L&lt;/span&gt;，光來回時間為 &lt;span class=&quot;math-text&quot;&gt;Δt ＝ 2L ÷ c&lt;/span&gt;。齒輪一圈有 &lt;span class=&quot;math-text&quot;&gt;N&lt;/span&gt; 齒與 &lt;span class=&quot;math-text&quot;&gt;N&lt;/span&gt; 縫共 &lt;span class=&quot;math-text&quot;&gt;2N&lt;/span&gt; 格；由靜止慢慢加速到每秒 &lt;span class=&quot;math-text&quot;&gt;f₁&lt;/span&gt; 轉時第一次完全遮住光，代表恰轉過 &lt;span class=&quot;math-text&quot;&gt;1/(2N)&lt;/span&gt; 圈：" data-en="Over distance &lt;span class=&quot;math-text&quot;&gt;L&lt;/span&gt;, light takes &lt;span class=&quot;math-text&quot;&gt;Δt = 2L / c&lt;/span&gt;. A wheel of &lt;span class=&quot;math-text&quot;&gt;N&lt;/span&gt; teeth and &lt;span class=&quot;math-text&quot;&gt;N&lt;/span&gt; gaps has &lt;span class=&quot;math-text&quot;&gt;2N&lt;/span&gt; equal segments; first eclipse at spin rate &lt;span class=&quot;math-text&quot;&gt;f₁&lt;/span&gt; (rev/s) means rotating &lt;span class=&quot;math-text&quot;&gt;1/(2N)&lt;/span&gt; turn:">設齒輪到遠方反射鏡距離為 <span class="math-text">L</span>，光來回時間為 <span class="math-text">Δt ＝ 2L ÷ c</span>。齒輪一圈有 <span class="math-text">N</span> 齒與 <span class="math-text">N</span> 縫共 <span class="math-text">2N</span> 格；由靜止慢慢加速到每秒 <span class="math-text">f₁</span> 轉時第一次完全遮住光，代表恰轉過 <span class="math-text">1/(2N)</span> 圈：</p>
+          <div class="eq" data-zh="&lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;2L&lt;/span&gt;&lt;span&gt;c&lt;/span&gt;&lt;/span&gt; ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;1&lt;/span&gt;&lt;span&gt;2N f₁&lt;/span&gt;&lt;/span&gt;　⇒　c ＝ 4 N L f₁" data-en="&lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;2L&lt;/span&gt;&lt;span&gt;c&lt;/span&gt;&lt;/span&gt; ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;1&lt;/span&gt;&lt;span&gt;2N f₁&lt;/span&gt;&lt;/span&gt;　⇒　c ＝ 4 N L f₁"><span class="fraction"><span>2L</span><span>c</span></span> ＝ <span class="fraction"><span>1</span><span>2N f₁</span></span>　⇒　c ＝ 4 N L f₁</div>
+        </li>
+        <li class="dstep">
+          <h4><span class="dnum">2</span><span data-zh="邁克生旋轉正 M 面鏡通式（八面鏡 M ＝ 8）" data-en="Michelson rotating regular M-sided mirror (octagon M = 8)">邁克生旋轉正 M 面鏡通式（八面鏡 M ＝ 8）</span></h4>
+          <p data-zh="正 &lt;span class=&quot;math-text&quot;&gt;M&lt;/span&gt; 面鏡每轉 &lt;span class=&quot;math-text&quot;&gt;1/M&lt;/span&gt; 圈，下一面鏡片就完全取代原鏡片方位，最低重現亮像轉速 &lt;span class=&quot;math-text&quot;&gt;f₁&lt;/span&gt; 滿足：" data-en="A regular &lt;span class=&quot;math-text&quot;&gt;M&lt;/span&gt;-sided mirror repeats its orientation every &lt;span class=&quot;math-text&quot;&gt;1/M&lt;/span&gt; turn, so minimum spin rate &lt;span class=&quot;math-text&quot;&gt;f₁&lt;/span&gt; satisfies:">正 <span class="math-text">M</span> 面鏡每轉 <span class="math-text">1/M</span> 圈，下一面鏡片就完全取代原鏡片方位，最低重現亮像轉速 <span class="math-text">f₁</span> 滿足：</p>
+          <div class="eq" data-zh="&lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;2L&lt;/span&gt;&lt;span&gt;c&lt;/span&gt;&lt;/span&gt; ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;1&lt;/span&gt;&lt;span&gt;M f₁&lt;/span&gt;&lt;/span&gt;　⇒　c ＝ 2 M L f₁　（八面鏡 M＝8 時 c ＝ 16 L f₁）" data-en="&lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;2L&lt;/span&gt;&lt;span&gt;c&lt;/span&gt;&lt;/span&gt; ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;1&lt;/span&gt;&lt;span&gt;M f₁&lt;/span&gt;&lt;/span&gt;　⇒　c ＝ 2 M L f₁　(for M = 8: c = 16 L f₁)"><span class="fraction"><span>2L</span><span>c</span></span> ＝ <span class="fraction"><span>1</span><span>M f₁</span></span>　⇒　c ＝ 2 M L f₁　（八面鏡 M＝8 時 c ＝ 16 L f₁）</div>
+        </li>
+      </ol>
+    </section>
+  </div>
+
+  <!-- ==================== 分頁 3：虹與霓的水滴色散光路 ==================== -->
+  <div class="panel tab-view" id="tab3">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="大雨過後背對太陽抬頭看，常會看到一道鮮豔的「虹」（外紅內紫），運氣好時外圈還會出現第二道比較淡的「霓」，顏色卻顛倒變成外紫內紅！" data-en="Looking away from the Sun after rain, you see the bright primary rainbow (red outside, violet inside), and sometimes a fainter outer secondary bow with colours reversed (violet outside, red inside)! ">大雨過後背對太陽抬頭看，常會看到一道鮮豔的「虹」（外紅內紫），運氣好時外圈還會出現第二道比較淡的「霓」，顏色卻顛倒變成外紫內紅！</span><span data-zh="而且小心一個大考常考陷阱：單獨看一顆水滴折射＋一次反射射出的光，其實紅光在下方、紫光在上方！" data-en="Watch out for a classic exam trap: from a single raindrop in the primary bow, the exiting red ray actually points steeper downward than the violet ray! ">而且小心一個大考常考陷阱：單獨看一顆水滴折射＋一次反射射出的光，其實紅光在下方、紫光在上方！</span><b data-zh="既然單顆水滴紅光在下，為什麼地面上的人抬頭看到的「虹」反而是紅光在最外圈最高處？" data-en="If a single drop sends red lower than violet, why does an observer on the ground see red at the top outer arch of the primary rainbow?">既然單顆水滴紅光在下，為什麼地面上的人抬頭看到的「虹」反而是紅光在最外圈最高處？</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="虹與霓：雨滴裡的色散、內反射與視角幾何" data-en="Primary &amp; secondary rainbows: dispersion inside raindrops">虹與霓：雨滴裡的色散、內反射與視角幾何</h2>
+      <span class="sub-tag gifted" data-zh="高中先修" data-en="Pre-high-school">高中先修</span>
+    </div>
+    <div class="stage-container"><canvas id="cvs-orainbow" width="960" height="540"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" id="btn-orainbow-1" type="button" onclick="W5.go('orainbow',1)" data-zh="1 單顆水滴成虹" data-en="1 Drop (primary)">1 單顆水滴成虹</button>
+      <button class="step-btn" id="btn-orainbow-2" type="button" onclick="W5.go('orainbow',2)" data-zh="2 40°～42° 聚光角" data-en="2 40°-42° angle">2 40°～42° 聚光角</button>
+      <button class="step-btn" id="btn-orainbow-3" type="button" onclick="W5.go('orainbow',3)" data-zh="3 高低水滴外紅內紫" data-en="3 Two drops">3 高低水滴外紅內紫</button>
+      <button class="step-btn" id="btn-orainbow-4" type="button" onclick="W5.go('orainbow',4)" data-zh="4 兩次反射成霓" data-en="4 Secondary bow">4 兩次反射成霓</button>
+      <button class="step-btn" id="btn-orainbow-5" type="button" onclick="W5.go('orainbow',5)" data-zh="5 背對太陽圓錐" data-en="5 42° cone">5 背對太陽圓錐</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="看動畫時，想一想" data-en="While you watch">看動畫時，想一想</h3>
+      <ul>
+        <li data-zh="&lt;b&gt;破除迷思：水滴後壁是「部分內反射」，不是全反射！&lt;/b&gt;由球面對稱性知，光由空氣折射進球形水滴（入射角 &lt;span class=&quot;math-text&quot;&gt;θ₁ &lt; 90°&lt;/span&gt;，折射角 &lt;span class=&quot;math-text&quot;&gt;θ₂ &lt; θ_c&lt;/span&gt;），打到水滴後壁的入射角恆等於 &lt;span class=&quot;math-text&quot;&gt;θ₂ &lt; θ_c&lt;/span&gt;，永遠小於臨界角！一部分光穿出水滴後方，一部分光內反射回來成虹。" data-en="&lt;b&gt;Myth buster: internal reflection in a spherical drop is partial, NOT total internal reflection!&lt;/b&gt; By sphere symmetry, the angle hitting the back wall equals the entry refraction angle &lt;span class=&quot;math-text&quot;&gt;θ₂ &lt; θ_c&lt;/span&gt;, so it never reaches the critical angle."><b>破除迷思：水滴後壁是「部分內反射」，不是全反射！</b>由球面對稱性知，光由空氣折射進球形水滴（入射角 <span class="math-text">θ₁ &lt; 90°</span>，折射角 <span class="math-text">θ₂ &lt; θ_c</span>），打到水滴後壁的入射角恆等於 <span class="math-text">θ₂ &lt; θ_c</span>，永遠小於臨界角！一部分光穿出水滴後方，一部分光內反射回來成虹。</li>
+        <li data-zh="&lt;b&gt;為什麼天上的「虹」外紅內紫？&lt;/b&gt;我們看到的紅光和紫光來自&lt;b&gt;不同高度的兩顆水滴&lt;/b&gt;：高處水滴（仰角約 &lt;span class=&quot;math-text&quot;&gt;42°&lt;/span&gt;）射出的紅光剛好進人眼（它的紫光從頭頂飛過）；低處水滴（仰角約 &lt;span class=&quot;math-text&quot;&gt;40°&lt;/span&gt;）射出的紫光剛好進人眼，因此高處外圈紅、低處內圈紫！" data-en="&lt;b&gt;Why red is on the outside of the primary bow&lt;/b&gt;: red and violet reaching your eye come from &lt;b&gt;different raindrops&lt;/b&gt; — higher drops at &lt;span class=&quot;math-text&quot;&gt;42°&lt;/span&gt; send red into your eye, while lower drops at &lt;span class=&quot;math-text&quot;&gt;40°&lt;/span&gt; send violet into your eye!"><b>為什麼天上的「虹」外紅內紫？</b>我們看到的紅光和紫光來自<b>不同高度的兩顆水滴</b>：高處水滴（仰角約 <span class="math-text">42°</span>）射出的紅光剛好進人眼（它的紫光從頭頂飛過）；低處水滴（仰角約 <span class="math-text">40°</span>）射出的紫光剛好進人眼，因此高處外圈紅、低處內圈紫！</li>
+        <li data-zh="基礎色散原理與國中彩虹入門可回顧：&lt;a class=&quot;ref-link&quot; href=&quot;optics_5.html&quot; target=&quot;_blank&quot;&gt;光與顏色&lt;/a&gt;、&lt;a class=&quot;ref-link&quot; href=&quot;optics_7.html&quot; target=&quot;_blank&quot;&gt;光的折射與司乃耳定律&lt;/a&gt;。" data-en="Review colour &amp; prism dispersion in &lt;a class=&quot;ref-link&quot; href=&quot;optics_5.html&quot; target=&quot;_blank&quot;&gt;Light &amp; Color&lt;/a&gt; and &lt;a class=&quot;ref-link&quot; href=&quot;optics_7.html&quot; target=&quot;_blank&quot;&gt;Refraction &amp; Snell&#x27;s Law&lt;/a&gt;.">基礎色散原理與國中彩虹入門可回顧：<a class="ref-link" href="optics_5.html" target="_blank">光與顏色</a>、<a class="ref-link" href="optics_7.html" target="_blank">光的折射與司乃耳定律</a>。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="&lt;b&gt;虹（主虹）&lt;/b&gt;：陽光由水滴上半部射入，&lt;b&gt;2 次折射＋1 次內反射&lt;/b&gt;，仰角約 &lt;span class=&quot;math-text&quot;&gt;40°～42°&lt;/span&gt;，&lt;b&gt;外紅內紫&lt;/b&gt;、較亮。&lt;b&gt;霓（副虹）&lt;/b&gt;：陽光由水滴下半部射入，&lt;b&gt;2 次折射＋2 次內反射&lt;/b&gt;，仰角約 &lt;span class=&quot;math-text&quot;&gt;50°～53°&lt;/span&gt;，&lt;b&gt;外紫內紅&lt;/b&gt;、較暗。" data-en="&lt;b&gt;Primary bow&lt;/b&gt;: upper-half entry, &lt;b&gt;2 refractions + 1 reflection&lt;/b&gt;, &lt;span class=&quot;math-text&quot;&gt;40°–42°&lt;/span&gt;, &lt;b&gt;red outside / violet inside&lt;/b&gt;. &lt;b&gt;Secondary bow&lt;/b&gt;: lower-half entry, &lt;b&gt;2 refractions + 2 reflections&lt;/b&gt;, &lt;span class=&quot;math-text&quot;&gt;50°–53°&lt;/span&gt;, &lt;b&gt;violet outside / red inside&lt;/b&gt;, fainter."><b>虹（主虹）</b>：陽光由水滴上半部射入，<b>2 次折射＋1 次內反射</b>，仰角約 <span class="math-text">40°～42°</span>，<b>外紅內紫</b>、較亮。<b>霓（副虹）</b>：陽光由水滴下半部射入，<b>2 次折射＋2 次內反射</b>，仰角約 <span class="math-text">50°～53°</span>，<b>外紫內紅</b>、較暗。</li>
+      </ul>
+    </div>
+    <section class="derive">
+      <h3 data-zh="詳細整理：「虹」與「霓」完整對照表" data-en="Comparison: Primary Rainbow vs. Secondary Rainbow">詳細整理：「虹」與「霓」完整對照表</h3>
+      <div class="cmp-wrap">
+        <table class="cmp">
+          <tr>
+            <th data-zh="比較項目" data-en="Feature">比較項目</th>
+            <th data-zh="虹（主虹 Primary）" data-en="Primary Bow">虹（主虹 Primary）</th>
+            <th data-zh="霓（副虹 Secondary）" data-en="Secondary Bow">霓（副虹 Secondary）</th>
+          </tr>
+          <tr>
+            <th data-zh="水滴內經歷過程" data-en="Ray path in drop">水滴內經歷過程</th>
+            <td data-zh="上半射入：2 折射 ＋ &lt;b&gt;1 內反射&lt;/b&gt;" data-en="Upper entry: 2 refr. + &lt;b&gt;1 refl.&lt;/b&gt;">上半射入：2 折射 ＋ <b>1 內反射</b></td>
+            <td data-zh="下半射入：2 折射 ＋ &lt;b&gt;2 內反射&lt;/b&gt;" data-en="Lower entry: 2 refr. + &lt;b&gt;2 refl.&lt;/b&gt;">下半射入：2 折射 ＋ <b>2 內反射</b></td>
+          </tr>
+          <tr>
+            <th data-zh="與反日點夾角（視仰角）" data-en="Angle from antisolar point">與反日點夾角（視仰角）</th>
+            <td data-zh="紫 &lt;span class=&quot;math-text&quot;&gt;40°&lt;/span&gt; ～ 紅 &lt;span class=&quot;math-text&quot;&gt;42°&lt;/span&gt;（內圈）" data-en="Violet &lt;span class=&quot;math-text&quot;&gt;40°&lt;/span&gt; – Red &lt;span class=&quot;math-text&quot;&gt;42°&lt;/span&gt; (inner)">紫 <span class="math-text">40°</span> ～ 紅 <span class="math-text">42°</span>（內圈）</td>
+            <td data-zh="紅 &lt;span class=&quot;math-text&quot;&gt;50°&lt;/span&gt; ～ 紫 &lt;span class=&quot;math-text&quot;&gt;53°&lt;/span&gt;（外圈）" data-en="Red &lt;span class=&quot;math-text&quot;&gt;50°&lt;/span&gt; – Violet &lt;span class=&quot;math-text&quot;&gt;53°&lt;/span&gt; (outer)">紅 <span class="math-text">50°</span> ～ 紫 <span class="math-text">53°</span>（外圈）</td>
+          </tr>
+          <tr>
+            <th data-zh="天空色彩排列與亮度" data-en="Sky colour order &amp; brightness">天空色彩排列與亮度</th>
+            <td data-zh="&lt;b&gt;外紅內紫&lt;/b&gt;，較明亮清晰" data-en="&lt;b&gt;Red outer, violet inner&lt;/b&gt;; brighter"><b>外紅內紫</b>，較明亮清晰</td>
+            <td data-zh="&lt;b&gt;外紫內紅&lt;/b&gt;，多漏光一次故較暗" data-en="&lt;b&gt;Violet outer, red inner&lt;/b&gt;; fainter"><b>外紫內紅</b>，多漏光一次故較暗</td>
+          </tr>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== 分頁 4：薄膜干涉與抗反射鍍膜（★ 資優高中） ==================== -->
+  <div class="panel elite-panel tab-view" id="tab4">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="肥皂水本身透明無色，拉成一層薄薄的肥皂膜，卻會在陽光下浮現一道道橫向彩色條紋；更奇怪的是把肥皂膜直立靜置，最頂端流到極薄（厚度趨近 0）的地方竟然變成全黑！" data-en="Soap water has no dye, yet a thin soap film gleams with colourful bands — and even stranger, near the top of a vertical soap film where thickness approaches zero, the reflection turns pitch black! ">肥皂水本身透明無色，拉成一層薄薄的肥皂膜，卻會在陽光下浮現一道道橫向彩色條紋；更奇怪的是把肥皂膜直立靜置，最頂端流到極薄（厚度趨近 0）的地方竟然變成全黑！</span><span data-zh="如果只是算來回的路程差 2nd → 0，前後兩道反射光應該同相相加變最亮才對呀！" data-en="If path difference alone decided, 2nd → 0 should make the front and back reflections reinforce brightly! ">如果只是算來回的路程差 2nd → 0，前後兩道反射光應該同相相加變最亮才對呀！</span><b data-zh="為什麼上表面的反射光會偷偷「翻轉 180° 反相」？眼鏡鏡片上的抗反射鍍膜又是怎麼利用這招把反光消掉的？" data-en="Why does the top reflection flip phase by 180° — and how do anti-reflection lens coatings use thin-film interference to cancel glare?">為什麼上表面的反射光會偷偷「翻轉 180° 反相」？眼鏡鏡片上的抗反射鍍膜又是怎麼利用這招把反光消掉的？</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="薄膜干涉：肥皂泡彩紋、半波損失與抗反射鍍膜" data-en="Thin-film interference, phase flips &amp; lens coatings">薄膜干涉：肥皂泡彩紋、半波損失與抗反射鍍膜</h2>
+      <div class="tag-group">
+        <span class="sub-tag gifted" data-zh="高中先修" data-en="Pre-high-school">高中先修</span>
+        <span class="sub-tag elite" data-zh="★ 資優高中" data-en="★ Gifted HS">★ 資優高中</span>
+      </div>
+    </div>
+    <div class="stage-container"><canvas id="cvs-ofilm" width="960" height="540"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" id="btn-ofilm-1" type="button" onclick="W5.go('ofilm',1)" data-zh="1 上下表面反射" data-en="1 Two reflections">1 上下表面反射</button>
+      <button class="step-btn" id="btn-ofilm-2" type="button" onclick="W5.go('ofilm',2)" data-zh="2 膜內光程差 2nd" data-en="2 Path 2nd">2 膜內光程差 2nd</button>
+      <button class="step-btn" id="btn-ofilm-3" type="button" onclick="W5.go('ofilm',3)" data-zh="3 疏→密半波損失" data-en="3 Phase flip">3 疏→密半波損失</button>
+      <button class="step-btn" id="btn-ofilm-4" type="button" onclick="W5.go('ofilm',4)" data-zh="4 肥皂膜頂端全黑" data-en="4 Dark soap top">4 肥皂膜頂端全黑</button>
+      <button class="step-btn" id="btn-ofilm-5" type="button" onclick="W5.go('ofilm',5)" data-zh="5 抗反射鍍膜 λ/4n" data-en="5 AR coat λ/4n">5 抗反射鍍膜 λ/4n</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="看動畫時，想一想" data-en="While you watch">看動畫時，想一想</h3>
+      <ul>
+        <li data-zh="&lt;b&gt;薄膜干涉的成因（108 課綱觀念）&lt;/b&gt;：肥皂泡、水面油膜、孔雀羽毛與蝴蝶翅膀的結構色，都不是色素，而是薄膜&lt;b&gt;上、下兩表面反射光&lt;/b&gt;重疊干涉，特定厚度的地方剛好讓某色光建設性加強、其他色光破壞性抵消。" data-en="&lt;b&gt;Origin of thin-film colours&lt;/b&gt;: soap bubbles, oil slicks, and butterfly wings owe their colours not to pigment, but to interference between &lt;b&gt;top- and bottom-surface reflections&lt;/b&gt;."><b>薄膜干涉的成因（108 課綱觀念）</b>：肥皂泡、水面油膜、孔雀羽毛與蝴蝶翅膀的結構色，都不是色素，而是薄膜<b>上、下兩表面反射光</b>重疊干涉，特定厚度的地方剛好讓某色光建設性加強、其他色光破壞性抵消。</li>
+        <li data-zh="&lt;span class=&quot;elite-inline&quot;&gt;★ 資優高中&lt;/span&gt;&lt;b&gt;半波損失判準&lt;/b&gt;：就像輕繩波撞上重繩固定端會上下顛倒反射，光由&lt;b&gt;折射率小射向折射率大（n₁ &lt; n₂）的界面反射時，相位反轉 180°（等效多走 λ/2）&lt;/b&gt;；由大射向小（&lt;span class=&quot;math-text&quot;&gt;n₁ &gt; n₂&lt;/span&gt;）反射則不反相！" data-en="&lt;span class=&quot;elite-inline&quot;&gt;★ Gifted HS&lt;/span&gt;&lt;b&gt;Phase-flip rule&lt;/b&gt;: like a wave on a light rope hitting a heavy rope, reflection at a &lt;b&gt;low-to-high index boundary (n₁ &lt; n₂) flips phase by 180° (half-wave shift λ/2)&lt;/b&gt;; high-to-low (&lt;span class=&quot;math-text&quot;&gt;n₁ &gt; n₂&lt;/span&gt;) does not flip!"><span class="elite-inline">★ 資優高中</span><b>半波損失判準</b>：就像輕繩波撞上重繩固定端會上下顛倒反射，光由<b>折射率小射向折射率大（n₁ &lt; n₂）的界面反射時，相位反轉 180°（等效多走 λ/2）</b>；由大射向小（<span class="math-text">n₁ &gt; n₂</span>）反射則不反相！</li>
+        <li data-zh="&lt;span class=&quot;elite-inline&quot;&gt;★ 資優高中&lt;/span&gt;&lt;b&gt;能量去哪了？&lt;/b&gt;抗反射鍍膜讓前後兩道反射光破壞性干涉抵消時，能量並沒有消失，而是&lt;b&gt;全部轉為穿過鏡片的透射光&lt;/b&gt;，讓相機鏡頭與眼鏡更透亮！" data-en="&lt;span class=&quot;elite-inline&quot;&gt;★ Gifted HS&lt;/span&gt;&lt;b&gt;Where does the energy go?&lt;/b&gt; When an anti-reflection coating cancels reflected rays destructively, energy is conserved — &lt;b&gt;100% transfers into transmitted light&lt;/b&gt; through the lens!"><span class="elite-inline">★ 資優高中</span><b>能量去哪了？</b>抗反射鍍膜讓前後兩道反射光破壞性干涉抵消時，能量並沒有消失，而是<b>全部轉為穿過鏡片的透射光</b>，讓相機鏡頭與眼鏡更透亮！</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="&lt;b&gt;空氣中的肥皂膜（1 → 1.33 → 1，反相 1 次）&lt;/b&gt;：極薄 &lt;span class=&quot;math-text&quot;&gt;d → 0&lt;/span&gt; 時反相抵消呈暗區；最薄反射亮紋厚度 &lt;span class=&quot;math-text&quot;&gt;d ＝ λ ÷ (4n)&lt;/span&gt;。" data-en="&lt;b&gt;Soap film in air (1 → 1.33 → 1, one phase flip)&lt;/b&gt;: dark as &lt;span class=&quot;math-text&quot;&gt;d → 0&lt;/span&gt;; thinnest bright reflection at &lt;span class=&quot;math-text&quot;&gt;d = λ ÷ (4n)&lt;/span&gt;."><b>空氣中的肥皂膜（1 → 1.33 → 1，反相 1 次）</b>：極薄 <span class="math-text">d → 0</span> 時反相抵消呈暗區；最薄反射亮紋厚度 <span class="math-text">d ＝ λ ÷ (4n)</span>。</li>
+        <li data-zh="&lt;b&gt;玻璃上的抗反射鍍膜（1 → 1.38 → 1.52，反相 2 次抵消）&lt;/b&gt;：兩道光同相起跑，要消滅反射需 &lt;span class=&quot;math-text&quot;&gt;2nd ＝ λ/2&lt;/span&gt;，最薄消光鍍膜厚度同樣是 &lt;span class=&quot;math-text&quot;&gt;d ＝ λ ÷ (4n)&lt;/span&gt;！" data-en="&lt;b&gt;Anti-reflection coating on glass (1 → 1.38 → 1.52, two flips cancel)&lt;/b&gt;: destructive reflection requires &lt;span class=&quot;math-text&quot;&gt;2nd = λ/2&lt;/span&gt;, giving minimum coating thickness &lt;span class=&quot;math-text&quot;&gt;d = λ ÷ (4n)&lt;/span&gt;!"><b>玻璃上的抗反射鍍膜（1 → 1.38 → 1.52，反相 2 次抵消）</b>：兩道光同相起跑，要消滅反射需 <span class="math-text">2nd ＝ λ/2</span>，最薄消光鍍膜厚度同樣是 <span class="math-text">d ＝ λ ÷ (4n)</span>！</li>
+      </ul>
+    </div>
+    <section class="derive elite-box">
+      <h3 data-zh="★ 資優高中推導：垂直入射薄膜干涉公式（2nd 與相位反轉）" data-en="★ Gifted HS Derivation: Normal-incidence thin-film equations">★ 資優高中推導：垂直入射薄膜干涉公式（2nd 與相位反轉）</h3>
+      <ol>
+        <li class="dstep">
+          <h4><span class="dnum">1</span><span data-zh="狀況甲：一正一反（例：空氣 n₁＝1 → 肥皂膜 n₂＝n → 空氣 n₃＝1）" data-en="Case A: One phase flip (Air 1 → Soap film n → Air 1)">狀況甲：一正一反（例：空氣 n₁＝1 → 肥皂膜 n₂＝n → 空氣 n₃＝1）</span></h4>
+          <p data-zh="只有上表面（&lt;span class=&quot;math-text&quot;&gt;1 &lt; n&lt;/span&gt;）反相 &lt;span class=&quot;math-text&quot;&gt;π&lt;/span&gt;，下表面（&lt;span class=&quot;math-text&quot;&gt;n &gt; 1&lt;/span&gt;）不反相，天生已差半個波長，故來回光程差 &lt;span class=&quot;math-text&quot;&gt;2nd&lt;/span&gt; 為半波長奇數倍時反而轉正成&lt;b&gt;亮紋&lt;/b&gt;：" data-en="Only the top face (&lt;span class=&quot;math-text&quot;&gt;1 &lt; n&lt;/span&gt;) flips by &lt;span class=&quot;math-text&quot;&gt;π&lt;/span&gt;, giving an inherent half-wave offset; thus &lt;span class=&quot;math-text&quot;&gt;2nd&lt;/span&gt; equal to an odd multiple of &lt;span class=&quot;math-text&quot;&gt;λ/2&lt;/span&gt; produces &lt;b&gt;bright&lt;/b&gt; reflection:">只有上表面（<span class="math-text">1 &lt; n</span>）反相 <span class="math-text">π</span>，下表面（<span class="math-text">n &gt; 1</span>）不反相，天生已差半個波長，故來回光程差 <span class="math-text">2nd</span> 為半波長奇數倍時反而轉正成<b>亮紋</b>：</p>
+          <div class="eq" data-zh="反射加強（亮）：2 n d ＝ (m − &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;1&lt;/span&gt;&lt;span&gt;2&lt;/span&gt;&lt;/span&gt;) λ　｜　反射相消（暗）：2 n d ＝ m λ" data-en="Bright reflection: 2 n d ＝ (m − &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;1&lt;/span&gt;&lt;span&gt;2&lt;/span&gt;&lt;/span&gt;) λ　|　Dark reflection: 2 n d ＝ m λ">反射加強（亮）：2 n d ＝ (m − <span class="fraction"><span>1</span><span>2</span></span>) λ　｜　反射相消（暗）：2 n d ＝ m λ</div>
+        </li>
+        <li class="dstep">
+          <h4><span class="dnum">2</span><span data-zh="狀況乙：兩次都反相（例：空氣 1 → 鍍膜 n＝1.38 → 鏡片玻璃 1.52）" data-en="Case B: Two phase flips cancel (Air 1 → Coating 1.38 → Glass 1.52)">狀況乙：兩次都反相（例：空氣 1 → 鍍膜 n＝1.38 → 鏡片玻璃 1.52）</span></h4>
+          <p data-zh="當 &lt;span class=&quot;math-text&quot;&gt;n₁ &lt; n₂ &lt; n₃&lt;/span&gt; 時，上下兩次反射都反相 &lt;span class=&quot;math-text&quot;&gt;π&lt;/span&gt;（負負得正、無額外相位差），因此反射相消（抗反射）條件為：" data-en="When &lt;span class=&quot;math-text&quot;&gt;n₁ &lt; n₂ &lt; n₃&lt;/span&gt;, both reflections flip by &lt;span class=&quot;math-text&quot;&gt;π&lt;/span&gt; and cancel, so destructive reflection (anti-reflection) requires:">當 <span class="math-text">n₁ &lt; n₂ &lt; n₃</span> 時，上下兩次反射都反相 <span class="math-text">π</span>（負負得正、無額外相位差），因此反射相消（抗反射）條件為：</p>
+          <div class="eq" data-zh="抗反射相消：2 n d ＝ (m − &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;1&lt;/span&gt;&lt;span&gt;2&lt;/span&gt;&lt;/span&gt;) λ　⇒　最薄鍍膜 d_min ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;λ&lt;/span&gt;&lt;span&gt;4n&lt;/span&gt;&lt;/span&gt;" data-en="Anti-reflection dark: 2 n d ＝ (m − &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;1&lt;/span&gt;&lt;span&gt;2&lt;/span&gt;&lt;/span&gt;) λ　⇒　d_min ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;λ&lt;/span&gt;&lt;span&gt;4n&lt;/span&gt;&lt;/span&gt;">抗反射相消：2 n d ＝ (m − <span class="fraction"><span>1</span><span>2</span></span>) λ　⇒　最薄鍍膜 d_min ＝ <span class="fraction"><span>λ</span><span>4n</span></span></div>
+        </li>
+      </ol>
+    </section>
+  </div>
+
+  <!-- ==================== 分頁 5：光的偏振與布魯斯特角（★ 資優高中） ==================== -->
+  <div class="panel elite-panel tab-view" id="tab5">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="雙狹縫干涉證明了光是波動，但別忘了聲波這種「縱波」也會干涉與繞射，怎麼確定光是上下左右振動的「橫波」？" data-en="Double-slit interference proved light is a wave, yet longitudinal sound waves also interfere and diffract — so what proves light is specifically a transverse wave? ">雙狹縫干涉證明了光是波動，但別忘了聲波這種「縱波」也會干涉與繞射，怎麼確定光是上下左右振動的「橫波」？</span><span data-zh="拿兩片偏光太陽眼鏡鏡片疊在一起旋轉 90°，光線竟然被完全擋死變全黑；更神奇的是往兩片中間斜插第三片，光又重新亮起來了！" data-en="Stack two polarized sunglass lenses at 90° and they turn pitch black; slip a third polarizer diagonally between them, and light miraculously reappears! ">拿兩片偏光太陽眼鏡鏡片疊在一起旋轉 90°，光線竟然被完全擋死變全黑；更神奇的是往兩片中間斜插第三片，光又重新亮起來了！</span><b data-zh="釣魚用的偏光太陽眼鏡為什麼能精準濾掉水面的刺眼反光，卻不會擋住水底魚兒的光？" data-en="And why do anglers&#x27; polarized sunglasses block blinding water glare while letting light from fish underwater pass right through?">釣魚用的偏光太陽眼鏡為什麼能精準濾掉水面的刺眼反光，卻不會擋住水底魚兒的光？</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="光的偏振：橫波鐵證、馬呂斯定律與布魯斯特角" data-en="Polarization: transverse waves, Malus&#x27;s law &amp; Brewster&#x27;s angle">光的偏振：橫波鐵證、馬呂斯定律與布魯斯特角</h2>
+      <span class="sub-tag elite" data-zh="★ 資優高中" data-en="★ Gifted HS">★ 資優高中</span>
+    </div>
+    <div class="stage-container"><canvas id="cvs-opolar" width="960" height="540"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" id="btn-opolar-1" type="button" onclick="W5.go('opolar',1)" data-zh="1 橫波才能偏振" data-en="1 Transverse only">1 橫波才能偏振</button>
+      <button class="step-btn" id="btn-opolar-2" type="button" onclick="W5.go('opolar',2)" data-zh="2 自然光變線偏振" data-en="2 Polarizer I₀/2">2 自然光變線偏振</button>
+      <button class="step-btn" id="btn-opolar-3" type="button" onclick="W5.go('opolar',3)" data-zh="3 馬呂斯 cos²θ" data-en="3 Malus cos²θ">3 馬呂斯 cos²θ</button>
+      <button class="step-btn" id="btn-opolar-4" type="button" onclick="W5.go('opolar',4)" data-zh="4 三片偏振片復活" data-en="4 Three polarizers">4 三片偏振片復活</button>
+      <button class="step-btn" id="btn-opolar-5" type="button" onclick="W5.go('opolar',5)" data-zh="5 布魯斯特角消眩光" data-en="5 Brewster glare">5 布魯斯特角消眩光</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="看動畫時，想一想" data-en="While you watch">看動畫時，想一想</h3>
+      <ul>
+        <li data-zh="&lt;span class=&quot;elite-inline&quot;&gt;★ 資優高中&lt;/span&gt;&lt;b&gt;只有橫波才有偏振現象&lt;/b&gt;：橫波振動方向垂直於前進方向，因此偏振片（透光軸像柵欄）能篩選出特定方向的電場振動；縱波（如空氣中的聲波）前後振動平行前進方向，無論怎麼轉柵欄都擋不住。" data-en="&lt;span class=&quot;elite-inline&quot;&gt;★ Gifted HS&lt;/span&gt;&lt;b&gt;Only transverse waves can be polarized&lt;/b&gt;: electric field oscillations perpendicular to propagation are filtered by a polarizer axis, whereas longitudinal sound waves pass unaffected."><span class="elite-inline">★ 資優高中</span><b>只有橫波才有偏振現象</b>：橫波振動方向垂直於前進方向，因此偏振片（透光軸像柵欄）能篩選出特定方向的電場振動；縱波（如空氣中的聲波）前後振動平行前進方向，無論怎麼轉柵欄都擋不住。</li>
+        <li data-zh="&lt;b&gt;起偏器與馬呂斯定律&lt;/b&gt;：強度 &lt;span class=&quot;math-text&quot;&gt;I₀&lt;/span&gt; 的非偏振自然光通過第一片偏振片後，各方向平均有 &lt;span class=&quot;math-text&quot;&gt;1/2&lt;/span&gt; 通過（&lt;span class=&quot;math-text&quot;&gt;I₁ ＝ I₀ ÷ 2&lt;/span&gt;）；這束線偏振光再通過夾角 &lt;span class=&quot;math-text&quot;&gt;θ&lt;/span&gt; 的第二片偏振片時，振幅投影為 &lt;span class=&quot;math-text&quot;&gt;E cosθ&lt;/span&gt;，強度為 &lt;span class=&quot;math-text&quot;&gt;I₂ ＝ I₁ cos&lt;sup&gt;2&lt;/sup&gt;θ&lt;/span&gt;！" data-en="&lt;b&gt;Polarizer &amp; Malus&#x27;s law&lt;/b&gt;: unpolarized light &lt;span class=&quot;math-text&quot;&gt;I₀&lt;/span&gt; drops by half after the first polarizer (&lt;span class=&quot;math-text&quot;&gt;I₁ = I₀ / 2&lt;/span&gt;); passing a second polarizer tilted by &lt;span class=&quot;math-text&quot;&gt;θ&lt;/span&gt; projects amplitude as &lt;span class=&quot;math-text&quot;&gt;E cosθ&lt;/span&gt;, giving &lt;span class=&quot;math-text&quot;&gt;I₂ = I₁ cos&lt;sup&gt;2&lt;/sup&gt;θ&lt;/span&gt;!"><b>起偏器與馬呂斯定律</b>：強度 <span class="math-text">I₀</span> 的非偏振自然光通過第一片偏振片後，各方向平均有 <span class="math-text">1/2</span> 通過（<span class="math-text">I₁ ＝ I₀ ÷ 2</span>）；這束線偏振光再通過夾角 <span class="math-text">θ</span> 的第二片偏振片時，振幅投影為 <span class="math-text">E cosθ</span>，強度為 <span class="math-text">I₂ ＝ I₁ cos<sup>2</sup>θ</span>！</li>
+        <li data-zh="&lt;b&gt;布魯斯特角與偏光太陽眼鏡&lt;/b&gt;：陽光斜照水平水面或柏油路面時，反射眩光以&lt;b&gt;水平振動偏振&lt;/b&gt;為主；因此偏光太陽眼鏡的透光軸一律做成&lt;b&gt;鉛直方向&lt;/b&gt;，專門擋掉水平反射眩光！（液晶螢幕 LCD 發出的也是偏振光，歪頭看手機配偏光墨鏡畫面會變暗。）" data-en="&lt;b&gt;Brewster&#x27;s angle &amp; polarized sunglasses&lt;/b&gt;: glare reflected off horizontal water or roads is predominantly &lt;b&gt;horizontally polarized&lt;/b&gt;, so polarized sunglasses always set their transmission axis &lt;b&gt;vertically&lt;/b&gt; to block glare! (Tilting your head while viewing an LCD screen through polarized glasses also darkens the display.)"><b>布魯斯特角與偏光太陽眼鏡</b>：陽光斜照水平水面或柏油路面時，反射眩光以<b>水平振動偏振</b>為主；因此偏光太陽眼鏡的透光軸一律做成<b>鉛直方向</b>，專門擋掉水平反射眩光！（液晶螢幕 LCD 發出的也是偏振光，歪頭看手機配偏光墨鏡畫面會變暗。）</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="&lt;b&gt;布魯斯特角定律&lt;/b&gt;：當&lt;b&gt;反射光與折射光互相垂直（θ_B ＋ θ₂ ＝ 90°）&lt;/b&gt;時，反射光為 100% 完全線偏振光，此時入射角滿足 &lt;span class=&quot;math-text&quot;&gt;tan θ_B ＝ n₂ ÷ n₁&lt;/span&gt;。" data-en="&lt;b&gt;Brewster&#x27;s law&lt;/b&gt;: when &lt;b&gt;reflected and refracted rays are perpendicular (θ_B + θ₂ = 90°)&lt;/b&gt;, the reflected ray is 100% linearly polarized, satisfying &lt;span class=&quot;math-text&quot;&gt;tan θ_B = n₂ ÷ n₁&lt;/span&gt;."><b>布魯斯特角定律</b>：當<b>反射光與折射光互相垂直（θ_B ＋ θ₂ ＝ 90°）</b>時，反射光為 100% 完全線偏振光，此時入射角滿足 <span class="math-text">tan θ_B ＝ n₂ ÷ n₁</span>。</li>
+      </ul>
+    </div>
+    <section class="derive elite-box">
+      <h3 data-zh="★ 資優高中推導：由司乃耳定律三行證出布魯斯特角 tan θ_B ＝ n₂ ÷ n₁" data-en="★ Gifted HS Derivation: Brewster&#x27;s angle tan θ_B = n₂ / n₁ from Snell&#x27;s law">★ 資優高中推導：由司乃耳定律三行證出布魯斯特角 tan θ_B ＝ n₂ ÷ n₁</h3>
+      <ol>
+        <li class="dstep">
+          <h4><span class="dnum">1</span><span data-zh="反射光與折射光夾 90° → θ₂ ＝ 90° − θ_B" data-en="Reflected ray ⊥ refracted ray → θ₂ = 90° − θ_B">反射光與折射光夾 90° → θ₂ ＝ 90° − θ_B</span></h4>
+          <p data-zh="在完全反射偏振的瞬間，反射角（等於入射角 &lt;span class=&quot;math-text&quot;&gt;θ_B&lt;/span&gt;）、中間 &lt;span class=&quot;math-text&quot;&gt;90°&lt;/span&gt; 直角與折射角 &lt;span class=&quot;math-text&quot;&gt;θ₂&lt;/span&gt; 湊成法線直線 &lt;span class=&quot;math-text&quot;&gt;180°&lt;/span&gt;，即 &lt;span class=&quot;math-text&quot;&gt;θ_B ＋ 90° ＋ θ₂ ＝ 180° → θ₂ ＝ 90° − θ_B&lt;/span&gt;。代入司乃耳定律：" data-en="Along the straight normal (&lt;span class=&quot;math-text&quot;&gt;180°&lt;/span&gt;), reflection angle &lt;span class=&quot;math-text&quot;&gt;θ_B&lt;/span&gt; plus &lt;span class=&quot;math-text&quot;&gt;90°&lt;/span&gt; plus refraction angle &lt;span class=&quot;math-text&quot;&gt;θ₂&lt;/span&gt; gives &lt;span class=&quot;math-text&quot;&gt;θ₂ = 90° − θ_B&lt;/span&gt;. Substitute into Snell&#x27;s law:">在完全反射偏振的瞬間，反射角（等於入射角 <span class="math-text">θ_B</span>）、中間 <span class="math-text">90°</span> 直角與折射角 <span class="math-text">θ₂</span> 湊成法線直線 <span class="math-text">180°</span>，即 <span class="math-text">θ_B ＋ 90° ＋ θ₂ ＝ 180° → θ₂ ＝ 90° − θ_B</span>。代入司乃耳定律：</p>
+          <div class="eq" data-zh="n₁ sin θ_B ＝ n₂ sin(90° − θ_B) ＝ n₂ cos θ_B　⇒　tan θ_B ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;n₂&lt;/span&gt;&lt;span&gt;n₁&lt;/span&gt;&lt;/span&gt;" data-en="n₁ sin θ_B ＝ n₂ sin(90° − θ_B) ＝ n₂ cos θ_B　⇒　tan θ_B ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;n₂&lt;/span&gt;&lt;span&gt;n₁&lt;/span&gt;&lt;/span&gt;">n₁ sin θ_B ＝ n₂ sin(90° − θ_B) ＝ n₂ cos θ_B　⇒　tan θ_B ＝ <span class="fraction"><span>n₂</span><span>n₁</span></span></div>
+        </li>
+      </ol>
+    </section>
+  </div>
+</div>
+
+<script>
+  let LANG = 'zh';
+  function tr(zhText, enText) { return LANG === 'en' ? enText : zhText; }
+  function applyTranslations() {
+    document.querySelectorAll('[data-zh][data-en]').forEach(el => { el.innerHTML = el.getAttribute('data-' + LANG); });
+    document.querySelectorAll('.lang-btn').forEach(b => {
+      const on = b.dataset.lang === LANG;
+      b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on));
+    });
+  }
+  function setLanguage(lang) {
+    LANG = lang;
+    document.documentElement.lang = LANG === 'en' ? 'en' : 'zh-Hant';
+    document.title = LANG === 'en' ? 'Nature of Light, Speed & Everyday Optics' : '光的本質、光速測量與生活光學';
+    applyTranslations();
+    document.dispatchEvent(new Event('langchange'));
+  }
+  document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => setLanguage(b.dataset.lang)));
+
+  /* 每個分頁一支步驟動畫 */
+  const TAB_ANIM = { tab1: 'onature', tab2: 'ospeed', tab3: 'orainbow', tab4: 'ofilm', tab5: 'opolar' };
+  let currentTab = 'tab1';
+  function startCurrent() { if (window.W5) W5.start(TAB_ANIM[currentTab]); }
+  function switchTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll('.tab-view').forEach(v => v.classList.toggle('active', v.id === tab));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    if (!document.getElementById('introScreen')) startCurrent();
+    if (window.teachOnTab) teachOnTab(tab);
+  }
+  document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+  function dismissIntro() {
+    const el = document.getElementById('introScreen');
+    if (!el || el.classList.contains('exiting')) return;
+    el.classList.add('exiting');
+    setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); startCurrent(); }, 720);
+  }
+  document.getElementById('introScreen').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dismissIntro(); } });
+  applyTranslations();
+</script>
+<script src="work_5_kit_1103_v1.js?v=20261118-a"></script>
+<script src="mechanics_3_common_1126_v1.js?v=20261126-a"></script>
+<script src="optics_9_common_1213_v1.js?v=20261213-a"></script>
+<script src="optics_9_nature_1213_v1.js?v=20261213-a"></script>
+<script src="optics_9_speed_1213_v1.js?v=20261213-a"></script>
+<script src="optics_9_rainbow_1213_v1.js?v=20261213-a"></script>
+<script src="optics_9_film_1213_v1.js?v=20261213-a"></script>
+<script src="optics_9_polar_1213_v1.js?v=20261213-a"></script>
+<script src="organics_1_labkit_1127_v1.js?v=20261128-d"></script>
+<script src="optics_9_lab_film_1213_v1.js?v=20261213-a"></script>
+<script>window.OPT9_LABS = { tab4: ['film'] };</script>
+<script src="optics_9_modes_1213_v1.js?v=20261213-a"></script>
+<script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
+<script defer src="assets/quiz/quiz_optics_9_1213_v1.js?v=20261213-a"></script>
+<script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
+<script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
+<script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
+<script defer src="assets/visit_counter_1206_v1.js?v=20261207-b"></script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+/* Multiple-choice practice for optics_9.html (2026-12-13): question, options, answerIdx, explanation, hint.
+ * Rendered by ../biology/lesson_quiz_static_1026_v1.js. */
+(()=>{'use strict';
+const LQ=window.LessonQuiz;if(!LQ||!LQ.addStatic)return;const {P,Q}=LQ;
+LQ.addStatic('optics_9',{
+ '#tab1':[
+  Q(P(`光由空氣斜射入水中偏向法線時，關於牛頓「微粒說」與惠更斯「波動說」對水中光速的預測與實測結果，何者正確？`,`When light bends toward the normal entering water, how did Newton's and Huygens's speed predictions compare with experiment?`),
+   [P(`微粒說猜水中較快，實測水中較慢`,`Corpuscles: faster; real: slower`),P(`微粒說猜水中較慢，實測水中較快`,`Corpuscles: slower; real: faster`),P(`波動說猜水中較快，實測水中較快`,`Waves: faster; measured: faster`),P(`兩派皆猜水中較慢，實測完全相等`,`Both: slower; measured: equal`)],0,
+   P(`牛頓微粒說假設水面向下吸引微粒加速，誤判水中光速較快；惠更斯波動說由波前減速轉彎預測水中較慢，1850 年傅科實測證實水中光速僅約 3/4 c。`,`Newton's theory wrongly predicted faster light in water; Huygens predicted slower speed, confirmed by Foucault in 1850.`),
+   P(`回想第 2 步左右兩欄相反的賭注，以及第 4 步長水管的賽跑結果。`,`Recall the opposite bets in Step 2 and Foucault's water-tube race in Step 4.`)),
+  Q(P(`將平行單色光照射在不透光小圓盤上，竟在後方圓形幾何陰影的正中央觀察到一顆「帕松亮點」，此現象的原因為何？`,`Shining parallel monochromatic light on an opaque disc produces a bright "Poisson spot" right at the shadow's centre because:`),
+   [P(`圓盤邊緣波前繞射到中心同相相加`,`Rim waves diffract in phase`),P(`光微粒直接穿透不透光圓盤正中心`,`Particles pierce the centre`),P(`圓盤邊緣發生全反射聚光到正中央`,`Total reflection at disc rim`),P(`空氣折射率不均勻把光折彎成實像`,`Air refraction forms an image`)],0,
+   P(`圓盤圓周各點邊緣繞射的子波到達圓影正中央的路程完全相等（路程差為 0），彼此同相建設性干涉形成亮點。`,`Diffracted wavelets from every point on the circular rim travel equal distances to the centre (Δr = 0) and interfere constructively.`),
+   P(`從圓周上每一點連到圓影正中央的距離都一樣長，路程差等於多少？`,`Every point on a circle is equidistant from the centre axis: what is their path difference?`)),
+  Q(P(`關於現代物理學對「光」本質的完整認識，下列哪一項敘述完全正確？`,`Which statement accurately summarizes modern physics' understanding of the nature of light?`),
+   [P(`不需介質的電磁波，兼具波粒二象性`,`Vacuum EM wave with duality`),P(`必須靠太空以太傳播的力學縱波運動`,`Longitudinal wave in ethers`),P(`在水中運動速率比真空更快的光微粒`,`Particles faster underwater`),P(`只有粒子性而沒有任何波動干涉性質`,`Pure particles, zero waves`)],0,
+   P(`馬克士威證實光是不需介質（以太）的電磁橫波；愛因斯坦光子說解釋光電效應，確立光在傳播時顯現波動性、交互作用時顯現粒子性。`,`Light is a transverse electromagnetic wave needing no medium, exhibiting both wave and particle properties.`),
+   P(`光能在真空外太空傳播，且同時能產生雙狹縫干涉與光電效應。`,`Light crosses outer-space vacuum and shows both interference and the photoelectric effect.`))],
+ '#tab2':[
+  Q(P(`【★ 資優高中】菲左旋轉齒輪實驗中，齒輪共 500 齒，遠處平面鏡距離 6.0 km。若由靜止加速至每秒 25 轉時目鏡第一次變暗，測得光速為何？`,`[★ Gifted HS] Fizeau's wheel has 500 teeth and mirror distance L = 6.0 km. First eclipse occurs at 25 rev/s. Find speed c.`),
+   [P(`1.5 × 10⁸ m/s`,`1.5 × 10⁸ m/s`),P(`2.4 × 10⁸ m/s`,`2.4 × 10⁸ m/s`),P(`3.0 × 10⁸ m/s`,`3.0 × 10⁸ m/s`),P(`6.0 × 10⁸ m/s`,`6.0 × 10⁸ m/s`)],2,
+   P(`代入第一次遮光公式 c ＝ 4 N L f₁ ＝ 4 × 500 × 6000 m × 25 s⁻¹ ＝ 3.0 × 10⁸ m/s。`,`c = 4 N L f₁ = 4 × 500 × 6000 × 25 = 3.0 × 10⁸ m/s.`),
+   P(`記得把 6.0 km 換算成 6000 m，再代入 c ＝ 4 N L f₁！`,`Convert 6.0 km to 6000 m, then apply c = 4 N L f₁.`)),
+  Q(P(`【★ 資優高中】承菲左齒輪實驗，若轉速為 f₁ 時目鏡出現「第一次全暗」，將轉速繼續調高到多少時會「第一次恢復最亮」？`,`[★ Gifted HS] In Fizeau's experiment, if spin rate f₁ gives the first eclipse, what higher spin rate restores maximum brightness first?`),
+   [P(`1.5 f₁`,`1.5 f₁`),P(`2.0 f₁`,`2.0 f₁`),P(`3.0 f₁`,`3.0 f₁`),P(`4.0 f₁`,`4.0 f₁`)],1,
+   P(`f₁ 對應來回期間轉過「半個齒距」撞上第 1 顆齒；當轉速加倍為 2.0 f₁ 時，剛好轉過「1 個完整齒距」由下一條齒縫穿回再度最亮！`,`At 2.0 f₁ the wheel rotates one full tooth pitch (1/N turn), letting the return beam pass cleanly through the next gap.`),
+   P(`轉半個齒距會撞到齒牙，那轉「一個完整齒距」會對準什麼？`,`Half a pitch hits a tooth; one full pitch (twice the speed) aligns with the next gap!`)),
+  Q(P(`【★ 資優高中】邁克生利用「旋轉正八面鏡」與相距 L 的遠山反射鏡測光速，最低重現亮像的每秒轉速 f₁ 與光速 c 的關係為何？`,`[★ Gifted HS] Michelson used a spinning regular 8-sided mirror with mountain baseline L. Minimum alignment spin rate f₁ gives:`),
+   [P(`c ＝ 4 L f₁`,`c = 4 L f₁`),P(`c ＝ 8 L f₁`,`c = 8 L f₁`),P(`c ＝ 16 L f₁`,`c = 16 L f₁`),P(`c ＝ 32 L f₁`,`c = 32 L f₁`)],2,
+   P(`光來回時間 Δt ＝ 2L/c 內，八面鏡最少轉過 1/8 圈讓下一面鏡片接棒：2L/c ＝ 1/(8 f₁) → c ＝ 16 L f₁。`,`Rotating 1/8 turn during round-trip time 2L/c gives 2L/c = 1/(8 f₁), so c = 16 L f₁.`),
+   P(`來回距離是 2L，八面鏡轉 1/8 圈的時間是 1/(8 f₁)。`,`Equate round-trip time 2L/c to 1/8-turn time 1/(8 f₁).`))],
+ '#tab3':[
+  Q(P(`雨後在地面同時看見內圈較亮的「虹」與外圈較淡的「霓」，關於兩者的水滴內反射次數與天空色彩順序，何者正確？`,`Comparing the bright inner primary rainbow and faint outer secondary rainbow seen after rain, which is correct?`),
+   [P(`虹一次反射外紅內紫，霓兩次反射外紫內紅`,`Primary: 1 refl red out; Sec: 2 refl violet out`),P(`虹一次反射外紫內紅，霓兩次反射外紅內紫`,`Primary: 1 refl violet out; Sec: 2 refl red out`),P(`虹兩次反射外紅內紫，霓一次反射外紫內紅`,`Primary: 2 refl red out; Sec: 1 refl violet out`),P(`兩者皆為全反射，且色彩皆為外紅內紫排列`,`Both use TIR and both have red on the outside`)],0,
+   P(`主虹由水滴上半射入經 1 次部分內反射，仰角 40°～42° 外紅內紫；副虹（霓）由下半射入經 2 次部分內反射，仰角 50°～53° 色序翻轉為外紫內紅。`,`Primary bow: 1 internal reflection (40°-42°), red outer; secondary bow: 2 reflections (50°-53°), violet outer.`),
+   P(`多反射一次不僅會更暗，還會讓紅光與紫光的上下順序交叉翻轉！`,`An extra internal reflection both dims the bow and reverses the colour order!`)),
+  Q(P(`在主虹（「虹」）形成過程中，我們眼睛看見外圈的紅光與內圈的紫光，兩道色光的來源關係為何？`,`When you view a primary rainbow's outer red arch and inner violet arch, how do those rays reach your eye?`),
+   [P(`紅光來自較高處雨滴，紫光來自較低處雨滴`,`Red from higher drops, violet from lower drops`),P(`紅光來自較低處雨滴，紫光來自較高處雨滴`,`Red from lower drops, violet from higher drops`),P(`紅光與紫光全部來自空中同一顆靜止雨滴`,`Both colours enter your eye from one single drop`),P(`水滴後壁發生全反射把紅光折到紫光上方`,`Total internal reflection puts red above violet`)],0,
+   P(`單顆水滴射出的紅光夾 42° 偏下、紫光夾 40° 偏上；因此必須由較高處（仰角 42°）雨滴把紅光送進人眼、較低處（仰角 40°）雨滴把紫光送進人眼。`,`Higher drops at 42° elevation send red into your eye, while lower drops at 40° elevation send violet into your eye.`),
+   P(`回想第 3 步高處水滴與低處水滴哪一道光剛好瞄準地面的人眼。`,`Recall Step 3 showing high vs. low raindrops aiming at the observer's eye.`)),
+  Q(P(`黃昏太陽位於西方低空時，若東方剛下過陣雨，地面上的觀測者應該朝哪一個方向才能看見彩虹？`,`In late afternoon when the Sun is low in the West and rain clears in the East, which way must you look to see a rainbow?`),
+   [P(`背對太陽朝東方天空看`,`Face East (away from Sun)`),P(`面對太陽朝西方天空看`,`Face West (toward the Sun)`),P(`朝正頭頂天頂正上方看`,`Look straight up at zenith`),P(`必須側對太陽朝正南方`,`Face due South at 90 deg`)],0,
+   P(`彩虹圓心永遠在太陽正對面的「反日點」（散射角 42° 背向折返），太陽在西方時必須背對太陽朝東方觀看。`,`A rainbow is always centred on the antisolar point opposite the Sun: with the Sun in the West, look East.`),
+   P(`水滴把陽光反射折回入射側，因此人一定要「背對太陽」！`,`Raindrops reflect sunlight backward, so you must always stand with your back to the Sun.`))],
+ '#tab4':[
+  Q(P(`將鐵絲環沾肥皂水後直立於空氣中，肥皂膜最頂端極薄（厚度趨近 0）處在反射光下看起來呈現全黑，原因為何？`,`Why does the ultrathin top edge (d → 0) of a vertical soap film in air look dark in reflected light?`),
+   [P(`前表面反射反相而後表面不反相，兩光抵消`,`Front flips 180°, back does not: rays cancel`),P(`前後兩表面反射皆反相，路程差為零而相消`,`Both faces flip 180° and cancel at zero path`),P(`極薄處肥皂水失去折射能力，光線發生全反射`,`Ultrathin soap water totally reflects inside`),P(`頂端重力把色素往下拉走，所以只剩黑色素`,`Gravity pulls colour pigments to the bottom`)],0,
+   P(`空氣→肥皂膜（疏→密）反射反相 180°，肥皂膜→空氣（密→疏）反射不反相；當 d → 0 時光程差 2nd ≈ 0，兩道光剛好差 180° 破壞性干涉變黑。`,`Air-to-film flips 180° while film-to-air does not; as d → 0, the two reflections are 180° out of phase and cancel.`),
+   P(`數一數「空氣 1 → 肥皂膜 1.33 → 空氣 1」上下兩次反射各有幾次疏→密反相？`,`Count how many low-to-high index reflections occur in 1.0 → 1.33 → 1.0.`)),
+  Q(P(`【★ 資優高中】在折射率 1.52 的玻璃鏡片上鍍一層折射率 1.38 的抗反射膜，欲消除波長 552 nm 綠光的垂直反射，最薄鍍膜厚度為何？`,`[★ Gifted HS] An anti-reflection coating (n = 1.38) sits on glass (1.52). Minimum thickness to cancel 552 nm green reflection:`),
+   [P(`50 nm`,`50 nm`),P(`100 nm`,`100 nm`),P(`138 nm`,`138 nm`),P(`200 nm`,`200 nm`)],1,
+   P(`1.00 ＜ 1.38 ＜ 1.52 兩界面皆反相 180° 互相抵消，消光條件為 2 n d ＝ λ/2 → d_min ＝ λ ÷ (4n) ＝ 552 ÷ (4 × 1.38) ＝ 100 nm。`,`Both reflections flip 180° and cancel, so destructive glare requires d = λ / (4n) = 552 / 5.52 = 100 nm.`),
+   P(`代入四分之一波長抗反射鍍膜公式 d ＝ λ ÷ (4n)（也可以在上方實驗台直接拉到 550 nm 驗證！）。`,`Apply the quarter-wave coating formula d = λ / (4n).`)),
+  Q(P(`【★ 資優高中】當相機鏡頭的抗反射鍍膜使前、後表面反射光破壞性干涉而消滅反光時，原本該反射的光能量去哪裡了？`,`[★ Gifted HS] When an anti-reflection lens coating destructively cancels reflected glare, where does that light energy go?`),
+   [P(`能量守恆未消失，全數轉入穿過鏡片的透射光`,`Conserved: transferred into transmitted light`),P(`兩道光波互相毀滅，能量直接在空氣中憑空消失`,`Annihilated: total energy vanishes in mid-air`),P(`全部被幾十奈米薄的透明鍍膜吸收轉換成高熱`,`Completely absorbed as heat inside the coating`),P(`轉變成沿鏡片表面平行滑行的全反射表面波了`,`Trapped sliding sideways along the glass face`)],0,
+   P(`干涉只重新分配能量的去向而不違反能量守恆：反射方向相消減少的能量，100% 轉為建設性增強的透射光進入鏡頭。`,`Interference redistributes energy without destroying it: cancelled reflection becomes enhanced transmission through the lens.`),
+   P(`干涉不會讓能量憑空消失！透明鏡片不吸光也不反光，那光只能往哪裡走？`,`Energy is conserved and the clear coating does not absorb: where must the light go?`))],
+ '#tab5':[
+  Q(P(`【★ 資優高中】雙狹縫干涉實驗已經證明光具有波動性，而「光的偏振現象」則是進一步確認了光波的哪一項本質？`,`[★ Gifted HS] Double-slit interference proved light is a wave; what additional property does polarization specifically prove?`),
+   [P(`光是振動垂直於前進方向的橫波`,`Light is a transverse wave!`),P(`光是振動平行於前進方向的縱波`,`Light is longitudinal waves`),P(`光必須依靠空氣介質才能夠傳播`,`Light requires air to move!`),P(`光在水中傳播速率比空氣中更快`,`Light moves faster in water`)],0,
+   P(`縱波（如聲波）沿傳播方向振動，無法被旋轉柵欄偏振片擋暗；只有振動方向垂直於傳播方向的橫波才會出現偏振消光現象。`,`Only transverse waves (oscillating perpendicular to travel) can be blocked by rotating a polarizer axis by 90°.`),
+   P(`回想第 1 步橫波與縱波穿過旋轉 90° 柵欄時的差別。`,`Recall Step 1 comparing transverse vs. longitudinal waves through a 90° slot.`)),
+  Q(P(`【★ 資優高中】強度為 I₀ 的非偏振自然光，依序垂直通過兩片透光軸夾角為 60° 的理想偏振片後，透射光強度變為多少？`,`[★ Gifted HS] Unpolarized light I₀ passes sequentially through two ideal polarizers whose axes differ by 60°. Final intensity:`),
+   [P(`(1/2) I₀`,`(1/2) I₀`),P(`(1/4) I₀`,`(1/4) I₀`),P(`(1/8) I₀`,`(1/8) I₀`),P(`(3/8) I₀`,`(3/8) I₀`)],2,
+   P(`自然光過第一片起偏器強度先減半為 I₁ ＝ (1/2) I₀；再過夾 60° 的檢偏器代馬呂斯定律：I₂ ＝ I₁ cos²60° ＝ (1/2 I₀) × (1/2)² ＝ (1/8) I₀。`,`First polarizer halves I₀ to I₁ = I₀/2; Malus's law gives I₂ = I₁ cos²60° = (I₀/2)(1/4) = I₀/8.`),
+   P(`先過第一片變 1/2 I₀，再乘上 cos²60°（別忘了 cos60° ＝ 1/2 要平方！）。`,`Halve I₀ at the first polarizer, then multiply by cos²60° = (1/2)².`)),
+  Q(P(`【★ 資優高中】自然光由空氣（n₁＝1）斜射向折射率 n₂ ＝ √3 的玻璃表面，當反射光為 100% 完全線偏振時，入射角為幾度？`,`[★ Gifted HS] Unpolarized light in air (n₁ = 1) hits glass of index n₂ = √3. At what incident angle is reflected glare 100% polarized?`),
+   [P(`30 度`,`30°`),P(`45 度`,`45°`),P(`53 度`,`53°`),P(`60 度`,`60°`)],3,
+   P(`由布魯斯特角公式 tan θ_B ＝ n₂ ÷ n₁ ＝ √3 ÷ 1 ＝ √3，查特殊角得 θ_B ＝ 60°（此時折射角 30°，兩光束恰夾 90°）。`,`By Brewster's law, tan θ_B = n₂ / n₁ = √3, giving θ_B = 60° (with θ₂ = 30°, perpendicular to the reflected ray).`),
+   P(`代入布魯斯特角公式 tan θ_B ＝ n₂ ÷ n₁（注意是 tan，不是 sin 喔！）。`,`Use Brewster's formula tan θ_B = n₂ / n₁ (tangent, not sine!).`))]
+});
+})();

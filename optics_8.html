@@ -82,14 +82,34 @@
   .tab-btn.active { background: var(--chalk-yellow); color: var(--bg-base); border: 3px solid var(--chalk-yellow); box-shadow: 0 0 20px rgba(255, 224, 102, 0.5); }
   .tab-btn.active .tab-hook, .tab-btn.active .tab-sub { color: var(--bg-base); }
   .tab-btn.active .tab-sub { opacity: 0.78; }
+  /* ★ 資優高中（超綱）分頁鈕特殊記號 */
+  .tab-btn.danger-tab {
+    border: 2.5px solid rgba(255, 128, 64, 0.68);
+    background: rgba(255, 128, 64, 0.09);
+    color: var(--chalk-white);
+  }
+  .tab-btn.danger-tab .tab-sub { color: var(--chalk-coral); opacity: 1; }
+  .tab-btn.danger-tab:hover { background: rgba(255, 128, 64, 0.20); border-color: var(--chalk-coral); }
+  .tab-btn.danger-tab.active {
+    background: var(--chalk-coral); color: var(--bg-base);
+    border: 3px solid var(--chalk-coral); box-shadow: 0 0 22px rgba(255, 128, 64, 0.55);
+  }
+  .tab-btn.danger-tab.active .tab-hook, .tab-btn.danger-tab.active .tab-sub { color: var(--bg-base); }
 
   .panel { background: var(--bg-panel); border: 2px solid var(--rule-color); border-radius: 16px; padding: 26px; box-shadow: 0 10px 30px rgba(9, 20, 16, 0.55); }
+  .panel.elite-panel { border-color: rgba(255, 128, 64, 0.52); }
   .tab-view { display: none; }
   .tab-view.active { display: block; }
   .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px dashed var(--rule-color); padding-bottom: 12px; flex-wrap: wrap; gap: 10px; }
   h2 { margin: 0; font-size: 32px; color: var(--chalk-teal); line-height: 1.3; }
-  .sub-tag { font-size: 22px; color: var(--bg-base); background: var(--chalk-green); padding: 7px 20px; border-radius: 999px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+  .sub-tag { font-size: 22px; color: var(--bg-base); background: var(--chalk-green); padding: 7px 20px; border-radius: 999px; font-weight: 700; font-family: 'JetBrains Mono', 'Noto Sans TC', monospace; }
   .sub-tag.gifted { background: #c084fc; color: #1f102d; }
+  .sub-tag.elite {
+    background: linear-gradient(135deg, #ff8040, #ffe066);
+    color: #11261f;
+    border: 2px solid #ffe066;
+    box-shadow: 0 0 16px rgba(255, 128, 64, 0.42);
+  }
 
   /* ── 曉臻老師 Hook（青色薄膜疊在抬起來的面板色上） ── */
   .hook-box {
@@ -260,9 +280,9 @@
   </div>
 
   <div class="tabs">
-    <button class="tab-btn active" data-tab="tab1" type="button">
+    <button class="tab-btn danger-tab active" data-tab="tab1" type="button">
       <span class="tab-hook" data-zh="湯匙凹面照自己，&lt;wbr&gt;為什麼會&lt;wbr&gt;上下顛倒？" data-en="Why does a spoon&#x27;s bowl flip your reflection?">湯匙凹面照自己，<wbr>為什麼會<wbr>上下顛倒？</span>
-      <span class="tab-sub" data-zh="球面鏡與焦距" data-en="Spherical mirrors">球面鏡與焦距</span>
+      <span class="tab-sub" data-zh="★ 資優高中｜球面鏡與焦距" data-en="★ Gifted HS | Spherical mirrors">★ 資優高中｜球面鏡與焦距</span>
     </button>
     <button class="tab-btn" data-tab="tab2" type="button">
       <span class="tab-hook" data-zh="物距和像距一起變，&lt;wbr&gt;藏著什麼&lt;wbr&gt;定值？" data-en="Object and image move: what sum stays fixed?">物距和像距一起變，<wbr>藏著什麼<wbr>定值？</span>
@@ -272,9 +292,9 @@
       <span class="tab-hook" data-zh="兩片透鏡貼在一起，&lt;wbr&gt;焦距怎麼&lt;wbr&gt;變短了？" data-en="Stack two lenses: why does focal length shrink?">兩片透鏡貼在一起，<wbr>焦距怎麼<wbr>變短了？</span>
       <span class="tab-sub" data-zh="雙透鏡與密接組合" data-en="Lens combinations">雙透鏡與密接組合</span>
     </button>
-    <button class="tab-btn" data-tab="tab4" type="button">
+    <button class="tab-btn danger-tab" data-tab="tab4" type="button">
       <span class="tab-hook" data-zh="玻璃凸透鏡放進油裡，&lt;wbr&gt;怎麼變成&lt;wbr&gt;發散？" data-en="Put a glass convex lens in oil: why diverge?">玻璃凸透鏡放進油裡，<wbr>怎麼變成<wbr>發散？</span>
-      <span class="tab-sub" data-zh="造鏡者與水中透鏡" data-en="Lensmaker &amp; media">造鏡者與水中透鏡</span>
+      <span class="tab-sub" data-zh="★ 資優高中｜造鏡者與水中鏡" data-en="★ Gifted HS | Lensmaker">★ 資優高中｜造鏡者與水中鏡</span>
     </button>
     <button class="tab-btn" data-tab="tab5" type="button">
       <span class="tab-hook" data-zh="同樣兩片凸透鏡，&lt;wbr&gt;怎麼看細菌&lt;wbr&gt;又看星？" data-en="Two convex lenses: microscope or telescope?">同樣兩片凸透鏡，<wbr>怎麼看細菌<wbr>又看星？</span>
@@ -283,7 +303,7 @@
   </div>
 
   <!-- ==================== 分頁 1：球面鏡與 f = R / 2 ==================== -->
-  <div class="panel tab-view active" id="tab1">
+  <div class="panel elite-panel tab-view active" id="tab1">
     <div class="hook-box">
       <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
       <div class="hook-content">
@@ -293,7 +313,7 @@
     </div>
     <div class="panel-header">
       <h2 data-zh="球面鏡近軸聚焦：為什麼焦距 f ＝ R ÷ 2" data-en="Paraxial spherical mirrors: why f = R ÷ 2">球面鏡近軸聚焦：為什麼焦距 f ＝ R ÷ 2</h2>
-      <span class="sub-tag gifted" data-zh="高中先修" data-en="Pre-high-school">高中先修</span>
+      <span class="sub-tag elite" data-zh="★ 資優高中" data-en="★ Gifted HS">★ 資優高中</span>
     </div>
     <div class="stage-container"><canvas id="cvs-omirror" width="960" height="540"></canvas></div>
     <div class="step-row">
@@ -445,7 +465,7 @@
   </div>
 
   <!-- ==================== 分頁 4：造鏡者公式與水中透鏡 ==================== -->
-  <div class="panel tab-view" id="tab4">
+  <div class="panel elite-panel tab-view" id="tab4">
     <div class="hook-box">
       <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
       <div class="hook-content">
@@ -455,7 +475,7 @@
     </div>
     <div class="panel-header">
       <h2 data-zh="造鏡者公式：曲率與環境介質如何決定焦距" data-en="Lensmaker&#x27;s equation and immersed lenses">造鏡者公式：曲率與環境介質如何決定焦距</h2>
-      <span class="sub-tag gifted" data-zh="高中先修" data-en="Pre-high-school">高中先修</span>
+      <span class="sub-tag elite" data-zh="★ 資優高中" data-en="★ Gifted HS">★ 資優高中</span>
     </div>
     <div class="stage-container"><canvas id="cvs-omaker" width="960" height="540"></canvas></div>
     <div class="step-row">

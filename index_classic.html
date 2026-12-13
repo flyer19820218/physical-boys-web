@@ -287,6 +287,15 @@
   .c-9 .cat-head h2, .c-9 .cat-num, .c-9 .card-title { color: var(--chalk-yellow); }
   .c-10 .cat-head h2, .c-10 .cat-num, .c-10 .card-title { color: var(--chalk-teal); }
   .c-adv .cat-head h2, .c-adv .cat-num, .c-adv .card-title { color: #c084fc; }
+  .c-adv .card.card-elite { border-color: rgba(255, 160, 88, 0.62); box-shadow: 0 6px 20px rgba(255, 128, 64, 0.12); }
+  .c-adv .card.card-elite:hover { border-color: #ffe066; }
+  .elite-tag-row { display: block; margin-bottom: 8px; line-height: 1.2; }
+  .elite-badge {
+    display: inline-block; font-family: 'JetBrains Mono', 'Noto Sans TC', monospace;
+    font-size: 14px; font-weight: 700; padding: 3px 11px; border-radius: 999px;
+    background: linear-gradient(135deg, #ff8040, #ffe066); color: #11261f;
+    box-shadow: 0 0 12px rgba(255, 128, 64, 0.38); letter-spacing: 0.02em;
+  }
 
   .card-thumb {
     display: block;
@@ -1005,12 +1014,13 @@
       <div class="cat-head">
         <span class="cat-num">01</span>
         <h2>💡 光學</h2>
-        <span class="cat-count">3 個</span>
+        <span class="cat-count">4 個</span>
       </div>
       <ul class="cards">
         <li><a class="card" href="optics_7.html" target="_blank"><span class="card-art"><img src="assets/index_covers/menu_1008_v2/optics_7.jpg" alt="" loading="lazy" decoding="async" width="960" height="640"></span><span class="card-copy"><span class="card-title">光的折射與司乃耳定律</span><span class="card-sub">💎 波前推導司乃耳定律、平行板側移、視深公式、司乃耳之窗與光纖、三稜鏡色散</span></span></a></li>
-        <li><a class="card" href="optics_8.html" target="_blank"><span class="card-art"><img src="assets/index_covers/menu_1008_v2/optics_8.jpg" alt="" loading="lazy" decoding="async" width="960" height="640"></span><span class="card-copy"><span class="card-title">面鏡、薄透鏡公式與光學儀器</span><span class="card-sub">🔭 球面鏡焦距、高斯與牛頓成像公式、共軛與組合透鏡、造鏡者與水中透鏡、顯微鏡與望遠鏡</span></span></a></li>
+        <li><a class="card card-elite" href="optics_8.html" target="_blank"><span class="card-art"><img src="assets/index_covers/menu_1008_v2/optics_8.jpg" alt="" loading="lazy" decoding="async" width="960" height="640"></span><span class="card-copy"><span class="elite-tag-row"><span class="elite-badge" data-cover-zh="★ 含資優高中" data-cover-en="★ Gifted HS">★ 含資優高中</span></span><span class="card-title">面鏡、薄透鏡公式與光學儀器</span><span class="card-sub">🔭 球面鏡焦距、高斯與牛頓成像公式、共軛與組合透鏡、造鏡者與水中透鏡、顯微鏡與望遠鏡</span></span></a></li>
         <li><a class="card" href="optics_6.html" target="_blank"><span class="card-art"><img src="assets/index_covers/menu_1008_v2/optics_6.jpg" alt="" loading="lazy" decoding="async" width="960" height="640"></span><span class="card-copy"><span class="card-title">光的干涉與繞射</span><span class="card-sub">🌈 波的重疊與路程差、雙狹縫與單狹縫的亮帶暗帶、亮帶間距</span></span></a></li>
+        <li><a class="card card-elite" href="optics_9.html" target="_blank"><span class="card-art"><img src="assets/index_covers/menu_1008_v2/optics_9.jpg" alt="" loading="lazy" decoding="async" width="960" height="640"></span><span class="card-copy"><span class="elite-tag-row"><span class="elite-badge" data-cover-zh="★ 資優高中" data-cover-en="★ Gifted HS">★ 資優高中</span></span><span class="card-title">光的本質、光速測量與生活光學</span><span class="card-sub">⚙️ 微粒說與波動說對決、菲左齒輪與八面鏡測光速、虹與霓水滴色散、薄膜干涉鍍膜、偏振與布魯斯特角</span></span></a></li>
       </ul>
     </section>
   </div>
@@ -1115,6 +1125,7 @@
   INDEX_CATEGORY_EN["🌏 全球氣候變遷"] = "🌏 Global Climate Change";
   INDEX_CARD_EN["optics_7.html"] = ["Refraction and Snell's Law","💎 Wavefront proof of Snell's law, parallel slab shift, apparent depth, Snell's window & optical fibres, prism dispersion"];
   INDEX_CARD_EN["optics_8.html"] = ["Mirrors, Thin-Lens Equations & Optical Instruments","🔭 Spherical mirrors, Gaussian & Newtonian formulas, lens combinations, lensmaker & immersed lenses, microscope & telescope"];
+  INDEX_CARD_EN["optics_9.html"] = ["Nature of Light, Speed & Everyday Optics","⚙️ Particle-wave debate, Fizeau cogwheel & octagon light-speed tests, primary/secondary rainbows, thin-film coatings, polarization & Brewster's angle"];
   INDEX_CARD_EN["optics_6.html"] = ["Interference and Diffraction of Light","🌈 Superposition and path difference, bright and dark fringes from one and two slits, fringe spacing"];
   INDEX_CATEGORY_EN["💡 光學"] = "💡 Optics";
   INDEX_CATEGORY_EN["💡 波動光學"] = "💡 Wave Optics";
