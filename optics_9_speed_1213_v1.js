@@ -94,8 +94,8 @@
     c.beginPath(); c.moveTo(xM0 - 22, cy - 22); c.lineTo(xM0 + 22, cy + 22); c.stroke(); c.restore();
 
     /* 旋轉齒輪（側視軸＋右下正面小視窗） */
-    drawCogwheel(c, xW, cy + 88, 56, 76, 12, s.u * 0.5);
-    T(c, 1, L('N 齒旋轉齒輪', 'N-tooth wheel'), xW, 476, COL.teal, 21);
+    drawCogwheel(c, xW, cy + 66, 56, 76, 12, s.u * 0.5); /* 齒緣（rIn 56～rOut 76）正好在光束高度，光從齒縫穿過 */
+    T(c, 1, L('N 齒旋轉齒輪', 'N-tooth wheel'), 452, 372, COL.teal, 21);
 
     /* 遠方平面鏡 */
     c.save(); c.strokeStyle = '#9ad8ee'; c.lineWidth = 5;
@@ -217,14 +217,14 @@
       const px = X(m.r), py = Y(m.r);
       W5.ball(c, px, py, 6.5, m.col);
       T(c, 1, m.r + 'f₁', px, gy1 + 28, m.col, 21, 'center', true);
-      T(c, 1, m.top, px, py + (m.r === 2 ? -24 : 26), m.col, 20);
+      T(c, 1, m.top, px, m.r === 2 ? py - 24 : gy1 + 58, m.col, 20);
     });
 
     const curR = W5.lerp(0.1, 3.3, W5.ease(ON.seg(s.u, 0.5, 6.5)));
     W5.glow(c, X(curR), Y(curR), 20, COL.yellow, 0.9);
     W5.ball(c, X(curR), Y(curR), 7.5, COL.yellow);
 
-    P(c, 1, L('奇數倍 (2k−1)f₁ 撞齒變暗｜偶數倍 2kf₁ 穿縫變亮', 'Odd (2k−1)f₁ = DARK  |  Even 2kf₁ = BRIGHT'), 330, 474, COL.yellow, 20);
+    P(c, 1, L('奇數倍 (2k−1)f₁ 撞齒變暗｜偶數倍 2kf₁ 穿縫變亮', 'Odd (2k−1)f₁ = DARK  |  Even 2kf₁ = BRIGHT'), 330, 492, COL.yellow, 20);
 
     ON.titles(c, s.u, [
       [-1, 3.8, L('把齒輪轉速拉高到 2f₁ 時，光來回剛好轉過「1 個完整齒距」，從下一條齒縫穿回再度最亮！', 'At 2f₁, the wheel turns a full pitch (1/N rev), passing the next gap brightly!')],

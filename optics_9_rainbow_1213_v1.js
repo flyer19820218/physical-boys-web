@@ -22,39 +22,80 @@
     c.restore();
   }
 
+  /* ───── 用真正的司乃耳定律追跡一條水平陽光在球形水滴內的路徑（y 向下為正） ─────
+     yOff：入射高度（半徑的倍數，上半部入射為負）　n：折射率　k：內反射次數
+     回傳 pts（入射點、各次內反射點、射出點）、out（射出方向單位向量）、leaks（各反射點部分穿出的方向） */
+  function dotp(a, b) { return a[0] * b[0] + a[1] * b[1]; }
+  function refractOut(Nout, d, n) {
+    const Np = [-Nout[0], -Nout[1]];
+    const cosi = -dotp(Np, d), c2 = Math.sqrt(Math.max(0, 1 - n * n * (1 - cosi * cosi)));
+    return [n * d[0] + (n * cosi - c2) * Np[0], n * d[1] + (n * cosi - c2) * Np[1]];
+  }
+  function traceDrop(cx, cy, R, yOff, n, k) {
+    const E0 = [cx - R * Math.sqrt(1 - yOff * yOff), cy + yOff * R];
+    const N0 = [(E0[0] - cx) / R, (E0[1] - cy) / R];
+    const eta = 1 / n, cosi = -N0[0];
+    const cost = Math.sqrt(1 - eta * eta * (1 - cosi * cosi));
+    let d = [eta + (eta * cosi - cost) * N0[0], (eta * cosi - cost) * N0[1]];
+    const pts = [E0], leaks = [];
+    let Pt = E0;
+    const chord = () => {
+      const t = -2 * dotp(d, [Pt[0] - cx, Pt[1] - cy]);
+      Pt = [Pt[0] + d[0] * t, Pt[1] + d[1] * t]; pts.push(Pt);
+    };
+    for (let i = 0; i < k; i++) {
+      chord();
+      const Nb = [(Pt[0] - cx) / R, (Pt[1] - cy) / R];
+      leaks.push({ p: Pt, dir: refractOut(Nb, d, n) });
+      const dn = dotp(d, Nb); d = [d[0] - 2 * dn * Nb[0], d[1] - 2 * dn * Nb[1]];
+    }
+    chord();
+    return { pts, out: refractOut([(Pt[0] - cx) / R, (Pt[1] - cy) / R], d, n), leaks };
+  }
+  /* 由 Pt 沿 dir 延伸到畫面邊界（左 28、右 610、上 74、下 yMax） */
+  function toBound(Pt, dir, yMax) {
+    let t = 1e9;
+    if (dir[0] < 0) t = Math.min(t, (28 - Pt[0]) / dir[0]);
+    if (dir[0] > 0) t = Math.min(t, (610 - Pt[0]) / dir[0]);
+    if (dir[1] > 0) t = Math.min(t, (yMax - Pt[1]) / dir[1]);
+    if (dir[1] < 0) t = Math.min(t, (74 - Pt[1]) / dir[1]);
+    return [Pt[0] + dir[0] * t, Pt[1] + dir[1] * t];
+  }
+  const xAtY = (Pt, dir, y) => Pt[0] + dir[0] * (y - Pt[1]) / dir[1];
+  const N_RED = 1.331, N_VIO = 1.344; /* 水對紅光、紫光的折射率 */
+  function seg2(c, a, b, col, lw) {
+    ON.ray(c, a[0], a[1], b[0], b[1], { col: col, lw: lw, mid: false });
+  }
+
   /* ═══════════ 第 1 步：單顆水滴成「虹」（上半部射入：2 次折射 ＋ 1 次部分內反射） ═══════════ */
   function step1(c, s) {
     ON.panels(c, true);
-    const cx = 356, cy = 276, R = 122;
+    const cx = 340, cy = 178, R = 100, yOff = -0.8616; /* 入射角 59.4°：虹的最小偏向角光線 */
     drawDrop(c, cx, cy, R);
+    const tr = traceDrop(cx, cy, R, yOff, N_RED, 1), tv = traceDrop(cx, cy, R, yOff, N_VIO, 1);
+    const E0 = tr.pts[0];
 
-    /* 陽光由左上方水平射入水滴上半部 */
-    const yIn = cy - 92, xIn = cx - Math.sqrt(R * R - 92 * 92);
-    ON.ray(c, 48, yIn, xIn, yIn, { col: COL.white, lw: 4.8, pulse: s.u });
-    T(c, 1, L('平行陽光', 'Sunlight'), 112, yIn - 24, COL.yellow, 21);
+    /* 陽光水平射入水滴上半部 */
+    ON.ray(c, 48, E0[1], E0[0], E0[1], { col: COL.white, lw: 4.8, pulse: s.u });
+    T(c, 1, L('平行陽光', 'Sunlight'), 120, E0[1] + 30, COL.yellow, 21);
 
-    /* 紅光（偏折較小）與紫光（偏折較大）在水滴內一次反射再射出：注意單顆水滴紅光在下方（42°）、紫光在上方（40°）！ */
-    const pBackR = { x: cx + R * Math.cos(0.10), y: cy + R * Math.sin(0.10) };
-    const pBackV = { x: cx + R * Math.cos(0.24), y: cy + R * Math.sin(0.24) };
-    const pOutR = { x: cx + R * Math.cos(2.36), y: cy + R * Math.sin(2.36) };
-    const pOutV = { x: cx + R * Math.cos(2.22), y: cy + R * Math.sin(2.22) };
+    /* 後壁只有一部分光穿出（淡虛線，破除全反射迷思） */
+    const lk = tr.leaks[0];
+    ON.ray(c, lk.p[0], lk.p[1], lk.p[0] + lk.dir[0] * 104, lk.p[1] + lk.dir[1] * 104,
+      { col: 'rgba(255,224,102,0.45)', lw: 2.4, dash: [5, 5], mid: false });
+    T(c, 1, L('部分透出', 'Partial leak'), 548, 234, COL.dim, 19.5);
+    T(c, 1, L('（非全反射！）', '(NOT TIR!)'), 548, 258, COL.dim, 19.5);
 
-    /* 部分透出後壁的淡虛線（破除全反射迷思！） */
-    ON.ray(c, pBackR.x, pBackR.y, 588, pBackR.y + 38, { col: 'rgba(255,224,102,0.38)', lw: 2.4, dash: [5, 5], mid: false });
-    T(c, 1, L('部分透出（非全反射！）', 'Partial leak (NOT TIR!)'), 492, pBackR.y + 66, COL.dim, 19.5);
+    /* 紫光（折射率較大、偏折較多）先畫在下層，紅光疊上 */
+    seg2(c, tv.pts[0], tv.pts[1], C.violet, 5); seg2(c, tv.pts[1], tv.pts[2], C.violet, 5);
+    seg2(c, tr.pts[0], tr.pts[1], C.red, 3); seg2(c, tr.pts[1], tr.pts[2], C.red, 3);
+    const eR = toBound(tr.pts[2], tr.out, 506), eV = toBound(tv.pts[2], tv.out, 506);
+    ON.ray(c, tv.pts[2][0], tv.pts[2][1], eV[0], eV[1], { col: C.violet, lw: 3.8, pulse: s.u });
+    ON.ray(c, tr.pts[2][0], tr.pts[2][1], eR[0], eR[1], { col: C.red, lw: 3.8, pulse: s.u });
 
-    /* 紅光光路 */
-    ON.ray(c, xIn, yIn, pBackR.x, pBackR.y, { col: C.red, lw: 3.4, mid: false });
-    ON.ray(c, pBackR.x, pBackR.y, pOutR.x, pOutR.y, { col: C.red, lw: 3.4, mid: false });
-    ON.ray(c, pOutR.x, pOutR.y, 68, pOutR.y + 138, { col: C.red, lw: 3.8, pulse: s.u });
-
-    /* 紫光光路 */
-    ON.ray(c, xIn, yIn, pBackV.x, pBackV.y, { col: C.violet, lw: 3.4, mid: false });
-    ON.ray(c, pBackV.x, pBackV.y, pOutV.x, pOutV.y, { col: C.violet, lw: 3.4, mid: false });
-    ON.ray(c, pOutV.x, pOutV.y, 68, pOutV.y + 104, { col: C.violet, lw: 3.8, pulse: s.u });
-
-    T(c, 1, L('紫 40°', 'Violet 40°'), 112, pOutV.y + 62, C.violet, 21);
-    T(c, 1, L('紅 42°（單滴紅在下！）', 'Red 42° (steeper down!)'), 186, pOutR.y + 136, C.red, 20);
+    /* 紅光偏折小、比較陡（42°）；紫光偏折大、比較平（40°）：同一顆水滴紅在下、紫在上 */
+    T(c, 1, L('紫 40°', 'Violet 40°'), xAtY(tv.pts[2], tv.out, 440) - 14, 440, C.violet, 21, 'right');
+    T(c, 1, L('紅 42°（單滴紅在下！）', 'Red 42° (steeper down!)'), xAtY(tr.pts[2], tr.out, 484) + 16, 484, C.red, 20, 'left');
 
     ON.titles(c, s.u, [
       [-1, 3.8, L('主虹光路：陽光從水滴「上半部」射入，經歷「折射 → 後壁一次部分內反射 → 再折射」', 'Primary bow: sunlight enters upper drop, refracts, partially reflects once, and exits')],
@@ -74,29 +115,33 @@
   /* ═══════════ 第 2 步：笛卡兒最小偏向聚光角（40°～42° 最亮） ═══════════ */
   function step2(c, s) {
     ON.panels(c, true);
-    const cx = 368, cy = 266, R = 116;
+    const cx = 400, cy = 196, R = 100, bCau = 0.8616;
     drawDrop(c, cx, cy, R);
 
-    /* 多條不同入射高度的平行陽光 → 在 42° 附近形成最密集聚光束（笛卡兒焦散角） */
-    [-26, -54, -78, -96, -106].forEach((dy, idx) => {
-      const y0 = cy + dy, x0 = cx - Math.sqrt(Math.max(4, R * R - dy * dy));
-      const isCaustic = idx === 3;
-      ON.ray(c, 48, y0, x0, y0, { col: isCaustic ? COL.yellow : 'rgba(246,243,234,0.32)', lw: isCaustic ? 4 : 2, mid: false });
-      const angOut = isCaustic ? 0.733 : (0.30 + idx * 0.14); /* 42° ≈ 0.733 rad */
-      const pOut = { x: cx - R * 0.72, y: cy + R * 0.62 - (3 - idx) * 7 };
-      ON.ray(c, pOut.x, pOut.y, pOut.x - Math.cos(angOut) * 210, pOut.y + Math.sin(angOut) * 210, {
-        col: isCaustic ? C.red : 'rgba(255,92,92,0.28)', lw: isCaustic ? 4.4 : 2.0, pulse: isCaustic ? s.u : null
-      });
+    /* 不同高度的平行陽光，各自照司乃耳定律追跡（紅光）：射出角在 42° 附近堆在一起，超過 42° 就沒有光 */
+    let cau = null;
+    [0.16, 0.32, 0.48, 0.64, 0.78, bCau, 0.93, 0.975].forEach(b => {
+      const t = traceDrop(cx, cy, R, -b, N_RED, 1), isC = b === bCau;
+      const E0 = t.pts[0], X = t.pts[2];
+      ON.ray(c, 48, E0[1], E0[0], E0[1], { col: isC ? COL.yellow : 'rgba(246,243,234,0.32)', lw: isC ? 3.6 : 2, mid: false });
+      seg2(c, t.pts[0], t.pts[1], isC ? 'rgba(255,92,92,0.9)' : 'rgba(255,92,92,0.3)', isC ? 2.6 : 1.6);
+      seg2(c, t.pts[1], t.pts[2], isC ? 'rgba(255,92,92,0.9)' : 'rgba(255,92,92,0.3)', isC ? 2.6 : 1.6);
+      const end = toBound(X, t.out, 506);
+      ON.ray(c, X[0], X[1], end[0], end[1], { col: isC ? C.red : 'rgba(255,92,92,0.34)', lw: isC ? 4.4 : 2.0, pulse: isC ? s.u : null, mid: false });
+      if (isC) cau = { X: X, out: t.out };
     });
 
-    /* 參考水平陽光虛線與 42° 夾角標示 */
-    c.save(); c.strokeStyle = 'rgba(255,224,102,0.45)'; c.lineWidth = 2; c.setLineDash([6, 5]);
-    c.beginPath(); c.moveTo(64, 338); c.lineTo(310, 338); c.stroke(); c.restore();
-    c.save(); c.strokeStyle = C.red; c.lineWidth = 2.6;
-    c.beginPath(); c.arc(284, 338, 62, Math.PI - 0.73, Math.PI, false); c.stroke(); c.restore();
-    T(c, 1, '42°', 206, 366, C.red, 23, 'center', true);
+    /* 42° 標示：射出光與「陽光反方向」的夾角 */
+    const ang = Math.atan2(cau.out[1], cau.out[0]);
+    c.save(); c.strokeStyle = 'rgba(255,224,102,0.5)'; c.lineWidth = 2; c.setLineDash([6, 5]);
+    c.beginPath(); c.moveTo(cau.X[0], cau.X[1]); c.lineTo(cau.X[0] - 210, cau.X[1]); c.stroke(); c.setLineDash([]);
+    c.strokeStyle = C.red; c.lineWidth = 2.6;
+    c.beginPath(); c.arc(cau.X[0], cau.X[1], 74, ang, Math.PI, false); c.stroke(); c.restore();
+    const am = (ang + Math.PI) / 2;
+    T(c, 1, '42°', cau.X[0] + Math.cos(am) * 100, cau.X[1] + Math.sin(am) * 100, C.red, 23, 'center', true);
 
-    P(c, 1, L('光線在最大仰角 42°(紅)／40°(紫) 密集堆疊最亮！', 'Rays pile up brightly at 42° (red) & 40° (violet)!'), 316, 486, COL.yellow, 20);
+    T(c, 1, L('光線堆在最大角附近', 'Rays pile up at the limit'), 470, 404, COL.yellow, 20);
+    T(c, 1, L('紅 42°、紫 40° 最亮！', 'Red 42°, violet 40°: brightest!'), 470, 436, COL.yellow, 20);
 
     ON.titles(c, s.u, [
       [-1, 3.8, L('陽光打在水滴不同高度都會射出，但笛卡兒算出光線會在「極值轉折角」附近密集堆疊', 'Sunlight hits all heights on a drop, but exiting rays bunch up densely at an extreme angle')],
@@ -123,27 +168,36 @@
     W5.ball(c, ex, ey, 9, COL.teal);
     T(c, 1, L('人眼', 'Eye'), ex, ey - 24, COL.white, 20);
 
-    /* 高處水滴 A (436, 158) ＆ 低處水滴 B (436, 254) */
-    const dA = { x: 446, y: 158 }, dB = { x: 446, y: 262 };
-    drawDrop(c, dA.x, dA.y, 30);
-    drawDrop(c, dB.x, dB.y, 30);
-    T(c, 1, L('高處雨滴', 'High drop'), dA.x + 82, dA.y, C.red, 20);
-    T(c, 1, L('低處雨滴', 'Low drop'), dB.x + 82, dB.y, C.violet, 20);
+    /* 兩顆水滴都放在「由人眼出發、仰角 42°／40°」的視線上（角度與圖上標示一致；水滴畫小以免蓋住彼此的光線） */
+    const r42 = 42 * Math.PI / 180, r40 = 40 * Math.PI / 180;
+    const u42 = [Math.cos(r42), -Math.sin(r42)], u40 = [Math.cos(r40), -Math.sin(r40)]; /* 眼 → 水滴 */
+    const rd = 12, gY = 474;
+    const dA = { x: ex + 450 * u42[0], y: ey + 450 * u42[1] }; /* 高處水滴（仰角 42°） */
+    const dB = { x: ex + 300 * u40[0], y: ey + 300 * u40[1] }; /* 低處水滴（仰角 40°） */
+    drawDrop(c, dA.x, dA.y, rd); drawDrop(c, dB.x, dB.y, rd);
+    T(c, 1, L('高處雨滴', 'High drop'), dA.x + 66, dA.y, C.red, 20);
+    T(c, 1, L('低處雨滴', 'Low drop'), dB.x + 66, dB.y, C.violet, 20);
 
     /* 入射水平陽光 */
-    ON.ray(c, 48, dA.y - 16, dA.x - 24, dA.y - 16, { col: COL.yellow, lw: 3, pulse: s.u });
-    ON.ray(c, 48, dB.y - 16, dB.x - 24, dB.y - 16, { col: COL.yellow, lw: 3, pulse: s.u });
+    ON.ray(c, 48, dA.y - 5, dA.x - 11, dA.y - 5, { col: COL.yellow, lw: 3, pulse: s.u });
+    ON.ray(c, 48, dB.y - 5, dB.x - 11, dB.y - 5, { col: COL.yellow, lw: 3, pulse: s.u });
 
-    /* 高處水滴：42° 紅光剛好進眼睛，40° 紫光從頭頂飛過！ */
-    ON.ray(c, dA.x - 24, dA.y + 12, ex + 8, ey - 4, { col: C.red, lw: 4.2, pulse: s.u });
-    ON.ray(c, dA.x - 24, dA.y + 8, ex - 22, ey - 58, { col: C.violet, lw: 2.2, dash: [5, 5], mid: false, a: 0.65 });
+    const from = (d, u, k) => [d.x - u[0] * rd * k, d.y - u[1] * rd * k]; /* 水滴上朝人眼那一側的點 */
+    const eyeAt = u => [ex + u[0] * 12, ey + u[1] * 12];
+    const toGround = (P0, u) => { const t = (gY - P0[1]) / (-u[1]); return [P0[0] - u[0] * t, gY]; };
 
-    /* 低處水滴：40° 紫光剛好進眼睛，42° 紅光射到腳邊地面！ */
-    ON.ray(c, dB.x - 24, dB.y + 8, ex + 8, ey - 2, { col: C.violet, lw: 4.2, pulse: s.u });
-    ON.ray(c, dB.x - 24, dB.y + 12, ex + 74, 474, { col: C.red, lw: 2.2, dash: [5, 5], mid: false, a: 0.65 });
+    /* 高處水滴：42° 紅光剛好進眼睛，40° 紫光（較平）從頭頂飛過！ */
+    ON.ray(c, from(dA, u42, 1)[0], from(dA, u42, 1)[1], eyeAt(u42)[0], eyeAt(u42)[1], { col: C.red, lw: 4.2, pulse: s.u });
+    const aV = from(dA, u40, 1), aVe = toGround(aV, u40);
+    ON.ray(c, aV[0], aV[1], aVe[0], aVe[1], { col: C.violet, lw: 2.2, dash: [5, 5], mid: false, a: 0.65 });
 
-    T(c, 1, L('仰角 42° 看見紅光（上／外圈）', '42° up sees RED (outer)'), 264, 246, C.red, 20);
-    T(c, 1, L('仰角 40° 看見紫光（下／內圈）', '40° up sees VIOLET (inner)'), 316, 384, C.violet, 20);
+    /* 低處水滴：40° 紫光剛好進眼睛，42° 紅光（較陡）射到腳邊地面！ */
+    ON.ray(c, from(dB, u40, 1)[0], from(dB, u40, 1)[1], eyeAt(u40)[0], eyeAt(u40)[1], { col: C.violet, lw: 4.2, pulse: s.u });
+    const bR = from(dB, u42, 1), bRe = toGround(bR, u42);
+    ON.ray(c, bR[0], bR[1], bRe[0], bRe[1], { col: C.red, lw: 2.2, dash: [5, 5], mid: false, a: 0.65 });
+
+    T(c, 1, L('高處滴 42°：紅光進眼（外圈）', 'High 42°: red in (outer)'), 330, 352, C.red, 20, 'left');
+    T(c, 1, L('低處滴 40°：紫光進眼（內圈）', 'Low 40°: violet in (inner)'), 330, 392, C.violet, 20, 'left');
 
     ON.titles(c, s.u, [
       [-1, 3.8, L('關鍵解謎：進到你眼睛的紅光與紫光，根本不是同一顆水滴射出來的！', 'Key insight: the red and violet reaching your eye come from DIFFERENT raindrops!')],
@@ -163,34 +217,26 @@
   /* ═══════════ 第 4 步：兩次內反射形成「霓」（下半射入，50°～53° 外紫內紅） ═══════════ */
   function step4(c, s) {
     ON.panels(c, true);
-    const cx = 356, cy = 282, R = 122;
+    const cx = 370, cy = 200, R = 100, yOff = 0.9506; /* 下半部入射，入射角 71.9°：霓的最小偏向角光線 */
     drawDrop(c, cx, cy, R);
+    const tr = traceDrop(cx, cy, R, yOff, N_RED, 2), tv = traceDrop(cx, cy, R, yOff, N_VIO, 2);
+    const E0 = tr.pts[0];
 
-    /* 陽光由下半部射入 → 右下第 1 次反射 → 右上第 2 次反射 → 左上射出往左下進人眼！ */
-    const yIn = cy + 94, xIn = cx - Math.sqrt(R * R - 94 * 94);
-    ON.ray(c, 48, yIn, xIn, yIn, { col: COL.white, lw: 4.6, pulse: s.u });
-    T(c, 1, L('下半部射入', 'Lower entry'), 120, yIn + 28, COL.yellow, 21);
+    /* 陽光水平由下半部射入 → 前壁折射 → 第 1 次反射 → 第 2 次反射 → 前壁再折射射出 */
+    ON.ray(c, 48, E0[1], E0[0], E0[1], { col: COL.white, lw: 4.6, pulse: s.u });
+    T(c, 1, L('下半部射入', 'Lower entry'), 104, E0[1] - 28, COL.yellow, 21);
 
-    const b1 = { x: cx + R * Math.cos(0.48), y: cy + R * Math.sin(0.48) };
-    const b2R = { x: cx + R * Math.cos(-0.82), y: cy + R * Math.sin(-0.82) };
-    const b2V = { x: cx + R * Math.cos(-0.94), y: cy + R * Math.sin(-0.94) };
-    const outR = { x: cx + R * Math.cos(-2.22), y: cy + R * Math.sin(-2.22) };
-    const outV = { x: cx + R * Math.cos(-2.36), y: cy + R * Math.sin(-2.36) };
+    for (let i = 0; i < 3; i++) seg2(c, tv.pts[i], tv.pts[i + 1], C.violet, 5);
+    for (let i = 0; i < 3; i++) seg2(c, tr.pts[i], tr.pts[i + 1], C.red, 3);
+    const eR = toBound(tr.pts[3], tr.out, 506), eV = toBound(tv.pts[3], tv.out, 506);
+    ON.ray(c, tv.pts[3][0], tv.pts[3][1], eV[0], eV[1], { col: C.violet, lw: 3.6, pulse: s.u });
+    ON.ray(c, tr.pts[3][0], tr.pts[3][1], eR[0], eR[1], { col: C.red, lw: 3.6, pulse: s.u });
 
-    /* 紅光（50°）與紫光（53°，在水滴內交叉翻轉！） */
-    ON.ray(c, xIn, yIn, b1.x, b1.y, { col: COL.yellow, lw: 3.4, mid: false });
-    ON.ray(c, b1.x, b1.y, b2R.x, b2R.y, { col: C.red, lw: 3.2, mid: false });
-    ON.ray(c, b2R.x, b2R.y, outR.x, outR.y, { col: C.red, lw: 3.2, mid: false });
-    ON.ray(c, outR.x, outR.y, 82, outR.y + 196, { col: C.red, lw: 3.6, pulse: s.u });
-
-    ON.ray(c, b1.x, b1.y, b2V.x, b2V.y, { col: C.violet, lw: 3.2, mid: false });
-    ON.ray(c, b2V.x, b2V.y, outV.x, outV.y, { col: C.violet, lw: 3.2, mid: false });
-    ON.ray(c, outV.x, outV.y, 114, outV.y + 210, { col: C.violet, lw: 3.6, pulse: s.u });
-
-    T(c, 1, L('① 第一次反射', '1st refl.'), b1.x + 68, b1.y + 12, COL.dim, 20);
-    T(c, 1, L('② 第二次反射', '2nd refl.'), b2R.x + 68, b2R.y - 12, COL.dim, 20);
-    T(c, 1, L('紅 50°', 'Red 50°'), 78, 344, C.red, 21);
-    T(c, 1, L('紫 53°（外紫內紅！）', 'Violet 53° (outer!)'), 204, 456, C.violet, 21);
+    T(c, 1, L('① 第一次反射', '1st refl.'), tr.pts[1][0] + 14, tr.pts[1][1] + 6, COL.dim, 19.5, 'left');
+    T(c, 1, L('② 第二次反射', '2nd refl.'), tr.pts[2][0] + 16, tr.pts[2][1] - 14, COL.dim, 19.5, 'left');
+    /* 紅光偏折少、較平（50°）；紫光偏折多、較陡（53°）：兩次反射後上下順序顛倒 */
+    T(c, 1, L('紅 50°', 'Red 50°'), xAtY(tr.pts[3], tr.out, 340) - 14, 340, C.red, 21, 'right');
+    T(c, 1, L('紫 53°（外紫內紅！）', 'Violet 53° (outer!)'), xAtY(tv.pts[3], tv.out, 424) + 14, 424, C.violet, 21, 'left');
 
     ON.titles(c, s.u, [
       [-1, 3.8, L('副虹「霓」：陽光從水滴「下半部」射入，在水滴內經歷「兩次部分內反射」才射出', 'Secondary bow: sunlight enters the lower half and undergoes TWO internal reflections')],

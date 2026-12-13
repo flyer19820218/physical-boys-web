@@ -155,6 +155,7 @@
     ON.panels(c, true);
     const cy = 296, xP1 = 152, xMid = 308, xP3 = 464;
     const inserted = s.u >= 3.2;
+    const aRev = ON.seg(s.u, 4.0, 4.5); /* 45° 偏振片落到光路上之後，後方的光才出現 */
     const dropY = inserted ? W5.lerp(130, cy, W5.ease(ON.seg(s.u, 3.2, 4.2))) : 112;
 
     ON.ray(c, 44, cy, 588, cy, { col: 'rgba(246,243,234,0.28)', lw: 2 });
@@ -168,10 +169,10 @@
       P(c, 1, L('0° 直交 90° → 全黑 I = 0', '0° ⊥ 90° → DARK (I = 0)'), 524, 434, COL.coral, 19.5);
     } else {
       drawPolarizer(c, xMid, dropY, 22, 84, Math.PI / 4, COL.yellow, '45°');
-      ON.waveRay(c, xMid + 6, cy, xP3 - 6, cy, { col: COL.teal, lam: 66, amp: 28, ph: -s.u * 7, lw: 3.4 });
+      ON.waveRay(c, xMid + 6, cy, xP3 - 6, cy, { col: COL.teal, lam: 66, amp: 28, ph: -s.u * 7, lw: 3.4, a: aRev });
       drawPolarizer(c, xP3, cy, 22, 84, Math.PI / 2, COL.coral, '90°');
-      ON.waveRay(c, xP3 + 6, cy, 588, cy, { col: COL.green, lam: 66, amp: 20, ph: -s.u * 7, lw: 3.4 });
-      P(c, 1, L('光復活了！I = ¼ I₁ = ⅛ I₀', 'Revived! I = ¼ I₁ = ⅛ I₀'), 486, 442, COL.green, 20);
+      ON.waveRay(c, xP3 + 6, cy, 588, cy, { col: COL.green, lam: 66, amp: 20, ph: -s.u * 7, lw: 3.4, a: aRev });
+      P(c, aRev, L('光復活了！I = ¼ I₁ = ⅛ I₀', 'Revived! I = ¼ I₁ = ⅛ I₀'), 486, 442, COL.green, 20);
     }
 
     ON.titles(c, s.u, [
@@ -232,7 +233,7 @@
       W5.ball(c, ix + (gMid.x - ix) * f, iy + (gMid.y - iy) * f, 5.2, COL.coral);
     });
     drawPolarizer(c, gMid.x + 12, gMid.y - 8, 18, 44, 0, COL.green, L('鉛直偏光鏡', 'Sunglasses'));
-    T(c, 1, L('水平眩光被擋除 ✔', 'Glare blocked ✔'), 496, 256, COL.green, 20);
+    T(c, 1, L('水平眩光被擋掉 ✔', 'Glare blocked ✔'), 496, 256, COL.green, 20);
     T(c, 1, L('水面 n₂ = 4/3', 'Water n₂ = 4/3'), 94, 466, COL.teal, 20);
 
     ON.titles(c, s.u, [

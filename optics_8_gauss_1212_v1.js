@@ -161,7 +161,7 @@
     OL.panels(c, true);
     /* 上半畫光軌（固定物 x=64，透鏡掃描 p 由 1.4f 到 3.4f），下半看物像總距離 L = p + q 最低點 4f */
     const ox = 56, fCm = 10, pxPerCm = 11.2, yAx = 216;
-    const pCm = lerp(14, 34, ease(OL.seg(s.u, 0.6, 7.2)));
+    const pCm = lerp(15, 34, ease(OL.seg(s.u, 0.6, 7.2)));
     const qCm = 1 / (1 / fCm - 1 / pCm), lCm = pCm + qCm;
     const lx = ox + pCm * pxPerCm, ix = lx + qCm * pxPerCm;
     const atMin = Math.abs(pCm - 20) < 0.8;
@@ -170,10 +170,10 @@
     OL.thinLens(c, lx, yAx, 92, 'convex');
     const ho = 44, hi = ho * (-qCm / pCm);
     OL.uprightArrow(c, ox, yAx, ho, C.obj);
-    OL.uprightArrow(c, ix, yAx, Math.max(-92, hi), C.img);
+    OL.uprightArrow(c, ix, yAx, hi, C.img);
     OL.ray(c, ox, yAx - ho, lx, yAx - ho, { col: C.ray2, lw: 3, mid: false });
-    OL.ray(c, lx, yAx - ho, ix, yAx - Math.max(-92, hi), { col: C.ray2, lw: 3, mid: false });
-    OL.ray(c, ox, yAx - ho, ix, yAx - Math.max(-92, hi), { col: C.ray1, lw: 3, mid: false });
+    OL.ray(c, lx, yAx - ho, ix, yAx - hi, { col: C.ray2, lw: 3, mid: false });
+    OL.ray(c, ox, yAx - ho, ix, yAx - hi, { col: C.ray1, lw: 3, mid: false });
     OL.dimLine(c, ox, yAx + 96, ix, yAx + 96, atMin ? COL.yellow : COL.white, 'L = p + q = ' + lCm.toFixed(1) + ' cm', { off: 18, size: 20 });
 
     /* 下半小曲線：L(p) vs p，最低點在 p = 2f = 20 cm, L_min = 4f = 40 cm */

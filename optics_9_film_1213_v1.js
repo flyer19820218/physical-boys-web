@@ -27,16 +27,16 @@
     /* 入射光 → 拆成 ① 上表面反射光 ＋ ② 穿入膜內下表面反射再穿出光 */
     ON.ray(c, 92, 108, 224, y1, { col: COL.yellow, lw: 4.2, pulse: s.u });
     /* 反射光 ① */
-    ON.ray(c, 224, y1, 376, 104, { col: COL.coral, lw: 3.8, pulse: s.u });
+    ON.ray(c, 224, y1, 356, 108, { col: COL.coral, lw: 3.8, pulse: s.u }); /* 反射角＝入射角（dx132／dy140） */
     /* 膜內來回 ＋ 反射光 ② */
     ON.ray(c, 224, y1, 286, y2, { col: COL.teal, lw: 3.6, pulse: s.u });
     ON.ray(c, 286, y2, 348, y1, { col: COL.teal, lw: 3.6, pulse: s.u });
-    ON.ray(c, 348, y1, 500, 104, { col: COL.green, lw: 3.8, pulse: s.u });
+    ON.ray(c, 348, y1, 480, 108, { col: COL.green, lw: 3.8, pulse: s.u }); /* 與反射光 ① 平行 */
     /* 少許透射到底下 */
-    ON.ray(c, 286, y2, 348, 476, { col: 'rgba(246,243,234,0.28)', lw: 2.4, dash: [5, 5], mid: false });
+    ON.ray(c, 286, y2, 388, 476, { col: 'rgba(246,243,234,0.28)', lw: 2.4, dash: [5, 5], mid: false }); /* 穿出膜底回空氣，折射角回到入射角 43° */
 
-    T(c, 1, L('反射光 ①', 'Ray 1'), 332, 114, COL.coral, 21);
-    T(c, 1, L('反射光 ②', 'Ray 2'), 518, 134, COL.green, 21);
+    T(c, 1, L('反射光 ①', 'Ray 1'), 296, 112, COL.coral, 21);
+    T(c, 1, L('反射光 ②', 'Ray 2'), 520, 134, COL.green, 21);
 
     /* 厚度 d 標線 */
     c.save(); c.strokeStyle = COL.yellow; c.lineWidth = 2.4;
@@ -105,8 +105,8 @@
     c.strokeStyle = '#8ee4ff'; c.lineWidth = 3; c.beginPath(); c.moveTo(xB, 82); c.lineTo(xB, 274); c.stroke(); c.restore();
     T(c, 1, L('疏 n₁=1 → 密 n₂=1.33', 'Low n₁=1 → High n₂=1.33'), 44, 98, COL.coral, 21, 'left');
     ON.waveRay(c, 58, yT - 26, xB, yT - 26, { col: COL.yellow, lam: 96, amp: 22, ph: -s.u * 6, lw: 3.4 });
-    /* 反相 + Math.PI */
-    ON.waveRay(c, xB, yT + 30, 58, yT + 30, { col: COL.coral, lam: 96, amp: 22, ph: -s.u * 6 + Math.PI, lw: 3.4 });
+    /* 反相：反向畫的波位移方向在螢幕上會鏡射，所以相位要補上 2π(xB−58)/λ，界面處才與入射波剛好相反 */
+    ON.waveRay(c, xB, yT + 30, 58, yT + 30, { col: COL.coral, lam: 96, amp: 22, ph: -s.u * 6 + TAU * (xB - 58) / 96, lw: 3.4 });
     T(c, 1, L('波峰撞上 → 翻成波谷彈回（反相 180°）', 'Crest flips to trough (180° flip)'), 214, 258, COL.coral, 19.5);
 
     /* 下：密→疏 (n₁ > n₂)，反射波不反相（同相！） */
@@ -114,8 +114,8 @@
     c.strokeStyle = '#8ee4ff'; c.lineWidth = 3; c.beginPath(); c.moveTo(xB, 304); c.lineTo(xB, 500); c.stroke(); c.restore();
     T(c, 1, L('密 n₁=1.33 → 疏 n₂=1', 'High 1.33 → Low 1.0'), 358, 322, COL.green, 21, 'left');
     ON.waveRay(c, 58, yB - 26, xB, yB - 26, { col: COL.yellow, lam: 72, amp: 22, ph: -s.u * 6, lw: 3.4 });
-    /* 同相 + 0 */
-    ON.waveRay(c, xB, yB + 30, 58, yB + 30, { col: COL.green, lam: 72, amp: 22, ph: -s.u * 6, lw: 3.4 });
+    /* 不反相：界面處與入射波位移相同（同相） */
+    ON.waveRay(c, xB, yB + 30, 58, yB + 30, { col: COL.green, lam: 72, amp: 22, ph: -s.u * 6 + TAU * (xB - 58) / 72 - Math.PI, lw: 3.4 });
     T(c, 1, L('波峰撞上 → 維持波峰彈回（不反相）', 'Crest stays crest (0° no flip)'), 214, 484, COL.green, 19.5);
 
     ON.titles(c, s.u, [

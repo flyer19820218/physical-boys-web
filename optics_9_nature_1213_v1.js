@@ -99,16 +99,22 @@
     T(c, 1, L('波動說猜測', 'Wave bet'), xR, 92, COL.teal, 22);
     ON.ray(c, xR - 104, yW - 122, xR, yW, { col: COL.yellow, lw: 3.4 });
     ON.ray(c, xR, yW, xR + 72, yW + 152, { col: COL.teal, lw: 3.6 });
-    /* 上方較寬波前、下方較密波前 */
-    for (let k = 1; k <= 3; k++) {
-      const f1 = ((s.u * 0.6 + k / 3) % 1);
-      const cx1 = (xR - 104) + 104 * f1, cy1 = (yW - 122) + 122 * f1;
+    /* 波前：空氣中間距 λ_空；進水後頻率不變、波速變慢，間距縮成 λ_水 = λ_空 · sin r ÷ sin i（波前在水面連續接力） */
+    const sinI = 104 / Math.hypot(104, 122), sinR = 72 / Math.hypot(72, 152), lamA = 54, lamW = lamA * sinR / sinI;
+    const ui = [104 / Math.hypot(104, 122), 122 / Math.hypot(104, 122)], ur = [72 / Math.hypot(72, 152), 152 / Math.hypot(72, 152)];
+    const ph = (s.u * 0.5) % 1;
+    for (let j = 0; j < 3; j++) {
+      const d = lamA * (1 - ph + j); /* 水面前 d 處 */
+      const px = xR - ui[0] * d, py = yW - ui[1] * d;
       c.save(); c.strokeStyle = COL.yellow; c.lineWidth = 2.8;
-      c.beginPath(); c.moveTo(cx1 - 20, cy1 + 17); c.lineTo(cx1 + 20, cy1 - 17); c.stroke();
-      const cx2 = xR + 72 * f1, cy2 = yW + 152 * f1;
-      c.strokeStyle = COL.teal;
-      c.beginPath(); c.moveTo(cx2 - 22, cy2 + 10); c.lineTo(cx2 + 22, cy2 - 10); c.stroke();
-      c.restore();
+      c.beginPath(); c.moveTo(px - ui[1] * 22, py + ui[0] * 22); c.lineTo(px + ui[1] * 22, py - ui[0] * 22); c.stroke(); c.restore();
+    }
+    for (let j = 0; j < 5; j++) {
+      const d = lamW * (ph + j); /* 水面後 d 處 */
+      if (d > 150) continue;
+      const px = xR + ur[0] * d, py = yW + ur[1] * d;
+      c.save(); c.strokeStyle = COL.teal; c.lineWidth = 2.8;
+      c.beginPath(); c.moveTo(px - ur[1] * 22, py + ur[0] * 22); c.lineTo(px + ur[1] * 22, py - ur[0] * 22); c.stroke(); c.restore();
     }
     T(c, 1, L('波前減速折向法線', 'Slows & pivots'), xR, yW + 122, COL.teal, 20);
     P(c, 1, L('預測 v_水 < v_空', 'Predicts v_wat < c'), xR, 480, COL.green, 20);
@@ -265,11 +271,14 @@
     T(c, 1, L('金屬板', 'Metal'), 310, 492, COL.dim, 20);
     for (let k = 0; k < 3; k++) {
       const f = ((s.u * 0.55 + k / 3) % 1);
-      const gx = 104 + 186 * f, gy = 344 + 102 * f;
-      W5.glow(c, gx, gy, 16, C.violet, 0.85);
-      W5.ball(c, gx, gy, 6, C.violet);
-      const ex = 310 + 180 * f, ey = 444 - 96 * f;
-      W5.ball(c, ex, ey, 6.5, COL.teal);
+      if (f < 0.5) { /* 前半：光子飛向金屬板 */
+        const q = f * 2, gx = 104 + 206 * q, gy = 344 + 102 * q;
+        W5.glow(c, gx, gy, 16, C.violet, 0.85);
+        W5.ball(c, gx, gy, 6, C.violet);
+      } else { /* 後半：光子被吸收後，光電子才從同一點飛出 */
+        const q = (f - 0.5) * 2, ex = 310 + 180 * q, ey = 444 - 96 * q;
+        W5.ball(c, ex, ey, 6.5, COL.teal);
+      }
     }
     T(c, 1, L('光子 E=hf', 'Photon hf'), 132, 412, C.violet, 20);
     T(c, 1, L('打出光電子 e⁻', 'Photoelectron e⁻'), 488, 396, COL.teal, 20);
