@@ -22,21 +22,23 @@
     const ho = 44, h1 = -88, h2 = h1 * (-10 / 15); /* +58.7 正立實像！ */
 
     OL.axis(c, 34, 606, CY);
-    OL.thinLens(c, xL1, CY, 132, 'convex');
-    OL.thinLens(c, xL2, CY, 132, 'convex');
-    T(c, 1, 'L₁ (f₁=10)', xL1, 136, C.ray2, 20, 'center', true);
-    T(c, 1, 'L₂ (f₂=6)', xL2, 136, C.ray2, 20, 'center', true);
+    OL.thinLens(c, xL1, CY, 150, 'convex');
+    OL.thinLens(c, xL2, CY, 150, 'convex');
+    T(c, 1, 'L₁ (f₁=10)', xL1, 118, C.ray2, 20, 'center', true);
+    T(c, 1, 'L₂ (f₂=6)', xL2, 118, C.ray2, 20, 'center', true);
+    OL.dot(c, xL1 - 10 * S, CY, C.ray2, 'F₁', 22);
+    OL.dot(c, xL2 + 6 * S, CY, C.ray2, 'F₂', -18);
 
     OL.uprightArrow(c, xO, CY, ho, C.obj, { label: 'O' });
     OL.uprightArrow(c, xI1, CY, h1, COL.coral, { label: 'I₁', dy: 4 });
     OL.uprightArrow(c, xI2, CY, h2, C.img, { a: fin(s, 1, 2.2, 0.6), label: 'I₂' });
 
-    /* 兩條主光束：O → L1 → I1 → L2 → I2 */
-    OL.ray(c, xO, CY - ho, xL1, CY - ho, { col: C.ray1, lw: 3.2, pulse: s.u });
-    OL.ray(c, xL1, CY - ho, xI1, CY - h1, { col: C.ray1, lw: 3.2, pulse: s.u });
-    const yAtL2a = (CY - ho) + ((CY - h1) - (CY - ho)) * (45 / 30);
-    OL.ray(c, xI1, CY - h1, xL2, yAtL2a, { col: C.ray1, lw: 3.2, a: fin(s, 1, 1.6, 0.5), pulse: s.u });
-    OL.ray(c, xL2, yAtL2a, xI2, CY - h2, { col: C.img, lw: 3.4, a: fin(s, 1, 2.2, 0.5), pulse: s.u });
+    /* 光 A（黃）：物點 → 通過物方焦點 F₁ → 過 L₁ 後平行主軸（高度＝像尖端 I₁ 的高度）→ L₂ → 過 L₂ 像方焦點 F₂ 到 I₂
+       光 B（青）：物點 → 通過 L₁ 光心不偏折 → I₁ 尖端 → L₂ → I₂（兩條光都落在鏡片高度內） */
+    const yA1 = CY - h1; /* 過 L₁ 後的高度 ＝ I₁ 尖端高度 */
+    OL.ray(c, xO, CY - ho, xL1, yA1, { col: C.ray1, lw: 3.2, pulse: s.u });
+    OL.ray(c, xL1, yA1, xL2, yA1, { col: C.ray1, lw: 3.2, a: fin(s, 1, 1.6, 0.5), pulse: s.u });
+    OL.ray(c, xL2, yA1, xI2, CY - h2, { col: C.img, lw: 3.4, a: fin(s, 1, 2.2, 0.5), pulse: s.u });
 
     OL.ray(c, xO, CY - ho, xI1, CY - h1, { col: C.ray2, lw: 3.2, pulse: s.u });
     const yAtL2b = CY + ((CY - h1) - CY) * (45 / 30);
@@ -164,7 +166,7 @@
     [-86, -42, 42, 86].forEach(dy => {
       OL.ray(c, 42, CY + dy, xL1, CY + dy, { col: C.ray1, lw: 3, mid: false, pulse: s.u });
       OL.ray(c, xL1, CY + dy, xF1, CY, { col: C.ray2, lw: 1.8, a: 0.42, dash: [5, 5], mid: false });
-      OL.ray(c, xL2, CY + dy * 0.86, xFeq, CY, { col: C.img, lw: 3.2, mid: false, pulse: s.u });
+      OL.ray(c, xL2, CY + dy * (1 - (xL2 - xL1) / 115), xFeq, CY, { col: C.img, lw: 3.2, mid: false, pulse: s.u });
     });
 
     OL.dot(c, xF1, CY, C.ray2, 'f₁=+20', 24);
@@ -209,16 +211,23 @@
     const aBack = fin(s, 5, 2.2, 0.6);
     OL.uprightArrow(c, xO, CY, -ho, C.img, { a: aBack, label: L('倒立等大像', 'Inverted'), dy: 6 });
 
-    /* 去程（黃）平行穿過鏡筒，回程（綠）折返聚焦回 xO, CY + ho */
+    /* 去程：物在 F，物點發出的光過透鏡後全部平行（斜率 sl ＝ ho／f，與過光心那條平行）
+       打到平面鏡後水平分量反向、鉛直分量不變 → 回程仍是同斜率的平行光，過透鏡聚到焦平面 (xO, CY + ho) */
+    const sl = ho / (xL - xO), dxM = xM - xL;
+    const yHitA = CY - ho + sl * dxM; /* 黃光（原本平行主軸的那條）打到鏡面的高度 */
+    const yHitM = CY + sl * dxM;      /* 藍光（過光心）打到鏡面的高度 */
     OL.ray(c, xO, CY - ho, xL, CY - ho, { col: C.ray1, lw: 3.4, pulse: s.u });
-    OL.ray(c, xL, CY - ho, xM, CY + ho * ((xM - xL) / (xL - xO)), { col: C.ray1, lw: 3.4, pulse: s.u });
+    OL.ray(c, xL, CY - ho, xM, yHitA, { col: C.ray1, lw: 3.4, pulse: s.u });
     OL.ray(c, xO, CY - ho, xL, CY, { col: C.ray2, lw: 3.4, pulse: s.u });
-    const yHitM = CY + ho * ((xM - xL) / (xL - xO));
     OL.ray(c, xL, CY, xM, yHitM, { col: C.ray2, lw: 3.4, pulse: s.u });
 
     if (aBack > 0.02) {
-      OL.ray(c, xM, yHitM, xL, CY + ho, { col: C.img, lw: 3.4, a: aBack, pulse: s.u });
-      OL.ray(c, xL, CY + ho, xO, CY + ho, { col: C.img, lw: 3.4, a: aBack, pulse: s.u });
+      /* 回程：兩條光仍向下斜（同斜率 sl），在透鏡上的高度各增加 sl × dxM，之後都聚到 (xO, CY + ho) */
+      [yHitA, yHitM].forEach(yM => {
+        const yBackL = yM + sl * dxM;
+        OL.ray(c, xM, yM, xL, yBackL, { col: C.img, lw: 3.4, a: aBack, pulse: s.u });
+        OL.ray(c, xL, yBackL, xO, CY + ho, { col: C.img, lw: 3.4, a: aBack, pulse: s.u });
+      });
     }
     OL.dot(c, xO, CY, COL.yellow, 'F', 22);
     T(c, 1, L('平面鏡', 'Mirror'), xM, 134, OL.C.mirror, 21);

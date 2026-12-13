@@ -134,9 +134,9 @@
     drawEye(c, xEye, cy + 46, 1.05);
 
     if (showDims) {
-      OL.dimLine(c, xO + fo, cy - 102, xFe, cy - 102, COL.yellow, L('光學筒長 L', 'Tube L'), { off: -18 });
+      OL.dimLine(c, xO + fo, cy - 102, xI1, cy - 102, COL.yellow, L('筒長 L（F_o′→I₁）', 'Tube L (F_o′→I₁)'), { off: -18 });
       OL.dimLine(c, xO, cy + 166, xI1, cy + 166, COL.coral, '|m_o| ≈ L/f_o', { off: 18 });
-      OL.dimLine(c, xI1, cy + 166, xE, cy + 166, COL.green, 'M_e = 25/f_e', { off: 18 });
+      OL.dimLine(c, xI1, cy + 166, xE, cy + 166, COL.green, 'M_e = 25/f_e', { off: 18, dx: 34, dy: 30 });
     }
   }
 
@@ -239,26 +239,36 @@
     c.save(); c.strokeStyle = 'rgba(163,184,176,0.22)'; c.lineWidth = 1.6;
     c.beginPath(); c.moveTo(28, 288); c.lineTo(610, 288); c.stroke(); c.restore();
 
-    /* 上：複式顯微鏡摘要圖 */
+    /* 上：複式顯微鏡摘要圖（物鏡 p=64、q=188 → 放大 q/p；光 1 過物鏡光心不偏折，在目鏡 f_e=140 折向眼睛） */
+    const h0 = 18, xP = 74, xLo = 138, xI = 326, xLe = 424, feS = 140;
+    const mo = (xI - xLo) / (xLo - xP), hI = h0 * mo;              /* 像高 ＝ 物高 × q/p */
+    const sl1 = h0 / (xLo - xP), yE = yT + (xLe - xP) * sl1 - h0;  /* 光 1 打到目鏡的高度（相對 yT） */
+    const slOut = sl1 - (yE - yT) / feS;                           /* 薄透鏡：出射斜率 ＝ 入射斜率 − 高度 ÷ f */
     OL.axis(c, 38, 592, yT);
-    OL.uprightArrow(c, 74, yT, 22, COL.yellow);
-    OL.thinLens(c, 138, yT, 50, 'convex', { hw: 11 });
-    OL.uprightArrow(c, 326, yT, -46, COL.coral, { label: L('放大實像', 'Mag. real'), dy: 4, size: 20 });
-    OL.thinLens(c, 424, yT, 72, 'convex', { hw: 14 });
-    OL.ray(c, 74, yT - 22, 424, yT + 62, { col: C.ray2, lw: 2.8, pulse: s.u });
-    OL.ray(c, 424, yT + 62, 540, yT + 92, { col: COL.green, lw: 3.0, pulse: s.u });
-    drawEye(c, 548, yT + 20, 0.92);
+    OL.uprightArrow(c, xP, yT, h0, COL.yellow);
+    OL.thinLens(c, xLo, yT, 50, 'convex', { hw: 11 });
+    OL.uprightArrow(c, xI, yT, -hI, COL.coral, { label: L('放大實像', 'Mag. real'), dy: 4, size: 20 });
+    OL.thinLens(c, xLe, yT, 90, 'convex', { hw: 14 });
+    OL.ray(c, xP, yT - h0, xLe, yE, { col: C.ray2, lw: 2.8, pulse: s.u });
+    OL.ray(c, xLe, yE, 540, yE + slOut * (540 - xLe), { col: COL.green, lw: 3.0, pulse: s.u });
+    drawEye(c, 548, yE + slOut * (540 - xLe), 0.92);
     T(c, 1, L('複式顯微鏡：f_o 極短 ＋ f_e 短', 'Microscope: tiny f_o + short f_e'), 44, 94, COL.yellow, 21, 'left');
 
-    /* 下：克卜勒望遠鏡摘要圖 */
+    /* 下：克卜勒望遠鏡摘要圖（F_o ＝ F_e：目鏡離 I₁ 的距離就是 f_e；斜平行光聚在物鏡焦平面 f_o × tanα） */
+    const xLo2 = 138, xI2 = 366, xLe2 = 448, fo2 = xI2 - xLo2, fe2 = xLe2 - xI2, tA = 0.149;
+    const hI2 = fo2 * tA;                      /* 像高 ＝ f_o × tanα（在軸下方） */
+    const yA = -20;                            /* 取一條入射時在軸上方 20 px 打到物鏡的光 */
+    const sM = tA - yA / fo2;                  /* 過物鏡後的斜率 */
+    const yE2 = yA + sM * (xLe2 - xLo2);       /* 打到目鏡的高度 */
+    const sE = sM - yE2 / fe2;                 /* 過目鏡後的斜率（與過光心的光平行） */
     OL.axis(c, 38, 592, yB);
-    OL.thinLens(c, 138, yB, 74, 'convex', { hw: 15 });
-    OL.uprightArrow(c, 366, yB, -24, COL.coral, { label: L('縮小實像', 'Dim. real'), dy: 6, size: 20 });
-    OL.thinLens(c, 448, yB, 56, 'convex', { hw: 12 });
-    OL.ray(c, 44, yB - 34, 138, yB - 20, { col: C.ray1, lw: 2.8, pulse: s.u });
-    OL.ray(c, 138, yB - 20, 448, yB + 36, { col: C.ray2, lw: 2.8, pulse: s.u });
-    OL.ray(c, 448, yB + 36, 540, yB + 8, { col: COL.green, lw: 3.0, pulse: s.u });
-    drawEye(c, 548, yB + 8, 0.92);
+    OL.thinLens(c, xLo2, yB, 74, 'convex', { hw: 15 });
+    OL.uprightArrow(c, xI2, yB, -hI2, COL.coral, { label: L('縮小實像', 'Dim. real'), dy: 6, size: 20 });
+    OL.thinLens(c, xLe2, yB, 66, 'convex', { hw: 12 });
+    OL.ray(c, 44, yB + yA - tA * (xLo2 - 44), xLo2, yB + yA, { col: C.ray1, lw: 2.8, pulse: s.u });
+    OL.ray(c, xLo2, yB + yA, xLe2, yB + yE2, { col: C.ray2, lw: 2.8, pulse: s.u });
+    OL.ray(c, xLe2, yB + yE2, 540, yB + yE2 + sE * (540 - xLe2), { col: COL.green, lw: 3.0, pulse: s.u });
+    drawEye(c, 548, yB + yE2 + sE * (540 - xLe2), 0.92);
     T(c, 1, L('天文望遠鏡：f_o 極長 ＋ f_e 短', 'Telescope: very long f_o + short f_e'), 44, 316, C.ray2, 21, 'left');
 
     OL.titles(c, s.u, [
