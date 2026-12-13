@@ -218,6 +218,8 @@
   .sol summary { cursor: pointer; display: inline-block; min-height: 44px; line-height: 40px; padding: 0 18px; border: 2px solid var(--chalk-yellow); border-radius: 22px; color: var(--chalk-yellow); font-weight: 700; }
   .sol > div { border-left: 4px solid var(--chalk-green); padding-left: 14px; margin-top: 10px; }
   @media (max-width: 640px) { .derive, .exam { padding: 14px 12px; } .eq { font-size: 20px; } .cmp { font-size: 18px; } .dfig { overflow-x: auto; } .dfig svg { min-width: 640px; } }
+  /* 手機：長公式（.math-text 預設 nowrap）要能換行，否則整頁被撐到 450～700px、手機瀏覽器會把整頁縮小 */
+  @media (max-width: 640px) { .math-text { white-space: normal; } .closure li, .note li, .derive p { overflow-wrap: anywhere; } }
 </style>
 <link rel="stylesheet" href="assets/home_nav_1011_v1.css">
 <link rel="stylesheet" href="assets/back_nav_1025_v1.css">
