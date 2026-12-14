@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>駐波、共鳴與都卜勒效應</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-base: #11261f;
+    --bg-panel: #17332a;
+    --bg-panel-hover: #1e4236;
+    --chalk-white: #f6f3ea;
+    --chalk-muted: #a3b8b0;
+    --chalk-yellow: #ffe066;
+    --chalk-teal: #4dd2ff;
+    --chalk-coral: #ff8040;
+    --chalk-green: #33cc99;
+    --rule-color: rgba(246, 243, 234, 0.22);
+    --shadow-dark: rgba(9, 20, 16, 0.55);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; background-color: var(--bg-base); color: var(--chalk-white);
+    font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 22px; line-height: 1.7; overflow-x: hidden;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px 60px; }
+
+  /* ── 右上語言切換 ── */
+  .language-switch {
+    position: fixed; top: 16px; right: 16px; z-index: 1900;
+    display: flex; align-items: center; gap: 6px; padding: 6px 10px;
+    border-radius: 999px; background: rgba(17, 38, 31, 0.92);
+    border: 2px solid var(--rule-color); box-shadow: 0 6px 16px var(--shadow-dark);
+  }
+  .language-label { font-size: 15px; color: var(--chalk-muted); padding: 0 4px 0 6px; font-family: 'JetBrains Mono', monospace; }
+  .lang-btn {
+    border: 1.5px solid transparent; background: transparent; color: var(--chalk-muted);
+    font-family: 'Noto Sans TC', 'JetBrains Mono', sans-serif; font-size: 16px; font-weight: 700;
+    padding: 6px 14px; min-height: 44px; border-radius: 999px; cursor: pointer; transition: 0.2s;
+  }
+  .lang-btn:hover { color: var(--chalk-white); }
+  .lang-btn.active { background: var(--chalk-teal); color: var(--bg-base); border-color: var(--chalk-teal); }
+
+  /* ── 頁首（左右預留空間避開固定導覽與語言鈕；無底線） ── */
+  header { text-align: center; padding: 66px 200px 16px; margin-bottom: 18px; }
+  h1 {
+    margin: 0 0 10px; font-size: 48px; font-weight: 700; color: var(--chalk-yellow);
+    letter-spacing: 1px; line-height: 1.25; text-shadow: 2px 2px 6px var(--shadow-dark);
+  }
+  .subtitle { font-size: 24px; font-weight: 700; color: var(--chalk-teal); line-height: 1.5; }
+  @media (max-width: 1120px) { header { padding: 80px 16px 16px; } }
+
+  /* ── 五個分頁鈕（補充／超綱分頁採用 danger-tab 珊瑚色與 ★ 資優高中記號） ── */
+  .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 22px; }
+  .tab-btn {
+    min-height: 92px; padding: 14px 10px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    background: rgba(255, 255, 255, 0.05); color: var(--chalk-muted);
+    border: 2px dashed var(--rule-color); border-radius: 10px;
+    cursor: pointer; transition: all 0.2s ease; text-align: center; font-family: inherit;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .tab-hook { font-size: 22px; font-weight: 700; line-height: 1.38; word-break: keep-all; overflow-wrap: anywhere; }
+  .tab-sub { font-size: 17px; font-weight: 700; line-height: 1.3; opacity: 0.85; }
+  .tab-btn:hover { background: var(--bg-panel-hover); color: var(--chalk-white); border-color: var(--chalk-white); }
+  .tab-btn.active { background: var(--chalk-yellow); color: var(--bg-base); border: 3px solid var(--chalk-yellow); box-shadow: 0 0 20px rgba(255, 224, 102, 0.5); }
+  .tab-btn.active .tab-hook, .tab-btn.active .tab-sub { color: var(--bg-base); }
+  .tab-btn.active .tab-sub { opacity: 0.82; }
+  /* ★ 資優高中（超綱）分頁鈕特殊記號 */
+  .tab-btn.danger-tab {
+    border: 2.5px solid rgba(255, 128, 64, 0.68);
+    background: rgba(255, 128, 64, 0.09);
+    color: var(--chalk-white);
+  }
+  .tab-btn.danger-tab .tab-sub { color: var(--chalk-coral); opacity: 1; }
+  .tab-btn.danger-tab:hover { background: rgba(255, 128, 64, 0.20); border-color: var(--chalk-coral); }
+  .tab-btn.danger-tab.active {
+    background: var(--chalk-coral); color: var(--bg-base);
+    border: 3px solid var(--chalk-coral); box-shadow: 0 0 22px rgba(255, 128, 64, 0.55);
+  }
+  .tab-btn.danger-tab.active .tab-hook, .tab-btn.danger-tab.active .tab-sub { color: var(--bg-base); }
+
+  .panel { background: var(--bg-panel); border: 2px solid var(--rule-color); border-radius: 16px; padding: 26px; box-shadow: 0 10px 30px rgba(9, 20, 16, 0.55); }
+  .panel.elite-panel { border-color: rgba(255, 128, 64, 0.52); }
+  .tab-view { display: none; }
+  .tab-view.active { display: block; }
+  .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px dashed var(--rule-color); padding-bottom: 12px; flex-wrap: wrap; gap: 10px; }
+  h2 { margin: 0; font-size: 32px; color: var(--chalk-teal); line-height: 1.3; }
+  .tag-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .sub-tag { font-size: 22px; color: var(--bg-base); background: var(--chalk-green); padding: 7px 20px; border-radius: 999px; font-weight: 700; font-family: 'JetBrains Mono', 'Noto Sans TC', monospace; }
+  .sub-tag.gifted { background: #c084fc; color: #1f102d; }
+  .sub-tag.elite {
+    background: linear-gradient(135deg, #ff8040, #ffe066);
+    color: #11261f;
+    border: 2px solid #ffe066;
+    box-shadow: 0 0 16px rgba(255, 128, 64, 0.42);
+  }
+
+  /* ── 曉臻老師 Hook（青色薄膜疊在抬起來的面板色上） ── */
+  .hook-box {
+    display: flex; align-items: flex-start; gap: 18px;
+    background: linear-gradient(rgba(77, 210, 255, 0.08), rgba(77, 210, 255, 0.08)), var(--bg-panel);
+    border: 2px solid rgba(77, 210, 255, 0.4); border-left: 6px solid var(--chalk-teal);
+    border-radius: 12px; padding: 18px 22px; margin-bottom: 22px;
+  }
+  .panel > .hook-box { margin-bottom: 22px; }
+  .xiaozhen-logo {
+    width: 88px; height: 88px; flex: 0 0 88px; overflow: hidden;
+    border: 4px solid #55e9ff; border-radius: 50%; background: rgba(11, 26, 21, 0.6);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .xiaozhen-logo img { width: 100%; height: 100%; object-fit: cover; }
+  .hook-content { flex: 1 1 auto; min-width: 0; }
+  .hook-box .hook-title { font-size: 26px; font-weight: 700; color: var(--chalk-teal); margin-bottom: 6px; }
+  .hook-box .hook-text { font-size: 22px; line-height: 1.75; color: var(--chalk-white); }
+  .hook-box .hook-text b { color: var(--chalk-yellow); }
+  .hook-box .hook-text span, .hook-box .hook-text b { font-size: 22px; }
+
+  /* ── 動畫舞台與步驟鈕 ── */
+  .stage-container { width: 100%; border: 2px solid var(--chalk-yellow); border-radius: 12px; overflow: hidden; background: #0d201a; position: relative; box-shadow: 0 4px 15px var(--shadow-dark); }
+  canvas { display: block; width: 100%; height: auto; aspect-ratio: 960 / 540; }
+  .step-row { display: flex; justify-content: center; gap: 8px; margin: 12px 0 20px; overflow-x: auto; padding-bottom: 2px; }
+  .step-btn {
+    flex: 0 0 auto; min-height: 44px; padding: 6px 14px;
+    font-family: inherit; font-size: 18px; font-weight: 700; line-height: 1.3;
+    border: 2px solid var(--chalk-teal); border-radius: 8px; background: transparent; color: var(--chalk-teal);
+    cursor: pointer; transition: 0.2s; touch-action: manipulation; -webkit-tap-highlight-color: transparent; white-space: nowrap;
+  }
+  .step-btn:hover { background: rgba(77, 210, 255, 0.16); }
+  .step-btn.active { background: var(--chalk-teal); color: var(--bg-base); }
+
+  /* ── 說明與收束 ── */
+  .note { font-size: 22px; color: var(--chalk-white); line-height: 1.95; background: rgba(9, 20, 16, 0.34); padding: 20px 24px; border-radius: 12px; border: 2px solid var(--rule-color); }
+  .note h3 { margin: 0 0 8px; font-size: 28px; color: var(--chalk-yellow); }
+  .note ul { margin: 6px 0 0; padding-left: 26px; }
+  .note li { margin-bottom: 12px; }
+  .note b { color: var(--chalk-yellow); }
+  .closure { margin-top: 22px; border: 2px solid var(--chalk-green); border-radius: 12px; background: rgba(51, 204, 153, 0.09); padding: 16px 24px; line-height: 1.95; }
+  .closure h3 { margin: 0 0 6px; font-size: 28px; color: var(--chalk-green); }
+  .closure ul { margin: 0; padding-left: 26px; }
+  .closure li { margin: 8px 0; }
+  .closure b { color: var(--chalk-yellow); }
+  .ref-link { color: var(--chalk-teal); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+  .ref-link:hover { color: var(--chalk-yellow); }
+  .elite-inline {
+    display: inline-block; font-size: 18px; font-weight: 700; padding: 2px 12px; margin-right: 6px;
+    border-radius: 999px; background: linear-gradient(135deg, #ff8040, #ffe066); color: #11261f;
+    vertical-align: middle;
+  }
+
+  /* ── 電影式封面（點一下進入；封面上沒有任何文字）── */
+  .intro-screen {
+    position: fixed; inset: 0; z-index: 20000; display: grid; place-items: center;
+    overflow: hidden; background: #11261f; cursor: pointer; isolation: isolate;
+    transition: opacity .7s ease, visibility .7s ease;
+  }
+  .intro-screen::before {
+    content: ""; position: absolute; inset: -3%; z-index: -4;
+    background: #11261f url("waves_5_cover.jpg") center/cover no-repeat;
+    animation: introZoom 14s ease-out both;
+  }
+  .intro-screen::after {
+    content: ""; position: absolute; inset: 0; z-index: -2;
+    background: linear-gradient(180deg, rgba(1,11,11,.02) 34%, rgba(1,12,10,.22) 65%, rgba(1,12,10,.88) 100%);
+  }
+  .intro-screen.exiting { opacity: 0; visibility: hidden; pointer-events: none; }
+  @keyframes introZoom { from { transform: scale(1); } to { transform: scale(1.06); } }
+  @media (prefers-reduced-motion: reduce) { .intro-screen::before { animation: none; } }
+  @media (max-aspect-ratio: 5/4) { .intro-screen::before { inset: 0; background-size: contain; background-position: center; } }
+
+  /* ── 窄螢幕 ── */
+  @media (max-width: 1000px) { .tabs { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 900px) { .tabs { grid-template-columns: 1fr 1fr; } .tab-btn { min-height: 118px; padding: 16px 12px; } }
+  @media (max-width: 720px) { .xiaozhen-logo { width: 72px; height: 72px; flex: 0 0 72px; } }
+  @media (max-width: 640px) {
+    h1 { font-size: 36px; }
+    .hook-box { gap: 14px; padding: 16px; }
+    .step-row { justify-content: flex-start; }
+  }
+  @media (max-width: 520px) { .language-label { display: none; } .language-switch { top: 8px; right: 8px; padding: 6px; } .tabs { grid-template-columns: 1fr; } .panel { padding: 16px; } }
+
+  /* 手機整頁直線防護（iOS） */
+  @media (hover: none) and (pointer: coarse) {
+    html, body { background-image: none !important; }
+    .home-fab, .back-fab, a.home-fab, a.back-fab, .floating-lang-container, .language-switcher,
+    #pt-fab, #pt-bar, #pt-menu { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  }
+
+  /* 老師講解／學生操作 雙模式 */
+  .mode-bar { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0 0 20px; }
+  .mode-bar .mode-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .mode-pill { min-height: 52px; padding: 8px 26px; border-radius: 999px; cursor: pointer; font-size: 21px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: var(--chalk-muted); border: 2px dashed #3b6e52; touch-action: manipulation; transition: all .2s; }
+  .mode-pill:hover:not(.active) { background: rgba(255,255,255,.08); color: var(--chalk-white); }
+  .mode-pill.active { background: var(--chalk-yellow); color: var(--bg-base); border: 2px solid var(--chalk-yellow); box-shadow: 0 0 14px rgba(255,224,102,.35); }
+  .mode-hint { font-size: 17px; color: var(--chalk-muted); text-align: center; line-height: 1.5; max-width: 900px; }
+  .teach-bar { display: none; width: 100%; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  body.mode-teacher .teach-bar { display: flex; }
+  .teach-btn { min-height: 44px; padding: 6px 18px; border-radius: 8px; cursor: pointer; font-size: 18px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: #33cc99; border: 2px solid #33cc99; touch-action: manipulation; transition: all .2s; }
+  .teach-btn:hover { background: #33cc99; color: var(--bg-base); }
+  .teach-track { flex: 1 1 180px; min-width: 120px; height: 10px; border-radius: 6px; background: rgba(255,255,255,.14); overflow: hidden; }
+  .teach-fill { height: 100%; width: 0; background: var(--chalk-yellow); border-radius: 6px; }
+  .teach-note { display: none; }
+
+  /* ── 正常數學分式（分子在上、分母在下）與純 CSS 根號（禁用 MathJax） ── */
+  .math-text { font-family: 'JetBrains Mono', monospace; color: var(--chalk-yellow); font-weight: 700; white-space: nowrap; }
+  .fraction {
+    display: inline-flex; flex-direction: column; align-items: center;
+    vertical-align: middle; margin: 2px 4px; line-height: 1.2; font-size: 0.92em;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .fraction > span:first-child { border-bottom: 2px solid currentColor; padding: 0 5px 1px; }
+  .fraction > span:last-child { padding: 1px 5px 0; }
+  .sqrt {
+    display: inline-flex; align-items: stretch; vertical-align: middle;
+    margin: 2px 3px; font-family: 'JetBrains Mono', monospace;
+  }
+  .sqrt > .rad-sym { font-size: 1.35em; line-height: 1; display: inline-flex; align-items: center; margin-right: -1px; }
+  .sqrt > .radicand { border-top: 2px solid currentColor; padding: 2px 4px 0; display: inline-flex; align-items: center; }
+
+  .derive { margin-top: 22px; border: 2px solid var(--rule-color); border-radius: 12px; background: rgba(9, 20, 16, 0.34); padding: 18px 22px; font-size: 22px; line-height: 1.95; }
+  .derive.elite-box { border-color: rgba(255, 128, 64, 0.55); }
+  .derive > h3 { margin: 0 0 12px; font-size: 28px; color: var(--chalk-yellow); }
+  .derive ol { list-style: none; margin: 0; padding: 0; }
+  .dstep { border-top: 2px dashed var(--rule-color); padding: 14px 0 6px; }
+  .dstep h4 { margin: 0 0 6px; font-size: 24px; color: var(--chalk-teal); display: flex; align-items: center; gap: 10px; }
+  .dnum { flex: 0 0 34px; height: 34px; border-radius: 50%; background: var(--chalk-teal); color: #11261f; display: grid; place-items: center; font-size: 20px; font-family: 'JetBrains Mono', monospace; font-weight: 700; }
+  .dstep p { margin: 8px 0; }
+  .derive b { color: var(--chalk-yellow); }
+  .eq { font-family: 'JetBrains Mono', 'Noto Sans TC', monospace; font-size: 24px; font-weight: 700; text-align: center; color: var(--chalk-white); background: rgba(255,224,102,0.08); border-radius: 8px; padding: 10px 12px; margin: 10px 0; line-height: 1.8; overflow-wrap: anywhere; }
+  .eq .fraction, .eq .sqrt { color: var(--chalk-yellow); }
+  .cmp-wrap { overflow-x: auto; margin: 10px 0; }
+  .cmp { width: 100%; border-collapse: collapse; font-size: 22px; line-height: 1.75; }
+  .cmp th, .cmp td { border: 2px solid var(--rule-color); padding: 10px 12px; text-align: center; }
+  .cmp th { color: var(--chalk-teal); background: rgba(77, 210, 255, 0.08); }
+  @media (max-width: 640px) { .derive { padding: 14px 12px; } .eq { font-size: 20px; } .cmp { font-size: 18px; } }
+  /* 手機：長公式（.math-text 預設 nowrap）要能換行，否則整頁被撐寬 */
+  @media (max-width: 640px) { .math-text { white-space: normal; } .closure li, .note li, .derive p { overflow-wrap: anywhere; } }
+</style>
+<link rel="stylesheet" href="assets/home_nav_1011_v1.css">
+<link rel="stylesheet" href="assets/back_nav_1025_v1.css">
+<link rel="stylesheet" href="assets/biology/lesson_quiz_static_1026_v1.css?v=20261028-q1">
+</head>
+<body>
+<a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
+<a href="index_classic.html#advanced" class="back-fab" aria-label="回單元總覽" title="回單元總覽 Back to overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></a>
+
+<!-- 電影式封面：只有影像，沒有文字；點一下（或按 Enter）進入教材 -->
+<div class="intro-screen" id="introScreen" onclick="dismissIntro()" role="button" tabindex="0" aria-label="點一下進入教材">
+</div>
+
+<div class="wrap">
+  <div class="language-switch" role="group" aria-label="語言切換">
+    <span class="language-label" data-zh="Language" data-en="Language">Language</span>
+    <button class="lang-btn active" type="button" data-lang="zh" aria-pressed="true">中文</button>
+    <button class="lang-btn" type="button" data-lang="en" aria-pressed="false">EN</button>
+  </div>
+
+  <header>
+    <h1 data-zh="駐波、共鳴與都卜勒效應" data-en="Standing Waves, Resonance &amp; Doppler Effect">駐波、共鳴與都卜勒效應</h1>
+    <div class="subtitle" data-zh="從波形與振動雙圖判讀、固定端反相駐波、弦管共鳴泛音，到水波槽節線計數與都卜勒音爆" data-en="From y-x vs. y-t wave graphs, boundary phase flips, and string-pipe harmonics to ripple-tank nodal lines and Doppler sonic booms">從波形與振動雙圖判讀、固定端反相駐波、弦管共鳴泛音，到水波槽節線計數與都卜勒音爆</div>
+  </header>
+
+  <div class="mode-bar" id="modeBar" role="group" aria-label="使用模式">
+    <div class="mode-row">
+      <button class="mode-pill active" id="mode-student" type="button" aria-pressed="true" data-zh="✋ 學生操作" data-en="✋ Student">✋ 學生操作</button>
+      <button class="mode-pill" id="mode-teacher" type="button" aria-pressed="false" data-zh="👩‍🏫 老師講解" data-en="👩‍🏫 Teacher">👩‍🏫 老師講解</button>
+    </div>
+    <div class="teach-bar" id="teachBar">
+      <button class="teach-btn" id="teach-pause" type="button" data-zh="⏸ 暫停" data-en="⏸ Pause">⏸ 暫停</button>
+      <button class="teach-btn" id="teach-replay" type="button" data-zh="↺ 從頭重播" data-en="↺ Replay">↺ 從頭重播</button>
+      <div class="teach-track"><div class="teach-fill" id="teach-fill"></div></div>
+      <div class="teach-note" id="teach-note"></div>
+    </div>
+    <div class="mode-hint" data-zh="老師講解：按下去就從這個分頁的動畫開始連續播放，可暫停、重播，也可以點步驟編號跳到那一步。學生操作：每個步驟播完停住，按下一個編號才繼續。" data-en="Teacher: the tab&#x27;s animation plays through; pause, replay or tap a step. Student: each step stops until you tap the next.">老師講解：按下去就從這個分頁的動畫開始連續播放，可暫停、重播，也可以點步驟編號跳到那一步。學生操作：每個步驟播完停住，按下一個編號才繼續。</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="tab1" type="button">
+      <span class="tab-hook" data-zh="波形圖和振動圖&lt;wbr&gt;長一樣，怎麼分？" data-en="y-x and y-t look identical: how tell apart?">波形圖和振動圖<wbr>長一樣，怎麼分？</span>
+      <span class="tab-sub" data-zh="波形圖、振動圖與繩波速" data-en="y-x vs. y-t &amp; string speed">波形圖、振動圖與繩波速</span>
+    </button>
+    <button class="tab-btn" data-tab="tab2" type="button">
+      <span class="tab-hook" data-zh="兩列波對撞，為什麼&lt;wbr&gt;能停在原地抖？" data-en="Two waves collide: why oscillate in place?">兩列波對撞，為什麼<wbr>能停在原地抖？</span>
+      <span class="tab-sub" data-zh="邊界反射與駐波形成" data-en="Reflections &amp; standing waves">邊界反射與駐波形成</span>
+    </button>
+    <button class="tab-btn" data-tab="tab3" type="button">
+      <span class="tab-hook" data-zh="同樣長的管子，封住&lt;wbr&gt;一端音調差多少？" data-en="Seal one end of a pipe: how does pitch shift?">同樣長的管子，封住<wbr>一端音調差多少？</span>
+      <span class="tab-sub" data-zh="弦音泛音與開閉管共鳴" data-en="Strings &amp; open/closed pipes">弦音泛音與開閉管共鳴</span>
+    </button>
+    <button class="tab-btn" data-tab="tab4" type="button">
+      <span class="tab-hook" data-zh="兩個波源同拍水面，&lt;wbr&gt;安靜的線有幾條？" data-en="Two sources tap water: how many calm lines?">兩個波源同拍水面，<wbr>安靜的線有幾條？</span>
+      <span class="tab-sub" data-zh="水波槽干涉與節線計數" data-en="Ripple tank &amp; nodal count">水波槽干涉與節線計數</span>
+    </button>
+    <button class="tab-btn danger-tab" data-tab="tab5" type="button">
+      <span class="tab-hook" data-zh="救護車呼嘯而過，&lt;wbr&gt;音調為什麼驟降？" data-en="Ambulance rushes past: why does pitch drop?">救護車呼嘯而過，<wbr>音調為什麼驟降？</span>
+      <span class="tab-sub" data-zh="★ 資優高中｜都卜勒與音爆" data-en="★ Gifted HS | Doppler &amp; Mach">★ 資優高中｜都卜勒與音爆</span>
+    </button>
+  </div>
+
+  <!-- ==================== 分頁 1：波形圖 y-x、振動圖 y-t 與繩波波速 ==================== -->
+  <div class="panel tab-view active" id="tab1">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="考試最愛並排放兩張一模一樣的正弦波圖：左邊橫軸寫位置 x，右邊橫軸寫時間 t，一不小心就把波長 λ 和週期 T 抄反！" data-en="Exams love placing two identical sine curves side by side — one plotted against position x and the other against time t — tempting you to swap wavelength λ and period T! ">考試最愛並排放兩張一模一樣的正弦波圖：左邊橫軸寫位置 x，右邊橫軸寫時間 t，一不小心就把波長 λ 和週期 T 抄反！</span><span data-zh="更邪門的是，同一顆紅點在兩張圖裡都位在平衡位置，一張圖往右下斜、另一張圖卻往右上爬。" data-en="Stranger still, the same red particle at y = 0 sits on a downward slope on one graph yet climbs upward on the other. ">更邪門的是，同一顆紅點在兩張圖裡都位在平衡位置，一張圖往右下斜、另一張圖卻往右上爬。</span><b data-zh="怎麼一眼由兩張圖反推波往左還是往右傳？想讓繩上的波跑快兩倍，又該把繩子拉多緊？" data-en="How do you deduce wave direction from the two graphs at a glance — and how much tighter must you pull a string to double its wave speed?">怎麼一眼由兩張圖反推波往左還是往右傳？想讓繩上的波跑快兩倍，又該把繩子拉多緊？</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="波形圖 y-x vs. 振動圖 y-t 判讀與繩波波速公式" data-en="Reading y-x vs. y-t Wave Graphs &amp; String Wave Speed">波形圖 y-x vs. 振動圖 y-t 判讀與繩波波速公式</h2>
+      <span class="sub-tag gifted" data-zh="高中先修" data-en="Pre-high-school">高中先修</span>
+    </div>
+    <div class="stage-container"><canvas id="cvs-wyxt" width="960" height="540"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" id="btn-wyxt-1" type="button" onclick="W5.go('wyxt',1)" data-zh="1 快照 vs 紀錄" data-en="1 Snapshot vs log">1 快照 vs 紀錄</button>
+      <button class="step-btn" id="btn-wyxt-2" type="button" onclick="W5.go('wyxt',2)" data-zh="2 同點斜率判方向" data-en="2 Slope &amp; motion">2 同點斜率判方向</button>
+      <button class="step-btn" id="btn-wyxt-3" type="button" onclick="W5.go('wyxt',3)" data-zh="3 雙圖反推波向" data-en="3 Deduce wave dir">3 雙圖反推波向</button>
+      <button class="step-btn" id="btn-wyxt-4" type="button" onclick="W5.go('wyxt',4)" data-zh="4 張力 F 決定波速" data-en="4 Tension F speed">4 張力 F 決定波速</button>
+      <button class="step-btn" id="btn-wyxt-5" type="button" onclick="W5.go('wyxt',5)" data-zh="5 線密度 μ 與因次" data-en="5 Linear density μ">5 線密度 μ 與因次</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="看動畫時，想一想" data-en="While you watch">看動畫時，想一想</h3>
+      <ul>
+        <li data-zh="&lt;b&gt;先看橫軸單位！&lt;/b&gt;&lt;span class=&quot;math-text&quot;&gt;y-x&lt;/span&gt; 圖是「固定某一時刻 &lt;span class=&quot;math-text&quot;&gt;t&lt;/span&gt;，拍下整條繩子所有質點的&lt;b&gt;空間團體照&lt;/b&gt;」，相鄰波峰讀出&lt;b&gt;波長 &lt;span class=&quot;math-text&quot;&gt;λ&lt;/span&gt;&lt;/b&gt;；&lt;span class=&quot;math-text&quot;&gt;y-t&lt;/span&gt; 圖則是「釘住單一質點 &lt;span class=&quot;math-text&quot;&gt;P&lt;/span&gt;，記錄它隨時間上下的&lt;b&gt;個人日記&lt;/b&gt;」，相鄰波峰讀出&lt;b&gt;週期 &lt;span class=&quot;math-text&quot;&gt;T&lt;/span&gt;&lt;/b&gt;（橫波與縱波基礎可先複習 &lt;a class=&quot;ref-link&quot; href=&quot;waves_1.html&quot; target=&quot;_blank&quot;&gt;波的傳遞與力學波&lt;/a&gt;、&lt;a class=&quot;ref-link&quot; href=&quot;waves_2.html&quot; target=&quot;_blank&quot;&gt;聲波傳播與聲速計算&lt;/a&gt;）。" data-en="&lt;b&gt;Check the horizontal axis first!&lt;/b&gt; A &lt;span class=&quot;math-text&quot;&gt;y-x&lt;/span&gt; graph is a &lt;b&gt;spatial snapshot&lt;/b&gt; of the whole string at one instant (giving &lt;b&gt;wavelength &lt;span class=&quot;math-text&quot;&gt;λ&lt;/span&gt;&lt;/b&gt;), whereas a &lt;span class=&quot;math-text&quot;&gt;y-t&lt;/span&gt; graph is a &lt;b&gt;time diary&lt;/b&gt; of one particle &lt;span class=&quot;math-text&quot;&gt;P&lt;/span&gt; (giving &lt;b&gt;period &lt;span class=&quot;math-text&quot;&gt;T&lt;/span&gt;&lt;/b&gt;; review basics in &lt;a class=&quot;ref-link&quot; href=&quot;waves_1.html&quot; target=&quot;_blank&quot;&gt;Mechanical Waves&lt;/a&gt; and &lt;a class=&quot;ref-link&quot; href=&quot;waves_2.html&quot; target=&quot;_blank&quot;&gt;Wave Speed&lt;/a&gt;)."><b>先看橫軸單位！</b><span class="math-text">y-x</span> 圖是「固定某一時刻 <span class="math-text">t</span>，拍下整條繩子所有質點的<b>空間團體照</b>」，相鄰波峰讀出<b>波長 <span class="math-text">λ</span></b>；<span class="math-text">y-t</span> 圖則是「釘住單一質點 <span class="math-text">P</span>，記錄它隨時間上下的<b>個人日記</b>」，相鄰波峰讀出<b>週期 <span class="math-text">T</span></b>（橫波與縱波基礎可先複習 <a class="ref-link" href="waves_1.html" target="_blank">波的傳遞與力學波</a>、<a class="ref-link" href="waves_2.html" target="_blank">聲波傳播與聲速計算</a>）。</li>
+        <li data-zh="&lt;b&gt;兩張圖判讀質點瞬時速度的鐵律&lt;/b&gt;：在 &lt;span class=&quot;math-text&quot;&gt;y-t&lt;/span&gt; 圖上，直接看「下一瞬間 &lt;span class=&quot;math-text&quot;&gt;t⁺&lt;/span&gt; 往右走曲線往上還往下」（切線斜率 &lt;span class=&quot;math-text&quot;&gt;&lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;Δy&lt;/span&gt;&lt;span&gt;Δt&lt;/span&gt;&lt;/span&gt; ＝ v&lt;sub&gt;y&lt;/sub&gt;&lt;/span&gt;）；在 &lt;span class=&quot;math-text&quot;&gt;y-x&lt;/span&gt; 圖上，則要把整條波形往傳播方向「微移一小步」，看該位置的繩點被推高還是拉低！" data-en="&lt;b&gt;Instantaneous particle velocity&lt;/b&gt;: on &lt;span class=&quot;math-text&quot;&gt;y-t&lt;/span&gt;, look right toward &lt;span class=&quot;math-text&quot;&gt;t⁺&lt;/span&gt; (slope &lt;span class=&quot;math-text&quot;&gt;&lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;Δy&lt;/span&gt;&lt;span&gt;Δt&lt;/span&gt;&lt;/span&gt; = v&lt;sub&gt;y&lt;/sub&gt;&lt;/span&gt;); on &lt;span class=&quot;math-text&quot;&gt;y-x&lt;/span&gt;, shift the waveform slightly along wave travel and see whether particle &lt;span class=&quot;math-text&quot;&gt;P&lt;/span&gt; rises or falls!"><b>兩張圖判讀質點瞬時速度的鐵律</b>：在 <span class="math-text">y-t</span> 圖上，直接看「下一瞬間 <span class="math-text">t⁺</span> 往右走曲線往上還往下」（切線斜率 <span class="math-text"><span class="fraction"><span>Δy</span><span>Δt</span></span> ＝ v<sub>y</sub></span>）；在 <span class="math-text">y-x</span> 圖上，則要把整條波形往傳播方向「微移一小步」，看該位置的繩點被推高還是拉低！</li>
+        <li data-zh="&lt;b&gt;繩波波速只由介質決定&lt;/b&gt;：繃緊的弦或繩子上，橫波波速 &lt;span class=&quot;math-text&quot;&gt;v ＝ &lt;span class=&quot;sqrt&quot;&gt;&lt;span class=&quot;rad-sym&quot;&gt;√&lt;/span&gt;&lt;span class=&quot;radicand&quot;&gt;&lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;F&lt;/span&gt;&lt;span&gt;μ&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;，只取決於&lt;b&gt;繩張力 &lt;span class=&quot;math-text&quot;&gt;F&lt;/span&gt;&lt;/b&gt;（單位 &lt;span class=&quot;math-text&quot;&gt;N&lt;/span&gt;）與&lt;b&gt;線密度 &lt;span class=&quot;math-text&quot;&gt;μ ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;m&lt;/span&gt;&lt;span&gt;L&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/b&gt;（單位長度質量 &lt;span class=&quot;math-text&quot;&gt;kg/m&lt;/span&gt;）。波源抖得更快（&lt;span class=&quot;math-text&quot;&gt;f&lt;/span&gt; 變大）不會改變波速，只會讓波長 &lt;span class=&quot;math-text&quot;&gt;λ ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;v&lt;/span&gt;&lt;span&gt;f&lt;/span&gt;&lt;/span&gt;&lt;/span&gt; 等比例縮短！" data-en="&lt;b&gt;String wave speed depends only on the medium&lt;/b&gt;: &lt;span class=&quot;math-text&quot;&gt;v = &lt;span class=&quot;sqrt&quot;&gt;&lt;span class=&quot;rad-sym&quot;&gt;√&lt;/span&gt;&lt;span class=&quot;radicand&quot;&gt;&lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;F&lt;/span&gt;&lt;span&gt;μ&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;, set solely by &lt;b&gt;tension &lt;span class=&quot;math-text&quot;&gt;F&lt;/span&gt;&lt;/b&gt; (in &lt;span class=&quot;math-text&quot;&gt;N&lt;/span&gt;) and &lt;b&gt;linear mass density &lt;span class=&quot;math-text&quot;&gt;μ = &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;m&lt;/span&gt;&lt;span&gt;L&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/b&gt; (&lt;span class=&quot;math-text&quot;&gt;kg/m&lt;/span&gt;). Shaking faster raises &lt;span class=&quot;math-text&quot;&gt;f&lt;/span&gt; and shortens &lt;span class=&quot;math-text&quot;&gt;λ = &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;v&lt;/span&gt;&lt;span&gt;f&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;, leaving &lt;span class=&quot;math-text&quot;&gt;v&lt;/span&gt; unchanged!"><b>繩波波速只由介質決定</b>：繃緊的弦或繩子上，橫波波速 <span class="math-text">v ＝ <span class="sqrt"><span class="rad-sym">√</span><span class="radicand"><span class="fraction"><span>F</span><span>μ</span></span></span></span></span>，只取決於<b>繩張力 <span class="math-text">F</span></b>（單位 <span class="math-text">N</span>）與<b>線密度 <span class="math-text">μ ＝ <span class="fraction"><span>m</span><span>L</span></span></span></b>（單位長度質量 <span class="math-text">kg/m</span>）。波源抖得更快（<span class="math-text">f</span> 變大）不會改變波速，只會讓波長 <span class="math-text">λ ＝ <span class="fraction"><span>v</span><span>f</span></span></span> 等比例縮短！</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="&lt;b&gt;雙圖聯立三步殺&lt;/b&gt;：①由 &lt;span class=&quot;math-text&quot;&gt;y-x&lt;/span&gt; 讀 &lt;span class=&quot;math-text&quot;&gt;λ&lt;/span&gt;、由 &lt;span class=&quot;math-text&quot;&gt;y-t&lt;/span&gt; 讀 &lt;span class=&quot;math-text&quot;&gt;T&lt;/span&gt; 得 &lt;span class=&quot;math-text&quot;&gt;v ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;λ&lt;/span&gt;&lt;span&gt;T&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;；②由 &lt;span class=&quot;math-text&quot;&gt;y-t&lt;/span&gt; 在該時刻往右看切線斜率定出質點上下動；③回 &lt;span class=&quot;math-text&quot;&gt;y-x&lt;/span&gt; 微移波形找出波傳播方向。" data-en="&lt;b&gt;Three-step dual-graph solver&lt;/b&gt;: (1) read &lt;span class=&quot;math-text&quot;&gt;λ&lt;/span&gt; from &lt;span class=&quot;math-text&quot;&gt;y-x&lt;/span&gt; and &lt;span class=&quot;math-text&quot;&gt;T&lt;/span&gt; from &lt;span class=&quot;math-text&quot;&gt;y-t&lt;/span&gt; to get &lt;span class=&quot;math-text&quot;&gt;v = &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;λ&lt;/span&gt;&lt;span&gt;T&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;; (2) check &lt;span class=&quot;math-text&quot;&gt;y-t&lt;/span&gt; slope at &lt;span class=&quot;math-text&quot;&gt;t&lt;/span&gt; for particle motion; (3) shift &lt;span class=&quot;math-text&quot;&gt;y-x&lt;/span&gt; to match wave direction."><b>雙圖聯立三步殺</b>：①由 <span class="math-text">y-x</span> 讀 <span class="math-text">λ</span>、由 <span class="math-text">y-t</span> 讀 <span class="math-text">T</span> 得 <span class="math-text">v ＝ <span class="fraction"><span>λ</span><span>T</span></span></span>；②由 <span class="math-text">y-t</span> 在該時刻往右看切線斜率定出質點上下動；③回 <span class="math-text">y-x</span> 微移波形找出波傳播方向。</li>
+        <li data-zh="&lt;b&gt;繩波波速&lt;/b&gt;：&lt;span class=&quot;math-text&quot;&gt;v ＝ &lt;span class=&quot;sqrt&quot;&gt;&lt;span class=&quot;rad-sym&quot;&gt;√&lt;/span&gt;&lt;span class=&quot;radicand&quot;&gt;&lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;F&lt;/span&gt;&lt;span&gt;μ&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;（同條繩張力變 4 倍，波速變 2 倍）。" data-en="&lt;b&gt;String wave speed&lt;/b&gt;: &lt;span class=&quot;math-text&quot;&gt;v = &lt;span class=&quot;sqrt&quot;&gt;&lt;span class=&quot;rad-sym&quot;&gt;√&lt;/span&gt;&lt;span class=&quot;radicand&quot;&gt;&lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;F&lt;/span&gt;&lt;span&gt;μ&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/span&gt; (quadrupling tension doubles wave speed)."><b>繩波波速</b>：<span class="math-text">v ＝ <span class="sqrt"><span class="rad-sym">√</span><span class="radicand"><span class="fraction"><span>F</span><span>μ</span></span></span></span></span>（同條繩張力變 4 倍，波速變 2 倍）。</li>
+      </ul>
+    </div>
+    <section class="derive">
+      <h3 data-zh="詳細整理：y-x 波形圖 vs. y-t 振動圖 ＆ 繩波因次檢驗" data-en="Comparison: y-x Waveform vs. y-t Vibration Graph &amp; Dimensional Check">詳細整理：y-x 波形圖 vs. y-t 振動圖 ＆ 繩波因次檢驗</h3>
+      <div class="cmp-wrap">
+        <table class="cmp">
+          <tr>
+            <th data-zh="比較項目" data-en="Feature">比較項目</th>
+            <th data-zh="波形圖（y-x 圖）" data-en="Waveform Graph (y-x)">波形圖（y-x 圖）</th>
+            <th data-zh="振動圖（y-t 圖）" data-en="Vibration Graph (y-t)">振動圖（y-t 圖）</th>
+          </tr>
+          <tr>
+            <th data-zh="物理意義" data-en="Physical meaning">物理意義</th>
+            <td data-zh="固定時刻 &lt;span class=&quot;math-text&quot;&gt;t₀&lt;/span&gt;，整條繩&lt;b&gt;所有質點&lt;/b&gt;的空間快照" data-en="Snapshot of &lt;b&gt;all particles&lt;/b&gt; at fixed instant &lt;span class=&quot;math-text&quot;&gt;t₀&lt;/span&gt;">固定時刻 <span class="math-text">t₀</span>，整條繩<b>所有質點</b>的空間快照</td>
+            <td data-zh="固定位置 &lt;span class=&quot;math-text&quot;&gt;x₀&lt;/span&gt;，&lt;b&gt;單一質點&lt;/b&gt;隨時間的位移紀錄" data-en="Time history of &lt;b&gt;one particle&lt;/b&gt; at fixed &lt;span class=&quot;math-text&quot;&gt;x₀&lt;/span&gt;">固定位置 <span class="math-text">x₀</span>，<b>單一質點</b>隨時間的位移紀錄</td>
+          </tr>
+          <tr>
+            <th data-zh="相鄰波峰間距" data-en="Peak-to-peak span">相鄰波峰間距</th>
+            <td data-zh="波長 &lt;b&gt;λ&lt;/b&gt;（單位：m 或 cm）" data-en="Wavelength &lt;b&gt;λ&lt;/b&gt; (m or cm)">波長 <b>λ</b>（單位：m 或 cm）</td>
+            <td data-zh="週期 &lt;b&gt;T&lt;/b&gt;（單位：s，頻率 &lt;span class=&quot;math-text&quot;&gt;f ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;1&lt;/span&gt;&lt;span&gt;T&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;）" data-en="Period &lt;b&gt;T&lt;/b&gt; (s; &lt;span class=&quot;math-text&quot;&gt;f = &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;1&lt;/span&gt;&lt;span&gt;T&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;)">週期 <b>T</b>（單位：s，頻率 <span class="math-text">f ＝ <span class="fraction"><span>1</span><span>T</span></span></span>）</td>
+          </tr>
+          <tr>
+            <th data-zh="質點瞬時速度 v_y" data-en="Particle velocity v_y">質點瞬時速度 v_y</th>
+            <td data-zh="將波形往波速方向&lt;b&gt;微移&lt;/b&gt;判斷（&lt;span class=&quot;math-text&quot;&gt;v&lt;sub&gt;y&lt;/sub&gt; ＝ −v · &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;Δy&lt;/span&gt;&lt;span&gt;Δx&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;）" data-en="Shift waveform along &lt;span class=&quot;math-text&quot;&gt;v&lt;/span&gt; (&lt;span class=&quot;math-text&quot;&gt;v&lt;sub&gt;y&lt;/sub&gt; = −v · &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;Δy&lt;/span&gt;&lt;span&gt;Δx&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;)">將波形往波速方向<b>微移</b>判斷（<span class="math-text">v<sub>y</sub> ＝ −v · <span class="fraction"><span>Δy</span><span>Δx</span></span></span>）</td>
+            <td data-zh="直接看該時刻&lt;b&gt;切線斜率&lt;/b&gt;（&lt;span class=&quot;math-text&quot;&gt;v&lt;sub&gt;y&lt;/sub&gt; ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;Δy&lt;/span&gt;&lt;span&gt;Δt&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;，右上斜即向上）" data-en="Read &lt;b&gt;tangent slope&lt;/b&gt; directly (&lt;span class=&quot;math-text&quot;&gt;v&lt;sub&gt;y&lt;/sub&gt; = &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;Δy&lt;/span&gt;&lt;span&gt;Δt&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;)">直接看該時刻<b>切線斜率</b>（<span class="math-text">v<sub>y</sub> ＝ <span class="fraction"><span>Δy</span><span>Δt</span></span></span>，右上斜即向上）</td>
+          </tr>
+        </table>
+      </div>
+      <div class="eq" data-zh="繩波波速 v ＝ &lt;span class=&quot;sqrt&quot;&gt;&lt;span class=&quot;rad-sym&quot;&gt;√&lt;/span&gt;&lt;span class=&quot;radicand&quot;&gt;&lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;F&lt;/span&gt;&lt;span&gt;μ&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;　｜　單位檢驗：&lt;span class=&quot;sqrt&quot;&gt;&lt;span class=&quot;rad-sym&quot;&gt;√&lt;/span&gt;&lt;span class=&quot;radicand&quot;&gt;&lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;kg·m/s&lt;sup&gt;2&lt;/sup&gt;&lt;/span&gt;&lt;span&gt;kg/m&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/span&gt; ＝ &lt;span class=&quot;sqrt&quot;&gt;&lt;span class=&quot;rad-sym&quot;&gt;√&lt;/span&gt;&lt;span class=&quot;radicand&quot;&gt;&lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;m&lt;sup&gt;2&lt;/sup&gt;&lt;/span&gt;&lt;span&gt;s&lt;sup&gt;2&lt;/sup&gt;&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/span&gt; ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;m&lt;/span&gt;&lt;span&gt;s&lt;/span&gt;&lt;/span&gt; ✔" data-en="String wave speed v ＝ &lt;span class=&quot;sqrt&quot;&gt;&lt;span class=&quot;rad-sym&quot;&gt;√&lt;/span&gt;&lt;span class=&quot;radicand&quot;&gt;&lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;F&lt;/span&gt;&lt;span&gt;μ&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;　|　Units: &lt;span class=&quot;sqrt&quot;&gt;&lt;span class=&quot;rad-sym&quot;&gt;√&lt;/span&gt;&lt;span class=&quot;radicand&quot;&gt;&lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;kg·m/s&lt;sup&gt;2&lt;/sup&gt;&lt;/span&gt;&lt;span&gt;kg/m&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/span&gt; ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;m&lt;/span&gt;&lt;span&gt;s&lt;/span&gt;&lt;/span&gt; ✔">繩波波速 v ＝ <span class="sqrt"><span class="rad-sym">√</span><span class="radicand"><span class="fraction"><span>F</span><span>μ</span></span></span></span>　｜　單位檢驗：<span class="sqrt"><span class="rad-sym">√</span><span class="radicand"><span class="fraction"><span>kg·m/s<sup>2</sup></span><span>kg/m</span></span></span></span> ＝ <span class="sqrt"><span class="rad-sym">√</span><span class="radicand"><span class="fraction"><span>m<sup>2</sup></span><span>s<sup>2</sup></span></span></span></span> ＝ <span class="fraction"><span>m</span><span>s</span></span> ✔</div>
+    </section>
+  </div>
+
+  <!-- ==================== 分頁 2：邊界反射、透射與駐波形成 ==================== -->
+  <div class="panel tab-view" id="tab2">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="甩出一個朝上的波峰撞向牆壁釘死的繩端，彈回來的波竟然上下翻轉變成波谷；如果繩端套在光滑桿子的圓環上，彈回來的波卻還是波峰！" data-en="Flick an upward crest at a rigidly nailed wall and it bounces back upside-down as a trough — yet if the rope end slides on a frictionless ring, it bounces back upright as a crest! ">甩出一個朝上的波峰撞向牆壁釘死的繩端，彈回來的波竟然上下翻轉變成波谷；如果繩端套在光滑桿子的圓環上，彈回來的波卻還是波峰！</span><span data-zh="當波源連續不斷抖動，向右的入射波與向左的反射波迎面交會時，整條繩子竟不再往前跑，而是分成一節一節在原地上下呼吸！" data-en="When continuous waves meet their identical counter-propagating reflections, the waveform stops travelling and breathes up and down in stationary loops! ">當波源連續不斷抖動，向右的入射波與向左的反射波迎面交會時，整條繩子竟不再往前跑，而是分成一節一節在原地上下呼吸！</span><b data-zh="為什麼繩上會有永遠一動也不動的「節點」？兩個相鄰節點之間的距離等於一個波長嗎？" data-en="Why do permanently motionless 'nodes' appear along the rope — and is the spacing between adjacent nodes a full wavelength or half?">為什麼繩上會有永遠一動也不動的「節點」？兩個相鄰節點之間的距離等於一個波長嗎？</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="波的邊界反射、輕重繩透射與駐波的節點腹點" data-en="Boundary Reflections, Light-Heavy Strings &amp; Standing Waves">波的邊界反射、輕重繩透射與駐波的節點腹點</h2>
+      <span class="sub-tag gifted" data-zh="高中先修" data-en="Pre-high-school">高中先修</span>
+    </div>
+    <div class="stage-container"><canvas id="cvs-wstand" width="960" height="540"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" id="btn-wstand-1" type="button" onclick="W5.go('wstand',1)" data-zh="1 固定端 vs 自由端" data-en="1 Fixed vs free">1 固定端 vs 自由端</button>
+      <button class="step-btn" id="btn-wstand-2" type="button" onclick="W5.go('wstand',2)" data-zh="2 輕繩↔重繩交界" data-en="2 Light-heavy knot">2 輕繩↔重繩交界</button>
+      <button class="step-btn" id="btn-wstand-3" type="button" onclick="W5.go('wstand',3)" data-zh="3 反向雙波疊成駐波" data-en="3 Standing wave">3 反向雙波疊成駐波</button>
+      <button class="step-btn" id="btn-wstand-4" type="button" onclick="W5.go('wstand',4)" data-zh="4 節點 N 與腹點 A" data-en="4 Nodes &amp; antinodes">4 節點 N 與腹點 A</button>
+      <button class="step-btn" id="btn-wstand-5" type="button" onclick="W5.go('wstand',5)" data-zh="5 相位與能量不傳遞" data-en="5 Phase &amp; energy">5 相位與能量不傳遞</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="看動畫時，想一想" data-en="While you watch">看動畫時，想一想</h3>
+      <ul>
+        <li data-zh="&lt;b&gt;固定端反相、自由端同相&lt;/b&gt;：波峰抵達&lt;b&gt;固定端&lt;/b&gt;時向上拉牆壁，牆依牛頓第三定律向下拉繩，把反射波翻成&lt;b&gt;波谷（反相 180°）&lt;/b&gt;；抵達&lt;b&gt;自由端&lt;/b&gt;光滑環時無鉛直阻力，滑環衝上兩倍高 &lt;span class=&quot;math-text&quot;&gt;+2A&lt;/span&gt; 再拉回&lt;b&gt;波峰（同相 0°）&lt;/b&gt;。" data-en="&lt;b&gt;Fixed end inverts, free end preserves phase&lt;/b&gt;: a crest pulling upward on a &lt;b&gt;fixed wall&lt;/b&gt; receives a downward reaction force and reflects as a &lt;b&gt;trough (180° flip)&lt;/b&gt;; a frictionless &lt;b&gt;free ring&lt;/b&gt; overshoots to &lt;span class=&quot;math-text&quot;&gt;+2A&lt;/span&gt; and reflects upright (&lt;b&gt;0°&lt;/b&gt;)."><b>固定端反相、自由端同相</b>：波峰抵達<b>固定端</b>時向上拉牆壁，牆依牛頓第三定律向下拉繩，把反射波翻成<b>波谷（反相 180°）</b>；抵達<b>自由端</b>光滑環時無鉛直阻力，滑環衝上兩倍高 <span class="math-text">+2A</span> 再拉回<b>波峰（同相 0°）</b>。</li>
+        <li data-zh="&lt;b&gt;輕重繩交界的鐵則&lt;/b&gt;：不論怎麼傳，&lt;b&gt;透射波永遠不反相、頻率 &lt;span class=&quot;math-text&quot;&gt;f&lt;/span&gt; 永遠不變&lt;/b&gt;！至於反射波：&lt;b&gt;輕繩（快）→ 重繩（慢）&lt;/b&gt;重繩拖住交界像固定端，&lt;b&gt;反射波反相 180°&lt;/b&gt;（這與 &lt;a class=&quot;ref-link&quot; href=&quot;optics_9.html&quot; target=&quot;_blank&quot;&gt;薄膜干涉的光疏→光密半波損失&lt;/a&gt; 完全同源！）；&lt;b&gt;重繩（慢）→ 輕繩（快）&lt;/b&gt;輕繩拉不住像自由端，&lt;b&gt;反射波不反相&lt;/b&gt;。" data-en="&lt;b&gt;Light-heavy junction rules&lt;/b&gt;: the &lt;b&gt;transmitted pulse NEVER inverts and frequency &lt;span class=&quot;math-text&quot;&gt;f&lt;/span&gt; stays constant&lt;/b&gt;! For reflection: &lt;b&gt;light (fast) → heavy (slow)&lt;/b&gt; acts like a fixed end and &lt;b&gt;inverts 180°&lt;/b&gt; (matching &lt;a class=&quot;ref-link&quot; href=&quot;optics_9.html&quot; target=&quot;_blank&quot;&gt;thin-film phase flips&lt;/a&gt;); &lt;b&gt;heavy → light&lt;/b&gt; acts like a free end and &lt;b&gt;does not invert&lt;/b&gt;."><b>輕重繩交界的鐵則</b>：不論怎麼傳，<b>透射波永遠不反相、頻率 <span class="math-text">f</span> 永遠不變</b>！至於反射波：<b>輕繩（快）→ 重繩（慢）</b>重繩拖住交界像固定端，<b>反射波反相 180°</b>（這與 <a class="ref-link" href="optics_9.html" target="_blank">薄膜干涉的光疏→光密半波損失</a> 完全同源！）；<b>重繩（慢）→ 輕繩（快）</b>輕繩拉不住像自由端，<b>反射波不反相</b>。</li>
+        <li data-zh="&lt;b&gt;駐波不是靜止不動，而是波形不平移&lt;/b&gt;：兩列同振幅、同頻率、反向行進的週期波疊加（重疊基礎見 &lt;a class=&quot;ref-link&quot; href=&quot;optics_6.html&quot; target=&quot;_blank&quot;&gt;波的重疊與干涉&lt;/a&gt;）形成駐波。&lt;b&gt;相鄰兩節點間的距離只有半個波長 &lt;span class=&quot;math-text&quot;&gt;&lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;λ&lt;/span&gt;&lt;span&gt;2&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/b&gt;（一顆「棗核／波包」＝ &lt;span class=&quot;math-text&quot;&gt;&lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;λ&lt;/span&gt;&lt;span&gt;2&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;，兩顆波包才是 &lt;span class=&quot;math-text&quot;&gt;1 λ&lt;/span&gt;！）；同一波包內各質點&lt;b&gt;同相&lt;/b&gt;一起上下，跨過一個節點的相鄰波包則&lt;b&gt;反相&lt;/b&gt;，能量被鎖在各節點之間不向外傳遞。" data-en="&lt;b&gt;Standing waves oscillate without translating&lt;/b&gt;: two identical counter-travelling waves superpose (see &lt;a class=&quot;ref-link&quot; href=&quot;optics_6.html&quot; target=&quot;_blank&quot;&gt;Wave Superposition&lt;/a&gt;). &lt;b&gt;Adjacent nodes are separated by half a wavelength &lt;span class=&quot;math-text&quot;&gt;&lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;λ&lt;/span&gt;&lt;span&gt;2&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/b&gt; (one loop = &lt;span class=&quot;math-text&quot;&gt;&lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;λ&lt;/span&gt;&lt;span&gt;2&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;!); particles inside one loop move &lt;b&gt;in phase&lt;/b&gt;, adjacent loops move &lt;b&gt;180° out of phase&lt;/b&gt;, and energy does not propagate across nodes."><b>駐波不是靜止不動，而是波形不平移</b>：兩列同振幅、同頻率、反向行進的週期波疊加（重疊基礎見 <a class="ref-link" href="optics_6.html" target="_blank">波的重疊與干涉</a>）形成駐波。<b>相鄰兩節點間的距離只有半個波長 <span class="math-text"><span class="fraction"><span>λ</span><span>2</span></span></span></b>（一顆「棗核／波包」＝ <span class="math-text"><span class="fraction"><span>λ</span><span>2</span></span></span>，兩顆波包才是 <span class="math-text">1 λ</span>！）；同一波包內各質點<b>同相</b>一起上下，跨過一個節點的相鄰波包則<b>反相</b>，能量被鎖在各節點之間不向外傳遞。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="&lt;b&gt;駐波間距口訣&lt;/b&gt;：相鄰節點 &lt;span class=&quot;math-text&quot;&gt;N—N ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;λ&lt;/span&gt;&lt;span&gt;2&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;，相鄰腹點 &lt;span class=&quot;math-text&quot;&gt;A—A ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;λ&lt;/span&gt;&lt;span&gt;2&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;，相鄰節點與腹點 &lt;span class=&quot;math-text&quot;&gt;N—A ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;λ&lt;/span&gt;&lt;span&gt;4&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;。" data-en="&lt;b&gt;Standing-wave spacings&lt;/b&gt;: node-to-node &lt;span class=&quot;math-text&quot;&gt;N—N = &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;λ&lt;/span&gt;&lt;span&gt;2&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;, antinode-to-antinode &lt;span class=&quot;math-text&quot;&gt;A—A = &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;λ&lt;/span&gt;&lt;span&gt;2&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;, node-to-antinode &lt;span class=&quot;math-text&quot;&gt;N—A = &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;λ&lt;/span&gt;&lt;span&gt;4&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;."><b>駐波間距口訣</b>：相鄰節點 <span class="math-text">N—N ＝ <span class="fraction"><span>λ</span><span>2</span></span></span>，相鄰腹點 <span class="math-text">A—A ＝ <span class="fraction"><span>λ</span><span>2</span></span></span>，相鄰節點與腹點 <span class="math-text">N—A ＝ <span class="fraction"><span>λ</span><span>4</span></span></span>。</li>
+      </ul>
+    </div>
+    <section class="derive">
+      <h3 data-zh="詳細推導：和差化積證出駐波方程式 y(x, t) ＝ 2A sin(kx) cos(ωt)" data-en="Derivation: Sum-to-Product Proof of Standing Wave y(x, t) = 2A sin(kx) cos(ωt)">詳細推導：和差化積證出駐波方程式 y(x, t) ＝ 2A sin(kx) cos(ωt)</h3>
+      <ol>
+        <li class="dstep">
+          <h4><span class="dnum">1</span><span data-zh="反向等振幅雙波相加" data-en="Superpose two opposite waves of equal amplitude &amp; frequency">反向等振幅雙波相加</span></h4>
+          <p data-zh="設波數 &lt;span class=&quot;math-text&quot;&gt;k ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;2π&lt;/span&gt;&lt;span&gt;λ&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;、角頻率 &lt;span class=&quot;math-text&quot;&gt;ω ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;2π&lt;/span&gt;&lt;span&gt;T&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;。向右入射波 &lt;span class=&quot;math-text&quot;&gt;y₁ ＝ A sin(kx − ωt)&lt;/span&gt; 與向左反射波 &lt;span class=&quot;math-text&quot;&gt;y₂ ＝ A sin(kx ＋ ωt)&lt;/span&gt; 重疊，利用三角恆等式 &lt;span class=&quot;math-text&quot;&gt;sin(α − β) ＋ sin(α ＋ β) ＝ 2 sin α cos β&lt;/span&gt;：" data-en="With &lt;span class=&quot;math-text&quot;&gt;k = &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;2π&lt;/span&gt;&lt;span&gt;λ&lt;/span&gt;&lt;/span&gt;&lt;/span&gt; and &lt;span class=&quot;math-text&quot;&gt;ω = &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;2π&lt;/span&gt;&lt;span&gt;T&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;, superposing rightward &lt;span class=&quot;math-text&quot;&gt;y₁ = A sin(kx − ωt)&lt;/span&gt; and leftward &lt;span class=&quot;math-text&quot;&gt;y₂ = A sin(kx + ωt)&lt;/span&gt; gives:">設波數 <span class="math-text">k ＝ <span class="fraction"><span>2π</span><span>λ</span></span></span>、角頻率 <span class="math-text">ω ＝ <span class="fraction"><span>2π</span><span>T</span></span></span>。向右入射波 <span class="math-text">y₁ ＝ A sin(kx − ωt)</span> 與向左反射波 <span class="math-text">y₂ ＝ A sin(kx ＋ ωt)</span> 重疊，利用三角恆等式 <span class="math-text">sin(α − β) ＋ sin(α ＋ β) ＝ 2 sin α cos β</span>：</p>
+          <div class="eq" data-zh="y(x, t) ＝ y₁ ＋ y₂ ＝ [ 2A sin(&lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;2πx&lt;/span&gt;&lt;span&gt;λ&lt;/span&gt;&lt;/span&gt;) ] · cos(&lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;2πt&lt;/span&gt;&lt;span&gt;T&lt;/span&gt;&lt;/span&gt;)" data-en="y(x, t) ＝ y₁ ＋ y₂ ＝ [ 2A sin(&lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;2πx&lt;/span&gt;&lt;span&gt;λ&lt;/span&gt;&lt;/span&gt;) ] · cos(&lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;2πt&lt;/span&gt;&lt;span&gt;T&lt;/span&gt;&lt;/span&gt;)">y(x, t) ＝ y₁ ＋ y₂ ＝ [ 2A sin(<span class="fraction"><span>2πx</span><span>λ</span></span>) ] · cos(<span class="fraction"><span>2πt</span><span>T</span></span>)</div>
+        </li>
+        <li class="dstep">
+          <h4><span class="dnum">2</span><span data-zh="空間項與時間項分離：節點振幅恆為 0、腹點振幅 2A" data-en="Space and time separate: Nodes (0) every half-λ, Antinodes (2A) midway">空間項與時間項分離：節點振幅恆為 0、腹點振幅 2A</span></h4>
+          <p data-zh="方括號 &lt;span class=&quot;math-text&quot;&gt;A(x) ＝ |2A sin(&lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;2πx&lt;/span&gt;&lt;span&gt;λ&lt;/span&gt;&lt;/span&gt;)|&lt;/span&gt; 是每個位置專屬的振幅：當 &lt;span class=&quot;math-text&quot;&gt;&lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;2πx&lt;/span&gt;&lt;span&gt;λ&lt;/span&gt;&lt;/span&gt; ＝ nπ&lt;/span&gt; 即 &lt;span class=&quot;math-text&quot;&gt;x ＝ n · &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;λ&lt;/span&gt;&lt;span&gt;2&lt;/span&gt;&lt;/span&gt;&lt;/span&gt; 時振幅恆為 &lt;b&gt;0（節點 N）&lt;/b&gt;；當 &lt;span class=&quot;math-text&quot;&gt;x ＝ (n ＋ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;1&lt;/span&gt;&lt;span&gt;2&lt;/span&gt;&lt;/span&gt;) · &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;λ&lt;/span&gt;&lt;span&gt;2&lt;/span&gt;&lt;/span&gt;&lt;/span&gt; 時振幅達最大 &lt;b&gt;2A（腹點 A）&lt;/b&gt;！" data-en="Each position gets its own amplitude &lt;span class=&quot;math-text&quot;&gt;|2A sin(&lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;2πx&lt;/span&gt;&lt;span&gt;λ&lt;/span&gt;&lt;/span&gt;)|&lt;/span&gt;: whenever &lt;span class=&quot;math-text&quot;&gt;x = n · &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;λ&lt;/span&gt;&lt;span&gt;2&lt;/span&gt;&lt;/span&gt;&lt;/span&gt; amplitude vanishes (&lt;b&gt;Node N&lt;/b&gt;), and midway at &lt;span class=&quot;math-text&quot;&gt;x = (n + &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;1&lt;/span&gt;&lt;span&gt;2&lt;/span&gt;&lt;/span&gt;) &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;λ&lt;/span&gt;&lt;span&gt;2&lt;/span&gt;&lt;/span&gt;&lt;/span&gt; amplitude reaches &lt;b&gt;2A (Antinode A)&lt;/b&gt;!">方括號 <span class="math-text">A(x) ＝ |2A sin(<span class="fraction"><span>2πx</span><span>λ</span></span>)|</span> 是每個位置專屬的振幅：當 <span class="math-text"><span class="fraction"><span>2πx</span><span>λ</span></span> ＝ nπ</span> 即 <span class="math-text">x ＝ n · <span class="fraction"><span>λ</span><span>2</span></span></span> 時振幅恆為 <b>0（節點 N）</b>；當 <span class="math-text">x ＝ (n ＋ <span class="fraction"><span>1</span><span>2</span></span>) · <span class="fraction"><span>λ</span><span>2</span></span></span> 時振幅達最大 <b>2A（腹點 A）</b>！</p>
+        </li>
+      </ol>
+    </section>
+  </div>
+
+  <!-- ==================== 分頁 3：弦音泛音與開管、閉管氣柱共鳴 ==================== -->
+  <div class="panel tab-view" id="tab3">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="拿一根兩端開口的吸管吹氣會發出清脆的高音，用手指把底端緊緊封死再吹，音調瞬間往下掉整整一個八度（頻率直接砍半）！" data-en="Blow across a straw open at both ends to hear a crisp pitch — then seal the bottom end with your finger and the pitch plunges a full octave (frequency drops in half)! ">拿一根兩端開口的吸管吹氣會發出清脆的高音，用手指把底端緊緊封死再吹，音調瞬間往下掉整整一個八度（頻率直接砍半）！</span><span data-zh="更奇妙的是，吉他弦與開管樂器能吹出 1 倍、2 倍、3 倍所有整數倍諧音，單簧管這種「閉管」卻怎麼吹都吹不出 2 倍與 4 倍諧音。" data-en="Even stranger, guitar strings and open flutes produce all integer harmonics (1f, 2f, 3f…), whereas closed pipes completely lose every even harmonic (2f, 4f…)! ">更奇妙的是，吉他弦與開管樂器能吹出 1 倍、2 倍、3 倍所有整數倍諧音，單簧管這種「閉管」卻怎麼吹都吹不出 2 倍與 4 倍諧音。</span><b data-zh="管口和管底各自鎖住了駐波的節點還是腹點？實驗室又是怎麼用一根裝水玻璃管和音叉量出空氣聲速的？" data-en="Do open and sealed pipe ends force nodes or antinodes — and how does a water-filled resonance tube measure the speed of sound?">管口和管底各自鎖住了駐波的節點還是腹點？實驗室又是怎麼用一根裝水玻璃管和音叉量出空氣聲速的？</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="弦樂器泛音、開管與閉管駐波共鳴 ＆ 氣柱測聲速" data-en="String Overtones, Open vs. Closed Pipe Harmonics &amp; Resonance Tube">弦樂器泛音、開管與閉管駐波共鳴 ＆ 氣柱測聲速</h2>
+      <span class="sub-tag gifted" data-zh="高中先修" data-en="Pre-high-school">高中先修</span>
+    </div>
+    <div class="stage-container"><canvas id="cvs-wpipe" width="960" height="540"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" id="btn-wpipe-1" type="button" onclick="W5.go('wpipe',1)" data-zh="1 兩端固定弦駐波" data-en="1 Fixed string">1 兩端固定弦駐波</button>
+      <button class="step-btn" id="btn-wpipe-2" type="button" onclick="W5.go('wpipe',2)" data-zh="2 開管：兩端皆腹點" data-en="2 Open pipe (A-A)">2 開管：兩端皆腹點</button>
+      <button class="step-btn" id="btn-wpipe-3" type="button" onclick="W5.go('wpipe',3)" data-zh="3 閉管：只剩奇數倍" data-en="3 Closed pipe (N-A)">3 閉管：只剩奇數倍</button>
+      <button class="step-btn" id="btn-wpipe-4" type="button" onclick="W5.go('wpipe',4)" data-zh="4 氣柱共鳴測聲速" data-en="4 Resonance tube">4 氣柱共鳴測聲速</button>
+      <button class="step-btn" id="btn-wpipe-5" type="button" onclick="W5.go('wpipe',5)" data-zh="5 總整理與拍音" data-en="5 Summary &amp; beats">5 總整理與拍音</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="看動畫時，想一想" data-en="While you watch">看動畫時，想一想</h3>
+      <ul>
+        <li data-zh="&lt;b&gt;考題最愛挖的名詞陷阱：「第幾諧音」vs「第幾泛音」&lt;/b&gt;：最低頻率稱為&lt;b&gt;基音（＝第一諧音）&lt;/b&gt;；比基音高的才開始算泛音！因此在弦與開管中，&lt;b&gt;第一泛音 ＝ 第二諧音（&lt;span class=&quot;math-text&quot;&gt;2f₁&lt;/span&gt;）&lt;/b&gt;；而在只剩奇數倍諧音的&lt;b&gt;閉管&lt;/b&gt;中，&lt;b&gt;第一泛音 ＝ 第三諧音（&lt;span class=&quot;math-text&quot;&gt;3f₁&lt;/span&gt;）&lt;/b&gt;！（響度、音調、音色與定性共振可複習 &lt;a class=&quot;ref-link&quot; href=&quot;waves_4.html&quot; target=&quot;_blank&quot;&gt;聲音三要素與共振&lt;/a&gt;。）" data-en="&lt;b&gt;Terminology trap — Harmonic vs. Overtone&lt;/b&gt;: the lowest mode is the &lt;b&gt;fundamental (= 1st harmonic)&lt;/b&gt;; higher modes are numbered as overtones! For strings &amp; open pipes, &lt;b&gt;1st overtone = 2nd harmonic (&lt;span class=&quot;math-text&quot;&gt;2f₁&lt;/span&gt;)&lt;/b&gt;; for &lt;b&gt;closed pipes&lt;/b&gt; (odd harmonics only), &lt;b&gt;1st overtone = 3rd harmonic (&lt;span class=&quot;math-text&quot;&gt;3f₁&lt;/span&gt;)&lt;/b&gt;! (Review pitch &amp; timbre in &lt;a class=&quot;ref-link&quot; href=&quot;waves_4.html&quot; target=&quot;_blank&quot;&gt;Sound &amp; Resonance&lt;/a&gt;.)"><b>考題最愛挖的名詞陷阱：「第幾諧音」vs「第幾泛音」</b>：最低頻率稱為<b>基音（＝第一諧音）</b>；比基音高的才開始算泛音！因此在弦與開管中，<b>第一泛音 ＝ 第二諧音（<span class="math-text">2f₁</span>）</b>；而在只剩奇數倍諧音的<b>閉管</b>中，<b>第一泛音 ＝ 第三諧音（<span class="math-text">3f₁</span>）</b>！（響度、音調、音色與定性共振可複習 <a class="ref-link" href="waves_4.html" target="_blank">聲音三要素與共振</a>。）</li>
+        <li data-zh="&lt;b&gt;氣柱共鳴測聲速為什麼要取「兩次共鳴水位差 &lt;span class=&quot;math-text&quot;&gt;L₂ − L₁&lt;/span&gt;」？&lt;/b&gt;真實管口的空氣位移腹點會稍微凸出管口一小段「管口修正量 &lt;span class=&quot;math-text&quot;&gt;e&lt;/span&gt;」（即 &lt;span class=&quot;math-text&quot;&gt;L₁ ＋ e ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;λ&lt;/span&gt;&lt;span&gt;4&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;、&lt;span class=&quot;math-text&quot;&gt;L₂ ＋ e ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;3λ&lt;/span&gt;&lt;span&gt;4&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;）；把兩式相減 &lt;b&gt;&lt;span class=&quot;math-text&quot;&gt;L₂ − L₁ ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;λ&lt;/span&gt;&lt;span&gt;2&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/b&gt;，就能完美消掉管口誤差算出精準聲速 &lt;span class=&quot;math-text&quot;&gt;v ＝ fλ&lt;/span&gt;！" data-en="&lt;b&gt;Why measure &lt;span class=&quot;math-text&quot;&gt;L₂ − L₁&lt;/span&gt; in a resonance tube?&lt;/b&gt; The actual antinode sits slightly outside the rim by end-correction &lt;span class=&quot;math-text&quot;&gt;e&lt;/span&gt; (&lt;span class=&quot;math-text&quot;&gt;L₁ + e = &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;λ&lt;/span&gt;&lt;span&gt;4&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;, &lt;span class=&quot;math-text&quot;&gt;L₂ + e = &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;3λ&lt;/span&gt;&lt;span&gt;4&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;); subtracting gives &lt;b&gt;&lt;span class=&quot;math-text&quot;&gt;L₂ − L₁ = &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;λ&lt;/span&gt;&lt;span&gt;2&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/b&gt;, cancelling end error cleanly!"><b>氣柱共鳴測聲速為什麼要取「兩次共鳴水位差 <span class="math-text">L₂ − L₁</span>」？</b>真實管口的空氣位移腹點會稍微凸出管口一小段「管口修正量 <span class="math-text">e</span>」（即 <span class="math-text">L₁ ＋ e ＝ <span class="fraction"><span>λ</span><span>4</span></span></span>、<span class="math-text">L₂ ＋ e ＝ <span class="fraction"><span>3λ</span><span>4</span></span></span>）；把兩式相減 <b><span class="math-text">L₂ − L₁ ＝ <span class="fraction"><span>λ</span><span>2</span></span></span></b>，就能完美消掉管口誤差算出精準聲速 <span class="math-text">v ＝ fλ</span>！</li>
+        <li data-zh="&lt;span class=&quot;elite-inline&quot;&gt;★ 資優高中&lt;/span&gt;&lt;b&gt;拍音（Beats）調音法&lt;/b&gt;：兩支頻率極接近的音叉（如 &lt;span class=&quot;math-text&quot;&gt;440 Hz&lt;/span&gt; 與 &lt;span class=&quot;math-text&quot;&gt;443 Hz&lt;/span&gt;）同時敲響時，合成聲波會隨時間忽強忽弱（不是空間駐波，而是&lt;b&gt;時間上的干涉&lt;/b&gt;），每秒強弱起伏次數即&lt;b&gt;拍頻 &lt;span class=&quot;math-text&quot;&gt;f&lt;sub&gt;拍&lt;/sub&gt; ＝ |f₁ − f₂| ＝ 3 Hz&lt;/span&gt;&lt;/b&gt;；樂器調音師調到聽不見「嗚—嗚—」起伏（&lt;span class=&quot;math-text&quot;&gt;f&lt;sub&gt;拍&lt;/sub&gt; → 0&lt;/span&gt;）就代表同頻對準了！" data-en="&lt;span class=&quot;elite-inline&quot;&gt;★ Gifted HS&lt;/span&gt;&lt;b&gt;Acoustic beats&lt;/b&gt;: sounding two nearby frequencies (&lt;span class=&quot;math-text&quot;&gt;440 Hz&lt;/span&gt; and &lt;span class=&quot;math-text&quot;&gt;443 Hz&lt;/span&gt;) creates interference in time whose loudness pulses at &lt;b&gt;beat frequency &lt;span class=&quot;math-text&quot;&gt;f&lt;sub&gt;beat&lt;/sub&gt; = |f₁ − f₂| = 3 Hz&lt;/span&gt;&lt;/b&gt;; tuners adjust strings until beats vanish!">
+          <span class="elite-inline">★ 資優高中</span><b>拍音（Beats）調音法</b>：兩支頻率極接近的音叉（如 <span class="math-text">440 Hz</span> 與 <span class="math-text">443 Hz</span>）同時敲響時，合成聲波會隨時間忽強忽弱（不是空間駐波，而是<b>時間上的干涉</b>），每秒強弱起伏次數即<b>拍頻 <span class="math-text">f<sub>拍</sub> ＝ |f₁ − f₂| ＝ 3 Hz</span></b>；樂器調音師調到聽不見「嗚—嗚—」起伏（<span class="math-text">f<sub>拍</sub> → 0</span>）就代表同頻對準了！</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="&lt;b&gt;弦與開管（全諧音）&lt;/b&gt;：&lt;span class=&quot;math-text&quot;&gt;L ＝ n · &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;λ&lt;/span&gt;&lt;span&gt;2&lt;/span&gt;&lt;/span&gt; ⇒ f&lt;sub&gt;n&lt;/sub&gt; ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;n v&lt;/span&gt;&lt;span&gt;2L&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;（&lt;span class=&quot;math-text&quot;&gt;n ＝ 1, 2, 3…&lt;/span&gt;；弦波速 &lt;span class=&quot;math-text&quot;&gt;v ＝ &lt;span class=&quot;sqrt&quot;&gt;&lt;span class=&quot;rad-sym&quot;&gt;√&lt;/span&gt;&lt;span class=&quot;radicand&quot;&gt;&lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;F&lt;/span&gt;&lt;span&gt;μ&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;）。" data-en="&lt;b&gt;Fixed string &amp; open pipe (all harmonics)&lt;/b&gt;: &lt;span class=&quot;math-text&quot;&gt;L = n &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;λ&lt;/span&gt;&lt;span&gt;2&lt;/span&gt;&lt;/span&gt; ⇒ f&lt;sub&gt;n&lt;/sub&gt; = &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;n v&lt;/span&gt;&lt;span&gt;2L&lt;/span&gt;&lt;/span&gt;&lt;/span&gt; (&lt;span class=&quot;math-text&quot;&gt;n = 1, 2, 3…&lt;/span&gt;; string &lt;span class=&quot;math-text&quot;&gt;v = &lt;span class=&quot;sqrt&quot;&gt;&lt;span class=&quot;rad-sym&quot;&gt;√&lt;/span&gt;&lt;span class=&quot;radicand&quot;&gt;&lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;F&lt;/span&gt;&lt;span&gt;μ&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;)."><b>弦與開管（全諧音）</b>：<span class="math-text">L ＝ n · <span class="fraction"><span>λ</span><span>2</span></span> ⇒ f<sub>n</sub> ＝ <span class="fraction"><span>n v</span><span>2L</span></span></span>（<span class="math-text">n ＝ 1, 2, 3…</span>；弦波速 <span class="math-text">v ＝ <span class="sqrt"><span class="rad-sym">√</span><span class="radicand"><span class="fraction"><span>F</span><span>μ</span></span></span></span></span>）。</li>
+        <li data-zh="&lt;b&gt;閉管（僅奇數諧音）&lt;/b&gt;：&lt;span class=&quot;math-text&quot;&gt;L ＝ (2k − 1) · &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;λ&lt;/span&gt;&lt;span&gt;4&lt;/span&gt;&lt;/span&gt; ⇒ f ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;(2k − 1) v&lt;/span&gt;&lt;span&gt;4L&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;（基音比同長開管低八度！）。" data-en="&lt;b&gt;Closed pipe (odd harmonics only)&lt;/b&gt;: &lt;span class=&quot;math-text&quot;&gt;L = (2k − 1) &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;λ&lt;/span&gt;&lt;span&gt;4&lt;/span&gt;&lt;/span&gt; ⇒ f = &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;(2k − 1) v&lt;/span&gt;&lt;span&gt;4L&lt;/span&gt;&lt;/span&gt;&lt;/span&gt; (fundamental is half an open pipe&#x27;s!)."><b>閉管（僅奇數諧音）</b>：<span class="math-text">L ＝ (2k − 1) · <span class="fraction"><span>λ</span><span>4</span></span> ⇒ f ＝ <span class="fraction"><span>(2k − 1) v</span><span>4L</span></span></span>（基音比同長開管低八度！）。</li>
+      </ul>
+    </div>
+    <section class="derive">
+      <h3 data-zh="詳細整理：兩端固定弦、開管、閉管駐波共鳴總表" data-en="Comparison: Fixed String, Open Pipe &amp; Closed Pipe Standing-Wave Modes">詳細整理：兩端固定弦、開管、閉管駐波共鳴總表</h3>
+      <div class="cmp-wrap">
+        <table class="cmp">
+          <tr>
+            <th data-zh="共鳴系統（長 L）" data-en="System (length L)">共鳴系統（長 L）</th>
+            <th data-zh="兩端位移邊界" data-en="Displacement Ends">兩端位移邊界</th>
+            <th data-zh="基音（第一諧音）f₁" data-en="Fundamental f₁">基音（第一諧音）f₁</th>
+            <th data-zh="允許諧音與第一泛音" data-en="Allowed Harmonics &amp; 1st Overtone">允許諧音與第一泛音</th>
+          </tr>
+          <tr>
+            <th data-zh="兩端固定弦（吉他、小提琴）" data-en="Fixed String (guitar, violin)">兩端固定弦（吉他、小提琴）</th>
+            <td data-zh="節點 N — 節點 N" data-en="Node N — Node N">節點 N — 節點 N</td>
+            <td data-zh="&lt;span class=&quot;math-text&quot;&gt;&lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;v&lt;/span&gt;&lt;span&gt;2L&lt;/span&gt;&lt;/span&gt; ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;1&lt;/span&gt;&lt;span&gt;2L&lt;/span&gt;&lt;/span&gt; &lt;span class=&quot;sqrt&quot;&gt;&lt;span class=&quot;rad-sym&quot;&gt;√&lt;/span&gt;&lt;span class=&quot;radicand&quot;&gt;&lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;F&lt;/span&gt;&lt;span&gt;μ&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;" data-en="&lt;span class=&quot;math-text&quot;&gt;&lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;v&lt;/span&gt;&lt;span&gt;2L&lt;/span&gt;&lt;/span&gt; = &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;1&lt;/span&gt;&lt;span&gt;2L&lt;/span&gt;&lt;/span&gt; &lt;span class=&quot;sqrt&quot;&gt;&lt;span class=&quot;rad-sym&quot;&gt;√&lt;/span&gt;&lt;span class=&quot;radicand&quot;&gt;&lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;F&lt;/span&gt;&lt;span&gt;μ&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;"><span class="math-text"><span class="fraction"><span>v</span><span>2L</span></span> ＝ <span class="fraction"><span>1</span><span>2L</span></span> <span class="sqrt"><span class="rad-sym">√</span><span class="radicand"><span class="fraction"><span>F</span><span>μ</span></span></span></span></span></td>
+            <td data-zh="全整數倍 &lt;span class=&quot;math-text&quot;&gt;1, 2, 3… f₁&lt;/span&gt;（第 1 泛音＝&lt;b&gt;2f₁&lt;/b&gt;）" data-en="All integers &lt;span class=&quot;math-text&quot;&gt;1, 2, 3… f₁&lt;/span&gt; (1st overtone = &lt;b&gt;2f₁&lt;/b&gt;)">全整數倍 <span class="math-text">1, 2, 3… f₁</span>（第 1 泛音＝<b>2f₁</b>）</td>
+          </tr>
+          <tr>
+            <th data-zh="開管氣柱（長笛、直笛）" data-en="Open Pipe (flute)">開管氣柱（長笛、直笛）</th>
+            <td data-zh="腹點 A — 腹點 A" data-en="Antinode A — Antinode A">腹點 A — 腹點 A</td>
+            <td data-zh="&lt;span class=&quot;math-text&quot;&gt;&lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;v&lt;sub&gt;聲&lt;/sub&gt;&lt;/span&gt;&lt;span&gt;2L&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;" data-en="&lt;span class=&quot;math-text&quot;&gt;&lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;v&lt;sub&gt;sound&lt;/sub&gt;&lt;/span&gt;&lt;span&gt;2L&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;"><span class="math-text"><span class="fraction"><span>v<sub>聲</sub></span><span>2L</span></span></span></td>
+            <td data-zh="全整數倍 &lt;span class=&quot;math-text&quot;&gt;1, 2, 3… f₁&lt;/span&gt;（第 1 泛音＝&lt;b&gt;2f₁&lt;/b&gt;）" data-en="All integers &lt;span class=&quot;math-text&quot;&gt;1, 2, 3… f₁&lt;/span&gt; (1st overtone = &lt;b&gt;2f₁&lt;/b&gt;)">全整數倍 <span class="math-text">1, 2, 3… f₁</span>（第 1 泛音＝<b>2f₁</b>）</td>
+          </tr>
+          <tr>
+            <th data-zh="閉管氣柱（單簧管、量筒）" data-en="Closed Pipe (clarinet, tube)">閉管氣柱（單簧管、量筒）</th>
+            <td data-zh="閉端 N — 開口 A" data-en="Closed N — Open A">閉端 N — 開口 A</td>
+            <td data-zh="&lt;span class=&quot;math-text&quot;&gt;&lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;v&lt;sub&gt;聲&lt;/sub&gt;&lt;/span&gt;&lt;span&gt;4L&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;（低八度）" data-en="&lt;span class=&quot;math-text&quot;&gt;&lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;v&lt;sub&gt;sound&lt;/sub&gt;&lt;/span&gt;&lt;span&gt;4L&lt;/span&gt;&lt;/span&gt;&lt;/span&gt; (half!)"><span class="math-text"><span class="fraction"><span>v<sub>聲</sub></span><span>4L</span></span></span>（低八度）</td>
+            <td data-zh="僅奇數倍 &lt;span class=&quot;math-text&quot;&gt;1, 3, 5… f₁&lt;/span&gt;（第 1 泛音＝&lt;b&gt;3f₁&lt;/b&gt;）" data-en="Odd only &lt;span class=&quot;math-text&quot;&gt;1, 3, 5… f₁&lt;/span&gt; (1st overtone = &lt;b&gt;3f₁&lt;/b&gt;)">僅奇數倍 <span class="math-text">1, 3, 5… f₁</span>（第 1 泛音＝<b>3f₁</b>）</td>
+          </tr>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== 分頁 4：水波槽雙點波源干涉與節線計數 ==================== -->
+  <div class="panel tab-view" id="tab4">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="在水波槽裡架起兩根同步上下點水的起波針，一圈圈圓形水波交織後，水面上竟然像變魔術一樣刻出好幾條「水花完全不跳動」的安靜雙曲線！" data-en="Set two dippers tapping a ripple tank in unison: as their circular waves overlap, several curved lanes appear across the water where the surface stays completely calm and still! ">在水波槽裡架起兩根同步上下點水的起波針，一圈圈圓形水波交織後，水面上竟然像變魔術一樣刻出好幾條「水花完全不跳動」的安靜雙曲線！</span><span data-zh="在光學課我們看過遠處屏幕上的雙狹縫亮暗帶，現在直接低頭俯瞰整個二維水面，每一條亮紋與暗紋的真實形狀全都無所遁形。" data-en="In optics we viewed double-slit fringes far away on a wall; looking straight down into a 2D ripple tank reveals the exact hyperbolic geometry connecting every constructive and destructive zone. ">在光學課我們看過遠處屏幕上的雙狹縫亮暗帶，現在直接低頭俯瞰整個二維水面，每一條亮紋與暗紋的真實形狀全都無所遁形。</span><b data-zh="只要知道兩波源距離 d 和波長 λ，怎麼三秒算出水面總共有幾條節線與腹線？如果兩根針改成「一上一下反相點水」，正中央那條直線又會變成什麼？" data-en="Given source separation d and wavelength λ, how do you count the exact number of nodal and antinodal lines — and what happens to the central line if the two dippers tap out of phase?">只要知道兩波源距離 d 和波長 λ，怎麼三秒算出水面總共有幾條節線與腹線？如果兩根針改成「一上一下反相點水」，正中央那條直線又會變成什麼？</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="水波槽雙點波源干涉：雙曲線腹線、節線與條數計算" data-en="Ripple-Tank Two-Source Interference: Hyperbolas &amp; Line Counting">水波槽雙點波源干涉：雙曲線腹線、節線與條數計算</h2>
+      <div class="tag-group">
+        <span class="sub-tag gifted" data-zh="高中先修" data-en="Pre-high-school">高中先修</span>
+        <span class="sub-tag elite" data-zh="★ 資優高中" data-en="★ Gifted HS">★ 資優高中</span>
+      </div>
+    </div>
+    <div class="stage-container"><canvas id="cvs-wrip" width="960" height="540"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" id="btn-wrip-1" type="button" onclick="W5.go('wrip',1)" data-zh="1 同相圓形波前" data-en="1 Circular fronts">1 同相圓形波前</button>
+      <button class="step-btn" id="btn-wrip-2" type="button" onclick="W5.go('wrip',2)" data-zh="2 雙曲線腹線 mλ" data-en="2 Antinodal mλ">2 雙曲線腹線 mλ</button>
+      <button class="step-btn" id="btn-wrip-3" type="button" onclick="W5.go('wrip',3)" data-zh="3 雙曲線節線 (m-½)λ" data-en="3 Nodal (m-½)λ">3 雙曲線節線 (m-½)λ</button>
+      <button class="step-btn" id="btn-wrip-4" type="button" onclick="W5.go('wrip',4)" data-zh="4 節線與腹線計數" data-en="4 Counting lines">4 節線與腹線計數</button>
+      <button class="step-btn" id="btn-wrip-5" type="button" onclick="W5.go('wrip',5)" data-zh="5 ★ 反相波源對調" data-en="5 ★ Anti-phase">5 ★ 反相波源對調</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="看動畫時，想一想" data-en="While you watch">看動畫時，想一想</h3>
+      <ul>
+        <li data-zh="&lt;b&gt;為什麼腹線與節線都是「雙曲線」？&lt;/b&gt;平面上到兩定點 &lt;span class=&quot;math-text&quot;&gt;S₁, S₂&lt;/span&gt;（焦點）&lt;b&gt;距離差為定值 &lt;span class=&quot;math-text&quot;&gt;|PS₁ − PS₂| ＝ Δr&lt;/span&gt;&lt;/b&gt; 的軌跡，在解析幾何上就是以 &lt;span class=&quot;math-text&quot;&gt;S₁, S₂&lt;/span&gt; 為焦點的&lt;b&gt;雙曲線&lt;/b&gt;（&lt;span class=&quot;math-text&quot;&gt;Δr ＝ 0&lt;/span&gt; 退化為正中央的中垂線；遠場近似即為 &lt;a class=&quot;ref-link&quot; href=&quot;optics_6.html&quot; target=&quot;_blank&quot;&gt;楊氏雙狹縫 d sinθ ＝ mλ&lt;/a&gt;）。注意：&lt;b&gt;腹線上的水點並非永遠停在最高點&lt;/b&gt;，而是在 &lt;span class=&quot;math-text&quot;&gt;+2A&lt;/span&gt; 與 &lt;span class=&quot;math-text&quot;&gt;−2A&lt;/span&gt; 間劇烈振盪（某瞬間也會經過平衡高度 0）；&lt;b&gt;節線上的水點則是永遠保持位移 0 不動&lt;/b&gt;！" data-en="&lt;b&gt;Why hyperbolas?&lt;/b&gt; The locus of points with constant distance difference &lt;span class=&quot;math-text&quot;&gt;|PS₁ − PS₂| = Δr&lt;/span&gt; to two foci &lt;span class=&quot;math-text&quot;&gt;S₁, S₂&lt;/span&gt; is a &lt;b&gt;hyperbola&lt;/b&gt; (&lt;span class=&quot;math-text&quot;&gt;Δr = 0&lt;/span&gt; is the perpendicular bisector; far away it approaches &lt;a class=&quot;ref-link&quot; href=&quot;optics_6.html&quot; target=&quot;_blank&quot;&gt;double-slit d sinθ = mλ&lt;/a&gt;). Note: &lt;b&gt;antinodal points oscillate wildly between +2A and −2A&lt;/b&gt; (passing 0 twice per cycle), whereas &lt;b&gt;nodal points stay permanently at rest (y ≡ 0)&lt;/b&gt;!"><b>為什麼腹線與節線都是「雙曲線」？</b>平面上到兩定點 <span class="math-text">S₁, S₂</span>（焦點）<b>距離差為定值 <span class="math-text">|PS₁ − PS₂| ＝ Δr</span></b> 的軌跡，在解析幾何上就是以 <span class="math-text">S₁, S₂</span> 為焦點的<b>雙曲線</b>（<span class="math-text">Δr ＝ 0</span> 退化為正中央的中垂線；遠場近似即為 <a class="ref-link" href="optics_6.html" target="_blank">楊氏雙狹縫 d sinθ ＝ mλ</a>）。注意：<b>腹線上的水點並非永遠停在最高點</b>，而是在 <span class="math-text">+2A</span> 與 <span class="math-text">−2A</span> 間劇烈振盪（某瞬間也會經過平衡高度 0）；<b>節線上的水點則是永遠保持位移 0 不動</b>！</li>
+        <li data-zh="&lt;b&gt;端點嚴格不等式陷阱（&lt;span class=&quot;math-text&quot;&gt;Δr &lt; d&lt;/span&gt;，不含等號！）&lt;/b&gt;：由三角形兩邊差小於第三邊，水面上能張開成雙曲線的條件必須&lt;b&gt;嚴格滿足 &lt;span class=&quot;math-text&quot;&gt;Δr &lt; d&lt;/span&gt;&lt;/b&gt;！若剛好算到 &lt;span class=&quot;math-text&quot;&gt;Δr ＝ d&lt;/span&gt;（例如同相 &lt;span class=&quot;math-text&quot;&gt;d ＝ 2λ&lt;/span&gt; 時的 &lt;span class=&quot;math-text&quot;&gt;m ＝ 2&lt;/span&gt;，或 &lt;span class=&quot;math-text&quot;&gt;d ＝ 2.5λ&lt;/span&gt; 時的 &lt;span class=&quot;math-text&quot;&gt;2.5λ&lt;/span&gt;），它只落在 &lt;span class=&quot;math-text&quot;&gt;S₁S₂&lt;/span&gt; 連線往外延伸的直線上，&lt;b&gt;不穿過兩波源之間，不算水波槽內的雙曲線條數&lt;/b&gt;！（可在下方實驗台把比值 &lt;span class=&quot;math-text&quot;&gt;&lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;d&lt;/span&gt;&lt;span&gt;λ&lt;/span&gt;&lt;/span&gt;&lt;/span&gt; 調到整數或半整數親自驗證。）" data-en="&lt;b&gt;Endpoint strict inequality trap (&lt;span class=&quot;math-text&quot;&gt;Δr &lt; d&lt;/span&gt;, NO equals sign!)&lt;/b&gt;: by the triangle inequality, true 2D hyperbola branches penetrating between &lt;span class=&quot;math-text&quot;&gt;S₁&lt;/span&gt; and &lt;span class=&quot;math-text&quot;&gt;S₂&lt;/span&gt; require &lt;b&gt;strictly &lt;span class=&quot;math-text&quot;&gt;Δr &lt; d&lt;/span&gt;&lt;/b&gt;! When &lt;span class=&quot;math-text&quot;&gt;Δr = d&lt;/span&gt; (e.g., &lt;span class=&quot;math-text&quot;&gt;m = 2&lt;/span&gt; at &lt;span class=&quot;math-text&quot;&gt;d = 2λ&lt;/span&gt;), the locus collapses onto the outward axis extensions and &lt;b&gt;does NOT count as a hyperbola line&lt;/b&gt;!"><b>端點嚴格不等式陷阱（<span class="math-text">Δr &lt; d</span>，不含等號！）</b>：由三角形兩邊差小於第三邊，水面上能張開成雙曲線的條件必須<b>嚴格滿足 <span class="math-text">Δr &lt; d</span></b>！若剛好算到 <span class="math-text">Δr ＝ d</span>（例如同相 <span class="math-text">d ＝ 2λ</span> 時的 <span class="math-text">m ＝ 2</span>，或 <span class="math-text">d ＝ 2.5λ</span> 時的 <span class="math-text">2.5λ</span>），它只落在 <span class="math-text">S₁S₂</span> 連線往外延伸的直線上，<b>不穿過兩波源之間，不算水波槽內的雙曲線條數</b>！（可在下方實驗台把比值 <span class="math-text"><span class="fraction"><span>d</span><span>λ</span></span></span> 調到整數或半整數親自驗證。）</li>
+        <li data-zh="&lt;span class=&quot;elite-inline&quot;&gt;★ 資優高中&lt;/span&gt;&lt;b&gt;同相 vs 反相奇偶判別法&lt;/b&gt;：&lt;b&gt;同相波源&lt;/b&gt;正中央中垂線是腹線，因此&lt;b&gt;腹線總數必為奇數、節線總數必為偶數&lt;/b&gt;；若兩波源改為&lt;b&gt;反相（相差 180°）&lt;/b&gt;，中垂線（&lt;span class=&quot;math-text&quot;&gt;Δr ＝ 0&lt;/span&gt;）波峰永遠撞波谷變成&lt;b&gt;中央直線節線&lt;/b&gt;，此時&lt;b&gt;節線總數必為奇數、腹線總數必為偶數&lt;/b&gt;！" data-en="&lt;span class=&quot;elite-inline&quot;&gt;★ Gifted HS&lt;/span&gt;&lt;b&gt;In-phase vs. anti-phase parity rule&lt;/b&gt;: for &lt;b&gt;in-phase sources&lt;/b&gt;, the central bisector is an antinodal line, so &lt;b&gt;antinodal count is always ODD and nodal count is always EVEN&lt;/b&gt;; for &lt;b&gt;anti-phase (180°) sources&lt;/b&gt;, the central bisector becomes a calm &lt;b&gt;central nodal line&lt;/b&gt;, making &lt;b&gt;nodal count ODD and antinodal count EVEN&lt;/b&gt;!">
+          <span class="elite-inline">★ 資優高中</span><b>同相 vs 反相奇偶判別法</b>：<b>同相波源</b>正中央中垂線是腹線，因此<b>腹線總數必為奇數、節線總數必為偶數</b>；若兩波源改為<b>反相（相差 180°）</b>，中垂線（<span class="math-text">Δr ＝ 0</span>）波峰永遠撞波谷變成<b>中央直線節線</b>，此時<b>節線總數必為奇數、腹線總數必為偶數</b>！</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="&lt;b&gt;同相雙點波源（嚴格 &lt;span class=&quot;math-text&quot;&gt;Δr &lt; d&lt;/span&gt;）&lt;/b&gt;：腹線 &lt;span class=&quot;math-text&quot;&gt;Δr ＝ mλ&lt;/span&gt;（&lt;span class=&quot;math-text&quot;&gt;m ＝ 0&lt;/span&gt; 計 1 條，其餘 &lt;span class=&quot;math-text&quot;&gt;m ≥ 1&lt;/span&gt; 各計左右 2 條）；節線 &lt;span class=&quot;math-text&quot;&gt;Δr ＝ (m − &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;1&lt;/span&gt;&lt;span&gt;2&lt;/span&gt;&lt;/span&gt;)λ&lt;/span&gt;（每個 &lt;span class=&quot;math-text&quot;&gt;m ≥ 1&lt;/span&gt; 各計左右 2 條）。兩波源連線上相鄰節線交點間距為 &lt;span class=&quot;math-text&quot;&gt;&lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;λ&lt;/span&gt;&lt;span&gt;2&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;。" data-en="&lt;b&gt;In-phase point sources (strictly &lt;span class=&quot;math-text&quot;&gt;Δr &lt; d&lt;/span&gt;)&lt;/b&gt;: antinodal &lt;span class=&quot;math-text&quot;&gt;Δr = mλ&lt;/span&gt; (&lt;span class=&quot;math-text&quot;&gt;m = 0&lt;/span&gt; gives 1 central line, each &lt;span class=&quot;math-text&quot;&gt;m ≥ 1&lt;/span&gt; gives 2 branches); nodal &lt;span class=&quot;math-text&quot;&gt;Δr = (m − &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;1&lt;/span&gt;&lt;span&gt;2&lt;/span&gt;&lt;/span&gt;)λ&lt;/span&gt; (2 branches each), spaced by &lt;span class=&quot;math-text&quot;&gt;&lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;λ&lt;/span&gt;&lt;span&gt;2&lt;/span&gt;&lt;/span&gt;&lt;/span&gt; along &lt;span class=&quot;math-text&quot;&gt;S₁S₂&lt;/span&gt;."><b>同相雙點波源（嚴格 <span class="math-text">Δr &lt; d</span>）</b>：腹線 <span class="math-text">Δr ＝ mλ</span>（<span class="math-text">m ＝ 0</span> 計 1 條，其餘 <span class="math-text">m ≥ 1</span> 各計左右 2 條）；節線 <span class="math-text">Δr ＝ (m − <span class="fraction"><span>1</span><span>2</span></span>)λ</span>（每個 <span class="math-text">m ≥ 1</span> 各計左右 2 條）。兩波源連線上相鄰節線交點間距為 <span class="math-text"><span class="fraction"><span>λ</span><span>2</span></span></span>。</li>
+      </ul>
+    </div>
+    <section class="derive">
+      <h3 data-zh="詳細推導：兩波源連線上節線數速算法（以 d ＝ 2.8λ 與 d ＝ 2.0λ 為例）" data-en="Step-by-Step Counting: Nodal &amp; Antinodal Lines for d = 2.8λ vs. d = 2.0λ">詳細推導：兩波源連線上節線數速算法（以 d ＝ 2.8λ 與 d ＝ 2.0λ 為例）</h3>
+      <ol>
+        <li class="dstep">
+          <h4><span class="dnum">1</span><span data-zh="例一：同相波源 d ＝ 2.8 λ（非整數、非半整數）" data-en="Example 1: In-phase sources with d = 2.8 λ">例一：同相波源 d ＝ 2.8 λ（非整數、非半整數）</span></h4>
+          <p data-zh="列出嚴格小於 &lt;span class=&quot;math-text&quot;&gt;2.8λ&lt;/span&gt; 的波程差：節線條件 &lt;span class=&quot;math-text&quot;&gt;(m − &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;1&lt;/span&gt;&lt;span&gt;2&lt;/span&gt;&lt;/span&gt;)λ &lt; 2.8λ&lt;/span&gt; 有 &lt;span class=&quot;math-text&quot;&gt;0.5λ, 1.5λ, 2.5λ&lt;/span&gt; 共 3 組，每組左右對稱各 1 條 ⇒ &lt;b&gt;節線共 6 條&lt;/b&gt;；腹線條件 &lt;span class=&quot;math-text&quot;&gt;mλ &lt; 2.8λ&lt;/span&gt; 有 &lt;span class=&quot;math-text&quot;&gt;0λ&lt;/span&gt;（1 條中央直線）與 &lt;span class=&quot;math-text&quot;&gt;1λ, 2λ&lt;/span&gt;（2 組 × 2）⇒ &lt;b&gt;腹線共 5 條&lt;/b&gt;。" data-en="Strictly below &lt;span class=&quot;math-text&quot;&gt;2.8λ&lt;/span&gt;: nodal &lt;span class=&quot;math-text&quot;&gt;(m − &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;1&lt;/span&gt;&lt;span&gt;2&lt;/span&gt;&lt;/span&gt;)λ &lt; 2.8λ&lt;/span&gt; gives &lt;span class=&quot;math-text&quot;&gt;0.5λ, 1.5λ, 2.5λ&lt;/span&gt; (3 pairs) ⇒ &lt;b&gt;6 nodal lines&lt;/b&gt;; antinodal &lt;span class=&quot;math-text&quot;&gt;0λ&lt;/span&gt; (1 central) + &lt;span class=&quot;math-text&quot;&gt;1λ, 2λ&lt;/span&gt; (2 pairs) ⇒ &lt;b&gt;5 antinodal lines&lt;/b&gt;.">列出嚴格小於 <span class="math-text">2.8λ</span> 的波程差：節線條件 <span class="math-text">(m − <span class="fraction"><span>1</span><span>2</span></span>)λ &lt; 2.8λ</span> 有 <span class="math-text">0.5λ, 1.5λ, 2.5λ</span> 共 3 組，每組左右對稱各 1 條 ⇒ <b>節線共 6 條</b>；腹線條件 <span class="math-text">mλ &lt; 2.8λ</span> 有 <span class="math-text">0λ</span>（1 條中央直線）與 <span class="math-text">1λ, 2λ</span>（2 組 × 2）⇒ <b>腹線共 5 條</b>。</p>
+        </li>
+        <li class="dstep">
+          <h4><span class="dnum">2</span><span data-zh="例二：同相波源剛好 d ＝ 2.0 λ（必考端點陷阱！）" data-en="Example 2: In-phase sources at exact integer d = 2.0 λ (exam trap!)">例二：同相波源剛好 d ＝ 2.0 λ（必考端點陷阱！）</span></h4>
+          <p data-zh="節線條件 &lt;span class=&quot;math-text&quot;&gt;(m − &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;1&lt;/span&gt;&lt;span&gt;2&lt;/span&gt;&lt;/span&gt;)λ &lt; 2.0λ&lt;/span&gt; 有 &lt;span class=&quot;math-text&quot;&gt;0.5λ, 1.5λ&lt;/span&gt; ⇒ &lt;b&gt;節線共 4 條&lt;/b&gt;；腹線條件 &lt;span class=&quot;math-text&quot;&gt;mλ &lt; 2.0λ&lt;/span&gt; 只能取 &lt;span class=&quot;math-text&quot;&gt;0λ&lt;/span&gt;（1 條）與 &lt;span class=&quot;math-text&quot;&gt;1λ&lt;/span&gt;（2 條）⇒ &lt;b&gt;腹線只有 3 條&lt;/b&gt;（&lt;span class=&quot;math-text&quot;&gt;m ＝ 2&lt;/span&gt; 剛好撞上波源本身並退化成外側射線，絕不可算成 5 條！）。" data-en="Nodal &lt;span class=&quot;math-text&quot;&gt;0.5λ, 1.5λ &lt; 2.0λ&lt;/span&gt; ⇒ &lt;b&gt;4 nodal lines&lt;/b&gt;; antinodal &lt;span class=&quot;math-text&quot;&gt;mλ &lt; 2.0λ&lt;/span&gt; allows only &lt;span class=&quot;math-text&quot;&gt;0λ&lt;/span&gt; (1) and &lt;span class=&quot;math-text&quot;&gt;1λ&lt;/span&gt; (2) ⇒ &lt;b&gt;only 3 antinodal lines&lt;/b&gt; (&lt;span class=&quot;math-text&quot;&gt;m = 2&lt;/span&gt; hits the sources and degenerates outward — never count 5!).">節線條件 <span class="math-text">(m − <span class="fraction"><span>1</span><span>2</span></span>)λ &lt; 2.0λ</span> 有 <span class="math-text">0.5λ, 1.5λ</span> ⇒ <b>節線共 4 條</b>；腹線條件 <span class="math-text">mλ &lt; 2.0λ</span> 只能取 <span class="math-text">0λ</span>（1 條）與 <span class="math-text">1λ</span>（2 條）⇒ <b>腹線只有 3 條</b>（<span class="math-text">m ＝ 2</span> 剛好撞上波源本身並退化成外側射線，絕不可算成 5 條！）。</p>
+        </li>
+      </ol>
+    </section>
+  </div>
+
+  <!-- ==================== 分頁 5：都卜勒效應與超音速音爆（★ 資優高中） ==================== -->
+  <div class="panel elite-panel tab-view" id="tab5">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="站在馬路邊聽救護車鳴笛迎面衝來，警報聲聽起來又尖又高；等車子從面前擦身而過的那一瞬間，音調「咻—」地一聲突然掉下來變低沉！" data-en="Stand at the roadside as a wailing ambulance races toward you and its siren sounds noticeably sharper; the instant it passes you, the pitch drops abruptly! ">站在馬路邊聽救護車鳴笛迎面衝來，警報聲聽起來又尖又高；等車子從面前擦身而過的那一瞬間，音調「咻—」地一聲突然掉下來變低沉！</span><span data-zh="很多同學以為「車子以等速越靠近我，聽到的音調會一路越來越高」，其實完全猜錯了；而且「救護車以半倍聲速衝向你」跟「你以半倍聲速衝向救護車」，聽到的頻率竟然不一樣大！" data-en="Many students guess pitch climbs higher and higher as a constant-speed car nears — wrong! Even more surprising, a siren approaching you at half Mach and you approaching a stationary siren at half Mach give DIFFERENT pitches! ">很多同學以為「車子以等速越靠近我，聽到的音調會一路越來越高」，其實完全猜錯了；而且「救護車以半倍聲速衝向你」跟「你以半倍聲速衝向救護車」，聽到的頻率竟然不一樣大！</span><b data-zh="為什麼波源動跟觀察者動的公式不對稱？當戰鬥機飛得比聲音還快時，擠在一起的波前又會發生什麼事？" data-en="Why are moving-source and moving-observer formulas asymmetric — and what happens to the wavefronts when a jet outruns its own sound?">為什麼波源動跟觀察者動的公式不對稱？當戰鬥機飛得比聲音還快時，擠在一起的波前又會發生什麼事？</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="都卜勒效應：波前疏密、相對速度公式與超音速馬赫錐" data-en="Doppler Effect: Moving Source vs. Observer &amp; Supersonic Mach Cone">都卜勒效應：波前疏密、相對速度公式與超音速馬赫錐</h2>
+      <div class="tag-group">
+        <span class="sub-tag gifted" data-zh="高中先修" data-en="Pre-high-school">高中先修</span>
+        <span class="sub-tag elite" data-zh="★ 資優高中" data-en="★ Gifted HS">★ 資優高中</span>
+      </div>
+    </div>
+    <div class="stage-container"><canvas id="cvs-wdop" width="960" height="540"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" id="btn-wdop-1" type="button" onclick="W5.go('wdop',1)" data-zh="1 波前壓縮與拉長" data-en="1 Wavefront shift">1 波前壓縮與拉長</button>
+      <button class="step-btn" id="btn-wdop-2" type="button" onclick="W5.go('wdop',2)" data-zh="2 ★ 波源動改波長" data-en="2 ★ Source moves">2 ★ 波源動改波長</button>
+      <button class="step-btn" id="btn-wdop-3" type="button" onclick="W5.go('wdop',3)" data-zh="3 ★ 觀察者改相對速" data-en="3 ★ Observer moves">3 ★ 觀察者改相對速</button>
+      <button class="step-btn" id="btn-wdop-4" type="button" onclick="W5.go('wdop',4)" data-zh="4 ★ 通式與吹風陷阱" data-en="4 ★ General &amp; wind">4 ★ 通式與吹風陷阱</button>
+      <button class="step-btn" id="btn-wdop-5" type="button" onclick="W5.go('wdop',5)" data-zh="5 超音速馬赫錐音爆" data-en="5 Mach cone boom">5 超音速馬赫錐音爆</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="看動畫時，想一想" data-en="While you watch">看動畫時，想一想</h3>
+      <ul>
+        <li data-zh="&lt;b&gt;108 課綱必修兩大觀念澄清&lt;/b&gt;：①波源運動&lt;b&gt;不會改變空氣中的聲速 &lt;span class=&quot;math-text&quot;&gt;v&lt;/span&gt;&lt;/b&gt;（聲速只看空氣溫度與介質，見 &lt;a class=&quot;ref-link&quot; href=&quot;waves_2.html&quot; target=&quot;_blank&quot;&gt;聲波傳播與聲速&lt;/a&gt;），而是讓前方波前擠密（&lt;span class=&quot;math-text&quot;&gt;λ' &lt; λ₀ ⇒ f' &gt; f₀&lt;/span&gt;）、後方波前拉疏（&lt;span class=&quot;math-text&quot;&gt;λ' &gt; λ₀ ⇒ f' &lt; f₀&lt;/span&gt;）。②救護車以&lt;b&gt;固定速度迎面駛來時，聽到的高音調維持固定不變&lt;/b&gt;（只是響度變大），直到通過身旁轉為遠離時頻率才瞬間跳降！（天文上的星系紅移、藍移也是光波的都卜勒效應。）" data-en="&lt;b&gt;Two vital qualitative facts&lt;/b&gt;: (1) a moving siren &lt;b&gt;does NOT change sound speed &lt;span class=&quot;math-text&quot;&gt;v&lt;/span&gt; in air&lt;/b&gt; (set by air temperature; see &lt;a class=&quot;ref-link&quot; href=&quot;waves_2.html&quot; target=&quot;_blank&quot;&gt;Sound Speed&lt;/a&gt;) — it compresses forward wavelength (&lt;span class=&quot;math-text&quot;&gt;λ&#x27; &lt; λ₀ ⇒ f&#x27; &gt; f₀&lt;/span&gt;) and stretches rear wavelength. (2) While approaching head-on at &lt;b&gt;constant speed, the raised pitch stays constant&lt;/b&gt; (only loudness grows), dropping abruptly upon passing!"><b>108 課綱必修兩大觀念澄清</b>：①波源運動<b>不會改變空氣中的聲速 <span class="math-text">v</span></b>（聲速只看空氣溫度與介質，見 <a class="ref-link" href="waves_2.html" target="_blank">聲波傳播與聲速</a>），而是讓前方波前擠密（<span class="math-text">λ' &lt; λ₀ ⇒ f' &gt; f₀</span>）、後方波前拉疏（<span class="math-text">λ' &gt; λ₀ ⇒ f' &lt; f₀</span>）。②救護車以<b>固定速度迎面駛來時，聽到的高音調維持固定不變</b>（只是響度變大），直到通過身旁轉為遠離時頻率才瞬間跳降！（天文上的星系紅移、藍移也是光波的都卜勒效應。）</li>
+        <li data-zh="&lt;span class=&quot;elite-inline&quot;&gt;★ 資優高中&lt;/span&gt;&lt;b&gt;為什麼「波源動」跟「觀察者動」不對稱？&lt;/b&gt;因為聲波有絕對的空氣介質！&lt;b&gt;波源接近&lt;/b&gt;是把空氣中真實的波長壓短成 &lt;span class=&quot;math-text&quot;&gt;λ' ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;v − v&lt;sub&gt;S&lt;/sub&gt;&lt;/span&gt;&lt;span&gt;f₀&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;，&lt;span class=&quot;math-text&quot;&gt;v&lt;sub&gt;S&lt;/sub&gt;&lt;/span&gt; 出現在&lt;b&gt;分母&lt;/b&gt;（當 &lt;span class=&quot;math-text&quot;&gt;v&lt;sub&gt;S&lt;/sub&gt; → v&lt;/span&gt; 時 &lt;span class=&quot;math-text&quot;&gt;λ' → 0, f' → ∞&lt;/span&gt; 產生音爆！）；&lt;b&gt;觀察者接近&lt;/b&gt;則是空氣波長 &lt;span class=&quot;math-text&quot;&gt;λ₀&lt;/span&gt; 根本沒變，只是迎面撞波的相對速率變成 &lt;span class=&quot;math-text&quot;&gt;v ＋ v&lt;sub&gt;O&lt;/sub&gt;&lt;/span&gt;，&lt;span class=&quot;math-text&quot;&gt;v&lt;sub&gt;O&lt;/sub&gt;&lt;/span&gt; 出現在&lt;b&gt;分子&lt;/b&gt;！" data-en="&lt;span class=&quot;elite-inline&quot;&gt;★ Gifted HS&lt;/span&gt;&lt;b&gt;Why the asymmetry?&lt;/b&gt; Sound travels in an air medium! A &lt;b&gt;moving source&lt;/b&gt; physically shrinks air wavelength to &lt;span class=&quot;math-text&quot;&gt;&lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;v − v&lt;sub&gt;S&lt;/sub&gt;&lt;/span&gt;&lt;span&gt;f₀&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;, putting &lt;span class=&quot;math-text&quot;&gt;v&lt;sub&gt;S&lt;/sub&gt;&lt;/span&gt; in the &lt;b&gt;denominator&lt;/b&gt; (diverging as &lt;span class=&quot;math-text&quot;&gt;v&lt;sub&gt;S&lt;/sub&gt; → v&lt;/span&gt;); a &lt;b&gt;moving observer&lt;/b&gt; leaves &lt;span class=&quot;math-text&quot;&gt;λ₀&lt;/span&gt; untouched and merely intercepts fronts at relative speed &lt;span class=&quot;math-text&quot;&gt;v + v&lt;sub&gt;O&lt;/sub&gt;&lt;/span&gt;, putting &lt;span class=&quot;math-text&quot;&gt;v&lt;sub&gt;O&lt;/sub&gt;&lt;/span&gt; in the &lt;b&gt;numerator&lt;/b&gt;!">
+          <span class="elite-inline">★ 資優高中</span><b>為什麼「波源動」跟「觀察者動」不對稱？</b>因為聲波有絕對的空氣介質！<b>波源接近</b>是把空氣中真實的波長壓短成 <span class="math-text">λ' ＝ <span class="fraction"><span>v − v<sub>S</sub></span><span>f₀</span></span></span>，<span class="math-text">v<sub>S</sub></span> 出現在<b>分母</b>（當 <span class="math-text">v<sub>S</sub> → v</span> 時 <span class="math-text">λ' → 0, f' → ∞</span> 產生音爆！）；<b>觀察者接近</b>則是空氣波長 <span class="math-text">λ₀</span> 根本沒變，只是迎面撞波的相對速率變成 <span class="math-text">v ＋ v<sub>O</sub></span>，<span class="math-text">v<sub>O</sub></span> 出現在<b>分子</b>！</li>
+        <li data-zh="&lt;span class=&quot;elite-inline&quot;&gt;★ 資優高中&lt;/span&gt;&lt;b&gt;科學班必考「吹風陷阱」&lt;/b&gt;：若波源與觀察者都站在原地不動（&lt;span class=&quot;math-text&quot;&gt;v&lt;sub&gt;S&lt;/sub&gt; ＝ v&lt;sub&gt;O&lt;/sub&gt; ＝ 0&lt;/span&gt;），即使有強風以風速 &lt;span class=&quot;math-text&quot;&gt;v&lt;sub&gt;風&lt;/sub&gt;&lt;/span&gt; 從波源吹向觀察者，對地有效聲速雖變成 &lt;span class=&quot;math-text&quot;&gt;v ＋ v&lt;sub&gt;風&lt;/sub&gt;&lt;/span&gt;，但波長也同步被拉長成 &lt;span class=&quot;math-text&quot;&gt;&lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;v ＋ v&lt;sub&gt;風&lt;/sub&gt;&lt;/span&gt;&lt;span&gt;f₀&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;，分子與分母約分抵消後&lt;b&gt;觀察者聽到的頻率仍是原來的 &lt;span class=&quot;math-text&quot;&gt;f₀&lt;/span&gt;，音調完全不變&lt;/b&gt;！" data-en="&lt;span class=&quot;elite-inline&quot;&gt;★ Gifted HS&lt;/span&gt;&lt;b&gt;Classic steady-wind trap&lt;/b&gt;: if both source and observer stand still (&lt;span class=&quot;math-text&quot;&gt;v&lt;sub&gt;S&lt;/sub&gt; = v&lt;sub&gt;O&lt;/sub&gt; = 0&lt;/span&gt;), a steady wind &lt;span class=&quot;math-text&quot;&gt;v&lt;sub&gt;w&lt;/sub&gt;&lt;/span&gt; raises ground wave speed to &lt;span class=&quot;math-text&quot;&gt;v + v&lt;sub&gt;w&lt;/sub&gt;&lt;/span&gt; AND stretches wavelength to &lt;span class=&quot;math-text&quot;&gt;&lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;v + v&lt;sub&gt;w&lt;/sub&gt;&lt;/span&gt;&lt;span&gt;f₀&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;, cancelling out so &lt;b&gt;received frequency remains exactly &lt;span class=&quot;math-text&quot;&gt;f₀&lt;/span&gt;&lt;/b&gt;!">
+          <span class="elite-inline">★ 資優高中</span><b>科學班必考「吹風陷阱」</b>：若波源與觀察者都站在原地不動（<span class="math-text">v<sub>S</sub> ＝ v<sub>O</sub> ＝ 0</span>），即使有強風以風速 <span class="math-text">v<sub>風</sub></span> 從波源吹向觀察者，對地有效聲速雖變成 <span class="math-text">v ＋ v<sub>風</sub></span>，但波長也同步被拉長成 <span class="math-text"><span class="fraction"><span>v ＋ v<sub>風</sub></span><span>f₀</span></span></span>，分子與分母約分抵消後<b>觀察者聽到的頻率仍是原來的 <span class="math-text">f₀</span>，音調完全不變</b>！</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="&lt;b&gt;都卜勒效應通式&lt;/b&gt;：&lt;span class=&quot;math-text&quot;&gt;f' ＝ f₀ · &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;v ± v&lt;sub&gt;O&lt;/sub&gt;&lt;/span&gt;&lt;span&gt;v ∓ v&lt;sub&gt;S&lt;/sub&gt;&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;（互相&lt;b&gt;接近&lt;/b&gt;音調變高：分子取 &lt;span class=&quot;math-text&quot;&gt;＋&lt;/span&gt;、分母取 &lt;span class=&quot;math-text&quot;&gt;−&lt;/span&gt;；互相&lt;b&gt;遠離&lt;/b&gt;音調變低：分子取 &lt;span class=&quot;math-text&quot;&gt;−&lt;/span&gt;、分母取 &lt;span class=&quot;math-text&quot;&gt;＋&lt;/span&gt;）。" data-en="&lt;b&gt;General Doppler formula&lt;/b&gt;: &lt;span class=&quot;math-text&quot;&gt;f&#x27; = f₀ · &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;v ± v&lt;sub&gt;O&lt;/sub&gt;&lt;/span&gt;&lt;span&gt;v ∓ v&lt;sub&gt;S&lt;/sub&gt;&lt;/span&gt;&lt;/span&gt;&lt;/span&gt; (&lt;b&gt;approaching&lt;/b&gt; raises pitch: top &lt;span class=&quot;math-text&quot;&gt;+&lt;/span&gt;, bottom &lt;span class=&quot;math-text&quot;&gt;−&lt;/span&gt;; &lt;b&gt;receding&lt;/b&gt; lowers pitch: top &lt;span class=&quot;math-text&quot;&gt;−&lt;/span&gt;, bottom &lt;span class=&quot;math-text&quot;&gt;+&lt;/span&gt;)."><b>都卜勒效應通式</b>：<span class="math-text">f' ＝ f₀ · <span class="fraction"><span>v ± v<sub>O</sub></span><span>v ∓ v<sub>S</sub></span></span></span>（互相<b>接近</b>音調變高：分子取 <span class="math-text">＋</span>、分母取 <span class="math-text">−</span>；互相<b>遠離</b>音調變低：分子取 <span class="math-text">−</span>、分母取 <span class="math-text">＋</span>）。</li>
+        <li data-zh="&lt;b&gt;超音速馬赫錐半頂角&lt;/b&gt;：當 &lt;span class=&quot;math-text&quot;&gt;v&lt;sub&gt;S&lt;/sub&gt; &gt; v&lt;/span&gt;（馬赫數 &lt;span class=&quot;math-text&quot;&gt;M ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;v&lt;sub&gt;S&lt;/sub&gt;&lt;/span&gt;&lt;span&gt;v&lt;/span&gt;&lt;/span&gt; &gt; 1&lt;/span&gt;）時，圓錐震波包絡面滿足 &lt;span class=&quot;math-text&quot;&gt;sin θ ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;v&lt;/span&gt;&lt;span&gt;v&lt;sub&gt;S&lt;/sub&gt;&lt;/span&gt;&lt;/span&gt; ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;1&lt;/span&gt;&lt;span&gt;M&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;。" data-en="&lt;b&gt;Mach cone half-angle&lt;/b&gt;: for supersonic flight &lt;span class=&quot;math-text&quot;&gt;v&lt;sub&gt;S&lt;/sub&gt; &gt; v&lt;/span&gt; (Mach &lt;span class=&quot;math-text&quot;&gt;M = &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;v&lt;sub&gt;S&lt;/sub&gt;&lt;/span&gt;&lt;span&gt;v&lt;/span&gt;&lt;/span&gt; &gt; 1&lt;/span&gt;), the shock cone satisfies &lt;span class=&quot;math-text&quot;&gt;sin θ = &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;v&lt;/span&gt;&lt;span&gt;v&lt;sub&gt;S&lt;/sub&gt;&lt;/span&gt;&lt;/span&gt; = &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;1&lt;/span&gt;&lt;span&gt;M&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;."><b>超音速馬赫錐半頂角</b>：當 <span class="math-text">v<sub>S</sub> &gt; v</span>（馬赫數 <span class="math-text">M ＝ <span class="fraction"><span>v<sub>S</sub></span><span>v</span></span> &gt; 1</span>）時，圓錐震波包絡面滿足 <span class="math-text">sin θ ＝ <span class="fraction"><span>v</span><span>v<sub>S</sub></span></span> ＝ <span class="fraction"><span>1</span><span>M</span></span></span>。</li>
+      </ul>
+    </div>
+    <section class="derive elite-box">
+      <h3 data-zh="★ 資優高中推導：由「真實波長改變」與「相對撞波速率」推導都卜勒通式與馬赫角" data-en="★ Gifted HS Derivation: General Doppler Formula &amp; Supersonic Mach Angle">★ 資優高中推導：由「真實波長改變」與「相對撞波速率」推導都卜勒通式與馬赫角</h3>
+      <ol>
+        <li class="dstep">
+          <h4><span class="dnum">1</span><span data-zh="第一步：波源運動改變空氣中的真實波長 λ'" data-en="Step 1: Moving source alters physical wavelength λ&#x27; in air">第一步：波源運動改變空氣中的真實波長 λ'</span></h4>
+          <p data-zh="在一個發聲週期 &lt;span class=&quot;math-text&quot;&gt;T₀ ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;1&lt;/span&gt;&lt;span&gt;f₀&lt;/span&gt;&lt;/span&gt;&lt;/span&gt; 內，前一圈波前向前跑了 &lt;span class=&quot;math-text&quot;&gt;v T₀&lt;/span&gt;，而波源自己也追上（或退後）了 &lt;span class=&quot;math-text&quot;&gt;v&lt;sub&gt;S&lt;/sub&gt; T₀&lt;/span&gt;，才發出下一圈波前；因此空氣中相鄰兩波前的真實間距變成：" data-en="During one source period &lt;span class=&quot;math-text&quot;&gt;T₀ = &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;1&lt;/span&gt;&lt;span&gt;f₀&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;, the previous wavefront advances &lt;span class=&quot;math-text&quot;&gt;v T₀&lt;/span&gt; while the source chases (or retreats) by &lt;span class=&quot;math-text&quot;&gt;v&lt;sub&gt;S&lt;/sub&gt; T₀&lt;/span&gt;, setting the physical wavelength in air to:">在一個發聲週期 <span class="math-text">T₀ ＝ <span class="fraction"><span>1</span><span>f₀</span></span></span> 內，前一圈波前向前跑了 <span class="math-text">v T₀</span>，而波源自己也追上（或退後）了 <span class="math-text">v<sub>S</sub> T₀</span>，才發出下一圈波前；因此空氣中相鄰兩波前的真實間距變成：</p>
+          <div class="eq" data-zh="λ' ＝ (v ∓ v&lt;sub&gt;S&lt;/sub&gt;) T₀ ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;v ∓ v&lt;sub&gt;S&lt;/sub&gt;&lt;/span&gt;&lt;span&gt;f₀&lt;/span&gt;&lt;/span&gt;　（波源接近取 −，遠離取 ＋）" data-en="λ&#x27; ＝ (v ∓ v&lt;sub&gt;S&lt;/sub&gt;) T₀ ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;v ∓ v&lt;sub&gt;S&lt;/sub&gt;&lt;/span&gt;&lt;span&gt;f₀&lt;/span&gt;&lt;/span&gt;　(− approaching, ＋ receding)">λ' ＝ (v ∓ v<sub>S</sub>) T₀ ＝ <span class="fraction"><span>v ∓ v<sub>S</sub></span><span>f₀</span></span>　（波源接近取 −，遠離取 ＋）</div>
+        </li>
+        <li class="dstep">
+          <h4><span class="dnum">2</span><span data-zh="第二步：觀察者以相對速率 v ± v_O 接收這串波前" data-en="Step 2: Moving observer intercepts those fronts at relative speed v ± v_O">第二步：觀察者以相對速率 v ± v_O 接收這串波前</span></h4>
+          <p data-zh="觀察者迎向波前跑時相對波速為 &lt;span class=&quot;math-text&quot;&gt;v ＋ v&lt;sub&gt;O&lt;/sub&gt;&lt;/span&gt;（背離為 &lt;span class=&quot;math-text&quot;&gt;v − v&lt;sub&gt;O&lt;/sub&gt;&lt;/span&gt;），每秒撞見的波前個數即接收頻率 &lt;span class=&quot;math-text&quot;&gt;f' ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;v&lt;sub&gt;相對&lt;/sub&gt;&lt;/span&gt;&lt;span&gt;λ'&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;：" data-en="Intercepting wavefronts of spacing &lt;span class=&quot;math-text&quot;&gt;λ&#x27;&lt;/span&gt; at relative speed &lt;span class=&quot;math-text&quot;&gt;v ± v&lt;sub&gt;O&lt;/sub&gt;&lt;/span&gt; yields received frequency &lt;span class=&quot;math-text&quot;&gt;f&#x27; = &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;v&lt;sub&gt;rel&lt;/sub&gt;&lt;/span&gt;&lt;span&gt;λ&#x27;&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;:">觀察者迎向波前跑時相對波速為 <span class="math-text">v ＋ v<sub>O</sub></span>（背離為 <span class="math-text">v − v<sub>O</sub></span>），每秒撞見的波前個數即接收頻率 <span class="math-text">f' ＝ <span class="fraction"><span>v<sub>相對</sub></span><span>λ'</span></span></span>：</p>
+          <div class="eq" data-zh="f' ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;v ± v&lt;sub&gt;O&lt;/sub&gt;&lt;/span&gt;&lt;span&gt;λ'&lt;/span&gt;&lt;/span&gt; ＝ f₀ · &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;v ± v&lt;sub&gt;O&lt;/sub&gt;&lt;/span&gt;&lt;span&gt;v ∓ v&lt;sub&gt;S&lt;/sub&gt;&lt;/span&gt;&lt;/span&gt;" data-en="f&#x27; ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;v ± v&lt;sub&gt;O&lt;/sub&gt;&lt;/span&gt;&lt;span&gt;λ&#x27;&lt;/span&gt;&lt;/span&gt; ＝ f₀ · &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;v ± v&lt;sub&gt;O&lt;/sub&gt;&lt;/span&gt;&lt;span&gt;v ∓ v&lt;sub&gt;S&lt;/sub&gt;&lt;/span&gt;&lt;/span&gt;">f' ＝ <span class="fraction"><span>v ± v<sub>O</sub></span><span>λ'</span></span> ＝ f₀ · <span class="fraction"><span>v ± v<sub>O</sub></span><span>v ∓ v<sub>S</sub></span></span></div>
+        </li>
+        <li class="dstep">
+          <h4><span class="dnum">3</span><span data-zh="第三步：超音速直角三角形求馬赫錐半頂角 θ" data-en="Step 3: Right-triangle geometry of the supersonic Mach cone">第三步：超音速直角三角形求馬赫錐半頂角 θ</span></h4>
+          <p data-zh="經過時間 &lt;span class=&quot;math-text&quot;&gt;t&lt;/span&gt;，最早發出的球面波半徑擴張為直角邊 &lt;span class=&quot;math-text&quot;&gt;v t&lt;/span&gt;，而飛機鼻尖已衝到斜邊頂點 &lt;span class=&quot;math-text&quot;&gt;v&lt;sub&gt;S&lt;/sub&gt; t&lt;/span&gt;，切線垂直半徑構成直角三角形：" data-en="After time &lt;span class=&quot;math-text&quot;&gt;t&lt;/span&gt;, the sphere emitted at &lt;span class=&quot;math-text&quot;&gt;t = 0&lt;/span&gt; has radius &lt;span class=&quot;math-text&quot;&gt;v t&lt;/span&gt; (opposite leg) while the jet nose is &lt;span class=&quot;math-text&quot;&gt;v&lt;sub&gt;S&lt;/sub&gt; t&lt;/span&gt; ahead (hypotenuse):">經過時間 <span class="math-text">t</span>，最早發出的球面波半徑擴張為直角邊 <span class="math-text">v t</span>，而飛機鼻尖已衝到斜邊頂點 <span class="math-text">v<sub>S</sub> t</span>，切線垂直半徑構成直角三角形：</p>
+          <div class="eq" data-zh="sin θ ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;v · t&lt;/span&gt;&lt;span&gt;v&lt;sub&gt;S&lt;/sub&gt; · t&lt;/span&gt;&lt;/span&gt; ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;v&lt;/span&gt;&lt;span&gt;v&lt;sub&gt;S&lt;/sub&gt;&lt;/span&gt;&lt;/span&gt; ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;1&lt;/span&gt;&lt;span&gt;M&lt;/span&gt;&lt;/span&gt;　（例：2 馬赫時 sin θ ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;1&lt;/span&gt;&lt;span&gt;2&lt;/span&gt;&lt;/span&gt; ⇒ θ ＝ 30°）" data-en="sin θ ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;v · t&lt;/span&gt;&lt;span&gt;v&lt;sub&gt;S&lt;/sub&gt; · t&lt;/span&gt;&lt;/span&gt; ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;1&lt;/span&gt;&lt;span&gt;M&lt;/span&gt;&lt;/span&gt;　(e.g. Mach 2 ⇒ sin θ ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;1&lt;/span&gt;&lt;span&gt;2&lt;/span&gt;&lt;/span&gt; ⇒ θ ＝ 30°)">sin θ ＝ <span class="fraction"><span>v · t</span><span>v<sub>S</sub> · t</span></span> ＝ <span class="fraction"><span>v</span><span>v<sub>S</sub></span></span> ＝ <span class="fraction"><span>1</span><span>M</span></span>　（例：2 馬赫時 sin θ ＝ <span class="fraction"><span>1</span><span>2</span></span> ⇒ θ ＝ 30°）</div>
+        </li>
+      </ol>
+    </section>
+  </div>
+</div>
+
+<script>
+  let LANG = 'zh';
+  function tr(zhText, enText) { return LANG === 'en' ? enText : zhText; }
+  function applyTranslations() {
+    document.querySelectorAll('[data-zh][data-en]').forEach(el => { el.innerHTML = el.getAttribute('data-' + LANG); });
+    document.querySelectorAll('.lang-btn').forEach(b => {
+      const on = b.dataset.lang === LANG;
+      b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on));
+    });
+  }
+  function setLanguage(lang) {
+    LANG = lang;
+    document.documentElement.lang = LANG === 'en' ? 'en' : 'zh-Hant';
+    document.title = LANG === 'en' ? 'Standing Waves, Resonance & Doppler Effect' : '駐波、共鳴與都卜勒效應';
+    applyTranslations();
+    document.dispatchEvent(new Event('langchange'));
+  }
+  document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => setLanguage(b.dataset.lang)));
+
+  /* 每個分頁一支步驟動畫 */
+  const TAB_ANIM = { tab1: 'wyxt', tab2: 'wstand', tab3: 'wpipe', tab4: 'wrip', tab5: 'wdop' };
+  let currentTab = 'tab1';
+  function startCurrent() { if (window.W5) W5.start(TAB_ANIM[currentTab]); }
+  function switchTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll('.tab-view').forEach(v => v.classList.toggle('active', v.id === tab));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    if (!document.getElementById('introScreen')) startCurrent();
+    if (window.teachOnTab) teachOnTab(tab);
+  }
+  document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+  function dismissIntro() {
+    const el = document.getElementById('introScreen');
+    if (!el || el.classList.contains('exiting')) return;
+    el.classList.add('exiting');
+    setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); startCurrent(); }, 720);
+  }
+  document.getElementById('introScreen').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dismissIntro(); } });
+  applyTranslations();
+</script>
+<script src="work_5_kit_1103_v1.js?v=20261118-a"></script>
+<script src="mechanics_3_common_1126_v1.js?v=20261126-a"></script>
+<script src="waves_5_common_1214_v1.js?v=20261214-b"></script>
+<script src="waves_5_yxt_1214_v1.js?v=20261214-b"></script>
+<script src="waves_5_standing_1214_v1.js?v=20261214-b"></script>
+<script src="waves_5_pipes_1214_v1.js?v=20261214-b"></script>
+<script src="waves_5_ripple_1214_v1.js?v=20261214-b"></script>
+<script src="waves_5_doppler_1214_v1.js?v=20261214-b"></script>
+<script src="organics_1_labkit_1127_v1.js?v=20261128-d"></script>
+<script src="waves_5_lab_ripple_1214_v1.js?v=20261214-b"></script>
+<script src="waves_5_lab_doppler_1214_v1.js?v=20261214-b"></script>
+<script>window.WAV5_LABS = { tab4: ['ripple'], tab5: ['doppler'] };</script>
+<script src="waves_5_modes_1214_v1.js?v=20261214-b"></script>
+<script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
+<script defer src="assets/quiz/quiz_waves_5_1214_v1.js?v=20261214-b"></script>
+<script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
+<script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
+<script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
+<script defer src="assets/visit_counter_1206_v1.js?v=20261207-b"></script>
+</body>
+</html>

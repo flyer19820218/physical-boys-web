@@ -1,0 +1,72 @@
+/* Multiple-choice practice for waves_5.html (2026-12-14): question, options, answerIdx, explanation, hint.
+ * Rendered by ../biology/lesson_quiz_static_1026_v1.js. */
+(()=>{'use strict';
+const LQ=window.LessonQuiz;if(!LQ||!LQ.addStatic)return;const {P,Q}=LQ;
+LQ.addStatic('waves_5',{
+ '#tab1':[
+  Q(P(`某繩波在 t ＝ 0 時的波形圖（y-x 圖）波長為 4.0 m，x ＝ 2.0 m 處質點 Q 恰在平衡位置（左鄰波峰、右鄰波谷）；由 Q 點振動圖（y-t 圖）知週期為 0.50 s，且 t ＝ 0 後 Q 先向下運動，則此繩波的波速與傳播方向為何？`,`At t = 0 a string's y-x waveform has λ = 4.0 m, with particle Q at x = 2.0 m at equilibrium (crest on left, trough on right). Q's y-t graph shows T = 0.50 s and Q moves downward right after t = 0. Find wave speed and travel direction.`),
+   [P(`8.0 m/s，向 +x 方向`,`8.0 m/s toward +x`),P(`8.0 m/s，向 −x 方向`,`8.0 m/s toward −x`),P(`2.0 m/s，向 +x 方向`,`2.0 m/s toward +x`),P(`2.0 m/s，向 −x 方向`,`2.0 m/s toward −x`)],1,
+   P(`波速 v ＝ λ ÷ T ＝ 4.0 ÷ 0.50 ＝ 8.0 m/s；t ＝ 0 時 Q 左側為波峰、右側為波谷，欲使 Q 下一瞬間向下掉入波谷，波形必須向左（−x 方向）平移。`,`v = λ / T = 4.0 / 0.50 = 8.0 m/s; shifting the right-side trough leftward (−x) onto x = 2.0 m pulls Q downward.`),
+   P(`先用 λ ÷ T 算波速，再看把右邊的波谷往哪邊移才會壓低 Q 點！`,`Compute v = λ / T, then see which shift brings the trough onto Q.`)),
+  Q(P(`一條均勻細繩繃緊張力為 F 時，繩上週期橫波的波速為 v、波長為 λ。若抖動波源的頻率保持不變，想讓這條細繩上的波速提高為 2v，則繩張力與波長將變為多少？`,`A uniform string under tension F carries waves of speed v and wavelength λ. Keeping source frequency unchanged, how must tension change to double wave speed to 2v, and what becomes of λ?`),
+   [P(`張力變 2F，波長變 2λ`,`Tension 2F, wavelength 2λ`),P(`張力變 4F，波長變 2λ`,`Tension 4F, wavelength 2λ`),P(`張力變 4F，波長仍為 λ`,`Tension 4F, wavelength 1λ`),P(`張力變 2F，波長變 4λ`,`Tension 2F, wavelength 4λ`)],1,
+   P(`由 v ＝ √(F/μ)，同一條細繩線密度 μ 不變，波速要變 2 倍則根號內張力須變為 4F；又頻率 f 不變，由 v ＝ fλ 知波長亦加倍為 2λ。`,`Since v = √(F/μ) with fixed μ, doubling v requires 4F; with constant f, λ = v/f also doubles to 2λ.`),
+   P(`注意波速與張力開根號成正比：v 變 2 倍，根號裡的 F 要變幾倍？`,`Remember v ∝ √F: to double v, by what factor must F increase?`)),
+  Q(P(`吉他上甲、乙兩根琴弦的長度與繃緊張力皆相同，但甲弦總質量為乙弦的 4 倍。當橫波分別在兩弦上傳播時，甲弦波速與乙弦波速的比值為何？`,`Strings A and B on a guitar share equal length and tension, while string A has 4 times the mass of string B. What is the wave-speed ratio v_A : v_B?`),
+   [P(`1 : 4`,`1 : 4`),P(`1 : 2`,`1 : 2`),P(`2 : 1`,`2 : 1`),P(`4 : 1`,`4 : 1`)],1,
+   P(`同長度下甲弦質量為 4 倍，即線密度 μ_甲 ＝ 4 μ_乙；同張力下 v ∝ 1/√μ，故 v_甲 : v_乙 ＝ 1/√4 : 1 ＝ 1 : 2。`,`Equal length means μ_A = 4 μ_B; at equal tension v ∝ 1/√μ, giving v_A : v_B = 1 : 2.`),
+   P(`同長度時質量 4 倍代表線密度 μ 為 4 倍，代入 v ＝ √(F/μ)。`,`4× mass at equal length gives 4× linear density μ in v = √(F/μ).`))],
+ '#tab2':[
+  Q(P(`將細輕繩與粗重繩綁在一起並拉緊，由細輕繩甩出一個朝上的波峰傳向繩結交界處。經過交界後，穿入粗重繩的「透射波」與彈回細輕繩的「反射波」方向為何？`,`A light string is knotted to a heavy rope under tension. An upward crest travels from the light string to the knot. What are the orientations of the transmitted and reflected pulses?`),
+   [P(`透射波朝上，反射波顛倒朝下`,`Transmitted up, reflected down`),P(`透射波朝下，反射波維持朝上`,`Transmitted down, reflected up`),P(`透射波與反射波皆維持朝上`,`Both pulses remain upright`),P(`透射波與反射波皆顛倒朝下`,`Both pulses invert downward`)],0,
+   P(`透射波不論由輕入重或由重入輕永遠不反相（維持朝上）；而細輕繩傳向粗重繩（快→慢）交界如同撞擊固定端，反射波反相 180° 顛倒朝下。`,`Transmitted pulses never invert (upright), whereas light-to-heavy reflection acts like a fixed end and flips downward.`),
+   P(`透射波永遠不顛倒；輕繩撞重繩就像撞上推不動的固定牆壁！`,`Transmission never flips, and light-hitting-heavy acts like a fixed wall.`)),
+  Q(P(`兩列振幅相同、波速皆為 120 cm/s、波長皆為 24 cm 的正弦波，沿同一條長繩反向行進重疊形成穩定駐波，則繩上相鄰兩個「節點」之間的距離為何？`,`Two opposite sine waves of equal amplitude, speed 120 cm/s, and wavelength 24 cm form a standing wave on a rope. Find the distance between two adjacent nodes.`),
+   [P(`6 cm`,`6 cm`),P(`12 cm`,`12 cm`),P(`24 cm`,`24 cm`),P(`48 cm`,`48 cm`)],1,
+   P(`駐波一顆波包（相鄰兩節點間距）恰為半個波長 λ ÷ 2 ＝ 24 ÷ 2 ＝ 12 cm（相鄰節點與腹點間距則為 λ ÷ 4 ＝ 6 cm）。`,`Adjacent nodes in a standing wave sit half a wavelength apart: λ / 2 = 24 / 2 = 12 cm.`),
+   P(`小心陷阱：一顆波包（N 到下一個 N）是半個波長 λ/2，不是 1 個波長！`,`Watch out: adjacent nodes span half a wavelength (λ/2), not λ!`)),
+  Q(P(`關於兩端固定弦上穩定「駐波」的質點運動與能量特性，下列哪一項敘述完全正確？`,`Which statement accurately describes particle motion and energy in a standing wave on a clamped string?`),
+   [P(`同一波包內各質點皆同相振動`,`Points in one loop move in phase`),P(`同一波包內各質點振幅皆相同`,`Points in one loop share equal A`),P(`波形與能量以波速 v 向右傳播`,`Energy travels right at speed v`),P(`腹點處質點永遠靜止在平衡點`,`Antinodes stay at rest at y = 0`)],0,
+   P(`駐波同一波包（相鄰兩節點之間）內所有質點皆同相一起上下、但各點振幅不同；跨過一個節點的相鄰波包則反相，且能量不跨越節點向外傳播。`,`Particles between two adjacent nodes oscillate in phase with position-dependent amplitude, while nodes trap energy.`),
+   P(`回想第 5 步左邊同一個波包裡的五顆青色質點是怎麼一起動的。`,`Recall Step 5 showing how particles inside a single loop move together.`))],
+ '#tab3':[
+  Q(P(`甲管為兩端開口的開管，乙管為一端封閉、一端開口的閉管，兩管長度同為 L。在相同氣溫下，甲管的「基音」頻率與乙管的「第一泛音」頻率之比為何？`,`Pipe A is open at both ends and Pipe B is closed at one end, both of length L. At the same air temperature, what is the ratio of A's fundamental frequency to B's FIRST overtone?`),
+   [P(`1 : 2`,`1 : 2`),P(`2 : 1`,`2 : 1`),P(`2 : 3`,`2 : 3`),P(`1 : 3`,`1 : 3`)],2,
+   P(`開管甲的基音 f_甲1 ＝ v/(2L)；閉管乙只含奇數諧音，基音為 v/(4L)，其「第一泛音」即第三諧音 f_乙3 ＝ 3v/(4L)，故比值為 (1/2) : (3/4) ＝ 2 : 3。`,`Open fundamental is v/(2L); closed pipe's 1st overtone is its 3rd harmonic 3v/(4L), giving (1/2) : (3/4) = 2 : 3.`),
+   P(`閉管偶數倍諧音消失，所以閉管的「第一泛音」是基音 v/(4L) 的 3 倍！`,`A closed pipe lacks even harmonics, so its 1st overtone is 3 × v/(4L)!`)),
+  Q(P(`氣柱共鳴測聲速實驗中，將頻率 680 Hz 的音叉置於鉛直裝水玻璃管口上方，緩慢放水使水面下降，測得第一次與第二次共鳴時水面分別距管口 12.0 cm 與 37.0 cm，則當時聲速為何？`,`In a resonance-tube test with a 680 Hz fork, the 1st and 2nd resonances occur when the water level is 12.0 cm and 37.0 cm below the rim. Find the speed of sound.`),
+   [P(`326 m/s`,`326 m/s`),P(`332 m/s`,`332 m/s`),P(`340 m/s`,`340 m/s`),P(`354 m/s`,`354 m/s`)],2,
+   P(`兩次相鄰共鳴水位差消去管口修正量：L₂ − L₁ ＝ 37.0 − 12.0 ＝ 25.0 cm ＝ λ/2 ⇒ λ ＝ 50.0 cm ＝ 0.50 m，聲速 v ＝ fλ ＝ 680 × 0.50 ＝ 340 m/s。`,`L₂ − L₁ = 25.0 cm = λ/2 gives λ = 0.50 m, so v = fλ = 680 × 0.50 = 340 m/s.`),
+   P(`先算兩次水位差 L₂ − L₁ ＝ λ ÷ 2 求出波長（記得公分換公尺）！`,`Subtract L₂ − L₁ = λ / 2 to find wavelength in metres first.`)),
+  Q(P(`【★ 資優高中】將某根吉他弦與 440 Hz 標準音叉同時敲響，每秒聽見 4 次強弱起伏的拍音；把該吉他弦稍微轉緊增加張力後再測，拍音減為每秒 2 次，則轉緊前吉他弦的原頻率為何？`,`[★ Gifted HS] Sounding a guitar string with a 440 Hz fork gives 4 beats/s. Tightening the string slightly reduces the beats to 2 beats/s. What was the string's initial frequency?`),
+   [P(`436 Hz`,`436 Hz`),P(`438 Hz`,`438 Hz`),P(`442 Hz`,`442 Hz`),P(`444 Hz`,`444 Hz`)],0,
+   P(`拍頻 |f_弦 − 440| ＝ 4 ⇒ 原頻率可能為 436 或 444 Hz；拉緊琴弦使張力與頻率上升後差距縮小為 2 Hz（升至 438 Hz），故拉緊前必為 436 Hz（若原為 444 拉緊會變 >4 拍）。`,`Initially 436 or 444 Hz; tightening raises string frequency and brings it closer to 440 Hz (to 438 Hz), proving it started at 436 Hz.`),
+   P(`每秒 4 拍代表相差 4 Hz（436 或 444）；拉緊琴弦會讓頻率升高，哪一個升高後會更接近 440 Hz？`,`4 beats/s means 436 or 444 Hz; tightening raises pitch — which one moves closer to 440 Hz?`))],
+ '#tab4':[
+  Q(P(`水波槽中兩同相點波源 S₁、S₂ 相距 d ＝ 3.0 λ（λ 為水波波長），在整個水波槽水面上共可觀察到幾條節線與幾條腹線？`,`Two in-phase point sources in a ripple tank are separated by exact integer d = 3.0 λ. How many nodal lines and antinodal lines appear across the water surface?`),
+   [P(`6 條節線、5 條腹線`,`6 nodal, 5 antinodal`),P(`6 條節線、7 條腹線`,`6 nodal, 7 antinodal`),P(`4 條節線、5 條腹線`,`4 nodal, 5 antinodal`),P(`5 條節線、6 條腹線`,`5 nodal, 6 antinodal`)],0,
+   P(`雙曲線條件為嚴格不等式 Δr ＜ 3.0λ：節線 Δr ＝ 0.5λ, 1.5λ, 2.5λ 共 3 組 × 2 ＝ 6 條；腹線 Δr ＝ 0（1 條中央直線）＋ 1λ, 2λ（2 組 × 2）＝ 5 條（Δr ＝ 3λ 退化在外側延伸線不算！）。`,`Strictly Δr < 3.0λ: nodal 0.5, 1.5, 2.5λ give 6 lines; antinodal 0λ (1) + 1λ, 2λ (4) give 5 lines (3λ collapses outward).`),
+   P(`列出嚴格小於 3.0λ 的波程差（注意 Δr ＝ 3.0λ 撞上波源退化，不能算進雙曲線腹線！）。`,`Use strict inequality Δr < 3.0λ — exclude the degenerate Δr = 3.0λ rays!`)),
+  Q(P(`水波槽同相雙波源產生穩定干涉時，關於位在「中央腹線」上的水點甲與位在「第一節線」上的水點乙，隨時間的運動情形何者正確？`,`In steady in-phase two-source water interference, compare water point A on the central antinodal line with point B on the first nodal line:`),
+   [P(`甲在峰谷間劇烈起伏，乙保持靜止`,`A oscillates ±2A; B stays calm`),P(`甲永遠停在最高波峰，乙保持靜止`,`A freezes at +2A; B stays calm`),P(`甲與乙皆以兩倍振幅上下劇烈起伏`,`Both A and B oscillate by ±2A`),P(`甲保持靜止不動，乙在峰谷間起伏`,`A stays calm; B oscillates ±2A`)],0,
+   P(`腹線是建設性干涉軌跡，水點甲以雙倍振幅在 +2A 與 −2A 間週期性上下振動（每半週期也會經過高度 0）；節線則是波峰永遠遇波谷，水點乙振幅恆為 0 保持靜止。`,`Antinodal points swing periodically between +2A and −2A, while nodal points cancel permanently at zero displacement.`),
+   P(`腹線是「振幅最大 2A」而不是凍在最高點不動；節線才是永遠平靜！`,`Antinodal means maximum oscillation (±2A), whereas nodal means permanently calm.`)),
+  Q(P(`【★ 資優高中】若將水波槽兩點波源改為「反相 180°（一上一下）」同頻點水，且兩波源相距 d ＝ 2.4 λ，則水面上總共會出現幾條平靜的節線？`,`[★ Gifted HS] Two ripple-tank dippers separated by d = 2.4 λ tap at equal frequency but 180° out of phase. How many nodal lines appear in total?`),
+   [P(`3 條`,`3 lines`),P(`4 條`,`4 lines`),P(`5 條`,`5 lines`),P(`6 條`,`6 lines`)],2,
+   P(`兩波源反相時節線與腹線條件對調，節線滿足 Δr ＝ mλ ＜ 2.4λ：m ＝ 0（正中央中垂線 1 條直線節線）＋ m ＝ 1, 2（左右對稱各 2 條雙曲線）＝ 共 5 條奇數節線！`,`For anti-phase sources, nodal lines satisfy Δr = mλ < 2.4λ: m = 0 (1 central line) + m = 1, 2 (4 branches) = 5 nodal lines.`),
+   P(`反相波源正中央中垂線（Δr ＝ 0）會變成 1 條直線節線，節線總數必為奇數！`,`With 180° anti-phase sources, Δr = 0 is a straight central nodal line (odd total!).`))],
+ '#tab5':[
+  Q(P(`救護車鳴放固定頻率警笛，以固定速率沿直線迎面駛向路邊靜止的行人，擦身而過後繼續等速遠離。行人在車子「接近期間」與「遠離期間」聽見的音調變化為何？`,`An ambulance sounding a fixed-frequency siren approaches a stationary pedestrian at constant speed, passes closely, and recedes at constant speed. How does the heard pitch behave?`),
+   [P(`接近時維持固定高音，通過後驟降為固定低音`,`Constant high pitch, then sudden drop to constant low`),P(`接近時音調一路升高，通過後音調才慢慢降低`,`Climbs steadily approaching, fades down receding`),P(`接近與遠離音調皆不變，只有音量先變大再變小`,`Pitch stays constant throughout; only loudness shifts`),P(`接近時維持固定低音，通過後驟升為固定高音`,`Constant low pitch, then sudden jump to constant high`)],0,
+   P(`等速接近期間前方壓縮波長 λ' ＝ (v − v_S)/f₀ 為定值，故維持固定高音（只是音量變大）；通過瞬間改收後方拉長波長 (v ＋ v_S)/f₀，音調瞬間跳降為固定低音。`,`Constant approach speed fixes forward λ', giving a steady raised pitch (growing louder) that drops abruptly upon passing.`),
+   P(`只要車速 v_S 固定不變，壓縮後的波長就是定值，不會越靠越尖喔！`,`Constant v_S produces a constant compressed wavelength, so pitch stays steady until passing.`)),
+  Q(P(`【★ 資優高中】空氣聲速 340 m/s。狀況甲：警車靜止鳴放 600 Hz 警笛，騎士以 34 m/s 迎面騎向警車；狀況乙：騎士靜止，警車以 34 m/s 迎面駛向騎士。甲、乙聽見的頻率分別為何？`,`[★ Gifted HS] Sound speed is 340 m/s, siren f₀ = 600 Hz. Case A: siren still, rider approaches at 34 m/s. Case B: rider still, siren approaches at 34 m/s. Find heard frequencies (A, B).`),
+   [P(`甲 660 Hz，乙約 667 Hz`,`A: 660 Hz, B: ~667 Hz`),P(`甲約 667 Hz，乙 660 Hz`,`A: ~667 Hz, B: 660 Hz`),P(`甲 660 Hz，乙為 660 Hz`,`A: 660 Hz, B: 660 Hz`),P(`甲約 667 Hz，乙約 667 Hz`,`A: ~667 Hz, B: ~667 Hz`)],0,
+   P(`甲（觀察者接近，加在分子）：600 × (340 ＋ 34) ÷ 340 ＝ 600 × 1.1 ＝ 660 Hz；乙（波源接近，減在分母）：600 × 340 ÷ (340 − 34) ＝ 600 × 340 ÷ 306 ≈ 667 Hz。`,`Case A (observer moves): 600 × 374 / 340 = 660 Hz; Case B (source moves): 600 × 340 / 306 ≈ 667 Hz.`),
+   P(`觀察者動改分子 (340 ＋ 34)/340；波源動改分母 340/(340 − 34)！`,`Observer motion adds in the numerator; source motion subtracts in the denominator.`)),
+  Q(P(`【★ 資優高中】一架超音速戰鬥機在聲速為 340 m/s 的空域水平等速直線飛行，觀測到其機身後方馬赫錐音爆震波面的半頂角 θ ＝ 30°，則戰鬥機的飛行速率為何？`,`[★ Gifted HS] A supersonic jet flies straight in air where sound speed is 340 m/s, trailing a Mach shock cone of half-angle θ = 30°. Find the jet's speed.`),
+   [P(`340 m/s`,`340 m/s`),P(`510 m/s`,`510 m/s`),P(`680 m/s`,`680 m/s`),P(`850 m/s`,`850 m/s`)],2,
+   P(`由馬赫錐幾何公式 sin θ ＝ v ÷ v_S，代入 sin 30° ＝ 1/2 ＝ 340 ÷ v_S，解得戰鬥機速率 v_S ＝ 2 × 340 ＝ 680 m/s（即 2.0 馬赫）。`,`From sin θ = v / v_S, sin 30° = 0.5 = 340 / v_S gives v_S = 680 m/s (Mach 2.0).`),
+   P(`代入馬赫錐直角三角形公式 sin 30° ＝ 聲速 v ÷ 飛機速率 v_S！`,`Apply the Mach-cone relation sin 30° = v / v_S.`))]
+});
+})();
