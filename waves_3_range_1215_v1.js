@@ -21,7 +21,8 @@ W5.register('range',{
       if(t===0)continue;
       const x=a+(b-a)*t;
       if(t>.02)arrow(c,a,y,x,y,col,5);
-      W5.glow(c,x,y,36,col,.68);W5.ball(c,x,y,8,col);
+      const gain=EchoScene.envelope((i+t)/2);
+      W5.glow(c,x,y,40*gain,col,.7*gain);W5.ball(c,x,y,3+7*gain,col);
       label(c,(i?tr('回程','Return'):tr('去程','Outward'))+'   '+(17*t).toFixed(1)+' m',460,y-33,col,25);
     }
     line(c,120,336,800,336,C.white);

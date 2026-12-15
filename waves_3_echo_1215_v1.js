@@ -21,13 +21,17 @@ W5.register('echo',{
       label(c,tr('波速和波長不變','Speed and wavelength stay the same'),487,283,C.green,24);
     }
     for(let i=0;i<2;i++){
-      const y=425+i*71,col=i?C.teal:C.yellow,A=i?13:28;
-      label(c,i?tr('回聲','Echo'):tr('原聲','Original'),90,y,col,24);
+      const gain=EchoScene.envelope(r/(2*d));
+      const y=425+i*71, col=i?C.teal:C.yellow, A=i?28*gain:28;
+      const moving=s.n===1?tr('傳播中','In transit'):tr('回聲','Echo');
+      label(c,i?moving:tr('原聲','Original'),90,y,col,24);
       line(c,180,y,900,y,C.dim,1);
-      const portion=W5.clamp01(s.t/4-i);
+      if(i){
+        for(const sign of [-1,1])line(c,180,y+sign*A,900,y+sign*A,'#78defa88',1.5,[6,6]);
+      }
       c.strokeStyle=col;c.lineWidth=3;c.beginPath();
-      for(let dx=0;dx<=720*portion;dx++){
-        const dy=WV.wave(dx,0,{A,lambda:144,T:1,dir:i?-1:1,phase0:Math.PI/2});
+      for(let dx=0;dx<=720;dx++){
+        const dy=WV.wave(dx,i?Math.min(s.t,8):0,{A,lambda:144,T:2,dir:1,phase0:Math.PI/2});
         c.lineTo(180+dx,y-dy);
       }
       c.stroke();

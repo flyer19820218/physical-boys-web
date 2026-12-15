@@ -19,14 +19,17 @@ W5.register('peaks',{
       label(c,tr('山壁 ','Cliff ')+name,wall,107,color,24);
       line(c,x,236,wall,236,'#ffffff80',2,[6,7]);
       line(c,x,272,wall,272,'#ffffff80',2,[6,7]);
-      if(Math.abs(outX-x)>10)arrow(c,x,236,outX,236,color,4);
+      const gain=EchoScene.envelope(traveled/680);
+      c.save();
+      c.globalAlpha=.36+.64*gain;
+      if(Math.abs(outX-x)>10)arrow(c,x,236,outX,236,color,2+3*gain);
       if(traveled>=d){
         line(c,wall,236,wall,272,color,3);
-        if(Math.abs(backX-wall)>10)arrow(c,wall,272,backX,272,color,4);
+        if(Math.abs(backX-wall)>10)arrow(c,wall,272,backX,272,color,2+3*gain);
       }
       const cx=traveled<d?outX:backX,cy=traveled<d?236:272;
-      glow(c,cx,cy,32,color,.8);ball(c,cx,cy,7,color);
-      glow(c,wall,254,58,color,Math.max(0,1-Math.abs(traveled-d)/55));
+      glow(c,cx,cy,38*gain,color,.75*gain);ball(c,cx,cy,3+6*gain,color);
+      c.restore();
       if(t>=trip)pill(c,name+'   '+trip.toFixed(1)+' s',(wall+x)/2,325,color,23);
     }
     // Arrival marks remain fixed even while the time cursor keeps moving.

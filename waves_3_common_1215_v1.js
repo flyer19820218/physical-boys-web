@@ -54,6 +54,10 @@ window.EchoScene = (() => {
     glow(c,x,y,38,C.yellow,.55);ball(c,x,y,10,C.yellow);
     label(c,tr('聲源','Source'),x,y-43,C.white,23);
   }
+  // Visual envelope only. Use cumulative path length, including the return
+  // trip, so neither the amplitude nor the stroke resets at reflection.
+  // This is a qualitative illustration, not a calibrated loudness scale.
+  const envelope = fraction => 1 / (1 + 1.15 * W5.clamp01(fraction));
   // Mirror source across the plane. Clip both wavefronts at the barrier.
   function pulse(c,x,y,wall,r,color=C.yellow,back=C.teal){
     const d=wall-x;
@@ -64,13 +68,14 @@ window.EchoScene = (() => {
       for(const reflected of [false,true]){
         if(reflected && radius<d)continue;
         const a=reflected ? Math.PI : 0;
-        c.strokeStyle=reflected?back:color;c.lineWidth=reflected?3:4;
-        c.globalAlpha=1-j*.21;c.beginPath();
+        const gain=envelope(radius/(2*d));
+        c.strokeStyle=reflected?back:color;c.lineWidth=1+4*gain;
+        c.globalAlpha=(.25+.75*gain)*(1-j*.16);c.beginPath();
         c.arc(reflected?2*wall-x:x,y,radius,a-.48,a+.48);c.stroke();
       }
     }
     c.restore();
-    glow(c,wall,y,44,C.yellow,Math.max(0,1-Math.abs(r-d)/75));
+
   }
   function stopwatch(c, ts, unit, places, stopped) {
     const COL=C, TAU=W5.TAU, T=M3.T;
@@ -99,5 +104,5 @@ window.EchoScene = (() => {
     T(c, 1, shown.toFixed(places) + ' s', 74, y + h / 2, COL.white, 30, 'left', true);
     if (tag) T(c, 1, tag, 194, y + h / 2, COL.dim, 22, 'left');
   }
-  return {stopwatch,line,box,poly,valley,source,pulse};
+  return {envelope,stopwatch,line,box,poly,valley,source,pulse};
 })();
