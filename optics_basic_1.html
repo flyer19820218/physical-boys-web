@@ -318,6 +318,20 @@
     <div class="subtitle" data-zh="光沿直線前進，碰到鏡子就依反射定律改變方向" data-en="Light travels straight and turns by the law of reflection at a mirror">光沿直線前進，碰到鏡子就依反射定律改變方向</div>
   </header>
 
+  <div class="mode-bar" id="modeBar" role="group" aria-label="使用模式">
+    <div class="mode-row">
+      <button class="mode-pill active" id="mode-student" type="button" aria-pressed="true" data-zh="✋ 學生操作" data-en="✋ Student">✋ 學生操作</button>
+      <button class="mode-pill" id="mode-teacher" type="button" aria-pressed="false" data-zh="👩‍🏫 老師講解" data-en="👩‍🏫 Teacher">👩‍🏫 老師講解</button>
+    </div>
+    <div class="teach-bar" id="teachBar">
+      <button class="teach-btn" id="teach-pause" type="button" data-zh="⏸ 暫停" data-en="⏸ Pause">⏸ 暫停</button>
+      <button class="teach-btn" id="teach-replay" type="button" data-zh="↺ 從頭重播" data-en="↺ Replay">↺ 從頭重播</button>
+      <div class="teach-track"><div class="teach-fill" id="teach-fill"></div></div>
+      <div class="teach-note" id="teach-note"></div>
+    </div>
+    <div class="mode-hint" data-zh="老師講解：按下去就從這個分頁的動畫開始連續播放，可暫停、重播，也可以點步驟編號跳到那一步。學生操作：每個步驟播完停住，按下一個編號才繼續。" data-en="Teacher: the tab’s animation plays through; pause, replay or tap a step. Student: each step stops until you tap the next.">老師講解：按下去就從這個分頁的動畫開始連續播放，可暫停、重播，也可以點步驟編號跳到那一步。學生操作：每個步驟播完停住，按下一個編號才繼續。</div>
+  </div>
+
   <div class="tabs">
     <button class="tab-btn active" data-tab="shadow" type="button">
       <span class="tab-hook" data-zh="為什麼影子的邊緣，&lt;wbr&gt;有時糊糊的？" data-en="Why is a shadow’s edge sometimes fuzzy?">為什麼影子的邊緣，<wbr>有時糊糊的？</span>
@@ -668,6 +682,7 @@
     document.querySelectorAll('.tab-view').forEach(v => v.classList.toggle('active', v.id === tab));
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
     if (!document.getElementById('introScreen')) startCurrent();
+    if (window.teachOnTab) teachOnTab(tab);
   }
   document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
 
@@ -688,6 +703,10 @@
 <script src="optics_basic_1_plane_1215_v1.js?v=20261215-a"></script>
 <script src="optics_basic_1_fullbody_1215_v1.js?v=20261215-a"></script>
 <script>W5.mode = 'step'; /* 學生操作：每步播完停住（kit 預設是連續循環） */</script>
+<script src="organics_1_labkit_1127_v1.js?v=20261128-d"></script>
+<script>window.OB1_LABS = { shadow: ['shadow'] };</script>
+<script src="optics_basic_1_lab_shadow_1215_v1.js?v=20261215-b"></script>
+<script src="optics_basic_1_modes_1215_v1.js?v=20261215-a"></script>
 <script>
   /* 會考附圖 alt 中英切換 */
   (function () {
