@@ -445,14 +445,14 @@
       </div>
     </div>
     <div class="mission-row">
-      <button class="step-btn active" type="button" data-step="1" data-zh="1 物在鏡前" data-en="1 Object">1 物在鏡前</button>
-      <button class="step-btn" type="button" data-step="2" data-zh="2 光線反射" data-en="2 Reflection">2 光線反射</button>
-      <button class="step-btn" type="button" data-step="3" data-zh="3 延伸成像" data-en="3 Trace back">3 延伸成像</button>
-      <button class="step-btn" type="button" data-step="4" data-zh="4 等大等距" data-en="4 Same size, distance">4 等大等距</button>
-      <button class="step-btn" type="button" data-step="5" data-zh="5 左右相反" data-en="5 Left-right flip">5 左右相反</button>
+      <button class="step-btn active" id="btn-ob1_plane-1" type="button" onclick="W5.go('ob1_plane',1)" data-zh="1 看見像" data-en="1 Seeing the image">1 看見像</button>
+      <button class="step-btn" id="btn-ob1_plane-2" type="button" onclick="W5.go('ob1_plane',2)" data-zh="2 找像的位置" data-en="2 Locate the image">2 找像的位置</button>
+      <button class="step-btn" id="btn-ob1_plane-3" type="button" onclick="W5.go('ob1_plane',3)" data-zh="3 等距等大" data-en="3 Equal distance & size">3 等距等大</button>
+      <button class="step-btn" id="btn-ob1_plane-4" type="button" onclick="W5.go('ob1_plane',4)" data-zh="4 左右相反" data-en="4 Left–right flipped">4 左右相反</button>
+      <button class="step-btn" id="btn-ob1_plane-5" type="button" onclick="W5.go('ob1_plane',5)" data-zh="5 虛像與實像" data-en="5 Virtual vs real">5 虛像與實像</button>
     </div>
     <div class="v5-panel" data-anim="ob1_plane">
-      <canvas class="v5-cv" id="cv-plane" width="960" height="540"></canvas>
+      <canvas class="v5-cv" id="cvs-ob1_plane" width="960" height="540"></canvas>
     </div>
     <div class="panel-header">
       <h2 data-zh="平面鏡成像：等大、等距的虛像" data-en="Plane mirror: a virtual image, same size and same distance">平面鏡成像：等大、等距的虛像</h2>
@@ -535,8 +535,8 @@
   }
   document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => setLanguage(b.dataset.lang)));
 
-  /* 只有分頁 1、2、3 有動畫（其他還沒做）；離開有動畫的分頁就停掉 RAF，回來從頭播 */
-  const TAB_ANIM = { shadow: 'ob1_shadow', pinhole: 'ob1_pinhole', reflect: 'ob1_reflect' };
+  /* 只有分頁 1、2、3、4 有動畫（其他還沒做）；離開有動畫的分頁就停掉 RAF，回來從頭播 */
+  const TAB_ANIM = { shadow: 'ob1_shadow', pinhole: 'ob1_pinhole', reflect: 'ob1_reflect', plane: 'ob1_plane' };
   let currentTab = 'shadow';
   function startCurrent() {
     if (!window.W5) return;
@@ -564,6 +564,7 @@
 <script src="optics_basic_1_shadow_1215_v1.js?v=20261215-a"></script>
 <script src="optics_basic_1_pinhole_1215_v1.js?v=20261215-a"></script>
 <script src="optics_basic_1_reflect_1215_v1.js?v=20261215-a"></script>
+<script src="optics_basic_1_plane_1215_v1.js?v=20261215-a"></script>
 <script>W5.mode = 'step'; /* 學生操作：每步播完停住（kit 預設是連續循環） */</script>
 <script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
 <script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
