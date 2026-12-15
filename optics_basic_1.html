@@ -264,6 +264,33 @@
   .v5-panel { width: 100%; border: 2px solid var(--chalk-yellow); border-radius: 12px; overflow: hidden; background: #0d201a; box-shadow: 0 4px 15px var(--shadow-dark); margin: 0 0 22px; }
   .v5-cv { display: block; width: 100%; height: auto; aspect-ratio: 960 / 540; background: #0b1a15; }
   .exam-slot:empty { display: none; }
+  /* 會考題解析卡：樣式複製自 waves_3 */
+  .exam { margin-top:22px; border:2px solid var(--rule-color); border-radius:12px; background:rgba(9,20,16,.34); padding:18px 22px; font-size:22px; line-height:1.75; overflow-wrap:anywhere; }
+  .exam > h3 { margin:0 0 8px; font-size:28px; color:var(--chalk-yellow); }
+  .exam b { color:var(--chalk-yellow); }
+  .exam p { margin:8px 0; }
+  .exq-hint { color:var(--chalk-muted); }
+  .exq { border-top:2px dashed var(--rule-color); padding:18px 0 10px; }
+  .exq-tag { display:inline-block; font-weight:700; background:#c084fc; color:#11261f; border-radius:16px; padding:1px 14px; max-width:100%; }
+  .exq-lead { border-left:4px solid var(--chalk-teal); padding-left:14px; }
+  .exq-fig { display:block; max-width:100%; height:auto; margin:14px auto; border-radius:8px; background:#fff; }
+  .exq .quiz-block { margin:12px 0; padding:0; background:none; border:0; }
+  .exq .quiz-block h3 { display:none; }
+  .exq .quiz-q { margin:0; padding:0; border:0; }
+  .exq .quiz-options { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .exq .quiz-options button { overflow-wrap:anywhere; min-width:0; }
+  .exq summary { color:var(--chalk-yellow); font-weight:700; min-height:44px; padding:5px 0; cursor:pointer; }
+  .exq ol { padding-inline-start:1.5em; margin:8px 0; }
+  .exq li { margin-bottom:10px; }
+  .exq li::marker { color:var(--chalk-teal); font-weight:700; }
+  .exq a { color:var(--chalk-teal); }
+  .exq details { border-left:4px solid var(--chalk-green); padding:0 14px; background:rgba(51,204,153,.06); }
+  @media (max-width:680px) {
+    .exam { padding:14px 12px; }
+    .exq .quiz-options { grid-template-columns:1fr; }
+    .exq details { padding-inline:8px; }
+    .exq-tag { padding:4px 10px; }
+  }
   .panel > h2 { margin: 0 0 14px; padding-bottom: 10px; border-bottom: 2px dashed var(--rule-color); }
   @media (max-width: 720px) { .mission-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>
@@ -393,7 +420,24 @@
         <li data-zh="孔越大，像越&lt;b&gt;模糊&lt;/b&gt;、越亮。" data-en="The bigger the hole, the &lt;b&gt;blurrier&lt;/b&gt; and brighter the image.">孔越大，像越<b>模糊</b>、越亮。</li>
       </ul>
     </div>
-    <div class="exam-slot" data-tab="pinhole"></div>
+    <div class="exam-slot" data-tab="pinhole">
+    <section class="exam">
+      <h3 data-zh="會考題解析" data-en="Past exam practice">會考題解析</h3>
+      <p class="exq-hint" data-zh="先選答案，再展開「看解析」。" data-en="Choose an answer first, then open the solution.">先選答案，再展開「看解析」。</p>
+      <article class="exq">
+        <div class="exq-tag" data-zh="111 年會考｜自然第 14 題" data-en="2022 CAP · Q14">111 年會考｜自然第 14 題</div>
+        <div id="ex-111-q14"></div>
+        <details>
+          <summary data-zh="看解析" data-en="Show solution">看解析</summary>
+          <ol>
+          <li data-zh="題目問的是「不會」改變光傳播方向的裝置。針孔成像靠「光沿直線前進」，光穿過小孔，方向不變。" data-en="The question asks which device does NOT change the direction of light. A pinhole image relies on light travelling in straight lines; light keeps its direction through the hole.">題目問的是「不會」改變光傳播方向的裝置。針孔成像靠「光沿直線前進」，光穿過小孔，方向不變。</li>
+          <li data-zh="放大鏡是凸透鏡，靠折射使光偏折；汽車後照鏡靠反射；三稜鏡靠折射並使色光分散。這三種都會改變光的傳播方向。選 &lt;b&gt;A&lt;/b&gt;。" data-en="A magnifying glass is a convex lens and bends light by refraction; a rear-view mirror works by reflection; a prism refracts and spreads out the colors. All three change the direction of light. Choose &lt;b&gt;A&lt;/b&gt;.">放大鏡是凸透鏡，靠折射使光偏折；汽車後照鏡靠反射；三稜鏡靠折射並使色光分散。這三種都會改變光的傳播方向。選 <b>A</b>。</li>
+          </ol>
+          <a href="https://cap.rcpet.edu.tw/examination.html" target="_blank" rel="noopener noreferrer" data-zh="核對題源" data-en="View source">核對題源</a>
+        </details>
+      </article>
+    </section>
+    </div>
   </div>
   <div class="panel tab-view" id="reflect">
     <div class="hook-box">
@@ -434,7 +478,66 @@
         <li data-zh="兩個角都是對&lt;b&gt;法線&lt;/b&gt;量的，不是對鏡面量。" data-en="Both angles are measured from the &lt;b&gt;normal&lt;/b&gt;, not the mirror.">兩個角都是對<b>法線</b>量的，不是對鏡面量。</li>
       </ul>
     </div>
-    <div class="exam-slot" data-tab="reflect"></div>
+    <div class="exam-slot" data-tab="reflect">
+    <section class="exam">
+      <h3 data-zh="會考題解析" data-en="Past exam practice">會考題解析</h3>
+      <p class="exq-hint" data-zh="先選答案，再展開「看解析」。" data-en="Choose an answer first, then open the solution.">先選答案，再展開「看解析」。</p>
+      <article class="exq">
+        <div class="exq-tag" data-zh="104 年會考｜自然第 39 題" data-en="2015 CAP · Q39">104 年會考｜自然第 39 題</div>
+        <img class="exq-fig" src="assets/exam/optics_basic_1/cap_104_q39_fig_1215_v1.png" width="700" height="598" alt="平面鏡立在桌面左端，鏡上 P 點向右下畫出三條線，與鏡面夾角分別為 30°、45°、60°，把桌面分成紅、白、綠三段卡片。" data-alt-zh="平面鏡立在桌面左端，鏡上 P 點向右下畫出三條線，與鏡面夾角分別為 30°、45°、60°，把桌面分成紅、白、綠三段卡片。" data-alt-en="A plane mirror stands at the left end of a table. Three lines from point P on the mirror make 30°, 45° and 60° with the mirror and divide the table into red, white and green cards, left to right.">
+        <div id="ex-104-q39"></div>
+        <details>
+          <summary data-zh="看解析" data-en="Show solution">看解析</summary>
+          <ol>
+          <li data-zh="圖中三條線與鏡面的夾角是 30°、45°、60°（角度對鏡面量）：紅卡在 0°～30°，白卡在 30°～45°，綠卡在 45°～60°。" data-en="The three lines make 30°, 45° and 60° with the mirror (measured from the mirror surface). The red card spans 0° to 30°, the white card 30° to 45°, and the green card 45° to 60°.">圖中三條線與鏡面的夾角是 30°、45°、60°（角度對鏡面量）：紅卡在 0°～30°，白卡在 30°～45°，綠卡在 45°～60°。</li>
+          <li data-zh="藍光照在紅卡、綠卡上會被吸收而看不見，所以藍色光點必須落在白卡上，反射光與鏡面的夾角介於 30°～45°。" data-en="Blue light is absorbed by the red and green cards, so the blue spot must land on the white card. The reflected ray therefore makes 30° to 45° with the mirror.">藍光照在紅卡、綠卡上會被吸收而看不見，所以藍色光點必須落在白卡上，反射光與鏡面的夾角介於 30°～45°。</li>
+          <li data-zh="入射角、反射角都是對法線（垂直鏡面的線）量的，反射角＝90° －（30°～45°）＝45°～60°。入射角＝反射角，所以 X 介於 45°～60°，只有 50 符合。選 &lt;b&gt;C&lt;/b&gt;。" data-en="Angles of incidence and reflection are measured from the normal (perpendicular to the mirror). Reflection angle = 90° − (30° to 45°) = 45° to 60°. The angle of incidence equals it, so X lies between 45° and 60°, and only 50 fits. Choose &lt;b&gt;C&lt;/b&gt;.">入射角、反射角都是對法線（垂直鏡面的線）量的，反射角＝90° －（30°～45°）＝45°～60°。入射角＝反射角，所以 X 介於 45°～60°，只有 50 符合。選 <b>C</b>。</li>
+          </ol>
+          <a href="https://cap.rcpet.edu.tw/examination.html" target="_blank" rel="noopener noreferrer" data-zh="核對題源" data-en="View source">核對題源</a>
+        </details>
+      </article>
+      <article class="exq">
+        <div class="exq-tag" data-zh="108 年會考｜自然第 47 題" data-en="2019 CAP · Q47">108 年會考｜自然第 47 題</div>
+        <p class="exq-lead" data-zh="太陽能是一種再生能源，其中一種太陽能發電方式是使用如圖(二十五)所示的拋物面碟式收集器來收集太陽能。圖中的反射器可使太陽光會聚於接收器，加熱流經接收器內部的物質，進而達到發電的目的。" data-en="Solar energy is a renewable energy source. One way to generate electricity from it is to collect sunlight with a parabolic dish collector as shown in the figure. The reflector in the figure focuses sunlight onto the receiver, which heats the material flowing through it to generate electricity.">太陽能是一種再生能源，其中一種太陽能發電方式是使用如圖(二十五)所示的拋物面碟式收集器來收集太陽能。圖中的反射器可使太陽光會聚於接收器，加熱流經接收器內部的物質，進而達到發電的目的。</p>
+        <img class="exq-fig" src="assets/exam/optics_basic_1/cap_108_q47_fig_1215_v1.png" width="909" height="580" alt="拋物面碟式收集器的剖面圖：入射光線打在反射器上，反射到接收器；圖中有 L1、L2、L3、L4 四條虛線，L1 在入射光線與反射光線之間，L2 在入射光線右側，L3、L4 貼近反射器表面。" data-alt-zh="拋物面碟式收集器的剖面圖：入射光線打在反射器上，反射到接收器；圖中有 L1、L2、L3、L4 四條虛線，L1 在入射光線與反射光線之間，L2 在入射光線右側，L3、L4 貼近反射器表面。" data-alt-en="Cross-section of a parabolic dish collector: an incident ray hits the reflector and is reflected to the receiver. Four dashed lines L1 to L4 are drawn: L1 lies between the incident and reflected rays, L2 is to the right of the incident ray, and L3 and L4 lie close to the reflector surface.">
+        <div id="ex-108-q47"></div>
+        <details>
+          <summary data-zh="看解析" data-en="Show solution">看解析</summary>
+          <ol>
+          <li data-zh="法線垂直於反射面，並且平分入射光線與反射光線的夾角。" data-en="The normal is perpendicular to the reflecting surface and bisects the angle between the incident and reflected rays.">法線垂直於反射面，並且平分入射光線與反射光線的夾角。</li>
+          <li data-zh="看圖：入射光線與反射到接收器的光線之間，只有 L1 剛好落在兩線中間，並與反射面垂直。L2 在入射光線的外側，L3、L4 貼近反射面的方向，都不是法線。選 &lt;b&gt;A&lt;/b&gt;。" data-en="In the figure, only L1 lies midway between the incident ray and the ray reflected to the receiver while standing perpendicular to the surface. L2 is outside the incident ray, and L3 and L4 run close to the direction of the surface itself. Choose &lt;b&gt;A&lt;/b&gt;.">看圖：入射光線與反射到接收器的光線之間，只有 L1 剛好落在兩線中間，並與反射面垂直。L2 在入射光線的外側，L3、L4 貼近反射面的方向，都不是法線。選 <b>A</b>。</li>
+          </ol>
+          <a href="https://cap.rcpet.edu.tw/examination.html" target="_blank" rel="noopener noreferrer" data-zh="核對題源" data-en="View source">核對題源</a>
+        </details>
+      </article>
+      <article class="exq">
+        <div class="exq-tag" data-zh="112 年會考｜自然第 9 題" data-en="2023 CAP · Q9">112 年會考｜自然第 9 題</div>
+        <div id="ex-112-q9"></div>
+        <details>
+          <summary data-zh="看解析" data-en="Show solution">看解析</summary>
+          <ol>
+          <li data-zh="演員本身不會發光。聚光燈的光照到演員，演員把光反射（漫反射）到各個方向，其中進入觀眾眼睛的光，讓觀眾看見演員。" data-en="Actors do not give off light. Spotlight light hits them and they reflect it (diffuse reflection) in all directions; the part that enters the audience&#x27;s eyes lets people see them.">演員本身不會發光。聚光燈的光照到演員，演員把光反射（漫反射）到各個方向，其中進入觀眾眼睛的光，讓觀眾看見演員。</li>
+          <li data-zh="眼睛本身不會發出光線，所以敘述 D 錯；演員若吸收光線會變暗，A 錯；折射是光穿過透明介質時改變方向，B 錯。選 &lt;b&gt;C&lt;/b&gt;。" data-en="Eyes do not emit light, so D is wrong. If the actors absorbed the light they would look dark, so A is wrong. Refraction is light changing direction while passing through a transparent medium, so B is wrong. Choose &lt;b&gt;C&lt;/b&gt;.">眼睛本身不會發出光線，所以敘述 D 錯；演員若吸收光線會變暗，A 錯；折射是光穿過透明介質時改變方向，B 錯。選 <b>C</b>。</li>
+          </ol>
+          <a href="https://cap.rcpet.edu.tw/examination.html" target="_blank" rel="noopener noreferrer" data-zh="核對題源" data-en="View source">核對題源</a>
+        </details>
+      </article>
+      <article class="exq">
+        <div class="exq-tag" data-zh="115 年會考｜自然第 5 題" data-en="2026 CAP · Q5">115 年會考｜自然第 5 題</div>
+        <img class="exq-fig" src="assets/exam/optics_basic_1/cap_115_q5_fig_1215_v1.png" width="623" height="679" alt="俯視方格地面：左邊是平面鏡，上方是牆壁（只蓋住前五欄）；鏡上由上而下標 P、Q、R 三點，底部一列標 S、T 兩點，旁邊有一支雷射筆。" data-alt-zh="俯視方格地面：左邊是平面鏡，上方是牆壁（只蓋住前五欄）；鏡上由上而下標 P、Q、R 三點，底部一列標 S、T 兩點，旁邊有一支雷射筆。" data-alt-en="Top view of a square grid on the floor: the plane mirror is on the left and the wall is along the top (covering only the first five columns). Points P, Q and R are marked on the mirror from top to bottom, points S and T are on the bottom row, and a laser pointer is beside them.">
+        <div id="ex-115-q5"></div>
+        <details>
+          <summary data-zh="看解析" data-en="Show solution">看解析</summary>
+          <ol>
+          <li data-zh="把鏡面當作 y 軸，每格 1 單位：S 在 (3, 0)，T 在 (4, 0)；P、Q、R 在鏡面上的高度分別是 4、3、2。牆壁在 y ＝ 5，只擋住前 5 欄（x 從 0 到 5），第 6 欄沒有牆。" data-en="Take the mirror as the y-axis with one square as one unit. S is at (3, 0) and T at (4, 0); P, Q and R are at heights 4, 3 and 2 on the mirror. The wall is at y = 5 and covers only the first 5 columns (x from 0 to 5); the 6th column has no wall.">把鏡面當作 y 軸，每格 1 單位：S 在 (3, 0)，T 在 (4, 0)；P、Q、R 在鏡面上的高度分別是 4、3、2。牆壁在 y ＝ 5，只擋住前 5 欄（x 從 0 到 5），第 6 欄沒有牆。</li>
+          <li data-zh="用「像」的畫法：把 S、T 畫到鏡後 (−3, 0)、(−4, 0)，連到反射點再延長，這條延長線就是反射光。" data-en="Use the image method: place the images of S and T behind the mirror at (−3, 0) and (−4, 0). Draw a line from the image to the point of reflection and extend it; that line is the reflected ray.">用「像」的畫法：把 S、T 畫到鏡後 (−3, 0)、(−4, 0)，連到反射點再延長，這條延長線就是反射光。</li>
+          <li data-zh="S → P：斜率 4/3，到 y ＝ 5 時 x ＝ 0.75，打到牆。S → Q：斜率 1，x ＝ 2，打到牆。T → P：斜率 1，x ＝ 1，打到牆。T → R：斜率 1/2，到 y ＝ 5 時 x ＝ 6，已超出牆壁範圍，不會打到牆。選 &lt;b&gt;C&lt;/b&gt;。" data-en="S → P: slope 4/3, reaches y = 5 at x = 0.75, hits the wall. S → Q: slope 1, x = 2, hits the wall. T → P: slope 1, x = 1, hits the wall. T → R: slope 1/2, reaches y = 5 at x = 6, beyond the end of the wall, so it misses. Choose &lt;b&gt;C&lt;/b&gt;.">S → P：斜率 4/3，到 y ＝ 5 時 x ＝ 0.75，打到牆。S → Q：斜率 1，x ＝ 2，打到牆。T → P：斜率 1，x ＝ 1，打到牆。T → R：斜率 1/2，到 y ＝ 5 時 x ＝ 6，已超出牆壁範圍，不會打到牆。選 <b>C</b>。</li>
+          </ol>
+          <a href="https://cap.rcpet.edu.tw/examination.html" target="_blank" rel="noopener noreferrer" data-zh="核對題源" data-en="View source">核對題源</a>
+        </details>
+      </article>
+    </section>
+    </div>
   </div>
   <div class="panel tab-view" id="plane">
     <div class="hook-box">
@@ -474,7 +577,25 @@
         <li data-zh="把&lt;b&gt;虛像&lt;/b&gt;和眼睛連直線，就能找到鏡面上的反射點。" data-en="Join the &lt;b&gt;virtual image&lt;/b&gt; to the eye to find the reflection point on the mirror.">把<b>虛像</b>和眼睛連直線，就能找到鏡面上的反射點。</li>
       </ul>
     </div>
-    <div class="exam-slot" data-tab="plane"></div>
+    <div class="exam-slot" data-tab="plane">
+    <section class="exam">
+      <h3 data-zh="會考題解析" data-en="Past exam practice">會考題解析</h3>
+      <p class="exq-hint" data-zh="先選答案，再展開「看解析」。" data-en="Choose an answer first, then open the solution.">先選答案，再展開「看解析」。</p>
+      <article class="exq">
+        <div class="exq-tag" data-zh="103 年會考｜自然第 3 題" data-en="2014 CAP · Q3">103 年會考｜自然第 3 題</div>
+        <img class="exq-fig" src="assets/exam/optics_basic_1/cap_103_q3_fig_1215_v1.png" width="609" height="444" alt="左邊是立在平面鏡旁的九格棋盤，棋子「馬」從甲處（離鏡 3 格、下排）移到乙處（離鏡 1 格、上排）；鏡右方標出像的位置 P、Q、R、S。" data-alt-zh="左邊是立在平面鏡旁的九格棋盤，棋子「馬」從甲處（離鏡 3 格、下排）移到乙處（離鏡 1 格、上排）；鏡右方標出像的位置 P、Q、R、S。" data-alt-en="A nine-square board lies to the left of an upright plane mirror, and the piece 馬 moves from 甲 (3 squares from the mirror, lower row) to 乙 (1 square from the mirror, upper row). To the right of the mirror, image positions P, Q, R and S are marked.">
+        <div id="ex-103-q3"></div>
+        <details>
+          <summary data-zh="看解析" data-en="Show solution">看解析</summary>
+          <ol>
+          <li data-zh="平面鏡成像：像與物對稱於鏡面，像距＝物距。" data-en="Plane mirror image: the image and the object are symmetric about the mirror, and image distance equals object distance.">平面鏡成像：像與物對稱於鏡面，像距＝物距。</li>
+          <li data-zh="甲離鏡 3 格、在較低的橫線；乙離鏡 1 格、在較高的橫線。甲的像在鏡後 3 格、較低一列，就是 S；乙的像在鏡後 1 格、較高一列，就是 P。所以像從 S 移到 P（像的左右方向與物相反，上下對應不變）。選 &lt;b&gt;C&lt;/b&gt;。" data-en="甲 is 3 squares from the mirror on the lower line; 乙 is 1 square from the mirror on the upper line. The image of 甲 is 3 squares behind the mirror on the lower row, which is S; the image of 乙 is 1 square behind the mirror on the upper row, which is P. So the image moves from S to P (left and right are reversed in the image, while up and down stay matched). Choose &lt;b&gt;C&lt;/b&gt;.">甲離鏡 3 格、在較低的橫線；乙離鏡 1 格、在較高的橫線。甲的像在鏡後 3 格、較低一列，就是 S；乙的像在鏡後 1 格、較高一列，就是 P。所以像從 S 移到 P（像的左右方向與物相反，上下對應不變）。選 <b>C</b>。</li>
+          </ol>
+          <a href="https://cap.rcpet.edu.tw/examination.html" target="_blank" rel="noopener noreferrer" data-zh="核對題源" data-en="View source">核對題源</a>
+        </details>
+      </article>
+    </section>
+    </div>
   </div>
   <div class="panel tab-view" id="fullbody">
     <div class="hook-box">
@@ -567,6 +688,15 @@
 <script src="optics_basic_1_plane_1215_v1.js?v=20261215-a"></script>
 <script src="optics_basic_1_fullbody_1215_v1.js?v=20261215-a"></script>
 <script>W5.mode = 'step'; /* 學生操作：每步播完停住（kit 預設是連續循環） */</script>
+<script>
+  /* 會考附圖 alt 中英切換 */
+  (function () {
+    function altLang() { document.querySelectorAll('img[data-alt-zh]').forEach(function (i) { i.alt = i.getAttribute('data-alt-' + (document.documentElement.lang === 'en' ? 'en' : 'zh')); }); }
+    document.addEventListener('langchange', altLang); altLang();
+  })();
+</script>
+<script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
+<script defer src="assets/quiz/quiz_optics_basic_1_1215_v1.js?v=20261215-a"></script>
 <script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
 <script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
 <script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
