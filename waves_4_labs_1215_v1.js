@@ -36,8 +36,8 @@
         }
         if(i===3){
           for(const a of ['A','B'])btn(a,'猜 '+a,'Predict '+a,()=>{S.guess=a;S.action='none';},()=>S.guess===a);
-          btn('tap','敲杯身','Tap',()=>S.action='knock',()=>S.action==='knock');
-          btn('blow','吹杯口','Blow',()=>S.action='blow',()=>S.action==='blow');
+          btn('tap','敲杯身','Tap',()=>{S.time=0;S.action='knock';},()=>S.action==='knock');
+          btn('blow','吹杯口','Blow',()=>{S.time=0;S.action='blow';},()=>S.action==='blow');
         }
         if(i===4){
           btn('hit','敲擊 A','Strike A',()=>{S.time=0;S.running=true;});
@@ -53,8 +53,11 @@
           if(S.time>=2.95)S.running=false;
           return S.running;
         }
-        if(i===3&&S.action==='none')return false;
-        S.time+=dt*(i===3?6:4.8);return true;
+        if(i===3){
+          if(S.action==='none')return false;
+          S.time=Math.min(6,S.time+dt);return S.time<6;
+        }
+        S.time+=dt*4.8;return true;
       },
       result(S){
         if(slider)return (i?L('週期數','Cycles'):L('相對振幅','Relative amplitude'))+'　'+S.value+(S.value===(i?3.5:100)?L('　✔ 達成目標','　✔ Target reached'):'');
@@ -66,7 +69,12 @@
         return S.time===0?L('兩支音叉都靜止。','Both forks are at rest.'):S.time<2.5?L('聲波還沒到達 B。','The wave has not reached B yet.'):L('聲波抵達，B 開始振動。','The wave reaches B. B starts vibrating.');
       },
       draw(ctx,S){
-        const time=S.time,waterAction=S.action,forkTime=S.time;
+        if(i===3){
+          const a=S.action==='knock'?1:S.action==='blow'?2:0;
+          Sound4.drawCupPair(ctx,a,a?S.time/6:1);
+          return;
+        }
+        const time=S.time,forkTime=S.time;
         ctx.save();ctx.translate(28,slider?48:105);ctx.scale(.86,.86);
   function drawWaveform(timeOffset, amp, freq, type, color) {
     ctx.beginPath();
@@ -89,20 +97,6 @@
     }
     ctx.stroke();
   }
-  function drawGlass(x, y, waterHeight, label) {
-    const w = 80; const h = 150;
-    // 畫水
-    ctx.fillStyle = "rgba(77, 210, 255, 0.6)";
-    ctx.fillRect(x, y + h - waterHeight, w, waterHeight);
-    // 畫杯子外框
-    ctx.strokeStyle = "#fff"; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + h); ctx.lineTo(x + w, y + h); ctx.lineTo(x + w, y); ctx.stroke();
-    // 標籤
-    ctx.fillStyle = "#fff"; ctx.font = "bold 26px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"; ctx.textAlign = "center";
-    ctx.fillText(label, x + w/2, y + h + 35);
-    ctx.textAlign = "left"; // reset
-  }
-
   function drawTuningFork(x, y, isVibrating) {
     ctx.strokeStyle = "#c0d0c8"; ctx.lineWidth = 8; ctx.lineJoin = 'round';
     
@@ -133,61 +127,6 @@
             line(ctx,525,160,525,160-amp,O,4);
             for(const y of [160,160-amp])line(ctx,516,y,534,y,O,4);
           }
-        }else if(i===3){
-    let g1_x = 250, g1_y = 80, g1_wLevel = 30; // 少水
-    let g2_x = 700, g2_y = 80, g2_wLevel = 110; // 多水
-    let g_h = 150, g_w = 80;
-
-    drawGlass(g1_x, g1_y, g1_wLevel, tr("杯子 A (水少)", "Glass A (Less Water)"));
-    drawGlass(g2_x, g2_y, g2_wLevel, tr("杯子 B (水多)", "Glass B (More Water)"));
-
-    if (waterAction === 'knock') {
-      // 敲擊動畫
-      let hammerOffset = Math.sin(time*2)*10;
-      ctx.font = "30px sans-serif";
-      ctx.fillText("🔨", g1_x + g_w + 10 + hammerOffset, g1_y + g_h - 20);
-      ctx.fillText("🔨", g2_x + g_w + 10 + hammerOffset, g2_y + g_h - 20);
-      
-      // 標示發音體
-      ctx.fillStyle = "rgba(255, 224, 102, 0.3)";
-      ctx.fillRect(g1_x-5, g1_y + g_h - g1_wLevel, g_w+10, g1_wLevel+5);
-      ctx.fillRect(g2_x-5, g2_y + g_h - g2_wLevel, g_w+10, g2_wLevel+5);
-
-      ctx.fillStyle = "#ffe066"; ctx.font = "bold 26px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
-      ctx.fillText(tr("發音體：水+杯 (質量小)", "Water+Glass (Low Mass)"), g1_x - 60, g1_y - 25);
-      ctx.fillText(tr("發音體：水+杯 (質量大)", "Water+Glass (High Mass)"), g2_x - 60, g2_y - 25);
-      
-      ctx.fillStyle = "#ff8040"; ctx.font = "bold 26px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
-      ctx.fillText(tr("音調 高", "Pitch HIGH"), g1_x - 40, g1_y + 280);
-      ctx.fillText(tr("音調 低", "Pitch LOW"), g2_x - 40, g2_y + 280);
-      
-      if(Math.floor(time)%2===0) { ctx.font = "24px sans-serif"; ctx.fillText("🎵", g1_x-20, g1_y+50); ctx.fillText("🎵", g2_x-20, g2_y+50); }
-
-    } else if (waterAction === 'blow') {
-      // 吹氣動畫
-      let windOffset = (time*30)%40;
-      ctx.strokeStyle = "#4dd2ff"; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(g1_x - 30 + windOffset, g1_y - 15); ctx.lineTo(g1_x + g_w + 10, g1_y - 15); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(g2_x - 30 + windOffset, g2_y - 15); ctx.lineTo(g2_x + g_w + 10, g2_y - 15); ctx.stroke();
-      ctx.font = "30px sans-serif"; ctx.fillText("💨", g1_x - 60, g1_y - 5); ctx.fillText("💨", g2_x - 60, g2_y - 5);
-
-      // 標示發音體
-      let a1_h = g_h - g1_wLevel;
-      let a2_h = g_h - g2_wLevel;
-      ctx.fillStyle = "rgba(255, 128, 64, 0.4)";
-      ctx.fillRect(g1_x+2, g1_y, g_w-4, a1_h);
-      ctx.fillRect(g2_x+2, g2_y, g_w-4, a2_h);
-
-      ctx.fillStyle = "#ff8040"; ctx.font = "bold 26px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
-      ctx.fillText(tr("發音體：空氣柱 (長/重)", "Air Column (Long/Heavy)"), g1_x - 60, g1_y - 50);
-      ctx.fillText(tr("發音體：空氣柱 (短/輕)", "Air Column (Short/Light)"), g2_x - 60, g2_y - 50);
-      
-      ctx.fillStyle = "#4dd2ff"; ctx.font = "bold 26px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
-      ctx.fillText(tr("音調 低", "Pitch LOW"), g1_x - 40, g1_y + 280);
-      ctx.fillText(tr("音調 高", "Pitch HIGH"), g2_x - 40, g2_y + 280);
-      
-      if(Math.floor(time)%2===0) { ctx.font = "24px sans-serif"; ctx.fillText("🎵", g1_x+30, g1_y+20); ctx.fillText("🎵", g2_x+30, g2_y+20); }
-    }
         }else{
           const d=forkTime*200;
           drawTuningFork(250,150,d>0);drawTuningFork(750,150,d>=500);
@@ -206,7 +145,7 @@
           line(ctx,210,442,890,442,'#476556',12);line(ctx,210,442,x,442,G,12);dot(ctx,x,442,20,Y);
           text(ctx,String(S.value),x,387,Y,28);
           text(ctx,i?'1':'10',210,497);text(ctx,i?'6':'100',890,497);
-        }else text(ctx,i===2?(S.hidden?'?':names()[S.type]):i===3?L('敲或吹','Tap or blow'):L('聲波由左向右傳播','Sound travels left to right'),480,55,B,30);
+        }else text(ctx,i===2?(S.hidden?'?':names()[S.type]):L('聲波由左向右傳播','Sound travels left to right'),480,55,B,30);
       }
     });
     document.addEventListener('DOMContentLoaded',()=>{
