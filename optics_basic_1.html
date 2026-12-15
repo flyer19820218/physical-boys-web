@@ -363,14 +363,14 @@
       </div>
     </div>
     <div class="mission-row">
-      <button class="step-btn active" type="button" data-step="1" data-zh="1 光過小孔" data-en="1 Light through">1 光過小孔</button>
-      <button class="step-btn" type="button" data-step="2" data-zh="2 倒立實像" data-en="2 Inverted image">2 倒立實像</button>
-      <button class="step-btn" type="button" data-step="3" data-zh="3 物距像距" data-en="3 p and q">3 物距像距</button>
-      <button class="step-btn" type="button" data-step="4" data-zh="4 兩個小孔" data-en="4 Two holes">4 兩個小孔</button>
-      <button class="step-btn" type="button" data-step="5" data-zh="5 小孔變大" data-en="5 Bigger hole">5 小孔變大</button>
+      <button class="step-btn active" id="btn-ob1_pinhole-1" type="button" onclick="W5.go('ob1_pinhole',1)" data-zh="1 光過小孔" data-en="1 Light through the hole">1 光過小孔</button>
+      <button class="step-btn" id="btn-ob1_pinhole-2" type="button" onclick="W5.go('ob1_pinhole',2)" data-zh="2 上下顛倒" data-en="2 Upside down">2 上下顛倒</button>
+      <button class="step-btn" id="btn-ob1_pinhole-3" type="button" onclick="W5.go('ob1_pinhole',3)" data-zh="3 孔數與大小" data-en="3 Hole number & size">3 孔數與大小</button>
+      <button class="step-btn" id="btn-ob1_pinhole-4" type="button" onclick="W5.go('ob1_pinhole',4)" data-zh="4 像有多大" data-en="4 Image size">4 像有多大</button>
+      <button class="step-btn" id="btn-ob1_pinhole-5" type="button" onclick="W5.go('ob1_pinhole',5)" data-zh="5 移動針孔" data-en="5 Move the pinhole">5 移動針孔</button>
     </div>
     <div class="v5-panel" data-anim="ob1_pinhole">
-      <canvas class="v5-cv" id="cv-pinhole" width="960" height="540"></canvas>
+      <canvas class="v5-cv" id="cvs-ob1_pinhole" width="960" height="540"></canvas>
     </div>
     <div class="panel-header">
       <h2 data-zh="針孔成像：倒立的實像" data-en="Pinhole imaging: an inverted real image">針孔成像：倒立的實像</h2>
@@ -535,8 +535,8 @@
   }
   document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => setLanguage(b.dataset.lang)));
 
-  /* 只有分頁 1 有動畫（其他 4 支還沒做）；離開分頁 1 就停掉 RAF，回來從頭播 */
-  const TAB_ANIM = { shadow: 'ob1_shadow' };
+  /* 只有分頁 1、2 有動畫（其他 3 支還沒做）；離開有動畫的分頁就停掉 RAF，回來從頭播 */
+  const TAB_ANIM = { shadow: 'ob1_shadow', pinhole: 'ob1_pinhole' };
   let currentTab = 'shadow';
   function startCurrent() {
     if (!window.W5) return;
@@ -562,6 +562,7 @@
 <script src="work_5_kit_1103_v1.js?v=20261215-a"></script>
 <script src="mechanics_3_common_1126_v1.js?v=20261215-a"></script>
 <script src="optics_basic_1_shadow_1215_v1.js?v=20261215-a"></script>
+<script src="optics_basic_1_pinhole_1215_v1.js?v=20261215-a"></script>
 <script>W5.mode = 'step'; /* 學生操作：每步播完停住（kit 預設是連續循環） */</script>
 <script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
 <script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
