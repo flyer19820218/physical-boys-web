@@ -404,14 +404,14 @@
       </div>
     </div>
     <div class="mission-row">
-      <button class="step-btn active" type="button" data-step="1" data-zh="1 光射向鏡" data-en="1 Light hits">1 光射向鏡</button>
-      <button class="step-btn" type="button" data-step="2" data-zh="2 畫出法線" data-en="2 Normal">2 畫出法線</button>
-      <button class="step-btn" type="button" data-step="3" data-zh="3 入射角" data-en="3 Incident angle">3 入射角</button>
-      <button class="step-btn" type="button" data-step="4" data-zh="4 反射角" data-en="4 Reflected angle">4 反射角</button>
-      <button class="step-btn" type="button" data-step="5" data-zh="5 兩角相等" data-en="5 Equal angles">5 兩角相等</button>
+      <button class="step-btn active" id="btn-ob1_reflect-1" type="button" onclick="W5.go('ob1_reflect',1)" data-zh="1 鏡子彈開光" data-en="1 Mirror bounces light">1 鏡子彈開光</button>
+      <button class="step-btn" id="btn-ob1_reflect-2" type="button" onclick="W5.go('ob1_reflect',2)" data-zh="2 法線與角度" data-en="2 Normal & angles">2 法線與角度</button>
+      <button class="step-btn" id="btn-ob1_reflect-3" type="button" onclick="W5.go('ob1_reflect',3)" data-zh="3 入射角＝反射角" data-en="3 Angle in = angle out">3 入射角＝反射角</button>
+      <button class="step-btn" id="btn-ob1_reflect-4" type="button" onclick="W5.go('ob1_reflect',4)" data-zh="4 光路可逆" data-en="4 Reversible path">4 光路可逆</button>
+      <button class="step-btn" id="btn-ob1_reflect-5" type="button" onclick="W5.go('ob1_reflect',5)" data-zh="5 鏡面與漫反射" data-en="5 Smooth & rough">5 鏡面與漫反射</button>
     </div>
     <div class="v5-panel" data-anim="ob1_reflect">
-      <canvas class="v5-cv" id="cv-reflect" width="960" height="540"></canvas>
+      <canvas class="v5-cv" id="cvs-ob1_reflect" width="960" height="540"></canvas>
     </div>
     <div class="panel-header">
       <h2 data-zh="入射角等於反射角" data-en="The angle of incidence equals the angle of reflection">入射角等於反射角</h2>
@@ -535,8 +535,8 @@
   }
   document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => setLanguage(b.dataset.lang)));
 
-  /* 只有分頁 1、2 有動畫（其他 3 支還沒做）；離開有動畫的分頁就停掉 RAF，回來從頭播 */
-  const TAB_ANIM = { shadow: 'ob1_shadow', pinhole: 'ob1_pinhole' };
+  /* 只有分頁 1、2、3 有動畫（其他還沒做）；離開有動畫的分頁就停掉 RAF，回來從頭播 */
+  const TAB_ANIM = { shadow: 'ob1_shadow', pinhole: 'ob1_pinhole', reflect: 'ob1_reflect' };
   let currentTab = 'shadow';
   function startCurrent() {
     if (!window.W5) return;
@@ -563,6 +563,7 @@
 <script src="mechanics_3_common_1126_v1.js?v=20261215-a"></script>
 <script src="optics_basic_1_shadow_1215_v1.js?v=20261215-a"></script>
 <script src="optics_basic_1_pinhole_1215_v1.js?v=20261215-a"></script>
+<script src="optics_basic_1_reflect_1215_v1.js?v=20261215-a"></script>
 <script>W5.mode = 'step'; /* 學生操作：每步播完停住（kit 預設是連續循環） */</script>
 <script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
 <script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
