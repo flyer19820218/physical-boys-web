@@ -63,35 +63,53 @@
         const lamFront = (V - S.vs) / S.f0;
         U.label(c, T('前方空氣波長 λ′ = ', 'Forward λ\' = ') + lamFront.toFixed(2) + ' m', BOX.x + BOX.w / 2, BOX.y + 24, COL.yellow, 19.5);
       } else if (S.vs === V) {
-        const xNose = 468;
-        for (let k = 1; k <= 6; k++) {
-          const r = k * 23;
-          c.strokeStyle = 'rgba(255,128,64,0.75)'; c.lineWidth = 2.2;
+        const xNose = 472;
+        for (let k = 1; k <= 18; k++) {
+          const r = k * 8.5;
+          c.strokeStyle = 'rgba(77, 210, 255, 0.44)'; c.lineWidth = 1.7;
           c.beginPath(); c.arc(xNose - r, cy, r, 0, Math.PI * 2); c.stroke();
         }
+        c.strokeStyle = 'rgba(255, 110, 48, 0.34)'; c.lineWidth = 14;
+        c.beginPath(); c.moveTo(xNose, BOX.y + 34); c.lineTo(xNose, BOX.y + BOX.h - 22); c.stroke();
         c.strokeStyle = COL.yellow; c.lineWidth = 3.2;
-        c.beginPath(); c.moveTo(xNose, BOX.y + 24); c.lineTo(xNose, BOX.y + BOX.h - 18); c.stroke();
+        c.beginPath(); c.moveTo(xNose, BOX.y + 34); c.lineTo(xNose, BOX.y + BOX.h - 22); c.stroke();
         W5.ball(c, xNose, cy, 8, COL.yellow);
-        U.label(c, T('1.0 馬赫音障（λ′ → 0，波前全部擠在鼻尖！）', 'Mach 1.0 Sound Barrier (λ\' → 0 at nose!)'), BOX.x + BOX.w / 2, BOX.y + 24, COL.coral, 19);
+        U.label(c, T('1.0 馬赫音障：所有波前全重疊在鼻尖聚成高壓音障牆！', 'Mach 1.0 Sound Barrier: all crests pile up right at the nose!'), BOX.x + BOX.w / 2, BOX.y + 22, COL.coral, 18.5);
       } else {
-        const xNose = 548, sinTh = 1 / mach, cosTh = Math.sqrt(1 - sinTh * sinTh);
+        const xNose = 554, sinTh = 1 / mach, cosTh = Math.sqrt(1 - sinTh * sinTh);
         const thDeg = (Math.asin(sinTh) * 180 / Math.PI).toFixed(1);
-        for (let k = 1; k <= 7; k++) {
-          const dt = k * 26;
+        const tanUp = [], tanDn = [];
+        for (let k = 1; k <= 24; k++) {
+          const dt = k * 9.5;
           const r = dt, xc = xNose - mach * dt;
-          if (xc < BOX.x - 90) continue;
-          c.strokeStyle = 'rgba(77,210,255,0.48)'; c.lineWidth = 1.9;
+          if (xc + r < BOX.x - 10) continue;
+          c.strokeStyle = 'rgba(77,210,255,0.44)'; c.lineWidth = 1.7;
           c.beginPath(); c.arc(xc, cy, r, 0, Math.PI * 2); c.stroke();
+          const D = mach * dt;
+          const xt = xNose - D * cosTh * cosTh;
+          if (xt > BOX.x && xt < xNose) {
+            tanUp.push([xt, cy - D * cosTh * sinTh]);
+            tanDn.push([xt, cy + D * cosTh * sinTh]);
+          }
         }
-        c.strokeStyle = COL.coral; c.lineWidth = 3.6;
         [-1, 1].forEach(sgn => {
-          c.beginPath();
-          c.moveTo(xNose, cy);
-          c.lineTo(xNose - 500 * cosTh, cy + sgn * 500 * sinTh);
-          c.stroke();
+          const xe = xNose - 520 * cosTh, ye = cy + sgn * 520 * sinTh;
+          c.strokeStyle = 'rgba(255, 100, 48, 0.30)'; c.lineWidth = 13;
+          c.beginPath(); c.moveTo(xNose, cy); c.lineTo(xe, ye); c.stroke();
+          c.strokeStyle = 'rgba(255, 176, 72, 0.78)'; c.lineWidth = 5.5;
+          c.beginPath(); c.moveTo(xNose, cy); c.lineTo(xe, ye); c.stroke();
+          c.strokeStyle = '#fff5b8'; c.lineWidth = 2.4;
+          c.beginPath(); c.moveTo(xNose, cy); c.lineTo(xe, ye); c.stroke();
         });
+        c.fillStyle = '#ffe875';
+        tanUp.forEach(p => { c.beginPath(); c.arc(p[0], p[1], 2.7, 0, Math.PI * 2); c.fill(); });
+        tanDn.forEach(p => { c.beginPath(); c.arc(p[0], p[1], 2.7, 0, Math.PI * 2); c.fill(); });
         W5.ball(c, xNose, cy, 7.5, COL.yellow);
-        U.label(c, T('超音速 ', 'Supersonic ') + mach.toFixed(1) + T(' 馬赫｜馬赫角 θ = ', ' Mach | θ = ') + thDeg + '°', BOX.x + BOX.w / 2, BOX.y + 24, COL.yellow, 19.5);
+        c.fillStyle = 'rgba(9, 24, 19, 0.84)';
+        c.fillRect(BOX.x, BOX.y, BOX.w, 36);
+        c.fillRect(BOX.x, BOX.y + BOX.h - 32, BOX.w, 32);
+        U.label(c, T('超音速 ', 'Supersonic ') + mach.toFixed(1) + T(' 馬赫｜多圈波前重疊成 ', ' Mach | Stacked shock cone θ = ') + thDeg + T('° 震波牆', '°'), BOX.x + BOX.w / 2, BOX.y + 20, COL.yellow, 18.5);
+        U.label(c, T('亮點＝各圈聲波切齊相加的能量重疊區', 'Bright dots = constructive wave-energy pile-up'), BOX.x + BOX.w / 2, BOX.y + BOX.h - 15, COL.coral, 17.5);
       }
       c.restore();
 
