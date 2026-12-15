@@ -5,14 +5,17 @@
    註冊：W5.register('ob1_fullbody', { canvas:'cvs-ob1_fullbody', ... })；步驟鈕 btn-ob1_fullbody-1～5
    ------------------------------------------------------------------
    第 1～4 步＝側視圖：平面鏡掛在牆上 x＝MX（反光面朝左，右側斜線＝背面），法線 n＝(−1, 0)。
-     人＝簡單剪影（圓頭＋身體＋雙腿，不畫手臂），面向鏡子；頭頂、眼睛、腳底在同一條鉛直線上。
-     比例尺固定 K＝2 px＝1 cm（水平、鉛直都一樣）：身高 160 cm、眼睛離地 150 cm。
+     人＝角色「三月」全身側視圖（assets/characters/march/full_right_web_1216_v1.png，老師自製），面向鏡子；
+       眼睛、頭頂高度、腳底（鞋底）在同一條鉛直線 x＝xb 上（圖以眼睛對齊 xb；側視時頭髮最高點在眼睛後方約 9 cm，
+       用一條「頭頂高度」虛線把頭髮最高點連到 xb 上的頭頂點）。
+     比例尺固定 K＝2 px＝1 cm（水平、鉛直都一樣）：身高 160 cm、眼睛離地 142 cm（三月的眼睛在頭頂下約 10.9%）。
    物理（精確，不目測）：
      像＝鏡面對稱點（x' ＝ 2·MX − x，高度不變）。
      反射點＝「眼睛」與「頭頂（或腳底）的像」連線和鏡面的交點；
        再用反射公式 r＝d − 2(d·n)n 從頭頂（腳底）射到反射點的光算出反射光，檢查它真的打到眼睛（< 1 px），
        入射角＝反射角也由向量內積算出來。第 2～4 步每一個站位都檢查，超過 1 px 就 console.warn。
-     第 3 步：上緣＝(150＋160)/2＝155 cm、下緣＝(150＋0)/2＝75 cm、鏡長 80 cm＝身高一半（畫面長度 160 px）。
+     第 3 步：上緣＝(142＋160)/2＝151 cm、下緣＝(142＋0)/2＝71 cm、鏡長 80 cm＝身高一半（畫面長度 160 px）。
+       （2026-12-16 改用三月：眼高 150 → 142，上下緣 155／75 → 151／71；全部由 HH、HE 推導。）
      第 4 步：人站在離鏡 50、100、150 cm，反射點與鏡子上下緣算出來都在同一高度（與距離無關）。
      第 5 步＝俯視圖：U 型三面鏡（左、中、右），像＝球對每面鏡的鏡面對稱點（只畫一次反射的像）；
        像的移動方向由對稱點的位移算出：平行於鏡面的分量同方向、垂直鏡面的分量反方向。
@@ -22,7 +25,7 @@
      「像」相關（像、像距、反向延長線、眼睛到像的連線、看得到的部分）＝綠 #33cc99；
      虛像＝綠色虛線輪廓＋半透明填色；物（人、球）與物距＝白；看不到的部分、說明＝淡灰 #a3b8b0；
      重點數字（鏡長 80 cm、一半）＝黃。眼睛＝白色眼形＋青色光圈 #4dd2ff（只為了一眼找到眼睛）。
-   不畫手。頂端 0～30 px 留給 AnimBar 進度線。
+   頂端 0～30 px 留給 AnimBar 進度線。
    ================================================================== */
 (function () {
   'use strict';
@@ -44,7 +47,9 @@
   const TOP_Y = 56, BOT_Y = 508;
   const K = 2;                                   /* 比例尺：2 px＝1 cm */
   const FLOOR = 452, MX = 480, WALL_TOP = 118;   /* 地面、鏡面（反光面）x、牆的上緣 */
-  const HH = 160, HE = 150;                      /* 身高、眼睛高度（cm） */
+  const HH = 160, HE = 142;                      /* 身高、眼睛高度（cm）；三月的眼睛在頭頂下約 10.9% */
+  const TOPC = (HH + HE) / 2, BOTC = HE / 2;     /* 鏡子上緣 151、下緣 71（cm） */
+  const cmS = v => String(Math.round(v * 10) / 10);
   const hY = h => FLOOR - h * K;                 /* 高度 cm → 畫面 y */
   const D0 = 100;                                /* 第 1～3 步：人離鏡 100 cm */
   const XB0 = MX - D0 * K, XI0 = MX + D0 * K;    /* 人 280、像 680 */
@@ -88,7 +93,8 @@
     if (g.top.err >= 1 || g.bot.err >= 1) CHECK.warn.push('反射光沒打到眼睛 d=' + d);
     if (Math.abs(g.top.M.y - R0.top.M.y) >= 1 || Math.abs(g.bot.M.y - R0.bot.M.y) >= 1) CHECK.warn.push('反射點隨距離移動 d=' + d);
   });
-  if (Math.abs(CHECK.rigs[100].topCm - 155) > 0.01 || Math.abs(CHECK.rigs[100].botCm - 75) > 0.01) CHECK.warn.push('上下緣不是 155／75 cm');
+  if (Math.abs(CHECK.rigs[100].topCm - TOPC) > 0.01 || Math.abs(CHECK.rigs[100].botCm - BOTC) > 0.01) CHECK.warn.push('上下緣不是 ' + TOPC + '／' + BOTC + ' cm');
+  CHECK.HH = HH; CHECK.HE = HE; CHECK.topC = TOPC; CHECK.botC = BOTC;
   if (Math.abs(CHECK.rigs[100].lenCm - HH / 2) > 0.01) CHECK.warn.push('鏡長不是身高一半');
 
   /* ═══════════ 小工具 ═══════════ */
@@ -254,53 +260,50 @@
     });
   }
 
-  /* 人（剪影：圓頭＋身體＋雙腿，不畫手臂）；頭頂、眼睛、腳底都在 x 這條鉛直線上
-     o＝{ sx：面向（1＝朝右、−1＝朝左）, mode：'real'｜'virt'｜'ghost'｜'dim' } */
-  const HEAD_R = (HH - 137) * K / 2;                       /* 頭：160 cm 到 137 cm */
-  /* 圓角矩形子路徑（不 beginPath，才能把頭、身體、腿串成同一條路徑） */
-  function rrp(c, x, y, w, h, r) {
-    r = Math.min(r, w / 2, h / 2);
-    c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
-    c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+  /* 人＝三月全身側視圖。x＝眼睛所在的鉛直線（＝rig 的 xb）；頭頂（頭髮最高點）在 hY(HH)、鞋底在 FLOOR。
+     o＝{ sx：面向（1＝朝右、−1＝朝左，水平翻轉）, mode：'real'｜'virt'｜'ghost'｜'dim', lit：眼睛光暈 0..1 } */
+  const FIG = { src: 'assets/characters/march/full_right_web_1216_v1.png', w: 138, h: 700, eyeX: 106.0, crownX: 66 };
+  const FK = HH * K / FIG.h;                                  /* 圖 px → 畫布 px：頭頂到鞋底＝160 cm */
+  const FIG_IMG = new Image(); FIG_IMG.src = FIG.src;
+  const TINT = {};                                            /* 綠色（虛像）、灰色（看不到的部分）疊色版，載入後做一次 */
+  function tinted(key, col, k) {
+    if (TINT[key]) return TINT[key];
+    if (!FIG_IMG.complete || !FIG_IMG.naturalWidth) return null;
+    const cv = document.createElement('canvas'); cv.width = FIG.w; cv.height = FIG.h;
+    const x = cv.getContext('2d'); x.drawImage(FIG_IMG, 0, 0, FIG.w, FIG.h);
+    x.globalCompositeOperation = 'source-atop'; x.fillStyle = W5.rgba(col, k); x.fillRect(0, 0, FIG.w, FIG.h);
+    return (TINT[key] = cv);
   }
-  function figPath(c, x, sx) {
-    const cy = hY(HH) + HEAD_R;
-    c.beginPath(); c.moveTo(x + HEAD_R, cy); c.arc(x, cy, HEAD_R, 0, TAU); c.closePath();
-    /* 鼻子（看出面向） */
-    c.moveTo(x + sx * (HEAD_R - 2), cy - 3); c.lineTo(x + sx * (HEAD_R + 7), cy + 5); c.lineTo(x + sx * (HEAD_R - 3), cy + 9); c.closePath();
-    rrp(c, x - 6, hY(137) - 1, 12, 8, 3);                                          /* 脖子 */
-    rrp(c, x - 20, hY(134), 40, hY(84) - hY(134), 12);                               /* 身體 */
-    rrp(c, x - 17, hY(87), 13, FLOOR - 5 - hY(87), 5);                               /* 腿 */
-    rrp(c, x + 4, hY(87), 13, FLOOR - 5 - hY(87), 5);
-    [-1, 1].forEach(k => {                                                              /* 腳（朝面向伸出） */
-      const lx = k < 0 ? x - 17 : x + 4;
-      const fx0 = sx > 0 ? lx : lx - 8, fw = 21;
-      rrp(c, fx0, FLOOR - 8, fw, 8, 4);
-    });
+  function figDraw(c, im, x, sx) {
+    const w = FIG.w * FK, h = FIG.h * FK, top = FLOOR - h;
+    if (sx > 0) c.drawImage(im, x - FIG.eyeX * FK, top, w, h);
+    else { c.save(); c.translate(x + FIG.eyeX * FK, top); c.scale(-1, 1); c.drawImage(im, 0, 0, w, h); c.restore(); }
   }
-  function eyeGlyph(c, x, y, sx, virt, lit) {
-    const w = 11, h = 6.5;
-    if (!virt) { W5.glow(c, x, y, 26, C_EYE, 0.35 + 0.4 * (lit || 0)); }
-    c.save();
-    c.beginPath(); c.moveTo(x - w, y); c.quadraticCurveTo(x, y - h * 1.6, x + w, y); c.quadraticCurveTo(x, y + h * 1.6, x - w, y); c.closePath();
-    c.fillStyle = virt ? 'rgba(51,204,153,0.30)' : '#f6f3ea'; c.fill();
-    c.lineWidth = 2; c.strokeStyle = virt ? C_IMG : C_EYE; c.stroke();
-    c.beginPath(); c.arc(x + sx * 4, y, 3.6, 0, TAU); c.fillStyle = virt ? C_IMG : '#17332a'; c.fill();
-    c.restore();
+  /* 頭髮最高點（畫布 x）：側視時在眼睛後方 */
+  const crownX = (x, sx) => x - sx * (FIG.eyeX - FIG.crownX) * FK;
+  function eyeGlow(c, x, y, virt, lit) {
+    W5.glow(c, x, y, virt ? 16 : 22, virt ? C_IMG : C_EYE, virt ? 0.5 : 0.35 + 0.4 * (lit || 0));
+    c.save(); c.beginPath(); c.arc(x, y, 3, 0, TAU); c.fillStyle = virt ? C_IMG : C_EYE; c.fill(); c.restore();
   }
   function person(c, x, a, o) {
     if (a <= 0.02) return;
     o = o || {};
     const sx = o.sx || 1, mode = o.mode || 'real';
-    c.save(); c.globalAlpha *= a;
-    figPath(c, x, sx);
-    if (mode === 'real') { c.fillStyle = 'rgba(246,243,234,0.20)'; c.fill(); c.lineWidth = 2.5; c.strokeStyle = C_OBJ; c.stroke(); }
-    else if (mode === 'virt') { c.fillStyle = 'rgba(51,204,153,0.22)'; c.fill(); c.setLineDash([7, 5]); c.lineWidth = 2.5; c.strokeStyle = C_IMG; c.stroke(); }
-    else if (mode === 'dim') { c.fillStyle = 'rgba(163,184,176,0.06)'; c.fill(); c.setLineDash([5, 6]); c.lineWidth = 2; c.strokeStyle = 'rgba(163,184,176,0.55)'; c.stroke(); }
-    else { c.setLineDash([5, 6]); c.lineWidth = 2; c.strokeStyle = 'rgba(246,243,234,0.55)'; c.stroke(); }
-    c.setLineDash([]);
-    if (mode !== 'dim' && mode !== 'ghost') eyeGlyph(c, x, hY(HE), sx, mode === 'virt', o.lit);
-    c.restore();
+    let im = FIG_IMG.complete && FIG_IMG.naturalWidth ? FIG_IMG : null, al = 1;
+    if (mode === 'virt') { im = tinted('virt', C_IMG, 0.45); al = 0.5; }
+    else if (mode === 'dim') { im = tinted('dim', '#a3b8b0', 0.6); al = 0.2; }
+    else if (mode === 'ghost') al = 0.25;
+    if (!im) return;
+    c.save(); c.globalAlpha *= a * al; figDraw(c, im, x, sx); c.restore();
+    if (mode === 'real' || mode === 'virt') M3.withA(c, a, () => eyeGlow(c, x, hY(HE), mode === 'virt', o.lit));
+  }
+  /* 頭頂高度虛線：頭髮最高點 → xb 上的頭頂點（hY(HH)），讓光線起點對到頭頂 */
+  function crownGuide(c, x, sx, col, a) {
+    if (a <= 0.02) return;
+    M3.withA(c, a, () => {
+      c.save(); c.setLineDash([4, 4]); c.strokeStyle = col; c.lineWidth = 2;
+      c.beginPath(); c.moveTo(crownX(x, sx) - sx * 10, hY(HH)); c.lineTo(x + sx * 6, hY(HH)); c.stroke(); c.restore();
+    });
   }
   /* 像：只有 [h0,h1]（cm）這一段看得到（綠），其餘淡灰 */
   function imageBand(c, x, a, h0, h1) {
@@ -308,7 +311,7 @@
     person(c, x, a, { sx: -1, mode: 'dim' });
     const y0 = hY(Math.min(HH + 4, h1)), y1 = hY(Math.max(-6, h0));
     if (y1 - y0 < 0.5) return;
-    c.save(); c.beginPath(); c.rect(x - 60, y0, 120, y1 - y0); c.clip();
+    c.save(); c.beginPath(); c.rect(x - 90, y0, 180, y1 - y0); c.clip();
     person(c, x, a, { sx: -1, mode: 'virt' });
     c.restore();
   }
@@ -329,13 +332,14 @@
   }
 
   /* ═══════════ 第 1 步：看見全身 ═══════════ */
-  const M1_A = [130, 152], M1_B = [75, 155];      /* 短鏡（下緣、上緣 cm）→ 剛好夠長的鏡子 */
+  /* 短鏡（下緣、上緣 cm）→ 剛好夠長的鏡子；短鏡只看得到身體 110～154 cm 那一段 */
+  const M1_A = [(110 + HE) / 2, (154 + HE) / 2], M1_B = [BOTC, TOPC];
   function step1(c, s) {
     const u = s.u, a0 = fin(s, 1, 0.1, 0.5);
     const g = ease(seg(u, 4.0, 7.4));
     const mb = lerp(M1_A[0], M1_B[0], g), mt = lerp(M1_A[1], M1_B[1], g);
     const yT = hY(mt), yB = hY(mb), E = R0.E;
-    /* 看得到的高度範圍：鏡面上 [mb, mt] 反射進眼睛的光，來自身體 [2mb−150, 2mt−150] */
+    /* 看得到的高度範圍：鏡面上 [mb, mt] 反射進眼睛的光，來自身體 [2mb−HE, 2mt−HE] */
     const v0 = Math.max(0, 2 * mb - HE), v1 = Math.min(HH, 2 * mt - HE);
     wall(c, a0); floor(c, 30, MX, a0);
     /* 視線範圍：眼睛→鏡子上下緣（淡灰），鏡後延長到像（綠） */
@@ -355,7 +359,7 @@
     imageBand(c, xI, aI, v0, v1);
     person(c, XB0, a0, { sx: 1, lit: 0.5 + 0.5 * Math.sin(u * 4) });
     /* 像旁邊的刻度條：綠＝看得到、淡灰＝看不到 */
-    const bx = xI + 52, aB = fin(s, 1, 2.8, 0.5);
+    const bx = xI + 64, aB = fin(s, 1, 2.8, 0.5);
     M3.withA(c, aB, () => {
       c.save(); c.lineCap = 'butt'; c.lineWidth = 8;
       c.strokeStyle = 'rgba(163,184,176,0.45)'; c.beginPath(); c.moveTo(bx, hY(HH)); c.lineTo(bx, FLOOR); c.stroke();
@@ -365,7 +369,7 @@
     T(c, aB * (1 - ease(seg(u, 4.6, 5.4))), L('看不到', 'Not seen'), bx + 16, (hY(v0) + FLOOR) / 2, C_DIM, 22, 'left');
     T(c, aB * (1 - ease(seg(u, 4.2, 4.8))), L('頭頂看不到', 'Top of head not seen'), xI, 104, C_DIM, 22);
     T(c, fin(s, 1, 7.4, 0.5), L('看得到全身', 'Whole body seen'), bx + 16, (hY(HH) + FLOOR) / 2, C_IMG, 22, 'left');
-    T(c, a0, L('眼睛', 'Eye'), XB0 - 34, E.y, C_EYE, 22, 'right');
+    T(c, a0, L('眼睛', 'Eye'), XB0 - 56, E.y, C_EYE, 22, 'right');
     T(c, a0, L('平面鏡', 'Plane mirror'), MX, 98, COL.white, 22);
     T(c, aI, L('鏡中的像', 'Image'), xI, 474, C_IMG, 22);
     T(c, a0, L('人', 'Person'), XB0, 474, C_OBJ, 22);
@@ -403,6 +407,7 @@
     if (u > e2) pulses(c, P2, u - e2, fin(s, 2, e2, 0.4), 130);
     person(c, XB0, a0, { sx: 1, lit: Math.max(fin(s, 2, e1, 0.3), 0) * (0.7 + 0.3 * Math.sin(u * 5)) });
     /* 頭頂、腳底（發光點）與反射點 */
+    crownGuide(c, XB0, 1, C_IN, fin(s, 2, 0.6, 0.4));
     dot0(c, R0.H, C_IN, fin(s, 2, 0.6, 0.4), 5, 0);
     dot0(c, R0.F, C_IN, fin(s, 2, 3.6, 0.4), 5, 0);
     const aR1 = fin(s, 2, 2.6, 0.4), aR2 = fin(s, 2, 5.6, 0.4);
@@ -416,8 +421,8 @@
     T(c, aBr, L('只要這一段', 'Only this part'), MX + 44 + (isEn() ? 196 : 92) + 18, (A.M.y + B.M.y) / 2, C_KEY, 22, 'left');
     T(c, f, L('用不到', 'Not needed'), MX + 44, (yTb + B.M.y) / 2 + 20, C_DIM, 22, 'left');
     T(c, a0, L('頭頂', 'Top of head'), XB0, 108, C_IN, 22);
-    T(c, fin(s, 2, 3.6, 0.4), L('腳底', 'Feet'), XB0 - 30, FLOOR - 16, C_IN, 22, 'right');
-    T(c, a0, L('眼睛', 'Eye'), XB0 - 34, R0.E.y, C_EYE, 22, 'right');
+    T(c, fin(s, 2, 3.6, 0.4), L('腳底', 'Feet'), XB0 - 40, FLOOR - 16, C_IN, 22, 'right');
+    T(c, a0, L('眼睛', 'Eye'), XB0 - 56, R0.E.y, C_EYE, 22, 'right');
     T(c, a0, L('平面鏡', 'Plane mirror'), MX, 98, COL.white, 22);
     top(c, (0.3 + 0.7 * s.k) * (1 - fin(s, 2, 3.6, 0.4)), '頭頂發出的光，反射後進入眼睛', 'Light from the top of the head reflects into the eye');
     top(c, fin(s, 2, 4.0, 0.5) * (1 - fin(s, 2, 7.6, 0.4)), '腳底的光也一樣：入射角＝反射角', 'Light from the feet too: angle in = angle out');
@@ -440,23 +445,23 @@
     [0, 50, 100, 150].forEach(h => T(c, a, String(h), x - 8, hY(h), C_DIM, 22, 'right', true));
     T(c, a, 'cm', x + 4, hY(HH) - 24, C_DIM, 22, 'center', true);
   }
-  /* 頭部放大圖（只放大高度差，5 倍）：頭頂 160、上緣 155、眼睛 150，兩段一樣長 */
+  /* 頭部放大圖（只放大高度差，每 cm 5 px）：頭頂 160、上緣 151、眼睛 142，兩段一樣長 */
   function inset(c, a) {
     if (a <= 0.02) return;
-    const x = 752, y = h => 104 + (HH - h) * 10;
+    const x = 752, y = h => 104 + (HH - h) * 5;
     M3.withA(c, a, () => {
       c.save(); c.fillStyle = 'rgba(11,26,21,0.85)'; W5.rr(c, 724, 84, 222, 136, 12); c.fill();
       c.setLineDash([6, 5]); c.strokeStyle = C_DIM; c.lineWidth = 2; c.stroke(); c.restore();
       c.save(); c.strokeStyle = COL.white; c.lineWidth = 3; c.lineCap = 'round';
-      c.beginPath(); c.moveTo(x, y(160)); c.lineTo(x, y(150)); c.stroke();
-      [[160, COL.white], [155, COL.white], [150, C_EYE]].forEach(q => { c.strokeStyle = q[1]; c.beginPath(); c.moveTo(x - 10, y(q[0])); c.lineTo(x + 10, y(q[0])); c.stroke(); });
+      c.beginPath(); c.moveTo(x, y(HH)); c.lineTo(x, y(HE)); c.stroke();
+      [[HH, COL.white], [TOPC, COL.white], [HE, C_EYE]].forEach(q => { c.strokeStyle = q[1]; c.beginPath(); c.moveTo(x - 10, y(q[0])); c.lineTo(x + 10, y(q[0])); c.stroke(); });
       c.restore();
     });
-    ticks(c, V(x, y(160)), V(x, y(155)), 1, COL.white, a);
-    ticks(c, V(x, y(155)), V(x, y(150)), 1, COL.white, a);
-    T(c, a, L('頭頂 160', 'Head 160'), x + 22, y(160), COL.white, 22, 'left');
-    T(c, a, L('上緣 155', 'Top 155'), x + 22, y(155), COL.white, 22, 'left');
-    T(c, a, L('眼睛 150', 'Eye 150'), x + 22, y(150), C_EYE, 22, 'left');
+    ticks(c, V(x, y(HH)), V(x, y(TOPC)), 1, COL.white, a);
+    ticks(c, V(x, y(TOPC)), V(x, y(HE)), 1, COL.white, a);
+    T(c, a, L('頭頂 ' + cmS(HH), 'Head ' + cmS(HH)), x + 22, y(HH), COL.white, 22, 'left');
+    T(c, a, L('上緣 ' + cmS(TOPC), 'Top ' + cmS(TOPC)), x + 22, y(TOPC), COL.white, 22, 'left');
+    T(c, a, L('眼睛 ' + cmS(HE), 'Eye ' + cmS(HE)), x + 22, y(HE), C_EYE, 22, 'left');
   }
   function step3(c, s) {
     const u = s.u, a0 = fin(s, 3, 0.1, 0.5), A = R0.top, B = R0.bot, E = R0.E;
@@ -480,27 +485,28 @@
     ticks(c, E, B.M, 2, COL.white, fin(s, 3, 8.8, 0.4));
     ticks(c, B.M, B.Si, 2, COL.white, fin(s, 3, 8.8, 0.4));
     person(c, XB0, a0, { sx: 1 });
+    crownGuide(c, XB0, 1, C_OBJ, fin(s, 3, 0.8, 0.5));
     dot0(c, A.Si, C_IMG, fin(s, 3, 5.0, 0.4), 5, 0);
     dot0(c, B.Si, C_IMG, fin(s, 3, 8.8, 0.4), 5, 0);
     dot0(c, A.M, COL.white, fin(s, 3, 5.0, 0.4), 6, Math.sin(Math.PI * seg(u, 5.0, 6.0)));
     dot0(c, B.M, COL.white, fin(s, 3, 8.8, 0.4), 6, Math.sin(Math.PI * seg(u, 8.8, 9.8)));
     /* 數字（cm） */
     T(c, fin(s, 3, 0.8, 0.5), L('頭頂 160 cm', 'Head 160 cm'), XB0, 108, C_OBJ, 22);
-    T(c, fin(s, 3, 0.8, 0.5), L('眼睛 150 cm', 'Eye 150 cm'), XB0 - 34, E.y, C_EYE, 22, 'right');
-    T(c, fin(s, 3, 0.8, 0.5), L('腳底 0 cm', 'Feet 0 cm'), XB0 - 30, FLOOR - 16, C_OBJ, 22, 'right');
+    T(c, fin(s, 3, 0.8, 0.5), L('眼睛 ' + cmS(HE) + ' cm', 'Eye ' + cmS(HE) + ' cm'), XB0 - 56, E.y, C_EYE, 22, 'right');
+    T(c, fin(s, 3, 0.8, 0.5), L('腳底 0 cm', 'Feet 0 cm'), XB0 - 40, FLOOR - 16, C_OBJ, 22, 'right');
     const aTop = fin(s, 3, 5.4, 0.5), aBot = fin(s, 3, 9.2, 0.5);
     M3.withA(c, aTop, () => { c.save(); c.strokeStyle = C_DIM; c.lineWidth = 2; c.beginPath(); c.moveTo(MX + 6, A.M.y); c.lineTo(MX + 38, A.M.y - 18); c.stroke(); c.restore(); });
-    T(c, aTop, '155 cm', MX + 42, A.M.y - 26, COL.white, 22, 'left', true);
-    T(c, aBot, '75 cm', LAB_X, B.M.y, COL.white, 22, 'left', true);
+    T(c, aTop, cmS(TOPC) + ' cm', MX + 42, A.M.y - 26, COL.white, 22, 'left', true);
+    T(c, aBot, cmS(BOTC) + ' cm', LAB_X, B.M.y, COL.white, 22, 'left', true);
     inset(c, fin(s, 3, 5.4, 0.5));
     const aLen = fin(s, 3, 10.4, 0.5);
     dimV(c, MX + 40, A.M.y, B.M.y, C_KEY, aLen);
     T(c, aLen, L('鏡長 80 cm', 'Mirror 80 cm'), LAB_X, (A.M.y + B.M.y) / 2, C_KEY, 22, 'left');
-    T(c, fin(s, 3, 0.6, 0.6), L('像（虛像）', 'Image (virtual)'), XI0 + 36, hY(90), C_IMG, 22, 'left');
+    T(c, fin(s, 3, 0.6, 0.6), L('像（虛像）', 'Image (virtual)'), XI0 + 56, hY(90), C_IMG, 22, 'left');
     top(c, (0.3 + 0.7 * s.k) * (1 - fin(s, 3, 3.2, 0.4)), '像距＝物距：鏡子在人和像的正中間', 'Image distance = object distance: the mirror is halfway');
-    top(c, fin(s, 3, 3.6, 0.5) * (1 - fin(s, 3, 6.6, 0.4)), '頭頂：交點在眼睛和頭頂的正中間 → 155 cm', 'Head: the crossing is halfway between eye and head → 155 cm');
-    top(c, fin(s, 3, 7.0, 0.5) * (1 - fin(s, 3, 10.2, 0.4)), '腳底：交點在眼睛和腳底的正中間 → 75 cm', 'Feet: the crossing is halfway between eye and feet → 75 cm');
-    top(c, fin(s, 3, 10.6, 0.5), '鏡長＝155 − 75＝80 cm', 'Mirror length = 155 − 75 = 80 cm');
+    top(c, fin(s, 3, 3.6, 0.5) * (1 - fin(s, 3, 6.6, 0.4)), '頭頂：交點在眼睛和頭頂的正中間 → ' + cmS(TOPC) + ' cm', 'Head: the crossing is halfway between eye and head → ' + cmS(TOPC) + ' cm');
+    top(c, fin(s, 3, 7.0, 0.5) * (1 - fin(s, 3, 10.2, 0.4)), '腳底：交點在眼睛和腳底的正中間 → ' + cmS(BOTC) + ' cm', 'Feet: the crossing is halfway between eye and feet → ' + cmS(BOTC) + ' cm');
+    top(c, fin(s, 3, 10.6, 0.5), '鏡長＝' + cmS(TOPC) + ' − ' + cmS(BOTC) + '＝' + cmS(TOPC - BOTC) + ' cm', 'Mirror length = ' + cmS(TOPC) + ' − ' + cmS(BOTC) + ' = ' + cmS(TOPC - BOTC) + ' cm');
     rich(c, fin(s, 3, 12.0, 0.6), isEn()
       ? [['80 cm is ', COL.white], ['half', C_KEY], [' of the 160 cm height', COL.white]]
       : [['鏡長 80 cm＝身高 160 cm 的', COL.white], ['一半', C_KEY]], 480, BOT_Y, COL.yellow);
@@ -536,21 +542,22 @@
     const e = 0.6 + pathLen(P2) / SPD;
     if (u > e) { pulses(c, P1, u - e, fin(s, 4, e, 0.4), 130); pulses(c, P2, u - e, fin(s, 4, e, 0.4), 130); }
     person(c, g.xb, 1, { sx: 1 });
+    crownGuide(c, g.xb, 1, C_OBJ, a0);
     /* 反射點：每到一個新站位就閃一下 */
     const flash = Math.max(Math.sin(Math.PI * seg(u, 4.6, 5.6)), Math.sin(Math.PI * seg(u, 9.0, 10.0)), Math.sin(Math.PI * seg(u, 1.6, 2.6)));
     dot0(c, g.top.M, COL.white, fin(s, 4, 1.6, 0.4), 6, flash);
     dot0(c, g.bot.M, COL.white, fin(s, 4, 1.6, 0.4), 6, flash);
     /* 鏡子右側：上下緣、鏡長（數字不變） */
     const aN = fin(s, 4, 0.4, 0.5);
-    T(c, aN, L('上緣 155 cm', 'Top 155 cm'), LAB_X, R0.top.M.y, COL.white, 22, 'left');
-    T(c, aN, L('下緣 75 cm', 'Bottom 75 cm'), LAB_X, R0.bot.M.y, COL.white, 22, 'left');
+    T(c, aN, L('上緣 ' + cmS(TOPC) + ' cm', 'Top ' + cmS(TOPC) + ' cm'), LAB_X, R0.top.M.y, COL.white, 22, 'left');
+    T(c, aN, L('下緣 ' + cmS(BOTC) + ' cm', 'Bottom ' + cmS(BOTC) + ' cm'), LAB_X, R0.bot.M.y, COL.white, 22, 'left');
     dimV(c, MX + 40, R0.top.M.y, R0.bot.M.y, C_KEY, aN);
     T(c, aN, L('鏡長 80 cm', 'Mirror 80 cm'), LAB_X, (R0.top.M.y + R0.bot.M.y) / 2, C_KEY, 22, 'left');
     T(c, fin(s, 4, 5.2, 0.5), L('反射點沒動', 'Points did not move'), LAB_X, R0.bot.M.y + 44, COL.white, 22, 'left');
     /* 站的距離 */
     dimH(c, g.xb, MX, 472, C_OBJ, a0, Math.round(d) + ' cm');
     T(c, a0, L('頭頂 160 cm', 'Head 160 cm'), g.xb, 108, C_OBJ, 22);
-    T(c, a0, L('眼睛 150 cm', 'Eye 150 cm'), g.xb - 34, g.E.y, C_EYE, 22, 'right');
+    T(c, a0, L('眼睛 ' + cmS(HE) + ' cm', 'Eye ' + cmS(HE) + ' cm'), g.xb - 52, g.E.y, C_EYE, 22, 'right');
     top(c, (0.3 + 0.7 * s.k) * (1 - fin(s, 4, 3.6, 0.4)), '站遠一點，鏡子可以短一點嗎？', 'Stand farther back: can the mirror be shorter?');
     top(c, fin(s, 4, 4.0, 0.5) * (1 - fin(s, 4, 8.8, 0.4)), '退到 100 cm：反射點還在原處', 'Back to 100 cm: same reflection points');
     top(c, fin(s, 4, 9.2, 0.5) * (1 - fin(s, 4, 11.8, 0.4)), '退到 150 cm：反射點還是沒動', 'Back to 150 cm: still the same points');
@@ -689,7 +696,7 @@
   if (CHECK.warn.length) console.warn('ob1_fullbody 自我檢查：', CHECK.warn, CHECK);
 
   /* 檢查用（不影響畫面） */
-  window.OB1Fullbody = { reflect, rig, check: () => JSON.parse(JSON.stringify(CHECK)) };
+  window.OB1Fullbody = { reflect, rig, FIG, FK, crownX, check: () => JSON.parse(JSON.stringify(CHECK)) };
 
   W5.register('ob1_fullbody', {
     canvas: 'cvs-ob1_fullbody',
