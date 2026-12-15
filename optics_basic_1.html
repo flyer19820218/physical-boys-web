@@ -485,14 +485,14 @@
       </div>
     </div>
     <div class="mission-row">
-      <button class="step-btn active" type="button" data-step="1" data-zh="1 頭的光路" data-en="1 Head ray">1 頭的光路</button>
-      <button class="step-btn" type="button" data-step="2" data-zh="2 腳的光路" data-en="2 Feet ray">2 腳的光路</button>
-      <button class="step-btn" type="button" data-step="3" data-zh="3 鏡長一半" data-en="3 Half height">3 鏡長一半</button>
-      <button class="step-btn" type="button" data-step="4" data-zh="4 退後不變" data-en="4 Step back">4 退後不變</button>
-      <button class="step-btn" type="button" data-step="5" data-zh="5 三面鏡" data-en="5 Three mirrors">5 三面鏡</button>
+      <button class="step-btn active" id="btn-ob1_fullbody-1" type="button" onclick="W5.go('ob1_fullbody',1)" data-zh="1 看見全身" data-en="1 See your whole body">1 看見全身</button>
+      <button class="step-btn" id="btn-ob1_fullbody-2" type="button" onclick="W5.go('ob1_fullbody',2)" data-zh="2 頭頂與腳底的光" data-en="2 Rays from head &amp; feet">2 頭頂與腳底的光</button>
+      <button class="step-btn" id="btn-ob1_fullbody-3" type="button" onclick="W5.go('ob1_fullbody',3)" data-zh="3 鏡長＝身高一半" data-en="3 Half your height">3 鏡長＝身高一半</button>
+      <button class="step-btn" id="btn-ob1_fullbody-4" type="button" onclick="W5.go('ob1_fullbody',4)" data-zh="4 退後也一樣" data-en="4 Step back, same mirror">4 退後也一樣</button>
+      <button class="step-btn" id="btn-ob1_fullbody-5" type="button" onclick="W5.go('ob1_fullbody',5)" data-zh="5 三面鏡" data-en="5 Three mirrors">5 三面鏡</button>
     </div>
     <div class="v5-panel" data-anim="ob1_fullbody">
-      <canvas class="v5-cv" id="cv-fullbody" width="960" height="540"></canvas>
+      <canvas class="v5-cv" id="cvs-ob1_fullbody" width="960" height="540"></canvas>
     </div>
     <div class="panel-header">
       <h2 data-zh="全身鏡：鏡長至少是身高的一半" data-en="Full-length mirror: at least half your height">全身鏡：鏡長至少是身高的一半</h2>
@@ -535,8 +535,8 @@
   }
   document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => setLanguage(b.dataset.lang)));
 
-  /* 只有分頁 1、2、3、4 有動畫（其他還沒做）；離開有動畫的分頁就停掉 RAF，回來從頭播 */
-  const TAB_ANIM = { shadow: 'ob1_shadow', pinhole: 'ob1_pinhole', reflect: 'ob1_reflect', plane: 'ob1_plane' };
+  /* 分頁 1～5 皆有動畫；離開分頁就停掉 RAF，回來從頭播 */
+  const TAB_ANIM = { shadow: 'ob1_shadow', pinhole: 'ob1_pinhole', reflect: 'ob1_reflect', plane: 'ob1_plane', fullbody: 'ob1_fullbody' };
   let currentTab = 'shadow';
   function startCurrent() {
     if (!window.W5) return;
@@ -565,6 +565,7 @@
 <script src="optics_basic_1_pinhole_1215_v1.js?v=20261215-a"></script>
 <script src="optics_basic_1_reflect_1215_v1.js?v=20261215-a"></script>
 <script src="optics_basic_1_plane_1215_v1.js?v=20261215-a"></script>
+<script src="optics_basic_1_fullbody_1215_v1.js?v=20261215-a"></script>
 <script>W5.mode = 'step'; /* 學生操作：每步播完停住（kit 預設是連續循環） */</script>
 <script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
 <script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
