@@ -59,7 +59,7 @@
     Object.keys(MAP).forEach(t => MAP[t].forEach(k => {
       const lab = L[k]; if (!lab) return;
       /* 順序：內容 → 概念收束 → 動手做 → 隨堂練習（AGENTS 3.5） */
-      const desk = $('lab-' + k), q = desk && desk.parentElement.querySelector(':scope > .quiz-block');
+      const desk = $('lab-' + k), q = desk && desk.parentElement.querySelector(':scope > .exam, :scope > .exam-slot:not(:empty), :scope > .quiz-block');
       if (q && (desk.compareDocumentPosition(q) & Node.DOCUMENT_POSITION_PRECEDING)) q.parentElement.insertBefore(desk, q);
       try { if (t === currentTab) lab.activate(); else lab.deactivate(); } catch (e) { console.warn('[lab]', k, e); }
     }));
