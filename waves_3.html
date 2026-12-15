@@ -270,6 +270,35 @@
   .fraction { color:var(--chalk-yellow); }
   .note .fraction span { font-size:22px; }
   @media(max-width:540px){.hook-box{flex-wrap:wrap}.hook-content{flex-basis:100%}.step-btn{white-space:normal}}
+  /* Worked examples follow the optics_6 exam cards. */
+  .exam { margin-top:22px; border:2px solid var(--rule-color); border-radius:12px; background:rgba(9,20,16,.34); padding:18px 22px; font-size:22px; line-height:1.75; overflow-wrap:anywhere; }
+  .exam > h3 { margin:0 0 8px; font-size:28px; color:var(--chalk-yellow); }
+  .exam b { color:var(--chalk-yellow); }
+  .exam p { margin:8px 0; }
+  .exq-hint { color:var(--chalk-muted); }
+  .exq { border-top:2px dashed var(--rule-color); padding:18px 0 10px; }
+  .exq-tag { display:inline-block; font-weight:700; background:#c084fc; color:#11261f; border-radius:16px; padding:1px 14px; max-width:100%; }
+  .exq-tag.original { background:var(--chalk-teal); }
+  .exq .quiz-block { margin:12px 0; padding:0; background:none; border:0; }
+  .exq .quiz-block h3 { display:none; }
+  .exq .quiz-q { margin:0; padding:0; border:0; }
+  .exq .quiz-options { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .exq .quiz-options button { overflow-wrap:anywhere; min-width:0; }
+  .exq summary { color:var(--chalk-yellow); font-weight:700; min-height:44px; padding:5px 0; cursor:pointer; }
+  .exq ol { padding-inline-start:1.5em; margin:8px 0; }
+  .exq li { margin-bottom:10px; }
+  .exq li::marker { color:var(--chalk-teal); font-weight:700; }
+  .exq a { color:var(--chalk-teal); }
+  .exq details { border-left:4px solid var(--chalk-green); padding:0 14px; background:rgba(51,204,153,.06); }
+  .exq svg { display:block; width:100%; height:auto; margin:16px auto; border-radius:12px; background:#102934; }
+  .exq svg text { font:700 25px 'Noto Sans TC',sans-serif; fill:#f6f3ea; text-anchor:middle; }
+  .exq .fraction { font-family:'JetBrains Mono',monospace; margin-block:6px; }
+  @media(max-width:680px){
+    .exam { padding:14px 12px; }
+    .exq .quiz-options { grid-template-columns:1fr; }
+    .exq details { padding-inline:8px; }
+    .exq-tag { padding:4px 10px; }
+  }
 </style>
 <link rel="stylesheet" href="assets/home_nav_1011_v1.css">
 <link rel="stylesheet" href="assets/back_nav_1025_v1.css">
@@ -359,6 +388,38 @@
       </ul>
       
     </div>
+    <section class="exam">
+      <h3 data-zh="會考題解析" data-en="Past exam practice">會考題解析</h3>
+      <p class="exq-hint" data-zh="先選答案，再展開「看解析」。" data-en="Choose an answer first, then open the solution.">先選答案，再展開「看解析」。</p>
+      <article class="exq">
+        <div class="exq-tag" data-zh="102 年試辦會考｜自然第 5 題改寫" data-en="2013 Pilot CAP · Q5 adapted">102 年試辦會考｜自然第 5 題改寫</div>
+        
+        <div id="ex-call"></div>
+        <details>
+          <summary data-zh="看解析" data-en="Show solution">看解析</summary>
+          
+          <ol>
+          <li data-zh="先圈出「有誤」。去程和回程都經過空氣，也都能再被障礙物反射。" data-en="Look for the false statement. Both sounds travel through air and can reflect off obstacles.">先圈出「有誤」。去程和回程都經過空氣，也都能再被障礙物反射。</li>
+          <li data-zh="你聽到了兩聲，頻率都落在人耳可聽範圍內。回聲比較小聲，並不會因此變成超聲波。選 &lt;b&gt;C&lt;/b&gt;。" data-en="Both sounds are audible. A quieter echo does not become ultrasound. Choose &lt;b&gt;C&lt;/b&gt;.">你聽到了兩聲，頻率都落在人耳可聽範圍內。回聲比較小聲，並不會因此變成超聲波。選 <b>C</b>。</li>
+          </ol>
+          <a href="https://quiz.zzstation.com/science/ka-iv-4/" target="_blank" rel="noopener noreferrer" data-zh="核對題源" data-en="View source">核對題源</a>
+        </details>
+      </article>
+      <article class="exq">
+        <div class="exq-tag" data-zh="109 年會考｜自然第 10 題改寫" data-en="2020 CAP · Q10 adapted">109 年會考｜自然第 10 題改寫</div>
+        
+        <div id="ex-music"></div>
+        <details>
+          <summary data-zh="看解析" data-en="Show solution">看解析</summary>
+          
+          <ol>
+          <li data-zh="把同一個音唱得越來越小聲，音高可以保持不變。音量變化看&lt;b&gt;振幅&lt;/b&gt;，選 &lt;b&gt;D&lt;/b&gt;。" data-en="Sing the same note more softly while holding its pitch. The change in loudness corresponds to &lt;b&gt;amplitude&lt;/b&gt;. Choose &lt;b&gt;D&lt;/b&gt;.">把同一個音唱得越來越小聲，音高可以保持不變。音量變化看<b>振幅</b>，選 <b>D</b>。</li>
+          <li data-zh="回到第一步，比較上、下兩排波峰離中心線的高度。下排逐漸變矮，波峰間距仍然相同。" data-en="Return to step 1. The lower crests get closer to the center line while their spacing stays the same.">回到第一步，比較上、下兩排波峰離中心線的高度。下排逐漸變矮，波峰間距仍然相同。</li>
+          </ol>
+          <a href="https://kaonow.com/paper/cap-109-nature/" target="_blank" rel="noopener noreferrer" data-zh="核對題源" data-en="View source">核對題源</a>
+        </details>
+      </article>
+    </section>
     <div class="closure">
       <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
       <ul><li data-zh="回聲的&lt;b&gt;振幅較小&lt;/b&gt;，聽起來較小聲。聲源、聽者和牆面都靜止，介質相同時，&lt;b&gt;頻率、週期、波速和波長&lt;/b&gt;都不變。" data-en="The echo has a &lt;b&gt;smaller amplitude&lt;/b&gt; and sounds quieter. With a stationary source, listener and wall in the same medium, &lt;b&gt;frequency, period, speed and wavelength&lt;/b&gt; stay the same.">回聲的<b>振幅較小</b>，聽起來較小聲。聲源、聽者和牆面都靜止，介質相同時，<b>頻率、週期、波速和波長</b>都不變。</li></ul>
@@ -391,6 +452,25 @@
       </ul>
       <p data-zh="單程距離 = &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;340 × 0.1&lt;/span&gt;&lt;span&gt;2&lt;/span&gt;&lt;/span&gt; = 17 m" data-en="One-way distance = &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;340 × 0.1&lt;/span&gt;&lt;span&gt;2&lt;/span&gt;&lt;/span&gt; = 17 m">單程距離 = <span class="fraction"><span>340 × 0.1</span><span>2</span></span> = 17 m</p>
     </div>
+    <section class="exam">
+      <h3 data-zh="回聲計算｜兩個人聽到的聲音" data-en="Echo timing with two people">回聲計算｜兩個人聽到的聲音</h3>
+      <p class="exq-hint" data-zh="先選答案，再展開「看解析」。" data-en="Choose an answer first, then open the solution.">先選答案，再展開「看解析」。</p>
+      <article class="exq">
+        <div class="exq-tag original" data-zh="原創會考題型｜直接聲與回聲" data-en="Original practice · Direct and reflected sound">原創會考題型｜直接聲與回聲</div>
+        
+        <div id="ex-listener"></div>
+        <details>
+          <summary data-zh="看解析" data-en="Show solution">看解析</summary>
+          
+          <ol>
+          <li data-zh="直接聲從甲到乙，走了 &lt;b&gt;68 m&lt;/b&gt;。" data-en="The direct sound travels &lt;b&gt;68 m&lt;/b&gt; from An to Bo.">直接聲從甲到乙，走了 <b>68 m</b>。</li>
+          <li data-zh="回聲路徑是甲 → 乙 → 山壁 → 乙，共 68 + 102 + 102 = &lt;b&gt;272 m&lt;/b&gt;。" data-en="The reflected path goes from An past Bo to the cliff and back to Bo. Its length is 68 + 102 + 102 = &lt;b&gt;272 m&lt;/b&gt;.">回聲路徑是甲 → 乙 → 山壁 → 乙，共 68 + 102 + 102 = <b>272 m</b>。</li>
+          <li data-zh="兩聲都走過甲到乙這一段。相隔時間 = &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;272 − 68&lt;/span&gt;&lt;span&gt;340&lt;/span&gt;&lt;/span&gt; = &lt;b&gt;0.6 秒&lt;/b&gt;，選 &lt;b&gt;A&lt;/b&gt;。" data-en="Both paths include the first 68 m. Delay = &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;272 − 68&lt;/span&gt;&lt;span&gt;340&lt;/span&gt;&lt;/span&gt; = &lt;b&gt;0.6 s&lt;/b&gt;. Choose &lt;b&gt;A&lt;/b&gt;.">兩聲都走過甲到乙這一段。相隔時間 = <span class="fraction"><span>272 − 68</span><span>340</span></span> = <b>0.6 秒</b>，選 <b>A</b>。</li>
+          </ol>
+          
+        </details>
+      </article>
+    </section>
     <div class="closure">
       <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
       <ul><li data-zh="你和牆壁之間只有一段。聲速為 340 m/s 時，至少要相距約 &lt;b&gt;17 公尺&lt;/b&gt;，回聲也要夠響才聽得見。" data-en="The wall is only one leg away. At 340 m/s, it needs to be about &lt;b&gt;17 m&lt;/b&gt; away or farther, and the echo must be loud enough to hear.">你和牆壁之間只有一段。聲速為 340 m/s 時，至少要相距約 <b>17 公尺</b>，回聲也要夠響才聽得見。</li></ul>
@@ -423,6 +503,79 @@
       </ul>
       <details class="solution" id="solution-tab2"><summary data-zh="查看解答與算式" data-en="Check your solution">查看解答與算式</summary><p data-zh="山 A 的回聲在 1 秒後抵達。 D₁ = &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;340 × 1&lt;/span&gt;&lt;span&gt;2&lt;/span&gt;&lt;/span&gt; = 170 m" data-en="The echo from A takes 1 s. D₁ = &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;340 × 1&lt;/span&gt;&lt;span&gt;2&lt;/span&gt;&lt;/span&gt; = 170 m">山 A 的回聲在 1 秒後抵達。 D₁ = <span class="fraction"><span>340 × 1</span><span>2</span></span> = 170 m</p><p data-zh="山 B 的回聲又晚了 1 秒，共 1 + 1 = 2 秒。 D₂ = &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;340 × 2&lt;/span&gt;&lt;span&gt;2&lt;/span&gt;&lt;/span&gt; = 340 m" data-en="The echo from B takes one more second, so 1 + 1 = 2 s. D₂ = &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;340 × 2&lt;/span&gt;&lt;span&gt;2&lt;/span&gt;&lt;/span&gt; = 340 m">山 B 的回聲又晚了 1 秒，共 1 + 1 = 2 秒。 D₂ = <span class="fraction"><span>340 × 2</span><span>2</span></span> = 340 m</p><p data-zh="兩山距離 = 170 + 340 = &lt;b&gt;510 公尺&lt;/b&gt;" data-en="Distance between cliffs = 170 + 340 = &lt;b&gt;510 m&lt;/b&gt;">兩山距離 = 170 + 340 = <b>510 公尺</b></p></details>
     </div>
+    <section class="exam">
+      <h3 data-zh="回聲計算｜從兩山到行船" data-en="Echo problems: cliffs and a moving boat">回聲計算｜從兩山到行船</h3>
+      <p class="exq-hint" data-zh="先選答案，再展開「看解析」。" data-en="Choose an answer first, then open the solution.">先選答案，再展開「看解析」。</p>
+      <article class="exq">
+        <div class="exq-tag original" data-zh="原創會考題型｜「再過」多久？" data-en="Original practice · Reading the clock">原創會考題型｜「再過」多久？</div>
+        
+        <div id="ex-valley"></div>
+        <details>
+          <summary data-zh="看解析" data-en="Show solution">看解析</summary>
+          
+          <ol>
+          <li data-zh="從拍手開始計時。近山回聲在 1.5 秒抵達，遠山回聲在 1.5 + 1.0 = &lt;b&gt;2.5 秒&lt;/b&gt;抵達。" data-en="Start at the clap. The near echo arrives at 1.5 s and the far echo at 1.5 + 1.0 = &lt;b&gt;2.5 s&lt;/b&gt;.">從拍手開始計時。近山回聲在 1.5 秒抵達，遠山回聲在 1.5 + 1.0 = <b>2.5 秒</b>抵達。</li>
+          <li data-zh="近山距離 = &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;340 × 1.5&lt;/span&gt;&lt;span&gt;2&lt;/span&gt;&lt;/span&gt; = 255 m。遠山距離 = &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;340 × 2.5&lt;/span&gt;&lt;span&gt;2&lt;/span&gt;&lt;/span&gt; = 425 m。" data-en="Near cliff = &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;340 × 1.5&lt;/span&gt;&lt;span&gt;2&lt;/span&gt;&lt;/span&gt; = 255 m. Far cliff = &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;340 × 2.5&lt;/span&gt;&lt;span&gt;2&lt;/span&gt;&lt;/span&gt; = 425 m.">近山距離 = <span class="fraction"><span>340 × 1.5</span><span>2</span></span> = 255 m。遠山距離 = <span class="fraction"><span>340 × 2.5</span><span>2</span></span> = 425 m。</li>
+          <li data-zh="人站在兩山之間，兩段相加得 255 + 425 = &lt;b&gt;680 m&lt;/b&gt;，選 &lt;b&gt;B&lt;/b&gt;。" data-en="The distances add because you stand between the cliffs. 255 + 425 = &lt;b&gt;680 m&lt;/b&gt;. Choose &lt;b&gt;B&lt;/b&gt;.">人站在兩山之間，兩段相加得 255 + 425 = <b>680 m</b>，選 <b>B</b>。</li>
+          </ol>
+          
+        </details>
+      </article>
+      <article class="exq">
+        <div class="exq-tag original" data-zh="經典題改寫｜船駛向山壁" data-en="Classic problem · Approaching a cliff">經典題改寫｜船駛向山壁</div>
+        <svg viewBox="0 0 960 210" role="img" aria-labelledby="ship-0">
+    <title id="ship-0" data-zh="船朝右方山壁行駛，山壁固定不動。" data-en="The boat travels right toward a fixed cliff.">船朝右方山壁行駛，山壁固定不動。</title>
+    <path d="M0 165L155 111L290 152L453 101L617 149L834 81V180H0Z" fill="#275055"/>
+    <path d="M0 170H960V210H0Z" fill="#15455a"/>
+    <path d="M0 170H836" stroke="#77cceb" stroke-width="3"/>
+    <path d="M836 170V34L864 16L902 30L960 5V170Z" fill="#91664b"/>
+    <path d="M836 66L911 48L960 57M836 106L915 87L960 95M836 143L922 131L960 142" fill="none" stroke="#694633" stroke-width="9"/>
+    <path d="M836 34V170" stroke="#eec490" stroke-width="4"/>
+    <text x="892" y="84" data-zh="山壁" data-en="Cliff">山壁</text><g transform="translate(116 169)">
+    <path d="M-55 -20H66L45 2H-39Z" fill="#da673d"/><path d="M-54 -20H65" stroke="#ffe8bc" stroke-width="6"/>
+    <path d="M-31 -23V-54H13L27 -23Z" fill="#f6f3ea"/><path d="M-24 -48H-10V-32H-24ZM-4 -48H10L17 -32H-4Z" fill="#295267"/>
+    <path d="M0 -54V-82M-12 -72H12" stroke="#d7ede8" stroke-width="4"/>
+    <path d="M0 -86L18 -92V-78L0 -83Z" fill="#ffe066"/>
+    <circle cy="-84" r="5" fill="#ffe066"/></g><text x="116" y="46" data-zh="鳴笛" data-en="Horn">鳴笛</text><text x="390" y="64" data-zh="船速 20 m/s" data-en="Boat speed 20 m/s">船速 20 m/s</text><text x="637" y="141" data-zh="空氣中 340 m/s" data-en="Sound in air 340 m/s">空氣中 340 m/s</text>
+    <path d="M205 92H560" stroke="#ffe066" stroke-width="5"/><path d="M560 80L587 92L560 104Z" fill="#ffe066"/></svg>
+        <div id="ex-boat"></div>
+        <details>
+          <summary data-zh="看解析" data-en="Show solution">看解析</summary>
+          <svg viewBox="0 0 960 360" role="img" aria-labelledby="ship-1">
+    <title id="ship-1" data-zh="從 A 鳴笛，向右行駛 80 公尺至 B 接收回聲。聲音去程比回程長 80 公尺。" data-en="The boat moves 80 m from A to B. The outward sound path is 80 m longer than the return.">從 A 鳴笛，向右行駛 80 公尺至 B 接收回聲。聲音去程比回程長 80 公尺。</title>
+    <path d="M0 165L155 111L290 152L453 101L617 149L834 81V180H0Z" fill="#275055"/>
+    <path d="M0 170H960V360H0Z" fill="#15455a"/>
+    <path d="M0 170H836" stroke="#77cceb" stroke-width="3"/>
+    <path d="M836 170V34L864 16L902 30L960 5V170Z" fill="#91664b"/>
+    <path d="M836 66L911 48L960 57M836 106L915 87L960 95M836 143L922 131L960 142" fill="none" stroke="#694633" stroke-width="9"/>
+    <path d="M836 34V170" stroke="#eec490" stroke-width="4"/>
+    <text x="892" y="84" data-zh="山壁" data-en="Cliff">山壁</text><g opacity=".35"><g transform="translate(116 169)">
+    <path d="M-55 -20H66L45 2H-39Z" fill="#da673d"/><path d="M-54 -20H65" stroke="#ffe8bc" stroke-width="6"/>
+    <path d="M-31 -23V-54H13L27 -23Z" fill="#f6f3ea"/><path d="M-24 -48H-10V-32H-24ZM-4 -48H10L17 -32H-4Z" fill="#295267"/>
+    <path d="M0 -54V-82M-12 -72H12" stroke="#d7ede8" stroke-width="4"/>
+    <path d="M0 -86L18 -92V-78L0 -83Z" fill="#ffe066"/>
+    <circle cy="-84" r="5" fill="#ffe066"/></g></g><g transform="translate(196 169)">
+    <path d="M-55 -20H66L45 2H-39Z" fill="#da673d"/><path d="M-54 -20H65" stroke="#ffe8bc" stroke-width="6"/>
+    <path d="M-31 -23V-54H13L27 -23Z" fill="#f6f3ea"/><path d="M-24 -48H-10V-32H-24ZM-4 -48H10L17 -32H-4Z" fill="#295267"/>
+    <path d="M0 -54V-82M-12 -72H12" stroke="#d7ede8" stroke-width="4"/>
+    <path d="M0 -86L18 -92V-78L0 -83Z" fill="#ffe066"/>
+    <circle cy="-84" r="5" fill="#ffe066"/></g><text x="77" y="46" data-zh="A 鳴笛" data-en="A · Send">A 鳴笛</text><text x="288" y="46" data-zh="B 收聲" data-en="B · Receive">B 收聲</text>
+    <path d="M116 85V325M196 85V325M836 170V325" stroke="#a3b8b0" stroke-width="2" stroke-dasharray="6 5"/>
+    <path d="M196 104H836" stroke="#4dd2ff" stroke-width="4"/><path d="M196 104L215 95V113Z" fill="#4dd2ff"/>
+    <path d="M116 66H836" stroke="#ffe066" stroke-width="4"/><path d="M836 66L817 57V75Z" fill="#ffe066"/>
+    <path d="M116 235H196" stroke="#ff8040" stroke-width="10"/>
+    <path d="M196 235H836" stroke="#ffe066" stroke-width="10"/>
+    <path d="M196 307H836" stroke="#4dd2ff" stroke-width="10"/><text x="156" y="216" data-zh="80 m" data-en="80 m">80 m</text><text x="516" y="216" data-zh="去程剩下的部分 = d" data-en="Rest of outward path = d">去程剩下的部分 = d</text><text x="516" y="288" data-zh="回程 = d" data-en="Return path = d">回程 = d</text></svg>
+          <ol>
+          <li data-zh="&lt;b&gt;先圈出「收到回聲時」&lt;/b&gt;。船從 A 駛到 B，前進 20 × 4 = &lt;b&gt;80 m&lt;/b&gt;。設 B 到山壁的距離為 d。" data-en="&lt;b&gt;Find the distance at reception.&lt;/b&gt; The boat travels 20 × 4 = &lt;b&gt;80 m&lt;/b&gt; from A to B. Let d be the distance from B to the cliff."><b>先圈出「收到回聲時」</b>。船從 A 駛到 B，前進 20 × 4 = <b>80 m</b>。設 B 到山壁的距離為 d。</li>
+          <li data-zh="聲音在空氣中走了 340 × 4 = &lt;b&gt;1360 m&lt;/b&gt;。去程從 A 出發，走 d + 80。回程只需回到 B，走 d。" data-en="Sound travels 340 × 4 = &lt;b&gt;1360 m&lt;/b&gt; in air. It travels d + 80 from A to the cliff, then d back to B.">聲音在空氣中走了 340 × 4 = <b>1360 m</b>。去程從 A 出發，走 d + 80。回程只需回到 B，走 d。</li>
+          <li data-zh="從總路程扣掉圖中的橘色段，剩下兩段一樣長的 d。&lt;br&gt;d = &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;1360 − 80&lt;/span&gt;&lt;span&gt;2&lt;/span&gt;&lt;/span&gt; = &lt;b&gt;640 m&lt;/b&gt;，選 &lt;b&gt;D&lt;/b&gt;。" data-en="Remove the orange segment. The remaining distance is two equal lengths d.&lt;br&gt;d = &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;1360 − 80&lt;/span&gt;&lt;span&gt;2&lt;/span&gt;&lt;/span&gt; = &lt;b&gt;640 m&lt;/b&gt;. Choose &lt;b&gt;D&lt;/b&gt;.">從總路程扣掉圖中的橘色段，剩下兩段一樣長的 d。<br>d = <span class="fraction"><span>1360 − 80</span><span>2</span></span> = <b>640 m</b>，選 <b>D</b>。</li>
+          <li data-zh="&lt;b&gt;如果改問鳴笛時呢？&lt;/b&gt; A 到山壁是 640 + 80 = &lt;b&gt;720 m&lt;/b&gt;。直接把 1360 平分得到的 680 m，是兩個距離的平均值。" data-en="&lt;b&gt;What about the instant the horn sounded?&lt;/b&gt; A was 640 + 80 = &lt;b&gt;720 m&lt;/b&gt; away. Halving 1360 gives 680 m, the average of the two distances."><b>如果改問鳴笛時呢？</b> A 到山壁是 640 + 80 = <b>720 m</b>。直接把 1360 平分得到的 680 m，是兩個距離的平均值。</li>
+          </ol>
+          
+        </details>
+      </article>
+    </section>
     <div class="closure">
       <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
       <ul><li data-zh="&lt;b&gt;「再過」&lt;/b&gt;指兩次回聲的間隔。求距離要用從喊聲開始到各次回聲抵達的&lt;b&gt;總時間&lt;/b&gt;。" data-en="&lt;b&gt;Another second&lt;/b&gt; is the gap between echoes. Use the &lt;b&gt;total time&lt;/b&gt; from the shout to each echo to find each distance."><b>「再過」</b>指兩次回聲的間隔。求距離要用從喊聲開始到各次回聲抵達的<b>總時間</b>。</li></ul>
@@ -457,6 +610,38 @@
       </ul>
       
     </div>
+    <section class="exam">
+      <h3 data-zh="歷屆試題解析｜超聲波與聲納" data-en="Past exams: ultrasound and sonar">歷屆試題解析｜超聲波與聲納</h3>
+      <p class="exq-hint" data-zh="先選答案，再展開「看解析」。" data-en="Choose an answer first, then open the solution.">先選答案，再展開「看解析」。</p>
+      <article class="exq">
+        <div class="exq-tag" data-zh="114 年會考｜自然第 1 題改寫" data-en="2025 CAP · Q1 adapted">114 年會考｜自然第 1 題改寫</div>
+        
+        <div id="ex-scan"></div>
+        <details>
+          <summary data-zh="看解析" data-en="Show solution">看解析</summary>
+          
+          <ol>
+          <li data-zh="人耳通常能聽到約 20 到 20,000 Hz。探頭發出的超聲波頻率超過這個範圍，選 &lt;b&gt;C&lt;/b&gt;。" data-en="Human hearing typically spans about 20 to 20,000 Hz. The probe emits sound above this range. Choose &lt;b&gt;C&lt;/b&gt;.">人耳通常能聽到約 20 到 20,000 Hz。探頭發出的超聲波頻率超過這個範圍，選 <b>C</b>。</li>
+          <li data-zh="超聲波的「超」指頻率超過人耳聽覺上限。波速表示聲波每秒前進多遠。" data-en="Ultrasound is defined by its frequency. Speed measures how far a wave travels each second.">超聲波的「超」指頻率超過人耳聽覺上限。波速表示聲波每秒前進多遠。</li>
+          </ol>
+          <a href="https://kaonow.com/paper/cap-114-nature/" target="_blank" rel="noopener noreferrer" data-zh="核對題源" data-en="View source">核對題源</a>
+        </details>
+      </article>
+      <article class="exq">
+        <div class="exq-tag" data-zh="90 年第一次基測｜自然第 42 題改寫" data-en="2001 First BCT · Q42 adapted">90 年第一次基測｜自然第 42 題改寫</div>
+        
+        <div id="ex-fish"></div>
+        <details>
+          <summary data-zh="看解析" data-en="Show solution">看解析</summary>
+          
+          <ol>
+          <li data-zh="先找介質。聲納在水中傳播，這題用 1500 m/s。往返路程 = 1500 × 0.6 = &lt;b&gt;900 m&lt;/b&gt;。" data-en="Identify the medium. In water use 1500 m/s here. The round trip is 1500 × 0.6 = &lt;b&gt;900 m&lt;/b&gt;.">先找介質。聲納在水中傳播，這題用 1500 m/s。往返路程 = 1500 × 0.6 = <b>900 m</b>。</li>
+          <li data-zh="船和魚群的位置都沒變，去程和回程等長。單程 = &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;900&lt;/span&gt;&lt;span&gt;2&lt;/span&gt;&lt;/span&gt; = &lt;b&gt;450 m&lt;/b&gt;，選 &lt;b&gt;B&lt;/b&gt;。" data-en="The boat and fish stay in place. The legs are equal, so the distance is &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;900&lt;/span&gt;&lt;span&gt;2&lt;/span&gt;&lt;/span&gt; = &lt;b&gt;450 m&lt;/b&gt;. Choose &lt;b&gt;B&lt;/b&gt;.">船和魚群的位置都沒變，去程和回程等長。單程 = <span class="fraction"><span>900</span><span>2</span></span> = <b>450 m</b>，選 <b>B</b>。</li>
+          </ol>
+          <a href="https://quiz.zzstation.com/science/ka-iv-4/" target="_blank" rel="noopener noreferrer" data-zh="核對題源" data-en="View source">核對題源</a>
+        </details>
+      </article>
+    </section>
     <div class="closure">
       <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
       <ul><li data-zh="人耳可聽見的頻率約為 &lt;b&gt;20～20,000 Hz&lt;/b&gt;。超聲波的頻率&lt;b&gt;高於 20,000 Hz&lt;/b&gt;。聲速相同時，回聲越早到，障礙物越近。" data-en="Humans hear roughly &lt;b&gt;20 to 20,000 Hz&lt;/b&gt;. Ultrasound is &lt;b&gt;above 20,000 Hz&lt;/b&gt;. At the same sound speed, an earlier echo means a closer object.">人耳可聽見的頻率約為 <b>20～20,000 Hz</b>。超聲波的頻率<b>高於 20,000 Hz</b>。聲速相同時，回聲越早到，障礙物越近。</li></ul>
@@ -553,6 +738,7 @@
 <script src="waves_modes_1211_v1.js?v=20261211-a"></script>
 <script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
 <script defer src="assets/quiz/quiz_waves_3_1215_v1.js?v=20261215-a"></script>
+<script defer src="assets/quiz/quiz_waves_3_exam_1215_v1.js?v=20261215-a"></script>
 <script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
 <script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
 <script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
