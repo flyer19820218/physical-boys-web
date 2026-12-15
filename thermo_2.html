@@ -596,7 +596,7 @@ function drawCal(){
  put('calPlay',s.running?tr('加熱中…','Heating…'):tr('送入 1 cal','Send 1 cal'));
  $('calPlay').disabled=s.running;
  label(c,tr('供給熱量','Heat supplied'),130,45,230,orange,26);
- label(c,tr('1 g 水','1 g of water'),400,45,230,cyan,26);
+ label(c,tr('試管中的 1 g 水','1 g in a test tube'),400,45,264,cyan,26);
  label(c,tr('溫度計','Thermometer'),679,45,240,coral,26);
  // Keep the blue progress display separate from the glass and its scale.
  c.save();c.translate(-25,18);
@@ -609,11 +609,13 @@ function drawCal(){
  label(c,'1',85,125,34,gold,22);
  if(p<1)glow(c,155,231,26-15*p,orange);
  c.restore();
- line(c,195,249,318,249,orange,3,[7,6]);
- line(c,294,239,309,249,orange,4);line(c,294,259,309,249,orange,4);
- beaker(c,400,318,174,204,.69,'42,174,251',{spout:true});
- if(p>0&&p<1)glow(c,130+p*270,249-32*Math.sin(p*Math.PI),17,orange);
- line(c,492,216,581,216,gray,2,[6,6]);
+ line(c,195,258,359,284,orange,3,[7,6]);
+ line(c,345,271,359,284,orange,4);line(c,341,291,359,284,orange,4);
+ const tube=ChemGlass.tube(c,{x:400,y:86,len:233,r:22,fill:.21,col:'42,174,251'});
+ line(c,426,tube.surfY,478,tube.surfY,cyan,2);
+ label(c,'≈ 1 mL',480,tube.surfY-22,117,cyan,23);
+ if(p>0&&p<1)glow(c,130+p*270,249+38*p-32*Math.sin(p*Math.PI),17,orange);
+ line(c,426,284,557,284,gray,2,[6,6]);
  c.save();c.translate(271,10);
  rect(c,296,67,36,217,18,'#c1dedc');
  rect(c,300,71,28,209,14,'#183539');
