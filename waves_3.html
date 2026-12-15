@@ -257,7 +257,10 @@
   @media (max-width:760px){ .two-col{grid-template-columns:1fr;} }
   @media (max-width:720px) { .xiaozhen-logo{width:72px;height:72px;flex:0 0 72px} }
   .tab-hook { text-wrap:balance; }
-  .tab-btn, .panel, .tab-hook { min-width:0; overflow-wrap:break-word; }
+  @media (min-width:1001px) and (max-width:1130px) { .tabs .tab-btn { padding-inline:6px; } }
+  @media (max-width:440px) { .tabs { grid-template-columns:1fr; } }
+  .tab-btn, .panel { min-width:0; }
+  .tab-hook, .tab-sub { width:100%; min-width:0; max-width:100%; overflow-wrap:anywhere; }
   .step-row { flex-wrap:wrap; overflow:visible; }
   .step-btn { min-height:44px; }
   .mode-hint { margin-inline:auto; }
@@ -266,7 +269,7 @@
   .solution { border-top:2px dashed var(--rule-color); margin-top:14px; }
   .fraction { color:var(--chalk-yellow); }
   .note .fraction span { font-size:22px; }
-  @media(max-width:540px){.hook-box{flex-wrap:wrap}.hook-content{flex-basis:100%}.step-btn{white-space:normal}.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:540px){.hook-box{flex-wrap:wrap}.hook-content{flex-basis:100%}.step-btn{white-space:normal}}
 </style>
 <link rel="stylesheet" href="assets/home_nav_1011_v1.css">
 <link rel="stylesheet" href="assets/back_nav_1025_v1.css">
@@ -308,24 +311,24 @@
 
   <div class="tabs">
     <button class="tab-btn active" data-tab="tab1" type="button">
-      <span class="tab-hook" data-zh="回聲為什麼比原聲小聲？" data-en="Why is an echo quieter?">回聲為什麼比原聲小聲？</span>
-      <span class="tab-sub" data-zh="聲波反射與振幅" data-en="Reflection and amplitude">聲波反射與振幅</span>
+      <span class="tab-hook" data-zh="回聲為什麼&lt;wbr&gt;比原聲小聲？" data-en="Why is an echo quieter?">回聲為什麼<wbr>比原聲小聲？</span>
+      <span class="tab-sub" data-zh="聲波反射與振幅" data-en="Echo amplitude">聲波反射與振幅</span>
     </button>
     <button class="tab-btn" data-tab="tab2" type="button">
-      <span class="tab-hook" data-zh="站多遠才能聽見回聲？" data-en="How far away must the wall be?">站多遠才能聽見回聲？</span>
-      <span class="tab-sub" data-zh="分辨回聲的條件" data-en="Hearing a distinct echo">分辨回聲的條件</span>
+      <span class="tab-hook" data-zh="站多遠才能&lt;wbr&gt;聽見回聲？" data-en="How far is far enough?">站多遠才能<wbr>聽見回聲？</span>
+      <span class="tab-sub" data-zh="分辨回聲的條件" data-en="Echo delay">分辨回聲的條件</span>
     </button>
     <button class="tab-btn" data-tab="tab3" type="button">
-      <span class="tab-hook" data-zh="兩次回聲怎麼算出兩山距離？" data-en="How far apart are the cliffs?">兩次回聲怎麼算出兩山距離？</span>
-      <span class="tab-sub" data-zh="兩山回聲計時" data-en="Timing two echoes">兩山回聲計時</span>
+      <span class="tab-hook" data-zh="兩次回聲怎麼&lt;wbr&gt;算出兩山距離？" data-en="How far apart are the cliffs?">兩次回聲怎麼<wbr>算出兩山距離？</span>
+      <span class="tab-sub" data-zh="兩山回聲計時" data-en="Two echoes">兩山回聲計時</span>
     </button>
     <button class="tab-btn" data-tab="tab4" type="button">
-      <span class="tab-hook" data-zh="人耳聽不見，蝙蝠怎麼靠它避障？" data-en="How do bats navigate in the dark?">人耳聽不見，蝙蝠怎麼靠它避障？</span>
-      <span class="tab-sub" data-zh="超聲波與生活應用" data-en="Ultrasound in daily life">超聲波與生活應用</span>
+      <span class="tab-hook" data-zh="蝙蝠怎麼靠&lt;wbr&gt;超聲波避障？" data-en="How do bats navigate?">蝙蝠怎麼靠<wbr>超聲波避障？</span>
+      <span class="tab-sub" data-zh="超聲波與生活應用" data-en="Ultrasound">超聲波與生活應用</span>
     </button>
     <button class="tab-btn" data-tab="tab5" type="button">
-      <span class="tab-hook" data-zh="音樂廳怎麼減少回聲干擾？" data-en="How do concert halls control echoes?">音樂廳怎麼減少回聲干擾？</span>
-      <span class="tab-sub" data-zh="吸音與表面漫射" data-en="Absorption and scattering">吸音與表面漫射</span>
+      <span class="tab-hook" data-zh="音樂廳怎麼&lt;wbr&gt;減少回聲干擾？" data-en="How do halls limit echoes?">音樂廳怎麼<wbr>減少回聲干擾？</span>
+      <span class="tab-sub" data-zh="吸音與表面漫射" data-en="Sound control">吸音與表面漫射</span>
     </button>
   </div>
 
