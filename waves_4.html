@@ -279,6 +279,10 @@
   .tab-hook {text-wrap:balance}
   .step-row {flex-wrap:wrap}
   html.tv-on .stage-container {max-width:870px;margin:auto}
+  @media (max-width: 760px) {
+    #tab4 #lab-cup .canvas-wrap { overflow-x:auto; }
+    #tab4 #lab-cup canvas { min-width:710px; }
+  }
   .stage-container, .lab-desk, .exam, .quiz-block {scroll-margin-top:88px}
   .mode-hint {margin-inline:auto}
   @media(max-width:600px){.hook-box{flex-direction:column;align-items:flex-start}.hook-content{width:100%}.step-btn{white-space:normal;max-width:100%}}
@@ -595,11 +599,11 @@
 <script src="waves_4_loud_1215_v1.js?v=20261215-a"></script>
 <script src="waves_4_pitch_1215_v1.js?v=20261215-a"></script>
 <script src="waves_4_timbre_1215_v1.js?v=20261215-a"></script>
-<script src="waves_4_cup_1215_v1.js?v=20261215-b"></script>
+<script src="waves_4_cup_1215_v1.js?v=20261215-c"></script>
 <script src="waves_4_resonance_1215_v1.js?v=20261215-a"></script>
 <script src="organics_1_labkit_1127_v1.js?v=20261128-d"></script>
-<script src="waves_4_labs_1215_v1.js?v=20261215-b"></script>
-<script>window.WAVES_LABS = { tab1: ['loud'], tab2: ['pitch'], tab3: ['timbre'], tab4: ['cup'], tab5: ['resonance'] };</script>
+<script src="waves_4_labs_1215_v1.js?v=20261215-c"></script>
+<script>window.WAVES_LABS = { tab1: ['loud'], tab2: ['pitch'], tab3: ['timbre'], tab4: ['cup'] };</script>
 <script src="waves_modes_1211_v1.js?v=20261211-a"></script>
 <script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
 <script defer src="assets/quiz/quiz_waves_4_1028_v1.js?v=20261028-q1"></script>

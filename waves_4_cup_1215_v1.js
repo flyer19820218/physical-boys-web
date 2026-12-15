@@ -87,6 +87,10 @@
     c.lineWidth=3;c.strokeStyle='#ccfaffbb';c.stroke();
     ring(c,0,rim,depth,'#92f0ff12',tap?Y:'#d8fcff',3);
     ring(c,0,rim-5,depth-2,null,tap?'#ffce6a':'#7aaeb9',1.6);
+    if(action===-1){
+      for(let n=1;n<=7;n++)line(c,28,H*(1-n/8),48,H*(1-n/8),W,2);
+      c.restore();return;
+    }
     if(blowing)air(c,len,phase,drive,t);
     if(tap)mallet(c,p);
     if(!tap){
@@ -133,6 +137,7 @@
       }else text(c,i?L('空氣柱短','Short air column'):L('空氣柱長','Long air column'),x,412,M);
     });
   }
+  Sound4.drawMusicGlass=(c,level)=>glass(c,0,H*(1-level/8),-1,0,0,0);
   Sound4.drawCupPair=drawPair;
   W5.register('wcup',{canvas:'cvs-wcup',steps:[4,6,6,9],draw(c,{n,p}){
     if(n===4)drawPair(c,p<.5?1:2,p<.5?2*p:2*p-1);
