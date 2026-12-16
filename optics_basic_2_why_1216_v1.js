@@ -511,8 +511,8 @@
     lightZh: '換成一束光：水 → 空氣', lightEn: 'As light: water → air',
     top1: ['反過來：車從泥巴開回柏油路', 'Reverse it: from the mud back onto tarmac'],
     top2: ['先出泥巴的左前輪先變快', 'The left wheel leaves the mud first and speeds up'],
-    capZh: [['進入', COL.white], ['快', C_FAST], ['的地方：', COL.white], ['折射角', C_AR], ['＞', COL.white], ['入射角', C_AI], ['，', COL.white], ['偏離法線', C_OUT]],
-    capEn: [['Into the ', COL.white], ['fast', C_FAST], [' side: ', COL.white], ['refraction', C_AR], [' > ', COL.white], ['incidence', C_AI], [', ', COL.white], ['away from the normal', C_OUT]]
+    capZh: [['進入', COL.white], ['快', C_FAST], ['的地方：', COL.white], ['折射角', C_AR], ['＞', COL.white], ['入射角', C_AI], ['，', COL.white], ['偏離法線', C_FAST]],
+    capEn: [['Into the ', COL.white], ['fast', C_FAST], [' side: ', COL.white], ['refraction', C_AR], [' > ', COL.white], ['incidence', C_AI], [', ', COL.white], ['away from the normal', C_FAST]]
   };
   function step4(c, s) { refractStep(c, s, SIM4, 4, TXT4); }
 

@@ -274,8 +274,9 @@
   }
   /* 「偏向法線／偏離法線」：英文較長就分兩行（左邊界 x，夾在光路圖內） */
   function bendTxt(c, a, zh, en, x, y) {
-    if (!isEn()) { T(c, a, zh, x, y, C_OUT, 24, 'left'); return; }
-    T(c, a, en[0], x, y - 15, C_OUT, 22, 'left'); T(c, a, en[1], x, y + 15, C_OUT, 22, 'left');
+    const bc = zh === '偏離法線' ? C_FAST : C_SLOW;   /* 偏向＝珊瑚、偏離＝綠（全課統一） */
+    if (!isEn()) { T(c, a, zh, x, y, bc, 24, 'left'); return; }
+    T(c, a, en[0], x, y - 15, bc, 22, 'left'); T(c, a, en[1], x, y + 15, bc, 22, 'left');
   }
   /* 打叉 */
   function cross(c, p, r, col, a) {
@@ -329,8 +330,8 @@
     top(c, (0.3 + 0.7 * s.k) * (1 - fin(s, 1, 6.4, 0.4)), '光從空氣斜射進水：先畫法線', 'Light enters water at a slant: draw the normal first');
     top(c, fin(s, 1, 6.6, 0.4), '入射角、折射角都從法線量起', 'Both angles are measured from the normal');
     const aB1 = fin(s, 1, 8.4, 0.5) * (1 - fin(s, 1, 10.6, 0.4));
-    rich(c, aB1, isEn() ? [['Common mistake: ', C_SLOW], ['not the angle with the mirror / boundary', COL.white]]
-      : [['易錯：', C_SLOW], ['不是和鏡面／界面的夾角', COL.white]], 480, BOT_Y, C_SLOW);
+    rich(c, aB1, isEn() ? [['Common mistake: ', C_SLOW], ['not the angle with the boundary', COL.white]]
+      : [['易錯：', C_SLOW], ['不是和界面的夾角', COL.white]], 480, BOT_Y, C_SLOW);
     rich(c, fin(s, 1, 10.8, 0.5), isEn() ? [['Incidence ', C_AI], ['θ', C_AI, '1'], [' and refraction ', C_AR], ['θ', C_AR, '2'], [': angles with the ', COL.white], ['normal', COL.white]]
       : [['入射角 ', C_AI], ['θ', C_AI, '1'], ['、折射角 ', C_AR], ['θ', C_AR, '2'], [' 都是光線和', COL.white], ['法線', COL.white], ['的夾角', COL.white]], 480, BOT_Y, COL.yellow);
   }
@@ -482,8 +483,8 @@
     top(c, (0.3 + 0.7 * s.k) * (1 - fin(s, 3, T3G - 0.2, 0.4)), '光從空氣（快）射進水（慢）', 'Light goes from air (fast) into water (slow)');
     top(c, fin(s, 3, T3G, 0.4), '同一條光，把水換成玻璃：光速更慢', 'Same light, water swapped for glass: even slower');
     rich(c, fin(s, 3, 6.0, 0.5) * (1 - fin(s, 3, T3G, 0.4)), isEn()
-      ? [['Into a ', COL.white], ['slower', C_SLOW], [' medium: ', COL.white], ['refraction', C_AR], [' < ', COL.white], ['incidence', C_AI], [', toward the normal', COL.white]]
-      : [['進入', COL.white], ['較慢', C_SLOW], ['的水：', COL.white], ['折射角', C_AR], ['＜', COL.white], ['入射角', C_AI], ['，偏向法線', COL.white]], 480, BOT_Y, COL.yellow);
+      ? [['Into a ', COL.white], ['slower', C_SLOW], [' medium: ', COL.white], ['refraction', C_AR], [' < ', COL.white], ['incidence', C_AI], [', toward the normal', C_SLOW]]
+      : [['進入', COL.white], ['較慢', C_SLOW], ['的水：', COL.white], ['折射角', C_AR], ['＜', COL.white], ['入射角', C_AI], ['，偏向法線', C_SLOW]], 480, BOT_Y, COL.yellow);
     rich(c, fin(s, 3, T3G + 1.8, 0.5), isEn()
       ? [['Glass is ', COL.white], ['slower', C_SLOW], [' → refraction angle ', COL.white], [deg(R3G.th2), C_AR], [', smaller than water\'s ', COL.white], [deg(R3W.th2), C_AR]]
       : [['玻璃光速', COL.white], ['更慢', C_SLOW], [' → 折射角 ', COL.white], [deg(R3G.th2), C_AR], ['，比水的 ', COL.white], [deg(R3W.th2), C_AR], [' 更小', COL.white]], 480, BOT_Y, COL.yellow);
@@ -532,8 +533,8 @@
     top(c, (0.3 + 0.7 * s.k) * (1 - fin(s, 4, T4S - 0.2, 0.4)), '反過來：光從水（慢）射進空氣（快）', 'Reverse it: from water (slow) into air (fast)');
     top(c, fin(s, 4, T4S, 0.4), '把入射角慢慢加大，看折射角怎麼變', 'Slowly increase the incidence angle');
     rich(c, fin(s, 4, 5.8, 0.5) * (1 - fin(s, 4, T4E + 0.2, 0.4)), isEn()
-      ? [['Into a ', COL.white], ['faster', C_FAST], [' medium: ', COL.white], ['refraction', C_AR], [' > ', COL.white], ['incidence', C_AI], [', away from the normal', COL.white]]
-      : [['進入', COL.white], ['較快', C_FAST], ['的空氣：', COL.white], ['折射角', C_AR], ['＞', COL.white], ['入射角', C_AI], ['，偏離法線', COL.white]], 480, BOT_Y, COL.yellow);
+      ? [['Into a ', COL.white], ['faster', C_FAST], [' medium: ', COL.white], ['refraction', C_AR], [' > ', COL.white], ['incidence', C_AI], [', away from the normal', C_FAST]]
+      : [['進入', COL.white], ['較快', C_FAST], ['的空氣：', COL.white], ['折射角', C_AR], ['＞', COL.white], ['入射角', C_AI], ['，偏離法線', C_FAST]], 480, BOT_Y, COL.yellow);
     rich(c, fin(s, 4, T4E + 0.4, 0.5), isEn()
       ? [['Each time the ', COL.white], ['bigger', C_FAST], [' angle is in air: air is ', COL.white], ['faster', C_FAST]]
       : [['這幾次的', COL.white], ['大角', C_FAST], ['都在空氣那側：空氣光速', COL.white], ['快', C_FAST]], 480, BOT_Y, COL.yellow);
