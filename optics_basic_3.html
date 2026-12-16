@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-zh="透鏡與視力矯正｜互動黑板教學" data-en="Lenses and Vision Correction">透鏡與視力矯正｜互動黑板教學</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-base: #11261f;
+    --bg-panel: #17332a;
+    --bg-panel-hover: #1f4236;
+    --chalk-white: #f6f3ea;
+    --chalk-muted: #a3b8b0;
+    --chalk-yellow: #ffe066;
+    --chalk-teal: #4dd2ff;
+    --chalk-coral: #ff8040;
+    --chalk-green: #33cc99;
+    --rule-color: rgba(246, 243, 234, 0.22);
+    --shadow-dark: rgba(9, 20, 16, 0.9);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: max(20px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(60px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+    background-color: var(--bg-base);
+    background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 0), radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 0);
+    background-size: 24px 24px, 16px 16px;
+    background-position: 0 0, 8px 8px;
+    color: var(--chalk-white);
+    font-family: 'Noto Sans TC', sans-serif;
+    font-size: 22px;
+    line-height: 1.65;
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+  }
+  .wrap { width: 100%; max-width: 1080px; margin: 0 auto; }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+  .nw { white-space: nowrap; }
+
+  header { text-align: center; margin-bottom: 24px; padding-top: 40px; padding-bottom: 16px; }
+  h1 { font-size: 48px; margin: 0 0 8px 0; color: var(--chalk-yellow); letter-spacing: 2px; font-weight: 700; line-height: 1.25; }
+  .subtitle { margin: 0; color: var(--chalk-teal); font-size: 24px; font-weight: 700; }
+
+  .language-switch {
+    position: fixed; z-index: 3000;
+    top: max(16px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right));
+    display: flex; align-items: center; gap: 8px; padding: 8px 12px;
+    border: 2px solid var(--chalk-teal); border-radius: 12px;
+    background: rgba(17, 38, 31, 0.96); box-shadow: 0 8px 24px var(--shadow-dark), 0 0 16px rgba(77, 210, 255, 0.2);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  }
+  .language-label { color: var(--chalk-teal); font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 700; }
+  .lang-btn {
+    min-width: 58px; min-height: 48px; padding: 8px 12px;
+    border: 2px solid rgba(255, 255, 255, 0.35); border-radius: 9px;
+    background: var(--bg-base); color: var(--chalk-white);
+    font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 700;
+    cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .lang-btn.active { background: var(--chalk-teal); color: var(--bg-base); border-color: var(--chalk-teal); }
+  .lang-btn:focus-visible { outline: 3px solid rgba(255, 224, 102, 0.75); outline-offset: 3px; }
+
+  /* ── Hook 小單元（分頁鈕）：選中＝實心黃底＋深色字＋黃光；補充分頁換珊瑚色 ── */
+  .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 24px; }
+  .tab-btn {
+    min-height: 136px; padding: 20px 12px; gap: 6px; line-height: 1.4;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: rgba(255, 255, 255, 0.05); color: var(--chalk-muted);
+    border: 2px dashed var(--rule-color); border-radius: 10px;
+    cursor: pointer; transition: all 0.2s ease; text-align: center; font-family: inherit;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .tab-hook { font-size: 22px; font-weight: 700; line-height: 1.38; }
+  .tab-sub { font-size: 17px; font-weight: 700; line-height: 1.3; opacity: 0.82; }
+  .tab-btn:hover { background: var(--bg-panel-hover); color: var(--chalk-white); border-color: var(--chalk-white); }
+  .tab-btn.active { background: var(--chalk-yellow); color: var(--bg-base); border: 3px solid var(--chalk-yellow); box-shadow: 0 0 20px rgba(255, 224, 102, 0.5); }
+  .tab-btn.active .tab-hook, .tab-btn.active .tab-sub { color: var(--bg-base); }
+  .tab-btn.active .tab-sub { opacity: 0.78; }
+  .tab-btn.danger-tab.active { background: var(--chalk-coral); border-color: var(--chalk-coral); box-shadow: 0 0 20px rgba(255, 128, 64, 0.5); }
+
+  .panel { background: var(--bg-panel); border: 2px solid var(--rule-color); border-radius: 16px; padding: 26px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); }
+  .sub-tabs { display: flex; flex-wrap: wrap; border-bottom: 2px solid var(--rule-color); margin-bottom: 18px; }
+  .sub-tab-btn { font: inherit; font-size: 20px; font-weight: 700; min-height: 54px; padding: 10px 20px; background: none; border: 0; border-bottom: 4px solid transparent; color: var(--chalk-muted); cursor: pointer; }
+  .sub-tab-btn:hover { color: var(--chalk-white); background: rgba(255,255,255,0.05); }
+  .sub-tab-btn.active { color: var(--chalk-yellow); border-bottom-color: var(--chalk-yellow); }
+  .sub-view { display: none; }
+  .sub-view.active { display: block; }
+  .tab-view { display: none; }
+  .tab-view.active { display: block; }
+  .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px dashed var(--rule-color); padding-bottom: 12px; flex-wrap: wrap; gap: 10px; }
+  h2 { margin: 0; font-size: 32px; color: var(--chalk-teal); line-height: 1.3; }
+  .sub-tag { font-size: 22px; color: var(--bg-base); background: var(--chalk-green); padding: 7px 20px; border-radius: 999px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+  .sub-tag.coral { background: var(--chalk-coral); }
+
+  /* ── 曉臻老師 Hook ── */
+  .hook-box {
+    display: flex; align-items: flex-start; gap: 18px;
+    background: linear-gradient(rgba(77, 210, 255, 0.08), rgba(77, 210, 255, 0.08)), var(--bg-panel);
+    border: 2px solid rgba(77, 210, 255, 0.4); border-left: 6px solid var(--chalk-teal);
+    border-radius: 12px; padding: 18px 22px; margin-bottom: 22px;
+  }
+  .xiaozhen-logo {
+    width: 88px; height: 88px; flex: 0 0 88px; overflow: hidden;
+    border: 4px solid #55e9ff; border-radius: 50%; background: rgba(11, 26, 21, 0.6);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .xiaozhen-logo img { width: 100%; height: 100%; object-fit: cover; }
+  .hook-content { flex: 1 1 auto; min-width: 0; }
+  .hook-title { font-size: 26px; font-weight: 700; color: var(--chalk-teal); margin-bottom: 6px; }
+  .hook-text { font-size: 22px; line-height: 1.75; color: var(--chalk-white); }
+  .hook-text b { color: var(--chalk-yellow); }
+
+  /* ── 動畫舞台與步驟鈕 ── */
+  .stage-container { width: 100%; border: 2px solid var(--chalk-yellow); border-radius: 12px; overflow: hidden; background: #0d201a; position: relative; box-shadow: 0 4px 15px var(--shadow-dark); }
+  canvas { display: block; width: 100%; height: auto; aspect-ratio: 960 / 540; }
+  .step-row { display: flex; justify-content: center; gap: 8px; margin: 12px 0 20px; overflow-x: auto; padding-bottom: 2px; }
+  .step-btn {
+    flex: 0 0 auto; min-height: 44px; padding: 6px 14px;
+    font-family: inherit; font-size: 18px; font-weight: 700; line-height: 1.3;
+    border: 2px solid var(--chalk-teal); border-radius: 8px; background: transparent; color: var(--chalk-teal);
+    cursor: pointer; transition: 0.2s; touch-action: manipulation; -webkit-tap-highlight-color: transparent; white-space: nowrap;
+  }
+  .step-btn:hover { background: rgba(77, 210, 255, 0.16); }
+  .step-btn.active { background: var(--chalk-teal); color: var(--bg-base); }
+
+  /* ── 說明與收束 ── */
+  .note { font-size: 22px; color: var(--chalk-white); line-height: 1.85; background: rgba(0, 0, 0, 0.22); padding: 20px 24px; border-radius: 12px; border: 2px solid var(--rule-color); }
+  .note h3 { margin: 0 0 8px; font-size: 28px; color: var(--chalk-yellow); }
+  .note ul { margin: 6px 0 0; padding-left: 26px; }
+  .note li { margin-bottom: 10px; }
+  .note b { color: var(--chalk-yellow); }
+  .closure { margin-top: 22px; border: 2px solid var(--chalk-green); border-radius: 12px; background: rgba(51, 204, 153, 0.09); padding: 16px 24px; }
+  .closure h3 { margin: 0 0 6px; font-size: 28px; color: var(--chalk-green); }
+  .closure ul { margin: 0; padding-left: 26px; }
+  .closure li { margin: 6px 0; }
+  .formula-box { font-family: 'JetBrains Mono', monospace; background: rgba(0, 0, 0, 0.35); padding: 16px 24px; border-radius: 10px; border: 1px dashed var(--chalk-white); margin: 18px 0; text-align: center; font-size: 28px; color: var(--chalk-teal); }
+  .formula-box small { display: block; margin-top: 6px; font-family: 'Noto Sans TC', sans-serif; font-size: 22px; color: var(--chalk-white); font-weight: 500; }
+
+  .be-fig { margin: 0 0 18px; background: #0d201a; border: 2px solid var(--chalk-yellow); border-radius: 12px; padding: 10px 6px 4px; }
+  .be-svg { display: block; width: 100%; height: auto; }
+  .be-fig figcaption { text-align: center; color: var(--chalk-muted); font-size: 20px; padding: 2px 8px 8px; }
+
+  .table-wrap { overflow-x: auto; margin: 18px 0; }
+  .prop-table { width: 100%; min-width: 760px; border-collapse: collapse; background: rgba(255, 255, 255, 0.03); border-radius: 8px; overflow: hidden; }
+  .prop-table th, .prop-table td { padding: 12px 14px; text-align: left; vertical-align: top; border: 1px solid var(--rule-color); font-size: 21px; line-height: 1.6; }
+  .prop-table thead th { text-align: center; font-size: 24px; }
+  .prop-table thead th.fis { background: rgba(255, 128, 64, 0.2); color: var(--chalk-coral); }
+  .prop-table thead th.fus { background: rgba(77, 210, 255, 0.18); color: var(--chalk-teal); }
+  .prop-table tbody th { width: 17%; background: rgba(255, 255, 255, 0.06); color: var(--chalk-yellow); font-size: 21px; }
+
+  /* ── 補充：未來的新星 ── */
+  .fut-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 0 0 18px; }
+  .fut-card { background: rgba(0, 0, 0, 0.22); border: 2px solid var(--rule-color); border-top: 5px solid var(--chalk-coral); border-radius: 12px; padding: 16px 20px; }
+  .fut-card h3 { margin: 0 0 6px; font-size: 26px; color: var(--chalk-coral); }
+  .fut-card p { margin: 0; font-size: 22px; line-height: 1.7; }
+  .fut-card b { color: var(--chalk-yellow); }
+  .react { font-family: 'JetBrains Mono', monospace; font-size: 23px; color: var(--chalk-teal); background: rgba(0, 0, 0, 0.3); border: 1px dashed var(--chalk-teal); border-radius: 8px; padding: 6px 10px; display: inline-block; margin: 6px 0; line-height: 1.6; }
+  .timeline { list-style: none; margin: 0; padding: 0; }
+  .timeline li { display: flex; gap: 14px; align-items: flex-start; margin: 0 0 12px; font-size: 22px; line-height: 1.7; }
+  .tl-date { flex: 0 0 auto; min-width: 150px; text-align: center; font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 20px; color: var(--bg-base); background: var(--chalk-yellow); border-radius: 999px; padding: 3px 12px; margin-top: 3px; }
+  details.src { margin-top: 16px; border: 2px dashed var(--rule-color); border-radius: 10px; padding: 8px 16px; }
+  details.src summary { cursor: pointer; font-size: 22px; font-weight: 700; color: var(--chalk-muted); padding: 6px 0; }
+  details.src ul { margin: 6px 0 8px; padding-left: 24px; font-size: 20px; line-height: 1.7; color: var(--chalk-muted); }
+  details.src a { color: var(--chalk-teal); word-break: break-all; }
+
+  /* ── 電影式封面（點一下進入；封面上沒有任何文字）── */
+  .intro-screen {
+    position: fixed; inset: 0; z-index: 20000; display: grid; place-items: center;
+    overflow: hidden; background: #11261f; cursor: pointer; isolation: isolate;
+    transition: opacity .7s ease, visibility .7s ease;
+  }
+  .intro-screen::before {
+    content: ""; position: absolute; inset: -3%; z-index: -4;
+    background: #11261f url("optics_basic_3_cover.jpg") center/cover no-repeat;
+    animation: introZoom 14s ease-out both;
+  }
+  .intro-screen::after {
+    content: ""; position: absolute; inset: 0; z-index: -2;
+    background: linear-gradient(180deg, rgba(1,11,11,.02) 34%, rgba(1,12,10,.22) 65%, rgba(1,12,10,.88) 100%);
+  }
+  .intro-play {
+    align-self: end; justify-self: center; margin-bottom: 9vh; width: 84px; height: 84px; border-radius: 50%;
+    border: 3px solid rgba(255, 224, 102, .9); background: rgba(17, 38, 31, .55);
+    display: grid; place-items: center; animation: introPulse 2.2s ease-in-out infinite;
+  }
+  .intro-play svg { width: 38px; height: 38px; fill: #ffe066; margin-left: 5px; }
+  .intro-screen.exiting { opacity: 0; visibility: hidden; pointer-events: none; }
+  @keyframes introZoom { from { transform: scale(1); } to { transform: scale(1.06); } }
+  @keyframes introPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 224, 102, .45); } 50% { box-shadow: 0 0 0 16px rgba(255, 224, 102, 0); } }
+  @media (prefers-reduced-motion: reduce) { .intro-screen::before, .intro-play { animation: none; } }
+  @media (max-aspect-ratio: 5/4) { .intro-screen::before { inset: 0; background-size: contain; background-position: center; } }
+
+  /* ── 窄螢幕 ── */
+  @media (max-width: 1000px) { .tabs { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 900px) { .tabs { grid-template-columns: 1fr 1fr; } .tab-btn { min-height: 118px; padding: 16px 12px; } .fut-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 640px) {
+    h1 { font-size: 36px; }
+    .hook-box { gap: 14px; padding: 16px; }
+    .xiaozhen-logo { width: 72px; height: 72px; flex: 0 0 72px; }
+    .step-row { justify-content: flex-start; }
+    .timeline li { flex-direction: column; gap: 4px; }
+  }
+  @media (max-width: 520px) { .language-label { display: none; } .language-switch { top: 8px; right: 8px; padding: 6px; } .tabs { grid-template-columns: 1fr; } .panel { padding: 16px; } }
+
+/* 手機整頁直線防護（iOS）：觸控裝置（手機、平板）拿掉整頁點點背景，並關掉 fixed 浮動鈕的毛玻璃；桌面不受影響。 */
+@media (hover: none) and (pointer: coarse) {
+  html, body { background-image: none !important; }
+  .home-fab, .back-fab, a.home-fab, a.back-fab, .floating-lang-container, .language-switcher,
+  #pt-fab, #pt-bar, #pt-menu { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+}
+  /* 老師講解／學生操作 雙模式（外層加法；學生操作＝每步播完停住） */
+  .mode-bar { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0 0 20px; }
+  .mode-bar .mode-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .mode-pill { min-height: 52px; padding: 8px 26px; border-radius: 999px; cursor: pointer; font-size: 21px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: var(--chalk-muted); border: 2px dashed #3b6e52; touch-action: manipulation; transition: all .2s; }
+  .mode-pill:hover:not(.active) { background: rgba(255,255,255,.08); color: var(--chalk-white); }
+  .mode-pill.active { background: var(--chalk-yellow); color: var(--bg-base); border: 2px solid var(--chalk-yellow); box-shadow: 0 0 14px rgba(255,224,102,.35); }
+  .mode-hint { font-size: 17px; color: var(--chalk-muted); text-align: center; line-height: 1.5; max-width: 900px; }
+  .teach-bar { display: none; width: 100%; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  body.mode-teacher .teach-bar { display: flex; }
+  .teach-btn { min-height: 44px; padding: 6px 18px; border-radius: 8px; cursor: pointer; font-size: 18px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: #33cc99; border: 2px solid #33cc99; touch-action: manipulation; transition: all .2s; }
+  .teach-btn:hover { background: #33cc99; color: var(--bg-base); }
+  .teach-track { flex: 1 1 180px; min-width: 120px; height: 10px; border-radius: 6px; background: rgba(255,255,255,.14); overflow: hidden; }
+  .teach-fill { height: 100%; width: 0; background: var(--chalk-yellow); border-radius: 6px; }
+  .teach-note { flex: 1 1 100%; text-align: center; font-size: 18px; line-height: 1.5; color: var(--chalk-yellow); min-height: 1.5em; }
+
+  /* ── mechanics_2 專用：分式、公式、比較表 ── */
+  .math-text { font-family: 'JetBrains Mono', monospace; color: var(--chalk-yellow); font-weight: 700; white-space: nowrap; }
+  .fraction { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 4px; line-height: 1.25; }
+  .fraction > span:first-child { border-bottom: 2px solid currentColor; padding: 0 5px 1px; }
+  .fraction > span:last-child { padding: 1px 5px 0; }
+  .hook-box .hook-text span, .hook-box .hook-text b { font-size: 22px; }
+  .cmp-wrap { overflow-x: auto; margin: 4px 0 20px; }
+  .cmp-table { width: 100%; border-collapse: collapse; font-size: 22px; line-height: 1.6; }
+  .cmp-table th, .cmp-table td { border: 2px solid var(--rule-color); padding: 12px 16px; text-align: center; }
+  .cmp-table thead th { background: rgba(77, 210, 255, 0.12); color: var(--chalk-teal); font-size: 24px; }
+  .cmp-table tbody th { background: rgba(255, 224, 102, 0.08); color: var(--chalk-yellow); text-align: left; width: 28%; }
+  .cmp-table td b { color: var(--chalk-yellow); font-family: 'JetBrains Mono', monospace; font-size: 26px; }
+
+  /* ── organics_1：資優補充（紫色，沿用 optics_5 的 gifted 配色）── */
+  .tab-btn.gifted-tab { border: 3px solid #c084fc; background: rgba(88, 28, 135, 0.26); color: #f3e8ff; box-shadow: 0 0 18px rgba(192,132,252,.32), inset 0 0 16px rgba(192,132,252,.12); }
+  .tab-btn.gifted-tab:hover { background: rgba(88, 28, 135, 0.42); color: #fff; border-color: #e9d5ff; }
+  .tab-btn.gifted-tab.active { background: #c084fc; color: #1f102d; border-color: #e9d5ff; box-shadow: 0 0 30px rgba(192,132,252,.72); }
+  .tab-btn.gifted-tab.active .tab-hook, .tab-btn.gifted-tab.active .tab-sub { color: #1f102d; }
+  .sub-tag.gifted { background: #c084fc; color: #1f102d; }
+  .panel.gifted-panel { border-color: rgba(192,132,252,.55); }
+  .gifted-panel .sub-tab-btn.active { color: #e9d5ff; border-bottom-color: #c084fc; }
+  .gifted-panel .step-btn { border-color: #c084fc; color: #e9d5ff; }
+  .gifted-panel .step-btn:hover { background: rgba(192,132,252,.18); }
+  .gifted-panel .step-btn.active { background: #c084fc; color: #1f102d; }
+
+  .tab-hook { word-break: keep-all; overflow-wrap: anywhere; }
+  /* waves：分類卡 */
+  .two-col { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:0 0 20px; }
+  @media (max-width:760px){ .two-col{grid-template-columns:1fr;} }
+  /* ── optics_basic_3：步驟列與動畫舞台（結構取自 astronomy_universe_1 的 .mission-row／.v5-panel／.v5-cv） ── */
+  .mission-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 4px 0 12px; }
+  .mission-row .step-btn { width: 100%; white-space: normal; text-align: center; }
+  .v5-panel { width: 100%; border: 2px solid var(--chalk-yellow); border-radius: 12px; overflow: hidden; background: #0d201a; box-shadow: 0 4px 15px var(--shadow-dark); margin: 0 0 22px; }
+  .v5-cv { display: block; width: 100%; height: auto; aspect-ratio: 960 / 540; background: #0b1a15; }
+  .exam-slot:empty { display: none; }
+  /* 會考題解析卡：樣式複製自 waves_3 */
+  .exam { margin-top:22px; border:2px solid var(--rule-color); border-radius:12px; background:rgba(9,20,16,.34); padding:18px 22px; font-size:22px; line-height:1.75; overflow-wrap:anywhere; }
+  .exam > h3 { margin:0 0 8px; font-size:28px; color:var(--chalk-yellow); }
+  .exam b { color:var(--chalk-yellow); }
+  .exam p { margin:8px 0; }
+  .exq-hint { color:var(--chalk-muted); }
+  .exq { border-top:2px dashed var(--rule-color); padding:18px 0 10px; }
+  .exq-tag { display:inline-block; font-weight:700; background:#c084fc; color:#11261f; border-radius:16px; padding:1px 14px; max-width:100%; }
+  .exq-lead { border-left:4px solid var(--chalk-teal); padding-left:14px; }
+  .exq-fig { display:block; max-width:100%; height:auto; margin:14px auto; border-radius:8px; background:#fff; }
+  .exq .quiz-block { margin:12px 0; padding:0; background:none; border:0; }
+  .exq .quiz-block h3 { display:none; }
+  .exq .quiz-q { margin:0; padding:0; border:0; }
+  .exq .quiz-options { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .exq .quiz-options button { overflow-wrap:anywhere; min-width:0; }
+  .exq summary { color:var(--chalk-yellow); font-weight:700; min-height:44px; padding:5px 0; cursor:pointer; }
+  .exq ol { padding-inline-start:1.5em; margin:8px 0; }
+  .exq li { margin-bottom:10px; }
+  .exq li::marker { color:var(--chalk-teal); font-weight:700; }
+  .exq a { color:var(--chalk-teal); }
+  .exq details { border-left:4px solid var(--chalk-green); padding:0 14px; background:rgba(51,204,153,.06); }
+  @media (max-width:680px) {
+    .exam { padding:14px 12px; }
+    .exq .quiz-options { grid-template-columns:1fr; }
+    .exq details { padding-inline:8px; }
+    .exq-tag { padding:4px 10px; }
+  }
+  .panel > h2 { margin: 0 0 14px; padding-bottom: 10px; border-bottom: 2px dashed var(--rule-color); }
+  @media (max-width: 720px) { .mission-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>
+<link rel="stylesheet" href="assets/home_nav_1011_v1.css">
+<link rel="stylesheet" href="assets/back_nav_1025_v1.css">
+<link rel="stylesheet" href="assets/biology/lesson_quiz_static_1026_v1.css?v=20261028-q1">
+</head>
+<body>
+<a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
+<a href="index.html#physics" class="back-fab" aria-label="回單元總覽" title="回單元總覽 Back to overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></a>
+
+<!-- 電影式封面：只有影像，沒有文字；點一下（或按 Enter）進入教材 -->
+<div class="intro-screen" id="introScreen" onclick="dismissIntro()" role="button" tabindex="0" aria-label="點一下進入教材">
+</div>
+
+<div class="wrap">
+  <div class="language-switch" role="group" aria-label="語言切換">
+    <span class="language-label" data-zh="Language" data-en="Language">Language</span>
+    <button class="lang-btn active" type="button" data-lang="zh" aria-pressed="true">中文</button>
+    <button class="lang-btn" type="button" data-lang="en" aria-pressed="false">EN</button>
+  </div>
+
+  <header>
+    <h1 data-zh="透鏡與視力矯正" data-en="Lenses and Vision Correction">透鏡與視力矯正</h1>
+    <div class="subtitle" data-zh="透鏡讓光線偏折成像；眼睛是一片凸透鏡，近視、遠視用透鏡矯正" data-en="Lenses bend light to form images; the eye is a convex lens, and myopia and hyperopia are corrected with lenses">透鏡讓光線偏折成像；眼睛是一片凸透鏡，近視、遠視用透鏡矯正</div>
+  </header>
+
+  <div class="mode-bar" id="modeBar" role="group" aria-label="使用模式">
+    <div class="mode-row">
+      <button class="mode-pill active" id="mode-student" type="button" aria-pressed="true" data-zh="✋ 學生操作" data-en="✋ Student">✋ 學生操作</button>
+      <button class="mode-pill" id="mode-teacher" type="button" aria-pressed="false" data-zh="👩‍🏫 老師講解" data-en="👩‍🏫 Teacher">👩‍🏫 老師講解</button>
+    </div>
+    <div class="teach-bar" id="teachBar">
+      <button class="teach-btn" id="teach-pause" type="button" data-zh="⏸ 暫停" data-en="⏸ Pause">⏸ 暫停</button>
+      <button class="teach-btn" id="teach-replay" type="button" data-zh="↺ 從頭重播" data-en="↺ Replay">↺ 從頭重播</button>
+      <div class="teach-track"><div class="teach-fill" id="teach-fill"></div></div>
+      <div class="teach-note" id="teach-note"></div>
+    </div>
+    <div class="mode-hint" data-zh="老師講解：按下去就從這個分頁的動畫開始連續播放，可暫停、重播，也可以點步驟編號跳到那一步。學生操作：每個步驟播完停住，按下一個編號才繼續。" data-en="Teacher: the tab’s animation plays through; pause, replay or tap a step. Student: each step stops until you tap the next.">老師講解：按下去就從這個分頁的動畫開始連續播放，可暫停、重播，也可以點步驟編號跳到那一步。學生操作：每個步驟播完停住，按下一個編號才繼續。</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="shape" type="button">
+      <span class="tab-hook" data-zh="透鏡為什麼&lt;wbr&gt;有凸有凹？" data-en="Why are some lenses bulging and some hollow?">透鏡為什麼<wbr>有凸有凹？</span>
+      <span class="tab-sub" data-zh="透鏡形狀" data-en="Lens shapes">透鏡形狀</span>
+    </button>
+    <button class="tab-btn" data-tab="convex" type="button">
+      <span class="tab-hook" data-zh="放大鏡為什麼&lt;wbr&gt;有時看到倒立的？" data-en="Why does a magnifier sometimes show an upside-down view?">放大鏡為什麼<wbr>有時看到倒立的？</span>
+      <span class="tab-sub" data-zh="凸透鏡成像" data-en="Convex lens images">凸透鏡成像</span>
+    </button>
+    <button class="tab-btn" data-tab="concave" type="button">
+      <span class="tab-hook" data-zh="近視眼鏡的鏡片，&lt;wbr&gt;為什麼會讓東西變小？" data-en="Why do myopia glasses make things look smaller?">近視眼鏡的鏡片，<wbr>為什麼會讓東西變小？</span>
+      <span class="tab-sub" data-zh="凹透鏡成像" data-en="Concave lens images">凹透鏡成像</span>
+    </button>
+    <button class="tab-btn" data-tab="hyper" type="button">
+      <span class="tab-hook" data-zh="爺爺看報紙，&lt;wbr&gt;為什麼要拿很遠？" data-en="Why does grandpa hold the newspaper so far away?">爺爺看報紙，<wbr>為什麼要拿很遠？</span>
+      <span class="tab-sub" data-zh="遠視與凸透鏡" data-en="Hyperopia and convex lenses">遠視與凸透鏡</span>
+    </button>
+    <button class="tab-btn" data-tab="myopia" type="button">
+      <span class="tab-hook" data-zh="他看黑板，&lt;wbr&gt;為什麼像隔著一層霧？" data-en="Why does the blackboard look foggy to him?">他看黑板，<wbr>為什麼像隔著一層霧？</span>
+      <span class="tab-sub" data-zh="近視與凹透鏡" data-en="Myopia and concave lenses">近視與凹透鏡</span>
+    </button>
+  </div>
+
+  <div class="panel tab-view active" id="shape">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="放大鏡、近視眼鏡、相機鏡頭，其實都是一片片的透鏡。" data-en="Magnifiers, myopia glasses and camera lenses are all just lenses.">放大鏡、近視眼鏡、相機鏡頭，其實都是一片片的透鏡。</span></div>
+      </div>
+    </div>
+    <div class="mission-row">
+      <button class="step-btn active" id="btn-ob3_shape-1" type="button" onclick="W5.go('ob3_shape',1)" data-zh="1 兩種透鏡" data-en="1 Two lenses">1 兩種透鏡</button>
+      <button class="step-btn" id="btn-ob3_shape-2" type="button" onclick="W5.go('ob3_shape',2)" data-zh="2 凸透鏡會聚" data-en="2 Convex converges">2 凸透鏡會聚</button>
+      <button class="step-btn" id="btn-ob3_shape-3" type="button" onclick="W5.go('ob3_shape',3)" data-zh="3 凹透鏡發散" data-en="3 Concave spreads">3 凹透鏡發散</button>
+      <button class="step-btn" id="btn-ob3_shape-4" type="button" onclick="W5.go('ob3_shape',4)" data-zh="4 透鏡像一疊三稜鏡" data-en="4 A stack of prisms">4 透鏡像一疊三稜鏡</button>
+      <button class="step-btn" id="btn-ob3_shape-5" type="button" onclick="W5.go('ob3_shape',5)" data-zh="5 簡化畫法" data-en="5 Simplified drawing">5 簡化畫法</button>
+    </div>
+    <div class="v5-panel" data-anim="ob3_shape">
+      <canvas class="v5-cv" id="cvs-ob3_shape" width="960" height="540"></canvas>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="凸透鏡讓光會聚，凹透鏡讓光發散" data-en="Convex lenses gather light; concave lenses spread it">凸透鏡讓光會聚，凹透鏡讓光發散</h2>
+      <span class="sub-tag" data-zh="透鏡形狀" data-en="Lens shapes">透鏡形狀</span>
+    </div>
+    <div class="note">
+      <h3 data-zh="透鏡的形狀" data-en="Lens shapes">透鏡的形狀</h3>
+      <ul>
+        <li data-zh="&lt;b&gt;凸透鏡&lt;/b&gt;中間厚、邊緣薄：平行光折射後&lt;b&gt;會聚&lt;/b&gt;到一點，這點叫&lt;b&gt;焦點&lt;/b&gt; F，透鏡中心到焦點的距離叫&lt;b&gt;焦距&lt;/b&gt;。" data-en="A &lt;b&gt;convex lens&lt;/b&gt; is thick in the middle: parallel light is &lt;b&gt;brought together&lt;/b&gt; at the &lt;b&gt;focus&lt;/b&gt; F; the distance from the lens to F is the &lt;b&gt;focal length&lt;/b&gt;."><b>凸透鏡</b>中間厚、邊緣薄：平行光折射後<b>會聚</b>到一點，這點叫<b>焦點</b> F，透鏡中心到焦點的距離叫<b>焦距</b>。</li>
+        <li data-zh="&lt;b&gt;凹透鏡&lt;/b&gt;中間薄、邊緣厚：平行光折射後&lt;b&gt;發散&lt;/b&gt;，反向延長線好像從一個&lt;b&gt;虛焦點&lt;/b&gt;射出。" data-en="A &lt;b&gt;concave lens&lt;/b&gt; is thin in the middle: parallel light &lt;b&gt;spreads out&lt;/b&gt;, as if from a &lt;b&gt;virtual focus&lt;/b&gt;."><b>凹透鏡</b>中間薄、邊緣厚：平行光折射後<b>發散</b>，反向延長線好像從一個<b>虛焦點</b>射出。</li>
+        <li data-zh="光在透鏡兩個表面各折射一次（偏向法線或偏離法線）；表面越彎，偏折越厲害，焦距越短。" data-en="Light bends at both surfaces; the more curved the surfaces, the stronger the bending and the shorter the focal length.">光在透鏡兩個表面各折射一次（偏向法線或偏離法線）；表面越彎，偏折越厲害，焦距越短。</li>
+        <li data-zh="畫圖時把透鏡簡化成一條中線：凸透鏡兩端箭頭向外，凹透鏡向內。" data-en="In diagrams a lens is drawn as a centre line: arrows pointing out for convex, in for concave.">畫圖時把透鏡簡化成一條中線：凸透鏡兩端箭頭向外，凹透鏡向內。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="&lt;b&gt;凸透鏡&lt;/b&gt;：會聚光線，有實焦點。" data-en="&lt;b&gt;Convex&lt;/b&gt;: gathers light and has a real focus."><b>凸透鏡</b>：會聚光線，有實焦點。</li>
+        <li data-zh="&lt;b&gt;凹透鏡&lt;/b&gt;：發散光線，焦點是虛的。" data-en="&lt;b&gt;Concave&lt;/b&gt;: spreads light; its focus is virtual."><b>凹透鏡</b>：發散光線，焦點是虛的。</li>
+      </ul>
+    </div>
+    <div class="exam-slot" data-tab="shape"></div>
+  </div>
+  <div class="panel tab-view" id="convex">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="拿放大鏡看遠處的窗戶，窗外的景物竟然上下顛倒。" data-en="Hold a magnifier up to a far window and the scene outside turns upside down.">拿放大鏡看遠處的窗戶，窗外的景物竟然上下顛倒。</span></div>
+      </div>
+    </div>
+    <div class="mission-row">
+      <button class="step-btn active" id="btn-ob3_convex-1" type="button" onclick="W5.go('ob3_convex',1)" data-zh="1 三條特殊光線" data-en="1 Three special rays">1 三條特殊光線</button>
+      <button class="step-btn" id="btn-ob3_convex-2" type="button" onclick="W5.go('ob3_convex',2)" data-zh="2 物距大於 2f" data-en="2 u &gt; 2f">2 物距大於 2f</button>
+      <button class="step-btn" id="btn-ob3_convex-3" type="button" onclick="W5.go('ob3_convex',3)" data-zh="3 物距在 f 與 2f 之間" data-en="3 f &lt; u &lt; 2f">3 物距在 f 與 2f 之間</button>
+      <button class="step-btn" id="btn-ob3_convex-4" type="button" onclick="W5.go('ob3_convex',4)" data-zh="4 物距等於 f" data-en="4 u = f">4 物距等於 f</button>
+      <button class="step-btn" id="btn-ob3_convex-5" type="button" onclick="W5.go('ob3_convex',5)" data-zh="5 物距小於 f" data-en="5 u &lt; f">5 物距小於 f</button>
+    </div>
+    <div class="v5-panel" data-anim="ob3_convex">
+      <canvas class="v5-cv" id="cvs-ob3_convex" width="960" height="540"></canvas>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="物體放在哪裡，像就在哪裡" data-en="Where the object is decides the image">物體放在哪裡，像就在哪裡</h2>
+      <span class="sub-tag" data-zh="凸透鏡成像" data-en="Convex lens images">凸透鏡成像</span>
+    </div>
+    <div class="note">
+      <h3 data-zh="凸透鏡的成像" data-en="Images from a convex lens">凸透鏡的成像</h3>
+      <ul>
+        <li data-zh="三條特殊光線：&lt;b&gt;平行主軸&lt;/b&gt;的光，折射後過焦點；&lt;b&gt;過透鏡中心&lt;/b&gt;的光，直進；&lt;b&gt;朝前焦點&lt;/b&gt;射去的光，折射後平行主軸。" data-en="Three special rays: &lt;b&gt;parallel to the axis&lt;/b&gt; → through the focus; &lt;b&gt;through the centre&lt;/b&gt; → straight on; &lt;b&gt;aimed at the near focus&lt;/b&gt; → parallel to the axis.">三條特殊光線：<b>平行主軸</b>的光，折射後過焦點；<b>過透鏡中心</b>的光，直進；<b>朝前焦點</b>射去的光，折射後平行主軸。</li>
+        <li data-zh="物在 &lt;b&gt;2f 外&lt;/b&gt;：倒立、縮小的實像；在 &lt;b&gt;2f 上&lt;/b&gt;：倒立、相等的實像；在 &lt;b&gt;f 與 2f 之間&lt;/b&gt;：倒立、放大的實像。" data-en="Object &lt;b&gt;beyond 2f&lt;/b&gt;: inverted, smaller, real; &lt;b&gt;at 2f&lt;/b&gt;: inverted, same size, real; &lt;b&gt;between f and 2f&lt;/b&gt;: inverted, enlarged, real.">物在 <b>2f 外</b>：倒立、縮小的實像；在 <b>2f 上</b>：倒立、相等的實像；在 <b>f 與 2f 之間</b>：倒立、放大的實像。</li>
+        <li data-zh="物在&lt;b&gt;焦點上&lt;/b&gt;：折射光平行射出，不成像。" data-en="Object &lt;b&gt;at F&lt;/b&gt;: the light leaves parallel; no image.">物在<b>焦點上</b>：折射光平行射出，不成像。</li>
+        <li data-zh="物在&lt;b&gt;焦點內&lt;/b&gt;：正立、放大的虛像（放大鏡）；虛像光屏接不到。" data-en="Object &lt;b&gt;inside F&lt;/b&gt;: upright, enlarged, virtual image (a magnifier); a screen cannot catch it.">物在<b>焦點內</b>：正立、放大的虛像（放大鏡）；虛像光屏接不到。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="實像&lt;b&gt;倒立&lt;/b&gt;、可以用光屏接到；虛像&lt;b&gt;正立&lt;/b&gt;、接不到。" data-en="Real images are &lt;b&gt;inverted&lt;/b&gt; and can be caught on a screen; virtual images are &lt;b&gt;upright&lt;/b&gt; and cannot.">實像<b>倒立</b>、可以用光屏接到；虛像<b>正立</b>、接不到。</li>
+        <li data-zh="物體越靠近焦點（在焦點外），像越&lt;b&gt;大&lt;/b&gt;、越遠。" data-en="The closer the object is to F (outside it), the &lt;b&gt;larger&lt;/b&gt; and farther the image.">物體越靠近焦點（在焦點外），像越<b>大</b>、越遠。</li>
+      </ul>
+    </div>
+    <div class="exam-slot" data-tab="convex"></div>
+  </div>
+  <div class="panel tab-view" id="concave">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="戴近視眼鏡的人，臉看起來比較小；拿他的眼鏡看東西，一切都縮小了。" data-en="A face seen through myopia glasses looks smaller; everything shrinks through the lens.">戴近視眼鏡的人，臉看起來比較小；拿他的眼鏡看東西，一切都縮小了。</span></div>
+      </div>
+    </div>
+    <div class="mission-row">
+      <button class="step-btn active" id="btn-ob3_concave-1" type="button" onclick="W5.go('ob3_concave',1)" data-zh="1 三條光線" data-en="1 Three rays">1 三條光線</button>
+      <button class="step-btn" id="btn-ob3_concave-2" type="button" onclick="W5.go('ob3_concave',2)" data-zh="2 物體移動" data-en="2 Moving the object">2 物體移動</button>
+      <button class="step-btn" id="btn-ob3_concave-3" type="button" onclick="W5.go('ob3_concave',3)" data-zh="3 光屏接不到" data-en="3 No image on a screen">3 光屏接不到</button>
+      <button class="step-btn" id="btn-ob3_concave-4" type="button" onclick="W5.go('ob3_concave',4)" data-zh="4 眼睛看到虛像" data-en="4 The eye sees a virtual image">4 眼睛看到虛像</button>
+      <button class="step-btn" id="btn-ob3_concave-5" type="button" onclick="W5.go('ob3_concave',5)" data-zh="5 凸凹比一比" data-en="5 Convex vs concave">5 凸凹比一比</button>
+    </div>
+    <div class="v5-panel" data-anim="ob3_concave">
+      <canvas class="v5-cv" id="cvs-ob3_concave" width="960" height="540"></canvas>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="凹透鏡永遠成正立縮小的虛像" data-en="A concave lens always makes an upright, smaller virtual image">凹透鏡永遠成正立縮小的虛像</h2>
+      <span class="sub-tag" data-zh="凹透鏡成像" data-en="Concave lens images">凹透鏡成像</span>
+    </div>
+    <div class="note">
+      <h3 data-zh="凹透鏡的成像" data-en="Images from a concave lens">凹透鏡的成像</h3>
+      <ul>
+        <li data-zh="平行主軸的光折射後發散，反向延長線過&lt;b&gt;虛焦點&lt;/b&gt;；過中心的光直進；朝遠側焦點射去的光折射後平行主軸。" data-en="Parallel light spreads as if from the &lt;b&gt;virtual focus&lt;/b&gt;; the centre ray goes straight; the ray aimed at the far focus leaves parallel.">平行主軸的光折射後發散，反向延長線過<b>虛焦點</b>；過中心的光直進；朝遠側焦點射去的光折射後平行主軸。</li>
+        <li data-zh="折射光不會相交，只有&lt;b&gt;反向延長線&lt;/b&gt;相交，所以只成&lt;b&gt;虛像&lt;/b&gt;。" data-en="The refracted rays never meet; only their &lt;b&gt;extensions&lt;/b&gt; do, so the image is &lt;b&gt;virtual&lt;/b&gt;.">折射光不會相交，只有<b>反向延長線</b>相交，所以只成<b>虛像</b>。</li>
+        <li data-zh="不論物體在哪裡，像都是&lt;b&gt;正立、縮小&lt;/b&gt;，而且在物體和透鏡之間。" data-en="Wherever the object is, the image is &lt;b&gt;upright and smaller&lt;/b&gt;, between the object and the lens.">不論物體在哪裡，像都是<b>正立、縮小</b>，而且在物體和透鏡之間。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="凹透鏡：&lt;b&gt;正立、縮小的虛像&lt;/b&gt;，光屏接不到。" data-en="Concave lens: an &lt;b&gt;upright, smaller, virtual image&lt;/b&gt;; no screen image.">凹透鏡：<b>正立、縮小的虛像</b>，光屏接不到。</li>
+        <li data-zh="凸透鏡才有實像；兩種透鏡的虛像都是正立的。" data-en="Only a convex lens makes real images; virtual images from both are upright.">凸透鏡才有實像；兩種透鏡的虛像都是正立的。</li>
+      </ul>
+    </div>
+    <div class="exam-slot" data-tab="concave"></div>
+  </div>
+  <div class="panel tab-view" id="hyper">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="爺爺把報紙拿得遠遠的才看得清楚，換上老花眼鏡就能湊近看了。" data-en="Grandpa holds the paper far away to read it; with reading glasses he can bring it close.">爺爺把報紙拿得遠遠的才看得清楚，換上老花眼鏡就能湊近看了。</span></div>
+      </div>
+    </div>
+    <div class="mission-row">
+      <button class="step-btn active" id="btn-ob3_hyper-1" type="button" onclick="W5.go('ob3_hyper',1)" data-zh="1 正常眼看遠" data-en="1 Normal eye, far">1 正常眼看遠</button>
+      <button class="step-btn" id="btn-ob3_hyper-2" type="button" onclick="W5.go('ob3_hyper',2)" data-zh="2 正常眼看近" data-en="2 Normal eye, near">2 正常眼看近</button>
+      <button class="step-btn" id="btn-ob3_hyper-3" type="button" onclick="W5.go('ob3_hyper',3)" data-zh="3 遠視眼看近" data-en="3 Hyperopic eye, near">3 遠視眼看近</button>
+      <button class="step-btn" id="btn-ob3_hyper-4" type="button" onclick="W5.go('ob3_hyper',4)" data-zh="4 戴凸透鏡矯正" data-en="4 Convex lens fixes it">4 戴凸透鏡矯正</button>
+      <button class="step-btn" id="btn-ob3_hyper-5" type="button" onclick="W5.go('ob3_hyper',5)" data-zh="5 眼球太短也一樣" data-en="5 A short eyeball too">5 眼球太短也一樣</button>
+    </div>
+    <div class="v5-panel" data-anim="ob3_hyper">
+      <canvas class="v5-cv" id="cvs-ob3_hyper" width="960" height="540"></canvas>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="遠視：焦點落在視網膜後面，要戴凸透鏡" data-en="Hyperopia: the focus falls behind the retina; wear a convex lens">遠視：焦點落在視網膜後面，要戴凸透鏡</h2>
+      <span class="sub-tag" data-zh="遠視與凸透鏡" data-en="Hyperopia and convex lenses">遠視與凸透鏡</span>
+    </div>
+    <div class="note">
+      <h3 data-zh="遠視與矯正" data-en="Hyperopia and its correction">遠視與矯正</h3>
+      <ul>
+        <li data-zh="眼睛的&lt;b&gt;水晶體&lt;/b&gt;像一片凸透鏡，把光線聚在&lt;b&gt;視網膜&lt;/b&gt;上成倒立的實像；看近時水晶體會變厚、焦距變短。" data-en="The eye&#x27;s &lt;b&gt;lens&lt;/b&gt; acts like a convex lens and focuses an inverted real image on the &lt;b&gt;retina&lt;/b&gt;; for near objects it thickens and its focal length shortens.">眼睛的<b>水晶體</b>像一片凸透鏡，把光線聚在<b>視網膜</b>上成倒立的實像；看近時水晶體會變厚、焦距變短。</li>
+        <li data-zh="&lt;b&gt;遠視&lt;/b&gt;：水晶體調不夠厚，或眼球太短，看近物時焦點落在視網膜&lt;b&gt;後面&lt;/b&gt;，影像模糊。" data-en="&lt;b&gt;Hyperopia&lt;/b&gt;: the lens cannot thicken enough, or the eyeball is too short, so near objects focus &lt;b&gt;behind&lt;/b&gt; the retina and look blurry."><b>遠視</b>：水晶體調不夠厚，或眼球太短，看近物時焦點落在視網膜<b>後面</b>，影像模糊。</li>
+        <li data-zh="&lt;b&gt;矯正&lt;/b&gt;：戴&lt;b&gt;凸透鏡&lt;/b&gt;先讓光線會聚一點，焦點就往前移到視網膜上。老花眼也是用凸透鏡。" data-en="&lt;b&gt;Correction&lt;/b&gt;: a &lt;b&gt;convex lens&lt;/b&gt; pre-converges the light and moves the focus forward onto the retina. Presbyopia is corrected the same way."><b>矯正</b>：戴<b>凸透鏡</b>先讓光線會聚一點，焦點就往前移到視網膜上。老花眼也是用凸透鏡。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="遠視 → 焦點在視網膜&lt;b&gt;後&lt;/b&gt; → 戴&lt;b&gt;凸透鏡&lt;/b&gt;。" data-en="Hyperopia → focus &lt;b&gt;behind&lt;/b&gt; the retina → &lt;b&gt;convex&lt;/b&gt; lens.">遠視 → 焦點在視網膜<b>後</b> → 戴<b>凸透鏡</b>。</li>
+      </ul>
+    </div>
+    <div class="exam-slot" data-tab="hyper"></div>
+  </div>
+  <div class="panel tab-view" id="myopia">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="坐在後排的小傑，看黑板上的字一團模糊，看課本卻很清楚。" data-en="Jay in the back row sees the board as a blur but reads his book clearly.">坐在後排的小傑，看黑板上的字一團模糊，看課本卻很清楚。</span></div>
+      </div>
+    </div>
+    <div class="mission-row">
+      <button class="step-btn active" id="btn-ob3_myopia-1" type="button" onclick="W5.go('ob3_myopia',1)" data-zh="1 正常眼看遠" data-en="1 Normal eye, far">1 正常眼看遠</button>
+      <button class="step-btn" id="btn-ob3_myopia-2" type="button" onclick="W5.go('ob3_myopia',2)" data-zh="2 近視眼看遠" data-en="2 Myopic eye, far">2 近視眼看遠</button>
+      <button class="step-btn" id="btn-ob3_myopia-3" type="button" onclick="W5.go('ob3_myopia',3)" data-zh="3 眼球太長也一樣" data-en="3 A long eyeball too">3 眼球太長也一樣</button>
+      <button class="step-btn" id="btn-ob3_myopia-4" type="button" onclick="W5.go('ob3_myopia',4)" data-zh="4 戴凹透鏡矯正" data-en="4 Concave lens fixes it">4 戴凹透鏡矯正</button>
+      <button class="step-btn" id="btn-ob3_myopia-5" type="button" onclick="W5.go('ob3_myopia',5)" data-zh="5 度數要剛好" data-en="5 Just the right power">5 度數要剛好</button>
+    </div>
+    <div class="v5-panel" data-anim="ob3_myopia">
+      <canvas class="v5-cv" id="cvs-ob3_myopia" width="960" height="540"></canvas>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="近視：焦點落在視網膜前面，要戴凹透鏡" data-en="Myopia: the focus falls in front of the retina; wear a concave lens">近視：焦點落在視網膜前面，要戴凹透鏡</h2>
+      <span class="sub-tag" data-zh="近視與凹透鏡" data-en="Myopia and concave lenses">近視與凹透鏡</span>
+    </div>
+    <div class="note">
+      <h3 data-zh="近視與矯正" data-en="Myopia and its correction">近視與矯正</h3>
+      <ul>
+        <li data-zh="&lt;b&gt;近視&lt;/b&gt;：水晶體太凸（聚光太強），或眼球太長，看遠處時焦點落在視網膜&lt;b&gt;前面&lt;/b&gt;，影像模糊。" data-en="&lt;b&gt;Myopia&lt;/b&gt;: the lens bends too strongly, or the eyeball is too long, so far objects focus &lt;b&gt;in front of&lt;/b&gt; the retina and look blurry."><b>近視</b>：水晶體太凸（聚光太強），或眼球太長，看遠處時焦點落在視網膜<b>前面</b>，影像模糊。</li>
+        <li data-zh="&lt;b&gt;矯正&lt;/b&gt;：戴&lt;b&gt;凹透鏡&lt;/b&gt;先讓光線發散一點，焦點就往後移到視網膜上。" data-en="&lt;b&gt;Correction&lt;/b&gt;: a &lt;b&gt;concave lens&lt;/b&gt; spreads the light first and moves the focus back onto the retina."><b>矯正</b>：戴<b>凹透鏡</b>先讓光線發散一點，焦點就往後移到視網膜上。</li>
+        <li data-zh="度數要&lt;b&gt;剛剛好&lt;/b&gt;：太弱，焦點還在視網膜前；太強，焦點又跑到視網膜後面。" data-en="The power must be &lt;b&gt;just right&lt;/b&gt;: too weak and the focus is still in front; too strong and it falls behind.">度數要<b>剛剛好</b>：太弱，焦點還在視網膜前；太強，焦點又跑到視網膜後面。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="近視 → 焦點在視網膜&lt;b&gt;前&lt;/b&gt; → 戴&lt;b&gt;凹透鏡&lt;/b&gt;。" data-en="Myopia → focus &lt;b&gt;in front of&lt;/b&gt; the retina → &lt;b&gt;concave&lt;/b&gt; lens.">近視 → 焦點在視網膜<b>前</b> → 戴<b>凹透鏡</b>。</li>
+        <li data-zh="遠視戴凸透鏡、近視戴凹透鏡。" data-en="Convex lenses for hyperopia, concave lenses for myopia.">遠視戴凸透鏡、近視戴凹透鏡。</li>
+      </ul>
+    </div>
+    <div class="exam-slot" data-tab="myopia"></div>
+  </div>
+</div>
+
+<script>
+  let LANG = 'zh';
+  function tr(zhText, enText) { return LANG === 'en' ? enText : zhText; }
+  function applyTranslations() {
+    document.querySelectorAll('[data-zh][data-en]').forEach(el => { el.innerHTML = el.getAttribute('data-' + LANG); });
+    document.querySelectorAll('.lang-btn').forEach(b => {
+      const on = b.dataset.lang === LANG;
+      b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on));
+    });
+  }
+  function setLanguage(lang) {
+    LANG = lang;
+    document.documentElement.lang = LANG === 'en' ? 'en' : 'zh-Hant';
+    applyTranslations();
+    document.dispatchEvent(new Event('langchange'));
+  }
+  document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => setLanguage(b.dataset.lang)));
+
+  /* 分頁 1～5 皆有動畫（光學三）；離開分頁就停掉 RAF，回來從頭播 */
+  const TAB_ANIM = { shape: 'ob3_shape', convex: 'ob3_convex', concave: 'ob3_concave', hyper: 'ob3_hyper', myopia: 'ob3_myopia' };
+  let currentTab = 'shape';
+  function startCurrent() {
+    if (!window.W5) return;
+    if (TAB_ANIM[currentTab]) W5.start(TAB_ANIM[currentTab]); else W5.stopAll();
+  }
+  function switchTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll('.tab-view').forEach(v => v.classList.toggle('active', v.id === tab));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    if (!document.getElementById('introScreen')) startCurrent();
+    if (window.teachOnTab) teachOnTab(tab);
+  }
+  document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+  function dismissIntro() {
+    const el = document.getElementById('introScreen');
+    if (!el || el.classList.contains('exiting')) return;
+    el.classList.add('exiting');
+    setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); startCurrent(); }, 720);
+  }
+  document.getElementById('introScreen').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dismissIntro(); } });
+  applyTranslations();
+</script>
+<script src="work_5_kit_1103_v1.js?v=20261215-a"></script>
+<script src="mechanics_3_common_1126_v1.js?v=20261215-a"></script>
+<script src="optics_basic_3_common_1216_v1.js?v=20261216-a"></script>
+<script src="optics_basic_3_shape_1216_v1.js?v=20261216-a"></script>
+<script src="optics_basic_3_convex_1216_v1.js?v=20261216-a"></script>
+<script src="optics_basic_3_concave_1216_v1.js?v=20261216-a"></script>
+<script src="optics_basic_3_hyper_1216_v1.js?v=20261216-a"></script>
+<script src="optics_basic_3_myopia_1216_v1.js?v=20261216-a"></script>
+<script>W5.mode = 'step'; /* 學生操作：每步播完停住（kit 預設是連續循環） */</script>
+<script src="organics_1_labkit_1127_v1.js?v=20261128-d"></script>
+<script>window.OB1_LABS = { shape: ['shape'], convex: ['convex'], concave: ['concave'], hyper: ['hyper'], myopia: ['myopia'] };</script>
+<script src="optics_basic_1_labui_1216_v1.js?v=20261216-a"></script>
+<script src="optics_basic_3_labs_1216_v1.js?v=20261216-a"></script>
+<script src="optics_basic_2_modes_1216_v1.js?v=20261216-a"></script>
+<script>
+  /* 會考附圖 alt 中英切換 */
+  (function () {
+    function altLang() { document.querySelectorAll('img[data-alt-zh]').forEach(function (i) { i.alt = i.getAttribute('data-alt-' + (document.documentElement.lang === 'en' ? 'en' : 'zh')); }); }
+    document.addEventListener('langchange', altLang); altLang();
+  })();
+</script>
+<script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
+<script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
+<script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
+<script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
+<script defer src="assets/visit_counter_1206_v1.js?v=20261207-b"></script>
+</body>
+</html>
