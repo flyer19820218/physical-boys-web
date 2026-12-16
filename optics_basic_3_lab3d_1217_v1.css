@@ -1,0 +1,225 @@
+/* optics_basic_3_lab3d_1217_v1.css ｜ 光學三 分頁 2「3D LED 看板」動手做的樣式（由舊 optics_4.html 搬來，class 改名 .lab-* → .ob3d-*，避免和 organics_1_labkit 的 .lab-desk 等撞名） */
+.ob3d-stage { --lab-purple: #c084fc; --lab-magenta: #e879f9; --chalk: #f2ecd9; --chalk-cyan: #55e9ff; max-width: 1080px; margin: 28px auto 10px; box-sizing: border-box; }
+        .ob3d-stage { margin-top: 18px; }
+    .ob3d-shell {
+      position: relative;
+      overflow: hidden;
+      padding: 18px;
+      border: 4px solid var(--lab-purple);
+      border-radius: 18px;
+      background: linear-gradient(145deg, rgba(38, 15, 58, .92), rgba(7, 24, 29, .96));
+      box-shadow:
+        0 0 0 1px rgba(233, 213, 255, .45),
+        0 0 32px rgba(192, 132, 252, .48),
+        inset 0 0 44px rgba(168, 85, 247, .12);
+    }
+    .ob3d-shell::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 0%, rgba(232, 121, 249, .16), transparent 42%);
+    }
+    .ob3d-heading {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .ob3d-heading h3 { margin: 0; color: #f3e8ff; font-size: 26px; }
+    .ob3d-badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 7px 14px;
+      border: 1px solid rgba(233, 213, 255, .62);
+      border-radius: 999px;
+      color: #f5d0fe;
+      background: rgba(168, 85, 247, .2);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .ob3d-mission-box {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 16px;
+      padding: 16px;
+      border: 2px solid rgba(85, 233, 255, .58);
+      border-left: 6px solid var(--chalk-cyan);
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(85, 233, 255, .12), rgba(168, 85, 247, .13));
+      box-shadow: 0 0 22px rgba(85, 233, 255, .12);
+    }
+    .ob3d-mission-avatar {
+      width: 58px;
+      height: 58px;
+      flex: 0 0 58px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 3px solid var(--chalk-cyan);
+      border-radius: 50%;
+      background: var(--board-dark);
+      box-shadow: 0 0 14px rgba(85, 233, 255, .32);
+      font-size: 34px;
+    }
+    .ob3d-mission-content { flex: 1; min-width: 0; }
+    .ob3d-mission-title { color: var(--chalk-cyan); font-size: 22px; font-weight: 900; }
+    .ob3d-mission-intro { margin: 4px 0 12px; color: var(--chalk); font-size: 20px; line-height: 1.6; }
+    .ob3d-mission-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .ob3d-mission-item {
+      min-height: 96px;
+      padding: 11px 12px;
+      border: 1px solid rgba(233, 213, 255, .28);
+      border-radius: 10px;
+      background: rgba(7, 23, 20, .62);
+      color: var(--chalk);
+      font-size: 18px;
+      line-height: 1.55;
+    }
+    .ob3d-mission-item strong { display: block; margin-bottom: 3px; color: #fef08a; font-size: 20px; }
+    .ob3d-control-grid {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: minmax(240px, 1.1fr) minmax(260px, 1fr);
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .ob3d-control-card {
+      padding: 14px;
+      border: 1px solid rgba(233, 213, 255, .24);
+      border-radius: 12px;
+      background: rgba(11, 26, 21, .62);
+    }
+    .ob3d-control-card label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+      color: #f3e8ff;
+      font-size: 20px;
+      font-weight: 700;
+    }
+    .ob3d-control-card output { color: #f0abfc; font-family: 'JetBrains Mono', monospace; }
+    .ob3d-text-input {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 14px;
+      border: 2px solid var(--lab-purple);
+      border-radius: 10px;
+      outline: none;
+      background: rgba(8, 20, 18, .88);
+      color: #fef08a;
+      box-shadow: inset 0 0 16px rgba(232, 121, 249, .1);
+      font-family: 'JetBrains Mono', 'Noto Sans TC', monospace;
+      font-size: 22px;
+      font-weight: 700;
+    }
+    .ob3d-text-input:focus { border-color: #f0abfc; box-shadow: 0 0 18px rgba(232, 121, 249, .42); }
+    .ob3d-range { accent-color: var(--lab-magenta) !important; }
+    .ob3d-tools {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .ob3d-tool-btn {
+      min-height: 52px;
+      padding: 9px 12px;
+      border: 2px solid rgba(192, 132, 252, .56);
+      border-radius: 10px;
+      background: rgba(11, 26, 21, .7);
+      color: #f3e8ff;
+      font-family: 'Noto Sans TC', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .ob3d-tool-btn:hover,
+    .ob3d-tool-btn.active {
+      border-color: #f0abfc;
+      background: linear-gradient(135deg, rgba(168, 85, 247, .82), rgba(217, 70, 239, .72));
+      box-shadow: 0 0 18px rgba(192, 132, 252, .44);
+    }
+    .ob3d-canvas-wrap {
+      position: relative;
+      z-index: 1;
+      overflow: hidden;
+      border: 2px solid rgba(233, 213, 255, .54);
+      border-radius: 14px;
+      background: #071714;
+      box-shadow: inset 0 0 35px rgba(168, 85, 247, .12);
+    }
+    #ob3dCanvas {
+      display: block;
+      width: 100%;
+      height: clamp(430px, 57vw, 610px);
+      touch-action: none;
+      cursor: grab;
+    }
+    #ob3dCanvas.dragging { cursor: grabbing; }
+    .ob3d-canvas-help {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      max-width: calc(100% - 24px);
+      padding: 8px 12px;
+      border: 1px solid rgba(233, 213, 255, .34);
+      border-radius: 9px;
+      background: rgba(7, 23, 20, .82);
+      color: #e9d5ff;
+      font-size: 16px;
+      line-height: 1.45;
+      pointer-events: none;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    .ob3d-stats {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .ob3d-stat {
+      min-width: 0;
+      padding: 12px 8px;
+      border: 1px solid rgba(192, 132, 252, .4);
+      border-radius: 10px;
+      background: rgba(12, 27, 23, .72);
+      text-align: center;
+    }
+    .ob3d-stat .k { color: #d8b4fe; font-size: 20px; font-weight: 700; }
+    .ob3d-stat .v { margin-top: 5px; color: #fef08a; font-family: 'JetBrains Mono', 'Noto Sans TC', monospace; font-size: 22px; font-weight: 700; }
+
+@media (max-width: 768px) {
+  .ob3d-control-grid { grid-template-columns: 1fr; }
+  .ob3d-mission-grid { grid-template-columns: 1fr; }
+  .ob3d-tools { grid-template-columns: 1fr 1fr; }
+  .ob3d-stats { grid-template-columns: 1fr 1fr; }
+  #ob3dCanvas { height: 500px; }
+}
+@media (max-width: 560px) {
+  .ob3d-shell { padding: 12px; border-width: 3px; }
+  .ob3d-mission-box { gap: 12px; padding: 13px; }
+  .ob3d-mission-avatar { width: 50px; height: 50px; flex-basis: 50px; font-size: 30px; }
+  .ob3d-tools { grid-template-columns: 1fr; }
+  #ob3dCanvas { height: 440px; }
+}
+body.mode-teacher .ob3d-stage { display: none; }
+.ob3d-mission-avatar { overflow: hidden; padding: 0; font-size: 0; --board-dark: #17332f; }
+.ob3d-mission-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }

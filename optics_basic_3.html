@@ -433,6 +433,84 @@
         <li data-zh="物體越靠近焦點（在焦點外），像越&lt;b&gt;大&lt;/b&gt;、越遠。" data-en="The closer the object is to F (outside it), the &lt;b&gt;larger&lt;/b&gt; and farther the image.">物體越靠近焦點（在焦點外），像越<b>大</b>、越遠。</li>
       </ul>
     </div>
+          <section class="ob3d-stage" id="ob3dStage">
+        <div class="ob3d-shell">
+          <div class="ob3d-heading">
+            <h3 style="font-size:26px" data-zh="動手做 2：3D LED 看板實驗" data-en="Try it 2: 3D LED board experiment">動手做 2：3D LED 看板實驗</h3>
+            <span class="ob3d-badge" data-zh="即時薄透鏡模型" data-en="Live thin-lens model">即時薄透鏡模型</span>
+          </div>
+
+          <div class="ob3d-mission-box">
+            <div class="ob3d-mission-avatar" aria-hidden="true"><img src="assets/characters/xiaozhen/teaching.png" alt=""></div>
+            <div class="ob3d-mission-content">
+              <div class="ob3d-mission-title" data-zh="曉臻老師的 3D 光學任務" data-en="Teacher Xiaozhen's 3D Optics Missions">曉臻老師的 3D 光學任務</div>
+              <p class="ob3d-mission-intro" data-zh="先輸入你的名字，再切換下方工具拖曳看板。完成三個任務，就能親手驗證凸透鏡的成像規律！" data-en="Type your name, then switch tools and drag the board. Complete all three missions to verify the imaging rules of a convex lens!">先輸入你的名字，再切換下方工具拖曳看板。完成三個任務，就能親手驗證凸透鏡的成像規律！</p>
+              <div class="ob3d-mission-grid">
+                <div class="ob3d-mission-item">
+                  <strong data-zh="任務 1｜點亮名字" data-en="Mission 1 | Light Your Name">任務 1｜點亮名字</strong>
+                  <span data-zh="輸入名字，按「旋轉 LED 看板」拖動，確認文字和所有燈珠永遠一起轉。" data-en="Type your name, choose Rotate LED Board, and verify that the message and every LED always rotate together.">輸入名字，按「旋轉 LED 看板」拖動，確認文字和所有燈珠永遠一起轉。</span>
+                </div>
+                <div class="ob3d-mission-item">
+                  <strong data-zh="任務 2｜找出相等實像" data-en="Mission 2 | Find a Same-Size Image">任務 2｜找出相等實像</strong>
+                  <span data-zh="先按「重置實驗」，再按「前進／後退」把物距調到 30.0 cm（2f），觀察另一側是否形成倒立相等實像。" data-en="First choose Reset Lab, then choose Move Forward / Back and set u to 30.0 cm (2f). Check whether an inverted same-size real image forms.">先按「重置實驗」，再按「前進／後退」把物距調到 30.0 cm（2f），觀察另一側是否形成倒立相等實像。</span>
+                </div>
+                <div class="ob3d-mission-item">
+                  <strong data-zh="任務 3｜讓實像變大" data-en="Mission 3 | Magnify the Real Image">任務 3｜讓實像變大</strong>
+                  <span data-zh="把看板移近焦點到約 23.0 cm，再按「360° 環視」拖曳畫面，找出像變遠、變大的證據。" data-en="Move the board toward F to about 23.0 cm, then orbit the scene and find evidence that the image moves farther away and grows.">把看板移近焦點到約 23.0 cm，再按「360° 環視」拖曳畫面，找出像變遠、變大的證據。</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="ob3d-canvas-wrap">
+            <canvas id="ob3dCanvas" role="img" aria-label="可旋轉的三維凸透鏡成像實驗" tabindex="0"></canvas>
+            <div class="ob3d-canvas-help" id="labCanvasHelp" data-zh="拖曳畫面環視；切換工具後可直接拖動或旋轉整片 LED 看板。文字與燈珠永遠固定在同一平面。" data-en="Drag to orbit. Switch tools to move or rotate the entire LED board. The message and LEDs always stay on one plane.">拖曳畫面環視；切換工具後可直接拖動或旋轉整片 LED 看板。文字與燈珠永遠固定在同一平面。</div>
+          </div>
+
+          <div class="ob3d-stats" aria-live="polite">
+            <div class="ob3d-stat"><div class="k" data-zh="物距 u" data-en="Object u">物距 u</div><div class="v" id="labStatU">2.00 f</div></div>
+            <div class="ob3d-stat"><div class="k" data-zh="像距 v" data-en="Image v">像距 v</div><div class="v" id="labStatV">2.00 f</div></div>
+            <div class="ob3d-stat"><div class="k" data-zh="放大率 m" data-en="Magnification m">放大率 m</div><div class="v" id="labStatM">−1.00</div></div>
+            <div class="ob3d-stat"><div class="k" data-zh="成像性質" data-en="Image type">成像性質</div><div class="v" id="labStatType">倒立相等實像</div></div>
+          </div>
+        <div class="ob3d-tip" style="position:relative;z-index:1;margin:12px 2px 4px;color:#d8b4fe;font-size:20px" data-zh="想想看：看板越靠近焦點，像為什麼會越來越大、越來越遠？" data-en="Think: why does the image get larger and farther as the board nears the focus?">想想看：看板越靠近焦點，像為什麼會越來越大、越來越遠？</div>
+          <div class="ob3d-control-grid">
+            <div class="ob3d-control-card">
+              <label for="labLedText" data-zh="LED 看板顯示文字" data-en="LED board message">LED 看板顯示文字</label>
+              <input class="ob3d-text-input" id="labLedText" type="text" maxlength="10" value="光" autocomplete="off" spellcheck="false" aria-label="LED 看板顯示文字">
+            </div>
+            <div class="ob3d-control-card">
+              <label for="labDistance">
+                <span data-zh="物距 u" data-en="Object distance u">物距 u</span>
+                <output id="labDistanceValue">300</output>
+              </label>
+              <input class="ob3d-range" id="labDistance" type="range" min="230" max="520" step="1" value="300">
+            </div>
+            <div class="ob3d-control-card">
+              <label for="labRotation">
+                <span data-zh="LED 看板旋轉角度" data-en="LED board rotation">LED 看板旋轉角度</span>
+                <output id="labRotationValue">0°</output>
+              </label>
+              <input class="ob3d-range" id="labRotation" type="range" min="0" max="360" step="1" value="0">
+            </div>
+            <div class="ob3d-control-card">
+              <label for="labTilt">
+                <span data-zh="LED 看板前後傾斜" data-en="LED board forward tilt">LED 看板前後傾斜</span>
+                <output id="labTiltValue">0°</output>
+              </label>
+              <input class="ob3d-range" id="labTilt" type="range" min="-50" max="50" step="1" value="0">
+            </div>
+          </div>
+
+          <div class="ob3d-tools" role="group" aria-label="3D 實驗操作工具">
+            <button class="ob3d-tool-btn active" type="button" data-lab-tool="orbit" data-zh="🌐 360° 環視" data-en="🌐 Orbit 360°">🌐 360° 環視</button>
+            <button class="ob3d-tool-btn" type="button" data-lab-tool="move" data-zh="↔️ 前進／後退" data-en="↔️ Move Forward / Back">↔️ 前進／後退</button>
+            <button class="ob3d-tool-btn" type="button" data-lab-tool="rotate" data-zh="🔄 旋轉 LED 看板" data-en="🔄 Rotate LED Board">🔄 旋轉 LED 看板</button>
+            <button class="ob3d-tool-btn" id="labReset" type="button" data-lab-tool="reset" data-zh="↺ 重置實驗" data-en="↺ Reset Lab">↺ 重置實驗</button>
+          </div>
+
+          </div>
+      </section>
     <div class="exam-slot" data-tab="convex"></div>
   </div>
   <div class="panel tab-view" id="concave">
@@ -608,7 +686,9 @@
 <script src="organics_1_labkit_1127_v1.js?v=20261128-d"></script>
 <script>window.OB1_LABS = { shape: ['shape'], convex: ['convex'], concave: ['concave'], hyper: ['hyper'], myopia: ['myopia'] };</script>
 <script src="optics_basic_1_labui_1216_v1.js?v=20261216-a"></script>
-<script src="optics_basic_3_labs_1216_v1.js?v=20261216-a"></script>
+<link rel="stylesheet" href="optics_basic_3_lab3d_1217_v1.css?v=20261217-b">
+<script src="optics_basic_3_labs_1216_v1.js?v=20261216-b"></script>
+<script src="optics_basic_3_lab3d_1217_v1.js?v=20261217-b"></script>
 <script src="optics_basic_2_modes_1216_v1.js?v=20261216-a"></script>
 <script>
   /* 會考附圖 alt 中英切換 */
