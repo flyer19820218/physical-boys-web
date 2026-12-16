@@ -237,7 +237,7 @@ h2{text-align:center}
 .formulaSteps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px 0}
 .formulaSteps div{padding:12px;text-align:center;border-block:1px solid #557b68}
 .formulaSteps b{display:block;color:var(--chalk-yellow);font-size:24px}
-details.compare{padding:12px 0 24px}summary{cursor:pointer;color:var(--chalk-teal);font-weight:bold}
+summary{cursor:pointer;color:var(--chalk-teal);font-weight:bold}
 .exam svg{max-width:660px;width:100%;height:auto;display:block;margin:15px auto}
 @media(max-width:500px){#tab3 .stage canvas{max-height:370px}}
 @media(max-width:750px){.formulaSteps{grid-template-columns:1fr}.fields{grid-template-columns:1fr 1fr}.fields label{flex-direction:column}.playrow{gap:6px}.controls button{font-size:17px}.range{width:100%}.range input{min-width:65px}.playrow>span{flex-basis:100%;text-align:center}}
@@ -370,25 +370,21 @@ body:not(.mode-teacher) #tab5:has(#lossSteps) .lab-steps{position:sticky;top:82p
 <div class="hook-text" data-zh="比熱只告訴我們「1 公克、改變 1°C」需要多少熱。如果是一整杯水，而且升高很多度，熱量要怎麼算？" data-en="Specific heat tells us the heat for 1 gram changing by 1°C. What if we have a whole cup and raise it by many degrees?">比熱只告訴我們「1 公克、改變 1°C」需要多少熱。如果是一整杯水，而且升高很多度，熱量要怎麼算？</div>
  </div>
 </div>
-<div class="note"><h3 data-zh="公式不是背出來的，是把比熱定義放大" data-en="The formula grows by scaling the definition of specific heat">公式不是背出來的，是把比熱定義放大</h3><p data-zh="S 是材料的「每公克、每改變 1°C，需要多少熱量」：它先決定每一小份的熱量成本；M 是有幾公克，ΔT 是這筆成本要重複幾度。三個量相乘，就是總熱量 ΔH。" data-en="S is the material's heat cost per gram per degree Celsius. It sets the cost of each small portion; M counts the grams, and ΔT counts how many degrees that cost is repeated. Multiplying all three gives the total heat ΔH.">S 是材料的「每公克、每改變 1°C，需要多少熱量」：它先決定每一小份的熱量成本；M 是有幾公克，ΔT 是這筆成本要重複幾度。三個量相乘，就是總熱量 ΔH。</p><span class="principle-core" data-zh="M 是份數 × S 是每份每度的成本 × ΔT 是度數" data-en="M is the number of portions × S is the cost per portion per degree × ΔT is the number of degrees">M 是份數 × S 是每份每度的成本 × ΔT 是度數</span></div>
+<div class="note"><h3  data-zh="從比熱算出吸收的熱量" data-en="From specific heat to heat absorbed">從比熱算出吸收的熱量</h3><p  data-zh="比熱 S 表示 1 g 物質升高 1°C 需要吸收多少熱量。把它乘上質量 M 和升溫幅度 ΔT，就能算出吸收的熱量 ΔH。" data-en="Specific heat S tells us how much heat it takes to warm 1 g of a substance by 1°C. Multiply by the mass M and the temperature rise ΔT to find the heat absorbed, ΔH.">比熱 S 表示 1 g 物質升高 1°C 需要吸收多少熱量。把它乘上質量 M 和升溫幅度 ΔT，就能算出吸收的熱量 ΔH。</p></div>
 <div class="formulaSteps">
 <div><span data-zh="1 g 升高 1°C" data-en="1 g warms by 1°C">1 g 升高 1°C</span><b>ΔH = S</b></div>
 <div><span data-zh="M g 升高 1°C" data-en="M g warms by 1°C">M g 升高 1°C</span><b>ΔH = M × S</b></div>
 <div><span data-zh="M g 升高 ΔT" data-en="M g warms by ΔT">M g 升高 ΔT</span><b>ΔH = M × S × ΔT</b></div>
 </div>
-<details class="compare"><summary data-zh="用薪水的倍數理解比熱，0.19 倍和 5.3 倍差在哪？" data-en="A pay comparison · When is the factor 0.19 or 5.3?">用薪水的倍數理解比熱，0.19 倍和 5.3 倍差在哪？</summary>
-<p data-zh="同樣工作一個月，我領 10,000 元，小明領 20,000 元，他的月薪是我的 2 倍。比較兩種物質，也要先問哪些條件一樣。" data-en="For one month of work, I earn $10,000 and Ming earns $20,000. He earns twice as much. When comparing materials, ask what stays the same.">同樣工作一個月，我領 10,000 元，小明領 20,000 元，他的月薪是我的 2 倍。比較兩種物質，也要先問哪些條件一樣。</p>
-<p data-zh="同樣是 100 g，升高 10°C，水需要 1,000 cal，砂只要 190 cal。若改成吸收相同熱量，砂的升溫幅度約是水的 1 ÷ 0.19 ≈ 5.3 倍。" data-en="To warm 100 g by 10°C, water needs 1,000 cal and sand needs 190 cal. With the same heat input instead, sand warms by 1 ÷ 0.19 ≈ 5.3 times as many degrees.">同樣是 100 g，升高 10°C，水需要 1,000 cal，砂只要 190 cal。若改成吸收相同熱量，砂的升溫幅度約是水的 1 ÷ 0.19 ≈ 5.3 倍。</p>
-</details>
 <div class="lab-panel">
-<h2  data-zh="從 1 g、1°C 算到整杯" data-en="From one gram to a full cup">從 1 g、1°C 算到整杯</h2>
-<div class="mission" data-zh="先把 M 固定 100 g、ΔT 固定 10°C，只切換水與砂，觀察 S 如何把熱量乘成 1 倍與 0.19 倍；看懂後再自由改變三個量。" data-en="First keep M at 100 g and ΔT at 10°C. Switch only between water and sand to see S multiply the heat by 1 and 0.19. Then explore all three factors.">先把 M 固定 100 g、ΔT 固定 10°C，只切換水與砂，觀察 S 如何把熱量乘成 1 倍與 0.19 倍；看懂後再自由改變三個量。</div>
+<h2  data-zh="砂需要的熱量為什麼是水的 0.19 倍？" data-en="Why does sand need 0.19 times as much heat as water?">砂需要的熱量為什麼是水的 0.19 倍？</h2>
+<div class="mission" data-zh="同樣取 100 g，都升高 10°C。水需要 1,000 cal，砂只需要 190 cal。切換水和砂，比較兩條色帶的長度。" data-en="Warm 100 g of each by 10°C. Water needs 1,000 cal and sand needs 190 cal. Switch between water and sand to compare the bars.">同樣取 100 g，都升高 10°C。水需要 1,000 cal，砂只需要 190 cal。切換水和砂，比較兩條色帶的長度。</div>
 <div class="stage"><canvas id="scene3" width="2000" height="860" role="img"></canvas></div>
 <div class="result" id="page3Result"></div>
 <div class="controls" id="ops3"><div class="playrow"><button class="material-choice active" data-formula-s="1" data-material-zh="水" data-material-en="Water" data-zh="水｜S = 1.00" data-en="Water | S = 1.00">水｜S = 1.00</button><button class="material-choice" data-formula-s="0.58" data-material-zh="甘油" data-material-en="Glycerin" data-zh="甘油｜S = 0.58" data-en="Glycerin | S = 0.58">甘油｜S = 0.58</button><button class="material-choice" data-formula-s="0.19" data-material-zh="砂子" data-material-en="Sand" data-zh="砂子｜S = 0.19" data-en="Sand | S = 0.19">砂子｜S = 0.19</button></div><div class="sliders"><label for="formulaMass" class="range"><span  data-zh="質量 M" data-en="Mass M">質量 M</span><input id="formulaMass" type="range" min="50" max="400" step="50" value="100"><output for="formulaMass" id="formulaMassOut"></output></label><label for="formulaDelta" class="range"><span  data-zh="升溫 ΔT" data-en="Rise ΔT">升溫 ΔT</span><input id="formulaDelta" type="range" min="5" max="40" step="5" value="10"><output for="formulaDelta" id="formulaDeltaOut"></output></label></div></div>
 <div class="stats" id="page3Readouts"></div>
 </div>
-<div class="closure"><h3 data-zh="帶走一句話" data-en="Takeaway">帶走一句話</h3><p data-zh="S 是一公克改變一度的熱量成本；乘上 M 與 ΔT，就是整個物體真正吸收或放出的熱量 ΔH。" data-en="S is the heat cost for one gram changing by one degree. Multiply by M and ΔT to get the object's total heat change ΔH.">S 是一公克改變一度的熱量成本；乘上 M 與 ΔT，就是整個物體真正吸收或放出的熱量 ΔH。</p></div>
+<div class="closure"><h3 data-zh="帶走一句話" data-en="Takeaway">帶走一句話</h3><p  data-zh="質量相同、升溫幅度相同時，砂吸收的熱量是水的 0.19 倍。" data-en="For the same mass and temperature rise, sand absorbs 0.19 times as much heat as water.">質量相同、升溫幅度相同時，砂吸收的熱量是水的 0.19 倍。</p></div>
 </section>
 <section class="panel tab-view tab-content" id="tab4">
 <div class="hook-box">
@@ -605,6 +601,36 @@ function shore(){
  stats([['沙灘最低','Sand low','05:00 · 10°C'],['沙灘最高','Sand high','14:00 · 54°C'],['海水最低','Sea low','06:00 · 21°C'],['海水最高','Sea high','16:00 · 29°C']]);
 }
 
+// Dry grains form a stationary pile. Cache the texture so heating cannot shuffle them.
+let sandBed;
+function drawDrySand(ctx,g){
+ const w=g.w-5,h=120+g.ry;
+ if(!sandBed){
+  const layer=document.createElement('canvas');
+  layer.width=w*3;layer.height=Math.ceil(h*3);
+  const c=layer.getContext('2d');
+  c.scale(3,3);
+  let seed=27;
+  const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+  const ridge=x=>23+Math.abs(x-w*.45)*.56+Math.sin(x*.17)*1.4+Math.cos(x*.31)*.65;
+  c.beginPath();
+  for(let x=0;x<=w;x++)c.lineTo(x,ridge(x)+2*random());
+  c.lineTo(w,116);c.ellipse(w/2,116,w/2,g.ry-1,0,0,Math.PI);c.closePath();c.clip();
+  c.fillStyle=gradient(c,0,28,0,h,['#ffd882','#e7b55e','#bf823b']);c.fillRect(0,0,w,h);
+  // The sunlit slope meets a darker flank, without a meniscus or a liquid highlight.
+  polygon(c,[[w*.45,22],[w,50],[w,80],[w*.7,72]],'#a4602966');
+  const colors=['#ffe3a0','#daad59','#a2682c','#eed28f','#cd903c','#86522c','#ffedbb'];
+  for(let i=0;i<4200;i++){
+   const x=random()*w,y=20+random()*(h-20),r=.4+random()**2*1.65;
+   const tint=colors[Math.floor(random()*colors.length)];
+   polygon(c,[[x-r,y],[x-r*.45,y-r*.7],[x+r*.75,y-r*.54],[x+r,y+r*.38],[x-r*.3,y+r*.8]],tint);
+   if(r>1.4)line(c,x-r*.42,y-r*.5,x+r*.4,y-r*.45,'#ffefb990',.6);
+  }
+  c.fillStyle=gradient(c,0,0,w,0,['#64351863','#ffde8633','#64351800','#64351855']);
+  c.fillRect(0,0,w,h);sandBed=layer;
+ }
+ ctx.drawImage(sandBed,g.x0+2.5,g.bot-120,w,h);
+}
 function heat(){
  const small=compact.matches,c=board(small?700:1110,small?805:470),t=Math.round(D.elapsed*100)/100;
  const finish=t>=8;
@@ -621,17 +647,13 @@ function heat(){
    c.strokeStyle=D.heating?orange:'#94b3b3';c.lineWidth=4;c.stroke();
   }
   dot(c,bx+56,340,5,D.heating?gold:'#194036');
-  beaker(c,bx,314,133,164,[.73,.58,.47][i],['29,157,228','232,99,168','224,166,71'][i],{spout:true,inner(ctx,g){
-   if(i===2){
-    for(let k=0;k<220;k++){
-     const a=bx-59+k*61%119,b=g.surfY+2+k*29%59;
-     ellipse(c,a,b,1.8+k%2,1.7,['#ffedb5','#a06a32','#deb26b'][k%3]);
-    }
-   }
+  if(m.id==='sand'){
+   beaker(c,bx,314,133,164,0,null,{spout:true,inner:drawDrySand});
+  }else beaker(c,bx,314,133,164,[.73,.58][i],['29,157,228','232,99,168'][i],{spout:true,inner(ctx,g){
    const speed=Math.max(.18,1.5-v/85);
    [[.13,.32],[.28,.26],[.62,.34],[.42,.58],[.72,.69],[.16,.73]].forEach(([a,b],j)=>{
     const u=wave(D.time+[0,.2,.55,.85,1.05,.35][j],speed);
-    dot(c,bx-58+a*116+8*u-3,g.bot-5-(g.bot-9-g.surfY)*b+10*u-4,5,i===2?'#fff7d2':'#ffe678');
+    dot(c,bx-58+a*116+8*u-3,g.bot-5-(g.bot-9-g.surfY)*b+10*u-4,5,'#ffe678');
    });
   }});
   rect(c,right-8,114,16,192,8,'#c5e7ed');
@@ -690,7 +712,7 @@ function factor(){
   rect(c,504,y+30,509*r,52,7,gradient(c,504,y,1013,y,[col,col+'a9']));
   for(let j=1;j<10;j++)line(c,504+j*50.9,y+30,504+j*50.9,y+82,'#0a242982',2);
  }
- label(c,'× '+s.toFixed(2),756,384,418,gold,39);c.restore();
+ label(c,number(q)+' ÷ '+number(m*t)+' = '+s.toFixed(2),756,384,512,gold,33);c.restore();
  result('ΔH = '+m+' × '+s.toFixed(2)+' × '+t+' = '+number(q)+' cal');
  stats([['質量 M','Mass M',m+' g'],['比熱 S','Specific heat S',s.toFixed(2)],['升溫 ΔT','Rise ΔT',t+'°C'],['每格吸熱','Heat per cell',number(250*s)+' cal']]);
 }
