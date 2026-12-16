@@ -1,300 +1,517 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
-<title>為什麼海水不容易變熱？｜比熱與熱平衡</title>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title  data-zh="比熱與升溫曲線｜物理男孩" data-en="Specific Heat and Heating Curves">比熱與升溫曲線｜物理男孩</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{--page:#11261f;--board:#1c3d34;--deep:#0b1a15;--chalk:#f2ecd9;--muted:#c9c2ab;--yellow:#fde047;--blue:#38bdf8;--cyan:#55e9ff;--green:#4ade80;--orange:#fb923c;--pink:#f472b6;--red:#fb7185;--wood:#76543d}
-*{box-sizing:border-box}
-html,body{min-height:100%}
-body{margin:0;padding:72px 12px 42px;background-color:var(--page);background-image:radial-gradient(circle,rgba(242,236,217,.055) 1px,transparent 1px);background-size:20px 20px;color:var(--chalk);font-family:'PingFang TC','Microsoft JhengHei',system-ui,sans-serif;font-size:20px;line-height:1.6;overflow-x:hidden}
-button,input{font:inherit}
-button{touch-action:manipulation}
-.wrap{width:100%;max-width:1080px;margin:0 auto}
-.blackboard{min-height:760px;padding:24px;border:10px solid var(--wood);border-radius:18px;background:linear-gradient(145deg,rgba(255,255,255,.025),transparent 32%),var(--board);box-shadow:0 18px 36px rgba(4,18,15,.45),inset 0 0 42px rgba(4,18,15,.34)}
-.intro-screen{position:fixed;inset:0;z-index:12000;overflow:hidden;cursor:pointer;background:url("thermo_3_cover.jpg") center/cover no-repeat;animation:introZoom 8s ease-out both;transform-origin:center;backface-visibility:hidden;will-change:transform,opacity}
-.intro-screen:after{content:"";position:absolute;inset:-2px;background:radial-gradient(circle at 50% 48%,transparent 28%,rgba(11,26,21,.44) 100%),linear-gradient(to bottom,rgba(11,26,21,.03) 52%,rgba(11,26,21,.84))}
-.intro-screen.exiting{opacity:0;transform:scale(1.035);transition:opacity .75s ease,transform .75s ease;pointer-events:none}
-@keyframes introZoom{from{transform:scale(1)}to{transform:scale(1.075)}}
-.floating-lang-container{position:fixed;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));z-index:9999;display:flex;align-items:center;gap:8px;padding:7px 9px;border:2px solid var(--cyan);border-radius:999px;background:rgba(17,38,31,.94);box-shadow:0 8px 20px rgba(4,18,15,.35);backdrop-filter:blur(10px)}
-.lang-label{font-size:16px;font-weight:800}
-.lang-options{display:flex;gap:6px}
-.lang-pill{min-width:52px;min-height:44px;padding:7px 12px;border:1.5px solid var(--cyan);border-radius:999px;background:transparent;color:var(--cyan);font-weight:900;cursor:pointer}
-.lang-pill.active{background:var(--cyan);color:var(--page)}
-.lesson-header{text-align:center;padding:0 0 18px}
-.eyebrow{margin:0;color:var(--pink);font-size:20px;font-weight:900;letter-spacing:.08em}
-h1{margin:4px 0 0;color:var(--yellow);font-size:clamp(32px,4vw,42px);line-height:1.25}
-.lesson-header p{margin:7px 0 0;color:var(--cyan);font-size:21px;font-weight:700}
-.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin-bottom:20px;padding-bottom:14px;border-bottom:2px dashed rgba(74,222,128,.68)}
-.tab-btn{min-height:78px;padding:9px 10px;border:2px solid var(--green);border-radius:12px;background:rgba(11,26,21,.28);color:var(--green);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;font-weight:900;cursor:pointer;transition:transform .18s,background .18s,color .18s}
-.tab-btn:hover{transform:translateY(-2px)}
-.tab-btn.active{background:var(--green);color:var(--page);box-shadow:0 7px 18px rgba(74,222,128,.18)}
-.tab-main{font-size:22px;line-height:1.25}
-.tab-sub{font-size:16px;line-height:1.3;opacity:.88}
-.tab-content{display:none;animation:fadeIn .32s ease}
-.tab-content.active{display:block}
-@keyframes fadeIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
-.hook-box,.principle-box,.mission-box{display:flex;align-items:flex-start;gap:14px;margin:0 0 16px;padding:16px 18px;border:2px solid rgba(56,189,248,.52);border-radius:13px;background:rgba(11,26,21,.62)}
-.xiaozhen{flex:0 0 56px;display:grid;width:56px;height:56px;place-items:center;border-radius:50%;background:rgba(56,189,248,.17);font-size:34px}
-.hook-kicker,.mission-title{color:var(--cyan);font-size:22px;font-weight:900}
-.hook-copy,.mission-copy{font-size:20px;line-height:1.62}
-.principle-box{display:block;border-color:rgba(253,224,71,.58);background:rgba(54,46,12,.25)}
-.principle-box h2{margin:0 0 7px;color:var(--yellow);font-size:28px;line-height:1.35}
-.principle-box p{margin:0}
-.principle-core{display:inline-block;margin-top:8px;padding:5px 10px;border-radius:8px;background:rgba(253,224,71,.13);color:var(--yellow);font-weight:900}
-.mission-box{border-color:rgba(244,114,182,.58);background:rgba(55,15,48,.27)}
-.mission-icon{flex:0 0 48px;font-size:30px}
-.mission-title{color:var(--pink)}
-.sim-card{margin-top:16px;padding:20px;border:2px solid rgba(242,236,217,.18);border-radius:14px;background:rgba(11,26,21,.48)}
-.control-panel{padding:16px;border-radius:12px;background:rgba(28,61,52,.85);border:1px solid rgba(242,236,217,.15)}
-.control label{display:block;margin-bottom:6px;font-size:20px;font-weight:900}
-input[type=range]{width:100%;min-height:44px;accent-color:var(--yellow);cursor:pointer}
-.tool-row{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
-.tool-btn,.choice-btn{min-height:48px;padding:9px 17px;border:2px solid var(--cyan);border-radius:999px;background:rgba(11,26,21,.72);color:var(--cyan);font-size:20px;font-weight:900;cursor:pointer}
-.tool-btn.primary{border-color:var(--orange);background:var(--orange);color:var(--page)}
-.tool-btn.reset{border-color:var(--muted);color:var(--chalk)}
-.choice-btn.selected{border-color:var(--yellow);background:rgba(253,224,71,.16);color:var(--yellow)}
-.math-text{font-family:'JetBrains Mono','SFMono-Regular',Consolas,monospace}
-.readouts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
-.readout{min-width:0;padding:12px;border-left:4px solid var(--green);border-radius:8px;background:rgba(11,26,21,.58)}
-.readout .k{color:var(--muted);font-size:20px}
-.readout .v{overflow-wrap:anywhere;color:var(--green);font:900 24px 'JetBrains Mono','SFMono-Regular',monospace}
-.closure{margin-top:18px;padding:18px 20px;border-radius:12px;background:rgba(11,26,21,.66);border-left:5px solid var(--yellow)}
-.closure h3{margin:0 0 7px;color:var(--yellow);font-size:24px}
-.closure p{margin:0;font-size:20px}
-.model-note{margin:10px 0 0;color:var(--muted);font-size:16px}
-.climate-layout{display:grid;grid-template-columns:.86fr 1.14fr;gap:16px;align-items:stretch}
-.coast-scene{--sky-top:#62c8f4;--sky-bottom:#d7f1ff;position:relative;min-height:350px;overflow:hidden;border-radius:18px;background:linear-gradient(var(--sky-top),var(--sky-bottom) 58%,#f9d99a 59%);border:2px solid rgba(242,236,217,.3);box-shadow:inset 0 0 44px rgba(11,26,21,.18);transition:background .35s}
-.sky-shade{position:absolute;inset:0;background:radial-gradient(circle at 52% 24%,rgba(253,224,71,.15),transparent 32%),linear-gradient(to bottom,transparent 58%,rgba(11,26,21,.12));pointer-events:none}
-.sun-path{position:absolute;left:12%;right:12%;top:22px;height:135px;border-top:2px dashed rgba(242,236,217,.32);border-radius:50%;opacity:.6}
-.sun-or-moon{position:absolute;z-index:4;top:48px;left:50%;transform:translateX(-50%);font-size:62px;filter:drop-shadow(0 0 16px rgba(253,224,71,.55));transition:left .35s,top .35s,filter .35s}
-.cloud{position:absolute;z-index:2;width:74px;height:22px;border-radius:999px;background:rgba(242,236,217,.76);box-shadow:24px 3px 0 -2px rgba(242,236,217,.7),42px 8px 0 -5px rgba(242,236,217,.62);opacity:.65}.cloud.one{top:58px;left:9%;transform:scale(.8)}.cloud.two{top:104px;right:15%;transform:scale(.58)}
-.distant-hills{position:absolute;z-index:1;left:0;right:0;top:45%;height:22%;background:linear-gradient(#3e806d,#285c50);clip-path:polygon(0 58%,12% 26%,24% 52%,38% 17%,52% 55%,67% 30%,82% 60%,100% 24%,100% 100%,0 100%);opacity:.8}
-.coast-land,.coast-sea{position:absolute;bottom:0}
-.coast-land{z-index:2;left:0;width:100%;height:48%;background-color:#d8a858;background-image:radial-gradient(circle,rgba(105,66,22,.28) 1px,transparent 1.7px),linear-gradient(160deg,#f3d58b,#c88e3d);background-size:18px 18px,auto}
-.coast-sea{z-index:3;right:-1px;width:64%;height:49%;background:linear-gradient(155deg,#68d8ee,#1585b2 62%,#0c668f);-webkit-clip-path:polygon(22% 0,100% 0,100% 100%,0 100%,7% 74%,15% 48%);clip-path:polygon(22% 0,100% 0,100% 100%,0 100%,7% 74%,15% 48%)}
-.coast-sea:before{content:"";position:absolute;left:11%;top:-8%;width:12px;height:122%;border-radius:50%;background:rgba(242,236,217,.88);box-shadow:0 0 11px rgba(242,236,217,.75);transform:rotate(16deg)}
-.wave{position:absolute;z-index:4;right:5%;width:30%;height:16px;border-top:3px solid rgba(242,236,217,.5);border-radius:50%;animation:waveDrift 3.2s ease-in-out infinite alternate}.wave.w1{bottom:27%}.wave.w2{right:19%;bottom:14%;width:23%;animation-delay:-1.1s}.wave.w3{right:3%;bottom:7%;width:17%;animation-delay:-2.2s}
-@keyframes waveDrift{from{transform:translateX(-5px);opacity:.35}to{transform:translateX(8px);opacity:.75}}
-.scene-time-chip{position:absolute;z-index:7;left:14px;top:14px;padding:6px 11px;border:1px solid rgba(242,236,217,.5);border-radius:999px;background:rgba(11,26,21,.7);color:var(--chalk);font-size:16px;font-weight:900;backdrop-filter:blur(8px)}
-.surface-title{position:absolute;z-index:7;bottom:18px;width:auto;min-width:136px;padding:9px 12px;text-align:left;border:1px solid rgba(242,236,217,.28);border-radius:13px;background:rgba(11,26,21,.72);box-shadow:0 9px 20px rgba(11,26,21,.22);backdrop-filter:blur(8px);font-weight:900}
-.surface-title.land-title{left:18px;color:var(--chalk)}.surface-title.sea-title{right:18px;color:var(--chalk)}
-.surface-temp{display:block;margin-top:2px;color:var(--yellow);font:900 28px 'JetBrains Mono',monospace}
-.chart-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:18px 2px 8px}.chart-heading strong{color:var(--yellow);font-size:22px}.chart-legend{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:16px}.legend-sand,.legend-sea{display:inline-flex;align-items:center;gap:6px}.legend-sand:before,.legend-sea:before{content:"";width:22px;height:5px;border-radius:999px;background:var(--orange)}.legend-sea:before{background:var(--blue)}
-.time-value{color:var(--yellow);font:900 28px 'JetBrains Mono',monospace}
-.time-stops{display:flex;justify-content:space-between;color:var(--muted);font-size:16px}
-.status-line{min-height:66px;margin:10px 0 0;color:var(--chalk);font-weight:700}
-canvas{display:block;width:100%;height:auto;border:2px solid rgba(242,236,217,.22);border-radius:12px;background:var(--deep)}
-#climateChart{margin-top:16px;aspect-ratio:760/330}
-.prediction{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0 14px}
-.prediction-label{font-weight:900;color:var(--yellow)}
-.material-stage{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:12px}
-.material-card{position:relative;min-width:0;padding:16px 12px;border-radius:14px;background:rgba(28,61,52,.78);border:2px solid rgba(242,236,217,.16);text-align:center}
-.material-name{margin:0;color:var(--chalk);font-size:24px}
-.material-sub{color:var(--muted);font-size:16px}
-.apparatus{display:flex;justify-content:center;align-items:flex-end;gap:14px;min-height:215px;margin:10px auto 4px}
-.sample-cup{position:relative;width:112px;height:145px;border:5px solid var(--chalk);border-top:0;border-radius:0 0 18px 18px;overflow:hidden;background:rgba(242,236,217,.05)}
-.sample-fill{position:absolute;left:5px;right:5px;bottom:5px;height:92px;border-radius:0 0 10px 10px;background:var(--sample-color);opacity:.85}
-.particle{position:absolute;width:10px;height:10px;border-radius:50%;background:var(--yellow);box-shadow:0 0 8px rgba(253,224,71,.7);animation:jiggle var(--speed,1.3s) ease-in-out infinite alternate}
-.particle:nth-child(2){left:28%;bottom:26%;animation-delay:-.2s}.particle:nth-child(3){left:62%;bottom:34%;animation-delay:-.55s}.particle:nth-child(4){left:42%;bottom:58%;animation-delay:-.85s}.particle:nth-child(5){left:72%;bottom:69%;animation-delay:-1.05s}.particle:nth-child(6){left:16%;bottom:73%;animation-delay:-.35s}
-@keyframes jiggle{from{transform:translate(-3px,-4px)}to{transform:translate(5px,6px)}}
-.heater{position:absolute;left:12px;right:12px;bottom:-1px;height:10px;border-radius:8px;background:var(--orange);box-shadow:0 0 12px rgba(251,146,60,.76)}
-.thermometer{position:relative;width:28px;height:155px;border:4px solid var(--chalk);border-radius:17px;background:rgba(11,26,21,.5);overflow:hidden}
-.thermo-fill{position:absolute;left:5px;right:5px;bottom:5px;height:12%;border-radius:10px;background:var(--red);transition:height .15s}
-.thermo-value{color:var(--yellow);font:900 23px 'JetBrains Mono',monospace}
-.heat-clock{padding:7px 12px;border-radius:9px;background:rgba(253,224,71,.12);color:var(--yellow);font-weight:900}
-.feedback{min-height:34px;margin-top:10px;color:var(--green);font-weight:900}
-.formula-banner{margin:0 0 16px;padding:14px;text-align:center;border:2px solid rgba(74,222,128,.46);border-radius:12px;background:rgba(11,26,21,.58);color:var(--green);font:900 clamp(22px,3vw,29px) 'JetBrains Mono',monospace}
-.formula-story{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0 18px}
-.formula-step{position:relative;min-width:0;padding:16px 14px;border:2px solid rgba(242,236,217,.2);border-radius:14px;background:linear-gradient(145deg,rgba(255,255,255,.045),rgba(11,26,21,.38));text-align:center}
-.formula-step:not(:last-child):after{content:"→";position:absolute;z-index:3;right:-22px;top:50%;transform:translateY(-50%);display:grid;width:32px;height:32px;place-items:center;border-radius:50%;background:var(--yellow);color:var(--page);font-weight:900}
-.step-kicker{color:var(--cyan);font-size:16px;font-weight:900}.step-picture{display:flex;justify-content:center;align-items:center;gap:8px;min-height:80px;margin:7px 0}.mass-cube{display:grid;width:58px;height:58px;place-items:center;border:3px solid var(--pink);border-radius:12px;background:rgba(244,114,182,.12);color:var(--pink);font-weight:900}.mass-cube.group{width:96px;box-shadow:10px 7px 0 rgba(244,114,182,.19)}.degree-rise{font-size:30px;color:var(--orange);font-weight:900}.formula-step h3{margin:4px 0;color:var(--chalk);font-size:22px}.step-equation{display:inline-block;padding:5px 9px;border-radius:8px;background:rgba(253,224,71,.12);color:var(--yellow);font:900 20px 'JetBrains Mono',monospace}.s-highlight{display:inline-block;padding:0 5px;border-radius:6px;background:var(--cyan);color:var(--page)}
-.s-bridge{margin:20px 0;padding:20px;border:3px solid rgba(85,233,255,.5);border-radius:16px;background:linear-gradient(145deg,rgba(56,189,248,.09),rgba(11,26,21,.6));box-shadow:0 12px 26px rgba(11,26,21,.25)}
-.salary-analogy{margin-bottom:18px;padding:17px;border:2px solid rgba(253,224,71,.55);border-radius:14px;background:linear-gradient(135deg,rgba(253,224,71,.11),rgba(11,26,21,.58))}.salary-title{display:flex;align-items:center;gap:9px;margin-bottom:11px;color:var(--yellow);font-size:23px;font-weight:900}.salary-flow{display:grid;grid-template-columns:1fr 74px 1fr;gap:10px;align-items:center}.salary-person{padding:13px;text-align:center;border-radius:12px;background:rgba(11,26,21,.64);border:2px solid rgba(242,236,217,.18)}.salary-person.mine{border-color:rgba(56,189,248,.55)}.salary-person.ming{border-color:rgba(74,222,128,.58)}.salary-person .who{color:var(--muted);font-weight:900}.salary-person .money{color:var(--chalk);font:900 clamp(23px,3vw,31px) 'JetBrains Mono',monospace}.salary-person .multiple{color:var(--green);font-weight:900}.salary-times{display:grid;place-items:center;color:var(--yellow);font:900 25px 'JetBrains Mono',monospace}.salary-equation{margin-top:11px;padding:9px;text-align:center;border-radius:9px;background:rgba(74,222,128,.1);color:var(--green);font:900 clamp(18px,2.5vw,24px) 'JetBrains Mono',monospace}.analogy-map{display:flex;align-items:center;justify-content:center;gap:8px;margin:14px 0 2px;color:var(--pink);font-size:21px;font-weight:900}.analogy-map:before,.analogy-map:after{content:"";height:2px;flex:1;background:rgba(244,114,182,.35)}
-.s-bridge-heading{display:flex;align-items:center;gap:12px;margin-bottom:6px}.s-symbol{display:grid;flex:0 0 58px;width:58px;height:58px;place-items:center;border-radius:15px;background:var(--cyan);color:var(--page);font:900 34px 'JetBrains Mono',monospace}.s-bridge h3{margin:0;color:var(--cyan);font-size:26px}.s-bridge-intro{margin:0 0 14px;color:var(--chalk)}
-.equal-condition{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin:12px 0}.condition-chip{padding:5px 11px;border:1px solid rgba(242,236,217,.34);border-radius:999px;background:rgba(11,26,21,.64);color:var(--chalk);font-weight:900}.condition-chip strong{color:var(--yellow)}
-.s-comparison{display:grid;grid-template-columns:1fr 78px 1fr;gap:12px;align-items:stretch}.s-material{padding:16px;border-radius:14px;background:rgba(11,26,21,.62);border:2px solid rgba(242,236,217,.18)}.s-material.water{border-color:rgba(56,189,248,.55)}.s-material.sand{border-color:rgba(251,146,60,.58)}.s-material h4{display:flex;justify-content:space-between;gap:8px;margin:0 0 8px;font-size:23px}.s-material.water h4{color:var(--blue)}.s-material.sand h4{color:var(--orange)}.s-material .equation{font:900 18px 'JetBrains Mono',monospace;overflow-wrap:anywhere}.heat-bar-track{height:28px;margin:12px 0 6px;border-radius:999px;background:rgba(242,236,217,.1);overflow:hidden}.heat-bar{display:flex;height:100%;align-items:center;justify-content:flex-end;padding-right:8px;border-radius:inherit;color:var(--page);font:900 15px 'JetBrains Mono',monospace;min-width:58px}.heat-bar.water{width:100%;background:linear-gradient(90deg,var(--blue),var(--cyan))}.heat-bar.sand{width:19%;background:linear-gradient(90deg,var(--orange),var(--yellow))}.versus{display:grid;place-items:center;color:var(--yellow);font-size:24px;font-weight:900}
-.ratio-proof{margin:14px 0 0;padding:13px;text-align:center;border-radius:11px;background:rgba(253,224,71,.11);color:var(--yellow);font:900 clamp(18px,2.4vw,24px) 'JetBrains Mono',monospace}
-.meaning-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.meaning-card{padding:14px;border-radius:12px;background:rgba(11,26,21,.58);border-left:5px solid var(--green)}.meaning-card.warn{border-left-color:var(--red)}.meaning-card strong{display:block;margin-bottom:5px;color:var(--green);font-size:21px}.meaning-card.warn strong{color:var(--red)}.meaning-card p{margin:0}.inverse-note{margin-top:12px;padding:13px 15px;border-radius:11px;background:rgba(244,114,182,.1);border:1px solid rgba(244,114,182,.45)}.inverse-note strong{color:var(--pink)}
-.formula-lab{display:grid;grid-template-columns:.88fr 1.12fr;gap:16px;align-items:stretch}
-.material-choices{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px}.material-choice{min-height:44px;padding:7px 12px;border:2px solid var(--cyan);border-radius:999px;background:transparent;color:var(--cyan);font-weight:900;cursor:pointer}.material-choice.active{background:var(--cyan);color:var(--page)}
-.factor-board{display:grid;align-content:center;gap:12px;padding:18px;border:2px solid rgba(74,222,128,.38);border-radius:14px;background:rgba(11,26,21,.62)}
-.factor-row{display:grid;grid-template-columns:74px 1fr 78px;gap:9px;align-items:center}.factor-name{color:var(--muted);font-weight:900}.factor-track{height:17px;border-radius:999px;background:rgba(242,236,217,.12);overflow:hidden}.factor-fill{height:100%;border-radius:inherit;transition:width .25s}.factor-m{background:var(--pink)}.factor-s{background:var(--cyan)}.factor-t{background:var(--orange)}.factor-value{text-align:right;font:900 16px 'JetBrains Mono',monospace}
-.formula-result{margin-top:5px;padding:13px;text-align:center;border-radius:11px;background:rgba(253,224,71,.1);color:var(--yellow);font:900 clamp(20px,2.6vw,27px) 'JetBrains Mono',monospace}
-.formula-interpretation{padding:11px 13px;border-radius:10px;background:rgba(85,233,255,.09);border-left:4px solid var(--cyan);color:var(--chalk);font-weight:900}
-.unit-proof{margin:8px 0 0;text-align:center;color:var(--muted);font:700 16px 'JetBrains Mono',monospace}
-.practice-box{margin-top:20px;padding:18px;border:2px solid rgba(244,114,182,.52);border-radius:15px;background:rgba(52,17,47,.25)}
-.practice-header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:13px}.practice-header h3{margin:0;color:var(--pink);font-size:24px}.three-beats{display:flex;gap:7px}.beat{padding:4px 9px;border-radius:999px;background:rgba(242,236,217,.08);color:var(--muted);font-size:16px;font-weight:900}.beat.active{background:var(--pink);color:var(--page)}
-.question-card,.reveal-card{padding:15px;border-radius:12px;background:rgba(11,26,21,.58);border-left:5px solid var(--cyan)}.question-card strong,.reveal-card strong{color:var(--cyan)}.reveal-card{margin-top:10px;border-left-color:var(--yellow)}.reveal-card.answer{border-left-color:var(--green)}.reveal-card.answer strong{color:var(--green)}
-.answer-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}.answer-input{width:160px;min-height:48px;padding:8px 10px;border:2px solid var(--pink);border-radius:10px;background:var(--page);color:var(--chalk);font-size:20px}.practice-feedback{min-height:33px;margin-top:8px;color:var(--green);font-weight:900}
-[hidden]{display:none!important}
-.capacity-layout{display:grid;grid-template-columns:.9fr 1.1fr;gap:16px;align-items:start}
-.pair-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.pair{padding:15px;border-radius:12px;background:rgba(28,61,52,.82);border:2px solid rgba(242,236,217,.16)}
-.pair h3{margin:0 0 8px;font-size:24px}.pair label{display:block;margin-top:8px;font-weight:900}
-.object-visual{display:flex;align-items:flex-end;justify-content:center;height:92px;margin:8px 0 2px}
-.mass-stack{display:grid;place-items:center;min-width:72px;min-height:35px;padding:5px 10px;border:3px solid currentColor;border-radius:9px;background:rgba(11,26,21,.4);font-weight:900;transition:width .2s,height .2s}
-.pair-a{color:var(--pink)}.pair-b{color:var(--blue)}
-.product-pill{display:inline-block;margin-top:8px;padding:4px 9px;border-radius:8px;background:rgba(253,224,71,.12);color:var(--yellow);font-family:'JetBrains Mono',monospace;font-weight:900}
-.alert-box{display:none;margin-top:12px;padding:13px 15px;border:2px solid var(--red);border-radius:10px;background:rgba(69,26,26,.65);color:#fecdd3;font-weight:900}
-.alert-box.success{border-color:var(--green);background:rgba(20,83,45,.45);color:#bbf7d0}
-#capacityChart{aspect-ratio:760/420}
-.equilibrium-layout{display:grid;grid-template-columns:.9fr 1.1fr;gap:16px;align-items:start}
-.preset-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
-.cup-stage{position:relative;min-height:310px;padding:18px;border-radius:14px;background:linear-gradient(rgba(56,189,248,.07),rgba(11,26,21,.35));border:2px solid rgba(242,236,217,.18);overflow:hidden}
-.mix-cup{position:relative;width:180px;height:190px;margin:44px auto 0;border:7px solid var(--chalk);border-top:0;border-radius:0 0 32px 32px;overflow:hidden;background:rgba(242,236,217,.04)}
-.mix-water{position:absolute;left:5px;right:5px;bottom:5px;height:72%;border-radius:0 0 22px 22px;background:linear-gradient(180deg,var(--red),var(--blue));transition:filter .3s}
-.steam{position:absolute;left:50%;top:10px;display:flex;gap:14px;transform:translateX(-50%);opacity:.65}
-.steam i{display:block;width:12px;height:62px;border-radius:50%;border-left:5px solid rgba(242,236,217,.72);transform:rotate(12deg);animation:steam 1.8s ease-in-out infinite}
-.steam i:nth-child(2){animation-delay:-.6s}.steam i:nth-child(3){animation-delay:-1.2s}
-@keyframes steam{from{transform:translateY(15px) rotate(12deg);opacity:.1}to{transform:translateY(-12px) rotate(-9deg);opacity:.8}}
-.cup-temp{text-align:center;color:var(--yellow);font:900 34px 'JetBrains Mono',monospace}
-.loss-caption{text-align:center;color:var(--muted);font-weight:900}
-.number-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.number-control{padding:10px;border-radius:10px;background:rgba(11,26,21,.44)}
-.number-control label{display:block;font-size:16px;font-weight:900;color:var(--muted)}
-.number-control input{width:100%;min-height:44px;padding:7px 9px;border:2px solid rgba(74,222,128,.65);border-radius:8px;background:var(--page);color:var(--chalk);font-size:20px}
-.ledger{margin-top:14px;padding:14px;border-radius:12px;background:rgba(11,26,21,.55)}
-.ledger-row{display:grid;grid-template-columns:150px 1fr 105px;gap:9px;align-items:center;margin:9px 0}
-.ledger-name{font-size:16px;font-weight:900}.ledger-track{height:18px;border-radius:999px;background:rgba(242,236,217,.12);overflow:hidden}.ledger-fill{height:100%;width:0;border-radius:inherit;transition:width .3s}.ledger-value{text-align:right;font:800 16px 'JetBrains Mono',monospace}
-.ledger-hot{background:var(--red)}.ledger-cold{background:var(--blue)}.ledger-loss{background:var(--yellow)}
-.balance-equation{margin:14px 0 0;padding:12px;text-align:center;border-radius:10px;background:rgba(253,224,71,.1);color:var(--yellow);font-weight:900}
-footer{margin-top:22px;text-align:center;color:var(--muted);font-size:20px}
-@media(max-width:900px){.tabs,.readouts{grid-template-columns:1fr 1fr}.climate-layout,.capacity-layout,.equilibrium-layout,.formula-lab{grid-template-columns:1fr}.material-stage{grid-template-columns:1fr}.material-card{display:grid;grid-template-columns:1fr 1.25fr 1fr;align-items:center}.apparatus{margin:0}.pair-grid{grid-template-columns:1fr 1fr}.formula-story{grid-template-columns:1fr}.formula-step:not(:last-child):after{content:"↓";right:auto;left:50%;top:auto;bottom:-23px;transform:translateX(-50%)}.s-comparison,.salary-flow{grid-template-columns:1fr}.versus,.salary-times{min-height:36px}.meaning-grid{grid-template-columns:1fr}}
-@media(max-width:680px){body{padding:72px 7px 30px}.blackboard{padding:14px;border-width:7px}.lesson-header{padding-top:2px}.tabs,.readouts,.pair-grid{grid-template-columns:1fr}.tab-btn{min-height:66px}.hook-box,.mission-box{padding:14px 12px}.xiaozhen{flex-basis:48px;width:48px;height:48px;font-size:30px}.material-card{display:block}.number-grid{grid-template-columns:1fr}.ledger-row{grid-template-columns:112px 1fr}.ledger-value{grid-column:2}.coast-scene{min-height:300px}.surface-title{min-width:118px;padding:7px 9px;font-size:16px}.surface-title.land-title{left:9px}.surface-title.sea-title{right:9px}.surface-temp{font-size:22px}.scene-time-chip{top:9px;left:9px}.formula-banner{font-size:20px;overflow-wrap:anywhere}}
-@media(prefers-reduced-motion:reduce){.intro-screen{animation:none}*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+  :root {
+    --bg-base: #11261f;
+    --bg-panel: #17332a;
+    --bg-panel-hover: #1f4236;
+    --chalk-white: #f6f3ea;
+    --chalk-muted: #a3b8b0;
+    --chalk-yellow: #ffe066;
+    --chalk-teal: #4dd2ff;
+    --chalk-coral: #ff8040;
+    --chalk-green: #33cc99;
+    --rule-color: rgba(246, 243, 234, 0.22);
+    --shadow-dark: rgba(9, 20, 16, 0.9);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: max(20px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(60px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+    background-color: var(--bg-base);
+    background-size: 24px 24px, 16px 16px;
+    background-position: 0 0, 8px 8px;
+    color: var(--chalk-white);
+    font-family: 'Noto Sans TC', sans-serif;
+    font-size: 22px;
+    line-height: 1.65;
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+  }
+  .wrap { width: 100%; max-width: 1080px; margin: 0 auto; }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+  .nw { white-space: nowrap; }
 
-    /* 🏠 首頁懸浮按鈕（V5：全站導覽，2026-09-25 新增） */
-    .home-fab {
-      position: fixed; top: 16px; left: 20px; z-index: 9999;
-      width: 48px; height: 48px; display: flex; align-items: center; justify-content: center;
-      border-radius: 50%; text-decoration: none;
-      background: rgba(17, 38, 31, 0.92); border: 2px solid #ffe066; color: #f6f3ea;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6), 0 0 14px rgba(255, 224, 102, 0.25);
-      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-      transition: transform .15s ease, box-shadow .15s ease, background .15s ease, color .15s ease;
-    }
-    .home-fab svg { width: 24px; height: 24px; display: block; }
-    .home-fab:hover, .home-fab:focus-visible {
-      background: #ffe066; color: #11261f;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6), 0 0 20px rgba(255, 224, 102, 0.55);
-      transform: translateY(-2px);
-    }
-    .home-fab:active { transform: translateY(0); }
-    @media (max-width: 520px) {
-      .home-fab { top: 8px; left: 8px; width: 42px; height: 42px; }
-      .home-fab svg { width: 20px; height: 20px; }
-    }
-  
+  header { text-align: center; margin-bottom: 24px; padding-top: 40px; padding-bottom: 16px; }
+  h1 { font-size: 48px; margin: 0 0 8px 0; color: var(--chalk-yellow); letter-spacing: 2px; font-weight: 700; line-height: 1.25; }
+  .subtitle { margin: 0; color: var(--chalk-teal); font-size: 24px; font-weight: 700; }
+
+  .language-switch {
+    position: fixed; z-index: 3000;
+    top: max(16px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right));
+    display: flex; align-items: center; gap: 8px; padding: 8px 12px;
+    border: 2px solid var(--chalk-teal); border-radius: 12px;
+    background: rgba(17, 38, 31, 0.96); box-shadow: 0 8px 24px var(--shadow-dark), 0 0 16px rgba(77, 210, 255, 0.2);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  }
+  .language-label { color: var(--chalk-teal); font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 700; }
+  .lang-btn {
+    min-width: 58px; min-height: 48px; padding: 8px 12px;
+    border: 2px solid rgba(255, 255, 255, 0.35); border-radius: 9px;
+    background: var(--bg-base); color: var(--chalk-white);
+    font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 700;
+    cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .lang-btn.active { background: var(--chalk-teal); color: var(--bg-base); border-color: var(--chalk-teal); }
+  .lang-btn:focus-visible { outline: 3px solid rgba(255, 224, 102, 0.75); outline-offset: 3px; }
+
+  /* ── Hook 小單元（分頁鈕）：選中＝實心黃底＋深色字＋黃光；補充分頁換珊瑚色 ── */
+  .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 24px; }
+  .tab-btn {
+    min-height: 136px; padding: 20px 12px; gap: 6px; line-height: 1.4;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: rgba(255, 255, 255, 0.05); color: var(--chalk-muted);
+    border: 2px dashed var(--rule-color); border-radius: 10px;
+    cursor: pointer; transition: all 0.2s ease; text-align: center; font-family: inherit;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .tab-hook { font-size: 22px; font-weight: 700; line-height: 1.38; }
+  .tab-sub { font-size: 17px; font-weight: 700; line-height: 1.3; opacity: 0.82; }
+  .tab-btn:hover { background: var(--bg-panel-hover); color: var(--chalk-white); border-color: var(--chalk-white); }
+  .tab-btn.active { background: var(--chalk-yellow); color: var(--bg-base); border: 3px solid var(--chalk-yellow); box-shadow: 0 0 20px rgba(255, 224, 102, 0.5); }
+  .tab-btn.active .tab-hook, .tab-btn.active .tab-sub { color: var(--bg-base); }
+  .tab-btn.active .tab-sub { opacity: 0.78; }
+  .tab-btn.danger-tab.active { background: var(--chalk-coral); border-color: var(--chalk-coral); box-shadow: 0 0 20px rgba(255, 128, 64, 0.5); }
+
+  .panel { background: var(--bg-panel); border: 2px solid var(--rule-color); border-radius: 16px; padding: 26px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); }
+  .sub-tabs { display: flex; flex-wrap: wrap; border-bottom: 2px solid var(--rule-color); margin-bottom: 18px; }
+  .sub-tab-btn { font: inherit; font-size: 20px; font-weight: 700; min-height: 54px; padding: 10px 20px; background: none; border: 0; border-bottom: 4px solid transparent; color: var(--chalk-muted); cursor: pointer; }
+  .sub-tab-btn:hover { color: var(--chalk-white); background: rgba(255,255,255,0.05); }
+  .sub-tab-btn.active { color: var(--chalk-yellow); border-bottom-color: var(--chalk-yellow); }
+  .sub-view { display: none; }
+  .sub-view.active { display: block; }
+  .tab-view { display: none; }
+  .tab-view.active { display: block; }
+  .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px dashed var(--rule-color); padding-bottom: 12px; flex-wrap: wrap; gap: 10px; }
+  h2 { margin: 0; font-size: 32px; color: var(--chalk-teal); line-height: 1.3; }
+  .sub-tag { font-size: 22px; color: var(--bg-base); background: var(--chalk-green); padding: 7px 20px; border-radius: 999px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+  .sub-tag.coral { background: var(--chalk-coral); }
+
+  /* ── 第五定律：曉臻老師 Hook ──
+     8% 的青色薄膜一定要疊在「抬起來的面板色」上，不能直接疊在頁面底色。 */
+  .hook-box {
+    display: flex; align-items: flex-start; gap: 18px;
+    background: linear-gradient(rgba(77, 210, 255, 0.08), rgba(77, 210, 255, 0.08)), var(--bg-panel);
+    border: 2px solid rgba(77, 210, 255, 0.4);
+    border-left: 6px solid var(--chalk-teal);
+    border-radius: 12px; padding: 18px 22px; margin-bottom: 0;
+  }
+  .xiaozhen-logo {
+    width: 88px; height: 88px; flex: 0 0 88px;
+    overflow: hidden; border: 4px solid #55e9ff; border-radius: 50%;
+    background: rgba(11, 26, 21, 0.6);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .xiaozhen-logo img { width: 100%; height: 100%; object-fit: cover; }
+  .hook-content { flex: 1 1 auto; min-width: 0; }
+  .hook-box .hook-title { font-size: 26px; font-weight: 700; color: var(--chalk-teal); margin-bottom: 6px; }
+  .hook-box .hook-text { font-size: 22px; line-height: 1.75; color: var(--chalk-white); }
+  .hook-box .hook-text span, .hook-box .hook-text b { font-size: 22px; }
+  .hook-box .hook-text b { color: var(--chalk-yellow); }
+@media(max-width:720px){
+    .hook-box { gap: 14px; padding: 16px; }
+    .xiaozhen-logo { width: 72px; height: 72px; flex: 0 0 72px; }
+    .hook-box .hook-title { font-size: 22px; }
+    .hook-box .hook-text, .hook-box .hook-text span, .hook-box .hook-text b { font-size: 20px; }
+}
+  .panel > .hook-box { margin-bottom: 22px; }
+  /* ── 窄螢幕 ── */
+  @media (max-width: 1000px) { .tabs { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 900px) { .tabs { grid-template-columns: 1fr 1fr; } .tab-btn { min-height: 118px; padding: 16px 12px; } .fut-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 640px) {
+    h1 { font-size: 36px; }
+    .hook-box { gap: 14px; padding: 16px; }
+    .xiaozhen-logo { width: 72px; height: 72px; flex: 0 0 72px; }
+    .step-row { justify-content: flex-start; }
+    .timeline li { flex-direction: column; gap: 4px; }
+  }
+  @media (max-width: 520px) { .language-label { display: none; } .language-switch { top: 8px; right: 8px; padding: 6px; } .tabs { grid-template-columns: 1fr; } .panel { padding: 16px; } }
+
 /* 手機整頁直線防護（iOS）：觸控裝置（手機、平板）拿掉整頁點點背景，並關掉 fixed 浮動鈕的毛玻璃；桌面不受影響。 */
 @media (hover: none) and (pointer: coarse) {
   html, body { background-image: none !important; }
   .home-fab, .back-fab, a.home-fab, a.back-fab, .floating-lang-container, .language-switcher,
   #pt-fab, #pt-bar, #pt-menu { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 }
+.intro-screen{position:fixed;inset:0;z-index:12000;cursor:pointer;overflow:hidden;background:url("thermo_3_cover.jpg") center/cover no-repeat;}.intro-screen::before{content:"";position:absolute;inset:0;background:inherit;animation:introZoom 8s ease-out both;transform-origin:center}.intro-screen:after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 48%,transparent 28%,rgba(5,18,16,.48) 100%),linear-gradient(to bottom,rgba(5,18,16,.02) 52%,rgba(5,18,16,.82))}.intro-screen.exiting{opacity:0;transform:scale(1.035);transition:opacity .8s,transform .8s;pointer-events:none}@keyframes introZoom{from{transform:scale(1)}to{transform:scale(1.075)}}
+.formula{display:inline-flex;align-items:center;margin:5px 0;padding:5px 12px;border-radius:6px;background:rgba(253,224,71,.15);color:var(--chalk-yellow);font:700 22px 'JetBrains Mono',monospace}.fraction{display:inline-flex;flex-direction:column;align-items:center;margin:0 7px}.num{width:100%;padding:0 5px 2px;border-bottom:2px solid currentColor;text-align:center}.den{padding:2px 5px 0}
+body.intro-locked{overflow:hidden}
+header{padding-top:65px}
+.tab-hook{text-wrap:balance}
+.language-switch{z-index:10001}
+h2{padding-bottom:12px;margin-bottom:18px;border-bottom:2px dashed var(--rule-color)}
+.controls button{min-height:44px;font:700 18px 'Noto Sans TC',sans-serif;color:var(--chalk-white);background:#20483e;border:2px solid #649084;border-radius:10px;padding:6px 17px;cursor:pointer}
+.controls button.active,.controls button:not(:disabled):hover{background:var(--chalk-yellow);color:#11261f;border-color:var(--chalk-yellow)}
+.controls button.primary{background:var(--chalk-teal);border-color:var(--chalk-teal);color:#11261f}
+.controls button:disabled{opacity:.48;cursor:default}
+.range{flex:1 1 365px;line-height:1.3;font-weight:700}
+.range output{font:700 22px 'JetBrains Mono',monospace;min-width:5ch;color:var(--chalk-yellow)}
+.range input{margin:0;min-width:120px;flex:1;height:44px;accent-color:var(--chalk-yellow);cursor:ew-resize;touch-action:pan-y}
+.stats{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));margin:16px 0 0;border-block:1px solid var(--rule-color);text-align:center}
+.stat{padding:10px 4px;font-weight:700;line-height:1.4}
+.stat+.stat{border-left:1px solid var(--rule-color)}
+.stat span{display:block;color:#c0d8cd}
+.stat b,.note b{color:var(--chalk-yellow)}
+#mission{margin:18px 0}
+.note{border-radius:10px;background:#102820;padding:18px 22px;margin:15px 0}
+.note h3{font-size:28px;margin:0 0 6px;color:var(--chalk-teal)}
+.closure{border:2px solid var(--chalk-green);border-radius:12px;color:#9df5cf;padding:14px 18px;font-weight:700}
+@media(max-width:900px){.tab-btn:last-child{grid-column:1/-1;min-height:94px}.language-label{display:none}}
+@media(max-width:720px){
+  .panel{padding:12px}.tabs{gap:6px;grid-template-columns:1fr 1fr}.tab-btn{padding:8px 5px}
+  .hook-box{flex-wrap:wrap}.hook-content{flex-basis:230px}
+}
+@media(max-width:450px){.language-switch{gap:3px;padding:3px}.lang-btn{min-width:45px;min-height:42px;padding:4px}.hook-box{gap:8px}.hook-content{flex-basis:100%}}
+@media(prefers-reduced-motion:reduce){.intro-screen::before{animation:none}}
+
+.exam{border:2px solid #bcab5e;border-radius:12px;margin-top:20px;padding:16px 18px;background:#102820}
+.exam h3{font-size:26px;margin:0;color:var(--chalk-yellow)}
+.exam .quiz-block{background:transparent;margin:0;border:0;padding:0}
+.exam .quiz-block h3{display:none}
+.exam summary{min-height:44px;color:var(--chalk-teal);font-weight:700;cursor:pointer}
+.exam details{margin-top:12px}
+.exam a{display:inline-block;margin-right:20px;min-height:44px;color:var(--chalk-teal)}
+.exam ol{padding-left:1.6em}
+.exam li+li{margin-top:10px}
+h2{text-align:center}
+.stage{border:2px solid var(--chalk-yellow);border-radius:16px;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,#1a4240,#0c2424 75%);scroll-margin-top:90px}
+.stage canvas{display:block;width:100%;max-height:460px;object-fit:contain}
+#eqPlot canvas{max-height:405px}
+.tv-on .stage canvas{max-height:420px}
+.tv-on #eqPlot canvas{max-height:345px}
+.result{font-weight:700;text-align:center;padding:6px 4px;color:var(--chalk-yellow);font-variant-numeric:tabular-nums}
+.controls,.playrow,.range{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.controls{border-radius:10px;background:#102923;padding:8px 12px}
+.controls button{touch-action:manipulation}
+.range output{font:700 22px 'JetBrains Mono',monospace;text-align:right;min-width:6ch}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.principle-core{display:block;text-align:center;font-size:24px;color:var(--chalk-yellow);margin-top:10px;font-weight:bold}
+.mission{margin:18px 0}
+.exam button{text-align:center}
+[hidden]{display:none!important}
+@media(max-width:950px){
+ .stats{grid-template-columns:1fr 1fr}.stat:nth-child(odd){border:0}
+ .sliders .range{display:grid;grid-template-columns:1fr auto;gap:0}
+ .sliders .range input{grid-column:1/-1;grid-row:2;width:100%;min-width:0}
+}
+@media(max-width:680px){
+ .stage{scroll-margin-top:68px}.controls{gap:6px;padding:8px}
+ .controls button{padding:6px 10px}.range{flex-basis:100%;gap:6px}
+ .range input{min-width:85px}.sliders{gap:4px 12px}
+ .sliders .range{display:flex;flex-direction:column;line-height:1.15}
+ .sliders .range input{flex:auto;order:3}
+ .sliders .range output{text-align:center}
+ .exam .quiz-options{grid-template-columns:1fr}
+ .stat,.quiz-options button{overflow-wrap:anywhere}
+ .hook-content{flex-basis:100%}
+ .note{padding:12px}
+}
+#scene1,#scene4{touch-action:pan-y;cursor:crosshair}
+.mission{margin:0 0 14px;text-align:center;color:#e4eee7}
+.playrow{flex:1 1 100%}
+.sliders,.fields{display:grid;width:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 22px}
+.fields{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.fields label{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px}
+.fields input{width:90px;background:#13342f;border:1px solid #69a294;color:#fff;border-radius:6px;min-height:44px;font:700 21px monospace;padding-left:8px}
+.fields label:nth-child(-n+2),#ops4 .range:nth-child(odd){color:#ff9ccd}
+.fields label:nth-child(n+3),#ops4 .range:nth-child(even){color:#5adfff}
+#ops4 .range:nth-child(odd) input{accent-color:#f472b6}
+#ops4 .range:nth-child(even) input{accent-color:#38bdf8}
+#ops4 .range output{min-width:5ch}
+#tab4 .stage canvas,#tab5 .stage canvas{max-height:400px}
+.tv-on #tab4 .stage canvas,.tv-on #tab5 .stage canvas{max-height:332px}
+.result{line-height:1.4}
+.closure h3,.closure p{margin:0}
+.closure h3{font-size:23px}
+.note p{margin:0}
+.formulaSteps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px 0}
+.formulaSteps div{padding:12px;text-align:center;border-block:1px solid #557b68}
+.formulaSteps b{display:block;color:var(--chalk-yellow);font-size:24px}
+details.compare{padding:12px 0 24px}summary{cursor:pointer;color:var(--chalk-teal);font-weight:bold}
+.exam svg{max-width:660px;width:100%;height:auto;display:block;margin:15px auto}
+@media(max-width:500px){#tab3 .stage canvas{max-height:370px}}
+@media(max-width:750px){.formulaSteps{grid-template-columns:1fr}.fields{grid-template-columns:1fr 1fr}.fields label{flex-direction:column}.playrow{gap:6px}.controls button{font-size:17px}.range{width:100%}.range input{min-width:65px}.playrow>span{flex-basis:100%;text-align:center}}
+
+  /* 老師講解／學生操作 雙模式（外層加法；學生操作＝每步播完停住） */
+  .mode-bar { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0 0 20px; }
+  .mode-bar .mode-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .mode-pill { min-height: 52px; padding: 8px 26px; border-radius: 999px; cursor: pointer; font-size: 21px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: var(--chalk-muted); border: 2px dashed #3b6e52; touch-action: manipulation; transition: all .2s; }
+  .mode-pill:hover:not(.active) { background: rgba(255,255,255,.08); color: var(--chalk-white); }
+  .mode-pill.active { background: var(--chalk-yellow); color: var(--bg-base); border: 2px solid var(--chalk-yellow); box-shadow: 0 0 14px rgba(255,224,102,.35); }
+  .mode-hint { font-size: 17px; color: var(--chalk-muted); text-align: center; line-height: 1.5; max-width: 900px; }
+  .teach-bar { display: none; width: 100%; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  body.mode-teacher .teach-bar { display: flex; }
+  .teach-btn { min-height: 44px; padding: 6px 18px; border-radius: 8px; cursor: pointer; font-size: 18px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: #33cc99; border: 2px solid #33cc99; touch-action: manipulation; transition: all .2s; }
+  .teach-btn:hover { background: #33cc99; color: var(--bg-base); }
+  .teach-track { flex: 1 1 180px; min-width: 120px; height: 10px; border-radius: 6px; background: rgba(255,255,255,.14); overflow: hidden; }
+  .teach-fill { height: 100%; width: 0; background: var(--chalk-yellow); border-radius: 6px; }
+  .teach-note { flex: 1 1 100%; text-align: center; font-size: 18px; line-height: 1.5; color: var(--chalk-yellow); min-height: 1.5em; }body.mode-teacher #modeBar{position:sticky;top:0;z-index:2800;background:#112a23fa;border-bottom:1px solid #537264;padding:7px 0;gap:6px}
+.mode-teacher .mode-hint{display:none}
+.mode-teacher .mode-pill{min-height:44px;padding:5px 14px;font-size:18px}
+.teach-track{display:flex;overflow:hidden}
+.teach-track:before{content:'';width:var(--start,0%);background:var(--chalk-yellow)}
+.teach-progress{flex:1}
+.teach-btn:disabled{opacity:.6}
+.lab-steps{display:grid;grid-template-columns:repeat(var(--count),minmax(0,1fr));gap:9px;background:var(--bg-panel);padding:6px 0 12px;z-index:40}
+.lab-steps .step-btn{min-height:46px;padding:7px 5px;border:2px solid #4dd2ff;border-radius:9px;background:#17362e;cursor:pointer;font:700 19px/1.3 'Noto Sans TC',sans-serif;color:#4dd2ff;text-wrap:balance;touch-action:manipulation}
+.lab-steps .step-btn:hover{background:#214e48}
+.lab-steps .step-btn[aria-current=step]{background:#4dd2ff;color:#102923}
+.lab-steps .step-btn:focus-visible{outline:3px solid #ffe066;outline-offset:2px}
+.mode-teacher .lab-steps{position:sticky;top:var(--tour-height,110px)}
+body.mode-teacher .stage{scroll-margin-top:110px}
+.mode-teacher .stage canvas{max-height:min(438px,54vh)}
+.tv-on body.mode-teacher .stage canvas{max-height:330px}
+body.mode-teacher .teach-bar{width:calc(100% - 430px)}
+#tab5:has(#lossSteps) .lab-panel{display:contents}
+body:not(.mode-teacher) #tab5:has(#lossSteps) .lab-steps{position:sticky;top:82px}
+#lossQuestion,#lossSteps{scroll-margin-top:190px}
+@media(max-width:960px){
+ body.mode-teacher #modeBar{padding-top:76px}
+ body.mode-teacher .teach-bar{width:100%}
+ .lab-steps .step-btn{font-size:17px}
+}
+@media(max-width:710px){
+ .lab-steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .lab-steps .step-btn:last-child:nth-child(odd){grid-column:1/-1}
+ .mode-bar .mode-row{gap:5px}
+ .mode-pill,.mode-teacher .mode-pill{font-size:16px;padding:4px 6px;min-height:44px;flex:1 1 118px}
+ .mode-bar .mode-row{width:100%}
+ .teach-track{flex-basis:100%;height:6px}
+ .teach-btn{padding:4px 7px;font-size:16px}
+ body.mode-teacher #modeBar{padding-top:64px}
+ body.mode-teacher .stage{scroll-margin-top:280px}
+ #lossQuestion,#lossSteps{scroll-margin-top:320px}
+ body:not(.mode-teacher) #tab5:has(#lossSteps) .lab-steps{top:60px}
+}
+@media(max-height:610px){body.mode-teacher #modeBar,.mode-teacher .lab-steps,body:not(.mode-teacher) #tab5:has(#lossSteps) .lab-steps{position:static}}
+
 </style>
 <link rel="stylesheet" href="assets/home_nav_1011_v1.css">
 <link rel="stylesheet" href="assets/back_nav_1025_v1.css">
 <link rel="stylesheet" href="assets/biology/lesson_quiz_static_1026_v1.css?v=20261028-q1">
-<style id="xz-avatar-fix">.xiaozhen{overflow:hidden;padding:0;font-size:0;display:flex;align-items:center;justify-content:center;border:3px solid #55e9ff}.xiaozhen img{width:100%;height:100%;object-fit:cover;object-position:center 20%;display:block}</style>
 </head>
-<body>
+<body class="intro-locked">
 <a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
 <a href="index.html#physics" class="back-fab" aria-label="回單元總覽" title="回單元總覽 Back to overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></a>
 
-<div id="introScreen" class="intro-screen" role="button" tabindex="0" aria-label="進入比熱與熱平衡課程"></div>
-<div class="floating-lang-container"><span class="lang-label">Language</span><div class="lang-options"><button class="lang-pill active" id="btnLangZh">中文</button><button class="lang-pill" id="btnLangEn">EN</button></div></div>
-<main class="wrap"><div class="blackboard">
-<header class="lesson-header"><div class="eyebrow" data-zh="熱學互動教材" data-en="INTERACTIVE THERMAL SCIENCE">熱學互動教材</div><h1 data-zh="🌊 為什麼海水不容易變熱？" data-en="🌊 Why Does the Sea Resist Temperature Change?">🌊 為什麼海水不容易變熱？</h1><p data-zh="從海邊的腳底感覺，追到比熱與熱平衡" data-en="From a hot beach to specific heat and thermal equilibrium">從海邊的腳底感覺，追到比熱與熱平衡</p></header>
-<nav class="tabs" aria-label="課程分頁">
-<button class="tab-btn active" data-tab="tab1"><span class="tab-main" data-zh="海水為何穩？" data-en="Water vs. Land">海水為何穩？</span><span class="tab-sub" data-zh="拖動海邊的一天" data-en="Drag through a beach day">拖動海邊的一天</span></button>
-<button class="tab-btn" data-tab="tab2"><span class="tab-main" data-zh="比熱是什麼？" data-en="Specific Heat">比熱是什麼？</span><span class="tab-sub" data-zh="同熱源三杯對決" data-en="Same heater, three materials">同熱源三杯對決</span></button>
-<button class="tab-btn" data-tab="tab3"><span class="tab-main" data-zh="公式怎麼長出來？" data-en="Where Does the Formula Come From?">公式怎麼長出來？</span><span class="tab-sub" data-zh="從定義一步步放大" data-en="Build it from the definition">從定義一步步放大</span></button>
-<button class="tab-btn" data-tab="tab4"><span class="tab-main" data-zh="只看比熱夠嗎？" data-en="Is S Enough?">只看比熱夠嗎？</span><span class="tab-sub" data-zh="破解 M × S 陷阱" data-en="Crack the M × S trap">破解 M × S 陷阱</span></button>
-<button class="tab-btn" data-tab="tab5"><span class="tab-main" data-zh="熱量去哪了？" data-en="Where Did Heat Go?">熱量去哪了？</span><span class="tab-sub" data-zh="保溫杯的能量帳本" data-en="A thermal energy ledger">保溫杯的能量帳本</span></button>
-</nav>
+<div id="introScreen" class="intro-screen" role="button" tabindex="0" aria-label="進入比熱與升溫曲線課程"></div>
+<main class="wrap">
+  <div class="language-switch" role="group" aria-label="語言切換">
+    <span class="language-label" data-zh="語言" data-en="Language">語言</span>
+    <button class="lang-btn active" type="button" data-lang="zh" id="zhBtn" data-zh="中文" data-en="ZH" aria-pressed="true">中文</button>
+    <button class="lang-btn" type="button" data-lang="en" id="enBtn" aria-pressed="false">EN</button>
+  </div>
 
-<section id="tab1" class="tab-content active">
-<div class="hook-box"><div class="xiaozhen"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div><div><div class="hook-kicker" data-zh="曉臻老師說：" data-en="Ms. Xiaozhen says:">曉臻老師說：</div><div class="hook-copy" data-zh="中午赤腳踩沙灘會燙到跳起來，旁邊的海水卻還能泡腳。同一個太陽，熱量偏心了嗎？" data-en="At noon, dry sand can burn your feet while the nearby seawater still feels comfortable. Is sunlight playing favorites?">中午赤腳踩沙灘會燙到跳起來，旁邊的海水卻還能泡腳。同一個太陽，熱量偏心了嗎？</div></div></div>
-<div class="principle-box"><h2 data-zh="先看現象：同樣日照，溫度變化不一樣" data-en="Start with the phenomenon: same sunlight, different temperature change">先看現象：同樣日照，溫度變化不一樣</h2><p data-zh="海水的比熱較大；吸收或放出相同熱量時，海水的溫度改變較小。砂地的溫度變化幅度較大，因此白天熱得快、夜晚也冷得快。" data-en="Water has a larger specific heat. For the same heat gained or lost, its temperature changes less. Sand has a larger temperature swing, so it warms and cools faster.">海水的比熱較大；吸收或放出相同熱量時，海水的溫度改變較小。砂地的溫度變化幅度較大，因此白天熱得快、夜晚也冷得快。</p><span class="principle-core math-text" data-zh="同樣熱量：比熱大 → ΔT 小" data-en="Same heat: larger specific heat → smaller ΔT">同樣熱量：比熱大 → ΔT 小</span></div>
-<div class="mission-box"><div class="mission-icon">🎯</div><div><div class="mission-title" data-zh="小任務" data-en="Mission">小任務</div><div class="mission-copy" data-zh="把時間從清晨拖到午夜，找出沙灘最燙的時刻，再比較海水一天改變了幾度。" data-en="Drag from dawn to midnight. Find when the sand is hottest, then compare the sea's total temperature change.">把時間從清晨拖到午夜，找出沙灘最燙的時刻，再比較海水一天改變了幾度。</div></div></div>
-<div class="sim-card"><div class="climate-layout"><div class="control-panel"><div class="control"><label data-zh="拖動海邊的一天" data-en="Drag through a day at the coast">拖動海邊的一天</label><div class="time-value" id="timeLabel">12:00（正午）</div><input id="timeSlider" type="range" min="0" max="24" step="1" value="12"><div class="time-stops"><span data-zh="午夜" data-en="Midnight">午夜</span><span data-zh="正午" data-en="Noon">正午</span><span data-zh="午夜" data-en="Midnight">午夜</span></div></div><p class="status-line" id="climateStatus"></p><p class="model-note" data-zh="溫度不會在太陽下山後立刻最低：地表整夜持續散熱，通常到日出前後才降到最低。海水因熱慣性更大，最高與最低時間也較晚。" data-en="Temperature does not reach its minimum right after sunset. The surface keeps losing heat overnight and is usually coolest near sunrise. Water's larger thermal inertia delays its maximum and minimum even more.">溫度不會在太陽下山後立刻最低：地表整夜持續散熱，通常到日出前後才降到最低。海水因熱慣性更大，最高與最低時間也較晚。</p></div><div class="coast-scene" id="coastScene"><div class="sky-shade"></div><div class="sun-path"></div><div class="cloud one"></div><div class="cloud two"></div><div class="sun-or-moon" id="sunMoon">☀️</div><div class="distant-hills"></div><div class="coast-land"></div><div class="coast-sea"></div><div class="wave w1"></div><div class="wave w2"></div><div class="wave w3"></div><div class="scene-time-chip" id="scenePhase">正午｜持續升溫</div><div class="surface-title land-title"><span data-zh="🏖️ 沙灘" data-en="🏖️ Sand">🏖️ 沙灘</span><span class="surface-temp" id="sandTemp">51°C</span></div><div class="surface-title sea-title"><span data-zh="🌊 海水" data-en="🌊 Sea">🌊 海水</span><span class="surface-temp" id="seaTemp">26°C</span></div></div></div><div class="chart-heading"><strong data-zh="一天的溫度曲線" data-en="Daily temperature curves">一天的溫度曲線</strong><div class="chart-legend"><span class="legend-sand" data-zh="沙灘 10–54°C" data-en="Sand 10–54°C">沙灘 10–54°C</span><span class="legend-sea" data-zh="海水 21–29°C" data-en="Sea 21–29°C">海水 21–29°C</span></div></div><canvas id="climateChart" width="760" height="350" aria-label="沙灘與海水一天的溫度變化圖"></canvas></div>
-<div class="readouts"><div class="readout"><div class="k" data-zh="沙灘最低" data-en="Sand minimum">沙灘最低</div><div class="v">05:00</div></div><div class="readout"><div class="k" data-zh="沙灘最高" data-en="Sand maximum">沙灘最高</div><div class="v">14:00</div></div><div class="readout"><div class="k" data-zh="海水最低" data-en="Sea minimum">海水最低</div><div class="v">06:00</div></div><div class="readout"><div class="k" data-zh="海水最高" data-en="Sea maximum">海水最高</div><div class="v">16:00</div></div></div>
+  <header>
+<h1  data-zh="比熱與升溫曲線" data-en="Specific Heat and Heating Curves">比熱與升溫曲線</h1>
+<div class="subtitle" data-zh="從海邊的一天，看懂質量、比熱和溫度的關係。" data-en="Explore how mass and specific heat shape temperature changes.">從海邊的一天，看懂質量、比熱和溫度的關係。</div>
+</header>
+<div class="tabs nav-tabs">
+<button type="button" class="tab-btn active" data-tab="tab1" aria-pressed="true"><span class="tab-hook" data-zh="為什麼沙灘比海水燙？" data-en="Why is the sand hotter?">為什麼沙灘比海水燙？</span><span class="tab-sub" data-zh="海邊的一天" data-en="A day at the beach">海邊的一天</span></button>
+<button type="button" class="tab-btn" data-tab="tab2" aria-pressed="false"><span class="tab-hook" data-zh="同時加熱，哪杯升溫最快？" data-en="Which warms fastest?">同時加熱，哪杯升溫最快？</span><span class="tab-sub" data-zh="比熱與升溫" data-en="Specific heat">比熱與升溫</span></button>
+<button type="button" class="tab-btn" data-tab="tab3" aria-pressed="false"><span class="tab-hook" data-zh="砂的比熱是水的 0.19 倍，代表什麼？" data-en="What does 0.19 mean?">砂的比熱是水的 0.19 倍，代表什麼？</span><span class="tab-sub" data-zh="熱量公式" data-en="Heat equation">熱量公式</span></button>
+<button type="button" class="tab-btn" data-tab="tab4" aria-pressed="false"><span class="tab-hook" data-zh="比熱小就一定升溫快嗎？" data-en="Does a lower S always win?">比熱小就一定升溫快嗎？</span><span class="tab-sub" data-zh="升溫線的斜率" data-en="Heating slopes">升溫線的斜率</span></button>
+<button type="button" class="tab-btn" data-tab="tab5" aria-pressed="false"><span class="tab-hook" data-zh="少掉的熱量去哪了？" data-en="Where did the heat go?">少掉的熱量去哪了？</span><span class="tab-sub" data-zh="散熱與平衡" data-en="Heat loss">散熱與平衡</span></button>
+</div>
+<section class="panel tab-view tab-content active" id="tab1">
+<div class="hook-box">
+ <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+ <div class="hook-content">
+  <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+<div class="hook-text" data-zh="中午赤腳踩沙灘會燙到跳起來，旁邊的海水卻還能泡腳。同一個太陽，熱量偏心了嗎？" data-en="At noon, dry sand can burn your feet while the nearby seawater still feels comfortable. Is sunlight playing favorites?">中午赤腳踩沙灘會燙到跳起來，旁邊的海水卻還能泡腳。同一個太陽，熱量偏心了嗎？</div>
+ </div>
+</div>
+<div class="note"><h3 data-zh="先看現象：同樣日照，溫度變化不一樣" data-en="Start with the phenomenon: same sunlight, different temperature change">先看現象：同樣日照，溫度變化不一樣</h3><p data-zh="海水的比熱較大；吸收或放出相同熱量時，海水的溫度改變較小。砂地的溫度變化幅度較大，因此白天熱得快、夜晚也冷得快。" data-en="Water has a larger specific heat. For the same heat gained or lost, its temperature changes less. Sand has a larger temperature swing, so it warms and cools faster.">海水的比熱較大；吸收或放出相同熱量時，海水的溫度改變較小。砂地的溫度變化幅度較大，因此白天熱得快、夜晚也冷得快。</p><span class="principle-core math-text" data-zh="同樣熱量：比熱大 → ΔT 小" data-en="Same heat: larger specific heat → smaller ΔT">同樣熱量：比熱大 → ΔT 小</span></div>
+<div class="lab-panel">
+<h2  data-zh="沙灘和海水幾點最熱？" data-en="When does each peak?">沙灘和海水幾點最熱？</h2>
+<div class="mission" data-zh="把時間從清晨拖到午夜，找出沙灘最燙的時刻，再比較海水一天改變了幾度。" data-en="Drag from dawn to midnight. Find when the sand is hottest, then compare the sea's total temperature change.">把時間從清晨拖到午夜，找出沙灘最燙的時刻，再比較海水一天改變了幾度。</div>
+<div class="stage"><canvas id="scene1" width="2000" height="860" role="img"></canvas></div>
+<div class="result" id="page1Result"></div>
+<div class="controls" id="ops1"><label for="timeSlider" class="range"><span  data-zh="時間" data-en="Time">時間</span><input id="timeSlider" type="range" min="0" max="24" step="1" value="12"><output for="timeSlider" id="timeSliderOut"></output></label><button type="button" id="dayPlay" class="primary" data-zh="播放一天" data-en="Play day">播放一天</button><button type="button" id="dawn"  data-zh="清晨" data-en="Dawn">清晨</button><button type="button" id="noon"  data-zh="正午" data-en="Noon">正午</button></div>
+<div class="stats" id="page1Readouts"></div>
+</div>
 <div class="closure"><h3 data-zh="帶走一句話" data-en="Takeaway">帶走一句話</h3><p data-zh="海水不是沒有吸熱，而是同樣吸收熱量時，溫度比較不容易大幅改變。" data-en="The sea does absorb heat; its temperature simply changes less for the same heat input.">海水不是沒有吸熱，而是同樣吸收熱量時，溫度比較不容易大幅改變。</p></div>
 </section>
-
-<section id="tab2" class="tab-content">
-<div class="hook-box"><div class="xiaozhen"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div><div><div class="hook-kicker" data-zh="曉臻老師說：" data-en="Ms. Xiaozhen says:">曉臻老師說：</div><div class="hook-copy" data-zh="料理時，鍋裡的水還沒很燙，乾燥的砂鍋表面可能早就不能摸。它們明明用了同一個熱源，為什麼升溫速度不同？" data-en="While cooking, the water may still be warm when a dry solid surface is already too hot to touch. With the same heater, why do temperatures rise differently?">料理時，鍋裡的水還沒很燙，乾燥的砂鍋表面可能早就不能摸。它們明明用了同一個熱源，為什麼升溫速度不同？</div></div></div>
-<div class="principle-box"><h2 data-zh="比熱 S：改變 1 公克物質溫度的難易度" data-en="Specific heat S: how hard it is to change 1 gram by 1°C">比熱 S：改變 1 公克物質溫度的難易度</h2><p data-zh="比熱是使 1 公克物質升高或降低 1°C，所需吸收或放出的熱量。質量與吸收熱量相同時，比熱越小，溫度改變越大。" data-en="Specific heat is the heat needed for 1 gram of a substance to change by 1°C. With equal mass and heat input, a smaller specific heat gives a larger temperature change.">比熱是使 1 公克物質升高或降低 1°C，所需吸收或放出的熱量。質量與吸收熱量相同時，比熱越小，溫度改變越大。</p><span class="principle-core math-text">S = ΔH ÷ (M × ΔT)</span></div>
-<div class="mission-box"><div class="mission-icon">🔮</div><div><div class="mission-title" data-zh="先預測，再開機" data-en="Predict before heating">先預測，再開機</div><div class="mission-copy" data-zh="水、甘油、砂子各 100 g，用相同功率加熱。先選你認為最先升到高溫的物質。" data-en="Heat 100 g each of water, glycerin, and sand at the same power. Predict which reaches a high temperature first.">水、甘油、砂子各 100 g，用相同功率加熱。先選你認為最先升到高溫的物質。</div></div></div>
-<div class="sim-card"><div class="prediction"><span class="prediction-label" data-zh="我的預測：" data-en="My prediction:">我的預測：</span><button class="choice-btn" data-predict="water" data-zh="水" data-en="Water">水</button><button class="choice-btn" data-predict="glycerin" data-zh="甘油" data-en="Glycerin">甘油</button><button class="choice-btn" data-predict="sand" data-zh="砂子" data-en="Sand">砂子</button></div><div class="tool-row"><button class="tool-btn primary" id="heatPlay" data-zh="🔥 開始加熱" data-en="🔥 Start heating">🔥 開始加熱</button><button class="tool-btn" id="heatPause" data-zh="⏸ 暫停" data-en="⏸ Pause">⏸ 暫停</button><button class="tool-btn reset" id="heatReset" data-zh="↺ 重置" data-en="↺ Reset">↺ 重置</button><span class="heat-clock"><span data-zh="時間" data-en="Time">時間</span>：<span id="heatTime">0.0</span> s</span></div><div class="material-stage" id="materialStage"></div><div class="feedback" id="predictionFeedback"></div><p class="model-note" data-zh="公平測試：三者質量皆為 100 g、初溫皆為 20°C、加熱功率皆為 100 cal/s，暫不計散熱。" data-en="Fair test: each sample is 100 g at 20°C, heated at 100 cal/s, with heat loss ignored.">公平測試：三者質量皆為 100 g、初溫皆為 20°C、加熱功率皆為 100 cal/s，暫不計散熱。</p></div>
-<div class="readouts"><div class="readout"><div class="k" data-zh="水的比熱 S" data-en="Water S">水的比熱 S</div><div class="v">1.00</div></div><div class="readout"><div class="k" data-zh="甘油的比熱 S" data-en="Glycerin S">甘油的比熱 S</div><div class="v">0.58</div></div><div class="readout"><div class="k" data-zh="砂子的比熱 S" data-en="Sand S">砂子的比熱 S</div><div class="v">0.19</div></div><div class="readout"><div class="k" data-zh="同熱量升溫最多" data-en="Largest ΔT">同熱量升溫最多</div><div class="v" data-zh="砂子" data-en="Sand">砂子</div></div></div>
+<section class="panel tab-view tab-content" id="tab2">
+<div class="hook-box">
+ <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+ <div class="hook-content">
+  <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+<div class="hook-text" data-zh="料理時，鍋裡的水還沒很燙，乾燥的砂鍋表面可能早就不能摸。它們明明用了同一個熱源，為什麼升溫速度不同？" data-en="While cooking, the water may still be warm when a dry solid surface is already too hot to touch. With the same heater, why do temperatures rise differently?">料理時，鍋裡的水還沒很燙，乾燥的砂鍋表面可能早就不能摸。它們明明用了同一個熱源，為什麼升溫速度不同？</div>
+ </div>
+</div>
+<div class="note"><h3 data-zh="比熱 S：改變 1 公克物質溫度的難易度" data-en="Specific heat S: how hard it is to change 1 gram by 1°C">比熱 S：改變 1 公克物質溫度的難易度</h3><p data-zh="比熱是使 1 公克物質升高或降低 1°C，所需吸收或放出的熱量。質量與吸收熱量相同時，比熱越小，溫度改變越大。" data-en="Specific heat is the heat needed for 1 gram of a substance to change by 1°C. With equal mass and heat input, a smaller specific heat gives a larger temperature change.">比熱是使 1 公克物質升高或降低 1°C，所需吸收或放出的熱量。質量與吸收熱量相同時，比熱越小，溫度改變越大。</p><span class="principle-core math-text">S = ΔH ÷ (M × ΔT)</span></div>
+<div class="lab-panel">
+<h2  data-zh="三種物質，同樣加熱 8 秒" data-en="Three samples, eight seconds">三種物質，同樣加熱 8 秒</h2>
+<div class="mission" data-zh="水、甘油、砂子各 100 g，用相同功率加熱。先選你認為最先升到高溫的物質。" data-en="Heat 100 g each of water, glycerin, and sand at the same power. Predict which reaches a high temperature first.">水、甘油、砂子各 100 g，用相同功率加熱。先選你認為最先升到高溫的物質。</div>
+<div class="stage"><canvas id="scene2" width="2000" height="860" role="img"></canvas></div>
+<div class="result" id="page2Result"></div>
+<div class="controls" id="ops2"><div class="playrow"><span  data-zh="預測升溫最快的物質" data-en="Predict the fastest">預測升溫最快的物質</span><button class="choice-btn" data-predict="water" data-zh="水" data-en="Water">水</button><button class="choice-btn" data-predict="glycerin" data-zh="甘油" data-en="Glycerin">甘油</button><button class="choice-btn" data-predict="sand" data-zh="砂子" data-en="Sand">砂子</button></div><div class="playrow"><button type="button" id="heatPlay" class="primary" data-zh="開始加熱" data-en="Heat">開始加熱</button><button type="button" id="heatPause"  data-zh="暫停" data-en="Pause">暫停</button><button type="button" id="heatReset"  data-zh="重置" data-en="Reset">重置</button></div></div>
+<div class="stats" id="page2Readouts"></div>
+</div>
+<div class="result" id="predictionFeedback"></div><p  data-zh="三杯各 100 g，初溫都是 20°C，每杯每秒吸熱 100 cal，忽略散熱。杯中顏色與粒子只用來區別物質和示意熱運動。" data-en="Each 100 g sample begins at 20°C and absorbs 100 cal/s with no heat loss. Colors identify the samples and dots illustrate thermal motion.">三杯各 100 g，初溫都是 20°C，每杯每秒吸熱 100 cal，忽略散熱。杯中顏色與粒子只用來區別物質和示意熱運動。</p>
 <div class="closure"><h3 data-zh="帶走一句話" data-en="Takeaway">帶走一句話</h3><p data-zh="質量與吸熱相同時，比熱越小，溫度越容易改變；比熱越大，溫度越穩。" data-en="For equal mass and heat input, a smaller specific heat means a larger temperature change; a larger specific heat means greater stability.">質量與吸熱相同時，比熱越小，溫度越容易改變；比熱越大，溫度越穩。</p></div>
 </section>
-
-<section id="tab3" class="tab-content">
-<div class="hook-box"><div class="xiaozhen"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div><div><div class="hook-kicker" data-zh="曉臻老師說：" data-en="Ms. Xiaozhen says:">曉臻老師說：</div><div class="hook-copy" data-zh="比熱只告訴我們「1 公克、改變 1°C」需要多少熱。如果是一整杯水，而且升高很多度，熱量要怎麼算？" data-en="Specific heat tells us the heat for 1 gram changing by 1°C. What if we have a whole cup and raise it by many degrees?">比熱只告訴我們「1 公克、改變 1°C」需要多少熱。如果是一整杯水，而且升高很多度，熱量要怎麼算？</div></div></div>
-<div class="principle-box"><h2 data-zh="公式不是背出來的，是把比熱定義放大" data-en="The formula grows by scaling the definition of specific heat">公式不是背出來的，是把比熱定義放大</h2><p data-zh="S 是材料的「每公克、每改變 1°C，需要多少熱量」：它先決定每一小份的熱量成本；M 是有幾公克，ΔT 是這筆成本要重複幾度。三個量相乘，就是總熱量 ΔH。" data-en="S is the material's heat cost per gram per degree Celsius. It sets the cost of each small portion; M counts the grams, and ΔT counts how many degrees that cost is repeated. Multiplying all three gives the total heat ΔH.">S 是材料的「每公克、每改變 1°C，需要多少熱量」：它先決定每一小份的熱量成本；M 是有幾公克，ΔT 是這筆成本要重複幾度。三個量相乘，就是總熱量 ΔH。</p><span class="principle-core" data-zh="M 是份數 × S 是每份每度的成本 × ΔT 是度數" data-en="M is the number of portions × S is the cost per portion per degree × ΔT is the number of degrees">M 是份數 × S 是每份每度的成本 × ΔT 是度數</span></div>
-<div class="mission-box"><div class="mission-icon">🧱</div><div><div class="mission-title" data-zh="把公式親手組起來" data-en="Build the formula yourself">把公式親手組起來</div><div class="mission-copy" data-zh="先把 M 固定 100 g、ΔT 固定 10°C，只切換水與砂，觀察 S 如何把熱量乘成 1 倍與 0.19 倍；看懂後再自由改變三個量。" data-en="First keep M at 100 g and ΔT at 10°C. Switch only between water and sand to see S multiply the heat by 1 and 0.19. Then explore all three factors.">先把 M 固定 100 g、ΔT 固定 10°C，只切換水與砂，觀察 S 如何把熱量乘成 1 倍與 0.19 倍；看懂後再自由改變三個量。</div></div></div>
-<div class="formula-story">
- <article class="formula-step"><div class="step-kicker" data-zh="從定義出發" data-en="Start from the definition">從定義出發</div><div class="step-picture"><div class="mass-cube">1 g</div><div class="degree-rise">＋1°C</div></div><h3 data-zh="一小份、升高一度" data-en="One small portion, one degree">一小份、升高一度</h3><div class="step-equation">ΔH = <span class="s-highlight">S</span></div></article>
- <article class="formula-step"><div class="step-kicker" data-zh="把質量放大" data-en="Scale the mass">把質量放大</div><div class="step-picture"><div class="mass-cube group">M g</div><div class="degree-rise">＋1°C</div></div><h3 data-zh="有 M 個一公克" data-en="There are M one-gram portions">有 M 個一公克</h3><div class="step-equation">ΔH = M × <span class="s-highlight">S</span></div></article>
- <article class="formula-step"><div class="step-kicker" data-zh="再放大溫差" data-en="Scale the temperature change">再放大溫差</div><div class="step-picture"><div class="mass-cube group">M g</div><div class="degree-rise">＋ΔT</div></div><h3 data-zh="每升一度都要再付一次" data-en="Pay the heat cost for every degree">每升一度都要再付一次</h3><div class="step-equation">ΔH = M × <span class="s-highlight">S</span> × ΔT</div></article>
+<section class="panel tab-view tab-content" id="tab3">
+<div class="hook-box">
+ <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+ <div class="hook-content">
+  <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+<div class="hook-text" data-zh="比熱只告訴我們「1 公克、改變 1°C」需要多少熱。如果是一整杯水，而且升高很多度，熱量要怎麼算？" data-en="Specific heat tells us the heat for 1 gram changing by 1°C. What if we have a whole cup and raise it by many degrees?">比熱只告訴我們「1 公克、改變 1°C」需要多少熱。如果是一整杯水，而且升高很多度，熱量要怎麼算？</div>
+ </div>
 </div>
-<div class="s-bridge"><div class="salary-analogy"><div class="salary-title" data-zh="💰 先用薪水理解「倍數」" data-en="💰 First understand a multiplier with salaries">💰 先用薪水理解「倍數」</div><div class="salary-flow"><div class="salary-person mine"><div class="who" data-zh="我的月薪｜基準 1 倍" data-en="My monthly salary | reference ×1">我的月薪｜基準 1 倍</div><div class="money">10,000 <span data-zh="元" data-en="dollars">元</span></div></div><div class="salary-times">× 2</div><div class="salary-person ming"><div class="who" data-zh="小明的月薪｜我的 2 倍" data-en="Xiaoming's salary | twice mine">小明的月薪｜我的 2 倍</div><div class="money">20,000 <span data-zh="元" data-en="dollars">元</span></div><div class="multiple" data-zh="同樣都是一個月" data-en="for the same one month">同樣都是一個月</div></div></div><div class="salary-equation"><span data-zh="同樣一個月：" data-en="For the same one month: ">同樣一個月：</span>10,000 × 2 = 20,000</div></div><div class="analogy-map" data-zh="把「薪水倍數」換成「比熱倍數」" data-en="Now replace the salary multiplier with a specific-heat multiplier">把「薪水倍數」換成「比熱倍數」</div><div class="s-bridge-heading"><div class="s-symbol">S</div><div><h3 data-zh="S 就是材料的熱量倍率：先跟水比" data-en="S is the material's heat multiplier: compare with water">S 就是材料的熱量倍率：先跟水比</h3><p class="s-bridge-intro" data-zh="把水的比熱 1.00 當成基準 1 倍。現在讓質量與溫度變化完全相同，公式裡只有 S 不同；熱量就會按照 S 的倍數改變。" data-en="Use water's specific heat of 1.00 as the ×1 reference. Keep mass and temperature change identical, so only S differs; the required heat changes by that S multiplier.">把水的比熱 1.00 當成基準 1 倍。現在讓質量與溫度變化完全相同，公式裡只有 S 不同；熱量就會按照 S 的倍數改變。</p></div></div><div class="equal-condition"><span class="condition-chip"><span data-zh="同質量" data-en="Same mass">同質量</span> <strong>M = 100 g</strong></span><span class="condition-chip"><span data-zh="同溫差" data-en="Same temperature change">同溫差</span> <strong>ΔT = 10°C</strong></span></div><div class="s-comparison"><article class="s-material water"><h4><span data-zh="💧 水｜基準 1 倍" data-en="💧 Water | reference ×1">💧 水｜基準 1 倍</span><span>S = 1.00</span></h4><div class="equation">ΔH<sub>水</sub> = 100 × <strong>1.00</strong> × 10 = 1000 cal</div><div class="heat-bar-track"><div class="heat-bar water">1000</div></div><div data-zh="基準：需要 1000 cal" data-en="Reference: needs 1000 cal">基準：需要 1000 cal</div></article><div class="versus">× 0.19</div><article class="s-material sand"><h4><span data-zh="🏖️ 砂｜水的 0.19 倍" data-en="🏖️ Sand | 0.19 × water">🏖️ 砂｜水的 0.19 倍</span><span>S = 0.19</span></h4><div class="equation">ΔH<sub>砂</sub> = ΔH<sub>水</sub> × 0.19 = 1000 × 0.19 = 190 cal</div><div class="heat-bar-track"><div class="heat-bar sand">190</div></div><div data-zh="只需要水的 0.19 倍熱量" data-en="Needs only 0.19 times water's heat">只需要水的 0.19 倍熱量</div></article></div><div class="ratio-proof"><span data-zh="同質量、同溫差：砂所需熱量" data-en="Same mass and ΔT: heat needed by sand">同質量、同溫差：砂所需熱量</span> = <span data-zh="水所需熱量" data-en="heat needed by water">水所需熱量</span> × 0.19</div><div class="meaning-grid"><div class="meaning-card"><strong data-zh="✅ S = 0.19 真正代表" data-en="✅ What S = 0.19 really means">✅ S = 0.19 真正代表</strong><p data-zh="同質量、同溫差時，砂需要的熱量是水的 0.19 倍。" data-en="For the same mass and temperature change, sand needs 0.19 times as much heat as water.">同質量、同溫差時，砂需要的熱量是水的 0.19 倍。</p></div><div class="meaning-card warn"><strong data-zh="❌ 它不代表" data-en="❌ It does not mean">❌ 它不代表</strong><p data-zh="砂的溫度變化只有水的 0.19 倍。溫度怎麼變，還要看給了多少熱量。" data-en="It does not mean sand's temperature change is 0.19 times water's. Temperature change also depends on the heat supplied.">砂的溫度變化只有水的 0.19 倍。溫度怎麼變，還要看給了多少熱量。</p></div></div><div class="inverse-note"><strong data-zh="換成「同質量、吸收相同熱量」：" data-en="If mass and absorbed heat are the same instead:">換成「同質量、吸收相同熱量」：</strong><span data-zh="因為 ΔT = ΔH ÷ (M × S)，砂的 S 較小，升溫反而約是水的 1 ÷ 0.19 ≈ 5.3 倍。這就是下一分頁的關鍵。" data-en="Because ΔT = ΔH ÷ (M × S), sand's smaller S makes its temperature rise about 1 ÷ 0.19 ≈ 5.3 times water's. This is the key to the next tab.">因為 ΔT = ΔH ÷ (M × S)，砂的 S 較小，升溫反而約是水的 1 ÷ 0.19 ≈ 5.3 倍。這就是下一分頁的關鍵。</span></div></div>
-<div class="sim-card"><div class="formula-lab"><div class="control-panel"><div class="control"><label data-zh="選擇物質與比熱 S" data-en="Choose a material and specific heat S">選擇物質與比熱 S</label><div class="material-choices"><button class="material-choice active" data-formula-s="1" data-material-zh="水" data-material-en="Water" data-zh="水｜S = 1.00" data-en="Water | S = 1.00">水｜S = 1.00</button><button class="material-choice" data-formula-s="0.58" data-material-zh="甘油" data-material-en="Glycerin" data-zh="甘油｜S = 0.58" data-en="Glycerin | S = 0.58">甘油｜S = 0.58</button><button class="material-choice" data-formula-s="0.19" data-material-zh="砂子" data-material-en="Sand" data-zh="砂子｜S = 0.19" data-en="Sand | S = 0.19">砂子｜S = 0.19</button></div><label><span data-zh="質量 M：" data-en="Mass M: ">質量 M：</span><span id="formulaMassValue" class="math-text">100 g</span></label><input id="formulaMass" type="range" min="50" max="400" step="50" value="100"><label><span data-zh="溫度變化 ΔT：" data-en="Temperature change ΔT: ">溫度變化 ΔT：</span><span id="formulaDeltaValue" class="math-text">10°C</span></label><input id="formulaDelta" type="range" min="5" max="40" step="5" value="10"></div></div><div class="factor-board"><div class="factor-row"><div class="factor-name">M</div><div class="factor-track"><div class="factor-fill factor-m" id="factorMass"></div></div><div class="factor-value" id="factorMassText">100 g</div></div><div class="factor-row"><div class="factor-name">S</div><div class="factor-track"><div class="factor-fill factor-s" id="factorS"></div></div><div class="factor-value" id="factorSText">1.00</div></div><div class="factor-row"><div class="factor-name">ΔT</div><div class="factor-track"><div class="factor-fill factor-t" id="factorDelta"></div></div><div class="factor-value" id="factorDeltaText">10°C</div></div><div class="formula-result" id="formulaResult">ΔH = 100 × 1.00 × 10 = 1000 cal</div><div class="formula-interpretation" id="formulaInterpretation">水是基準 1 倍：同樣 M 與 ΔT，需要 1000 cal。</div><div class="unit-proof">g × cal/(g·°C) × °C = cal</div></div></div></div>
+<div class="note"><h3 data-zh="公式不是背出來的，是把比熱定義放大" data-en="The formula grows by scaling the definition of specific heat">公式不是背出來的，是把比熱定義放大</h3><p data-zh="S 是材料的「每公克、每改變 1°C，需要多少熱量」：它先決定每一小份的熱量成本；M 是有幾公克，ΔT 是這筆成本要重複幾度。三個量相乘，就是總熱量 ΔH。" data-en="S is the material's heat cost per gram per degree Celsius. It sets the cost of each small portion; M counts the grams, and ΔT counts how many degrees that cost is repeated. Multiplying all three gives the total heat ΔH.">S 是材料的「每公克、每改變 1°C，需要多少熱量」：它先決定每一小份的熱量成本；M 是有幾公克，ΔT 是這筆成本要重複幾度。三個量相乘，就是總熱量 ΔH。</p><span class="principle-core" data-zh="M 是份數 × S 是每份每度的成本 × ΔT 是度數" data-en="M is the number of portions × S is the cost per portion per degree × ΔT is the number of degrees">M 是份數 × S 是每份每度的成本 × ΔT 是度數</span></div>
+<div class="formulaSteps">
+<div><span data-zh="1 g 升高 1°C" data-en="1 g warms by 1°C">1 g 升高 1°C</span><b>ΔH = S</b></div>
+<div><span data-zh="M g 升高 1°C" data-en="M g warms by 1°C">M g 升高 1°C</span><b>ΔH = M × S</b></div>
+<div><span data-zh="M g 升高 ΔT" data-en="M g warms by ΔT">M g 升高 ΔT</span><b>ΔH = M × S × ΔT</b></div>
+</div>
+<details class="compare"><summary data-zh="用薪水的倍數理解比熱，0.19 倍和 5.3 倍差在哪？" data-en="A pay comparison · When is the factor 0.19 or 5.3?">用薪水的倍數理解比熱，0.19 倍和 5.3 倍差在哪？</summary>
+<p data-zh="同樣工作一個月，我領 10,000 元，小明領 20,000 元，他的月薪是我的 2 倍。比較兩種物質，也要先問哪些條件一樣。" data-en="For one month of work, I earn $10,000 and Ming earns $20,000. He earns twice as much. When comparing materials, ask what stays the same.">同樣工作一個月，我領 10,000 元，小明領 20,000 元，他的月薪是我的 2 倍。比較兩種物質，也要先問哪些條件一樣。</p>
+<p data-zh="同樣是 100 g，升高 10°C，水需要 1,000 cal，砂只要 190 cal。若改成吸收相同熱量，砂的升溫幅度約是水的 1 ÷ 0.19 ≈ 5.3 倍。" data-en="To warm 100 g by 10°C, water needs 1,000 cal and sand needs 190 cal. With the same heat input instead, sand warms by 1 ÷ 0.19 ≈ 5.3 times as many degrees.">同樣是 100 g，升高 10°C，水需要 1,000 cal，砂只要 190 cal。若改成吸收相同熱量，砂的升溫幅度約是水的 1 ÷ 0.19 ≈ 5.3 倍。</p>
+</details>
+<div class="lab-panel">
+<h2  data-zh="從 1 g、1°C 算到整杯" data-en="From one gram to a full cup">從 1 g、1°C 算到整杯</h2>
+<div class="mission" data-zh="先把 M 固定 100 g、ΔT 固定 10°C，只切換水與砂，觀察 S 如何把熱量乘成 1 倍與 0.19 倍；看懂後再自由改變三個量。" data-en="First keep M at 100 g and ΔT at 10°C. Switch only between water and sand to see S multiply the heat by 1 and 0.19. Then explore all three factors.">先把 M 固定 100 g、ΔT 固定 10°C，只切換水與砂，觀察 S 如何把熱量乘成 1 倍與 0.19 倍；看懂後再自由改變三個量。</div>
+<div class="stage"><canvas id="scene3" width="2000" height="860" role="img"></canvas></div>
+<div class="result" id="page3Result"></div>
+<div class="controls" id="ops3"><div class="playrow"><button class="material-choice active" data-formula-s="1" data-material-zh="水" data-material-en="Water" data-zh="水｜S = 1.00" data-en="Water | S = 1.00">水｜S = 1.00</button><button class="material-choice" data-formula-s="0.58" data-material-zh="甘油" data-material-en="Glycerin" data-zh="甘油｜S = 0.58" data-en="Glycerin | S = 0.58">甘油｜S = 0.58</button><button class="material-choice" data-formula-s="0.19" data-material-zh="砂子" data-material-en="Sand" data-zh="砂子｜S = 0.19" data-en="Sand | S = 0.19">砂子｜S = 0.19</button></div><div class="sliders"><label for="formulaMass" class="range"><span  data-zh="質量 M" data-en="Mass M">質量 M</span><input id="formulaMass" type="range" min="50" max="400" step="50" value="100"><output for="formulaMass" id="formulaMassOut"></output></label><label for="formulaDelta" class="range"><span  data-zh="升溫 ΔT" data-en="Rise ΔT">升溫 ΔT</span><input id="formulaDelta" type="range" min="5" max="40" step="5" value="10"><output for="formulaDelta" id="formulaDeltaOut"></output></label></div></div>
+<div class="stats" id="page3Readouts"></div>
+</div>
 <div class="closure"><h3 data-zh="帶走一句話" data-en="Takeaway">帶走一句話</h3><p data-zh="S 是一公克改變一度的熱量成本；乘上 M 與 ΔT，就是整個物體真正吸收或放出的熱量 ΔH。" data-en="S is the heat cost for one gram changing by one degree. Multiply by M and ΔT to get the object's total heat change ΔH.">S 是一公克改變一度的熱量成本；乘上 M 與 ΔT，就是整個物體真正吸收或放出的熱量 ΔH。</p></div>
 </section>
-
-<section id="tab4" class="tab-content">
-<div class="hook-box"><div class="xiaozhen"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div><div><div class="hook-kicker" data-zh="曉臻老師說：" data-en="Ms. Xiaozhen says:">曉臻老師說：</div><div class="hook-copy" data-zh="一顆小鐵球和一大桶水一起加熱，能只看材料的比熱，就判斷誰升溫快嗎？小心，質量正在偷改答案。" data-en="Can specific heat alone tell us whether a small iron ball or a large bucket of water warms faster? Watch out—mass can change the answer.">一顆小鐵球和一大桶水一起加熱，能只看材料的比熱，就判斷誰升溫快嗎？小心，質量正在偷改答案。</div></div></div>
-<div class="principle-box"><h2 data-zh="真正決定升溫斜率的，是 M × S" data-en="The heating slope depends on M × S">真正決定升溫斜率的，是 M × S</h2><p data-zh="吸收相同熱量 ΔH 時，溫度變化 ΔT 取決於質量 M 與比熱 S 的乘積。M × S 越大，需要更多熱量才能改變 1°C，升溫線就越平。" data-en="For the same absorbed heat ΔH, the temperature change ΔT depends on the product of mass M and specific heat S. A larger M × S produces a flatter heating line.">吸收相同熱量 ΔH 時，溫度變化 ΔT 取決於質量 M 與比熱 S 的乘積。M × S 越大，需要更多熱量才能改變 1°C，升溫線就越平。</p></div>
-<div class="mission-box"><div class="mission-icon">🧩</div><div><div class="mission-title" data-zh="破解直覺陷阱" data-en="Beat the intuition trap">破解直覺陷阱</div><div class="mission-copy" data-zh="做出一組「A 的比熱比較小，A 卻升溫比較慢」的設定。提示：讓 A 的質量夠大。" data-en="Create a case where A has the smaller specific heat but still warms more slowly. Hint: make A massive enough.">做出一組「A 的比熱比較小，A 卻升溫比較慢」的設定。提示：讓 A 的質量夠大。</div></div></div>
-<div class="formula-banner">ΔH = M × S × ΔT　→　ΔT = ΔH ÷ (M × S)</div>
-<div class="sim-card"><div class="capacity-layout"><div><div class="pair-grid"><div class="pair pair-a"><h3>🔴 A</h3><div class="object-visual"><div class="mass-stack" id="massVisualA">100 g</div></div><label>S<sub>A</sub>：<span id="valSA">0.2</span> cal/(g·°C)</label><input type="range" id="sliderSA" min="0.2" max="1.0" step="0.1" value="0.2"><label>M<sub>A</sub>：<span id="valMA">100</span> g</label><input type="range" id="sliderMA" min="50" max="400" step="25" value="100"><div class="product-pill">M × S = <span id="prodA">20</span></div></div><div class="pair pair-b"><h3>🔵 B</h3><div class="object-visual"><div class="mass-stack" id="massVisualB">100 g</div></div><label>S<sub>B</sub>：<span id="valSB">0.8</span> cal/(g·°C)</label><input type="range" id="sliderSB" min="0.2" max="1.0" step="0.1" value="0.8"><label>M<sub>B</sub>：<span id="valMB">100</span> g</label><input type="range" id="sliderMB" min="50" max="400" step="25" value="100"><div class="product-pill">M × S = <span id="prodB">80</span></div></div></div><div id="capacityAlert" class="alert-box"></div></div><canvas id="capacityChart" width="760" height="420" aria-label="質量乘比熱與升溫斜率圖"></canvas></div><p class="model-note" data-zh="圖的橫軸是吸收熱量 ΔH；兩個物體從相同初溫開始。線越陡，代表相同吸熱量造成的 ΔT 越大。" data-en="The horizontal axis is absorbed heat ΔH. Both objects start at the same temperature. A steeper line means a larger ΔT for the same heat input.">圖的橫軸是吸收熱量 ΔH；兩個物體從相同初溫開始。線越陡，代表相同吸熱量造成的 ΔT 越大。</p></div>
-<div class="readouts"><div class="readout"><div class="k">A：ΔT @ 2000 cal</div><div class="v" id="deltaA">100.0°C</div></div><div class="readout"><div class="k">B：ΔT @ 2000 cal</div><div class="v" id="deltaB">25.0°C</div></div><div class="readout"><div class="k" data-zh="升溫較慢" data-en="Warms more slowly">升溫較慢</div><div class="v" id="slowerObject">B</div></div><div class="readout"><div class="k" data-zh="判斷關鍵" data-en="Key comparison">判斷關鍵</div><div class="v">M × S</div></div></div>
+<section class="panel tab-view tab-content" id="tab4">
+<div class="hook-box">
+ <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+ <div class="hook-content">
+  <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+<div class="hook-text" data-zh="一顆小鐵球和一大桶水一起加熱，能只看材料的比熱，就判斷誰升溫快嗎？小心，質量正在偷改答案。" data-en="Can specific heat alone tell us whether a small iron ball or a large bucket of water warms faster? Watch out—mass can change the answer.">一顆小鐵球和一大桶水一起加熱，能只看材料的比熱，就判斷誰升溫快嗎？小心，質量正在偷改答案。</div>
+ </div>
+</div>
+<div class="note"><h3 data-zh="真正決定升溫斜率的，是 M × S" data-en="The heating slope depends on M × S">真正決定升溫斜率的，是 M × S</h3><p data-zh="吸收相同熱量 ΔH 時，溫度變化 ΔT 取決於質量 M 與比熱 S 的乘積。M × S 越大，需要更多熱量才能改變 1°C，升溫線就越平。" data-en="For the same absorbed heat ΔH, the temperature change ΔT depends on the product of mass M and specific heat S. A larger M × S produces a flatter heating line.">吸收相同熱量 ΔH 時，溫度變化 ΔT 取決於質量 M 與比熱 S 的乘積。M × S 越大，需要更多熱量才能改變 1°C，升溫線就越平。</p></div>
+<div class="lab-panel">
+<h2  data-zh="讓兩條升溫線交換位置" data-en="Reverse the order of the slopes">讓兩條升溫線交換位置</h2>
+<div class="mission" data-zh="做出一組「A 的比熱比較小，A 卻升溫比較慢」的設定。提示：讓 A 的質量夠大。" data-en="Create a case where A has the smaller specific heat but still warms more slowly. Hint: make A massive enough.">做出一組「A 的比熱比較小，A 卻升溫比較慢」的設定。提示：讓 A 的質量夠大。</div>
+<div class="stage"><canvas id="scene4" width="2000" height="860" role="img"></canvas></div>
+<div class="result" id="page4Result"></div>
+<div class="controls" id="ops4"><div class="sliders"><label for="sliderSA" class="range"><span  data-zh="A · S" data-en="A · S">A · S</span><input type="range" id="sliderSA" min="0.2" max="1.0" step="0.1" value="0.2"><output for="sliderSA" id="sliderSAOut"></output></label><label for="sliderSB" class="range"><span  data-zh="B · S" data-en="B · S">B · S</span><input type="range" id="sliderSB" min="0.2" max="1.0" step="0.1" value="0.8"><output for="sliderSB" id="sliderSBOut"></output></label><label for="sliderMA" class="range"><span  data-zh="A · M" data-en="A · M">A · M</span><input type="range" id="sliderMA" min="50" max="400" step="25" value="100"><output for="sliderMA" id="sliderMAOut"></output></label><label for="sliderMB" class="range"><span  data-zh="B · M" data-en="B · M">B · M</span><input type="range" id="sliderMB" min="50" max="400" step="25" value="100"><output for="sliderMB" id="sliderMBOut"></output></label></div><div class="playrow"><button type="button" id="fit"  data-zh="顯示完整圖" data-en="Show full graph">顯示完整圖</button><button type="button" id="equal"  data-zh="兩線重合" data-en="Match slopes">兩線重合</button><button type="button" id="capReset"  data-zh="重置" data-en="Reset">重置</button></div></div>
+<div class="stats" id="page4Readouts"></div>
+</div>
+<p class="result" id="outside" data-zh="↑ 表示升溫超出 80°C，按「顯示完整圖」比較兩個終點。" data-en="↑ marks a rise above 80°C. Show the full graph to compare endpoints.">↑ 表示升溫超出 80°C，按「顯示完整圖」比較兩個終點。</p>
+<p  data-zh="橫軸是吸收熱量，縱軸是升溫幅度。拖動圖上的虛線，讀出吸熱相同時兩者各升高幾度。S 的單位為 cal/(g·°C)，M 的單位為 g。" data-en="Drag the marker to compare temperature rises at the same heat input. S is in cal/(g·°C) and M is in grams.">橫軸是吸收熱量，縱軸是升溫幅度。拖動圖上的虛線，讀出吸熱相同時兩者各升高幾度。S 的單位為 cal/(g·°C)，M 的單位為 g。</p>
 <div class="closure"><h3 data-zh="帶走一句話" data-en="Takeaway">帶走一句話</h3><p data-zh="只看比熱會掉進陷阱；比較物體升溫難易，還要把質量一起算進 M × S。" data-en="Specific heat alone can mislead you. To compare how hard objects are to warm, include mass in M × S.">只看比熱會掉進陷阱；比較物體升溫難易，還要把質量一起算進 M × S。</p></div>
+<article class="exam">
+<h3 data-zh="115 年會考正考｜自然第 30 題改寫" data-en="2026 CAP · Science · Q30 adapted">115 年會考正考｜自然第 30 題改寫</h3>
+<svg viewBox="0 0 620 340" role="img" aria-label="T (°C) vs t (s)" fill="#e6f1e9" font-size="23" font-weight="bold">
+<g stroke="#639384" stroke-dasharray="6 6" fill="none"><path d="M90 44H490V284M90 92H490M90 116H490M90 188H490M90 236H490"/></g>
+<path d="M90 20V284H550" stroke="#ecfff7" stroke-width="3" fill="none"/>
+<g text-anchor="end"><text x="78" y="51">100</text><text x="78" y="99">80</text><text x="78" y="124">70</text><text x="78" y="195">40</text><text x="78" y="243">20</text><text x="78" y="291">0</text></g>
+<text x="5" y="23">T (°C)</text><text x="468" y="316">500</text><text x="548" y="312">t (s)</text>
+<g stroke-width="5" fill="none"><path d="M90 188L490 44" stroke="#fb91b8"/><path d="M90 236L490 92" stroke="#5ed7ff"/><path d="M90 236L490 116" stroke="#ffe066"/></g>
+<text x="510" y="50" fill="#fb91b8" data-zh="甲" data-en="1">甲</text><text x="510" y="93" fill="#5ed7ff" data-zh="乙" data-en="2">乙</text><text x="510" y="130" fill="#ffe066" data-zh="丙" data-en="3">丙</text>
+</svg>
+<div id="slopeExam"></div>
+<details>
+<summary data-zh="看解題步驟與原卷" data-en="See the solution and exam paper">看解題步驟與原卷</summary>
+<ol>
+<li data-zh="三個熱源功率相同，加熱 500 秒，三塊金屬吸收相同熱量。" data-en="Power and heating time are equal. Each block absorbs the same heat in 500 s.">三個熱源功率相同，加熱 500 秒，三塊金屬吸收相同熱量。</li>
+<li data-zh="甲升高 100 − 40 = 60°C，乙升高 80 − 20 = 60°C，丙升高 70 − 20 = 50°C。" data-en="Block 1 rises by 100 − 40 = 60°C, block 2 by 80 − 20 = 60°C, and block 3 by 70 − 20 = 50°C.">甲升高 100 − 40 = 60°C，乙升高 80 − 20 = 60°C，丙升高 70 − 20 = 50°C。</li>
+<li data-zh="由 S = ΔH ÷ (M × ΔT) 可知，比熱和升溫幅度成反比。甲、乙比熱相同，且都小於丙。" data-en="Since S = ΔH ÷ (M × ΔT), a smaller rise means a larger specific heat here. Blocks 1 and 2 have equal specific heats, both less than block 3.">由 S = ΔH ÷ (M × ΔT) 可知，比熱和升溫幅度成反比。甲、乙比熱相同，且都小於丙。</li>
+</ol>
+<a href="https://drive.google.com/file/d/1ZJNPG9Wz3zuI8UkPGUY50URejxxZYmQ8/view?usp=drive_link" target="_blank" rel="noopener" data-zh="原始試題" data-en="Exam paper">原始試題</a>
+<a href="https://drive.google.com/file/d/1fxfOLQPMdCEMSuziD1qsQZg3vVOGt8df/view?usp=drive_link" target="_blank" rel="noopener" data-zh="官方答案" data-en="Answer key">官方答案</a>
+</details></article>
 </section>
-
-<section id="tab5" class="tab-content">
-<div class="hook-box"><div class="xiaozhen"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div><div><div class="hook-kicker" data-zh="曉臻老師說：" data-en="Ms. Xiaozhen says:">曉臻老師說：</div><div class="hook-copy" data-zh="熱飲倒進一般杯很快變涼，保溫杯卻能撐很久。消失的熱量真的不見了，還是被環境收走了？" data-en="A hot drink cools quickly in an open cup but stays warm in a thermos. Did the missing heat vanish, or did the surroundings receive it?">熱飲倒進一般杯很快變涼，保溫杯卻能撐很久。消失的熱量真的不見了，還是被環境收走了？</div></div></div>
-<div class="principle-box"><h2 data-zh="能量沒有消失，只是帳目多了「環境」" data-en="Energy is not gone—the surroundings joined the ledger">能量沒有消失，只是帳目多了「環境」</h2><p data-zh="理想隔熱時，高溫水放出的熱量等於低溫水吸收的熱量。若有熱量散失到環境，必須把這一筆也列入能量守恆。" data-en="With ideal insulation, heat released by hot water equals heat absorbed by cold water. If heat escapes to the surroundings, that amount must also appear in the energy balance.">理想隔熱時，高溫水放出的熱量等於低溫水吸收的熱量。若有熱量散失到環境，必須把這一筆也列入能量守恆。</p><span class="principle-core" data-zh="高溫水放熱 = 低溫水吸熱 + 環境吸熱" data-en="Heat released by hot water = heat absorbed by cold water + heat absorbed by surroundings">高溫水放熱 = 低溫水吸熱 + 環境吸熱</span></div>
-<div class="mission-box"><div class="mission-icon">🧾</div><div><div class="mission-title" data-zh="查核熱量帳本" data-en="Audit the heat ledger">查核熱量帳本</div><div class="mission-copy" data-zh="先選保溫杯，再選一般杯。比較末溫與黃色的環境吸熱，確認三筆帳能不能對起來。" data-en="Try the thermos, then the open cup. Compare final temperature and the yellow environmental loss, and check whether all three entries balance.">先選保溫杯，再選一般杯。比較末溫與黃色的環境吸熱，確認三筆帳能不能對起來。</div></div></div>
-<div class="sim-card"><div class="preset-row"><button class="tool-btn" id="thermosPreset" data-zh="🧊 保溫杯｜少散熱" data-en="🧊 Thermos | low loss">🧊 保溫杯｜少散熱</button><button class="tool-btn primary" id="openCupPreset" data-zh="☕ 一般杯｜多散熱" data-en="☕ Open cup | more loss">☕ 一般杯｜多散熱</button></div><div class="equilibrium-layout"><div class="control-panel"><div class="number-grid"><div class="number-control"><label data-zh="高溫水質量 (g)" data-en="Hot-water mass (g)">高溫水質量 (g)</label><input id="hotMass" type="number" min="1" value="100"></div><div class="number-control"><label data-zh="高溫水初溫 (°C)" data-en="Hot initial temp (°C)">高溫水初溫 (°C)</label><input id="hotTemp" type="number" value="90"></div><div class="number-control"><label data-zh="低溫水質量 (g)" data-en="Cold-water mass (g)">低溫水質量 (g)</label><input id="coldMass" type="number" min="1" value="300"></div><div class="number-control"><label data-zh="低溫水初溫 (°C)" data-en="Cold initial temp (°C)">低溫水初溫 (°C)</label><input id="coldTemp" type="number" value="20"></div></div><div class="control" style="margin-top:12px"><label><span data-zh="散失到環境：" data-en="Heat lost to surroundings: ">散失到環境：</span><span id="lossValue" class="math-text">2200 cal</span></label><input id="heatLoss" type="range" min="0" max="6000" step="100" value="2200"></div><div id="equilibriumWarning" class="alert-box"></div></div><div class="cup-stage"><div class="steam" id="steam"><i></i><i></i><i></i></div><div class="mix-cup"><div class="mix-water" id="mixWater"></div></div><div class="cup-temp" id="finalTemp">32.0°C</div><div class="loss-caption" id="cupModeLabel">一般杯｜環境拿走較多熱量</div></div></div><div class="ledger"><div class="ledger-row"><div class="ledger-name" data-zh="🔥 高溫水放熱" data-en="🔥 Heat released">🔥 高溫水放熱</div><div class="ledger-track"><div class="ledger-fill ledger-hot" id="barRelease"></div></div><div class="ledger-value" id="valRelease">7000 cal</div></div><div class="ledger-row"><div class="ledger-name" data-zh="❄️ 低溫水吸熱" data-en="❄️ Heat absorbed">❄️ 低溫水吸熱</div><div class="ledger-track"><div class="ledger-fill ledger-cold" id="barAbsorb"></div></div><div class="ledger-value" id="valAbsorb">4800 cal</div></div><div class="ledger-row"><div class="ledger-name" data-zh="🌬️ 環境吸熱" data-en="🌬️ Surroundings">🌬️ 環境吸熱</div><div class="ledger-track"><div class="ledger-fill ledger-loss" id="barLoss"></div></div><div class="ledger-value" id="valLoss">2200 cal</div></div><div class="balance-equation" id="balanceEquation">7000 cal = 4800 cal + 2200 cal ✓</div></div></div>
-<div class="readouts"><div class="readout"><div class="k" data-zh="理想隔熱末溫" data-en="Ideal insulated final T">理想隔熱末溫</div><div class="v" id="idealTemp">37.5°C</div></div><div class="readout"><div class="k" data-zh="實際模型末溫" data-en="Model final T">實際模型末溫</div><div class="v" id="actualTemp">32.0°C</div></div><div class="readout"><div class="k" data-zh="環境拿走" data-en="Surroundings receive">環境拿走</div><div class="v" id="lossReadout">2200 cal</div></div><div class="readout"><div class="k" data-zh="能量帳本" data-en="Energy ledger">能量帳本</div><div class="v" id="ledgerCheck">平衡 ✓</div></div></div>
+<section class="panel tab-view tab-content" id="tab5">
+<div class="hook-box">
+ <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+ <div class="hook-content">
+  <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+<div class="hook-text" data-zh="熱飲倒進一般杯很快變涼，保溫杯卻能撐很久。消失的熱量真的不見了，還是被環境收走了？" data-en="A hot drink cools quickly in an open cup but stays warm in a thermos. Did the missing heat vanish, or did the surroundings receive it?">熱飲倒進一般杯很快變涼，保溫杯卻能撐很久。消失的熱量真的不見了，還是被環境收走了？</div>
+ </div>
+</div>
+<div class="note"><h3 data-zh="能量沒有消失，只是帳目多了「環境」" data-en="Energy is not gone—the surroundings joined the ledger">能量沒有消失，只是帳目多了「環境」</h3><p data-zh="理想隔熱時，高溫水放出的熱量等於低溫水吸收的熱量。若有熱量散失到環境，必須把這一筆也列入能量守恆。" data-en="With ideal insulation, heat released by hot water equals heat absorbed by cold water. If heat escapes to the surroundings, that amount must also appear in the energy balance.">理想隔熱時，高溫水放出的熱量等於低溫水吸收的熱量。若有熱量散失到環境，必須把這一筆也列入能量守恆。</p><span class="principle-core" data-zh="高溫水放熱 = 低溫水吸熱 + 環境吸熱" data-en="Heat released by hot water = heat absorbed by cold water + heat absorbed by surroundings">高溫水放熱 = 低溫水吸熱 + 環境吸熱</span></div>
+<div class="lab-panel">
+<h2  data-zh="比較保溫杯和一般杯" data-en="Insulated cup or open cup?">比較保溫杯和一般杯</h2>
+<div class="mission" data-zh="先選保溫杯，再選一般杯。比較末溫與黃色的環境吸熱，確認三筆帳能不能對起來。" data-en="Try the thermos, then the open cup. Compare final temperature and the yellow environmental loss, and check whether all three entries balance.">先選保溫杯，再選一般杯。比較末溫與黃色的環境吸熱，確認三筆帳能不能對起來。</div>
+<div class="stage"><canvas id="scene5" width="2000" height="860" role="img"></canvas></div>
+<div class="result" id="page5Result"></div>
+<div class="controls" id="ops5"><div class="playrow"><button type="button" id="thermosPreset"  data-zh="保溫杯" data-en="Thermos">保溫杯</button><button type="button" id="openCupPreset"  data-zh="一般杯" data-en="Open cup">一般杯</button><label for="heatLoss" class="range"><span  data-zh="散熱" data-en="Loss">散熱</span><input id="heatLoss" type="range" min="0" max="6000" step="100" value="2200"><output for="heatLoss" id="heatLossOut"></output></label></div><div class="fields"><label><span  data-zh="熱水 (g)" data-en="Hot (g)">熱水 (g)</span><input id="hotMass" type="number" min="1" value="100"></label><label><span  data-zh="初溫 (°C)" data-en="Start (°C)">初溫 (°C)</span><input id="hotTemp" type="number" value="90"></label><label><span  data-zh="冷水 (g)" data-en="Cold (g)">冷水 (g)</span><input id="coldMass" type="number" min="1" value="300"></label><label><span  data-zh="初溫 (°C)" data-en="Start (°C)">初溫 (°C)</span><input id="coldTemp" type="number" value="20"></label></div></div>
+<div class="stats" id="page5Readouts"></div>
+</div>
 <div class="closure"><h3 data-zh="帶走一句話" data-en="Takeaway">帶走一句話</h3><p data-zh="測得的吸熱少於放熱時，先別說熱量消失了；把容器與環境也放進系統，能量帳本仍然守恆。" data-en="If measured heat absorbed is less than heat released, heat did not vanish. Include the container and surroundings, and the energy ledger still balances.">測得的吸熱少於放熱時，先別說熱量消失了；把容器與環境也放進系統，能量帳本仍然守恆。</p></div>
 </section>
-<footer data-zh="Physical-Boys｜互動式自然科教材" data-en="Physical-Boys | Interactive Science Learning">Physical-Boys｜互動式自然科教材</footer>
-</div></main>
+</main>
+<script src="assets/chem_glass25d_1207_v1.js?v=20261207-a"></script>
 <script>
-let currentLang='zh';
-let activeTab='tab1';
+(()=>{
+'use strict';
 const $=id=>document.getElementById(id);
+let currentLang='zh',active=1,entered=false,raf=0,lastFrame=0;
 const tr=(zh,en)=>currentLang==='en'?en:zh;
-
-function dismissIntro(){const intro=$('introScreen');if(!intro||intro.classList.contains('exiting'))return;intro.classList.add('exiting');setTimeout(()=>intro.remove(),780)}
-$('introScreen').addEventListener('click',dismissIntro);
-$('introScreen').addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();dismissIntro()}});
-setTimeout(dismissIntro,4800);
-
-function setLang(lang){
- currentLang=lang==='en'?'en':'zh';
- document.documentElement.lang=currentLang==='en'?'en':'zh-TW';
- document.querySelectorAll('[data-zh][data-en]').forEach(el=>{el.textContent=currentLang==='en'?el.dataset.en:el.dataset.zh});
- $('btnLangZh').classList.toggle('active',currentLang==='zh');$('btnLangEn').classList.toggle('active',currentLang==='en');
- renderAll();
+const names=['','page1','page2','page3','page4','page5'];
+const coral='#fb7185',blue='#38bdf8',cyan='#62e1ff',gold='#ffe066',orange='#ff953c',mint='#65e3bf',white='#f6f3ea',gray='#b3d3ca';
+const number=n=>n.toLocaleString('en-US',{maximumFractionDigits:2});
+const temp=n=>n.toFixed(1)+'°C';
+const compact=matchMedia('(max-width:680px)');
+function put(id,t){const e=$(id);if(e.textContent!==t)e.textContent=t}
+function result(t){put(names[active]+'Result',t)}
+function stats(rows){
+ const el=$(names[active]+'Readouts');
+ if(el.children.length!==rows.length)el.innerHTML=rows.map(()=>'<div class="stat"><span></span><b></b></div>').join('');
+ rows.forEach(([z,e,value],i)=>{
+   const cell=el.children[i];
+   [tr(z,e),String(value)].forEach((v,j)=>{if(cell.children[j].textContent!==v)cell.children[j].textContent=v});
+ });
 }
-$('btnLangZh').addEventListener('click',()=>setLang('zh'));
-$('btnLangEn').addEventListener('click',()=>setLang('en'));
-document.querySelectorAll('.tab-btn').forEach(button=>button.addEventListener('click',()=>switchTab(button.dataset.tab,button)));
-function switchTab(tabId,button){
- stopHeating();activeTab=tabId;
- document.querySelectorAll('.tab-content').forEach(tab=>tab.classList.remove('active'));
- document.querySelectorAll('.tab-btn').forEach(btn=>btn.classList.remove('active'));
- $(tabId).classList.add('active');button.classList.add('active');renderAll();
+function board(w=900,h=430){
+ const el=$('scene'+active),c=el.getContext('2d');
+ if(el.width!==2*w||el.height!==2*h){el.width=2*w;el.height=2*h}
+ c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,w,h);
+ c.lineWidth=1;c.strokeStyle='rgba(174,236,219,.055)';
+ c.beginPath();
+ for(let i=0;i<w;i+=30){c.moveTo(i,0);c.lineTo(i,h)}
+ for(let j=0;j<h;j+=30){c.moveTo(0,j);c.lineTo(w,j)}
+ c.stroke();
+ return c;
 }
-
+function label(c,text,x,y,width=300,color=white,size=24,align='center'){
+ c.save();c.fillStyle=color;c.textAlign=align;c.textBaseline='middle';
+ do{c.font='700 '+size+'px "Noto Sans TC", sans-serif';if(c.measureText(text).width<=width||size<=22)break;size--}while(true);
+ c.fillText(text,x,y);c.restore();
+}
+function line(c,x,y,X,Y,color,width=2,dashes=[]){
+ c.save();c.strokeStyle=color;c.lineWidth=width;c.setLineDash(dashes);
+ c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.stroke();c.restore();
+}
+function rect(c,x,y,w,h,r,color){
+ c.fillStyle=color;c.beginPath();c.roundRect(x,y,w,h,r);c.fill();
+}
+function dot(c,x,y,r,color){
+ c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,2*Math.PI);c.fill();
+}
+function glow(c,x,y,r,color){
+ const g=c.createRadialGradient(x-r*.3,y-r*.4,0,x,y,r);
+ g.addColorStop(0,'#fffbe4');g.addColorStop(.42,color);g.addColorStop(1,'#e66521');
+ c.save();c.shadowColor=color;c.shadowBlur=r*1.6;dot(c,x,y,r,g);c.restore();
+}
+function gradient(c,x,y,X,Y,colors){
+ const g=c.createLinearGradient(x,y,X,Y);
+ colors.forEach((col,i)=>g.addColorStop(i/(colors.length-1),col));return g;
+}
+function beaker(c,x,y,w,h,level,col,options={}){
+ return ChemGlass.beaker(c,{x,y,w,h,level,col,colA:.74,spout:false,...options});
+}
 function smoothDiurnal(hour,minTemp,maxTemp,minHour,maxHour){
  const h=((hour%24)+24)%24;
  if(h>=minHour&&h<=maxHour){const p=(h-minHour)/(maxHour-minHour);return minTemp+(maxTemp-minTemp)*(1-Math.cos(Math.PI*p))/2}
@@ -302,107 +519,418 @@ function smoothDiurnal(hour,minTemp,maxTemp,minHour,maxHour){
  return maxTemp-(maxTemp-minTemp)*(1-Math.cos(Math.PI*p))/2;
 }
 function climateTemps(hour){return{sand:smoothDiurnal(hour,10,54,5,14),sea:smoothDiurnal(hour,21,29,6,16)}}
-function updateClimate(){
- const hour=parseInt($('timeSlider').value,10),temps=climateTemps(hour),day=hour>=6&&hour<=18;
- let label=String(hour).padStart(2,'0')+':00';if(hour===12)label+=' '+tr('（正午）','(noon)');if(hour===0||hour===24)label+=' '+tr('（午夜）','(midnight)');
- $('timeLabel').textContent=label;$('sandTemp').textContent=Math.round(temps.sand)+'°C';$('seaTemp').textContent=Math.round(temps.sea)+'°C';
- const scene=$('coastScene');let skyTop='#55bce9',skyBottom='#d9f3ff';
- if(hour<5||hour>=20){skyTop='#112746';skyBottom='#3d6680'}else if(hour<7){skyTop='#67537f';skyBottom='#f2af72'}else if(hour>=17){skyTop='#4f78a0';skyBottom='#f3a96a'}
- scene.style.setProperty('--sky-top',skyTop);scene.style.setProperty('--sky-bottom',skyBottom);
- $('sunMoon').textContent=day?'☀️':'🌙';const progress=day?(hour-6)/12:(hour>=18?(hour-18)/12:(hour+6)/12),arc=Math.sin(Math.max(0,Math.min(1,progress))*Math.PI);$('sunMoon').style.left=(10+80*Math.max(0,Math.min(1,progress)))+'%';$('sunMoon').style.top=(day?92-70*arc:68-30*arc)+'px';$('sunMoon').style.filter=day?'drop-shadow(0 0 16px rgba(253,224,71,.58))':'drop-shadow(0 0 13px rgba(226,232,240,.5))';
- if(hour>=4&&hour<=7){$('scenePhase').textContent=tr('清晨｜接近日最低溫','Dawn | near the daily minimum');$('climateStatus').textContent=tr('🌅 地表整夜持續放熱，到日出前後才降到最低；不是午夜最低。','🌅 The surface loses heat all night and reaches its minimum near sunrise—not at midnight.')}
- else if(hour>=8&&hour<=11){$('scenePhase').textContent=tr('上午｜沙灘快速升溫','Morning | sand warms quickly');$('climateStatus').textContent=tr('☀️ 沙灘快速升溫；海水也在吸熱，但升溫幅度小得多。','☀️ Sand warms rapidly. The sea also absorbs heat, but its temperature rises much less.')}
- else if(hour>=12&&hour<=13){$('scenePhase').textContent=tr('正午後｜溫度還在上升','After noon | still warming');$('climateStatus').textContent=tr('🕛 正午太陽最高，但地表吸收的熱量仍多於放出的熱量，所以溫度還會繼續上升。','🕛 The Sun is highest at noon, but the surface still gains more heat than it loses, so temperature keeps rising.')}
- else if(hour===14){$('scenePhase').textContent=tr('午後｜沙灘最高溫','Afternoon | sand maximum');$('climateStatus').textContent=tr('🔥 太陽過中天後，沙灘仍持續吸熱一段時間，約 14:00 才到最高溫。','🔥 After solar noon, sand keeps gaining heat for a while and peaks around 14:00.')}
- else if(hour>=15&&hour<=18){$('scenePhase').textContent=tr('傍晚｜海水高溫延後','Late day | sea peak is delayed');$('climateStatus').textContent=tr('🌊 海水的熱慣性較大，最高溫比沙灘更晚，約在 16:00。','🌊 Water has greater thermal inertia, so its maximum comes later, around 16:00.')}
- else{$('scenePhase').textContent=tr('夜間｜持續散熱','Night | continued cooling');$('climateStatus').textContent=tr('🌙 太陽下山後仍持續散熱，溫度一路下降到隔天清晨。','🌙 After sunset, cooling continues until the next dawn.')}
- drawClimateChart(hour);
-}
-$('timeSlider').addEventListener('input',updateClimate);
-function drawClimateChart(selectedHour){
- const c=$('climateChart'),ctx=c.getContext('2d'),w=c.width,h=c.height,left=68,right=26,top=42,bottom=58,plotW=w-left-right,plotH=h-top-bottom,minT=0,maxT=60;
- ctx.clearRect(0,0,w,h);ctx.fillStyle='#0b1a15';ctx.fillRect(0,0,w,h);
- const nightA=left,nightAW=6/24*plotW,nightB=left+18/24*plotW,nightBW=6/24*plotW;ctx.fillStyle='rgba(56,189,248,.075)';ctx.fillRect(nightA,top,nightAW,plotH);ctx.fillRect(nightB,top,nightBW,plotH);
- const dawnX=left+4.5/24*plotW,dawnW=2.5/24*plotW;ctx.fillStyle='rgba(253,224,71,.095)';ctx.fillRect(dawnX,top,dawnW,plotH);ctx.fillStyle='#fde047';ctx.font='bold 15px sans-serif';ctx.textAlign='center';ctx.fillText(tr('日出前後最低','Minimum near sunrise'),dawnX+dawnW/2,top-16);
- ctx.strokeStyle='rgba(242,236,217,.18)';ctx.lineWidth=1;ctx.font='16px sans-serif';ctx.textAlign='right';ctx.textBaseline='middle';
- for(let t=0;t<=60;t+=10){const y=top+(maxT-t)/(maxT-minT)*plotH;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(w-right,y);ctx.stroke();ctx.fillStyle='#c9c2ab';ctx.fillText(t+'°',left-10,y)}
- [0,6,12,18,24].forEach(hour=>{const x=left+hour/24*plotW;ctx.strokeStyle='rgba(242,236,217,.12)';ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x,h-bottom);ctx.stroke();ctx.fillStyle='#c9c2ab';ctx.textAlign='center';ctx.fillText(String(hour).padStart(2,'0')+':00',x,h-27)});
- function curve(key,color,fill){const points=[];for(let hour=0;hour<=24;hour+=.25){const val=climateTemps(hour)[key],x=left+hour/24*plotW,y=top+(maxT-val)/(maxT-minT)*plotH;points.push({x,y})}ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.lineTo(points[points.length-1].x,h-bottom);ctx.lineTo(points[0].x,h-bottom);ctx.closePath();const gradient=ctx.createLinearGradient(0,top,0,h-bottom);gradient.addColorStop(0,fill);gradient.addColorStop(1,'rgba(11,26,21,0)');ctx.fillStyle=gradient;ctx.fill();ctx.strokeStyle=color;ctx.lineWidth=5;ctx.lineJoin='round';ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke()}
- curve('sand','#fb923c','rgba(251,146,60,.19)');curve('sea','#38bdf8','rgba(56,189,248,.14)');
- function peak(hour,key,color,text,yOffset){const temp=climateTemps(hour)[key],x=left+hour/24*plotW,y=top+(maxT-temp)/(maxT-minT)*plotH;ctx.beginPath();ctx.arc(x,y,7,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();ctx.fillStyle=color;ctx.font='bold 15px sans-serif';ctx.textAlign='center';ctx.fillText(text,x,y+yOffset)}
- if(selectedHour!==14)peak(14,'sand','#fb923c',tr('14:00 最高','14:00 max'),-17);if(selectedHour!==16)peak(16,'sea','#38bdf8',tr('16:00 最高','16:00 max'),25);
- const markerX=left+selectedHour/24*plotW;ctx.strokeStyle='#fde047';ctx.lineWidth=3;ctx.setLineDash([7,7]);ctx.beginPath();ctx.moveTo(markerX,top);ctx.lineTo(markerX,h-bottom);ctx.stroke();ctx.setLineDash([]);
- const selected=climateTemps(selectedHour),labelSide=selectedHour>20?-72:10;[['sand','#fb923c',selected.sand],['sea','#38bdf8',selected.sea]].forEach(([key,color,temp])=>{const y=top+(maxT-temp)/(maxT-minT)*plotH;ctx.beginPath();ctx.arc(markerX,y,6,0,Math.PI*2);ctx.fillStyle='#fde047';ctx.fill();ctx.fillStyle=color;ctx.font='bold 16px sans-serif';ctx.textAlign='left';ctx.fillText(Math.round(temp)+'°C',markerX+labelSide,y+(key==='sand'?-10:20))});
-}
-
 const materials=[{id:'water',zh:'水',en:'Water',s:1,color:'#38bdf8'},{id:'glycerin',zh:'甘油',en:'Glycerin',s:.58,color:'#f472b6'},{id:'sand',zh:'砂子',en:'Sand',s:.19,color:'#fde047'}];
-let heatElapsed=0,heatRaf=0,heatStartedAt=0,heatBase=0,prediction='';
-function buildMaterials(){
- $('materialStage').innerHTML=materials.map(m=>`<article class="material-card"><div><h3 class="material-name">${tr(m.zh,m.en)}</h3><div class="material-sub">S = ${m.s.toFixed(2)} cal/(g·°C)</div></div><div class="apparatus"><div class="sample-cup" style="--sample-color:${m.color}"><div class="sample-fill"><i class="particle"></i><i class="particle"></i><i class="particle"></i><i class="particle"></i><i class="particle"></i><i class="particle"></i></div><div class="heater"></div></div><div class="thermometer"><div class="thermo-fill" id="thermo-${m.id}"></div></div></div><div class="thermo-value" id="temp-${m.id}">20.0°C</div></article>`).join('');
- renderHeating();
+const get=id=>Number($(id).value),pink='#f472b6',sunset='#fb923c';
+const paused=()=>document.body.classList.contains('mode-teacher')&&$('teach-pause')?.dataset.en.includes('Resume');
+const D={time:0,autoDay:false,hour:12,elapsed:0,heating:false,guess:'',material:0,q:2000,full:false};
+const wave=(seconds,period)=>(1-Math.cos(Math.PI*seconds/period))/2;
+function polygon(c,points,color){
+ c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fillStyle=color;c.fill();
 }
-document.querySelectorAll('[data-predict]').forEach(btn=>btn.addEventListener('click',()=>{prediction=btn.dataset.predict;document.querySelectorAll('[data-predict]').forEach(x=>x.classList.toggle('selected',x===btn));$('predictionFeedback').textContent=tr('預測已鎖定，按「開始加熱」驗證。','Prediction locked. Start heating to test it.')}));
-function startHeating(){if(heatRaf||heatElapsed>=8)return;heatStartedAt=performance.now();heatBase=heatElapsed;heatRaf=requestAnimationFrame(heatStep)}
-function heatStep(now){heatElapsed=Math.min(8,heatBase+(now-heatStartedAt)/1000);renderHeating();if(heatElapsed<8)heatRaf=requestAnimationFrame(heatStep);else{heatRaf=0;showPredictionResult()}}
-function stopHeating(){if(heatRaf)cancelAnimationFrame(heatRaf);heatRaf=0}
-function resetHeating(){stopHeating();heatElapsed=0;$('predictionFeedback').textContent='';renderHeating()}
-function renderHeating(){
- $('heatTime').textContent=heatElapsed.toFixed(1);
- materials.forEach(m=>{const temp=20+heatElapsed/m.s,fill=Math.max(8,Math.min(96,(temp/100)*88));const tempEl=$('temp-'+m.id),fillEl=$('thermo-'+m.id);if(tempEl)tempEl.textContent=temp.toFixed(1)+'°C';if(fillEl)fillEl.style.height=fill+'%'});
- document.querySelectorAll('.sample-fill').forEach((el,index)=>{const temp=20+heatElapsed/materials[index].s;el.style.setProperty('--speed',Math.max(.18,1.5-temp/85)+'s')});
+function ellipse(c,x,y,rx,ry,color){
+ c.beginPath();c.ellipse(x,y,rx,ry,0,0,2*Math.PI);c.fillStyle=color;c.fill();
 }
-function showPredictionResult(){const correct=prediction==='sand';$('predictionFeedback').textContent=prediction?(correct?tr('✅ 預測成功！砂子的 S 最小，因此相同吸熱量造成的 ΔT 最大。','✅ Correct! Sand has the smallest S, so the same heat input gives the largest ΔT.'):tr('再看一次三個 S：砂子的 S 最小，所以升溫最明顯。','Check the three S values again: sand has the smallest S, so it warms the most.')):tr('觀察結果：砂子升溫最多。現在回頭選一個預測，再重播驗證。','Result: sand warmed the most. Make a prediction, reset, and test again.')}
-$('heatPlay').addEventListener('click',startHeating);$('heatPause').addEventListener('click',stopHeating);$('heatReset').addEventListener('click',resetHeating);
+function curve(c,points,color,w=4,dash=[]){
+ c.save();c.lineWidth=w;c.strokeStyle=color;c.setLineDash(dash);c.lineJoin='round';c.beginPath();
+ points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke();c.restore();
+}
+const mark=(b,on)=>{b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))};
+const hourText=h=>String(Math.floor(h)).padStart(2,'0')+':'+String(Math.floor(60*(h%1))).padStart(2,'0');
 
-let formulaS=1,practiceChecked=false;
-document.querySelectorAll('[data-formula-s]').forEach(button=>button.addEventListener('click',()=>{formulaS=parseFloat(button.dataset.formulaS);document.querySelectorAll('[data-formula-s]').forEach(item=>item.classList.toggle('active',item===button));updateFormulaLab()}));
-$('formulaMass').addEventListener('input',updateFormulaLab);$('formulaDelta').addEventListener('input',updateFormulaLab);
-function updateFormulaLab(){
- const mass=parseFloat($('formulaMass').value),delta=parseFloat($('formulaDelta').value),heat=mass*formulaS*delta,heatText=Math.abs(heat-Math.round(heat))<.001?String(Math.round(heat)):heat.toFixed(1),activeMaterial=document.querySelector('[data-formula-s].active'),materialName=activeMaterial?(currentLang==='en'?activeMaterial.dataset.materialEn:activeMaterial.dataset.materialZh):tr('水','Water'),waterHeat=mass*delta;
- $('formulaMassValue').textContent=mass+' g';$('formulaDeltaValue').textContent=delta+'°C';$('factorMassText').textContent=mass+' g';$('factorSText').textContent=formulaS.toFixed(2);$('factorDeltaText').textContent=delta+'°C';
- $('factorMass').style.width=(mass/400*100)+'%';$('factorS').style.width=(formulaS*100)+'%';$('factorDelta').style.width=(delta/40*100)+'%';
- $('formulaResult').textContent=`ΔH = ${mass} × ${formulaS.toFixed(2)} × ${delta} = ${heatText} cal`;
- $('formulaInterpretation').textContent=formulaS===1?tr(`水是基準 1 倍：同樣 M 與 ΔT，需要 ${heatText} cal。`,`Water is the ×1 reference: with the same M and ΔT, it needs ${heatText} cal.`):tr(`${materialName}的 S 是水的 ${formulaS.toFixed(2)} 倍：同樣 M 與 ΔT，所需熱量 = 水的 ${Math.round(waterHeat)} cal × ${formulaS.toFixed(2)} = ${heatText} cal。`,`${materialName}'s S is ${formulaS.toFixed(2)} times water's: with the same M and ΔT, heat needed = water's ${Math.round(waterHeat)} cal × ${formulaS.toFixed(2)} = ${heatText} cal.`);
+// Coastal cross-section. The sky follows the same 06–18 h day and the curves retain the original extrema.
+function seashore(c,h){
+ const day=h>=6&&h<=18,dark=h<5||h>=20,dusk=!dark&&(h<7||h>=17);
+ const p=day?(h-6)/12:h>18?(h-18)/12:(h+6)/12;
+ const x=46+358*p,y=(day?164:118)-(day?112:54)*Math.sin(Math.PI*p);
+ c.save();c.beginPath();c.rect(0,0,450,352);c.clip();
+ rect(c,0,0,450,195,0,gradient(c,0,0,0,190,dark?['#08152f','#34577c']:dusk?['#4f5488','#ffad73','#ffe8a5']:['#1684ce','#72d5f2','#fff3c4']));
+ if(dark)for(let i=0;i<45;i++)dot(c,(i*97)%450,(i*39)%163,1+i%2*.5,'#ffffffbf');
+ const halo=c.createRadialGradient(x,y,10,x,y,92);halo.addColorStop(0,day?'#fff6abbb':'#9bdff98c');halo.addColorStop(1,'#ffe2ac00');dot(c,x,y,92,halo);
+ dot(c,x,y,day?27:20,day?'#fff9c6':'#ebfbff');
+ if(!day){dot(c,x-6,y+4,5,'#bccfdd');dot(c,x+8,y-6,3,'#bccfdd')}
+ if(!dark)for(const [cx,cy] of [[74,81],[351,104]]){
+  ellipse(c,cx,cy,56,9,'#fffef0ae');ellipse(c,cx-13,cy-6,29,14,'#fffef0bd');ellipse(c,cx+17,cy-3,23,11,'#fffef0b0');
+ }
+ polygon(c,[[0,127],[34,115],[102,156],[131,145],[195,188],[0,190]],dark?'#172a43':'#497c86');
+ polygon(c,[[0,156],[45,149],[117,190],[0,190]],dark?'#122431':'#256b66');
+ rect(c,0,186,450,166,0,gradient(c,0,186,0,347,dark?['#0b395e','#126078']:['#0f709a','#149dc1','#41dbcb']));
+ for(let j=0;j<35;j++){
+  const q=x+Math.sin(j*31)*j*1.2;
+  line(c,q-j*.7,188+j*3,q+j*.7,188+j*3,'#fff4c376',1+j%3);
+ }
+ for(let j=0;j<3;j++){
+  const a=wave(D.time+j*1.1,3.2),u=225+j*51+13*a,v=230+j*42;
+  c.save();c.globalAlpha=.35+.4*a;c.beginPath();c.moveTo(u,v);c.quadraticCurveTo(u+59,v-11,u+146,v-2);c.strokeStyle='#e9fffe';c.lineWidth=3;c.stroke();c.restore();
+ }
+ polygon(c,[[0,189],[66,206],[188,253],[270,304],[333,352],[0,352]],gradient(c,0,197,0,352,dark?['#746479','#9a8b80']:['#f6c777','#ffecba','#f6c176']));
+ curve(c,[[0,189],[66,206],[188,253],[270,304],[333,352]],'#e1fffaad',6);
+ for(let j=0;j<63;j++)ellipse(c,(j*41)%185,267+(j*23)%73,2+j%3,1,'#97593260');
+ c.save();c.translate(110,280);ellipse(c,day?(12-h)*8:5,0,63,9,'#34235140');c.rotate(-.18);
+ line(c,0,0,0,-106,'#ffe8c3',6);line(c,3,0,3,-106,'#9d6546',2);
+ for(let j=0;j<6;j++){
+  const a=-88+j*176/6,b=a+176/6;
+  c.beginPath();c.moveTo(0,-123);c.quadraticCurveTo(a*.78,-122,a,-76);c.quadraticCurveTo((a+b)/2,-87,b,-76);c.quadraticCurveTo(b*.78,-122,0,-123);
+  c.fillStyle=j%2?'#fff5d7':'#f85b4d';c.fill();
+ }
+ c.restore();
+ if(dark)rect(c,0,145,200,175,0,gradient(c,0,145,0,320,['#06193c00','#071f3538']));
+ c.restore();
+}
+function shore(){
+ const h=D.hour,t=climateTemps(h),narrow=compact.matches,c=board(narrow?790:1230,narrow?814:452);
+ c.save();if(narrow){c.translate(170,0)}seashore(c,h);
+ rect(c,12,10,128,43,12,'#092330d9');label(c,hourText(h),76,32,122,white,29);
+ for(const [x,zh,en,v,color] of [[108,'沙灘','Sand',t.sand,sunset],[340,'海水','Sea',t.sea,blue]]){
+  label(c,tr(zh,en),x,379,217,color,26);label(c,temp(v),x,419,194,color,37);
+ }
+ c.restore();c.save();c.translate(narrow?8:451,narrow?453:47);
+ const X=v=>68+666*v/24,Y=v=>292-v*250/60;
+ for(let a of [0,18])rect(c,X(a),42,166.5,250,0,'#6486ca25');
+ rect(c,X(4.5),42,X(7)-X(4.5),250,0,'#ffe06619');
+ for(let j=0;j<=60;j+=10){line(c,68,Y(j),734,Y(j),'#cbe8e135',1);label(c,j,54,Y(j),45,gray,22,'right')}
+ for(let j=0;j<=24;j+=6){line(c,X(j),42,X(j),292,'#cbe8e135',1);label(c,hourText(j),X(j),320,99,gray,22)}
+ label(c,'°C',38,13,70,white);
+ for(const [k,color,peak,name] of [['sand',sunset,14,tr('沙灘','Sand')],['sea',blue,16,tr('海水','Sea')]]){
+  const pts=Array.from({length:97},(_,i)=>[X(i/4),Y(climateTemps(i/4)[k])]);
+  polygon(c,[...pts,[734,292],[68,292]],gradient(c,0,42,0,292,[color+'50',color+'00']));
+  curve(c,pts,color,5);
+  dot(c,X(peak),Y(climateTemps(peak)[k]),7,color);
+  label(c,name+' '+hourText(peak),k==='sand'?326:600,13,233,color,25);
+ }
+ line(c,X(h),42,X(h),292,white,2,[5,5]);
+ for(const [v,color] of [[t.sand,sunset],[t.sea,blue]]){dot(c,X(h),Y(v),10,white);dot(c,X(h),Y(v),7,color)}
+ c.restore();
+ put('timeSliderOut',hourText(h));put('dayPlay',D.autoDay?tr('暫停','Pause'):tr('播放一天','Play day'));
+ result(h<4||h>=19?tr('日落後繼續散熱，午夜還沒到最低溫。','Cooling continues past midnight.'):h<8?tr('沙灘約 05:00 最冷，海水約 06:00 最冷。','Sand is coolest near 05:00 and the sea near 06:00.'):h<12?tr('沙灘和海水都在吸熱，沙灘升溫較快。','Both warm up. Sand warms faster.'):h<14?tr('正午過後，沙灘吸熱仍多於放熱。','After noon the sand still gains more heat than it loses.'):h<16?tr('沙灘在 14:00 達到 54°C，海水仍在升溫。','Sand peaks at 54°C at 14:00. The sea is still warming.'):tr('海水約在 16:00 達到 29°C，比沙灘晚兩小時。','The sea peaks at 29°C around 16:00, two hours later.'));
+ stats([['沙灘最低','Sand low','05:00 · 10°C'],['沙灘最高','Sand high','14:00 · 54°C'],['海水最低','Sea low','06:00 · 21°C'],['海水最高','Sea high','16:00 · 29°C']]);
 }
 
-['sliderSA','sliderMA','sliderSB','sliderMB'].forEach(id=>$(id).addEventListener('input',drawCapacityGraph));
-function drawCapacityGraph(){
- const sA=parseFloat($('sliderSA').value),mA=parseFloat($('sliderMA').value),sB=parseFloat($('sliderSB').value),mB=parseFloat($('sliderMB').value),pA=sA*mA,pB=sB*mB,dA=2000/pA,dB=2000/pB;
- $('valSA').textContent=sA.toFixed(1);$('valMA').textContent=mA;$('valSB').textContent=sB.toFixed(1);$('valMB').textContent=mB;$('prodA').textContent=pA.toFixed(0);$('prodB').textContent=pB.toFixed(0);$('deltaA').textContent=dA.toFixed(1)+'°C';$('deltaB').textContent=dB.toFixed(1)+'°C';$('slowerObject').textContent=pA===pB?'A = B':(pA>pB?'A':'B');
- [['A',mA],['B',mB]].forEach(([name,mass])=>{const box=$('massVisual'+name),scale=.72+mass/700;box.style.width=(58+mass*.18)+'px';box.style.height=(32+mass*.09)+'px';box.textContent=mass+' g';box.style.transform=`scale(${scale})`});
- const alert=$('capacityAlert'),success=(sA<sB&&pA>pB)||(sB<sA&&pB>pA);alert.style.display='block';alert.classList.toggle('success',success);
- if(success)alert.textContent=tr('🎯 任務成功！比熱較小的物體，因為質量夠大，使 M × S 更大，反而升溫較慢。','🎯 Mission complete! The object with smaller S has enough mass to make M × S larger, so it warms more slowly.');
- else if(Math.abs(pA-pB)<.001)alert.textContent=tr('兩者 M × S 相同，升溫線重合；改變其中一個質量，試著製造反直覺結果。','Both have the same M × S, so their lines overlap. Change one mass to create the counterintuitive result.');
- else alert.textContent=tr('還沒破解：目前比熱較小者仍升溫較快。試著把它的質量拉大。','Not yet: the smaller-S object still warms faster. Increase its mass.');
- const c=$('capacityChart'),ctx=c.getContext('2d'),w=c.width,h=c.height,left=72,right=32,top=62,bottom=58,plotW=w-left-right,plotH=h-top-bottom,maxDelta=80;
- ctx.clearRect(0,0,w,h);ctx.fillStyle='#0b1a15';ctx.fillRect(0,0,w,h);ctx.strokeStyle='rgba(242,236,217,.45)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(left,top);ctx.lineTo(left,h-bottom);ctx.lineTo(w-right,h-bottom);ctx.stroke();ctx.font='16px sans-serif';ctx.fillStyle='#c9c2ab';ctx.textAlign='center';ctx.fillText(tr('吸收熱量 ΔH (cal)','Absorbed heat ΔH (cal)'),left+plotW/2,h-18);ctx.save();ctx.translate(20,top+plotH/2);ctx.rotate(-Math.PI/2);ctx.fillText(tr('溫度變化 ΔT (°C)','Temperature change ΔT (°C)'),0,0);ctx.restore();
- [0,500,1000,1500,2000].forEach(q=>{const x=left+q/2000*plotW;ctx.strokeStyle='rgba(242,236,217,.12)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x,h-bottom);ctx.stroke();ctx.fillStyle='#c9c2ab';ctx.fillText(q,x,h-bottom+25)});
- [0,20,40,60,80].forEach(t=>{const y=h-bottom-t/maxDelta*plotH;ctx.strokeStyle='rgba(242,236,217,.12)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(w-right,y);ctx.stroke();ctx.fillStyle='#c9c2ab';ctx.textAlign='right';ctx.fillText(t,left-10,y+6);ctx.textAlign='center'});
- function line(prod,color,label){ctx.strokeStyle=color;ctx.lineWidth=5;ctx.beginPath();for(let q=0;q<=2000;q+=25){const delta=q/prod,x=left+q/2000*plotW,y=h-bottom-Math.min(delta,maxDelta)/maxDelta*plotH;if(q===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);if(delta>=maxDelta)break}ctx.stroke();const endY=h-bottom-Math.min(2000/prod,maxDelta)/maxDelta*plotH;ctx.fillStyle=color;ctx.font='bold 20px sans-serif';ctx.textAlign='right';ctx.fillText(label,w-right-8,Math.max(top+18,endY-10))}
- line(pB,'#38bdf8','B');line(pA,'#f472b6','A');
- ctx.fillStyle='#fde047';ctx.font='bold 20px sans-serif';ctx.textAlign='left';ctx.fillText('ΔH = M × S × ΔT',left,32);
+function heat(){
+ const small=compact.matches,c=board(small?700:1110,small?805:470),t=Math.round(D.elapsed*100)/100;
+ const finish=t>=8;
+ materials.forEach((m,i)=>{
+  const x=110+212*i,v=20+t/m.s,color=m.color,right=x+77;
+  label(c,tr(m.zh,m.en),x,32,183,color,29);
+  label(c,'S = '+m.s.toFixed(2),x,73,188,gray,24);
+  const bx=x-18;
+  ellipse(c,bx,336,82,21,'#061817');
+  rect(c,bx-77,315,154,37,11,gradient(c,bx-77,0,bx+77,0,['#39515a','#819698','#213946']));
+  ellipse(c,bx,315,77,16,'#19323c');
+  for(let k=0;k<3;k++){
+   c.beginPath();c.ellipse(bx,316,67-k*14,14-k*3,0,0,Math.PI*2);
+   c.strokeStyle=D.heating?orange:'#94b3b3';c.lineWidth=4;c.stroke();
+  }
+  dot(c,bx+56,340,5,D.heating?gold:'#194036');
+  beaker(c,bx,314,133,164,[.73,.58,.47][i],['29,157,228','232,99,168','224,166,71'][i],{spout:true,inner(ctx,g){
+   if(i===2){
+    for(let k=0;k<220;k++){
+     const a=bx-59+k*61%119,b=g.surfY+2+k*29%59;
+     ellipse(c,a,b,1.8+k%2,1.7,['#ffedb5','#a06a32','#deb26b'][k%3]);
+    }
+   }
+   const speed=Math.max(.18,1.5-v/85);
+   [[.13,.32],[.28,.26],[.62,.34],[.42,.58],[.72,.69],[.16,.73]].forEach(([a,b],j)=>{
+    const u=wave(D.time+[0,.2,.55,.85,1.05,.35][j],speed);
+    dot(c,bx-58+a*116+8*u-3,g.bot-5-(g.bot-9-g.surfY)*b+10*u-4,5,i===2?'#fff7d2':'#ffe678');
+   });
+  }});
+  rect(c,right-8,114,16,192,8,'#c5e7ed');
+  rect(c,right-5,117,10,188,5,'#344b51');
+  const level=301-v*1.65;
+  rect(c,right-5,level,10,303-level,5,coral);dot(c,right,304,13,'#bfdde4');dot(c,right,304,10,coral);
+  for(let k=0;k<=100;k+=10)line(c,right+10,301-k*1.65,right+(k%20?16:23),301-k*1.65,'#b8d3c8',2);
+  label(c,temp(v),x,391,195,color,33);
+  if(D.guess===m.id)label(c,tr('我的預測','My prediction'),x,439,195,gold,23);
+ });
+ c.save();
+ if(small){c.translate(-644,454);c.scale(1.18,.77)}
+ else line(c,649,30,649,440,'#779488',1,[6,6]);
+ label(c,tr('溫度 (°C)','Temperature (°C)'),688,35,390,white,24,'left');
+ const Y=v=>343-(v-20)*5.1,X=v=>728+41*v;
+ for(let a=20;a<=70;a+=10){line(c,728,Y(a),1056,Y(a),'#afdad245',1);label(c,a,712,Y(a),55,gray,22,'right')}
+ for(let a=0;a<=8;a+=2){line(c,X(a),88,X(a),343,'#afdad235',1);label(c,a,X(a),369,62,gray,22)}
+ label(c,tr('時間 (s)','Time (s)'),892,425,388,white,24);
+ for(const m of materials){
+  const x=X(t),y=Y(20+t/m.s);
+  line(c,728,343,x,y,m.color,5);dot(c,x,y,7,m.color);
+ }
+ c.restore();
+ put('heatPlay',finish?tr('再加熱一次','Replay'):t>0&&!D.heating?tr('繼續加熱','Resume'):tr('開始加熱','Heat'));
+ $('heatPlay').disabled=D.heating;$('heatPause').disabled=!D.heating;
+ document.querySelectorAll('[data-predict]').forEach(b=>{mark(b,b.dataset.predict===D.guess);b.disabled=D.heating||t>0});
+ result(tr('時間 ','Time ')+t.toFixed(2)+' s　'+tr('每杯吸熱 ','Heat per cup ')+Math.round(100*t)+' cal');
+ put('predictionFeedback',finish?(D.guess==='sand'?tr('預測正確！','Correct! '):'')+tr('砂的比熱最小，吸收相同熱量時升溫最多。','Sand has the lowest specific heat and the largest rise.'):t>0?tr('看同一個時刻，哪一條線上升得最快？','At the same time, which line rises fastest?'):D.guess?tr('已記下預測，按「開始加熱」驗證。','Prediction saved. Press Heat to test it.'):tr('先選水、甘油或砂子，再開始加熱。','Predict a material, then start heating.'));
+ stats([...materials.map(m=>[m.zh+'升溫',m.en+' rise',temp(t/m.s)]),['每杯質量','Mass per cup','100 g']]);
 }
 
-['hotMass','hotTemp','coldMass','coldTemp','heatLoss'].forEach(id=>$(id).addEventListener('input',calcEquilibrium));
-$('thermosPreset').addEventListener('click',()=>{$('heatLoss').value=200;setCupPreset('thermos');calcEquilibrium()});
-$('openCupPreset').addEventListener('click',()=>{$('heatLoss').value=2200;setCupPreset('open');calcEquilibrium()});
-function setCupPreset(mode){$('thermosPreset').classList.toggle('primary',mode==='thermos');$('openCupPreset').classList.toggle('primary',mode==='open')}
-function calcEquilibrium(){
- const m1=parseFloat($('hotMass').value)||0,t1=parseFloat($('hotTemp').value)||0,m2=parseFloat($('coldMass').value)||0,t2=parseFloat($('coldTemp').value)||0,loss=parseFloat($('heatLoss').value)||0,total=m1+m2,ideal=total>0?(m1*t1+m2*t2)/total:NaN,finalT=total>0?(m1*t1+m2*t2-loss)/total:NaN,warning=$('equilibriumWarning');
- $('lossValue').textContent=Math.round(loss)+' cal';$('lossReadout').textContent=Math.round(loss)+' cal';
- const valid=m1>0&&m2>0&&t1>t2&&isFinite(finalT)&&finalT>=t2&&finalT<=t1;
- warning.style.display=valid?'none':'block';if(!valid){warning.textContent=tr('⚠️ 目前設定無法形成合理末溫：請確認高溫大於低溫，並降低散失熱量。','⚠️ These settings cannot produce a valid final temperature. Keep hot above cold and reduce heat loss.');['finalTemp','actualTemp'].forEach(id=>$(id).textContent=tr('數值不合理','Invalid'));['valRelease','valAbsorb','valLoss'].forEach(id=>$(id).textContent='—');['barRelease','barAbsorb','barLoss'].forEach(id=>$(id).style.width='0');$('balanceEquation').textContent='—';$('ledgerCheck').textContent='—';return}
- const release=m1*(t1-finalT),absorb=m2*(finalT-t2),max=Math.max(release,1),lossRatio=Math.min(1,loss/6000);
- $('idealTemp').textContent=ideal.toFixed(1)+'°C';$('finalTemp').textContent=finalT.toFixed(1)+'°C';$('actualTemp').textContent=finalT.toFixed(1)+'°C';$('valRelease').textContent=Math.round(release)+' cal';$('valAbsorb').textContent=Math.round(absorb)+' cal';$('valLoss').textContent=Math.round(loss)+' cal';$('barRelease').style.width='100%';$('barAbsorb').style.width=(absorb/max*100)+'%';$('barLoss').style.width=(loss/max*100)+'%';$('balanceEquation').textContent=`${Math.round(release)} cal = ${Math.round(absorb)} cal + ${Math.round(loss)} cal ✓`;$('ledgerCheck').textContent=tr('平衡 ✓','Balanced ✓');
- $('steam').style.opacity=String(.16+.84*lossRatio);$('mixWater').style.filter=`hue-rotate(${Math.max(-20,Math.min(60,(37.5-finalT)*3))}deg)`;
- setCupPreset(loss<=500?'thermos':loss>=1500?'open':'custom');$('cupModeLabel').textContent=loss<=500?tr('保溫杯｜環境只拿走少量熱','Thermos | surroundings receive little heat'):loss>=1500?tr('一般杯｜環境拿走較多熱量','Open cup | surroundings receive more heat'):tr('自訂散熱｜環境也在能量帳本裡','Custom loss | surroundings are in the ledger');
+function factor(){
+ const small=compact.matches,c=board(small?630:1060,small?840:444);
+ const m=get('formulaMass'),t=get('formulaDelta'),a=materials[D.material],s=a.s,q=m*s*t;
+ put('formulaMassOut',m+' g');put('formulaDeltaOut',t+'°C');
+ document.querySelectorAll('[data-formula-s]').forEach((b,i)=>mark(b,i===D.material));
+ c.save();if(small)c.translate(67,0);
+ label(c,tr('每一格 50 g × 5°C','One cell · 50 g × 5°C'),236,34,453,white,25);
+ for(let i=0;i<8;i++)for(let j=0;j<8;j++){
+  const on=i<m/50&&j<t/5,x=90+i*44,y=330-j*35;
+  rect(c,x,y,40,30,4,on?gradient(c,x,y,x,y+30,[a.color,a.color+'88']):'#b7e5d915');
+  if(on)line(c,x+5,y+4,x+33,y+4,'#ffffff7f',2);
+ }
+ label(c,'ΔT',44,77,75,gold,23);
+ label(c,t+'°',42,345-(t/5-1)*35,78,gold);
+ line(c,78,358,78,329-(t/5-1)*35,gold,3);
+ line(c,90,372,90+m/50*44-4,372,cyan,3);
+ label(c,'M = '+m+' g',261,406,300,cyan,26);
+ c.restore();c.save();if(small)c.translate(-436,411);else line(c,459,23,459,415,'#80a496',1,[6,6]);
+ label(c,tr('相同質量、相同升溫','Same mass and rise'),743,39,545,white,26);
+ for(const [i,name,col,r] of [[0,tr('水','Water'),blue,1],[1,tr(a.zh,a.en),a.color,s]]){
+  const y=100+i*135;
+  label(c,name,504,y,180,col,26,'left');
+  label(c,number(m*t*r)+' cal',1011,y,304,col,29,'right');
+  rect(c,504,y+30,509,52,7,'#b1f5f31b');
+  rect(c,504,y+30,509*r,52,7,gradient(c,504,y,1013,y,[col,col+'a9']));
+  for(let j=1;j<10;j++)line(c,504+j*50.9,y+30,504+j*50.9,y+82,'#0a242982',2);
+ }
+ label(c,'× '+s.toFixed(2),756,384,418,gold,39);c.restore();
+ result('ΔH = '+m+' × '+s.toFixed(2)+' × '+t+' = '+number(q)+' cal');
+ stats([['質量 M','Mass M',m+' g'],['比熱 S','Specific heat S',s.toFixed(2)],['升溫 ΔT','Rise ΔT',t+'°C'],['每格吸熱','Heat per cell',number(250*s)+' cal']]);
 }
 
-function renderAll(){updateClimate();buildMaterials();updateFormulaLab();drawCapacityGraph();calcEquilibrium()}
+function slope(){
+ const small=compact.matches,c=board(small?796:1100,small?744:420);
+ const q=D.q,sA=get('sliderSA'),sB=get('sliderSB'),mA=get('sliderMA'),mB=get('sliderMB');
+ const pA=mA*sA,pB=mB*sB,same=Math.abs(pA-pB)<.001;
+ const max=D.full?Math.max(80,Math.ceil(2000/Math.min(pA,pB)/20)*20):80;
+ const X=v=>72+656*v/2000,Y=t=>362-300*t/max;
+ const win=sA<sB&&pA>pB||sB<sA&&pB>pA;
+ for(const key of ['SA','MA','SB','MB'])put('slider'+key+'Out',get('slider'+key).toFixed(key[0]==='S'?1:0)+(key[0]==='M'?' g':''));
+ mark($('fit'),D.full);put('fit',D.full?tr('回到 80°C 刻度','Use 80°C scale'):tr('顯示完整圖','Show full graph'));
+ c.save();c.translate(5,0);
+ label(c,tr('升溫 ΔT (°C)','Rise ΔT (°C)'),20,27,326,white,24,'left');
+ label(c,'ΔH = '+number(q)+' cal',724,27,364,gold,26,'right');
+ for(let v=0;v<=2000;v+=500){
+  line(c,X(v),62,X(v),362,'#cce3da39',1);
+  label(c,v,X(v),390,108,gray,22);
+ }
+ for(let v=0;v<=max;v+=max/4){
+  line(c,72,Y(v),728,Y(v),'#cce3da39',1);
+  label(c,v,60,Y(v),60,gray,22,'right');
+ }
+ line(c,72,62,72,362,white,2);line(c,72,362,728,362,white,2);
+ line(c,X(q),62,X(q),362,gold,2,[7,6]);
+ for(const [p,color,name] of [[pB,blue,'B'],[pA,pink,'A']]){
+  const end=Math.min(2000,p*max),x=X(end),y=Y(end/p);
+  line(c,72,362,x,y,color,same?7:5,same&&name==='A'?[10,10]:[]);
+  if(!same&&Math.abs(Y(end/pA)-Y(end/pB))>25&&end===2000){
+   label(c,name,x+25,y,35,color,25);
+  }
+  if(end<2000){
+   polygon(c,[[x,y-10],[x-9,y+7],[x+9,y+7]],color);
+  }
+  if(q<=end){
+   line(c,72,Y(q/p),X(q),Y(q/p),color,2,[4,6]);
+   dot(c,X(q),Y(q/p),name==='B'?10:7,color);
+  }
+ }
+ c.restore();
+ c.save();if(small)c.translate(-754,418);
+ else line(c,785,20,785,398,'#79a39a');
+ for(const [j,n,m,s,p,color] of [[0,'A',mA,sA,pA,pink],[1,'B',mB,sB,pB,blue]]){
+  c.save();c.translate(811+(small?j*390:0),small?43:20+j*197);
+  label(c,n+'   '+m+' g',0,22,264,color,27,'left');
+  rect(c,0,52,255,14,6,'#37544c');rect(c,0,52,255*m/400,14,6,color);
+  label(c,'M × S = '+number(p),0,97,277,white,24,'left');
+  label(c,'ΔT = '+temp(q/p)+(q/p>max?' ↑':''),0,145,281,color,29,'left');
+  c.restore();
+ }
+ if(small)label(c,'ΔH = '+number(q)+' cal',1152,277,657,gold,30);c.restore();
+ result(same?tr('M × S 相同，兩線重合。','Equal M × S. The lines coincide.'):win?tr('成功！比熱較小的一方，因質量夠大反而升溫較慢。','Success! More mass offsets the smaller specific heat.'):sA===sB?tr('兩者比熱相同，質量較大的一方升溫較慢。','With equal S, the greater mass warms more slowly.'):tr('試著增加比熱較小一方的質量。','Increase the mass of the sample with the lower S.'));
+ $('outside').hidden=Math.min(pA,pB)*max>=2000;
+ stats([['A 升溫','Rise A',temp(2000/pA)],['B 升溫','Rise B',temp(2000/pB)],['比較吸熱量','Heat per sample','2,000 cal'],['升溫較慢','Slower rise',same?'A = B':pA>pB?'A':'B']]);
+}
+
+function ledger(){
+ const m=get('hotMass'),a=get('hotTemp'),n=get('coldMass'),b=get('coldTemp'),loss=get('heatLoss');
+ const ideal=(m*a+n*b)/(m+n),final=(m*a+n*b-loss)/(m+n);
+ const valid=['hotMass','hotTemp','coldMass','coldTemp'].every(k=>$(k).value.trim()!=='')&&m>0&&n>0&&a>b&&Number.isFinite(final)&&final>=b&&final<=a;
+ const insulated=loss<=500,open=loss>=1500;
+ const small=compact.matches,c=board(small?770:1100,small?795:426);
+ put('heatLossOut',number(loss)+' cal');
+ mark($('thermosPreset'),insulated);mark($('openCupPreset'),open);
+ if(!valid){
+  label(c,tr('檢查數值','Check inputs'),small?385:550,164,610,gold,35);
+  label(c,tr('冷水初溫 ≤ 末溫 ≤ 熱水初溫','Cold start ≤ final ≤ hot start'),small?385:550,235,675,white,30);
+  result(tr('兩杯水量須為正、熱水初溫較高，且散熱量不能超過熱水能放出的熱量。','Use positive masses, a hotter first sample and a smaller heat loss.'));stats([]);return;
+ }
+ const release=m*(a-final),absorb=n*(final-b);
+ const part=release?loss/release:0;
+ c.save();if(small)c.translate(199,0);
+ label(c,insulated?tr('保溫杯','Thermos'):open?tr('一般杯','Open cup'):tr('自訂散熱','Custom loss'),175,36,310,mint,28);
+ if(!insulated)for(let i=0;i<3;i++){
+  const step=wave(D.time+i*.6,1.8),x=130+46*i,y=131+15-27*step;
+  c.save();c.globalAlpha=(.16+.84*loss/6000)*(.1+.7*step);c.strokeStyle=white;c.lineWidth=5;
+  c.beginPath();c.moveTo(x,y);c.bezierCurveTo(x-30,y-23,x+28,y-32,x+5,y-59);c.stroke();c.restore();
+ }
+ if(insulated){
+  rect(c,83,110,185,220,36,gradient(c,83,0,268,0,['#47687c','#eaf7f4','#70a2ab','#36585f']));
+  rect(c,79,93,193,47,16,'#375765');rect(c,82,130,187,11,3,mint);
+  rect(c,97,159,156,136,22,'#112d36');
+  label(c,temp(final),175,224,149,cyan,37);
+ }else{
+  c.beginPath();c.ellipse(270,231,42,53,0,0,Math.PI*2);c.strokeStyle='#b2d4da';c.lineWidth=16;c.stroke();
+  beaker(c,172,331,197,154,.76,'39,172,228',{ticks:false});
+  rect(c,88,226,166,64,12,'#0b2539e6');label(c,temp(final),171,258,152,white,37);
+ }
+ label(c,tr('混合末溫','Final temperature'),175,385,321,white,25);c.restore();
+ c.save();if(small)c.translate(-340,390);else line(c,345,24,345,402,'#618076');
+ label(c,tr('熱水放熱','Heat released'),371,66,307,coral,26,'left');
+ label(c,number(release)+' cal',371,110,305,white,29,'left');
+ const split=215+60-120*part;
+ function band(upper,lower,move,color){
+  if(lower-upper<.0001)return;
+  const p=new Path2D();
+  p.moveTo(379,upper);p.lineTo(529,upper);p.bezierCurveTo(655,upper,664,upper+move,791,upper+move);
+  p.lineTo(791,lower+move);p.bezierCurveTo(664,lower+move,655,lower,529,lower);p.lineTo(379,lower);p.closePath();
+  c.fillStyle=gradient(c,415,0,784,0,[coral,color]);c.fill(p);
+  c.save();c.clip(p);
+  const f=((D.time*.39)%1);
+  for(let k=0;k<5;k++){
+   const x=379+412*((f+k*.2)%1),u=Math.max(0,Math.min(1,(x-529)/262)),y=(upper+lower)/2+move*u*u*(3-2*u);
+   curve(c,[[x-7,y-7],[x+1,y],[x-7,y+7]],'#ffffffbf',3);
+  }
+  c.restore();
+ }
+ band(155,split,-63,blue);band(split,275,62,gold);
+ label(c,tr('冷水吸熱','Cold water'),815,112,275,blue,25,'left');
+ label(c,number(absorb)+' cal',815,163,274,white,27,'left');
+ label(c,tr('環境吸熱','Surroundings'),815,268,277,gold,25,'left');
+ label(c,number(loss)+' cal',815,319,274,gold,28,'left');
+ label(c,tr('色帶越寬，熱量越多','Wider bands carry more heat'),705,389,690,gray,23);
+ c.restore();
+ result(number(release)+' cal = '+number(absorb)+' cal + '+number(loss)+' cal');
+ stats([['理想隔熱末溫','No heat loss',temp(ideal)],['實際模型末溫','With heat loss',temp(final)],['低了幾度','Temperature drop',temp(ideal-final)],['環境吸熱','Surroundings',number(loss)+' cal']]);
+}
+
+function stop(){
+ cancelAnimationFrame(raf);raf=0;lastFrame=0;D.heating=false;D.autoDay=false;
+}
+const quiet=matchMedia('(prefers-reduced-motion:reduce)');
+function draw(){
+ [null,shore,heat,factor,slope,ledger][active]();
+ if(entered&&!document.hidden&&!raf&&(D.heating||D.autoDay||(!quiet.matches&&[1,2,5].includes(active))))raf=requestAnimationFrame(frame);
+}
+function frame(now){
+ raf=0;if(document.hidden)return;
+ const dt=lastFrame?Math.min(.12,(now-lastFrame)/1000):0;lastFrame=now;
+ if(paused()){raf=requestAnimationFrame(frame);return}
+ D.time+=dt;
+ if(D.autoDay){
+  D.hour=Math.min(24,D.hour+dt*2);
+  $('timeSlider').value=Math.floor(D.hour);
+  if(D.hour>=24)D.autoDay=false;
+ }
+ if(D.heating){
+  D.elapsed=Math.min(8,D.elapsed+dt);
+  if(D.elapsed>=8)D.heating=false;
+ }
+ draw();
+}
+function setHour(h){D.autoDay=false;D.dayPaused=false;D.hour=h;$('timeSlider').value=h;draw()}
+$('timeSlider').oninput=()=>setHour(get('timeSlider'));
+$('noon').onclick=()=>setHour(12);$('dawn').onclick=()=>setHour(5);
+$('dayPlay').onclick=()=>{
+ if(D.autoDay){D.autoDay=false;D.dayPaused=true}
+ else{if(D.hour===24||!D.dayPaused)setHour(0);D.autoDay=true}
+ draw();
+};
+document.querySelectorAll('[data-predict]').forEach(b=>b.onclick=()=>{D.guess=b.dataset.predict;draw()});
+$('heatPlay').onclick=()=>{if(D.elapsed>=8)D.elapsed=0;D.heating=true;draw()};
+$('heatPause').onclick=()=>{D.heating=false;draw()};
+$('heatReset').onclick=()=>{D.heating=false;D.elapsed=0;D.guess='';draw()};
+document.querySelectorAll('[data-formula-s]').forEach((b,i)=>b.onclick=()=>{D.material=i;draw()});
+for(const el of document.querySelectorAll('input:not(#timeSlider)'))el.addEventListener('input',draw);
+function capacity(mA,mB,full=false,q=2000){
+ $('sliderSA').value=.2;$('sliderSB').value=.8;
+ $('sliderMA').value=mA;$('sliderMB').value=mB;
+ D.full=full;D.q=q;draw();
+}
+$('capReset').onclick=()=>capacity(100,100);
+$('fit').onclick=()=>{D.full=!D.full;draw()};
+$('equal').onclick=()=>capacity(400,100,D.full,D.q);
+$('thermosPreset').onclick=()=>{$('heatLoss').value=200;draw()};
+$('openCupPreset').onclick=()=>{$('heatLoss').value=2200;draw()};
+function dragChart(id,fn){
+ const canvas=$(id);
+ function move(e){
+  const r=canvas.getBoundingClientRect(),scale=Math.min(r.width/canvas.width,r.height/canvas.height);
+  const x=(e.clientX-r.left-(r.width-canvas.width*scale)/2)/(2*scale);
+  const y=(e.clientY-r.top-(r.height-canvas.height*scale)/2)/(2*scale);
+  fn(x,y);
+ }
+ canvas.onpointerdown=e=>{if(e.button!==0)return;canvas.setPointerCapture(e.pointerId);move(e)};
+ canvas.onpointermove=e=>{if(canvas.hasPointerCapture(e.pointerId))move(e)};
+}
+dragChart('scene1',(x,y)=>{
+ if(compact.matches?y<453:x<451)return;
+ setHour(Math.max(0,Math.min(24,Math.round((x-(compact.matches?8:451)-68)*24/666))));
+});
+dragChart('scene4',(x,y)=>{
+ if(y>420||x>788)return;
+ D.q=Math.max(0,Math.min(2000,Math.round((x-77)*80/656)*25));draw();
+});
+function reset(page){
+ stop();D.time=0;
+ for(const e of document.querySelectorAll(page?'#tab'+page+' input':'.tab-content input'))e.value=e.defaultValue;
+ if(!page||page===1){D.hour=12;D.dayPaused=false}
+ if(!page||page===2){D.elapsed=0;D.guess=''}
+ if(!page||page===3)D.material=0;
+ if(!page||page===4){D.full=false;D.q=2000}
+ for(const d of document.querySelectorAll('.tab-content details'))d.open=false;
+ draw();
+}
+window.heatLab={
+ index:()=>active,reset,paused,setHour,capacity,
+ capture:()=>D.guess,
+ afterStep(k,i,previous){if(k===2){D.guess=i===0?'':previous;draw()}}, 
+ sample(time,play=false){D.guess='sand';D.elapsed=time;D.heating=play;draw()},
+ done:()=>D.elapsed===8,
+ factor(i,m,t){D.material=i;$('formulaMass').value=m;$('formulaDelta').value=t;draw()},
+ mix(loss){$('heatLoss').value=loss;draw()}
+};
+
+document.querySelectorAll('.tab-btn').forEach((button,i)=>button.onclick=()=>{
+ if(active===i+1)return;
+ stop();active=i+1;
+ document.querySelectorAll('.tab-btn').forEach(b=>{b.classList.toggle('active',b===button);b.setAttribute('aria-pressed',String(b===button))});
+ document.querySelectorAll('.tab-content').forEach(p=>p.classList.toggle('active',p.id===button.dataset.tab));
+ draw();window.onLabChange?.();
+});
+function setLang(lang){
+ window.currentLang=currentLang=lang;document.documentElement.lang=lang==='zh'?'zh-Hant':'en';
+ document.querySelectorAll('[data-zh][data-en]').forEach(el=>el.textContent=el.dataset[lang]);
+ document.querySelectorAll('.lang-btn').forEach(b=>{b.classList.toggle('active',b.dataset.lang===lang);b.setAttribute('aria-pressed',String(b.dataset.lang===lang))});
+ document.querySelectorAll('.stage canvas').forEach(el=>el.setAttribute('aria-label',el.closest('.lab-panel').querySelector('h2').textContent));
+ draw();
+}
+$('zhBtn').onclick=()=>setLang('zh');$('enBtn').onclick=()=>setLang('en');
+const intro=$('introScreen');
+function enter(){
+ if(entered)return;
+ entered=true;intro.classList.add('exiting');document.body.classList.remove('intro-locked');setTimeout(()=>intro.remove(),800);
+ draw();
+}
+intro.onclick=enter;
+intro.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();enter()}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf);raf=0;lastFrame=0}else draw()});
+compact.addEventListener('change',draw);
+document.fonts.ready.then(draw);
 setLang('zh');
+})();
 </script>
 <script src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt" defer></script>
 <script src="assets/quiz/quiz_thermo_3_1028_v1.js?v=20261028-q1" defer></script>
+<script defer src="assets/quiz/quiz_thermo_3_exam_1216_v1.js?v=20261216-a"></script>
+<script defer src="thermo_3_tour_1216_v1.js?v=20261216-a"></script>
+<script defer src="assets/electrolyte_modes_1207_v1.js?v=20261207-a"></script>
 <script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
 <script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
 <script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>

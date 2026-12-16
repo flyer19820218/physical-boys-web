@@ -242,35 +242,45 @@ h2{text-align:center}
   .teach-btn:hover { background: #33cc99; color: var(--bg-base); }
   .teach-track { flex: 1 1 180px; min-width: 120px; height: 10px; border-radius: 6px; background: rgba(255,255,255,.14); overflow: hidden; }
   .teach-fill { height: 100%; width: 0; background: var(--chalk-yellow); border-radius: 6px; }
-  .teach-note { flex: 1 1 100%; text-align: center; font-size: 18px; line-height: 1.5; color: var(--chalk-yellow); min-height: 1.5em; }body.mode-teacher #modeBar{position:sticky;top:0;z-index:2800;background:#112a23f7;border-bottom:1px solid #537264;padding:8px 0}
+  .teach-note { flex: 1 1 100%; text-align: center; font-size: 18px; line-height: 1.5; color: var(--chalk-yellow); min-height: 1.5em; }body.mode-teacher #modeBar{position:sticky;top:0;z-index:2800;background:#112a23fa;border-bottom:1px solid #537264;padding:7px 0;gap:6px}
 .mode-teacher .mode-hint{display:none}
 .mode-teacher .mode-pill{min-height:44px;padding:5px 14px;font-size:18px}
-.teach-steps{display:flex;gap:8px}
-.teach-steps button{width:44px;height:44px;border-radius:50%;border:2px solid #6a9e92;color:white;background:#173a30;font:700 19px sans-serif;cursor:pointer}
-.teach-steps button[aria-current=step]{color:#10241e;background:var(--chalk-yellow);border-color:var(--chalk-yellow)}
 .teach-track{display:flex;overflow:hidden}
 .teach-track:before{content:'';width:var(--start,0%);background:var(--chalk-yellow)}
 .teach-progress{flex:1}
 .teach-btn:disabled{opacity:.6}
-.mode-teacher .stage{scroll-margin-top:0}
-.mode-teacher .stage canvas{max-height:min(440px,55vh)}
-.tv-on body.mode-teacher .stage canvas{max-height:335px}
-@media(max-width:930px){.mode-teacher #modeBar{padding-top:70px}.mode-teacher .teach-bar{gap:6px}}
-@media(max-width:680px){
- .mode-bar .mode-row,.teach-steps{gap:4px}
- .mode-pill,.mode-teacher .mode-pill{font-size:17px;padding:5px 10px;min-height:44px}
+.lab-steps{display:grid;grid-template-columns:repeat(var(--count),minmax(0,1fr));gap:9px;background:var(--bg-panel);padding:6px 0 12px;z-index:40}
+.lab-steps .step-btn{min-height:46px;padding:7px 5px;border:2px solid #4dd2ff;border-radius:9px;background:#17362e;cursor:pointer;font:700 19px/1.3 'Noto Sans TC',sans-serif;color:#4dd2ff;text-wrap:balance;touch-action:manipulation}
+.lab-steps .step-btn:hover{background:#214e48}
+.lab-steps .step-btn[aria-current=step]{background:#4dd2ff;color:#102923}
+.lab-steps .step-btn:focus-visible{outline:3px solid #ffe066;outline-offset:2px}
+.mode-teacher .lab-steps{position:sticky;top:var(--tour-height,110px)}
+body.mode-teacher .stage{scroll-margin-top:110px}
+.mode-teacher .stage canvas{max-height:min(438px,54vh)}
+.tv-on body.mode-teacher .stage canvas{max-height:330px}
+body.mode-teacher .teach-bar{width:calc(100% - 430px)}
+#tab5:has(#lossSteps) .lab-panel{display:contents}
+body:not(.mode-teacher) #tab5:has(#lossSteps) .lab-steps{position:sticky;top:82px}
+#lossQuestion,#lossSteps{scroll-margin-top:190px}
+@media(max-width:960px){
+ body.mode-teacher #modeBar{padding-top:76px}
+ body.mode-teacher .teach-bar{width:100%}
+ .lab-steps .step-btn{font-size:17px}
+}
+@media(max-width:710px){
+ .lab-steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .lab-steps .step-btn:last-child:nth-child(odd){grid-column:1/-1}
+ .mode-bar .mode-row{gap:5px}
+ .mode-pill,.mode-teacher .mode-pill{font-size:16px;padding:4px 6px;min-height:44px;flex:1 1 118px}
+ .mode-bar .mode-row{width:100%}
  .teach-track{flex-basis:100%;height:6px}
  .teach-btn{padding:4px 7px;font-size:16px}
- .teach-steps button{height:40px;width:40px}
- .mode-teacher #modeBar{padding-top:60px}
- .mode-teacher .mode-pill{font-size:16px}
+ body.mode-teacher #modeBar{padding-top:64px}
+ body.mode-teacher .stage{scroll-margin-top:280px}
+ #lossQuestion,#lossSteps{scroll-margin-top:320px}
+ body:not(.mode-teacher) #tab5:has(#lossSteps) .lab-steps{top:60px}
 }
-@media(max-width:520px){.teach-steps{order:-1;justify-content:center;flex-basis:100%}}
-@media(min-width:931px){.teach-bar{padding:0 15px 0 28px}.teach-track{margin-right:215px}}
-@media(min-width:931px) and (max-width:1050px){.teach-bar{padding-left:0}.teach-track{margin-right:0;flex-basis:100%;height:6px}}
-@media(max-width:930px) and (min-width:681px){.mode-teacher #modeBar{padding-top:8px}.mode-teacher .mode-pill{padding:5px 8px;font-size:17px}.mode-teacher .mode-row{padding-left:65px}.teach-bar{padding-top:20px}}
-@media(max-width:930px){body.mode-teacher #modeBar{padding-top:76px}.mode-teacher .mode-row{padding-left:0}.mode-teacher .teach-bar{padding-top:0}}
-@media(max-width:520px){body.mode-teacher #modeBar{padding-top:64px}.mode-teacher .mode-pill{font-size:16px;padding:5px}.mode-teacher .mode-row{gap:5px}.mode-teacher .mode-row .mode-pill{flex:1 1 120px}.mode-teacher .teach-steps button{height:44px;width:44px}}
+@media(max-height:610px){body.mode-teacher #modeBar,.mode-teacher .lab-steps,body:not(.mode-teacher) #tab5:has(#lossSteps) .lab-steps{position:static}}
 
 </style>
 <link rel="stylesheet" href="assets/home_nav_1011_v1.css">
@@ -763,7 +773,7 @@ function tick(now){
  const dt=lastFrame?Math.min(40,now-lastFrame):16;
  lastFrame=now;
  s.progress=Math.min(1,s.progress+dt/[0,5200,1800,0,5000][active]);
- if(s.progress>=1)stop();
+ if(active===1&&s.halfStop&&s.progress>=.5){s.halfStop=false;s.progress=.5;stop()}else if(s.progress>=1)stop();
  draw();
  if(s.running)raf=requestAnimationFrame(tick);
 }
@@ -782,7 +792,7 @@ $('flowContact').onclick=()=>{
  else if(s.resume&&s.progress<1)play();
  draw();
 };
-$('flowReset').onclick=()=>{flowState.contact=true;flowState.resume=false;seek(0)};
+$('flowReset').onclick=()=>{flowState.contact=true;flowState.resume=false;flowState.halfStop=false;seek(0)};
 $('calPlay').onclick=play;$('calReset').onclick=()=>seek(0);
 $('eqPlay').onclick=play;$('eqReset').onclick=()=>seek(0);$('eqShow').onclick=()=>seek(1);
 document.querySelectorAll('.tab-btn').forEach((button,i)=>button.onclick=()=>{
@@ -795,7 +805,7 @@ document.querySelectorAll('.tab-btn').forEach((button,i)=>button.onclick=()=>{
 const paused=()=>document.body.classList.contains('mode-teacher')&&$('teach-pause')?.dataset.en.includes('Resume');
 function resetLab(page){
  stop();
- if(!page||page===1)Object.assign(flowState,{progress:0,running:false,contact:true,resume:false});
+ if(!page||page===1)Object.assign(flowState,{progress:0,running:false,contact:true,resume:false,halfStop:false});
  if(!page||page===2)Object.assign(calState,{progress:0,running:false});
  if(!page||page===3){saved=null;$('massSlider3').value=100;$('tempSlider3').value=20}
  if(!page||page===4){
@@ -812,14 +822,14 @@ function resetLab(page){
 }
 window.heatLab={
  index:()=>active,reset:resetLab,paused,
- flow(p,contact,run){stop();flowState.contact=contact;flowState.resume=false;seek(p);if(run)play()},
+ flow(p,contact,run){stop();flowState.halfStop=p===0&&run&&!document.body.classList.contains("mode-teacher");flowState.contact=contact;flowState.resume=false;seek(p);if(run)play()},
  halfway(){if(flowState.progress<.5)return false;seek(.5);return true},
  done:()=>states[active]?.progress===1,
  cal(p,run){seek(p);if(run)play()},
  area(m,t){saved={m:100,t:20};$('massSlider3').value=m;$('tempSlider3').value=t;draw()},
  equilibrium(m,run){eqState.mh=m;$('mhSlider').value=m;seek(0);if(run)play()},
  mix(b,c){chosen=[20,90,95];masses[0].value=100;masses[1].value=b;masses[2].value=c;draw()},
- loss(open){this.mix(30,40);$('lossSteps').open=open;if(open)$('lossSteps').scrollIntoView({block:'center',behavior:'smooth'})}
+ loss(open){this.mix(30,40);$('lossSteps').open=open}
 };
 function setLang(lang){
  window.currentLang=currentLang=lang;document.documentElement.lang=lang==='zh'?'zh-Hant':'en';
@@ -847,7 +857,7 @@ setLang('zh');
 <script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
 <script defer src="assets/quiz/quiz_thermo_2_1028_v1.js?v=20261028-q1"></script>
 <script defer src="assets/quiz/quiz_thermo_2_exam_1216_v1.js?v=20261216-b"></script>
-<script defer src="thermo_2_tour_1216_v1.js?v=20261216-a"></script>
+<script defer src="thermo_2_tour_1216_v1.js?v=20261216-b"></script>
 <script defer src="assets/electrolyte_modes_1207_v1.js?v=20261207-a"></script>
 <script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
 <script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
