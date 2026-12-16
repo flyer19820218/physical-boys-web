@@ -11,7 +11,7 @@
     ['黃色','Yellow','#ffd54c',.54],['白色','White','#f5f4eb',.60],
     ['銀色','Silver','#b8cddc',.65]
   ];
-  let sample=2,medium='air',time=0;
+  let sample=2,medium='air',time=0,phase=0;
   const history=[];
   const colour=i=>tr(...finishes[i]);
   const environment=m=>m==='air'?tr('空氣','Air'):tr('真空','Vacuum');
@@ -77,10 +77,14 @@
   function stop(){
     Heat4.cancel(radRAF);radRunning=false;radLast=0;refresh();
   }
-  function newTrial(){time=0;stop()}
+  function newTrial(){time=phase=0;stop()}
   function run(ts){
     if(!radRunning)return;
-    if(radLast)time=Math.min(duration,time+Math.min(.1,(ts-radLast)/1000));
+    // Slow displays must not lengthen the exposure. Only cap the visual phase
+    // advance, so a wave crest never appears to travel backwards between frames.
+    const dt=radLast ? Math.max(0,ts-radLast)/1000 : 0;
+    time=Math.min(duration,time+dt);
+    phase+=Math.min(.15,dt);
     radLast=ts;
     if(time===duration){
       history.unshift({sample,rough:slider.value,medium,...energy()});
@@ -91,8 +95,8 @@
   slider.oninput=newTrial;
   $('radStart').onclick=()=>{
     if(radRunning){stop();return}
-    if(time===duration)time=0;
-    radRunning=true;radLast=0;refresh();radRAF=Heat4.frame(run);
+    if(time===duration)time=phase=0;
+    radRunning=true;radLast=performance.now();refresh();radRAF=Heat4.frame(run);
   };
   $('radReset').onclick=()=>{sample=2;slider.value=slider.defaultValue;medium='air';newTrial()};
   $('clearTrials').onclick=()=>{history.length=0;log()};
@@ -159,7 +163,7 @@
     lamp();plate(k,1-r);
     c.save();c.globalAlpha=radRunning||time?1:.72;
     line(c,175,70,440,220,'#ffe06629',19);
-    wave(c,175,70,440,220,time,gold,1,6,4);
+    wave(c,175,70,440,220,phase,gold,1,6,4);
     // At zero roughness the outgoing path mirrors the incident ray about the normal.
     const angle=Math.atan2(150,265);
     const count=k===0?0:Math.ceil(k*4);
@@ -170,7 +174,7 @@
       const x=440+length*Math.cos(theta),y=220-length*Math.sin(theta);
       c.save();c.globalAlpha*=(.36+.75*Math.sqrt(r))*(j===0?1:.74)/(1+.3*k);
       line(c,440,220,x,y,'#65deff38',4+10*r);
-      wave(c,440,220,x,y,time,ice,1,3+4*r,(j===0?2.6:1.6)+3*r);
+      wave(c,440,220,x,y,phase,ice,1,3+4*r,(j===0?2.6:1.6)+3*r);
       c.restore();
     }
     c.restore();glow(c,440,220,26,'#ffed9dcb');oval(c,440,220,5,5,'#fff8ce');
