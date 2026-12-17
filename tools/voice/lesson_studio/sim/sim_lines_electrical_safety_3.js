@@ -15,7 +15,7 @@ const SMOKE = Number(process.env.SMOKE || 0);
 const MODS = { 'tab-short': 'short', 'tab-overload': 'overload', 'tab-heat': 'heat', 'tab-protect': 'protect', 'tab-shock': 'shock' };
 const A5 = [['a', 1], ['a', 2], ['a', 3], ['a', 4], ['a', 5]];
 const ACTS = {
-  'tab-short': A5.concat([['lab', { short: 'normal' }], ['lab', { short: 'short' }]]),
+  'tab-short': A5,
   'tab-overload': A5.concat([['lab', { ap: [] }], ['lab', { ap: ['lamp'] }], ['lab', { ap: ['lamp', 'dryer'] }], ['lab', { ap: ['lamp', 'dryer', 'cooker'] }], ['lab', { ap: ['dryer', 'heater'] }]]),
   'tab-heat': A5.concat([['lab', { cur: 6, wire: 'normal' }], ['lab', { cur: 12, wire: 'normal' }], ['lab', { cur: 12, wire: 'thin' }], ['lab', { cur: 12, wire: 'thick' }], ['view'], ['view']]),
   'tab-protect': A5.concat([['lab', { pr: 'breaker', trip: 0 }], ['lab', { pr: 'breaker', trip: 1 }], ['lab', { pr: 'breaker', trip: 0 }], ['lab', { pr: 'fuse', trip: 0 }], ['lab', { pr: 'fuse', trip: 1 }], ['lab', { pr: 'fuse', trip: 0 }]]),

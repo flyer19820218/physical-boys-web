@@ -211,7 +211,7 @@
   var MODS = { 'tab-short': 'short', 'tab-overload': 'overload', 'tab-heat': 'heat', 'tab-protect': 'protect', 'tab-shock': 'shock' };
   var A5 = [['a', 1], ['a', 2], ['a', 3], ['a', 4], ['a', 5]];
   var ACTS = {
-    'tab-short': A5.concat([['a', 1], ['a', 4]]),   // 2026-12-17 動手做「自己接上旁路」已拿掉（和動畫重複）：6、7 暫時指回動畫第 1、4 步；講稿第 22～26 行仍提到動手做，待改稿重錄
+    'tab-short': A5,   // 2026-12-17 動手做「自己接上旁路」已拿掉，講稿同步刪除
     'tab-overload': A5.concat([['lab', { ap: [] }], ['lab', { ap: ['lamp'] }], ['lab', { ap: ['lamp', 'dryer'] }],
       ['lab', { ap: ['lamp', 'dryer', 'cooker'] }], ['lab', { ap: ['dryer', 'heater'] }]]),
     'tab-heat': A5.concat([['lab', { cur: 6, wire: 'normal' }], ['lab', { cur: 12, wire: 'normal' }], ['lab', { cur: 12, wire: 'thin' }],
