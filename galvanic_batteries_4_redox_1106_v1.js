@@ -144,8 +144,8 @@
         'Electron conservation: zinc loses 2 electrons and the copper ion gains 2. One side has two fewer, the other has two more — electrons never appear or vanish out of nowhere.'] },
     { dur: 8, b: ['同時發生', 'Together'],
       cap: ['氧化與還原一定同時發生', 'Oxidation and reduction always happen together'],
-      res: ['氧化與還原一定同時發生：只有失去、沒有得到，電子就沒地方去。下一個分頁「鋅銅電池與鹽橋」：兩邊放在不同燒杯時，需要什麼讓溶液維持電中性？',
-        'Oxidation and reduction always happen together: losing without gaining would leave the electrons nowhere to go. Next tab, Zn-Cu cell & bridge: when the two sides sit in separate beakers, what keeps each solution electrically neutral?'] }
+      res: ['氧化與還原一定同時發生：只有失去、沒有得到，電子就沒地方去。下一個分頁：電池為什麼要用兩種不同的金屬？',
+        'Oxidation and reduction always happen together: losing without gaining would leave the electrons nowhere to go. Next tab: why does a battery use two different metals?'] }
   ];
   const STARTS = []; let TOTAL = 0; STEPS.forEach(s => { STARTS.push(TOTAL); TOTAL += s.dur; });
 
@@ -485,8 +485,8 @@
     y = row(ctx, true, tr('銅離子得到電子（還原）', 'Cu²⁺ gains e⁻ (reduction)'), y + 10, K.white, a(1.8));
     y = row(ctx, false, tr('只有失去、沒有得到', 'Losing without gaining:'), y + 22, K.white, a(3.0));
     block(ctx, tr('電子沒地方去', 'the electrons have nowhere to go'), RX + 42, y, RW - 42, K.muted, 22, 'left', a(3.3));
-    bottomLines(ctx, tr('下一個分頁「鋅銅電池與鹽橋」：兩邊放在不同燒杯時，需要什麼讓溶液維持電中性？',
-      'Next tab, Zn-Cu cell & bridge: with the two sides in separate beakers, what keeps each solution electrically neutral?'), K.cyan, a(5.0));
+    bottomLines(ctx, tr('下一個分頁：電池為什麼要用兩種不同的金屬？',
+      'Next tab: why does a battery use two different metals?'), K.cyan, a(5.0));
   }
 
   // ───────── 圖例、說明句、進度條 ─────────

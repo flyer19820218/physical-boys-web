@@ -9,7 +9,7 @@
   var STAGE_URL = 'audio/galvanic_batteries_4/stage.json';
   // 音檔與網頁同一個網域（audio/galvanic_batteries_4/mp3/）：iPad Safari 對 GitHub Release 的下載網址（octet-stream＋attachment）常常無法播放。
   var AUDIO_BASE = 'audio/galvanic_batteries_4/mp3/';
-  var AUDIO_VER = '?v=20261122-a1'; // 重錄音檔時改這個版本號，避免瀏覽器播到舊的快取音檔
+  var AUDIO_VER = '?v=20261217-a5'; // 重錄音檔時改這個版本號，避免瀏覽器播到舊的快取音檔
   var AUDIO_FALLBACK = AUDIO_BASE; // 本課沒有 GitHub Release 備援：載入失敗就直接改用字數估時，講解不中斷
   var player = null; // 全程只用同一個 Audio 元素：iOS 只在「使用者點擊」那一刻解鎖，新建的 Audio 之後自動播放會被擋
   var SEC_PER_CHAR = 0.3; // 音檔載入失敗時，依字數估一個等待秒數，讓講解不中斷
@@ -50,7 +50,7 @@
       '.vx-pin.show{display:block}',
       'body.vx-show{padding-bottom:280px}',
       'section.lesson canvas,.ps-hook-slot{scroll-margin-top:60px}',
-      '@media (max-width:620px){.vx-av{height:78px}.vx-txt{font-size:17px}.vx-bub{padding:8px 10px 12px}body.vx-show{padding-bottom:240px}}'
+      'media (max-width:620px){.vx-av{height:78px}.vx-txt{font-size:17px}.vx-bub{padding:8px 10px 12px}body.vx-show{padding-bottom:240px}}'
     ].join('\n');
     document.head.appendChild(s);
   }
@@ -409,9 +409,9 @@
     keep: function () { return textRect(q1('tab-redox', '.key-box'), /電子數守恆：失去 2 個＝得到 2 個/)(); }
   };
   var HLSPEC = {
-    '65': [{ s: '反應式是鋅', e: '加兩個電子', k: 'zn' }],
-    '68': [{ s: '這回電子寫在箭頭左邊', e: '接收兩個電子', k: 'cu' }],
-    '72': [{ s: '守恆', e: '得到兩個電子', k: 'keep' }]
+    '41': [{ s: '反應式是鋅', e: '加兩個電子', k: 'zn' }],
+    '44': [{ s: '這回電子寫在箭頭左邊', e: '接收兩個電子', k: 'cu' }],
+    '48': [{ s: '守恆', e: '得到兩個電子', k: 'keep' }]
   };  var HL = {};
   var LINE_TEXT = {};   // 句號 → 台詞（init 時填入），用來換算 s、e 的位置
   function hlOf(id) {
