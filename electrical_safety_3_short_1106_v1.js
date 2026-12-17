@@ -16,7 +16,7 @@
  * ── 步驟表，共 42 s ─────────────────────────────────────────────
  *   1 正常迴路  8 s  只有燈泡；能量在燈泡用掉、燈亮；I = V ÷ R（R＝燈泡電阻，大）
  *   2 接上旁路  8 s  跨接導線沿路徑畫出來；標「電阻很小」「電阻大」；兩條路（並聯）
- *   3 改走旁路  9 s  電子大多改走旁路（又密又快），燈泡支路只剩零星慢電子；R 很小 → I 很大；旁路發紅發熱
+ *   3 改走旁路  9 s  電子大多改走旁路（又密又快），燈泡支路只剩零星慢電子；R 很小 → I 很大；大電流的導線發紅發熱
  *   4 燈泡熄滅  8 s  燈泡熄滅；燈泡前後方塊一樣多＝兩端電壓差 ≈ 0
  *   5 結論      9 s  兩欄對照（各附小電路）＋底部重點句
  * 播放規則（AGENTS 10.6，2026-11-05）：activate() 播第 1 步，每步播完停在最後一幀，不循環、不自動接下一步；
@@ -153,7 +153,7 @@
       res: ['跨接導線把燈泡兩端接在一起，和燈泡並聯：導線電阻很小，燈泡電阻大。', 'The wire joins the two ends of the bulb, in parallel with it: the wire has very small resistance, the bulb has large resistance.'] },
     { dur: 9, b: ['改走旁路', 'Detour'],
       cap: ['電子大多改走電阻很小的旁路', 'Most electrons take the low-resistance bypass'],
-      res: ['旁路電阻很小，電流很大，電子大多改走旁路；能量沒有在燈泡用掉，旁路導線開始發熱。', 'The bypass has very small resistance, so the current is very large and most electrons go that way; the energy is not used in the bulb, and the bypass wire heats up.'] },
+      res: ['旁路電阻很小，電流很大，電子大多改走旁路；能量沒有在燈泡用掉，電流很大的導線開始發熱。', 'The bypass has very small resistance, so the current is very large and most electrons go that way; the energy is not used in the bulb, and the wires carrying the huge current heat up.'] },
     { dur: 8, b: ['燈泡熄滅', 'Bulb out'],
       cap: ['燈泡熄滅：燈泡兩端幾乎沒有電壓差', 'The bulb goes out: almost no voltage across it'],
       res: ['旁路把燈泡兩端連在一起，燈泡兩端幾乎沒有電壓差，所以幾乎沒有電流通過燈泡。', 'The bypass connects the two ends of the bulb, so there is almost no voltage across it and almost no current through it.'] },
@@ -193,6 +193,11 @@
   }
 
   // ───────── 畫電路（只畫圖形，不寫字；標註另外寫） ─────────
+  // 短路時大電流流過的幹線（左：電池兩側；下：BOT；右：燈泡支路以外的上下段；上：TOP）。燈泡支路 J1–J2 不在內
+  const HOT_WIRES = [
+    [{ x: RX, y: J2 }, { x: RX, y: BOT }, { x: LX, y: BOT }, { x: LX, y: BAT_N + 6 }],
+    [{ x: LX, y: BAT_P - 6 }, { x: LX, y: TOP }, { x: RX, y: TOP }, { x: RX, y: J1 }]
+  ];
   function wirePath(ctx, pts) { ctx.beginPath(); pts.forEach((p, k) => k ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); }
   function strokePartial(ctx, P, len) {
     if (len <= 0) return;
@@ -236,16 +241,27 @@
     ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(LX - 18, BAT_N + 3); ctx.lineTo(LX + 18, BAT_N + 3); ctx.stroke();   // 負極：短粗
     ctx.restore();
   }
+  function waveAt(ctx, h, t, k, x, yBase) {            // 一條往上飄的熱紋，底端在 yBase
+    const u = ((t * 0.6 + k * 0.29) % 1 + 1) % 1, y0 = yBase - 20 * u;
+    ctx.save(); ctx.globalAlpha = h * (1 - 0.6 * u); ctx.strokeStyle = K.heat; ctx.lineWidth = 3.5; ctx.lineCap = 'round';
+    ctx.shadowColor = K.heat; ctx.shadowBlur = 6;
+    ctx.beginPath();
+    for (let s = 0; s <= 20; s++) { const yy = y0 - s; const xx = x + 5 * Math.sin(s / 20 * TAU + t * 3 + k); s ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy); }
+    ctx.stroke(); ctx.restore();
+  }
+  // 熱紋：大電流的導線都冒熱（旁路左側、上下導線內側、左右幹線內側）；燈泡支路沒有
+  const WAVE_SPOTS = (function () {
+    const a = [];
+    for (let k = 0; k < 6; k++) a.push([JX - 26, J2 - 14 - k * 32]);                       // 旁路左側
+    [250, 330, 410].forEach(x => a.push([x, TOP + 36]));                                   // 上導線下方
+    [250, 330, 410].forEach(x => a.push([x, BOT - 12]));                                   // 下導線上方
+    [LX + 28].forEach(x => { [TOP + 60, TOP + 96, TOP + 132, BOT - 30, BOT - 70].forEach(y => a.push([x, y])); });   // 左幹線內側（避開電池符號）
+    a.push([RX - 28, TOP + 40], [RX - 28, BOT - 12]);                                      // 右幹線（燈泡兩側的短段）
+    return a;
+  })();
   function heatWaves(ctx, h, t) {
     if (h <= 0.05) return;
-    for (let k = 0; k < 6; k++) {
-      const u = ((t * 0.6 + k * 0.29) % 1 + 1) % 1, y0 = J2 - 14 - k * 32 - 20 * u;
-      ctx.save(); ctx.globalAlpha = h * (1 - 0.6 * u); ctx.strokeStyle = K.heat; ctx.lineWidth = 3.5; ctx.lineCap = 'round';
-      ctx.shadowColor = K.heat; ctx.shadowBlur = 6;
-      ctx.beginPath();
-      for (let s = 0; s <= 20; s++) { const yy = y0 - s; const xx = JX - 26 + 5 * Math.sin(s / 20 * TAU + t * 3 + k); s ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy); }
-      ctx.stroke(); ctx.restore();
-    }
+    WAVE_SPOTS.forEach(([x, y], k) => waveAt(ctx, h, t, k, x, y));
   }
   // 沿迴路放電子（＋能量方塊）；drops＝能量用掉的弧長；sets＝每段間距內的電子組數
   function flow(ctx, P, hide, d, sp, alpha, opt) {
@@ -278,6 +294,15 @@
     wirePath(ctx, [{ x: LX, y: BAT_P }, { x: LX, y: TOP }, { x: RX, y: TOP }, { x: RX, y: BOT }, { x: LX, y: BOT }, { x: LX, y: BAT_N }]); ctx.stroke();
     if (st.jump > 0) {
       const h = st.heat * (0.85 + 0.15 * Math.sin(t * 5));
+      if (h > 0.02) {                                     // 整條大電流路徑發熱：電池兩側幹線、上下導線（不含只有零星電子的燈泡支路）
+        HOT_WIRES.forEach(pts => {
+          ctx.save(); ctx.shadowColor = `rgba(255,90,60,${h})`; ctx.shadowBlur = 24 * h;
+          ctx.strokeStyle = `rgba(255,90,60,${0.55 * h})`; ctx.lineWidth = 6 + 14 * h;
+          wirePath(ctx, pts); ctx.stroke(); ctx.restore();
+        });
+        ctx.strokeStyle = mix('#9fb3aa', '#ff7a4d', clamp(st.heat, 0, 1)); ctx.lineWidth = 6;
+        HOT_WIRES.forEach(pts => { wirePath(ctx, pts); ctx.stroke(); });
+      }
       if (h > 0.02) {
         ctx.save(); ctx.shadowColor = `rgba(255,90,60,${h})`; ctx.shadowBlur = 24 * h;
         ctx.strokeStyle = `rgba(255,90,60,${0.55 * h})`; ctx.lineWidth = 6 + 14 * h;
