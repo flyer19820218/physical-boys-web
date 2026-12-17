@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<title>OB4Rainbow 測試宿主頁（只給 tools/qa/rainbow_equiv.cjs 用）</title>
+<style>
+  :root { --chalk: #f2ecd9; --chalk-dim: #c9c2ab; --chalk-yellow: #fde047; }
+  body { background: #10221c; color: var(--chalk); font-family: 'Noto Sans TC', sans-serif; }
+  svg { width: 100%; height: auto; display: block; overflow: visible; }
+</style>
+<link rel="stylesheet" href="../../optics_basic_4_rainbow_1217_v1.css">
+</head>
+<body>
+<div id="host"></div>
+<script>
+  // 宿主頁提供：全域 LANG 與 tr(zh,en)
+  window.LANG = 'zh';
+  function tr(zh, en) { return window.LANG === 'en' ? en : zh; }
+</script>
+<script src="../../optics_basic_4_rainbow_1217_v1.js"></script>
+<script>OB4Rainbow.mount(document.getElementById('host'));</script>
+</body>
+</html>

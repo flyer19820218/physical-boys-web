@@ -1,0 +1,19 @@
+/* optics_basic_4_rainbow_1217_v1.css — 「虹與霓」模組的 .rainbow-* 樣式（逐字取自 optics_5.html 第 220-230、241-243 行）。
+   用到的 CSS 變數 --chalk / --chalk-dim / --chalk-yellow 由宿主頁（work_5 格式的 :root）提供。 */
+.rainbow-lab-grid { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+.rainbow-panel { min-width: 0; overflow: hidden; border: 2px solid rgba(192,132,252,.36); border-radius: 14px; background: #081d18; box-shadow: inset 0 0 24px rgba(56,189,248,.05); }
+.rainbow-panel.wide { grid-column: 1 / -1; }
+.rainbow-panel-head { padding: 13px 15px 10px; border-bottom: 1px solid rgba(242,236,217,.14); background: linear-gradient(90deg, rgba(88,28,135,.30), rgba(8,29,24,.35)); }
+.rainbow-panel-title { color: var(--chalk); font-size: 20px; font-weight: 700; line-height: 1.45; }
+.rainbow-panel-note { margin-top: 3px; color: var(--chalk-dim); font-size: 16px; line-height: 1.5; }
+.rainbow-panel svg { width: 100%; height: auto; aspect-ratio: auto; }
+.rainbow-panel:not(.wide) svg { aspect-ratio: 480 / 390; }
+.rainbow-panel.wide svg { max-width: 720px; margin: 0 auto; aspect-ratio: 480 / 430; }
+.rainbow-answer { width: 100%; margin: 14px 0 0; padding: 13px 16px; border: 2px solid rgba(253,224,71,.62); border-radius: 11px; background: rgba(49,43,11,.34); color: var(--chalk); font-size: 20px; line-height: 1.65; }
+.rainbow-answer b { color: var(--chalk-yellow); }
+
+@media (max-width: 768px) {
+    .rainbow-lab-grid { grid-template-columns: 1fr; }
+    .rainbow-panel.wide { grid-column: auto; }
+    .rainbow-panel.wide svg { aspect-ratio: 480 / 430; }
+}

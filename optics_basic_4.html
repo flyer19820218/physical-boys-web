@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-zh="光與顏色｜互動黑板教學" data-en="Light and Color">光與顏色｜互動黑板教學</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-base: #11261f;
+    --bg-panel: #17332a;
+    --bg-panel-hover: #1f4236;
+    --chalk-white: #f6f3ea;
+    --chalk-muted: #a3b8b0;
+    --chalk-yellow: #ffe066;
+    --chalk-teal: #4dd2ff;
+    --chalk-coral: #ff8040;
+    --chalk-green: #33cc99;
+    --rule-color: rgba(246, 243, 234, 0.22);
+    --shadow-dark: rgba(9, 20, 16, 0.9);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: max(20px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(60px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+    background-color: var(--bg-base);
+    background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 0), radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 0);
+    background-size: 24px 24px, 16px 16px;
+    background-position: 0 0, 8px 8px;
+    color: var(--chalk-white);
+    font-family: 'Noto Sans TC', sans-serif;
+    font-size: 22px;
+    line-height: 1.65;
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+  }
+  .wrap { width: 100%; max-width: 1080px; margin: 0 auto; }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+  .nw { white-space: nowrap; }
+
+  header { text-align: center; margin-bottom: 24px; padding-top: 40px; padding-bottom: 16px; }
+  h1 { font-size: 48px; margin: 0 0 8px 0; color: var(--chalk-yellow); letter-spacing: 2px; font-weight: 700; line-height: 1.25; }
+  .subtitle { margin: 0; color: var(--chalk-teal); font-size: 24px; font-weight: 700; }
+
+  .language-switch {
+    position: fixed; z-index: 3000;
+    top: max(16px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right));
+    display: flex; align-items: center; gap: 8px; padding: 8px 12px;
+    border: 2px solid var(--chalk-teal); border-radius: 12px;
+    background: rgba(17, 38, 31, 0.96); box-shadow: 0 8px 24px var(--shadow-dark), 0 0 16px rgba(77, 210, 255, 0.2);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  }
+  .language-label { color: var(--chalk-teal); font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 700; }
+  .lang-btn {
+    min-width: 58px; min-height: 48px; padding: 8px 12px;
+    border: 2px solid rgba(255, 255, 255, 0.35); border-radius: 9px;
+    background: var(--bg-base); color: var(--chalk-white);
+    font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 700;
+    cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .lang-btn.active { background: var(--chalk-teal); color: var(--bg-base); border-color: var(--chalk-teal); }
+  .lang-btn:focus-visible { outline: 3px solid rgba(255, 224, 102, 0.75); outline-offset: 3px; }
+
+  /* ── Hook 小單元（分頁鈕）：選中＝實心黃底＋深色字＋黃光；補充分頁換珊瑚色 ── */
+  .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 24px; }
+  .tab-btn {
+    min-height: 136px; padding: 20px 12px; gap: 6px; line-height: 1.4;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: rgba(255, 255, 255, 0.05); color: var(--chalk-muted);
+    border: 2px dashed var(--rule-color); border-radius: 10px;
+    cursor: pointer; transition: all 0.2s ease; text-align: center; font-family: inherit;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .tab-hook { font-size: 22px; font-weight: 700; line-height: 1.38; }
+  .tab-sub { font-size: 17px; font-weight: 700; line-height: 1.3; opacity: 0.82; }
+  .tab-btn:hover { background: var(--bg-panel-hover); color: var(--chalk-white); border-color: var(--chalk-white); }
+  .tab-btn.active { background: var(--chalk-yellow); color: var(--bg-base); border: 3px solid var(--chalk-yellow); box-shadow: 0 0 20px rgba(255, 224, 102, 0.5); }
+  .tab-btn.active .tab-hook, .tab-btn.active .tab-sub { color: var(--bg-base); }
+  .tab-btn.active .tab-sub { opacity: 0.78; }
+  .tab-btn.danger-tab.active { background: var(--chalk-coral); border-color: var(--chalk-coral); box-shadow: 0 0 20px rgba(255, 128, 64, 0.5); }
+
+  .panel { background: var(--bg-panel); border: 2px solid var(--rule-color); border-radius: 16px; padding: 26px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); }
+  .sub-tabs { display: flex; flex-wrap: wrap; border-bottom: 2px solid var(--rule-color); margin-bottom: 18px; }
+  .sub-tab-btn { font: inherit; font-size: 20px; font-weight: 700; min-height: 54px; padding: 10px 20px; background: none; border: 0; border-bottom: 4px solid transparent; color: var(--chalk-muted); cursor: pointer; }
+  .sub-tab-btn:hover { color: var(--chalk-white); background: rgba(255,255,255,0.05); }
+  .sub-tab-btn.active { color: var(--chalk-yellow); border-bottom-color: var(--chalk-yellow); }
+  .sub-view { display: none; }
+  .sub-view.active { display: block; }
+  .tab-view { display: none; }
+  .tab-view.active { display: block; }
+  .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px dashed var(--rule-color); padding-bottom: 12px; flex-wrap: wrap; gap: 10px; }
+  h2 { margin: 0; font-size: 32px; color: var(--chalk-teal); line-height: 1.3; }
+  .sub-tag { font-size: 22px; color: var(--bg-base); background: var(--chalk-green); padding: 7px 20px; border-radius: 999px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+  .sub-tag.coral { background: var(--chalk-coral); }
+
+  /* ── 曉臻老師 Hook ── */
+  .hook-box {
+    display: flex; align-items: flex-start; gap: 18px;
+    background: linear-gradient(rgba(77, 210, 255, 0.08), rgba(77, 210, 255, 0.08)), var(--bg-panel);
+    border: 2px solid rgba(77, 210, 255, 0.4); border-left: 6px solid var(--chalk-teal);
+    border-radius: 12px; padding: 18px 22px; margin-bottom: 22px;
+  }
+  .xiaozhen-logo {
+    width: 88px; height: 88px; flex: 0 0 88px; overflow: hidden;
+    border: 4px solid #55e9ff; border-radius: 50%; background: rgba(11, 26, 21, 0.6);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .xiaozhen-logo img { width: 100%; height: 100%; object-fit: cover; }
+  .hook-content { flex: 1 1 auto; min-width: 0; }
+  .hook-title { font-size: 26px; font-weight: 700; color: var(--chalk-teal); margin-bottom: 6px; }
+  .hook-text { font-size: 22px; line-height: 1.75; color: var(--chalk-white); }
+  .hook-text b { color: var(--chalk-yellow); }
+
+  /* ── 動畫舞台與步驟鈕 ── */
+  .stage-container { width: 100%; border: 2px solid var(--chalk-yellow); border-radius: 12px; overflow: hidden; background: #0d201a; position: relative; box-shadow: 0 4px 15px var(--shadow-dark); }
+  canvas { display: block; width: 100%; height: auto; aspect-ratio: 960 / 540; }
+  .step-row { display: flex; justify-content: center; gap: 8px; margin: 12px 0 20px; overflow-x: auto; padding-bottom: 2px; }
+  .step-btn {
+    flex: 0 0 auto; min-height: 44px; padding: 6px 14px;
+    font-family: inherit; font-size: 18px; font-weight: 700; line-height: 1.3;
+    border: 2px solid var(--chalk-teal); border-radius: 8px; background: transparent; color: var(--chalk-teal);
+    cursor: pointer; transition: 0.2s; touch-action: manipulation; -webkit-tap-highlight-color: transparent; white-space: nowrap;
+  }
+  .step-btn:hover { background: rgba(77, 210, 255, 0.16); }
+  .step-btn.active { background: var(--chalk-teal); color: var(--bg-base); }
+
+  /* ── 說明與收束 ── */
+  .note { font-size: 22px; color: var(--chalk-white); line-height: 1.85; background: rgba(0, 0, 0, 0.22); padding: 20px 24px; border-radius: 12px; border: 2px solid var(--rule-color); }
+  .note h3 { margin: 0 0 8px; font-size: 28px; color: var(--chalk-yellow); }
+  .note ul { margin: 6px 0 0; padding-left: 26px; }
+  .note li { margin-bottom: 10px; }
+  .note b { color: var(--chalk-yellow); }
+  .closure { margin-top: 22px; border: 2px solid var(--chalk-green); border-radius: 12px; background: rgba(51, 204, 153, 0.09); padding: 16px 24px; }
+  .closure h3 { margin: 0 0 6px; font-size: 28px; color: var(--chalk-green); }
+  .closure ul { margin: 0; padding-left: 26px; }
+  .closure li { margin: 6px 0; }
+  .formula-box { font-family: 'JetBrains Mono', monospace; background: rgba(0, 0, 0, 0.35); padding: 16px 24px; border-radius: 10px; border: 1px dashed var(--chalk-white); margin: 18px 0; text-align: center; font-size: 28px; color: var(--chalk-teal); }
+  .formula-box small { display: block; margin-top: 6px; font-family: 'Noto Sans TC', sans-serif; font-size: 22px; color: var(--chalk-white); font-weight: 500; }
+
+  .be-fig { margin: 0 0 18px; background: #0d201a; border: 2px solid var(--chalk-yellow); border-radius: 12px; padding: 10px 6px 4px; }
+  .be-svg { display: block; width: 100%; height: auto; }
+  .be-fig figcaption { text-align: center; color: var(--chalk-muted); font-size: 20px; padding: 2px 8px 8px; }
+
+  .table-wrap { overflow-x: auto; margin: 18px 0; }
+  .prop-table { width: 100%; min-width: 760px; border-collapse: collapse; background: rgba(255, 255, 255, 0.03); border-radius: 8px; overflow: hidden; }
+  .prop-table th, .prop-table td { padding: 12px 14px; text-align: left; vertical-align: top; border: 1px solid var(--rule-color); font-size: 21px; line-height: 1.6; }
+  .prop-table thead th { text-align: center; font-size: 24px; }
+  .prop-table thead th.fis { background: rgba(255, 128, 64, 0.2); color: var(--chalk-coral); }
+  .prop-table thead th.fus { background: rgba(77, 210, 255, 0.18); color: var(--chalk-teal); }
+  .prop-table tbody th { width: 17%; background: rgba(255, 255, 255, 0.06); color: var(--chalk-yellow); font-size: 21px; }
+
+  /* ── 補充：未來的新星 ── */
+  .fut-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 0 0 18px; }
+  .fut-card { background: rgba(0, 0, 0, 0.22); border: 2px solid var(--rule-color); border-top: 5px solid var(--chalk-coral); border-radius: 12px; padding: 16px 20px; }
+  .fut-card h3 { margin: 0 0 6px; font-size: 26px; color: var(--chalk-coral); }
+  .fut-card p { margin: 0; font-size: 22px; line-height: 1.7; }
+  .fut-card b { color: var(--chalk-yellow); }
+  .react { font-family: 'JetBrains Mono', monospace; font-size: 23px; color: var(--chalk-teal); background: rgba(0, 0, 0, 0.3); border: 1px dashed var(--chalk-teal); border-radius: 8px; padding: 6px 10px; display: inline-block; margin: 6px 0; line-height: 1.6; }
+  .timeline { list-style: none; margin: 0; padding: 0; }
+  .timeline li { display: flex; gap: 14px; align-items: flex-start; margin: 0 0 12px; font-size: 22px; line-height: 1.7; }
+  .tl-date { flex: 0 0 auto; min-width: 150px; text-align: center; font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 20px; color: var(--bg-base); background: var(--chalk-yellow); border-radius: 999px; padding: 3px 12px; margin-top: 3px; }
+  details.src { margin-top: 16px; border: 2px dashed var(--rule-color); border-radius: 10px; padding: 8px 16px; }
+  details.src summary { cursor: pointer; font-size: 22px; font-weight: 700; color: var(--chalk-muted); padding: 6px 0; }
+  details.src ul { margin: 6px 0 8px; padding-left: 24px; font-size: 20px; line-height: 1.7; color: var(--chalk-muted); }
+  details.src a { color: var(--chalk-teal); word-break: break-all; }
+
+  /* ── 電影式封面（點一下進入；封面上沒有任何文字）── */
+  .intro-screen {
+    position: fixed; inset: 0; z-index: 20000; display: grid; place-items: center;
+    overflow: hidden; background: #11261f; cursor: pointer; isolation: isolate;
+    transition: opacity .7s ease, visibility .7s ease;
+  }
+  .intro-screen::before {
+    content: ""; position: absolute; inset: -3%; z-index: -4;
+    background: #11261f url("optics_basic_4_cover.jpg") center/cover no-repeat;
+    animation: introZoom 14s ease-out both;
+  }
+  .intro-screen::after {
+    content: ""; position: absolute; inset: 0; z-index: -2;
+    background: linear-gradient(180deg, rgba(1,11,11,.02) 34%, rgba(1,12,10,.22) 65%, rgba(1,12,10,.88) 100%);
+  }
+  .intro-play {
+    align-self: end; justify-self: center; margin-bottom: 9vh; width: 84px; height: 84px; border-radius: 50%;
+    border: 3px solid rgba(255, 224, 102, .9); background: rgba(17, 38, 31, .55);
+    display: grid; place-items: center; animation: introPulse 2.2s ease-in-out infinite;
+  }
+  .intro-play svg { width: 38px; height: 38px; fill: #ffe066; margin-left: 5px; }
+  .intro-screen.exiting { opacity: 0; visibility: hidden; pointer-events: none; }
+  @keyframes introZoom { from { transform: scale(1); } to { transform: scale(1.06); } }
+  @keyframes introPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 224, 102, .45); } 50% { box-shadow: 0 0 0 16px rgba(255, 224, 102, 0); } }
+  @media (prefers-reduced-motion: reduce) { .intro-screen::before, .intro-play { animation: none; } }
+  @media (max-aspect-ratio: 5/4) { .intro-screen::before { inset: 0; background-size: contain; background-position: center; } }
+
+  /* ── 窄螢幕 ── */
+  @media (max-width: 1000px) { .tabs { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 900px) { .tabs { grid-template-columns: 1fr 1fr; } .tab-btn { min-height: 118px; padding: 16px 12px; } .fut-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 640px) {
+    h1 { font-size: 36px; }
+    .hook-box { gap: 14px; padding: 16px; }
+    .xiaozhen-logo { width: 72px; height: 72px; flex: 0 0 72px; }
+    .step-row { justify-content: flex-start; }
+    .timeline li { flex-direction: column; gap: 4px; }
+  }
+  @media (max-width: 520px) { .language-label { display: none; } .language-switch { top: 8px; right: 8px; padding: 6px; } .tabs { grid-template-columns: 1fr; } .panel { padding: 16px; } }
+
+/* 手機整頁直線防護（iOS）：觸控裝置（手機、平板）拿掉整頁點點背景，並關掉 fixed 浮動鈕的毛玻璃；桌面不受影響。 */
+@media (hover: none) and (pointer: coarse) {
+  html, body { background-image: none !important; }
+  .home-fab, .back-fab, a.home-fab, a.back-fab, .floating-lang-container, .language-switcher,
+  #pt-fab, #pt-bar, #pt-menu { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+}
+  /* 老師講解／學生操作 雙模式（外層加法；學生操作＝每步播完停住） */
+  .mode-bar { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0 0 20px; }
+  .mode-bar .mode-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .mode-pill { min-height: 52px; padding: 8px 26px; border-radius: 999px; cursor: pointer; font-size: 21px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: var(--chalk-muted); border: 2px dashed #3b6e52; touch-action: manipulation; transition: all .2s; }
+  .mode-pill:hover:not(.active) { background: rgba(255,255,255,.08); color: var(--chalk-white); }
+  .mode-pill.active { background: var(--chalk-yellow); color: var(--bg-base); border: 2px solid var(--chalk-yellow); box-shadow: 0 0 14px rgba(255,224,102,.35); }
+  .mode-hint { font-size: 17px; color: var(--chalk-muted); text-align: center; line-height: 1.5; max-width: 900px; }
+  .teach-bar { display: none; width: 100%; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  body.mode-teacher .teach-bar { display: flex; }
+  .teach-btn { min-height: 44px; padding: 6px 18px; border-radius: 8px; cursor: pointer; font-size: 18px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: #33cc99; border: 2px solid #33cc99; touch-action: manipulation; transition: all .2s; }
+  .teach-btn:hover { background: #33cc99; color: var(--bg-base); }
+  .teach-track { flex: 1 1 180px; min-width: 120px; height: 10px; border-radius: 6px; background: rgba(255,255,255,.14); overflow: hidden; }
+  .teach-fill { height: 100%; width: 0; background: var(--chalk-yellow); border-radius: 6px; }
+  .teach-note { flex: 1 1 100%; text-align: center; font-size: 18px; line-height: 1.5; color: var(--chalk-yellow); min-height: 1.5em; }
+
+  /* ── mechanics_2 專用：分式、公式、比較表 ── */
+  .math-text { font-family: 'JetBrains Mono', monospace; color: var(--chalk-yellow); font-weight: 700; white-space: nowrap; }
+  .fraction { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 4px; line-height: 1.25; }
+  .fraction > span:first-child { border-bottom: 2px solid currentColor; padding: 0 5px 1px; }
+  .fraction > span:last-child { padding: 1px 5px 0; }
+  .hook-box .hook-text span, .hook-box .hook-text b { font-size: 22px; }
+  .cmp-wrap { overflow-x: auto; margin: 4px 0 20px; }
+  .cmp-table { width: 100%; border-collapse: collapse; font-size: 22px; line-height: 1.6; }
+  .cmp-table th, .cmp-table td { border: 2px solid var(--rule-color); padding: 12px 16px; text-align: center; }
+  .cmp-table thead th { background: rgba(77, 210, 255, 0.12); color: var(--chalk-teal); font-size: 24px; }
+  .cmp-table tbody th { background: rgba(255, 224, 102, 0.08); color: var(--chalk-yellow); text-align: left; width: 28%; }
+  .cmp-table td b { color: var(--chalk-yellow); font-family: 'JetBrains Mono', monospace; font-size: 26px; }
+
+  /* ── organics_1：資優補充（紫色，沿用 optics_5 的 gifted 配色）── */
+  .tab-btn.gifted-tab { border: 3px solid #c084fc; background: rgba(88, 28, 135, 0.26); color: #f3e8ff; box-shadow: 0 0 18px rgba(192,132,252,.32), inset 0 0 16px rgba(192,132,252,.12); }
+  .tab-btn.gifted-tab:hover { background: rgba(88, 28, 135, 0.42); color: #fff; border-color: #e9d5ff; }
+  .tab-btn.gifted-tab.active { background: #c084fc; color: #1f102d; border-color: #e9d5ff; box-shadow: 0 0 30px rgba(192,132,252,.72); }
+  .tab-btn.gifted-tab.active .tab-hook, .tab-btn.gifted-tab.active .tab-sub { color: #1f102d; }
+  .sub-tag.gifted { background: #c084fc; color: #1f102d; }
+  .panel.gifted-panel { border-color: rgba(192,132,252,.55); }
+  .gifted-panel .sub-tab-btn.active { color: #e9d5ff; border-bottom-color: #c084fc; }
+  .gifted-panel .step-btn { border-color: #c084fc; color: #e9d5ff; }
+  .gifted-panel .step-btn:hover { background: rgba(192,132,252,.18); }
+  .gifted-panel .step-btn.active { background: #c084fc; color: #1f102d; }
+
+  .tab-hook { word-break: keep-all; overflow-wrap: anywhere; }
+  /* waves：分類卡 */
+  .two-col { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:0 0 20px; }
+  @media (max-width:760px){ .two-col{grid-template-columns:1fr;} }
+  /* ── optics_basic_3：步驟列與動畫舞台（結構取自 astronomy_universe_1 的 .mission-row／.v5-panel／.v5-cv） ── */
+  .mission-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 4px 0 12px; }
+  .mission-row .step-btn { width: 100%; white-space: normal; text-align: center; }
+  .v5-panel { width: 100%; border: 2px solid var(--chalk-yellow); border-radius: 12px; overflow: hidden; background: #0d201a; box-shadow: 0 4px 15px var(--shadow-dark); margin: 0 0 22px; }
+  .v5-cv { display: block; width: 100%; height: auto; aspect-ratio: 960 / 540; background: #0b1a15; }
+  .exam-slot:empty { display: none; }
+  /* 會考題解析卡：樣式複製自 waves_3 */
+  .exam { margin-top:22px; border:2px solid var(--rule-color); border-radius:12px; background:rgba(9,20,16,.34); padding:18px 22px; font-size:22px; line-height:1.75; overflow-wrap:anywhere; }
+  .exam > h3 { margin:0 0 8px; font-size:28px; color:var(--chalk-yellow); }
+  .exam b { color:var(--chalk-yellow); }
+  .exam p { margin:8px 0; }
+  .exq-hint { color:var(--chalk-muted); }
+  .exq { border-top:2px dashed var(--rule-color); padding:18px 0 10px; }
+  .exq-tag { display:inline-block; font-weight:700; background:#c084fc; color:#11261f; border-radius:16px; padding:1px 14px; max-width:100%; }
+  .exq-lead { border-left:4px solid var(--chalk-teal); padding-left:14px; }
+  .exq-fig { display:block; max-width:100%; height:auto; margin:14px auto; border-radius:8px; background:#fff; }
+  .exq .quiz-block { margin:12px 0; padding:0; background:none; border:0; }
+  .exq .quiz-block h3 { display:none; }
+  .exq .quiz-q { margin:0; padding:0; border:0; }
+  .exq .quiz-options { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .exq .quiz-options button { overflow-wrap:anywhere; min-width:0; }
+  .exq summary { color:var(--chalk-yellow); font-weight:700; min-height:44px; padding:5px 0; cursor:pointer; }
+  .exq ol { padding-inline-start:1.5em; margin:8px 0; }
+  .exq li { margin-bottom:10px; }
+  .exq li::marker { color:var(--chalk-teal); font-weight:700; }
+  .exq a { color:var(--chalk-teal); }
+  .exq details { border-left:4px solid var(--chalk-green); padding:0 14px; background:rgba(51,204,153,.06); }
+  @media (max-width:680px) {
+    .exam { padding:14px 12px; }
+    .exq .quiz-options { grid-template-columns:1fr; }
+    .exq details { padding-inline:8px; }
+    .exq-tag { padding:4px 10px; }
+  }
+  .panel > h2 { margin: 0 0 14px; padding-bottom: 10px; border-bottom: 2px dashed var(--rule-color); }
+  @media (max-width: 720px) { .mission-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>
+<link rel="stylesheet" href="assets/home_nav_1011_v1.css">
+<link rel="stylesheet" href="assets/back_nav_1025_v1.css">
+<link rel="stylesheet" href="assets/biology/lesson_quiz_static_1026_v1.css?v=20261028-q1">
+<style id="ob4-host-css">
+  /* 虹與霓模組（optics_basic_4_rainbow）的宿主樣式：取自 optics_5.html 的 .controls／.visual-card／.stats-grid 等，只限定在 #ob4rb-host 內 */
+  #ob4rb-host { --chalk:#f2ecd9; --chalk-dim:#c9c2ab; --chalk-yellow:#fde047; --chalk-green:#4ade80; --chalk-pink:#f472b6; --chalk-blue:#38bdf8; --chalk-gray:#9fb0a8; --chalk-orange:#fb923c; width:100%; margin:0 0 22px; display:flex; flex-direction:column; }
+  /* AGENTS 3.5：畫面在上、結果框在畫布下、操作鈕縮小放最下面（只用 order 重排，不改 DOM） */
+  #ob4rb-host .visual-card { order:1; margin-top:0 !important; }
+  #ob4rb-host .stats-grid { order:2; }
+  #ob4rb-host .controls { order:3; margin:16px 0 0; }
+  #ob4rb-host #ob4rb_explainBox { order:4; }
+  #ob4rb-host .controls { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:16px; margin-bottom:10px; background:rgba(9,20,16,0.45); padding:16px; border-radius:8px; }
+  #ob4rb-host .control label { display:flex; justify-content:space-between; font-size:20px; color:var(--chalk-dim); margin-bottom:8px; font-family:'JetBrains Mono','Noto Sans TC',monospace; font-weight:bold; }
+  #ob4rb-host .control label span.val { color:var(--chalk-yellow); font-weight:700; }
+  #ob4rb-host input[type=range] { width:100%; accent-color:var(--chalk-yellow); height:8px; background:transparent; cursor:pointer; min-height:44px; touch-action:manipulation; }
+  #ob4rb-host .btn-group { display:flex; gap:10px; margin-top:6px; flex-wrap:wrap; }
+  #ob4rb-host .c-btn { flex:1; min-width:80px; min-height:48px; padding:10px 8px; border-radius:8px; border:2px solid var(--chalk-dim); cursor:pointer; font-weight:bold; font-size:18px; transition:all .2s; touch-action:manipulation; display:flex; align-items:center; justify-content:center; }
+  #ob4rb-host .c-btn:hover { transform:translateY(-2px); }
+  #ob4rb-host .visual-card { width:100%; background:rgba(9,20,16,0.55); border:1px solid rgba(242,236,217,0.12); border-radius:8px; padding:16px; display:flex; flex-direction:column; align-items:center; justify-content:center; position:relative; overflow:hidden; margin-top:16px; min-height:350px; }
+  #ob4rb-host svg { width:100%; height:auto; display:block; overflow:visible; aspect-ratio:600 / 300; }
+  #ob4rb-host .stats-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:16px; }
+  #ob4rb-host .stat { background:rgba(9,20,16,0.55); border-radius:8px; padding:14px 10px; text-align:center; border:1px dashed var(--chalk-dim); }
+  #ob4rb-host .stat .k { font-family:'Noto Sans TC',sans-serif; font-size:20px; color:var(--chalk-dim); font-weight:bold; }
+  #ob4rb-host .stat .v { font-family:'JetBrains Mono',monospace; font-size:24px; color:var(--chalk-yellow); font-weight:700; margin-top:8px; }
+</style>
+</head>
+<body>
+<a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
+<a href="index.html#physics" class="back-fab" aria-label="回單元總覽" title="回單元總覽 Back to overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></a>
+
+<!-- 電影式封面：只有影像，沒有文字；點一下（或按 Enter）進入教材 -->
+<div class="intro-screen" id="introScreen" onclick="dismissIntro()" role="button" tabindex="0" aria-label="點一下進入教材">
+</div>
+
+<div class="wrap">
+  <div class="language-switch" role="group" aria-label="語言切換">
+    <span class="language-label" data-zh="Language" data-en="Language">Language</span>
+    <button class="lang-btn active" type="button" data-lang="zh" aria-pressed="true">中文</button>
+    <button class="lang-btn" type="button" data-lang="en" aria-pressed="false">EN</button>
+  </div>
+
+  <header>
+    <h1 data-zh="光與顏色" data-en="Light and Color">光與顏色</h1>
+    <div class="subtitle" data-zh="從彩虹、手機像素到試衣間燈光，看光怎麼決定我們看見的顏色" data-en="From rainbows and phone pixels to fitting-room lights: how light decides the colors we see">從彩虹、手機像素到試衣間燈光，看光怎麼決定我們看見的顏色</div>
+  </header>
+
+  <div class="mode-bar" id="modeBar" role="group" aria-label="使用模式">
+    <div class="mode-row">
+      <button class="mode-pill active" id="mode-student" type="button" aria-pressed="true" data-zh="✋ 學生操作" data-en="✋ Student">✋ 學生操作</button>
+      <button class="mode-pill" id="mode-teacher" type="button" aria-pressed="false" data-zh="👩‍🏫 老師講解" data-en="👩‍🏫 Teacher">👩‍🏫 老師講解</button>
+    </div>
+    <div class="teach-bar" id="teachBar">
+      <button class="teach-btn" id="teach-pause" type="button" data-zh="⏸ 暫停" data-en="⏸ Pause">⏸ 暫停</button>
+      <button class="teach-btn" id="teach-replay" type="button" data-zh="↺ 從頭重播" data-en="↺ Replay">↺ 從頭重播</button>
+      <div class="teach-track"><div class="teach-fill" id="teach-fill"></div></div>
+      <div class="teach-note" id="teach-note"></div>
+    </div>
+    <div class="mode-hint" data-zh="老師講解：按下去就從這個分頁的動畫開始連續播放，可暫停、重播，也可以點步驟編號跳到那一步。學生操作：每個步驟播完停住，按下一個編號才繼續。" data-en="Teacher: the tab’s animation plays through; pause, replay or tap a step. Student: each step stops until you tap the next.">老師講解：按下去就從這個分頁的動畫開始連續播放，可暫停、重播，也可以點步驟編號跳到那一步。學生操作：每個步驟播完停住，按下一個編號才繼續。</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="prism" type="button">
+      <span class="tab-hook" data-zh="白光裡面，&lt;wbr&gt;真的只有白色嗎？" data-en="Is white light really just white?">白光裡面，<wbr>真的只有白色嗎？</span>
+      <span class="tab-sub" data-zh="光的色散" data-en="Dispersion">光的色散</span>
+    </button>
+    <button class="tab-btn" data-tab="rgb" type="button">
+      <span class="tab-hook" data-zh="手機只有三種光點，&lt;wbr&gt;怎麼變出百萬種顏色？" data-en="With only three dots, how does a phone show millions of colors?">手機只有三種光點，<wbr>怎麼變出百萬種顏色？</span>
+      <span class="tab-sub" data-zh="色光三原色" data-en="Primary lights">色光三原色</span>
+    </button>
+    <button class="tab-btn" data-tab="object" type="button">
+      <span class="tab-hook" data-zh="同一件衣服，&lt;wbr&gt;換盞燈就變色了？" data-en="Does one shirt change color under another lamp?">同一件衣服，<wbr>換盞燈就變色了？</span>
+      <span class="tab-sub" data-zh="物體的顏色" data-en="Colors of objects">物體的顏色</span>
+    </button>
+    <button class="tab-btn" data-tab="vanish" type="button">
+      <span class="tab-hook" data-zh="紅愛心為什麼&lt;wbr&gt;在某些燈光下消失？" data-en="Why does a red heart vanish under some lights?">紅愛心為什麼<wbr>在某些燈光下消失？</span>
+      <span class="tab-sub" data-zh="顏色消失密室" data-en="The vanishing heart">顏色消失密室</span>
+    </button>
+    <button class="tab-btn gifted-tab" data-tab="rainbow" type="button">
+      <span class="tab-hook" data-zh="彩虹旁邊，&lt;wbr&gt;為什麼常有一道淡淡的霓？" data-en="Why is there often a faint second bow beside a rainbow?">彩虹旁邊，<wbr>為什麼常有一道淡淡的霓？</span>
+      <span class="tab-sub" data-zh="資優補充：虹與霓" data-en="Advanced: bows">資優補充：虹與霓</span>
+    </button>
+  </div>
+
+  <div class="panel tab-view active" id="prism">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="媽媽的水晶吊飾被陽光一照，牆上出現一小片彩虹。" data-en="A crystal ornament in the sun throws a little rainbow on the wall.">媽媽的水晶吊飾被陽光一照，牆上出現一小片彩虹。</span><b data-zh="陽光看起來是白的，顏色是從哪裡冒出來的？" data-en="Sunlight looks white, so where do the colors come from?">陽光看起來是白的，顏色是從哪裡冒出來的？</b></div>
+      </div>
+    </div>
+    <div class="mission-row">
+      <button class="step-btn active" id="btn-ob4_prism-1" type="button" onclick="W5.go('ob4_prism',1)" data-zh="1 白光進稜鏡" data-en="1 Light enters">1 白光進稜鏡</button>
+      <button class="step-btn" id="btn-ob4_prism-2" type="button" onclick="W5.go('ob4_prism',2)" data-zh="2 速率不同" data-en="2 Different speeds">2 速率不同</button>
+      <button class="step-btn" id="btn-ob4_prism-3" type="button" onclick="W5.go('ob4_prism',3)" data-zh="3 紅少紫多" data-en="3 Red less, violet more">3 紅少紫多</button>
+      <button class="step-btn" id="btn-ob4_prism-4" type="button" onclick="W5.go('ob4_prism',4)" data-zh="4 不是染色" data-en="4 Not dyed">4 不是染色</button>
+      <button class="step-btn" id="btn-ob4_prism-5" type="button" onclick="W5.go('ob4_prism',5)" data-zh="5 雨滴像稜鏡" data-en="5 Drops as prisms">5 雨滴像稜鏡</button>
+    </div>
+    <div class="v5-panel" data-anim="ob4_prism">
+      <canvas class="v5-cv" id="cvs-ob4_prism" width="960" height="540"></canvas>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="白光是各種色光混在一起" data-en="White light is a mix of colored lights">白光是各種色光混在一起</h2>
+      <span class="sub-tag" data-zh="光的色散" data-en="Dispersion">光的色散</span>
+    </div>
+    <div class="note">
+      <h3 data-zh="色散" data-en="Dispersion">色散</h3>
+      <ul>
+        <li data-zh="&lt;b&gt;白光&lt;/b&gt;是由各種色光混合而成的；通過&lt;b&gt;三稜鏡&lt;/b&gt;後會被分成紅、橙、黃、綠、藍、靛、紫的連續色帶，這種現象叫&lt;b&gt;色散&lt;/b&gt;。" data-en="White light is a mix of colored lights. A &lt;b&gt;prism&lt;/b&gt; spreads it into a continuous band from red to violet; this is &lt;b&gt;dispersion&lt;/b&gt;."><b>白光</b>是由各種色光混合而成的；通過<b>三稜鏡</b>後會被分成紅、橙、黃、綠、藍、靛、紫的連續色帶，這種現象叫<b>色散</b>。</li>
+        <li data-zh="不同色光在玻璃中的&lt;b&gt;速率不同&lt;/b&gt;：紅光較快、偏折較少；紫光較慢、偏折較多。原本重疊的色光，出來時方向不同，就被分開了。" data-en="Different colors travel at different speeds in glass: red is faster and bends less; violet is slower and bends more. Lights that overlapped leave in different directions and separate.">不同色光在玻璃中的<b>速率不同</b>：紅光較快、偏折較少；紫光較慢、偏折較多。原本重疊的色光，出來時方向不同，就被分開了。</li>
+        <li data-zh="牛頓把其中一種色光挑出來，再讓它通過第二個三稜鏡，不會再分出新的顏色。所以三稜鏡沒有替光「染色」，只是把本來就在白光裡的色光分開。" data-en="Newton picked out one color and sent it through a second prism: no new colors appeared. The prism does not dye light; it only separates the colors already in white light.">牛頓把其中一種色光挑出來，再讓它通過第二個三稜鏡，不會再分出新的顏色。所以三稜鏡沒有替光「染色」，只是把本來就在白光裡的色光分開。</li>
+        <li data-zh="雨滴就像無數個小三稜鏡，陽光進出雨滴時發生色散，就是彩虹的來源；第 5 分頁會沿著光路追蹤它。" data-en="A raindrop acts like a tiny prism. Dispersion in raindrops makes rainbows; tab 5 follows the light path.">雨滴就像無數個小三稜鏡，陽光進出雨滴時發生色散，就是彩虹的來源；第 5 分頁會沿著光路追蹤它。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="白光＝各種色光混合；色散＝各色光速率不同，偏折程度不同。" data-en="White light = a mix of colors; dispersion = different speeds, different bending.">白光＝各種色光混合；色散＝各色光速率不同，偏折程度不同。</li>
+        <li data-zh="紅光偏折最少、紫光偏折最多。" data-en="Red bends least; violet bends most.">紅光偏折最少、紫光偏折最多。</li>
+      </ul>
+    </div>
+    <div class="exam-slot" data-tab="prism">
+    <section class="exam">
+      <h3 data-zh="會考題解析" data-en="Past exam practice">會考題解析</h3>
+      <p class="exq-hint" data-zh="先選答案，再展開「看解析」。" data-en="Choose an answer first, then open the solution.">先選答案，再展開「看解析」。</p>
+      <article class="exq">
+        <div class="exq-tag" data-zh="原創會考題型｜色散" data-en="Original CAP-style · Dispersion">原創會考題型｜色散</div>
+        <div id="ex-orig-prism"></div>
+        <details>
+          <summary data-zh="看解析" data-en="Show solution">看解析</summary>
+          <ol>
+          <li data-zh="白光是各種色光混合而成，三稜鏡沒有替光染色，只是把本來就在其中的色光分開。" data-en="White light is a mix of colors; the prism does not dye it, it only separates the colors already there.">白光是各種色光混合而成，三稜鏡沒有替光染色，只是把本來就在其中的色光分開。</li>
+          <li data-zh="各色光在玻璃中的速率不同，所以偏折程度不同才會分開：紫光速率最慢、偏折最多，紅光速率最快、偏折最少。選 &lt;b&gt;D&lt;/b&gt;。" data-en="The colors bend by different amounts because their speeds differ: violet is slowest and bends most, red is fastest and bends least. Choose &lt;b&gt;D&lt;/b&gt;.">各色光在玻璃中的速率不同，所以偏折程度不同才會分開：紫光速率最慢、偏折最多，紅光速率最快、偏折最少。選 <b>D</b>。</li>
+          </ol>
+        </details>
+      </article>
+    </section>
+    </div>
+  </div>
+  <div class="panel tab-view" id="rgb">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="把手機螢幕貼近放大鏡，會看到一排排紅、綠、藍的小點。" data-en="Put a magnifier on a phone screen and you see rows of red, green and blue dots.">把手機螢幕貼近放大鏡，會看到一排排紅、綠、藍的小點。</span><b data-zh="只有三種顏色的點，為什麼能顯示夕陽、膚色和上百萬種顏色？" data-en="With only three colors of dots, how can it show sunsets, skin and millions of colors?">只有三種顏色的點，為什麼能顯示夕陽、膚色和上百萬種顏色？</b></div>
+      </div>
+    </div>
+    <div class="mission-row">
+      <button class="step-btn active" id="btn-ob4_rgb-1" type="button" onclick="W5.go('ob4_rgb',1)" data-zh="1 三種光點" data-en="1 Three dots">1 三種光點</button>
+      <button class="step-btn" id="btn-ob4_rgb-2" type="button" onclick="W5.go('ob4_rgb',2)" data-zh="2 調亮度" data-en="2 Brightness">2 調亮度</button>
+      <button class="step-btn" id="btn-ob4_rgb-3" type="button" onclick="W5.go('ob4_rgb',3)" data-zh="3 兩色相加" data-en="3 Two colors">3 兩色相加</button>
+      <button class="step-btn" id="btn-ob4_rgb-4" type="button" onclick="W5.go('ob4_rgb',4)" data-zh="4 三色全亮" data-en="4 All three">4 三色全亮</button>
+      <button class="step-btn" id="btn-ob4_rgb-5" type="button" onclick="W5.go('ob4_rgb',5)" data-zh="5 調出橘色" data-en="5 Make orange">5 調出橘色</button>
+    </div>
+    <div class="v5-panel" data-anim="ob4_rgb">
+      <canvas class="v5-cv" id="cvs-ob4_rgb" width="960" height="540"></canvas>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="三種色光，加起來變出所有顏色" data-en="Three lights add up to every color">三種色光，加起來變出所有顏色</h2>
+      <span class="sub-tag" data-zh="色光三原色" data-en="Primary lights">色光三原色</span>
+    </div>
+    <div class="note">
+      <h3 data-zh="光源直接發光" data-en="Light sources emit light">光源直接發光</h3>
+      <ul>
+        <li data-zh="螢幕的一個像素由&lt;b&gt;紅、綠、藍&lt;/b&gt;三個子像素組成，它們會自己發光，這三種色光叫&lt;b&gt;色光三原色&lt;/b&gt;。" data-en="A screen pixel has three subpixels: &lt;b&gt;red, green and blue&lt;/b&gt;. They emit light themselves and are the &lt;b&gt;primary lights&lt;/b&gt;.">螢幕的一個像素由<b>紅、綠、藍</b>三個子像素組成，它們會自己發光，這三種色光叫<b>色光三原色</b>。</li>
+        <li data-zh="不同色光同時進入眼睛，大腦依比例產生顏色感覺，這叫&lt;b&gt;加法混色&lt;/b&gt;：紅＋綠＝黃，紅＋藍＝洋紅，藍＋綠＝青。" data-en="When different lights enter the eye together, the brain senses a mixed color: this is &lt;b&gt;additive mixing&lt;/b&gt;. Red + green = yellow, red + blue = magenta, blue + green = cyan.">不同色光同時進入眼睛，大腦依比例產生顏色感覺，這叫<b>加法混色</b>：紅＋綠＝黃，紅＋藍＝洋紅，藍＋綠＝青。</li>
+        <li data-zh="三色都亮到最強時，加起來是&lt;b&gt;白光&lt;/b&gt;；三色都不亮就是黑色。" data-en="All three at full brightness make &lt;b&gt;white light&lt;/b&gt;; all off is black.">三色都亮到最強時，加起來是<b>白光</b>；三色都不亮就是黑色。</li>
+        <li data-zh="每一種顏色的亮度可以從弱調到強，比例不同就能調出橘色、粉紅色等各種顏色。" data-en="Each color can be dimmed or brightened; different ratios make orange, pink and more.">每一種顏色的亮度可以從弱調到強，比例不同就能調出橘色、粉紅色等各種顏色。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="光源直接發光：色光越加越亮，紅＋綠＋藍＝白。" data-en="Light sources add up: the more light, the brighter; red + green + blue = white.">光源直接發光：色光越加越亮，紅＋綠＋藍＝白。</li>
+        <li data-zh="改變三色亮度的比例，就能調出各種顏色。" data-en="Changing the ratio of the three makes any color.">改變三色亮度的比例，就能調出各種顏色。</li>
+      </ul>
+    </div>
+    <div class="exam-slot" data-tab="rgb">
+    <section class="exam">
+      <h3 data-zh="會考題解析" data-en="Past exam practice">會考題解析</h3>
+      <p class="exq-hint" data-zh="先選答案，再展開「看解析」。" data-en="Choose an answer first, then open the solution.">先選答案，再展開「看解析」。</p>
+      <article class="exq">
+        <div class="exq-tag" data-zh="原創會考題型｜色光混合" data-en="Original CAP-style · Mixing lights">原創會考題型｜色光混合</div>
+        <div id="ex-orig-rgb"></div>
+        <details>
+          <summary data-zh="看解析" data-en="Show solution">看解析</summary>
+          <ol>
+          <li data-zh="螢幕的子像素是光源，會自己發光，色光越加越亮，這叫加法混色。" data-en="Subpixels are light sources; lights add up, which is additive mixing.">螢幕的子像素是光源，會自己發光，色光越加越亮，這叫加法混色。</li>
+          <li data-zh="紅＋綠＝黃；紅＋藍＝洋紅；藍＋綠＝青；三色都亮才是白。這題藍色不亮，所以是黃色，選 &lt;b&gt;B&lt;/b&gt;。" data-en="Red + green = yellow; red + blue = magenta; blue + green = cyan; only all three make white. Blue is off here, so yellow: choose &lt;b&gt;B&lt;/b&gt;.">紅＋綠＝黃；紅＋藍＝洋紅；藍＋綠＝青；三色都亮才是白。這題藍色不亮，所以是黃色，選 <b>B</b>。</li>
+          </ol>
+        </details>
+      </article>
+    </section>
+    </div>
+  </div>
+  <div class="panel tab-view" id="object">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="演唱會散場後，你的紅色衣服在綠色燈光下，竟然接近黑色。" data-en="After a concert your red shirt looks almost black under a green light.">演唱會散場後，你的紅色衣服在綠色燈光下，竟然接近黑色。</span><b data-zh="衣服真的變色了，還是照到它的光變了？" data-en="Did the shirt change, or did the light that hits it change?">衣服真的變色了，還是照到它的光變了？</b></div>
+      </div>
+    </div>
+    <div class="mission-row">
+      <button class="step-btn active" id="btn-ob4_object-1" type="button" onclick="W5.go('ob4_object',1)" data-zh="1 物體不發光" data-en="1 Not a source">1 物體不發光</button>
+      <button class="step-btn" id="btn-ob4_object-2" type="button" onclick="W5.go('ob4_object',2)" data-zh="2 白光照紅衣" data-en="2 White on red">2 白光照紅衣</button>
+      <button class="step-btn" id="btn-ob4_object-3" type="button" onclick="W5.go('ob4_object',3)" data-zh="3 綠光照紅衣" data-en="3 Green on red">3 綠光照紅衣</button>
+      <button class="step-btn" id="btn-ob4_object-4" type="button" onclick="W5.go('ob4_object',4)" data-zh="4 白衣與黑衣" data-en="4 White and black">4 白衣與黑衣</button>
+      <button class="step-btn" id="btn-ob4_object-5" type="button" onclick="W5.go('ob4_object',5)" data-zh="5 濾光片" data-en="5 Filter">5 濾光片</button>
+    </div>
+    <div class="v5-panel" data-anim="ob4_object">
+      <canvas class="v5-cv" id="cvs-ob4_object" width="960" height="540"></canvas>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="我們看到的顏色，是反射進眼睛的色光" data-en="The color we see is the light reflected into the eye">我們看到的顏色，是反射進眼睛的色光</h2>
+      <span class="sub-tag" data-zh="物體的顏色" data-en="Colors of objects">物體的顏色</span>
+    </div>
+    <div class="note">
+      <h3 data-zh="不透明物體" data-en="Opaque objects">不透明物體</h3>
+      <ul>
+        <li data-zh="不透明物體不會自己發光。光照到物體後，一部分色光被&lt;b&gt;吸收&lt;/b&gt;，另一部分被&lt;b&gt;反射&lt;/b&gt;；只有反射進入眼睛的色光，才成為我們看到的顏色。" data-en="Opaque objects do not emit light. Some colors are &lt;b&gt;absorbed&lt;/b&gt; and some &lt;b&gt;reflected&lt;/b&gt;; only the reflected light that enters the eye gives the color we see.">不透明物體不會自己發光。光照到物體後，一部分色光被<b>吸收</b>，另一部分被<b>反射</b>；只有反射進入眼睛的色光，才成為我們看到的顏色。</li>
+        <li data-zh="紅衣服主要反射紅光、吸收其他色光。白光下看到紅色；綠光下沒有紅光可反射，看起來接近黑色。" data-en="A red shirt mainly reflects red and absorbs the rest: red under white light, nearly black under green light, which has no red to reflect.">紅衣服主要反射紅光、吸收其他色光。白光下看到紅色；綠光下沒有紅光可反射，看起來接近黑色。</li>
+        <li data-zh="白色物體反射所有色光，藍光照射就看到藍色；黑色物體吸收所有色光，任何燈光下都是黑色。" data-en="A white object reflects every color, so it looks blue under blue light; a black object absorbs everything and stays black.">白色物體反射所有色光，藍光照射就看到藍色；黑色物體吸收所有色光，任何燈光下都是黑色。</li>
+        <li data-zh="&lt;b&gt;透明的彩色濾光片&lt;/b&gt;只讓某些色光通過：紅色濾片讓白光只剩紅光，綠光則被擋住。這裡用理想化的單色模型；真實的染料與濾片不會這麼完美。" data-en="A transparent &lt;b&gt;color filter&lt;/b&gt; lets only some colors through: a red filter leaves only red from white light and blocks green. This is an idealized model; real dyes and filters are not perfect."><b>透明的彩色濾光片</b>只讓某些色光通過：紅色濾片讓白光只剩紅光，綠光則被擋住。這裡用理想化的單色模型；真實的染料與濾片不會這麼完美。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="物體呈現的顏色＝反射進入眼睛的色光。" data-en="The color of an object = the light it reflects into the eye.">物體呈現的顏色＝反射進入眼睛的色光。</li>
+        <li data-zh="衣服沒有變色，是照到它的光變了。" data-en="The shirt did not change; the light on it did.">衣服沒有變色，是照到它的光變了。</li>
+      </ul>
+    </div>
+    <div class="exam-slot" data-tab="object">
+    <section class="exam">
+      <h3 data-zh="會考題解析" data-en="Past exam practice">會考題解析</h3>
+      <p class="exq-hint" data-zh="先選答案，再展開「看解析」。" data-en="Choose an answer first, then open the solution.">先選答案，再展開「看解析」。</p>
+      <article class="exq">
+        <div class="exq-tag" data-zh="110 年會考｜自然第 9 題" data-en="2021 CAP · Q9">110 年會考｜自然第 9 題</div>
+        <div id="ex-110-q9"></div>
+        <details>
+          <summary data-zh="看解析" data-en="Show solution">看解析</summary>
+          <ol>
+          <li data-zh="白光下圖卡反射紅光、吸收其他色光，表示這張卡是紅色的。" data-en="The card reflects red and absorbs the rest under white light, so it is a red card.">白光下圖卡反射紅光、吸收其他色光，表示這張卡是紅色的。</li>
+          <li data-zh="藍光裡只有藍光，沒有紅光，所以不會有「吸收紅光」或「反射綠光」；紅色圖卡只反射紅光，藍光照上去就被吸收，不會反射藍光。選 &lt;b&gt;B&lt;/b&gt;。" data-en="Blue light contains only blue: there is no red to absorb and no green to reflect. A red card reflects only red, so the blue light is absorbed and not reflected. Choose &lt;b&gt;B&lt;/b&gt;.">藍光裡只有藍光，沒有紅光，所以不會有「吸收紅光」或「反射綠光」；紅色圖卡只反射紅光，藍光照上去就被吸收，不會反射藍光。選 <b>B</b>。</li>
+          </ol>
+          <a href="https://cap.rcpet.edu.tw/examination.html" target="_blank" rel="noopener noreferrer" data-zh="核對題源" data-en="View source">核對題源</a>
+        </details>
+      </article>
+      <article class="exq">
+        <div class="exq-tag" data-zh="114 年會考｜自然第 14 題" data-en="2025 CAP · Q14">114 年會考｜自然第 14 題</div>
+        <div id="ex-114-q14"></div>
+        <details>
+          <summary data-zh="看解析" data-en="Show solution">看解析</summary>
+          <ol>
+          <li data-zh="紅光下呈紅色：球能反射紅光，所以是&lt;b&gt;紅色或白色&lt;/b&gt;（白色反射所有色光）。" data-en="Looks red under red light: it reflects red, so it is &lt;b&gt;red or white&lt;/b&gt; (white reflects all colors).">紅光下呈紅色：球能反射紅光，所以是<b>紅色或白色</b>（白色反射所有色光）。</li>
+          <li data-zh="紅光下呈黑色：球不反射紅光，所以是黑、綠、藍等，&lt;b&gt;不可能是紅或白&lt;/b&gt;。" data-en="Looks black under red light: it does not reflect red, so it is black, green, blue and so on — &lt;b&gt;never red or white&lt;/b&gt;.">紅光下呈黑色：球不反射紅光，所以是黑、綠、藍等，<b>不可能是紅或白</b>。</li>
+          <li data-zh="(A) 兩顆都可能是白球，不一定有紅球；(B) 第三顆可能是綠球，不一定有黑球；(D) 兩顆紅光下呈紅的球不可能是綠球，綠球最多只有一顆；(C) 白球只可能是前兩顆，最多兩顆。選 &lt;b&gt;C&lt;/b&gt;。" data-en="(A) Both may be white, so no red ball is certain; (B) the third may be green, so no black ball is certain; (D) the two red-looking balls cannot be green, so at most one is green; (C) only the first two can be white, so at most two. Choose &lt;b&gt;C&lt;/b&gt;.">(A) 兩顆都可能是白球，不一定有紅球；(B) 第三顆可能是綠球，不一定有黑球；(D) 兩顆紅光下呈紅的球不可能是綠球，綠球最多只有一顆；(C) 白球只可能是前兩顆，最多兩顆。選 <b>C</b>。</li>
+          </ol>
+          <a href="https://cap.rcpet.edu.tw/examination.html" target="_blank" rel="noopener noreferrer" data-zh="核對題源" data-en="View source">核對題源</a>
+        </details>
+      </article>
+    </section>
+    </div>
+  </div>
+  <div class="panel tab-view" id="vanish">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="密室的門上只有一張黑底、白字、紅愛心的卡片。" data-en="The escape-room door has only a card: black background, white text, a red heart.">密室的門上只有一張黑底、白字、紅愛心的卡片。</span><b data-zh="房內有四盞燈，其中兩盞能讓愛心完全隱形，你找得到嗎？" data-en="Four lamps hang in the room; two of them make the heart vanish completely. Can you find them?">房內有四盞燈，其中兩盞能讓愛心完全隱形，你找得到嗎？</b></div>
+      </div>
+    </div>
+    <div class="mission-row">
+      <button class="step-btn active" id="btn-ob4_vanish-1" type="button" onclick="W5.go('ob4_vanish',1)" data-zh="1 白光下" data-en="1 White light">1 白光下</button>
+      <button class="step-btn" id="btn-ob4_vanish-2" type="button" onclick="W5.go('ob4_vanish',2)" data-zh="2 紅光下" data-en="2 Red light">2 紅光下</button>
+      <button class="step-btn" id="btn-ob4_vanish-3" type="button" onclick="W5.go('ob4_vanish',3)" data-zh="3 綠光下" data-en="3 Green light">3 綠光下</button>
+      <button class="step-btn" id="btn-ob4_vanish-4" type="button" onclick="W5.go('ob4_vanish',4)" data-zh="4 藍光下" data-en="4 Blue light">4 藍光下</button>
+      <button class="step-btn" id="btn-ob4_vanish-5" type="button" onclick="W5.go('ob4_vanish',5)" data-zh="5 為什麼消失" data-en="5 Why it vanishes">5 為什麼消失</button>
+    </div>
+    <div class="v5-panel" data-anim="ob4_vanish">
+      <canvas class="v5-cv" id="cvs-ob4_vanish" width="960" height="540"></canvas>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="沒有可反射的紅光，愛心就隱形" data-en="No red light to reflect, so the heart vanishes">沒有可反射的紅光，愛心就隱形</h2>
+      <span class="sub-tag" data-zh="顏色消失密室" data-en="The vanishing heart">顏色消失密室</span>
+    </div>
+    <div class="note">
+      <h3 data-zh="解開密碼" data-en="Cracking the code">解開密碼</h3>
+      <ul>
+        <li data-zh="卡片是黑底、白字、紅愛心：黑色吸收所有色光；白字反射所有色光；紅愛心主要反射紅光。" data-en="The card has a black background, white text and a red heart: black absorbs all light, white reflects all colors, red mainly reflects red.">卡片是黑底、白字、紅愛心：黑色吸收所有色光；白字反射所有色光；紅愛心主要反射紅光。</li>
+        <li data-zh="&lt;b&gt;白光&lt;/b&gt;與&lt;b&gt;紅光&lt;/b&gt;裡有紅光，愛心能把紅光反射進眼睛，所以看得見。" data-en="White and red light contain red, so the heart reflects red into the eye and stays visible."><b>白光</b>與<b>紅光</b>裡有紅光，愛心能把紅光反射進眼睛，所以看得見。</li>
+        <li data-zh="&lt;b&gt;綠光&lt;/b&gt;與&lt;b&gt;藍光&lt;/b&gt;裡沒有紅光，愛心沒有可反射的光，顯得很暗，和黑色背景融在一起，愛心就隱形了。" data-en="Green and blue light contain no red, so the heart has nothing to reflect, looks dark and blends into the black background."><b>綠光</b>與<b>藍光</b>裡沒有紅光，愛心沒有可反射的光，顯得很暗，和黑色背景融在一起，愛心就隱形了。</li>
+        <li data-zh="愛心本身沒有改變，改變的是照到它的光。" data-en="The heart itself did not change; the light on it did.">愛心本身沒有改變，改變的是照到它的光。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="看得見紅愛心，光裡一定要有紅光。" data-en="To see the red heart, the light must contain red.">看得見紅愛心，光裡一定要有紅光。</li>
+        <li data-zh="綠光或藍光都讓愛心隱形。" data-en="Green or blue light makes the heart vanish.">綠光或藍光都讓愛心隱形。</li>
+      </ul>
+    </div>
+    <div class="exam-slot" data-tab="vanish">
+    <section class="exam">
+      <h3 data-zh="會考題解析" data-en="Past exam practice">會考題解析</h3>
+      <p class="exq-hint" data-zh="先選答案，再展開「看解析」。" data-en="Choose an answer first, then open the solution.">先選答案，再展開「看解析」。</p>
+      <article class="exq">
+        <div class="exq-tag" data-zh="106 年會考｜自然第 21 題" data-en="2017 CAP · Q21">106 年會考｜自然第 21 題</div>
+        <img class="exq-fig" src="assets/exam/optics_basic_4/cap_106_q21_fig_1217_v1.png" width="500" height="410" alt="正方形圖卡被分成四塊：左上角紅色三角形、右上方藍色大三角形、下方左邊綠色、下方右邊白色。" data-alt-zh="正方形圖卡被分成四塊：左上角紅色三角形、右上方藍色大三角形、下方左邊綠色、下方右邊白色。" data-alt-en="A square card divided into four parts: a red triangle at the upper left, a large blue triangle at the upper right, green at the lower left and white at the lower right.">
+        <div id="ex-106-q21"></div>
+        <details>
+          <summary data-zh="看解析" data-en="Show solution">看解析</summary>
+          <ol>
+          <li data-zh="某部分在某種光下變黑，是因為它反射不到那種光。紅色反射紅光；藍色反射藍光；綠色反射綠光；白色反射所有色光。" data-en="A part looks black when it cannot reflect the light on it. Red reflects red, blue reflects blue, green reflects green, white reflects every color.">某部分在某種光下變黑，是因為它反射不到那種光。紅色反射紅光；藍色反射藍光；綠色反射綠光；白色反射所有色光。</li>
+          <li data-zh="紅光：藍 8＋綠 2＝&lt;b&gt;10&lt;/b&gt; cm² 變黑；藍光：紅 4＋綠 2＝6 cm²；綠光：藍 8＋紅 4＝12 cm²；白光：0 cm²。只有紅光符合，選 &lt;b&gt;A&lt;/b&gt;。" data-en="Red light: blue 8 + green 2 = &lt;b&gt;10&lt;/b&gt; cm² black; blue light: red 4 + green 2 = 6 cm²; green light: blue 8 + red 4 = 12 cm²; white light: 0. Only red fits: choose &lt;b&gt;A&lt;/b&gt;.">紅光：藍 8＋綠 2＝<b>10</b> cm² 變黑；藍光：紅 4＋綠 2＝6 cm²；綠光：藍 8＋紅 4＝12 cm²；白光：0 cm²。只有紅光符合，選 <b>A</b>。</li>
+          </ol>
+          <a href="https://cap.rcpet.edu.tw/examination.html" target="_blank" rel="noopener noreferrer" data-zh="核對題源" data-en="View source">核對題源</a>
+        </details>
+      </article>
+    </section>
+    </div>
+  </div>
+  <div class="panel tab-view gifted-panel" id="rainbow">
+    <div class="sub-tabs" role="tablist">
+      <button class="sub-tab-btn active" type="button" data-sub="rainbow_trace" data-zh="🔮 雨滴光路" data-en="🔮 Drop Rays">🔮 雨滴光路</button>
+      <button class="sub-tab-btn" type="button" data-sub="rainbow_radar" data-zh="🔮 角度雷達" data-en="🔮 Angle Radar">🔮 角度雷達</button>
+      <button class="sub-tab-btn" type="button" data-sub="rainbow_identity" data-zh="🔮 雙重身分" data-en="🔮 Two Roles">🔮 雙重身分</button>
+      <button class="sub-tab-btn" type="button" data-sub="rainbow_circle" data-zh="🔮 找回圓" data-en="🔮 Full Circle">🔮 找回圓</button>
+    </div>
+    <div class="sub-view active" id="sv-rainbow_trace">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="下雨後出現彩虹，有時外面還有一道比較淡的。" data-en="After rain a rainbow appears, sometimes with a fainter one outside it.">下雨後出現彩虹，有時外面還有一道比較淡的。</span><b data-zh="那兩道彩虹，光在雨滴裡走的路有什麼不同？" data-en="How do the light paths inside the drop differ for the two bows?">那兩道彩虹，光在雨滴裡走的路有什麼不同？</b></div>
+      </div>
+    </div>
+    <div class="mission-row">
+      <button class="step-btn active" id="btn-rainbow_trace-1" type="button" onclick="OB4RB.go('rainbow_trace',1)" data-zh="1 虹：進入雨滴" data-en="1 Primary: enter">1 虹：進入雨滴</button>
+      <button class="step-btn" id="btn-rainbow_trace-2" type="button" onclick="OB4RB.go('rainbow_trace',2)" data-zh="2 折射進去" data-en="2 Refract in">2 折射進去</button>
+      <button class="step-btn" id="btn-rainbow_trace-3" type="button" onclick="OB4RB.go('rainbow_trace',3)" data-zh="3 一次反射" data-en="3 One reflection">3 一次反射</button>
+      <button class="step-btn" id="btn-rainbow_trace-4" type="button" onclick="OB4RB.go('rainbow_trace',4)" data-zh="4 霓：兩次反射" data-en="4 Secondary: two">4 霓：兩次反射</button>
+      <button class="step-btn" id="btn-rainbow_trace-5" type="button" onclick="OB4RB.go('rainbow_trace',5)" data-zh="5 色序反轉" data-en="5 Order flips">5 色序反轉</button>
+    </div>
+      <div class="rb-slot" data-slot="rainbow_trace"></div>
+    <div class="panel-header">
+      <h2 data-zh="虹是一次反射，霓是兩次反射" data-en="Primary bow: one reflection; secondary bow: two">虹是一次反射，霓是兩次反射</h2>
+      <span class="sub-tag gifted" data-zh="雨滴光路" data-en="Drop rays">雨滴光路</span>
+    </div>
+    <div class="note">
+      <h3 data-zh="沿著光路看" data-en="Follow the ray">沿著光路看</h3>
+      <ul>
+        <li data-zh="陽光進入雨滴時折射，在滴內&lt;b&gt;反射一次&lt;/b&gt;再折射出來，送出的光形成&lt;b&gt;虹&lt;/b&gt;。" data-en="Sunlight refracts into the drop, &lt;b&gt;reflects once&lt;/b&gt; inside, and refracts out: this light forms the &lt;b&gt;primary bow&lt;/b&gt;.">陽光進入雨滴時折射，在滴內<b>反射一次</b>再折射出來，送出的光形成<b>虹</b>。</li>
+        <li data-zh="在滴內&lt;b&gt;反射兩次&lt;/b&gt;送出的光形成&lt;b&gt;霓&lt;/b&gt;，色序和虹相反，也比較暗。" data-en="Light &lt;b&gt;reflected twice&lt;/b&gt; forms the &lt;b&gt;secondary bow&lt;/b&gt;: its colors are in the opposite order and it is fainter.">在滴內<b>反射兩次</b>送出的光形成<b>霓</b>，色序和虹相反，也比較暗。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="虹：一次反射；霓：兩次反射。" data-en="Primary: one reflection; secondary: two.">虹：一次反射；霓：兩次反射。</li>
+      </ul>
+    </div>
+    </div>
+    <div class="sub-view" id="sv-rainbow_radar">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="同樣是雨滴，為什麼只有某個角度才看到彩色亮帶？" data-en="Why do we see a bright colored band only at certain angles?">同樣是雨滴，為什麼只有某個角度才看到彩色亮帶？</span></div>
+      </div>
+    </div>
+    <div class="mission-row">
+      <button class="step-btn active" id="btn-rainbow_radar-1" type="button" onclick="OB4RB.go('rainbow_radar',1)" data-zh="1 角度錯過" data-en="1 Miss the band">1 角度錯過</button>
+      <button class="step-btn" id="btn-rainbow_radar-2" type="button" onclick="OB4RB.go('rainbow_radar',2)" data-zh="2 虹約 42°" data-en="2 Primary 42°">2 虹約 42°</button>
+      <button class="step-btn" id="btn-rainbow_radar-3" type="button" onclick="OB4RB.go('rainbow_radar',3)" data-zh="3 霓約 51°" data-en="3 Secondary 51°">3 霓約 51°</button>
+      <button class="step-btn" id="btn-rainbow_radar-4" type="button" onclick="OB4RB.go('rainbow_radar',4)" data-zh="4 兩道之間" data-en="4 Between">4 兩道之間</button>
+    </div>
+      <div class="rb-slot" data-slot="rainbow_radar"></div>
+    <div class="panel-header">
+      <h2 data-zh="亮帶出現在特定角度" data-en="The bright bands sit at particular angles">亮帶出現在特定角度</h2>
+      <span class="sub-tag gifted" data-zh="角度雷達" data-en="Angle radar">角度雷達</span>
+    </div>
+    <div class="note">
+      <h3 data-zh="角度從反太陽方向量" data-en="Angles from the anti-solar point">角度從反太陽方向量</h3>
+      <ul>
+        <li data-zh="虹約在 &lt;b&gt;40°～42°&lt;/b&gt;，較亮；霓約在 &lt;b&gt;50°～54°&lt;/b&gt;，較暗。角度從背對太陽的方向量起。" data-en="The primary bow is near &lt;b&gt;40°–42°&lt;/b&gt; and brighter; the secondary near &lt;b&gt;50°–54°&lt;/b&gt; and fainter. Angles are measured from the direction opposite the Sun.">虹約在 <b>40°～42°</b>，較亮；霓約在 <b>50°～54°</b>，較暗。角度從背對太陽的方向量起。</li>
+        <li data-zh="兩道彩虹之間的天空比較暗。" data-en="The sky between the two bows is darker.">兩道彩虹之間的天空比較暗。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="特定角度的光集中進眼睛，才看到亮帶。" data-en="Light bunched at particular angles reaches the eye as bright bands.">特定角度的光集中進眼睛，才看到亮帶。</li>
+      </ul>
+    </div>
+    </div>
+    <div class="sub-view" id="sv-rainbow_identity">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="你看到的霓，和旁邊同學看到的虹，可能用到同一顆雨滴。" data-en="The drop in your secondary bow can be part of your friend’s primary bow.">你看到的霓，和旁邊同學看到的虹，可能用到同一顆雨滴。</span></div>
+      </div>
+    </div>
+    <div class="mission-row">
+      <button class="step-btn active" id="btn-rainbow_identity-1" type="button" onclick="OB4RB.go('rainbow_identity',1)" data-zh="1 小晴的虹" data-en="1 Xiaoqing: primary">1 小晴的虹</button>
+      <button class="step-btn" id="btn-rainbow_identity-2" type="button" onclick="OB4RB.go('rainbow_identity',2)" data-zh="2 小宇的角度" data-en="2 Xiaoyu’s angle">2 小宇的角度</button>
+      <button class="step-btn" id="btn-rainbow_identity-3" type="button" onclick="OB4RB.go('rainbow_identity',3)" data-zh="3 小晴的霓" data-en="3 Xiaoqing: secondary">3 小晴的霓</button>
+      <button class="step-btn" id="btn-rainbow_identity-4" type="button" onclick="OB4RB.go('rainbow_identity',4)" data-zh="4 同一滴水" data-en="4 Same drop">4 同一滴水</button>
+    </div>
+      <div class="rb-slot" data-slot="rainbow_identity"></div>
+    <div class="panel-header">
+      <h2 data-zh="同一滴水，不同站位，不同角色" data-en="One drop, different positions, different roles">同一滴水，不同站位，不同角色</h2>
+      <span class="sub-tag gifted" data-zh="雙重身分" data-en="Two roles">雙重身分</span>
+    </div>
+    <div class="note">
+      <h3 data-zh="觀察位置決定" data-en="Position decides">觀察位置決定</h3>
+      <ul>
+        <li data-zh="每顆被陽光照到的雨滴，同時送出一次與兩次反射的光；站的位置不同，進入眼睛的是哪一道光也不同。" data-en="Each sunlit drop sends out both once-reflected and twice-reflected light; where you stand decides which reaches your eye.">每顆被陽光照到的雨滴，同時送出一次與兩次反射的光；站的位置不同，進入眼睛的是哪一道光也不同。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="水滴沒有改變，是觀察位置決定哪一道光進入誰的眼睛。" data-en="The drop does not change; the observer’s position decides which light reaches whom.">水滴沒有改變，是觀察位置決定哪一道光進入誰的眼睛。</li>
+      </ul>
+    </div>
+    </div>
+    <div class="sub-view" id="sv-rainbow_circle">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="彩虹其實是一整圈，為什麼地面上只看到半圈？" data-en="A rainbow is really a full circle. Why do we only see half from the ground?">彩虹其實是一整圈，為什麼地面上只看到半圈？</span></div>
+      </div>
+    </div>
+    <div class="mission-row">
+      <button class="step-btn active" id="btn-rainbow_circle-1" type="button" onclick="OB4RB.go('rainbow_circle',1)" data-zh="1 地面看到弧" data-en="1 Arc on ground">1 地面看到弧</button>
+      <button class="step-btn" id="btn-rainbow_circle-2" type="button" onclick="OB4RB.go('rainbow_circle',2)" data-zh="2 太陽升高" data-en="2 Sun rises">2 太陽升高</button>
+      <button class="step-btn" id="btn-rainbow_circle-3" type="button" onclick="OB4RB.go('rainbow_circle',3)" data-zh="3 太陽太高" data-en="3 Sun too high">3 太陽太高</button>
+      <button class="step-btn" id="btn-rainbow_circle-4" type="button" onclick="OB4RB.go('rainbow_circle',4)" data-zh="4 飛機上" data-en="4 From a plane">4 飛機上</button>
+    </div>
+      <div class="rb-slot" data-slot="rainbow_circle"></div>
+    <div class="panel-header">
+      <h2 data-zh="地面看到弧，飛機可能看到整圈" data-en="An arc from the ground, maybe a full circle from a plane">地面看到弧，飛機可能看到整圈</h2>
+      <span class="sub-tag gifted" data-zh="找回圓" data-en="Full circle">找回圓</span>
+    </div>
+    <div class="note">
+      <h3 data-zh="太陽高度" data-en="Sun altitude">太陽高度</h3>
+      <ul>
+        <li data-zh="太陽越高，彩虹的弧越低；太陽高到一定程度，彩虹就沉到地平線下。" data-en="The higher the Sun, the lower the arc; when the Sun is high enough the bow sinks below the horizon.">太陽越高，彩虹的弧越低；太陽高到一定程度，彩虹就沉到地平線下。</li>
+        <li data-zh="在飛機上，下方也有雨滴，圓就補完整了。" data-en="From an aircraft there are drops below too, so the circle is completed.">在飛機上，下方也有雨滴，圓就補完整了。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <ul>
+        <li data-zh="彩虹是一個圓；地面擋住了下半圈。" data-en="A rainbow is a circle; the ground hides its lower half.">彩虹是一個圓；地面擋住了下半圈。</li>
+      </ul>
+    </div>
+    </div>
+    <div class="exam-slot" data-tab="rainbow">
+    <section class="exam">
+      <h3 data-zh="會考題解析" data-en="Past exam practice">會考題解析</h3>
+      <p class="exq-hint" data-zh="先選答案，再展開「看解析」。" data-en="Choose an answer first, then open the solution.">先選答案，再展開「看解析」。</p>
+      <article class="exq">
+        <div class="exq-tag" data-zh="原創會考題型｜虹與霓" data-en="Original CAP-style · Bows">原創會考題型｜虹與霓</div>
+        <div id="ex-orig-rainbow"></div>
+        <details>
+          <summary data-zh="看解析" data-en="Show solution">看解析</summary>
+          <ol>
+          <li data-zh="陽光進入雨滴折射、在滴內反射、再折射出來。虹是&lt;b&gt;一次&lt;/b&gt;內部反射的光，霓是&lt;b&gt;兩次&lt;/b&gt;內部反射的光。" data-en="Sunlight refracts into the drop, reflects inside and refracts out. The primary bow is light with &lt;b&gt;one&lt;/b&gt; internal reflection; the secondary bow has &lt;b&gt;two&lt;/b&gt;.">陽光進入雨滴折射、在滴內反射、再折射出來。虹是<b>一次</b>內部反射的光，霓是<b>兩次</b>內部反射的光。</li>
+          <li data-zh="每反射一次就損失一部分光，所以霓比虹暗，色序也相反。選 &lt;b&gt;C&lt;/b&gt;。" data-en="Each reflection loses some light, so the secondary bow is fainter and its colors are reversed. Choose &lt;b&gt;C&lt;/b&gt;.">每反射一次就損失一部分光，所以霓比虹暗，色序也相反。選 <b>C</b>。</li>
+          </ol>
+        </details>
+      </article>
+    </section>
+    </div>
+  </div>
+</div>
+
+<script>
+  let LANG = 'zh';
+  function tr(zhText, enText) { return LANG === 'en' ? enText : zhText; }
+  function applyTranslations() {
+    document.querySelectorAll('[data-zh][data-en]').forEach(el => { el.innerHTML = el.getAttribute('data-' + LANG); });
+    document.querySelectorAll('.lang-btn').forEach(b => {
+      const on = b.dataset.lang === LANG;
+      b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on));
+    });
+  }
+  function setLanguage(lang) {
+    LANG = lang;
+    document.documentElement.lang = LANG === 'en' ? 'en' : 'zh-Hant';
+    applyTranslations();
+    document.dispatchEvent(new Event('langchange'));
+  }
+  document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => setLanguage(b.dataset.lang)));
+
+  /* 分頁 1～4 是 W5 動畫；分頁 5（虹與霓）由 OB4RB（optics_basic_4_rainbow）驅動，離開就停 */
+  const TAB_ANIM = { prism: 'ob4_prism', rgb: 'ob4_rgb', object: 'ob4_object', vanish: 'ob4_vanish' };
+  let currentTab = 'prism';
+  const OB4RB = window.OB4RB = { sub: 'rainbow_trace', host: null,
+    go(sub, step, ms) { if (window.OB4Rainbow) OB4Rainbow.go(sub, step, ms == null ? 1300 : ms); document.querySelectorAll('#sv-' + sub + ' .step-btn').forEach((b, i) => b.classList.toggle('active', i + 1 === step)); },
+    setSub(sub, step) {
+      OB4RB.sub = sub;
+      document.querySelectorAll('#rainbow .sub-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.sub === sub));
+      document.querySelectorAll('#rainbow .sub-view').forEach(v => v.classList.toggle('active', v.id === 'sv-' + sub));
+      if (!OB4RB.host) { OB4RB.host = document.createElement('div'); OB4RB.host.id = 'ob4rb-host'; if (window.OB4Rainbow) OB4Rainbow.mount(OB4RB.host); }
+      const slot = document.querySelector('.rb-slot[data-slot="' + sub + '"]'); if (slot) slot.appendChild(OB4RB.host);
+      OB4RB.go(sub, step || 1, 0);
+    },
+    start() { OB4RB.setSub(OB4RB.sub, 1); },
+    stop() { if (window.OB4Rainbow) OB4Rainbow.stop(); } };
+  document.querySelectorAll('#rainbow .sub-tab-btn').forEach(b => b.addEventListener('click', () => { OB4RB.setSub(b.dataset.sub, 1); if (window.teachOnSub) teachOnSub(b.dataset.sub); }));
+  function startCurrent() {
+    if (!window.W5) return;
+    if (currentTab === 'rainbow') { W5.stopAll(); OB4RB.start(); return; }
+    OB4RB.stop();
+    if (TAB_ANIM[currentTab]) W5.start(TAB_ANIM[currentTab]); else W5.stopAll();
+  }
+  function switchTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll('.tab-view').forEach(v => v.classList.toggle('active', v.id === tab));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    if (!document.getElementById('introScreen')) startCurrent();
+    if (window.teachOnTab) teachOnTab(tab);
+  }
+  document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+  function dismissIntro() {
+    const el = document.getElementById('introScreen');
+    if (!el || el.classList.contains('exiting')) return;
+    el.classList.add('exiting');
+    setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); startCurrent(); }, 720);
+  }
+  document.getElementById('introScreen').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dismissIntro(); } });
+  applyTranslations();
+</script>
+<link rel="stylesheet" href="optics_basic_4_rainbow_1217_v1.css?v=20261217-a">
+<script src="work_5_kit_1103_v1.js?v=20261215-a"></script>
+<script src="mechanics_3_common_1126_v1.js?v=20261215-a"></script>
+<script src="optics_basic_4_common_1217_v1.js?v=20261217-a"></script>
+<script src="optics_basic_4_prism_1217_v1.js?v=20261217-a"></script>
+<script src="optics_basic_4_rgb_1217_v1.js?v=20261217-a"></script>
+<script src="optics_basic_4_object_1217_v1.js?v=20261217-a"></script>
+<script src="optics_basic_4_vanish_1217_v1.js?v=20261217-a"></script>
+<script src="optics_basic_4_rainbow_1217_v1.js?v=20261217-a"></script>
+<script>W5.mode = 'step'; /* 學生操作：每步播完停住（kit 預設是連續循環） */</script>
+<script src="organics_1_labkit_1127_v1.js?v=20261128-d"></script>
+<script>window.OB1_LABS = { prism: ['prism'], rgb: ['rgb'], object: ['object'], vanish: ['vanish'] };</script>
+<script src="optics_basic_1_labui_1216_v1.js?v=20261216-a"></script>
+<script src="optics_basic_4_labs_1217_v1.js?v=20261217-a"></script>
+<script src="optics_basic_4_modes_1217_v1.js?v=20261217-a"></script>
+<script>
+  /* 會考附圖 alt 中英切換 */
+  (function () {
+    function altLang() { document.querySelectorAll('img[data-alt-zh]').forEach(function (i) { i.alt = i.getAttribute('data-alt-' + (document.documentElement.lang === 'en' ? 'en' : 'zh')); }); }
+    document.addEventListener('langchange', altLang); altLang();
+  })();
+</script>
+<script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
+<script defer src="assets/quiz/quiz_optics_basic_4_1217_v1.js?v=20261217-a"></script>
+<script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
+<script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
+<script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
+<script defer src="assets/visit_counter_1206_v1.js?v=20261207-b"></script>
+</body>
+</html>
