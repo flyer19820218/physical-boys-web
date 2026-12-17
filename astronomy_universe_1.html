@@ -921,6 +921,12 @@
   #zm-stage { --ar: 1.7778; }
   #ly-stage { --ar: 1.7778; }
   #gx-stage { --ar: 1.7778; }
+  #gxCanvas.orbiting { touch-action: none; cursor: grab; }
+  #gxCanvas.orbiting:active { cursor: grabbing; }
+  #gx-orbit:not([hidden]) { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; width: 100%; }
+  #gx-orbit label { display: flex; gap: 12px; align-items: center; max-width: 100%; }
+  #gx-tilt { width: min(200px, 37vw); min-height: 44px; accent-color: #ffe066; }
+  #gx-stage.fs-on #gx-orbit label { flex-wrap: wrap; justify-content: center; }
   #gt-stage { --ar: 2.6667; }
   #so-stage { --ar: 1.7778; }
   #mb-stage { --ar: 1.7778; }
@@ -1042,7 +1048,7 @@
     </div>
     <div class="v5-panel teal v5-full fs-stage" id="zm-stage">
       <h2 data-zh="🎬 從宇宙深處一路回到月球" data-en="🎬 From Deep Space Back to the Moon">🎬 從宇宙深處一路回到月球</h2>
-      <p data-zh="第一遍先<b>只看尺度旅程</b>；抵達月球後，再用「倒帶教學」逐層退回去整理概念。" data-en="On the first run, <b>focus only on the scale journey</b>. After reaching the Moon, use Rewind Lesson to review each level in reverse.">第一遍先<b>只看尺度旅程</b>；抵達月球後，再用「倒帶教學」逐層退回去整理概念。</p>
+      <p data-zh="跟著青色定位圈找下一站。旅程中可按<b>「倒帶教學」</b>逐層往回看，隨時暫停。" data-en="Follow the cyan ring to the next stop. Use <b>Rewind Lesson</b> to go back one level at a time and pause whenever you like.">跟著青色定位圈找下一站。旅程中可按<b>「倒帶教學」</b>逐層往回看，隨時暫停。</p>
       <div class="fs-row"><button class="action-btn fs-btn" type="button" onclick="v5Full('zm-stage')" data-zh="⛶ 全螢幕操作" data-en="⛶ Full screen">⛶ 全螢幕操作</button></div>
       <div class="v5-cv"><canvas id="zmCanvas" width="960" height="540"></canvas></div>
       <div class="controls">
@@ -1212,6 +1218,14 @@
         <div class="ctrl-row">
           <button class="action-btn mode-btn gx-view active" type="button" data-v="top" onclick="gxView('top')" data-zh="🔭 俯視" data-en="🔭 Top view">🔭 俯視</button>
           <button class="action-btn mode-btn gx-view" type="button" data-v="side" onclick="gxView('side')" data-zh="🪐 側視" data-en="🪐 Side view">🪐 側視</button>
+          <button class="action-btn mode-btn gx-view" type="button" data-v="space" onclick="gxView('space')" data-zh="3D 自由觀察" data-en="Explore in 3D">3D 自由觀察</button>
+        </div>
+        <div id="gx-orbit" hidden>
+          <label><span data-zh="傾角" data-en="Tilt">傾角</span><input id="gx-tilt" type="range" min="0" max="180" step="1" value="52"></label>
+          <button class="action-btn" type="button" data-tilt="0" data-zh="正上方" data-en="Above">正上方</button>
+          <button class="action-btn" type="button" data-tilt="90" data-zh="正側面" data-en="Edge-on">正側面</button>
+          <button class="action-btn" type="button" data-tilt="180" data-zh="正下方" data-en="Below">正下方</button>
+          <button class="action-btn btn-green" type="button" id="gx-spin" aria-pressed="false">▶ 自動環繞</button>
         </div>
         <div class="wb-status" id="gx-status"></div>
       </div>
@@ -2459,7 +2473,7 @@
   function auRing2(c, x, y, r, s, t, a) {
     c.save(); c.strokeStyle = '#55e9ff'; c.lineWidth = 3.5; c.shadowColor = '#55e9ff'; c.shadowBlur = 14;
     c.beginPath(); c.arc(x, y, r, 0, AU.TAU); c.stroke();
-    c.setLineDash([9, 7]); c.lineDashOffset = -(t || 0) * 14; c.globalAlpha = 0.75; c.lineWidth = 2.5;
+    c.setLineDash([9, 7]); c.lineDashOffset = -(t || 0) * 14; c.globalAlpha *= 0.75; c.lineWidth = 2.5;
     c.beginPath(); c.arc(x, y, r + 11, 0, AU.TAU); c.stroke(); c.restore();
     if (s) { const sc = Math.hypot(c.getTransform().a, c.getTransform().b) || 1; auTL(c, s, x, y - r - 11 - 24 / sc, '#55e9ff', 17, a); }
   }
@@ -2621,10 +2635,10 @@
 
   /* ==================================================================
      分頁一：從宇宙深處一路回到月球（老師原檔的「焦點鎖定式連續縮放」，960 × 540）
-       五幕：宇宙（深空，很多遙遠星系）→ 銀河系（老師選的同一張銀河系圖）→ 太陽系 → 地球 → 月球
+       五幕：宇宙（深空，很多遙遠星系）→ 銀河系（俯視重建圖）→ 太陽系 → 地球 → 月球
        流程、時間、按鈕、說明文字都照原檔：
-         ▶ 從宇宙飛到月球：每一幕先停 1.05 秒、再移動 2.05 秒；抵達月球後才能「倒帶教學」
-         ⏪ 倒帶教學：從月球一層一層退回宇宙，每一層停 2.5 秒
+         ▶ 從宇宙飛到月球：每一幕先停 1.05 秒、再移動 2.05 秒
+         ⏪ 倒帶教學：從目前位置退回宇宙，途中每一層停 2.5 秒
          滑桿：自己拉旅程；↺ 回到宇宙
        這一版只把畫面畫得更細：星系、太陽、行星、地球、月球都重畫；字不跟著放大，轉場時不會兩幕的字疊在一起
      ================================================================== */
@@ -2641,16 +2655,18 @@
       ['【月球】旅程抵達月球。把五層重新串起來：<strong class="accent-yellow">宇宙 → 星系 → 恆星系統 → 行星 → 衛星</strong>。', '[Moon] The journey reaches the Moon. Connect the five levels again: <strong class="accent-yellow">Universe → Galaxy → Star System → Planet → Natural Satellite</strong>.']
     ],
     TGT: [[92, 30], [5, 128], [102, 0], [238, 0], [0, 0]],
+    FIELD: 'assets/astronomy/scale_1217/deep_field.webp',
+    DISC: 'assets/astronomy/scale_1217/milky_way.webp',
     MW: 'assets/astronomy/milky_way_top_v1.jpg'
   };
   ZM.CYCLE = ZM.HOLD + ZM.MOVE; ZM.TOTAL = 4 * ZM.CYCLE + 0.9;
-  ZM.T_CYCLE = ZM.T_HOLD + ZM.T_MOVE; ZM.T_TOTAL = 4 * ZM.T_CYCLE + ZM.T_HOLD;
-  const zoomState = { z: 0, running: false, mode: 'forward', t0: 0, teachOn: false, play: 'start', teach: 'start' };
+  ZM.T_CYCLE = ZM.T_HOLD + ZM.T_MOVE; ZM.T_TOTAL = 4 * ZM.T_CYCLE;
+  const zoomState = { z: 0, running: false, mode: 'forward', t0: 0, elapsed: 0, play: 'start', teach: 'start' };
   const zmSmooth = x => x * x * (3 - 2 * x);
   /* smoothstep 的反函數（從目前位置接著播放時用） */
   function zmUnsmooth(y) { let a = 0, b = 1; for (let i = 0; i < 30; i++) { const m = (a + b) / 2; if (zmSmooth(m) < y) a = m; else b = m; } return (a + b) / 2; }
 
-  /* 原檔的深空星系群（同一組種子，位置跟原檔一樣；避開中央和目標附近） */
+  /* 圖片未就緒時的備援：原檔的深空星系群（同一組種子，位置跟原檔一樣；避開中央和目標附近） */
   const ZM_DEEP = (() => {
     const rnd = auRnd(20260808), arr = [];
     while (arr.length < 72) {
@@ -2663,17 +2679,69 @@
   const ZM_KIND = ['sp', 'el', 'eo', 'ir'];
 
   /* ── 五幕（座標沿用原檔，以畫面中心為原點） ── */
-  function zmUniverse(c, t, la) {
+  function zmFieldFallback(c) {
     ZM_DEEP.forEach((g, i) => auGalaxy(c, ZM_KIND[g.kind], 100 + i, g.x, g.y, (g.kind === 3 ? 46 : 62) * g.scale, g.rot, g.kind === 0 ? 0.55 + (i % 5) * 0.09 : 1, g.alpha + 0.12));
-    auGalaxy(c, 'bs', 7, 92, 30, 96, -0.22, 0.78, 1);
-    auRing2(c, 92, 30, 47, tr('銀河系', 'Milky Way'), t, la);
+  }
+  // 遠景與銀河盤分開投影。兩幕沿用同一個星系，正放、倒帶與拖曳共用鏡頭位置。
+  function zmUniverse(c, t, f) {
+    const field = auImg(ZM.FIELD), [tx, ty] = ZM.TGT[0];
+    const x = tx * (1 - f), y = ty * (1 - f);
+    const depth = 1 + 0.55 * f;
+    c.save();
+    c.translate(x, y); c.scale(depth, depth); c.translate(-tx, -ty);
+    c.globalAlpha = 1 - zmSmooth(f);
+    if (auReady(field)) c.drawImage(field, -580, -290, 1160, 580);
+    else zmFieldFallback(c);
+    c.restore();
+
+    c.save(); c.translate(x, y);
+    const size = 96 * Math.pow(528 / 96, f);
+    zmDisc(c, size);
+    const a = Math.max(0, 1 - 4 * f);
+    if (a > 0) zmTarget(c, 0, 0, 47, tr('銀河系', 'Milky Way'), t, a);
+    c.restore();
+    if (f > .8) {
+      c.save(); c.translate(x, y); c.scale(size / 528, size / 528);
+      zmSunTarget(c, t, (f - .8) * 5); c.restore();
+    }
+  }
+  function zmDisc(c, size) {
+    const im = auImg(ZM.DISC);
+    if (!auReady(im)) { auGalaxy(c, 'bs', 7, 0, 0, size, -0.1, 0.9, 1); return; }
+    c.save(); c.globalCompositeOperation = 'screen';
+    c.drawImage(im, -size / 2, -size / 2, size, size);
+    c.restore();
+  }
+  function zmTarget(c, x, y, r, label, t, alpha, side = false) {
+    if (alpha <= .01) return;
+    c.save(); c.globalAlpha = alpha;
+    c.strokeStyle = '#69e8ff'; c.lineWidth = 2.5;
+    c.shadowColor = '#0b1e31'; c.shadowBlur = 5;
+    c.beginPath(); c.arc(x, y, r, 0, AU.TAU); c.stroke();
+    c.lineWidth = 3;
+    for (let k = 0; k < 4; k++) {
+      const start = k * Math.PI / 2 + t * .35;
+      c.beginPath(); c.arc(x, y, r + 8, start, start + .46); c.stroke();
+    }
+    c.restore();
+    if (!side) auTL(c, label, x, y - r - 40, '#84efff', 22, alpha);
+    else {
+      c.save(); c.globalAlpha = alpha; c.strokeStyle = '#84efff'; c.lineWidth = 2;
+      c.beginPath(); c.moveTo(x + r + 10, y); c.lineTo(x + 190, y);
+      c.lineTo(x + 223, y - 33); c.lineTo(x + (currentLang === 'en' ? 273 : 317), y - 33); c.stroke(); c.restore();
+      auTL(c, label, x + 376, y - 25, '#84efff', 22, alpha);
+    }
+  }
+  function zmSunTarget(c, t, a) {
+    const [x, y] = ZM.TGT[1];
+    c.save(); c.globalAlpha = a;
+    c.fillStyle = '#ffe066'; c.shadowColor = '#ffad36'; c.shadowBlur = 10;
+    c.beginPath(); c.arc(x, y, 4.5, 0, AU.TAU); c.fill(); c.restore();
+    zmTarget(c, x, y, 34, tr('太陽系', 'Solar System'), t, a, true);
   }
   function zmMilkyWay(c, t, la) {
-    const im = auImg(ZM.MW);
-    if (auReady(im)) c.drawImage(auFeather(im, 'mw'), -360, -270, 720, 540);
-    else auGalaxy(c, 'bs', 7, 0, 0, 620, -0.1, 0.9, 1);
-    c.fillStyle = '#ffd34d'; c.beginPath(); c.arc(5, 128, 3.2, 0, AU.TAU); c.fill();
-    auRing2(c, 5, 128, 34, tr('下一站：太陽系', 'Next: Solar System'), t, la);
+    zmDisc(c, 528);
+    if (la > 0) zmSunTarget(c, t, la);
   }
   const ZM_SO = { r: [45, 72, 102, 134, 180, 222, 267, 310], a: [2.4, 4.7, 0, 1.9, 4.0, 0.75, 2.9, 5.25], k: ['me', 've', 'ea', 'ma', 'ju', 'sa', 'ur', 'ne'], s: [4.2, 5.6, 6.5, 4.8, 12, 10.5, 7.5, 7.2] };
   function zmSolar(c, t, la) {
@@ -2699,7 +2767,7 @@
     auGlow(c, 0, 0, 290, '220,225,215', 0.12);
     auGlobe(c, 'mo', 0, 0, 230, { L: [-0.62, -0.28, 0.73] });
   }
-  const ZM_SC = [zmUniverse, zmMilkyWay, zmSolar, zmEarth, zmMoon];
+  const ZM_SC = [null, zmMilkyWay, zmSolar, zmEarth, zmMoon];
   /* 一幕：透明度、放大倍率、往目標移動多少（跟原檔 drawSceneAt 一樣） */
   function zmScene(c, i, alpha, scale, move, t) {
     if (alpha <= 0.002) return;
@@ -2716,13 +2784,13 @@
   /* ── 播放（用時間算位置，跟原檔的時間表一樣） ── */
   function zmTick(t) {
     const S = zoomState; if (!S.running) return;
-    const e = t - S.t0;
+    const e = S.elapsed = Math.max(0, t - S.t0);
     if (S.mode === 'forward') {
-      if (e >= ZM.TOTAL) { S.z = 4; S.running = false; S.play = 'replay'; S.teachOn = true; zmUI(); return; }
+      if (e >= ZM.TOTAL) { S.z = 4; S.running = false; S.play = 'replay'; zmUI(); return; }
       const seg = Math.min(3, Math.floor(e / ZM.CYCLE)), loc = e - seg * ZM.CYCLE;
       S.z = loc < ZM.HOLD ? seg : seg + zmSmooth(Math.min(1, (loc - ZM.HOLD) / ZM.MOVE));
     } else {
-      if (e >= ZM.T_TOTAL) { S.z = 0; S.running = false; S.teach = 'again'; zmUI(); return; }
+      if (e >= ZM.T_TOTAL) { S.z = 0; S.running = false; S.teach = 'again'; S.play = 'start'; zmUI(); return; }
       const seg = Math.min(4, Math.floor(e / ZM.T_CYCLE)), loc = e - seg * ZM.T_CYCLE, st = 4 - seg;
       S.z = seg >= 4 ? 0 : loc < ZM.T_HOLD ? st : st - zmSmooth(Math.min(1, (loc - ZM.T_HOLD) / ZM.T_MOVE));
     }
@@ -2733,58 +2801,80 @@
     const z = Math.max(0, Math.min(4, zoomState.z)), W = ZM.W, H = ZM.H;
     /* 宇宙與整個銀河系：背景幾乎沒有星；進到銀河系裡面以後，星星才慢慢變多 */
     c.drawImage(auSky(W, H, 11, 0.06, 0.25), 0, 0);
+    if (z < 1.7) {
+      c.save(); c.globalAlpha = Math.min(1, (1.7 - z) / .5);
+      c.fillStyle = '#040710'; c.fillRect(0, 0, W, H); c.restore();
+    }
     const dense = Math.max(0, Math.min(1, (z - 1.2) / 0.5));
     if (dense > 0) { c.save(); c.globalAlpha = dense; c.drawImage(auSky(W, H, 12, 0.85, 0.8), 0, 0); auTwinkle(c, W, H, 3, 10, t, 1); c.restore(); }
     const i = Math.min(3, Math.floor(z)), raw = z - i, f = zmSmooth(raw);
     c.save(); c.translate(ZM.CX, ZM.CY); c.scale(ZM.K, ZM.K);
     if (z >= 4) zmScene(c, 4, 1, 1, 0, t);
-    else if (i === 0 && raw < 0.58) zmScene(c, 0, 1, 1, 0, t);
+    else if (i === 0) zmUniverse(c, t, raw);
     else {
-      const g = i === 0 ? zmSmooth((raw - 0.58) / 0.42) : f;
-      zmScene(c, i, 1 - g, 1 + 1.75 * g, g, t); zmWarp(c, g); zmScene(c, i + 1, g, 0.58 + 0.42 * g, 0, t);
+      zmScene(c, i, 1 - f, 1 + 1.75 * f, f, t);
+      if (i > 1) zmWarp(c, f);
+      zmScene(c, i + 1, f, 0.58 + 0.42 * f, 0, t);
     }
     c.restore();
     const idx = Math.round(z);
     auBand(c, W, tr(...ZM.N[idx]), tr(...ZM.LV[idx]));
+    if (idx < 2) e_txt(c, idx ? tr('俯視重建圖', 'Artist’s view') : tr('深空示意圖', 'Illustration'), 20, 36, '#c4d7e9', 22, 'left', 210);
     auFoot(c, W, H, idx < 4 ? tr(`下一個焦點：${ZM.N[idx + 1][0]}`, `Next target: ${ZM.N[idx + 1][1]}`) : tr('宇宙 → 銀河系 → 太陽系 → 地球 → 月球', 'Universe → Milky Way → Solar System → Earth → Moon'), '#55e9ff');
   }
   /* ── 按鈕與文字 ── */
   const ZM_PLAY = { start: ['▶ 從宇宙飛到月球', '▶ Fly from the Universe to the Moon'], pause: ['⏸ 暫停', '⏸ Pause'], cont: ['▶ 繼續', '▶ Continue'], here: ['▶ 從這裡繼續', '▶ Continue from Here'], replay: ['↻ 再播放一次', '↻ Replay'] };
-  const ZM_TEACH = { start: ['⏪ 倒帶教學', '⏪ Rewind Lesson'], on: ['⏸ 倒帶教學中', '⏸ Rewinding Lesson'], again: ['⏪ 再倒帶教學', '⏪ Rewind Lesson Again'] };
+  const ZM_TEACH = { start: ['⏪ 倒帶教學', '⏪ Rewind Lesson'], on: ['⏸ 暫停倒帶', '⏸ Pause Rewind'], cont: ['⏪ 繼續倒帶', '⏪ Resume Rewind'], again: ['⏪ 再倒帶教學', '⏪ Rewind Lesson Again'] };
   function zmUI(light) {
     const S = zoomState, idx = Math.max(0, Math.min(4, Math.round(S.z)));
     const r = document.getElementById('zm-range'); if (r) r.value = Math.round(S.z * 100);
-    if (S.lastIdx === idx && light) return; S.lastIdx = idx;
+    const canRewind = S.z > 0 || S.teach === 'again';
+    if (S.lastIdx === idx && S.lastAvailable === canRewind && light) return;
+    S.lastIdx = idx; S.lastAvailable = canRewind;
     const v = document.getElementById('zm-value'); if (v) v.textContent = tr(...ZM.N[idx]);
     auSet('zm-status', ...ZM.DESC[idx]);
     document.querySelectorAll('[data-scale-step]').forEach(el => el.classList.toggle('scale-active', +el.getAttribute('data-scale-step') === idx));
     auSet('zm-play', ...ZM_PLAY[S.running && S.mode === 'forward' ? 'pause' : S.play]);
     const tb = document.getElementById('zm-teach');
-    if (tb) { auSet(tb, ...ZM_TEACH[S.running && S.mode === 'teach' ? 'on' : S.teach]); tb.disabled = !S.teachOn; tb.classList.toggle('active', S.teachOn); }
+    if (tb) { auSet(tb, ...ZM_TEACH[S.running && S.mode === 'teach' ? 'on' : S.teach]); tb.disabled = !canRewind; tb.classList.toggle('active', canRewind); }
+  }
+  // 反算兩站之間的時間；同方向暫停則保留原時間，連停留秒數也能接續。
+  function zmStart(mode, elapsed) {
+    const S = zoomState;
+    S.mode = mode; S.running = true; S.elapsed = elapsed; S.t0 = kNow() - elapsed;
+    S.teach = 'start'; S.play = (mode === 'teach' || S.z) ? 'here' : 'start'; zmUI();
   }
   function zmPlay() {
     const S = zoomState;
-    if (S.running && S.mode === 'forward') { S.running = false; S.play = 'cont'; S.lastIdx = -1; zmUI(); return; }
-    let e0 = 0;
-    /* 暫停或拉過滑桿：從目前的位置接著飛；已經到月球就從宇宙重新開始（原檔：自動播放從宇宙開始） */
-    if ((S.play === 'cont' || S.play === 'here') && S.z < 4) {
-      const seg = Math.floor(S.z), fr = S.z - seg;
-      e0 = fr < 1e-6 ? seg * ZM.CYCLE : seg * ZM.CYCLE + ZM.HOLD + zmUnsmooth(fr) * ZM.MOVE;
-    } else S.z = 0;
-    S.mode = 'forward'; S.running = true; S.t0 = kNow() - e0; S.lastIdx = -1; zmUI();
+    if (S.running && S.mode === 'forward') return zmStop();
+    if (S.play === 'cont' && S.mode === 'forward') return zmStart('forward', S.elapsed);
+    if (S.z >= 4) S.z = 0;
+    const seg = Math.floor(S.z), fr = S.z - seg;
+    zmStart('forward', seg * ZM.CYCLE + (fr ? ZM.HOLD + zmUnsmooth(fr) * ZM.MOVE : 0));
   }
   function zmTeach() {
-    const S = zoomState; if (!S.teachOn) return;
-    S.mode = 'teach'; S.z = 4; S.running = true; S.t0 = kNow(); S.lastIdx = -1; zmUI();
+    const S = zoomState;
+    if (S.running && S.mode === 'teach') return zmStop();
+    if (S.teach === 'cont') return zmStart('teach', S.elapsed);
+    if (S.teach === 'again') S.z = 4;
+    if (S.z <= 0) return;
+    // 起點立即移動，抵達每一中間站再停 2.5 秒。
+    const from = Math.ceil(S.z), part = from - S.z;
+    zmStart('teach', (4 - from) * ZM.T_CYCLE + ZM.T_HOLD + (part ? zmUnsmooth(part) * ZM.T_MOVE : 0));
   }
-  function zmReset() {
-    const S = zoomState; S.running = false; S.mode = 'forward'; S.z = 0; S.play = 'start'; S.teach = 'start'; S.teachOn = false; S.lastIdx = -1; zmUI();
-  }
+  function zmReset() { zmSlide(0); }
   function zmSlide(v) {
-    const S = zoomState; S.running = false; S.z = +v / 100; S.play = 'here'; S.lastIdx = -1; zmUI();
+    const S = zoomState;
+    S.running = false; S.mode = 'forward'; S.z = +v / 100; S.elapsed = 0;
+    S.play = S.z === 4 ? 'replay' : S.z ? 'here' : 'start'; S.teach = 'start'; zmUI();
   }
-  /* 換分頁時停下來（原檔 stopHiddenAnimations） */
-  function zmStop() { const S = zoomState; if (S.running) { S.running = false; S.play = S.mode === 'forward' ? 'start' : S.play; S.lastIdx = -1; zmUI(); } }
+  function zmStop() {
+    const S = zoomState; if (!S.running) return;
+    S.running = false;
+    if (S.mode === 'forward') S.play = 'cont';
+    else S.teach = 'cont';
+    zmUI();
+  }
 
   /* ==================================================================
      分頁二：星光旅行時間（老師原檔，960 × 540）
@@ -2851,7 +2941,7 @@
 
   /* ==================================================================
      分頁三：銀河系（960 × 540）
-       俯視：老師原檔選的同一張銀河系圖（第一頁縮放的銀河系也是這張）。
+       俯視：老師原檔選的同一張銀河系圖（本頁保留原圖與標線座標）。
              原圖上的中文字先拿掉，改成畫在畫面上，切英文時才會跟著換：
              直徑約 10 萬光年（105,700 光年）、太陽系離銀河系中心約 27,000 光年
        側視（課本圖 7-1 B 補上）：中央凸起的盤狀、外圍略為翹起扭曲；
@@ -2933,13 +3023,158 @@
     e_label(c, tr('直徑約 10 萬光年', 'About 100,000 light-years across'), CX, dy + 34, '#f6f3ea', 17, 'center', true);
     e_label(c, tr('側視', 'Side view'), 20, 34, '#55e9ff', 18, 'left', true);
   }
+  /* 3D 觀察：從重建圖取樣星光，在盤面法線方向賦予厚度。
+     位置只建一次，轉動的是觀察視角。用既有畫布與時鐘，無須 WebGL 或外部套件。 */
+  const gxOrbit = (() => {
+    const cv = document.getElementById('gxCanvas'), controls = document.getElementById('gx-orbit');
+    const spin = document.getElementById('gx-spin'), slider = document.getElementById('gx-tilt');
+    const rad = Math.PI / 180, W = 800, H = 440;
+    let pitch = 52, yaw = -.55, auto = false, drag = null, last = 0, dirty = true;
+    let volume, layer, ctx, frame, light, sampled = false;
+
+    function build(im) {
+      const n = 620, src = document.createElement('canvas');
+      src.width = src.height = n;
+      const sc = src.getContext('2d', {willReadFrequently:true});
+      let pixels;
+      if (auReady(im)) {
+        try {
+          sc.drawImage(im, 0, 0, n, n);
+          pixels = sc.getImageData(0, 0, n, n).data;
+        } catch (_) { /* 直接以本機檔案開啟時，改用解析式旋臂 */ }
+        sampled = true;
+      }
+      const rand = auRnd(1217), buf = new Float32Array(n * n * 6);
+      let k = 0;
+      for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+        const x = (i + rand()) * 2 / n - 1, y = (j + rand()) * 2 / n - 1;
+        const r = Math.hypot(x, y); if (r >= 1) continue;
+        const core = Math.exp(-r * r * 33), p = (j * n + i) * 4;
+        let red, green, blue;
+        if (pixels) {
+          red = pixels[p]; green = pixels[p+1]; blue = pixels[p+2];
+        } else {
+          const arms = Math.pow(.5 + .5 * Math.cos(4 * Math.atan2(y, x) + 11 * Math.log(r + .05)), 3);
+          const l = (32 + 110 * arms) * (1 - r) * (rand() + .65);
+          red = l + core * 215; green = l * 1.1 + core * 148; blue = l * 1.45 + core * 90;
+        }
+        if (red + green + blue < 16) continue;
+        const scatter = (rand() + rand() + rand() + rand() - 2) * 1.73;
+        const warp = .55 * x * Math.max(0, r - .68) ** 2;
+        const z = warp + scatter * (.012 + (rand() < .15 ? .028 : 0) + .098 * core);
+        const gain = (rand() < .008 ? 4 : 1) * Math.min(1, (1 - r) * 15);
+        buf[k++] = x; buf[k++] = y; buf[k++] = z;
+        buf[k++] = red * gain; buf[k++] = green * gain; buf[k++] = blue * gain;
+      }
+      volume = buf.subarray(0, k);
+      layer = document.createElement('canvas'); layer.width = W; layer.height = H;
+      ctx = layer.getContext('2d'); frame = ctx.createImageData(W,H); light = new Float32Array(W * H * 3);
+      dirty = true;
+    }
+    function project(ca, sa, cp, sp, radius) {
+      const L = light, v = volume, out = frame.data;
+      L.fill(0);
+      const gain = radius * radius / (310 * 310) * Math.pow(Math.abs(cp) + .12, .64);
+      // 側視時，薄盤的星光在視線方向累積，中央塵埃帶吸收部分星光。
+      const edge = Math.pow(sp, 12), extinction = new Float32Array(H);
+      for (let row = 0; row < H; row++) extinction[row] = edge * Math.exp(-Math.abs(row - H / 2) * .31);
+      for (let i = 0; i < v.length; i += 6) {
+        const x = v[i] * ca - v[i+1] * sa, y = v[i] * sa + v[i+1] * ca, z = v[i+2];
+        const depth = y * sp + z * cp, scale = radius / (1 - depth * .12);
+        const u = W / 2 + x * scale, w = H / 2 + (y * cp - z * sp) * scale;
+        if (u < 0 || u >= W - 1 || w < 0 || w >= H - 1) continue;
+        const a = u | 0, b = w | 0, dx = u - a, dy = w - b;
+        const dust = (1 - .99 * extinction[b]) * (1 - .19 * edge);
+        const f = gain * dust, at = (b * W + a) * 3;
+        for (let j = 0; j < 3; j++) {
+          const m = v[i+3+j] * f, h = at + j;
+          L[h] += m * (1-dx) * (1-dy); L[h+3] += m * dx * (1-dy);
+          L[h+W*3] += m * (1-dx) * dy; L[h+W*3+3] += m * dx * dy;
+        }
+      }
+      const exposure = 1.43 - .16 * sp;
+      for (let i = 0, j = 0; i < L.length; i += 3, j += 4) {
+        const scale = exposure / (1 + .0036 * Math.max(L[i], L[i+1], L[i+2]));
+        out[j] = L[i] * scale; out[j+1] = L[i+1] * scale; out[j+2] = L[i+2] * scale; out[j+3] = 255;
+      }
+      ctx.putImageData(frame, 0, 0); dirty = false;
+    }
+    function draw(c, t) {
+      const im = auImg(ZM.DISC);
+      if (!volume || (!sampled && auReady(im))) build(im);
+      if (auto && last && t - last >= .033) { yaw += Math.min(.08, t - last) * .24; dirty = true; }
+      if (dirty || !last) last = t;
+      const ca = Math.cos(yaw), sa = Math.sin(yaw), cp = Math.cos(pitch * rad), sp = Math.sin(pitch * rad);
+      const r = 210 + 136 * sp ** 4;
+      if (dirty) project(ca, sa, cp, sp, r);
+      c.fillStyle = '#030611'; c.fillRect(0,0,960,540);
+      c.save(); c.globalCompositeOperation = 'screen';
+      c.drawImage(layer, 80, 62);
+      c.globalAlpha = .39; c.filter = 'blur(2px)'; c.drawImage(layer, 80, 62);
+      c.restore();
+      auBand(c, 960, tr('銀河系 · 3D 觀察', 'Milky Way · 3D'), tr('示意模型', 'Model'));
+      e_txt(c, tr('傾角 ', 'Tilt ') + Math.round(pitch) + '°', 23, 37, '#84efff', 22);
+      // 用同一組相機投影太陽系。太陽系到銀心的距離約為銀盤半徑的一半。
+      const a = ZM.TGT[1][0] / 264, b = ZM.TGT[1][1] / 264;
+      const y = a * sa + b * ca, k = r / (1 - y * sp * .12);
+      const px = 480 + (a * ca - b * sa) * k, py = 282 + y * cp * k;
+      const dir = px >= 480 ? 1 : -1, tx = 480 + dir * 348, ty = 282 + (py - 282) * .9 - sp * 132;
+      const pad = currentLang === 'en' ? 84 : 49;
+      c.save(); c.shadowColor = '#071120'; c.shadowBlur = 5; c.fillStyle = '#071120'; c.beginPath(); c.arc(px, py, 9, 0, AU.TAU); c.fill();
+      c.strokeStyle = '#ffe066'; c.lineWidth = 2;
+      c.beginPath(); c.arc(px, py, 10, 0, AU.TAU); c.stroke();
+      c.fillStyle = '#ffe066'; c.beginPath(); c.arc(px, py, 4, 0, AU.TAU); c.fill();
+      c.beginPath(); c.moveTo(px + dir * 10, py); c.lineTo(tx - dir * 100, ty); c.lineTo(tx - dir * pad, ty); c.stroke(); c.restore();
+      e_label(c, tr('太陽系', 'Solar System'), tx, ty + 7, '#ffe066', 22, 'center', true);
+      e_txt(c, tr('左右拖曳轉動視角，上下拖曳改變傾角', 'Drag left or right to orbit, up or down to tilt'), 480, 529, '#c3e3ee', 22, 'center');
+    }
+    function sync() {
+      slider.value = Math.round(pitch);
+      spin.setAttribute('aria-pressed', String(auto));
+      auSet(spin, ...(auto ? ['⏸ 停止環繞','⏸ Stop orbit'] : ['▶ 自動環繞','▶ Auto orbit']));
+    }
+    function tilt(v) {
+      pitch = kClamp(+v, 0, 180); dirty = true;
+      if (auto) { auto = false; sync(); } else slider.value = Math.round(pitch);
+    }
+    cv.addEventListener('pointerdown', e => {
+      if (GX.view !== 'space' || drag || e.button !== 0) return;
+      cv.setPointerCapture(e.pointerId); auto = false; sync();
+      const box = cv.getBoundingClientRect();
+      drag = {id:e.pointerId, x:e.clientX, y:e.clientY, pitch, yaw, w:box.width, h:box.height};
+    });
+    cv.addEventListener('pointermove', e => {
+      if (!drag || e.pointerId !== drag.id) return;
+      yaw = drag.yaw + (e.clientX - drag.x) * AU.TAU / drag.w;
+      tilt(drag.pitch + (e.clientY - drag.y) * 180 / drag.h);
+    });
+    for (const name of ['lostpointercapture','pointerup','pointercancel']) cv.addEventListener(name, e => {
+      if (drag && drag.id === e.pointerId) drag = null;
+    });
+    slider.addEventListener('input', () => tilt(slider.value));
+    spin.addEventListener('click', () => { auto = !auto; last = 0; sync(); });
+    controls.querySelectorAll('[data-tilt]').forEach(el => el.addEventListener('click', () => {
+      if (+el.dataset.tilt === 90) yaw = -Math.PI / 2;
+      if (+el.dataset.tilt === 0) yaw = 0;
+      tilt(el.dataset.tilt);
+    }));
+    return { draw, show(on) {
+      controls.hidden = !on; cv.classList.toggle('orbiting', on);
+      if (!on) { drag = null; auto = false; last = 0; return; }
+      sync();
+    }};
+  })();
   function gxDraw(c, t) {
+    if (GX.view === 'space') return gxOrbit.draw(c, t);
     c.drawImage(auSky(GX.W, GX.H, 31, 0.7, 0.6), 0, 0); auTwinkle(c, GX.W, GX.H, 31, 8, t);
     if (GX.view === 'top') gxTop(c, t); else gxSide(c, t);
   }
   function gxView(v) {
-    GX.view = v;
+    GX.view = v; gxOrbit.show(v === 'space');
     document.querySelectorAll('.gx-view').forEach(b => b.classList.toggle('active', b.getAttribute('data-v') === v));
+    if (v === 'space') return auSet('gx-status',
+      '把銀河系轉到正側面，找找太陽系。它在中央隆起處，還是在薄薄的銀盤上？模型中的厚度與亮度經過調整，方便觀察。',
+      'Turn the galaxy edge-on. Is the Solar System in the central bulge or in the thin disk? Thickness and brightness are adjusted for visibility.');
     auSet('gx-status', ...(v === 'top'
       ? ['俯視：銀河系的旋臂向內盤繞；太陽系位於盤面內，距銀河系中心約 27,000 光年。', 'Top view: the Milky Way&#39;s spiral arms wind inward; the Solar System lies in the disk, about 27,000 light-years from the galactic center.']
       : ['側視：銀河系是中央凸起的扁平盤狀，外圍略為翹起扭曲。我們在盤面裡，沿著盤面看出去，視線穿過大量恆星，就看到一條銀河光帶。', 'Side view: the Milky Way is a flat disk with a central bulge and slightly warped edges. We are inside the disk, so looking along it our line of sight passes through huge numbers of stars — the band of the Milky Way.']));
@@ -3262,7 +3497,7 @@
     const probe = new Image();
     probe.onerror = () => { const el = document.getElementById('introScreen'); if (el && el.parentNode) el.parentNode.removeChild(el); };
     probe.src = 'assets/covers/' + V5_UNIT + '_cover_v1.jpg';
-    auImg(ZM.MW);
+    auImg(ZM.FIELD); auImg(ZM.DISC); auImg(ZM.MW);
   });
   window.addEventListener('load', () => {
     v5Redraw();
@@ -3286,8 +3521,10 @@
   const $ = id => document.getElementById(id);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
     /* ── 第 1 課：每個分頁的停靠點。d＝停留秒數、go()＝把這一站的狀態整個設好（不看前一站）、upd(f)＝這一站進行中的連續變化 ── */
-  const zmSet = z => { const S = zoomState; S.running = false; S.mode = 'forward'; S.z = z; S.play = z ? 'here' : 'start'; S.teach = 'start'; S.teachOn = false; S.lastIdx = -1; zmUI(); };
-  const zmGlide = (i, f) => { if (i < 4 && f > .72) { zoomState.z = i + zmSmooth((f - .72) / .28); const r = $('zm-range'); if (r) r.value = Math.round(zoomState.z * 100); } };
+  const zmSet = z => zmSlide(z * 100);
+  const zmGlide = (i, f) => {
+    if (i < 4 && f > .72) { zoomState.z = i + zmSmooth((f - .72) / .28); zmUI(true); }
+  };
   const lyShow = (i, arrived) => { lyPick(i); if (arrived) { lightState.p = 1; lightState.btn = 'again'; lyUI(); } else lyPlay(); };
   const SO_ST = (f, run) => { solarState.filter = f; solarState.running = run; solarState.last = 0; soUI(); };
   const HAB = [0, 1, 3, 2];
@@ -3346,7 +3583,7 @@
   function tourDo(i, scroll) {
     const stops = stopsOf(), s = stops[i], st = T.st;
     const prev = st.idx >= 0 ? stops[st.idx] : null;
-    st.idx = i; st.done = false; st.f = 0; st.late = false;
+    st.rewinding = false; st.idx = i; st.done = false; st.f = 0; st.late = false;
     s.go(); T.wait = s.d;
     mark(T.tab, i);
     if (scroll || !prev || (prev.stage || TABS[T.tab].stages[0]) !== (s.stage || TABS[T.tab].stages[0])) scrollToStage(s.stage || TABS[T.tab].stages[0]);
@@ -3360,6 +3597,12 @@
 
   function drive(dt) {
     const st = T.st, stops = stopsOf(); if (T.paused || st.done) return;
+    // 倒帶沿用第一分頁的播放時鐘，避免老師的自動進度把鏡頭拉回去。
+    if (st.rewinding) {
+      st.idx = Math.round(zoomState.z);
+      if (!zoomState.running) { st.done = true; st.f = 0; }
+      return;
+    }
     const s = stops[st.idx];
     T.wait -= dt;
     st.f = clamp(1 - Math.max(0, T.wait) / s.d, 0, 1);
@@ -3387,11 +3630,22 @@
       const st = T.st; if (!st) return;
       const stops = stopsOf(), cur = stops[st.idx];
       if (!TABS[T.tab].stages.includes(bar.dataset.stage)) return;
+      const rewind = bar.querySelector('[data-act="rewind"]');
+      if (rewind) {
+        rewind.disabled = st.rewinding || zoomState.z <= 0;
+        const label = tr(...ZM_TEACH.start);
+        if (rewind.textContent !== label) rewind.textContent = label;
+      }
       let note;
-      if (T.paused) note = tr('⏸ 已暫停', '⏸ Paused');
+      if (st.rewinding) {
+        const status = st.done ? tr('✔ 回到宇宙', '✔ Back to the Universe')
+          : T.paused ? tr('⏸ 倒帶已暫停', '⏸ Rewind paused') : tr('⏪ 倒帶教學', '⏪ Rewinding');
+        note = status + ' · ' + tr(...ZM.N[Math.round(zoomState.z)]);
+      }
+      else if (T.paused) note = tr('⏸ 已暫停', '⏸ Paused');
       else if (st.done) note = tr('✔ 講解完畢；可按「從頭重播」，或點上方的編號回到任一步', '✔ Done. Press Replay, or tap a number above to revisit a step');
       else note = tr('▶ 正在講：', '▶ Now: ') + stepName(T.tab, st.idx);
-      const pct = Math.round(clamp(st.done ? 1 : (st.idx + st.f) / stops.length, 0, 1) * 100);
+      const pct = st.rewinding ? Math.round(zoomState.z * 25) : Math.round(clamp(st.done ? 1 : (st.idx + st.f) / stops.length, 0, 1) * 100);
       const pauseTxt = T.paused ? tr('▶ 繼續', '▶ Resume') : tr('⏸ 暫停', '⏸ Pause');
       const sig = [note, pct, pauseTxt, st.done, currentLang].join('|');
       if (bar._sig === sig) return; bar._sig = sig;
@@ -3404,7 +3658,23 @@
   }
   function onBar(e) {
     const b = e.target.closest('.teach-btn'); if (!b || !T.on || !T.st) return;
-    if (b.dataset.act === 'pause') { if (T.paused) { T.paused = false; THAW(); } else { T.paused = true; FREEZE(); } }
+    if (b.dataset.act === 'orbit') {
+      if (T.tab !== 2) return;
+      if (T.st.done) { tourDo(0, false); }
+      if (!T.paused && !T.st.done) { T.paused = true; FREEZE(); }
+      gxView('space');
+    } else if (b.dataset.act === 'rewind') {
+      if (T.tab !== 0 || T.st.rewinding || zoomState.z <= 0) return;
+      T.paused = false; T.saved = null; T.st.done = false; T.st.rewinding = true;
+      zmTeach();
+    } else if (b.dataset.act === 'pause' && T.st.rewinding) {
+      zmTeach(); T.paused = !zoomState.running;
+    } else if (b.dataset.act === 'pause') {
+      if (T.paused) {
+        if (T.tab === 2 && GX.view === 'space') stopsOf()[T.st.idx].go();
+        T.paused = false; THAW();
+      } else { T.paused = true; FREEZE(); }
+    }
     else startTab(false);
     paint();
   }
@@ -3441,6 +3711,10 @@
     const bar = document.createElement('div');
     bar.className = 'teach-bar'; bar.dataset.stage = id;
     bar.innerHTML = '<button type="button" class="teach-btn" data-act="pause"></button><button type="button" class="teach-btn" data-act="replay"></button><div class="teach-track"><div class="teach-fill"></div></div><div class="teach-note" aria-live="polite"></div>';
+    if (id === 'zm') bar.querySelector('.teach-track').insertAdjacentHTML('beforebegin',
+      '<button type="button" class="teach-btn" data-act="rewind" disabled></button>');
+    if (id === 'gx') bar.querySelector('.teach-track').insertAdjacentHTML('beforebegin',
+      '<button type="button" class="teach-btn" data-act="orbit" data-zh="3D 自由觀察" data-en="Explore in 3D">' + tr('3D 自由觀察','Explore in 3D') + '</button>');
     bar.addEventListener('click', onBar);
     ctrls.insertBefore(bar, ctrls.firstChild);
     ctrls.querySelectorAll('.ctrl-row').forEach(r => r.classList.add('std-only'));
