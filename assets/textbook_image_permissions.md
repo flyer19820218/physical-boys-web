@@ -29,3 +29,7 @@
 ## 第三分頁銀河系 3D 模型｜2026-12-17
 
 `assets/astronomy/scale_1217/PIA10748.jpg` 為 NASA/JPL-Caltech 的銀河系俯視概念圖，保留原始 JPEG，教材於 3D 模型下方標示 Courtesy NASA/JPL-Caltech. 來源、使用說明及程式模擬部分見該資料夾的 `sources.md`。
+
+## 高中力學｜測量與不確定度
+
+封面與首頁共用本站 AI 生成的卡尺與鋼珠情境圖，刻度教學與實驗由原創程式繪製。詳見 [來源](hs_phy_01/sources.md)。
