@@ -4,15 +4,15 @@
  *   setMode('galvani'|'volta') 是選用的（頁面若想讓實驗台跟著上方子分頁切換可以呼叫；不呼叫也完全正常）。
  * 只依賴頁面的 tr()；常數與小工具都在本 IIFE 內（不碰 GbAnim、ctl 或舊程式的全域）。
  * 控制鈕由本檔建立在 #historyLabControls（沒有就建在畫布外框後面），說明字寫進 #historyLabResult（只有文字改變時才寫）。
- * 畫風沿用同課 galvani／volta 教學動畫（蛙腿、神經、解剖刀、金屬盤、扁圓柱金屬片、濕布、小燈泡同一畫法；不畫手），
+ * 畫風沿用同課 galvani／volta 教學動畫（蛙腿、解剖刀、金屬盤、扁圓柱金屬片、濕布、小燈泡同一畫法；不畫手），
  * 控制鈕、說明框、發亮提示、條件打勾與 lab_origin／lab_redox 實驗台一致。不寫年份數字、不寫電壓數值。
  *
  * ── 兩個實驗（〔賈法尼蛙腿〕〔伏打電堆〕模式按鈕切換；各自記住自己的狀態，activate() 兩個都回到初始）──
- *   賈法尼：〔解剖刀：銅／鐵〕〔金屬盤：鐵／銅〕；〔讓解剖刀碰神經／解剖刀離開神經〕（刀尖）；
+ *   賈法尼：〔解剖刀：銅／鐵〕〔金屬盤：鐵／銅〕；〔讓解剖刀碰蛙腿／解剖刀離開蛙腿〕（刀尖）；
  *     〔斷開金屬接觸／接通金屬接觸〕（刀柄碰金屬盤）；〔重來〕。刀自己移動（四種姿勢），金屬換色是淡入淡出。
- *     刀尖碰神經＋刀柄碰盤子＝迴路接通（左上標示）；接通且兩種不同金屬 → 蛙腿抽動（電子只在金屬裡，
- *     由鐵那一邊流向銅那一邊；神經裡畫白色「電刺激」光點）；相同金屬（銅＋銅、鐵＋鐵）或斷開 → 不動。
- *     右欄三個條件即時打勾／打叉，沒過的那一列與畫面上對應的部位發紅。初始＝銅刀、鐵盤、刀柄靠在盤上、刀尖還沒碰神經。
+ *     刀尖碰蛙腿＋刀柄碰盤子＝迴路接通（左上標示）；接通且兩種不同金屬 → 蛙腿抽動（電子只在金屬裡，
+ *     由鐵那一邊流向銅那一邊；蛙腿裡畫白色「電刺激」光點）；相同金屬（銅＋銅、鐵＋鐵）或斷開 → 不動。
+ *     右欄三個條件即時打勾／打叉，沒過的那一列與畫面上對應的部位發紅。初始＝銅刀、鐵盤、刀柄靠在盤上、刀尖還沒碰蛙腿。
  *   伏打：〔＋一組〕〔－一組〕（1～6 組）、〔放大看一組／收起放大圖〕、〔重來〕。每組由下而上：鋅、食鹽水濕布、銅。
  *     頂端接外導線＋小燈泡；組數越多小燈越亮、旁邊「總電壓」長條越高（只表示相對大小）。加減一組時外導線夾頭先抬起
  *     （迴路斷開、燈暗），那一組從左邊滑進／滑出，夾頭再接回。電子只在金屬與導線，Na⁺／Cl⁻ 只在濕布裡（± 小圓點）。
@@ -21,7 +21,7 @@
  *
  * ── 版面 ──────────────────────────────────────────────
  *   共用：y≈58 一句提示（黃／青）；y≈506／536 一句；y≈574（或 560／586）圖例。
- *   賈法尼：金屬盤 x 200–890、上緣 y=440；神經末端 NT=(444,322)；刀柄接觸點 (300,440)。左上 y=104／146：時代＋迴路接通／斷開。
+ *   賈法尼：金屬盤 x 200–890、上緣 y=440；刀尖接觸點 TIP=(497,410)（蛙腿髖部切口，無神經）；刀柄接觸點 (300,440)。左上 y=104／146：時代＋迴路接通／斷開。
  *     右欄 x 636–988、y 84–258：三個條件＋「蛙腿 抽動／不動」（蛙腿抽動時腳尖最高到 y≈287，不會碰到右欄）。
  *   伏打：電堆中心 x=300、寬 200、底座上緣 y=462、每組 38px；外導線 y=150、右幹線 x=720、小燈泡 (720,303)；
  *     總電壓長條 x 540–600、y 246–440；右欄 x≥770 一段說明；左上 y=104／142：時代＋組數。放大框 x 440–980、y 92–456。
@@ -201,19 +201,19 @@
   const PL = { x0: 200, x1: 890, top: 440, th: 24 };
   const PLATE_Y = PL.top + PL.th / 2;
   const HIP = { x: 522, y: 414 }, KNEE = { x: 655, y: 417 };
-  const N0 = { x: 514, y: 400 }, NC = { x: 486, y: 332 }, NT = { x: 444, y: 322 };
+  const TIP = { x: 497, y: 410 };                                 // 刀尖碰蛙腿髖部切口（沒有神經）
   const BUTT = { x: 300, y: PL.top };
-  const POSE = {                                                  // [刀尖碰神經][刀柄碰盤]
-    11: { tip: NT, butt: BUTT },
-    10: { tip: NT, butt: { x: 269, y: 386 } },
+  const POSE = {                                                  // [刀尖碰蛙腿][刀柄碰盤]
+    11: { tip: TIP, butt: BUTT },
+    10: { tip: TIP, butt: { x: 269, y: 386 } },
     '01': { tip: { x: 410, y: 292 }, butt: BUTT },
     '00': { tip: { x: 424, y: 268 }, butt: { x: 282, y: 392 } }
   };
   const poseKey = (tip, link) => (tip ? '1' : '0') + (link ? '1' : '0');
   function mixPose(a, b, k) { return { tip: lerpP(a.tip, b.tip, k), butt: lerpP(a.butt, b.butt, k) }; }
-  const E_FE_PLATE = mkPath([{ x: 600, y: PLATE_Y }, { x: 300, y: PLATE_Y }, BUTT, NT]);   // 鐵盤 → 接觸點 → 銅刀 → 刀尖
-  const E_FE_KNIFE = mkPath([NT, BUTT, { x: 300, y: PLATE_Y }, { x: 600, y: PLATE_Y }]);   // 鐵刀 → 接觸點 → 銅盤
-  const P_PATH = mkPath(quadPts(NT, NC, N0, 16).concat([{ x: 560, y: 414 }, { x: 640, y: 416 }]));
+  const E_FE_PLATE = mkPath([{ x: 600, y: PLATE_Y }, { x: 300, y: PLATE_Y }, BUTT, TIP]);   // 鐵盤 → 接觸點 → 銅刀 → 刀尖
+  const E_FE_KNIFE = mkPath([TIP, BUTT, { x: 300, y: PLATE_Y }, { x: 600, y: PLATE_Y }]);   // 鐵刀 → 接觸點 → 銅盤
+  const P_PATH = mkPath([TIP, { x: 530, y: 414 }, { x: 585, y: 415 }, { x: 640, y: 416 }]);
   const TWP = 1.5;
   function kickAt(t, t0) {
     const u = t - t0; if (u < 0) return 0;
@@ -275,14 +275,6 @@
     [0.35, 0.65].forEach(u => { ctx.beginPath(); ctx.ellipse(lerp(KNEE.x, A.x, u), lerp(KNEE.y, A.y, u) + 2, 4.5, 3, an, 0, TAU); ctx.fill(); });
     ctx.fillStyle = K.cut; ctx.strokeStyle = '#b06f6a'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.ellipse(HIP.x - 14, HIP.y, 10, 24, 0, 0, TAU); ctx.fill(); ctx.stroke();
-    ctx.restore();
-  }
-  function nerve() {
-    ctx.save(); ctx.lineCap = 'round';
-    ctx.strokeStyle = 'rgba(60,50,30,0.6)'; ctx.lineWidth = 8;
-    ctx.beginPath(); ctx.moveTo(N0.x, N0.y); ctx.quadraticCurveTo(NC.x, NC.y, NT.x, NT.y); ctx.stroke();
-    ctx.strokeStyle = K.nerve; ctx.lineWidth = 5;
-    ctx.beginPath(); ctx.moveTo(N0.x, N0.y); ctx.quadraticCurveTo(NC.x, NC.y, NT.x, NT.y); ctx.stroke();
     ctx.restore();
   }
   function knifeGeom(pose) {
@@ -462,7 +454,7 @@
     if (busy() || S.t - S.modeT < 0.35) return out;
     if (S.mode === 'galvani') {
       const G2 = knifeGeom(curPose());
-      out.push({ key: 'tTip', shape: 'tip', r: [NT.x - 26, NT.y - 26, NT.x + 26, NT.y + 26], bad: !S.tip });
+      out.push({ key: 'tTip', shape: 'tip', r: [TIP.x - 26, TIP.y - 26, TIP.x + 26, TIP.y + 26], bad: !S.tip });
       out.push({ key: 'tLink', shape: 'link', r: [BUTT.x - 26, BUTT.y - 26, BUTT.x + 26, BUTT.y + 26], bad: !S.link });
       const a = G2.P(G2.L * 0.18, 0), b = G2.P(G2.L * 0.5, 0);
       out.push({ key: 'swapKnife', shape: 'knife', r: [Math.min(a.x, b.x) - 16, Math.min(a.y, b.y) - 16, Math.max(a.x, b.x) + 16, Math.max(a.y, b.y) + 16], bad: !gDiff() });
@@ -479,7 +471,7 @@
     const color = tg.bad ? K.red : K.yellow;
     glowStroke(color, tg.bad, () => {
       const [x0, y0, x1, y1] = tg.r;
-      if (tg.shape === 'tip') { ctx.beginPath(); ctx.arc(NT.x, NT.y, 20, 0, TAU); ctx.stroke(); }
+      if (tg.shape === 'tip') { ctx.beginPath(); ctx.arc(TIP.x, TIP.y, 20, 0, TAU); ctx.stroke(); }
       else if (tg.shape === 'link') { ctx.beginPath(); ctx.arc(BUTT.x, BUTT.y, 20, 0, TAU); ctx.stroke(); }
       else if (tg.shape === 'knife') {
         const G2 = knifeGeom(curPose()), q = [G2.P(-14, 16), G2.P(G2.L + 8, 16), G2.P(G2.L + 8, -22), G2.P(-14, -16)];
@@ -518,7 +510,7 @@
         case 'metal': return T('換金屬中…', 'Changing the metal…');
         case 'twitch': return T(`${mzh(a)}刀＋${mzh(b)}盤：兩種不同金屬接通，蛙腿抽動！`, `${cap1(men(a))} scalpel + ${men(b)} plate: two different metals — the leg twitches!`);
         case 'same': return T(`${mzh(a)}刀＋${mzh(b)}盤：同一種金屬，迴路接通，蛙腿卻不動`, `${cap1(men(a))} scalpel + ${men(b)} plate: the same metal — circuit closed, but no twitch`);
-        case 'noTip': return T('解剖刀沒碰到神經：迴路斷開，蛙腿不動', 'The scalpel is not touching the nerve: circuit open, no twitch');
+        case 'noTip': return T('解剖刀沒碰到蛙腿：迴路斷開，蛙腿不動', 'The scalpel is not touching the leg: circuit open, no twitch');
         case 'noLink': return T('金屬沒有接觸：迴路斷開，蛙腿不動', 'The metals are not touching: circuit open, no twitch');
         default: return T('解剖刀懸空：迴路斷開，蛙腿不動', 'The scalpel is in the air: circuit open, no twitch');
       }
@@ -543,15 +535,15 @@
         case 'move': return T('解剖刀移動中……看看蛙腿。', 'The scalpel is moving… watch the leg.');
         case 'metal': return T('換金屬中……', 'Changing the metal…');
         case 'twitch':
-          if (a === 'cu') return T(`銅製解剖刀碰觸神經，青蛙放在鐵盤上；${Y('兩金屬接觸後，蛙腿收縮')}。${HIST_G()}今天的理解：生物確有電訊號；兩種不同的金屬接通，也能讓電動起來。`,
-            `The copper scalpel touches the nerve and the frog lies on an iron plate; ${Y('once the two metals touch, the leg contracts')}. ${HIST_G()} Today we know living things do have electrical signals, and two different metals joined together can also make electricity move.`);
+          if (a === 'cu') return T(`銅製解剖刀碰觸蛙腿，青蛙放在鐵盤上；${Y('兩金屬接觸後，蛙腿收縮')}。${HIST_G()}今天的理解：生物確有電訊號；兩種不同的金屬接通，也能讓電動起來。`,
+            `The copper scalpel touches the frog leg and the frog lies on an iron plate; ${Y('once the two metals touch, the leg contracts')}. ${HIST_G()} Today we know living things do have electrical signals, and two different metals joined together can also make electricity move.`);
           return T(`鐵製解剖刀＋銅盤：還是${Y('兩種不同的金屬')}，迴路接通，蛙腿收縮。${HIST_G()}`,
             `Iron scalpel + copper plate: still ${Y('two different metals')}, the circuit is closed and the leg contracts. ${HIST_G()}`);
         case 'same': return T(`解剖刀和盤子是${Y('同一種金屬')}（${mzh(a)}＋${mzh(b)}）：迴路雖然接通，蛙腿不收縮。只有兩種不同的金屬接觸，蛙腿才抽動。${HIST_G()}`,
           `The scalpel and the plate are ${Y('the same metal')} (${men(a)} + ${men(b)}): the circuit is closed, yet the leg does not contract. Only two different metals make it twitch. ${HIST_G()}`);
-        case 'noTip': return T(`解剖刀沒有碰到神經：${Y('迴路斷開')}，沒有電流通過神經，蛙腿不收縮。`, `The scalpel is not touching the nerve: the ${Y('circuit is open')}, no current flows through the nerve, so the leg does not contract.`);
-        case 'noLink': return T(`解剖刀與${mzh(b)}盤未接觸時，${Y('迴路斷開')}，沒有電流通過神經，蛙腿不收縮。`, `Without contact between the scalpel and the ${men(b)} plate, the ${Y('circuit is open')}: no current flows through the nerve, so the leg does not contract.`);
-        default: return T(`解剖刀懸空，${Y('迴路斷開')}：沒有電流通過神經，蛙腿不收縮。`, `The scalpel is in the air, so the ${Y('circuit is open')}: no current flows through the nerve, and the leg does not contract.`);
+        case 'noTip': return T(`解剖刀沒有碰到蛙腿：${Y('迴路斷開')}，沒有電流通過蛙腿，蛙腿不收縮。`, `The scalpel is not touching the leg: the ${Y('circuit is open')}, no current flows through the leg, so it does not contract.`);
+        case 'noLink': return T(`解剖刀與${mzh(b)}盤未接觸時，${Y('迴路斷開')}，沒有電流通過蛙腿，蛙腿不收縮。`, `Without contact between the scalpel and the ${men(b)} plate, the ${Y('circuit is open')}: no current flows through the leg, so it does not contract.`);
+        default: return T(`解剖刀懸空，${Y('迴路斷開')}：沒有電流通過蛙腿，蛙腿不收縮。`, `The scalpel is in the air, so the ${Y('circuit is open')}: no current flows through the leg, and it does not contract.`);
       }
     }
     const k = vKey(), n = S.n;
@@ -572,15 +564,14 @@
     const pose = curPose(), mt = twIs('metal') ? S.tw.data : null, mk = mt ? ease(twP()) : 1;
     if (mt && mt.which === 'plate') { plateDraw(mt.from, 1); plateDraw(mt.to, mk); } else plateDraw(S.plate, 1);
     leg(S.kick);
-    nerve();
     if (mt && mt.which === 'knife') { knife(pose, mt.from, 1); knife(pose, mt.to, mk); } else knife(pose, S.knife, 1);
     // 接觸點：碰到＝白點；沒碰到＝虛線小圈
     const settled = !twIs('pose');
     if (settled) {
-      if (S.tip) contactDot(NT.x, NT.y, 1); else gapMark(NT.x, NT.y, 1);
+      if (S.tip) contactDot(TIP.x, TIP.y, 1); else gapMark(TIP.x, TIP.y, 1);
       if (S.link) contactDot(BUTT.x, BUTT.y, 1); else gapMark(BUTT.x, BUTT.y, 1);
     }
-    // 電子（只在金屬裡：鐵那一邊 → 接觸點 → 銅那一邊）、神經裡的電刺激
+    // 電子（只在金屬裡：鐵那一邊 → 接觸點 → 銅那一邊）、蛙腿裡的電刺激
     if (S.eA > 0.01) {
       const P = S.knife === 'fe' ? E_FE_KNIFE : E_FE_PLATE, sp = 34, L = P.L;
       for (let k = -1; k * sp < L + sp; k++) {
@@ -603,7 +594,6 @@
     const kl = kn === 'cu' ? T('銅製解剖刀', 'Copper scalpel') : T('鐵製解剖刀', 'Iron scalpel');
     text(kl, 318, 292, MET[kn].label, 24, 'right');
     text(pk === 'cu' ? T('銅盤', 'Copper plate') : T('鐵盤', 'Iron plate'), PL.x0 - 14, PLATE_Y, MET[pk].label, 24, 'right');
-    text(T('神經', 'Nerve'), 515, 300, K.nerve, 24);
     text(T('蛙腿', 'Frog leg'), 640, 348, K.skinHi, 24);
     text(T('十八世紀末・賈法尼', 'Late 18th century · Galvani'), 30, 104, K.muted, 22, 'left');
     const closed = gClosed();
@@ -620,7 +610,7 @@
     rrect(X, Yp, Wp, Hp, 14); ctx.fill(); ctx.stroke(); ctx.restore();
     const pend = busy(), blink = 0.55 + 0.45 * (0.5 + 0.5 * Math.sin(S.t * 4.2));
     const rows = [
-      [S.tip, T('刀尖碰到神經', 'Tip on the nerve')],
+      [S.tip, T('刀尖碰到蛙腿', 'Tip on the leg')],
       [S.link, T('金屬接觸（刀柄碰盤）', 'Metals touch')],
       [gDiff(), T('兩種不同的金屬', 'Two different metals')]
     ];
@@ -835,7 +825,7 @@
       rows.push([T('解剖刀', 'Scalpel'), [['kCu', T('銅', 'Copper')], ['kFe', T('鐵', 'Iron')]]]);
       rows.push([T('金屬盤', 'Plate'), [['pFe', T('鐵', 'Iron')], ['pCu', T('銅', 'Copper')]]]);
       rows.push([T('操作', 'Do'), [
-        ['tTip', S.tip ? T('解剖刀離開神經', 'Lift the scalpel off') : T('讓解剖刀碰神經', 'Touch the nerve')],
+        ['tTip', S.tip ? T('解剖刀離開蛙腿', 'Lift the scalpel off') : T('讓解剖刀碰蛙腿', 'Touch the leg')],
         ['tLink', S.link ? T('斷開金屬接觸', 'Break metal contact') : T('接通金屬接觸', 'Make metal contact')],
         ['reset', T('重來', 'Start over')]]]);
     } else {
@@ -880,7 +870,7 @@
     });
     writeResult();
     if (cv) cv.setAttribute('aria-label', (S.mode === 'galvani'
-      ? T('賈法尼蛙腿實驗台：選解剖刀與金屬盤的金屬，讓解剖刀碰神經、接通或斷開金屬接觸，看蛙腿動不動；目前：', "Galvani bench: choose the scalpel and plate metals, touch the nerve, make or break the metal contact, and watch the leg. Now: ")
+      ? T('賈法尼蛙腿實驗台：選解剖刀與金屬盤的金屬，讓解剖刀碰蛙腿、接通或斷開金屬接觸，看蛙腿動不動；目前：', "Galvani bench: choose the scalpel and plate metals, touch the leg, make or break the metal contact, and watch the leg. Now: ")
       : T('伏打電堆實驗台：加一組、減一組或放大看一組，看小燈泡的亮度；目前：', 'Voltaic pile bench: add or remove a set, or zoom in, and watch the bulb. Now: ')) + caption());
   }
 
