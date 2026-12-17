@@ -125,7 +125,7 @@
     function draw(c, S) {
       const g = geom(S), f = g.f, af = Math.abs(f), im = g.im, ox = S.ox;
       OB3.axis(c, 1, 24, 936);
-      OB3.lensShape(c, 1, LX, cv ? 'convex' : 'concave', 104, cv ? 18 : 6, { edge: 14 });
+      OB3.lensByF(c, 1, LX, f, 104);                    /* 鏡片厚薄跟著焦距（度數）走 */
       OB3.focusMarks(c, 1, LX, f, { two: cv });
       if (S.cover) { c.save(); c.fillStyle = 'rgba(13,32,26,0.92)'; c.strokeStyle = COL.dim; c.lineWidth = 2; c.fillRect(LX - 26, AY + 2, 52, 104); c.strokeRect(LX - 26, AY + 2, 52, 104); c.restore();
         UI.lab(c, T('遮住', 'Covered'), LX + 40, AY + 78, COL.dim, 22, 'left'); }
@@ -268,7 +268,7 @@
     }
     const api = make({
       key: KEY, tab: KEY, titleZh: hyper ? '動手做：幫遠視眼配凸透鏡' : '動手做：幫近視眼配凹透鏡', titleEn: hyper ? 'Try it: fit a convex lens for a hyperopic eye' : 'Try it: fit a concave lens for a myopic eye',
-      subZh: hyper ? '拖「眼球長度」讓眼球變短（遠視），再拖「眼鏡度數」，看焦點能不能回到視網膜上。' : '拖「眼球長度」讓眼球變長（近視），再往右拖「眼鏡度數」（凹透鏡越來越強），看焦點能不能回到視網膜上。',
+      subZh: hyper ? '拖「眼球長度」讓眼球變短（遠視），再拖「眼鏡度數」換一片不同度數的凸透鏡（度數越強鏡片越厚），看焦點能不能回到視網膜上。' : '拖「眼球長度」讓眼球變長（近視），再往右拖「眼鏡度數」，換一片更強的凹透鏡，看焦點能不能回到視網膜上。',
       subEn: hyper ? 'Shorten the eyeball (hyperopia), then add glasses power until the focus lands on the retina.' : 'Lengthen the eyeball (myopia), then drag the glasses power up (a stronger concave lens) until the focus lands on the retina.',
       tipZh: '想想看：度數太強或太弱，視網膜上的光點會怎樣？', tipEn: 'Think: what happens to the spot on the retina if the power is too strong or too weak?',
       init() { return fresh(); }, touchNone: true, controls: S => resetBtn(S, fresh), pointer, step() { return false; }, draw, result,

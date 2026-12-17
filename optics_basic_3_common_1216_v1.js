@@ -116,6 +116,18 @@
       c.fillStyle = g; c.fill(); c.lineWidth = 3.2; c.strokeStyle = C.glassEdge; c.stroke(); c.restore();
     });
   };
+  /* 依焦距畫透鏡：同一片透鏡只有一種度數，所以「厚薄跟著焦距走」——焦距越短（度數越強）凸透鏡越厚、凹透鏡邊緣越厚。
+     lensByF：實驗用（hl＝104）；glassByF：眼鏡用（hl＝62，焦距 300～1000 px，度數＝1e5/|f| 度）。 */
+  OB3.lensByF = function (c, a, x, f, hl) {
+    const af = Math.abs(f);
+    if (f > 0) OB3.lensShape(c, a, x, 'convex', hl || 104, Math.max(9, Math.min(30, 1800 / af)));
+    else OB3.lensShape(c, a, x, 'concave', hl || 104, 6, { edge: Math.max(10, Math.min(20, 1000 / af + 4)) });
+  };
+  OB3.glassByF = function (c, a, x, f) {
+    const deg = 1e5 / Math.abs(f);
+    if (f > 0) OB3.lensShape(c, a, x, 'convex', 62, Math.max(4, Math.min(20, 3 + deg / 16)));
+    else OB3.lensShape(c, a, x, 'concave', 62, 3, { edge: Math.max(8, Math.min(26, 7 + deg / 20)) });
+  };
   /* 簡化畫法：中軸線＋兩端箭頭（凸向外、凹向內） */
   OB3.lensSymbol = function (c, a, x, kind, hl) {
     M3.withA(c, a, () => {
@@ -338,40 +350,48 @@
   OB3.lensS = fe => Math.max(6, Math.min(22, 11 * 210 / fe));          /* 水晶體越強（焦距越短）畫得越厚 */
   /* o：{ E, src（{par:true,x0} 或 {x}）, fe, glass:{x,f,a}|null, a, g（光線畫了幾成 0..1）, spotA, spotXY, labelA, focusA, tag }
      回傳 { xf, blur, rays } */
+  /* glass.a（0..1）＝眼鏡「戴上」的程度：同一片眼鏡度數固定（f 不隨 a 改變），a 只決定鏡片的透明度，
+     並讓「沒戴」與「戴上」兩組光線交叉淡化；光點的模糊程度也在兩者之間內插。 */
   OB3.eyeScene = function (c, o) {
-    const E = o.E, a = o.a == null ? 1 : o.a, elems = [{ x: E.EX, f: o.fe }];
-    const gl = o.glass && o.glass.a > 0.02 ? o.glass : null;
-    if (gl && Math.abs(gl.f) < 1e9) elems.push({ x: gl.x, f: gl.f });
-    const B = OB3.eyeBundle(E, o.src, elems);
-    OB3.drawEye(c, E, { a, lensS: OB3.lensS(o.fe), label: o.labelA });
-    if (gl) OB3.lensShape(c, gl.a, gl.x, gl.f > 0 ? 'convex' : 'concave', 62, gl.f > 0 ? 10 : 3, { edge: 14 });
+    const E = o.E, a = o.a == null ? 1 : o.a, ga = o.glass ? Math.max(0, Math.min(1, o.glass.a)) : 0;
+    const hasG = o.glass && ga > 0.02 && Math.abs(o.glass.f) < 1e9;
+    const B0 = OB3.eyeBundle(E, o.src, [{ x: E.EX, f: o.fe }]);
+    const B1 = hasG ? OB3.eyeBundle(E, o.src, [{ x: E.EX, f: o.fe }, { x: o.glass.x, f: o.glass.f }]) : B0;
     const g = o.g == null ? 1 : o.g;
-    c.save(); c.beginPath(); c.rect(14, 90, 932, 366); c.clip();
-    M3.withA(c, a, () => {
-      B.rays.forEach(r => {
-        const pts = r.pts, split = (gl && pts.length >= 4) ? 2 : 1;          /* 第一個透鏡之前＝黃；之後＝珊瑚 */
-        const first = pts.slice(0, split + 1), rest = pts.slice(split);
-        const L1 = first.reduce((s2, p, i) => s2 + (i ? hyp(p.x - first[i - 1].x, p.y - first[i - 1].y) : 0), 0);
-        const L2 = rest.reduce((s2, p, i) => s2 + (i ? hyp(p.x - rest[i - 1].x, p.y - rest[i - 1].y) : 0), 0);
-        const tot = L1 + L2, need = g * tot;
-        strokePts(c, first, Math.min(1, need / Math.max(1, L1)), C.ray, 2.8);
-        if (need > L1) strokePts(c, rest, Math.min(1, (need - L1) / Math.max(1, L2)), C.out, 2.8);
-        /* 焦點在視網膜後面：光線穿過視網膜後的虛線延伸 */
-        if (r.xf > r.hit.x + 6 && r.xf < 1200 && g > 0.98) strokePts(c, [r.hit, { x: r.xf, y: AY }], 1, W5.rgba(C.out, 0.6), 2, [6, 6]);
+    OB3.drawEye(c, E, { a, lensS: OB3.lensS(o.fe), label: o.labelA });
+    if (hasG) OB3.glassByF(c, ga, o.glass.x, o.glass.f);
+    const rays = (B, withG, al) => {
+      if (al < 0.02) return;
+      c.save(); c.beginPath(); c.rect(14, 90, 932, 366); c.clip();
+      M3.withA(c, a * al, () => {
+        B.rays.forEach(r => {
+          const pts = r.pts, split = (withG && pts.length >= 4) ? 2 : 1;        /* 第一個透鏡之前＝黃；之後＝珊瑚 */
+          const first = pts.slice(0, split + 1), rest = pts.slice(split);
+          const len = q => q.reduce((s2, p, i) => s2 + (i ? hyp(p.x - q[i - 1].x, p.y - q[i - 1].y) : 0), 0);
+          const L1 = len(first), L2 = len(rest), need = g * (L1 + L2);
+          strokePts(c, first, Math.min(1, need / Math.max(1, L1)), C.ray, 2.8);
+          if (need > L1) strokePts(c, rest, Math.min(1, (need - L1) / Math.max(1, L2)), C.out, 2.8);
+          if (r.xf > r.hit.x + 6 && r.xf < 1200 && g > 0.98) strokePts(c, [r.hit, { x: r.xf, y: AY }], 1, W5.rgba(C.out, 0.6), 2, [6, 6]);
+        });
+      });
+      c.restore();
+    };
+    rays(B0, false, hasG ? 1 - ga : 1); rays(B1, true, hasG ? ga : 0);
+    const fa = o.focusA == null ? 1 : o.focusA;
+    [[B0, hasG ? 1 - ga : 1], [B1, hasG ? ga : 0]].forEach(([B, al]) => {
+      if (fa * al > 0.02 && B.xf > 0 && B.xf < 930) M3.withA(c, fa * al, () => {
+        c.save(); c.fillStyle = C.F; c.beginPath(); c.arc(B.xf, AY, 6, 0, TAU); c.fill(); c.restore();
+        W5.glow(c, B.xf, AY, 28, C.F, 0.5);
       });
     });
-    c.restore();
-    if ((o.focusA == null ? 1 : o.focusA) > 0.02 && B.xf > 0 && B.xf < 930) M3.withA(c, o.focusA == null ? 1 : o.focusA, () => {
-      c.save(); c.fillStyle = C.F; c.beginPath(); c.arc(B.xf, AY, 6, 0, TAU); c.fill(); c.restore();
-      W5.glow(c, B.xf, AY, 28, C.F, 0.5);
-    });
+    const blur = hasG ? B0.blur * (1 - ga) + B1.blur * ga : B0.blur, B = hasG && ga >= 0.5 ? B1 : B0;
     if ((o.spotA == null ? 1 : o.spotA) > 0.02) {
-      const sp = o.spotXY || { x: 872, y: 408 }, clear = B.blur < 2.5;
-      OB3.spot(c, o.spotA == null ? 1 : o.spotA, sp.x, sp.y, 52, B.blur);
-      M3.T(c, o.spotA == null ? 1 : o.spotA, L('視網膜上的光點', 'Spot on retina'), sp.x, sp.y - 70, COL.dim, 22);
-      M3.P(c, o.spotA == null ? 1 : o.spotA, clear ? L('清楚', 'Sharp') : L('模糊', 'Blurry'), sp.x, sp.y + 78, clear ? C.real : COL.coral, 24);
+      const sp = o.spotXY || { x: 872, y: 408 }, clear = blur < 2.5, sa = o.spotA == null ? 1 : o.spotA;
+      OB3.spot(c, sa, sp.x, sp.y, 52, blur);
+      M3.T(c, sa, L('視網膜上的光點', 'Spot on retina'), sp.x, sp.y - 70, COL.dim, 22);
+      M3.P(c, sa, clear ? L('清楚', 'Sharp') : L('模糊', 'Blurry'), sp.x, sp.y + 78, clear ? C.real : COL.coral, 24);
     }
-    return B;
+    return Object.assign({}, B, { blur });
   };
 
   /* ─────────── 驗算（OB3.check） ─────────── */

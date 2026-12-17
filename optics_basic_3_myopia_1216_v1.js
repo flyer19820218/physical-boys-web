@@ -47,24 +47,30 @@
     rich(c, fin(s, 3, 11.8, 0.6), isEn() ? [['Too strong a lens ', COL.white], ['or', COL.white], [' too long an eye', COL.white]] : [['水晶體太強', COL.white], ['或', COL.white], ['眼球太長', COL.white], ['都會近視', COL.white]], 480, 505, COL.yellow);
   }
   function step4(c, s) {
-    const k = ease(clamp01((s.u - 2.2) / 7.0));
-    OB3.eyeScene(c, { E: E0, src: FAR, fe: FE_MYO, glass: { x: GX, f: gf(G0, k), a: fin(s, 4, 0.4, 0.6) }, g: 1, labelA: 1, spotA: 1, focusA: 1 });
-    farLabel(c, 1); tag(c, fin(s, 4, 0.8, 0.5), L('凹透鏡（眼鏡）', 'Concave lens (glasses)'));
-    T(c, fin(s, 4, 3.0, 0.5), L('凹透鏡先讓光線發散一點', 'The concave lens spreads the light first'), 330, 400, C.out, 24);
-    T(c, fin(s, 4, 9.6, 0.5), L('焦點往後移，剛好落在視網膜上', 'The focus moves back onto the retina'), 330, 440, C.real, 22);
+    const ga = ease(clamp01((s.u - 2.2) / 3.5));                                   /* 戴上眼鏡的程度；鏡片度數固定 */
+    OB3.eyeScene(c, { E: E0, src: FAR, fe: FE_MYO, glass: { x: GX, f: G0, a: ga }, g: 1, labelA: 1, spotA: 1, focusA: 1 });
+    farLabel(c, 1); tag(c, ga, L('凹透鏡（眼鏡）', 'Concave lens (glasses)'));
+    T(c, fin(s, 4, 4.0, 0.5), L('戴上凹透鏡，先讓光線發散一點', 'Put on a concave lens to spread the light first'), 330, 400, C.out, 24);
+    T(c, fin(s, 4, 8.6, 0.5), L('焦點往後移，剛好落在視網膜上', 'The focus moves back onto the retina'), 330, 440, C.real, 22);
     top(c, 0.3 + 0.7 * s.k, '戴上凹透鏡矯正', 'Corrected with a concave lens');
     rich(c, fin(s, 4, 11.8, 0.6), isEn() ? [['Myopia → ', COL.white], ['concave lens', C.out], [': focus moves back onto the retina', COL.white]] : [['近視 → 戴', COL.white], ['凹透鏡', C.out], ['，焦點後移到視網膜', COL.white]], 480, 505, COL.yellow);
   }
   function step5(c, s) {
-    const u = s.u, k = u < 3 ? 0.45 : u < 5 ? lerp(0.45, 1, ease((u - 3) / 2)) : u < 9 ? 1 : u < 11 ? lerp(1, 1.7, ease((u - 9) / 2)) : 1.7;
-    const lab = k < 0.8 ? [L('度數太弱', 'Too weak'), COL.coral, L('焦點還在視網膜前面', 'Focus is still in front')]
-      : k < 1.3 ? [L('度數剛好', 'Just right'), C.real, L('焦點剛好在視網膜上', 'Focus lands on the retina')]
-      : [L('度數太強', 'Too strong'), COL.coral, L('焦點跑到視網膜後面', 'Focus goes behind the retina')];
-    OB3.eyeScene(c, { E: E0, src: FAR, fe: FE_MYO, glass: { x: GX, f: gf(G0, k), a: fin(s, 5, 0.4, 0.6) }, g: 1, labelA: 1, spotA: 1, focusA: 1 });
-    farLabel(c, 1); tag(c, 1, L('凹透鏡（眼鏡）', 'Concave lens (glasses)'));
-    P(c, 1, lab[0], 330, 400, lab[1], 26); T(c, 1, lab[2], 330, 440, lab[1], 22);
+    /* 三片「不同度數」的眼鏡輪流換上：每一片鏡片自己的度數固定（太弱 0.45、剛好 1、太強 1.7 倍），不是同一片會變度數 */
+    const u = s.u, KS = [0.45, 1, 1.7], T0 = [0.6, 6.0, 11.4];             /* 每片的「戴上」起點（秒） */
+    const idx = u < T0[1] - 0.8 ? 0 : u < T0[2] - 0.8 ? 1 : 2, t0 = T0[idx];
+    const ga = idx === 0 ? ease(clamp01((u - t0) / 1.4)) : ease(clamp01((u - t0) / 1.4)) * (u < t0 ? 0 : 1);
+    const offA = idx < 2 ? 1 - ease(clamp01((u - (T0[idx + 1] - 0.8)) / 0.8)) : 1;   /* 換下一片前先拿掉 */
+    const a = Math.min(ga, offA), k = KS[idx];
+    const lab = k < 0.8 ? [L('這片度數太弱', 'This one is too weak'), COL.coral, L('焦點還在視網膜前面', 'Focus is still in front')]
+      : k < 1.3 ? [L('這片度數剛好', 'This one is just right'), C.real, L('焦點剛好在視網膜上', 'Focus lands on the retina')]
+      : [L('這片度數太強', 'This one is too strong'), COL.coral, L('焦點跑到視網膜後面', 'Focus goes behind the retina')];
+    OB3.eyeScene(c, { E: E0, src: FAR, fe: FE_MYO, glass: { x: GX, f: G0 / k, a }, g: 1, labelA: 1, spotA: 1, focusA: 1 });
+    farLabel(c, 1); tag(c, a, L('凹透鏡（眼鏡）', 'Concave lens (glasses)'));
+    if (a > 0.7) { P(c, 1, lab[0], 330, 400, lab[1], 26); T(c, 1, lab[2], 330, 440, lab[1], 22); }
+    T(c, fin(s, 5, 0.4, 0.5), L('換三片度數不同的眼鏡試試', 'Try three lenses of different power'), 250, 196, COL.dim, 22);
     top(c, 0.3 + 0.7 * s.k, '眼鏡度數要剛剛好', 'The glasses power must be just right');
-    rich(c, fin(s, 5, 13.6, 0.6), isEn() ? [['Wrong power → still ', COL.white], ['blurry', COL.coral]] : [['度數不對 → 還是', COL.white], ['模糊', COL.coral]], 480, 505, COL.yellow);
+    rich(c, fin(s, 5, 14.6, 0.6), isEn() ? [['Wrong power → still ', COL.white], ['blurry', COL.coral]] : [['度數不對 → 還是', COL.white], ['模糊', COL.coral]], 480, 505, COL.yellow);
   }
   W5.register('ob3_myopia', { canvas: 'cvs-ob3_myopia', steps: STEPS, draw(c, s) { [null, step1, step2, step3, step4, step5][s.n](c, s); } });
   window.OB3Myopia = { EX, LEN, GX, FE_MYO, G0, G1 };

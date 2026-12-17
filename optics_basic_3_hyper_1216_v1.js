@@ -83,12 +83,12 @@
   }
   /* ═══════════ 第 4 步 ═══════════ */
   function step4(c, s) {
-    const k = ease(clamp01((s.u - 2.2) / 7.0)), fg = k < 0.005 ? Infinity : GLASS0 / k;
+    const ga = ease(clamp01((s.u - 2.2) / 3.5));                                   /* 戴上眼鏡的程度；鏡片度數固定 */
     book(c, 1, BOOKX);
-    OB3.eyeScene(c, { E: E0, src: NEAR, fe: FE_HYP, glass: { x: GX, f: fg, a: fin(s, 4, 0.4, 0.6) }, g: 1, labelA: 1, spotA: 1, focusA: 1 });
-    glassTag(c, fin(s, 4, 0.8, 0.5), L('凸透鏡（眼鏡）', 'Convex lens (glasses)'));
-    T(c, fin(s, 4, 3.0, 0.5), L('凸透鏡先把光線會聚一點', 'The convex lens pre-converges the light'), 330, 400, C.out, 24);
-    T(c, fin(s, 4, 9.6, 0.5), L('焦點往前移，剛好落在視網膜上', 'The focus moves forward onto the retina'), 330, 440, C.real, 22);
+    OB3.eyeScene(c, { E: E0, src: NEAR, fe: FE_HYP, glass: { x: GX, f: GLASS0, a: ga }, g: 1, labelA: 1, spotA: 1, focusA: 1 });
+    glassTag(c, ga, L('凸透鏡（眼鏡）', 'Convex lens (glasses)'));
+    T(c, fin(s, 4, 4.0, 0.5), L('戴上凸透鏡，先把光線會聚一點', 'Put on a convex lens to pre-converge the light'), 330, 400, C.out, 24);
+    T(c, fin(s, 4, 8.6, 0.5), L('焦點往前移，剛好落在視網膜上', 'The focus moves forward onto the retina'), 330, 440, C.real, 22);
     top(c, 0.3 + 0.7 * s.k, '戴上凸透鏡矯正', 'Corrected with a convex lens');
     rich(c, fin(s, 4, 11.8, 0.6), isEn()
       ? [['Hyperopia → ', COL.white], ['convex lens', C.out], [': focus moves forward onto the retina', COL.white]]
@@ -97,10 +97,10 @@
   /* ═══════════ 第 5 步 ═══════════ */
   function step5(c, s) {
     const kLen = ease(clamp01((s.u - 1.4) / 3.2)), Len = lerp(LEN, 170, kLen), E = OB3.eyeGeom(EX, Len);
-    const kg = ease(clamp01((s.u - 8.0) / 6.0)), fg = kg < 0.005 ? Infinity : GLASS1 / kg;
+    const ga = ease(clamp01((s.u - 8.0) / 3.5));                                   /* 戴上眼鏡的程度；鏡片度數固定 */
     book(c, 1, BOOKX);
-    OB3.eyeScene(c, { E, src: NEAR, fe: FE_NEAR, glass: { x: GX, f: fg, a: fin(s, 5, 7.6, 0.6) }, g: 1, labelA: 1, spotA: 1, focusA: 1 });
-    glassTag(c, fin(s, 5, 8.0, 0.5), L('凸透鏡（眼鏡）', 'Convex lens (glasses)'));
+    OB3.eyeScene(c, { E, src: NEAR, fe: FE_NEAR, glass: { x: GX, f: GLASS1, a: ga }, g: 1, labelA: 1, spotA: 1, focusA: 1 });
+    glassTag(c, ga, L('凸透鏡（眼鏡）', 'Convex lens (glasses)'));
     T(c, fin(s, 5, 4.6, 0.5), L('眼球太短，水晶體正常也聚不到視網膜上', 'An eyeball that is too short has the same problem'), 330, 400, COL.coral, 24);
     T(c, fin(s, 5, 12.4, 0.5), L('一樣戴凸透鏡就能矯正（老花眼也是）', 'The same convex lens fixes it (and presbyopia too)'), 330, 440, C.real, 22);
     top(c, 0.3 + 0.7 * s.k, '眼球太短也是遠視', 'A too-short eyeball is hyperopia too');
