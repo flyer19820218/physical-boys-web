@@ -20,7 +20,7 @@
  *   2 金屬接通   9 s  刀落下碰到蛙腿與鐵盤；電子在金屬流、電刺激進蛙腿；蛙腿抽動數下
  *   3 動物電？   8 s  賈法尼的想法：蛙腿像小電池（金屬變暗、蛙腿發光，不畫電子）
  *   4 兩種金屬   9 s  只接上銅（刀柄抬起）→ 不抽動；銅＋鐵都接上 → 抽動；蛙腿是偵測者
- *   5 今天的理解 8 s  兩欄：生物確有電訊號｜不同金屬也能形成電位差；引出下一分頁「伏打電池」
+ *   5 今天的理解 8 s  兩欄：生物確有電訊號｜不同金屬接上潮濕組織也能產生電流；引出下一分頁「伏打電池」
  * 播放規則（AGENTS 10.6，2026-11-05）：activate() 播第 1 步，每步播完停在最後一幀，不循環、不自動接下一步；
  * 按步驟鈕＝從該步開頭播到該步結束。setStepStop(false)＝連播到底再停（老師講解），到底時呼叫一次 GbAnim.ctl.onEnd()。
  * GbAnim.ctl.paused 為真時時間凍住。進度條呼叫共用 window.AnimBar.draw（畫布頂端 y=8～24），沒載入時退回細線。
@@ -147,8 +147,8 @@
         'Another possibility: the electricity comes from the two different metals, and the leg is only a detector. With only one metal, no twitch; with both metals connected, it twitches.'] },
     { dur: 8, b: ['今天的理解', 'Today'],
       cap: ['今天的理解：兩種想法都有道理', "Today's understanding: both ideas make sense"],
-      res: ['今天的理解：生物確有電訊號；不同金屬也能形成電位差。蛙腿是偵測者，不是持續電源。下一個分頁：不用蛙腿，能不能得到電？',
-        "Today's understanding: living things do have electrical signals, and different metals can also create a potential difference. The leg is a detector, not a lasting power source. Next tab: can we get electricity without a frog leg?"] }
+      res: ['今天的理解：生物確有電訊號；不同金屬接上潮濕的組織，也能產生電流。蛙腿是偵測者，不是持續電源。下一個分頁：不用蛙腿，能不能得到電？',
+        "Today's understanding: living things do have electrical signals, and different metals joined by moist tissue can also produce current. The leg is a detector, not a lasting power source. Next tab: can we get electricity without a frog leg?"] }
   ];
   const STARTS = []; let TOTAL = 0; STEPS.forEach(s => { STARTS.push(TOTAL); TOTAL += s.dur; });
 
@@ -417,7 +417,7 @@
   const PW = 450, PY = 84, PH = 300;
   const PANELS = [
     { x: 40, col: K.green, title: ['生物確有電訊號', 'Living things do have electrical signals'], body: ['賈法尼的想法：有道理', "Galvani's idea makes sense"] },
-    { x: 510, col: K.cyan, title: ['不同金屬也能形成電位差', 'Different metals can also create a potential difference'], body: ['兩種金屬的想法：也有道理', 'The metal idea also makes sense'] }
+    { x: 510, col: K.cyan, title: ['不同金屬也能產生電流', 'Different metals can also produce current'], body: ['兩種金屬的想法：也有道理', 'The metal idea also makes sense'] }
   ];
   function miniLeg(ctx, cx, cy, sc, t) {
     ctx.save();
@@ -462,7 +462,7 @@
       if (k === 1) {
         text(ctx, tr('銅', 'Cu'), cx - 100, PY + 214, K.cu, 24, 'center', al);
         text(ctx, tr('鐵', 'Fe'), cx + 100, PY + 214, K.feHi, 24, 'center', al);
-        block(ctx, tr('電位差', 'Potential difference'), cx, PY + 160, 140, K.white, 22, 'center', al, 26);
+        block(ctx, tr('電流', 'Current'), cx, PY + 160, 140, K.white, 22, 'center', al, 26);
       }
       para(ctx, tr(pn.body[0], pn.body[1]), cx, PY + 262, PW - 40, K.white, 24, 'center', ease((tl - 0.9 - k * 0.9) / 0.7), 30);
     });

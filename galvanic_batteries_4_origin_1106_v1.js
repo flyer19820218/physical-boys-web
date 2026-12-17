@@ -26,14 +26,14 @@
  *   兩片鋅：只標示結果（指針不動、沒有持續電子流、兩片金屬一樣），不編機制。
  *   不寫反應式（下一分頁才講）、不寫電壓數值、不寫年份數字。
  *
- * ── 步驟表，共 42 s ─────────────────────────────────────────────
- *   1 換成兩杯   8 s  蛙腿縮圖（金屬＋濕潤的組織）→ 兩杯電解質、兩片鋅、鹽橋、電壓表、導線；右導線還沒接上（斷開），指針不動
- *   2 兩片鋅     8 s  兩杯都是鋅片＋硫酸鋅溶液；右導線落下接上（閉合迴路），指針不動、沒有電子流；右欄「Zn＝Zn」
- *   3 鋅＋銅     9 s  右導線抬起、右鋅片升起淡出、右杯換成硫酸銅溶液、銅片降下；接上 → 指針偏轉，電子從 Zn 經外導線流向 Cu
- *   4 分工       9 s  外導線發亮＝電子走這裡；兩杯溶液＋鹽橋發亮＝離子在這裡（離子變成帶 ＋／− 的小圓）；
- *                    「兩極隔開：電子只能走外導線，才有外電流」＋對照句「同一杯、直接接觸：鋅直接反應，沒有外電流」（只用文字＋✗）
- *   5 條件整理   8 s  四個條件依序打勾（不同金屬／電解質／兩極隔開（鹽橋連通）／閉合迴路，對應部位發亮），
- *                    對照兩片鋅為什麼不行；帶出下一分頁「氧化與還原」
+ * 2026-12-17 老師改教學順序（廣義氧化還原 → 為什麼要用兩種金屬）：不再用「電位差」或比喻，改成
+ *   「鋅直接放進銅離子溶液，電子在表面當場交接，不經過外電路；把反應拆成兩杯，電子才被迫走外導線」。
+ * ── 步驟表，共 45 s ─────────────────────────────────────────────
+ *   1 直接放進去 11 s  單杯：鋅片放進硫酸銅溶液，三次 Zn → Zn²⁺＋2e⁻、Cu²⁺＋2e⁻→Cu 都在鋅片表面發生；沒有外電路
+ *   2 拆成兩杯    9 s  兩杯＋鹽橋＋電壓表（左鋅片／硫酸鋅、右銅片／硫酸銅），導線還沒接上
+ *   3 接上導線    9 s  右導線落下，電子由鋅片經外導線走到銅片，指針偏轉；兩極隔開，電子只能走外導線
+ *   4 兩片鋅      8 s  兩邊都是鋅片（硫酸鋅）：右杯沒有銅離子可接收電子，指針不動
+ *   5 電池條件    8 s  四個條件依序打勾；帶出下一分頁「鋅銅電池與鹽橋」
  * 播放規則（AGENTS 10.6，2026-11-05）：activate() 播第 1 步，每步播完停在最後一幀，不循環、不自動接下一步；
  * 按步驟鈕＝從該步開頭播到該步結束。setStepStop(false)＝連播到底再停（老師講解），到底時呼叫一次 GbAnim.ctl.onEnd()。
  * GbAnim.ctl.paused 為真時時間凍住。分頁被隱藏（canvas offsetWidth＝0）時不跑 rAF，每 250ms 檢查一次。
@@ -141,26 +141,26 @@
 
   // ───────── 步驟 ─────────
   const STEPS = [
-    { dur: 8, b: ['換成兩杯', 'Two cups'],
-      cap: ['換成兩杯電解質：兩片電極、鹽橋、電壓表', 'Two cups of electrolyte: electrodes, salt bridge, meter'],
-      res: ['把蛙腿實驗裡的「金屬＋濕潤的組織」換成兩杯電解質：兩片電極各泡在一杯裡，兩杯用鹽橋連通，再接上外導線和電壓表。右邊的導線還沒接上，迴路斷開，電壓表指針不動。',
-        'Replace the "metals + moist tissue" of the frog-leg experiment with two cups of electrolyte: each electrode sits in its own cup, the cups are joined by a salt bridge, and outer wires lead to a voltmeter. The right wire is not connected yet — the circuit is open and the needle does not move.'] },
+    { dur: 11, b: ['直接放進去', 'Direct'],
+      cap: ['把鋅片直接放進硫酸銅溶液：反應當場發生', 'A zinc plate straight into copper sulfate: it reacts on the spot'],
+      res: ['鋅片直接放進硫酸銅溶液：鋅原子在鋅片表面失去電子，成為鋅離子；銅離子一碰到鋅片，就在表面得到電子，變成銅原子貼在鋅片上。電子在鋅片表面就直接交給銅離子，沒有經過外電路，所以拿不到電流。',
+        'A zinc plate goes straight into copper sulfate solution. Zn atoms lose electrons at the surface and become Zn²⁺; Cu²⁺ ions that touch the plate gain electrons right there and stick on as copper atoms. The electrons are handed over at the surface, never through an outer circuit, so there is no current to use.'] },
+    { dur: 9, b: ['拆成兩杯', 'Two cups'],
+      cap: ['把反應拆成兩邊：鋅在一杯、銅離子在另一杯', 'Split the reaction: zinc in one cup, copper ions in the other'],
+      res: ['要讓電子走外電路，就把反應拆開：鋅片放在一杯，在這裡失去電子；銅離子放在另一杯，要靠銅片來得到電子。兩杯用鹽橋連通，導線還沒接上，電子沒有路可以走。',
+        'To make electrons take an outer circuit, split the reaction: the zinc plate sits in one cup, where it loses electrons; the copper ions sit in the other cup and need a copper plate to gain them. A salt bridge joins the cups; the wire is not connected yet, so the electrons have no path.'] },
+    { dur: 9, b: ['接上導線', 'Wire on'],
+      cap: ['接上外導線：電子只能走這條路', 'Connect the wire: electrons can only go this way'],
+      res: ['接上外導線，電子從鋅片出發，經外導線走到銅片，銅離子在銅片表面得到電子。兩極隔開，電子只能走外導線，才有外電流，電壓表指針偏轉。',
+        'With the outer wire connected, electrons leave the zinc plate, travel through the wire to the copper plate, and Cu²⁺ gains them at the copper surface. The electrodes are kept apart, so the electrons must take the outer wire: an external current, and the voltmeter needle swings.'] },
     { dur: 8, b: ['兩片鋅', 'Two Zn'],
-      cap: ['先試兩片鋅：接成閉合迴路，指針不動', 'Try two zinc plates: circuit closed, needle still'],
-      res: ['兩杯都是鋅片泡在硫酸鋅溶液，接成閉合迴路，電壓表指針還是不動，也沒有持續的電子流。兩片相同金屬沒有足夠差異，無法維持持續電流。',
-        'Both cups hold a zinc plate in zinc sulfate solution. In a closed circuit the needle still does not move, and there is no steady electron flow. Two identical metals lack enough difference to keep a current going.'] },
-    { dur: 9, b: ['鋅＋銅', 'Zn + Cu'],
-      cap: ['換成鋅＋銅：指針偏轉，電子由鋅流向銅', 'Switch to Zn + Cu: the needle swings, e⁻ go Zn → Cu'],
-      res: ['把右杯換成銅片泡在硫酸銅溶液，再接成閉合迴路：鋅較活潑，送出電子；銅較不活潑，接收電子。電子由鋅經外導線流向銅，電壓表指針偏轉。',
-        'Change the right cup to a copper plate in copper sulfate solution and close the circuit: zinc is more active and gives electrons; copper is less active and receives them. Electrons flow from Zn through the outer wire to Cu, and the needle swings.'] },
-    { dur: 9, b: ['電子與離子', 'e⁻ & ions'],
-      cap: ['看清楚分工：電子走外導線，離子在溶液和鹽橋', 'Who goes where: e⁻ in the wire, ions in solution and bridge'],
-      res: ['電子只在金屬和外導線裡走，不進溶液；離子只在兩杯溶液和鹽橋裡，不進導線。兩極要隔開（分成兩杯）：電子只能走外導線，才有外電流；如果泡在同一杯、直接接觸，鋅會直接反應，沒有外電流。',
-        'Electrons travel only in the metals and the outer wire, never into the solution; ions stay in the two solutions and the salt bridge, never in the wire. The electrodes must be kept apart (two cups): then electrons can only take the outer wire, giving an outer current. If both sit in the same cup in direct contact, zinc reacts directly and there is no outer current.'] },
+      cap: ['如果兩邊都是鋅：電子沒有地方去', 'If both sides are zinc: the electrons have nowhere to go'],
+      res: ['兩邊都放鋅片、泡在硫酸鋅溶液，接成閉合迴路，指針不動。右杯沒有銅離子等著接收電子，電子沒有去處，不會有持續的電流。',
+        'Both cups hold a zinc plate in zinc sulfate and the circuit is closed, but the needle does not move. The right cup has no copper ions waiting to take electrons, so the electrons have nowhere to go and no steady current flows.'] },
     { dur: 8, b: ['電池條件', 'Conditions'],
       cap: ['電池的條件：不同金屬＋電解質＋兩極隔開＋閉合迴路', 'Battery needs: 2 metals + electrolyte + kept apart + closed loop'],
-      res: ['化學電池的條件：兩種不同的金屬、電解質、兩極隔開（用鹽橋連通）、接成閉合迴路。兩片鋅沒有足夠差異，所以不行。下一個分頁「氧化與還原」：電子到底從哪來、到哪去？',
-        'A chemical battery needs two different metals, an electrolyte, electrodes kept apart (joined by a salt bridge), and a closed circuit. Two zinc plates lack enough difference, so they fail. Next tab, Oxidation & Reduction: where do the electrons come from, and where do they go?'] }
+      res: ['化學電池的條件：兩種不同的金屬，一邊送出電子、一邊接收電子；電解質；兩極隔開（用鹽橋連通）；接成閉合迴路。下一個分頁看兩杯怎麼連通：鋅銅電池與鹽橋。',
+        'A chemical battery needs two different metals (one gives electrons, one receives them), an electrolyte, electrodes kept apart (joined by a salt bridge), and a closed circuit. Next tab: how the two cups are joined — the Zn-Cu cell and salt bridge.'] }
   ];
   const STARTS = []; let TOTAL = 0; STEPS.forEach(s => { STARTS.push(TOTAL); TOTAL += s.dur; });
 
@@ -168,7 +168,7 @@
   // els：要畫的電極 [{x, kind, dy, a}]；conn：右導線接上程度 0..1；needle：指針 0..1；eFront：電子前緣距離（null＝沒有電子）
   // cuSol：右杯溶液由硫酸鋅換成硫酸銅的程度 0..1
   function swing(u) { return u <= 0 ? 0 : 1 - Math.exp(-u * 5) * Math.cos(u * 9); }
-  function state(i, tl, t) {
+  function stateL(i, tl, t) {
     const S = { build: 1, els: [], conn: 1, needle: 0, eFront: null, contactAge: -1, open: 0, cuSol: i >= 2 ? 1 : 0 };
     const left = { x: XL, kind: 'zn', dy: 0, a: 1 };
     if (i === 0) {
@@ -200,6 +200,22 @@
       S.needle = 1; S.eFront = 1e9;
     }
     return S;
+  }
+
+  // 新步驟 j（0 直接放進去／1 拆成兩杯／2 接上導線／3 兩片鋅／4 條件）→ 舊場景索引
+  const LEG = [0, 0, 1, 1, 4], LEGEND_I = [2, 0, 2, 0, 4];
+  function state(j, tl, t) {
+    if (j === 0) return { build: 1, els: [], conn: 0, needle: 0, eFront: null, contactAge: -1, open: 0, cuSol: 1 };
+    if (j === 1) {
+      const S = stateL(0, tl, t);
+      S.els = S.els.map(e => e.x === XR ? Object.assign({}, e, { kind: 'cu' }) : e);
+      S.cuSol = 1; return S;
+    }
+    if (j === 2) {
+      return { build: 1, els: [{ x: XL, kind: 'zn', dy: 0, a: 1 }, { x: XR, kind: 'cu', dy: 0, a: 1 }], cuSol: 1, open: 0,
+        conn: ease((tl - 0.8) / 0.8), contactAge: tl - 1.6, needle: swing(tl - 1.6), eFront: tl > 1.8 ? 70 * (tl - 1.8) : null };
+    }
+    return stateL(LEG[j], tl, t);
   }
 
   // ───────── 圖形：燒杯、電極、液體、離子、鹽橋 ─────────
@@ -569,75 +585,119 @@
     block(ctx, tr('鹽橋', 'Salt bridge'), MX, 322, CUPS[1].x0 - CUPS[0].x1 - 10, K.white, 22, 'center', bk * (i === 0 ? ease((b - 4.3) / 0.6) : 1), 26);
   }
 
-  // ───────── 各步右欄 ─────────
+  // ───────── 第 1 步專用場景：鋅片直接放進硫酸銅溶液（單杯） ─────────
+  const C1 = { x0: 90, x1: 420 }, PX = 255, SURF = PX + EW / 2;       // 單杯、鋅片中心 x、鋅片右表面
+  const HY = [335, 380, 425], HT = [3.2, 4.8, 6.4];                    // 三次反應的高度、各自接觸時刻（場景時間 s）
+  function capsule(ctx, x, y, s, al) {
+    if (al <= 0.01) return;
+    ctx.save(); ctx.globalAlpha *= al; ctx.fillStyle = K.pos; rrect(ctx, x - 30, y - 14, 60, 28, 14); ctx.fill(); ctx.restore();
+    text(ctx, s, x, y + 1, K.ink, 18, 'center', al);
+  }
+  function cuDot(ctx, x, y, al) {
+    if (al <= 0.01) return;
+    ctx.save(); ctx.globalAlpha *= al;
+    const g = ctx.createRadialGradient(x - 3, y - 3, 1, x, y, 9);
+    g.addColorStop(0, K.cuHi); g.addColorStop(1, K.cuLo);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 9, 0, TAU); ctx.fill(); ctx.restore();
+  }
+  function scene0(ctx, tl, t) {
+    const al = ease((tl - 0.1) / 0.6), level = lerp(BBOT, LIQ, ease((tl - 0.6) / 1.0)), liqA = ease((tl - 0.5) / 0.6);
+    ctx.save(); ctx.globalAlpha *= al; innerClip(ctx, C1, BRIM); ctx.fillStyle = 'rgba(200,230,240,0.05)'; ctx.fill(); ctx.restore();
+    const pk = ease((tl - 1.6) / 1.0);
+    electrode(ctx, { x: PX, kind: 'zn', dy: -70 * (1 - pk), a: ease((tl - 1.5) / 0.4) }, level);
+    liquid(ctx, C1, level, solColor(1), liqA);
+    // 溶液裡本來就有的銅離子（緩慢擺動）；三顆會去碰鋅片的先不畫在這裡
+    [[330, 355], [380, 395], [335, 440]].forEach(([x, y], k) => {
+      if (y < level + 18) return;
+      capsule(ctx, x + 6 * Math.sin(t * 1.5 + k * 1.7), y + 5 * Math.sin(t * 2.1 + k * 2.3), 'Cu²⁺', ease((tl - 2.2) / 0.6));
+    });
+    surface(ctx, C1, level, liqA);
+    ctx.save(); ctx.globalAlpha *= al; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    beakerPath(ctx, C1); ctx.strokeStyle = 'rgba(12,30,25,0.7)'; ctx.lineWidth = 6; ctx.stroke();
+    beakerPath(ctx, C1); ctx.strokeStyle = K.glass; ctx.lineWidth = 3; ctx.stroke(); ctx.restore();
+    // 三次反應
+    HY.forEach((y, k) => {
+      const tc = HT[k], tin = tc - 1.1;
+      // Cu²⁺ 由右側游向鋅片右表面
+      if (tl >= tin - 0.4 && tl < tc + 0.25) {
+        const u = ease((tl - tin) / 1.1), x = lerp(392, SURF + 22, u);
+        capsule(ctx, x, y + 3 * Math.sin(t * 3 + k), 'Cu²⁺', ease((tl - tin + 0.4) / 0.4) * (1 - ease((tl - tc) / 0.25)));
+      }
+      // 電子：由鋅片裡走到表面，交給銅離子
+      if (tl >= tc - 0.7 && tl < tc) {
+        const u = ease((tl - (tc - 0.7)) / 0.7);
+        [-7, 7].forEach(dy => ball(ctx, lerp(PX, SURF + 4, u), y + dy, 6, 1));
+      }
+      // 銅原子貼在鋅片上
+      cuDot(ctx, SURF + 9, y, ease((tl - tc) / 0.35));
+      // 鋅離子由鋅片左表面離開
+      if (tl >= tc - 0.5) {
+        const u = ease((tl - (tc - 0.5)) / 1.4);
+        capsule(ctx, lerp(PX - EW / 2 - 24, 160 + (k - 1) * 8, u), y, 'Zn²⁺', ease((tl - (tc - 0.5)) / 0.5));
+      }
+    });
+    text(ctx, tr('鋅 Zn', 'Zinc (Zn)'), PX, 168, K.znHi, 22, 'center', ease((tl - 2.4) / 0.6));
+    text(ctx, tr('硫酸銅溶液', 'CuSO₄ solution'), (C1.x0 + C1.x1) / 2, 270, K.cyan, 22, 'center', ease((tl - 1.4) / 0.6));
+  }
+  function notes0(ctx, tl) {
+    const a = t0 => ease((tl - t0) / 0.6);
+    let y = block(ctx, tr('鋅片直接放進銅離子溶液', 'Zinc plate straight into Cu²⁺ solution'), RX, 112, RW, K.white, 26, 'left', a(1.8), 34);
+    y = block(ctx, tr('Zn → Zn²⁺ ＋ 2e⁻', 'Zn → Zn²⁺ + 2e⁻'), RX, y + 14, RW, K.orange || '#ff9a4d', 26, 'left', a(3.0), 34);
+    y = block(ctx, tr('Cu²⁺ ＋ 2e⁻ → Cu', 'Cu²⁺ + 2e⁻ → Cu'), RX, y + 4, RW, K.cyan, 26, 'left', a(4.4), 34);
+    y = row(ctx, false, tr('電子在表面直接交給銅離子', 'e⁻ handed over at the surface'), y + 22, K.white, a(7.0), 22);
+    y = row(ctx, false, tr('沒有經過外電路，沒有外電流', 'No outer circuit, no outer current'), y + 12, K.white, a(8.4), 22);
+    bottomLines(ctx, tr('鋅直接放進銅離子溶液：電子在表面直接交接，不會走外電路', 'Zinc straight into Cu²⁺: the electrons are handed over at the surface, not through an outer circuit'), K.yellow, a(9.4));
+  }
+  function legend0(ctx, tl) {
+    const al = ease((tl - 2.4) / 0.6), y = 574, s1 = tr('橘膠囊＝離子（只在溶液裡）', 'Orange capsule = ion (solution only)'), s2 = tr('藍球 e⁻＝電子（只在金屬裡）', 'Blue ball e⁻ = electron (metal only)');
+    const w1 = 44 + textW(ctx, s1, 22), w2 = 30 + textW(ctx, s2, 22), tot = w1 + w2 + 34;
+    let x = W / 2 - tot / 2;
+    ctx.save(); ctx.globalAlpha = al; ctx.fillStyle = K.pos; rrect(ctx, x, y - 8, 28, 16, 8); ctx.fill(); ctx.restore();
+    text(ctx, s1, x + 40, y, K.white, 22, 'left', al);
+    x += w1 + 34; ball(ctx, x + 10, y, 6, al); text(ctx, s2, x + 30, y, K.white, 22, 'left', al);
+  }
+
+  // ───────── 各步右欄（拆成兩杯／接上導線／兩片鋅／條件） ─────────
   function notes1(ctx, tl) {
     const a = t0 => ease((tl - t0) / 0.6);
-    frogThumb(ctx, a(0.2));
-    let y = block(ctx, tr('蛙腿：金屬＋濕潤的組織', 'Frog leg: metals + moist tissue'), FT.x + FT.w / 2, 258, RW, K.white, 24, 'center', a(0.8));
-    arrowLeft(ctx, FT.x - 12, 594, 164, a(1.4));
-    text(ctx, tr('換成', 'Swap'), 624, 138, K.yellow, 22, 'center', a(1.4));
-    y = Math.max(y, 300) + 30;
-    y = row(ctx, false, tr('右邊的導線還沒接上', 'The right wire is not connected'), y, K.white, a(5.9));
-    row(ctx, false, tr('迴路斷開：指針不動', 'Circuit open: the needle stays still'), y + 12, K.white, a(6.4));
-    bottomLines(ctx, tr('兩片電極分在兩杯電解質、用鹽橋連通；導線還沒接上，指針不動', 'Electrodes in two cups joined by a salt bridge; wire not connected, needle still'), K.yellow, a(6.9));
+    let y = block(ctx, tr('左杯：鋅失去電子', 'Left cup: zinc loses electrons'), RX, 112, RW, K.znHi, 25, 'left', a(3.6), 32);
+    y = block(ctx, tr('Zn → Zn²⁺ ＋ 2e⁻', 'Zn → Zn²⁺ + 2e⁻'), RX, y + 2, RW, '#ff9a4d', 25, 'left', a(3.9), 32);
+    y = block(ctx, tr('右杯：銅離子得到電子', 'Right cup: copper ions gain electrons'), RX, y + 18, RW, K.cuHi, 25, 'left', a(4.8), 32);
+    y = block(ctx, tr('Cu²⁺ ＋ 2e⁻ → Cu', 'Cu²⁺ + 2e⁻ → Cu'), RX, y + 2, RW, K.cyan, 25, 'left', a(5.1), 32);
+    y = row(ctx, false, tr('導線沒接上，電子沒路走', 'Wire not connected: no path for e⁻'), y + 22, K.white, a(6.0), 24);
+    bottomLines(ctx, tr('反應拆成兩邊，電子要靠外導線，才能從鋅片走到銅片', 'Split in two, the electrons need an outer wire to get from the Zn plate to the Cu plate'), K.yellow, a(6.9));
   }
-  function notes2(ctx, tl, t) {
+  function notes2(ctx, tl) {
     const a = t0 => ease((tl - t0) / 0.6);
-    let y = block(ctx, tr('兩片一樣的金屬', 'Two identical metals'), RX, 120, RW, K.white, 26, 'left', a(0.2), 34);
+    let y = block(ctx, tr('e⁻ 由鋅片出發', 'e⁻ leave the Zn plate'), RX, 112, RW, K.electron, 26, 'left', a(2.2), 34);
+    y = block(ctx, tr('經外導線走到銅片', 'through the outer wire to the Cu plate'), RX, y, RW, K.white, 24, 'left', a(2.6), 30);
+    y = block(ctx, tr('銅離子在銅片表面得到電子', 'Cu²⁺ gains them at the Cu surface'), RX, y + 12, RW, K.cuHi, 24, 'left', a(4.2), 30);
+    y = row(ctx, true, tr('兩極隔開：電子走外導線', 'Kept apart: e⁻ use the wire'), y + 22, K.green, a(5.4), 24);
+    row(ctx, true, tr('指針偏轉：有外電流', 'Needle swings: outer current'), y + 12, K.green, a(6.4), 24);
+    bottomLines(ctx, tr('兩極隔開，電子被迫走外導線，電壓表才量得到電流', 'With the electrodes apart, the electrons must go through the wire, and the voltmeter sees a current'), K.yellow, a(7.0));
+  }
+  function notes3(ctx, tl, t) {
+    const a = t0 => ease((tl - t0) / 0.6);
+    let y = block(ctx, tr('兩邊都是鋅片', 'Zinc plates on both sides'), RX, 120, RW, K.white, 26, 'left', a(0.2), 34);
     const my = y + 28;
-    miniPlate(ctx, RX + 30, my, 'zn', a(0.4));
-    text(ctx, '＝', RX + 72, my, K.white, 28, 'center', a(0.4));
-    miniPlate(ctx, RX + 114, my, 'zn', a(0.4));
+    miniPlate(ctx, RX + 30, my, 'zn', a(0.4)); text(ctx, '＝', RX + 72, my, K.white, 28, 'center', a(0.4)); miniPlate(ctx, RX + 114, my, 'zn', a(0.4));
     text(ctx, 'Zn', RX + 150, my, K.znHi, 24, 'left', a(0.4), true);
     y = my + 54;
     y = row(ctx, true, tr('接成閉合迴路', 'Circuit closed'), y, K.white, a(1.8));
-    y = row(ctx, false, tr('指針不動', 'Needle does not move'), y + 12, K.white, a(2.8));
-    y = row(ctx, false, tr('沒有持續的電子流', 'No steady electron flow'), y + 12, K.white, a(3.6));
-    // 指針旁的提示圈
+    y = row(ctx, false, tr('右杯沒有銅離子可接收電子', 'No Cu²⁺ in the right cup to take e⁻'), y + 12, K.white, a(2.8), 22);
+    y = row(ctx, false, tr('電子沒有去處，指針不動', 'e⁻ have nowhere to go: needle still'), y + 12, K.white, a(3.8), 22);
     const hA = a(2.8) * (0.6 + 0.4 * Math.sin(t * 4));
     if (hA > 0.01) { ctx.save(); ctx.globalAlpha = hA; ctx.strokeStyle = K.red; ctx.lineWidth = 2.5; ctx.setLineDash([5, 5]); rrect(ctx, MX - MW / 2 - 8, WY - MH / 2 - 8, MW + 16, MH + 16, 16); ctx.stroke(); ctx.restore(); }
-    bottomLines(ctx, tr('兩片相同金屬沒有足夠差異，無法維持持續電流', 'Two identical metals lack enough difference to keep a current going'), K.yellow, a(5.2));
-  }
-  function notes3(ctx, tl) {
-    const a = t0 => ease((tl - t0) / 0.6);
-    let y = block(ctx, tr('鋅 Zn：較活潑', 'Zinc (Zn): more active'), RX, 120, RW, K.znHi, 26, 'left', a(4.0), 34);
-    y = block(ctx, tr('送出電子', 'gives electrons'), RX, y, RW, K.white, 24, 'left', a(4.3));
-    y = block(ctx, tr('銅 Cu：較不活潑', 'Copper (Cu): less active'), RX, y + 16, RW, K.cuHi, 26, 'left', a(5.0), 34);
-    y = block(ctx, tr('接收電子', 'receives electrons'), RX, y, RW, K.white, 24, 'left', a(5.3));
-    y = block(ctx, tr('e⁻ 由鋅流向銅', 'e⁻ flow from Zn to Cu'), RX, y + 16, RW, K.electron, 26, 'left', a(6.0), 34);
-    row(ctx, true, tr('指針偏轉', 'The needle swings'), y + 14, K.green, a(6.5), 26);
-    bottomLines(ctx, tr('鋅較活潑送出電子，銅較不活潑接收電子', 'Zinc (more active) gives electrons; copper (less active) receives them'), K.yellow, a(7.0));
+    bottomLines(ctx, tr('兩邊一樣：沒有一邊在等著接收電子，就不會有持續的電流', 'Both sides alike: nothing is waiting to receive electrons, so no steady current'), K.yellow, a(5.2));
   }
   function notes4(ctx, tl) {
     const a = t0 => ease((tl - t0) / 0.6);
-    let y = block(ctx, tr('電子 e⁻', 'Electrons e⁻'), RX, 112, RW, K.electron, 24, 'left', a(0.6), 30);
-    y = block(ctx, tr('只在金屬和外導線裡走', 'travel only in metal and wire'), RX, y, RW, K.white, 22, 'left', a(0.9), 28);
-    const iy = y + 18, iA = a(2.6);
-    if (iA > 0.01) { ionBadge(ctx, RX + 13, iy, 0, iA); ionBadge(ctx, RX + 45, iy, 1, iA); }
-    text(ctx, tr('離子', 'Ions'), RX + 70, iy, K.white, 24, 'left', iA);
-    y = block(ctx, tr('只在兩杯溶液和鹽橋裡', 'stay in the solutions and bridge'), RX, iy + 30, RW, K.white, 22, 'left', a(3.0), 28);
-    y = row(ctx, true, tr('兩極隔開（分成兩杯）', 'Kept apart (two cups)'), y + 22, K.green, a(5.0), 24);
-    y = block(ctx, tr('電子只能走外導線，才有外電流', 'e⁻ must take the outer wire: outer current'), RX + 42, y, RW - 30, K.white, 22, 'left', a(5.4), 28);
-    // 對照（只用文字＋✗，不另畫燒杯）
-    y = row(ctx, false, tr('泡在同一杯、直接接觸：\n鋅直接反應，沒有外電流', 'Same cup, direct contact: Zn reacts directly, no outer current'), y + 14, K.muted, a(6.2), 22);
-    bottomLines(ctx, tr('兩極隔開：電子走外導線、離子留在溶液和鹽橋', 'Kept apart: e⁻ take the outer wire, ions stay in solution and bridge'), K.yellow, a(7.0));
-  }
-  function notes5(ctx, tl) {
-    const a = t0 => ease((tl - t0) / 0.6);
     let y = block(ctx, tr('電池的條件', 'What a battery needs'), RX, 112, RW, K.yellow, 26, 'left', a(0.2), 32);
-    y = row(ctx, true, tr('兩種不同的金屬', 'Two different metals'), y + 8, K.white, a(0.8));
-    y = row(ctx, true, tr('電解質', 'An electrolyte'), y + 6, K.white, a(1.8));
-    y = row(ctx, true, tr('兩極隔開（鹽橋連通）', 'Kept apart (salt bridge)'), y + 6, K.white, a(2.8));
-    y = row(ctx, true, tr('閉合迴路', 'A closed circuit'), y + 6, K.white, a(3.8));
-    // 對照：兩片鋅
-    const cA = a(4.9), cy = y + 36;
-    miniPlate(ctx, RX + 16, cy, 'zn', cA);
-    text(ctx, '＝', RX + 48, cy, K.white, 26, 'center', cA);
-    miniPlate(ctx, RX + 80, cy, 'zn', cA);
-    mark(ctx, false, RX + 124, cy, cA);
-    const ty = block(ctx, tr('兩片鋅：沒有足夠差異', 'Two Zn: not different enough'), RX, cy + 42, RW, K.muted, 22, 'left', a(5.2), 28);
-    block(ctx, tr('無法維持持續電流', 'no steady current'), RX, ty, RW, K.muted, 22, 'left', a(5.2), 28);
-    bottomLines(ctx, tr('下一個分頁「氧化與還原」：電子到底從哪來、到哪去？', 'Next: Oxidation & Reduction — where do electrons come from and go?'), K.cyan, a(5.8));
+    y = row(ctx, true, tr('兩種不同的金屬：一邊送出電子，一邊接收電子', 'Two different metals: one gives e⁻, one receives'), y + 8, K.white, a(0.8), 22);
+    y = row(ctx, true, tr('電解質', 'An electrolyte'), y + 6, K.white, a(1.8), 22);
+    y = row(ctx, true, tr('兩極隔開（鹽橋連通）', 'Kept apart (salt bridge)'), y + 6, K.white, a(2.8), 22);
+    y = row(ctx, true, tr('閉合迴路', 'A closed circuit'), y + 6, K.white, a(3.8), 22);
+    bottomLines(ctx, tr('下一個分頁：兩杯怎麼連通？看鋅銅電池與鹽橋', 'Next: how are the two cups joined? The Zn-Cu cell and salt bridge'), K.cyan, a(5.0));
   }
 
   // ───────── 圖例、說明句、進度條 ─────────
@@ -675,22 +735,21 @@
     ctx.fillStyle = K.yellow; ctx.fillRect(0, 0, W * clamp(t / TOTAL, 0, 1), 6);
     ctx.restore();
   }
-  function drawScene(ctx, i, tl, t) {
-    const S = state(i, tl, t);
+  function drawScene(ctx, j, tl, t) {
+    if (j === 0) { scene0(ctx, tl, t); notes0(ctx, tl); legend0(ctx, tl); return; }
+    const i = LEG[j], S = state(j, tl, t);
     const win = (t0, t1, f) => ease((tl - t0) / f) * (1 - ease((tl - t1) / f));
-    // 第 4、5 步：對應部位發亮（導線光畫在裝置之前，當底光）
     const wirePts = [{ x: XL, y: ETOP }, { x: XL, y: WY }, { x: XR, y: WY }, { x: XR, y: ETOP }];
-    if (i === 3) glowPath(ctx, wirePts, win(0.6, 2.4, 0.5), K.electron);
-    if (i === 4) glowPath(ctx, wirePts, win(3.8, 4.8, 0.4), K.yellow);
+    if (j === 4) glowPath(ctx, wirePts, win(3.8, 4.8, 0.4), K.yellow);
+    if (j === 2) glowPath(ctx, wirePts, win(2.0, 5.0, 0.5), K.electron);
     apparatus(ctx, i, tl, t, S);
-    if (i === 3) { const g = win(2.6, 4.8, 0.5); glowLiquid(ctx, g); glowBridge(ctx, g); }
-    if (i === 4) {
+    if (j === 4) {
       glowElectrodes(ctx, win(0.8, 1.8, 0.4));
       glowLiquid(ctx, win(1.8, 2.8, 0.4));
       glowBridge(ctx, win(2.8, 3.8, 0.4));
     }
-    [notes1, notes2, notes3, notes4, notes5][i](ctx, tl, t);
-    drawLegend(ctx, i, tl);
+    [null, notes1, notes2, notes3, notes4][j](ctx, tl, t);
+    drawLegend(ctx, LEGEND_I[j], tl);
   }
 
   // ───────── 播放迴圈（單一 RAF） ─────────
