@@ -361,15 +361,6 @@ output, .metric strong { font-family: 'JetBrains Mono', monospace; font-weight: 
       <div class="step-row" id="steps-short" aria-label="步驟"></div>
       <div class="result-box" id="shortAnimResult"></div>
     </article>
-      <article class="panel lab-panel">
-        <h2 data-zh="🔬 動手做：自己接上旁路" data-en="🔬 Hands-on: Connect the bypass yourself">🔬 動手做：自己接上旁路</h2>
-        <div class="canvas-wrap"><canvas id="shortCanvas" width="1000" height="600" role="img"></canvas></div>
-        <div class="controls">
-          <button class="action-btn active" type="button" data-short="normal" data-zh="正常接法" data-en="Normal Wiring">正常接法</button>
-          <button class="action-btn" type="button" data-short="short" data-zh="接上旁路" data-en="Connect Bypass">接上旁路</button>
-        </div>
-        <div id="shortStatus" class="result-box" aria-live="polite"></div>
-      </article>
   </div>
   </section>
 
@@ -591,7 +582,6 @@ function setLang(lang) {
   document.documentElement.lang = (lang === 'zh') ? 'zh-Hant' : 'en';
 
   // 刷新所有動態生成的文字
-  updateShort();
   updateOverload();
   updateHeat();
   updateProtector();
@@ -603,10 +593,10 @@ function setLang(lang) {
 // 核心邏輯與動畫系統 (Zero Touch)
 // ==============================================
 const C={bg:'#0d2821',deep:'#102f27',panel:'#16372d',line:'#5d7b70',white:'#f7fbf8',yellow:'#ffe45c',cyan:'#4ddff3',orange:'#ffa84d',green:'#91f56d',pink:'#ff65a8',muted:'#b6c9c1',danger:'#ff7a68'};
-const state={activeTab:'tab-short',shortMode:false,appliances:new Set(),current:6,wire:'normal',protector:'breaker',tripped:false,shock:'normal'};
+const state={activeTab:'tab-short',appliances:new Set(),current:6,wire:'normal',protector:'breaker',tripped:false,shock:'normal'};
 const applianceData={lamp:{nameZh:'檯燈',nameEn:'Lamp',power:100,color:C.yellow},dryer:{nameZh:'吹風機',nameEn:'Dryer',power:1200,color:C.pink},cooker:{nameZh:'電鍋',nameEn:'Cooker',power:1000,color:C.orange},heater:{nameZh:'電暖器',nameEn:'Heater',power:1500,color:C.cyan}};
 const wireData={thin:{labelZh:'細線',labelEn:'Thin',r:0.55,width:10},normal:{labelZh:'一般',labelEn:'Norm',r:0.28,width:18},thick:{labelZh:'粗線',labelEn:'Thick',r:0.14,width:28}};
-const canvases={short:document.getElementById('shortCanvas'),overload:document.getElementById('overloadCanvas'),heat:document.getElementById('heatCanvas'),protect:document.getElementById('protectCanvas'),shock:document.getElementById('shockCanvas')};
+const canvases={overload:document.getElementById('overloadCanvas'),heat:document.getElementById('heatCanvas'),protect:document.getElementById('protectCanvas'),shock:document.getElementById('shockCanvas')};
 const ctxs=Object.fromEntries(Object.entries(canvases).map(([key,canvas])=>[key,canvas.getContext('2d')]));
 
 function clear(ctx){ctx.clearRect(0,0,1000,600);ctx.fillStyle=C.bg;ctx.fillRect(0,0,1000,600)}
@@ -646,9 +636,6 @@ function drawLamp(ctx,x,y,on){
   label(ctx,tr(on?'亮':'熄滅',on?'ON':'OFF'),x-92,y,on?C.yellow:C.muted,25);
 }
 
-/* 短路：大電流流過的整條導線（電池兩側、上下導線到旁路）一起發紅、冒熱紋；燈泡那一側電流極小，不發熱 */
-function drawShortHeat(ctx,now,left,right,top,bottom,bypass){const pulse=.85+.15*Math.sin(now*5);ctx.save();ctx.shadowColor='rgba(255,90,60,'+pulse+')';ctx.shadowBlur=22*pulse;line(ctx,[[left,306+12],[left,bottom],[bypass,bottom],[bypass,top],[left,top],[left,288]],'#ff7a4d',10);ctx.restore();const spots=[];[230,300,370,440,510].forEach(function(x){spots.push([x,top+38]);spots.push([x,bottom-12])});[top+60,top+100,bottom-40,bottom-80].forEach(function(y){spots.push([left+30,y])});[top+50,top+90,top+130,bottom-60,bottom-100,bottom-140].forEach(function(y){spots.push([bypass-30,y])});spots.forEach(function(sp,k){var u=((now*.6+k*.29)%1+1)%1,y0=sp[1]-20*u;ctx.save();ctx.globalAlpha=1-.6*u;ctx.strokeStyle='#ff5a3c';ctx.lineWidth=3.5;ctx.lineCap='round';ctx.shadowColor='#ff5a3c';ctx.shadowBlur=6;ctx.beginPath();for(var j=0;j<=20;j++){var yy=y0-j,xx=sp[0]+5*Math.sin(j/20*Math.PI*2+now*3+k);j?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy)}ctx.stroke();ctx.restore()})}
-function drawShort(now){const ctx=ctxs.short;clear(ctx);const top=150,bottom=450,left=150,right=850,bypass=650;label(ctx,tr(state.shortMode?'短路：絕大部分電流走旁路':'正常：電流通過燈泡',state.shortMode?'Short: Most current takes bypass':'Normal: Current flows through lamp'),500,55,state.shortMode?C.pink:C.yellow,34);line(ctx,[[left,top],[right,top],[right,bottom],[left,bottom]],C.white,7);drawBattery(ctx,left,300,top,bottom);drawLamp(ctx,right,300,!state.shortMode);if(state.shortMode)drawShortHeat(ctx,now,left,right,top,bottom,bypass);line(ctx,[[bypass,top],[bypass,bottom]],state.shortMode?C.pink:C.line,state.shortMode?12:5,state.shortMode?[]:[14,14]);label(ctx,tr('跨接導線','Bypass Wire'),bypass-18,300,state.shortMode?C.pink:C.muted,25,'right');if(state.shortMode){movingDots(ctx,[[left,top],[bypass,top],[bypass,bottom],[left,bottom],[left,top]],18,now,C.cyan,10,.26);movingDots(ctx,[[left,top],[right,top],[right,bottom],[left,bottom],[left,top]],1,now,C.cyan,8,.03);mono(ctx,tr('I旁路：很大','I_bypass: Huge'),340,530,C.danger,27);mono(ctx,tr('I燈泡：極小','I_lamp: Tiny'),730,530,C.muted,27)}else{movingDots(ctx,[[left,top],[right,top],[right,bottom],[left,bottom],[left,top]],10,now,C.cyan,9,.12);mono(ctx,tr('I：正常','I: Normal'),400,530,C.green,28)}label(ctx,tr('電源','Power'),left-72,300,C.white,25)}
 
 function totalPower(){return [...state.appliances].reduce((sum,key)=>sum+applianceData[key].power,0)}
 function drawOverload(now){const ctx=ctxs.overload;clear(ctx);const power=totalPower(),amps=power/110,over=amps>15;label(ctx,tr('家庭並聯分路｜各支路 110 V','Home Parallel Circuits | 110V per branch'),500,52,C.yellow,33);line(ctx,[[100,150],[900,150]],over?C.danger:C.white,8);line(ctx,[[100,450],[900,450]],C.white,8);drawBattery(ctx,100,300,150,450);rounded(ctx,410,78,180,58,14,over?C.danger:C.deep,over?C.danger:C.line,3);label(ctx,tr(over?'過載：應跳脫':'15 A 分路示意',over?'Overload: Should trip':'15A Branch Limit'),500,107,over?C.deep:C.green,24);const keys=['lamp','dryer','cooker','heater'],xs=[300,480,660,840];keys.forEach((key,i)=>{const active=state.appliances.has(key),d=applianceData[key],x=xs[i];line(ctx,[[x,150],[x,230]],active?d.color:C.line,active?7:4,active?[]:[10,12]);line(ctx,[[x,370],[x,450]],active?d.color:C.line,active?7:4,active?[]:[10,12]);rounded(ctx,x-62,230,124,140,18,active?'#193f34':C.deep,active?d.color:C.line,4);label(ctx,tr(d.nameZh,d.nameEn),x,272,active?d.color:C.muted,23);mono(ctx,`${d.power} W`,x,320,active?C.white:C.muted,19);if(active&&!over){const branchAmps=d.power/110;movingDots(ctx,[[100,150],[x,150],[x,450],[100,450],[100,150]],Math.max(3,Math.round(branchAmps)),now+i*1.7,C.cyan,8,.11+branchAmps*.006)}});mono(ctx,`I總 = ${amps.toFixed(1)} A`,500,520,over?C.danger:C.green,29);label(ctx,tr(over?'總電流超過示意上限':'各支路電流在幹線相加',over?'Total current exceeds limit':'Branch currents sum in trunk'),500,562,over?C.danger:C.muted,23)}
@@ -662,12 +649,6 @@ const marchImgs={};['touch_ready','touch_shock','shocked_full'].forEach(function
 function drawPerson(ctx,tipX,footY,pose,h){var im=marchImgs[pose];if(!im||!im.complete||!im.naturalWidth)return;var dh=h||320,dw=dh*im.naturalWidth/im.naturalHeight;ctx.save();ctx.translate(tipX+dw,footY-dh);ctx.scale(-1,1);ctx.drawImage(im,0,0,dw,dh);ctx.restore()}
 function drawShock(now){const ctx=ctxs.shock;clear(ctx);const risky=state.shock==='wet'||state.shock==='water',protectedMode=state.shock==='ground';label(ctx,tr('電流只有形成通路才會流動','Current only flows in a closed loop'),500,52,C.yellow,33);rounded(ctx,95,170,160,210,22,C.deep,C.line,4);label(ctx,tr('插座','Socket'),175,205,C.white,25);rounded(ctx,135,245,80,105,15,C.panel,C.cyan,3);line(ctx,[[160,275],[160,305]],C.orange,9);line(ctx,[[190,275],[190,305]],C.cyan,9);label(ctx,'L',160,332,C.pink,19);label(ctx,'N',190,332,C.cyan,19);rounded(ctx,360,175,230,205,24,C.panel,protectedMode?C.green:C.line,5);label(ctx,tr('金屬外殼電器','Metal Case Appliance'),475,215,C.white,24);circle(ctx,475,295,62,C.deep,C.cyan,5);line(ctx,[[430,295],[520,295]],C.orange,8);drawPerson(ctx,592,500,(state.shock==='water'||state.shock==='wet')?'touch_shock':'touch_ready',320);line(ctx,[[80,500],[920,500]],C.line,7);label(ctx,tr('地面','Ground'),500,548,C.muted,22);if(state.shock==='normal'){line(ctx,[[215,275],[360,245]],C.pink,7);line(ctx,[[215,305],[360,335]],C.cyan,7);label(ctx,tr('絕緣完整｜人體未接觸帶電處','Intact Insulation | No contact'),500,440,C.green,27)}else if(state.shock==='wet'){line(ctx,[[215,275],[360,245],[592,301],[670,380],[690,500]],C.pink,10);movingDots(ctx,[[215,275],[360,245],[592,301],[670,380],[690,500]],12,now,C.yellow,9,.2);circle(ctx,592,301,20,C.cyan);label(ctx,tr('潮濕接觸','Wet Contact'),490,150,C.cyan,22);label(ctx,tr('危險電流可能通過人體','Dangerous current may pass through body'),500,440,C.danger,28)}else if(state.shock==='water'){line(ctx,[[215,275],[360,245],[592,301],[670,380],[690,500]],C.pink,11);movingDots(ctx,[[215,275],[360,245],[592,301],[670,380],[690,500]],14,now,C.yellow,9,.22);ctx.save();ctx.globalAlpha=.55;ctx.fillStyle=C.cyan;ctx.beginPath();ctx.ellipse(680,490,210,35,0,0,Math.PI*2);ctx.fill();ctx.restore();label(ctx,tr('積水形成導電路徑','Water forms conductive path'),500,440,C.danger,28)}else{line(ctx,[[215,275],[360,245],[475,295]],C.pink,8);line(ctx,[[475,355],[475,500]],C.green,12);movingDots(ctx,[[475,355],[475,500]],8,now,C.green,9,.2);rounded(ctx,275,90,170,65,14,C.deep,C.green,4);label(ctx,tr('漏電斷路器','Leakage Breaker (GFCI)'),360,122,C.green,22);line(ctx,[[305,145],[415,100]],C.danger,8);label(ctx,tr('漏電路徑被偵測，電源切斷','Leakage detected, power cut'),290,440,C.green,27)}label(ctx,tr('動畫僅示意｜不可實驗','Animation only | Do NOT experiment'),500,585,C.orange,20)}
 
-function updateShort(){
-  document.querySelectorAll('[data-short]').forEach(btn=>btn.classList.toggle('active',(btn.dataset.short==='short')===state.shortMode));
-  document.getElementById('shortStatus').innerHTML=state.shortMode ?
-    tr('絕大部分電流走<span class="accent-pink">低電阻旁路</span>；燈泡支路仍可能有極小電流，但不足以使燈泡發亮。電池和旁路這一圈的導線電流都很大，會一起發熱。', 'Most current takes the <span class="accent-pink">low-resistance bypass</span>; tiny current may exist in lamp branch, but not enough to light it. The wires around the battery and bypass all carry a huge current, so they heat up together.') :
-    tr('電流通過燈泡，燈泡正常發亮。', 'Current flows through the lamp, lighting it normally.');
-}
 function updateOverload(){
   const power=totalPower(),amps=power/110,over=amps>15;
   document.querySelectorAll('[data-appliance]').forEach(btn=>btn.classList.toggle('active',state.appliances.has(btn.dataset.appliance)));
@@ -700,7 +681,6 @@ function updateShock(){
 }
 
 document.querySelectorAll('.tab-btn').forEach(btn=>btn.addEventListener('click',()=>{state.activeTab=btn.dataset.tab;document.querySelectorAll('.tab-btn').forEach(item=>item.classList.toggle('active',item===btn));document.querySelectorAll('.tab-content').forEach(section=>section.classList.toggle('active',section.id===state.activeTab))}));
-document.querySelectorAll('[data-short]').forEach(btn=>btn.addEventListener('click',()=>{state.shortMode=btn.dataset.short==='short';updateShort()}));
 document.querySelectorAll('[data-appliance]').forEach(btn=>btn.addEventListener('click',()=>{const key=btn.dataset.appliance;if(state.appliances.has(key))state.appliances.delete(key);else state.appliances.add(key);updateOverload()}));
 document.getElementById('currentRange').addEventListener('input',e=>{state.current=Number(e.target.value);updateHeat()});
 document.querySelectorAll('[data-wire]').forEach(btn=>btn.addEventListener('click',()=>{state.wire=btn.dataset.wire;updateHeat()}));
@@ -709,7 +689,7 @@ document.getElementById('overcurrentBtn').addEventListener('click',()=>{state.tr
 document.getElementById('resetProtectorBtn').addEventListener('click',()=>{state.tripped=false;updateProtector()});
 document.querySelectorAll('[data-shock]').forEach(btn=>btn.addEventListener('click',()=>{state.shock=btn.dataset.shock;updateShock()}));
 
-function drawOnce(now){if(state.activeTab==='tab-short')drawShort(now);if(state.activeTab==='tab-overload')drawOverload(now);if(state.activeTab==='tab-heat')drawHeat(now);if(state.activeTab==='tab-protect')drawProtector(now);if(state.activeTab==='tab-shock')drawShock(now)}
+function drawOnce(now){if(state.activeTab==='tab-overload')drawOverload(now);if(state.activeTab==='tab-heat')drawHeat(now);if(state.activeTab==='tab-protect')drawProtector(now);if(state.activeTab==='tab-shock')drawShock(now)}
 let animationStarted=false;
 function animate(ms){const now=ms/1000;drawOnce(now);requestAnimationFrame(animate)}
 function safeStart(){const app=document.querySelector('.app');if(!app||app.getBoundingClientRect().width<=0){setTimeout(safeStart,120);return}if(!animationStarted){animationStarted=true;requestAnimationFrame(animate)}}
@@ -718,7 +698,7 @@ function safeStart(){const app=document.querySelector('.app');if(!app||app.getBo
 // 🌟 啟動與雙語預設
 // ==============================================
 setLang('zh');
-updateShort();updateOverload();updateHeat();updateProtector();updateShock();
+updateOverload();updateHeat();updateProtector();updateShock();
 setTimeout(safeStart,80);
 
 </script>
@@ -778,7 +758,7 @@ setTimeout(safeStart,80);
 <script defer src="electrical_safety_3_protect_1106_v1.js?v=20261106-p1"></script>
 <script defer src="electrical_safety_3_shock_1106_v1.js?v=20261125-k5"></script>
 <script defer src="electrical_safety_3_teach_1106_v1.js?v=20261106-m1"></script>
-<script defer src="electrical_safety_3_voice_v1.js?v=20261122-a2"></script>
+<script defer src="electrical_safety_3_voice_v1.js?v=20261217-a3"></script>
 <script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
 <script defer src="assets/quiz/quiz_electrical_safety_3_1028_v1.js?v=20261028-q1"></script>
 <script defer src="assets/handson_fs_1122_v1.js?v=20261122-h3"></script>
