@@ -7,17 +7,17 @@
  *
  * ── 版面 ────────────────────────────────────────────────────────────
  *   y≈58 本步一句說明（黃）。鐵盤 x 200–890、上緣 y=440；蛙腿平躺在鐵盤上（髖部切口在 x≈522，腳尖朝右）；
- *   神經從髖部切口往左上拉出，末端 NT=(444,322)。銅製解剖刀（整支銅）自己移動：
- *   斷開＝刀尖、刀柄尾端都懸空；接通＝刀尖碰神經末端、刀柄尾端碰鐵盤 (300,440)。
+ *   沒有神經（2026-12-17 老師指定拿掉）。銅製解剖刀（整支銅）自己移動：
+ *   斷開＝刀尖、刀柄尾端都懸空；接通＝刀尖直接碰蛙腿髖部切口 TIP=(497,410)、刀柄尾端碰鐵盤 (300,440)。
  *   左欄 x≤300：刀與鐵盤的標註；右欄 x≥690、y≤270：本步狀態；下方 y≈506/536：本步一句；y≈574 圖例。
  * ── 科學表示 ────────────────────────────────────────────────────────
- *   藍球＝電子，只畫在金屬裡（鐵盤 → 接觸點 → 銅刀 → 刀尖），不進神經與蛙腿；
- *   神經與蛙腿裡畫的是「電刺激」（白色光點，刀尖 → 神經 → 蛙腿），不畫成電子。
- *   迴路順序：銅刀 → 神經 → 蛙腿 → 鐵盤 → 回到銅刀。不寫電壓數值、不寫年份數字。
+ *   藍球＝電子，只畫在金屬裡（鐵盤 → 接觸點 → 銅刀 → 刀尖），不進蛙腿；
+ *   蛙腿裡畫的是「電刺激」（白色光點，刀尖 → 蛙腿），不畫成電子。
+ *   迴路順序：銅刀 → 蛙腿 → 鐵盤 → 回到銅刀。不寫電壓數值、不寫年份數字。
  *
  * ── 步驟表，共 42 s ─────────────────────────────────────────────
  *   1 實驗裝置   8 s  刀懸空、迴路斷開、蛙腿不動
- *   2 金屬接通   9 s  刀落下碰到神經與鐵盤；電子在金屬流、電刺激進神經；蛙腿抽動數下
+ *   2 金屬接通   9 s  刀落下碰到蛙腿與鐵盤；電子在金屬流、電刺激進蛙腿；蛙腿抽動數下
  *   3 動物電？   8 s  賈法尼的想法：蛙腿像小電池（金屬變暗、蛙腿發光，不畫電子）
  *   4 兩種金屬   9 s  只接上銅（刀柄抬起）→ 不抽動；銅＋鐵都接上 → 抽動；蛙腿是偵測者
  *   5 今天的理解 8 s  兩欄：生物確有電訊號｜不同金屬也能形成電位差；引出下一分頁「伏打電池」
@@ -90,11 +90,11 @@
   // ───────── 幾何 ─────────
   const PL = { x0: 200, x1: 890, top: 440, th: 24 };            // 鐵盤
   const HIP = { x: 522, y: 414 }, KNEE = { x: 655, y: 417 };     // 蛙腿關節（靜止）
-  const N0 = { x: 514, y: 400 }, NC = { x: 486, y: 332 }, NT = { x: 444, y: 322 };   // 神經：髖部切口 → 末端
+  const TIP = { x: 497, y: 410 };                                 // 刀尖碰蛙腿髖部切口的位置
   const POSE = {                                                  // 銅刀：{tip, butt}
     open: { tip: { x: 424, y: 268 }, butt: { x: 282, y: 392 } },
-    closed: { tip: NT, butt: { x: 300, y: PL.top } },
-    lifted: { tip: NT, butt: { x: 269, y: 386 } }
+    closed: { tip: TIP, butt: { x: 300, y: PL.top } },
+    lifted: { tip: TIP, butt: { x: 269, y: 386 } }
   };
   function mixPose(a, b, k) { return { tip: lerpP(a.tip, b.tip, k), butt: lerpP(a.butt, b.butt, k) }; }
 
@@ -124,19 +124,19 @@
   // 電子路徑（只在金屬裡）：蛙腿下方的鐵盤 → 刀柄尾端的接觸點 → 沿銅刀 → 刀尖
   const PLATE_Y = PL.top + PL.th / 2;
   const E_PATH = mkPath([{ x: 600, y: PLATE_Y }, { x: 300, y: PLATE_Y }, POSE.closed.butt, POSE.closed.tip]);
-  // 電刺激路徑：刀尖 → 神經 → 髖部 → 大腿裡
-  const P_PATH = mkPath(quadPts(NT, NC, N0, 16).concat([{ x: 560, y: 414 }, { x: 640, y: 416 }]));
+  // 電刺激路徑：刀尖 → 髖部切口 → 大腿裡
+  const P_PATH = mkPath([TIP, { x: 530, y: 414 }, { x: 585, y: 415 }, { x: 640, y: 416 }]);
 
   // ───────── 步驟 ─────────
   const STEPS = [
     { dur: 8, b: ['實驗裝置', 'Setup'],
       cap: ['實驗裝置：銅製解剖刀還沒碰到，迴路斷開', 'Setup: the copper scalpel is not touching yet — circuit open'],
-      res: ['十八世紀末，賈法尼把青蛙放在鐵盤上。銅製解剖刀還沒碰到：沒有電流通過神經，蛙腿不收縮。',
-        'Late 18th century: Galvani placed a frog on an iron plate. The copper scalpel is not touching yet: no current flows through the nerve, so the leg does not contract.'] },
+      res: ['十八世紀末，賈法尼把青蛙放在鐵盤上。銅製解剖刀還沒碰到：沒有電流通過蛙腿，蛙腿不收縮。',
+        'Late 18th century: Galvani placed a frog on an iron plate. The copper scalpel is not touching yet: no current flows through the leg, so it does not contract.'] },
     { dur: 9, b: ['金屬接通', 'Contact'],
-      cap: ['銅刀碰到神經和鐵盤：兩金屬接觸，蛙腿收縮', 'The scalpel touches the nerve and the iron plate: the leg contracts'],
-      res: ['銅製解剖刀碰觸神經，也碰到鐵盤；兩金屬接觸後，迴路接通，蛙腿收縮。',
-        'The copper scalpel touches the nerve and also the iron plate; once the two metals touch, the circuit is closed and the leg contracts.'] },
+      cap: ['銅刀碰到蛙腿和鐵盤：兩金屬接觸，蛙腿收縮', 'The scalpel touches the frog leg and the iron plate: the leg contracts'],
+      res: ['銅製解剖刀碰觸蛙腿，也碰到鐵盤；兩金屬接觸後，迴路接通，蛙腿收縮。',
+        'The copper scalpel touches the frog leg and also the iron plate; once the two metals touch, the circuit is closed and the leg contracts.'] },
     { dur: 8, b: ['動物電？', 'Animal elec.?'],
       cap: ['賈法尼的想法：動物體內具有「動物電」', "Galvani's idea: animals possess 'animal electricity'"],
       res: ['賈法尼的想法：動物體內具有「動物電」，蛙腿就像一顆小電池。',
@@ -261,14 +261,6 @@
     ctx.beginPath(); ctx.ellipse(HIP.x - 14, HIP.y, 10, 24, 0, 0, TAU); ctx.fill(); ctx.stroke();
     ctx.restore();
   }
-  function nerve(ctx) {
-    ctx.save(); ctx.lineCap = 'round';
-    ctx.strokeStyle = 'rgba(60,50,30,0.6)'; ctx.lineWidth = 8;
-    ctx.beginPath(); ctx.moveTo(N0.x, N0.y); ctx.quadraticCurveTo(NC.x, NC.y, NT.x, NT.y); ctx.stroke();
-    ctx.strokeStyle = K.nerve; ctx.lineWidth = 5;
-    ctx.beginPath(); ctx.moveTo(N0.x, N0.y); ctx.quadraticCurveTo(NC.x, NC.y, NT.x, NT.y); ctx.stroke();
-    ctx.restore();
-  }
   function knife(ctx, pose, alpha) {
     const B = pose.butt, T = pose.tip;
     const dx = T.x - B.x, dy = T.y - B.y, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, nx = -uy, ny = ux;
@@ -374,7 +366,6 @@
     const mA = metalA;
     para(ctx, tr('銅製解剖刀', 'Copper scalpel'), 318, 292, 290, K.cu, 24, 'right', mA * (i === 0 ? a(0.5) : 1));
     para(ctx, tr('鐵盤', 'Iron plate'), PL.x0 - 14, PL.top + PL.th / 2, 180, K.feHi, 24, 'right', mA * (i === 0 ? a(0.9) : 1));
-    text(ctx, tr('神經', 'Nerve'), 515, 300, K.nerve, 24, 'center', i === 0 ? a(1.3) : 1);
     if (i !== 2) text(ctx, tr('蛙腿', 'Frog leg'), 640, 348, K.skinHi, 24, 'center', i === 0 ? a(1.7) : 1);
   }
   function mark(ctx, ok, x, y, alpha) {                   // ✓／✗ 圖示（自己畫，不靠字型）
@@ -392,16 +383,16 @@
       text(ctx, tr('十八世紀末', 'Late 18th century'), 30, 110, K.muted, 24, 'left', a(0.3));
       text(ctx, tr('未接觸', 'No contact'), 262, 425, K.muted, 22, 'right', a(2.2));
       let y = block(ctx, tr('迴路斷開', 'Circuit open'), RX, 112, RW, K.muted, 28, 'left', a(2.6), 38);
-      y = block(ctx, tr('沒有電流通過神經', 'No current flows through the nerve'), RX, y + 4, RW, K.white, 24, 'left', a(3.2));
+      y = block(ctx, tr('沒有電流流過', 'No current flows'), RX, y + 4, RW, K.white, 24, 'left', a(3.2));
       block(ctx, tr('蛙腿不收縮', 'The leg does not contract'), RX, y + 4, RW, K.white, 24, 'left', a(3.8));
-      bottomLines(ctx, tr('銅刀、神經、蛙腿、鐵盤還沒有連成一圈', 'The scalpel, nerve, leg and plate are not yet joined in a loop'), K.white, a(4.6));
+      bottomLines(ctx, tr('銅刀、蛙腿、鐵盤還沒有連成一圈', 'The scalpel, leg and plate are not yet joined in a loop'), K.white, a(4.6));
     } else if (i === 1) {
       text(ctx, tr('十八世紀末', 'Late 18th century'), 30, 110, K.muted, 24, 'left');
       text(ctx, tr('未接觸', 'No contact'), 262, 425, K.muted, 22, 'right', 1 - a(0.3));
       text(ctx, tr('金屬接觸', 'Metals touch'), 284, 412, K.white, 22, 'right', a(C2 + 0.2));
       let y = block(ctx, tr('迴路接通', 'Circuit closed'), RX, 112, RW, K.green, 28, 'left', a(C2 + 0.3), 38);
       block(ctx, tr('兩金屬接觸後，蛙腿收縮', 'Once the two metals touch, the leg contracts'), RX, y + 4, RW, K.white, 24, 'left', a(C2 + 0.9));
-      bottomLines(ctx, tr('迴路：銅刀 → 神經 → 蛙腿 → 鐵盤 → 回到銅刀', 'Loop: scalpel → nerve → leg → iron plate → back to scalpel'), K.yellow, a(C2 + 2.0));
+      bottomLines(ctx, tr('迴路：銅刀 → 蛙腿 → 鐵盤 → 回到銅刀', 'Loop: scalpel → leg → iron plate → back to scalpel'), K.yellow, a(C2 + 2.0));
     } else if (i === 2) {
       text(ctx, tr('動物電？', 'Animal electricity?'), 632, 360, K.green, 24, 'center', a(1.2));
       let y = block(ctx, tr('賈法尼的想法', "Galvani's idea"), RX, 112, RW, K.green, 28, 'left', a(0.6), 38);
@@ -432,7 +423,6 @@
     ctx.save();
     ctx.translate(cx, cy); ctx.scale(sc, sc); ctx.translate(-650, -380);
     leg(ctx, kickAt(t, STARTS[4] + 0.6), 0);
-    nerve(ctx);
     pulses(ctx, t, STARTS[4], 1);
     ctx.restore();
   }
@@ -518,18 +508,17 @@
     const st = state(i, tl, t);
     plate(ctx, st.metalA);
     leg(ctx, st.kick, i === 2 ? st.battery * (0.7 + 0.3 * Math.sin(t * 4)) : 0);
-    nerve(ctx);
     knife(ctx, st.pose, st.metalA);
     batteryOverlay(ctx, st.battery, t);
     // 接觸點
-    if (i === 0) { gapMark(ctx, POSE.closed.butt.x, POSE.closed.butt.y, ease((tl - 2.2) / 0.6)); gapMark(ctx, NT.x, NT.y, ease((tl - 2.2) / 0.6)); }
+    if (i === 0) { gapMark(ctx, POSE.closed.butt.x, POSE.closed.butt.y, ease((tl - 2.2) / 0.6)); gapMark(ctx, TIP.x, TIP.y, ease((tl - 2.2) / 0.6)); }
     if (i === 3 && !st.contact) gapMark(ctx, POSE.closed.butt.x, POSE.closed.butt.y, ease((tl - 1.0) / 0.5) * (1 - ease((tl - (C4 - 0.8)) / 0.4)));
     if (st.contact) {
       const age = t - st.tc;
-      if (i !== 2) { ring(ctx, POSE.closed.butt.x, POSE.closed.butt.y, age, '#ffffff'); ring(ctx, NT.x, NT.y, age, '#ffffff'); }
+      if (i !== 2) { ring(ctx, POSE.closed.butt.x, POSE.closed.butt.y, age, '#ffffff'); ring(ctx, TIP.x, TIP.y, age, '#ffffff'); }
       contactDot(ctx, POSE.closed.butt.x, POSE.closed.butt.y, st.metalA);
     }
-    if (st.tipTouch && (i !== 0)) contactDot(ctx, NT.x, NT.y, i === 1 ? (st.contact ? 1 : 0) : 1);
+    if (st.tipTouch && (i !== 0)) contactDot(ctx, TIP.x, TIP.y, i === 1 ? (st.contact ? 1 : 0) : 1);
     electrons(ctx, t, st.tc, st.eA);
     pulses(ctx, t, st.tc, st.pA);
     partLabels(ctx, i, tl, st.metalA);
