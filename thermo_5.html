@@ -187,6 +187,21 @@ html.tv-on .lab .canvas-wrap{max-width:624px}
 .wrap .status{font-size:22px;line-height:1.4;min-height:0}
 .mode-teacher .student-controls,.mode-teacher .track{display:none}
 .wrap .mode-hint{text-align:center}
+.curve-switch{grid-column:1/-1;display:flex;justify-content:center;gap:8px;margin-bottom:3px}
+.curve-switch button{flex:1 1 0;max-width:230px;border:2px solid currentColor;border-radius:24px;background:#102823;font:inherit;font-weight:700;min-height:44px;cursor:pointer;touch-action:manipulation;color:var(--accent)}
+#curveHeating{--accent:#ffad70}
+#curveCooling{--accent:#65deff}
+.curve-switch button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#112823}
+#curveSample{display:none;text-align:center;color:var(--chalk-yellow);font-size:19px;line-height:1.5}
+.latent-pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px auto}
+.latent-pair article{background:#0d231d;padding:16px 20px;border-radius:12px;border-top:3px solid var(--chalk-teal);line-height:1.55;min-width:0}
+.latent-pair article+article{border-color:#ffad70}
+.latent-pair h3{color:var(--chalk-white);margin:0 0 6px;line-height:1.35}
+.latent-pair strong{display:block;font-size:28px;color:var(--chalk-yellow);font-variant-numeric:tabular-nums}
+.latent-pair p{margin:8px 0 0;font-size:22px}
+.latent-pair .reverse{color:#92e8ff;border-top:1px dashed #87b7ad80;padding-top:8px}
+@media(max-width:920px){#tab3 .step-btn:last-child{grid-column:1/-1}}
+@media(max-width:720px){#curveSample{display:block}.latent-pair{grid-template-columns:1fr}.curve-switch button{font-size:19px}}
 #scene-curve{touch-action:pan-y pinch-zoom}
 #scene-states{cursor:crosshair;touch-action:manipulation}
 @media(max-width:720px){.wrap .five .step-btn:last-child{grid-column:1/-1}.wrap .dials,.wrap .status,.exp-info{font-size:18px}.dials>div{padding:4px 6px}}
@@ -223,7 +238,7 @@ html.tv-on .lab .canvas-wrap{max-width:624px}
 <button type="button" class="tab-btn" data-tab="tab1"><span class="tab-hook" data-zh="冰為什麼能浮在水面上？" data-en="Why does ice float?">冰為什麼能浮在水面上？</span><span class="tab-sub" data-zh="冰浮起與 4°C" data-en="Ice and density">冰浮起與 4°C</span></button>
 <button type="button" class="tab-btn" data-tab="tab2"><span class="tab-hook" data-zh="藍色晶體加熱後為何變白？" data-en="Why does blue turn white?">藍色晶體加熱後為何變白？</span><span class="tab-sub" data-zh="結晶水與化學變化" data-en="Water of crystallization">結晶水與化學變化</span></button>
 <button type="button" class="tab-btn" data-tab="tab5"><span class="tab-hook" data-zh="冰變成水蒸氣，分子變了嗎？" data-en="Does H₂O change?">冰變成水蒸氣，分子變了嗎？</span><span class="tab-sub" data-zh="水的三態" data-en="States of water">水的三態</span></button>
-<button type="button" class="tab-btn" data-tab="tab3"><span class="tab-hook" data-zh="水沸騰時，熱量跑去哪裡？" data-en="Where does the heat go?">水沸騰時，熱量跑去哪裡？</span><span class="tab-sub" data-zh="加熱曲線與潛熱" data-en="Heating curve">加熱曲線與潛熱</span></button>
+<button type="button" class="tab-btn" data-tab="tab3"><span class="tab-hook" data-zh="水沸騰時，熱量跑去哪裡？" data-en="Where does the heat go?">水沸騰時，熱量跑去哪裡？</span><span class="tab-sub" data-zh="加熱、冷卻與潛熱" data-en="Heating and cooling">加熱、冷卻與潛熱</span></button>
 </nav>
 <section id="tab4" data-scene="bridge" class="panel tab-view tab-content active">
     <div class="hook-box">
@@ -332,19 +347,27 @@ html.tv-on .lab .canvas-wrap{max-width:624px}
     </div>
     <div class="demonstration">
       <div class="step-row mission-row five">
+        <div class="curve-switch" role="group" aria-label="加熱或冷卻">
+          <button type="button" id="curveHeating" aria-pressed="true" data-zh="↗︎ 加熱曲線" data-en="↗︎ Heating">↗︎ 加熱曲線</button>
+          <button type="button" id="curveCooling" aria-pressed="false" data-zh="↘︎ 冷卻曲線" data-en="↘︎ Cooling">↘︎ 冷卻曲線</button>
+        </div>
         <button type="button" class="step-btn" data-step="1" data-zh="1 冰升溫" data-en="1 Warm ice">1 冰升溫</button>
         <button type="button" class="step-btn" data-step="2" data-zh="2 0°C 熔化" data-en="2 Melt at 0°C">2 0°C 熔化</button>
         <button type="button" class="step-btn" data-step="3" data-zh="3 水升溫" data-en="3 Warm water">3 水升溫</button>
         <button type="button" class="step-btn" data-step="4" data-zh="4 100°C 沸騰" data-en="4 Boil at 100°C">4 100°C 沸騰</button>
         <button type="button" class="step-btn" data-step="5" data-zh="5 水蒸氣升溫" data-en="5 Warm vapour">5 水蒸氣升溫</button>
       </div>
-      <div class="stage-container"><canvas class="v5-cv" id="scene-curve" width="1920" height="1080" role="img" aria-label="沿著加熱曲線找出兩段恆溫區" data-alt-zh="沿著加熱曲線找出兩段恆溫區" data-alt-en="Find both plateaus on the heating curve"></canvas><input type="range" class="track" id="heatSlider" aria-label="拖動加熱曲線" style="left:44.79166666666667%;top:90.0%;width:51.04166666666667%" min="0" max="400" step="1" value="0"></div>
-<div class="student-controls"><div class="dials"><div><span  data-zh="溫度" data-en="Temperature">溫度</span> <strong id="curveTempDisplay"></strong></div><div><span  data-zh="狀態" data-en="State">狀態</span> <strong id="curveStateDisplay"></strong></div></div><div class="controls"><button type="button" id="startHeat" class="tool-btn" data-zh="▶ 開始加熱" data-en="▶ Start heating">▶ 開始加熱</button><button type="button" id="pauseHeat" class="tool-btn" data-zh="Ⅱ 暫停" data-en="Ⅱ Pause">Ⅱ 暫停</button><button type="button" id="resetHeat" class="tool-btn" data-zh="↺ 重置" data-en="↺ Reset">↺ 重置</button></div><div class="exp-info" data-zh="拖動黃點，比較兩段水平線兩端的粒子數。左圖追蹤同一批分子，氣體只畫在觀察範圍內。" data-en="Drag the yellow dot and compare the counts at the ends of each plateau. The model keeps the same molecules in view, including vapour.">拖動黃點，比較兩段水平線兩端的粒子數。左圖追蹤同一批分子，氣體只畫在觀察範圍內。</div></div>
+      <div class="stage-container"><canvas class="v5-cv" id="scene-curve" width="1920" height="1080" role="img" aria-label="加熱與冷卻曲線的兩段恆溫區" data-alt-zh="加熱與冷卻曲線的兩段恆溫區" data-alt-en="Plateaus on the heating and cooling curves"></canvas><input type="range" class="track" id="heatSlider" aria-label="拖動加熱曲線" style="left:44.79166666666667%;top:90.0%;width:51.04166666666667%" min="0" max="400" step="1" value="0"></div>
+<div class="student-controls"><div class="dials"><div><span  data-zh="溫度" data-en="Temperature">溫度</span> <strong id="curveTempDisplay"></strong></div><div><span  data-zh="狀態" data-en="State">狀態</span> <strong id="curveStateDisplay"></strong></div></div><output id="curveSample" aria-live="off"></output><div class="controls"><button type="button" id="startHeat" class="tool-btn" data-zh="▶ 開始加熱" data-en="▶ Start heating">▶ 開始加熱</button><button type="button" id="pauseHeat" class="tool-btn" data-zh="Ⅱ 暫停" data-en="Ⅱ Pause">Ⅱ 暫停</button><button type="button" id="resetHeat" class="tool-btn" data-zh="↺ 重置" data-en="↺ Reset">↺ 重置</button></div><div class="exp-info" data-zh="拖動黃點，找出水平段。30 顆分子代表 1 g 的水，試著讓其中 15 顆改變狀態，看看這一段吸收或放出了多少熱。" data-en="Drag the yellow dot along a plateau. The 30 molecules represent a 1 g sample. When 15 have changed phase, how much heat has entered or left during this stage?">拖動黃點，找出水平段。30 顆分子代表 1 g 的水，試著讓其中 15 顆改變狀態，看看這一段吸收或放出了多少熱。</div></div>
     </div>
-    <h2  data-zh="沿著加熱曲線找出兩段恆溫區" data-en="Find both plateaus on the heating curve">沿著加熱曲線找出兩段恆溫區</h2>
-    <div class="note" data-zh="在一大氣壓下，純冰熔化時，冰減少、液態水增加，溫度維持在 0°C。純水沸騰時，液態水減少、水蒸氣增加，溫度維持在 100°C。" data-en="At one atmosphere, melting ice turns to liquid at 0°C. Boiling water turns to vapour at 100°C. On each plateau the amounts in each phase change while the temperature stays constant.">在一大氣壓下，純冰熔化時，冰減少、液態水增加，溫度維持在 0°C。純水沸騰時，液態水減少、水蒸氣增加，溫度維持在 100°C。</div>
-    <div class="gifted v5-notes"><strong  data-zh="補充　" data-en="More · ">補充　</strong><span  data-zh="一大氣壓下，1 g 的冰在 0°C 熔化約需 80 cal，1 g 的水在 100°C 汽化約需 540 cal。曲線的水平段長度是教學示意，不能直接用來算兩者的比值。" data-en="At one atmosphere, melting 1 g of ice at 0°C takes about 80 cal. Vaporizing 1 g of water at 100°C takes about 540 cal. The plateau lengths are schematic and cannot be used to calculate this ratio.">一大氣壓下，1 g 的冰在 0°C 熔化約需 80 cal，1 g 的水在 100°C 汽化約需 540 cal。曲線的水平段長度是教學示意，不能直接用來算兩者的比值。</span></div>
-    <div class="closure" data-zh="斜線段看溫度，水平段看狀態。兩段水平線上，物質都在吸熱。" data-en="Follow temperature on the slopes and phase changes on the plateaus. Heat still enters on both plateaus.">斜線段看溫度，水平段看狀態。兩段水平線上，物質都在吸熱。</div>
+    <h2 data-zh="溫度不變，熱量去了哪裡？" data-en="Where does the heat go on a plateau?">溫度不變，熱量去了哪裡？</h2>
+    <div class="note" data-zh="在一大氣壓下，純水的兩段水平線分別出現在 0°C 和 100°C。加熱時，水吸收能量，分子的排列或間距改變。冷卻時，分子重新靠攏或排成冰晶，向外放出能量。相變期間溫度維持不變。" data-en="At one atmosphere, pure water has two plateaus, at 0°C and 100°C. As heat enters, the arrangement or spacing of the molecules changes. As heat leaves, molecules gather into liquid or form ice crystals. Temperature stays constant during each phase change.">在一大氣壓下，純水的兩段水平線分別出現在 0°C 和 100°C。加熱時，水吸收能量，分子的排列或間距改變。冷卻時，分子重新靠攏或排成冰晶，向外放出能量。相變期間溫度維持不變。</div>
+    <div class="latent-pair">
+      <article><h3 data-zh="0°C · 冰的熔化熱" data-en="0°C · Heat of fusion">0°C · 冰的熔化熱</h3><strong>≈ 80 cal/g</strong><p data-zh="熔化熱是每克固體在熔點完全熔化所吸收的熱量。1 g 的冰變成同溫的水，約吸收 80 cal。" data-en="Heat of fusion is the heat needed to melt one gram of a solid at its melting point. Melting 1 g of ice at 0°C takes about 80 cal.">熔化熱是每克固體在熔點完全熔化所吸收的熱量。1 g 的冰變成同溫的水，約吸收 80 cal。</p><p class="reverse" data-zh="凝固時，1 g 的水結成冰，約放出 80 cal。" data-en="Freezing 1 g of water at 0°C releases about 80 cal.">凝固時，1 g 的水結成冰，約放出 80 cal。</p></article>
+      <article><h3 data-zh="100°C · 水的汽化熱" data-en="100°C · Heat of vaporization">100°C · 水的汽化熱</h3><strong>≈ 540 cal/g</strong><p data-zh="汽化熱是每克液體在一定溫度下完全汽化所吸收的熱量。100°C 時，1 g 的水變成同溫的水蒸氣，約吸收 540 cal。" data-en="Heat of vaporization is the heat needed to vaporize one gram of a liquid at a given temperature. At 100°C, turning 1 g of water into vapour takes about 540 cal.">汽化熱是每克液體在一定溫度下完全汽化所吸收的熱量。100°C 時，1 g 的水變成同溫的水蒸氣，約吸收 540 cal。</p><p class="reverse" data-zh="凝結時，1 g 的水蒸氣變成水，約放出 540 cal。" data-en="Condensing 1 g of vapour at 100°C releases about 540 cal.">凝結時，1 g 的水蒸氣變成水，約放出 540 cal。</p></article>
+    </div>
+    <div class="gifted v5-notes"><strong data-zh="換成 10 g 呢？　" data-en="What about 10 g?  ">換成 10 g 呢？　</strong><span data-zh="相變熱量 ＝ 質量 × 每克相變所需的熱量。10 g 的冰在 0°C 完全熔化約吸收 800 cal，10 g 的水在 100°C 完全汽化約吸收 5,400 cal。圖中時間與分子間距為示意，不能用水平段長度計算熱量比。" data-en="Multiply the mass by the heat per gram. Melting 10 g of ice at 0°C takes about 800 cal. Vaporizing 10 g of water at 100°C takes about 5,400 cal. Time and molecular spacing are schematic. Plateau lengths do not show the heat ratio.">相變熱量 ＝ 質量 × 每克相變所需的熱量。10 g 的冰在 0°C 完全熔化約吸收 800 cal，10 g 的水在 100°C 完全汽化約吸收 5,400 cal。圖中時間與分子間距為示意，不能用水平段長度計算熱量比。</span></div>
+    <div class="closure" data-zh="同樣質量、同一溫度下，熔化吸多少熱，凝固就放多少熱。汽化與凝結也一樣。" data-en="For the same mass at the same temperature, freezing releases as much heat as melting absorbs. The same holds for condensation and vaporization.">同樣質量、同一溫度下，熔化吸多少熱，凝固就放多少熱。汽化與凝結也一樣。</div>
 <div class="exam" id="phaseExam"><h3  data-zh="109 年國中教育會考自然科正考第 39 題（改寫）" data-en="2020 Taiwan CAP · Science, main exam, Q39 (adapted)">109 年國中教育會考自然科正考第 39 題（改寫）</h3></div>
 </section>
 </div></main>
@@ -367,7 +390,7 @@ function arrow(ctx,x1,y1,x2,y2,color,width=5){const a=Math.atan2(y2-y1,x2-x1),he
 <script src="thermo_5_bridge_1217_v1.js?v=20261217-a"></script>
 <script src="thermo_5_ice_1217_v1.js?v=20261217-a"></script>
 <script src="thermo_5_salt_1217_v1.js?v=20261217-a"></script>
-<script src="thermo_5_curve_1217_v1.js?v=20261217-a"></script>
+<script src="thermo_5_curve_1217_v1.js?v=20261217-b"></script>
 <script src="thermo_5_modes_1217_v1.js?v=20261217-a"></script>
 <script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
 <script defer src="assets/quiz/quiz_thermo_5_1028_v1.js?v=20261028-q1"></script>
