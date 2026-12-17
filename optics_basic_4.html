@@ -793,6 +793,8 @@
     document.dispatchEvent(new Event('langchange'));
   }
   document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => setLanguage(b.dataset.lang)));
+  /* 虹與霓模組的文字由 JS 即時畫出，切語言時要重畫（否則中文→EN 會殘留中文） */
+  document.addEventListener('langchange', () => { try { if (window.OB4Rainbow && window.OB4Rainbow.relang) window.OB4Rainbow.relang(); } catch (e) {} });
 
   /* 分頁 1～4 是 W5 動畫；分頁 5（虹與霓）由 OB4RB（optics_basic_4_rainbow）驅動，離開就停 */
   const TAB_ANIM = { prism: 'ob4_prism', rgb: 'ob4_rgb', object: 'ob4_object', vanish: 'ob4_vanish' };
