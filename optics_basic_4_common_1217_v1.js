@@ -358,3 +358,186 @@
     return { all: out.every(o => o.ok), pass: out.filter(o => o.ok).length, total: out.length, results: out };
   };
 })();
+
+/* ==================================================================
+   追加（分頁 2「色光三原色」用，2026-12-17）：色光的加法混色。只新增，不改上面的函式。
+   模型：一種色光＝[R, G, B] 三個通道，各 0～255（螢幕子像素的亮度等級）。
+     OB4.PRIM            三原色光：R [255,0,0]、G [0,255,0]、B [0,0,255]（畫「光」本身一律用這組，才加得出黃、青、洋紅、白）
+     OB4.addMix(a, b, …) 加法混色＝各通道相加、超過 255 就停在 255（clip）。例：R＋G＝[255,255,0]。
+     OB4.scaleRGB(c, k)  亮度縮放（k＝0..1）；OB4.lights(r,g,b)＝紅綠藍三個子像素各自的光 [[r,0,0],[0,g,0],[0,0,b]]
+     OB4.rgbCss(c, a)    畫在畫布上的顏色：各通道至少取黑板深色 (11,26,21)，所以「全不亮」畫成 #0b1a15，不出現純黑 #000。
+     OB4.rgbText(c)      "(255, 120, 0)"（JetBrains Mono 用）
+     OB4.RGB_TARGETS     動手做的五個目標色（黃、橘、青沿用舊版 optics_5.html 的 rgbTargets；粉紅、紫為新增）
+     OB4.matchPct(c, t)  匹配度（舊版 optics_5.html 的規則，不改）：100 − 距離 ÷ √(3·255²) × 100，四捨五入、最低 0；OB4.MATCH_OK＝95
+   OB4.LAMP（#ff4d4d 等）只當文字／滑桿的標示色：它們不是純原色，用 lighter 相加會變成米白而不是黃，所以光本身不用它。
+   檢查：OB4.checkRGB()
+   ================================================================== */
+(function () {
+  'use strict';
+  const OB4 = window.OB4; if (!OB4) return;
+  const clip = v => Math.max(0, Math.min(255, Math.round(v)));
+  OB4.clip255 = clip;
+  OB4.PRIM = { R: [255, 0, 0], G: [0, 255, 0], B: [0, 0, 255] };
+  OB4.addMix = function () {
+    const out = [0, 0, 0];
+    for (let i = 0; i < arguments.length; i++) { const L0 = arguments[i]; if (L0) for (let k = 0; k < 3; k++) out[k] += L0[k]; }
+    return out.map(clip);
+  };
+  OB4.scaleRGB = (c, k) => c.map(v => clip(v * k));
+  OB4.lights = (r, g, b) => [[clip(r), 0, 0], [0, clip(g), 0], [0, 0, clip(b)]];
+  const FLOOR = [11, 26, 21];
+  OB4.rgbCss = function (c, a) {
+    const q = c.map((v, k) => Math.max(FLOOR[k], clip(v)));
+    return a == null ? 'rgb(' + q.join(',') + ')' : 'rgba(' + q.join(',') + ',' + a + ')';
+  };
+  OB4.rgbText = c => '(' + c.map(clip).join(', ') + ')';
+  OB4.luma = c => 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2];
+  OB4.RGB_TARGETS = [
+    { k: 'yellow', zh: '黃色',   en: 'Yellow', short: '黃',   rgb: [255, 255, 0] },
+    { k: 'orange', zh: '橘色',   en: 'Orange', short: '橘',   rgb: [255, 120, 0] },
+    { k: 'pink',   zh: '粉紅色', en: 'Pink',   short: '粉紅', rgb: [255, 150, 200] },
+    { k: 'purple', zh: '紫色',   en: 'Purple', short: '紫',   rgb: [150, 0, 255] },
+    { k: 'cyan',   zh: '青色',   en: 'Cyan',   short: '青',   rgb: [0, 255, 255] }
+  ];
+  OB4.rgbTarget = k => OB4.RGB_TARGETS.find(t => t.k === k);
+  OB4.MATCH_OK = 95;
+  OB4.matchPct = function (c, t) {
+    const d = Math.hypot(c[0] - t[0], c[1] - t[1], c[2] - t[2]);
+    return Math.max(0, Math.round(100 - d / Math.sqrt(3 * 255 * 255) * 100));
+  };
+  /* 名字：純原色與兩兩相加的結果 */
+  OB4.MIX_NAMES = [
+    { rgb: [255, 0, 0], zh: '紅', en: 'Red' }, { rgb: [0, 255, 0], zh: '綠', en: 'Green' }, { rgb: [0, 0, 255], zh: '藍', en: 'Blue' },
+    { rgb: [255, 255, 0], zh: '黃', en: 'Yellow' }, { rgb: [255, 0, 255], zh: '洋紅', en: 'Magenta' }, { rgb: [0, 255, 255], zh: '青', en: 'Cyan' },
+    { rgb: [255, 255, 255], zh: '白', en: 'White' }, { rgb: [0, 0, 0], zh: '黑', en: 'Black' }
+  ];
+  OB4.mixName = c => OB4.MIX_NAMES.find(m => m.rgb.every((v, k) => v === c[k])) || null;
+
+  OB4.checkRGB = function () {
+    const out = [], ok = (n, c2, d) => out.push({ name: n, ok: !!c2, detail: d == null ? '' : String(d) });
+    const eq = (a, b) => a.every((v, k) => v === b[k]);
+    const P = OB4.PRIM, M = OB4.addMix;
+    try {
+      ok('紅＋綠＝黃 (255,255,0)', eq(M(P.R, P.G), [255, 255, 0]));
+      ok('紅＋藍＝洋紅 (255,0,255)', eq(M(P.R, P.B), [255, 0, 255]));
+      ok('綠＋藍＝青 (0,255,255)', eq(M(P.G, P.B), [0, 255, 255]));
+      ok('紅＋綠＋藍＝白 (255,255,255)', eq(M(P.R, P.G, P.B), [255, 255, 255]));
+      ok('全不亮＝黑 (0,0,0)', eq(M(), [0, 0, 0]) && eq(M.apply(null, OB4.lights(0, 0, 0)), [0, 0, 0]));
+      ok('超過 255 停在 255（黃＋紅仍是黃）', eq(M([255, 255, 0], P.R), [255, 255, 0]));
+      ok('三個子像素相加＝(r,g,b)', eq(M.apply(null, OB4.lights(255, 120, 0)), [255, 120, 0]));
+      ok('黑畫成黑板深色、不是 #000', OB4.rgbCss([0, 0, 0]) === 'rgb(11,26,21)');
+      ok('每個目標本身匹配度 100%', OB4.RGB_TARGETS.every(t => OB4.matchPct(t.rgb, t.rgb) === 100));
+      ok('匹配度：黑對白＝0%', OB4.matchPct([0, 0, 0], [255, 255, 255]) === 0);
+      ok('匹配度：差 24（一個通道）仍 ≥95%、差 25 則 <95%', OB4.matchPct([255, 96, 0], [255, 120, 0]) >= 95 && OB4.matchPct([255, 95, 0], [255, 120, 0]) < 95);
+    } catch (e) { ok('例外', false, e && e.message); }
+    return { all: out.every(o => o.ok), pass: out.filter(o => o.ok).length, total: out.length, results: out };
+  };
+})();
+
+/* ==================================================================
+   追加（分頁 3「物體的顏色」用，2026-12-17）：物體反射／濾光片透射的理想模型。只新增，不改上面的函式。
+   理想化（國中）模型，每種光只看三個通道 R、G、B（0／1）：
+     燈光 OB4.LIGHT_OPTS：白＝[1,1,1]、紅＝[1,0,0]、綠＝[0,1,0]、藍＝[0,0,1]（沿用舊版 optics_5.html object_color 的四種燈光）
+     物體 OB4.OBJ_OPTS：紅、綠、藍、白、黑（同舊版 colorMap 的五種；白＝三色都反射／都通過，黑＝都不反射／都不通過）
+     OB4.seen(燈光, 物體, kind)：kind＝'opaque'（不透明衣服，反射）或 'filter'（透明濾片，透射）
+       進入眼睛的通道＝燈光有 AND 物體會反射（透射）；其他照到的通道被吸收（濾片：被擋住）。
+       回傳 { kind, inc, out, lost（0/1 陣列）, rgb（OB4.addMix 純原色相加）, name{zh,en}, none（沒有光進入眼睛） }
+       看到的顏色名用 OB4.mixName(rgb)（全 0＝黑）；畫顏色用 OB4.rgbCss(rgb)（黑畫成 #0b1a15）。
+     OB4.CHS：三個通道（k、zh、en、prim 純原色、lab 標示色 OB4.LAMP）；OB4.chNames(陣列, lang) 列出名字。
+   真實染料與濾片的光譜不是這麼「乾淨」，畫面上要有一行小字說明「理想化模型」。檢查：OB4.checkObject()
+   ================================================================== */
+(function () {
+  'use strict';
+  const OB4 = window.OB4; if (!OB4 || !OB4.addMix) return;
+  OB4.CHS = [
+    { k: 'R', zh: '紅', en: 'Red',   prim: OB4.PRIM.R, lab: OB4.LAMP.R },
+    { k: 'G', zh: '綠', en: 'Green', prim: OB4.PRIM.G, lab: OB4.LAMP.G },
+    { k: 'B', zh: '藍', en: 'Blue',  prim: OB4.PRIM.B, lab: OB4.LAMP.B }
+  ];
+  OB4.LIGHT_OPTS = [
+    { k: 'white', zh: '白', en: 'White', ch: [1, 1, 1] },
+    { k: 'red',   zh: '紅', en: 'Red',   ch: [1, 0, 0] },
+    { k: 'green', zh: '綠', en: 'Green', ch: [0, 1, 0] },
+    { k: 'blue',  zh: '藍', en: 'Blue',  ch: [0, 0, 1] }
+  ];
+  OB4.OBJ_OPTS = [
+    { k: 'red',   zh: '紅', en: 'Red',   ch: [1, 0, 0] },
+    { k: 'green', zh: '綠', en: 'Green', ch: [0, 1, 0] },
+    { k: 'blue',  zh: '藍', en: 'Blue',  ch: [0, 0, 1] },
+    { k: 'white', zh: '白', en: 'White', ch: [1, 1, 1] },
+    { k: 'black', zh: '黑', en: 'Black', ch: [0, 0, 0] }
+  ];
+  const chOf = (v, list) => Array.isArray(v) ? v.map(x => (x ? 1 : 0)) : (list.find(o => o.k === v) || { ch: [0, 0, 0] }).ch.slice();
+  OB4.lightCh = v => chOf(v, OB4.LIGHT_OPTS);
+  OB4.objCh = v => chOf(v, OB4.OBJ_OPTS);
+  OB4.seen = function (light, obj, kind) {
+    const inc = OB4.lightCh(light), keep = OB4.objCh(obj);
+    const out = inc.map((v, k) => v & keep[k]), lost = inc.map((v, k) => v & (1 - keep[k]));
+    const rgb = OB4.addMix.apply(null, OB4.CHS.map((c, k) => (out[k] ? c.prim : null)));
+    const m = OB4.mixName(rgb) || { zh: '?', en: '?' };
+    return { kind: kind === 'filter' ? 'filter' : 'opaque', inc, out, lost, rgb, name: { zh: m.zh, en: m.en }, none: out.every(v => !v) };
+  };
+  /* 通道陣列 → 名字串（例：[0,1,1] → 「綠、藍」／"green, blue"） */
+  OB4.chNames = function (arr, en) {
+    const xs = OB4.CHS.filter((c, k) => arr[k]).map(c => (en ? c.en.toLowerCase() : c.zh));
+    return xs.join(en ? ', ' : '、');
+  };
+  OB4.checkObject = function () {
+    const out = [], ok = (n, c2, d) => out.push({ name: n, ok: !!c2, detail: d == null ? '' : String(d) });
+    const nm = (l, o, k) => OB4.seen(l, o, k).name.zh;
+    try {
+      ok('紅衣：白光 → 紅', nm('white', 'red') === '紅');
+      ok('紅衣：紅光 → 紅', nm('red', 'red') === '紅');
+      ok('紅衣：綠光 → 黑（沒有光進入眼睛）', nm('green', 'red') === '黑' && OB4.seen('green', 'red').none);
+      ok('紅衣：藍光 → 黑', nm('blue', 'red') === '黑');
+      ok('紅衣在白光下：綠、藍被吸收', OB4.seen('white', 'red').lost.join() === '0,1,1');
+      ok('白衣：藍光 → 藍', nm('blue', 'white') === '藍');
+      ok('白衣：白光 → 白', nm('white', 'white') === '白');
+      ok('黑衣：任何燈光 → 黑', OB4.LIGHT_OPTS.every(l => nm(l.k, 'black') === '黑' && OB4.seen(l.k, 'black').lost.join() === l.ch.join()));
+      ok('綠衣：白光 → 綠；藍衣：白光 → 藍', nm('white', 'green') === '綠' && nm('white', 'blue') === '藍');
+      ok('紅濾片：白光 → 只剩紅', nm('white', 'red', 'filter') === '紅' && OB4.seen('white', 'red', 'filter').out.join() === '1,0,0');
+      ok('紅濾片：綠光 → 沒有光通過', OB4.seen('green', 'red', 'filter').none);
+      ok('看到的光是照到的光的一部分（不會多出顏色）', OB4.LIGHT_OPTS.every(l => OB4.OBJ_OPTS.every(o => { const s = OB4.seen(l.k, o.k); return s.out.every((v, k) => v <= s.inc[k]) && s.out.every((v, k) => v + s.lost[k] === s.inc[k]); })));
+      ok('黑畫成黑板深色、不是 #000', OB4.rgbCss(OB4.seen('white', 'black').rgb) === 'rgb(11,26,21)');
+    } catch (e) { ok('例外', false, e && e.message); }
+    return { all: out.every(o => o.ok), pass: out.filter(o => o.ok).length, total: out.length, results: out };
+  };
+})();
+
+/* ==================================================================
+   追加（分頁 4「顏色消失密室」用，2026-12-17）：黑底、白字、紅愛心卡片。只新增，不改上面的函式。
+   卡片三個部分，各自用 OB4.seen(燈光, 顏色, 'opaque') 算（同分頁 3 的理想模型）：
+     白字（白：三色都反射）、愛心（預設紅：只反射紅；動手做可換綠、藍）、黑底（黑：全部吸收）。
+   OB4.vanishCard(燈光, 愛心色)＝{ light, heartCol, text, heart, bg（三個 seen 結果）, visible, sameAsText }
+     visible＝愛心有光反射進眼睛（heart.none 為假）＝愛心的顏色和黑底不同 → 看得見；否則和黑底一樣 → 「消失」。
+     sameAsText＝愛心和白字在這盞燈下看起來同色（例：紅光下兩個都是紅）。
+   OB4.VANISH_HEARTS：動手做的愛心顏色（紅、綠、藍）。檢查：OB4.checkVanish()
+   ================================================================== */
+(function () {
+  'use strict';
+  const OB4 = window.OB4; if (!OB4 || !OB4.seen) return;
+  OB4.VANISH_HEARTS = OB4.OBJ_OPTS.filter(o => ['red', 'green', 'blue'].includes(o.k));
+  OB4.vanishCard = function (light, heartCol) {
+    heartCol = heartCol || 'red';
+    const text = OB4.seen(light, 'white', 'opaque'), heart = OB4.seen(light, heartCol, 'opaque'), bg = OB4.seen(light, 'black', 'opaque');
+    const same = (a, b) => a.rgb.every((v, k) => v === b.rgb[k]);
+    return { light, heartCol, text, heart, bg, visible: !heart.none && !same(heart, bg), sameAsText: same(heart, text) };
+  };
+  OB4.checkVanish = function () {
+    const out = [], ok = (n, c2, d) => out.push({ name: n, ok: !!c2, detail: d == null ? '' : String(d) });
+    const V = OB4.vanishCard;
+    try {
+      ok('紅愛心：白光 → 看得見（紅）', V('white', 'red').visible && V('white', 'red').heart.name.zh === '紅');
+      ok('紅愛心：紅光 → 看得見（紅），白字也變紅', V('red', 'red').visible && V('red', 'red').heart.name.zh === '紅' && V('red', 'red').text.name.zh === '紅' && V('red', 'red').sameAsText);
+      ok('紅愛心：綠光 → 消失（和黑底一樣）', !V('green', 'red').visible && V('green', 'red').heart.name.zh === '黑' && V('green', 'red').text.name.zh === '綠');
+      ok('紅愛心：藍光 → 消失', !V('blue', 'red').visible && V('blue', 'red').heart.name.zh === '黑' && V('blue', 'red').text.name.zh === '藍');
+      ok('綠愛心：綠光 → 看得見（綠）；紅、藍光 → 消失', V('green', 'green').visible && V('green', 'green').heart.name.zh === '綠' && !V('red', 'green').visible && !V('blue', 'green').visible);
+      ok('藍愛心：藍光 → 看得見（藍）；紅、綠光 → 消失', V('blue', 'blue').visible && V('blue', 'blue').heart.name.zh === '藍' && !V('red', 'blue').visible && !V('green', 'blue').visible);
+      ok('任何燈光：黑底都是黑、白字＝燈光的顏色', OB4.LIGHT_OPTS.every(l => { const v = V(l.k, 'red'); return v.bg.none && v.text.inc.join() === v.text.out.join(); }));
+      ok('任何愛心：白光下都看得見', OB4.VANISH_HEARTS.every(h => V('white', h.k).visible));
+      ok('每種愛心剛好有 2 盞色燈讓它消失', OB4.VANISH_HEARTS.every(h => OB4.LIGHT_OPTS.filter(l => !V(l.k, h.k).visible).length === 2));
+      ok('消失的愛心畫成黑板深色（和黑底同一個顏色、不是 #000）', OB4.rgbCss(V('green', 'red').heart.rgb) === OB4.rgbCss(V('green', 'red').bg.rgb) && OB4.rgbCss(V('green', 'red').bg.rgb) === 'rgb(11,26,21)');
+    } catch (e) { ok('例外', false, e && e.message); }
+    return { all: out.every(o => o.ok), pass: out.filter(o => o.ok).length, total: out.length, results: out };
+  };
+})();
