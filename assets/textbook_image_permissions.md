@@ -25,3 +25,7 @@
 ## 太空世界第一課｜2026-12-17
 
 `assets/astronomy/scale_1217/` 的深空星系群與銀河系俯視重建為本站使用 OpenAI 圖像生成工具製作的教學示意圖。未使用課本或第三方照片。詳見同資料夾的 `sources.md`。
+
+## 第三分頁銀河系 3D 模型｜2026-12-17
+
+`assets/astronomy/scale_1217/PIA10748.jpg` 為 NASA/JPL-Caltech 的銀河系俯視概念圖，保留原始 JPEG，教材於 3D 模型下方標示 Courtesy NASA/JPL-Caltech. 來源、使用說明及程式模擬部分見該資料夾的 `sources.md`。

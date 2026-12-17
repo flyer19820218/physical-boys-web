@@ -921,6 +921,9 @@
   #zm-stage { --ar: 1.7778; }
   #ly-stage { --ar: 1.7778; }
   #gx-stage { --ar: 1.7778; }
+  #gx-source { color: #c4d7e9; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; text-align: center; font-size: 18px; }
+  #gx-source[hidden] { display: none; }
+  #gx-source a { color: #84efff; text-underline-offset: 4px; overflow-wrap: anywhere; }
   #gxCanvas.orbiting { touch-action: none; cursor: grab; }
   #gxCanvas.orbiting:active { cursor: grabbing; }
   #gx-orbit:not([hidden]) { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; width: 100%; }
@@ -1228,6 +1231,10 @@
           <button class="action-btn btn-green" type="button" id="gx-spin" aria-pressed="false">▶ 自動環繞</button>
         </div>
         <div class="wb-status" id="gx-status"></div>
+        <div id="gx-source" hidden>
+          <a href="assets/astronomy/scale_1217/PIA10748.jpg" target="_blank" rel="noopener" data-zh="開啟俯視原圖（5600 × 5600）" data-en="Full-size illustration (5600 × 5600)">開啟俯視原圖（5600 × 5600）</a>
+          <a href="https://www.jpl.nasa.gov/images/pia10748-our-milky-way-gets-a-makeover-artist-concept/" target="_blank" rel="noopener">PIA10748 · Courtesy NASA/JPL-Caltech.</a>
+        </div>
       </div>
     </div>
     <h2 data-zh="宇宙中有許多不同形狀的星系" data-en="The Universe Holds Galaxies of Many Shapes">宇宙中有許多不同形狀的星系</h2>
@@ -3023,17 +3030,139 @@
     e_label(c, tr('直徑約 10 萬光年', 'About 100,000 light-years across'), CX, dy + 34, '#f6f3ea', 17, 'center', true);
     e_label(c, tr('側視', 'Side view'), 20, 34, '#55e9ff', 18, 'left', true);
   }
-  /* 3D 觀察：從重建圖取樣星光，在盤面法線方向賦予厚度。
-     位置只建一次，轉動的是觀察視角。用既有畫布與時鐘，無須 WebGL 或外部套件。 */
+  /* 第三分頁專用的銀河系體積模型。外觀取樣自 NASA/JPL-Caltech PIA10748，
+     盤面厚度與翹曲為教學示意。沿用全頁動畫時鐘，靜止時保留高解析畫面。 */
   const gxOrbit = (() => {
     const cv = document.getElementById('gxCanvas'), controls = document.getElementById('gx-orbit');
     const spin = document.getElementById('gx-spin'), slider = document.getElementById('gx-tilt');
     const rad = Math.PI / 180, W = 800, H = 440;
+    const artwork = 'assets/astronomy/scale_1217/PIA10748.jpg';
+    const credit = document.getElementById('gx-source');
+    let renderer, attempted = false, lastScale = 0, lastLang, lastMotion, lastInput = -1;
+    const movingNow = t => auto || !!drag || t - lastInput < .14;
+    // 靜止觀察用 4K 畫布；轉動時只暫降體積取樣，仍以高解析度繪製文字和標記。
+    const resolution = () => attempted && !renderer ? 2 : 4;
     let pitch = 52, yaw = -.55, auto = false, drag = null, last = 0, dirty = true;
     let volume, layer, ctx, frame, light, sampled = false;
 
+    // 由相機光線穿過銀盤取樣。薄盤、較厚的恆星盤和棒狀中央區使用不同的垂直分布。
+    // 相機和太陽系共用透視投影，沒有沿畫面中心壓暗像素的遮罩。
+    function createRenderer(im) {
+      const surface = document.createElement('canvas');
+      const gl = surface.getContext('webgl2', { alpha:false, depth:false, antialias:false, stencil:false });
+      if (!gl) return null;
+      const program = gl.createProgram();
+      function compile(type, code) {
+        const shader = gl.createShader(type);
+        gl.shaderSource(shader, code); gl.compileShader(shader);
+        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(shader));
+        gl.attachShader(program, shader); gl.deleteShader(shader);
+      }
+      compile(gl.VERTEX_SHADER, `#version 300 es
+        out vec2 screenPos;
+        void main(){
+          vec2 pos = vec2(gl_VertexID == 1 ? 3.0 : -1.0, gl_VertexID == 2 ? 3.0 : -1.0);
+          screenPos = pos * vec2(400., -220.);
+          gl_Position = vec4(pos, 0., 1.);
+        }`);
+      compile(gl.FRAGMENT_SHADER, `#version 300 es
+        precision highp float;
+        uniform sampler2D disc;
+        uniform vec4 view;
+        uniform float radius, mip;
+        uniform int samples;
+        in vec2 screenPos;
+        out vec4 result;
+        void main() {
+          float ca=view.x, sa=view.y, cp=view.z, sp=view.w;
+          vec2 ray=screenPos/radius;
+          mat2 inv=mat2(ca,-sa,sa,ca);
+          // Depth d in the camera frame. Inverse projection gives world point P + d * V.
+          vec3 P=vec3(inv*vec2(ray.x, ray.y*cp), -ray.y*sp);
+          vec3 V=vec3(inv*vec2(0.,sp),cp)-.12*P;
+          result=vec4(0.,0.,0.,1.);
+          if (abs(ray.x)>1.03 || abs(ray.y)>abs(cp)+.36) return;
+          if (sp<.00001) {
+            result.rgb=textureLod(disc, .5+.5*P.xy, mip).rgb;
+            return;
+          }
+          // Restrict integration to the luminous volume instead of marching through empty space.
+          float lo=-1.08, hi=1.08;
+          if(abs(V.z)>.0001){
+            vec2 bounds=(vec2(-.25,.25)-P.z)/V.z;
+            lo=max(lo,min(bounds.x,bounds.y)); hi=min(hi,max(bounds.x,bounds.y));
+          } else if(abs(P.z)>.25) return;
+          if(lo>=hi) return;
+          float stepD=(hi-lo)/float(samples);
+          float edge=1.-smoothstep(.0,.40,abs(cp));
+          vec3 acc=vec3(0.);
+          float skew=fract(sin(dot(floor(gl_FragCoord.xy),vec2(12.9898,78.233)))*43758.545);
+          for(int i=0;i<samples;i++) {
+            float d=lo+(float(i)+.42+.16*skew)*stepD;
+            vec3 p=P+V*d;
+            float rr=dot(p.xy,p.xy);
+            if(rr>1.01) continue;
+            float z=p.z-.28*p.x*pow(max(0.,sqrt(rr)-.68),2.);
+            float thin=exp(-.5*z*z/(.012*.012))/.012;
+            float thick=exp(-.5*z*z/(.033*.033))/.033;
+            vec2 bar=vec2(.70*p.x-.714*p.y, .714*p.x+.70*p.y);
+            float bulge=exp(-dot(bar*bar,vec2(19.,60.)));
+            float density=mix(.76*thin+.24*thick,exp(-.5*z*z/(.070*.070))/.070,bulge);
+            density*=1.-smoothstep(.18,.25,abs(z));
+            vec3 color=textureLod(disc, .5+.5*p.xy, mip+1.5*edge).rgb;
+            acc+=color*color*(density*.39894228*stepD);
+          }
+          // Resolve fine structure in the thin stellar layer without quantizing it into particles.
+          float cosine=abs(cp);
+          vec3 light=acc*pow(.013+cosine*cosine,.41);
+          if(cosine>.08) {
+            float mid=-P.z/V.z;
+            vec2 plane=P.xy+V.xy*mid;
+            if(dot(plane,plane)<1. && abs(mid)<1.1){
+              vec3 fine=textureLod(disc, .5+.5*plane, mip).rgb;
+              float proportion=smoothstep(.08,.45,cosine)*(.66+.34*cosine);
+              light=mix(light,fine*fine,proportion);
+            }
+          }
+          vec3 rgb=sqrt(max(vec3(0.),light));
+          // 側視的視線穿越很多層星光，壓縮過亮的高光，保持中央隆起顏色。
+          float peak=max(max(rgb.r,rgb.g),rgb.b);
+          result.rgb=rgb/(1.+edge*.84*max(0.,peak-.51));
+        }`);
+      gl.linkProgram(program);
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
+      gl.useProgram(program);
+      const tex = gl.createTexture(), size = Math.min(im.naturalWidth, gl.getParameter(gl.MAX_TEXTURE_SIZE));
+      let source = im;
+      if (size < im.naturalWidth) {
+        source = document.createElement('canvas'); source.width = source.height = size;
+        source.getContext('2d').drawImage(im,0,0,size,size);
+      }
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,source);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      if (gl.getError() !== gl.NO_ERROR) return null;
+      const [view, radius, mip, samples] = ['view','radius','mip','samples'].map(name=>gl.getUniformLocation(program,name));
+      surface.addEventListener('webglcontextlost', e => { e.preventDefault(); renderer = null; dirty = true; });
+      surface.addEventListener('webglcontextrestored', () => { attempted = false; dirty = true; });
+      return (ca,sa,cp,sp,r,scale,moving) => {
+        const s = moving ? Math.min(1.5, scale) : scale;
+        if (surface.width !== W*s) { surface.width=W*s; surface.height=H*s; }
+        gl.viewport(0,0,surface.width,surface.height);
+        gl.uniform4f(view,ca,sa,cp,sp); gl.uniform1f(radius,r);
+        gl.uniform1f(mip,Math.max(0,Math.log2(size/(r*2*s))-.55));
+        gl.uniform1i(samples, moving ? 24 : (Math.abs(cp)<.18 ? 96 : 48));
+        gl.drawArrays(gl.TRIANGLES,0,3);
+        return surface;
+      };
+    }
+
+    // WebGL 2 無法使用時，以 3D 星點投影呈現同一份資料。
     function build(im) {
-      const n = 620, src = document.createElement('canvas');
+      const n = 960, src = document.createElement('canvas');
       src.width = src.height = n;
       const sc = src.getContext('2d', {willReadFrequently:true});
       let pixels;
@@ -3074,18 +3203,14 @@
     function project(ca, sa, cp, sp, radius) {
       const L = light, v = volume, out = frame.data;
       L.fill(0);
-      const gain = radius * radius / (310 * 310) * Math.pow(Math.abs(cp) + .12, .64);
-      // 側視時，薄盤的星光在視線方向累積，中央塵埃帶吸收部分星光。
-      const edge = Math.pow(sp, 12), extinction = new Float32Array(H);
-      for (let row = 0; row < H; row++) extinction[row] = edge * Math.exp(-Math.abs(row - H / 2) * .31);
+      const gain = radius * radius / (480 * 480) * Math.pow(Math.abs(cp) + .12, .64);
       for (let i = 0; i < v.length; i += 6) {
         const x = v[i] * ca - v[i+1] * sa, y = v[i] * sa + v[i+1] * ca, z = v[i+2];
         const depth = y * sp + z * cp, scale = radius / (1 - depth * .12);
         const u = W / 2 + x * scale, w = H / 2 + (y * cp - z * sp) * scale;
         if (u < 0 || u >= W - 1 || w < 0 || w >= H - 1) continue;
         const a = u | 0, b = w | 0, dx = u - a, dy = w - b;
-        const dust = (1 - .99 * extinction[b]) * (1 - .19 * edge);
-        const f = gain * dust, at = (b * W + a) * 3;
+        const f = gain, at = (b * W + a) * 3;
         for (let j = 0; j < 3; j++) {
           const m = v[i+3+j] * f, h = at + j;
           L[h] += m * (1-dx) * (1-dy); L[h+3] += m * dx * (1-dy);
@@ -3100,18 +3225,34 @@
       ctx.putImageData(frame, 0, 0); dirty = false;
     }
     function draw(c, t) {
-      const im = auImg(ZM.DISC);
-      if (!volume || (!sampled && auReady(im))) build(im);
+      const im = auImg(artwork), ready = auReady(im), scale = cv.width / GX.W, moving = movingNow(t);
+      if (ready && !attempted) {
+        attempted = true; dirty = true; credit.hidden = false;
+        try { renderer = createRenderer(im); }
+        catch (e) { console.warn('Using CPU galaxy projection', e); }
+      }
       if (auto && last && t - last >= .033) { yaw += Math.min(.08, t - last) * .24; dirty = true; }
-      if (dirty || !last) last = t;
+      if (!ready && !im.complete) {
+        c.fillStyle = '#030611'; c.fillRect(0,0,GX.W,GX.H);
+        e_label(c,tr('載入銀河系高解析圖…','Loading the Milky Way…'),480,274,'#84efff',22,'center');
+        return;
+      }
+      if (scale !== lastScale || lastLang !== currentLang || lastMotion !== moving) dirty = true;
+      if (!dirty) return;
+      lastScale = scale; lastLang = currentLang; lastMotion = moving; last = t;
       const ca = Math.cos(yaw), sa = Math.sin(yaw), cp = Math.cos(pitch * rad), sp = Math.sin(pitch * rad);
       const r = 210 + 136 * sp ** 4;
-      if (dirty) project(ca, sa, cp, sp, r);
       c.fillStyle = '#030611'; c.fillRect(0,0,960,540);
+      let surface;
+      if (renderer) surface = renderer(ca,sa,cp,sp,r,scale,moving);
+      else {
+        if (!volume || (!sampled && ready)) build(im);
+        project(ca,sa,cp,sp,r);
+        surface = layer;
+      }
       c.save(); c.globalCompositeOperation = 'screen';
-      c.drawImage(layer, 80, 62);
-      c.globalAlpha = .39; c.filter = 'blur(2px)'; c.drawImage(layer, 80, 62);
-      c.restore();
+      c.drawImage(surface, 80, 62, W, H);
+      c.restore(); dirty = false;
       auBand(c, 960, tr('銀河系 · 3D 觀察', 'Milky Way · 3D'), tr('示意模型', 'Model'));
       e_txt(c, tr('傾角 ', 'Tilt ') + Math.round(pitch) + '°', 23, 37, '#84efff', 22);
       // 用同一組相機投影太陽系。太陽系到銀心的距離約為銀盤半徑的一半。
@@ -3134,7 +3275,7 @@
       auSet(spin, ...(auto ? ['⏸ 停止環繞','⏸ Stop orbit'] : ['▶ 自動環繞','▶ Auto orbit']));
     }
     function tilt(v) {
-      pitch = kClamp(+v, 0, 180); dirty = true;
+      lastInput = kNow(); pitch = kClamp(+v, 0, 180); dirty = true;
       if (auto) { auto = false; sync(); } else slider.value = Math.round(pitch);
     }
     cv.addEventListener('pointerdown', e => {
@@ -3158,8 +3299,11 @@
       if (+el.dataset.tilt === 0) yaw = 0;
       tilt(el.dataset.tilt);
     }));
-    return { draw, show(on) {
+    return { draw, resolution, show(on) {
       controls.hidden = !on; cv.classList.toggle('orbiting', on);
+      dirty = true;
+      credit.hidden = !on || !auReady(auImg(artwork));
+      if (on) auImg(artwork);
       if (!on) { drag = null; auto = false; last = 0; return; }
       sync();
     }};
@@ -3173,8 +3317,8 @@
     GX.view = v; gxOrbit.show(v === 'space');
     document.querySelectorAll('.gx-view').forEach(b => b.classList.toggle('active', b.getAttribute('data-v') === v));
     if (v === 'space') return auSet('gx-status',
-      '把銀河系轉到正側面，找找太陽系。它在中央隆起處，還是在薄薄的銀盤上？模型中的厚度與亮度經過調整，方便觀察。',
-      'Turn the galaxy edge-on. Is the Solar System in the central bulge or in the thin disk? Thickness and brightness are adjusted for visibility.');
+      '把銀河系轉到正側面，找找太陽系。它在中央隆起處，還是在薄薄的銀盤上？3D 模型依銀河系俯視重建圖製作，厚度與亮度為示意。',
+      'Turn the galaxy edge-on. Is the Solar System in the central bulge or in the thin disk? The 3D model uses an artist’s reconstruction. Thickness and brightness are illustrative.');
     auSet('gx-status', ...(v === 'top'
       ? ['俯視：銀河系的旋臂向內盤繞；太陽系位於盤面內，距銀河系中心約 27,000 光年。', 'Top view: the Milky Way&#39;s spiral arms wind inward; the Solar System lies in the disk, about 27,000 light-years from the galactic center.']
       : ['側視：銀河系是中央凸起的扁平盤狀，外圍略為翹起扭曲。我們在盤面裡，沿著盤面看出去，視線穿過大量恆星，就看到一條銀河光帶。', 'Side view: the Milky Way is a flat disk with a central bulge and slightly warped edges. We are inside the disk, so looking along it our line of sight passes through huge numbers of stars — the band of the Milky Way.']));
@@ -3467,6 +3611,14 @@
   function v5Canvas(id, W, H, draw) {
     const cv = document.getElementById(id); if (!cv) return;
     const c = cv.getContext('2d'), t = kNow();
+    if (id === 'gxCanvas') {
+      const scale = GX.view === 'space' ? gxOrbit.resolution() : 1;
+      if (cv.width !== W * scale) { cv.width = W * scale; cv.height = H * scale; }
+      if (GX.view === 'space') {
+        c.save(); c.setTransform(scale,0,0,scale,0,0); draw(c,t); c.restore();
+        return;
+      }
+    }
     c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; e_noglow(c); c.setLineDash([]);
     c.clearRect(0, 0, W, H);
     draw(c, t);
