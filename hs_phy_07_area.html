@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>克卜勒第二定律｜面積速率</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#11261f;color:#f6f3ea;font:22px/1.65 system-ui,sans-serif}main{width:98%;max-width:1440px;margin:auto;padding:20px 12px 48px}h1,h2{color:#ffe066;line-height:1.35}button{font:inherit;color:#4dd2ff;background:#17332a;border:2px solid #4dd2ff;border-radius:9px;padding:7px 14px;cursor:pointer;min-height:44px}button[aria-pressed=true]{background:#4dd2ff;color:#11261f}button:focus-visible,input:focus-visible{outline:3px solid #ffe066}nav,.controls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}nav button{flex:1 1 155px}canvas{display:block;width:100%;height:auto;background:#0d201a;border:2px solid #ffe066;border-radius:12px}section{background:#17332a;padding:16px;border-radius:12px;margin:16px 0}label{display:block}input[type=range]{width:100%;accent-color:#4dd2ff}.formula{color:#ffe066;font-weight:700;text-align:center}.small{font-size:18px;color:#a3b8b0} .top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+*{box-sizing:border-box}body{margin:0;background:#11261f;color:#f6f3ea;font:22px/1.65 system-ui,sans-serif}main{max-width:1080px;margin:auto;padding:20px 16px 48px}h1,h2{color:#ffe066;line-height:1.35}button{font:inherit;color:#4dd2ff;background:#17332a;border:2px solid #4dd2ff;border-radius:9px;padding:7px 14px;cursor:pointer;min-height:44px}button[aria-pressed=true]{background:#4dd2ff;color:#11261f}button:focus-visible,input:focus-visible{outline:3px solid #ffe066}nav,.controls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}nav button{flex:1 1 155px}canvas{display:block;width:100%;height:auto;background:#0d201a;border:2px solid #ffe066;border-radius:12px}section{background:#17332a;padding:16px;border-radius:12px;margin:16px 0}label{display:block}input[type=range]{width:100%;accent-color:#4dd2ff}.formula{color:#ffe066;font-weight:700;text-align:center}.small{font-size:18px;color:#a3b8b0} .top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 </style>
 </head>
 <body><main>
@@ -13,7 +13,7 @@
 <h1 id="title"></h1>
 <section><strong id="hook"></strong></section>
 <nav id="steps" aria-label="動畫步驟"></nav>
-<canvas id="scene" width="1200" height="840" role="img" aria-label="橢圓軌道與太陽掃掠面積"></canvas>
+<canvas id="scene" width="960" height="740" role="img" aria-label="橢圓軌道與太陽掃掠面積"></canvas>
 <div class="controls"><button id="play"></button><button id="reset"></button><button id="tour" aria-pressed="false"></button></div>
 <label for="ecc" id="eccLabel"></label><input id="ecc" type="range" min="0" max="75" value="60" step="5">
 <section><h2 id="why"></h2><p id="explain"></p><p class="formula">ΔA / Δt = L / (2m) = constant</p><p id="units"></p></section>
@@ -61,10 +61,10 @@ function txt(s,x,y,col=colors.white,size=24,align='center'){
 function line(a,b,col,width=2){c.beginPath();c.moveTo(...a);c.lineTo(...b);c.strokeStyle=col;c.lineWidth=width;c.stroke()}
 function dot(a,r,col){c.beginPath();c.arc(...a,r,0,TAU);c.fillStyle=col;c.fill()}
 function draw(){
- const e=Number($('ecc').value)/100,a=355,b=a*Math.sqrt(1-e*e),cx=475,cy=385;
+ const e=Number($('ecc').value)/100,a=300,b=a*Math.sqrt(1-e*e),cx=410,cy=340;
  const focus=[cx+a*e,cy];
  const xy=M=>{const [x,y]=point(M,e);return [focus[0]+a*x,cy-a*y]};
- c.fillStyle='#0d201a';c.fillRect(0,0,1200,840);
+ c.fillStyle='#0d201a';c.fillRect(0,0,960,740);
  c.strokeStyle=colors.dim;c.lineWidth=2;c.beginPath();c.ellipse(cx,cy,a,b,0,0,TAU);c.stroke();
  line([cx-a-15,cy],[cx+a+15,cy],'#40544d',1);
  function sector(center,f,col){
@@ -83,14 +83,14 @@ function draw(){
  txt(tr(18),focus[0],cy+28,colors.gold,22);
  txt(tr(19),cx+a,cy-22,colors.blue,22);
  txt(tr(20),cx-a,cy-22,colors.orange,22);
- txt(tr(21),1000,140,colors.white,22);
- txt('Δt = T/8',1000,180,colors.gold,26);
- if(step>=1)txt('ΔA = πab/8',1000,232,colors.blue,22);
- if(step>=2)txt('ΔA = πab/8',1000,274,colors.orange,22);
- txt('e = '+e.toFixed(2),1000,336,colors.dim,22);
- const captions=[18,24,25,26,27];txt(tr(captions[step]),600,782,colors.white,25);
- txt('ΔA/Δt = constant',600,818,colors.dim,22);
- c.fillStyle=colors.gold;c.fillRect(0,0,1200*p,5);
+ txt(tr(21),818,140,colors.white,22);
+ txt('Δt = T/8',818,180,colors.gold,26);
+ if(step>=1)txt('ΔA = πab/8',818,232,colors.blue,22);
+ if(step>=2)txt('ΔA = πab/8',818,274,colors.orange,22);
+ txt('e = '+e.toFixed(2),818,336,colors.dim,22);
+ const captions=[18,24,25,26,27];txt(tr(captions[step]),480,681,colors.white,25);
+ txt('ΔA/Δt = constant',480,718,colors.dim,22);
+ c.fillStyle=colors.gold;c.fillRect(0,0,960*p,5);
 }
 function labels(){
  document.documentElement.lang=en?'en':'zh-Hant';
