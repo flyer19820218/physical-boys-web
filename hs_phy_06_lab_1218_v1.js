@@ -55,6 +55,12 @@
     curve(c,1,f=>[left+width*f,173-86*model.theta(2*tau*f)/rad(angle)],b,5);
     curve(c,1,f=>[left+width*f,173-86*Math.cos(2*tau*f)],y,3,true);
     t(c,'t (s)',505,331,22,w);
-    return tr('近似週期偏短 ','The approximation is short by ')+num(T-T0,4)+' s    '+tr('相對誤差 ','Relative error ')+num((T-T0)*100/T,3)+'%';
+    const correction=rad(angle)**2/16;
+    return [
+      tr('相對於 T₀，修正公式增加 ','Increase over T₀ · correction ')+num(100*correction,2)+'%'+
+        ' ('+num(T0*(1+correction),3)+' s)   '+tr('完整模型增加 ','full model ')+num(100*(T-T0)/T0,2)+'%',
+      tr('小角度公式低估 ','Small-angle shortfall ')+num(T-T0,4)+' s    '+
+        tr('相對誤差（以 T 為基準）','Relative error vs. T ')+num((T-T0)*100/T,3)+'%'
+    ].join('\n');
   });
 })();

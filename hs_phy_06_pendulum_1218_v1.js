@@ -9,9 +9,11 @@
     arc(c,x,z,57,pi/2,pi/2-a,col);return [X,Z];
   }
   mount('pendulum',(c,{n,p})=>{
-    const f=phase(p),T0=tau/Math.sqrt(G);
-    const row=board(c,[tr('張力沿繩，重力有切向分量','Only gravity has a tangential component'),tr('同一個角度，弧度與正弦值差多少？','Compare the angle in radians with its sine'),tr('小角度下，沿弧近似簡諧','Small oscillations along the arc'),tr('同擺長，從 5° 與 60° 釋放','Same length · release at 5° and 60°')][n-1],
-      ['F(tan) = −mg sin θ','sin θ ≈ θ    (rad)','a(tan) ≈ −(g/ℓ)s      T₀ = 2π√(ℓ/g)','ℓ = 1 m    g = 9.8 m/s²'][n-1]);
+    if(n===4)return P06.matchPeriod(c,p,true);
+    const scene=n===5?3:n-1;
+    const f=phase(p);
+    const row=board(c,[tr('張力沿繩，重力有切向分量','Only gravity has a tangential component'),tr('同一個角度，弧度與正弦值差多少？','Compare the angle in radians with its sine'),tr('小角度下，沿弧近似簡諧','Small oscillations along the arc'),tr('同擺長，從 5° 與 60° 釋放','Same length · release at 5° and 60°')][scene],
+      ['F(tan) = −mg sin θ','sin θ ≈ θ    (rad)','a(tan) ≈ −gθ = −g(s/ℓ) = −(g/ℓ)s','ℓ = 1 m    g = 9.8 m/s²'][scene]);
     if(n===1){
       const a=rad(40),u=Math.sin(a),v=Math.cos(a);
       const [x,z]=bob(c,216,119,232,a,a,y);
@@ -38,9 +40,9 @@
       const [x,z]=bob(c,285,111,264,a,rad(5),b);
       vec(c,x,z,x-105*Math.cos(tau*f)*Math.cos(a),z+105*Math.cos(tau*f)*Math.sin(a),y);
       t(c,tr('切向加速度（放大）','Tangential acceleration (enlarged)'),285,423,23,y);
-      row(0,'ℓ = 1 m');row(1,'g = 9.8 m/s²');row(2,'t = '+num(T0*f,3)+' s',d);
+      row(0,'ℓ = 1 m');row(1,'g = 9.8 m/s²');row(2,'θ = '+num(a,4)+' rad',d);
       row(3,'s = '+num(a,4)+' m',b);row(4,'a(tan) ≈ '+num(-G*a,3)+' m/s²',y);
-      row(5,'T₀ ≈ '+num(T0,3)+' s',g);
+      row(5,'s = ℓθ    ⇒    θ = s/ℓ',g);
     }else{
       const time=1.75*tau*f;
       for(const [deg,x,col,i] of [[5,133,b,0],[60,378,o,1]]){
@@ -51,5 +53,5 @@
       }
       row(0,'t = '+num(time/Math.sqrt(G),2)+' s');row(1,tr('由靜止釋放','From rest'),d,23);
     }
-  });
+  },[5,5,6,14,5]);
 })();

@@ -319,6 +319,29 @@
   @media(max-width:900px){.step-btn{flex-basis:40%}}
   @media(max-width:540px){.lab-panel .lab-row strong{min-width:6em}.lab-row .adjust{min-width:44px}}
   @media(max-width:700px){.step-btn{flex-basis:42%}.cmp td,.cmp th{padding:5px}.note .cmp{font-size:18px}.hook-box{align-items:flex-start}.eq{padding:10px 4px;font-size:22px}.note{padding:12px}}
+  /* Match the same displacement and coefficient in both equations. */
+  @media(min-width:901px){#sv-spring .step-btn,#sv-pendulum .step-btn{flex:1 1 0;min-width:0;padding-inline:6px}}
+  .match,.proof-line{background:rgba(255,224,102,.08);border-radius:8px}
+  .match{display:grid;grid-template-columns:auto auto auto auto;align-items:center;justify-content:center;gap:10px 18px;color:var(--chalk-white);font-size:24px;padding:14px}
+  .match b,.proof-line b{color:var(--chalk-yellow);text-align:center}
+  .match .fraction,.proof-line .fraction{font-size:22px}
+  .proof-label{font:600 22px/1.5 'Noto Sans TC',sans-serif;white-space:normal}
+  .offset{color:var(--chalk-teal)}
+  .proof-line{display:flex;flex-wrap:wrap;gap:10px 18px;justify-content:center;align-items:center}
+  .proof-line>span{max-width:100%;overflow-wrap:anywhere}
+  .proof-line.eq .fraction{display:inline-flex;vertical-align:middle;margin:2px 3px;color:inherit}
+  .proof-line .sqrt{vertical-align:middle}
+  .integral{display:inline-flex;align-items:center;vertical-align:middle;font-size:42px;line-height:1;margin-right:.2em}
+  .integral>span{display:grid;font-size:22px;line-height:1.1;text-align:left}
+  .correction h4,.pend-proof summary{font-size:24px;color:var(--chalk-teal);margin:20px 0 6px}
+  .pend-proof summary{cursor:pointer;font-weight:700}
+  #compare-answer{white-space:pre-line}
+  @media(max-width:700px){
+    .match{grid-template-columns:auto auto auto;gap:6px 12px;font-size:22px}
+    .proof-label{grid-column:1/-1;text-align:center}
+    .proof-line{gap:8px}
+    .v5-notes.correction{padding-inline:8px}
+  }
 </style>
 <link rel="stylesheet" href="assets/home_nav_1011_v1.css">
 <link rel="stylesheet" href="assets/back_nav_1025_v1.css">
@@ -494,9 +517,18 @@
 <h4 data-zh="從圓的最右端逆時針出發" data-en="Start at the rightmost point and turn counterclockwise">從圓的最右端逆時針出發</h4>
 <p data-zh="以圓心高度為零、向上為正。半徑 A 就是投影的振幅。當角速度 ω 固定，轉過的角度是 ωt。每轉一圈，投影完成一次振動。" data-en="Take center height as zero and upward as positive. The radius A is the amplitude. With constant angular speed ω, the angle is ωt. Each revolution gives one oscillation.">以圓心高度為零、向上為正。半徑 A 就是投影的振幅。當角速度 ω 固定，轉過的角度是 ωt。每轉一圈，投影完成一次振動。</p>
 <div class="eq math-text">y = A sin(ωt)　　T = <span class="fraction"><span>2π</span><span>ω</span></span></div>
-<h4 data-zh="速度沿切線，加速度指向圓心" data-en="Velocity is tangent and acceleration points inward">速度沿切線，加速度指向圓心</h4>
-<p data-zh="圓上的速率是 Aω。速度方向比半徑超前 90°，所以鉛直分量用餘弦。向心加速度大小為 Aω²，方向與位置向量相反，投影後可直接消去正弦函數。" data-en="The speed on the circle is Aω. Velocity leads the radius by 90°, giving a cosine for its vertical component. The inward acceleration has magnitude Aω² and points opposite the radius. Substitute the height to eliminate the sine.">圓上的速率是 Aω。速度方向比半徑超前 90°，所以鉛直分量用餘弦。向心加速度大小為 Aω²，方向與位置向量相反，投影後可直接消去正弦函數。</p>
-<div class="eq math-text">v<sub>y</sub> = Aω cos(ωt)　　a<sub>y</sub> = −Aω² sin(ωt) = −ω²y</div>
+<h4 data-zh="向心加速度怎麼變成 −ω²y？" data-en="Why is the vertical acceleration −ω²y?">向心加速度怎麼變成 −ω²y？</h4>
+<p data-zh="圓上的速率是 Aω。速度沿切線，方向比半徑超前 90°，所以速度的鉛直分量為 Aω cos(ωt)。" data-en="The speed is Aω. The tangent points 90° ahead of the radius, so the vertical velocity is Aω cos(ωt).">圓上的速率是 Aω。速度沿切線，方向比半徑超前 90°，所以速度的鉛直分量為 Aω cos(ωt)。</p>
+<div class="eq math-text proof-line"><span>v<sub>y</sub> = Aω cos(ωt)</span></div>
+<p data-zh="把第二頁的向心加速度公式代入半徑 A 和速率 Aω。加速度指向圓心，和從圓心指向球的半徑方向相反，所以投影到鉛直軸時要加負號。" data-en="Use the centripetal acceleration from tab 2 with radius A and speed Aω. Acceleration points inward, opposite the outward radius, so the vertical projection carries a minus sign.">把第二頁的向心加速度公式代入半徑 A 和速率 Aω。加速度指向圓心，和從圓心指向球的半徑方向相反，所以投影到鉛直軸時要加負號。</p>
+<div class="eq math-text proof-line"><span>a<sub>c</sub> = <span class="fraction"><span>v²</span><span>A</span></span></span><span>= <span class="fraction"><span>(Aω)²</span><span>A</span></span></span><span>= Aω²</span></div>
+<div class="eq math-text proof-line"><span>a<sub>y</sub> = −a<sub>c</sub> sin(ωt)</span><span>= −Aω² sin(ωt)</span></div>
+<p data-zh="把 ω² 提到括號外。括號裡正是小球相對圓心的高度 y。" data-en="Factor out ω². What remains in brackets is exactly the height y relative to the center.">把 ω² 提到括號外。括號裡正是小球相對圓心的高度 y。</p>
+<div class="eq math-text proof-line"><span>a<sub>y</sub> = −ω² <span class="offset">[A sin(ωt)]</span></span><span>= −ω²<span class="offset">y</span></span></div>
+<h4 data-zh="從圓周投影得到簡諧運動的判準" data-en="Recognizing simple harmonic motion">從圓周投影得到簡諧運動的判準</h4>
+<p data-zh="用 x 代表從平衡點量起的有正負號位移。若加速度始終等於位移乘上一個固定的負數，就符合簡諧運動的條件。負號表示偏離時加速度指向平衡點。" data-en="Let x be the signed displacement from equilibrium. Motion is simple harmonic when acceleration is always a fixed negative constant times x. The minus sign points acceleration back toward equilibrium.">用 x 代表從平衡點量起的有正負號位移。若加速度始終等於位移乘上一個固定的負數，就符合簡諧運動的條件。負號表示偏離時加速度指向平衡點。</p>
+<div class="eq math-text proof-line"><span>a = −<b>ω²</b><span class="offset">x</span></span><span>ω = <span class="fraction"><span>2π</span><span>T</span></span></span></div>
+<p data-zh="圓每轉一圈，投影就振動一次。ω 在圓周運動中是角速度的大小，在振動中叫作角頻率，表示相位每秒增加多少弧度。即使沒有真的轉圈，也能從位移前的係數找出 ω。" data-en="Each revolution produces one oscillation. The angular speed of the reference circle is the angular frequency ω of the oscillation, the phase advance in radians per second. We can find ω from the displacement coefficient even when nothing actually rotates.">圓每轉一圈，投影就振動一次。ω 在圓周運動中是角速度的大小，在振動中叫作角頻率，表示相位每秒增加多少弧度。即使沒有真的轉圈，也能從位移前的係數找出 ω。</p>
 <h4 data-zh="四分之一週期後，哪個量為零？" data-en="What vanishes after a quarter period?">四分之一週期後，哪個量為零？</h4>
 <p data-zh="取 A = 2 m、T = 4 s，則 ω = π/2 rad/s。經過 1 s 到達最高點，此刻 y = 2 m、速度為零，加速度卻是向下的 4.93 m/s²。到 2 s 時通過平衡點，速度為 −π m/s，加速度為零。" data-en="With A = 2 m and T = 4 s, ω = π/2 rad/s. After 1 s the spot reaches y = 2 m. Its velocity vanishes but acceleration is 4.93 m/s² downward. At 2 s it crosses equilibrium at −π m/s with zero acceleration.">取 A = 2 m、T = 4 s，則 ω = π/2 rad/s。經過 1 s 到達最高點，此刻 y = 2 m、速度為零，加速度卻是向下的 4.93 m/s²。到 2 s 時通過平衡點，速度為 −π m/s，加速度為零。</p>
 <a class="ref-link" href="hs_phy_03.html" target="_blank" rel="noopener" data-zh="先備複習｜向量投影" data-en="Review · Vector projections">先備複習｜向量投影</a>
@@ -514,21 +546,33 @@
 <div class="panel-header"><h2 data-zh="把位移原點移到新的平衡位置" data-en="Measure displacement from the new equilibrium">把位移原點移到新的平衡位置</h2></div>
 <div class="stage-container"><canvas id="cvs-spring" width="960" height="540"><span data-zh="把位移原點移到新的平衡位置" data-en="Measure displacement from the new equilibrium">把位移原點移到新的平衡位置</span></canvas></div>
 <div class="step-row">
-<button type="button" class="step-btn active" id="btn-spring-1" onclick="W5.go('spring',1)"  data-zh="1 水平振盪" data-en="1 Horizontal motion">1 水平振盪</button>
-<button type="button" class="step-btn" id="btn-spring-2" onclick="W5.go('spring',2)"  data-zh="2 找新平衡點" data-en="2 Find equilibrium">2 找新平衡點</button>
-<button type="button" class="step-btn" id="btn-spring-3" onclick="W5.go('spring',3)"  data-zh="3 抵消重力項" data-en="3 Cancel gravity">3 抵消重力項</button>
-<button type="button" class="step-btn" id="btn-spring-4" onclick="W5.go('spring',4)"  data-zh="4 同時放手" data-en="4 Release together">4 同時放手</button>
+<button type="button" class="step-btn active" id="btn-spring-1" onclick="W5.go('spring',1)" data-zh="1 水平振盪" data-en="1 Horizontal motion">1 水平振盪</button>
+<button type="button" class="step-btn" id="btn-spring-2" onclick="W5.go('spring',2)" data-zh="2 比較係數求週期" data-en="2 Find the period">2 比較係數求週期</button>
+<button type="button" class="step-btn" id="btn-spring-3" onclick="W5.go('spring',3)" data-zh="3 找新平衡點" data-en="3 Find equilibrium">3 找新平衡點</button>
+<button type="button" class="step-btn" id="btn-spring-4" onclick="W5.go('spring',4)" data-zh="4 抵消重力項" data-en="4 Cancel gravity">4 抵消重力項</button>
+<button type="button" class="step-btn" id="btn-spring-5" onclick="W5.go('spring',5)" data-zh="5 同時放手" data-en="5 Release together">5 同時放手</button>
 </div>
 <div class="note">
-<h4 data-zh="水平彈簧的角頻率" data-en="Angular frequency of a horizontal spring">水平彈簧的角頻率</h4>
-<p data-zh="忽略摩擦與彈簧質量，在虎克定律適用範圍內，取平衡點為原點。比較牛頓第二定律和簡諧運動的判準，便能讀出角頻率。" data-en="Neglect friction and spring mass. Within the linear range, measure from equilibrium. Compare Newton’s second law with the SHM condition to identify the angular frequency.">忽略摩擦與彈簧質量，在虎克定律適用範圍內，取平衡點為原點。比較牛頓第二定律和簡諧運動的判準，便能讀出角頻率。</p>
-<div class="eq math-text">ma = −kx　⇒　a = −<span class="fraction"><span>k</span><span>m</span></span> x = −ω²x</div>
-<div class="eq math-text">ω = √(k/m)　　T = 2π√(m/k)</div>
+<h4 data-zh="① 先從彈力求出加速度" data-en="① From spring force to acceleration">① 先從彈力求出加速度</h4>
+<p data-zh="忽略摩擦和彈簧質量，取平衡點為原點，向右為正。在虎克定律適用範圍內，向右拉開 x，彈簧就向左拉。由牛頓第二定律，兩邊同除以質量 m。" data-en="Neglect friction and spring mass. Measure x from equilibrium, positive to the right. In the linear range, a displacement to the right produces a force to the left. Apply Newton’s second law and divide both sides by m.">忽略摩擦和彈簧質量，取平衡點為原點，向右為正。在虎克定律適用範圍內，向右拉開 x，彈簧就向左拉。由牛頓第二定律，兩邊同除以質量 m。</p>
+<div class="eq math-text proof-line"><span>ma = −kx</span><span>⇒　a = −<span class="fraction"><span>k</span><span>m</span></span> x</span></div>
+<h4 data-zh="② 比較係數，求角頻率和週期" data-en="② Match coefficients to find angular frequency and period">② 比較係數，求角頻率和週期</h4>
+<div class="match math-text">
+<span class="proof-label" data-zh="簡諧運動" data-en="Simple harmonic motion">簡諧運動</span><span>a = −</span><b>ω²</b><span class="offset">x</span>
+<span class="proof-label" data-zh="水平彈簧" data-en="Horizontal spring">水平彈簧</span><span>a = −</span><b><span class="fraction"><span>k</span><span>m</span></span></b><span class="offset">x</span>
+</div>
+<p data-zh="同一個 x 必須給出同一個加速度。藍色的位移和前面的負號都相同，所以黃色的係數相等。" data-en="Both rows must give the same acceleration for every x. The minus signs and the blue displacements match, so the yellow factors must match too.">同一個 x 必須給出同一個加速度。藍色的位移和前面的負號都相同，所以黃色的係數相等。</p>
+<div class="eq math-text proof-line"><span>ω² = <span class="fraction"><span>k</span><span>m</span></span></span><span>⇒　ω = <span class="sqrt"><span class="rad-sym">√</span><span class="radicand"><span class="fraction"><span>k</span><span>m</span></span></span></span></span></div>
+<p data-zh="角頻率取正值。一次完整振動的相位增加 2π 弧度，所以用 2π 除以角頻率，就得到週期。除以一個正數就是乘以它的倒數，因此根號內的分子、分母要對調。" data-en="Take the positive root for angular frequency. One cycle advances the phase by 2π radians, so divide 2π by the angular frequency. Dividing by a square root multiplies by the square root of the reciprocal.">角頻率取正值。一次完整振動的相位增加 2π 弧度，所以用 2π 除以角頻率，就得到週期。除以一個正數就是乘以它的倒數，因此根號內的分子、分母要對調。</p>
+<div class="eq math-text proof-line"><span>T = <span class="fraction"><span>2π</span><span>ω</span></span></span><span>= <span class="fraction"><span>2π</span><span><span class="sqrt"><span class="rad-sym">√</span><span class="radicand"><span class="fraction"><span>k</span><span>m</span></span></span></span></span></span></span><span>= 2π<span class="sqrt"><span class="rad-sym">√</span><span class="radicand"><span class="fraction"><span>m</span><span>k</span></span></span></span></span></div>
 <h4 data-zh="鉛直彈簧有兩種長度變化" data-en="Separate static extension and oscillatory displacement">鉛直彈簧有兩種長度變化</h4>
 <p data-zh="向下為正。掛上砝碼靜止時，彈簧比原長多伸長 d。再從平衡點往下拉 x，總伸長量為 d + x。彈力用總伸長量計算，振動位移則由平衡點量起。" data-en="Take downward as positive. The resting mass stretches the spring by d. Move it a further distance x downward. Use the total extension d + x for the spring force and measure the oscillation from equilibrium.">向下為正。掛上砝碼靜止時，彈簧比原長多伸長 d。再從平衡點往下拉 x，總伸長量為 d + x。彈力用總伸長量計算，振動位移則由平衡點量起。</p>
-<div class="eq math-text">kd = mg　　ma = mg − k(d + x) = −kx</div>
+<div class="eq math-text proof-line"><span>kd = mg</span><span>ma = mg − k(d + x)</span></div>
+<div class="eq math-text proof-line"><span>ma = (mg − kd) − kx</span><span>= −kx</span></div>
+<p data-zh="靜止時的彈力 kd 正好抵消重力。剩下的合力與水平彈簧一樣，所以角頻率和週期也一樣。" data-en="The equilibrium force kd cancels the weight. The remaining force is the same as for the horizontal spring, giving the same angular frequency and period.">靜止時的彈力 kd 正好抵消重力。剩下的合力與水平彈簧一樣，所以角頻率和週期也一樣。</p>
 <h4 data-zh="用數值檢查" data-en="Check with numbers">用數值檢查</h4>
 <p data-zh="取 m = 1 kg、k = 25 N/m、g = 9.8 m/s²。平衡點下移 0.392 m。向下再拉 0.20 m，放手瞬間彈簧向上拉 14.8 N，合力向上 5.0 N。水平與鉛直的週期都約為 1.257 s。" data-en="Use m = 1 kg, k = 25 N/m and g = 9.8 m/s². Equilibrium shifts down 0.392 m. Pull another 0.20 m down and release. The spring pulls up with 14.8 N, giving 5.0 N net upward. Both orientations have a period of about 1.257 s.">取 m = 1 kg、k = 25 N/m、g = 9.8 m/s²。平衡點下移 0.392 m。向下再拉 0.20 m，放手瞬間彈簧向上拉 14.8 N，合力向上 5.0 N。水平與鉛直的週期都約為 1.257 s。</p>
+<div class="eq math-text proof-line"><span>ω = <span class="sqrt"><span class="rad-sym">√</span><span class="radicand"><span class="fraction"><span>25</span><span>1</span></span></span></span> rad/s</span><span>= 5 rad/s</span><span>T = <span class="fraction"><span>2π</span><span>5</span></span> s ≈ 1.257 s</span></div>
 <a class="ref-link" href="work_3.html" target="_blank" rel="noopener" data-zh="先備複習｜彈簧振盪的能量變化" data-en="Review · Energy in a spring">先備複習｜彈簧振盪的能量變化</a>
 </div>
 <details class="v5-notes"><summary data-zh="★ 資優高中｜靜態伸長量能預測週期嗎？" data-en="★ Gifted HS · Predict the period from static extension">★ 資優高中｜靜態伸長量能預測週期嗎？</summary>
@@ -542,26 +586,86 @@
 <div class="panel-header"><h2 data-zh="比較真實切向力與小角度近似" data-en="Compare the tangential force with its small-angle approximation">比較真實切向力與小角度近似</h2></div>
 <div class="stage-container"><canvas id="cvs-pendulum" width="960" height="540"><span data-zh="比較真實切向力與小角度近似" data-en="Compare the tangential force with its small-angle approximation">比較真實切向力與小角度近似</span></canvas></div>
 <div class="step-row">
-<button type="button" class="step-btn active" id="btn-pendulum-1" onclick="W5.go('pendulum',1)"  data-zh="1 分解重力" data-en="1 Resolve gravity">1 分解重力</button>
-<button type="button" class="step-btn" id="btn-pendulum-2" onclick="W5.go('pendulum',2)"  data-zh="2 比較角與正弦" data-en="2 Compare θ and sin θ">2 比較角與正弦</button>
-<button type="button" class="step-btn" id="btn-pendulum-3" onclick="W5.go('pendulum',3)"  data-zh="3 推導週期" data-en="3 Find the period">3 推導週期</button>
-<button type="button" class="step-btn" id="btn-pendulum-4" onclick="W5.go('pendulum',4)"  data-zh="4 大小角對照" data-en="4 Compare amplitudes">4 大小角對照</button>
+<button type="button" class="step-btn active" id="btn-pendulum-1" onclick="W5.go('pendulum',1)" data-zh="1 分解重力" data-en="1 Resolve gravity">1 分解重力</button>
+<button type="button" class="step-btn" id="btn-pendulum-2" onclick="W5.go('pendulum',2)" data-zh="2 比較角與正弦" data-en="2 Compare θ and sin θ">2 比較角與正弦</button>
+<button type="button" class="step-btn" id="btn-pendulum-3" onclick="W5.go('pendulum',3)" data-zh="3 換成弧位移" data-en="3 Use arc displacement">3 換成弧位移</button>
+<button type="button" class="step-btn" id="btn-pendulum-4" onclick="W5.go('pendulum',4)" data-zh="4 比較係數求週期" data-en="4 Find the period">4 比較係數求週期</button>
+<button type="button" class="step-btn" id="btn-pendulum-5" onclick="W5.go('pendulum',5)" data-zh="5 大小角對照" data-en="5 Compare amplitudes">5 大小角對照</button>
 </div>
 <div class="note">
-<h4 data-zh="沿圓弧找回復力" data-en="Find the restoring force along the arc">沿圓弧找回復力</h4>
-<p data-zh="繩長 ℓ，擺球視為質點，忽略繩重與阻力。從鉛直向下量角，向右偏為正。張力只沿半徑，沿切線使球回到最低點的是重力分量。弧位移 s 和角度 θ 同號。" data-en="Use a point mass and a light cord of length ℓ with no drag. Measure θ from downward vertical, positive to the right. Tension acts radially. The tangential component of gravity restores the bob toward the bottom. Arc displacement s has the sign of θ.">繩長 ℓ，擺球視為質點，忽略繩重與阻力。從鉛直向下量角，向右偏為正。張力只沿半徑，沿切線使球回到最低點的是重力分量。弧位移 s 和角度 θ 同號。</p>
-<div class="eq math-text">s = ℓθ　　ma<sub>t</sub> = −mg sin θ</div>
-<h4 data-zh="弧度很小時，才可把 sin θ 換成 θ" data-en="Replace sin θ by θ only for small angles in radians">弧度很小時，才可把 sin θ 換成 θ</h4>
-<p data-zh="5° 約為 0.08727 rad，正弦值約為 0.08716。到了 60°，弧度約 1.047，正弦值卻只有 0.866。大角度時，線性近似高估回復力，預測的週期會偏短。" data-en="At 5° the angle is 0.08727 rad and its sine is 0.08716. At 60° those numbers are 1.047 and 0.866. For a large swing the linear approximation overestimates the restoring force and predicts too short a period.">5° 約為 0.08727 rad，正弦值約為 0.08716。到了 60°，弧度約 1.047，正弦值卻只有 0.866。大角度時，線性近似高估回復力，預測的週期會偏短。</p>
-<div class="eq math-text">a<sub>t</sub> = −g sin θ ≈ −gθ = −<span class="fraction"><span>g</span><span>ℓ</span></span> s</div>
-<div class="eq math-text">ω ≈ √(g/ℓ)　　T<sub>0</sub> = 2π√(ℓ/g)</div>
+<h4 data-zh="小角度單擺的週期" data-en="Period of a small-angle pendulum">小角度單擺的週期</h4>
+<p data-zh="擺長 ℓ 從支點量到擺球中心。當最大擺角很小、可忽略阻力時，來回一次的時間 T 可用 T₀ 估算。擺長越長，週期越長。" data-en="Measure ℓ from the pivot to the center of the bob. With a small maximum angle and negligible drag, T₀ estimates the time T for one complete swing. A longer pendulum has a longer period.">擺長 ℓ 從支點量到擺球中心。當最大擺角很小、可忽略阻力時，來回一次的時間 T 可用 T₀ 估算。擺長越長，週期越長。</p>
+<div class="eq math-text proof-line"><span>T ≈ T<sub>0</sub></span><span>= 2π<span class="sqrt"><span class="rad-sym">√</span><span class="radicand"><span class="fraction"><span>ℓ</span><span>g</span></span></span></span></span></div>
+<details class="pend-proof" open><summary data-zh="公式怎麼來？從重力分解推到週期（不用微積分）" data-en="Derive the period from gravity without calculus">公式怎麼來？從重力分解推到週期（不用微積分）</summary>
+<h4 data-zh="① 先找沿圓弧的加速度" data-en="① Find the acceleration along the arc">① 先找沿圓弧的加速度</h4>
+<p data-zh="繩長 ℓ，擺球視為質點，忽略繩重和阻力。從鉛直向下量角，右偏為正。繩子沿半徑拉，沒有切向分力。擺球在右側時，重力的切向分量指向左下方，所以帶負號。" data-en="Treat the bob as a point mass on a light string of length ℓ with no drag. Measure θ from the downward vertical, positive to the right. Tension is radial. On the right, the tangential component of gravity points down and left, giving the minus sign.">繩長 ℓ，擺球視為質點，忽略繩重和阻力。從鉛直向下量角，右偏為正。繩子沿半徑拉，沒有切向分力。擺球在右側時，重力的切向分量指向左下方，所以帶負號。</p>
+<div class="eq math-text proof-line"><span>ma<sub>t</sub> = −mg sin θ</span><span>⇒　a<sub>t</sub> = −g sin θ</span></div>
+<p data-zh="兩邊同除以 m，質量就約掉了。這裡只看切向加速度，沿繩方向的加速度會改變速度方向。" data-en="Dividing both sides by m removes the mass. We need the tangential acceleration here. The radial component changes the direction of motion.">兩邊同除以 m，質量就約掉了。這裡只看切向加速度，沿繩方向的加速度會改變速度方向。</p>
+<h4 data-zh="② 把角度換成從最低點量起的弧位移 s" data-en="② Replace the angle with arc displacement s">② 把角度換成從最低點量起的弧位移 s</h4>
+<p data-zh="用弧度量 θ，弧位移 s 和角度 θ 同號。由弧長公式，兩邊同除以擺長 ℓ。" data-en="Use radians for θ. The signed arc displacement s has the same sign as θ. Divide the arc-length relation by ℓ.">用弧度量 θ，弧位移 s 和角度 θ 同號。由弧長公式，兩邊同除以擺長 ℓ。</p>
+<div class="eq math-text proof-line"><span>s = ℓθ</span><span>⇒　θ = <span class="fraction"><span>s</span><span>ℓ</span></span></span></div>
+<p data-zh="5° 約為 0.08727 rad，正弦值約為 0.08716。若整段運動的擺角都很小，才可用 sin θ ≈ θ。把 θ 換成 s/ℓ，就能看出加速度和位移的關係。" data-en="At 5°, the angle is about 0.08727 rad and its sine is about 0.08716. If the angle stays small throughout the swing, use sin θ ≈ θ. Substitute s/ℓ to express acceleration in terms of displacement.">5° 約為 0.08727 rad，正弦值約為 0.08716。若整段運動的擺角都很小，才可用 sin θ ≈ θ。把 θ 換成 s/ℓ，就能看出加速度和位移的關係。</p>
+<div class="eq math-text proof-line"><span>a<sub>t</sub> = −g sin θ</span><span>≈ −gθ</span><span>= −g × <span class="fraction"><span>s</span><span>ℓ</span></span></span><span>= −<span class="fraction"><span>g</span><span>ℓ</span></span> s</span></div>
+<h4 data-zh="③ ω 從哪裡來？對照第四頁的簡諧運動" data-en="③ Where does ω come from? Recall tab 4">③ ω 從哪裡來？對照第四頁的簡諧運動</h4>
+<p data-zh="第四頁用 y 表示鉛直位移，這裡改用沿弧的 s。把小角度模型的角頻率記作 ω₀，週期記作 T₀。下標 0 表示小角度極限。" data-en="Tab 4 used height y. Here the displacement is s along the arc. Write ω₀ and T₀ for the angular frequency and period in the small-angle limit.">第四頁用 y 表示鉛直位移，這裡改用沿弧的 s。把小角度模型的角頻率記作 ω₀，週期記作 T₀。下標 0 表示小角度極限。</p>
+<div class="match math-text">
+<span class="proof-label" data-zh="簡諧運動" data-en="Simple harmonic motion">簡諧運動</span><span>a<sub>t</sub> = −</span><b>ω<sub>0</sub>²</b><span class="offset">s</span>
+<span class="proof-label" data-zh="小角度單擺" data-en="Small-angle pendulum">小角度單擺</span><span>a<sub>t</sub> = −</span><b><span class="fraction"><span>g</span><span>ℓ</span></span></b><span class="offset">s</span>
+</div>
+<p data-zh="兩行的 s 都是從最低點量起的弧位移。要讓兩式在每個位置都給出相同的切向加速度，黃色的係數就必須相等。比較的是整個運動，不能只看 s = 0 的那一刻。" data-en="Both rows use the same arc displacement s. To give the same tangential acceleration at every position, the yellow factors must agree. At s = 0 alone, both formulas give zero for any factor.">兩行的 s 都是從最低點量起的弧位移。要讓兩式在每個位置都給出相同的切向加速度，黃色的係數就必須相等。比較的是整個運動，不能只看 s = 0 的那一刻。</p>
+<div class="eq math-text proof-line"><span>ω<sub>0</sub>² = <span class="fraction"><span>g</span><span>ℓ</span></span></span><span>⇒　ω<sub>0</sub> = <span class="sqrt"><span class="rad-sym">√</span><span class="radicand"><span class="fraction"><span>g</span><span>ℓ</span></span></span></span></span></div>
+<p data-zh="角頻率取正值。一次完整振動的相位增加 2π 弧度，所以用 2π 除以角頻率，就得到週期。除以一個正數就是乘以它的倒數，因此根號內的分子、分母要對調。" data-en="Take the positive root for angular frequency. One cycle advances the phase by 2π radians, so divide 2π by the angular frequency. Dividing by a square root multiplies by the square root of the reciprocal.">角頻率取正值。一次完整振動的相位增加 2π 弧度，所以用 2π 除以角頻率，就得到週期。除以一個正數就是乘以它的倒數，因此根號內的分子、分母要對調。</p>
+<div class="eq math-text proof-line"><span>T<sub>0</sub> = <span class="fraction"><span>2π</span><span>ω<sub>0</sub></span></span></span><span>= <span class="fraction"><span>2π</span><span><span class="sqrt"><span class="rad-sym">√</span><span class="radicand"><span class="fraction"><span>g</span><span>ℓ</span></span></span></span></span></span></span><span>= 2π<span class="sqrt"><span class="rad-sym">√</span><span class="radicand"><span class="fraction"><span>ℓ</span><span>g</span></span></span></span></span></div>
+<h4 data-zh="④ 擺球在最高處停了一瞬間，ω₀ 會變成零嗎？" data-en="④ Does ω₀ vanish at a turning point?">④ 擺球在最高處停了一瞬間，ω₀ 會變成零嗎？</h4>
+<p data-zh="擺球到達端點時，瞬時角速度（擺角的變化率）為零。ω₀ 描述的是整個振動的快慢，在小角度模型中固定不變。" data-en="At a turning point the bob’s instantaneous angular velocity is zero. The angular frequency ω₀ describes the rate of the whole oscillation and stays constant in the small-angle model.">擺球到達端點時，瞬時角速度（擺角的變化率）為零。ω₀ 描述的是整個振動的快慢，在小角度模型中固定不變。</p>
+<div class="eq math-text proof-line"><span>ℓ = 1.0 m</span><span>g = 9.8 m/s²</span></div>
+<div class="eq math-text proof-line"><span>ω<sub>0</sub> = √9.8 rad/s</span><span>≈ 3.13 rad/s</span></div>
+<div class="eq math-text proof-line"><span>T<sub>0</sub> = <span class="fraction"><span>2π</span><span>√9.8</span></span> s</span><span>≈ 2.007 s</span></div>
+<p data-zh="到了 60°，θ 約為 1.047 rad，sin θ 卻只有 0.866。用 θ 代替 sin θ 會高估回復力的大小，算出的 T₀ 就比真正的週期短。" data-en="At 60°, θ is about 1.047 rad but sin θ is only 0.866. Replacing the sine by the angle overestimates the restoring force, making T₀ too short.">到了 60°，θ 約為 1.047 rad，sin θ 卻只有 0.866。用 θ 代替 sin θ 會高估回復力的大小，算出的 T₀ 就比真正的週期短。</p>
+</details>
 <h4 data-zh="擺長加倍，週期會加倍嗎？" data-en="Does doubling length double the period?">擺長加倍，週期會加倍嗎？</h4>
 <p data-zh="取 g = 9.8 m/s²，擺長 1.0 m 時，小角度週期約 2.007 s。要把週期變成兩倍，在相同重力場下須把擺長改成 4.0 m。質量在列式時就已約掉。" data-en="With g = 9.8 m/s² and length 1.0 m, the small-angle period is about 2.007 s. To double that period in the same field, make the length 4.0 m. The mass cancels in the equation of motion.">取 g = 9.8 m/s²，擺長 1.0 m 時，小角度週期約 2.007 s。要把週期變成兩倍，在相同重力場下須把擺長改成 4.0 m。質量在列式時就已約掉。</p>
 <a class="ref-link" href="hs_phy_04.html" target="_blank" rel="noopener" data-zh="先備複習｜懸球的受力圖" data-en="Review · Forces on a suspended bob">先備複習｜懸球的受力圖</a>
 </div>
-<details class="v5-notes"><summary data-zh="★ 資優高中｜估算擺角帶來的週期修正" data-en="★ Gifted HS · Estimate the finite-amplitude correction">★ 資優高中｜估算擺角帶來的週期修正</summary>
-<p data-zh="以弧度表示釋放角 θ₀。保留第一個修正項，60° 時估算週期比小角度公式長約 6.85%。完整方程給出約 7.32%，差異來自更高次項。這兩個百分比都以小角度週期為基準。" data-en="Use release angle θ₀ in radians. The first correction predicts a 6.85% increase at 60°. The full model gives about 7.32% because of higher terms. Both percentages use the small-angle period as baseline.">以弧度表示釋放角 θ₀。保留第一個修正項，60° 時估算週期比小角度公式長約 6.85%。完整方程給出約 7.32%，差異來自更高次項。這兩個百分比都以小角度週期為基準。</p>
-<div class="eq math-text">T ≈ T<sub>0</sub> (1 + <span class="fraction"><span>θ<sub>0</sub>²</span><span>16</span></span>)</div>
+<details class="v5-notes correction"><summary data-zh="★ 資優選讀｜大擺角週期修正，為什麼要除以 16？（需微積分）" data-en="★ Enrichment · Why divide the amplitude correction by 16? (calculus)">★ 資優選讀｜大擺角週期修正，為什麼要除以 16？（需微積分）</summary>
+<p data-zh="讓繩子保持拉直，把擺球從最大擺角 θ₀（0° 到 90° 之間）靜止釋放。用弧度計算，先保留完整的重力分量，最後才近似。目標是找出週期比 T₀ 多了幾成。" data-en="Release the bob from rest at an amplitude θ₀ between 0° and 90° so the string stays taut. Use radians and keep the full gravitational force until the final approximation. We want the fractional increase over T₀.">讓繩子保持拉直，把擺球從最大擺角 θ₀（0° 到 90° 之間）靜止釋放。用弧度計算，先保留完整的重力分量，最後才近似。目標是找出週期比 T₀ 多了幾成。</p>
+<h4 data-zh="① 用能量守恆找出速率" data-en="① Find the speed from conservation of energy">① 用能量守恆找出速率</h4>
+<p data-zh="以最低點為位能零點，擺角 θ 處的高度是 ℓ(1 − cos θ)。繩子的張力與運動方向垂直，不做功。減少的位能全部轉成動能。" data-en="Set the potential energy to zero at the bottom. At angle θ the height is ℓ(1 − cos θ). Tension is perpendicular to the motion and does no work. The lost potential energy becomes kinetic energy.">以最低點為位能零點，擺角 θ 處的高度是 ℓ(1 − cos θ)。繩子的張力與運動方向垂直，不做功。減少的位能全部轉成動能。</p>
+<div class="eq math-text proof-line"><span>h₀ − h = ℓ(cos θ − cos θ₀)</span></div>
+<div class="eq math-text proof-line"><span>½mv² = mg(h₀ − h)</span></div>
+<div class="eq math-text proof-line"><span>v² = 2gℓ(cos θ − cos θ₀)</span></div>
+<p data-zh="由半角公式 cos θ = 1 − 2 sin²(θ/2)，把兩個餘弦相減。令 k = sin(θ₀/2)，這裡的 k 是無單位的數。" data-en="Use cos θ = 1 − 2 sin²(θ/2) for both cosines. Set k = sin(θ₀/2), a dimensionless number.">由半角公式 cos θ = 1 − 2 sin²(θ/2)，把兩個餘弦相減。令 k = sin(θ₀/2)，這裡的 k 是無單位的數。</p>
+<div class="eq math-text proof-line"><span>v² = 4gℓ [k² − sin²(θ/2)]</span></div>
+<h4 data-zh="② 把每一小段的時間加起來" data-en="② Add the travel times of short arcs">② 把每一小段的時間加起來</h4>
+<p data-zh="由對稱性，從最低點往右擺到端點需要 T/4。這一段 θ 遞增，走過的微小弧長是 ℓ dθ，除以速率就是所需時間。" data-en="By symmetry, the trip from the bottom to the right turning point takes T/4. Here θ increases. Divide each short arc ℓ dθ by the speed to obtain its travel time.">由對稱性，從最低點往右擺到端點需要 T/4。這一段 θ 遞增，走過的微小弧長是 ℓ dθ，除以速率就是所需時間。</p>
+<div class="eq math-text proof-line"><span>dt = <span class="fraction"><span>ℓ dθ</span><span>v</span></span></span></div>
+<p data-zh="端點的速率是零，直接代入分母會遇到困難。引進輔助角 φ，讓根號內出現 1 − sin²φ = cos²φ。當 θ 從 0 增至 θ₀，φ 就從 0 增至 π/2。" data-en="The speed vanishes at the endpoint. To simplify the square root, introduce an auxiliary angle φ so that 1 − sin²φ appears. As θ goes from 0 to θ₀, φ goes from 0 to π/2.">端點的速率是零，直接代入分母會遇到困難。引進輔助角 φ，讓根號內出現 1 − sin²φ = cos²φ。當 θ 從 0 增至 θ₀，φ 就從 0 增至 π/2。</p>
+<div class="eq math-text proof-line"><span>sin(θ/2) = k sin φ</span></div>
+<div class="eq math-text proof-line"><span>v = 2√(gℓ) k cos φ</span></div>
+<p data-zh="對代換式兩邊微分。左邊的 ½ 來自 θ/2，且 cos(θ/2) 取正的平方根。" data-en="Differentiate both sides. The factor ½ comes from θ/2, and cos(θ/2) takes the positive square root.">對代換式兩邊微分。左邊的 ½ 來自 θ/2，且 cos(θ/2) 取正的平方根。</p>
+<div class="eq math-text proof-line"><span>½ cos(θ/2) dθ</span><span>= k cos φ dφ</span></div>
+<div class="eq math-text proof-line"><span>dθ = <span class="fraction"><span>2k cos φ dφ</span><span><span class="sqrt"><span class="rad-sym">√</span><span class="radicand">1 − k² sin²φ</span></span></span></span></span></div>
+<p data-zh="代回 dt，分子與分母的 2k cos φ 約掉。端點取極限。把時間積分後再乘以 4，就得到完整週期。" data-en="Substitute into dt and cancel 2k cos φ, taking the limit at the endpoint. Integrate the time and multiply by four for a full cycle.">代回 dt，分子與分母的 2k cos φ 約掉。端點取極限。把時間積分後再乘以 4，就得到完整週期。</p>
+<div class="eq math-text proof-line"><span>dt = <span class="sqrt"><span class="rad-sym">√</span><span class="radicand"><span class="fraction"><span>ℓ</span><span>g</span></span></span></span> <span class="fraction"><span>dφ</span><span><span class="sqrt"><span class="rad-sym">√</span><span class="radicand">1 − k² sin²φ</span></span></span></span></span></div>
+<div class="eq math-text proof-line"><span>T = 4<span class="sqrt"><span class="rad-sym">√</span><span class="radicand"><span class="fraction"><span>ℓ</span><span>g</span></span></span></span></span><span><span class="integral">∫<span><span>π/2</span><span>0</span></span></span><span class="fraction"><span>dφ</span><span><span class="sqrt"><span class="rad-sym">√</span><span class="radicand">1 − k² sin²φ</span></span></span></span></span></div>
+<h4 data-zh="③ 只保留第一個修正項" data-en="③ Keep the leading correction">③ 只保留第一個修正項</h4>
+<p data-zh="令 u = k² sin²φ。當 u 很小，函數 f(u) = 1/√(1 − u) 在 u = 0 的值是 1，斜率是 ½。用這一點的切線近似曲線。" data-en="Let u = k² sin²φ. For small u, approximate f(u) = 1/√(1 − u) by its tangent at zero. The function value there is 1 and the slope is ½.">令 u = k² sin²φ。當 u 很小，函數 f(u) = 1/√(1 − u) 在 u = 0 的值是 1，斜率是 ½。用這一點的切線近似曲線。</p>
+<div class="eq math-text proof-line"><span>f′(u) = <span class="fraction"><span>1</span><span>2(1 − u)√(1 − u)</span></span></span><span>f′(0) = ½</span></div>
+<div class="eq math-text proof-line"><span><span class="fraction"><span>1</span><span><span class="sqrt"><span class="rad-sym">√</span><span class="radicand">1 − u</span></span></span></span> ≈ 1 + <span class="fraction"><span>u</span><span>2</span></span></span></div>
+<div class="eq math-text proof-line"><span><span class="fraction"><span>T</span><span>4</span></span> ≈ <span class="sqrt"><span class="rad-sym">√</span><span class="radicand"><span class="fraction"><span>ℓ</span><span>g</span></span></span></span></span><span><span class="integral">∫<span><span>π/2</span><span>0</span></span></span>(1 + ½k² sin²φ) dφ</span></div>
+<p data-zh="在 0 到 π/2 之間，sin²φ 與 cos²φ 的圖形左右對稱，兩者相加又恆為 1。因此各自的面積都是長方形面積的一半。" data-en="Over 0 to π/2, the graphs of sin²φ and cos²φ are mirror images and add to 1. Each area is half the area of the rectangle.">在 0 到 π/2 之間，sin²φ 與 cos²φ 的圖形左右對稱，兩者相加又恆為 1。因此各自的面積都是長方形面積的一半。</p>
+<div class="eq math-text proof-line"><span><span class="integral">∫<span><span>π/2</span><span>0</span></span></span>1 dφ = <span class="fraction"><span>π</span><span>2</span></span></span><span><span class="integral">∫<span><span>π/2</span><span>0</span></span></span>sin²φ dφ = <span class="fraction"><span>π</span><span>4</span></span></span></div>
+<div class="eq math-text proof-line"><span>T ≈ 4<span class="sqrt"><span class="rad-sym">√</span><span class="radicand"><span class="fraction"><span>ℓ</span><span>g</span></span></span></span></span><span>(<span class="fraction"><span>π</span><span>2</span></span> + <span class="fraction"><span>k²</span><span>2</span></span> × <span class="fraction"><span>π</span><span>4</span></span>)</span></div>
+<div class="eq math-text proof-line"><span>T ≈ 2π<span class="sqrt"><span class="rad-sym">√</span><span class="radicand"><span class="fraction"><span>ℓ</span><span>g</span></span></span></span> (1 + <span class="fraction"><span>k²</span><span>4</span></span>)</span><span>= T₀ (1 + <span class="fraction"><span>k²</span><span>4</span></span>)</span></div>
+<h4 data-zh="④ 係數 1/16 是三個因子相乘" data-en="④ Three factors give 1/16">④ 係數 1/16 是三個因子相乘</h4>
+<p data-zh="最後才用 k = sin(θ₀/2) ≈ θ₀/2。平方之後，k² 約為 θ₀²/4。切線近似給出 ½，sin²φ 的平均值再給出 ½，半角平方再乘 ¼。" data-en="Only now use k = sin(θ₀/2) ≈ θ₀/2. Squaring gives k² ≈ θ₀²/4. The tangent contributes ½, the mean of sin²φ contributes ½, and squaring the half-angle contributes ¼.">最後才用 k = sin(θ₀/2) ≈ θ₀/2。平方之後，k² 約為 θ₀²/4。切線近似給出 ½，sin²φ 的平均值再給出 ½，半角平方再乘 ¼。</p>
+<div class="eq math-text proof-line"><span><span class="fraction"><span>T − T₀</span><span>T₀</span></span> ≈ <span class="fraction"><span>k²</span><span>4</span></span></span><span>≈ <span class="fraction"><span>1</span><span>2</span></span> × <span class="fraction"><span>1</span><span>2</span></span> × <span class="fraction"><span>θ₀²</span><span>4</span></span></span><span>= <span class="fraction"><span>θ₀²</span><span>16</span></span></span></div>
+<div class="eq math-text proof-line"><span>T ≈ T₀ (1 + <span class="fraction"><span>θ₀²</span><span>16</span></span>)</span></div>
+<p data-zh="這裡只保留到 θ₀ 的平方，省略四次方和更高次項。擺角越大，省略的部分越不能忽略。" data-en="This keeps terms through θ₀ squared and drops fourth and higher powers. The omitted terms matter more at larger amplitudes.">這裡只保留到 θ₀ 的平方，省略四次方和更高次項。擺角越大，省略的部分越不能忽略。</p>
+<h4 data-zh="⑤ 用 60° 驗算" data-en="⑤ Check the result at 60°">⑤ 用 60° 驗算</h4>
+<div class="eq math-text proof-line"><span>θ₀ = 60° = <span class="fraction"><span>π</span><span>3</span></span> rad</span><span><span class="fraction"><span>(π/3)²</span><span>16</span></span> ≈ 0.06854</span></div>
+<p data-zh="取 ℓ = 1 m、g = 9.8 m/s²。小角度公式給出 2.007 s，加入修正後約為 2.145 s。用完整的 sin θ 方程數值求解，從端點到第一次通過最低點的時間乘以 4，得到約 2.154 s。" data-en="For ℓ = 1 m and g = 9.8 m/s² the small-angle result is 2.007 s. The correction gives 2.145 s. Solving the full sine equation numerically and multiplying the first bottom-crossing time by four gives about 2.154 s.">取 ℓ = 1 m、g = 9.8 m/s²。小角度公式給出 2.007 s，加入修正後約為 2.145 s。用完整的 sin θ 方程數值求解，從端點到第一次通過最低點的時間乘以 4，得到約 2.154 s。</p>
+<p data-zh="以 T₀ 為基準，修正公式預測增加約 6.85%，完整模型增加約 7.32%。若改問「小角度公式低估了多少」，分母改用完整週期 T，答案約為 6.82%。下方的動手做可逐一核對。" data-en="Relative to T₀, the correction predicts a 6.85% increase and the full model gives 7.32%. To measure how much the small-angle formula underestimates T, divide by T instead. That error is about 6.82%. Check both in the lab below.">以 T₀ 為基準，修正公式預測增加約 6.85%，完整模型增加約 7.32%。若改問「小角度公式低估了多少」，分母改用完整週期 T，答案約為 6.82%。下方的動手做可逐一核對。</p>
 </details>
 <div class="closure"><h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3><p data-zh="單擺沿弧的回復力與 sin θ 成正比。只有在小角度近似下，才得到與弧位移成正比的回復力。" data-en="The restoring force varies with sin θ. Only the small-angle approximation makes it proportional to arc displacement.">單擺沿弧的回復力與 sin θ 成正比。只有在小角度近似下，才得到與弧位移成正比的回復力。</p></div>
 <div class="lab-panel"><h2 data-zh="動手做｜小角度公式會差多少？" data-en="Lab · How accurate is the small-angle formula?">動手做｜小角度公式會差多少？</h2><canvas id="compare" width="960" height="354"><span data-zh="動手做｜小角度公式會差多少？" data-en="Lab · How accurate is the small-angle formula?">動手做｜小角度公式會差多少？</span></canvas><output id="compare-answer" aria-live="polite"></output><p class="guide" data-zh="把擺角從 5° 逐步調到 60°，再改變擺長。哪個變因會改變週期的相對誤差？" data-en="Increase the release angle from 5° to 60°, then change the length. Which adjustment changes the relative error?">把擺角從 5° 逐步調到 60°，再改變擺長。哪個變因會改變週期的相對誤差？</p><div class="lab-row"><div class="lab-row" role="group"><button type="button" id="angle-down" data-zh="− 擺角" data-en="− Angle">− 擺角</button><strong id="angle-value"></strong><button type="button" id="angle-up" data-zh="＋ 擺角" data-en="＋ Angle">＋ 擺角</button></div><div class="lab-row" role="group"><button type="button" id="length-down" data-zh="− 擺長" data-en="− Length">− 擺長</button><strong id="length-value"></strong><button type="button" id="length-up" data-zh="＋ 擺長" data-en="＋ Length">＋ 擺長</button></div></div><p class="tip" data-zh="由靜止釋放，取 g = 9.8 m/s²，忽略阻力。實線用完整的 sin θ 方程式求解，虛線採小角度近似。誤差以完整模型週期為分母。" data-en="Release from rest with g = 9.8 m/s² and no drag. The solid trace uses the full sine equation. The dashed one uses the small-angle approximation. Error is relative to the full period.">由靜止釋放，取 g = 9.8 m/s²，忽略阻力。實線用完整的 sin θ 方程式求解，虛線採小角度近似。誤差以完整模型週期為分母。</p></div>
@@ -623,15 +727,15 @@
 <script src="work_5_kit_1103_v1.js?v=20261118-a"></script>
 <script src="assets/anim_progress_bar_1105_v1.js"></script>
 <script src="hs_phy_06_modes_1218_v1.js"></script>
-<script src="hs_phy_06_art_1218_v1.js"></script>
+<script src="hs_phy_06_art_1218_v1.js?v=20261218-proof1"></script>
 <script src="hs_phy_06_disc_1218_v1.js"></script>
 <script src="hs_phy_06_inward_1218_v1.js"></script>
 <script src="hs_phy_06_tension_1218_v1.js"></script>
 <script src="hs_phy_06_loop_1218_v1.js"></script>
-<script src="hs_phy_06_shadow_1218_v1.js"></script>
-<script src="hs_phy_06_spring_1218_v1.js"></script>
-<script src="hs_phy_06_pendulum_1218_v1.js"></script>
-<script src="hs_phy_06_lab_1218_v1.js"></script>
+<script src="hs_phy_06_shadow_1218_v1.js?v=20261218-proof1"></script>
+<script src="hs_phy_06_spring_1218_v1.js?v=20261218-proof1"></script>
+<script src="hs_phy_06_pendulum_1218_v1.js?v=20261218-proof1"></script>
+<script src="hs_phy_06_lab_1218_v1.js?v=20261218-proof1"></script>
 <script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
 <script defer src="assets/quiz/quiz_hs_phy_06_1218_v1.js"></script>
 <script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>

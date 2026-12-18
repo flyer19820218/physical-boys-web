@@ -33,7 +33,50 @@ window.P06 = (() => {
     fitText(c,footer,480,498,28,y,890);
     return (row,s,col=w,size=27)=>fitText(c,s,768,127+row*58,size,col,342);
   }
-  const mount=(name,draw)=>W5.register(name,{canvas:'cvs-'+name,steps:[5,5,5,5],draw});
+  const mount=(name,draw,steps=[5,5,5,5])=>W5.register(name,{canvas:'cvs-'+name,steps,draw});
+
+  // Reveal both rows in the same columns, then extract the frequency and period.
+  function matchPeriod(c,p,pendulum){
+    const x=pendulum?'s':'x',om=pendulum?'ω₀':'ω',T=pendulum?'T₀':'T';
+    const ratio=pendulum?'g/ℓ':'k/m',inverse=pendulum?'ℓ/g':'m/k';
+    const factor=pendulum?'9.8':'25',seconds=num(tau/Math.sqrt(pendulum?G:25),3);
+    const show=(start,fn)=>{
+      const a=phase(p,start,start+.08);
+      if(!a)return;
+      c.save();c.globalAlpha=a;c.translate(0,8*(1-a));fn();c.restore();
+    };
+    const row=(z,label,k)=>{
+      fitText(c,label,215,z,25,w,344);
+      fitText(c,'a',pendulum?435:446,z,34);
+      if(pendulum)fitText(c,'t',451,z+10,22);
+      fitText(c,'= −',502,z,34);
+      fitText(c,k,635,z,36,y);
+      fitText(c,x,759,z,36,b);
+    };
+    fitText(c,tr('位移相同，哪兩個係數必須相等？','Same displacement. Which factors must match?'),480,64,30);
+    row(130,tr('簡諧運動','Simple harmonic motion'),om+'²');
+    show(.06,()=>row(198,pendulum?tr('小角度單擺','Small-angle pendulum'):tr('水平彈簧','Horizontal spring'),ratio));
+    show(.18,()=>{
+      W5.rr(c,568,99,134,130,12);c.strokeStyle=y;c.lineWidth=3;c.stroke();
+      line(c,52,247,908,247,rgba(d,.36),2);
+    });
+    show(.27,()=>{
+      fitText(c,tr('取正的平方根','Take the positive root'),200,292,24,d,320);
+      fitText(c,om+'² = '+ratio+'    ⇒    '+om+' = √('+ratio+')',635,292,30,y,518);
+    });
+    show(.45,()=>{
+      fitText(c,tr('一個週期的相位差為 2π','One cycle spans 2π'),200,360,24,d,320);
+      fitText(c,T+' = 2π/'+om+' = 2π/√('+ratio+')',635,360,30,w,518);
+    });
+    show(.60,()=>{
+      fitText(c,tr('根號內取倒數','Use the reciprocal'),200,422,24,d,320);
+      fitText(c,T+' = 2π√('+inverse+')',635,422,32,g);
+    });
+    show(.75,()=>{
+      const given=pendulum?'ℓ = 1 m    g = 9.8 m/s²':'m = 1 kg    k = 25 N/m';
+      fitText(c,given+'      '+T+' = 2π/√'+factor+' s ≈ '+seconds+' s',480,495,26,w,900);
+    });
+  }
   const pi=Math.PI,tau=2*pi,G=9.8;
   function arc(c,x,z,r,a,h,col=d,lw=3){
     c.beginPath();c.arc(x,z,r,a,h,h<a);c.strokeStyle=col;c.lineWidth=lw;c.stroke();
@@ -100,5 +143,5 @@ window.P06 = (() => {
     }};
     swings.set(deg,result);return result;
   }
-  return {w,d,b,y,o,g,rad,num,phase,lerp,rgba,t:fitText,line,vec,dot,board,mount,arc,pi,tau,G,ring,curve,limit,atAngle,angleAt,orbit,swing};
+  return {w,d,b,y,o,g,rad,num,phase,lerp,rgba,t:fitText,line,vec,dot,board,mount,matchPeriod,arc,pi,tau,G,ring,curve,limit,atAngle,angleAt,orbit,swing};
 })();

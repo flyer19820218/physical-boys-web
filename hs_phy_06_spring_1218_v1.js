@@ -11,11 +11,13 @@
     W5.rr(c,end,-21,42,42,7);c.fillStyle=col;c.fill();dot(c,len,0,W5.COL.bg,4);
     c.restore();
   }
-  mount('spring',(c,{n,p})=>{
+  mount('spring',(c,{n:step,p})=>{
+    if(step===2)return P06.matchPeriod(c,p,false);
+    const n=step>2?step-1:step;
     const f=phase(p),angle=tau*f,k=25,eq=G/k,scale=208;
     const x=n===2?0:n===3?.2*f:.2*Math.cos(angle);
     const row=board(c,[tr('水平彈簧：原長處即平衡點','Horizontal · equilibrium at natural length'),tr('緩慢掛重，找靜止時的伸長量','Load slowly to locate equilibrium'),tr('從平衡點再往下拉，準備放手','Pull below equilibrium before release'),tr('由相同位移同時釋放','Release both from equal displacements')][n-1],
-      ['a = −(k/m)x      ω = 5 rad/s','kd = mg      d = 0.392 m','mg − k(d + x) = −kx','T = 2π√(m/k) ≈ 1.257 s'][n-1]);
+      ['ma = −kx    ⇒    a = −(k/m)x','kd = mg      d = 0.392 m','mg − k(d + x) = −kx','T = 2π√(m/k) ≈ 1.257 s'][n-1]);
     if(n===1||n===4){
       const xo=n===1?276:195,z=n===1?272:290;
       line(c,xo,z-104,xo,z+65,d,2,true);line(c,50,z+23,n===1?528:302,z+23,w,3);
@@ -56,7 +58,8 @@
     }else{
       row(1,'t = '+num(angle/5,3)+' s',d);row(2,'A = 0.20 m',b);
       row(3,'x = '+num(x,3)+' m',w);row(4,'a = '+num(-k*x)+' m/s²',y);
-      row(5,'T = '+num(tau/5,3)+' s',g);
+      if(n===1)row(5,'F = '+num(-k*x)+' N',g);
+      else row(5,'T = '+num(tau/5,3)+' s',g);
     }
-  });
+  },[5,14,5,5,5]);
 })();
