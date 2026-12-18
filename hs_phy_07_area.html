@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>克卜勒第二定律｜面積速率</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#11261f;color:#f6f3ea;font:22px/1.65 system-ui,sans-serif}main{max-width:1080px;margin:auto;padding:20px 16px 48px}h1,h2{color:#ffe066;line-height:1.35}button{font:inherit;color:#4dd2ff;background:#17332a;border:2px solid #4dd2ff;border-radius:9px;padding:7px 14px;cursor:pointer;min-height:44px}button[aria-pressed=true]{background:#4dd2ff;color:#11261f}button:focus-visible,input:focus-visible{outline:3px solid #ffe066}nav,.controls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}nav button{flex:1 1 155px}canvas{display:block;width:100%;height:auto;background:#0d201a;border:2px solid #ffe066;border-radius:12px}section{background:#17332a;padding:16px;border-radius:12px;margin:16px 0}label{display:block}input[type=range]{width:100%;accent-color:#4dd2ff}.formula{color:#ffe066;font-weight:700;text-align:center}.small{font-size:18px;color:#a3b8b0} .top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+</style>
+</head>
+<body><main>
+<div class="top"><span id="course"></span><button id="lang">EN</button></div>
+<h1 id="title"></h1>
+<section><strong id="hook"></strong></section>
+<nav id="steps" aria-label="動畫步驟"></nav>
+<canvas id="scene" width="960" height="540" role="img" aria-label="橢圓軌道與太陽掃掠面積"></canvas>
+<div class="controls"><button id="play"></button><button id="reset"></button><button id="tour" aria-pressed="false"></button></div>
+<label for="ecc" id="eccLabel"></label><input id="ecc" type="range" min="0" max="75" value="60" step="5">
+<section><h2 id="why"></h2><p id="explain"></p><p class="formula">ΔA / Δt = L / (2m) = constant</p><p id="units"></p></section>
+<p class="small" id="note"></p>
+</main>
+<script>
+'use strict';
+const TAU=2*Math.PI;
+function eccentricAnomaly(M,e){
+  let lo=M-e,hi=M+e;
+  for(let j=0;j<52;j++){
+    const mid=(lo+hi)/2;
+    if(mid-e*Math.sin(mid)<M)lo=mid;else hi=mid;
+  }
+  return (lo+hi)/2;
+}
+// In units of a and b, coordinates are measured from the solar focus.
+// Mean anomaly M grows uniformly in time. Swept area is ab ΔM / 2.
+function point(M,e){const E=eccentricAnomaly(M,e);return [Math.cos(E)-e,Math.sqrt(1-e*e)*Math.sin(E)]}
+const words=[
+ ['P07 · 克卜勒第二定律','P07 · Kepler’s second law'],
+ ['面積速率為什麼固定？','Why is the areal velocity constant?'],
+ ['地球靠近太陽時跑得比較快。取相同的時間，太陽和行星的連線會掃過多少面積？','A planet moves faster near the Sun. How much area does the Sun–planet line sweep out in equal times?'],
+ ['① 找出焦點','① Locate the focus'],
+ ['② 近日點掃掠','② Sweep near perihelion'],
+ ['③ 遠日點掃掠','③ Sweep near aphelion'],
+ ['④ 比較面積','④ Compare areas'],
+ ['⑤ 推導面積速率','⑤ Derive areal velocity'],
+ ['播放','Play'],['暫停','Pause'],['重播','Replay'],['老師連播','Teacher tour'],['停止連播','Stop tour'],
+ ['離心率 e','Eccentricity e'],['面積速率與角動量','Areal velocity and angular momentum'],
+ ['太陽對行星的引力沿兩者連線，對太陽的力矩為零。因此角動量 L 守恆。極短時間內，掃掠面積約為底乘高的一半，底是日行距離在垂直半徑方向的分量。','Gravity acts along the Sun–planet line, so its torque about the Sun is zero. Angular momentum L is conserved. Over a short time the swept area is half the radius times the transverse distance.'],
+ ['令 r 為日行距離，v⊥ 為垂直半徑的速率，則 L = mrv⊥，ΔA ≈ ½rv⊥Δt。取極短時間的極限，得到 dA/dt = L/(2m)。','Let r be the distance from the Sun and v⊥ the transverse speed. Then L = mrv⊥ and ΔA ≈ ½rv⊥Δt. In the limit, dA/dt = L/(2m).'],
+ ['L 是角動量大小，m 是行星質量。此處採太陽固定的理想二體近似，忽略其他天體的擾動。','L is the magnitude of angular momentum and m is the planet mass. The model treats the Sun as fixed and neglects perturbations.'],
+ ['焦點上的太陽','Sun at focus'],['近日點','Perihelion'],['遠日點','Aphelion'],['相等時間','Equal times'],['掃掠面積','Swept area'],['同一週期的 1/8','1/8 of one orbit'],['近日點較快，扇形較短而寬。','Near perihelion: faster, shorter and wider sector.'],['遠日點較慢，扇形較長而窄。','Near aphelion: slower, longer and narrower sector.'],['兩段時間相同，掃掠面積相等。','Equal time intervals sweep equal areas.'],['引力為中心力，角動量守恆。','Central gravity conserves angular momentum.'],['相同時間內，連線掃出相同面積。','Equal times sweep equal areas.'],
+ ['圖中兩個區域均由等時間的軌道弧與太陽連線圍成。色彩表示面積，天體大小未依比例。e = 0 時為圓形，兩個端點等距。','Each colored region is bounded by an equal-time orbital arc and lines to the Sun. Body sizes are exaggerated. At e = 0 the orbit is circular and both ends are equally distant.']
+];
+let en=false,step=0,p=0,running=false,tour=false,last=0,raf=0;
+const $=id=>document.getElementById(id),tr=i=>words[i][en?1:0];
+const canvas=$('scene'),c=canvas.getContext('2d');
+const colors={white:'#f6f3ea',dim:'#a3b8b0',blue:'#4dd2ff',gold:'#ffe066',orange:'#ff8040',green:'#33cc99'};
+function txt(s,x,y,col=colors.white,size=24,align='center'){
+ c.fillStyle=col;c.font='600 '+size+'px system-ui, sans-serif';c.textAlign=align;c.textBaseline='middle';c.fillText(s,x,y);
+}
+function line(a,b,col,width=2){c.beginPath();c.moveTo(...a);c.lineTo(...b);c.strokeStyle=col;c.lineWidth=width;c.stroke()}
+function dot(a,r,col){c.beginPath();c.arc(...a,r,0,TAU);c.fillStyle=col;c.fill()}
+function draw(){
+ const e=Number($('ecc').value)/100,a=300,b=a*Math.sqrt(1-e*e),cx=410,cy=264;
+ const focus=[cx+a*e,cy];
+ const xy=M=>{const [x,y]=point(M,e);return [focus[0]+a*x,cy-a*y]};
+ c.fillStyle='#0d201a';c.fillRect(0,0,960,540);
+ c.strokeStyle=colors.dim;c.lineWidth=2;c.beginPath();c.ellipse(cx,cy,a,b,0,0,TAU);c.stroke();
+ line([cx-a-15,cy],[cx+a+15,cy],'#40544d',1);
+ function sector(center,f,col){
+  const start=center-TAU/16,end=start+TAU/8*f;
+  c.beginPath();c.moveTo(...focus);c.lineTo(...xy(start));
+  for(let j=1;j<=100;j++)c.lineTo(...xy(start+(end-start)*j/100));
+  c.closePath();c.fillStyle=col+'55';c.fill();c.strokeStyle=col;c.lineWidth=2;c.stroke();
+  return xy(end);
+ }
+ if(step===1)sector(0,p,colors.blue);
+ if(step===2)sector(Math.PI,p,colors.orange);
+ if(step>=3){sector(0,step===3?p:1,colors.blue);sector(Math.PI,step===3?p:1,colors.orange)}
+ const M=step===0?TAU*p:step===1?-TAU/16+TAU/8*p:step===2?Math.PI-TAU/16+TAU/8*p:step===4?TAU*p:0;
+ const planet=xy(M);
+ line(focus,planet,colors.gold,2);dot(focus,12,colors.gold);dot(planet,9,colors.blue);
+ txt(tr(18),focus[0],cy+28,colors.gold,22);
+ txt(tr(19),cx+a,cy-22,colors.blue,22);
+ txt(tr(20),cx-a,cy-22,colors.orange,22);
+ txt(tr(21),818,140,colors.white,22);
+ txt('Δt = T/8',818,180,colors.gold,26);
+ if(step>=1)txt('ΔA = πab/8',818,232,colors.blue,22);
+ if(step>=2)txt('ΔA = πab/8',818,274,colors.orange,22);
+ txt('e = '+e.toFixed(2),818,336,colors.dim,22);
+ const captions=[18,24,25,26,27];txt(tr(captions[step]),480,480,colors.white,25);
+ txt('ΔA/Δt = constant',480,515,colors.dim,22);
+ c.fillStyle=colors.gold;c.fillRect(0,0,960*p,5);
+}
+function labels(){
+ document.documentElement.lang=en?'en':'zh-Hant';
+ for(const [id,i] of [['course',0],['title',1],['hook',2],['reset',10],['eccLabel',13],['why',14],['note',29]])$(id).textContent=tr(i);
+ $('lang').textContent=en?'繁中':'EN';
+ $('play').textContent=tr(running?9:p>=1?10:8);
+ $('tour').textContent=tr(tour?12:11);$('tour').setAttribute('aria-pressed',String(tour));
+ $('explain').textContent=tr(15)+' '+tr(16);$('units').textContent=tr(17);
+ $('steps').replaceChildren();
+ for(let j=0;j<5;j++){
+  const b=document.createElement('button');b.textContent=tr(3+j);b.setAttribute('aria-pressed',String(step===j));
+  b.onclick=()=>{tour=false;step=j;p=0;start()};$('steps').append(b);
+ }
+ draw();
+}
+function start(){running=true;last=0;labels();if(!raf)raf=requestAnimationFrame(frame)}
+function frame(ts){
+ raf=0;if(!running||document.hidden)return;
+ if(last)p=Math.min(1,p+(ts-last)/(step===0?8000:step===4?7000:4500));
+ last=ts;draw();
+ if(p>=1){if(tour&&step<4){step++;p=0;last=0;labels()}else{running=false;tour=false;labels();return}}
+ raf=requestAnimationFrame(frame);
+}
+$('play').onclick=()=>{if(running){running=false;tour=false;labels()}else{if(p>=1)p=0;start()}};
+$('reset').onclick=()=>{p=0;tour=false;start()};
+$('tour').onclick=()=>{tour=!tour;if(tour){step=0;p=0;start()}else{running=false;labels()}};
+$('lang').onclick=()=>{en=!en;labels()};
+$('ecc').oninput=draw;
+document.addEventListener('visibilitychange',()=>{last=0;if(!document.hidden&&running&&!raf)raf=requestAnimationFrame(frame)});
+labels();start();
+</script>
+</body></html>
