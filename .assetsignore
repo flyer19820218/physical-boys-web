@@ -7,10 +7,6 @@
 .DS_Store
 Icon?
 **/Icon?
-# Keep the Galileo web app icons in Cloudflare static assets
-!assets/icons/
-!assets/icons/galileo_planet_180.png
-!assets/icons/galileo_planet_512.png
 wrangler.jsonc
 AGENTS.md
 AGENTS_VOICE.md
