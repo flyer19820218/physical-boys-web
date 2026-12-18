@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>力學進階應用</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-base: #11261f;
+    --bg-panel: #17332a;
+    --bg-panel-hover: #1e4236;
+    --chalk-white: #f6f3ea;
+    --chalk-muted: #a3b8b0;
+    --chalk-yellow: #ffe066;
+    --chalk-teal: #4dd2ff;
+    --chalk-coral: #ff8040;
+    --chalk-green: #33cc99;
+    --rule-color: rgba(246, 243, 234, 0.22);
+    --shadow-dark: rgba(9, 20, 16, 0.55);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; background-color: var(--bg-base); color: var(--chalk-white);
+    font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 22px; line-height: 1.7; overflow-x: hidden;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px 60px; }
+
+  /* ── 右上語言切換 ── */
+  .language-switch {
+    position: fixed; top: 16px; right: 16px; z-index: 1900;
+    display: flex; align-items: center; gap: 6px; padding: 6px 10px;
+    border-radius: 999px; background: rgba(17, 38, 31, 0.92);
+    border: 2px solid var(--rule-color); box-shadow: 0 6px 16px var(--shadow-dark);
+  }
+  .language-label { font-size: 17px; color: var(--chalk-muted); padding: 0 4px 0 6px; font-family: 'JetBrains Mono', monospace; }
+  .lang-btn {
+    border: 1.5px solid transparent; background: transparent; color: var(--chalk-muted);
+    font-family: 'Noto Sans TC', 'JetBrains Mono', sans-serif; font-size: 16px; font-weight: 700;
+    padding: 6px 14px; min-height: 44px; border-radius: 999px; cursor: pointer; transition: 0.2s;
+  }
+  .lang-btn:hover { color: var(--chalk-white); }
+  .lang-btn.active { background: var(--chalk-teal); color: var(--bg-base); border-color: var(--chalk-teal); }
+
+  /* ── 頁首（左右預留空間避開固定導覽與語言鈕；無底線） ── */
+  header { text-align: center; padding: 66px 200px 16px; margin-bottom: 18px; }
+  h1 {
+    margin: 0 0 10px; font-size: 48px; font-weight: 700; color: var(--chalk-yellow);
+    letter-spacing: 1px; line-height: 1.25; text-shadow: 2px 2px 6px var(--shadow-dark);
+  }
+  .subtitle { font-size: 24px; font-weight: 700; color: var(--chalk-teal); line-height: 1.5; }
+  @media (max-width: 1120px) { header { padding: 80px 16px 16px; } }
+
+  /* ── 五個分頁鈕（補充／超綱分頁採用 danger-tab 珊瑚色與 ★ 資優高中記號） ── */
+  .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 22px; }
+  .tab-btn {
+    min-height: 92px; padding: 14px 10px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    background: rgba(255, 255, 255, 0.05); color: var(--chalk-muted);
+    border: 2px dashed var(--rule-color); border-radius: 10px;
+    cursor: pointer; transition: all 0.2s ease; text-align: center; font-family: inherit;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .tab-hook { font-size: 22px; font-weight: 700; line-height: 1.38; word-break: keep-all; overflow-wrap: anywhere; }
+  .tab-sub { font-size: 17px; font-weight: 700; line-height: 1.3; opacity: 0.85; }
+  .tab-btn:hover { background: var(--bg-panel-hover); color: var(--chalk-white); border-color: var(--chalk-white); }
+  .tab-btn.active { background: var(--chalk-yellow); color: var(--bg-base); border: 3px solid var(--chalk-yellow); box-shadow: 0 0 20px rgba(255, 224, 102, 0.5); }
+  .tab-btn.active .tab-hook, .tab-btn.active .tab-sub { color: var(--bg-base); }
+  .tab-btn.active .tab-sub { opacity: 0.82; }
+  /* ★ 資優高中（超綱）分頁鈕特殊記號 */
+  .tab-btn.danger-tab {
+    border: 2.5px solid rgba(255, 128, 64, 0.68);
+    background: rgba(255, 128, 64, 0.09);
+    color: var(--chalk-white);
+  }
+  .tab-btn.danger-tab .tab-sub { color: var(--chalk-coral); opacity: 1; }
+  .tab-btn.danger-tab:hover { background: rgba(255, 128, 64, 0.20); border-color: var(--chalk-coral); }
+  .tab-btn.danger-tab.active {
+    background: var(--chalk-coral); color: var(--bg-base);
+    border: 3px solid var(--chalk-coral); box-shadow: 0 0 22px rgba(255, 128, 64, 0.55);
+  }
+  .tab-btn.danger-tab.active .tab-hook, .tab-btn.danger-tab.active .tab-sub { color: var(--bg-base); }
+
+  .panel { background: var(--bg-panel); border: 2px solid var(--rule-color); border-radius: 16px; padding: 26px; box-shadow: 0 10px 30px rgba(9, 20, 16, 0.55); }
+  .panel.elite-panel { border-color: rgba(255, 128, 64, 0.52); }
+  .tab-view { display: none; }
+  .tab-view.active { display: block; }
+  .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px dashed var(--rule-color); padding-bottom: 12px; flex-wrap: wrap; gap: 10px; }
+  h2 { margin: 0; font-size: 32px; color: var(--chalk-teal); line-height: 1.3; }
+  .tag-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .sub-tag { font-size: 22px; color: var(--bg-base); background: var(--chalk-green); padding: 7px 20px; border-radius: 999px; font-weight: 700; font-family: 'JetBrains Mono', 'Noto Sans TC', monospace; }
+  .sub-tag.gifted { background: #c084fc; color: #1f102d; }
+  .sub-tag.elite {
+    background: linear-gradient(135deg, #ff8040, #ffe066);
+    color: #11261f;
+    border: 2px solid #ffe066;
+    box-shadow: 0 0 16px rgba(255, 128, 64, 0.42);
+  }
+
+  /* ── 曉臻老師 Hook（青色薄膜疊在抬起來的面板色上） ── */
+  .hook-box {
+    display: flex; align-items: flex-start; gap: 18px;
+    background: linear-gradient(rgba(77, 210, 255, 0.08), rgba(77, 210, 255, 0.08)), var(--bg-panel);
+    border: 2px solid rgba(77, 210, 255, 0.4); border-left: 6px solid var(--chalk-teal);
+    border-radius: 12px; padding: 18px 22px; margin-bottom: 22px;
+  }
+  .panel > .hook-box { margin-bottom: 22px; }
+  .xiaozhen-logo {
+    width: 88px; height: 88px; flex: 0 0 88px; overflow: hidden;
+    border: 4px solid #55e9ff; border-radius: 50%; background: rgba(11, 26, 21, 0.6);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .xiaozhen-logo img { width: 100%; height: 100%; object-fit: cover; }
+  .hook-content { flex: 1 1 auto; min-width: 0; }
+  .hook-box .hook-title { font-size: 26px; font-weight: 700; color: var(--chalk-teal); margin-bottom: 6px; }
+  .hook-box .hook-text { font-size: 22px; line-height: 1.75; color: var(--chalk-white); }
+  .hook-box .hook-text b { color: var(--chalk-yellow); }
+  .hook-box .hook-text span, .hook-box .hook-text b { font-size: 22px; }
+
+  /* ── 動畫舞台與步驟鈕 ── */
+  .stage-container { width: 100%; border: 2px solid var(--chalk-yellow); border-radius: 12px; overflow: hidden; background: #0d201a; position: relative; box-shadow: 0 4px 15px var(--shadow-dark); }
+  canvas { display: block; width: 100%; height: auto; aspect-ratio: 960 / 540; }
+  .step-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 12px 0 20px; padding-bottom: 2px; }
+  .step-btn {
+    flex: 0 1 auto; max-width: 100%; min-height: 44px; padding: 6px 14px;
+    font-family: inherit; font-size: 18px; font-weight: 700; line-height: 1.3;
+    border: 2px solid var(--chalk-teal); border-radius: 8px; background: transparent; color: var(--chalk-teal);
+    cursor: pointer; transition: 0.2s; touch-action: manipulation; -webkit-tap-highlight-color: transparent; white-space: normal; text-align: center;
+  }
+  .step-btn:hover { background: rgba(77, 210, 255, 0.16); }
+  .step-btn.active { background: var(--chalk-teal); color: var(--bg-base); }
+
+  /* ── 說明與收束 ── */
+  .note { font-size: 22px; color: var(--chalk-white); line-height: 1.95; background: rgba(9, 20, 16, 0.34); padding: 20px 24px; border-radius: 12px; border: 2px solid var(--rule-color); }
+  .note h3 { margin: 0 0 8px; font-size: 28px; color: var(--chalk-yellow); }
+  .note ul { margin: 6px 0 0; padding-left: 26px; }
+  .note li { margin-bottom: 12px; }
+  .note b { color: var(--chalk-yellow); }
+  .closure { margin-top: 22px; border: 2px solid var(--chalk-green); border-radius: 12px; background: rgba(51, 204, 153, 0.09); padding: 16px 24px; line-height: 1.95; }
+  .closure h3 { margin: 0 0 6px; font-size: 28px; color: var(--chalk-green); }
+  .closure ul { margin: 0; padding-left: 26px; }
+  .closure li { margin: 8px 0; }
+  .closure b { color: var(--chalk-yellow); }
+  .ref-link { color: var(--chalk-teal); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+  .ref-link:hover { color: var(--chalk-yellow); }
+  .elite-inline {
+    display: inline-block; font-size: 18px; font-weight: 700; padding: 2px 12px; margin-right: 6px;
+    border-radius: 999px; background: linear-gradient(135deg, #ff8040, #ffe066); color: #11261f;
+    vertical-align: middle;
+  }
+
+  /* ── 電影式封面（點一下進入；封面上沒有任何文字）── */
+  .intro-screen {
+    position: fixed; inset: 0; z-index: 20000; display: grid; place-items: center;
+    overflow: hidden; background: #11261f; cursor: pointer; isolation: isolate;
+    transition: opacity .7s ease, visibility .7s ease;
+  }
+  .intro-screen::before {
+    content: ""; position: absolute; inset: -3%; z-index: -4;
+    background: #11261f url("assets/hs_phy_04/hs_phy_04_cover.jpg") center/cover no-repeat;
+    animation: none;
+  }
+  .intro-screen::after {
+    content: ""; position: absolute; inset: 0; z-index: -2;
+    background: linear-gradient(180deg, rgba(1,11,11,.02) 34%, rgba(1,12,10,.22) 65%, rgba(1,12,10,.88) 100%);
+  }
+  .intro-screen.exiting { opacity: 0; visibility: hidden; pointer-events: none; }
+  @keyframes introZoom { from { transform: scale(1); } to { transform: scale(1.06); } }
+  @media (prefers-reduced-motion: reduce) { .intro-screen::before { animation: none; } }
+  @media (max-aspect-ratio: 5/4) { .intro-screen::before { inset: 0; background-size: contain; background-position: center; } }
+
+  /* ── 窄螢幕 ── */
+  @media (max-width: 1000px) { .tabs { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 900px) { .tabs { grid-template-columns: 1fr 1fr; } .tab-btn { min-height: 118px; padding: 16px 12px; } }
+  @media (max-width: 720px) { .xiaozhen-logo { width: 72px; height: 72px; flex: 0 0 72px; } }
+  @media (max-width: 640px) {
+    h1 { font-size: 36px; }
+    .hook-box { gap: 14px; padding: 16px; }
+  }
+  @media (max-width: 520px) { .language-label { display: none; } .language-switch { top: 8px; right: 8px; padding: 6px; } .tabs { grid-template-columns: 1fr; } .panel { padding: 16px; } }
+
+  /* 手機整頁直線防護（iOS） */
+  @media (hover: none) and (pointer: coarse) {
+    html, body { background-image: none !important; }
+    .home-fab, .back-fab, a.home-fab, a.back-fab, .floating-lang-container, .language-switcher,
+    #pt-fab, #pt-bar, #pt-menu { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  }
+
+  /* 老師講解／學生操作 雙模式 */
+  .mode-bar { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0 0 20px; }
+  .mode-bar .mode-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .mode-pill { min-height: 52px; padding: 8px 26px; border-radius: 999px; cursor: pointer; font-size: 21px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: var(--chalk-muted); border: 2px dashed #3b6e52; touch-action: manipulation; transition: all .2s; }
+  .mode-pill:hover:not(.active) { background: rgba(255,255,255,.08); color: var(--chalk-white); }
+  .mode-pill.active { background: var(--chalk-yellow); color: var(--bg-base); border: 2px solid var(--chalk-yellow); box-shadow: 0 0 14px rgba(255,224,102,.35); }
+  .mode-hint { font-size: 17px; color: var(--chalk-muted); text-align: center; line-height: 1.5; max-width: 900px; }
+  .teach-bar { display: none; width: 100%; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  body.mode-teacher .teach-bar { display: flex; }
+  .teach-btn { min-height: 44px; padding: 6px 18px; border-radius: 8px; cursor: pointer; font-size: 18px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: #33cc99; border: 2px solid #33cc99; touch-action: manipulation; transition: all .2s; }
+  .teach-btn:hover { background: #33cc99; color: var(--bg-base); }
+  .teach-track { flex: 1 1 180px; min-width: 120px; height: 10px; border-radius: 6px; background: rgba(255,255,255,.14); overflow: hidden; }
+  .teach-fill { height: 100%; width: 0; background: var(--chalk-yellow); border-radius: 6px; }
+  .teach-note { display: none; }
+
+  /* ── 正常數學分式（分子在上、分母在下）與純 CSS 根號 ── */
+  .math-text { font-family: 'JetBrains Mono', monospace; color: var(--chalk-yellow); font-weight: 700; white-space: nowrap; }
+  .fraction {
+    display: inline-flex; flex-direction: column; align-items: center;
+    vertical-align: middle; margin: 2px 4px; line-height: 1.2; font-size: 0.92em;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .fraction > span:first-child { width:100%;text-align:center; border-bottom: 2px solid currentColor; padding: 0 5px 1px; }
+  .fraction > span:last-child { padding: 1px 5px 0; }
+  .sqrt {
+    display: inline-flex; align-items: stretch; vertical-align: middle;
+    margin: 2px 3px; font-family: 'JetBrains Mono', monospace;
+  }
+  .sqrt > .rad-sym { font-size: 1.35em; line-height: 1; display: inline-flex; align-items: center; margin-right: -1px; }
+  .sqrt > .radicand { border-top: 2px solid currentColor; padding: 2px 4px 0; display: inline-flex; align-items: center; }
+
+  .derive { margin-top: 22px; border: 2px solid var(--rule-color); border-radius: 12px; background: rgba(9, 20, 16, 0.34); padding: 18px 22px; font-size: 22px; line-height: 1.95; }
+  .derive.elite-box { border-color: rgba(255, 128, 64, 0.55); }
+  .derive > h3 { margin: 0 0 12px; font-size: 28px; color: var(--chalk-yellow); }
+  .derive ol { list-style: none; margin: 0; padding: 0; }
+  .dstep { border-top: 2px dashed var(--rule-color); padding: 14px 0 6px; }
+  .dstep h4 { margin: 0 0 6px; font-size: 24px; color: var(--chalk-teal); display: flex; align-items: center; gap: 10px; }
+  .dnum { flex: 0 0 34px; height: 34px; border-radius: 50%; background: var(--chalk-teal); color: #11261f; display: grid; place-items: center; font-size: 20px; font-family: 'JetBrains Mono', monospace; font-weight: 700; }
+  .dstep p { margin: 8px 0; }
+  .derive b { color: var(--chalk-yellow); }
+  .eq { font-family: 'JetBrains Mono', 'Noto Sans TC', monospace; font-size: 24px; font-weight: 700; text-align: center; color: var(--chalk-white); background: rgba(255,224,102,0.08); border-radius: 8px; padding: 10px 12px; margin: 10px 0; line-height: 1.8; overflow-wrap: anywhere; }
+  .eq .fraction, .eq .sqrt { color: var(--chalk-yellow); }
+  .cmp-wrap { overflow-x: auto; margin: 10px 0; }
+  .cmp { width: 100%; border-collapse: collapse; font-size: 22px; line-height: 1.75; }
+  .cmp th, .cmp td { border: 2px solid var(--rule-color); padding: 10px 12px; text-align: center; }
+  .cmp th { color: var(--chalk-teal); background: rgba(77, 210, 255, 0.08); }
+  @media (max-width: 640px) { .derive { padding: 14px 12px; } .eq { font-size: 20px; } .cmp { font-size: 18px; } }
+  /* 手機：長公式（.math-text 預設 nowrap）要能換行，否則整頁被撐寬 */
+  @media (max-width: 640px) { .math-text { white-space: normal; } .closure li, .note li, .derive p { overflow-wrap: anywhere; } }
+  @media (max-width: 1100px) { .math-text { white-space: normal; } .panel, .note, .closure, .derive { min-width: 0; max-width: 100%; } .note li, .closure li, .derive p, .eq { overflow-wrap: anywhere; } }
+
+  .wrap {width:calc(100% - 32px);padding-inline:0}
+  details.v5-notes {margin-top:18px;padding:12px 18px;border-left:4px solid var(--chalk-teal);background:#102820;border-radius:8px}
+  .v5-notes summary {cursor:pointer;color:var(--chalk-teal);font-weight:700;line-height:2;min-height:44px}
+  .v5-notes p{margin:8px 0}
+  .tab-hook {text-wrap:balance;word-break:normal}
+  .tab-btn,.tabs>* {min-width:0}
+  .mode-hint {margin:auto}
+  .lab-panel {margin-top:25px;padding:18px;border:2px solid #4dd2ff66;border-radius:14px;background:#102820}
+  .lab-panel p,.note p,.closure p{margin:8px 0}
+  .lab-panel canvas{aspect-ratio:auto;background:#0d201a;border-radius:10px}
+  .lab-panel output {display:block;color:var(--chalk-yellow);font-weight:700;padding:10px 0}
+  .lab-row{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:10px 0}
+  .lab-row button {min-height:46px;font-weight:700;font-family:inherit;font-size:20px;border-radius:8px;padding:7px 14px;border:2px solid #4dd2ff;color:#4dd2ff;background:#11261f;cursor:pointer;touch-action:manipulation}
+  .lab-row button:disabled{opacity:.52;cursor:default}
+  .lab-row button[aria-pressed=true],.lab-row button:hover:not(:disabled){background:#4dd2ff;color:#11261f}
+  .lab-row button.right {background:#33cc99;color:#11261f;border-color:#33cc99}
+  .lab-row button.wrong {color:#ffab77;border-color:#ff8040}
+  .lab-panel,.closure,.note,.lab-panel p,.quiz-block .quiz-options button,.quiz-block .quiz-stem,.quiz-block .quiz-feedback{font-size:22px;line-height:1.65}
+  .quiz-block .quiz-options button {min-height:46px}
+  .eq {font-size:24px}
+  .lab-panel p,.note p,.closure p,.hook-text {overflow-wrap:anywhere}
+  @media(max-width:630px){.hook-box{flex-direction:column}.lab-panel,.note,.closure{padding:12px}.lab-row{gap:6px}.lab-row button{padding:6px 9px}.panel{padding:12px}}
+
+  .note h4 {font-size:24px;color:var(--chalk-teal);margin:18px 0 2px}
+  .note h4:first-child{margin-top:0}
+  .ref-link {display:inline-block;margin-top:14px;font-size:20px}
+  .v5-notes summary{color:var(--chalk-yellow)}
+  .eq {line-height:1.62;overflow-wrap:anywhere}
+  .eq sub,.eq sup {font-size:75%}
+  .eq .fraction {font-size:22px}
+  .note .cmp {font-variant-numeric:tabular-nums}
+  .amp {color:#ffc26e}
+  
+  .lab-panel {padding:14px}
+  .lab-panel output{font-size:22px;text-align:center;padding:4px}
+  .lab-panel .guide{line-height:1.45;margin:4px auto 8px}
+  #tab4 .panel-header h2{color:#ffc26e}
+  .lab-row button.right{color:#11261f}
+  .lab-row strong{font-variant-numeric:tabular-nums}
+  .lab-panel output{min-height:2em}
+  .lab-panel .guide{text-align:center}
+  .lab-row button {font-size:18px;min-height:44px}
+  .lab-panel button:focus-visible{outline:3px solid #ffe066;outline-offset:3px}
+  .lab-panel details {margin-top:12px}
+  .lab-panel summary{color:var(--chalk-teal);min-height:44px;cursor:pointer}
+  .lab-panel canvas {max-width:910px;margin:auto}
+  .step-row {gap:9px}
+  .step-btn{flex:1 1 200px}
+  .tab-btn.active{box-shadow:0 0 15px #ffe06640}
+  .v5-notes summary{color:#ffc26e}
+  .note h4{font-size:28px}
+  .eq {white-space:normal}
+  .eq .fraction{white-space:nowrap;max-width:100%}
+  .eq .fraction > span{white-space:normal;overflow-wrap:anywhere;max-width:100%}
+  .step-btn,.tab-sub,.mode-pill{overflow-wrap:anywhere}
+  .lang-btn{min-width:44px}
+  .lab-panel .lab-row {margin-block:4px}
+  .lang-btn{min-height:44px}
+  .lab-panel h2{margin-bottom:10px}
+  .lab-panel .lab-row strong{min-width:8em;text-align:center}
+  .lab-row {align-items:center}
+  .lab-row .adjust {min-width:62px}
+  .lab-panel p.tip {color:var(--chalk-muted)}
+  .stage-container, #rig, .panel-header {scroll-margin-top:86px}
+  html.tv-on .stage-container {max-width:898px;margin:auto}
+  html.tv-on .lab-panel canvas {max-width:806px}
+  .lab-row .lab-row {margin:0}
+  @media(max-width:480px){.eq .fraction {margin-inline:1px}.eq{padding-inline:0}.v5-notes .eq .fraction{display:flex;width:fit-content;margin:6px auto}}
+  @media(max-width:900px){.step-btn{flex-basis:40%}}
+  @media(max-width:540px){.lab-panel .lab-row strong{min-width:6em}.lab-row .adjust{min-width:44px}}
+  @media(max-width:700px){.step-btn{flex-basis:42%}.cmp td,.cmp th{padding:5px}.note .cmp{font-size:18px}.hook-box{align-items:flex-start}.eq{padding:10px 4px;font-size:22px}.note{padding:12px}}
+</style>
+<link rel="stylesheet" href="assets/home_nav_1011_v1.css">
+<link rel="stylesheet" href="assets/back_nav_1025_v1.css">
+<link rel="stylesheet" href="assets/biology/lesson_quiz_static_1026_v1.css?v=20261028-q1">
+</head>
+<body>
+<a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
+<a href="index_classic.html#advanced" class="back-fab" aria-label="回單元總覽" title="回單元總覽 Back to overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></a>
+
+<!-- 電影式封面：只有影像，沒有文字；點一下（或按 Enter）進入教材 -->
+<div class="intro-screen" id="introScreen" onclick="dismissIntro()" role="button" tabindex="0" aria-label="點一下進入教材">
+</div>
+
+<div class="wrap">
+  <div class="language-switch" role="group" aria-label="語言切換">
+    <span class="language-label" data-zh="語言" data-en="Language">語言</span>
+    <button class="lang-btn active" type="button" data-zh="中文" data-en="ZH" data-lang="zh" aria-pressed="true">中文</button>
+    <button class="lang-btn" type="button" data-lang="en" aria-pressed="false">EN</button>
+  </div>
+
+  <header>
+    <h1 data-zh="力學進階應用" data-en="Advanced Mechanics">力學進階應用</h1>
+    <div class="subtitle" data-zh="從受力圖與繩長限制，推算加速度與平衡的界線" data-en="Use constraints and forces to predict motion and loss of balance.">從受力圖與繩長限制，推算加速度與平衡的界線</div>
+  </header>
+
+  <div class="mode-bar" id="modeBar" role="group" aria-label="使用模式">
+    <div class="mode-row">
+      <button class="mode-pill active" id="mode-student" type="button" aria-pressed="true" data-zh="✋ 學生操作" data-en="✋ Student">✋ 學生操作</button>
+      <button class="mode-pill" id="mode-teacher" type="button" aria-pressed="false" data-zh="👩‍🏫 老師講解" data-en="👩‍🏫 Teacher">👩‍🏫 老師講解</button>
+    </div>
+    <div class="teach-bar" id="teachBar">
+      <button class="teach-btn" id="teach-pause" type="button" data-zh="⏸ 暫停" data-en="⏸ Pause">⏸ 暫停</button>
+      <button class="teach-btn" id="teach-replay" type="button" data-zh="↺ 從頭重播" data-en="↺ Replay">↺ 從頭重播</button>
+      <div class="teach-track"><div class="teach-fill" id="teach-fill"></div></div>
+      <div class="teach-note" id="teach-note"></div>
+    </div>
+    <div class="mode-hint" data-zh="學生操作每次播一步，點選步驟可重看。老師講解會連播本頁，可暫停或跳步。" data-en="Students play one step at a time. Teacher mode plays the whole tab. Pause or jump to any step.">學生操作每次播一步，點選步驟可重看。老師講解會連播本頁，可暫停或跳步。</div>
+  </div>
+<nav class="tabs">
+<button type="button" class="tab-btn active" data-tab="tab1"><span class="tab-hook" data-zh="較輕的砝碼能拉動較重的木塊嗎？" data-en="Can a lighter mass lift a heavier one?">較輕的砝碼能拉動較重的木塊嗎？</span><span class="tab-sub" data-zh="斜面連結體" data-en="Connected masses">斜面連結體</span></button>
+<button type="button" class="tab-btn" data-tab="tab2"><span class="tab-hook" data-zh="動滑輪上升一公尺，繩端走多遠？" data-en="How far does the free end move?">動滑輪上升一公尺，繩端走多遠？</span><span class="tab-sub" data-zh="動滑輪與繩長" data-en="Moving pulleys">動滑輪與繩長</span></button>
+<button type="button" class="tab-btn" data-tab="tab3"><span class="tab-hook" data-zh="斜著拉箱子，怎樣最省力？" data-en="Which pull needs the least force?">斜著拉箱子，怎樣最省力？</span><span class="tab-sub" data-zh="摩擦臨界條件" data-en="Limiting friction">摩擦臨界條件</span></button>
+<button type="button" class="tab-btn danger-tab" data-tab="tab4"><span class="tab-hook" data-zh="車廂內的擺球沒動，合力是零嗎？" data-en="At rest inside, but accelerating?">車廂內的擺球沒動，合力是零嗎？</span><span class="tab-sub" data-zh="★ 非慣性參考系" data-en="★ Accelerating frames">★ 非慣性參考系</span></button>
+<button type="button" class="tab-btn" data-tab="tab5"><span class="tab-hook" data-zh="人還沒走到橋頭，橋會先翹起嗎？" data-en="Can the bridge tip before the end?">人還沒走到橋頭，橋會先翹起嗎？</span><span class="tab-sub" data-zh="剛體靜力平衡" data-en="Rigid body equilibrium">剛體靜力平衡</span></button>
+</nav>
+<section class="panel tab-view active" id="tab1">
+<div class="hook-box"><div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div><div class="hook-content"><div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div><div class="hook-text"><span data-zh="把 4 kg 木塊放在光滑斜面上，另一端懸掛 3 kg 砝碼。若只比質量，你可能會猜錯方向。" data-en="A 4 kg block on a smooth incline is connected to a hanging 3 kg mass. Comparing masses alone can be misleading. ">把 4 kg 木塊放在光滑斜面上，另一端懸掛 3 kg 砝碼。若只比質量，你可能會猜錯方向。</span><b data-zh="兩邊真正互相比較的是哪兩個力？" data-en="Which two forces compete along the rope?">兩邊真正互相比較的是哪兩個力？</b></div></div></div>
+<div class="panel-header"><h2 data-zh="沿繩選正向，消去張力再回代" data-en="Choose positive directions along the rope and eliminate tension">沿繩選正向，消去張力再回代</h2></div>
+<div class="stage-container"><canvas id="cvs-coupled" width="960" height="540"><span data-zh="沿繩選正向，消去張力再回代" data-en="Choose positive directions along the rope and eliminate tension">沿繩選正向，消去張力再回代</span></canvas></div>
+<div class="step-row">
+<button type="button" class="step-btn active" id="btn-coupled-1" onclick="W5.go('coupled',1)"  data-zh="1 選定兩個正向" data-en="1 Choose signs">1 選定兩個正向</button>
+<button type="button" class="step-btn" id="btn-coupled-2" onclick="W5.go('coupled',2)"  data-zh="2 分解 A 的重力" data-en="2 Resolve weight A">2 分解 A 的重力</button>
+<button type="button" class="step-btn" id="btn-coupled-3" onclick="W5.go('coupled',3)"  data-zh="3 列出 B 的受力" data-en="3 Isolate B">3 列出 B 的受力</button>
+<button type="button" class="step-btn" id="btn-coupled-4" onclick="W5.go('coupled',4)"  data-zh="4 聯立求出張力" data-en="4 Solve for tension">4 聯立求出張力</button>
+</div>
+<div class="note">
+<h4 data-zh="先假設 B 下降" data-en="Start by assuming B moves down">先假設 B 下降</h4>
+<p data-zh="A 為 4 kg，B 為 3 kg。光滑斜面仰角 θ = 30°，取 g = 9.8 m/s²。繩輕、繃緊且不可伸長，定滑輪質量與軸摩擦忽略。A 沿坡向上為正，B 向下為正。兩段繩一長一短，長度變化量大小相同，兩物體可共用帶正負號的 a。" data-en="A has mass 4 kg and B has mass 3 kg. The smooth slope is at 30°. Use g = 9.8 m/s². The taut cord is light and inextensible. The fixed pulley is massless and frictionless. Take uphill as positive for A and down as positive for B. One segment shortens by exactly the amount the other lengthens, so both equations use the same signed a.">A 為 4 kg，B 為 3 kg。光滑斜面仰角 θ = 30°，取 g = 9.8 m/s²。繩輕、繃緊且不可伸長，定滑輪質量與軸摩擦忽略。A 沿坡向上為正，B 向下為正。兩段繩一長一短，長度變化量大小相同，兩物體可共用帶正負號的 a。</p>
+<h4 data-zh="分開列式，先別把張力當成重量" data-en="Write one equation per mass">分開列式，先別把張力當成重量</h4>
+<p data-zh="A 垂直斜面方向沒有加速度，正向力抵消重力的垂直分量。沿坡只剩張力與重力的平行分量。B 的重力向下、張力向上。" data-en="A has zero acceleration normal to the plane. The normal force balances the perpendicular weight component. Along the slope only tension and the downhill component remain. On B, weight acts down and tension acts up.">A 垂直斜面方向沒有加速度，正向力抵消重力的垂直分量。沿坡只剩張力與重力的平行分量。B 的重力向下、張力向上。</p>
+<div class="eq math-text">N = m<sub>A</sub> g cos θ　　T − m<sub>A</sub> g sin θ = m<sub>A</sub> a</div>
+<div class="eq math-text">m<sub>B</sub> g − T = m<sub>B</sub> a</div>
+<h4 data-zh="相加消去 T，再用 B 驗算" data-en="Add to eliminate T, then check B">相加消去 T，再用 B 驗算</h4>
+<div class="eq math-text">a = <span class="fraction"><span>(m<sub>B</sub> − m<sub>A</sub> sin θ)g</span><span>m<sub>A</sub> + m<sub>B</sub></span></span> = <span class="fraction"><span>29.4 − 19.6</span><span>4 + 3</span></span> m/s² = 1.4 m/s²</div>
+<div class="eq math-text">T = m<sub>B</sub> (g − a) = 3 × (9.8 − 1.4) N = 25.2 N</div>
+<p data-zh="結果為正，B 由靜止釋放後下降。回頭看 A，25.2 − 19.6 = 5.6 N，正好是 4 kg × 1.4 m/s²。" data-en="The positive result means B falls from rest. For A, the net force is 25.2 − 19.6 = 5.6 N, exactly 4 kg × 1.4 m/s².">結果為正，B 由靜止釋放後下降。回頭看 A，25.2 − 19.6 = 5.6 N，正好是 4 kg × 1.4 m/s²。</p>
+<a class="ref-link" href="newton_3.html" target="_blank" rel="noopener" data-zh="先備複習｜整體與分離受力" data-en="Review · Combined and isolated bodies">先備複習｜整體與分離受力</a>
+</div>
+<details class="v5-notes"><summary data-zh="★ 資優高中｜有摩擦時，平衡變成一段範圍" data-en="★ Gifted HS · Friction turns one balance point into an interval">★ 資優高中｜有摩擦時，平衡變成一段範圍</summary>
+<p data-zh="若斜面有靜摩擦，先令 a = 0 算出所需摩擦力，再和最大值比較。摩擦力可以沿坡向上，也可以沿坡向下。" data-en="With static friction, set a = 0 and compare the required friction with its limit. Friction can act either way along the slope.">若斜面有靜摩擦，先令 a = 0 算出所需摩擦力，再和最大值比較。摩擦力可以沿坡向上，也可以沿坡向下。</p>
+<div class="eq math-text">|m<sub>B</sub> − m<sub>A</sub> sin θ| ≤ μ<sub>s</sub> m<sub>A</sub> cos θ</div>
+</details>
+<div class="closure"><h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3><p data-zh="沿繩比較的是 B 的重量和 A 的下滑分力。算出負加速度時，先回去看自己畫的正向。" data-en="Compare the weight of B with the downhill component of A. Interpret a negative acceleration using the signs you chose.">沿繩比較的是 B 的重量和 A 的下滑分力。算出負加速度時，先回去看自己畫的正向。</p></div>
+<div class="lab-panel" id="balance"><h2 data-zh="動手做｜找到剛好平衡的坡角" data-en="Lab · Find the angle that balances the masses">動手做｜找到剛好平衡的坡角</h2>
+<canvas id="rig" width="960" height="350"><span data-zh="斜面連結體的沿繩分力" data-en="Forces along the cord">斜面連結體的沿繩分力</span></canvas><output id="result" aria-live="polite"></output>
+<p class="guide" data-zh="固定 A 為 4 kg。改變 B 或坡角，預測由靜止釋放時 B 的運動方向。" data-en="Keep A at 4 kg. Change B or the slope and predict how B will move from rest.">固定 A 為 4 kg。改變 B 或坡角，預測由靜止釋放時 B 的運動方向。</p><div class="lab-row"><div class="lab-row" role="group"><button type="button" id="mass-down" data-zh="− 質量" data-en="− Mass">− 質量</button><strong id="mass-value"></strong><button type="button" id="mass-up" data-zh="＋ 質量" data-en="＋ Mass">＋ 質量</button></div><div class="lab-row" role="group"><button type="button" id="angle-down" data-zh="− 坡角" data-en="− Angle">− 坡角</button><strong id="angle-value"></strong><button type="button" id="angle-up" data-zh="＋ 坡角" data-en="＋ Angle">＋ 坡角</button></div></div><div class="lab-row"><button type="button" data-pick="1" data-zh="B 下降" data-en="B falls">B 下降</button><button type="button" data-pick="0" data-zh="維持靜止" data-en="At rest">維持靜止</button><button type="button" data-pick="-1" data-zh="B 上升" data-en="B rises">B 上升</button></div><p class="tip" data-zh="挑戰：讓 B 先下降，再只改坡角讓 B 上升。每次調整後都從靜止重新判斷。" data-en="Challenge: make B fall, then make it rise by changing only the angle. Each trial starts from rest.">挑戰：讓 B 先下降，再只改坡角讓 B 上升。每次調整後都從靜止重新判斷。</p></div>
+</section>
+<section class="panel tab-view" id="tab2">
+<div class="hook-box"><div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div><div class="hook-content"><div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div><div class="hook-text"><span data-zh="一端固定在天花板，繩子繞過動滑輪，再跨過定滑輪接上砝碼。兩個砝碼由同一條繩子相連。" data-en="A cord is anchored to the ceiling, passes under a moving pulley and over a fixed pulley, then ends at a hanging mass. ">一端固定在天花板，繩子繞過動滑輪，再跨過定滑輪接上砝碼。兩個砝碼由同一條繩子相連。</span><b data-zh="同一條繩上的兩個物體，加速度大小就一定相等嗎？" data-en="Must the two masses have equal acceleration magnitudes?">同一條繩上的兩個物體，加速度大小就一定相等嗎？</b></div></div></div>
+<div class="panel-header"><h2 data-zh="先寫繩長限制，再畫受力圖" data-en="Write the length constraint before the force equations">先寫繩長限制，再畫受力圖</h2></div>
+<div class="stage-container"><canvas id="cvs-pulley" width="960" height="540"><span data-zh="先寫繩長限制，再畫受力圖" data-en="Write the length constraint before the force equations">先寫繩長限制，再畫受力圖</span></canvas></div>
+<div class="step-row">
+<button type="button" class="step-btn active" id="btn-pulley-1" onclick="W5.go('pulley',1)"  data-zh="1 追蹤兩段繩" data-en="1 Track both strands">1 追蹤兩段繩</button>
+<button type="button" class="step-btn" id="btn-pulley-2" onclick="W5.go('pulley',2)"  data-zh="2 比較位移" data-en="2 Compare travel">2 比較位移</button>
+<button type="button" class="step-btn" id="btn-pulley-3" onclick="W5.go('pulley',3)"  data-zh="3 標出兩個張力" data-en="3 Mark both tensions">3 標出兩個張力</button>
+<button type="button" class="step-btn" id="btn-pulley-4" onclick="W5.go('pulley',4)"  data-zh="4 聯立求加速度" data-en="4 Solve for acceleration">4 聯立求加速度</button>
+</div>
+<div class="note">
+<h4 data-zh="把不變的繩長寫出來" data-en="Account for every changing length">把不變的繩長寫出來</h4>
+<p data-zh="動滑輪下掛 M = 3 kg，自由端掛 m = 2 kg。取 g = 9.8 m/s²，繩輕且不可伸長，兩滑輪均理想。從固定水平線向下量動滑輪中心 y 和自由端 x。繞在輪上的弧長和固定高度差合併成常數 C。" data-en="The moving pulley carries M = 3 kg. The free end carries m = 2 kg. Use g = 9.8 m/s², a light inextensible cord and ideal pulleys. Measure the moving axle coordinate y and the free end coordinate x downward from a fixed line. The wraps and fixed height offsets contribute a constant C.">動滑輪下掛 M = 3 kg，自由端掛 m = 2 kg。取 g = 9.8 m/s²，繩輕且不可伸長，兩滑輪均理想。從固定水平線向下量動滑輪中心 y 和自由端 x。繞在輪上的弧長和固定高度差合併成常數 C。</p>
+<div class="eq math-text">L = 2y + x + C　　2Δy + Δx = 0</div>
+<p data-zh="動滑輪上升 0.30 m，左右繩段各縮短 0.30 m，自由端便下降 0.60 m。把位移關係除以同一段時間，可得速度關係。再對速度變化做一次，就得到加速度關係。" data-en="When the axle rises 0.30 m, each supporting strand shortens by 0.30 m. The free end drops 0.60 m. The constraint also applies to velocities and their changes over equal time intervals.">動滑輪上升 0.30 m，左右繩段各縮短 0.30 m，自由端便下降 0.60 m。把位移關係除以同一段時間，可得速度關係。再對速度變化做一次，就得到加速度關係。</p>
+<div class="eq math-text">2v<sub>y</sub> + v<sub>x</sub> = 0　　2a<sub>y</sub> + a<sub>x</sub> = 0</div>
+<h4 data-zh="改用各自的運動方向為正" data-en="Now use positive directions along the motion">改用各自的運動方向為正</h4>
+<p data-zh="令 M 向上的加速度為 a，則 m 向下的加速度是 2a。把動滑輪和 M 圈在一起，兩段繩各提供一個向上的 T。自由端只有一個 T。" data-en="Let a be the upward acceleration of M. Then m accelerates downward at 2a. Two strands each pull up with T on the moving pulley and its load. Only one strand pulls up on m.">令 M 向上的加速度為 a，則 m 向下的加速度是 2a。把動滑輪和 M 圈在一起，兩段繩各提供一個向上的 T。自由端只有一個 T。</p>
+<div class="eq math-text">2T − Mg = Ma　　mg − T = 2ma</div>
+<p data-zh="把第二式乘 2，再與第一式相加。自由端的加速度已經有一個因數 2，消去張力時又乘一次 2。" data-en="Double the second equation and add it to the first. One factor of two comes from the acceleration constraint and another from eliminating tension.">把第二式乘 2，再與第一式相加。自由端的加速度已經有一個因數 2，消去張力時又乘一次 2。</p>
+<div class="eq math-text">a = <span class="fraction"><span>(2m − M)g</span><span>M + 4m</span></span> = <span class="fraction"><span>9.8</span><span>11</span></span> m/s² ≈ 0.891 m/s²</div>
+<div class="eq math-text">T = m(g − 2a) ≈ 16.04 N</div>
+<a class="ref-link" href="newton_2.html" target="_blank" rel="noopener" data-zh="先備複習｜滑車與加速度" data-en="Review · Carts and acceleration">先備複習｜滑車與加速度</a>
+</div>
+<details class="v5-notes"><summary data-zh="★ 資優高中｜用功率檢查兩倍關係" data-en="★ Gifted HS · Check the ratio using power">★ 資優高中｜用功率檢查兩倍關係</summary>
+<p data-zh="當 M 以速率 v 上升，m 就以 2v 下降。兩個張力對負載做正功，另一端的張力對砝碼做負功，瞬時功率相加為零。" data-en="As M rises at speed v, m descends at 2v. The two supporting strands deliver positive power. Tension at the free end delivers equal negative power.">當 M 以速率 v 上升，m 就以 2v 下降。兩個張力對負載做正功，另一端的張力對砝碼做負功，瞬時功率相加為零。</p>
+<div class="eq math-text">2T · v − T · 2v = 0</div>
+</details>
+<div class="closure"><h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3><p data-zh="數支撐繩段決定受力，寫總繩長決定位移。兩個關係都要帶進運動方程式。" data-en="Count supporting strands for the forces and use total length for the motion. Both relations enter the equations.">數支撐繩段決定受力，寫總繩長決定位移。兩個關係都要帶進運動方程式。</p></div>
+</section>
+<section class="panel tab-view" id="tab3">
+<div class="hook-box"><div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div><div class="hook-content"><div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div><div class="hook-text"><span data-zh="同一只箱子，先慢慢抬高木板，再把木板放平、用繩子斜拉。兩次都觀察它剛要滑動的瞬間。" data-en="First tilt a board under a box. Then level it and pull the same box with an angled cord. Watch the threshold of motion in each case. ">同一只箱子，先慢慢抬高木板，再把木板放平、用繩子斜拉。兩次都觀察它剛要滑動的瞬間。</span><b data-zh="兩次的最大靜摩擦力會一樣嗎？" data-en="Is the maximum static friction the same in both cases?">兩次的最大靜摩擦力會一樣嗎？</b></div></div></div>
+<div class="panel-header"><h2 data-zh="先算正向力，再判斷能否靜止" data-en="Find the normal force before testing for slip">先算正向力，再判斷能否靜止</h2></div>
+<div class="stage-container"><canvas id="cvs-limit" width="960" height="540"><span data-zh="先算正向力，再判斷能否靜止" data-en="Find the normal force before testing for slip">先算正向力，再判斷能否靜止</span></canvas></div>
+<div class="step-row">
+<button type="button" class="step-btn active" id="btn-limit-1" onclick="W5.go('limit',1)"  data-zh="1 抬高斜面" data-en="1 Tilt the board">1 抬高斜面</button>
+<button type="button" class="step-btn" id="btn-limit-2" onclick="W5.go('limit',2)"  data-zh="2 找到臨界角" data-en="2 Find the threshold">2 找到臨界角</button>
+<button type="button" class="step-btn" id="btn-limit-3" onclick="W5.go('limit',3)"  data-zh="3 比較動摩擦" data-en="3 After slipping">3 比較動摩擦</button>
+<button type="button" class="step-btn" id="btn-limit-4" onclick="W5.go('limit',4)"  data-zh="4 改成斜向拉" data-en="4 Pull at an angle">4 改成斜向拉</button>
+</div>
+<div class="note">
+<h4 data-zh="還沒滑動時，摩擦力有多少？" data-en="How much friction acts before sliding?">還沒滑動時，摩擦力有多少？</h4>
+<p data-zh="箱重 W = 100 N，靜摩擦係數 μ&lt;sub&gt;s&lt;/sub&gt; = 0.50，動摩擦係數 μ&lt;sub&gt;k&lt;/sub&gt; = 0.30。忽略翻倒。緩慢調整坡角 θ，每次固定角度後由靜止測試。平衡需要的摩擦力隨坡角增加，地面能提供的上限卻愈來愈小。" data-en="The box weighs 100 N. Use μ&lt;sub&gt;s&lt;/sub&gt; = 0.50 and μ&lt;sub&gt;k&lt;/sub&gt; = 0.30 and neglect tipping. At each fixed slope angle θ, test from rest. The required friction grows with the angle while the available maximum falls.">箱重 W = 100 N，靜摩擦係數 μ<sub>s</sub> = 0.50，動摩擦係數 μ<sub>k</sub> = 0.30。忽略翻倒。緩慢調整坡角 θ，每次固定角度後由靜止測試。平衡需要的摩擦力隨坡角增加，地面能提供的上限卻愈來愈小。</p>
+<div class="eq math-text">f<sub>req</sub> = W sin θ　　f<sub>s,max</sub> = μ<sub>s</sub> W cos θ</div>
+<p data-zh="靜止條件是需求不超過上限。剛要滑動時取等號，約去 W cos θ，得到臨界角。" data-en="Rest is possible when the demand is at most the limit. At impending slip set them equal and divide by W cos θ.">靜止條件是需求不超過上限。剛要滑動時取等號，約去 W cos θ，得到臨界角。</p>
+<div class="eq math-text">tan θ<sub>c</sub> = μ<sub>s</sub>　　θ<sub>c</sub> = tan⁻¹(0.50) ≈ 26.57°</div>
+<h4 data-zh="一旦開始下滑，改用動摩擦" data-en="Once sliding starts, use kinetic friction">一旦開始下滑，改用動摩擦</h4>
+<p data-zh="把斜面固定在 30°，取 g = 9.8 m/s²。下滑分力 50 N 超過靜摩擦上限 43.30 N。下滑時，動摩擦力約 25.98 N，沿坡向上。" data-en="At a fixed 30°, use g = 9.8 m/s². The 50 N downhill component exceeds the static limit of 43.30 N. Once sliding, kinetic friction is about 25.98 N uphill.">把斜面固定在 30°，取 g = 9.8 m/s²。下滑分力 50 N 超過靜摩擦上限 43.30 N。下滑時，動摩擦力約 25.98 N，沿坡向上。</p>
+<div class="eq math-text">a = g(sin θ − μ<sub>k</sub> cos θ) ≈ 2.35 m/s²</div>
+<h4 data-zh="回到水平面，改變拉力仰角 α" data-en="Return to level ground and change the pull angle α">回到水平面，改變拉力仰角 α</h4>
+<p data-zh="慢慢加大拉力 F，箱子仍接觸地面。向上的分力減小正向力，水平方向的分力則要克服最大靜摩擦。水平拉需要 50 N，改成向上 30° 約需 44.80 N。" data-en="Increase F slowly while the box stays on the floor. The upward component reduces the normal force. At the threshold the horizontal component equals the friction limit. A horizontal pull takes 50 N. At 30° it takes about 44.80 N.">慢慢加大拉力 F，箱子仍接觸地面。向上的分力減小正向力，水平方向的分力則要克服最大靜摩擦。水平拉需要 50 N，改成向上 30° 約需 44.80 N。</p>
+<div class="eq math-text">N = W − F sin α　　F cos α = μ<sub>s</sub> N</div>
+<div class="eq math-text">F = <span class="fraction"><span>μ<sub>s</sub> W</span><span>cos α + μ<sub>s</sub> sin α</span></span></div>
+<a class="ref-link" href="mechanics_3.html" target="_blank" rel="noopener" data-zh="先備複習｜靜摩擦與動摩擦" data-en="Review · Static and kinetic friction">先備複習｜靜摩擦與動摩擦</a>
+</div>
+<details class="v5-notes"><summary data-zh="★ 資優高中｜不用微積分找出最佳仰角" data-en="★ Gifted HS · Optimize the angle without calculus">★ 資優高中｜不用微積分找出最佳仰角</summary>
+<p data-zh="設 tan φ = μ&lt;sub&gt;s&lt;/sub&gt;。把分母改寫成餘弦差角公式，α = φ 時分母最大。這只適用於水平面上剛要滑動的情況。" data-en="Let tan φ = μ&lt;sub&gt;s&lt;/sub&gt;. Rewrite the denominator using the cosine difference identity. It peaks at α = φ. This result applies at impending slip on a level surface.">設 tan φ = μ<sub>s</sub>。把分母改寫成餘弦差角公式，α = φ 時分母最大。這只適用於水平面上剛要滑動的情況。</p>
+<div class="eq math-text">cos α + μ<sub>s</sub> sin α = √(1 + μ<sub>s</sub>²) cos(α − φ)</div>
+<div class="eq math-text">α ≈ 26.57°　　F<sub>min</sub> ≈ 44.72 N</div>
+</details>
+<div class="closure"><h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3><p data-zh="靜止時先求所需摩擦力，只有在臨界點才取最大值。水平面斜拉的最佳仰角滿足 tan α = μ&lt;sub&gt;s&lt;/sub&gt;。" data-en="Find the friction needed for rest. Use the maximum only at the threshold. The best pull angle on level ground satisfies tan α = μ&lt;sub&gt;s&lt;/sub&gt;.">靜止時先求所需摩擦力，只有在臨界點才取最大值。水平面斜拉的最佳仰角滿足 tan α = μ<sub>s</sub>。</p></div>
+</section>
+<section class="panel tab-view" id="tab4">
+<div class="hook-box"><div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div><div class="hook-content"><div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div><div class="hook-text"><span data-zh="列車持續向右等加速，懸球穩定地偏向左方。車內同學看它不動，月台上的同學看它跟車一起加速。" data-en="A train accelerates steadily to the right. A suspended bob hangs at a steady angle to the left. A passenger sees a stationary bob. A platform observer sees it accelerating. ">列車持續向右等加速，懸球穩定地偏向左方。車內同學看它不動，月台上的同學看它跟車一起加速。</span><b data-zh="兩位同學算出的繩張力應該一樣嗎？" data-en="Should they calculate the same tension?">兩位同學算出的繩張力應該一樣嗎？</b></div></div></div>
+<div class="panel-header"><h2 data-zh="★ 資優高中｜同一顆擺球，從兩個參考系列式" data-en="★ Gifted HS · One bob viewed from two frames">★ 資優高中｜同一顆擺球，從兩個參考系列式</h2></div>
+<div class="stage-container"><canvas id="cvs-frame" width="960" height="540"><span data-zh="★ 資優高中｜同一顆擺球，從兩個參考系列式" data-en="★ Gifted HS · One bob viewed from two frames">★ 資優高中｜同一顆擺球，從兩個參考系列式</span></canvas></div>
+<div class="step-row">
+<button type="button" class="step-btn active" id="btn-frame-1" onclick="W5.go('frame',1)"  data-zh="1 看穩定偏角" data-en="1 Observe the tilt">1 看穩定偏角</button>
+<button type="button" class="step-btn" id="btn-frame-2" onclick="W5.go('frame',2)"  data-zh="2 從地面列式" data-en="2 Ground frame">2 從地面列式</button>
+<button type="button" class="step-btn" id="btn-frame-3" onclick="W5.go('frame',3)"  data-zh="3 換到車內" data-en="3 Train frame">3 換到車內</button>
+<button type="button" class="step-btn" id="btn-frame-4" onclick="W5.go('frame',4)"  data-zh="4 反推車廂加速度" data-en="4 Infer acceleration">4 反推車廂加速度</button>
+</div>
+<div class="note">
+<h4 data-zh="月台上看，水平合力帶著球加速" data-en="Ground frame · a horizontal net force">月台上看，水平合力帶著球加速</h4>
+<p data-zh="車廂只做水平平移，向右加速度為 A。2 kg 擺球已相對車廂靜止，繩與鉛直線夾 θ，取 g = 9.8 m/s²。球只受繩張力與重力。向右為正，張力的水平分量提供加速度。" data-en="The train translates horizontally with acceleration A to the right. A 2 kg bob is steady relative to it. Measure θ from vertical and take g = 9.8 m/s². Only tension and weight act on the bob. With right positive, the horizontal tension component accelerates it.">車廂只做水平平移，向右加速度為 A。2 kg 擺球已相對車廂靜止，繩與鉛直線夾 θ，取 g = 9.8 m/s²。球只受繩張力與重力。向右為正，張力的水平分量提供加速度。</p>
+<div class="eq math-text">T sin θ = mA　　T cos θ = mg</div>
+<div class="eq math-text">tan θ = <span class="fraction"><span>A</span><span>g</span></span>　　T = m√(g² + A²)</div>
+<h4 data-zh="車內看，為什麼多了一支箭頭？" data-en="Train frame · why add an arrow?">車內看，為什麼多了一支箭頭？</h4>
+<p data-zh="在不旋轉的加速車廂內，球的相對加速度等於地面量到的加速度減掉 A。把 mA 移到力的那一邊，就得到向左的慣性力。它來自參考系的選擇，沒有另一個施力物體。" data-en="In a translating, nonrotating frame the relative acceleration equals the ground acceleration minus A. Move mA to the force side to obtain the leftward inertial force. It comes from the frame choice and has no interacting partner.">在不旋轉的加速車廂內，球的相對加速度等於地面量到的加速度減掉 A。把 mA 移到力的那一邊，就得到向左的慣性力。它來自參考系的選擇，沒有另一個施力物體。</p>
+<div class="eq math-text">ΣF<sub>x</sub> − mA = ma′<sub>x</sub>　　T sin θ − mA = 0</div>
+<h4 data-zh="用一張照片當加速度計" data-en="Use the angle as an accelerometer">用一張照片當加速度計</h4>
+<p data-zh="若繩與鉛直線構成的直角三角形，水平距離與鉛直距離之比為 3：4，便能從偏角反推車廂加速度。偏角穩定是這個方法的前提。" data-en="If the horizontal offset and vertical drop are in the ratio 3 to 4, the tilt gives the train acceleration. This method requires a steady angle.">若繩與鉛直線構成的直角三角形，水平距離與鉛直距離之比為 3：4，便能從偏角反推車廂加速度。偏角穩定是這個方法的前提。</p>
+<div class="eq math-text">A = 9.8 × <span class="fraction"><span>3</span><span>4</span></span> m/s² = 7.35 m/s²　　T = <span class="fraction"><span>19.6</span><span>0.8</span></span> N = 24.5 N</div>
+<a class="ref-link" href="newton_1.html" target="_blank" rel="noopener" data-zh="先備複習｜列車上的慣性" data-en="Review · Inertia on a train">先備複習｜列車上的慣性</a>
+</div>
+<details class="v5-notes"><summary data-zh="★ 資優高中｜車內的等效重力" data-en="★ Gifted HS · Effective gravity in the train">★ 資優高中｜車內的等效重力</summary>
+<p data-zh="在車內，等效重力加速度指向左下方。若球在穩定位置附近小幅擺動，擺長為 ℓ，就把小角度單擺的 g 換成等效值。" data-en="In the train, effective gravity points down and left. For small oscillations about the steady direction, use its magnitude in the period formula for a pendulum of length ℓ.">在車內，等效重力加速度指向左下方。若球在穩定位置附近小幅擺動，擺長為 ℓ，就把小角度單擺的 g 換成等效值。</p>
+<div class="eq math-text">g<sub>eff</sub> = √(g² + A²) = 12.25 m/s²　　P ≈ 2π√(ℓ / g<sub>eff</sub>)</div>
+</details>
+<div class="closure"><h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3><p data-zh="先說在哪裡觀察，再畫力。地面系只列真實力，車廂系另加方向與車廂加速度相反的慣性力。" data-en="Name the frame first. Use real forces on the ground. In the train, add the inertial force opposite the train acceleration.">先說在哪裡觀察，再畫力。地面系只列真實力，車廂系另加方向與車廂加速度相反的慣性力。</p></div>
+</section>
+<section class="panel tab-view" id="tab5">
+<div class="hook-box"><div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div><div class="hook-content"><div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div><div class="hook-text"><span data-zh="梯子靠著牆，人愈往上爬，梯腳愈容易滑。換成走過有懸臂的橋面，遠端的支承力會逐漸減少。" data-en="Climbing a ladder brings its foot closer to slipping. Walking onto a bridge overhang unloads the far support. ">梯子靠著牆，人愈往上爬，梯腳愈容易滑。換成走過有懸臂的橋面，遠端的支承力會逐漸減少。</span><b data-zh="這兩種失去平衡的臨界條件有何不同？" data-en="How do the two thresholds differ?">這兩種失去平衡的臨界條件有何不同？</b></div></div></div>
+<div class="panel-header"><h2 data-zh="選支點消去未知力，找出滑動與翻倒的界線" data-en="Choose a pivot to test for slipping and tipping">選支點消去未知力，找出滑動與翻倒的界線</h2></div>
+<div class="stage-container"><canvas id="cvs-rigid" width="960" height="540"><span data-zh="選支點消去未知力，找出滑動與翻倒的界線" data-en="Choose a pivot to test for slipping and tipping">選支點消去未知力，找出滑動與翻倒的界線</span></canvas></div>
+<div class="step-row">
+<button type="button" class="step-btn active" id="btn-rigid-1" onclick="W5.go('rigid',1)"  data-zh="1 以梯腳取矩" data-en="1 Pivot at the foot">1 以梯腳取矩</button>
+<button type="button" class="step-btn" id="btn-rigid-2" onclick="W5.go('rigid',2)"  data-zh="2 算出爬升極限" data-en="2 Find the limit">2 算出爬升極限</button>
+<button type="button" class="step-btn" id="btn-rigid-3" onclick="W5.go('rigid',3)"  data-zh="3 求吊索張力" data-en="3 Solve cable forces">3 求吊索張力</button>
+<button type="button" class="step-btn" id="btn-rigid-4" onclick="W5.go('rigid',4)"  data-zh="4 找到翻倒點" data-en="4 Find tipping point">4 找到翻倒點</button>
+</div>
+<div class="note">
+<h4 data-zh="梯腳何時開始滑？" data-en="When does the foot slip?">梯腳何時開始滑？</h4>
+<p data-zh="長 5 m、重 200 N 的均勻梯子靠在光滑牆上，底離牆 3 m，頂高 4 m。重 600 N 的人沿梯爬了 s 公尺，每一步都視為靜止。地面靜摩擦係數 0.40。牆推力 R 水平向左，地面摩擦力向右。" data-en="A uniform 5 m ladder weighing 200 N rests against a smooth wall. Its foot is 3 m out and its top 4 m high. A 600 N climber is s metres along the ladder. Treat each position as static. The floor has μ&lt;sub&gt;s&lt;/sub&gt; = 0.40. The wall pushes left with R and floor friction acts right.">長 5 m、重 200 N 的均勻梯子靠在光滑牆上，底離牆 3 m，頂高 4 m。重 600 N 的人沿梯爬了 s 公尺，每一步都視為靜止。地面靜摩擦係數 0.40。牆推力 R 水平向左，地面摩擦力向右。</p>
+<p data-zh="以梯腳取矩，地面兩個力的力臂都為零。人的重力力臂是水平距離 3s/5。以下長度用 m、力用 N。" data-en="Take moments about the foot so both floor forces drop out. The lever arm of the climber is the horizontal distance 3s/5. Use metres and newtons below.">以梯腳取矩，地面兩個力的力臂都為零。人的重力力臂是水平距離 3s/5。以下長度用 m、力用 N。</p>
+<div class="eq math-text">4R = 200 × 1.5 + 600 × <span class="fraction"><span>3s</span><span>5</span></span>　　R = 75 + 90s</div>
+<div class="eq math-text">f = R ≤ 0.40 × (200 + 600) = 320</div>
+<div class="eq math-text">s<sub>max</sub> = <span class="fraction"><span>320 − 75</span><span>90</span></span> m ≈ 2.72 m</div>
+<h4 data-zh="橋面哪一條吊索先鬆？" data-en="Which cable goes slack first?">橋面哪一條吊索先鬆？</h4>
+<p data-zh="均勻剛性橋板長 6 m、重 180 N，兩條鉛直吊索在距左端 1 m 和 5 m 處。重 600 N 的人慢慢走向右端，位置 x 從左端量。對右吊點取矩，左索張力為 T&lt;sub&gt;L&lt;/sub&gt;，右索張力為 T&lt;sub&gt;R&lt;/sub&gt;。" data-en="A uniform rigid 6 m deck weighs 180 N. Vertical cables support it at 1 m and 5 m from the left end. A 600 N person walks slowly to position x measured from the left. Take moments about the right cable. Denote the cable tensions by T&lt;sub&gt;L&lt;/sub&gt; and T&lt;sub&gt;R&lt;/sub&gt;.">均勻剛性橋板長 6 m、重 180 N，兩條鉛直吊索在距左端 1 m 和 5 m 處。重 600 N 的人慢慢走向右端，位置 x 從左端量。對右吊點取矩，左索張力為 T<sub>L</sub>，右索張力為 T<sub>R</sub>。</p>
+<div class="eq math-text">4T<sub>L</sub> = 180 × 2 + 600(5 − x)　　T<sub>R</sub> = 780 − T<sub>L</sub></div>
+<p data-zh="走到右吊點處時，左索仍有 90 N 張力。再走 0.60 m，左索才剛好鬆弛。超過這一點，若要保持水平，左索就得向下推，實際上橋板右端會開始下傾。" data-en="At the right support the left cable still carries 90 N. Another 0.60 m brings it to zero. Beyond that point a level deck would need a downward push from the left cable. The right end starts to dip.">走到右吊點處時，左索仍有 90 N 張力。再走 0.60 m，左索才剛好鬆弛。超過這一點，若要保持水平，左索就得向下推，實際上橋板右端會開始下傾。</p>
+<div class="eq math-text">T<sub>L</sub> = 0　⇒　x = 5 + <span class="fraction"><span>180 × 2</span><span>600</span></span> = 5.60 m</div>
+<a class="ref-link" href="newton_5.html" target="_blank" rel="noopener" data-zh="先備複習｜力矩與靜力平衡" data-en="Review · Torque and equilibrium">先備複習｜力矩與靜力平衡</a>
+</div>
+<details class="v5-notes"><summary data-zh="★ 資優高中｜用合質心檢查翻倒點" data-en="★ Gifted HS · Check tipping using the center of mass">★ 資優高中｜用合質心檢查翻倒點</summary>
+<p data-zh="橋板與人的共同質心和右吊點位在同一鉛直線上時，兩個重力對該點的力矩互相抵消。代入 x = 5.60 m 檢查。" data-en="When the combined center of mass is vertically aligned with the right support, the two weights exert opposite moments of equal magnitude. Substitute x = 5.60 m.">橋板與人的共同質心和右吊點位在同一鉛直線上時，兩個重力對該點的力矩互相抵消。代入 x = 5.60 m 檢查。</p>
+<div class="eq math-text">x<sub>cm</sub> = <span class="fraction"><span>180 × 3 + 600 × 5.60</span><span>180 + 600</span></span> m = 5 m</div>
+</details>
+<div class="closure"><h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3><p data-zh="梯腳將滑時，摩擦力達到上限。橋板將翻倒時，一側吊索的張力降到零。" data-en="At impending slip, friction reaches its limit. At impending tipping, one cable tension falls to zero.">梯腳將滑時，摩擦力達到上限。橋板將翻倒時，一側吊索的張力降到零。</p></div>
+<div class="lab-panel"><h2 data-zh="動手做｜把右吊索移到哪裡才走得到橋頭？" data-en="Lab · Where should the right cable go?">動手做｜把右吊索移到哪裡才走得到橋頭？</h2><canvas id="bridge" width="960" height="300"><span data-zh="橋面負載與兩條吊索" data-en="Deck load and two cables">橋面負載與兩條吊索</span></canvas><output id="bridge-answer" aria-live="polite"></output><p class="guide" data-zh="左吊點固定在 1 m。把人移到橋板右端，再調整右吊點。右吊點至少要離左端多遠，兩條索才都有張力？" data-en="The left cable stays at 1 m. Move the person to the right end, then find the smallest right support position that keeps both cables taut.">左吊點固定在 1 m。把人移到橋板右端，再調整右吊點。右吊點至少要離左端多遠，兩條索才都有張力？</p><div class="lab-row"><div class="lab-row" role="group"><button type="button" id="load-down" data-zh="− 人往左" data-en="− Walk left">− 人往左</button><strong id="load-value"></strong><button type="button" id="load-up" data-zh="＋ 人往右" data-en="＋ Walk right">＋ 人往右</button></div><div class="lab-row" role="group"><button type="button" id="support-down" data-zh="− 右吊點" data-en="− Support">− 右吊點</button><strong id="support-value"></strong><button type="button" id="support-up" data-zh="＋ 右吊點" data-en="＋ Support">＋ 右吊點</button></div></div><p class="tip" data-zh="每次移動 0.1 m。圖中保留水平位置來檢查能否平衡，鬆索時不模擬翻落後的運動。" data-en="Each step is 0.1 m. The diagram tests the horizontal position and stops at the stability check.">每次移動 0.1 m。圖中保留水平位置來檢查能否平衡，鬆索時不模擬翻落後的運動。</p></div>
+</section>
+</div>
+<script>
+  let LANG = 'zh';
+  function tr(zhText, enText) { return LANG === 'en' ? enText : zhText; }
+  function applyTranslations() {
+    document.querySelectorAll('[data-zh][data-en]').forEach(el => { el.innerHTML = el.getAttribute('data-' + LANG); });
+    document.querySelectorAll('.lang-btn').forEach(b => {
+      const on = b.dataset.lang === LANG;
+      b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on));
+    });
+  }
+  function setLanguage(lang) {
+    LANG = lang;
+    document.documentElement.lang = LANG === 'en' ? 'en' : 'zh-Hant';
+    document.title = LANG === 'en' ? 'Advanced Mechanics' : '力學進階應用';
+    applyTranslations();
+    document.dispatchEvent(new Event('langchange'));
+  }
+  document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => setLanguage(b.dataset.lang)));
+
+  /* 每個分頁一支步驟動畫 */
+  const TAB_ANIM = {tab1: 'coupled', tab2: 'pulley', tab3: 'limit', tab4: 'frame', tab5: 'rigid'};
+  let currentTab = 'tab1';
+  function startCurrent() { if (window.W5) W5.start(TAB_ANIM[currentTab]); }
+  function switchTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll('.tab-view').forEach(v => v.classList.toggle('active', v.id === tab));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    if (!document.getElementById('introScreen')) startCurrent();
+    document.dispatchEvent(new Event('motiontab'));
+    if (window.teachOnTab) teachOnTab(tab);
+  }
+  document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+  function dismissIntro() {
+    const el = document.getElementById('introScreen');
+    if (!el || el.classList.contains('exiting')) return;
+    el.classList.add('exiting');
+    setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); startCurrent(); }, 720);
+  }
+  document.getElementById('introScreen').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dismissIntro(); } });
+  applyTranslations();
+</script>
+<script src="work_5_kit_1103_v1.js?v=20261118-a"></script>
+<script src="assets/anim_progress_bar_1105_v1.js"></script>
+<script src="hs_phy_01_modes_1217_v1.js"></script>
+<script src="hs_phy_04_art_1218_v1.js"></script>
+<script src="hs_phy_04_coupled_1218_v1.js"></script>
+<script src="hs_phy_04_pulley_1218_v1.js"></script>
+<script src="hs_phy_04_limit_1218_v1.js"></script>
+<script src="hs_phy_04_frame_1218_v1.js"></script>
+<script src="hs_phy_04_rigid_1218_v1.js"></script>
+<script src="hs_phy_04_lab_1218_v1.js"></script>
+<script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
+<script defer src="assets/quiz/quiz_hs_phy_04_1218_v1.js"></script>
+<script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
+<script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
+<script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
+<script defer src="assets/visit_counter_1206_v1.js?v=20261207-b"></script>
+</body>
+</html>
