@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640">
+<defs>
+<radialGradient id="sky"><stop stop-color="#154960"/><stop offset="1" stop-color="#040d1b"/></radialGradient>
+<radialGradient id="sphere" cx=".31" cy=".24" r=".79"><stop stop-color="#368995"/><stop offset=".76" stop-color="#102946"/><stop offset="1" stop-color="#225a75"/></radialGradient>
+<radialGradient id="sun"><stop stop-color="#fff8bc"/><stop offset=".22" stop-color="#ffbf41"/><stop offset=".25" stop-color="#ffa833" stop-opacity=".6"/><stop offset="1" stop-color="#ffa833" stop-opacity="0"/></radialGradient>
+<pattern id="stars" width="193" height="143" patternUnits="userSpaceOnUse"><path stroke="#dff" stroke-width="2" d="M22 48h2m62 65h1m86-98h1M33 99h1m98-55h1"/></pattern>
+</defs>
+<rect width="960" height="640" fill="url(#sky)"/><rect width="960" height="640" fill="url(#stars)" opacity=".55"/>
+<g transform="translate(480 320) rotate(-12)" fill="none" stroke="#86ebf5"><circle r="266" fill="url(#sphere)"/><g opacity=".32"><ellipse rx="100" ry="266"/><ellipse rx="201" ry="266"/><ellipse rx="230" ry="52" cy="-126"/><ellipse rx="230" ry="52" cy="126"/><path d="M0-315V315"/></g>
+<ellipse rx="266" ry="60" stroke-width="4"/><g transform="rotate(-23.44)"><ellipse rx="266" ry="55" stroke="#ffcc6e" stroke-width="5"/><circle cx="266" r="111" fill="url(#sun)" stroke="none"/></g></g></svg>
