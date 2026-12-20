@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>動量與衝量</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-base: #11261f;
+    --bg-panel: #17332a;
+    --bg-panel-hover: #1e4236;
+    --chalk-white: #f6f3ea;
+    --chalk-muted: #a3b8b0;
+    --chalk-yellow: #ffe066;
+    --chalk-teal: #4dd2ff;
+    --chalk-coral: #ff8040;
+    --chalk-green: #33cc99;
+    --rule-color: rgba(246, 243, 234, 0.22);
+    --shadow-dark: rgba(9, 20, 16, 0.55);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; background-color: var(--bg-base); color: var(--chalk-white);
+    font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 22px; line-height: 1.7; overflow-x: hidden;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px 60px; }
+
+  /* ── 右上語言切換 ── */
+  .language-switch {
+    position: fixed; top: 16px; right: 16px; z-index: 1900;
+    display: flex; align-items: center; gap: 6px; padding: 6px 10px;
+    border-radius: 999px; background: rgba(17, 38, 31, 0.92);
+    border: 2px solid var(--rule-color); box-shadow: 0 6px 16px var(--shadow-dark);
+  }
+  .language-label { font-size: 17px; color: var(--chalk-muted); padding: 0 4px 0 6px; font-family: 'JetBrains Mono', monospace; }
+  .lang-btn {
+    border: 1.5px solid transparent; background: transparent; color: var(--chalk-muted);
+    font-family: 'Noto Sans TC', 'JetBrains Mono', sans-serif; font-size: 16px; font-weight: 700;
+    padding: 6px 14px; min-height: 44px; border-radius: 999px; cursor: pointer; transition: 0.2s;
+  }
+  .lang-btn:hover { color: var(--chalk-white); }
+  .lang-btn.active { background: var(--chalk-teal); color: var(--bg-base); border-color: var(--chalk-teal); }
+
+  /* ── 頁首（左右預留空間避開固定導覽與語言鈕；無底線） ── */
+  header { text-align: center; padding: 66px 200px 16px; margin-bottom: 18px; }
+  h1 {
+    margin: 0 0 10px; font-size: 48px; font-weight: 700; color: var(--chalk-yellow);
+    letter-spacing: 1px; line-height: 1.25; text-shadow: 2px 2px 6px var(--shadow-dark);
+  }
+  .subtitle { font-size: 24px; font-weight: 700; color: var(--chalk-teal); line-height: 1.5; }
+  @media (max-width: 1120px) { header { padding: 80px 16px 16px; } }
+
+  /* ── 五個分頁鈕（補充／超綱分頁採用 danger-tab 珊瑚色與 ★ 資優高中記號） ── */
+  .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 22px; }
+  .tab-btn {
+    min-height: 92px; padding: 14px 10px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    background: rgba(255, 255, 255, 0.05); color: var(--chalk-muted);
+    border: 2px dashed var(--rule-color); border-radius: 10px;
+    cursor: pointer; transition: all 0.2s ease; text-align: center; font-family: inherit;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .tab-hook { font-size: 22px; font-weight: 700; line-height: 1.38; word-break: keep-all; overflow-wrap: anywhere; }
+  .tab-sub { font-size: 17px; font-weight: 700; line-height: 1.3; opacity: 0.85; }
+  .tab-btn:hover { background: var(--bg-panel-hover); color: var(--chalk-white); border-color: var(--chalk-white); }
+  .tab-btn.active { background: var(--chalk-yellow); color: var(--bg-base); border: 3px solid var(--chalk-yellow); box-shadow: 0 0 20px rgba(255, 224, 102, 0.5); }
+  .tab-btn.active .tab-hook, .tab-btn.active .tab-sub { color: var(--bg-base); }
+  .tab-btn.active .tab-sub { opacity: 0.82; }
+  /* ★ 資優高中（超綱）分頁鈕特殊記號 */
+  .tab-btn.danger-tab {
+    border: 2.5px solid rgba(255, 128, 64, 0.68);
+    background: rgba(255, 128, 64, 0.09);
+    color: var(--chalk-white);
+  }
+  .tab-btn.danger-tab .tab-sub { color: var(--chalk-coral); opacity: 1; }
+  .tab-btn.danger-tab:hover { background: rgba(255, 128, 64, 0.20); border-color: var(--chalk-coral); }
+  .tab-btn.danger-tab.active {
+    background: var(--chalk-coral); color: var(--bg-base);
+    border: 3px solid var(--chalk-coral); box-shadow: 0 0 22px rgba(255, 128, 64, 0.55);
+  }
+  .tab-btn.danger-tab.active .tab-hook, .tab-btn.danger-tab.active .tab-sub { color: var(--bg-base); }
+
+  .panel { background: var(--bg-panel); border: 2px solid var(--rule-color); border-radius: 16px; padding: 26px; box-shadow: 0 10px 30px rgba(9, 20, 16, 0.55); }
+  .panel.elite-panel { border-color: rgba(255, 128, 64, 0.52); }
+  .tab-view { display: none; }
+  .tab-view.active { display: block; }
+  .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px dashed var(--rule-color); padding-bottom: 12px; flex-wrap: wrap; gap: 10px; }
+  h2 { margin: 0; font-size: 32px; color: var(--chalk-teal); line-height: 1.3; }
+  .tag-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .sub-tag { font-size: 22px; color: var(--bg-base); background: var(--chalk-green); padding: 7px 20px; border-radius: 999px; font-weight: 700; font-family: 'JetBrains Mono', 'Noto Sans TC', monospace; }
+  .sub-tag.gifted { background: #c084fc; color: #1f102d; }
+  .sub-tag.elite {
+    background: linear-gradient(135deg, #ff8040, #ffe066);
+    color: #11261f;
+    border: 2px solid #ffe066;
+    box-shadow: 0 0 16px rgba(255, 128, 64, 0.42);
+  }
+
+  /* ── 曉臻老師 Hook（青色薄膜疊在抬起來的面板色上） ── */
+  .hook-box {
+    display: flex; align-items: flex-start; gap: 18px;
+    background: linear-gradient(rgba(77, 210, 255, 0.08), rgba(77, 210, 255, 0.08)), var(--bg-panel);
+    border: 2px solid rgba(77, 210, 255, 0.4); border-left: 6px solid var(--chalk-teal);
+    border-radius: 12px; padding: 18px 22px; margin-bottom: 22px;
+  }
+  .panel > .hook-box { margin-bottom: 22px; }
+  .xiaozhen-logo {
+    width: 88px; height: 88px; flex: 0 0 88px; overflow: hidden;
+    border: 4px solid #55e9ff; border-radius: 50%; background: rgba(11, 26, 21, 0.6);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .xiaozhen-logo img { width: 100%; height: 100%; object-fit: cover; }
+  .hook-content { flex: 1 1 auto; min-width: 0; }
+  .hook-box .hook-title { font-size: 26px; font-weight: 700; color: var(--chalk-teal); margin-bottom: 6px; }
+  .hook-box .hook-text { font-size: 22px; line-height: 1.75; color: var(--chalk-white); }
+  .hook-box .hook-text b { color: var(--chalk-yellow); }
+  .hook-box .hook-text span, .hook-box .hook-text b { font-size: 22px; }
+
+  /* ── 動畫舞台與步驟鈕 ── */
+  .stage-container { width: 100%; border: 2px solid var(--chalk-yellow); border-radius: 12px; overflow: hidden; background: #0d201a; position: relative; box-shadow: 0 4px 15px var(--shadow-dark); }
+  canvas { display: block; width: 100%; height: auto; aspect-ratio: 960 / 540; }
+  .step-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 12px 0 20px; padding-bottom: 2px; }
+  .step-btn {
+    flex: 0 1 auto; max-width: 100%; min-height: 44px; padding: 6px 14px;
+    font-family: inherit; font-size: 18px; font-weight: 700; line-height: 1.3;
+    border: 2px solid var(--chalk-teal); border-radius: 8px; background: transparent; color: var(--chalk-teal);
+    cursor: pointer; transition: 0.2s; touch-action: manipulation; -webkit-tap-highlight-color: transparent; white-space: normal; text-align: center;
+  }
+  .step-btn:hover { background: rgba(77, 210, 255, 0.16); }
+  .step-btn.active { background: var(--chalk-teal); color: var(--bg-base); }
+
+  /* ── 說明與收束 ── */
+  .note { font-size: 22px; color: var(--chalk-white); line-height: 1.95; background: rgba(9, 20, 16, 0.34); padding: 20px 24px; border-radius: 12px; border: 2px solid var(--rule-color); }
+  .note h3 { margin: 0 0 8px; font-size: 28px; color: var(--chalk-yellow); }
+  .note ul { margin: 6px 0 0; padding-left: 26px; }
+  .note li { margin-bottom: 12px; }
+  .note b { color: var(--chalk-yellow); }
+  .closure { margin-top: 22px; border: 2px solid var(--chalk-green); border-radius: 12px; background: rgba(51, 204, 153, 0.09); padding: 16px 24px; line-height: 1.95; }
+  .closure h3 { margin: 0 0 6px; font-size: 28px; color: var(--chalk-green); }
+  .closure ul { margin: 0; padding-left: 26px; }
+  .closure li { margin: 8px 0; }
+  .closure b { color: var(--chalk-yellow); }
+  .ref-link { color: var(--chalk-teal); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+  .ref-link:hover { color: var(--chalk-yellow); }
+  .elite-inline {
+    display: inline-block; font-size: 18px; font-weight: 700; padding: 2px 12px; margin-right: 6px;
+    border-radius: 999px; background: linear-gradient(135deg, #ff8040, #ffe066); color: #11261f;
+    vertical-align: middle;
+  }
+
+  /* ── 電影式封面（點一下進入；封面上沒有任何文字）── */
+  .intro-screen {
+    position: fixed; inset: 0; z-index: 20000; display: grid; place-items: center;
+    overflow: hidden; background: #11261f; cursor: pointer; isolation: isolate;
+    transition: opacity .7s ease, visibility .7s ease;
+  }
+  .intro-screen::before {
+    content: ""; position: absolute; inset: -3%; z-index: -4;
+    background: #11261f url("assets/hs_phy_08/hs_phy_08_cover.jpg") center/cover no-repeat;
+    animation: none;
+  }
+  .intro-screen::after {
+    content: ""; position: absolute; inset: 0; z-index: -2;
+    background: linear-gradient(180deg, rgba(1,11,11,.02) 34%, rgba(1,12,10,.22) 65%, rgba(1,12,10,.88) 100%);
+  }
+  .intro-screen.exiting { opacity: 0; visibility: hidden; pointer-events: none; }
+  @keyframes introZoom { from { transform: scale(1); } to { transform: scale(1.06); } }
+  @media (prefers-reduced-motion: reduce) { .intro-screen::before { animation: none; } }
+  @media (max-aspect-ratio: 5/4) { .intro-screen::before { inset: 0; background-size: contain; background-position: center; } }
+
+  /* ── 窄螢幕 ── */
+  @media (max-width: 1000px) { .tabs { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 900px) { .tabs { grid-template-columns: 1fr 1fr; } .tab-btn { min-height: 118px; padding: 16px 12px; } }
+  @media (max-width: 720px) { .xiaozhen-logo { width: 72px; height: 72px; flex: 0 0 72px; } }
+  @media (max-width: 640px) {
+    h1 { font-size: 36px; }
+    .hook-box { gap: 14px; padding: 16px; }
+  }
+  @media (max-width: 520px) { .language-label { display: none; } .language-switch { top: 8px; right: 8px; padding: 6px; } .tabs { grid-template-columns: 1fr; } .panel { padding: 16px; } }
+
+  /* 手機整頁直線防護（iOS） */
+  @media (hover: none) and (pointer: coarse) {
+    html, body { background-image: none !important; }
+    .home-fab, .back-fab, a.home-fab, a.back-fab, .floating-lang-container, .language-switcher,
+    #pt-fab, #pt-bar, #pt-menu { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  }
+
+  /* 老師講解／學生操作 雙模式 */
+  .mode-bar { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0 0 20px; }
+  .mode-bar .mode-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .mode-pill { min-height: 52px; padding: 8px 26px; border-radius: 999px; cursor: pointer; font-size: 21px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: var(--chalk-muted); border: 2px dashed #3b6e52; touch-action: manipulation; transition: all .2s; }
+  .mode-pill:hover:not(.active) { background: rgba(255,255,255,.08); color: var(--chalk-white); }
+  .mode-pill.active { background: var(--chalk-yellow); color: var(--bg-base); border: 2px solid var(--chalk-yellow); box-shadow: 0 0 14px rgba(255,224,102,.35); }
+  .mode-hint { font-size: 17px; color: var(--chalk-muted); text-align: center; line-height: 1.5; max-width: 900px; }
+  .teach-bar { display: none; width: 100%; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  body.mode-teacher .teach-bar { display: flex; }
+  .teach-btn { min-height: 44px; padding: 6px 18px; border-radius: 8px; cursor: pointer; font-size: 18px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: #33cc99; border: 2px solid #33cc99; touch-action: manipulation; transition: all .2s; }
+  .teach-btn:hover { background: #33cc99; color: var(--bg-base); }
+  .teach-track { flex: 1 1 180px; min-width: 120px; height: 10px; border-radius: 6px; background: rgba(255,255,255,.14); overflow: hidden; }
+  .teach-fill { height: 100%; width: 0; background: var(--chalk-yellow); border-radius: 6px; }
+  .teach-note { display: none; }
+
+  /* ── 正常數學分式（分子在上、分母在下）與純 CSS 根號 ── */
+  .math-text { font-family: 'JetBrains Mono', monospace; color: var(--chalk-yellow); font-weight: 700; white-space: nowrap; }
+  .fraction {
+    display: inline-flex; flex-direction: column; align-items: center;
+    vertical-align: middle; margin: 2px 4px; line-height: 1.2; font-size: 0.92em;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .fraction > span:first-child { width:100%;text-align:center; border-bottom: 2px solid currentColor; padding: 0 5px 1px; }
+  .fraction > span:last-child { padding: 1px 5px 0; }
+  .sqrt {
+    display: inline-flex; align-items: stretch; vertical-align: middle;
+    margin: 2px 3px; font-family: 'JetBrains Mono', monospace;
+  }
+  .sqrt > .rad-sym { font-size: 1.35em; line-height: 1; display: inline-flex; align-items: center; margin-right: -1px; }
+  .sqrt > .radicand { border-top: 2px solid currentColor; padding: 2px 4px 0; display: inline-flex; align-items: center; }
+
+  .derive { margin-top: 22px; border: 2px solid var(--rule-color); border-radius: 12px; background: rgba(9, 20, 16, 0.34); padding: 18px 22px; font-size: 22px; line-height: 1.95; }
+  .derive.elite-box { border-color: rgba(255, 128, 64, 0.55); }
+  .derive > h3 { margin: 0 0 12px; font-size: 28px; color: var(--chalk-yellow); }
+  .derive ol { list-style: none; margin: 0; padding: 0; }
+  .dstep { border-top: 2px dashed var(--rule-color); padding: 14px 0 6px; }
+  .dstep h4 { margin: 0 0 6px; font-size: 24px; color: var(--chalk-teal); display: flex; align-items: center; gap: 10px; }
+  .dnum { flex: 0 0 34px; height: 34px; border-radius: 50%; background: var(--chalk-teal); color: #11261f; display: grid; place-items: center; font-size: 20px; font-family: 'JetBrains Mono', monospace; font-weight: 700; }
+  .dstep p { margin: 8px 0; }
+  .derive b { color: var(--chalk-yellow); }
+  .eq { font-family: 'JetBrains Mono', 'Noto Sans TC', monospace; font-size: 24px; font-weight: 700; text-align: center; color: var(--chalk-white); background: rgba(255,224,102,0.08); border-radius: 8px; padding: 10px 12px; margin: 10px 0; line-height: 1.8; overflow-wrap: anywhere; }
+  .eq .fraction, .eq .sqrt { color: var(--chalk-yellow); }
+  .cmp-wrap { overflow-x: auto; margin: 10px 0; }
+  .cmp { width: 100%; border-collapse: collapse; font-size: 22px; line-height: 1.75; }
+  .cmp th, .cmp td { border: 2px solid var(--rule-color); padding: 10px 12px; text-align: center; }
+  .cmp th { color: var(--chalk-teal); background: rgba(77, 210, 255, 0.08); }
+  @media (max-width: 640px) { .derive { padding: 14px 12px; } .eq { font-size: 20px; } .cmp { font-size: 18px; } }
+  /* 手機：長公式（.math-text 預設 nowrap）要能換行，否則整頁被撐寬 */
+  @media (max-width: 640px) { .math-text { white-space: normal; } .closure li, .note li, .derive p { overflow-wrap: anywhere; } }
+  @media (max-width: 1100px) { .math-text { white-space: normal; } .panel, .note, .closure, .derive { min-width: 0; max-width: 100%; } .note li, .closure li, .derive p, .eq { overflow-wrap: anywhere; } }
+
+  .wrap {width:calc(100% - 32px);padding-inline:0}
+  details.v5-notes {margin-top:18px;padding:12px 18px;border-left:4px solid var(--chalk-teal);background:#102820;border-radius:8px}
+  .v5-notes summary {cursor:pointer;color:var(--chalk-teal);font-weight:700;line-height:2;min-height:44px}
+  .v5-notes p{margin:8px 0}
+  .tab-hook {text-wrap:balance;word-break:normal}
+  .tab-btn,.tabs>* {min-width:0}
+  .mode-hint {margin:auto}
+  .lab-panel {margin-top:25px;padding:18px;border:2px solid #4dd2ff66;border-radius:14px;background:#102820}
+  .lab-panel p,.note p,.closure p{margin:8px 0}
+  .lab-panel canvas{aspect-ratio:auto;background:#0d201a;border-radius:10px}
+  .lab-panel output {display:block;color:var(--chalk-yellow);font-weight:700;padding:10px 0}
+  .lab-row{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:10px 0}
+  .lab-row button {min-height:46px;font-weight:700;font-family:inherit;font-size:20px;border-radius:8px;padding:7px 14px;border:2px solid #4dd2ff;color:#4dd2ff;background:#11261f;cursor:pointer;touch-action:manipulation}
+  .lab-row button:disabled{opacity:.52;cursor:default}
+  .lab-row button[aria-pressed=true],.lab-row button:hover:not(:disabled){background:#4dd2ff;color:#11261f}
+  .lab-row button.right {background:#33cc99;color:#11261f;border-color:#33cc99}
+  .lab-row button.wrong {color:#ffab77;border-color:#ff8040}
+  .lab-panel,.closure,.note,.lab-panel p,.quiz-block .quiz-options button,.quiz-block .quiz-stem,.quiz-block .quiz-feedback{font-size:22px;line-height:1.65}
+  .quiz-block .quiz-options button {min-height:46px}
+  .eq {font-size:24px}
+  .lab-panel p,.note p,.closure p,.hook-text {overflow-wrap:anywhere}
+  @media(max-width:630px){.hook-box{flex-direction:column}.lab-panel,.note,.closure{padding:12px}.lab-row{gap:6px}.lab-row button{padding:6px 9px}.panel{padding:12px}}
+
+  .note h4 {font-size:24px;color:var(--chalk-teal);margin:18px 0 2px}
+  .note h4:first-child{margin-top:0}
+  .ref-link {display:inline-block;margin-top:14px;font-size:20px}
+  .v5-notes summary{color:var(--chalk-yellow)}
+  .eq {line-height:1.62;overflow-wrap:anywhere}
+  .eq sub,.eq sup {font-size:75%}
+  .eq .fraction {font-size:22px}
+  .note .cmp {font-variant-numeric:tabular-nums}
+  .amp {color:#ffc26e}
+  
+  .lab-panel {padding:14px}
+  .lab-panel output{font-size:22px;text-align:center;padding:4px}
+  .lab-panel .guide{line-height:1.45;margin:4px auto 8px}
+  
+  .lab-row button.right{color:#11261f}
+  .lab-row strong{font-variant-numeric:tabular-nums}
+  .lab-panel output{min-height:2em}
+  .lab-panel .guide{text-align:center}
+  .lab-row button {font-size:18px;min-height:44px}
+  .lab-panel button:focus-visible{outline:3px solid #ffe066;outline-offset:3px}
+  .lab-panel details {margin-top:12px}
+  .lab-panel summary{color:var(--chalk-teal);min-height:44px;cursor:pointer}
+  .lab-panel canvas {max-width:910px;margin:auto}
+  .step-row {gap:9px}
+  .step-btn{flex:1 1 200px}
+  .tab-btn.active{box-shadow:0 0 15px #ffe06640}
+  .v5-notes summary{color:#ffc26e}
+  .note h4{font-size:28px}
+  .eq {white-space:normal}
+  .eq .fraction{white-space:nowrap;max-width:100%}
+  .eq .fraction > span{white-space:normal;overflow-wrap:anywhere;max-width:100%}
+  .step-btn,.tab-sub,.mode-pill{overflow-wrap:anywhere}
+  .lang-btn{min-width:44px}
+  .lab-panel .lab-row {margin-block:4px}
+  .lang-btn{min-height:44px}
+  .lab-panel h2{margin-bottom:10px}
+  .lab-panel .lab-row strong{min-width:8em;text-align:center}
+  .lab-row {align-items:center}
+  .lab-row .adjust {min-width:62px}
+  .lab-panel p.tip {color:var(--chalk-muted)}
+  .stage-container, .lab-panel, .panel-header {scroll-margin-top:86px}
+  html.tv-on .stage-container {max-width:898px;margin:auto}
+  html.tv-on .lab-panel canvas {max-width:806px}
+  .lab-row .lab-row {margin:0}
+  @media(max-width:480px){.eq .fraction {margin-inline:1px}.eq{padding-inline:0}.v5-notes .eq .fraction{display:flex;width:fit-content;margin:6px auto}}
+  @media(max-width:900px){.step-btn{flex-basis:40%}}
+  @media(max-width:540px){.lab-panel .lab-row strong{min-width:6em}.lab-row .adjust{min-width:44px}}
+  @media(max-width:700px){.step-btn{flex-basis:42%}.cmp td,.cmp th{padding:5px}.note .cmp{font-size:18px}.hook-box{align-items:flex-start}.eq{padding:10px 4px;font-size:22px}.note{padding:12px}}
+</style>
+<link rel="stylesheet" href="assets/home_nav_1011_v1.css">
+<link rel="stylesheet" href="assets/back_nav_1025_v1.css">
+<link rel="stylesheet" href="assets/biology/lesson_quiz_static_1026_v1.css?v=20261028-q1">
+</head>
+<body>
+<a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
+<a href="index_classic.html#advanced" class="back-fab" aria-label="回單元總覽" title="回單元總覽 Back to overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></a>
+
+<!-- 電影式封面：只有影像，沒有文字；點一下（或按 Enter）進入教材 -->
+<div class="intro-screen" id="introScreen" onclick="dismissIntro()" role="button" tabindex="0" aria-label="點一下進入教材">
+</div>
+
+<div class="wrap">
+  <div class="language-switch" role="group" aria-label="語言切換">
+    <span class="language-label" data-zh="語言" data-en="Language">語言</span>
+    <button class="lang-btn active" type="button" data-zh="中文" data-en="ZH" data-lang="zh" aria-pressed="true">中文</button>
+    <button class="lang-btn" type="button" data-lang="en" aria-pressed="false">EN</button>
+  </div>
+
+  <header>
+    <h1 data-zh="動量與衝量" data-en="Momentum and Impulse">動量與衝量</h1>
+    <div class="subtitle" data-zh="從 p = mv 出發，用衝量與守恆律解碰撞、反衝和火箭" data-en="Start from p = mv and use impulse and conservation to solve collisions, recoil and rockets.">從 p = mv 出發，用衝量與守恆律解碰撞、反衝和火箭</div>
+  </header>
+
+  <div class="mode-bar" id="modeBar" role="group" aria-label="使用模式">
+    <div class="mode-row">
+      <button class="mode-pill active" id="mode-student" type="button" aria-pressed="true" data-zh="✋ 學生操作" data-en="✋ Student">✋ 學生操作</button>
+      <button class="mode-pill" id="mode-teacher" type="button" aria-pressed="false" data-zh="👩‍🏫 老師講解" data-en="👩‍🏫 Teacher">👩‍🏫 老師講解</button>
+    </div>
+    <div class="teach-bar" id="teachBar">
+      <button class="teach-btn" id="teach-pause" type="button" data-zh="⏸ 暫停" data-en="⏸ Pause">⏸ 暫停</button>
+      <button class="teach-btn" id="teach-replay" type="button" data-zh="↺ 從頭重播" data-en="↺ Replay">↺ 從頭重播</button>
+      <div class="teach-track"><div class="teach-fill" id="teach-fill"></div></div>
+      <div class="teach-note" id="teach-note"></div>
+    </div>
+    <div class="mode-hint" data-zh="學生操作每次播一步，點選步驟可重看。老師講解會連播本頁，可暫停或跳步。" data-en="Students play one step at a time. Teacher mode plays the whole tab. Pause or jump to any step.">學生操作每次播一步，點選步驟可重看。老師講解會連播本頁，可暫停或跳步。</div>
+  </div>
+<nav class="tabs">
+<button type="button" class="tab-btn active" data-tab="tab1"><span class="tab-hook" data-zh="同樣速率，重的球為什麼比較難停？" data-en="Why is the heavier ball harder to stop?">同樣速率，重的球為什麼比較難停？</span><span class="tab-sub" data-zh="動量" data-en="Momentum">動量</span></button>
+<button type="button" class="tab-btn" data-tab="tab2"><span class="tab-hook" data-zh="安全氣囊沒減少動量，為什麼還能保護人？" data-en="Why does an airbag help without removing momentum?">安全氣囊沒減少動量，為什麼還能保護人？</span><span class="tab-sub" data-zh="衝量與 F-t 圖" data-en="Impulse and F-t graphs">衝量與 F-t 圖</span></button>
+<button type="button" class="tab-btn" data-tab="tab3"><span class="tab-hook" data-zh="兩個人互推開來，什麼東西沒有改變？" data-en="After a push-off, what stays unchanged?">兩個人互推開來，什麼東西沒有改變？</span><span class="tab-sub" data-zh="動量守恆" data-en="Conservation of momentum">動量守恆</span></button>
+<button type="button" class="tab-btn" data-tab="tab4"><span class="tab-hook" data-zh="炸開的炮彈，哪個點仍照原軌跡飛？" data-en="After a shell bursts, which point keeps the old path?">炸開的炮彈，哪個點仍照原軌跡飛？</span><span class="tab-sub" data-zh="質心運動" data-en="Center-of-mass motion">質心運動</span></button>
+<button type="button" class="tab-btn" data-tab="tab5"><span class="tab-hook" data-zh="太空中沒有空氣可推，火箭怎麼加速？" data-en="With no air to push on, how does a rocket accelerate?">太空中沒有空氣可推，火箭怎麼加速？</span><span class="tab-sub" data-zh="反衝與火箭" data-en="Recoil and rockets">反衝與火箭</span></button>
+</nav>
+<section class="panel tab-view active" id="tab1">
+<div class="hook-box"><div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div><div class="hook-content"><div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div><div class="hook-text"><span data-zh="一顆 6 kg 的保齡球和一顆 2 kg 的球，都以每秒 3 公尺滾向你。" data-en="A 6 kg bowling ball and a 2 kg ball both roll toward you at 3 m/s. ">一顆 6 kg 的保齡球和一顆 2 kg 的球，都以每秒 3 公尺滾向你。</span><b data-zh="「難停的程度」，要用哪個量才算得出來？" data-en="Which quantity measures how hard each one is to stop?">「難停的程度」，要用哪個量才算得出來？</b></div></div></div>
+<div class="panel-header"><h2 data-zh="先把動量當成有方向的量" data-en="Treat momentum as a signed vector">先把動量當成有方向的量</h2></div>
+<div class="stage-container"><canvas id="cvs-momentum" width="960" height="540"><span data-zh="動量 p = mv，以及反彈時的動量變化" data-en="Momentum p = mv and the change at a rebound">動量 p = mv，以及反彈時的動量變化</span></canvas></div>
+<div class="step-row">
+<button type="button" class="step-btn active" id="btn-momentum-1" onclick="W5.go('momentum',1)" data-zh="1 比較兩顆球" data-en="1 Compare two balls">1 比較兩顆球</button>
+<button type="button" class="step-btn" id="btn-momentum-2" onclick="W5.go('momentum',2)" data-zh="2 選定正向" data-en="2 Choose a sign">2 選定正向</button>
+<button type="button" class="step-btn" id="btn-momentum-3" onclick="W5.go('momentum',3)" data-zh="3 反彈的 Δp" data-en="3 Δp at a rebound">3 反彈的 Δp</button>
+<button type="button" class="step-btn" id="btn-momentum-4" onclick="W5.go('momentum',4)" data-zh="4 同動量不同動能" data-en="4 Same p, different K">4 同動量不同動能</button>
+</div>
+<div class="note">
+<h4 data-zh="動量是質量乘速度" data-en="Momentum is mass times velocity">動量是質量乘速度</h4>
+<p data-zh="物體質量 m、速度 v 的動量是 p = mv，單位 kg·m/s，和 N·s 相同。速度是向量，動量也是向量，方向和速度相同。一維問題先選正向，反方向的動量記負號。" data-en="A body of mass m and velocity v has momentum p = mv, in kg·m/s, which equals N·s. Velocity is a vector, so momentum is too, and it points along v. In one dimension choose a positive direction first and give opposite motion a minus sign.">物體質量 m、速度 v 的動量是 p = mv，單位 kg·m/s，和 N·s 相同。速度是向量，動量也是向量，方向和速度相同。一維問題先選正向，反方向的動量記負號。</p>
+<div class="eq math-text">p = m v　　1 kg·m/s = 1 N·s</div>
+<h4 data-zh="動量變化要用向量相減" data-en="Subtract momenta as vectors">動量變化要用向量相減</h4>
+<p data-zh="0.5 kg 的球以 +6 m/s 撞牆，以 −4 m/s 彈回。碰前 p&lt;sub&gt;i&lt;/sub&gt; = +3，碰後 p&lt;sub&gt;f&lt;/sub&gt; = −2，變化是末減初。反彈的變化量是 5，比「撞到就停住」的 3 還大。" data-en="A 0.5 kg ball hits a wall at +6 m/s and rebounds at −4 m/s. Before: p&lt;sub&gt;i&lt;/sub&gt; = +3. After: p&lt;sub&gt;f&lt;/sub&gt; = −2. The change is final minus initial. A rebound changes p by 5, more than the 3 for stopping dead.">0.5 kg 的球以 +6 m/s 撞牆，以 −4 m/s 彈回。碰前 p<sub>i</sub> = +3，碰後 p<sub>f</sub> = −2，變化是末減初。反彈的變化量是 5，比「撞到就停住」的 3 還大。</p>
+<div class="eq math-text">Δp = p<sub>f</sub> − p<sub>i</sub> = m(v<sub>f</sub> − v<sub>i</sub>) = 0.5 × (−4 − 6) = −5 kg·m/s</div>
+<h4 data-zh="動量和動能是兩件事" data-en="Momentum and kinetic energy are different">動量和動能是兩件事</h4>
+<p data-zh="動量是向量，反向的動量會互相抵消；動能是純量，永遠不小於零。兩者的關係是 K = p²/2m。6 kg 的球 2 m/s 與 2 kg 的球 6 m/s，p 都是 12 kg·m/s，動能卻是 12 J 與 36 J。用同樣 6 N 的力煞車，停下的時間都是 p/F = 2 s，距離卻是 K/F，分別是 2 m 與 6 m。" data-en="Momentum is a vector and opposite momenta cancel. Kinetic energy is a scalar and never negative. They are linked by K = p²/2m. A 6 kg ball at 2 m/s and a 2 kg ball at 6 m/s both have p = 12 kg·m/s, but K = 12 J and 36 J. A 6 N brake stops both in p/F = 2 s, yet the stopping distances K/F are 2 m and 6 m.">動量是向量，反向的動量會互相抵消；動能是純量，永遠不小於零。兩者的關係是 K = p²/2m。6 kg 的球 2 m/s 與 2 kg 的球 6 m/s，p 都是 12 kg·m/s，動能卻是 12 J 與 36 J。用同樣 6 N 的力煞車，停下的時間都是 p/F = 2 s，距離卻是 K/F，分別是 2 m 與 6 m。</p>
+<div class="eq math-text">K = ½ m v² = <span class="fraction"><span>p²</span><span>2m</span></span></div>
+<a class="ref-link" href="newton_2.html" target="_blank" rel="noopener" data-zh="先備複習｜牛頓第二運動定律" data-en="Review · Newton’s second law">先備複習｜牛頓第二運動定律</a>
+</div>
+<details class="v5-notes"><summary data-zh="★ 資優高中｜力是動量的變化率" data-en="★ Gifted HS · Force is the rate of change of momentum">★ 資優高中｜力是動量的變化率</summary>
+<p data-zh="牛頓原本寫下的第二定律就是動量形式。質量固定時，它和 F = ma 相同；質量會改變時（例如火箭），只有動量形式成立。" data-en="Newton’s own second law is the momentum form. For constant mass it equals F = ma. When mass changes, as for a rocket, only the momentum form holds.">牛頓原本寫下的第二定律就是動量形式。質量固定時，它和 F = ma 相同；質量會改變時（例如火箭），只有動量形式成立。</p>
+<div class="eq math-text">ΣF = <span class="fraction"><span>dp</span><span>dt</span></span></div>
+</details>
+<div class="closure"><h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3><p data-zh="動量看方向與時間，動能看距離。算 Δp 時先選正向，反彈要把負號算進去。" data-en="Momentum tracks direction and time; kinetic energy tracks distance. Choose a positive direction first, and keep the minus sign when a body rebounds.">動量看方向與時間，動能看距離。算 Δp 時先選正向，反彈要把負號算進去。</p></div>
+<div class="lab-panel"><h2 data-zh="動手做｜同動量，誰的動能最大？" data-en="Lab · Equal momentum, who has the most K?">動手做｜同動量，誰的動能最大？</h2><canvas id="lab1" width="960" height="330"><span data-zh="改變質量與速度，比較動量與動能" data-en="Change mass and speed to compare p and K">改變質量與速度，比較動量與動能</span></canvas><output id="out1" aria-live="polite"></output><p class="guide" data-zh="把 p 調成 12 kg·m/s，找出所有組合。先預測哪一組的動能最大。" data-en="Tune p to 12 kg·m/s and find every combination. Predict which has the largest K before you look.">把 p 調成 12 kg·m/s，找出所有組合。先預測哪一組的動能最大。</p><div class="lab-row" role="group"><button type="button" id="m1-down" data-zh="− 質量" data-en="− Mass">− 質量</button><strong id="m1-value"></strong><button type="button" id="m1-up" data-zh="＋ 質量" data-en="＋ Mass">＋ 質量</button></div><div class="lab-row" role="group"><button type="button" id="v1-down" data-zh="− 速度" data-en="− Speed">− 速度</button><strong id="v1-value"></strong><button type="button" id="v1-up" data-zh="＋ 速度" data-en="＋ Speed">＋ 速度</button></div></div>
+</section>
+<section class="panel tab-view" id="tab2">
+<div class="hook-box"><div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div><div class="hook-content"><div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div><div class="hook-text"><span data-zh="車子撞上固定的牆，60 kg 的人從 15 m/s 變成 0。氣囊沒有減少要消掉的動量，傷害卻小得多。" data-en="A 60 kg passenger goes from 15 m/s to rest against a fixed wall. An airbag removes no momentum, yet the harm drops a lot. ">車子撞上固定的牆，60 kg 的人從 15 m/s 變成 0。氣囊沒有減少要消掉的動量，傷害卻小得多。</span><b data-zh="氣囊到底改變了哪個量？" data-en="Which quantity does the airbag actually change?">氣囊到底改變了哪個量？</b></div></div></div>
+<div class="panel-header"><h2 data-zh="衝量是 F-t 圖下的面積" data-en="Impulse is the area under F-t">衝量是 F-t 圖下的面積</h2></div>
+<div class="stage-container"><canvas id="cvs-impulse" width="960" height="540"><span data-zh="衝量 J = FΔt，以及它和動量變化的關係" data-en="Impulse J = FΔt and its link to momentum change">衝量 J = FΔt，以及它和動量變化的關係</span></canvas></div>
+<div class="step-row">
+<button type="button" class="step-btn active" id="btn-impulse-1" onclick="W5.go('impulse',1)" data-zh="1 面積就是衝量" data-en="1 Area is impulse">1 面積就是衝量</button>
+<button type="button" class="step-btn" id="btn-impulse-2" onclick="W5.go('impulse',2)" data-zh="2 J 等於 Δp" data-en="2 J equals Δp">2 J 等於 Δp</button>
+<button type="button" class="step-btn" id="btn-impulse-3" onclick="W5.go('impulse',3)" data-zh="3 拉長時間" data-en="3 Stretch the time">3 拉長時間</button>
+<button type="button" class="step-btn" id="btn-impulse-4" onclick="W5.go('impulse',4)" data-zh="4 平均力" data-en="4 Average force">4 平均力</button>
+</div>
+<div class="note">
+<h4 data-zh="衝量是力對時間的累積" data-en="Impulse accumulates force over time">衝量是力對時間的累積</h4>
+<p data-zh="力 F 作用 Δt，衝量是 J = FΔt。力隨時間變化時，J 就是 F-t 圖下的面積。60 kg 的人以 15 m/s 撞擊，撞擊 0.10 s，力近似三角形，峰值 18000 N，面積是三角形面積。" data-en="A force F acting for Δt gives impulse J = FΔt. If the force varies, J is the area under the F-t graph. A 60 kg passenger hits at 15 m/s over 0.10 s. The force is roughly a triangle with a peak of 18000 N, so J is the triangle’s area.">力 F 作用 Δt，衝量是 J = FΔt。力隨時間變化時，J 就是 F-t 圖下的面積。60 kg 的人以 15 m/s 撞擊，撞擊 0.10 s，力近似三角形，峰值 18000 N，面積是三角形面積。</p>
+<div class="eq math-text">J = ∫ F dt = ½ × 0.10 s × 18000 N = 900 N·s</div>
+<h4 data-zh="衝量等於動量變化" data-en="Impulse equals the change in momentum">衝量等於動量變化</h4>
+<p data-zh="把牛頓第二定律 F = Δp/Δt 兩邊乘上 Δt，就得到衝量與動量變化的關係。人的動量從 +900 降到 0，所以衝量是 −900 N·s，負號表示力和運動方向相反。" data-en="Multiply Newton’s second law F = Δp/Δt by Δt and you get the impulse–momentum relation. The passenger’s momentum falls from +900 to 0, so J = −900 N·s. The minus sign means the force opposes the motion.">把牛頓第二定律 F = Δp/Δt 兩邊乘上 Δt，就得到衝量與動量變化的關係。人的動量從 +900 降到 0，所以衝量是 −900 N·s，負號表示力和運動方向相反。</p>
+<div class="eq math-text">J = Δp = m v<sub>f</sub> − m v<sub>i</sub> = 0 − 60 × 15 = −900 N·s</div>
+<h4 data-zh="同樣的 Δp，拉長時間，力就變小" data-en="Same Δp, longer time, smaller force">同樣的 Δp，拉長時間，力就變小</h4>
+<p data-zh="硬撞只用 0.04 s，氣囊用 0.20 s，兩者面積都是 900 N·s。三角形脈衝的面積是 ½ × 峰值 × 時間，所以時間乘 5，峰值就變成 1/5。" data-en="A hard stop takes 0.04 s and an airbag 0.20 s, yet both areas are 900 N·s. A triangular pulse has area ½ × peak × time, so five times the time means one fifth of the peak.">硬撞只用 0.04 s，氣囊用 0.20 s，兩者面積都是 900 N·s。三角形脈衝的面積是 ½ × 峰值 × 時間，所以時間乘 5，峰值就變成 1/5。</p>
+<div class="eq math-text">F<sub>peak</sub> = <span class="fraction"><span>2J</span><span>Δt</span></span> = <span class="fraction"><span>2 × 900</span><span>0.20</span></span> = 9000 N</div>
+<h4 data-zh="平均力是同面積的長方形高度" data-en="Average force is the height of an equal-area rectangle">平均力是同面積的長方形高度</h4>
+<p data-zh="平均力 F&lt;sub&gt;avg&lt;/sub&gt; = Δp/Δt。氣囊是 900/0.20 = 4500 N，硬撞是 900/0.04 = 22500 N。三角形脈衝的峰值正好是平均力的 2 倍。" data-en="Average force is F&lt;sub&gt;avg&lt;/sub&gt; = Δp/Δt: 900/0.20 = 4500 N for the airbag and 900/0.04 = 22500 N for the hard stop. For a triangular pulse the peak is exactly twice the average.">平均力 F<sub>avg</sub> = Δp/Δt。氣囊是 900/0.20 = 4500 N，硬撞是 900/0.04 = 22500 N。三角形脈衝的峰值正好是平均力的 2 倍。</p>
+<div class="eq math-text">F<sub>avg</sub> = <span class="fraction"><span>Δp</span><span>Δt</span></span> = <span class="fraction"><span>900</span><span>0.20</span></span> = 4500 N</div>
+<a class="ref-link" href="newton_2.html" target="_blank" rel="noopener" data-zh="先備複習｜牛頓第二運動定律" data-en="Review · Newton’s second law">先備複習｜牛頓第二運動定律</a>
+</div>
+<details class="v5-notes"><summary data-zh="★ 資優高中｜衝量要用「合力」" data-en="★ Gifted HS · Impulse comes from the net force">★ 資優高中｜衝量要用「合力」</summary>
+<p data-zh="J = Δp 中的 J 是合力的衝量。碰撞力很大、時間很短時，重力的衝量可以忽略；氣囊緩衝 0.2 s 時，重力 mg 的衝量約 118 N·s，已不是小數字，要把重力一起算進合力。" data-en="The J in J = Δp is the impulse of the net force. For a brief violent impact gravity’s share is negligible. During a 0.2 s airbag stop, gravity contributes about 118 N·s, which is no longer small and belongs in the net force.">J = Δp 中的 J 是合力的衝量。碰撞力很大、時間很短時，重力的衝量可以忽略；氣囊緩衝 0.2 s 時，重力 mg 的衝量約 118 N·s，已不是小數字，要把重力一起算進合力。</p>
+<div class="eq math-text">Σ F × Δt = Δp　　m g Δt = 60 × 9.8 × 0.20 ≈ 118 N·s</div>
+</details>
+<div class="closure"><h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3><p data-zh="J = Δp：要讓同樣的動量歸零，時間愈長，平均力愈小。看衝量要看整塊面積，不是只看峰值。" data-en="J = Δp: to remove the same momentum, a longer time means a smaller average force. Impulse is the whole area, not just the peak.">J = Δp：要讓同樣的動量歸零，時間愈長，平均力愈小。看衝量要看整塊面積，不是只看峰值。</p></div>
+<div class="lab-panel"><h2 data-zh="動手做｜設計氣囊的緩衝時間" data-en="Lab · Design the airbag stopping time">動手做｜設計氣囊的緩衝時間</h2><canvas id="lab2" width="960" height="330"><span data-zh="調整車速與緩衝時間，檢查平均力是否達標" data-en="Adjust speed and stopping time, then check the average force">調整車速與緩衝時間，檢查平均力是否達標</span></canvas><output id="out2" aria-live="polite"></output><p class="guide" data-zh="人 60 kg。設計目標是平均力不超過 6000 N。先估計需要多長的緩衝時間，再調調看。" data-en="The passenger is 60 kg. The design goal is an average force of at most 6000 N. Estimate the stopping time first, then test it.">人 60 kg。設計目標是平均力不超過 6000 N。先估計需要多長的緩衝時間，再調調看。</p><div class="lab-row" role="group"><button type="button" id="v2-down" data-zh="− 車速" data-en="− Speed">− 車速</button><strong id="v2-value"></strong><button type="button" id="v2-up" data-zh="＋ 車速" data-en="＋ Speed">＋ 車速</button></div><div class="lab-row" role="group"><button type="button" id="dt2-down" data-zh="− 緩衝時間" data-en="− Stopping time">− 緩衝時間</button><strong id="dt2-value"></strong><button type="button" id="dt2-up" data-zh="＋ 緩衝時間" data-en="＋ Stopping time">＋ 緩衝時間</button></div></div>
+</section>
+<section class="panel tab-view" id="tab3">
+<div class="hook-box"><div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div><div class="hook-content"><div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div><div class="hook-text"><span data-zh="冰上的兩個人互推一下，各自往相反方向滑出去。" data-en="Two people on ice push off and glide in opposite directions. ">冰上的兩個人互推一下，各自往相反方向滑出去。</span><b data-zh="每個人的動量都在變，什麼東西沒有變？" data-en="Each momentum changes. What stays the same?">每個人的動量都在變，什麼東西沒有變？</b></div></div></div>
+<div class="panel-header"><h2 data-zh="圈出系統，再數外力" data-en="Choose a system, then count the external forces">圈出系統，再數外力</h2></div>
+<div class="stage-container"><canvas id="cvs-conserve" width="960" height="540"><span data-zh="動量守恆：內力成對、外力合為零" data-en="Momentum conservation: paired internal forces, zero net external force">動量守恆：內力成對、外力合為零</span></canvas></div>
+<div class="step-row">
+<button type="button" class="step-btn active" id="btn-conserve-1" onclick="W5.go('conserve',1)" data-zh="1 彈簧推開" data-en="1 Spring push-off">1 彈簧推開</button>
+<button type="button" class="step-btn" id="btn-conserve-2" onclick="W5.go('conserve',2)" data-zh="2 外力才改變 p總" data-en="2 Only external force">2 外力才改變 p總</button>
+<button type="button" class="step-btn" id="btn-conserve-3" onclick="W5.go('conserve',3)" data-zh="3 黏在一起" data-en="3 Stick together">3 黏在一起</button>
+<button type="button" class="step-btn" id="btn-conserve-4" onclick="W5.go('conserve',4)" data-zh="4 二維碎裂" data-en="4 Two-dimensional breakup">4 二維碎裂</button>
+</div>
+<div class="note">
+<h4 data-zh="內力成對，總動量不變" data-en="Internal forces come in pairs">內力成對，總動量不變</h4>
+<p data-zh="2 kg 的 A 與 1 kg 的 B 靜止，中間夾著壓縮的彈簧。放開後 B 以 +4 m/s 飛出。彈簧對兩車的力大小相等、方向相反、作用時間相同，所以兩車的衝量相反，動量變化也相反。" data-en="Car A (2 kg) and car B (1 kg) sit at rest with a compressed spring between them. After release B flies off at +4 m/s. The spring forces are equal, opposite and last equally long, so the impulses and momentum changes are opposite.">2 kg 的 A 與 1 kg 的 B 靜止，中間夾著壓縮的彈簧。放開後 B 以 +4 m/s 飛出。彈簧對兩車的力大小相等、方向相反、作用時間相同，所以兩車的衝量相反，動量變化也相反。</p>
+<div class="eq math-text">Δp<sub>A</sub> = −Δp<sub>B</sub>　　2 v<sub>A</sub> + 1 × 4 = 0　　v<sub>A</sub> = −2 m/s</div>
+<h4 data-zh="守恆的條件：外力合為零" data-en="The condition: zero net external force">守恆的條件：外力合為零</h4>
+<p data-zh="先圈出系統，只有系統外面的物體所施的力才算外力。兩車受到的重力與支撐力互相抵消，水平方向沒有外力，所以總動量不變。若有手從外面推，總動量的變化就是外力的衝量。碰撞時間很短、內力遠大於外力時，也可近似守恆。" data-en="First choose the system. Only forces from outside count as external. Weight and the normal force cancel, and nothing horizontal acts from outside, so total momentum is constant. A hand pushing from outside changes the total by its impulse. In a brief collision with internal forces far larger than external ones, conservation is a good approximation.">先圈出系統，只有系統外面的物體所施的力才算外力。兩車受到的重力與支撐力互相抵消，水平方向沒有外力，所以總動量不變。若有手從外面推，總動量的變化就是外力的衝量。碰撞時間很短、內力遠大於外力時，也可近似守恆。</p>
+<div class="eq math-text">ΣF<sub>ext</sub> = 0　⇒　p<sub>total</sub> = 定值　　ΣF<sub>ext</sub> ≠ 0　⇒　Δp<sub>total</sub> = J<sub>ext</sub></div>
+<h4 data-zh="黏在一起的碰撞" data-en="A perfectly sticky collision">黏在一起的碰撞</h4>
+<p data-zh="2 kg 的 A 以 +3 m/s 撞上靜止的 1 kg B，兩車黏住。動量守恆列式即可求出共同速度。碰前動能 9 J，碰後只剩 6 J，少掉的 3 J 變成熱與形變。動量守恆不表示動能守恆。" data-en="A 2 kg car A at +3 m/s hits a 1 kg car B at rest and they stick. Conservation gives the common velocity. Kinetic energy falls from 9 J to 6 J, and the missing 3 J becomes heat and deformation. Conserved momentum does not mean conserved kinetic energy.">2 kg 的 A 以 +3 m/s 撞上靜止的 1 kg B，兩車黏住。動量守恆列式即可求出共同速度。碰前動能 9 J，碰後只剩 6 J，少掉的 3 J 變成熱與形變。動量守恆不表示動能守恆。</p>
+<div class="eq math-text">2 × 3 + 1 × 0 = (2 + 1) v　⇒　v = 2 m/s</div>
+<h4 data-zh="二維：各分量分開守恆" data-en="In two dimensions each component is separate">二維：各分量分開守恆</h4>
+<p data-zh="2 kg 的物體以 +x 方向 3 m/s 前進，裂成兩塊 1 kg。其中一塊的速度是 (3, +4) m/s，另一塊的速度必為 (3, −4) m/s。x 與 y 方向各自列一條守恆式，兩塊的速率都是 5 m/s，動能從 9 J 增加到 25 J，多出的 16 J 來自內部儲存的能量。" data-en="A 2 kg body moving at 3 m/s along +x breaks into two 1 kg pieces. If one has velocity (3, +4) m/s, the other must have (3, −4) m/s. Write one conservation equation for x and one for y. Both pieces move at 5 m/s, and kinetic energy rises from 9 J to 25 J. The extra 16 J was stored internally.">2 kg 的物體以 +x 方向 3 m/s 前進，裂成兩塊 1 kg。其中一塊的速度是 (3, +4) m/s，另一塊的速度必為 (3, −4) m/s。x 與 y 方向各自列一條守恆式，兩塊的速率都是 5 m/s，動能從 9 J 增加到 25 J，多出的 16 J 來自內部儲存的能量。</p>
+<div class="eq math-text">x：2 × 3 = 1 × 3 + 1 × 3　　y：0 = 1 × 4 + 1 × (−4)</div>
+<a class="ref-link" href="newton_3.html" target="_blank" rel="noopener" data-zh="先備複習｜作用力與反作用力" data-en="Review · Action and reaction">先備複習｜作用力與反作用力</a>
+</div>
+<details class="v5-notes"><summary data-zh="★ 資優高中｜由動量大小比得到動能比" data-en="★ Gifted HS · Kinetic energy ratio from equal momenta">★ 資優高中｜由動量大小比得到動能比</summary>
+<p data-zh="從靜止分裂成兩塊時，兩塊的動量大小一定相等。代入 K = p²/2m，質量小的那一塊拿到比較多的動能。彈簧推開的兩車，A 是 4 J，B 是 8 J，比例正好是 1：2。" data-en="When a body at rest splits in two, the momentum magnitudes are equal. With K = p²/2m the lighter piece gets more kinetic energy. For the spring-driven carts, A gets 4 J and B 8 J, exactly 1 : 2.">從靜止分裂成兩塊時，兩塊的動量大小一定相等。代入 K = p²/2m，質量小的那一塊拿到比較多的動能。彈簧推開的兩車，A 是 4 J，B 是 8 J，比例正好是 1：2。</p>
+<div class="eq math-text">K<sub>A</sub> : K<sub>B</sub> = m<sub>B</sub> : m<sub>A</sub></div>
+</details>
+<div class="closure"><h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3><p data-zh="先圈系統，再數外力：外力合為零，動量就守恆。二維問題把 x、y 分量分開列式，動能是否守恆要另外判斷。" data-en="Choose the system, then count the external forces: with none net, momentum is conserved. In two dimensions treat x and y separately. Whether kinetic energy is conserved is a separate question.">先圈系統，再數外力：外力合為零，動量就守恆。二維問題把 x、y 分量分開列式，動能是否守恆要另外判斷。</p></div>
+<div class="lab-panel"><h2 data-zh="動手做｜讓黏在一起的兩車剛好停下" data-en="Lab · Make the stuck-together carts stop exactly">動手做｜讓黏在一起的兩車剛好停下</h2><canvas id="lab3" width="960" height="330"><span data-zh="設定 B 車的質量與速度，預測碰撞後的運動" data-en="Set car B’s mass and velocity and predict the motion after sticking">設定 B 車的質量與速度，預測碰撞後的運動</span></canvas><output id="out3" aria-live="polite"></output><p class="guide" data-zh="A 車固定為 2 kg、+3 m/s。調整 B 車的質量與速度，找到所有讓兩車黏住後停下的組合。" data-en="Car A is fixed at 2 kg and +3 m/s. Adjust car B to find every combination that leaves the stuck carts at rest.">A 車固定為 2 kg、+3 m/s。調整 B 車的質量與速度，找到所有讓兩車黏住後停下的組合。</p><div class="lab-row" role="group"><button type="button" id="m3-down" data-zh="− B 質量" data-en="− B mass">− B 質量</button><strong id="m3-value"></strong><button type="button" id="m3-up" data-zh="＋ B 質量" data-en="＋ B mass">＋ B 質量</button></div><div class="lab-row" role="group"><button type="button" id="v3-down" data-zh="− B 速度" data-en="− B velocity">− B 速度</button><strong id="v3-value"></strong><button type="button" id="v3-up" data-zh="＋ B 速度" data-en="＋ B velocity">＋ B 速度</button></div></div>
+</section>
+<section class="panel tab-view" id="tab4">
+<div class="hook-box"><div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div><div class="hook-content"><div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div><div class="hook-text"><span data-zh="把一根球棒拋向空中，它一邊轉一邊飛，看起來亂糟糟。" data-en="Toss a bat into the air. It tumbles as it flies and looks chaotic. ">把一根球棒拋向空中，它一邊轉一邊飛，看起來亂糟糟。</span><b data-zh="棒子上有沒有一個點，軌跡像單獨一顆拋出的球？" data-en="Is there a point on it that follows a simple projectile path?">棒子上有沒有一個點，軌跡像單獨一顆拋出的球？</b></div></div></div>
+<div class="panel-header"><h2 data-zh="質心是質量加權的平均位置" data-en="The center of mass is a mass-weighted average position">質心是質量加權的平均位置</h2></div>
+<div class="stage-container"><canvas id="cvs-cm" width="960" height="540"><span data-zh="質心位置、質心速度與炮彈炸開的質心軌跡" data-en="Center-of-mass position, velocity and the path after a shell bursts">質心位置、質心速度與炮彈炸開的質心軌跡</span></canvas></div>
+<div class="step-row">
+<button type="button" class="step-btn active" id="btn-cm-1" onclick="W5.go('cm',1)" data-zh="1 找質心位置" data-en="1 Find the CM">1 找質心位置</button>
+<button type="button" class="step-btn" id="btn-cm-2" onclick="W5.go('cm',2)" data-zh="2 兩車的質心" data-en="2 CM of two carts">2 兩車的質心</button>
+<button type="button" class="step-btn" id="btn-cm-3" onclick="W5.go('cm',3)" data-zh="3 炮彈炸開" data-en="3 Shell bursts">3 炮彈炸開</button>
+<button type="button" class="step-btn" id="btn-cm-4" onclick="W5.go('cm',4)" data-zh="4 質心落地" data-en="4 CM lands">4 質心落地</button>
+</div>
+<div class="note">
+<h4 data-zh="質心是質量加權的平均位置" data-en="The center of mass is a weighted average">質心是質量加權的平均位置</h4>
+<p data-zh="2 kg 的 A 在 x = 0，1 kg 的 B 在 x = 3 m。質心比中點 1.5 m 更靠近重的 A。用手指托住質心，這根槓桿就能保持水平。" data-en="A (2 kg) sits at x = 0 and B (1 kg) at x = 3 m. The center of mass lies at 1 m, nearer the heavier A than the midpoint at 1.5 m. A pivot there keeps the beam level.">2 kg 的 A 在 x = 0，1 kg 的 B 在 x = 3 m。質心比中點 1.5 m 更靠近重的 A。用手指托住質心，這根槓桿就能保持水平。</p>
+<div class="eq math-text">x<sub>cm</sub> = <span class="fraction"><span>m<sub>1</sub>x<sub>1</sub> + m<sub>2</sub>x<sub>2</sub></span><span>m<sub>1</sub> + m<sub>2</sub></span></span> = <span class="fraction"><span>2 × 0 + 1 × 3</span><span>3</span></span> = 1 m</div>
+<h4 data-zh="質心速度由總動量決定" data-en="Total momentum sets the CM velocity">質心速度由總動量決定</h4>
+<p data-zh="把位置對時間變化，得到質心速度。M 是總質量，M v&lt;sub&gt;cm&lt;/sub&gt; 就是系統的總動量。上一頁彈簧推開的兩車，總動量為零，所以質心速度為零：內力移不動質心。" data-en="Differentiate position and you get the CM velocity: M v&lt;sub&gt;cm&lt;/sub&gt; equals the system’s total momentum. For the spring-driven carts the total is zero, so the CM does not move. Internal forces cannot move it.">把位置對時間變化，得到質心速度。M 是總質量，M v<sub>cm</sub> 就是系統的總動量。上一頁彈簧推開的兩車，總動量為零，所以質心速度為零：內力移不動質心。</p>
+<div class="eq math-text">v<sub>cm</sub> = <span class="fraction"><span>m<sub>1</sub>v<sub>1</sub> + m<sub>2</sub>v<sub>2</sub></span><span>M</span></span> = <span class="fraction"><span>2 × (−2) + 1 × 4</span><span>3</span></span> = 0</div>
+<h4 data-zh="外力才推得動質心" data-en="Only external forces move the CM">外力才推得動質心</h4>
+<p data-zh="整個系統的質心像一個質量 M 的質點，加速度由外力決定。3 kg 的炮彈在最高點水平 10 m/s，炸成兩塊各 1.5 kg：A 的水平速度變 0，直直落下；B 變成 20 m/s。兩塊垂直方向的速度都是 0，會同時落地。" data-en="The CM acts like a point of mass M whose acceleration is set by external forces. A 3 kg shell moves horizontally at 10 m/s at its peak and breaks into two 1.5 kg pieces. A drops straight down and B moves at 20 m/s. Both start with zero vertical velocity, so they land together.">整個系統的質心像一個質量 M 的質點，加速度由外力決定。3 kg 的炮彈在最高點水平 10 m/s，炸成兩塊各 1.5 kg：A 的水平速度變 0，直直落下；B 變成 20 m/s。兩塊垂直方向的速度都是 0，會同時落地。</p>
+<div class="eq math-text">M a<sub>cm</sub> = ΣF<sub>ext</sub> = M g（向下）</div>
+<h4 data-zh="落地的位置在哪裡？" data-en="Where do they land?">落地的位置在哪裡？</h4>
+<p data-zh="爆炸只有內力，重力才是外力，所以質心照原來的拋物線前進。A 與 B 同時落地，質量相同，質心就在兩塊的正中間，正好落在炮彈本來會落下的位置。" data-en="The explosion is internal; gravity is the only external force. The CM keeps to the original parabola. A and B land together, and with equal masses the CM sits midway between them, exactly where the unbroken shell would have landed.">爆炸只有內力，重力才是外力，所以質心照原來的拋物線前進。A 與 B 同時落地，質量相同，質心就在兩塊的正中間，正好落在炮彈本來會落下的位置。</p>
+<a class="ref-link" href="hs_phy_03.html" target="_blank" rel="noopener" data-zh="先備複習｜平面運動與拋體" data-en="Review · Projectile motion">先備複習｜平面運動與拋體</a>
+</div>
+<details class="v5-notes"><summary data-zh="★ 資優高中｜質心參考系與損失的動能" data-en="★ Gifted HS · The CM frame and lost kinetic energy">★ 資優高中｜質心參考系與損失的動能</summary>
+<p data-zh="在質心參考系看，系統的總動量永遠是零。總動能可拆成質心整體運動的動能，加上相對質心的動能。黏在一起的碰撞（2 kg 3 m/s 撞靜止 1 kg）中，質心速度 2 m/s，整體部分是 ½ × 3 × 2² = 6 J，剩下的 3 J 是相對質心的動能，正好是碰撞損失的那 3 J。" data-en="In the CM frame total momentum is always zero. Total kinetic energy splits into the CM’s bulk motion plus motion relative to the CM. In the sticky collision (2 kg at 3 m/s into 1 kg at rest) v&lt;sub&gt;cm&lt;/sub&gt; is 2 m/s, so the bulk part is ½ × 3 × 2² = 6 J. The remaining 3 J is relative motion, exactly what the collision loses.">在質心參考系看，系統的總動量永遠是零。總動能可拆成質心整體運動的動能，加上相對質心的動能。黏在一起的碰撞（2 kg 3 m/s 撞靜止 1 kg）中，質心速度 2 m/s，整體部分是 ½ × 3 × 2² = 6 J，剩下的 3 J 是相對質心的動能，正好是碰撞損失的那 3 J。</p>
+<div class="eq math-text">K = ½ M v<sub>cm</sub>² + K<sub>rel</sub>　　9 J = 6 J + 3 J</div>
+</details>
+<div class="closure"><h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3><p data-zh="質心是整個系統的代表點：速度由 p總 ÷ M 決定，加速度由外力決定。內力只能讓各部分互換動量，改變不了質心。" data-en="The center of mass represents the whole system: its velocity is p&lt;sub&gt;total&lt;/sub&gt; ÷ M and its acceleration comes from external forces. Internal forces trade momentum between parts but cannot move the CM.">質心是整個系統的代表點：速度由 p總 ÷ M 決定，加速度由外力決定。內力只能讓各部分互換動量，改變不了質心。</p></div>
+<div class="lab-panel"><h2 data-zh="動手做｜找出天平的支點" data-en="Lab · Find the pivot that balances the beam">動手做｜找出天平的支點</h2><canvas id="lab4" width="960" height="330"><span data-zh="移動支點，讓兩個質量保持平衡" data-en="Move the pivot so two masses balance">移動支點，讓兩個質量保持平衡</span></canvas><output id="out4" aria-live="polite"></output><p class="guide" data-zh="A 固定在 0，B 固定在 3 m。改變質量，再先預測支點該放哪裡，然後移動支點驗證。" data-en="A stays at 0 and B at 3 m. Change the masses, predict where the pivot belongs, then move it to check.">A 固定在 0，B 固定在 3 m。改變質量，再先預測支點該放哪裡，然後移動支點驗證。</p><div class="lab-row" role="group"><button type="button" id="a4-down" data-zh="− A 質量" data-en="− A mass">− A 質量</button><strong id="a4-value"></strong><button type="button" id="a4-up" data-zh="＋ A 質量" data-en="＋ A mass">＋ A 質量</button></div><div class="lab-row" role="group"><button type="button" id="b4-down" data-zh="− B 質量" data-en="− B mass">− B 質量</button><strong id="b4-value"></strong><button type="button" id="b4-up" data-zh="＋ B 質量" data-en="＋ B mass">＋ B 質量</button></div><div class="lab-row" role="group"><button type="button" id="f4-down" data-zh="− 支點" data-en="− Pivot">− 支點</button><strong id="f4-value"></strong><button type="button" id="f4-up" data-zh="＋ 支點" data-en="＋ Pivot">＋ 支點</button></div></div>
+</section>
+<section class="panel tab-view" id="tab5">
+<div class="hook-box"><div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div><div class="hook-content"><div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div><div class="hook-text"><span data-zh="太空裡沒有空氣可以推，火箭卻能越飛越快。" data-en="There is no air to push on in space, yet rockets keep speeding up. ">太空裡沒有空氣可以推，火箭卻能越飛越快。</span><b data-zh="它到底在推什麼？" data-en="What is it actually pushing against?">它到底在推什麼？</b></div></div></div>
+<div class="panel-header"><h2 data-zh="把質量往後丟，就是往前推" data-en="Throwing mass backward pushes you forward">把質量往後丟，就是往前推</h2></div>
+<div class="stage-container"><canvas id="cvs-rocket" width="960" height="540"><span data-zh="反衝、噴氣推力與質量比" data-en="Recoil, thrust from exhaust and the mass ratio">反衝、噴氣推力與質量比</span></canvas></div>
+<div class="step-row">
+<button type="button" class="step-btn active" id="btn-rocket-1" onclick="W5.go('rocket',1)" data-zh="1 丟球反衝" data-en="1 Recoil from a throw">1 丟球反衝</button>
+<button type="button" class="step-btn" id="btn-rocket-2" onclick="W5.go('rocket',2)" data-zh="2 噴出一小團氣" data-en="2 Expel one puff">2 噴出一小團氣</button>
+<button type="button" class="step-btn" id="btn-rocket-3" onclick="W5.go('rocket',3)" data-zh="3 持續噴氣" data-en="3 Steady exhaust">3 持續噴氣</button>
+<button type="button" class="step-btn" id="btn-rocket-4" onclick="W5.go('rocket',4)" data-zh="4 ★ 質量比與末速" data-en="4 ★ Mass ratio and final speed">4 ★ 質量比與末速</button>
+</div>
+<div class="note">
+<h4 data-zh="丟球時，人會反衝" data-en="Throwing a ball makes you recoil">丟球時，人會反衝</h4>
+<p data-zh="60 kg 的人站在無摩擦的冰上，把 3 kg 的球以 +8 m/s 丟出。丟球前總動量為零，丟球後仍為零，所以人的動量是 −24 kg·m/s。人比球重 20 倍，速度只有球的 1/20。" data-en="A 60 kg person on frictionless ice throws a 3 kg ball at +8 m/s. Total momentum is zero before and after, so the person gets −24 kg·m/s. Being 20 times heavier, the person moves at only 1/20 of the ball’s speed.">60 kg 的人站在無摩擦的冰上，把 3 kg 的球以 +8 m/s 丟出。丟球前總動量為零，丟球後仍為零，所以人的動量是 −24 kg·m/s。人比球重 20 倍，速度只有球的 1/20。</p>
+<div class="eq math-text">0 = 3 × 8 + 60 v　⇒　v = −0.4 m/s</div>
+<h4 data-zh="火箭噴出一小團氣體" data-en="A rocket expels one puff of gas">火箭噴出一小團氣體</h4>
+<p data-zh="1000 kg 的火箭靜止，噴出 10 kg 氣體，氣體相對火箭的速度是 u = 2000 m/s。氣體向後，火箭得到速度 v，氣體對地的速度是 v − u。" data-en="A 1000 kg rocket at rest expels 10 kg of gas whose speed relative to the rocket is u = 2000 m/s. The gas goes backward. The rocket gains speed v, and the gas moves at v − u relative to the ground.">1000 kg 的火箭靜止，噴出 10 kg 氣體，氣體相對火箭的速度是 u = 2000 m/s。氣體向後，火箭得到速度 v，氣體對地的速度是 v − u。</p>
+<div class="eq math-text">(M − Δm) v + Δm (v − u) = 0　⇒　v = <span class="fraction"><span>Δm</span><span>M</span></span> u = <span class="fraction"><span>10</span><span>1000</span></span> × 2000 = 20 m/s</div>
+<h4 data-zh="持續噴氣：推力與質量" data-en="Steady exhaust: thrust and mass">持續噴氣：推力與質量</h4>
+<p data-zh="每秒噴出質量 dm/dt = 5 kg/s，噴氣相對火箭 2000 m/s，推力 F = u · dm/dt = 10000 N。忽略重力與阻力，質量愈燒愈少，推力不變，加速度 a = F/m 就愈來愈大：1000 kg 時是 10 m/s²，剩 500 kg 時是 20 m/s²。" data-en="With dm/dt = 5 kg/s and exhaust speed u = 2000 m/s relative to the rocket, the thrust is F = u · dm/dt = 10000 N. Ignoring gravity and drag, the thrust stays fixed while mass burns away, so a = F/m grows: 10 m/s² at 1000 kg and 20 m/s² at 500 kg.">每秒噴出質量 dm/dt = 5 kg/s，噴氣相對火箭 2000 m/s，推力 F = u · dm/dt = 10000 N。忽略重力與阻力，質量愈燒愈少，推力不變，加速度 a = F/m 就愈來愈大：1000 kg 時是 10 m/s²，剩 500 kg 時是 20 m/s²。</p>
+<div class="eq math-text">F = u <span class="fraction"><span>dm</span><span>dt</span></span> = 2000 × 5 = 10000 N　　a = <span class="fraction"><span>F</span><span>m</span></span></div>
+<a class="ref-link" href="newton_3.html" target="_blank" rel="noopener" data-zh="先備複習｜作用力與反作用力" data-en="Review · Action and reaction">先備複習｜作用力與反作用力</a>
+</div>
+<details class="v5-notes"><summary data-zh="★ 資優高中｜火箭方程式 Δv = u ln(m&lt;sub&gt;0&lt;/sub&gt;/m)" data-en="★ Gifted HS · The rocket equation Δv = u ln(m&lt;sub&gt;0&lt;/sub&gt;/m)">★ 資優高中｜火箭方程式 Δv = u ln(m<sub>0</sub>/m)</summary>
+<p data-zh="把噴氣切成很多小段。每一小段火箭質量為 m，噴出很小的質量，使速度增加 dv = u · (−dm)/m，其中 dm 是火箭質量的變化（負值）。全部加起來，要用對數積分。" data-en="Slice the burn into many small puffs. When the rocket of mass m expels a little mass, its speed rises by dv = u · (−dm)/m, where dm is the rocket’s mass change and is negative. Adding up all the puffs requires a logarithmic integral.">把噴氣切成很多小段。每一小段火箭質量為 m，噴出很小的質量，使速度增加 dv = u · (−dm)/m，其中 dm 是火箭質量的變化（負值）。全部加起來，要用對數積分。</p>
+<div class="eq math-text">Δv = u ln <span class="fraction"><span>m<sub>0</sub></span><span>m</span></span> = 2000 × ln 3 ≈ 2197 m/s</div>
+<p data-zh="若要在忽略重力與阻力時達到 7.9 km/s，噴氣速率 3000 m/s 就需要 m&lt;sub&gt;0&lt;/sub&gt;/m ≈ 13.9。末速只和噴氣速率與質量比有關，和噴氣多快燒完無關。" data-en="To reach 7.9 km/s, ignoring gravity and drag, an exhaust speed of 3000 m/s needs m&lt;sub&gt;0&lt;/sub&gt;/m ≈ 13.9. The final speed depends only on the exhaust speed and mass ratio, not on how quickly the fuel burns.">若要在忽略重力與阻力時達到 7.9 km/s，噴氣速率 3000 m/s 就需要 m<sub>0</sub>/m ≈ 13.9。末速只和噴氣速率與質量比有關，和噴氣多快燒完無關。</p>
+</details>
+<div class="closure"><h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3><p data-zh="反衝是動量守恆的實際用途。火箭不是推空氣，而是把質量往後丟；噴氣速率和質量比決定能增加多少速度。" data-en="Recoil is momentum conservation at work. A rocket does not push on air; it throws mass backward. Exhaust speed and mass ratio decide the speed gained.">反衝是動量守恆的實際用途。火箭不是推空氣，而是把質量往後丟；噴氣速率和質量比決定能增加多少速度。</p></div>
+<div class="lab-panel"><h2 data-zh="動手做｜質量比要多大，才能到 7.9 km/s？" data-en="Lab · What mass ratio reaches 7.9 km/s?">動手做｜質量比要多大，才能到 7.9 km/s？</h2><canvas id="lab5" width="960" height="330"><span data-zh="改變噴氣速率與質量比，檢查末速增量" data-en="Change exhaust speed and mass ratio to check the speed gain">改變噴氣速率與質量比，檢查末速增量</span></canvas><output id="out5" aria-live="polite"></output><p class="guide" data-zh="忽略重力與空氣阻力。先估計：噴氣速率 3000 m/s 時，質量比至少要多大？再調調看。" data-en="Ignore gravity and drag. Estimate first: with an exhaust speed of 3000 m/s, how large must the mass ratio be? Then test it.">忽略重力與空氣阻力。先估計：噴氣速率 3000 m/s 時，質量比至少要多大？再調調看。</p><div class="lab-row" role="group"><button type="button" id="u5-down" data-zh="− 噴氣速率" data-en="− Exhaust speed">− 噴氣速率</button><strong id="u5-value"></strong><button type="button" id="u5-up" data-zh="＋ 噴氣速率" data-en="＋ Exhaust speed">＋ 噴氣速率</button></div><div class="lab-row" role="group"><button type="button" id="r5-down" data-zh="− 質量比" data-en="− Mass ratio">− 質量比</button><strong id="r5-value"></strong><button type="button" id="r5-up" data-zh="＋ 質量比" data-en="＋ Mass ratio">＋ 質量比</button></div></div>
+</section>
+<script>
+  let LANG = 'zh';
+  function tr(zhText, enText) { return LANG === 'en' ? enText : zhText; }
+  function applyTranslations() {
+    document.querySelectorAll('[data-zh][data-en]').forEach(el => { el.innerHTML = el.getAttribute('data-' + LANG); });
+    document.querySelectorAll('.lang-btn').forEach(b => {
+      const on = b.dataset.lang === LANG;
+      b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on));
+    });
+  }
+  function setLanguage(lang) {
+    LANG = lang;
+    document.documentElement.lang = LANG === 'en' ? 'en' : 'zh-Hant';
+    document.title = LANG === 'en' ? 'Momentum and Impulse' : '動量與衝量';
+    applyTranslations();
+    document.dispatchEvent(new Event('langchange'));
+  }
+  document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => setLanguage(b.dataset.lang)));
+
+  /* 每個分頁一支步驟動畫 */
+  const TAB_ANIM = {tab1: 'momentum', tab2: 'impulse', tab3: 'conserve', tab4: 'cm', tab5: 'rocket'};
+  let currentTab = 'tab1';
+  function startCurrent() { if (window.W5) W5.start(TAB_ANIM[currentTab]); }
+  function switchTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll('.tab-view').forEach(v => v.classList.toggle('active', v.id === tab));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    if (!document.getElementById('introScreen')) startCurrent();
+    document.dispatchEvent(new Event('motiontab'));
+    if (window.teachOnTab) teachOnTab(tab);
+  }
+  document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+  function dismissIntro() {
+    const el = document.getElementById('introScreen');
+    if (!el || el.classList.contains('exiting')) return;
+    el.classList.add('exiting');
+    setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); startCurrent(); }, 720);
+  }
+  document.getElementById('introScreen').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dismissIntro(); } });
+  applyTranslations();
+</script>
+<script src="work_5_kit_1103_v1.js?v=20261118-a"></script>
+<script src="assets/anim_progress_bar_1105_v1.js"></script>
+<script src="hs_phy_01_modes_1217_v1.js"></script>
+<script src="hs_phy_08_art_1221_v1.js"></script>
+<script src="hs_phy_08_momentum_1221_v1.js"></script>
+<script src="hs_phy_08_impulse_1221_v1.js"></script>
+<script src="hs_phy_08_conserve_1221_v1.js"></script>
+<script src="hs_phy_08_cm_1221_v1.js"></script>
+<script src="hs_phy_08_rocket_1221_v1.js"></script>
+<script src="hs_phy_08_labs_1221_v1.js"></script>
+<script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
+<script defer src="assets/quiz/quiz_hs_phy_08_1221_v1.js"></script>
+<script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
+<script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
+<script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
+<script defer src="assets/visit_counter_1206_v1.js?v=20261207-b"></script>
+</body>
+</html>
