@@ -43,7 +43,7 @@ export async function create(redraw){
  for(const [c,i,p] of [[0xffead9,2.25,[-5,6,5]],[0xd3eaff,1.3,[5,2,-2]],[0xffad90,.54,[3,-3,3]]]){
   const l=new T.DirectionalLight(c,i);l.position.copy(V(p));camera.add(l,l.target);
  }
- const meshes={},loader=new GLTFLoader(),url=name=>new URL(name,import.meta.url);
+ const meshes={},loader=new GLTFLoader(),url=name=>new URL(name,import.meta.url).href;
  const [loop,...parts]=await Promise.all([fetch(url('loops.json')).then(r=>r.json()),...['mouth','neck','foregut','bowel','colon','glands'].map(n=>loader.loadAsync(url(n+'.glb')))]);
  for(const part of parts)for(const mesh of [...part.scene.children]){
    mesh.geometry.computeVertexNormals();mesh.material=material(mesh.name);scene.add(mesh);meshes[mesh.name]=mesh;

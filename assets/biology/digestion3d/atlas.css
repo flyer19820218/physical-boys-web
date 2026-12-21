@@ -42,3 +42,7 @@ footer{padding:13px 4px;color:var(--muted);font-size:.9em}summary{cursor:pointer
 @media(max-width:930px){main{width:97%}.grid{grid-template-columns:minmax(0,1fr) 296px;gap:8px}aside{padding:0 11px}aside button{padding:5px 8px}body{font-size:15px}.views button,.zoom button{padding:5px 10px}header{padding-inline:6%}}
 @media(max-width:740px){.grid{grid-template-columns:1fr}main{padding-top:10px}.title{gap:2px;display:block;margin:6px 4px}.title span{font-size:.8em}.modes button,nav b,nav a{padding:5px 7px;font-size:14px}header{justify-content:center;gap:5px;padding:0 0 5px}nav{padding:0 38px}#steps{gap:3px;margin-bottom:7px}#steps button{font-size:14px;padding:6px 2px}#steps button:before{display:none}#stage{min-height:clamp(400px,56dvh,580px)}.transport{padding:8px;gap:5px}.transport button{padding:5px 8px}.views{top:6px;left:7px}#pins button{font-size:13px;padding:3px 6px}aside{padding:0 14px}}
 @media(max-height:600px) and (orientation:landscape){#stage{min-height:445px}.viewport{align-self:start;position:sticky;top:0}}
+/* Reserve space for the three fixed site controls. */
+@media(min-width:741px){header{padding-left:176px;padding-right:0}.viewport{align-self:start;position:sticky;top:0}#stage{min-height:clamp(424px,calc(100dvh - 264px),840px)}}
+@media(min-width:741px) and (max-width:960px){header{padding-left:185px}nav a,nav b,.modes button{padding:6px 8px}}
+@media(max-width:740px){header{padding-top:54px}}
