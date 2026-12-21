@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>氣體動力論</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-base: #11261f;
+    --bg-panel: #17332a;
+    --bg-panel-hover: #1e4236;
+    --chalk-white: #f6f3ea;
+    --chalk-muted: #a3b8b0;
+    --chalk-yellow: #ffe066;
+    --chalk-teal: #4dd2ff;
+    --chalk-coral: #ff8040;
+    --chalk-green: #33cc99;
+    --rule-color: rgba(246, 243, 234, 0.22);
+    --shadow-dark: rgba(9, 20, 16, 0.55);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; background-color: var(--bg-base); color: var(--chalk-white);
+    font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 22px; line-height: 1.7; overflow-x: hidden;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px 60px; }
+
+  /* ── 右上語言切換 ── */
+  .language-switch {
+    position: fixed; top: 16px; right: 16px; z-index: 1900;
+    display: flex; align-items: center; gap: 6px; padding: 6px 10px;
+    border-radius: 999px; background: rgba(17, 38, 31, 0.92);
+    border: 2px solid var(--rule-color); box-shadow: 0 6px 16px var(--shadow-dark);
+  }
+  .language-label { font-size: 17px; color: var(--chalk-muted); padding: 0 4px 0 6px; font-family: 'JetBrains Mono', monospace; }
+  .lang-btn {
+    border: 1.5px solid transparent; background: transparent; color: var(--chalk-muted);
+    font-family: 'Noto Sans TC', 'JetBrains Mono', sans-serif; font-size: 16px; font-weight: 700;
+    padding: 6px 14px; min-height: 44px; border-radius: 999px; cursor: pointer; transition: 0.2s;
+  }
+  .lang-btn:hover { color: var(--chalk-white); }
+  .lang-btn.active { background: var(--chalk-teal); color: var(--bg-base); border-color: var(--chalk-teal); }
+
+  /* ── 頁首（左右預留空間避開固定導覽與語言鈕；無底線） ── */
+  header { text-align: center; padding: 66px 200px 16px; margin-bottom: 18px; }
+  h1 {
+    margin: 0 0 10px; font-size: 48px; font-weight: 700; color: var(--chalk-yellow);
+    letter-spacing: 1px; line-height: 1.25; text-shadow: 2px 2px 6px var(--shadow-dark);
+  }
+  .subtitle { font-size: 24px; font-weight: 700; color: var(--chalk-teal); line-height: 1.5; }
+  @media (max-width: 1120px) { header { padding: 80px 16px 16px; } }
+
+  /* ── 五個分頁鈕（補充／超綱分頁採用 danger-tab 珊瑚色與 ★ 資優高中記號） ── */
+  .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 22px; }
+  .tab-btn {
+    min-height: 92px; padding: 14px 10px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    background: rgba(255, 255, 255, 0.05); color: var(--chalk-muted);
+    border: 2px dashed var(--rule-color); border-radius: 10px;
+    cursor: pointer; transition: all 0.2s ease; text-align: center; font-family: inherit;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .tab-hook { font-size: 22px; font-weight: 700; line-height: 1.38; word-break: keep-all; overflow-wrap: anywhere; }
+  .tab-sub { font-size: 17px; font-weight: 700; line-height: 1.3; opacity: 0.85; }
+  .tab-btn:hover { background: var(--bg-panel-hover); color: var(--chalk-white); border-color: var(--chalk-white); }
+  .tab-btn.active { background: var(--chalk-yellow); color: var(--bg-base); border: 3px solid var(--chalk-yellow); box-shadow: 0 0 20px rgba(255, 224, 102, 0.5); }
+  .tab-btn.active .tab-hook, .tab-btn.active .tab-sub { color: var(--bg-base); }
+  .tab-btn.active .tab-sub { opacity: 0.82; }
+  /* ★ 資優高中（超綱）分頁鈕特殊記號 */
+  .tab-btn.danger-tab {
+    border: 2.5px solid rgba(255, 128, 64, 0.68);
+    background: rgba(255, 128, 64, 0.09);
+    color: var(--chalk-white);
+  }
+  .tab-btn.danger-tab .tab-sub { color: var(--chalk-coral); opacity: 1; }
+  .tab-btn.danger-tab:hover { background: rgba(255, 128, 64, 0.20); border-color: var(--chalk-coral); }
+  .tab-btn.danger-tab.active {
+    background: var(--chalk-coral); color: var(--bg-base);
+    border: 3px solid var(--chalk-coral); box-shadow: 0 0 22px rgba(255, 128, 64, 0.55);
+  }
+  .tab-btn.danger-tab.active .tab-hook, .tab-btn.danger-tab.active .tab-sub { color: var(--bg-base); }
+
+  .panel { background: var(--bg-panel); border: 2px solid var(--rule-color); border-radius: 16px; padding: 26px; box-shadow: 0 10px 30px rgba(9, 20, 16, 0.55); }
+  .panel.elite-panel { border-color: rgba(255, 128, 64, 0.52); }
+  .tab-view { display: none; }
+  .tab-view.active { display: block; }
+  .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px dashed var(--rule-color); padding-bottom: 12px; flex-wrap: wrap; gap: 10px; }
+  h2 { margin: 0; font-size: 32px; color: var(--chalk-teal); line-height: 1.3; }
+  .tag-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .sub-tag { font-size: 22px; color: var(--bg-base); background: var(--chalk-green); padding: 7px 20px; border-radius: 999px; font-weight: 700; font-family: 'JetBrains Mono', 'Noto Sans TC', monospace; }
+  .sub-tag.gifted { background: #c084fc; color: #1f102d; }
+  .sub-tag.elite {
+    background: linear-gradient(135deg, #ff8040, #ffe066);
+    color: #11261f;
+    border: 2px solid #ffe066;
+    box-shadow: 0 0 16px rgba(255, 128, 64, 0.42);
+  }
+
+  /* ── 曉臻老師 Hook（青色薄膜疊在抬起來的面板色上） ── */
+  .hook-box {
+    display: flex; align-items: flex-start; gap: 18px;
+    background: linear-gradient(rgba(77, 210, 255, 0.08), rgba(77, 210, 255, 0.08)), var(--bg-panel);
+    border: 2px solid rgba(77, 210, 255, 0.4); border-left: 6px solid var(--chalk-teal);
+    border-radius: 12px; padding: 18px 22px; margin-bottom: 22px;
+  }
+  .panel > .hook-box { margin-bottom: 22px; }
+  .xiaozhen-logo {
+    width: 88px; height: 88px; flex: 0 0 88px; overflow: hidden;
+    border: 4px solid #55e9ff; border-radius: 50%; background: rgba(11, 26, 21, 0.6);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .xiaozhen-logo img { width: 100%; height: 100%; object-fit: cover; }
+  .hook-content { flex: 1 1 auto; min-width: 0; }
+  .hook-box .hook-title { font-size: 26px; font-weight: 700; color: var(--chalk-teal); margin-bottom: 6px; }
+  .hook-box .hook-text { font-size: 22px; line-height: 1.75; color: var(--chalk-white); }
+  .hook-box .hook-text b { color: var(--chalk-yellow); }
+  .hook-box .hook-text span, .hook-box .hook-text b { font-size: 22px; }
+
+  /* ── 動畫舞台與步驟鈕 ── */
+  .stage-container { width: 100%; border: 2px solid var(--chalk-yellow); border-radius: 12px; overflow: hidden; background: #0d201a; position: relative; box-shadow: 0 4px 15px var(--shadow-dark); }
+  canvas { display: block; width: 100%; height: auto; aspect-ratio: 960 / 540; }
+  .step-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 12px 0 20px; padding-bottom: 2px; }
+  .step-btn {
+    flex: 0 1 auto; max-width: 100%; min-height: 44px; padding: 6px 14px;
+    font-family: inherit; font-size: 18px; font-weight: 700; line-height: 1.3;
+    border: 2px solid var(--chalk-teal); border-radius: 8px; background: transparent; color: var(--chalk-teal);
+    cursor: pointer; transition: 0.2s; touch-action: manipulation; -webkit-tap-highlight-color: transparent; white-space: normal; text-align: center;
+  }
+  .step-btn:hover { background: rgba(77, 210, 255, 0.16); }
+  .step-btn.active { background: var(--chalk-teal); color: var(--bg-base); }
+
+  /* ── 說明與收束 ── */
+  .note { font-size: 22px; color: var(--chalk-white); line-height: 1.95; background: rgba(9, 20, 16, 0.34); padding: 20px 24px; border-radius: 12px; border: 2px solid var(--rule-color); }
+  .note h3 { margin: 0 0 8px; font-size: 28px; color: var(--chalk-yellow); }
+  .note ul { margin: 6px 0 0; padding-left: 26px; }
+  .note li { margin-bottom: 12px; }
+  .note b { color: var(--chalk-yellow); }
+  .closure { margin-top: 22px; border: 2px solid var(--chalk-green); border-radius: 12px; background: rgba(51, 204, 153, 0.09); padding: 16px 24px; line-height: 1.95; }
+  .closure h3 { margin: 0 0 6px; font-size: 28px; color: var(--chalk-green); }
+  .closure ul { margin: 0; padding-left: 26px; }
+  .closure li { margin: 8px 0; }
+  .closure b { color: var(--chalk-yellow); }
+  .ref-link { color: var(--chalk-teal); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+  .ref-link:hover { color: var(--chalk-yellow); }
+  .elite-inline {
+    display: inline-block; font-size: 18px; font-weight: 700; padding: 2px 12px; margin-right: 6px;
+    border-radius: 999px; background: linear-gradient(135deg, #ff8040, #ffe066); color: #11261f;
+    vertical-align: middle;
+  }
+
+  /* ── 電影式封面（點一下進入；封面上沒有任何文字）── */
+  .intro-screen {
+    position: fixed; inset: 0; z-index: 20000; display: grid; place-items: center;
+    overflow: hidden; background: #11261f; cursor: pointer; isolation: isolate;
+    transition: opacity .7s ease, visibility .7s ease;
+  }
+  .intro-screen::before {
+    content: ""; position: absolute; inset: -3%; z-index: -4;
+    background: #11261f url("assets/hs_phy_13/hs_phy_13_cover.jpg") center/cover no-repeat;
+    animation: none;
+  }
+  .intro-screen::after {
+    content: ""; position: absolute; inset: 0; z-index: -2;
+    background: linear-gradient(180deg, rgba(1,11,11,.02) 34%, rgba(1,12,10,.22) 65%, rgba(1,12,10,.88) 100%);
+  }
+  .intro-screen.exiting { opacity: 0; visibility: hidden; pointer-events: none; }
+  @keyframes introZoom { from { transform: scale(1); } to { transform: scale(1.06); } }
+  @media (prefers-reduced-motion: reduce) { .intro-screen::before { animation: none; } }
+  @media (max-aspect-ratio: 5/4) { .intro-screen::before { inset: 0; background-size: contain; background-position: center; } }
+
+  /* ── 窄螢幕 ── */
+  @media (max-width: 1000px) { .tabs { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 900px) { .tabs { grid-template-columns: 1fr 1fr; } .tab-btn { min-height: 118px; padding: 16px 12px; } }
+  @media (max-width: 720px) { .xiaozhen-logo { width: 72px; height: 72px; flex: 0 0 72px; } }
+  @media (max-width: 640px) {
+    h1 { font-size: 36px; }
+    .hook-box { gap: 14px; padding: 16px; }
+  }
+  @media (max-width: 520px) { .language-label { display: none; } .language-switch { top: 8px; right: 8px; padding: 6px; } .tabs { grid-template-columns: 1fr; } .panel { padding: 16px; } }
+
+  /* 手機整頁直線防護（iOS） */
+  @media (hover: none) and (pointer: coarse) {
+    html, body { background-image: none !important; }
+    .home-fab, .back-fab, a.home-fab, a.back-fab, .floating-lang-container, .language-switcher,
+    #pt-fab, #pt-bar, #pt-menu { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  }
+
+  /* 老師講解／學生操作 雙模式 */
+  .mode-bar { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0 0 20px; }
+  .mode-bar .mode-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .mode-pill { min-height: 52px; padding: 8px 26px; border-radius: 999px; cursor: pointer; font-size: 21px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: var(--chalk-muted); border: 2px dashed #3b6e52; touch-action: manipulation; transition: all .2s; }
+  .mode-pill:hover:not(.active) { background: rgba(255,255,255,.08); color: var(--chalk-white); }
+  .mode-pill.active { background: var(--chalk-yellow); color: var(--bg-base); border: 2px solid var(--chalk-yellow); box-shadow: 0 0 14px rgba(255,224,102,.35); }
+  .mode-hint { font-size: 17px; color: var(--chalk-muted); text-align: center; line-height: 1.5; max-width: 900px; }
+  .teach-bar { display: none; width: 100%; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  body.mode-teacher .teach-bar { display: flex; }
+  .teach-btn { min-height: 44px; padding: 6px 18px; border-radius: 8px; cursor: pointer; font-size: 18px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: #33cc99; border: 2px solid #33cc99; touch-action: manipulation; transition: all .2s; }
+  .teach-btn:hover { background: #33cc99; color: var(--bg-base); }
+  .teach-track { flex: 1 1 180px; min-width: 120px; height: 10px; border-radius: 6px; background: rgba(255,255,255,.14); overflow: hidden; }
+  .teach-fill { height: 100%; width: 0; background: var(--chalk-yellow); border-radius: 6px; }
+  .teach-note { display: none; }
+
+  /* ── 正常數學分式（分子在上、分母在下）與純 CSS 根號 ── */
+  .math-text { font-family: 'JetBrains Mono', monospace; color: var(--chalk-yellow); font-weight: 700; white-space: nowrap; }
+  .fraction {
+    display: inline-flex; flex-direction: column; align-items: center;
+    vertical-align: middle; margin: 2px 4px; line-height: 1.2; font-size: 0.92em;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .fraction > span:first-child { width:100%;text-align:center; border-bottom: 2px solid currentColor; padding: 0 5px 1px; }
+  .fraction > span:last-child { padding: 1px 5px 0; }
+  .sqrt {
+    display: inline-flex; align-items: stretch; vertical-align: middle;
+    margin: 2px 3px; font-family: 'JetBrains Mono', monospace;
+  }
+  .sqrt > .rad-sym { font-size: 1.35em; line-height: 1; display: inline-flex; align-items: center; margin-right: -1px; }
+  .sqrt > .radicand { border-top: 2px solid currentColor; padding: 2px 4px 0; display: inline-flex; align-items: center; }
+
+  .derive { margin-top: 22px; border: 2px solid var(--rule-color); border-radius: 12px; background: rgba(9, 20, 16, 0.34); padding: 18px 22px; font-size: 22px; line-height: 1.95; }
+  .derive.elite-box { border-color: rgba(255, 128, 64, 0.55); }
+  .derive > h3 { margin: 0 0 12px; font-size: 28px; color: var(--chalk-yellow); }
+  .derive ol { list-style: none; margin: 0; padding: 0; }
+  .dstep { border-top: 2px dashed var(--rule-color); padding: 14px 0 6px; }
+  .dstep h4 { margin: 0 0 6px; font-size: 24px; color: var(--chalk-teal); display: flex; align-items: center; gap: 10px; }
+  .dnum { flex: 0 0 34px; height: 34px; border-radius: 50%; background: var(--chalk-teal); color: #11261f; display: grid; place-items: center; font-size: 20px; font-family: 'JetBrains Mono', monospace; font-weight: 700; }
+  .dstep p { margin: 8px 0; }
+  .derive b { color: var(--chalk-yellow); }
+  .eq { font-family: 'JetBrains Mono', 'Noto Sans TC', monospace; font-size: 24px; font-weight: 700; text-align: center; color: var(--chalk-white); background: rgba(255,224,102,0.08); border-radius: 8px; padding: 10px 12px; margin: 10px 0; line-height: 1.8; overflow-wrap: anywhere; }
+  .eq .fraction, .eq .sqrt { color: var(--chalk-yellow); }
+  .cmp-wrap { overflow-x: auto; margin: 10px 0; }
+  .cmp { width: 100%; border-collapse: collapse; font-size: 22px; line-height: 1.75; }
+  .cmp th, .cmp td { border: 2px solid var(--rule-color); padding: 10px 12px; text-align: center; }
+  .cmp th { color: var(--chalk-teal); background: rgba(77, 210, 255, 0.08); }
+  @media (max-width: 640px) { .derive { padding: 14px 12px; } .eq { font-size: 20px; } .cmp { font-size: 18px; } }
+  /* 手機：長公式（.math-text 預設 nowrap）要能換行，否則整頁被撐寬 */
+  @media (max-width: 640px) { .math-text { white-space: normal; } .closure li, .note li, .derive p { overflow-wrap: anywhere; } }
+  @media (max-width: 1100px) { .math-text { white-space: normal; } .panel, .note, .closure, .derive { min-width: 0; max-width: 100%; } .note li, .closure li, .derive p, .eq { overflow-wrap: anywhere; } }
+
+  .wrap {width:calc(100% - 32px);padding-inline:0}
+  details.v5-notes {margin-top:18px;padding:12px 18px;border-left:4px solid var(--chalk-teal);background:#102820;border-radius:8px}
+  .v5-notes summary {cursor:pointer;color:var(--chalk-teal);font-weight:700;line-height:2;min-height:44px}
+  .v5-notes p{margin:8px 0}
+  .tab-hook {text-wrap:balance;word-break:normal}
+  .tab-btn,.tabs>* {min-width:0}
+  .mode-hint {margin:auto}
+  .lab-panel {margin-top:25px;padding:18px;border:2px solid #4dd2ff66;border-radius:14px;background:#102820}
+  .lab-panel p,.note p,.closure p{margin:8px 0}
+  .lab-panel canvas{aspect-ratio:auto;background:#0d201a;border-radius:10px}
+  .lab-panel output {display:block;color:var(--chalk-yellow);font-weight:700;padding:10px 0}
+  .lab-row{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:10px 0}
+  .lab-row button {min-height:46px;font-weight:700;font-family:inherit;font-size:20px;border-radius:8px;padding:7px 14px;border:2px solid #4dd2ff;color:#4dd2ff;background:#11261f;cursor:pointer;touch-action:manipulation}
+  .lab-row button:disabled{opacity:.52;cursor:default}
+  .lab-row button[aria-pressed=true],.lab-row button:hover:not(:disabled){background:#4dd2ff;color:#11261f}
+  .lab-row button.right {background:#33cc99;color:#11261f;border-color:#33cc99}
+  .lab-row button.wrong {color:#ffab77;border-color:#ff8040}
+  .lab-panel,.closure,.note,.lab-panel p,.quiz-block .quiz-options button,.quiz-block .quiz-stem,.quiz-block .quiz-feedback{font-size:22px;line-height:1.65}
+  .quiz-block .quiz-options button {min-height:46px}
+  .eq {font-size:24px}
+  .lab-panel p,.note p,.closure p,.hook-text {overflow-wrap:anywhere}
+  @media(max-width:630px){.hook-box{flex-direction:column}.lab-panel,.note,.closure{padding:12px}.lab-row{gap:6px}.lab-row button{padding:6px 9px}.panel{padding:12px}}
+
+  .note h4 {font-size:24px;color:var(--chalk-teal);margin:18px 0 2px}
+  .note h4:first-child{margin-top:0}
+  .ref-link {display:inline-block;margin-top:14px;font-size:20px}
+  .v5-notes summary{color:var(--chalk-yellow)}
+  .eq {line-height:1.62;overflow-wrap:anywhere}
+  .eq sub,.eq sup {font-size:75%}
+  .eq .fraction {font-size:22px}
+  .note .cmp {font-variant-numeric:tabular-nums}
+  .amp {color:#ffc26e}
+  
+  .lab-panel {padding:14px}
+  .lab-panel output{font-size:22px;text-align:center;padding:4px}
+  .lab-panel .guide{line-height:1.45;margin:4px auto 8px}
+  
+  .lab-row button.right{color:#11261f}
+  .lab-row strong{font-variant-numeric:tabular-nums}
+  .lab-panel output{min-height:2em}
+  .lab-panel .guide{text-align:center}
+  .lab-row button {font-size:18px;min-height:44px}
+  .lab-panel button:focus-visible{outline:3px solid #ffe066;outline-offset:3px}
+  .lab-panel details {margin-top:12px}
+  .lab-panel summary{color:var(--chalk-teal);min-height:44px;cursor:pointer}
+  .lab-panel canvas {max-width:910px;margin:auto}
+  .step-row {gap:9px}
+  .step-btn{flex:1 1 200px}
+  .tab-btn.active{box-shadow:0 0 15px #ffe06640}
+  .v5-notes summary{color:#ffc26e}
+  .note h4{font-size:28px}
+  .eq {white-space:normal}
+  .eq .fraction{white-space:nowrap;max-width:100%}
+  .eq .fraction > span{white-space:normal;overflow-wrap:anywhere;max-width:100%}
+  .step-btn,.tab-sub,.mode-pill{overflow-wrap:anywhere}
+  .lang-btn{min-width:44px}
+  .lab-panel .lab-row {margin-block:4px}
+  .lang-btn{min-height:44px}
+  .lab-panel h2{margin-bottom:10px}
+  .lab-panel .lab-row strong{min-width:8em;text-align:center}
+  .lab-row {align-items:center}
+  .lab-row .adjust {min-width:62px}
+  .lab-panel p.tip {color:var(--chalk-muted)}
+  .stage-container, .lab-panel, .panel-header {scroll-margin-top:86px}
+  html.tv-on .stage-container {max-width:898px;margin:auto}
+  html.tv-on .lab-panel canvas {max-width:806px}
+  .lab-row .lab-row {margin:0}
+  @media(max-width:480px){.eq .fraction {margin-inline:1px}.eq{padding-inline:0}.v5-notes .eq .fraction{display:flex;width:fit-content;margin:6px auto}}
+  @media(max-width:900px){.step-btn{flex-basis:40%}}
+  @media(max-width:540px){.lab-panel .lab-row strong{min-width:6em}.lab-row .adjust{min-width:44px}}
+  @media(max-width:700px){.step-btn{flex-basis:42%}.cmp td,.cmp th{padding:5px}.note .cmp{font-size:18px}.hook-box{align-items:flex-start}.eq{padding:10px 4px;font-size:22px}.note{padding:12px}}
+</style>
+<link rel="stylesheet" href="assets/home_nav_1011_v1.css">
+<link rel="stylesheet" href="assets/back_nav_1025_v1.css">
+<link rel="stylesheet" href="assets/biology/lesson_quiz_static_1026_v1.css?v=20261028-q1">
+</head>
+<body>
+<a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
+<a href="index_classic.html#advanced" class="back-fab" aria-label="回單元總覽" title="回單元總覽 Back to overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></a>
+
+<!-- 電影式封面：只有影像，沒有文字；點一下（或按 Enter）進入教材 -->
+<div class="intro-screen" id="introScreen" onclick="dismissIntro()" role="button" tabindex="0" aria-label="點一下進入教材">
+</div>
+
+<div class="wrap">
+  <div class="language-switch" role="group" aria-label="語言切換">
+    <span class="language-label" data-zh="語言" data-en="Language">語言</span>
+    <button class="lang-btn active" type="button" data-zh="中文" data-en="ZH" data-lang="zh" aria-pressed="true">中文</button>
+    <button class="lang-btn" type="button" data-lang="en" aria-pressed="false">EN</button>
+  </div>
+
+  <header>
+    <h1 data-zh="氣體動力論" data-en="Kinetic Theory of Gases">氣體動力論</h1>
+    <div class="subtitle" data-zh="從分子撞牆算出壓力 P = ⅓ρv²，再連到溫度、速率與速率分布" data-en="Compute pressure from molecules hitting a wall, P = ⅓ρv², then link it to temperature, speed and the speed distribution.">從分子撞牆算出壓力 P = ⅓ρv²，再連到溫度、速率與速率分布</div>
+  </header>
+
+  <div class="mode-bar" id="modeBar" role="group" aria-label="使用模式">
+    <div class="mode-row">
+      <button class="mode-pill active" id="mode-student" type="button" aria-pressed="true" data-zh="✋ 學生操作" data-en="✋ Student">✋ 學生操作</button>
+      <button class="mode-pill" id="mode-teacher" type="button" aria-pressed="false" data-zh="👩‍🏫 老師講解" data-en="👩‍🏫 Teacher">👩‍🏫 老師講解</button>
+    </div>
+    <div class="teach-bar" id="teachBar">
+      <button class="teach-btn" id="teach-pause" type="button" data-zh="⏸ 暫停" data-en="⏸ Pause">⏸ 暫停</button>
+      <button class="teach-btn" id="teach-replay" type="button" data-zh="↺ 從頭重播" data-en="↺ Replay">↺ 從頭重播</button>
+      <div class="teach-track"><div class="teach-fill" id="teach-fill"></div></div>
+      <div class="teach-note" id="teach-note"></div>
+    </div>
+    <div class="mode-hint" data-zh="學生操作每次播一步，點選步驟可重看。老師講解會連播本頁，可暫停或跳步。" data-en="Students play one step at a time. Teacher mode plays the whole tab. Pause or jump to any step.">學生操作每次播一步，點選步驟可重看。老師講解會連播本頁，可暫停或跳步。</div>
+  </div>
+<nav class="tabs">
+<button type="button" class="tab-btn active" data-tab="tab1"><span class="tab-hook" data-zh="看不見的分子，怎麼把氣球撐開？" data-en="How do unseen molecules inflate a balloon?">看不見的分子，怎麼把氣球撐開？</span><span class="tab-sub" data-zh="分子撞牆" data-en="Molecules hit the wall">分子撞牆</span></button>
+<button type="button" class="tab-btn" data-tab="tab2"><span class="tab-hook" data-zh="壓力公式裡，為什麼會冒出三分之一？" data-en="Why does a factor of one third appear?">壓力公式裡，為什麼會冒出三分之一？</span><span class="tab-sub" data-zh="壓力公式" data-en="The pressure formula">壓力公式</span></button>
+<button type="button" class="tab-btn" data-tab="tab3"><span class="tab-hook" data-zh="溫度到底在量分子的什麼東西？" data-en="What does temperature measure in molecules?">溫度到底在量分子的什麼東西？</span><span class="tab-sub" data-zh="溫度與動能" data-en="Temperature and energy">溫度與動能</span></button>
+<button type="button" class="tab-btn" data-tab="tab4"><span class="tab-hook" data-zh="氣體分子的速率，到底有多快？" data-en="Just how fast are gas molecules?">氣體分子的速率，到底有多快？</span><span class="tab-sub" data-zh="方均根速率" data-en="The rms speed">方均根速率</span></button>
+<button type="button" class="tab-btn" data-tab="tab5"><span class="tab-hook" data-zh="所有分子的速率都一樣嗎？" data-en="Do all molecules move at the same speed?">所有分子的速率都一樣嗎？</span><span class="tab-sub" data-zh="速率分布" data-en="Speed distribution">速率分布</span></button>
+</nav>
+<section class="panel tab-view active" id="tab1">
+<div class="hook-box"><div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div><div class="hook-content"><div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div><div class="hook-text"><span data-zh="打氣筒的出口堵住，手一壓，活塞愈來愈難推。" data-en="Block the outlet of a pump and the piston gets harder to push. ">打氣筒的出口堵住，手一壓，活塞愈來愈難推。</span><b data-zh="看不見的分子，怎麼把牆壁往外推？" data-en="How do invisible molecules push the wall outward?">看不見的分子，怎麼把牆壁往外推？</b></div></div></div>
+<div class="panel-header"><h2 data-zh="壓力是分子撞牆的平均推力" data-en="Pressure is the mean push of molecules hitting the wall">壓力是分子撞牆的平均推力</h2></div>
+<div class="stage-container"><canvas id="cvs-wall" width="960" height="540"><span data-zh="單分子的衝量、往返時間、分子數與速率的影響" data-en="Impulse of one molecule, round-trip time, and the effects of number and speed">單分子的衝量、往返時間、分子數與速率的影響</span></canvas></div>
+<div class="step-row">
+<button type="button" class="step-btn active" id="btn-wall-1" onclick="W5.go('wall',1)" data-zh="1 單分子撞牆" data-en="1 One hit">1 單分子撞牆</button>
+<button type="button" class="step-btn" id="btn-wall-2" onclick="W5.go('wall',2)" data-zh="2 平均力" data-en="2 Mean force">2 平均力</button>
+<button type="button" class="step-btn" id="btn-wall-3" onclick="W5.go('wall',3)" data-zh="3 分子數" data-en="3 Number">3 分子數</button>
+<button type="button" class="step-btn" id="btn-wall-4" onclick="W5.go('wall',4)" data-zh="4 速率" data-en="4 Speed">4 速率</button>
+</div>
+<div class="note">
+<h4 data-zh="一次撞牆，動量改變 2 m vₓ" data-en="One collision changes the momentum by 2 m vₓ">一次撞牆，動量改變 2 m vₓ</h4>
+<p data-zh="取一個質量 m = 4.65×10⁻²⁶ kg 的氮分子，垂直撞向牆壁的速度分量 vₓ = 500 m/s，彈性碰撞後反彈。動量由 +m vₓ 變成 −m vₓ，改變量 Δp = 2 m vₓ = 4.65×10⁻²³ kg·m/s。由衝量等於動量改變，牆受到一次向右的衝量，大小同為 2 m vₓ。" data-en="Take a nitrogen molecule of mass m = 4.65×10⁻²⁶ kg whose velocity component toward the wall is vₓ = 500 m/s, bouncing back elastically. Its momentum goes from +m vₓ to −m vₓ, so Δp = 2 m vₓ = 4.65×10⁻²³ kg·m/s. By the impulse–momentum relation the wall receives a rightward impulse of the same size, 2 m vₓ.">取一個質量 m = 4.65×10⁻²⁶ kg 的氮分子，垂直撞向牆壁的速度分量 vₓ = 500 m/s，彈性碰撞後反彈。動量由 +m vₓ 變成 −m vₓ，改變量 Δp = 2 m vₓ = 4.65×10⁻²³ kg·m/s。由衝量等於動量改變，牆受到一次向右的衝量，大小同為 2 m vₓ。</p>
+<div class="eq math-text">Δp = (−m vₓ) − (+m vₓ) = −2 m vₓ　　F = <span class="fraction"><span>Δp</span><span>Δt</span></span></div>
+<h4 data-zh="往返一趟的時間決定平均力" data-en="The round-trip time sets the mean force">往返一趟的時間決定平均力</h4>
+<p data-zh="分子在邊長 L = 0.1 m 的方盒裡來回，往返一趟 2L 的路程，時間 2L / vₓ = 0.2 / 500 = 4.0×10⁻⁴ s，每秒撞同一面牆 2500 次。把每次的衝量平均到整段時間：F̄ = 2 m vₓ ÷ (2L / vₓ) = m vₓ² / L = 1.16×10⁻¹⁹ N。這點力小得看不見，但盒裡有 10²⁵ 個分子。" data-en="The molecule runs back and forth in a cubic box of side L = 0.1 m. A round trip covers 2L in 2L / vₓ = 0.2 / 500 = 4.0×10⁻⁴ s, so it hits the same wall 2500 times a second. Averaging the impulse over time gives F̄ = 2 m vₓ ÷ (2L / vₓ) = m vₓ² / L = 1.16×10⁻¹⁹ N. That is tiny, but the box holds about 10²⁵ molecules.">分子在邊長 L = 0.1 m 的方盒裡來回，往返一趟 2L 的路程，時間 2L / vₓ = 0.2 / 500 = 4.0×10⁻⁴ s，每秒撞同一面牆 2500 次。把每次的衝量平均到整段時間：F̄ = 2 m vₓ ÷ (2L / vₓ) = m vₓ² / L = 1.16×10⁻¹⁹ N。這點力小得看不見，但盒裡有 10²⁵ 個分子。</p>
+<div class="eq math-text">F̄ = <span class="fraction"><span>2 m vₓ</span><span>2L / vₓ</span></span> = <span class="fraction"><span>m vₓ²</span><span>L</span></span></div>
+<h4 data-zh="分子數加倍，壓力加倍" data-en="Double the molecules, double the pressure">分子數加倍，壓力加倍</h4>
+<p data-zh="體積、溫度不變時，分子數 N 變成 2 倍，每秒撞牆的次數也變成 2 倍，平均力與壓力都變成 2 倍：P ∝ N。同體積時分子愈多，就是密度愈大，所以壓力與密度成正比。" data-en="At fixed volume and temperature, doubling the number N doubles the collisions per second, so the mean force and the pressure double: P ∝ N. More molecules in the same volume means a higher density, so pressure is proportional to density.">體積、溫度不變時，分子數 N 變成 2 倍，每秒撞牆的次數也變成 2 倍，平均力與壓力都變成 2 倍：P ∝ N。同體積時分子愈多，就是密度愈大，所以壓力與密度成正比。</p>
+<div class="eq math-text">P ∝ N　（V、T 不變）</div>
+<h4 data-zh="速率加倍，壓力變 4 倍" data-en="Double the speed, quadruple the pressure">速率加倍，壓力變 4 倍</h4>
+<p data-zh="分子速率變 2 倍時，每次撞牆的 Δp = 2 m vₓ 變 2 倍；往返變快，撞牆次數也變 2 倍。兩個效果相乘，平均力與壓力都變 4 倍：P ∝ v²。這和國中學過的「溫度高、壓力大」是同一件事，這裡看到的是數量關係。" data-en="When the speed doubles, each hit’s Δp = 2 m vₓ doubles, and the trips are faster so the hit rate doubles too. The two effects multiply, so the mean force and the pressure become four times larger: P ∝ v². This is the junior-high idea “hotter means higher pressure”, now with the numbers.">分子速率變 2 倍時，每次撞牆的 Δp = 2 m vₓ 變 2 倍；往返變快，撞牆次數也變 2 倍。兩個效果相乘，平均力與壓力都變 4 倍：P ∝ v²。這和國中學過的「溫度高、壓力大」是同一件事，這裡看到的是數量關係。</p>
+<div class="eq math-text">P ∝ vₓ² ∝ v²</div>
+<a class="ref-link" href="thermo_4.html" target="_blank" rel="noopener" data-zh="先備複習｜熱與分子運動" data-en="Review · Heat and molecular motion">先備複習｜熱與分子運動</a>
+<a class="ref-link" href="hs_phy_12.html" target="_blank" rel="noopener" data-zh="對照｜理想氣體" data-en="Compare · The ideal gas">對照｜理想氣體</a>
+</div>
+<details class="v5-notes"><summary data-zh="★ 資優高中｜力是統計平均" data-en="★ Gifted HS · Force is a statistical average">★ 資優高中｜力是統計平均</summary>
+<p data-zh="單一分子對牆的力是一連串短暫的尖峰，兩次撞擊之間力為 0。只有分子數 N 很大、尖峰彼此錯開時，力才看起來連續而穩定。分子數 N 的相對起伏約為 1 / √N：N = 10²⁵ 時小於 10⁻¹²，宏觀上完全察覺不到；若只有 100 個分子，壓力會有約 10% 的起伏。" data-en="The force of a single molecule on the wall is a series of brief spikes with zero force in between. Only when N is huge and the spikes overlap randomly does the force look smooth and steady. The relative fluctuation is about 1 / √N: below 10⁻¹² for N = 10²⁵, utterly undetectable, but about 10% for just 100 molecules.">單一分子對牆的力是一連串短暫的尖峰，兩次撞擊之間力為 0。只有分子數 N 很大、尖峰彼此錯開時，力才看起來連續而穩定。分子數 N 的相對起伏約為 1 / √N：N = 10²⁵ 時小於 10⁻¹²，宏觀上完全察覺不到；若只有 100 個分子，壓力會有約 10% 的起伏。</p>
+<div class="eq math-text"><span class="fraction"><span>ΔP</span><span>P</span></span> ≈ <span class="fraction"><span>1</span><span>√N</span></span></div>
+</details>
+<div class="closure"><h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3><p data-zh="壓力是無數分子撞牆的平均推力：一次撞擊的 Δp = 2 m vₓ，平均力 m vₓ² / L；P ∝ N，P ∝ v²。" data-en="Pressure is the mean push of countless molecules hitting the wall: one hit gives Δp = 2 m vₓ and the mean force is m vₓ² / L; P ∝ N and P ∝ v².">壓力是無數分子撞牆的平均推力：一次撞擊的 Δp = 2 m vₓ，平均力 m vₓ² / L；P ∝ N，P ∝ v²。</p></div>
+<div class="lab-panel"><h2 data-zh="動手做｜數分子找出壓力 4 倍" data-en="Lab · Find the 4× pressure">動手做｜數分子找出壓力 4 倍</h2><canvas id="lab1" width="960" height="330"><span data-zh="改變分子數與速率，看壓力是基準的幾倍" data-en="Change the number and speed and see the pressure relative to the baseline">改變分子數與速率，看壓力是基準的幾倍</span></canvas><output id="out1" aria-live="polite"></output><p class="guide" data-zh="先用 P ∝ N v² 預測，再驗證。壓力剛好是基準 4 倍的組合共有兩組。" data-en="Predict with P ∝ N v², then check. Exactly two pairs give four times the baseline pressure.">先用 P ∝ N v² 預測，再驗證。壓力剛好是基準 4 倍的組合共有兩組。</p><div class="lab-row" role="group"><button type="button" id="n1-down" data-zh="− 分子數" data-en="− Number">− 分子數</button><strong id="n1-value"></strong><button type="button" id="n1-up" data-zh="＋ 分子數" data-en="＋ Number">＋ 分子數</button></div><div class="lab-row" role="group"><button type="button" id="v1-down" data-zh="− 速率" data-en="− Speed">− 速率</button><strong id="v1-value"></strong><button type="button" id="v1-up" data-zh="＋ 速率" data-en="＋ Speed">＋ 速率</button></div></div>
+</section>
+<section class="panel tab-view" id="tab2">
+<div class="hook-box"><div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div><div class="hook-content"><div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div><div class="hook-text"><span data-zh="氣體壓力的公式裡，竟然出現一個三分之一。" data-en="A factor of one third appears in the gas pressure formula. ">氣體壓力的公式裡，竟然出現一個三分之一。</span><b data-zh="這個 1/3 是從哪裡冒出來的？" data-en="Where does that 1/3 come from?">這個 1/3 是從哪裡冒出來的？</b></div></div></div>
+<div class="panel-header"><h2 data-zh="P = ⅓ ρ v²：從單分子推到整盒氣體" data-en="P = ⅓ ρ v²: from one molecule to a boxful of gas">P = ⅓ ρ v²：從單分子推到整盒氣體</h2></div>
+<div class="stage-container"><canvas id="cvs-press" width="960" height="540"><span data-zh="三方向平均、N 個分子的壓力、P = ⅓ρv²、連到動能" data-en="Averaging over three directions, N molecules, P = ⅓ρv² and the link to kinetic energy">三方向平均、N 個分子的壓力、P = ⅓ρv²、連到動能</span></canvas></div>
+<div class="step-row">
+<button type="button" class="step-btn active" id="btn-press-1" onclick="W5.go('press',1)" data-zh="1 三個方向" data-en="1 Three directions">1 三個方向</button>
+<button type="button" class="step-btn" id="btn-press-2" onclick="W5.go('press',2)" data-zh="2 N 個分子" data-en="2 N molecules">2 N 個分子</button>
+<button type="button" class="step-btn" id="btn-press-3" onclick="W5.go('press',3)" data-zh="3 ⅓ρv²" data-en="3 ⅓ρv²">3 ⅓ρv²</button>
+<button type="button" class="step-btn" id="btn-press-4" onclick="W5.go('press',4)" data-zh="4 連到動能" data-en="4 To energy">4 連到動能</button>
+</div>
+<div class="note">
+<h4 data-zh="三個方向機會均等" data-en="All three directions are equally likely">三個方向機會均等</h4>
+<p data-zh="分子朝哪個方向跑沒有偏好，v² = vₓ² + vᵧ² + v_z²，三項平均後相等，所以 vₓ² = v² / 3。以 300 K 的氮為例，方均根速率 v = 517 m/s，v² = 2.67×10⁵ m²/s²，vₓ² = 8.9×10⁴ m²/s²，相當於 vₓ 的方均根為 298 m/s。" data-en="Molecules have no preferred direction. Since v² = vₓ² + vᵧ² + v_z² and the three terms average to the same value, vₓ² = v² / 3. For nitrogen at 300 K the rms speed is v = 517 m/s, v² = 2.67×10⁵ m²/s², and vₓ² = 8.9×10⁴ m²/s², an rms vₓ of 298 m/s.">分子朝哪個方向跑沒有偏好，v² = vₓ² + vᵧ² + v_z²，三項平均後相等，所以 vₓ² = v² / 3。以 300 K 的氮為例，方均根速率 v = 517 m/s，v² = 2.67×10⁵ m²/s²，vₓ² = 8.9×10⁴ m²/s²，相當於 vₓ 的方均根為 298 m/s。</p>
+<div class="eq math-text">vₓ² = vᵧ² = v_z² = <span class="fraction"><span>v²</span><span>3</span></span></div>
+<h4 data-zh="N 個分子的平均壓力" data-en="The mean pressure of N molecules">N 個分子的平均壓力</h4>
+<p data-zh="邊長 L 的立方盒裝 N 個分子，一個分子的平均力是 m vₓ² / L，N 個就是 N m vₓ² / L，除以牆面積 L² 得壓力 P = N m vₓ² / L³ = N m vₓ² / V。1 m³、1 atm、300 K 的氮有 N = 2.45×10²⁵ 個分子，P = 2.45×10²⁵ × 4.65×10⁻²⁶ × 8.9×10⁴ ≈ 1.01×10⁵ Pa。" data-en="A cubic box of side L holds N molecules. One molecule gives a mean force m vₓ² / L, so N give N m vₓ² / L, and dividing by the wall area L² gives P = N m vₓ² / L³ = N m vₓ² / V. In 1 m³ of nitrogen at 1 atm and 300 K there are N = 2.45×10²⁵ molecules, so P = 2.45×10²⁵ × 4.65×10⁻²⁶ × 8.9×10⁴ ≈ 1.01×10⁵ Pa.">邊長 L 的立方盒裝 N 個分子，一個分子的平均力是 m vₓ² / L，N 個就是 N m vₓ² / L，除以牆面積 L² 得壓力 P = N m vₓ² / L³ = N m vₓ² / V。1 m³、1 atm、300 K 的氮有 N = 2.45×10²⁵ 個分子，P = 2.45×10²⁵ × 4.65×10⁻²⁶ × 8.9×10⁴ ≈ 1.01×10⁵ Pa。</p>
+<div class="eq math-text">P = <span class="fraction"><span>N m vₓ²</span><span>V</span></span></div>
+<h4 data-zh="代入 vₓ² = v² / 3：P = ⅓ ρ v²" data-en="Substitute vₓ² = v² / 3: P = ⅓ ρ v²">代入 vₓ² = v² / 3：P = ⅓ ρ v²</h4>
+<p data-zh="N m / V 就是氣體的密度 ρ，再把 vₓ² 換成 v² / 3，得到 P = ⅓ ρ v²。氮氣 ρ = 1.14 kg/m³、v² = 2.67×10⁵：P = ⅓ × 1.14 × 2.67×10⁵ ≈ 1.0×10⁵ Pa = 1 atm，和量到的大氣壓一致。這說明大氣壓真的可以由分子運動算出來。" data-en="N m / V is the gas density ρ, and replacing vₓ² by v² / 3 gives P = ⅓ ρ v². For nitrogen with ρ = 1.14 kg/m³ and v² = 2.67×10⁵, P = ⅓ × 1.14 × 2.67×10⁵ ≈ 1.0×10⁵ Pa = 1 atm, matching the measured air pressure. Atmospheric pressure can really be computed from molecular motion.">N m / V 就是氣體的密度 ρ，再把 vₓ² 換成 v² / 3，得到 P = ⅓ ρ v²。氮氣 ρ = 1.14 kg/m³、v² = 2.67×10⁵：P = ⅓ × 1.14 × 2.67×10⁵ ≈ 1.0×10⁵ Pa = 1 atm，和量到的大氣壓一致。這說明大氣壓真的可以由分子運動算出來。</p>
+<div class="eq math-text">P = ⅓ ρ v²　　v² = 方均根速率的平方</div>
+<h4 data-zh="壓力連到動能：P V = ⅔ N K̄" data-en="Linking pressure to energy: P V = ⅔ N K̄">壓力連到動能：P V = ⅔ N K̄</h4>
+<p data-zh="把 ρ = N m / V 代回去，P V = ⅓ N m v² = ⅔ N (½ m v²) = ⅔ N K̄，其中 K̄ 是一個分子的平均平動動能。1 mol 的氮在 300 K：K̄ = ½ × 4.65×10⁻²⁶ × 2.67×10⁵ = 6.21×10⁻²¹ J，N K̄ = 3741 J，P V = ⅔ × 3741 = 2494 J。下一頁會看到這正是 R T。" data-en="Putting ρ = N m / V back, P V = ⅓ N m v² = ⅔ N (½ m v²) = ⅔ N K̄, where K̄ is the mean translational kinetic energy of one molecule. For 1 mol of nitrogen at 300 K, K̄ = ½ × 4.65×10⁻²⁶ × 2.67×10⁵ = 6.21×10⁻²¹ J, N K̄ = 3741 J and P V = ⅔ × 3741 = 2494 J. The next lesson shows this is exactly R T.">把 ρ = N m / V 代回去，P V = ⅓ N m v² = ⅔ N (½ m v²) = ⅔ N K̄，其中 K̄ 是一個分子的平均平動動能。1 mol 的氮在 300 K：K̄ = ½ × 4.65×10⁻²⁶ × 2.67×10⁵ = 6.21×10⁻²¹ J，N K̄ = 3741 J，P V = ⅔ × 3741 = 2494 J。下一頁會看到這正是 R T。</p>
+<div class="eq math-text">P V = <span class="fraction"><span>1</span><span>3</span></span> N m v² = <span class="fraction"><span>2</span><span>3</span></span> N K̄</div>
+<a class="ref-link" href="thermo_4.html" target="_blank" rel="noopener" data-zh="先備複習｜熱與分子運動" data-en="Review · Heat and molecular motion">先備複習｜熱與分子運動</a>
+<a class="ref-link" href="hs_phy_12.html" target="_blank" rel="noopener" data-zh="對照｜理想氣體" data-en="Compare · The ideal gas">對照｜理想氣體</a>
+</div>
+<details class="v5-notes"><summary data-zh="★ 資優高中｜為什麼是 1/3：斜撞也算進去" data-en="★ Gifted HS · Why 1/3: oblique hits included">★ 資優高中｜為什麼是 1/3：斜撞也算進去</summary>
+<p data-zh="分子以夾角 θ 撞牆時，只有垂直牆的分量 v cosθ 貢獻動量改變，每次 Δp = 2 m v cosθ，撞牆頻率也正比於 v cosθ，所以貢獻正比於 cos²θ。對各方向求平均：球面上 cos²θ 的平均值是 1/3，與三個分量平分的結果相同。因此 vₓ² = v² / 3 並不依賴盒子形狀，任何形狀容器的壓力公式都是 P = ⅓ ρ v²。" data-en="A molecule hitting the wall at angle θ transfers momentum only through its wall-normal component v cosθ: Δp = 2 m v cosθ, and the hit rate is also proportional to v cosθ, so the contribution scales as cos²θ. Averaging over all directions, the mean of cos²θ over a sphere is 1/3, matching the equal split of the three components. So vₓ² = v² / 3 does not depend on the box shape; P = ⅓ ρ v² holds for any container.">分子以夾角 θ 撞牆時，只有垂直牆的分量 v cosθ 貢獻動量改變，每次 Δp = 2 m v cosθ，撞牆頻率也正比於 v cosθ，所以貢獻正比於 cos²θ。對各方向求平均：球面上 cos²θ 的平均值是 1/3，與三個分量平分的結果相同。因此 vₓ² = v² / 3 並不依賴盒子形狀，任何形狀容器的壓力公式都是 P = ⅓ ρ v²。</p>
+<div class="eq math-text">⟨cos²θ⟩ = <span class="fraction"><span>1</span><span>3</span></span></div>
+</details>
+<div class="closure"><h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3><p data-zh="P = ⅓ ρ v²：三個方向平分 vₓ² = v² / 3，N 個分子給 P = N m vₓ² / V，連到動能是 P V = ⅔ N K̄。" data-en="P = ⅓ ρ v²: the three directions share vₓ² = v² / 3, N molecules give P = N m vₓ² / V, and in terms of energy P V = ⅔ N K̄.">P = ⅓ ρ v²：三個方向平分 vₓ² = v² / 3，N 個分子給 P = N m vₓ² / V，連到動能是 P V = ⅔ N K̄。</p></div>
+<div class="lab-panel"><h2 data-zh="動手做｜找出 120 kPa 的氣體" data-en="Lab · Find the 120 kPa gas">動手做｜找出 120 kPa 的氣體</h2><canvas id="lab2" width="960" height="330"><span data-zh="改變密度與方均根速率，看壓力" data-en="Change the density and the rms speed and read the pressure">改變密度與方均根速率，看壓力</span></canvas><output id="out2" aria-live="polite"></output><p class="guide" data-zh="先用 P = ⅓ρv² 預測，再驗證。壓力剛好 120 kPa 的組合共有兩組。" data-en="Predict with P = ⅓ρv², then check. Exactly two pairs give 120 kPa.">先用 P = ⅓ρv² 預測，再驗證。壓力剛好 120 kPa 的組合共有兩組。</p><div class="lab-row" role="group"><button type="button" id="r2-down" data-zh="− 密度" data-en="− Density">− 密度</button><strong id="r2-value"></strong><button type="button" id="r2-up" data-zh="＋ 密度" data-en="＋ Density">＋ 密度</button></div><div class="lab-row" role="group"><button type="button" id="v2-down" data-zh="− 速率" data-en="− Speed">− 速率</button><strong id="v2-value"></strong><button type="button" id="v2-up" data-zh="＋ 速率" data-en="＋ Speed">＋ 速率</button></div></div>
+</section>
+<section class="panel tab-view" id="tab3">
+<div class="hook-box"><div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div><div class="hook-content"><div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div><div class="hook-text"><span data-zh="溫度計量到的，到底是分子的什麼？" data-en="What does a thermometer actually measure about the molecules? ">溫度計量到的，到底是分子的什麼？</span><b data-zh="溫度到底在量分子的什麼東西？" data-en="What property of the molecules does temperature measure?">溫度到底在量分子的什麼東西？</b></div></div></div>
+<div class="panel-header"><h2 data-zh="絕對溫度正比於分子平均平動動能" data-en="Absolute temperature is proportional to mean translational energy">絕對溫度正比於分子平均平動動能</h2></div>
+<div class="stage-container"><canvas id="cvs-temp" width="960" height="540"><span data-zh="K̄ = 3/2 kT、溫度加倍的效果、同溫不同氣體、總平動動能" data-en="K̄ = 3/2 kT, the effect of doubling T, different gases at one T, and total translational energy">K̄ = 3/2 kT、溫度加倍的效果、同溫不同氣體、總平動動能</span></canvas></div>
+<div class="step-row">
+<button type="button" class="step-btn active" id="btn-temp-1" onclick="W5.go('temp',1)" data-zh="1 K̄ = 3/2 kT" data-en="1 K̄ = 3/2 kT">1 K̄ = 3/2 kT</button>
+<button type="button" class="step-btn" id="btn-temp-2" onclick="W5.go('temp',2)" data-zh="2 溫度加倍" data-en="2 Double T">2 溫度加倍</button>
+<button type="button" class="step-btn" id="btn-temp-3" onclick="W5.go('temp',3)" data-zh="3 同溫異氣" data-en="3 Same T">3 同溫異氣</button>
+<button type="button" class="step-btn" id="btn-temp-4" onclick="W5.go('temp',4)" data-zh="4 K̄ ∝ T" data-en="4 K̄ ∝ T">4 K̄ ∝ T</button>
+</div>
+<div class="note">
+<h4 data-zh="兩條式子相遇" data-en="Two relations meet">兩條式子相遇</h4>
+<p data-zh="理想氣體有 P V = N k T（N 個分子，k = 1.38×10⁻²³ J/K 是波茲曼常數），分子動力論有 P V = ⅔ N K̄。兩式相等，⅔ K̄ = k T，所以 K̄ = 3/2 k T。300 K 時 K̄ = 1.5 × 1.38×10⁻²³ × 300 = 6.21×10⁻²¹ J，與上一頁算出的氮分子動能完全一致。" data-en="The ideal-gas law gives P V = N k T, where k = 1.38×10⁻²³ J/K is Boltzmann’s constant for N molecules, and kinetic theory gives P V = ⅔ N K̄. Setting them equal, ⅔ K̄ = k T, so K̄ = 3/2 k T. At 300 K, K̄ = 1.5 × 1.38×10⁻²³ × 300 = 6.21×10⁻²¹ J, exactly the nitrogen value from the previous page.">理想氣體有 P V = N k T（N 個分子，k = 1.38×10⁻²³ J/K 是波茲曼常數），分子動力論有 P V = ⅔ N K̄。兩式相等，⅔ K̄ = k T，所以 K̄ = 3/2 k T。300 K 時 K̄ = 1.5 × 1.38×10⁻²³ × 300 = 6.21×10⁻²¹ J，與上一頁算出的氮分子動能完全一致。</p>
+<div class="eq math-text">K̄ = ½ m v² = <span class="fraction"><span>3</span><span>2</span></span> k T</div>
+<h4 data-zh="溫度加倍，動能加倍，速率只多 √2 倍" data-en="Double T: K doubles, speed only × √2">溫度加倍，動能加倍，速率只多 √2 倍</h4>
+<p data-zh="300 K 升到 600 K，K̄ 由 6.21×10⁻²¹ J 變成 1.24×10⁻²⁰ J，是 2 倍。K̄ = ½ m v²，所以速率只增為 √2 倍：氮的方均根速率由 517 m/s 變成 731 m/s。想讓速率加倍，要把絕對溫度提高為 4 倍。" data-en="From 300 K to 600 K, K̄ goes from 6.21×10⁻²¹ J to 1.24×10⁻²⁰ J, twice as much. Since K̄ = ½ m v², the speed only grows by √2: the rms speed of nitrogen goes from 517 m/s to 731 m/s. To double the speed you must quadruple the absolute temperature.">300 K 升到 600 K，K̄ 由 6.21×10⁻²¹ J 變成 1.24×10⁻²⁰ J，是 2 倍。K̄ = ½ m v²，所以速率只增為 √2 倍：氮的方均根速率由 517 m/s 變成 731 m/s。想讓速率加倍，要把絕對溫度提高為 4 倍。</p>
+<div class="eq math-text"><span class="fraction"><span>K̄₂</span><span>K̄₁</span></span> = <span class="fraction"><span>T₂</span><span>T₁</span></span> = 2　　<span class="fraction"><span>v₂</span><span>v₁</span></span> = √2</div>
+<h4 data-zh="同溫度：平均動能相同，輕分子較快" data-en="Same T: equal mean K, lighter molecules are faster">同溫度：平均動能相同，輕分子較快</h4>
+<p data-zh="氦（M = 4 g/mol）和氮（M = 28 g/mol）在 300 K 的 K̄ 都是 6.21×10⁻²¹ J，只由溫度決定。質量差 7 倍，所以速率比是 √7 = 2.65：氦 1368 m/s，氮 517 m/s。這是氦容易從氣球漏出去的原因之一。" data-en="Helium (M = 4 g/mol) and nitrogen (M = 28 g/mol) both have K̄ = 6.21×10⁻²¹ J at 300 K, decided by temperature alone. Their masses differ by a factor of 7, so the speed ratio is √7 = 2.65: helium 1368 m/s and nitrogen 517 m/s. This is one reason helium escapes from balloons so easily.">氦（M = 4 g/mol）和氮（M = 28 g/mol）在 300 K 的 K̄ 都是 6.21×10⁻²¹ J，只由溫度決定。質量差 7 倍，所以速率比是 √7 = 2.65：氦 1368 m/s，氮 517 m/s。這是氦容易從氣球漏出去的原因之一。</p>
+<div class="eq math-text">K̄<sub>He</sub> = K̄<sub>N₂</sub>　　<span class="fraction"><span>v<sub>He</sub></span><span>v<sub>N₂</sub></span></span> = √<span class="fraction"><span>28</span><span>4</span></span> = 2.65</div>
+<h4 data-zh="整團氣體的平動動能" data-en="The translational energy of the whole gas">整團氣體的平動動能</h4>
+<p data-zh="N 個分子的總平動動能是 N K̄ = N × 3/2 k T = 3/2 n R T（n 為莫耳數，R = N_A k）。1 mol、300 K：1.5 × 8.314 × 300 = 3741 J；2 mol、300 K 是 7483 J；1 mol、600 K 也是 7483 J。這個動能只計分子的平移，不含轉動與振動。" data-en="The total translational energy of N molecules is N K̄ = N × 3/2 k T = 3/2 n R T, with n the number of moles and R = N_A k. For 1 mol at 300 K that is 1.5 × 8.314 × 300 = 3741 J; 2 mol at 300 K gives 7483 J, and so does 1 mol at 600 K. This counts only translation, not rotation or vibration.">N 個分子的總平動動能是 N K̄ = N × 3/2 k T = 3/2 n R T（n 為莫耳數，R = N_A k）。1 mol、300 K：1.5 × 8.314 × 300 = 3741 J；2 mol、300 K 是 7483 J；1 mol、600 K 也是 7483 J。這個動能只計分子的平移，不含轉動與振動。</p>
+<div class="eq math-text">N K̄ = <span class="fraction"><span>3</span><span>2</span></span> n R T</div>
+<a class="ref-link" href="thermo_4.html" target="_blank" rel="noopener" data-zh="先備複習｜熱與分子運動" data-en="Review · Heat and molecular motion">先備複習｜熱與分子運動</a>
+<a class="ref-link" href="hs_phy_12.html" target="_blank" rel="noopener" data-zh="對照｜理想氣體" data-en="Compare · The ideal gas">對照｜理想氣體</a>
+</div>
+<details class="v5-notes"><summary data-zh="★ 資優高中｜能量均分定理" data-en="★ Gifted HS · The equipartition theorem">★ 資優高中｜能量均分定理</summary>
+<p data-zh="每個可獨立變化的二次方能量項（自由度），平均各得 ½ k T。單原子分子有 3 個平移自由度，K̄ = 3/2 k T；雙原子分子（如氮、氧，室溫）再加 2 個轉動自由度，平均總動能 5/2 k T。1 mol 氮在 300 K 的內能約 5/2 × 8.314 × 300 = 6236 J，比只算平移的 3741 J 多。這說明為什麼雙原子氣體的定容莫耳比熱是 5/2 R，而單原子氣體是 3/2 R。" data-en="Each independent quadratic energy term (degree of freedom) gets ½ k T on average. A monatomic molecule has 3 translational degrees, so K̄ = 3/2 k T; a diatomic molecule such as N₂ or O₂ at room temperature adds 2 rotational degrees, for 5/2 k T in total. The internal energy of 1 mol of N₂ at 300 K is about 5/2 × 8.314 × 300 = 6236 J, more than the 3741 J of translation alone. This is why the molar heat capacity at constant volume is 5/2 R for diatomic gases and 3/2 R for monatomic ones.">每個可獨立變化的二次方能量項（自由度），平均各得 ½ k T。單原子分子有 3 個平移自由度，K̄ = 3/2 k T；雙原子分子（如氮、氧，室溫）再加 2 個轉動自由度，平均總動能 5/2 k T。1 mol 氮在 300 K 的內能約 5/2 × 8.314 × 300 = 6236 J，比只算平移的 3741 J 多。這說明為什麼雙原子氣體的定容莫耳比熱是 5/2 R，而單原子氣體是 3/2 R。</p>
+<div class="eq math-text">⟨E⟩ = <span class="fraction"><span>f</span><span>2</span></span> k T　（f 為自由度）</div>
+</details>
+<div class="closure"><h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3><p data-zh="K̄ = 3/2 k T：絕對溫度是分子平均平動動能的標尺；同溫度的不同氣體 K̄ 相同，質量小的速率大。" data-en="K̄ = 3/2 k T: absolute temperature measures the mean translational energy; different gases at the same T have the same K̄, and lighter molecules are faster.">K̄ = 3/2 k T：絕對溫度是分子平均平動動能的標尺；同溫度的不同氣體 K̄ 相同，質量小的速率大。</p></div>
+<div class="lab-panel"><h2 data-zh="動手做｜找出平動動能 7483 J" data-en="Lab · Find 7483 J of translational energy">動手做｜找出平動動能 7483 J</h2><canvas id="lab3" width="960" height="330"><span data-zh="改變莫耳數與溫度，看每個分子的 K̄ 與總動能" data-en="Change the amount and temperature and read the molecular K̄ and the total energy">改變莫耳數與溫度，看每個分子的 K̄ 與總動能</span></canvas><output id="out3" aria-live="polite"></output><p class="guide" data-zh="K̄ 只看溫度，總動能 U = 3/2 nRT 還看莫耳數。先預測，找出 U = 7483 J 的四組。" data-en="K̄ depends only on T, while U = 3/2 nRT also depends on n. Predict, then find all four pairs giving U = 7483 J.">K̄ 只看溫度，總動能 U = 3/2 nRT 還看莫耳數。先預測，找出 U = 7483 J 的四組。</p><div class="lab-row" role="group"><button type="button" id="n3-down" data-zh="− 莫耳數" data-en="− Amount">− 莫耳數</button><strong id="n3-value"></strong><button type="button" id="n3-up" data-zh="＋ 莫耳數" data-en="＋ Amount">＋ 莫耳數</button></div><div class="lab-row" role="group"><button type="button" id="t3-down" data-zh="− 溫度" data-en="− Temperature">− 溫度</button><strong id="t3-value"></strong><button type="button" id="t3-up" data-zh="＋ 溫度" data-en="＋ Temperature">＋ 溫度</button></div></div>
+</section>
+<section class="panel tab-view" id="tab4">
+<div class="hook-box"><div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div><div class="hook-content"><div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div><div class="hook-text"><span data-zh="室溫下的空氣分子，每秒要跑幾百公尺。" data-en="Air molecules at room temperature cover hundreds of meters every second. ">室溫下的空氣分子，每秒要跑幾百公尺。</span><b data-zh="氣體分子的速率，到底有多快？" data-en="Just how fast are gas molecules?">氣體分子的速率，到底有多快？</b></div></div></div>
+<div class="panel-header"><h2 data-zh="v_rms = √(3RT / M)" data-en="v_rms = √(3RT / M)">v_rms = √(3RT / M)</h2></div>
+<div class="stage-container"><canvas id="cvs-rms" width="960" height="540"><span data-zh="速率公式、與溫度的關係、不同氣體、與聲速比較" data-en="The speed formula, its dependence on T, different gases, and comparing with sound">速率公式、與溫度的關係、不同氣體、與聲速比較</span></canvas></div>
+<div class="step-row">
+<button type="button" class="step-btn active" id="btn-rms-1" onclick="W5.go('rms',1)" data-zh="1 速率公式" data-en="1 Formula">1 速率公式</button>
+<button type="button" class="step-btn" id="btn-rms-2" onclick="W5.go('rms',2)" data-zh="2 v ∝ √T" data-en="2 v ∝ √T">2 v ∝ √T</button>
+<button type="button" class="step-btn" id="btn-rms-3" onclick="W5.go('rms',3)" data-zh="3 不同氣體" data-en="3 Gases">3 不同氣體</button>
+<button type="button" class="step-btn" id="btn-rms-4" onclick="W5.go('rms',4)" data-zh="4 與聲速比" data-en="4 Vs sound">4 與聲速比</button>
+</div>
+<div class="note">
+<h4 data-zh="由 K̄ 解出速率" data-en="Solving for the speed from K̄">由 K̄ 解出速率</h4>
+<p data-zh="K̄ = ½ m v² = 3/2 k T，得 v_rms = √(3kT / m)。把每個分子的 m 換成每莫耳的 M，k 換成 R，就是 v_rms = √(3RT / M)（M 用 kg/mol）。氮 M = 0.028 kg/mol、T = 300 K：3RT = 3 × 8.31 × 300 = 7483 J/mol，除以 M 得 2.67×10⁵ m²/s²，開根號得 517 m/s，約每小時 1860 公里。" data-en="From K̄ = ½ m v² = 3/2 k T, v_rms = √(3kT / m). Replacing the molecular mass m by the molar mass M and k by R gives v_rms = √(3RT / M), with M in kg/mol. For nitrogen with M = 0.028 kg/mol and T = 300 K, 3RT = 3 × 8.31 × 300 = 7483 J/mol; dividing by M gives 2.67×10⁵ m²/s², and the square root is 517 m/s, about 1860 km/h.">K̄ = ½ m v² = 3/2 k T，得 v_rms = √(3kT / m)。把每個分子的 m 換成每莫耳的 M，k 換成 R，就是 v_rms = √(3RT / M)（M 用 kg/mol）。氮 M = 0.028 kg/mol、T = 300 K：3RT = 3 × 8.31 × 300 = 7483 J/mol，除以 M 得 2.67×10⁵ m²/s²，開根號得 517 m/s，約每小時 1860 公里。</p>
+<div class="eq math-text">v_rms = √<span class="fraction"><span>3kT</span><span>m</span></span> = √<span class="fraction"><span>3RT</span><span>M</span></span></div>
+<h4 data-zh="速率與 √T 成正比" data-en="The speed is proportional to √T">速率與 √T 成正比</h4>
+<p data-zh="氮的 v_rms = √(890.8 T)：100 K 為 298 m/s，300 K 為 517 m/s，600 K 為 731 m/s，1200 K 為 1034 m/s。溫度變 4 倍，速率才變 2 倍，圖形是向下彎的曲線，不是直線。" data-en="For nitrogen v_rms = √(890.8 T): 298 m/s at 100 K, 517 m/s at 300 K, 731 m/s at 600 K and 1034 m/s at 1200 K. Four times the temperature gives only twice the speed, so the graph is a curve bending downward, not a straight line.">氮的 v_rms = √(890.8 T)：100 K 為 298 m/s，300 K 為 517 m/s，600 K 為 731 m/s，1200 K 為 1034 m/s。溫度變 4 倍，速率才變 2 倍，圖形是向下彎的曲線，不是直線。</p>
+<div class="eq math-text">v_rms ∝ √T</div>
+<h4 data-zh="同溫度，愈輕愈快" data-en="At the same T, lighter means faster">同溫度，愈輕愈快</h4>
+<p data-zh="300 K 時：氫（M = 2）1934 m/s，氦（M = 4）1368 m/s，氮（M = 28）517 m/s，氧（M = 32）484 m/s，二氧化碳（M = 44）412 m/s。v_rms ∝ 1 / √M，M 差 4 倍，速率差 2 倍。" data-en="At 300 K: hydrogen (M = 2) 1934 m/s, helium (M = 4) 1368 m/s, nitrogen (M = 28) 517 m/s, oxygen (M = 32) 484 m/s and carbon dioxide (M = 44) 412 m/s. v_rms ∝ 1 / √M, so a 4× difference in M is a 2× difference in speed.">300 K 時：氫（M = 2）1934 m/s，氦（M = 4）1368 m/s，氮（M = 28）517 m/s，氧（M = 32）484 m/s，二氧化碳（M = 44）412 m/s。v_rms ∝ 1 / √M，M 差 4 倍，速率差 2 倍。</p>
+<div class="eq math-text">v_rms ∝ <span class="fraction"><span>1</span><span>√M</span></span></div>
+<h4 data-zh="和聲速是同一個數量級" data-en="The same order of magnitude as the speed of sound">和聲速是同一個數量級</h4>
+<p data-zh="空氣（M ≈ 29 g/mol）在 300 K 的 v_rms = 508 m/s，聲速約 347 m/s，比值 1.46。聲音是分子一個推一個的疏密波，傳遞速度不可能超過分子本身運動的速率太多，所以聲速和分子速率同量級，並且同樣隨 √T 增加。" data-en="For air (M ≈ 29 g/mol) at 300 K, v_rms = 508 m/s and the speed of sound is about 347 m/s, a ratio of 1.46. Sound is a compression wave passed on by molecules colliding with each other, so it cannot be much faster than the molecules themselves; both are of the same order and both grow as √T.">空氣（M ≈ 29 g/mol）在 300 K 的 v_rms = 508 m/s，聲速約 347 m/s，比值 1.46。聲音是分子一個推一個的疏密波，傳遞速度不可能超過分子本身運動的速率太多，所以聲速和分子速率同量級，並且同樣隨 √T 增加。</p>
+<div class="eq math-text"><span class="fraction"><span>v<sub>rms</sub></span><span>v<sub>聲</sub></span></span> = <span class="fraction"><span>508</span><span>347</span></span> ≈ 1.46</div>
+<a class="ref-link" href="thermo_4.html" target="_blank" rel="noopener" data-zh="先備複習｜熱與分子運動" data-en="Review · Heat and molecular motion">先備複習｜熱與分子運動</a>
+<a class="ref-link" href="hs_phy_12.html" target="_blank" rel="noopener" data-zh="對照｜理想氣體" data-en="Compare · The ideal gas">對照｜理想氣體</a>
+</div>
+<details class="v5-notes"><summary data-zh="★ 資優高中｜聲速與 v_rms 的關係式" data-en="★ Gifted HS · Relating sound speed and v_rms">★ 資優高中｜聲速與 v_rms 的關係式</summary>
+<p data-zh="氣體中的聲速 v聲 = √(γ P / ρ)，γ = C&lt;sub&gt;p&lt;/sub&gt; / C&lt;sub&gt;v&lt;/sub&gt;（空氣約 1.4）。把 P = ⅓ ρ v_rms² 代入，ρ 消掉，得 v聲 = v_rms √(γ / 3)，也就是 v_rms / v聲 = √(3 / γ)。空氣 γ = 1.4：√(3 / 1.4) = 1.46，和上面 508 / 347 一致。單原子氣體 γ = 5/3，比值是 √(9 / 5) = 1.34。" data-en="The speed of sound in a gas is v = √(γ P / ρ) with γ = C&lt;sub&gt;p&lt;/sub&gt; / C&lt;sub&gt;v&lt;/sub&gt; (about 1.4 for air). Substituting P = ⅓ ρ v_rms² cancels ρ and gives v = v_rms √(γ / 3), i.e. v_rms / v = √(3 / γ). For air, √(3 / 1.4) = 1.46, matching 508 / 347 above. For a monatomic gas γ = 5/3 and the ratio is √(9 / 5) = 1.34.">氣體中的聲速 v聲 = √(γ P / ρ)，γ = C<sub>p</sub> / C<sub>v</sub>（空氣約 1.4）。把 P = ⅓ ρ v_rms² 代入，ρ 消掉，得 v聲 = v_rms √(γ / 3)，也就是 v_rms / v聲 = √(3 / γ)。空氣 γ = 1.4：√(3 / 1.4) = 1.46，和上面 508 / 347 一致。單原子氣體 γ = 5/3，比值是 √(9 / 5) = 1.34。</p>
+<div class="eq math-text">v<sub>聲</sub> = √<span class="fraction"><span>γ P</span><span>ρ</span></span> = v<sub>rms</sub> √<span class="fraction"><span>γ</span><span>3</span></span></div>
+</details>
+<div class="closure"><h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3><p data-zh="v_rms = √(3RT / M)：與 √T 成正比、與 √M 成反比；室溫下的氣體分子速率是幾百 m/s，與聲速同一數量級。" data-en="v_rms = √(3RT / M): proportional to √T and inversely to √M; at room temperature gas molecules move at hundreds of m/s, the same order as the speed of sound.">v_rms = √(3RT / M)：與 √T 成正比、與 √M 成反比；室溫下的氣體分子速率是幾百 m/s，與聲速同一數量級。</p></div>
+<div class="lab-panel"><h2 data-zh="動手做｜找出 1368 m/s 的氣體與溫度" data-en="Lab · Find the gas and T for 1368 m/s">動手做｜找出 1368 m/s 的氣體與溫度</h2><canvas id="lab4" width="960" height="330"><span data-zh="改變氣體種類與溫度，看方均根速率" data-en="Change the gas and the temperature and read the rms speed">改變氣體種類與溫度，看方均根速率</span></canvas><output id="out4" aria-live="polite"></output><p class="guide" data-zh="先用 v ∝ √(T/M) 預測。v = 1368 m/s 有兩組；再找出一組速率小於 300 m/s。" data-en="Predict with v ∝ √(T/M). Two pairs give 1368 m/s; also find one pair below 300 m/s.">先用 v ∝ √(T/M) 預測。v = 1368 m/s 有兩組；再找出一組速率小於 300 m/s。</p><div class="lab-row" role="group"><button type="button" id="g4-down" data-zh="− 氣體" data-en="− Gas">− 氣體</button><strong id="g4-value"></strong><button type="button" id="g4-up" data-zh="＋ 氣體" data-en="＋ Gas">＋ 氣體</button></div><div class="lab-row" role="group"><button type="button" id="t4-down" data-zh="− 溫度" data-en="− Temperature">− 溫度</button><strong id="t4-value"></strong><button type="button" id="t4-up" data-zh="＋ 溫度" data-en="＋ Temperature">＋ 溫度</button></div></div>
+</section>
+<section class="panel tab-view" id="tab5">
+<div class="hook-box"><div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div><div class="hook-content"><div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div><div class="hook-text"><span data-zh="同一盒氣體裡，每個分子的速率都一樣嗎？" data-en="In one box of gas, do all molecules move at the same speed? ">同一盒氣體裡，每個分子的速率都一樣嗎？</span><b data-zh="所有分子的速率都一樣嗎？" data-en="Do all the molecules have the same speed?">所有分子的速率都一樣嗎？</b></div></div></div>
+<div class="panel-header"><h2 data-zh="麥克斯威爾速率分布與平均自由徑" data-en="Maxwell speed distribution and the mean free path">麥克斯威爾速率分布與平均自由徑</h2></div>
+<div class="stage-container"><canvas id="cvs-dist" width="960" height="540"><span data-zh="速率分布、三個代表速率、溫度的影響、平均自由徑" data-en="The speed distribution, three typical speeds, the effect of T and the mean free path">速率分布、三個代表速率、溫度的影響、平均自由徑</span></canvas></div>
+<div class="step-row">
+<button type="button" class="step-btn active" id="btn-dist-1" onclick="W5.go('dist',1)" data-zh="1 速率有分布" data-en="1 Distribution">1 速率有分布</button>
+<button type="button" class="step-btn" id="btn-dist-2" onclick="W5.go('dist',2)" data-zh="2 三個速率" data-en="2 Three speeds">2 三個速率</button>
+<button type="button" class="step-btn" id="btn-dist-3" onclick="W5.go('dist',3)" data-zh="3 溫度升高" data-en="3 Higher T">3 溫度升高</button>
+<button type="button" class="step-btn" id="btn-dist-4" onclick="W5.go('dist',4)" data-zh="4 平均自由徑" data-en="4 Free path">4 平均自由徑</button>
+</div>
+<div class="note">
+<h4 data-zh="速率各不相同，互撞只重新分配" data-en="Speeds differ, collisions only redistribute">速率各不相同，互撞只重新分配</h4>
+<p data-zh="分子不停互撞，一次碰撞可以讓一個分子變快、另一個變慢，所以同一時刻的速率從接近 0 到超過 1000 m/s 都有。碰撞只在分子之間轉移動能，平均動能保持 3/2 k T，因此整體形成穩定的速率分布，這個分布叫麥克斯威爾分布。" data-en="Molecules collide constantly, and one collision can speed one up and slow the other, so at any moment speeds range from nearly 0 to above 1000 m/s. Collisions only pass energy around, leaving the mean energy at 3/2 k T, so a steady speed distribution results: the Maxwell distribution.">分子不停互撞，一次碰撞可以讓一個分子變快、另一個變慢，所以同一時刻的速率從接近 0 到超過 1000 m/s 都有。碰撞只在分子之間轉移動能，平均動能保持 3/2 k T，因此整體形成穩定的速率分布，這個分布叫麥克斯威爾分布。</p>
+<div class="eq math-text">v<sub>rms</sub> = √(⟨v²⟩)</div>
+<h4 data-zh="三個代表速率" data-en="Three typical speeds">三個代表速率</h4>
+<p data-zh="分布曲線的峰值對應最可能速率 v_p = √(2kT/m)，算術平均速率 v̄ = √(8kT/πm)，方均根速率 v_rms = √(3kT/m)。三者的比是 1 : 1.128 : 1.225。氮在 300 K：v_p = 422 m/s，v̄ = 476 m/s，v_rms = 517 m/s。分布向右拖著長尾，所以 v_rms 最大。" data-en="The peak of the curve is the most probable speed v_p = √(2kT/m), the arithmetic mean is v̄ = √(8kT/πm) and the rms speed is v_rms = √(3kT/m). They are in the ratio 1 : 1.128 : 1.225. For nitrogen at 300 K, v_p = 422 m/s, v̄ = 476 m/s and v_rms = 517 m/s. The distribution has a long tail to the right, which makes v_rms the largest.">分布曲線的峰值對應最可能速率 v_p = √(2kT/m)，算術平均速率 v̄ = √(8kT/πm)，方均根速率 v_rms = √(3kT/m)。三者的比是 1 : 1.128 : 1.225。氮在 300 K：v_p = 422 m/s，v̄ = 476 m/s，v_rms = 517 m/s。分布向右拖著長尾，所以 v_rms 最大。</p>
+<div class="eq math-text">v<sub>p</sub> : v̄ : v<sub>rms</sub> = 1 : 1.128 : 1.225</div>
+<h4 data-zh="溫度升高：向右移、變寬、變矮" data-en="Higher T: shifted right, wider and lower">溫度升高：向右移、變寬、變矮</h4>
+<p data-zh="300 K 升到 600 K，氮的 v_p 由 422 m/s 變成 597 m/s。曲線下的面積代表全部分子，永遠等於 1，所以曲線變寬時峰值一定降低。高速的尾巴增加得最多，下面的資優段落會算出到底多多少。" data-en="From 300 K to 600 K the v_p of nitrogen goes from 422 m/s to 597 m/s. The area under the curve represents all the molecules and always equals 1, so a wider curve must have a lower peak. The high-speed tail grows the most; the gifted section below puts numbers on it.">300 K 升到 600 K，氮的 v_p 由 422 m/s 變成 597 m/s。曲線下的面積代表全部分子，永遠等於 1，所以曲線變寬時峰值一定降低。高速的尾巴增加得最多，下面的資優段落會算出到底多多少。</p>
+<div class="eq math-text">∫ f(v) dv = 1</div>
+<h4 data-zh="平均自由徑：兩次碰撞之間走多遠" data-en="Mean free path: the distance between collisions">平均自由徑：兩次碰撞之間走多遠</h4>
+<p data-zh="分子雖然快，卻不斷撞到別的分子。平均自由徑 λ = kT / (√2 π d² P)，d 是分子直徑。氮 d = 0.37 nm，1 atm、300 K：λ = 6.7×10⁻⁸ m = 67 nm，約 180 個分子直徑。以 v̄ = 476 m/s 計，每秒碰撞 476 / 6.7×10⁻⁸ ≈ 7.1×10⁹ 次。λ 正比於 T / P：壓力加倍，λ 減半。" data-en="Molecules are fast, yet they keep hitting others. The mean free path is λ = kT / (√2 π d² P), with d the molecular diameter. For nitrogen with d = 0.37 nm at 1 atm and 300 K, λ = 6.7×10⁻⁸ m = 67 nm, about 180 molecular diameters. At v̄ = 476 m/s that is 476 / 6.7×10⁻⁸ ≈ 7.1×10⁹ collisions per second. λ ∝ T / P: double the pressure and λ halves.">分子雖然快，卻不斷撞到別的分子。平均自由徑 λ = kT / (√2 π d² P)，d 是分子直徑。氮 d = 0.37 nm，1 atm、300 K：λ = 6.7×10⁻⁸ m = 67 nm，約 180 個分子直徑。以 v̄ = 476 m/s 計，每秒碰撞 476 / 6.7×10⁻⁸ ≈ 7.1×10⁹ 次。λ 正比於 T / P：壓力加倍，λ 減半。</p>
+<div class="eq math-text">λ = <span class="fraction"><span>k T</span><span>√2 π d² P</span></span></div>
+<a class="ref-link" href="thermo_4.html" target="_blank" rel="noopener" data-zh="先備複習｜熱與分子運動" data-en="Review · Heat and molecular motion">先備複習｜熱與分子運動</a>
+<a class="ref-link" href="hs_phy_12.html" target="_blank" rel="noopener" data-zh="對照｜理想氣體" data-en="Compare · The ideal gas">對照｜理想氣體</a>
+</div>
+<details class="v5-notes"><summary data-zh="★ 資優高中｜分布公式與高速尾巴" data-en="★ Gifted HS · The formula and the fast tail">★ 資優高中｜分布公式與高速尾巴</summary>
+<p data-zh="麥克斯威爾分布為 f(v) = 4π (m / 2πkT)&lt;sup&gt;3/2&lt;/sup&gt; v² e&lt;sup&gt;−m v² / 2kT&lt;/sup&gt;。v² 項使低速的機率隨 v 上升，指數項使高速快速衰減。超過 1000 m/s 的氮分子，在 300 K 約占 1.1%，在 600 K 約占 13.2%，溫度只升 2 倍，高速分子增加約 12.5 倍。化學反應與蒸發需要高能量分子，所以反應速率對溫度特別敏感。" data-en="The Maxwell distribution is f(v) = 4π (m / 2πkT)&lt;sup&gt;3/2&lt;/sup&gt; v² e&lt;sup&gt;−m v² / 2kT&lt;/sup&gt;. The v² factor makes the probability rise with v at low speed, and the exponential kills the fast end. The fraction of nitrogen molecules above 1000 m/s is about 1.1% at 300 K and 13.2% at 600 K: doubling T raises the fast ones about 12.5 times. Reactions and evaporation need high-energy molecules, which is why rates are so sensitive to temperature.">麥克斯威爾分布為 f(v) = 4π (m / 2πkT)<sup>3/2</sup> v² e<sup>−m v² / 2kT</sup>。v² 項使低速的機率隨 v 上升，指數項使高速快速衰減。超過 1000 m/s 的氮分子，在 300 K 約占 1.1%，在 600 K 約占 13.2%，溫度只升 2 倍，高速分子增加約 12.5 倍。化學反應與蒸發需要高能量分子，所以反應速率對溫度特別敏感。</p>
+<div class="eq math-text">f(v) = 4π (<span class="fraction"><span>m</span><span>2πkT</span></span>)<sup>3/2</sup> v² e<sup>−m v² / 2kT</sup></div>
+</details>
+<div class="closure"><h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3><p data-zh="速率有分布：v_p : v̄ : v_rms = 1 : 1.128 : 1.225；溫度升高分布變寬，平均自由徑 λ 正比於 T / P。" data-en="Speeds follow a distribution: v_p : v̄ : v_rms = 1 : 1.128 : 1.225; a higher T widens it, and the mean free path λ is proportional to T / P.">速率有分布：v_p : v̄ : v_rms = 1 : 1.128 : 1.225；溫度升高分布變寬，平均自由徑 λ 正比於 T / P。</p></div>
+<div class="lab-panel"><h2 data-zh="動手做｜縮到分子大小：平均自由徑" data-en="Lab · Shrink to molecular size: the mean free path">動手做｜縮到分子大小：平均自由徑</h2><canvas id="lab5" width="960" height="330"><span data-zh="改變壓力與溫度，看分子碰撞之間的路程" data-en="Change the pressure and the temperature and watch the distance between collisions">改變壓力與溫度，看分子碰撞之間的路程</span></canvas><output id="out5" aria-live="polite"></output><p class="guide" data-zh="先用 λ ∝ T / P 預測，再驗證。找出 λ = 134 nm 與 λ = 17 nm 的組合。" data-en="Predict with λ ∝ T / P, then check. Find the settings giving λ = 134 nm and λ = 17 nm.">先用 λ ∝ T / P 預測，再驗證。找出 λ = 134 nm 與 λ = 17 nm 的組合。</p><div class="lab-row" role="group"><button type="button" id="p5-down" data-zh="− 壓力" data-en="− Pressure">− 壓力</button><strong id="p5-value"></strong><button type="button" id="p5-up" data-zh="＋ 壓力" data-en="＋ Pressure">＋ 壓力</button></div><div class="lab-row" role="group"><button type="button" id="t5-down" data-zh="− 溫度" data-en="− Temperature">− 溫度</button><strong id="t5-value"></strong><button type="button" id="t5-up" data-zh="＋ 溫度" data-en="＋ Temperature">＋ 溫度</button></div></div>
+</section>
+<script>
+  let LANG = 'zh';
+  function tr(zhText, enText) { return LANG === 'en' ? enText : zhText; }
+  function applyTranslations() {
+    document.querySelectorAll('[data-zh][data-en]').forEach(el => { el.innerHTML = el.getAttribute('data-' + LANG); });
+    document.querySelectorAll('.lang-btn').forEach(b => {
+      const on = b.dataset.lang === LANG;
+      b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on));
+    });
+  }
+  function setLanguage(lang) {
+    LANG = lang;
+    document.documentElement.lang = LANG === 'en' ? 'en' : 'zh-Hant';
+    document.title = LANG === 'en' ? 'Kinetic Theory of Gases' : '氣體動力論';
+    applyTranslations();
+    document.dispatchEvent(new Event('langchange'));
+  }
+  document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => setLanguage(b.dataset.lang)));
+
+  /* 每個分頁一支步驟動畫 */
+  const TAB_ANIM = {tab1: 'wall', tab2: 'press', tab3: 'temp', tab4: 'rms', tab5: 'dist'};
+  let currentTab = 'tab1';
+  function startCurrent() { if (window.W5) W5.start(TAB_ANIM[currentTab]); }
+  function switchTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll('.tab-view').forEach(v => v.classList.toggle('active', v.id === tab));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    if (!document.getElementById('introScreen')) startCurrent();
+    document.dispatchEvent(new Event('motiontab'));
+    if (window.teachOnTab) teachOnTab(tab);
+  }
+  document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+  function dismissIntro() {
+    const el = document.getElementById('introScreen');
+    if (!el || el.classList.contains('exiting')) return;
+    el.classList.add('exiting');
+    setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); startCurrent(); }, 720);
+  }
+  document.getElementById('introScreen').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dismissIntro(); } });
+  applyTranslations();
+</script>
+<script src="work_5_kit_1103_v1.js?v=20261118-a"></script>
+<script src="assets/anim_progress_bar_1105_v1.js"></script>
+<script src="hs_phy_01_modes_1217_v1.js"></script>
+<script src="hs_phy_13_art_1221_v1.js"></script>
+<script src="hs_phy_13_wall_1221_v1.js"></script>
+<script src="hs_phy_13_press_1221_v1.js"></script>
+<script src="hs_phy_13_temp_1221_v1.js"></script>
+<script src="hs_phy_13_rms_1221_v1.js"></script>
+<script src="hs_phy_13_dist_1221_v1.js"></script>
+<script src="hs_phy_13_labs_1221_v1.js"></script>
+<script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
+<script defer src="assets/quiz/quiz_hs_phy_13_1221_v1.js"></script>
+<script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
+<script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
+<script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
+<script defer src="assets/visit_counter_1206_v1.js?v=20261207-b"></script>
+</body>
+</html>
