@@ -4,8 +4,10 @@ import {anatomy,V,pose,step,mix,times as oralTimes} from './oral-rig.js?v=2b1';
 import {meal} from './oral-food.js?v=2a3';
 import {hydration} from './oral-fluid.js?v=2a3';
 
-import {preparePassage} from './swallow.js?v=2b2';
-const times=[...oralTimes,35,41,49,56,66];
+import {preparePassage} from './swallow.js?v=3a1';
+import {gastricStage} from './gastric.js?v=3a1';
+import {microscope} from './mucosa.js?v=3a1';
+const times=[...oralTimes,35,41,49,56,66,73,81,89,99,114];
 const $=id=>document.getElementById(id),buttons=[...$('chapters').children];
 const cues=[
  ['這一口還看得出什麼？','What can you recognize?', '白色米粒和雞肉絲一起送入口中。留意它們原本的大小和形狀。','Look at the size and shape of the rice grains and chicken shreds as they enter the mouth.'],
@@ -17,27 +19,42 @@ const cues=[
  ['食團經過咽','Protecting the airway','喉部向上、向前移，會厭向後傾，和閉合的聲門一起保護呼吸道。食團從後方進入食道。','The larynx rises and moves forward. The epiglottis folds back and the vocal folds close. The bite passes behind the airway.'],
  ['食道壁接力收縮','A traveling contraction','看食團的後方，管壁正逐段收縮。前方放鬆，讓食團往胃的方向移動。','The wall contracts just behind the bite and relaxes ahead of it. This wave pushes the bite toward the stomach.'],
  ['跟進食道內部','Inside the esophagus','沿著食團往前看。切換到側面剖視，可以看到同一刻食道壁的蠕動。','Follow the bite through the esophagus. Switch to the side view to see the same motion from outside.'],
- ['通過賁門','Into the stomach','食道下端的括約肌放鬆，食團經賁門進入胃。接著，食道下端恢復緊縮，有助於防止逆流。','The lower esophageal sphincter relaxes. The bite enters the stomach at the cardia. Muscle tone returns to help prevent reflux.']
+ ['通過賁門','Into the stomach','食道下端的括約肌放鬆，食團經賁門進入胃。接著，食道下端恢復緊縮，有助於防止逆流。','The lower esophageal sphincter relaxes. The bite enters the stomach at the cardia. Muscle tone returns to help prevent reflux.'],
+ ['食團進入胃','Into the stomach','跟著這一口雞肉飯進入胃。胃壁展開，暫時容納食物。你還認得出米粒和雞肉絲嗎？','Follow the bite into the stomach, where food is stored. Can you still pick out pieces of rice and chicken?'],
+ ['胃液混入食物','Gastric juice','淡藍色代表胃液。鹽酸讓胃裡呈酸性，胃蛋白酶開始把雞肉中的蛋白質切成較短的鏈。','Pale blue shows gastric juice. Hydrochloric acid makes the stomach acidic. Pepsin starts cutting proteins into shorter chains.'],
+ ['胃壁一波波收縮','Mixing waves','從胃的中段往出口看，收縮的位置不斷往幽門移動。食物反覆和胃液攪拌，逐漸變成半流動的食糜。','Watch the narrowing travel toward the pylorus. Mixing with gastric juice turns the food into semifluid chyme.'],
+ ['大部分又被推回來','Back into the stomach','幽門是胃的出口。出口縮小時，往前推的食糜大部分又被擠回胃裡，繼續混合。','The pylorus is the stomach outlet. As it narrows, most of the chyme is pushed back for more mixing.'],
+ ['少量通過幽門','Small portions pass','留意幽門兩次開大。每次只有少量食糜通過。這次我們跟著第二小批，進入小腸的第一段「十二指腸」。','Watch the outlet widen twice. Only a little chyme passes each time. Follow the second portion into the duodenum.']
 ];
 const end=times.at(-1);
 const canvas=$('mouth'),scene=new T.Scene(),camera=new T.PerspectiveCamera(35,2,.2,510);
 let t=0,last=0,playing=false,slow=false,side=false,en=false,raf=0,renderFrame;
 const tr=(zh,eng)=>en?eng:zh;
 const stage=()=>times.slice(1).findIndex(until=>t<until);
-const active=()=>t>=end?9:stage();
+const active=()=>t>=end?cues.length-1:stage();
+const gastricNames=[['進入胃','Arrival'],['混合胃液','Gastric juice'],['胃壁收縮','Mixing waves'],['食糜回流','Backflow'],['分批排空','Emptying']];
+let inspection=false,elapsed=0,held=false,resume=false,manual=null;
+const outside=()=>t<66?side:(manual??(t>=81&&t<89));
 const names=[['舌頭後推','Tongue push'],['保護氣道','Airway'],['食道蠕動','Peristalsis'],['管內跟拍','Inside'],['通過賁門','Cardia']];
 let flip=false;
 const press=(el,flag)=>el.setAttribute('aria-pressed',String(flag));
 const time=n=>Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0');
 function labels(){
- const k=active(),second=k>=5;
- if(t<41)flip=false;
- press($('oralStop'),!second);press($('swallowStop'),second);
- $('upright').hidden=$('closeup').hidden=!flip;
+ const k=active(),third=k>=10,second=k>=5&&!third;
+ if(t<41||third)flip=false;
+ if(!third)manual=null;
+ press($('gastricStop'),third);
+ $('compression').hidden=!third||inspection;
+ $('microTitle').hidden=$('protection').hidden=!inspection;
+ $('player').classList.toggle('inspecting',inspection);
+ $('view').hidden=flip||inspection;
+ $('holdMicro').textContent=held?tr('▶ 播放','▶ Play'):tr('Ⅱ 暫停','Ⅱ Pause');
+ press($('oralStop'),k<5);press($('swallowStop'),second);
+ $('upright').hidden=$('closeup').hidden=!flip||inspection;
  buttons.forEach((el,i)=>{
-   el.textContent=flip&&i===3?tr('放大蠕動','Close-up'):second?names[i][+en]:tr(el.dataset.zh,el.dataset.en);
+   el.textContent=third?gastricNames[i][+en]:flip&&i===3?tr('放大蠕動','Close-up'):second?names[i][+en]:tr(el.dataset.zh,el.dataset.en);
  });
- $('view').hidden=flip;
+
  $('action').textContent=cues[k][+en];$('narration').textContent=cues[k][2+Number(en)];
  if(flip){
    $('action').textContent=tr('倒過來也能前進','Even upside down');
@@ -47,48 +64,60 @@ function labels(){
    $('narration').textContent=tr('切回跟著食物，就能從食道內看這一段旅程。','Select Follow food to see this part from inside.');
  }
  $('play').textContent=playing?tr('Ⅱ 暫停','Ⅱ Pause'):t>=end?tr('↺ 再看一次','↺ Again'):tr('▶ 播放','▶ Play');
- $('view').textContent=side?tr('跟著食物','Follow food'):tr('側面剖視','Side cutaway');
+ $('view').textContent=third?(outside()?tr('胃內跟拍','Inside'):tr('側面剖視','Side cutaway')):side?tr('跟著食物','Follow food'):tr('側面剖視','Side cutaway');
  $('track').setAttribute('aria-label',tr('播放進度','Playback position'));
  $('speed').setAttribute('aria-label',tr('半速慢放','Half speed'));
- press($('view'),side);press($('speed'),slow);
+ press($('view'),outside());press($('speed'),slow);
  buttons.forEach((el,i)=>press(el,i===k%5));
 }
 function request(){if(!raf&&renderFrame)raf=requestAnimationFrame(frame)}
 function frame(now){
  raf=0;
- if(playing){
+ if(inspection&&!held){
+  if(last)elapsed+=Math.min(.1,(now-last)/1000);
+  last=now;
+ }else if(playing){
   const before=active();
   if(last)t=Math.min(end,t+Math.min(.1,(now-last)/1000)*(slow?.5:1));
   last=now;
+  if(flip&&t>=66){t=66;playing=false}
   if(t===end)playing=false;
   if(before!==active()||!playing)labels();
  }
  $('track').value=Math.round(t*100);$('percent').textContent=time(t)+' / '+time(end);
- $('key').hidden=t<31.7||t>43.3||flip;
- renderFrame(pose(Math.min(t,30)));
- if(playing)request();
+ $('key').hidden=t<31.7||t>43.3||flip||inspection;
+ renderFrame(pose(inspection?30:Math.min(t,30)));
+ if(playing||inspection&&!held)request();
 }
-function update(run=playing){playing=run;last=0;labels();request()}
+function update(run=playing){playing=run&&!inspection;last=0;labels();request()}
 function controls(){
  $('play').disabled=false;
  $('play').onclick=()=>{if(t===end)t=0;update(!playing)};
  $('replay').onclick=()=>{t=0;update(true)};
  $('speed').onclick=()=>{slow=!slow;update()};
- $('view').onclick=()=>{side=!side;update()};
- $('oralStop').onclick=()=>{t=0;update(true)};
- $('swallowStop').onclick=()=>{t=30;flip=false;update(true)};
+ $('view').onclick=()=>{if(t>=66)manual=!outside();else side=!side;update()};
+ function jump(time){inspection=false;manual=null;flip=false;t=time;update(true)}
+ $('zoomMucosa').onclick=()=>{
+   if(!inspection){resume=playing;inspection=true;elapsed=0;held=false;update(false)}
+   $('player').scrollIntoView({block:'start'});
+ };
+ $('holdMicro').onclick=()=>{held=!held;update(false)};
+ $('returnMicro').onclick=()=>{inspection=false;update(resume);$('player').scrollIntoView({block:'start'})};
+ $('gastricStop').onclick=()=>jump(66);
+ $('oralStop').onclick=()=>jump(0);
+ $('swallowStop').onclick=()=>jump(30);
  $('invert').onclick=()=>{
-   flip=true;t=41;update(true);$('player').scrollIntoView({block:'start'});
+   inspection=false;flip=true;t=41;update(true);$('player').scrollIntoView({block:'start'});
  };
  $('upright').onclick=()=>{flip=false;update()};
  $('track').oninput=e=>{t=Number(e.target.value)/100;update(false)};
- buttons.forEach((el,i)=>el.onclick=()=>{t=times[i+(t>=30?5:0)];update(true)});
+ buttons.forEach((el,i)=>el.onclick=()=>{t=times[i+5*Math.floor(active()/5)];update(true)});
  document.querySelectorAll('[data-en]').forEach(el=>el.dataset.zh=el.textContent);
  $('lang').onclick=()=>{
   en=!en;document.documentElement.lang=tr('zh-Hant','en');$('lang').textContent=tr('EN','中文');
   document.querySelectorAll('[data-en]').forEach(el=>el.textContent=tr(el.dataset.zh,el.dataset.en));update();
  };
- document.addEventListener('visibilitychange',()=>{if(document.hidden)update(false)});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(inspection){held=true;resume=false}update(false)}});
 }
 // Target, elevation, azimuth and vertical field at the target, all keyed to
 // the same clock as the lower arch. Side inspection never advances the clock.
@@ -128,6 +157,8 @@ async function init(){
  scene.add(head,carrier);carrier.add(bite);bite.position.set(0,-2.4,6);
  const [rig,path]=await Promise.all([anatomy(head),preparePassage()]);
  const feed=meal(bite,rig),saliva=hydration(bite),swallow=path.attach(scene,rig);
+ const gastric=gastricStage(swallow.foregut,bite);
+ let microscopeView;
  scene.add(new T.HemisphereLight(0xffedd7,0xf69898,.59));
  const key=new T.DirectionalLight(0xffedd7,2.12),fill=new T.DirectionalLight(0xe4f7ff,.92);
  scene.add(key,key.target,fill);fill.position.set(-42,29,-53);
@@ -146,17 +177,24 @@ async function init(){
  }
  renderFrame=a=>{
    camera.up.set(0,1,0);camera.fov=35;camera.far=1800;
-   aim(a);rig.move(a,side,t);feed(a);saliva(a);
-   const state=swallow(t,side,flip,camera,carrier);
+   const clock=inspection?(t>=66?t:84):t,prior=Math.min(66,clock);
+   const profile=inspection||outside();
+   aim(a);rig.move(a,profile,prior);feed(a);saliva(a);
+   const esophagus=swallow(prior,profile,flip&&!inspection,camera,carrier);
+   const state=gastric(clock,profile,camera,carrier,esophagus);
    if(state){
     const {p,inside}=state;
     key.target.position.copy(p);key.position.copy(p).add(V(-54,65,49));
     light.position.copy(p).lerp(camera.position,inside?.6:.15);
-    light.intensity=inside?48:380;
+    light.intensity=inside?48+40*step(clock,68,73)-56*step(clock,88,97):380;
    }else{
    light.intensity=330;
    key.target.position.copy(a.center);key.position.copy(a.center).add(V(-46,83,64));
    light.position.copy(a.center).lerp(camera.position,.57).add(V(-4,8,0));
+   }
+   if(inspection){
+    microscopeView??=microscope(renderer,scene,camera);
+    microscopeView(elapsed);return;
    }
    if(!flip||!state){renderer.render(scene,camera);return}
    // Both views use the same deformed mesh, food and clock.

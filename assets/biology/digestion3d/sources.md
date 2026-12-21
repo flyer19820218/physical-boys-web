@@ -53,3 +53,9 @@ Physical Boys 再改作的 cardia.glb 與衍生路徑以 [CC BY-SA 4.0](https://
 - 延用 2A 的米粒、雞肉與唾液，在第 30 秒保留各碎粒的相對位置。咽、會厭、軟顎、舌及頭部輪廓取自 neck.glb。氣管 trachea.glb 擷取自上表同一個 Svitylo economy/visceral/endocrine_glands--respiratory_system.glb 的 2414，依原圖譜位置換算成毫米、合併相同頂點，署名及 CC BY-SA 4.0 同上。喉入口至氣管間的接面與閉合為補充示意。藍綠色區分呼吸道，金色表示會厭。
 - 食道及胃沿用 foregut.glb。蠕動依食團在管內的位置調整圖譜網格，管內視角沿用 1A 的黏膜材質、賁門路徑與最後 10 秒的時序。為便於辨認，放慢吞嚥、突出收縮，並調整食團形狀及大小。沒有模擬壓力、呼吸氣流或食團體積守恆。
 - 生理動作參考 [Anatomy, Head and Neck, Swallowing](https://www.ncbi.nlm.nih.gov/books/NBK554405/)。翻轉限於操作畫面模型，改變觀看方向，維持同一條位置與時間曲線。
+
+## 3A｜胃內攪拌與分批排空
+
+- 沿用上述 foregut.glb 的胃及十二指腸，保留原始檔。執行時細分兩端，將幽門兩側的邊界頂點配對，依同一時鐘調整局部截面。保留上述圖譜署名與 CC BY-SA 4.0 授權。
+- 由第 66 秒的同一團米飯與雞肉碎片開始，胃液從胃內表面附近混入。胃液以淡藍色區分。以可變形表面及碎粒示意混合，食糜形成後跟拍其中一小部分。時間經壓縮，波速、份量、回流與排空次數均供觀察，未模擬完整流體動力、酸鹼度或質量守恆。
+- 顯微層次另以本站原創 3D 示意模型呈現胃上皮、含碳酸氫根的黏液和氫離子。組織與粒子分別放大，粒子相遇表示中和，省略反應產物。概念沿用本站 animal_nutrition_data_v1.js，生理機制參考 [OpenStax Anatomy and Physiology §23.4 The Stomach](https://openstax.org/books/anatomy-and-physiology/pages/23-4-the-stomach)。

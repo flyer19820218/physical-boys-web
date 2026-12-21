@@ -121,3 +121,19 @@ main,.oral main{width:min(1080px,96%);padding-top:0}
  #key span::before{margin-right:3px}
  #view{padding:5px 7px;font-size:14px}
 }
+
+#barrier{margin:15px 0;padding:9px;border-block:1px solid var(--line);font-size:18px}
+#barrier p{margin:8px 0 14px}
+#compression,#microTitle{position:absolute;top:12px;right:12px;padding:5px 11px;border-radius:9px;background:#071a20db;color:#ffdc91;font-weight:650;pointer-events:none}
+#protection{padding:10px 17px 12px;font-size:18px}
+#protection p{margin:6px 0 9px}
+#protection button{padding:5px 15px;margin-right:10px}
+#returnMicro{background:var(--light);color:#052821}
+.legend{display:flex;flex-wrap:wrap;gap:5px 22px}
+.legend b:before{content:'';display:inline-block;width:.73em;height:.73em;border-radius:50%;margin-right:7px;background:#ffb536}
+.legend b:nth-child(2):before{background:#73eeff}
+.legend b:nth-child(3):before{background:#55ccac;border-radius:3px}
+.legend b:nth-child(4):before{background:#eb8985;border-radius:3px}
+#player.inspecting :is(.explain,.transport,#chapters){display:none}
+@media(max-width:980px){#stations button{padding-inline:6px}#protection{font-size:16px}.lecture .oralTitle{gap:4px}html[lang=en] .oralTitle h1{font-size:18px}}
+@media(max-width:740px){#microTitle,#compression{font-size:12px;top:6px;right:6px}.legend{gap:4px 12px;font-size:14px}#protection{padding:8px}.oralTitle #stations button{padding:4px}html[lang=en] #stations button{font-size:13px}}
