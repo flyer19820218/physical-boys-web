@@ -12,3 +12,24 @@
 > “Z-Anatomy — The libre 3D atlas of anatomy”, CC BY-SA 4.0, based on “BodyParts3D, © The Database Center for Life Science”, licensed under CC Attribution 4.0 International (CC BY-SA 2.1 Japan when Z-Anatomy adapted it). Adapted for Svitylo 3D Anatomy Atlas.
 
 Physical Boys 再改作的 cardia.glb 與衍生路徑以 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 提供。使用本站已有的 [Three.js](../../vendor/three/LICENSE) 呈現。生理背景可參考 [NIDDK 的消化系統介紹](https://www.niddk.nih.gov/health-information/digestive-diseases/digestive-system-how-it-works)。
+
+## 1B、1C｜[消化系統 3D 醫學版](https://physical-boys-web.flyer19820218.workers.dev/biology_digest_3d)
+
+上述 Z-Anatomy、BodyParts3D、Svitylo 與 Physical Boys 署名同樣適用於以下六個 GLB 和衍生路徑。圖譜沿用上述 1.2.0 版與提交，改作以 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 提供。僅擷取結構，未移植檢視器。圖譜為預覽版，供課堂辨認空間關係。
+
+| 檔案 | 網格與改作 |
+| --- | --- |
+| mouth.glb | standard/skeletal/laryngeal_cartilages--teeth.glb 的 1115–1142 共 28 顆牙，搭配 standard/visceral/digestive_system.glb 的牙齦。以下未另註的臟器均取自後者。 |
+| neck.glb | 舌、軟顎、懸雍垂、口咽與喉咽，會厭軟骨取自 economy/visceral/endocrine_glands--respiratory_system.glb 的 2379。頭頸和軀幹外形沿用本站 brain_scene_v1_lite.glb 與 si_scene_v1.glb。 |
+| foregut.glb | 同 1A 的食道及本站胃模型，延伸到咽部。賁門對齊頂點，分開著色。另含十二指腸、胰管。 |
+| glands.glb | 三對主要唾腺、副腮腺、腮腺管與下頷下腺管，肝、膽囊、膽管與胰。 |
+| bowel.glb | 圖譜的 jejunum 網格包含空腸和迴腸。另含闌尾及 economy/muscular/scapulohumeral_muscles--diaphragm.glb 的 912、913 肛門括約肌部分。 |
+| colon.glb | 升、橫、降、乙狀結腸原網格，保留圖譜合併於兩端的盲腸與直腸、肛管區域，名稱分界僅供定位。 |
+
+各圖層以毫米配準。與 1A 不同，此頁是分件外觀，並未把所有接點焊成可供內視鏡通行的單一管腔。口唇、口腔底、氣管與吞嚥動作未呈現。食物流線、唾液出口、膽囊到膽管和胰管進入十二指腸處為示意，省略肝內膽管等細分支。膽汁例子從膽囊排出開始，肝臟才是製造處。未模擬流量與實際所需時間。
+
+### 小腸檢查
+
+在空迴腸兩個開口指定 0 和 1，以網格邊長倒數加權求解調和座標。依等值截線取中心、平滑取樣為 loops.json 的 601 點。原模型的五處急彎有表面交疊，沿原截面向中心局部收窄，共調整 5,532 個頂點中的 634 個，未重畫腸管。標記中心逐段線性內插，短尾跡只顯示附近一段。金色標記為可見性而放大，不能由此判斷腸腔口徑或實體食團能否通行。
+
+執行 `node tools/anatomy/check_digest_path.mjs` 直接讀取發佈的 GLB 和 JSON，檢查 600 段線段與全部空迴腸三角面，交點 0 個、最長一步 3.81 mm 以內。此檢查不涵蓋其他器官或生理精度。

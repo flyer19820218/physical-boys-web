@@ -26,6 +26,11 @@
  <div class="floating-lang-container"><button type="button" class="lang-btn active" data-language="zh" aria-pressed="true">中文</button><button type="button" class="lang-btn" data-language="en" aria-pressed="false">EN</button></div>
  <main class="wrap">
   <header class="hero"><h1 data-zh="食物的旅程" data-en="Food's journey">食物的旅程</h1><p data-zh="從口腔到肛門，看食物如何消化與吸收。" data-en="From mouth to anus: follow digestion and absorption.">從口腔到肛門，看食物如何消化與吸收。</p></header>
+  <nav aria-label="教材版本" style="display:flex;align-items:center;justify-content:center;gap:16px;margin:12px auto;flex-wrap:wrap;font-weight:800">
+   <span data-zh="經典版 2D" data-en="Classic 2D">經典版 2D</span>
+   <a style="color:#fff;background:#08675f;padding:10px 19px;border-radius:24px;text-decoration:none" href="biology_digest_3d.html" data-zh="進入 3D 醫學版 →" data-en="Open 3D anatomy →">進入 3D 醫學版 →</a>
+  </nav>
+  <script>if(new URLSearchParams(location.search).get('view')==='2d')addEventListener('DOMContentLoaded',()=>document.getElementById('introScreen').click(),{once:true})</script>
   <div class="mode-bar" id="modeBar" role="group" aria-label="使用模式">
    <div class="mode-row">
     <button class="mode-pill active" id="mode-student" type="button" aria-pressed="true" onclick="setMode('student')" data-zh="✋ 學生操作" data-en="✋ Student: hands-on">✋ 學生操作</button>
