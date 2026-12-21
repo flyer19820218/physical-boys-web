@@ -167,5 +167,5 @@ function init(){
 function failure(){
  $('status').hidden=false;$('status').innerHTML='無法載入 3D 模型。<a href="biology_animal_nutrition.html?view=2d">使用經典版 2D</a>';
 }
-try {const {create}=await import('./scene.js?v=1d2');view=await create(request);init()}
+try {const {create}=await import('./scene.js?v=2b1');view=await create(request);init()}
 catch(error){console.error(error);failure()}

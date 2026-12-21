@@ -79,8 +79,12 @@ export async function create(redraw){
  });
  let area=0,w,h,lastProjection,span=0;
  function size(){
-   w=stage.clientWidth;h=stage.clientHeight;if(!w||!h)return;
-   renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(w,h,false);
+   // CSS zoom changes the displayed pixels, not the camera's field of view.
+   const box=stage.getBoundingClientRect(),z=window.__tvZoom||1;
+   w=box.width/z;h=box.height/z;if(!w||!h)return;
+   const density=Math.min(devicePixelRatio*z,2.5);
+   if(renderer.getPixelRatio()!==density)renderer.setPixelRatio(density);
+   renderer.setSize(w,h,false);
    const y=(span||areas[area][3])*Math.max(1,(area===0?.69:1.19)*h/w)/2;
    Object.assign(camera,{left:-y*w/h,right:y*w/h,top:y,bottom:-y});camera.updateProjectionMatrix();
    $('leaders').setAttribute('viewBox','0 0 '+w+' '+h);redraw();
@@ -174,6 +178,6 @@ export async function create(redraw){
    const ids=fluid&&juice===2&&area===1?[11,15,16,1]:area===0&&show?(fluid&&juice===2?[0,11,1,2]:[11,12,13,14,6,4]):labelSets[area].filter(i=>show||![11,12,13,14,20,21].includes(i));
    project((food||fluid)?[]:ids,en,-1);renderer.render(scene,camera);
  }
- new ResizeObserver(size).observe(stage);frame(0);
+ window.addEventListener('resize',size);new ResizeObserver(size).observe(stage);frame(0);
  return {follow,frame,draw,sections,seconds,zoom(f){camera.zoom=T.MathUtils.clamp(camera.zoom*f,.7,16);camera.updateProjectionMatrix();redraw();}};
 }

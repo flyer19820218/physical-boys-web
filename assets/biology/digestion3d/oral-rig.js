@@ -39,7 +39,7 @@ function separate(g){
  });
 }
 // Subdivide the existing anatomical triangles, retaining the original topology.
-function soften(g,strength=.19){
+export function soften(g,strength=.19){
  const pos=g.attributes.position,idx=g.index.array,arr=[],map=new Map(),faces=[];
  const points=Array.from({length:pos.count},(_,i)=>V().fromBufferAttribute(pos,i));
  const adj=points.map(()=>new Set());
@@ -72,7 +72,7 @@ export function patch(cols,rows,point){
 export function surface(group,geometry,material,shadow=true){
  geometry.computeVertexNormals();const m=new T.Mesh(geometry,material);m.castShadow=shadow;m.receiveShadow=true;group.add(m);return m;
 }
-function tissue(color,texture=0,rough=.37){
+export function tissue(color,texture=0,rough=.37){
  const mat=new T.MeshStandardMaterial({color,roughness:rough,side:T.DoubleSide});
  if(texture)mat.onBeforeCompile=shader=>{
   shader.vertexShader='varying vec3 localP;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nlocalP=position;');
@@ -101,12 +101,13 @@ export function rotateLower(x,y,z,a){
  const c=Math.cos(a.open),s=Math.sin(a.open);
  return V(x+a.shift,20+c*(y-20)-s*(z+60),-60+s*(y-20)+c*(z+60));
 }
-function change(m,fn){
+export function change(m,fn){
  const p=m.geometry.attributes.position;if(!m.userData.rest)m.userData.rest=p.array.slice();
  const b=m.userData.rest;
  for(let i=0;i<p.count;i++)fn(b[i*3],b[i*3+1],b[i*3+2],i,p);
  p.needsUpdate=true;m.geometry.computeVertexNormals();
 }
+const wavefront=(z,t)=>Math.exp(-(((z-13+36*step(t,30,36))/13)**2));
 export async function anatomy(scene){
  const loader=new GLTFLoader(),parts={};
  await Promise.all(['neck','mouth','glands'].map(async n=>{
@@ -132,13 +133,14 @@ export async function anatomy(scene){
  }
  const tongue=surface(scene,soften(soften(parts.tongue.translate(0,-1530,-112),.34),.26),tissue(0xce5962,.075,.32));
  const ducts=surface(scene,parts.salivaDuct.translate(0,-1530,-112),tissue(0xe0a89b,.015),false);
- surface(scene,parts.palate.translate(0,-1530,-112),tissue(0xb84a55,.033));
+ const palate=surface(scene,parts.palate.translate(0,-1530,-112),tissue(0xb84a55,.033));
  // Fill the missing back wall, oral floor and buccal lining. Leave the
  // near cheek open in the section view so the occlusal surfaces stay visible.
  const lining=tissue(0x943442,.033,.44);
+ const pads=[];
  function pad(parent,pos,scale,mat){
    const m=surface(parent,new T.SphereGeometry(1,52,32),mat,false);
-   m.scale.set(...scale);m.position.set(...pos);return m;
+   pads.push(m);m.scale.set(...scale);m.position.set(...pos);return m;
  }
  pad(scene,[0,0,-45],[60,76,17],tissue(0x581d29,.022,.54));
  pad(scene,[0,34,-1],[63,18,55],lining);
@@ -151,7 +153,14 @@ export async function anatomy(scene){
  }),tissue(0xb94950,.034,.38),false);
  const lipRest=lips.geometry.attributes.position.array.slice();
  // Keep occlusal movement independent of the camera and of frame rate.
- function move(a,cutaway){
+ function setSection(k,inside){
+   for(const pad of pads.slice(0,4))pad.visible=!k;
+   for(const mat of [enamel,gum]){
+     mat.transparent=k>0;mat.opacity=1-.83*k;mat.depthWrite=!k;
+   }
+   scene.visible=!inside;
+ }
+ function move(a,cutaway,time=a.t){
   jaw.rotation.x=a.open;jaw.position.x=a.shift;
   const exposed=cutaway?1:step(a.t,5.3,7.6);
   for(const m of [cheek,lips]){
@@ -171,9 +180,15 @@ export async function anatomy(scene){
     const dx=-4.8*a.route*w*(1-.7*step(a.t,9,10))+1.6*w*cup*Math.sin(a.swallow*3.14);
     const lowerBy=22-7*lift-4.2*cup+1.5*tip;
     const wave=1.3*a.route*Math.sin(a.cycles*6.283+z*.22);
-    p.setXYZ(i,x+dx,y-w*(lowerBy+wave-4.4*cup*edge*edge)+w*tip*cup*2.3,z+w*tip*(2.7*lift-3*a.swallow));
+    const push=step(time,30,33.5)*(1-step(time,36,41));
+    const crest=push*wavefront(z,time);
+    p.setXYZ(i,x+dx,y+crest*8.2+push*tip*5-w*(lowerBy+wave-4.4*cup*edge*edge)+w*tip*cup*2.3,z-3*crest+w*tip*(2.7*lift-3*a.swallow));
+  });
+  if(time>30||palate.userData.rest)change(palate,(x,y,z,i,p)=>{
+   const r=step(time,32,35)*(1-step(time,40,42))*step(-z,8,39);
+   p.setXYZ(i,x,y+7*r,z-3*r);
   });
   ducts.visible=a.t>7&&!cutaway&&a.t<23.7;
  }
- return {move,arch,tongue};
+ return {move,arch,tongue,parts,setSection};
 }
