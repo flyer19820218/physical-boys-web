@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>功、動能與功率</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-base: #11261f;
+    --bg-panel: #17332a;
+    --bg-panel-hover: #1e4236;
+    --chalk-white: #f6f3ea;
+    --chalk-muted: #a3b8b0;
+    --chalk-yellow: #ffe066;
+    --chalk-teal: #4dd2ff;
+    --chalk-coral: #ff8040;
+    --chalk-green: #33cc99;
+    --rule-color: rgba(246, 243, 234, 0.22);
+    --shadow-dark: rgba(9, 20, 16, 0.55);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; background-color: var(--bg-base); color: var(--chalk-white);
+    font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 22px; line-height: 1.7; overflow-x: hidden;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px 60px; }
+
+  /* ── 右上語言切換 ── */
+  .language-switch {
+    position: fixed; top: 16px; right: 16px; z-index: 1900;
+    display: flex; align-items: center; gap: 6px; padding: 6px 10px;
+    border-radius: 999px; background: rgba(17, 38, 31, 0.92);
+    border: 2px solid var(--rule-color); box-shadow: 0 6px 16px var(--shadow-dark);
+  }
+  .language-label { font-size: 17px; color: var(--chalk-muted); padding: 0 4px 0 6px; font-family: 'JetBrains Mono', monospace; }
+  .lang-btn {
+    border: 1.5px solid transparent; background: transparent; color: var(--chalk-muted);
+    font-family: 'Noto Sans TC', 'JetBrains Mono', sans-serif; font-size: 16px; font-weight: 700;
+    padding: 6px 14px; min-height: 44px; border-radius: 999px; cursor: pointer; transition: 0.2s;
+  }
+  .lang-btn:hover { color: var(--chalk-white); }
+  .lang-btn.active { background: var(--chalk-teal); color: var(--bg-base); border-color: var(--chalk-teal); }
+
+  /* ── 頁首（左右預留空間避開固定導覽與語言鈕；無底線） ── */
+  header { text-align: center; padding: 66px 200px 16px; margin-bottom: 18px; }
+  h1 {
+    margin: 0 0 10px; font-size: 48px; font-weight: 700; color: var(--chalk-yellow);
+    letter-spacing: 1px; line-height: 1.25; text-shadow: 2px 2px 6px var(--shadow-dark);
+  }
+  .subtitle { font-size: 24px; font-weight: 700; color: var(--chalk-teal); line-height: 1.5; }
+  @media (max-width: 1120px) { header { padding: 80px 16px 16px; } }
+
+  /* ── 五個分頁鈕（補充／超綱分頁採用 danger-tab 珊瑚色與 ★ 資優高中記號） ── */
+  .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 22px; }
+  .tab-btn {
+    min-height: 92px; padding: 14px 10px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    background: rgba(255, 255, 255, 0.05); color: var(--chalk-muted);
+    border: 2px dashed var(--rule-color); border-radius: 10px;
+    cursor: pointer; transition: all 0.2s ease; text-align: center; font-family: inherit;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .tab-hook { font-size: 22px; font-weight: 700; line-height: 1.38; word-break: keep-all; overflow-wrap: anywhere; }
+  .tab-sub { font-size: 17px; font-weight: 700; line-height: 1.3; opacity: 0.85; }
+  .tab-btn:hover { background: var(--bg-panel-hover); color: var(--chalk-white); border-color: var(--chalk-white); }
+  .tab-btn.active { background: var(--chalk-yellow); color: var(--bg-base); border: 3px solid var(--chalk-yellow); box-shadow: 0 0 20px rgba(255, 224, 102, 0.5); }
+  .tab-btn.active .tab-hook, .tab-btn.active .tab-sub { color: var(--bg-base); }
+  .tab-btn.active .tab-sub { opacity: 0.82; }
+  /* ★ 資優高中（超綱）分頁鈕特殊記號 */
+  .tab-btn.danger-tab {
+    border: 2.5px solid rgba(255, 128, 64, 0.68);
+    background: rgba(255, 128, 64, 0.09);
+    color: var(--chalk-white);
+  }
+  .tab-btn.danger-tab .tab-sub { color: var(--chalk-coral); opacity: 1; }
+  .tab-btn.danger-tab:hover { background: rgba(255, 128, 64, 0.20); border-color: var(--chalk-coral); }
+  .tab-btn.danger-tab.active {
+    background: var(--chalk-coral); color: var(--bg-base);
+    border: 3px solid var(--chalk-coral); box-shadow: 0 0 22px rgba(255, 128, 64, 0.55);
+  }
+  .tab-btn.danger-tab.active .tab-hook, .tab-btn.danger-tab.active .tab-sub { color: var(--bg-base); }
+
+  .panel { background: var(--bg-panel); border: 2px solid var(--rule-color); border-radius: 16px; padding: 26px; box-shadow: 0 10px 30px rgba(9, 20, 16, 0.55); }
+  .panel.elite-panel { border-color: rgba(255, 128, 64, 0.52); }
+  .tab-view { display: none; }
+  .tab-view.active { display: block; }
+  .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px dashed var(--rule-color); padding-bottom: 12px; flex-wrap: wrap; gap: 10px; }
+  h2 { margin: 0; font-size: 32px; color: var(--chalk-teal); line-height: 1.3; }
+  .tag-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .sub-tag { font-size: 22px; color: var(--bg-base); background: var(--chalk-green); padding: 7px 20px; border-radius: 999px; font-weight: 700; font-family: 'JetBrains Mono', 'Noto Sans TC', monospace; }
+  .sub-tag.gifted { background: #c084fc; color: #1f102d; }
+  .sub-tag.elite {
+    background: linear-gradient(135deg, #ff8040, #ffe066);
+    color: #11261f;
+    border: 2px solid #ffe066;
+    box-shadow: 0 0 16px rgba(255, 128, 64, 0.42);
+  }
+
+  /* ── 曉臻老師 Hook（青色薄膜疊在抬起來的面板色上） ── */
+  .hook-box {
+    display: flex; align-items: flex-start; gap: 18px;
+    background: linear-gradient(rgba(77, 210, 255, 0.08), rgba(77, 210, 255, 0.08)), var(--bg-panel);
+    border: 2px solid rgba(77, 210, 255, 0.4); border-left: 6px solid var(--chalk-teal);
+    border-radius: 12px; padding: 18px 22px; margin-bottom: 22px;
+  }
+  .panel > .hook-box { margin-bottom: 22px; }
+  .xiaozhen-logo {
+    width: 88px; height: 88px; flex: 0 0 88px; overflow: hidden;
+    border: 4px solid #55e9ff; border-radius: 50%; background: rgba(11, 26, 21, 0.6);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .xiaozhen-logo img { width: 100%; height: 100%; object-fit: cover; }
+  .hook-content { flex: 1 1 auto; min-width: 0; }
+  .hook-box .hook-title { font-size: 26px; font-weight: 700; color: var(--chalk-teal); margin-bottom: 6px; }
+  .hook-box .hook-text { font-size: 22px; line-height: 1.75; color: var(--chalk-white); }
+  .hook-box .hook-text b { color: var(--chalk-yellow); }
+  .hook-box .hook-text span, .hook-box .hook-text b { font-size: 22px; }
+
+  /* ── 動畫舞台與步驟鈕 ── */
+  .stage-container { width: 100%; border: 2px solid var(--chalk-yellow); border-radius: 12px; overflow: hidden; background: #0d201a; position: relative; box-shadow: 0 4px 15px var(--shadow-dark); }
+  canvas { display: block; width: 100%; height: auto; aspect-ratio: 960 / 540; }
+  .step-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 12px 0 20px; padding-bottom: 2px; }
+  .step-btn {
+    flex: 0 1 auto; max-width: 100%; min-height: 44px; padding: 6px 14px;
+    font-family: inherit; font-size: 18px; font-weight: 700; line-height: 1.3;
+    border: 2px solid var(--chalk-teal); border-radius: 8px; background: transparent; color: var(--chalk-teal);
+    cursor: pointer; transition: 0.2s; touch-action: manipulation; -webkit-tap-highlight-color: transparent; white-space: normal; text-align: center;
+  }
+  .step-btn:hover { background: rgba(77, 210, 255, 0.16); }
+  .step-btn.active { background: var(--chalk-teal); color: var(--bg-base); }
+
+  /* ── 說明與收束 ── */
+  .note { font-size: 22px; color: var(--chalk-white); line-height: 1.95; background: rgba(9, 20, 16, 0.34); padding: 20px 24px; border-radius: 12px; border: 2px solid var(--rule-color); }
+  .note h3 { margin: 0 0 8px; font-size: 28px; color: var(--chalk-yellow); }
+  .note ul { margin: 6px 0 0; padding-left: 26px; }
+  .note li { margin-bottom: 12px; }
+  .note b { color: var(--chalk-yellow); }
+  .closure { margin-top: 22px; border: 2px solid var(--chalk-green); border-radius: 12px; background: rgba(51, 204, 153, 0.09); padding: 16px 24px; line-height: 1.95; }
+  .closure h3 { margin: 0 0 6px; font-size: 28px; color: var(--chalk-green); }
+  .closure ul { margin: 0; padding-left: 26px; }
+  .closure li { margin: 8px 0; }
+  .closure b { color: var(--chalk-yellow); }
+  .ref-link { color: var(--chalk-teal); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+  .ref-link:hover { color: var(--chalk-yellow); }
+  .elite-inline {
+    display: inline-block; font-size: 18px; font-weight: 700; padding: 2px 12px; margin-right: 6px;
+    border-radius: 999px; background: linear-gradient(135deg, #ff8040, #ffe066); color: #11261f;
+    vertical-align: middle;
+  }
+
+  /* ── 電影式封面（點一下進入；封面上沒有任何文字）── */
+  .intro-screen {
+    position: fixed; inset: 0; z-index: 20000; display: grid; place-items: center;
+    overflow: hidden; background: #11261f; cursor: pointer; isolation: isolate;
+    transition: opacity .7s ease, visibility .7s ease;
+  }
+  .intro-screen::before {
+    content: ""; position: absolute; inset: -3%; z-index: -4;
+    background: #11261f url("assets/hs_phy_10/hs_phy_10_cover.jpg") center/cover no-repeat;
+    animation: none;
+  }
+  .intro-screen::after {
+    content: ""; position: absolute; inset: 0; z-index: -2;
+    background: linear-gradient(180deg, rgba(1,11,11,.02) 34%, rgba(1,12,10,.22) 65%, rgba(1,12,10,.88) 100%);
+  }
+  .intro-screen.exiting { opacity: 0; visibility: hidden; pointer-events: none; }
+  @keyframes introZoom { from { transform: scale(1); } to { transform: scale(1.06); } }
+  @media (prefers-reduced-motion: reduce) { .intro-screen::before { animation: none; } }
+  @media (max-aspect-ratio: 5/4) { .intro-screen::before { inset: 0; background-size: contain; background-position: center; } }
+
+  /* ── 窄螢幕 ── */
+  @media (max-width: 1000px) { .tabs { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 900px) { .tabs { grid-template-columns: 1fr 1fr; } .tab-btn { min-height: 118px; padding: 16px 12px; } }
+  @media (max-width: 720px) { .xiaozhen-logo { width: 72px; height: 72px; flex: 0 0 72px; } }
+  @media (max-width: 640px) {
+    h1 { font-size: 36px; }
+    .hook-box { gap: 14px; padding: 16px; }
+  }
+  @media (max-width: 520px) { .language-label { display: none; } .language-switch { top: 8px; right: 8px; padding: 6px; } .tabs { grid-template-columns: 1fr; } .panel { padding: 16px; } }
+
+  /* 手機整頁直線防護（iOS） */
+  @media (hover: none) and (pointer: coarse) {
+    html, body { background-image: none !important; }
+    .home-fab, .back-fab, a.home-fab, a.back-fab, .floating-lang-container, .language-switcher,
+    #pt-fab, #pt-bar, #pt-menu { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  }
+
+  /* 老師講解／學生操作 雙模式 */
+  .mode-bar { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0 0 20px; }
+  .mode-bar .mode-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .mode-pill { min-height: 52px; padding: 8px 26px; border-radius: 999px; cursor: pointer; font-size: 21px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: var(--chalk-muted); border: 2px dashed #3b6e52; touch-action: manipulation; transition: all .2s; }
+  .mode-pill:hover:not(.active) { background: rgba(255,255,255,.08); color: var(--chalk-white); }
+  .mode-pill.active { background: var(--chalk-yellow); color: var(--bg-base); border: 2px solid var(--chalk-yellow); box-shadow: 0 0 14px rgba(255,224,102,.35); }
+  .mode-hint { font-size: 17px; color: var(--chalk-muted); text-align: center; line-height: 1.5; max-width: 900px; }
+  .teach-bar { display: none; width: 100%; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  body.mode-teacher .teach-bar { display: flex; }
+  .teach-btn { min-height: 44px; padding: 6px 18px; border-radius: 8px; cursor: pointer; font-size: 18px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: #33cc99; border: 2px solid #33cc99; touch-action: manipulation; transition: all .2s; }
+  .teach-btn:hover { background: #33cc99; color: var(--bg-base); }
+  .teach-track { flex: 1 1 180px; min-width: 120px; height: 10px; border-radius: 6px; background: rgba(255,255,255,.14); overflow: hidden; }
+  .teach-fill { height: 100%; width: 0; background: var(--chalk-yellow); border-radius: 6px; }
+  .teach-note { display: none; }
+
+  /* ── 正常數學分式（分子在上、分母在下）與純 CSS 根號 ── */
+  .math-text { font-family: 'JetBrains Mono', monospace; color: var(--chalk-yellow); font-weight: 700; white-space: nowrap; }
+  .fraction {
+    display: inline-flex; flex-direction: column; align-items: center;
+    vertical-align: middle; margin: 2px 4px; line-height: 1.2; font-size: 0.92em;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .fraction > span:first-child { width:100%;text-align:center; border-bottom: 2px solid currentColor; padding: 0 5px 1px; }
+  .fraction > span:last-child { padding: 1px 5px 0; }
+  .sqrt {
+    display: inline-flex; align-items: stretch; vertical-align: middle;
+    margin: 2px 3px; font-family: 'JetBrains Mono', monospace;
+  }
+  .sqrt > .rad-sym { font-size: 1.35em; line-height: 1; display: inline-flex; align-items: center; margin-right: -1px; }
+  .sqrt > .radicand { border-top: 2px solid currentColor; padding: 2px 4px 0; display: inline-flex; align-items: center; }
+
+  .derive { margin-top: 22px; border: 2px solid var(--rule-color); border-radius: 12px; background: rgba(9, 20, 16, 0.34); padding: 18px 22px; font-size: 22px; line-height: 1.95; }
+  .derive.elite-box { border-color: rgba(255, 128, 64, 0.55); }
+  .derive > h3 { margin: 0 0 12px; font-size: 28px; color: var(--chalk-yellow); }
+  .derive ol { list-style: none; margin: 0; padding: 0; }
+  .dstep { border-top: 2px dashed var(--rule-color); padding: 14px 0 6px; }
+  .dstep h4 { margin: 0 0 6px; font-size: 24px; color: var(--chalk-teal); display: flex; align-items: center; gap: 10px; }
+  .dnum { flex: 0 0 34px; height: 34px; border-radius: 50%; background: var(--chalk-teal); color: #11261f; display: grid; place-items: center; font-size: 20px; font-family: 'JetBrains Mono', monospace; font-weight: 700; }
+  .dstep p { margin: 8px 0; }
+  .derive b { color: var(--chalk-yellow); }
+  .eq { font-family: 'JetBrains Mono', 'Noto Sans TC', monospace; font-size: 24px; font-weight: 700; text-align: center; color: var(--chalk-white); background: rgba(255,224,102,0.08); border-radius: 8px; padding: 10px 12px; margin: 10px 0; line-height: 1.8; overflow-wrap: anywhere; }
+  .eq .fraction, .eq .sqrt { color: var(--chalk-yellow); }
+  .cmp-wrap { overflow-x: auto; margin: 10px 0; }
+  .cmp { width: 100%; border-collapse: collapse; font-size: 22px; line-height: 1.75; }
+  .cmp th, .cmp td { border: 2px solid var(--rule-color); padding: 10px 12px; text-align: center; }
+  .cmp th { color: var(--chalk-teal); background: rgba(77, 210, 255, 0.08); }
+  @media (max-width: 640px) { .derive { padding: 14px 12px; } .eq { font-size: 20px; } .cmp { font-size: 18px; } }
+  /* 手機：長公式（.math-text 預設 nowrap）要能換行，否則整頁被撐寬 */
+  @media (max-width: 640px) { .math-text { white-space: normal; } .closure li, .note li, .derive p { overflow-wrap: anywhere; } }
+  @media (max-width: 1100px) { .math-text { white-space: normal; } .panel, .note, .closure, .derive { min-width: 0; max-width: 100%; } .note li, .closure li, .derive p, .eq { overflow-wrap: anywhere; } }
+
+  .wrap {width:calc(100% - 32px);padding-inline:0}
+  details.v5-notes {margin-top:18px;padding:12px 18px;border-left:4px solid var(--chalk-teal);background:#102820;border-radius:8px}
+  .v5-notes summary {cursor:pointer;color:var(--chalk-teal);font-weight:700;line-height:2;min-height:44px}
+  .v5-notes p{margin:8px 0}
+  .tab-hook {text-wrap:balance;word-break:normal}
+  .tab-btn,.tabs>* {min-width:0}
+  .mode-hint {margin:auto}
+  .lab-panel {margin-top:25px;padding:18px;border:2px solid #4dd2ff66;border-radius:14px;background:#102820}
+  .lab-panel p,.note p,.closure p{margin:8px 0}
+  .lab-panel canvas{aspect-ratio:auto;background:#0d201a;border-radius:10px}
+  .lab-panel output {display:block;color:var(--chalk-yellow);font-weight:700;padding:10px 0}
+  .lab-row{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:10px 0}
+  .lab-row button {min-height:46px;font-weight:700;font-family:inherit;font-size:20px;border-radius:8px;padding:7px 14px;border:2px solid #4dd2ff;color:#4dd2ff;background:#11261f;cursor:pointer;touch-action:manipulation}
+  .lab-row button:disabled{opacity:.52;cursor:default}
+  .lab-row button[aria-pressed=true],.lab-row button:hover:not(:disabled){background:#4dd2ff;color:#11261f}
+  .lab-row button.right {background:#33cc99;color:#11261f;border-color:#33cc99}
+  .lab-row button.wrong {color:#ffab77;border-color:#ff8040}
+  .lab-panel,.closure,.note,.lab-panel p,.quiz-block .quiz-options button,.quiz-block .quiz-stem,.quiz-block .quiz-feedback{font-size:22px;line-height:1.65}
+  .quiz-block .quiz-options button {min-height:46px}
+  .eq {font-size:24px}
+  .lab-panel p,.note p,.closure p,.hook-text {overflow-wrap:anywhere}
+  @media(max-width:630px){.hook-box{flex-direction:column}.lab-panel,.note,.closure{padding:12px}.lab-row{gap:6px}.lab-row button{padding:6px 9px}.panel{padding:12px}}
+
+  .note h4 {font-size:24px;color:var(--chalk-teal);margin:18px 0 2px}
+  .note h4:first-child{margin-top:0}
+  .ref-link {display:inline-block;margin-top:14px;font-size:20px}
+  .v5-notes summary{color:var(--chalk-yellow)}
+  .eq {line-height:1.62;overflow-wrap:anywhere}
+  .eq sub,.eq sup {font-size:75%}
+  .eq .fraction {font-size:22px}
+  .note .cmp {font-variant-numeric:tabular-nums}
+  .amp {color:#ffc26e}
+  
+  .lab-panel {padding:14px}
+  .lab-panel output{font-size:22px;text-align:center;padding:4px}
+  .lab-panel .guide{line-height:1.45;margin:4px auto 8px}
+  
+  .lab-row button.right{color:#11261f}
+  .lab-row strong{font-variant-numeric:tabular-nums}
+  .lab-panel output{min-height:2em}
+  .lab-panel .guide{text-align:center}
+  .lab-row button {font-size:18px;min-height:44px}
+  .lab-panel button:focus-visible{outline:3px solid #ffe066;outline-offset:3px}
+  .lab-panel details {margin-top:12px}
+  .lab-panel summary{color:var(--chalk-teal);min-height:44px;cursor:pointer}
+  .lab-panel canvas {max-width:910px;margin:auto}
+  .step-row {gap:9px}
+  .step-btn{flex:1 1 200px}
+  .tab-btn.active{box-shadow:0 0 15px #ffe06640}
+  .v5-notes summary{color:#ffc26e}
+  .note h4{font-size:28px}
+  .eq {white-space:normal}
+  .eq .fraction{white-space:nowrap;max-width:100%}
+  .eq .fraction > span{white-space:normal;overflow-wrap:anywhere;max-width:100%}
+  .step-btn,.tab-sub,.mode-pill{overflow-wrap:anywhere}
+  .lang-btn{min-width:44px}
+  .lab-panel .lab-row {margin-block:4px}
+  .lang-btn{min-height:44px}
+  .lab-panel h2{margin-bottom:10px}
+  .lab-panel .lab-row strong{min-width:8em;text-align:center}
+  .lab-row {align-items:center}
+  .lab-row .adjust {min-width:62px}
+  .lab-panel p.tip {color:var(--chalk-muted)}
+  .stage-container, .lab-panel, .panel-header {scroll-margin-top:86px}
+  html.tv-on .stage-container {max-width:898px;margin:auto}
+  html.tv-on .lab-panel canvas {max-width:806px}
+  .lab-row .lab-row {margin:0}
+  @media(max-width:480px){.eq .fraction {margin-inline:1px}.eq{padding-inline:0}.v5-notes .eq .fraction{display:flex;width:fit-content;margin:6px auto}}
+  @media(max-width:900px){.step-btn{flex-basis:40%}}
+  @media(max-width:540px){.lab-panel .lab-row strong{min-width:6em}.lab-row .adjust{min-width:44px}}
+  @media(max-width:700px){.step-btn{flex-basis:42%}.cmp td,.cmp th{padding:5px}.note .cmp{font-size:18px}.hook-box{align-items:flex-start}.eq{padding:10px 4px;font-size:22px}.note{padding:12px}}
+</style>
+<link rel="stylesheet" href="assets/home_nav_1011_v1.css">
+<link rel="stylesheet" href="assets/back_nav_1025_v1.css">
+<link rel="stylesheet" href="assets/biology/lesson_quiz_static_1026_v1.css?v=20261028-q1">
+</head>
+<body>
+<a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
+<a href="index_classic.html#advanced" class="back-fab" aria-label="回單元總覽" title="回單元總覽 Back to overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></a>
+
+<!-- 電影式封面：只有影像，沒有文字；點一下（或按 Enter）進入教材 -->
+<div class="intro-screen" id="introScreen" onclick="dismissIntro()" role="button" tabindex="0" aria-label="點一下進入教材">
+</div>
+
+<div class="wrap">
+  <div class="language-switch" role="group" aria-label="語言切換">
+    <span class="language-label" data-zh="語言" data-en="Language">語言</span>
+    <button class="lang-btn active" type="button" data-zh="中文" data-en="ZH" data-lang="zh" aria-pressed="true">中文</button>
+    <button class="lang-btn" type="button" data-lang="en" aria-pressed="false">EN</button>
+  </div>
+
+  <header>
+    <h1 data-zh="功、動能與功率" data-en="Work, Kinetic Energy and Power">功、動能與功率</h1>
+    <div class="subtitle" data-zh="從 W = F·d 出發，用 F-x 圖、功能定理與功率解題" data-en="Start from W = F·d and solve problems with F–x graphs, the work–energy theorem and power.">從 W = F·d 出發，用 F-x 圖、功能定理與功率解題</div>
+  </header>
+
+  <div class="mode-bar" id="modeBar" role="group" aria-label="使用模式">
+    <div class="mode-row">
+      <button class="mode-pill active" id="mode-student" type="button" aria-pressed="true" data-zh="✋ 學生操作" data-en="✋ Student">✋ 學生操作</button>
+      <button class="mode-pill" id="mode-teacher" type="button" aria-pressed="false" data-zh="👩‍🏫 老師講解" data-en="👩‍🏫 Teacher">👩‍🏫 老師講解</button>
+    </div>
+    <div class="teach-bar" id="teachBar">
+      <button class="teach-btn" id="teach-pause" type="button" data-zh="⏸ 暫停" data-en="⏸ Pause">⏸ 暫停</button>
+      <button class="teach-btn" id="teach-replay" type="button" data-zh="↺ 從頭重播" data-en="↺ Replay">↺ 從頭重播</button>
+      <div class="teach-track"><div class="teach-fill" id="teach-fill"></div></div>
+      <div class="teach-note" id="teach-note"></div>
+    </div>
+    <div class="mode-hint" data-zh="學生操作每次播一步，點選步驟可重看。老師講解會連播本頁，可暫停或跳步。" data-en="Students play one step at a time. Teacher mode plays the whole tab. Pause or jump to any step.">學生操作每次播一步，點選步驟可重看。老師講解會連播本頁，可暫停或跳步。</div>
+  </div>
+<nav class="tabs">
+<button type="button" class="tab-btn active" data-tab="tab1"><span class="tab-hook" data-zh="斜拉箱子，為什麼只有一部分的力作功？" data-en="Why does only part of an angled pull do work?">斜拉箱子，為什麼只有一部分的力作功？</span><span class="tab-sub" data-zh="定力作功" data-en="Work by a constant force">定力作功</span></button>
+<button type="button" class="tab-btn" data-tab="tab2"><span class="tab-hook" data-zh="力一直在變，功要怎麼算？" data-en="How do you find work when the force changes?">力一直在變，功要怎麼算？</span><span class="tab-sub" data-zh="變力作功" data-en="Work by a varying force">變力作功</span></button>
+<button type="button" class="tab-btn" data-tab="tab3"><span class="tab-hook" data-zh="車速加倍，煞車距離為什麼變四倍？" data-en="Why does doubling speed quadruple braking distance?">車速加倍，煞車距離為什麼變四倍？</span><span class="tab-sub" data-zh="動能" data-en="Kinetic energy">動能</span></button>
+<button type="button" class="tab-btn" data-tab="tab4"><span class="tab-hook" data-zh="不看過程，怎麼從功直接算出速度？" data-en="How can work give the speed without the path?">不看過程，怎麼從功直接算出速度？</span><span class="tab-sub" data-zh="功能定理" data-en="Work–energy theorem">功能定理</span></button>
+<button type="button" class="tab-btn" data-tab="tab5"><span class="tab-hook" data-zh="同樣的功，為什麼有的機器比較厲害？" data-en="Why is one machine better at the same work?">同樣的功，為什麼有的機器比較厲害？</span><span class="tab-sub" data-zh="功率" data-en="Power">功率</span></button>
+</nav>
+<section class="panel tab-view active" id="tab1">
+<div class="hook-box"><div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div><div class="hook-content"><div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div><div class="hook-text"><span data-zh="拉箱子的繩子斜向上，箱子卻只往前走。" data-en="The rope pulls up at an angle, yet the box only moves forward. ">拉箱子的繩子斜向上，箱子卻只往前走。</span><b data-zh="哪一部分的力才算作功？" data-en="Which part of the force does work?">哪一部分的力才算作功？</b></div></div></div>
+<div class="panel-header"><h2 data-zh="功是力與位移的內積" data-en="Work is the dot product of force and displacement">功是力與位移的內積</h2></div>
+<div class="stage-container"><canvas id="cvs-work" width="960" height="540"><span data-zh="分力、夾角的正負與重力的功" data-en="Components, the sign of the angle and work by gravity">分力、夾角的正負與重力的功</span></canvas></div>
+<div class="step-row">
+<button type="button" class="step-btn active" id="btn-work-1" onclick="W5.go('work',1)" data-zh="1 分力作功" data-en="1 Components">1 分力作功</button>
+<button type="button" class="step-btn" id="btn-work-2" onclick="W5.go('work',2)" data-zh="2 夾角與正負" data-en="2 Angle and sign">2 夾角與正負</button>
+<button type="button" class="step-btn" id="btn-work-3" onclick="W5.go('work',3)" data-zh="3 多力相加" data-en="3 Several forces">3 多力相加</button>
+<button type="button" class="step-btn" id="btn-work-4" onclick="W5.go('work',4)" data-zh="4 重力的功" data-en="4 Gravity’s work">4 重力的功</button>
+</div>
+<div class="note">
+<h4 data-zh="只有沿位移的分力作功" data-en="Only the component along the displacement does work">只有沿位移的分力作功</h4>
+<p data-zh="國中學過力與位移同方向時 W = F s。若力與位移夾角是 θ，只有沿位移方向的分力 F cosθ 作功，垂直位移的分力不作功。圖中 F = 50 N、θ = 37°、d = 10 m：F∥ = 40 N，F⊥ = 30 N，W = 40 × 10 = 400 J。功是純量，單位 J = N·m。" data-en="You learned W = F s when the force and displacement are parallel. At an angle θ, only the component F cosθ along the displacement does work, and the perpendicular component does none. Here F = 50 N, θ = 37° and d = 10 m, so F∥ = 40 N, F⊥ = 30 N and W = 40 × 10 = 400 J. Work is a scalar with unit J = N·m.">國中學過力與位移同方向時 W = F s。若力與位移夾角是 θ，只有沿位移方向的分力 F cosθ 作功，垂直位移的分力不作功。圖中 F = 50 N、θ = 37°、d = 10 m：F∥ = 40 N，F⊥ = 30 N，W = 40 × 10 = 400 J。功是純量，單位 J = N·m。</p>
+<div class="eq math-text">W = F d cosθ = <b>F</b> · <b>d</b></div>
+<h4 data-zh="夾角決定功的正負" data-en="The angle decides the sign">夾角決定功的正負</h4>
+<p data-zh="θ &lt; 90° 時 cosθ &gt; 0，力幫忙運動，作正功。θ = 90° 時作功為零，例如向心力與正向力。θ &gt; 90° 時作負功，例如摩擦力與運動方向相反。F = 50 N、d = 10 m 時，W = 500 cosθ：0° 得 +500 J，90° 得 0，180° 得 −500 J。" data-en="For θ &lt; 90° the force helps the motion and does positive work. At θ = 90° it does none, as with centripetal and normal forces. For θ &gt; 90° it does negative work, like friction opposing the motion. With F = 50 N and d = 10 m, W = 500 cosθ: +500 J at 0°, 0 at 90° and −500 J at 180°.">θ < 90° 時 cosθ > 0，力幫忙運動，作正功。θ = 90° 時作功為零，例如向心力與正向力。θ > 90° 時作負功，例如摩擦力與運動方向相反。F = 50 N、d = 10 m 時，W = 500 cosθ：0° 得 +500 J，90° 得 0，180° 得 −500 J。</p>
+<div class="eq math-text">W = 500 cosθ（J）</div>
+<h4 data-zh="各力的功相加，等於合力的功" data-en="The works add up to the net force’s work">各力的功相加，等於合力的功</h4>
+<p data-zh="6 kg 的箱子受拉力 50 N（37°）、摩擦力 10 N，位移 10 m。拉力作功 +400 J，摩擦力作功 −100 J，重力與正向力垂直位移，作功為 0。總和 +300 J，正好等於水平合力 (40 − 10) N 乘以位移 10 m。" data-en="A 6 kg box is pulled with 50 N at 37° against 10 N of friction over 10 m. The pull does +400 J and friction −100 J, while gravity and the normal force are perpendicular to the motion and do 0. The total is +300 J, which equals the horizontal net force (40 − 10) N times 10 m.">6 kg 的箱子受拉力 50 N（37°）、摩擦力 10 N，位移 10 m。拉力作功 +400 J，摩擦力作功 −100 J，重力與正向力垂直位移，作功為 0。總和 +300 J，正好等於水平合力 (40 − 10) N 乘以位移 10 m。</p>
+<div class="eq math-text">ΣW = 400 − 100 + 0 + 0 = 300 J = (ΣF<sub>x</sub>) d</div>
+<h4 data-zh="重力的功只看高度差" data-en="Gravity’s work depends only on the height change">重力的功只看高度差</h4>
+<p data-zh="把 2 kg 的物體沿 30° 斜面拉上 6 m，或垂直舉高 3 m，高度差都是 3 m。重力 19.6 N，沿斜面拉 6 m 時重力沿坡分力是 9.8 N，作功 −9.8 × 6 = −58.8 J；垂直舉高 3 m 作功 −19.6 × 3 = −58.8 J。路徑不同，重力作功相同。" data-en="Lift a 2 kg object 6 m along a 30° slope or 3 m straight up: either way the height gain is 3 m. Gravity is 19.6 N. Along the slope its component is 9.8 N, giving −9.8 × 6 = −58.8 J. Straight up gives −19.6 × 3 = −58.8 J. Different paths, same work by gravity.">把 2 kg 的物體沿 30° 斜面拉上 6 m，或垂直舉高 3 m，高度差都是 3 m。重力 19.6 N，沿斜面拉 6 m 時重力沿坡分力是 9.8 N，作功 −9.8 × 6 = −58.8 J；垂直舉高 3 m 作功 −19.6 × 3 = −58.8 J。路徑不同，重力作功相同。</p>
+<div class="eq math-text">W<sub>g</sub> = − m g h = −2 × 9.8 × 3 = −58.8 J</div>
+<a class="ref-link" href="work_1.html" target="_blank" rel="noopener" data-zh="先備複習｜功的物理意義" data-en="Review · What work means">先備複習｜功的物理意義</a>
+</div>
+<details class="v5-notes"><summary data-zh="★ 資優高中｜功的向量寫法與保守力" data-en="★ Gifted HS · Vector form and conservative forces">★ 資優高中｜功的向量寫法與保守力</summary>
+<p data-zh="沿曲線運動時，把路徑切成很多小位移 dr，每一小段的功是 F · dr，全部加總就是線積分。重力這類力的功只和起點、終點有關，與路徑無關，稱為保守力；摩擦力的功和路徑長度有關，不是保守力。保守力才能定義位能，這是下一課的主題。" data-en="Along a curve, cut the path into small displacements dr; each piece contributes F · dr and the sum is a line integral. For gravity the work depends only on the endpoints, not the path, so it is a conservative force. Friction’s work depends on path length and is not conservative. Only conservative forces allow a potential energy, the subject of the next lesson.">沿曲線運動時，把路徑切成很多小位移 dr，每一小段的功是 F · dr，全部加總就是線積分。重力這類力的功只和起點、終點有關，與路徑無關，稱為保守力；摩擦力的功和路徑長度有關，不是保守力。保守力才能定義位能，這是下一課的主題。</p>
+<div class="eq math-text">W = ∫ <b>F</b> · d<b>r</b></div>
+</details>
+<div class="closure"><h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3><p data-zh="功是力與位移的內積：沿位移的分力才作功，夾角決定正負。各力的功相加就是合力的功，重力的功只看高度差。" data-en="Work is the dot product of force and displacement: only the component along the displacement counts, and the angle sets the sign. Works add up to the net work, and gravity’s work depends only on height.">功是力與位移的內積：沿位移的分力才作功，夾角決定正負。各力的功相加就是合力的功，重力的功只看高度差。</p></div>
+<div class="lab-panel"><h2 data-zh="動手做｜斜拉箱子的夾角" data-en="Lab · The pulling angle">動手做｜斜拉箱子的夾角</h2><canvas id="lab1" width="960" height="330"><span data-zh="改變拉力與位移的夾角，看功的正負" data-en="Change the angle between force and displacement">改變拉力與位移的夾角，看功的正負</span></canvas><output id="out1" aria-live="polite"></output><p class="guide" data-zh="先預測 θ = 0°、90°、120° 時 W 的正負，再逐一試。也找出 W = 250 J 的角度。" data-en="Predict the sign of W at 0°, 90° and 120°, then test them. Also find the angle giving W = 250 J.">先預測 θ = 0°、90°、120° 時 W 的正負，再逐一試。也找出 W = 250 J 的角度。</p><div class="lab-row" role="group"><button type="button" id="a1-down" data-zh="− 夾角" data-en="− Angle">− 夾角</button><strong id="a1-value"></strong><button type="button" id="a1-up" data-zh="＋ 夾角" data-en="＋ Angle">＋ 夾角</button></div></div>
+</section>
+<section class="panel tab-view" id="tab2">
+<div class="hook-box"><div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div><div class="hook-content"><div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div><div class="hook-text"><span data-zh="彈簧愈壓愈緊，需要的力也愈來愈大。" data-en="The more you compress a spring, the harder you must push. ">彈簧愈壓愈緊，需要的力也愈來愈大。</span><b data-zh="力一直在變，功要怎麼算？" data-en="When the force keeps changing, how do you find the work?">力一直在變，功要怎麼算？</b></div></div></div>
+<div class="panel-header"><h2 data-zh="F-x 圖的面積就是功" data-en="The area under an F–x graph is the work">F-x 圖的面積就是功</h2></div>
+<div class="stage-container"><canvas id="cvs-varwork" width="960" height="540"><span data-zh="定力、彈簧力、任意變力與正負面積" data-en="Constant, spring and general varying forces, and signed area">定力、彈簧力、任意變力與正負面積</span></canvas></div>
+<div class="step-row">
+<button type="button" class="step-btn active" id="btn-varwork-1" onclick="W5.go('varwork',1)" data-zh="1 定力：長方形" data-en="1 Constant: rectangle">1 定力：長方形</button>
+<button type="button" class="step-btn" id="btn-varwork-2" onclick="W5.go('varwork',2)" data-zh="2 彈簧：三角形" data-en="2 Spring: triangle">2 彈簧：三角形</button>
+<button type="button" class="step-btn" id="btn-varwork-3" onclick="W5.go('varwork',3)" data-zh="3 任意變力" data-en="3 Any force">3 任意變力</button>
+<button type="button" class="step-btn" id="btn-varwork-4" onclick="W5.go('varwork',4)" data-zh="4 面積有正負" data-en="4 Signed area">4 面積有正負</button>
+</div>
+<div class="note">
+<h4 data-zh="定力：面積就是 F × x" data-en="Constant force: the area is F × x">定力：面積就是 F × x</h4>
+<p data-zh="力 F 固定時，F-x 圖是一條水平線，線下到 x 軸的面積是長方形，面積 = F × x，正好是功。F = 5 N、x = 4 m 時，W = 20 J。" data-en="For a constant F the F–x graph is a horizontal line and the area under it is a rectangle of area F × x, which is the work. With F = 5 N and x = 4 m, W = 20 J.">力 F 固定時，F-x 圖是一條水平線，線下到 x 軸的面積是長方形，面積 = F × x，正好是功。F = 5 N、x = 4 m 時，W = 20 J。</p>
+<div class="eq math-text">W = F x</div>
+<h4 data-zh="彈簧力：三角形面積 ½ k x²" data-en="Spring force: the triangle area ½ k x²">彈簧力：三角形面積 ½ k x²</h4>
+<p data-zh="彈簧的力 F = kx 隨伸長量增加，圖是一條過原點的斜線，面積是三角形。k = 200 N/m、x = 0.3 m 時，F = 60 N，W = ½ × 60 × 0.3 = 9 J。x 變 2 倍，W 變 4 倍。這是外力把彈簧拉長所作的功。" data-en="The spring force F = kx grows with the stretch, so the graph is a straight line through the origin and the area is a triangle. With k = 200 N/m and x = 0.3 m, F = 60 N and W = ½ × 60 × 0.3 = 9 J. Doubling x quadruples W. This is the work done by an outside force stretching the spring.">彈簧的力 F = kx 隨伸長量增加，圖是一條過原點的斜線，面積是三角形。k = 200 N/m、x = 0.3 m 時，F = 60 N，W = ½ × 60 × 0.3 = 9 J。x 變 2 倍，W 變 4 倍。這是外力把彈簧拉長所作的功。</p>
+<div class="eq math-text">W = <span class="fraction"><span>1</span><span>2</span></span> k x² = <span class="fraction"><span>1</span><span>2</span></span> (200)(0.3)² = 9 J</div>
+<h4 data-zh="任意變力：切成細條再加總" data-en="Any varying force: slice and add">任意變力：切成細條再加總</h4>
+<p data-zh="把 x 軸切成很多小段，每段內的力幾乎不變，面積是細長方形，全部加起來就是功。例如 F = (2/3)x(6 − x)，細條 2、4、8、16 條的總和是 27、24.75、24.19、24.05 J，愈切愈細，愈接近 24 J。" data-en="Cut the x axis into many short intervals. In each the force barely changes, so each strip is a thin rectangle, and the sum is the work. For F = (2/3)x(6 − x), 2, 4, 8 and 16 strips give 27, 24.75, 24.19 and 24.05 J, approaching 24 J as the strips get thinner.">把 x 軸切成很多小段，每段內的力幾乎不變，面積是細長方形，全部加起來就是功。例如 F = (2/3)x(6 − x)，細條 2、4、8、16 條的總和是 27、24.75、24.19、24.05 J，愈切愈細，愈接近 24 J。</p>
+<div class="eq math-text">W ≈ ∑ F Δx　→　W = ∫ F dx</div>
+<h4 data-zh="面積有正負" data-en="Area has a sign">面積有正負</h4>
+<p data-zh="F 與運動方向相反時，F 在 x 軸下方，面積是負功。例如 0～4 m 受 +6 N，作功 +24 J；4～10 m 受 −3 N，作功 −18 J；總功 +6 J。算總功要把 x 軸上方的面積減去下方的面積。" data-en="When F opposes the motion it lies below the x axis and its area is negative work. For +6 N over 0–4 m the work is +24 J, and for −3 N over 4–10 m it is −18 J, so the total is +6 J. Subtract the area below the axis from the area above it.">F 與運動方向相反時，F 在 x 軸下方，面積是負功。例如 0～4 m 受 +6 N，作功 +24 J；4～10 m 受 −3 N，作功 −18 J；總功 +6 J。算總功要把 x 軸上方的面積減去下方的面積。</p>
+<div class="eq math-text">ΣW = A<sub>上</sub> − A<sub>下</sub> = 24 − 18 = 6 J</div>
+<a class="ref-link" href="work_1.html" target="_blank" rel="noopener" data-zh="先備複習｜功的物理意義" data-en="Review · What work means">先備複習｜功的物理意義</a>
+</div>
+<details class="v5-notes"><summary data-zh="★ 資優高中｜用積分算變力作功" data-en="★ Gifted HS · Integrating a varying force">★ 資優高中｜用積分算變力作功</summary>
+<p data-zh="切得無限細時，細條的總和就是積分。F = (2/3)x(6 − x) 在 0～6 m 的功是 ∫ (2/3)x(6 − x) dx = (2/3)(3x² − x³/3)，代入 6 得 24 J。彈簧力 F = kx 積分得 ½kx²，和三角形面積一致。若力是位置的函數 F(x)，功就是 F(x) 圖形下的面積。" data-en="With infinitely thin strips the sum becomes an integral. For F = (2/3)x(6 − x) over 0–6 m, ∫ (2/3)x(6 − x) dx = (2/3)(3x² − x³/3), and putting in 6 gives 24 J. Integrating the spring force kx gives ½kx², matching the triangle. When F depends on position, the work is the area under F(x).">切得無限細時，細條的總和就是積分。F = (2/3)x(6 − x) 在 0～6 m 的功是 ∫ (2/3)x(6 − x) dx = (2/3)(3x² − x³/3)，代入 6 得 24 J。彈簧力 F = kx 積分得 ½kx²，和三角形面積一致。若力是位置的函數 F(x)，功就是 F(x) 圖形下的面積。</p>
+<div class="eq math-text">W = <span class="fraction"><span>2</span><span>3</span></span> ∫<sub>0</sub><sup>6</sup> x(6 − x) dx = 24 J</div>
+</details>
+<div class="closure"><h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3><p data-zh="F-x 圖的面積就是功：定力是長方形，彈簧力是三角形，任意變力用細條逼近。軸下方的面積是負功。" data-en="The area under an F–x graph is the work: a rectangle for a constant force, a triangle for a spring, thin strips for any other force. Area below the axis is negative work.">F-x 圖的面積就是功：定力是長方形，彈簧力是三角形，任意變力用細條逼近。軸下方的面積是負功。</p></div>
+<div class="lab-panel"><h2 data-zh="動手做｜找出彈簧作功 8 J 的組合" data-en="Lab · Find the spring pairs giving 8 J">動手做｜找出彈簧作功 8 J 的組合</h2><canvas id="lab2" width="960" height="330"><span data-zh="改變 k 與伸長量 x，看三角形面積" data-en="Change k and the stretch x and watch the triangle area">改變 k 與伸長量 x，看三角形面積</span></canvas><output id="out2" aria-live="polite"></output><p class="guide" data-zh="先用 W = ½kx² 預測，再驗證。作功剛好 8 J 的組合共有兩組。" data-en="Predict with W = ½kx², then check. Exactly two pairs give 8 J.">先用 W = ½kx² 預測，再驗證。作功剛好 8 J 的組合共有兩組。</p><div class="lab-row" role="group"><button type="button" id="k2-down" data-zh="− 彈力常數" data-en="− Spring constant">− 彈力常數</button><strong id="k2-value"></strong><button type="button" id="k2-up" data-zh="＋ 彈力常數" data-en="＋ Spring constant">＋ 彈力常數</button></div><div class="lab-row" role="group"><button type="button" id="x2-down" data-zh="− 伸長量" data-en="− Stretch">− 伸長量</button><strong id="x2-value"></strong><button type="button" id="x2-up" data-zh="＋ 伸長量" data-en="＋ Stretch">＋ 伸長量</button></div></div>
+</section>
+<section class="panel tab-view" id="tab3">
+<div class="hook-box"><div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div><div class="hook-content"><div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div><div class="hook-text"><span data-zh="同一輛車，時速從 36 公里加到 72 公里，煞車距離不是兩倍。" data-en="The same car at 72 km/h instead of 36 km/h needs more than twice the braking distance. ">同一輛車，時速從 36 公里加到 72 公里，煞車距離不是兩倍。</span><b data-zh="速率加倍，動能為什麼變四倍？" data-en="Why does doubling the speed quadruple the kinetic energy?">速率加倍，動能為什麼變四倍？</b></div></div></div>
+<div class="panel-header"><h2 data-zh="K = ½ m v²：由定力運動推出" data-en="K = ½ m v², derived from constant-force motion">K = ½ m v²：由定力運動推出</h2></div>
+<div class="stage-container"><canvas id="cvs-kin" width="960" height="540"><span data-zh="動能的來源、與速率的關係與停車距離" data-en="Origin of kinetic energy, its dependence on speed and stopping distance">動能的來源、與速率的關係與停車距離</span></canvas></div>
+<div class="step-row">
+<button type="button" class="step-btn active" id="btn-kin-1" onclick="W5.go('kin',1)" data-zh="1 推出動能" data-en="1 Derivation">1 推出動能</button>
+<button type="button" class="step-btn" id="btn-kin-2" onclick="W5.go('kin',2)" data-zh="2 K ∝ v²" data-en="2 K ∝ v²">2 K ∝ v²</button>
+<button type="button" class="step-btn" id="btn-kin-3" onclick="W5.go('kin',3)" data-zh="3 停車距離" data-en="3 Stopping distance">3 停車距離</button>
+<button type="button" class="step-btn" id="btn-kin-4" onclick="W5.go('kin',4)" data-zh="4 動能與動量" data-en="4 K and p">4 動能與動量</button>
+</div>
+<div class="note">
+<h4 data-zh="從 F = ma 推出動能公式" data-en="Deriving kinetic energy from F = ma">從 F = ma 推出動能公式</h4>
+<p data-zh="質量 m 的物體受定力 F，位移 d，速度從 v₀ 變成 v。由 v² = v₀² + 2ad 與 F = ma，可得 F d = ½mv² − ½mv₀²。左邊是作的功，右邊是 ½mv² 的改變量，所以把 K = ½mv² 稱為動能。例：2 kg、F = 4 N、d = 9 m，a = 2 m/s²，v = 6 m/s，F d = 36 J = ½ × 2 × 6²。動能是純量，不會是負的。" data-en="A body of mass m under a constant force F moves a distance d and speeds up from v₀ to v. From v² = v₀² + 2ad and F = ma we get F d = ½mv² − ½mv₀². The left side is the work and the right side is the change in ½mv², so K = ½mv² is called kinetic energy. Example: 2 kg, F = 4 N, d = 9 m gives a = 2 m/s², v = 6 m/s and F d = 36 J = ½ × 2 × 6². Kinetic energy is a scalar and never negative.">質量 m 的物體受定力 F，位移 d，速度從 v₀ 變成 v。由 v² = v₀² + 2ad 與 F = ma，可得 F d = ½mv² − ½mv₀²。左邊是作的功，右邊是 ½mv² 的改變量，所以把 K = ½mv² 稱為動能。例：2 kg、F = 4 N、d = 9 m，a = 2 m/s²，v = 6 m/s，F d = 36 J = ½ × 2 × 6²。動能是純量，不會是負的。</p>
+<div class="eq math-text">F d = <span class="fraction"><span>1</span><span>2</span></span> m v² − <span class="fraction"><span>1</span><span>2</span></span> m v₀²　　K = <span class="fraction"><span>1</span><span>2</span></span> m v²</div>
+<h4 data-zh="速率加倍，動能變四倍" data-en="Double the speed, quadruple the energy">速率加倍，動能變四倍</h4>
+<p data-zh="1000 kg 的汽車，10 m/s（36 km/h）的動能是 50 kJ，20 m/s（72 km/h）是 200 kJ。K 與 v² 成正比，速率的影響比質量大：質量加倍只讓 K 加倍。" data-en="A 1000 kg car has 50 kJ at 10 m/s (36 km/h) and 200 kJ at 20 m/s (72 km/h). K is proportional to v², so speed matters more than mass: doubling the mass only doubles K.">1000 kg 的汽車，10 m/s（36 km/h）的動能是 50 kJ，20 m/s（72 km/h）是 200 kJ。K 與 v² 成正比，速率的影響比質量大：質量加倍只讓 K 加倍。</p>
+<div class="eq math-text">K<sub>10</sub> = ½(1000)(10)² = 50 kJ　　K<sub>20</sub> = ½(1000)(20)² = 200 kJ</div>
+<h4 data-zh="停車距離與速率平方成正比" data-en="Stopping distance grows as v²">停車距離與速率平方成正比</h4>
+<p data-zh="煞車力 F 固定時，煞車的負功 F d 要把動能全部消耗掉：d = K / F。F = 10000 N 時，10 m/s 要 5 m，20 m/s 要 20 m，距離是 4 倍。所以高速時的安全距離要大很多。" data-en="With a constant braking force F, the negative work F d must remove all the kinetic energy, so d = K / F. With F = 10000 N the car needs 5 m from 10 m/s and 20 m from 20 m/s, four times as far. That is why high speeds need much more room.">煞車力 F 固定時，煞車的負功 F d 要把動能全部消耗掉：d = K / F。F = 10000 N 時，10 m/s 要 5 m，20 m/s 要 20 m，距離是 4 倍。所以高速時的安全距離要大很多。</p>
+<div class="eq math-text">d = <span class="fraction"><span>K</span><span>F</span></span> = <span class="fraction"><span>m v²</span><span>2F</span></span>　∝ v²</div>
+<h4 data-zh="同樣動量，動能可以不同" data-en="Same momentum, different kinetic energy">同樣動量，動能可以不同</h4>
+<p data-zh="A 球 6 kg、2 m/s，B 球 2 kg、6 m/s，動量都是 12 kg·m/s，但動能是 12 J 與 36 J。動量是向量，動能是純量，兩者要分開算；用 K = p² / 2m 可以在兩者之間轉換。" data-en="Ball A is 6 kg at 2 m/s and ball B is 2 kg at 6 m/s. Both have momentum 12 kg·m/s, but their kinetic energies are 12 J and 36 J. Momentum is a vector and kinetic energy a scalar, so compute them separately; K = p² / 2m converts between them.">A 球 6 kg、2 m/s，B 球 2 kg、6 m/s，動量都是 12 kg·m/s，但動能是 12 J 與 36 J。動量是向量，動能是純量，兩者要分開算；用 K = p² / 2m 可以在兩者之間轉換。</p>
+<div class="eq math-text">K = <span class="fraction"><span>p²</span><span>2m</span></span></div>
+<a class="ref-link" href="work_1.html" target="_blank" rel="noopener" data-zh="先備複習｜功的物理意義" data-en="Review · What work means">先備複習｜功的物理意義</a>
+<a class="ref-link" href="hs_phy_08.html" target="_blank" rel="noopener" data-zh="對照｜動量與衝量" data-en="Compare · Momentum and impulse">對照｜動量與衝量</a>
+</div>
+<details class="v5-notes"><summary data-zh="★ 資優高中｜½mv² 只是低速近似" data-en="★ Gifted HS · ½mv² is a low-speed approximation">★ 資優高中｜½mv² 只是低速近似</summary>
+<p data-zh="在相對論裡，動能是 K = (γ − 1)mc²，其中 γ = 1/√(1 − v²/c²)。當 v 遠小於光速 c，展開後第一項就是 ½mv²。速率達到光速的 10% 時，用 ½mv² 的誤差只有約 0.8%，日常速度完全夠用。" data-en="In relativity the kinetic energy is K = (γ − 1)mc² with γ = 1/√(1 − v²/c²). For v much smaller than the speed of light c, the first term of the expansion is ½mv². At 10% of the speed of light the error of ½mv² is only about 0.8%, plenty accurate for everyday speeds.">在相對論裡，動能是 K = (γ − 1)mc²，其中 γ = 1/√(1 − v²/c²)。當 v 遠小於光速 c，展開後第一項就是 ½mv²。速率達到光速的 10% 時，用 ½mv² 的誤差只有約 0.8%，日常速度完全夠用。</p>
+<div class="eq math-text">K = (γ − 1) m c² ≈ <span class="fraction"><span>1</span><span>2</span></span> m v²　（v ≪ c）</div>
+</details>
+<div class="closure"><h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3><p data-zh="K = ½mv² 由 F d = ΔK 推出。動能與速率平方成正比，所以停車距離也與速率平方成正比；動能和動量是不同的量。" data-en="K = ½mv² follows from F d = ΔK. Kinetic energy grows as v², so does stopping distance, and kinetic energy and momentum are different quantities.">K = ½mv² 由 F d = ΔK 推出。動能與速率平方成正比，所以停車距離也與速率平方成正比；動能和動量是不同的量。</p></div>
+<div class="lab-panel"><h2 data-zh="動手做｜30 m/s 要多大的煞車力？" data-en="Lab · What braking force at 30 m/s?">動手做｜30 m/s 要多大的煞車力？</h2><canvas id="lab3" width="960" height="330"><span data-zh="改變車速與煞車力，看停車距離" data-en="Change speed and braking force and watch the stopping distance">改變車速與煞車力，看停車距離</span></canvas><output id="out3" aria-live="polite"></output><p class="guide" data-zh="先算 30 m/s 的動能，再決定煞車力要多大才能在 20 m 內停下。" data-en="Compute the kinetic energy at 30 m/s, then decide what force stops the car within 20 m.">先算 30 m/s 的動能，再決定煞車力要多大才能在 20 m 內停下。</p><div class="lab-row" role="group"><button type="button" id="v3-down" data-zh="− 車速" data-en="− Speed">− 車速</button><strong id="v3-value"></strong><button type="button" id="v3-up" data-zh="＋ 車速" data-en="＋ Speed">＋ 車速</button></div><div class="lab-row" role="group"><button type="button" id="f3-down" data-zh="− 煞車力" data-en="− Braking force">− 煞車力</button><strong id="f3-value"></strong><button type="button" id="f3-up" data-zh="＋ 煞車力" data-en="＋ Braking force">＋ 煞車力</button></div></div>
+</section>
+<section class="panel tab-view" id="tab4">
+<div class="hook-box"><div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div><div class="hook-content"><div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div><div class="hook-text"><span data-zh="知道力和位移，就能算出速度，不必管中間怎麼動。" data-en="Given the forces and displacement you can find the speed without following the motion. ">知道力和位移，就能算出速度，不必管中間怎麼動。</span><b data-zh="合力作的功，和速度有什麼關係？" data-en="How does the net work relate to the speed?">合力作的功，和速度有什麼關係？</b></div></div></div>
+<div class="panel-header"><h2 data-zh="ΣW = ΔK，把功與運動連在一起" data-en="ΣW = ΔK links work to motion">ΣW = ΔK，把功與運動連在一起</h2></div>
+<div class="stage-container"><canvas id="cvs-wet" width="960" height="540"><span data-zh="功能定理：多力、斜面、變力與彈簧" data-en="The work–energy theorem: several forces, ramps, varying forces and springs">功能定理：多力、斜面、變力與彈簧</span></canvas></div>
+<div class="step-row">
+<button type="button" class="step-btn active" id="btn-wet-1" onclick="W5.go('wet',1)" data-zh="1 合力的功" data-en="1 Net work">1 合力的功</button>
+<button type="button" class="step-btn" id="btn-wet-2" onclick="W5.go('wet',2)" data-zh="2 斜面與摩擦" data-en="2 Ramp and friction">2 斜面與摩擦</button>
+<button type="button" class="step-btn" id="btn-wet-3" onclick="W5.go('wet',3)" data-zh="3 變力求速率" data-en="3 Varying force">3 變力求速率</button>
+<button type="button" class="step-btn" id="btn-wet-4" onclick="W5.go('wet',4)" data-zh="4 彈簧彈出" data-en="4 Spring launch">4 彈簧彈出</button>
+</div>
+<div class="note">
+<h4 data-zh="功能定理：合力作的功 = 動能的改變量" data-en="Work–energy theorem: net work = change in K">功能定理：合力作的功 = 動能的改變量</h4>
+<p data-zh="由 F d = ΔK 推廣：所有力的功相加，等於動能的改變量，與路徑是直線或曲線無關。上一課的 6 kg 箱子，總功 300 J，從靜止出發，300 = ½ × 6 × v²，v = 10 m/s。解題時要先列出每個力的功，不要漏掉負功。" data-en="Generalizing F d = ΔK: the works of all forces add up to the change in kinetic energy, whether the path is straight or curved. For the 6 kg box of the previous lesson the total is 300 J, and from rest 300 = ½ × 6 × v² gives v = 10 m/s. List the work of every force and do not forget negative work.">由 F d = ΔK 推廣：所有力的功相加，等於動能的改變量，與路徑是直線或曲線無關。上一課的 6 kg 箱子，總功 300 J，從靜止出發，300 = ½ × 6 × v²，v = 10 m/s。解題時要先列出每個力的功，不要漏掉負功。</p>
+<div class="eq math-text">ΣW = ΔK = <span class="fraction"><span>1</span><span>2</span></span> m v² − <span class="fraction"><span>1</span><span>2</span></span> m v₀²</div>
+<h4 data-zh="斜面滑下：重力正功，摩擦負功" data-en="Sliding down a ramp: gravity positive, friction negative">斜面滑下：重力正功，摩擦負功</h4>
+<p data-zh="2 kg 的物體從靜止沿 30° 斜面滑下 5 m，μ = 0.2。重力作功 mg sin30° × 5 = 49 J。摩擦力 f = μmg cos30° = 3.40 N，作功 −17.0 J。總功 32.0 J，ΣW = ½ × 2 × v²，v = 5.66 m/s。" data-en="A 2 kg body slides from rest 5 m down a 30° ramp with μ = 0.2. Gravity does mg sin30° × 5 = 49 J. Friction f = μmg cos30° = 3.40 N does −17.0 J. The total is 32.0 J, so 32.0 = ½ × 2 × v² and v = 5.66 m/s.">2 kg 的物體從靜止沿 30° 斜面滑下 5 m，μ = 0.2。重力作功 mg sin30° × 5 = 49 J。摩擦力 f = μmg cos30° = 3.40 N，作功 −17.0 J。總功 32.0 J，ΣW = ½ × 2 × v²，v = 5.66 m/s。</p>
+<div class="eq math-text">ΣW = 49 − 17.0 = 32.0 J　⇒　v = √32.0 ≈ 5.66 m/s</div>
+<h4 data-zh="變力也可以：用面積求功" data-en="Varying forces work too: use the area">變力也可以：用面積求功</h4>
+<p data-zh="3 kg 的物體受上一課的變力 F = (2/3)x(6 − x)，從靜止走 6 m。F-x 圖面積 24 J，24 = ½ × 3 × v²，v = 4 m/s。這個問題用牛頓第二定律要解微分方程，用功能定理直接得到。" data-en="A 3 kg body feels the force F = (2/3)x(6 − x) of the previous lesson over 6 m from rest. The F–x area is 24 J, so 24 = ½ × 3 × v² and v = 4 m/s. Newton’s second law would need a differential equation; the theorem gives it directly.">3 kg 的物體受上一課的變力 F = (2/3)x(6 − x)，從靜止走 6 m。F-x 圖面積 24 J，24 = ½ × 3 × v²，v = 4 m/s。這個問題用牛頓第二定律要解微分方程，用功能定理直接得到。</p>
+<div class="eq math-text">24 = <span class="fraction"><span>1</span><span>2</span></span> (3) v²　⇒　v = 4 m/s</div>
+<h4 data-zh="彈簧把球彈出去" data-en="A spring launches a ball">彈簧把球彈出去</h4>
+<p data-zh="k = 200 N/m 的彈簧壓縮 0.3 m，彈力作功 ½kx² = 9 J。0.5 kg 的球從靜止被彈出，9 = ½ × 0.5 × v²，v = 6 m/s。離開彈簧後沒有力作功，速率不變。" data-en="A spring with k = 200 N/m compressed 0.3 m does ½kx² = 9 J. A 0.5 kg ball launched from rest gets 9 = ½ × 0.5 × v², so v = 6 m/s. After leaving the spring no force does work and the speed stays constant.">k = 200 N/m 的彈簧壓縮 0.3 m，彈力作功 ½kx² = 9 J。0.5 kg 的球從靜止被彈出，9 = ½ × 0.5 × v²，v = 6 m/s。離開彈簧後沒有力作功，速率不變。</p>
+<div class="eq math-text"><span class="fraction"><span>1</span><span>2</span></span> k x² = <span class="fraction"><span>1</span><span>2</span></span> m v²　⇒　v = x√<span class="fraction"><span>k</span><span>m</span></span> = 6 m/s</div>
+<a class="ref-link" href="work_1.html" target="_blank" rel="noopener" data-zh="先備複習｜功的物理意義" data-en="Review · What work means">先備複習｜功的物理意義</a>
+</div>
+<details class="v5-notes"><summary data-zh="★ 資優高中｜功與動能的值隨參考系而變" data-en="★ Gifted HS · Work and K depend on the frame">★ 資優高中｜功與動能的值隨參考系而變</summary>
+<p data-zh="1 kg 的物體受 F = 2 N，從靜止開始 1 s：在地面參考系，位移 1 m，W = 2 J，v 由 0 到 2 m/s，ΔK = 2 J。換到以 +1 m/s 移動的參考系，物體初速 −1 m/s、末速 +1 m/s，ΔK′ = 0；位移 d′ = 1 − 1 = 0，W′ = 0。兩個參考系的功與動能改變量不同，但各自的功能定理仍成立。" data-en="A 1 kg body feels F = 2 N for 1 s from rest. In the ground frame the displacement is 1 m, W = 2 J, v goes from 0 to 2 m/s and ΔK = 2 J. In a frame moving at +1 m/s the speed goes from −1 to +1 m/s so ΔK′ = 0, and the displacement is d′ = 1 − 1 = 0 so W′ = 0. The values differ between frames but the theorem holds in each.">1 kg 的物體受 F = 2 N，從靜止開始 1 s：在地面參考系，位移 1 m，W = 2 J，v 由 0 到 2 m/s，ΔK = 2 J。換到以 +1 m/s 移動的參考系，物體初速 −1 m/s、末速 +1 m/s，ΔK′ = 0；位移 d′ = 1 − 1 = 0，W′ = 0。兩個參考系的功與動能改變量不同，但各自的功能定理仍成立。</p>
+<div class="eq math-text">W = ΔK = 2 J　　W′ = ΔK′ = 0</div>
+</details>
+<div class="closure"><h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3><p data-zh="功能定理 ΣW = ΔK：先列出所有力的功，再與動能的改變量相等。它對直線、曲線和變力都成立，不需要知道過程中的加速度。" data-en="The theorem ΣW = ΔK: list the work of every force and equate the sum to the change in kinetic energy. It holds for straight and curved paths and for varying forces, without needing the acceleration along the way.">功能定理 ΣW = ΔK：先列出所有力的功，再與動能的改變量相等。它對直線、曲線和變力都成立，不需要知道過程中的加速度。</p></div>
+<div class="lab-panel"><h2 data-zh="動手做｜斜面滑下的末速" data-en="Lab · Speed at the foot of a ramp">動手做｜斜面滑下的末速</h2><canvas id="lab4" width="960" height="330"><span data-zh="改變斜面角與摩擦係數，看末速" data-en="Change the ramp angle and friction and see the final speed">改變斜面角與摩擦係數，看末速</span></canvas><output id="out4" aria-live="polite"></output><p class="guide" data-zh="用 ΣW = ½mv² 預測末速，再驗證。找出末速約 5.7 m/s 的組合；μ 太大時物體不會滑下。" data-en="Predict the speed with ΣW = ½mv² and check it. Find the pair giving about 5.7 m/s; with large μ the body does not slide.">用 ΣW = ½mv² 預測末速，再驗證。找出末速約 5.7 m/s 的組合；μ 太大時物體不會滑下。</p><div class="lab-row" role="group"><button type="button" id="t4-down" data-zh="− 斜面角" data-en="− Ramp angle">− 斜面角</button><strong id="t4-value"></strong><button type="button" id="t4-up" data-zh="＋ 斜面角" data-en="＋ Ramp angle">＋ 斜面角</button></div><div class="lab-row" role="group"><button type="button" id="m4-down" data-zh="− 摩擦係數" data-en="− Friction">− 摩擦係數</button><strong id="m4-value"></strong><button type="button" id="m4-up" data-zh="＋ 摩擦係數" data-en="＋ Friction">＋ 摩擦係數</button></div></div>
+</section>
+<section class="panel tab-view" id="tab5">
+<div class="hook-box"><div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div><div class="hook-content"><div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div><div class="hook-text"><span data-zh="起重機慢慢吊與快快吊，做的功一樣多。" data-en="A crane lifting slowly or quickly does the same work. ">起重機慢慢吊與快快吊，做的功一樣多。</span><b data-zh="什麼量才能描述做功的快慢？" data-en="What measures how fast work is done?">什麼量才能描述做功的快慢？</b></div></div></div>
+<div class="panel-header"><h2 data-zh="P = W / t = F v" data-en="P = W / t = F v">P = W / t = F v</h2></div>
+<div class="stage-container"><canvas id="cvs-power" width="960" height="540"><span data-zh="平均功率、P = Fv、阻力與效率" data-en="Average power, P = Fv, drag and efficiency">平均功率、P = Fv、阻力與效率</span></canvas></div>
+<div class="step-row">
+<button type="button" class="step-btn active" id="btn-power-1" onclick="W5.go('power',1)" data-zh="1 功率" data-en="1 Power">1 功率</button>
+<button type="button" class="step-btn" id="btn-power-2" onclick="W5.go('power',2)" data-zh="2 P = F v" data-en="2 P = F v">2 P = F v</button>
+<button type="button" class="step-btn" id="btn-power-3" onclick="W5.go('power',3)" data-zh="3 阻力與 v³" data-en="3 Drag and v³">3 阻力與 v³</button>
+<button type="button" class="step-btn" id="btn-power-4" onclick="W5.go('power',4)" data-zh="4 效率與度" data-en="4 Efficiency">4 效率與度</button>
+</div>
+<div class="note">
+<h4 data-zh="平均功率 = 功 ÷ 時間" data-en="Average power = work ÷ time">平均功率 = 功 ÷ 時間</h4>
+<p data-zh="200 kg 的物體吊高 10 m，作功 W = mgh = 200 × 9.8 × 10 = 19600 J。用 20 s 吊完，P = 980 W；用 10 s，P = 1960 W。功相同，花的時間愈短，功率愈大。單位 W = J/s。" data-en="Lifting 200 kg by 10 m takes W = mgh = 200 × 9.8 × 10 = 19600 J. In 20 s the power is 980 W, in 10 s it is 1960 W. Same work, shorter time, more power. The unit is W = J/s.">200 kg 的物體吊高 10 m，作功 W = mgh = 200 × 9.8 × 10 = 19600 J。用 20 s 吊完，P = 980 W；用 10 s，P = 1960 W。功相同，花的時間愈短，功率愈大。單位 W = J/s。</p>
+<div class="eq math-text">P = <span class="fraction"><span>W</span><span>t</span></span></div>
+<h4 data-zh="瞬時功率 P = F v" data-en="Instantaneous power P = F v">瞬時功率 P = F v</h4>
+<p data-zh="位移 = 速度 × 時間，所以 P = W/t = F v（力與速度同方向；有夾角時 P = F v cosθ）。引擎功率 60 kW 固定時，10 m/s 的牽引力是 6000 N，20 m/s 是 3000 N，40 m/s 只剩 1500 N，速率愈大力愈小。爬陡坡要換低速檔，就是用低速換大牽引力。" data-en="Since displacement = velocity × time, P = W/t = F v for a force along the velocity, and P = F v cosθ at an angle. At a fixed engine power of 60 kW the pull is 6000 N at 10 m/s, 3000 N at 20 m/s and only 1500 N at 40 m/s. On steep hills you shift to a low gear, trading speed for pulling force.">位移 = 速度 × 時間，所以 P = W/t = F v（力與速度同方向；有夾角時 P = F v cosθ）。引擎功率 60 kW 固定時，10 m/s 的牽引力是 6000 N，20 m/s 是 3000 N，40 m/s 只剩 1500 N，速率愈大力愈小。爬陡坡要換低速檔，就是用低速換大牽引力。</p>
+<div class="eq math-text">P = F v = <span class="fraction"><span>60000</span><span>v</span></span>（W）</div>
+<h4 data-zh="空氣阻力：功率與速率的三次方成正比" data-en="Air drag: power grows as the cube of speed">空氣阻力：功率與速率的三次方成正比</h4>
+<p data-zh="設阻力 f = 1.25v²。等速時牽引力等於阻力，P = f v = 1.25 v³。20 m/s 時阻力 500 N，功率 10 kW；40 m/s 時阻力 2000 N，功率 80 kW。速率加倍，功率變 8 倍，所以高速很耗油。" data-en="Let the drag be f = 1.25v². At constant speed the pull equals the drag and P = f v = 1.25 v³. At 20 m/s the drag is 500 N and the power 10 kW; at 40 m/s the drag is 2000 N and the power 80 kW. Doubling the speed takes eight times the power, which is why fast driving burns so much fuel.">設阻力 f = 1.25v²。等速時牽引力等於阻力，P = f v = 1.25 v³。20 m/s 時阻力 500 N，功率 10 kW；40 m/s 時阻力 2000 N，功率 80 kW。速率加倍，功率變 8 倍，所以高速很耗油。</p>
+<div class="eq math-text">P = f v = 1.25 v³　　v × 2　⇒　P × 8</div>
+<h4 data-zh="效率與「度」" data-en="Efficiency and the kilowatt-hour">效率與「度」</h4>
+<p data-zh="效率 η = 輸出功率 ÷ 輸入功率。輸入 10 kW、輸出 8 kW 的馬達 η = 80%，其餘 2 kW 變成熱。電費的 1 度 = 1 kWh = 1000 W × 3600 s = 3.6×10⁶ J：1.5 kW 的電暖器用 2 小時是 3 度，也就是 1.08×10⁷ J。度是能量單位，不是功率。" data-en="Efficiency η = output power ÷ input power. A motor with 10 kW in and 8 kW out has η = 80% and the other 2 kW becomes heat. One kilowatt-hour on the electric bill is 1000 W × 3600 s = 3.6×10⁶ J, so a 1.5 kW heater running 2 hours uses 3 kWh = 1.08×10⁷ J. The kWh is a unit of energy, not power.">效率 η = 輸出功率 ÷ 輸入功率。輸入 10 kW、輸出 8 kW 的馬達 η = 80%，其餘 2 kW 變成熱。電費的 1 度 = 1 kWh = 1000 W × 3600 s = 3.6×10⁶ J：1.5 kW 的電暖器用 2 小時是 3 度，也就是 1.08×10⁷ J。度是能量單位，不是功率。</p>
+<div class="eq math-text">η = <span class="fraction"><span>P<sub>out</sub></span><span>P<sub>in</sub></span></span>　　1 kWh = 3.6×10⁶ J</div>
+<a class="ref-link" href="work_1.html" target="_blank" rel="noopener" data-zh="先備複習｜功率與作功效率" data-en="Review · Power and efficiency">先備複習｜功率與作功效率</a>
+</div>
+<details class="v5-notes"><summary data-zh="★ 資優高中｜功率就是動能的變化率" data-en="★ Gifted HS · Power is the rate of change of K">★ 資優高中｜功率就是動能的變化率</summary>
+<p data-zh="把功能定理對時間微分：dK/dt = ΣF · v。引擎功率 P 固定，且不計阻力時，K = Pt，v = √(2Pt/m)。例如 1000 kg、60 kW，10 s 後 v = √(2 × 60000 × 10 / 1000) ≈ 34.6 m/s。真實的車受阻力，速率會逼近 P = f v 的極速，不會無限增加。" data-en="Differentiating the work–energy theorem gives dK/dt = ΣF · v. At constant engine power P with no drag, K = Pt and v = √(2Pt/m). For 1000 kg and 60 kW, after 10 s v = √(2 × 60000 × 10 / 1000) ≈ 34.6 m/s. A real car feels drag and approaches the top speed set by P = f v instead of growing forever.">把功能定理對時間微分：dK/dt = ΣF · v。引擎功率 P 固定，且不計阻力時，K = Pt，v = √(2Pt/m)。例如 1000 kg、60 kW，10 s 後 v = √(2 × 60000 × 10 / 1000) ≈ 34.6 m/s。真實的車受阻力，速率會逼近 P = f v 的極速，不會無限增加。</p>
+<div class="eq math-text"><span class="fraction"><span>dK</span><span>dt</span></span> = ΣF · v　　v = √<span class="fraction"><span>2 P t</span><span>m</span></span></div>
+</details>
+<div class="closure"><h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3><p data-zh="功率是作功的快慢：P = W/t，瞬時功率 P = F v。阻力與 v² 成正比時，功率與 v³ 成正比。效率與度要分清楚功率和能量。" data-en="Power is how fast work is done: P = W/t and instantaneous P = F v. When drag grows as v², power grows as v³. Keep power and energy apart when dealing with efficiency and kilowatt-hours.">功率是作功的快慢：P = W/t，瞬時功率 P = F v。阻力與 v² 成正比時，功率與 v³ 成正比。效率與度要分清楚功率和能量。</p></div>
+<div class="lab-panel"><h2 data-zh="動手做｜多大的功率才能跑 40 m/s？" data-en="Lab · What power reaches 40 m/s?">動手做｜多大的功率才能跑 40 m/s？</h2><canvas id="lab5" width="960" height="330"><span data-zh="改變引擎功率，看極速" data-en="Change the engine power and see the top speed">改變引擎功率，看極速</span></canvas><output id="out5" aria-live="polite"></output><p class="guide" data-zh="阻力 f = 1.25v²。先用 P = f v 算 40 m/s 需要多少功率，再選引擎驗證。" data-en="Drag is f = 1.25v². Use P = f v to find the power needed for 40 m/s, then choose an engine to check.">阻力 f = 1.25v²。先用 P = f v 算 40 m/s 需要多少功率，再選引擎驗證。</p><div class="lab-row" role="group"><button type="button" id="p5-down" data-zh="− 引擎功率" data-en="− Engine power">− 引擎功率</button><strong id="p5-value"></strong><button type="button" id="p5-up" data-zh="＋ 引擎功率" data-en="＋ Engine power">＋ 引擎功率</button></div></div>
+</section>
+<script>
+  let LANG = 'zh';
+  function tr(zhText, enText) { return LANG === 'en' ? enText : zhText; }
+  function applyTranslations() {
+    document.querySelectorAll('[data-zh][data-en]').forEach(el => { el.innerHTML = el.getAttribute('data-' + LANG); });
+    document.querySelectorAll('.lang-btn').forEach(b => {
+      const on = b.dataset.lang === LANG;
+      b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on));
+    });
+  }
+  function setLanguage(lang) {
+    LANG = lang;
+    document.documentElement.lang = LANG === 'en' ? 'en' : 'zh-Hant';
+    document.title = LANG === 'en' ? 'Work, Kinetic Energy and Power' : '功、動能與功率';
+    applyTranslations();
+    document.dispatchEvent(new Event('langchange'));
+  }
+  document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => setLanguage(b.dataset.lang)));
+
+  /* 每個分頁一支步驟動畫 */
+  const TAB_ANIM = {tab1: 'work', tab2: 'varwork', tab3: 'kin', tab4: 'wet', tab5: 'power'};
+  let currentTab = 'tab1';
+  function startCurrent() { if (window.W5) W5.start(TAB_ANIM[currentTab]); }
+  function switchTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll('.tab-view').forEach(v => v.classList.toggle('active', v.id === tab));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    if (!document.getElementById('introScreen')) startCurrent();
+    document.dispatchEvent(new Event('motiontab'));
+    if (window.teachOnTab) teachOnTab(tab);
+  }
+  document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+  function dismissIntro() {
+    const el = document.getElementById('introScreen');
+    if (!el || el.classList.contains('exiting')) return;
+    el.classList.add('exiting');
+    setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); startCurrent(); }, 720);
+  }
+  document.getElementById('introScreen').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dismissIntro(); } });
+  applyTranslations();
+</script>
+<script src="work_5_kit_1103_v1.js?v=20261118-a"></script>
+<script src="assets/anim_progress_bar_1105_v1.js"></script>
+<script src="hs_phy_01_modes_1217_v1.js"></script>
+<script src="hs_phy_10_art_1221_v1.js"></script>
+<script src="hs_phy_10_work_1221_v1.js"></script>
+<script src="hs_phy_10_varwork_1221_v1.js"></script>
+<script src="hs_phy_10_kin_1221_v1.js"></script>
+<script src="hs_phy_10_wet_1221_v1.js"></script>
+<script src="hs_phy_10_power_1221_v1.js"></script>
+<script src="hs_phy_10_labs_1221_v1.js"></script>
+<script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
+<script defer src="assets/quiz/quiz_hs_phy_10_1221_v1.js"></script>
+<script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
+<script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
+<script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
+<script defer src="assets/visit_counter_1206_v1.js?v=20261207-b"></script>
+</body>
+</html>

@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>位能與力學能守恆</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-base: #11261f;
+    --bg-panel: #17332a;
+    --bg-panel-hover: #1e4236;
+    --chalk-white: #f6f3ea;
+    --chalk-muted: #a3b8b0;
+    --chalk-yellow: #ffe066;
+    --chalk-teal: #4dd2ff;
+    --chalk-coral: #ff8040;
+    --chalk-green: #33cc99;
+    --rule-color: rgba(246, 243, 234, 0.22);
+    --shadow-dark: rgba(9, 20, 16, 0.55);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; background-color: var(--bg-base); color: var(--chalk-white);
+    font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 22px; line-height: 1.7; overflow-x: hidden;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px 60px; }
+
+  /* ── 右上語言切換 ── */
+  .language-switch {
+    position: fixed; top: 16px; right: 16px; z-index: 1900;
+    display: flex; align-items: center; gap: 6px; padding: 6px 10px;
+    border-radius: 999px; background: rgba(17, 38, 31, 0.92);
+    border: 2px solid var(--rule-color); box-shadow: 0 6px 16px var(--shadow-dark);
+  }
+  .language-label { font-size: 17px; color: var(--chalk-muted); padding: 0 4px 0 6px; font-family: 'JetBrains Mono', monospace; }
+  .lang-btn {
+    border: 1.5px solid transparent; background: transparent; color: var(--chalk-muted);
+    font-family: 'Noto Sans TC', 'JetBrains Mono', sans-serif; font-size: 16px; font-weight: 700;
+    padding: 6px 14px; min-height: 44px; border-radius: 999px; cursor: pointer; transition: 0.2s;
+  }
+  .lang-btn:hover { color: var(--chalk-white); }
+  .lang-btn.active { background: var(--chalk-teal); color: var(--bg-base); border-color: var(--chalk-teal); }
+
+  /* ── 頁首（左右預留空間避開固定導覽與語言鈕；無底線） ── */
+  header { text-align: center; padding: 66px 200px 16px; margin-bottom: 18px; }
+  h1 {
+    margin: 0 0 10px; font-size: 48px; font-weight: 700; color: var(--chalk-yellow);
+    letter-spacing: 1px; line-height: 1.25; text-shadow: 2px 2px 6px var(--shadow-dark);
+  }
+  .subtitle { font-size: 24px; font-weight: 700; color: var(--chalk-teal); line-height: 1.5; }
+  @media (max-width: 1120px) { header { padding: 80px 16px 16px; } }
+
+  /* ── 五個分頁鈕（補充／超綱分頁採用 danger-tab 珊瑚色與 ★ 資優高中記號） ── */
+  .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 22px; }
+  .tab-btn {
+    min-height: 92px; padding: 14px 10px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    background: rgba(255, 255, 255, 0.05); color: var(--chalk-muted);
+    border: 2px dashed var(--rule-color); border-radius: 10px;
+    cursor: pointer; transition: all 0.2s ease; text-align: center; font-family: inherit;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .tab-hook { font-size: 22px; font-weight: 700; line-height: 1.38; word-break: keep-all; overflow-wrap: anywhere; }
+  .tab-sub { font-size: 17px; font-weight: 700; line-height: 1.3; opacity: 0.85; }
+  .tab-btn:hover { background: var(--bg-panel-hover); color: var(--chalk-white); border-color: var(--chalk-white); }
+  .tab-btn.active { background: var(--chalk-yellow); color: var(--bg-base); border: 3px solid var(--chalk-yellow); box-shadow: 0 0 20px rgba(255, 224, 102, 0.5); }
+  .tab-btn.active .tab-hook, .tab-btn.active .tab-sub { color: var(--bg-base); }
+  .tab-btn.active .tab-sub { opacity: 0.82; }
+  /* ★ 資優高中（超綱）分頁鈕特殊記號 */
+  .tab-btn.danger-tab {
+    border: 2.5px solid rgba(255, 128, 64, 0.68);
+    background: rgba(255, 128, 64, 0.09);
+    color: var(--chalk-white);
+  }
+  .tab-btn.danger-tab .tab-sub { color: var(--chalk-coral); opacity: 1; }
+  .tab-btn.danger-tab:hover { background: rgba(255, 128, 64, 0.20); border-color: var(--chalk-coral); }
+  .tab-btn.danger-tab.active {
+    background: var(--chalk-coral); color: var(--bg-base);
+    border: 3px solid var(--chalk-coral); box-shadow: 0 0 22px rgba(255, 128, 64, 0.55);
+  }
+  .tab-btn.danger-tab.active .tab-hook, .tab-btn.danger-tab.active .tab-sub { color: var(--bg-base); }
+
+  .panel { background: var(--bg-panel); border: 2px solid var(--rule-color); border-radius: 16px; padding: 26px; box-shadow: 0 10px 30px rgba(9, 20, 16, 0.55); }
+  .panel.elite-panel { border-color: rgba(255, 128, 64, 0.52); }
+  .tab-view { display: none; }
+  .tab-view.active { display: block; }
+  .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px dashed var(--rule-color); padding-bottom: 12px; flex-wrap: wrap; gap: 10px; }
+  h2 { margin: 0; font-size: 32px; color: var(--chalk-teal); line-height: 1.3; }
+  .tag-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .sub-tag { font-size: 22px; color: var(--bg-base); background: var(--chalk-green); padding: 7px 20px; border-radius: 999px; font-weight: 700; font-family: 'JetBrains Mono', 'Noto Sans TC', monospace; }
+  .sub-tag.gifted { background: #c084fc; color: #1f102d; }
+  .sub-tag.elite {
+    background: linear-gradient(135deg, #ff8040, #ffe066);
+    color: #11261f;
+    border: 2px solid #ffe066;
+    box-shadow: 0 0 16px rgba(255, 128, 64, 0.42);
+  }
+
+  /* ── 曉臻老師 Hook（青色薄膜疊在抬起來的面板色上） ── */
+  .hook-box {
+    display: flex; align-items: flex-start; gap: 18px;
+    background: linear-gradient(rgba(77, 210, 255, 0.08), rgba(77, 210, 255, 0.08)), var(--bg-panel);
+    border: 2px solid rgba(77, 210, 255, 0.4); border-left: 6px solid var(--chalk-teal);
+    border-radius: 12px; padding: 18px 22px; margin-bottom: 22px;
+  }
+  .panel > .hook-box { margin-bottom: 22px; }
+  .xiaozhen-logo {
+    width: 88px; height: 88px; flex: 0 0 88px; overflow: hidden;
+    border: 4px solid #55e9ff; border-radius: 50%; background: rgba(11, 26, 21, 0.6);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .xiaozhen-logo img { width: 100%; height: 100%; object-fit: cover; }
+  .hook-content { flex: 1 1 auto; min-width: 0; }
+  .hook-box .hook-title { font-size: 26px; font-weight: 700; color: var(--chalk-teal); margin-bottom: 6px; }
+  .hook-box .hook-text { font-size: 22px; line-height: 1.75; color: var(--chalk-white); }
+  .hook-box .hook-text b { color: var(--chalk-yellow); }
+  .hook-box .hook-text span, .hook-box .hook-text b { font-size: 22px; }
+
+  /* ── 動畫舞台與步驟鈕 ── */
+  .stage-container { width: 100%; border: 2px solid var(--chalk-yellow); border-radius: 12px; overflow: hidden; background: #0d201a; position: relative; box-shadow: 0 4px 15px var(--shadow-dark); }
+  canvas { display: block; width: 100%; height: auto; aspect-ratio: 960 / 540; }
+  .step-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 12px 0 20px; padding-bottom: 2px; }
+  .step-btn {
+    flex: 0 1 auto; max-width: 100%; min-height: 44px; padding: 6px 14px;
+    font-family: inherit; font-size: 18px; font-weight: 700; line-height: 1.3;
+    border: 2px solid var(--chalk-teal); border-radius: 8px; background: transparent; color: var(--chalk-teal);
+    cursor: pointer; transition: 0.2s; touch-action: manipulation; -webkit-tap-highlight-color: transparent; white-space: normal; text-align: center;
+  }
+  .step-btn:hover { background: rgba(77, 210, 255, 0.16); }
+  .step-btn.active { background: var(--chalk-teal); color: var(--bg-base); }
+
+  /* ── 說明與收束 ── */
+  .note { font-size: 22px; color: var(--chalk-white); line-height: 1.95; background: rgba(9, 20, 16, 0.34); padding: 20px 24px; border-radius: 12px; border: 2px solid var(--rule-color); }
+  .note h3 { margin: 0 0 8px; font-size: 28px; color: var(--chalk-yellow); }
+  .note ul { margin: 6px 0 0; padding-left: 26px; }
+  .note li { margin-bottom: 12px; }
+  .note b { color: var(--chalk-yellow); }
+  .closure { margin-top: 22px; border: 2px solid var(--chalk-green); border-radius: 12px; background: rgba(51, 204, 153, 0.09); padding: 16px 24px; line-height: 1.95; }
+  .closure h3 { margin: 0 0 6px; font-size: 28px; color: var(--chalk-green); }
+  .closure ul { margin: 0; padding-left: 26px; }
+  .closure li { margin: 8px 0; }
+  .closure b { color: var(--chalk-yellow); }
+  .ref-link { color: var(--chalk-teal); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+  .ref-link:hover { color: var(--chalk-yellow); }
+  .elite-inline {
+    display: inline-block; font-size: 18px; font-weight: 700; padding: 2px 12px; margin-right: 6px;
+    border-radius: 999px; background: linear-gradient(135deg, #ff8040, #ffe066); color: #11261f;
+    vertical-align: middle;
+  }
+
+  /* ── 電影式封面（點一下進入；封面上沒有任何文字）── */
+  .intro-screen {
+    position: fixed; inset: 0; z-index: 20000; display: grid; place-items: center;
+    overflow: hidden; background: #11261f; cursor: pointer; isolation: isolate;
+    transition: opacity .7s ease, visibility .7s ease;
+  }
+  .intro-screen::before {
+    content: ""; position: absolute; inset: -3%; z-index: -4;
+    background: #11261f url("assets/hs_phy_11/hs_phy_11_cover.jpg") center/cover no-repeat;
+    animation: none;
+  }
+  .intro-screen::after {
+    content: ""; position: absolute; inset: 0; z-index: -2;
+    background: linear-gradient(180deg, rgba(1,11,11,.02) 34%, rgba(1,12,10,.22) 65%, rgba(1,12,10,.88) 100%);
+  }
+  .intro-screen.exiting { opacity: 0; visibility: hidden; pointer-events: none; }
+  @keyframes introZoom { from { transform: scale(1); } to { transform: scale(1.06); } }
+  @media (prefers-reduced-motion: reduce) { .intro-screen::before { animation: none; } }
+  @media (max-aspect-ratio: 5/4) { .intro-screen::before { inset: 0; background-size: contain; background-position: center; } }
+
+  /* ── 窄螢幕 ── */
+  @media (max-width: 1000px) { .tabs { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 900px) { .tabs { grid-template-columns: 1fr 1fr; } .tab-btn { min-height: 118px; padding: 16px 12px; } }
+  @media (max-width: 720px) { .xiaozhen-logo { width: 72px; height: 72px; flex: 0 0 72px; } }
+  @media (max-width: 640px) {
+    h1 { font-size: 36px; }
+    .hook-box { gap: 14px; padding: 16px; }
+  }
+  @media (max-width: 520px) { .language-label { display: none; } .language-switch { top: 8px; right: 8px; padding: 6px; } .tabs { grid-template-columns: 1fr; } .panel { padding: 16px; } }
+
+  /* 手機整頁直線防護（iOS） */
+  @media (hover: none) and (pointer: coarse) {
+    html, body { background-image: none !important; }
+    .home-fab, .back-fab, a.home-fab, a.back-fab, .floating-lang-container, .language-switcher,
+    #pt-fab, #pt-bar, #pt-menu { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  }
+
+  /* 老師講解／學生操作 雙模式 */
+  .mode-bar { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0 0 20px; }
+  .mode-bar .mode-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .mode-pill { min-height: 52px; padding: 8px 26px; border-radius: 999px; cursor: pointer; font-size: 21px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: var(--chalk-muted); border: 2px dashed #3b6e52; touch-action: manipulation; transition: all .2s; }
+  .mode-pill:hover:not(.active) { background: rgba(255,255,255,.08); color: var(--chalk-white); }
+  .mode-pill.active { background: var(--chalk-yellow); color: var(--bg-base); border: 2px solid var(--chalk-yellow); box-shadow: 0 0 14px rgba(255,224,102,.35); }
+  .mode-hint { font-size: 17px; color: var(--chalk-muted); text-align: center; line-height: 1.5; max-width: 900px; }
+  .teach-bar { display: none; width: 100%; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  body.mode-teacher .teach-bar { display: flex; }
+  .teach-btn { min-height: 44px; padding: 6px 18px; border-radius: 8px; cursor: pointer; font-size: 18px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: #33cc99; border: 2px solid #33cc99; touch-action: manipulation; transition: all .2s; }
+  .teach-btn:hover { background: #33cc99; color: var(--bg-base); }
+  .teach-track { flex: 1 1 180px; min-width: 120px; height: 10px; border-radius: 6px; background: rgba(255,255,255,.14); overflow: hidden; }
+  .teach-fill { height: 100%; width: 0; background: var(--chalk-yellow); border-radius: 6px; }
+  .teach-note { display: none; }
+
+  /* ── 正常數學分式（分子在上、分母在下）與純 CSS 根號 ── */
+  .math-text { font-family: 'JetBrains Mono', monospace; color: var(--chalk-yellow); font-weight: 700; white-space: nowrap; }
+  .fraction {
+    display: inline-flex; flex-direction: column; align-items: center;
+    vertical-align: middle; margin: 2px 4px; line-height: 1.2; font-size: 0.92em;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .fraction > span:first-child { width:100%;text-align:center; border-bottom: 2px solid currentColor; padding: 0 5px 1px; }
+  .fraction > span:last-child { padding: 1px 5px 0; }
+  .sqrt {
+    display: inline-flex; align-items: stretch; vertical-align: middle;
+    margin: 2px 3px; font-family: 'JetBrains Mono', monospace;
+  }
+  .sqrt > .rad-sym { font-size: 1.35em; line-height: 1; display: inline-flex; align-items: center; margin-right: -1px; }
+  .sqrt > .radicand { border-top: 2px solid currentColor; padding: 2px 4px 0; display: inline-flex; align-items: center; }
+
+  .derive { margin-top: 22px; border: 2px solid var(--rule-color); border-radius: 12px; background: rgba(9, 20, 16, 0.34); padding: 18px 22px; font-size: 22px; line-height: 1.95; }
+  .derive.elite-box { border-color: rgba(255, 128, 64, 0.55); }
+  .derive > h3 { margin: 0 0 12px; font-size: 28px; color: var(--chalk-yellow); }
+  .derive ol { list-style: none; margin: 0; padding: 0; }
+  .dstep { border-top: 2px dashed var(--rule-color); padding: 14px 0 6px; }
+  .dstep h4 { margin: 0 0 6px; font-size: 24px; color: var(--chalk-teal); display: flex; align-items: center; gap: 10px; }
+  .dnum { flex: 0 0 34px; height: 34px; border-radius: 50%; background: var(--chalk-teal); color: #11261f; display: grid; place-items: center; font-size: 20px; font-family: 'JetBrains Mono', monospace; font-weight: 700; }
+  .dstep p { margin: 8px 0; }
+  .derive b { color: var(--chalk-yellow); }
+  .eq { font-family: 'JetBrains Mono', 'Noto Sans TC', monospace; font-size: 24px; font-weight: 700; text-align: center; color: var(--chalk-white); background: rgba(255,224,102,0.08); border-radius: 8px; padding: 10px 12px; margin: 10px 0; line-height: 1.8; overflow-wrap: anywhere; }
+  .eq .fraction, .eq .sqrt { color: var(--chalk-yellow); }
+  .cmp-wrap { overflow-x: auto; margin: 10px 0; }
+  .cmp { width: 100%; border-collapse: collapse; font-size: 22px; line-height: 1.75; }
+  .cmp th, .cmp td { border: 2px solid var(--rule-color); padding: 10px 12px; text-align: center; }
+  .cmp th { color: var(--chalk-teal); background: rgba(77, 210, 255, 0.08); }
+  @media (max-width: 640px) { .derive { padding: 14px 12px; } .eq { font-size: 20px; } .cmp { font-size: 18px; } }
+  /* 手機：長公式（.math-text 預設 nowrap）要能換行，否則整頁被撐寬 */
+  @media (max-width: 640px) { .math-text { white-space: normal; } .closure li, .note li, .derive p { overflow-wrap: anywhere; } }
+  @media (max-width: 1100px) { .math-text { white-space: normal; } .panel, .note, .closure, .derive { min-width: 0; max-width: 100%; } .note li, .closure li, .derive p, .eq { overflow-wrap: anywhere; } }
+
+  .wrap {width:calc(100% - 32px);padding-inline:0}
+  details.v5-notes {margin-top:18px;padding:12px 18px;border-left:4px solid var(--chalk-teal);background:#102820;border-radius:8px}
+  .v5-notes summary {cursor:pointer;color:var(--chalk-teal);font-weight:700;line-height:2;min-height:44px}
+  .v5-notes p{margin:8px 0}
+  .tab-hook {text-wrap:balance;word-break:normal}
+  .tab-btn,.tabs>* {min-width:0}
+  .mode-hint {margin:auto}
+  .lab-panel {margin-top:25px;padding:18px;border:2px solid #4dd2ff66;border-radius:14px;background:#102820}
+  .lab-panel p,.note p,.closure p{margin:8px 0}
+  .lab-panel canvas{aspect-ratio:auto;background:#0d201a;border-radius:10px}
+  .lab-panel output {display:block;color:var(--chalk-yellow);font-weight:700;padding:10px 0}
+  .lab-row{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:10px 0}
+  .lab-row button {min-height:46px;font-weight:700;font-family:inherit;font-size:20px;border-radius:8px;padding:7px 14px;border:2px solid #4dd2ff;color:#4dd2ff;background:#11261f;cursor:pointer;touch-action:manipulation}
+  .lab-row button:disabled{opacity:.52;cursor:default}
+  .lab-row button[aria-pressed=true],.lab-row button:hover:not(:disabled){background:#4dd2ff;color:#11261f}
+  .lab-row button.right {background:#33cc99;color:#11261f;border-color:#33cc99}
+  .lab-row button.wrong {color:#ffab77;border-color:#ff8040}
+  .lab-panel,.closure,.note,.lab-panel p,.quiz-block .quiz-options button,.quiz-block .quiz-stem,.quiz-block .quiz-feedback{font-size:22px;line-height:1.65}
+  .quiz-block .quiz-options button {min-height:46px}
+  .eq {font-size:24px}
+  .lab-panel p,.note p,.closure p,.hook-text {overflow-wrap:anywhere}
+  @media(max-width:630px){.hook-box{flex-direction:column}.lab-panel,.note,.closure{padding:12px}.lab-row{gap:6px}.lab-row button{padding:6px 9px}.panel{padding:12px}}
+
+  .note h4 {font-size:24px;color:var(--chalk-teal);margin:18px 0 2px}
+  .note h4:first-child{margin-top:0}
+  .ref-link {display:inline-block;margin-top:14px;font-size:20px}
+  .v5-notes summary{color:var(--chalk-yellow)}
+  .eq {line-height:1.62;overflow-wrap:anywhere}
+  .eq sub,.eq sup {font-size:75%}
+  .eq .fraction {font-size:22px}
+  .note .cmp {font-variant-numeric:tabular-nums}
+  .amp {color:#ffc26e}
+  
+  .lab-panel {padding:14px}
+  .lab-panel output{font-size:22px;text-align:center;padding:4px}
+  .lab-panel .guide{line-height:1.45;margin:4px auto 8px}
+  
+  .lab-row button.right{color:#11261f}
+  .lab-row strong{font-variant-numeric:tabular-nums}
+  .lab-panel output{min-height:2em}
+  .lab-panel .guide{text-align:center}
+  .lab-row button {font-size:18px;min-height:44px}
+  .lab-panel button:focus-visible{outline:3px solid #ffe066;outline-offset:3px}
+  .lab-panel details {margin-top:12px}
+  .lab-panel summary{color:var(--chalk-teal);min-height:44px;cursor:pointer}
+  .lab-panel canvas {max-width:910px;margin:auto}
+  .step-row {gap:9px}
+  .step-btn{flex:1 1 200px}
+  .tab-btn.active{box-shadow:0 0 15px #ffe06640}
+  .v5-notes summary{color:#ffc26e}
+  .note h4{font-size:28px}
+  .eq {white-space:normal}
+  .eq .fraction{white-space:nowrap;max-width:100%}
+  .eq .fraction > span{white-space:normal;overflow-wrap:anywhere;max-width:100%}
+  .step-btn,.tab-sub,.mode-pill{overflow-wrap:anywhere}
+  .lang-btn{min-width:44px}
+  .lab-panel .lab-row {margin-block:4px}
+  .lang-btn{min-height:44px}
+  .lab-panel h2{margin-bottom:10px}
+  .lab-panel .lab-row strong{min-width:8em;text-align:center}
+  .lab-row {align-items:center}
+  .lab-row .adjust {min-width:62px}
+  .lab-panel p.tip {color:var(--chalk-muted)}
+  .stage-container, .lab-panel, .panel-header {scroll-margin-top:86px}
+  html.tv-on .stage-container {max-width:898px;margin:auto}
+  html.tv-on .lab-panel canvas {max-width:806px}
+  .lab-row .lab-row {margin:0}
+  @media(max-width:480px){.eq .fraction {margin-inline:1px}.eq{padding-inline:0}.v5-notes .eq .fraction{display:flex;width:fit-content;margin:6px auto}}
+  @media(max-width:900px){.step-btn{flex-basis:40%}}
+  @media(max-width:540px){.lab-panel .lab-row strong{min-width:6em}.lab-row .adjust{min-width:44px}}
+  @media(max-width:700px){.step-btn{flex-basis:42%}.cmp td,.cmp th{padding:5px}.note .cmp{font-size:18px}.hook-box{align-items:flex-start}.eq{padding:10px 4px;font-size:22px}.note{padding:12px}}
+</style>
+<link rel="stylesheet" href="assets/home_nav_1011_v1.css">
+<link rel="stylesheet" href="assets/back_nav_1025_v1.css">
+<link rel="stylesheet" href="assets/biology/lesson_quiz_static_1026_v1.css?v=20261028-q1">
+</head>
+<body>
+<a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
+<a href="index_classic.html#advanced" class="back-fab" aria-label="回單元總覽" title="回單元總覽 Back to overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></a>
+
+<!-- 電影式封面：只有影像，沒有文字；點一下（或按 Enter）進入教材 -->
+<div class="intro-screen" id="introScreen" onclick="dismissIntro()" role="button" tabindex="0" aria-label="點一下進入教材">
+</div>
+
+<div class="wrap">
+  <div class="language-switch" role="group" aria-label="語言切換">
+    <span class="language-label" data-zh="語言" data-en="Language">語言</span>
+    <button class="lang-btn active" type="button" data-zh="中文" data-en="ZH" data-lang="zh" aria-pressed="true">中文</button>
+    <button class="lang-btn" type="button" data-lang="en" aria-pressed="false">EN</button>
+  </div>
+
+  <header>
+    <h1 data-zh="位能與力學能守恆" data-en="Potential Energy and Conservation of Mechanical Energy">位能與力學能守恆</h1>
+    <div class="subtitle" data-zh="從 U = mgh 與 ½kx² 出發，用力學能守恆算軌道、圓環與彈簧，再到 U = −GMm/r 與 E = mc²" data-en="Start from U = mgh and ½kx², use conservation of mechanical energy for tracks, loops and springs, then reach U = −GMm/r and E = mc².">從 U = mgh 與 ½kx² 出發，用力學能守恆算軌道、圓環與彈簧，再到 U = −GMm/r 與 E = mc²</div>
+  </header>
+
+  <div class="mode-bar" id="modeBar" role="group" aria-label="使用模式">
+    <div class="mode-row">
+      <button class="mode-pill active" id="mode-student" type="button" aria-pressed="true" data-zh="✋ 學生操作" data-en="✋ Student">✋ 學生操作</button>
+      <button class="mode-pill" id="mode-teacher" type="button" aria-pressed="false" data-zh="👩‍🏫 老師講解" data-en="👩‍🏫 Teacher">👩‍🏫 老師講解</button>
+    </div>
+    <div class="teach-bar" id="teachBar">
+      <button class="teach-btn" id="teach-pause" type="button" data-zh="⏸ 暫停" data-en="⏸ Pause">⏸ 暫停</button>
+      <button class="teach-btn" id="teach-replay" type="button" data-zh="↺ 從頭重播" data-en="↺ Replay">↺ 從頭重播</button>
+      <div class="teach-track"><div class="teach-fill" id="teach-fill"></div></div>
+      <div class="teach-note" id="teach-note"></div>
+    </div>
+    <div class="mode-hint" data-zh="學生操作每次播一步，點選步驟可重看。老師講解會連播本頁，可暫停或跳步。" data-en="Students play one step at a time. Teacher mode plays the whole tab. Pause or jump to any step.">學生操作每次播一步，點選步驟可重看。老師講解會連播本頁，可暫停或跳步。</div>
+  </div>
+<nav class="tabs">
+<button type="button" class="tab-btn active" data-tab="tab1"><span class="tab-hook" data-zh="位能的零點，可以隨便選嗎？" data-en="Can the zero of potential energy be chosen freely?">位能的零點，可以隨便選嗎？</span><span class="tab-sub" data-zh="重力位能" data-en="Gravitational PE">重力位能</span></button>
+<button type="button" class="tab-btn" data-tab="tab2"><span class="tab-hook" data-zh="壓縮兩倍，彈簧的能量為什麼是四倍？" data-en="Why does twice the compression store four times the energy?">壓縮兩倍，彈簧的能量為什麼是四倍？</span><span class="tab-sub" data-zh="彈力位能" data-en="Elastic PE">彈力位能</span></button>
+<button type="button" class="tab-btn" data-tab="tab3"><span class="tab-hook" data-zh="過山車的最高點，一定要有多高？" data-en="How high must the coaster start?">過山車的最高點，一定要有多高？</span><span class="tab-sub" data-zh="力學能守恆" data-en="Conservation of energy">力學能守恆</span></button>
+<button type="button" class="tab-btn" data-tab="tab4"><span class="tab-hook" data-zh="mgh 到太空還能用嗎？" data-en="Does mgh still work in space?">mgh 到太空還能用嗎？</span><span class="tab-sub" data-zh="重力位能一般式" data-en="General gravitational PE">重力位能一般式</span></button>
+<button type="button" class="tab-btn" data-tab="tab5"><span class="tab-hook" data-zh="質量也是一種能量嗎？" data-en="Is mass a form of energy?">質量也是一種能量嗎？</span><span class="tab-sub" data-zh="能量與質能" data-en="Energy and mass-energy">能量與質能</span></button>
+</nav>
+<section class="panel tab-view active" id="tab1">
+<div class="hook-box"><div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div><div class="hook-content"><div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div><div class="hook-text"><span data-zh="同一顆 2 kg 的球離地 2 m：以地板為零是 39.2 J，以桌面（1 m）為零是 19.6 J。" data-en="The same 2 kg ball sits 2 m up: 39.2 J if the floor is zero, 19.6 J if the table at 1 m is zero. ">同一顆 2 kg 的球離地 2 m：以地板為零是 39.2 J，以桌面（1 m）為零是 19.6 J。</span><b data-zh="到底哪一個才對？" data-en="So which one is right?">到底哪一個才對？</b></div></div></div>
+<div class="panel-header"><h2 data-zh="U = mgh：只有位能差有意義" data-en="U = mgh: only differences in U matter">U = mgh：只有位能差有意義</h2></div>
+<div class="stage-container"><canvas id="cvs-gpe" width="960" height="540"><span data-zh="舉高、選零點、路徑無關與 U–h 圖" data-en="Lifting, zero level, path independence and the U–h graph">舉高、選零點、路徑無關與 U–h 圖</span></canvas></div>
+<div class="step-row">
+<button type="button" class="step-btn active" id="btn-gpe-1" onclick="W5.go('gpe',1)" data-zh="1 緩慢舉高" data-en="1 Lift slowly">1 緩慢舉高</button>
+<button type="button" class="step-btn" id="btn-gpe-2" onclick="W5.go('gpe',2)" data-zh="2 選零點" data-en="2 Zero level">2 選零點</button>
+<button type="button" class="step-btn" id="btn-gpe-3" onclick="W5.go('gpe',3)" data-zh="3 路徑無關" data-en="3 Any path">3 路徑無關</button>
+<button type="button" class="step-btn" id="btn-gpe-4" onclick="W5.go('gpe',4)" data-zh="4 U–h 圖" data-en="4 U–h graph">4 U–h 圖</button>
+</div>
+<div class="note">
+<h4 data-zh="緩慢舉高：外力做功變成位能" data-en="Lifting slowly: the work becomes potential energy">緩慢舉高：外力做功變成位能</h4>
+<p data-zh="用等於重力的力 mg 把 2 kg 的物體等速舉高 3 m，外力做功 W = mgh = 2 × 9.8 × 3 = 58.8 J。重力同時做負功 −58.8 J，動能沒變，這 58.8 J 就儲存成重力位能。" data-en="Lift a 2 kg object 3 m at constant speed with a force equal to its weight mg. The applied force does W = mgh = 2 × 9.8 × 3 = 58.8 J, gravity does −58.8 J, and the kinetic energy is unchanged. The 58.8 J is stored as gravitational potential energy.">用等於重力的力 mg 把 2 kg 的物體等速舉高 3 m，外力做功 W = mgh = 2 × 9.8 × 3 = 58.8 J。重力同時做負功 −58.8 J，動能沒變，這 58.8 J 就儲存成重力位能。</p>
+<div class="eq math-text">U = m g h　　W<sub>g</sub> = −ΔU</div>
+<h4 data-zh="零點可以自己選，位能差不會變" data-en="You choose the zero; differences do not change">零點可以自己選，位能差不會變</h4>
+<p data-zh="2 kg 的球離地 2 m。以地板為零，U = 39.2 J；以 1 m 高的桌面為零，U = 19.6 J。數字不同，但落到桌面時失去的位能都是 19.6 J，轉成的動能也一樣。物理量只看位能差。" data-en="A 2 kg ball is 2 m above the floor. With the floor as zero, U = 39.2 J; with a 1 m table as zero, U = 19.6 J. The numbers differ, yet falling to the table loses 19.6 J either way and gains the same kinetic energy. Only differences are physical.">2 kg 的球離地 2 m。以地板為零，U = 39.2 J；以 1 m 高的桌面為零，U = 19.6 J。數字不同，但落到桌面時失去的位能都是 19.6 J，轉成的動能也一樣。物理量只看位能差。</p>
+<div class="eq math-text">U<sub>floor</sub> = 39.2 J　　U<sub>table</sub> = 19.6 J　　ΔU = 19.6 J</div>
+<h4 data-zh="重力做的功與路徑無關" data-en="Gravity’s work does not depend on the path">重力做的功與路徑無關</h4>
+<p data-zh="2 kg 的球升高 2 m，不論走斜面、樓梯或彎曲軌道，重力做的功都是 −mgΔh = −39.2 J。這種力叫保守力。U–h 圖是一條直線，斜率就是重力 mg = 19.6 N。" data-en="A 2 kg ball rising 2 m has the same gravity work, −mgΔh = −39.2 J, along a ramp, stairs or a curve. Such a force is called conservative. The U–h graph is a straight line whose slope is the weight mg = 19.6 N.">2 kg 的球升高 2 m，不論走斜面、樓梯或彎曲軌道，重力做的功都是 −mgΔh = −39.2 J。這種力叫保守力。U–h 圖是一條直線，斜率就是重力 mg = 19.6 N。</p>
+<div class="eq math-text">W<sub>g</sub> = −m g Δh = −39.2 J　　斜率 = m g = 19.6 N</div>
+<a class="ref-link" href="work_2.html" target="_blank" rel="noopener" data-zh="先備複習｜功與能量（國中）" data-en="Review · Work and energy (junior high)">先備複習｜功與能量（國中）</a>
+<a class="ref-link" href="work_3.html" target="_blank" rel="noopener" data-zh="先備複習｜能量轉換（國中）" data-en="Review · Energy conversion (junior high)">先備複習｜能量轉換（國中）</a>
+</div>
+<details class="v5-notes"><summary data-zh="★ 資優高中｜什麼是保守力" data-en="★ Gifted HS · What is a conservative force">★ 資優高中｜什麼是保守力</summary>
+<p data-zh="若一個力沿任何封閉路徑做的總功為零，或等價地，做的功只和起點、終點有關，就能定義位能 U，使 W = −ΔU。重力和彈力是保守力；摩擦力沿路徑做負功，路徑愈長損失愈多，無法定義位能。" data-en="If a force does zero total work around any closed path, or equivalently its work depends only on the endpoints, a potential energy U exists with W = −ΔU. Gravity and spring forces are conservative. Friction does negative work that grows with path length, so it has no potential energy.">若一個力沿任何封閉路徑做的總功為零，或等價地，做的功只和起點、終點有關，就能定義位能 U，使 W = −ΔU。重力和彈力是保守力；摩擦力沿路徑做負功，路徑愈長損失愈多，無法定義位能。</p>
+<div class="eq math-text">∮ F · dr = 0　⇔　W = −ΔU</div>
+</details>
+<div class="closure"><h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3><p data-zh="位能是系統儲存的能量，零點由我們選，只有位能差有意義。重力是保守力，做功只看高度差。" data-en="Potential energy is stored in a system. We choose the zero, and only differences matter. Gravity is conservative, so its work depends only on the height change.">位能是系統儲存的能量，零點由我們選，只有位能差有意義。重力是保守力，做功只看高度差。</p></div>
+<div class="lab-panel"><h2 data-zh="動手做｜選零點，看位能怎麼變" data-en="Lab · Move the zero level">動手做｜選零點，看位能怎麼變</h2><canvas id="lab1" width="960" height="330"><span data-zh="改變零點與高度，看 U 的數值" data-en="Change the zero level and the height and watch U">改變零點與高度，看 U 的數值</span></canvas><output id="out1" aria-live="polite"></output><p class="guide" data-zh="先預測：零點在 1 m、球在 3 m，U 是多少？再找出 U = 0、U 為負、U = 39.2 J 的組合。" data-en="Predict first: with the zero at 1 m and the ball at 3 m, what is U? Then find U = 0, a negative U and U = 39.2 J.">先預測：零點在 1 m、球在 3 m，U 是多少？再找出 U = 0、U 為負、U = 39.2 J 的組合。</p><div class="lab-row" role="group"><button type="button" id="z1-down" data-zh="− 零點" data-en="− Zero level">− 零點</button><strong id="z1-value"></strong><button type="button" id="z1-up" data-zh="＋ 零點" data-en="＋ Zero level">＋ 零點</button></div><div class="lab-row" role="group"><button type="button" id="h1-down" data-zh="− 高度" data-en="− Height">− 高度</button><strong id="h1-value"></strong><button type="button" id="h1-up" data-zh="＋ 高度" data-en="＋ Height">＋ 高度</button></div></div>
+</section>
+<section class="panel tab-view" id="tab2">
+<div class="hook-box"><div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div><div class="hook-content"><div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div><div class="hook-text"><span data-zh="把彈簧多壓一倍，力變兩倍，儲存的能量卻變四倍。" data-en="Compress a spring twice as far: the force doubles, yet the stored energy quadruples. ">把彈簧多壓一倍，力變兩倍，儲存的能量卻變四倍。</span><b data-zh="為什麼是四倍？" data-en="Why four times?">為什麼是四倍？</b></div></div></div>
+<div class="panel-header"><h2 data-zh="U = ½kx²：F–x 圖下的面積" data-en="U = ½kx²: the area under the F–x graph">U = ½kx²：F–x 圖下的面積</h2></div>
+<div class="stage-container"><canvas id="cvs-spe" width="960" height="540"><span data-zh="壓縮、F–x 面積、釋放與垂直彈簧" data-en="Compression, the F–x area, release and a vertical spring">壓縮、F–x 面積、釋放與垂直彈簧</span></canvas></div>
+<div class="step-row">
+<button type="button" class="step-btn active" id="btn-spe-1" onclick="W5.go('spe',1)" data-zh="1 壓縮彈簧" data-en="1 Compress">1 壓縮彈簧</button>
+<button type="button" class="step-btn" id="btn-spe-2" onclick="W5.go('spe',2)" data-zh="2 F–x 面積" data-en="2 F–x area">2 F–x 面積</button>
+<button type="button" class="step-btn" id="btn-spe-3" onclick="W5.go('spe',3)" data-zh="3 釋放變動能" data-en="3 Release">3 釋放變動能</button>
+<button type="button" class="step-btn" id="btn-spe-4" onclick="W5.go('spe',4)" data-zh="4 垂直彈簧" data-en="4 Vertical spring">4 垂直彈簧</button>
+</div>
+<div class="note">
+<h4 data-zh="壓縮 0.4 m：力一路增加" data-en="Compressing 0.4 m: the force keeps growing">壓縮 0.4 m：力一路增加</h4>
+<p data-zh="彈簧 k = 200 N/m，壓縮 x 時要推的力是 F = kx。壓到 0.4 m，力從 0 增加到 80 N。力不是定值，所以不能直接用 F × x。" data-en="A spring with k = 200 N/m needs a push F = kx at compression x. At 0.4 m the force has grown from 0 to 80 N. The force is not constant, so F × x does not work directly.">彈簧 k = 200 N/m，壓縮 x 時要推的力是 F = kx。壓到 0.4 m，力從 0 增加到 80 N。力不是定值，所以不能直接用 F × x。</p>
+<div class="eq math-text">F = k x = 200 × 0.4 = 80 N</div>
+<h4 data-zh="F–x 圖下的面積就是功" data-en="The area under the F–x graph is the work">F–x 圖下的面積就是功</h4>
+<p data-zh="力從 0 線性增加到 80 N，圖下是一個三角形，面積 ½ × 0.4 × 80 = 16 J，這就是儲存的彈力位能。x 變 2 倍，三角形的底和高都變 2 倍，面積變 4 倍，所以 U 與 x² 成正比。" data-en="The force rises linearly from 0 to 80 N, so the area is a triangle: ½ × 0.4 × 80 = 16 J, the stored elastic energy. Doubling x doubles both base and height of the triangle, so the area grows 4 times and U is proportional to x².">力從 0 線性增加到 80 N，圖下是一個三角形，面積 ½ × 0.4 × 80 = 16 J，這就是儲存的彈力位能。x 變 2 倍，三角形的底和高都變 2 倍，面積變 4 倍，所以 U 與 x² 成正比。</p>
+<div class="eq math-text">U = ½ k x² = ½ × 200 × 0.4² = 16 J</div>
+<h4 data-zh="釋放：位能變動能，來回振動" data-en="Release: potential becomes kinetic and back">釋放：位能變動能，來回振動</h4>
+<p data-zh="放開 2 kg 的滑塊（無摩擦），通過原長位置時 U = 0，16 J 全部變成動能：½ × 2 × v² = 16，v = 4 m/s。任何時刻 U + K = 16 J。" data-en="Release a 2 kg block (no friction). At the natural length U = 0 and all 16 J is kinetic: ½ × 2 × v² = 16, so v = 4 m/s. At every moment U + K = 16 J.">放開 2 kg 的滑塊（無摩擦），通過原長位置時 U = 0，16 J 全部變成動能：½ × 2 × v² = 16，v = 4 m/s。任何時刻 U + K = 16 J。</p>
+<div class="eq math-text">½ k x² = ½ m v²　⇒　v = x √(k / m) = 4 m/s</div>
+<h4 data-zh="垂直彈簧：平衡點才是新的零點" data-en="A vertical spring: the equilibrium is the new zero">垂直彈簧：平衡點才是新的零點</h4>
+<p data-zh="2 kg 掛在垂直彈簧上，平衡時伸長 x₀ = mg / k = 0.098 m。從原長放手，最低點伸長 d：mgd = ½kd²，d = 2mg / k = 0.196 m，剛好是平衡點的兩倍。此時重力位能減少 mgd = 3.84 J，全變成彈力位能。" data-en="A 2 kg mass on a vertical spring stretches x₀ = mg / k = 0.098 m at equilibrium. Released from the natural length, it reaches the lowest point d where mgd = ½kd², so d = 2mg / k = 0.196 m, twice the equilibrium stretch. Gravity loses mgd = 3.84 J, all stored in the spring.">2 kg 掛在垂直彈簧上，平衡時伸長 x₀ = mg / k = 0.098 m。從原長放手，最低點伸長 d：mgd = ½kd²，d = 2mg / k = 0.196 m，剛好是平衡點的兩倍。此時重力位能減少 mgd = 3.84 J，全變成彈力位能。</p>
+<div class="eq math-text">x₀ = <span class="fraction"><span>m g</span><span>k</span></span> = 0.098 m　　d = <span class="fraction"><span>2 m g</span><span>k</span></span> = 0.196 m</div>
+<a class="ref-link" href="work_3.html" target="_blank" rel="noopener" data-zh="先備複習｜能量轉換（國中）" data-en="Review · Energy conversion (junior high)">先備複習｜能量轉換（國中）</a>
+<a class="ref-link" href="hs_phy_10.html" target="_blank" rel="noopener" data-zh="先備複習｜功、動能與功率" data-en="Review · Work, kinetic energy and power">先備複習｜功、動能與功率</a>
+</div>
+<details class="v5-notes"><summary data-zh="★ 資優高中｜用積分推 ½kx²" data-en="★ Gifted HS · Deriving ½kx² by integration">★ 資優高中｜用積分推 ½kx²</summary>
+<p data-zh="把彈簧從 0 慢慢拉到 x，外力做功是 ∫kx′ dx′ = ½kx²。垂直彈簧以平衡點為變數 y（向下為正）時，彈力與重力合併成 −ky，總位能 ½ky² 加上常數，所以垂直振動和水平振動的形式完全一樣。" data-en="Stretching a spring slowly from 0 to x takes ∫kx′ dx′ = ½kx². For a vertical spring, measure y from the equilibrium point (down positive): gravity and spring force combine into −ky and the total potential energy is ½ky² plus a constant, so vertical and horizontal oscillations have the same form.">把彈簧從 0 慢慢拉到 x，外力做功是 ∫kx′ dx′ = ½kx²。垂直彈簧以平衡點為變數 y（向下為正）時，彈力與重力合併成 −ky，總位能 ½ky² 加上常數，所以垂直振動和水平振動的形式完全一樣。</p>
+<div class="eq math-text">U = ∫₀ˣ k x′ dx′ = ½ k x²</div>
+</details>
+<div class="closure"><h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3><p data-zh="彈力位能 U = ½kx² 等於 F–x 圖下的面積，與壓縮量平方成正比。釋放時位能與動能互換，總和不變。" data-en="Elastic energy U = ½kx² is the area under the F–x graph and grows with the square of the compression. On release, potential and kinetic energy trade places while the sum stays fixed.">彈力位能 U = ½kx² 等於 F–x 圖下的面積，與壓縮量平方成正比。釋放時位能與動能互換，總和不變。</p></div>
+<div class="lab-panel"><h2 data-zh="動手做｜找出 U = 8 J 的彈簧" data-en="Lab · Find a spring storing 8 J">動手做｜找出 U = 8 J 的彈簧</h2><canvas id="lab2" width="960" height="330"><span data-zh="改變彈性係數與壓縮量，看彈力位能" data-en="Change the spring constant and compression and watch U">改變彈性係數與壓縮量，看彈力位能</span></canvas><output id="out2" aria-live="polite"></output><p class="guide" data-zh="先預測：k = 400 N/m 要壓縮多少，U 才是 8 J？再用 k = 100 N/m 找另一組。" data-en="Predict first: how far must k = 400 N/m be compressed to store 8 J? Then find another pair with k = 100 N/m.">先預測：k = 400 N/m 要壓縮多少，U 才是 8 J？再用 k = 100 N/m 找另一組。</p><div class="lab-row" role="group"><button type="button" id="k2-down" data-zh="− 彈性係數" data-en="− Spring constant">− 彈性係數</button><strong id="k2-value"></strong><button type="button" id="k2-up" data-zh="＋ 彈性係數" data-en="＋ Spring constant">＋ 彈性係數</button></div><div class="lab-row" role="group"><button type="button" id="x2-down" data-zh="− 壓縮量" data-en="− Compression">− 壓縮量</button><strong id="x2-value"></strong><button type="button" id="x2-up" data-zh="＋ 壓縮量" data-en="＋ Compression">＋ 壓縮量</button></div></div>
+</section>
+<section class="panel tab-view" id="tab3">
+<div class="hook-box"><div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div><div class="hook-content"><div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div><div class="hook-text"><span data-zh="過山車沒有引擎推它，卻能衝過圓環。" data-en="A roller coaster has no engine pushing it, yet it clears the loop. ">過山車沒有引擎推它，卻能衝過圓環。</span><b data-zh="起點至少要多高？" data-en="How high must it start?">起點至少要多高？</b></div></div></div>
+<div class="panel-header"><h2 data-zh="K + U 不變：只看起點和終點" data-en="K + U stays fixed: only start and end matter">K + U 不變：只看起點和終點</h2></div>
+<div class="stage-container"><canvas id="cvs-cons" width="960" height="540"><span data-zh="軌道、圓環、摩擦生熱與彈簧" data-en="Track, loop, friction heat and a spring">軌道、圓環、摩擦生熱與彈簧</span></canvas></div>
+<div class="step-row">
+<button type="button" class="step-btn active" id="btn-cons-1" onclick="W5.go('cons',1)" data-zh="1 山谷與山丘" data-en="1 Valley and hill">1 山谷與山丘</button>
+<button type="button" class="step-btn" id="btn-cons-2" onclick="W5.go('cons',2)" data-zh="2 圓環" data-en="2 Loop">2 圓環</button>
+<button type="button" class="step-btn" id="btn-cons-3" onclick="W5.go('cons',3)" data-zh="3 摩擦生熱" data-en="3 Friction heat">3 摩擦生熱</button>
+<button type="button" class="step-btn" id="btn-cons-4" onclick="W5.go('cons',4)" data-zh="4 落到彈簧" data-en="4 Onto a spring">4 落到彈簧</button>
+</div>
+<div class="note">
+<h4 data-zh="只有保守力做功：K + U 不變" data-en="Only conservative forces: K + U is fixed">只有保守力做功：K + U 不變</h4>
+<p data-zh="2 kg 的物體從 5 m 高靜止出發，力學能 E = mgh = 98 J。軌道光滑，每一點 K = 98 − U。下滑到 1 m 高時 K = 98 − 19.6 = 78.4 J，v = √(2K/m) = 8.85 m/s。路徑怎麼彎都不影響。" data-en="A 2 kg object starts at rest at 5 m, so E = mgh = 98 J. On a smooth track K = 98 − U at every point. At 1 m high K = 98 − 19.6 = 78.4 J and v = √(2K/m) = 8.85 m/s, however the track bends.">2 kg 的物體從 5 m 高靜止出發，力學能 E = mgh = 98 J。軌道光滑，每一點 K = 98 − U。下滑到 1 m 高時 K = 98 − 19.6 = 78.4 J，v = √(2K/m) = 8.85 m/s。路徑怎麼彎都不影響。</p>
+<div class="eq math-text">m g h<sub>0</sub> = ½ m v² + m g h　⇒　v² = 2 g (h<sub>0</sub> − h)</div>
+<h4 data-zh="圓環：最高點速率至少 √(gR)" data-en="The loop: the top speed must be at least √(gR)">圓環：最高點速率至少 √(gR)</h4>
+<p data-zh="半徑 R = 1 m 的圓環，最高點要不脫軌，重力至少提供向心力：mg ≤ mv²/R，所以 v² ≥ gR。由 mgh = mg(2R) + ½mv² 得 h ≥ 2.5R = 2.5 m。" data-en="On a loop of radius R = 1 m, the cart stays on the track at the top if gravity can supply the centripetal force: mg ≤ mv²/R, so v² ≥ gR. From mgh = mg(2R) + ½mv², h ≥ 2.5R = 2.5 m.">半徑 R = 1 m 的圓環，最高點要不脫軌，重力至少提供向心力：mg ≤ mv²/R，所以 v² ≥ gR。由 mgh = mg(2R) + ½mv² 得 h ≥ 2.5R = 2.5 m。</p>
+<div class="eq math-text">v<sub>top</sub>² ≥ g R　　h<sub>min</sub> = 2 R + <span class="fraction"><span>R</span><span>2</span></span> = 2.5 R</div>
+<h4 data-zh="有摩擦：位能變成熱" data-en="With friction: potential energy becomes heat">有摩擦：位能變成熱</h4>
+<p data-zh="2 kg 從 5 m 高的光滑斜面滑下，進入 μ = 0.5 的粗糙地面。摩擦力 μmg = 9.8 N，滑行 d 後做功 −9.8d。停止時 98 − 9.8d = 0，d = 10 m。減少的力學能 98 J 變成熱 Q。" data-en="A 2 kg object slides down a smooth ramp from 5 m onto a rough floor with μ = 0.5. Friction is μmg = 9.8 N and does −9.8d over a distance d. It stops when 98 − 9.8d = 0, so d = 10 m. The 98 J of lost mechanical energy becomes heat Q.">2 kg 從 5 m 高的光滑斜面滑下，進入 μ = 0.5 的粗糙地面。摩擦力 μmg = 9.8 N，滑行 d 後做功 −9.8d。停止時 98 − 9.8d = 0，d = 10 m。減少的力學能 98 J 變成熱 Q。</p>
+<div class="eq math-text">m g h = μ m g d　⇒　d = <span class="fraction"><span>h</span><span>μ</span></span> = 10 m</div>
+<h4 data-zh="落到彈簧上：三種能量同時換" data-en="Falling onto a spring: three energies trade">落到彈簧上：三種能量同時換</h4>
+<p data-zh="2 kg 從彈簧上方 0.5 m 落下，k = 1000 N/m。最大壓縮量 d 滿足 mg(0.5 + d) = ½kd²，解得 d ≈ 0.161 m。最低點時動能為零，重力位能變成彈力位能。" data-en="A 2 kg block drops 0.5 m onto a spring with k = 1000 N/m. The maximum compression d satisfies mg(0.5 + d) = ½kd², giving d ≈ 0.161 m. At the lowest point K = 0 and the gravitational energy has become elastic energy.">2 kg 從彈簧上方 0.5 m 落下，k = 1000 N/m。最大壓縮量 d 滿足 mg(0.5 + d) = ½kd²，解得 d ≈ 0.161 m。最低點時動能為零，重力位能變成彈力位能。</p>
+<div class="eq math-text">m g (h + d) = ½ k d²　⇒　d ≈ 0.161 m</div>
+<a class="ref-link" href="work_3.html" target="_blank" rel="noopener" data-zh="先備複習｜能量轉換（國中）" data-en="Review · Energy conversion (junior high)">先備複習｜能量轉換（國中）</a>
+<a class="ref-link" href="hs_phy_09.html" target="_blank" rel="noopener" data-zh="先備複習｜圓周運動與向心力" data-en="Review · Circular motion">先備複習｜圓周運動與向心力</a>
+</div>
+<details class="v5-notes"><summary data-zh="★ 資優高中｜非保守力與環底的正向力" data-en="★ Gifted HS · Non-conservative work and the normal force at the loop bottom">★ 資優高中｜非保守力與環底的正向力</summary>
+<p data-zh="一般形式是 ΔE機 = W非保守。摩擦做負功時 E機 減少，減少量就是熱。圓環底部 h = 2.5R 出發時 v² = 5gR，正向力 N − mg = mv²/R，所以 N = 6mg，是體重的 6 倍；在最高點剛好 N = 0，這就是臨界。" data-en="The general form is ΔE(mech) = W(non-conservative). Friction does negative work, so mechanical energy falls by exactly the heat produced. Starting from h = 2.5R, v² = 5gR at the loop bottom and N − mg = mv²/R gives N = 6mg, six times the weight. At the top N = 0 exactly, which is the threshold.">一般形式是 ΔE機 = W非保守。摩擦做負功時 E機 減少，減少量就是熱。圓環底部 h = 2.5R 出發時 v² = 5gR，正向力 N − mg = mv²/R，所以 N = 6mg，是體重的 6 倍；在最高點剛好 N = 0，這就是臨界。</p>
+<div class="eq math-text">ΔE<sub>mech</sub> = W<sub>nc</sub>　　N<sub>bottom</sub> = m g + <span class="fraction"><span>m v²</span><span>R</span></span> = 6 m g</div>
+</details>
+<div class="closure"><h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3><p data-zh="只有保守力做功時，K + U 全程不變；有摩擦就把減少的力學能算成熱。解題時只看起點與終點，不用管中間的軌道形狀。" data-en="With only conservative forces K + U stays fixed. With friction, the lost mechanical energy is counted as heat. Look only at the start and the end, not at the shape between.">只有保守力做功時，K + U 全程不變；有摩擦就把減少的力學能算成熱。解題時只看起點與終點，不用管中間的軌道形狀。</p></div>
+<div class="lab-panel"><h2 data-zh="動手做｜即時能量長條圖" data-en="Lab · Live energy bars">動手做｜即時能量長條圖</h2><canvas id="lab3" width="960" height="330"><span data-zh="改變起點高度與位置，看 K、U、E 的長條" data-en="Change the start height and position and watch the K, U and E bars">改變起點高度與位置，看 K、U、E 的長條</span></canvas><output id="out3" aria-live="polite"></output><p class="guide" data-zh="先預測：起點多高才能越過 3 m 高的山丘？再把位置拉到山頂，看 K 會不會小於 0。" data-en="Predict first: how high must the start be to clear a 3 m hill? Then move to the hilltop and see whether K drops below 0.">先預測：起點多高才能越過 3 m 高的山丘？再把位置拉到山頂，看 K 會不會小於 0。</p><div class="lab-row" role="group"><button type="button" id="h3-down" data-zh="− 起點高度" data-en="− Start height">− 起點高度</button><strong id="h3-value"></strong><button type="button" id="h3-up" data-zh="＋ 起點高度" data-en="＋ Start height">＋ 起點高度</button></div><div class="lab-row" role="group"><button type="button" id="p3-down" data-zh="− 位置" data-en="− Position">− 位置</button><strong id="p3-value"></strong><button type="button" id="p3-up" data-zh="＋ 位置" data-en="＋ Position">＋ 位置</button></div></div>
+</section>
+<section class="panel tab-view" id="tab4">
+<div class="hook-box"><div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div><div class="hook-content"><div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div><div class="hook-text"><span data-zh="國際太空站離地 420 km，g 仍有 8.6 m/s²。" data-en="The ISS orbits 420 km up, and g there is still 8.6 m/s². ">國際太空站離地 420 km，g 仍有 8.6 m/s²。</span><b data-zh="mgh 到太空還能用嗎？" data-en="Does mgh still work in space?">mgh 到太空還能用嗎？</b></div></div></div>
+<div class="panel-header"><h2 data-zh="U = −GMm/r：零點在無窮遠" data-en="U = −GMm/r: zero at infinity">U = −GMm/r：零點在無窮遠</h2></div>
+<div class="stage-container"><canvas id="cvs-gen" width="960" height="540"><span data-zh="U(r) 曲線、衛星能量、下落與 F = −dU/dr" data-en="The U(r) curve, satellite energy, a fall and F = −dU/dr">U(r) 曲線、衛星能量、下落與 F = −dU/dr</span></canvas></div>
+<div class="step-row">
+<button type="button" class="step-btn active" id="btn-gen-1" onclick="W5.go('gen',1)" data-zh="1 U(r) 曲線" data-en="1 The U(r) curve">1 U(r) 曲線</button>
+<button type="button" class="step-btn" id="btn-gen-2" onclick="W5.go('gen',2)" data-zh="2 衛星軌道能量" data-en="2 Satellite energy">2 衛星軌道能量</button>
+<button type="button" class="step-btn" id="btn-gen-3" onclick="W5.go('gen',3)" data-zh="3 從 2R 落下" data-en="3 Fall from 2R">3 從 2R 落下</button>
+<button type="button" class="step-btn" id="btn-gen-4" onclick="W5.go('gen',4)" data-zh="4 ★ F = −dU/dr" data-en="4 ★ F = −dU/dr">4 ★ F = −dU/dr</button>
+</div>
+<div class="note">
+<h4 data-zh="一般式：離中心愈遠，位能愈高" data-en="The general form: higher energy farther out">一般式：離中心愈遠，位能愈高</h4>
+<p data-zh="距離 r 愈大，重力愈弱，mgh 的「g 固定」不再成立。把零點設在無窮遠，位能是 U = −GMm/r，永遠為負，愈遠愈接近 0。在地表附近，它和 mgh 的差別只是常數：升高 h 時，ΔU = mgR · h/(1+h)（h 以 R 為單位）。" data-en="With larger r gravity weakens, so “constant g” fails. Setting the zero at infinity gives U = −GMm/r, always negative and approaching 0 far away. Near the surface it agrees with mgh up to a constant: rising h (in units of R) gives ΔU = mgR · h/(1+h).">距離 r 愈大，重力愈弱，mgh 的「g 固定」不再成立。把零點設在無窮遠，位能是 U = −GMm/r，永遠為負，愈遠愈接近 0。在地表附近，它和 mgh 的差別只是常數：升高 h 時，ΔU = mgR · h/(1+h)（h 以 R 為單位）。</p>
+<div class="eq math-text">U = −<span class="fraction"><span>G M m</span><span>r</span></span>　　ΔU = m g R · <span class="fraction"><span>h</span><span>1 + h</span></span></div>
+<h4 data-zh="mgh 的誤差有多大" data-en="How wrong is mgh">mgh 的誤差有多大</h4>
+<p data-zh="mgh 與準確值的比是 1 + h/R。升高 0.1R（約 637 km）誤差已有 10%；升高 R 時，mgh 是準確值的 2 倍。所以火箭、衛星一定要用一般式。" data-en="The ratio of mgh to the exact value is 1 + h/R. Rising 0.1R (about 637 km) already gives a 10% error, and at h = R mgh is twice the exact value. Rockets and satellites need the general form.">mgh 與準確值的比是 1 + h/R。升高 0.1R（約 637 km）誤差已有 10%；升高 R 時，mgh 是準確值的 2 倍。所以火箭、衛星一定要用一般式。</p>
+<div class="eq math-text"><span class="fraction"><span>m g h</span><span>ΔU</span></span> = 1 + <span class="fraction"><span>h</span><span>R</span></span></div>
+<h4 data-zh="衛星的能量：升高與繞行都要付費" data-en="Satellite energy: both climbing and orbiting cost energy">衛星的能量：升高與繞行都要付費</h4>
+<p data-zh="每 kg 的衛星送入近地軌道（r = 6791 km），位能增加 3.86 MJ，還要 29.35 MJ 的動能，合計約 33.2 MJ。同步軌道（r = 42164 km）位能增加 53.0 MJ，動能只要 4.73 MJ，合計 57.7 MJ。軌道愈高，動能愈小、位能愈大。" data-en="Per kilogram, a satellite in low orbit (r = 6791 km) gains 3.86 MJ of potential energy plus 29.35 MJ of kinetic energy, about 33.2 MJ in all. In geostationary orbit (r = 42164 km) the potential gain is 53.0 MJ and the kinetic energy only 4.73 MJ, 57.7 MJ in all. Higher orbit: less K, more U.">每 kg 的衛星送入近地軌道（r = 6791 km），位能增加 3.86 MJ，還要 29.35 MJ 的動能，合計約 33.2 MJ。同步軌道（r = 42164 km）位能增加 53.0 MJ，動能只要 4.73 MJ，合計 57.7 MJ。軌道愈高，動能愈小、位能愈大。</p>
+<div class="eq math-text">K = <span class="fraction"><span>G M m</span><span>2 r</span></span>　　E = −<span class="fraction"><span>G M m</span><span>2 r</span></span></div>
+<h4 data-zh="從 2R 落下：速率約 7.9 km/s" data-en="Falling from 2R: about 7.9 km/s">從 2R 落下：速率約 7.9 km/s</h4>
+<p data-zh="從離地心 2R 靜止落下，到地表時 ½v² = GM(1/R − 1/2R) = GM/2R，所以 v = √(GM/R) ≈ 7.9 km/s，剛好等於第一宇宙速率。" data-en="Falling from rest at 2R, ½v² = GM(1/R − 1/2R) = GM/2R at the surface, so v = √(GM/R) ≈ 7.9 km/s, exactly the first cosmic speed.">從離地心 2R 靜止落下，到地表時 ½v² = GM(1/R − 1/2R) = GM/2R，所以 v = √(GM/R) ≈ 7.9 km/s，剛好等於第一宇宙速率。</p>
+<div class="eq math-text">v = √(G M / R) ≈ 7.9 km/s</div>
+<a class="ref-link" href="hs_phy_07.html" target="_blank" rel="noopener" data-zh="先備複習｜萬有引力與天體" data-en="Review · Gravitation and celestial bodies">先備複習｜萬有引力與天體</a>
+<a class="ref-link" href="hs_phy_10.html" target="_blank" rel="noopener" data-zh="先備複習｜功、動能與功率" data-en="Review · Work, kinetic energy and power">先備複習｜功、動能與功率</a>
+</div>
+<details class="v5-notes"><summary data-zh="★ 資優高中｜力是位能的斜率" data-en="★ Gifted HS · Force is the slope of potential energy">★ 資優高中｜力是位能的斜率</summary>
+<p data-zh="保守力等於位能對位置微分的負值：F = −dU/dr。對 U = −GMm/r 微分得 F = −GMm/r²，負號表示指向中心。位能曲線的最低點是穩定平衡：離開平衡點時，力把物體拉回，這也是彈簧 U = ½kx² 的 x = 0 為穩定平衡的原因。" data-en="A conservative force is minus the slope of its potential energy: F = −dU/dr. Differentiating U = −GMm/r gives F = −GMm/r², the minus sign meaning toward the center. A minimum of U is a stable equilibrium: displaced, the force pulls the body back, as at x = 0 for the spring U = ½kx².">保守力等於位能對位置微分的負值：F = −dU/dr。對 U = −GMm/r 微分得 F = −GMm/r²，負號表示指向中心。位能曲線的最低點是穩定平衡：離開平衡點時，力把物體拉回，這也是彈簧 U = ½kx² 的 x = 0 為穩定平衡的原因。</p>
+<div class="eq math-text">F = −<span class="fraction"><span>dU</span><span>dr</span></span> = −<span class="fraction"><span>G M m</span><span>r²</span></span></div>
+</details>
+<div class="closure"><h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3><p data-zh="離地面很近時用 mgh；離得遠就要用 U = −GMm/r。力是位能曲線的負斜率，位能最低點是穩定平衡。" data-en="Near the ground use mgh; farther out use U = −GMm/r. Force is the negative slope of the potential curve, and a minimum of U is a stable equilibrium.">離地面很近時用 mgh；離得遠就要用 U = −GMm/r。力是位能曲線的負斜率，位能最低點是穩定平衡。</p></div>
+<div class="lab-panel"><h2 data-zh="動手做｜mgh 的誤差有多大？" data-en="Lab · How wrong is mgh?">動手做｜mgh 的誤差有多大？</h2><canvas id="lab4" width="960" height="330"><span data-zh="改變高度，比較 mgh 與準確位能差" data-en="Change the height and compare mgh with the exact difference">改變高度，比較 mgh 與準確位能差</span></canvas><output id="out4" aria-live="polite"></output><p class="guide" data-zh="先預測：高度是 0.1 R 時，mgh 比準確值大幾 %？再逐步調高看看。" data-en="Predict first: at a height of 0.1 R, by what percent does mgh overshoot? Then raise it step by step.">先預測：高度是 0.1 R 時，mgh 比準確值大幾 %？再逐步調高看看。</p><div class="lab-row" role="group"><button type="button" id="h4-down" data-zh="− 高度" data-en="− Height">− 高度</button><strong id="h4-value"></strong><button type="button" id="h4-up" data-zh="＋ 高度" data-en="＋ Height">＋ 高度</button></div></div>
+</section>
+<section class="panel tab-view" id="tab5">
+<div class="hook-box"><div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div><div class="hook-content"><div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div><div class="hook-text"><span data-zh="汽油燃燒後，質量其實少了一點點。" data-en="After gasoline burns, its mass is actually a tiny bit smaller. ">汽油燃燒後，質量其實少了一點點。</span><b data-zh="質量和能量有什麼關係？" data-en="How are mass and energy related?">質量和能量有什麼關係？</b></div></div></div>
+<div class="panel-header"><h2 data-zh="總能量守恆，質量也是能量" data-en="Total energy is conserved, and mass is energy too">總能量守恆，質量也是能量</h2></div>
+<div class="stage-container"><canvas id="cvs-mass" width="960" height="540"><span data-zh="熱、E = mc²、核反應與太陽" data-en="Heat, E = mc², nuclear reactions and the Sun">熱、E = mc²、核反應與太陽</span></canvas></div>
+<div class="step-row">
+<button type="button" class="step-btn active" id="btn-mass-1" onclick="W5.go('mass',1)" data-zh="1 機械能變成熱" data-en="1 Mechanical to heat">1 機械能變成熱</button>
+<button type="button" class="step-btn" id="btn-mass-2" onclick="W5.go('mass',2)" data-zh="2 E = mc²" data-en="2 E = mc²">2 E = mc²</button>
+<button type="button" class="step-btn" id="btn-mass-3" onclick="W5.go('mass',3)" data-zh="3 化學與核能" data-en="3 Chemical and nuclear">3 化學與核能</button>
+<button type="button" class="step-btn" id="btn-mass-4" onclick="W5.go('mass',4)" data-zh="4 ★ 太陽的質量" data-en="4 ★ The Sun’s mass">4 ★ 太陽的質量</button>
+</div>
+<div class="note">
+<h4 data-zh="機械能不守恆，總能量守恆" data-en="Mechanical energy is lost, total energy is not">機械能不守恆，總能量守恆</h4>
+<p data-zh="2 kg 的球從 2 m 落下，每次反彈高度變成 0.8 倍，機械能剩 0.64 倍：39.2 J、25.1 J、16.1 J、10.3 J……。減少的部分變成熱和聲音，E機 + Q 永遠是 39.2 J。" data-en="A 2 kg ball dropped from 2 m rebounds to 0.8 of its height each time, keeping 0.64 of its mechanical energy: 39.2 J, 25.1 J, 16.1 J, 10.3 J … The loss becomes heat and sound, and E(mech) + Q stays 39.2 J.">2 kg 的球從 2 m 落下，每次反彈高度變成 0.8 倍，機械能剩 0.64 倍：39.2 J、25.1 J、16.1 J、10.3 J……。減少的部分變成熱和聲音，E機 + Q 永遠是 39.2 J。</p>
+<div class="eq math-text">E<sub>mech</sub> + Q = 39.2 J</div>
+<h4 data-zh="愛因斯坦：質量也是能量" data-en="Einstein: mass is energy">愛因斯坦：質量也是能量</h4>
+<p data-zh="靜止質量 m 本身就帶有能量 E = mc²。c² = 9×10¹⁶，所以 1 g 對應 9×10¹³ J，約 2.2 萬噸 TNT，可讓 100 W 燈泡亮約 2.9 萬年。日常生活的能量變化對應的質量變化太小，量不出來。" data-en="A rest mass m carries energy E = mc². With c² = 9×10¹⁶, 1 g corresponds to 9×10¹³ J, about 21,500 tons of TNT, enough for a 100 W bulb for about 28,500 years. Everyday energy changes involve mass changes too small to measure.">靜止質量 m 本身就帶有能量 E = mc²。c² = 9×10¹⁶，所以 1 g 對應 9×10¹³ J，約 2.2 萬噸 TNT，可讓 100 W 燈泡亮約 2.9 萬年。日常生活的能量變化對應的質量變化太小，量不出來。</p>
+<div class="eq math-text">E = m c² = 10⁻³ × 9×10¹⁶ = 9×10¹³ J</div>
+<h4 data-zh="化學能與核能差好幾個數量級" data-en="Chemical and nuclear energy differ by orders of magnitude">化學能與核能差好幾個數量級</h4>
+<p data-zh="每 kg 汽油燃燒放出 4.6×10⁷ J，質量只少 5×10⁻¹⁰ kg。鈾核分裂每 kg 放出 8.2×10¹³ J，質量少約 0.9 g。氫融合成氦每 kg 約 6.3×10¹⁴ J，質量少約 7 g，是汽油的 1.4×10⁷ 倍。" data-en="Burning 1 kg of gasoline releases 4.6×10⁷ J and loses only 5×10⁻¹⁰ kg. Fission of 1 kg of uranium releases 8.2×10¹³ J and loses about 0.9 g. Fusing hydrogen into helium releases about 6.3×10¹⁴ J per kg and loses about 7 g, 1.4×10⁷ times gasoline.">每 kg 汽油燃燒放出 4.6×10⁷ J，質量只少 5×10⁻¹⁰ kg。鈾核分裂每 kg 放出 8.2×10¹³ J，質量少約 0.9 g。氫融合成氦每 kg 約 6.3×10¹⁴ J，質量少約 7 g，是汽油的 1.4×10⁷ 倍。</p>
+<div class="eq math-text">Δm = <span class="fraction"><span>E</span><span>c²</span></span></div>
+<h4 data-zh="太陽每秒都在變輕" data-en="The Sun loses mass every second">太陽每秒都在變輕</h4>
+<p data-zh="太陽的輸出功率 L = 3.83×10²⁶ W，每秒質量減少 L/c² ≈ 4.26×10⁹ kg，約 430 萬噸。太陽質量 2.0×10³⁰ kg，一百億年也只減少約 0.07%。" data-en="The Sun’s power is L = 3.83×10²⁶ W, so it loses L/c² ≈ 4.26×10⁹ kg every second, about 4.3 million tons. Its mass is 2.0×10³⁰ kg, so over ten billion years it loses only about 0.07%.">太陽的輸出功率 L = 3.83×10²⁶ W，每秒質量減少 L/c² ≈ 4.26×10⁹ kg，約 430 萬噸。太陽質量 2.0×10³⁰ kg，一百億年也只減少約 0.07%。</p>
+<div class="eq math-text"><span class="fraction"><span>Δm</span><span>Δt</span></span> = <span class="fraction"><span>L</span><span>c²</span></span> ≈ 4.26×10⁹ kg/s</div>
+<a class="ref-link" href="work_3.html" target="_blank" rel="noopener" data-zh="先備複習｜能量轉換（國中）" data-en="Review · Energy conversion (junior high)">先備複習｜能量轉換（國中）</a>
+<a class="ref-link" href="hs_phy_08.html" target="_blank" rel="noopener" data-zh="先備複習｜動量與衝量" data-en="Review · Momentum and impulse">先備複習｜動量與衝量</a>
+</div>
+<details class="v5-notes"><summary data-zh="★ 資優高中｜相對論動能" data-en="★ Gifted HS · Relativistic kinetic energy">★ 資優高中｜相對論動能</summary>
+<p data-zh="總能量 E = γmc²，γ = 1/√(1 − v²/c²)，靜能 mc²，動能 K = (γ − 1)mc²。v = 0.1c 時 γ − 1 = 0.00504，與 ½v²/c² = 0.00500 幾乎相同，所以低速可用 ½mv²。v = 0.8c 時 γ = 5/3，K = (2/3)mc²，而 ½mv² 只有 0.32 mc²，差了一倍以上。" data-en="Total energy is E = γmc² with γ = 1/√(1 − v²/c²), rest energy mc² and kinetic energy K = (γ − 1)mc². At v = 0.1c, γ − 1 = 0.00504, nearly equal to ½v²/c² = 0.00500, so ½mv² works at low speed. At v = 0.8c, γ = 5/3 and K = (2/3)mc², while ½mv² gives only 0.32 mc², off by more than a factor of two.">總能量 E = γmc²，γ = 1/√(1 − v²/c²)，靜能 mc²，動能 K = (γ − 1)mc²。v = 0.1c 時 γ − 1 = 0.00504，與 ½v²/c² = 0.00500 幾乎相同，所以低速可用 ½mv²。v = 0.8c 時 γ = 5/3，K = (2/3)mc²，而 ½mv² 只有 0.32 mc²，差了一倍以上。</p>
+<div class="eq math-text">K = (γ − 1) m c²　　v = 0.8c ⇒ K = <span class="fraction"><span>2</span><span>3</span></span> m c²</div>
+</details>
+<div class="closure"><h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3><p data-zh="機械能可以轉成熱，總能量守恆；質量本身也是能量，E = mc²。化學反應的質量變化量不出來，核反應就很可觀。" data-en="Mechanical energy can turn into heat while total energy is conserved. Mass itself is energy, E = mc². Chemical mass changes are unmeasurable, nuclear ones are large.">機械能可以轉成熱，總能量守恆；質量本身也是能量，E = mc²。化學反應的質量變化量不出來，核反應就很可觀。</p></div>
+<div class="lab-panel"><h2 data-zh="動手做｜多少質量等於 1 千噸 TNT？" data-en="Lab · How much mass equals 1 kt of TNT?">動手做｜多少質量等於 1 千噸 TNT？</h2><canvas id="lab5" width="960" height="330"><span data-zh="改變質量，看 E = mc² 的能量" data-en="Change the mass and see the energy E = mc²">改變質量，看 E = mc² 的能量</span></canvas><output id="out5" aria-live="polite"></output><p class="guide" data-zh="先預測：1 千噸 TNT 約 4.2×10¹² J，要多少 g 的質量？再調調看。" data-en="Predict first: 1 kt of TNT is about 4.2×10¹² J. How many grams of mass is that? Then test it.">先預測：1 千噸 TNT 約 4.2×10¹² J，要多少 g 的質量？再調調看。</p><div class="lab-row" role="group"><button type="button" id="m5-down" data-zh="− 質量" data-en="− Mass">− 質量</button><strong id="m5-value"></strong><button type="button" id="m5-up" data-zh="＋ 質量" data-en="＋ Mass">＋ 質量</button></div></div>
+</section>
+<script>
+  let LANG = 'zh';
+  function tr(zhText, enText) { return LANG === 'en' ? enText : zhText; }
+  function applyTranslations() {
+    document.querySelectorAll('[data-zh][data-en]').forEach(el => { el.innerHTML = el.getAttribute('data-' + LANG); });
+    document.querySelectorAll('.lang-btn').forEach(b => {
+      const on = b.dataset.lang === LANG;
+      b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on));
+    });
+  }
+  function setLanguage(lang) {
+    LANG = lang;
+    document.documentElement.lang = LANG === 'en' ? 'en' : 'zh-Hant';
+    document.title = LANG === 'en' ? 'Potential Energy and Conservation of Mechanical Energy' : '位能與力學能守恆';
+    applyTranslations();
+    document.dispatchEvent(new Event('langchange'));
+  }
+  document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => setLanguage(b.dataset.lang)));
+
+  /* 每個分頁一支步驟動畫 */
+  const TAB_ANIM = {tab1: 'gpe', tab2: 'spe', tab3: 'cons', tab4: 'gen', tab5: 'mass'};
+  let currentTab = 'tab1';
+  function startCurrent() { if (window.W5) W5.start(TAB_ANIM[currentTab]); }
+  function switchTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll('.tab-view').forEach(v => v.classList.toggle('active', v.id === tab));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    if (!document.getElementById('introScreen')) startCurrent();
+    document.dispatchEvent(new Event('motiontab'));
+    if (window.teachOnTab) teachOnTab(tab);
+  }
+  document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+  function dismissIntro() {
+    const el = document.getElementById('introScreen');
+    if (!el || el.classList.contains('exiting')) return;
+    el.classList.add('exiting');
+    setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); startCurrent(); }, 720);
+  }
+  document.getElementById('introScreen').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dismissIntro(); } });
+  applyTranslations();
+</script>
+<script src="work_5_kit_1103_v1.js?v=20261118-a"></script>
+<script src="assets/anim_progress_bar_1105_v1.js"></script>
+<script src="hs_phy_01_modes_1217_v1.js"></script>
+<script src="hs_phy_11_art_1221_v1.js"></script>
+<script src="hs_phy_11_gpe_1221_v1.js"></script>
+<script src="hs_phy_11_spe_1221_v1.js"></script>
+<script src="hs_phy_11_cons_1221_v1.js"></script>
+<script src="hs_phy_11_gen_1221_v1.js"></script>
+<script src="hs_phy_11_mass_1221_v1.js"></script>
+<script src="hs_phy_11_labs_1221_v1.js"></script>
+<script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
+<script defer src="assets/quiz/quiz_hs_phy_11_1221_v1.js"></script>
+<script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
+<script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
+<script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
+<script defer src="assets/visit_counter_1206_v1.js?v=20261207-b"></script>
+</body>
+</html>
