@@ -10,7 +10,7 @@ import {microscope} from './mucosa.js?v=3a2';
 import {duodenumStage} from './duodenum.js?v=3b2';
 import {smallSteps,smallNames,cueAt,molecules} from './nutrients.js?v=3b2';
 import {oilLab} from './oil-lab.js?v=3b2';
-import {levels,views,villusView} from './villus-view.js?v=4a2';
+import {levels,views,villusView} from './villus-view.js?v=4b1';
 const times=[...oralTimes,35,41,49,56,66,73,81,89,99,...smallSteps,...levels];
 const $=id=>document.getElementById(id),buttons=[...$('chapters').children];
 const cues=[
@@ -219,7 +219,7 @@ async function init(){
    renderer.setSize(w,h,false);villi.resize();camera.aspect=w/h;camera.updateProjectionMatrix();request();
  }
  renderFrame=a=>{
-   if(villi.show(renderer))return;
+   if(villi.show(renderer,t))return;
    if(drawing()){drawMolecule(oil?oilTime/8:t,tr,oil);return}
    if(oil){lab??=oilLab(renderer,scene);lab(+$('divideOil').value);return}
    camera.up.set(0,1,0);camera.fov=35;camera.far=1800;
@@ -269,6 +269,8 @@ async function init(){
  };
  window.addEventListener('resize',size);new ResizeObserver(size).observe(canvas);size();controls();
  canvas.addEventListener('webglcontextlost',()=>failure(new Error('WebGL context lost')));
- $('notice').hidden=true;update(true);
+ $('notice').hidden=true;
+ if(window.location.hash==='#villi')t=levels[1];
+ update(true);
 }
 init().catch(failure);

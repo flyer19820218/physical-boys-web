@@ -71,3 +71,8 @@ Physical Boys 再改作的 cardia.glb 與衍生路徑以 [CC BY-SA 4.0](https://
 - 接續第二頁第 200 秒。這是獨立的局部靜態黏膜教學模型。沿用原旅程及圖譜，補建圖譜沒有的微觀層次。皺褶、絨毛、上皮和刷狀緣的外觀及顏色為示意，並非從影像分割而得。單根視野移開近鄰方便觀察。細胞層選取一小排吸收細胞，略去其他細胞及深部組織。遠景減少微絨毛數量，近景呈現約 1 µm 長、0.1 µm 寬的突起。
 - 比例尺對應 3D 模型的中央焦平面。對照圖依可用寬高等比縮放，各自倍率不同。[原教材圖檔](../animal_intestine_openstax_v1.jpg) 沿用 [OpenStax College, Histology of the Small Intestine](https://commons.wikimedia.org/wiki/File:2418_Histology_Small_IntestinesN.jpg) · [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)。顯微影像 b–d 由 Regents of the University of Michigan Medical School © 2012 提供。原檔保留，顯示時截取 a 右側吸收細胞示意、b/c 光學切片及 d 電子顯微影像。單根視野將 c 逆時針旋轉 90° 便於對照。
 - 構造與尺度參考 [University of Leeds Histology Guide](https://histology.leeds.ac.uk/home/digestive/small_intestine/)、[OpenStax §23.5](https://openstax.org/books/anatomy-and-physiology-2e/pages/23-5-the-small-and-large-intestines)、[Exploring the villus](https://pmc.ncbi.nlm.nih.gov/articles/PMC6040026/) 及 [Intermediate Filaments and Polarization in the Intestinal Epithelium](https://pmc.ncbi.nlm.nih.gov/articles/PMC5040974/)。
+
+## 4B｜絨毛伸縮與輕擺
+
+- 第二頁 3:28–3:44 的絨毛群及單根視角使用動態網格。基部留在黏膜，伸縮與側彎沿高度逐步增加。各根依位置取得不同的節奏、幅度與起始時間。外層和剖面共用同一批頂點，內部顏色用來辨別上皮與深部組織，省略血管和乳糜管。切片保持靜態。上皮細胞上的微絨毛沒有加上拍打動作。
+- 參照 [On the Movements of the Intestinal Villi of the Dog (1970)](https://doi.org/10.2170/jjphysiol.20.465) 的快縮、慢伸及相鄰絨毛節奏差異。動作為教學示意，時間、幅度和側彎方向不是人體量測值。另參考 [Intravital imaging of intestinal lacteals unveils lipid drainage through contractility (2015)](https://www.jci.org/articles/view/76509) 的小鼠觀察，絨毛整體動作與乳糜管本身收縮應分開解讀。

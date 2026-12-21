@@ -1,11 +1,11 @@
-import {villiStage} from './villi.js?v=4a2';
+import {villiStage} from './villi.js?v=4b1';
 export const levels=[200,208,216,224,232,240];
 export const views=[
  ['環狀皺褶','Circular folds','小腸壁摺成一道道皺褶，朝向腸腔。沿著皺褶的邊緣看，上面還有許多更小的突起。','The wall forms folds facing the lumen. Look for smaller projections along each ridge.',
  '光學切片','Light micrograph','找出彎曲的皺褶，再看邊緣。','Trace a fold. Look at its edge.',[9,567,390,218]],
- ['絨毛群','Villi','放大一段皺褶。密集的絨毛有高有低，讓小腸有更大的表面和食糜接觸。','Look closer at a fold. Villi of different heights increase the surface in contact with chyme.',
+ ['絨毛群','Villi','密集的絨毛增加了吸收面積。盯著相鄰兩根的頂端，看它們何時縮短、何時又慢慢伸長。','Villi increase the area for absorption. Watch two neighbouring tips. Do they shorten and slowly extend at the same time?',
  '光學切片','Light micrograph','粉紅色來自染色。空白處是絨毛之間的空間。','The pink stain outlines villi. Look at the spaces between them.',[412,567,389,218]],
- ['單根絨毛','One villus','移開周圍幾根，看看這根絨毛如何連著黏膜。它由許多細胞組成，表面覆蓋一層上皮。','Nearby villi are hidden to show the base. One villus contains many cells and has a single layer of surface epithelium.',
+ ['單根絨毛','One villus','基部連著黏膜，頂端隨伸縮輕擺。等剖面出現，看看表面那層上皮如何跟著內部組織一起動。','The base stays attached as the tip sways. Watch the cutaway to see how the epithelial layer moves with the tissue inside.',
  '光學切片','Light micrograph','沿著一根絨毛，從尖端看到基部。','Trace a villus from its tip to its base.',[412,567,389,218],true],
  ['上皮細胞','Epithelium','放大絨毛表面的一小排吸收細胞。紫色是細胞核，朝向腸腔的一端有一圈像刷子的細邊。','Zoom in on the epithelial cells covering a villus. Purple marks nuclei. Notice the brush border on the side facing the lumen.',
  '構造示意圖','Cell diagram','找出一個細胞頂端的刷狀緣。','Find the brush border of a single cell.',[915,120,154,236]],
@@ -15,6 +15,8 @@ export const views=[
 export function villusView(get,canvas,request,pause){
  const scale=get('villusScale'),slide=get('villusSlide'),ctx=slide.getContext('2d');
  let image,model,active=-1,compare=true,drag=null,turn=0,tilt=0,dirty=true;
+ const moving=()=>active===1||active===2;
+ let lastTime;
  function comparePhoto(){
   if(active<0||!image?.naturalWidth)return;
   const [,,,,,,,,[x,y,w,h],rotate]=views[active];
@@ -30,6 +32,9 @@ export function villusView(get,canvas,request,pause){
   get('theater').classList.toggle('withSlide',enabled&&compare);
   get('reference').hidden=!enabled||!compare;get('villusUI').hidden=!enabled;
   if(!enabled)return;
+  get('villusHint').textContent=moving()
+   ?tr('運動示意 · 拖曳暫停並旋轉','Motion model · Drag to pause and rotate')
+   :tr('拖曳旋轉，播放會暫停','Drag to rotate · pauses playback');
   const row=views[next];
   get('photoType').textContent=tr(row[4],row[5]);
   get('photoPrompt').textContent=tr(row[6],row[7]);
@@ -59,11 +64,11 @@ export function villusView(get,canvas,request,pause){
  for(const evt of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(evt,release);
  return {labels,toggle(){compare=!compare;dirty=true},reset(){turn=tilt=0;dirty=true},
   resize(){dirty=true},
-  show(renderer){
+  show(renderer,t){
    if(active<0)return false;
-   if(dirty){
+   if(dirty||(moving()&&t!==lastTime)){
     model??=villiStage(renderer);
-    model(active,turn,tilt,scale);dirty=false;
+    model(active,turn,tilt,scale,t);lastTime=t;dirty=false;
    }
    return true;
   }

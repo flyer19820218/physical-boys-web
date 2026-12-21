@@ -1,6 +1,7 @@
 // A small patch of the luminal surface. World units in views 0–2 are mm,
 // in views 3–4 they are µm. These meshes never replace the atlas bowel.
 import * as T from 'three';
+import {animateBatch,animateFocus,bendGLSL,sectionGLSL} from './villus-motion.js?v=4b1';
 const {sin,cos,PI,exp}=Math,tau=2*PI,V=(...a)=>new T.Vector3(...a);
 function random(seed){
  return ()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
@@ -48,24 +49,45 @@ function lining(map,base,detail,gloss=.3,alpha=1){
   transparent:alpha<1,depthWrite:alpha===1,
   vertexShader:`
   attribute float lightness;
+  #ifdef VILLUS_MOTION
+   attribute vec3 stroke;
+   ${bendGLSL}
+  #endif
+  #ifdef VILLUS_FOCUS
+   attribute vec3 rest,profile;
+   varying vec3 sectionProfile;
+  #endif
   varying vec3 N,P,W,tint;
   varying float ao;
   void main(){
    vec4 p=vec4(position,1.);vec3 n=normal;tint=vec3(1.);
    #ifdef USE_INSTANCING
     mat3 m=mat3(instanceMatrix);
+    W=(instanceMatrix*p).xyz;
+    #ifdef VILLUS_MOTION
+     p.xyz=bend(position,n);
+    #endif
     n=m*(n/vec3(dot(m[0],m[0]),dot(m[1],m[1]),dot(m[2],m[2])));
     p=instanceMatrix*p;
+   #elif defined(VILLUS_FOCUS)
+    sectionProfile=profile;W=rest;
+   #else
+    W=p.xyz;
    #endif
    #ifdef USE_INSTANCING_COLOR
     tint=instanceColor;
    #endif
-   W=p.xyz;ao=lightness;N=normalMatrix*n;P=(modelViewMatrix*p).xyz;
+   ao=lightness;N=normalMatrix*n;P=(modelViewMatrix*p).xyz;
    gl_Position=projectionMatrix*vec4(P,1.);
   }`,
   fragmentShader:`
   uniform vec3 tone;uniform float frequency,gloss,opacity;
   uniform sampler2D map;
+  #ifdef VILLUS_FOCUS
+   uniform float openSection;
+   varying vec3 sectionProfile;
+   ${sectionGLSL}
+  #endif
   varying vec3 N,P,W,tint;varying float ao;
   void main(){
    vec3 v=normalize(-P),n=normalize(N);
@@ -85,6 +107,9 @@ function lining(map,base,detail,gloss=.3,alpha=1){
    light+=vec3(.52,.245,.135)*edge*edge+vec3(.14,.072,.049)*rim;
    light+=vec3(1.,.92,.82)*spec*gloss*(.3+tex.z);
    light*=vec3(ao,.12*ao+.88*ao*ao,.22*ao+.78*ao*ao);
+   #ifdef VILLUS_FOCUS
+    light=cutFace(light,sectionProfile,W-vec3(0.,.22,0.),tex);
+   #endif
    gl_FragColor=vec4(light,opacity);
    #include <colorspace_fragment>
   }`
@@ -99,11 +124,11 @@ function batch(root,g,mat,list){
  });
  root.add(mesh);return mesh;
 }
-function tongue(variant,rows,cols){
+function tongue(variant,rows,cols,wide){
  const bend=Math.sin(variant*1.9)*.32;
  return geometry(rows,cols,(u,t)=>{
   const a=tau*u,tip=sin(t*PI*.5);
-  const r=Math.sqrt(Math.max(.00001,1-tip**(7+variant)))*(1+.47*exp(-tip*13)-.08*tip+
+  const r=Math.sqrt(Math.max(.00001,1-tip**(7+variant)))*(1+(wide?.47:.18)*exp(-tip*13)-.08*tip+
     .094*sin(3*a+variant+3*tip)+.037*sin(5*a+tip*7)+.04*sin(9*tip+variant));
   const x=r*cos(a)+bend*tip*tip+.12*sin(4*tip),z=r*sin(a)+.19*tip*tip*sin(variant);
   return [x,tip-.06,z,.21+.79*Math.sqrt(tip)];
@@ -128,19 +153,25 @@ function field(root,map,level){
  });
  root.add(new T.Mesh(base,lining(map,0xba5b53,2.3,.37)));
  const skin=lining(map,0xef9682,3.6,.5);
+ const updates=[];
  const groups=Array.from({length:6},()=>[]);
- const pitch=wide?.341:.312,rows=Math.floor((extent-.15)/pitch);
+ const pitch=wide?.341:.371,rows=Math.floor((extent-.15)/pitch);
  for(let j=-rows;j<=rows;j++)for(let i=-rows;i<=rows;i++){
   const hero=i===0&&j===0;
-  const x=hero?0:(i+(j&1)*.5+(rand()-.5)*.52)*pitch,z=hero?0:(j+(rand()-.5)*.56)*pitch;
+  let x=hero?0:(i+(j&1)*.5+(rand()-.5)*(wide?.52:.17))*pitch,z=hero?0:(j+(rand()-.5)*(wide?.56:.18))*pitch;
+  // Leave room for the wider root of the featured villus.
+  if(!wide&&!hero){
+   const dist=Math.hypot(x,z),clear=Math.max(1,.40/dist);
+   x*=clear;z*=clear;
+  }
   const y=H(x,z),slopeX=(H(x-.01,z)-H(x+.01,z))*50,slopeZ=(H(x,z-.01)-H(x,z+.01))*50;
-  const w=.098+.045*rand(),h=.49+.36*rand(),d=.077+.038*rand(),yaw=rand()*PI;
-  const axis=V(slopeX*(wide?.66:.28)+.19*(rand()-.5),1,slopeZ*(wide?.66:.28)+.2*(rand()-.5)).normalize();
+  const w=.098+(wide?.045:.03)*rand(),h=.49+.36*rand(),d=.077+(wide?.038:.024)*rand(),yaw=rand()*PI;
+  const axis=V(slopeX*(wide?.66:.18)+(wide?.19:.10)*(rand()-.5),1,slopeZ*(wide?.66:.18)+(wide?.2:.10)*(rand()-.5)).normalize();
   const color=.75+.24*rand(),v=Math.floor(rand()*6);
   if(hero&&!wide){
    // Reuse the same villus in both close views. Its broad foot follows
    // the underlying sheet instead of intersecting it at a hard seam.
-   const heroGeo=geometry(76,58,(u,t)=>{
+   const rows=76,cols=60,heroGeo=geometry(rows,cols,(u,t)=>{
     const a=tau*u,tip=.5-.5*cos(t*PI);
     const crown=Math.sqrt(Math.max(.000001,1-tip**10));
     const r=crown*(.98+.56*exp(-tip*38)+.065*sin(3*a+3*tip)+.034*sin(5*a+7*tip)+.035*cos(10*tip));
@@ -149,15 +180,20 @@ function field(root,map,level){
     const Y=y+.91*tip+(floor(X,Z)-y-.006)*exp(-tip*11);
     return [X,Y,Z,.29+.71*Math.sqrt(tip)];
    },true);
-   root.add(new T.Mesh(heroGeo,lining(map,0xfa9b78,4.9,.66)));
+   const focus=new T.Mesh(heroGeo,lining(map,0xfa9b78,4.9,.66));
+   root.add(focus);updates.push(animateFocus(focus,rows,cols,single));
    continue;
   }
   const r=Math.hypot(x,z);
-  if(single&&r<.72)continue;
+  if(single&&r<.85)continue;
   const weight=single?.42:wide?.64+.15*y:.96;
   groups[v].push({x,y,z,w,h:single?h*.67:h,d,yaw,axis,tint:new T.Color(color*weight,color**2*weight,color**2*weight)});
  }
- groups.forEach((list,i)=>batch(root,tongue(i,wide?6:20,wide?6:15),skin,list));
+ groups.forEach((list,i)=>{
+  const mesh=batch(root,tongue(i,wide?6:20,wide?6:15,wide),skin,list);
+  if(!wide)updates.push(animateBatch(mesh,list));
+ });
+ return t=>{for(const update of updates)update(t)};
 }
 // A cut edge through the sheet of enterocytes. The last view uses the
 // same central cell and apical surface, with finer brush-border geometry.
@@ -213,11 +249,11 @@ const shots=[
 ];
 export function villiStage(renderer){
  const map=relief(),cam=new T.PerspectiveCamera(28,1,.02,240);
- const dims=new T.Vector2(),scenes=[];
- return (index,turn,tilt,scale)=>{
+ const dims=new T.Vector2(),scenes=[],motions=[];
+ return (index,turn,tilt,scale,t=208)=>{
   if(!scenes[index]){
    const root=scenes[index]=new T.Scene();
-   if(index<3)field(root,map,index);else epithelium(root,map,index===4);
+   if(index<3)motions[index]=field(root,map,index);else epithelium(root,map,index===4);
   }
   const [y,z,span,yaw,pitch,bar]=shots[index],size=renderer.getSize(dims);
   cam.aspect=size.x/size.y;
@@ -229,6 +265,7 @@ export function villiStage(renderer){
   cam.near=dist*.025;cam.far=dist*4;cam.lookAt(target);cam.updateProjectionMatrix();
   scale.style.width=(100*bar/(height*cam.aspect))+'%';
   scale.textContent=index===2?'250 µm':bar+(index<3?' mm':' µm');
+  motions[index]?.(t);
   renderer.render(scenes[index],cam);
  };
 }

@@ -16,7 +16,7 @@
 <div id="theater">
 <canvas id="mouth" aria-label="食物從口腔經咽、食道與胃到小腸與絨毛的 3D 跟拍"></canvas>
 <div id="villusUI" hidden>
- <span data-en="Drag to rotate · pauses playback">拖曳旋轉，播放會暫停</span>
+ <span id="villusHint" data-en="Drag to rotate · pauses playback">拖曳旋轉，播放會暫停</span>
  <b id="villusScale"></b>
 </div>
 <figure hidden id="reference">
@@ -68,6 +68,7 @@
 <footer><span data-en="Swallowing is slowed down. Stomach mixing and emptying are sped up. Bile and pancreatic juice are shown separately for clarity. Their release can overlap.">吞嚥經過慢放，胃內攪拌和分批排空則加快呈現。膽汁與胰液分開演示以便觀察，實際分泌時間可以重疊。</span>
 <details><summary data-en="Models and teaching conventions">模型來源與示意範圍</summary>
 <p data-en="Teeth, gingiva and tongue use the atlas from the first page. The pharynx, epiglottis, trachea, esophagus, stomach and duodenum also use the atlas. The laryngeal inlet, motions, food deformation and timing are illustrative. Pale blue highlights gastric juice. The lining, hepatic duct connection and entry of digestive fluids are illustrative.">牙齒、牙齦、舌頭與唾液導管沿用第一頁的圖譜。咽、會厭、氣管、食道、胃與十二指腸也取自同一圖譜。喉部入口、口周軟組織、唾液、吞嚥動作、管壁伸縮及食團變形均為教學示意。胃液以淡藍色凸顯，胃黏膜、部分肝管與兩種消化液流入腸腔的接點為示意。酵素放大圖沿用本站國中分子模型。</p>
+<p data-en="The villus motion is based on animal observations. Timing and amplitude are illustrative, not human measurements. The cutaway shows tissue moving together. Chyme is propelled by the intestinal wall.">絨毛的伸縮與輕擺參考動物觀察，速度與幅度是教學示意，並非人體實測。剖面簡化呈現上皮和內部組織的動作。食糜沿小腸前進主要靠腸壁蠕動。</p>
 <p data-en="The 3D patch is illustrative. Its scale bar refers to the focal plane. Reference images are independently enlarged. Panel a is a diagram, b and c are stained sections, and d is an electron micrograph.">小腸黏膜為局部 3D 示意，比例尺以模型焦平面為準。對照圖各自放大。原圖 a 為構造示意圖，b、c 為染色光學切片，d 為電子顯微照。</p>
 <p><a href="https://commons.wikimedia.org/wiki/File:2418_Histology_Small_IntestinesN.jpg">OpenStax College · Histology of the Small Intestine</a> · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> · b–d © 2012 Regents of the University of Michigan Medical School · <span data-en="Cropped views, c also rotated">局部裁切，c 另旋轉顯示</span></p>
 <a href="https://github.com/Z-Anatomy/Models-of-human-anatomy">Z-Anatomy — The libre 3D atlas of anatomy</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, based on “BodyParts3D, © The Database Center for Life Science”, licensed under CC Attribution 4.0 International (CC BY-SA 2.1 Japan when Z-Anatomy adapted it). Adapted for <a href="https://github.com/authorOd/3d-anatomy-atlas">Svitylo 3D Anatomy Atlas</a>. Further adapted by Physical Boys · <a href="https://github.com/flyer19820218/physical-boys-web/blob/main/assets/biology/digestion3d/sources.md">CC BY-SA 4.0</a>.
@@ -79,7 +80,7 @@
 <script defer src="assets/biology/enzymes_geometry_v2.js"></script>
 <script defer src="assets/biology/animal_nutrition_polymer_1012_v2.js"></script>
 <script type="module">
-import('./assets/biology/digestion3d/oral.js?v=4a2').catch(error=>{
+import('./assets/biology/digestion3d/oral.js?v=4b1').catch(error=>{
  console.error(error);
  document.getElementById('notice').innerHTML='3D 模組載入中斷，<a href="">重新載入</a> 或 <a href="biology_animal_nutrition.html?view=2d">開啟經典版</a>。';
 });
