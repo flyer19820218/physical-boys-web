@@ -59,3 +59,9 @@ Physical Boys 再改作的 cardia.glb 與衍生路徑以 [CC BY-SA 4.0](https://
 - 沿用上述 foregut.glb 的胃及十二指腸，保留原始檔。執行時細分兩端，將幽門兩側的邊界頂點配對，依同一時鐘調整局部截面。保留上述圖譜署名與 CC BY-SA 4.0 授權。
 - 由第 66 秒的同一團米飯與雞肉碎片開始，胃液從胃內表面附近混入。胃液以淡藍色區分。以可變形表面及碎粒示意混合，食糜形成後跟拍其中一小部分。時間經壓縮，波速、份量、回流與排空次數均供觀察，未模擬完整流體動力、酸鹼度或質量守恆。
 - 顯微層次另以本站原創 3D 示意模型呈現胃上皮、含碳酸氫根的黏液和氫離子。組織與粒子分別放大，粒子相遇表示中和，省略反應產物。概念沿用本站 animal_nutrition_data_v1.js，生理機制參考 [OpenStax Anatomy and Physiology §23.4 The Stomach](https://openstax.org/books/anatomy-and-physiology/pages/23-4-the-stomach)。
+
+## 3B｜十二指腸、乳化與水解
+
+- 接續第 114 秒通過幽門的同一批食糜。沿用 glands.glb 的肝、膽囊、膽管及胰臟，與 foregut.glb 的胰管及十二指腸。沿用前述圖譜署名與 CC BY-SA 4.0。未更動原始模型。以導管網格內縮的表面顯示流動，沿用第一頁補出的肝管短段。膽囊容積變化、導管開口與混合為示意，綠色代表膽汁，藍色代表胰液。分開播放是為了辨識路徑，實際分泌可重疊。
+- 分子層次沿用 animal_nutrition_polymer_1012_v2.js。脂質圖示範完全水解，另提示胰脂肪酶的主要產物。澱粉及蛋白質圖概括小腸內多步驟的酵素作用。學生操作以等體積理想球比較表面積。半徑改為 1/n，顆數為 n³，總表面積為原來的 n 倍。簡化油滴、膽鹽與分子大小分別放大。
+- 生理參考 [NIDDK · Your Digestive System & How It Works](https://www.niddk.nih.gov/health-information/digestive-diseases/digestive-system-how-it-works) 及 [OpenStax · Chemical Digestion and Absorption](https://openstax.org/books/anatomy-and-physiology/pages/23-7-chemical-digestion-and-absorption-a-closer-look)。

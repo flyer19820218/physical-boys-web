@@ -177,7 +177,7 @@ export async function preparePassage(){
    camera.updateProjectionMatrix();
    return {p,inside,d,l,f};
   }
-  move.foregut={atlas,stomach,tube,inner,external,stomachMat,duodenum:fore.scene.getObjectByName('duodenum').geometry};
+  move.foregut={panDuct:fore.scene.getObjectByName('panDuct').geometry,atlas,stomach,tube,inner,external,stomachMat,duodenum:fore.scene.getObjectByName('duodenum').geometry};
   return move;
  }
  return {position,center,wall,length,attach};

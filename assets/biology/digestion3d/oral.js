@@ -4,10 +4,13 @@ import {anatomy,V,pose,step,mix,times as oralTimes} from './oral-rig.js?v=2b1';
 import {meal} from './oral-food.js?v=2a3';
 import {hydration} from './oral-fluid.js?v=2a3';
 
-import {preparePassage} from './swallow.js?v=3a1';
-import {gastricStage} from './gastric.js?v=3a2';
+import {preparePassage} from './swallow.js?v=3b1';
+import {gastricStage} from './gastric.js?v=3b1';
 import {microscope} from './mucosa.js?v=3a2';
-const times=[...oralTimes,35,41,49,56,66,73,81,89,99,114];
+import {duodenumStage} from './duodenum.js?v=3b1';
+import {smallSteps,smallNames,finish,cueAt,molecules} from './nutrients.js?v=3b1';
+import {oilLab} from './oil-lab.js?v=3b1';
+const times=[...oralTimes,35,41,49,56,66,73,81,89,99,...smallSteps,finish];
 const $=id=>document.getElementById(id),buttons=[...$('chapters').children];
 const cues=[
  ['這一口還看得出什麼？','What can you recognize?', '白色米粒和雞肉絲一起送入口中。留意它們原本的大小和形狀。','Look at the size and shape of the rice grains and chicken shreds as they enter the mouth.'],
@@ -31,31 +34,53 @@ const canvas=$('mouth'),scene=new T.Scene(),camera=new T.PerspectiveCamera(35,2,
 let t=0,last=0,playing=false,slow=false,side=false,en=false,raf=0,renderFrame;
 const tr=(zh,eng)=>en?eng:zh;
 const stage=()=>times.slice(1).findIndex(until=>t<until);
-const active=()=>t>=end?cues.length-1:stage();
+const active=()=>t>=end?times.length-2:stage();
 const gastricNames=[['進入胃','Arrival'],['混合胃液','Gastric juice'],['胃壁收縮','Mixing waves'],['食糜回流','Backflow'],['分批排空','Emptying']];
 let inspection=false,elapsed=0,held=false,resume=false,manual=null;
-const outside=()=>t<66?side:(manual??(t>=81&&t<89));
+let oil=false,hydro=false,oilTime=0;
+const outside=()=>t<66?side:(manual??((t>=81&&t<89)||(t>=120&&t<146)));
+const drawing=()=>!inspection&&(oil?hydro:!!cueAt(t)?.[5]&&!outside());
+function labLabels(){
+ $('oilTools').hidden=!oil;
+ $('oilLabels').hidden=!oil||hydro;
+ if(!oil)return;
+ const n=+$('divideOil').value,count=n**3;
+ $('divideOil').parentElement.hidden=hydro;
+ $('oilCount').textContent=tr(count+' 顆油滴',count+(count===1?' droplet':' droplets'));
+ $('area').textContent=tr('總接觸面積 × ','Surface area × ')+n;
+ $('divideOil').setAttribute('aria-valuetext',$('oilCount').textContent);
+ $('oilResult').textContent=hydro?tr('圖中示範完全水解。人體內胰脂肪酶主要把三酸甘油酯分解成單酸甘油酯和脂肪酸。','Complete hydrolysis is shown. Pancreatic lipase mainly produces monoglycerides and fatty acids.'):
+  tr('油的總體積相同。乳化讓油滴分散，脂質分子依然完整。','Same volume of oil. Emulsification disperses droplets and leaves fat molecules intact.');
+ $('hydrolyze').textContent=hydro?tr('回到乳化','Back to droplets'):tr('看脂肪酶水解','Watch lipase act');
+}
 const names=[['舌頭後推','Tongue push'],['保護氣道','Airway'],['食道蠕動','Peristalsis'],['管內跟拍','Inside'],['通過賁門','Cardia']];
 let flip=false;
 const press=(el,flag)=>el.setAttribute('aria-pressed',String(flag));
 const time=n=>Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0');
 function labels(){
- const k=active(),third=k>=10,second=k>=5&&!third;
- if(t<41||third)flip=false;
- if(!third)manual=null;
- press($('gastricStop'),third);
- $('compression').hidden=!third||inspection;
+ const k=active(),fourth=k>=15,third=k>=10&&!fourth,second=k>=5&&k<10;
+ if(t<41||k>=10)flip=false;
+ if(k<10)manual=null;
+ press($('gastricStop'),third);press($('smallStop'),fourth);
+ labLabels();
+ $('molecule').hidden=!drawing();
+ $('smallKey').hidden=t<120||t>=152||inspection||oil;
+ $('compression').hidden=k<10||inspection||oil||drawing();
+ $('compression').textContent=t>=120&&t<146?tr('分段示意，分泌可重疊','Release can overlap'):
+   t>=152&&t<164?tr('油滴局部放大','Droplet close-up'):tr('時間壓縮示意','Time compressed');
  $('microTitle').hidden=$('protection').hidden=!inspection;
- $('player').classList.toggle('inspecting',inspection);
- $('view').hidden=flip||inspection;
+ $('player').classList.toggle('inspecting',inspection||oil);
+ $('view').hidden=flip||inspection||oil;
  $('holdMicro').textContent=held?tr('▶ 播放','▶ Play'):tr('Ⅱ 暫停','Ⅱ Pause');
  press($('oralStop'),k<5);press($('swallowStop'),second);
- $('upright').hidden=$('closeup').hidden=!flip||inspection;
+ $('upright').hidden=$('closeup').hidden=!flip||inspection||oil;
  buttons.forEach((el,i)=>{
-   el.textContent=third?gastricNames[i][+en]:flip&&i===3?tr('放大蠕動','Close-up'):second?names[i][+en]:tr(el.dataset.zh,el.dataset.en);
+   el.textContent=fourth?smallNames[i][+en]:third?gastricNames[i][+en]:flip&&i===3?tr('放大蠕動','Close-up'):second?names[i][+en]:tr(el.dataset.zh,el.dataset.en);
  });
 
- $('action').textContent=cues[k][+en];$('narration').textContent=cues[k][2+Number(en)];
+ const cue=fourth?cueAt(t).slice(1):cues[k];
+ $('action').textContent=cue[+en];$('narration').textContent=cue[2+Number(en)];
+ if(fourth&&cue[4]&&outside())$('narration').textContent=tr('食糜繼續前進。切回腸內跟拍，可放大觀察酵素如何分解養分。','Chyme moves on. Select Inside for a magnified view of enzyme action.');
  if(flip){
    $('action').textContent=tr('倒過來也能前進','Even upside down');
    $('narration').textContent=tr('左圖看食團往上進入胃。右圖看食團下方的管壁如何收縮，把食團往上推。','On the left, the bite moves up toward the stomach. On the right, watch the wall squeeze just below it.');
@@ -64,7 +89,7 @@ function labels(){
    $('narration').textContent=tr('切回跟著食物，就能從食道內看這一段旅程。','Select Follow food to see this part from inside.');
  }
  $('play').textContent=playing?tr('Ⅱ 暫停','Ⅱ Pause'):t>=end?tr('↺ 再看一次','↺ Again'):tr('▶ 播放','▶ Play');
- $('view').textContent=third?(outside()?tr('胃內跟拍','Inside'):tr('側面剖視','Side cutaway')):side?tr('跟著食物','Follow food'):tr('側面剖視','Side cutaway');
+ $('view').textContent=fourth?(outside()?tr('腸內跟拍','Inside'):tr('側面剖視','Side cutaway')):third?(outside()?tr('胃內跟拍','Inside'):tr('側面剖視','Side cutaway')):side?tr('跟著食物','Follow food'):tr('側面剖視','Side cutaway');
  $('track').setAttribute('aria-label',tr('播放進度','Playback position'));
  $('speed').setAttribute('aria-label',tr('半速慢放','Half speed'));
  press($('view'),outside());press($('speed'),slow);
@@ -73,51 +98,64 @@ function labels(){
 function request(){if(!raf&&renderFrame)raf=requestAnimationFrame(frame)}
 function frame(now){
  raf=0;
- if(inspection&&!held){
+ if(oil&&hydro){
+  if(last)oilTime=Math.min(8,oilTime+Math.min(.1,(now-last)/1000));
+  last=now;
+ }else if(inspection&&!held){
   if(last)elapsed+=Math.min(.1,(now-last)/1000);
   last=now;
  }else if(playing){
-  const before=active();
+  const before=active(),prevCue=cueAt(t);
   if(last)t=Math.min(end,t+Math.min(.1,(now-last)/1000)*(slow?.5:1));
   last=now;
   if(flip&&t>=66){t=66;playing=false}
   if(t===end)playing=false;
-  if(before!==active()||!playing)labels();
+  if(before<15&&active()>=15)manual=null;
+  if(before!==active()||prevCue!==cueAt(t)||!playing)labels();
  }
  $('track').value=Math.round(t*100);$('percent').textContent=time(t)+' / '+time(end);
- $('key').hidden=t<31.7||t>43.3||flip||inspection;
+ $('key').hidden=t<31.7||t>43.3||flip||inspection||oil;
  renderFrame(pose(inspection?30:Math.min(t,30)));
- if(playing||inspection&&!held)request();
+ if(playing||inspection&&!held||oil&&hydro&&oilTime<8)request();
 }
-function update(run=playing){playing=run&&!inspection;last=0;labels();request()}
+function update(run=playing){playing=run&&!inspection&&!oil;last=0;labels();request()}
 function controls(){
  $('play').disabled=false;
  $('play').onclick=()=>{if(t===end)t=0;update(!playing)};
  $('replay').onclick=()=>{t=0;update(true)};
  $('speed').onclick=()=>{slow=!slow;update()};
  $('view').onclick=()=>{if(t>=66)manual=!outside();else side=!side;update()};
- function jump(time){inspection=false;manual=null;flip=false;t=time;update(true)}
+ function jump(time){oil=false;inspection=false;manual=null;flip=false;t=time;update(true)}
  $('zoomMucosa').onclick=()=>{
-   if(!inspection){resume=playing;inspection=true;elapsed=0;held=false;update(false)}
+   if(!inspection){if(!oil)resume=playing;oil=false;inspection=true;elapsed=0;held=false;update(false)}
    $('player').closest('.lecture').scrollIntoView({block:'start'});
  };
  $('holdMicro').onclick=()=>{held=!held;update(false)};
  $('returnMicro').onclick=()=>{inspection=false;update(resume);$('player').closest('.lecture').scrollIntoView({block:'start'})};
+ $('smallStop').onclick=()=>jump(114);
+ $('enterOil').onclick=()=>{
+   if(!oil&&!inspection)resume=playing;
+   inspection=false;oil=true;hydro=false;update(false);
+   $('player').closest('.lecture').scrollIntoView({block:'start'});
+ };
+ $('divideOil').oninput=()=>update(false);
+ $('hydrolyze').onclick=()=>{hydro=!hydro;oilTime=0;update(false)};
+ $('leaveOil').onclick=()=>{oil=false;update(resume);$('player').closest('.lecture').scrollIntoView({block:'start'})};
  $('gastricStop').onclick=()=>jump(66);
  $('oralStop').onclick=()=>jump(0);
  $('swallowStop').onclick=()=>jump(30);
  $('invert').onclick=()=>{
-   inspection=false;flip=true;t=41;update(true);$('player').closest('.lecture').scrollIntoView({block:'start'});
+   inspection=false;oil=false;flip=true;t=41;update(true);$('player').closest('.lecture').scrollIntoView({block:'start'});
  };
  $('upright').onclick=()=>{flip=false;update()};
- $('track').oninput=e=>{t=Number(e.target.value)/100;update(false)};
- buttons.forEach((el,i)=>el.onclick=()=>{t=times[i+5*Math.floor(active()/5)];update(true)});
+ $('track').oninput=e=>{const target=Number(e.target.value)/100;if((t>=114)!==(target>=114))manual=null;t=target;update(false)};
+ buttons.forEach((el,i)=>el.onclick=()=>{if(t>=114)manual=null;t=times[i+5*Math.floor(active()/5)];update(true)});
  document.querySelectorAll('[data-en]').forEach(el=>el.dataset.zh=el.textContent);
  $('lang').onclick=()=>{
   en=!en;document.documentElement.lang=tr('zh-Hant','en');$('lang').textContent=tr('EN','中文');
   document.querySelectorAll('[data-en]').forEach(el=>el.textContent=tr(el.dataset.zh,el.dataset.en));update();
  };
- document.addEventListener('visibilitychange',()=>{if(document.hidden){if(inspection){held=true;resume=false}update(false)}});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(inspection||oil){held=true;resume=false}update(false)}});
 }
 // Target, elevation, azimuth and vertical field at the target, all keyed to
 // the same clock as the lower arch. Side inspection never advances the clock.
@@ -158,7 +196,8 @@ async function init(){
  const [rig,path]=await Promise.all([anatomy(head),preparePassage()]);
  const feed=meal(bite,rig),saliva=hydration(bite),swallow=path.attach(scene,rig);
  const gastric=gastricStage(swallow.foregut,bite);
- let microscopeView;
+ const duo=duodenumStage(rig.parts,swallow.foregut),drawMolecule=molecules($('molecule'));
+ let microscopeView,lab;
  scene.add(new T.HemisphereLight(0xffedd7,0xf69898,.59));
  const key=new T.DirectionalLight(0xffedd7,2.12),fill=new T.DirectionalLight(0xe4f7ff,.92);
  scene.add(key,key.target,fill);fill.position.set(-42,29,-53);
@@ -176,12 +215,14 @@ async function init(){
    renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();request();
  }
  renderFrame=a=>{
+   if(drawing()){drawMolecule(oil?oilTime/8:t,tr,oil);return}
+   if(oil){lab??=oilLab(renderer,scene);lab(+$('divideOil').value);return}
    camera.up.set(0,1,0);camera.fov=35;camera.far=1800;
-   const clock=inspection?(t>=66?t:84):t,prior=Math.min(66,clock);
+   const clock=inspection?(t>=66&&t<114?t:84):t,prior=Math.min(66,clock);
    const profile=inspection||outside();
    aim(a);rig.move(a,profile,prior);feed(a);saliva(a);
    const esophagus=swallow(prior,profile,flip&&!inspection,camera,carrier);
-   const state=gastric(clock,profile,camera,carrier,esophagus);
+   const state=duo(clock,profile,camera,gastric(Math.min(clock,114),profile,camera,carrier,esophagus));
    if(clock>=66)head.visible=false;
    if(state){
     const {p,inside}=state;

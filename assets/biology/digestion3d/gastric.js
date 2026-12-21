@@ -16,7 +16,7 @@ const sections=Array.from({length:381},(_,i)=>{
  return {c,a,b,s:i*.5-50};
 });
 const index=s=>clamp(2*s+100,0,379.999);
-function point(s,y=0,z=0,out=V()){
+export function point(s,y=0,z=0,out=V()){
  const k=index(s),i=Math.floor(k),a=sections[i],b=sections[i+1],f=k-i;
  return out.lerpVectors(a.c,b.c,f).addScaledVector(a.a,(1-f)*y).addScaledVector(b.a,f*y)
   .addScaledVector(a.b,(1-f)*z).addScaledVector(b.b,f*z);
@@ -100,7 +100,7 @@ function surfaceAt(u,a,t,q,out,r=1){
  const y=h+(3.2+2.85*q.arrival+2*q.push*bell((s-32)/13))*Math.cos(a)*breadth;
  return point(s,y*k,11.9*Math.sin(a)*breadth*k,out);
 }
-function blendMaterial(){
+export function blendMaterial(){
  // Low-frequency suspended particles under a moving, glossy surface.
  const m=new T.MeshPhysicalMaterial({side:T.DoubleSide,transparent:true,depthWrite:false,
   roughness:.29,clearcoat:.87,clearcoatRoughness:.15,envMapIntensity:.37,opacity:.72});
@@ -194,7 +194,7 @@ function liquids(atlas,stomach){
   }
   p.needsUpdate=true;mesh.geometry.computeVertexNormals();
  }
- return (t,q)=>{
+ const stir=(t,q)=>{
   mat.color.copy(pale).lerp(amber,q.fine);
   mat.opacity=.12+.39*q.arrival+.17*q.fine;mat.userData.clock.value=t;
   update(body,44,(u,a,v)=>surfaceAt(u,a,t,q,v));
@@ -232,6 +232,8 @@ function liquids(atlas,stomach){
    });
   });
  };
+ stir.portion=streams[2];
+ return stir;
 }
 function aim(t,side,camera,p,q){
  const outside=side;
@@ -297,6 +299,6 @@ export function gastricStage({atlas,stomach,tube,inner,external,stomachMat,duode
   inner.uniforms.bolus.value.copy(p).add(offset).sub(V(11,1199.5,70.8));
   inner.uniforms.radius.value=3+4*step(t,67,74);
   const focus=t<73?p:t<89?point(70).sub(offset):point(43-33*step(t,89,99)-39*step(t,106,114)).sub(offset);
-  return {p:focus,inside,open:q.open};
+  return {p:focus,inside,open:q.open,gut,portion:liquid.portion};
  };
 }
