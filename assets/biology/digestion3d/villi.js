@@ -1,7 +1,7 @@
 // A small patch of the luminal surface. World units in views 0–2 are mm,
 // in views 3–4 they are µm. These meshes never replace the atlas bowel.
 import * as T from 'three';
-const {sin,cos,PI,exp,pow}=Math,tau=2*PI,V=(...a)=>new T.Vector3(...a);
+const {sin,cos,PI,exp}=Math,tau=2*PI,V=(...a)=>new T.Vector3(...a);
 function random(seed){
  return ()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
 }
@@ -72,16 +72,17 @@ function lining(map,base,detail,gloss=.3,alpha=1){
    vec3 q=W*frequency;
    vec3 tex=texture2D(map,vec2(q.x+.43*q.z,q.y+.63*q.z)).rgb;
    vec3 fine=texture2D(map,q.zy*.47+q.xy*.23).rgb;
-   n=normalize(n+vec3(tex.rg-.5,fine.x-.5)*.32);
-   vec3 L=normalize(vec3(-.52,.75,.49)),H=normalize(v+L);
+   vec3 coarse=texture2D(map,(q.xy+q.zz*vec2(.24,.7))*.14).rgb;
+   n=normalize(n+vec3(tex.rg-.5,fine.x-.5)*.63+vec3(coarse.rg-.5,0.)*.28);
+   vec3 L=normalize(vec3(-.74,.62,.31)),H=normalize(v+L);
    float wrap=clamp(.57+.51*dot(n,L),0.,1.);
    float rim=pow(1.-clamp(dot(n,v),0.,1.),2.);
    float spec=pow(max(0.,dot(n,H)),84.)+.32*pow(max(0.,dot(n,H)),15.);
    float edge=max(0.,dot(n,normalize(vec3(.63,.6,-.48))));
-   float grain=.86+.18*tex.z+.09*fine.z;
+   float grain=.63+.36*tex.z+.14*fine.z+.21*coarse.z;
    vec3 albedo=tone*tint*grain;
-   vec3 light=albedo*(vec3(.43,.19,.19)+vec3(.83,.88,.83)*wrap);
-   light+=vec3(.29,.117,.055)*edge*edge+vec3(.18,.094,.06)*rim;
+   vec3 light=albedo*(vec3(.29,.13,.16)+vec3(.96,1.,.92)*wrap*wrap);
+   light+=vec3(.52,.245,.135)*edge*edge+vec3(.14,.072,.049)*rim;
    light+=vec3(1.,.92,.82)*spec*gloss*(.3+tex.z);
    light*=vec3(ao,.12*ao+.88*ao*ao,.22*ao+.78*ao*ao);
    gl_FragColor=vec4(light,opacity);
@@ -102,10 +103,10 @@ function tongue(variant,rows,cols){
  const bend=Math.sin(variant*1.9)*.32;
  return geometry(rows,cols,(u,t)=>{
   const a=tau*u,tip=sin(t*PI*.5);
-  const r=Math.sqrt(Math.max(.00001,1-tip**5))*(1+.32*exp(-tip*16)-.16*tip+
+  const r=Math.sqrt(Math.max(.00001,1-tip**(7+variant)))*(1+.47*exp(-tip*13)-.08*tip+
     .094*sin(3*a+variant+3*tip)+.037*sin(5*a+tip*7)+.04*sin(9*tip+variant));
   const x=r*cos(a)+bend*tip*tip+.12*sin(4*tip),z=r*sin(a)+.19*tip*tip*sin(variant);
-  return [x,tip-.04,z,.29+.7*Math.sqrt(tip)];
+  return [x,tip-.06,z,.21+.79*Math.sqrt(tip)];
  },true);
 }
 function reliefHeight(x,z){
@@ -115,50 +116,66 @@ function reliefHeight(x,z){
 function field(root,map,level){
  const wide=level===0,single=level===2,rand=random(1821);
  const H=wide?reliefHeight:(x,z)=>.22*cos(1.5*z+.27*sin(2*x))-.025*(x*x+z*z)+.026*sin(4*x-3*z);
- const extent=wide?15:4,steps=wide?142:73;
+ const extent=wide?15:4,steps=wide?142:single?200:84;
+ // A continuous flared foot and a shallow, uneven mucosal relief at its base.
+ const floor=(x,z)=>H(x,z)+.009*sin(22*x+8*z)*cos(24*z-3*x)+.004*sin(54*x+17*z);
+ const foot=(x,z)=>Math.exp(-16*(x*x+z*z));
  const base=geometry(steps,steps,(u,v)=>{
   const x=(2*u-1)*extent,z=(2*v-1)*extent,y=H(x,z);
-  return [x,y,z,wide?.44+.11*y:.37];
+  if(wide)return [x,y,z,.41+.12*y];
+  const hollow=single?.23*Math.exp(-7*((x-.19)**2+(z+.08)**2)):0;
+  return [x,floor(x,z),z,single?.56-.22*foot(x,z)-hollow:.33];
  });
- root.add(new T.Mesh(base,lining(map,0xb44746,4,.16)));
- const skin=lining(map,0xec8c79,6.4,.34);
+ root.add(new T.Mesh(base,lining(map,0xba5b53,2.3,.37)));
+ const skin=lining(map,0xef9682,3.6,.5);
  const groups=Array.from({length:6},()=>[]);
- const pitch=wide?.38:.325,rows=Math.floor((extent-.15)/pitch);
+ const pitch=wide?.341:.312,rows=Math.floor((extent-.15)/pitch);
  for(let j=-rows;j<=rows;j++)for(let i=-rows;i<=rows;i++){
   const hero=i===0&&j===0;
-  const x=hero?0:(i+(j&1)*.5+(rand()-.5)*.36)*pitch,z=hero?0:(j+(rand()-.5)*.39)*pitch;
+  const x=hero?0:(i+(j&1)*.5+(rand()-.5)*.52)*pitch,z=hero?0:(j+(rand()-.5)*.56)*pitch;
   const y=H(x,z),slopeX=(H(x-.01,z)-H(x+.01,z))*50,slopeZ=(H(x,z-.01)-H(x,z+.01))*50;
-  const w=.094+.043*rand(),h=.51+.35*rand(),d=.069+.035*rand(),yaw=rand()*PI;
-  const axis=V(slopeX*(wide?.38:.28)+.19*(rand()-.5),1,slopeZ*(wide?.38:.28)+.2*(rand()-.5)).normalize();
+  const w=.098+.045*rand(),h=.49+.36*rand(),d=.077+.038*rand(),yaw=rand()*PI;
+  const axis=V(slopeX*(wide?.66:.28)+.19*(rand()-.5),1,slopeZ*(wide?.66:.28)+.2*(rand()-.5)).normalize();
   const color=.75+.24*rand(),v=Math.floor(rand()*6);
   if(hero&&!wide){
-   groups[2].push({x,y,z,w:.141,h:.93,d:.103,yaw:.08,axis:V(.056,1,-.02).normalize(),tint:new T.Color(1.08,1.23,1.15)});
+   // Reuse the same villus in both close views. Its broad foot follows
+   // the underlying sheet instead of intersecting it at a hard seam.
+   const heroGeo=geometry(76,58,(u,t)=>{
+    const a=tau*u,tip=.5-.5*cos(t*PI);
+    const crown=Math.sqrt(Math.max(.000001,1-tip**10));
+    const r=crown*(.98+.56*exp(-tip*38)+.065*sin(3*a+3*tip)+.034*sin(5*a+7*tip)+.035*cos(10*tip));
+    const X=.14*r*cos(a)+.043*sin(tip*3.5)+.036*tip*tip;
+    const Z=.102*r*sin(a)-.042*tip*tip+.017*sin(6*tip);
+    const Y=y+.91*tip+(floor(X,Z)-y-.006)*exp(-tip*11);
+    return [X,Y,Z,.29+.71*Math.sqrt(tip)];
+   },true);
+   root.add(new T.Mesh(heroGeo,lining(map,0xfa9b78,4.9,.66)));
    continue;
   }
   const r=Math.hypot(x,z);
-  if(single&&r<.79)continue;
-  const weight=single?.38:wide?.68+.14*y:.96;
+  if(single&&r<.72)continue;
+  const weight=single?.42:wide?.64+.15*y:.96;
   groups[v].push({x,y,z,w,h:single?h*.67:h,d,yaw,axis,tint:new T.Color(color*weight,color**2*weight,color**2*weight)});
  }
- groups.forEach((list,i)=>batch(root,tongue(i,wide?7:19,wide?6:13),skin,list));
+ groups.forEach((list,i)=>batch(root,tongue(i,wide?6:20,wide?6:15),skin,list));
 }
 // A cut edge through the sheet of enterocytes. The last view uses the
 // same central cell and apical surface, with finer brush-border geometry.
 function epithelium(root,map,detail){
- const rand=random(80),cell=lining(map,0xf8a984,.26,.31,.71);
- const top=lining(map,0xee915b,.57,.23),core=lining(map,0x87476e,.53,.2);
+ const rand=random(80),cell=lining(map,0xf3a483,.18,.47,detail?1:.49);
+ const top=lining(map,0xf3ab6e,.29,.33),core=lining(map,0x7936ad,.41,.37);
  const nucleus=new T.SphereGeometry(1,24,20);
  nucleus.setAttribute('lightness',new T.Float32BufferAttribute(new Float32Array(nucleus.attributes.position.count).fill(.84),1));
  const rods=[],width=7.4;
  const pattern=geometry(detail?9:5,detail?10:5,(u,t)=>{
   const h=t<.7?t*1.33:.931+.069*sin((t-.7)*PI/.6);
   const r=t<.7?1:Math.max(.001,cos((t-.7)*PI/.6));
-  return [r*cos(tau*u),h,r*sin(tau*u),.28+.71*h];
+  return [r*cos(tau*u),h,r*sin(tau*u),.46+.53*h];
  },true);
  const edge=a=>width*.493/cos((a+PI/6)%(PI/3)-PI/6);
- for(let j=0;j<(detail?1:2);j++)for(let i=detail?0:-3;i<=(detail?0:3);i++){
-  const x=width*(i+.5*(j&1)),z=-width*j*.866;
-  const y=.37*cos(1.2*i+.6*j)-.075*i*i;
+ for(let i=detail?0:-3;i<=(detail?0:3);i++){
+  const x=width*i,z=0;
+  const y=.37*cos(1.2*i)-.06*i*i;
   const surface=(dx,dz)=>y-.017*(dx*dx+dz*dz);
   const body=geometry(30,36,(u,t)=>{
    const a=tau*u,b=Math.min(1,t*1.24),cap=Math.max(0,(t*1.24-1)/.24);
@@ -188,11 +205,11 @@ function epithelium(root,map,detail){
 // measured magnification on the independent histology images.
 const shots=[
  // center Y, center Z, vertical span, yaw, pitch, reference length
- [ .5,0,15.6,.38,.68,5],
+ [ .5,0,13.8,.26,.59,5],
  [ .55,0,2.85,.39,.53,1],
  [ .64,0,1.36,.05,.31,.25],
- [-10.3,0,32,.23,.29,10],
- [ .63,3.47,2.32,.13,.22,.5]
+ [-10.3,0,32,.18,.23,10],
+ [ .62,3.47,2.32,.06,.135,.5]
 ];
 export function villiStage(renderer){
  const map=relief(),cam=new T.PerspectiveCamera(28,1,.02,240);

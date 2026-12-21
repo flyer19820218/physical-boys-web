@@ -10,7 +10,7 @@ import {microscope} from './mucosa.js?v=3a2';
 import {duodenumStage} from './duodenum.js?v=3b2';
 import {smallSteps,smallNames,cueAt,molecules} from './nutrients.js?v=3b2';
 import {oilLab} from './oil-lab.js?v=3b2';
-import {levels,views,villusView} from './villus-view.js?v=4a1';
+import {levels,views,villusView} from './villus-view.js?v=4a2';
 const times=[...oralTimes,35,41,49,56,66,73,81,89,99,...smallSteps,...levels];
 const $=id=>document.getElementById(id),buttons=[...$('chapters').children];
 const cues=[
