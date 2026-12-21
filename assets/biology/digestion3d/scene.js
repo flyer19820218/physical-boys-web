@@ -56,11 +56,11 @@ export async function create(redraw){
   return {id,start,duration,end:seconds,...route(points,0xffcc56,id===5?1.3:1.95,scene)};
  });
  const juices=liquids.map(([, ,color,arr])=>route(new T.CatmullRomCurve3(arr.map(V)).getPoints(100),color,1.22,scene));
- const labels=pins.map(([zh,en,point,id,dir])=>{
-  const el=document.createElement('button');el.className=dir===1?'r':'';el.dataset.area=id;$('pins').append(el);
+ const labels=pins.map(([zh,en,point,id,dir],index)=>{
+  const el=document.createElement('button');el.className=dir===1?'r':'';el.dataset.area=id;el.dataset.pin=index;$('pins').append(el);
   return {el,zh,en,p:V(point),dir,id};
  });
- let area=0,w,h;
+ let area=0,w,h,lastProjection;
  function size(){
    w=stage.clientWidth;h=stage.clientHeight;if(!w||!h)return;
    renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(w,h,false);
@@ -74,6 +74,9 @@ export async function create(redraw){
    size();controls.update();redraw();
  }
  function project(ids,en,active){
+   const key=[...camera.matrixWorld.elements,...camera.projectionMatrix.elements,ids,en,active,w,h].join();
+   if(lastProjection===key)return;
+   lastProjection=key;
    let lines='';const lists=[[],[]];
    for(const [i,l] of labels.entries()){
      l.el.hidden=true;if(!ids.includes(i))continue;
@@ -82,10 +85,10 @@ export async function create(redraw){
      lists[l.dir>0?1:0].push({...l,x,y});
    }
    for(const [r,list] of lists.entries()){
-     list.sort((a,b)=>a.y-b.y);let last=40;
+     list.sort((a,b)=>a.y-b.y);let last=33;
      for(const [k,l] of list.entries()){
-       const {el,x,y}=l,yy=Math.min(h-54-(list.length-1-k)*37,Math.max(y,last+37));
-       last=yy;const edge=r?.96:.04,ax=(r?.84:.16)*w;
+       const {el,x,y}=l,yy=Math.min(h-73-(list.length-1-k)*37,Math.max(y,last+37));
+       last=yy;const edge=r?.97:.03,ax=(r?.84:.16)*w;
        el.hidden=false;el.classList.toggle('active',l.id===active);
        el.textContent=en?l.en:l.zh;el.style.left=edge*100+'%';el.style.top=yy/h*100+'%';
        lines+='<path d="M'+x+' '+y+' L'+ax+' '+yy+' H'+edge*w+'"/><circle cx="'+x+'" cy="'+y+'" r="3.2"/>';
@@ -104,7 +107,9 @@ export async function create(redraw){
       else if(name==='pancreas'&&fluid)opacity=.58;
     }else if(show&&!food)opacity=fluid?.23:.38;
     if((area===4||area===8||area===10||fluid&&juice!==2)&&['transverse','small','gastric'].includes(name))opacity=name==='gastric'?.32:.09;
-    if(area===5&&colon.includes(name))opacity=.2;
+    if(area===5&&colon.includes(name))opacity=.14;
+    if(area===5&&['duodenum','gastric'].includes(name))opacity=.26;
+    if(area===3&&name==='transverse')opacity=.18;
     if((area===6||area===11)&&name==='small')opacity=.25;
     if(area===1&&name==='saliva')opacity=.32;
     if(area===1&&name==='pharynx')opacity=.48;
@@ -115,14 +120,18 @@ export async function create(redraw){
     }
    }
    const scale=(camera.top-camera.bottom)/camera.zoom/h;
+   // An X-ray projection of the transverse colon would obscure the duodenum.
+   // Keep the overlay local when zoomed to an organ or comparing secretions.
+   const local=[null,[1,2],[1,2,3],[2,3,4],[3,4],[5],[6,7],[6,7],[3,4],[2,3],[3,4],[6]];
+   const visible=fluid?(juice===2?[1]:[3,4]):local[area];
    for(const sec of sections){
      const isActive=sec===active;
-     sec.draw(fluid?(juice===2?.35:.34):(t-sec.start)/sec.duration,food&&(sec.id!==5||isActive),scale,sec.id===5);
-     sec.dot.visible=food&&isActive;
+     sec.draw(fluid?(juice===2?.35:.34):(t-sec.start)/sec.duration,food&&(!visible||visible.includes(sec.id))&&(sec.id!==5||isActive),scale,sec.id===5);
+     sec.dot.visible=sec.line.visible&&isActive;
    }
    juices.forEach((o,i)=>o.draw(step===3?t/6:1,fluid&&juice===i,scale));
    camera.updateMatrixWorld();
-   const ids=area===0&&show?(fluid&&juice===2?[0,11,1,2]:[11,12,13,14,6,4]):labelSets[area].filter(i=>show||![11,12,13,14,20,21].includes(i));
+   const ids=fluid&&juice===2&&area===1?[11,15,16,1]:area===0&&show?(fluid&&juice===2?[0,11,1,2]:[11,12,13,14,6,4]):labelSets[area].filter(i=>show||![11,12,13,14,20,21].includes(i));
    project(ids,en,food?active.id:-1);renderer.render(scene,camera);
  }
  new ResizeObserver(size).observe(stage);frame(0);

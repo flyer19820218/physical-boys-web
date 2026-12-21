@@ -72,7 +72,7 @@ function step(i,play=false){
 function jump(id){
  pause();
  if(id===8){step(2);return}
- if(s.fluid&&(id===4||id===1)){focus(id,id===1);return}
+ if(s.fluid&&id===(s.juice===2?1:4)){focus(id,id===1);return}
  const region=({9:3,10:4,11:6})[id]||id;
  const seg=view.sections.find(x=>x.id===region);
  s.step=1;s.food=true;s.fluid=false;s.t=seg.start;
@@ -93,11 +93,14 @@ function init(){
   if(!i)continue;
   const b=document.createElement('button');b.textContent=a[0];b.dataset.en=a[1];b.onclick=()=>jump(i);$('focus').append(b);
  }
- $('pins').onclick=e=>{if(e.target.dataset.area)jump(+e.target.dataset.area)};
+ $('pins').onclick=e=>{const {area,pin}=e.target.dataset;
+  if(pin==='11')choose(2,s.food);
+  else if(pin==='20'||pin==='21')choose(pin==='20'?0:1,s.food);
+  else if(area)jump(+area)};
  buttons('steps').forEach((el,i)=>el.onclick=()=>step(i,true));
  buttons('choices').forEach((el,i)=>el.onclick=()=>choose(i,s.food));
  $('food').onclick=()=>{if(!s.fluid&&s.step!==1){step(1,true);return}s.food=!s.food;sync()};
- $('fluid').onclick=()=>{if(!s.fluid)choose(0,s.food);else{s.fluid=false;pause();if(s.food)jump(s.juice===2?1:4);else step(2)}};
+ $('fluid').onclick=()=>{if(!s.fluid)choose(s.juice,s.food);else{s.fluid=false;pause();if(s.food)jump(s.juice===2?1:4);else step(2)}};
  $('meet').onclick=()=>choose(s.juice===2?0:s.juice,true);
  $('student').onclick=()=>{s.teacher=false;pause()};
  $('teacher').onclick=()=>{s.teacher=true;step(0,true)};
@@ -128,5 +131,5 @@ function init(){
 function failure(){
  $('status').hidden=false;$('status').innerHTML='無法載入 3D 模型。<a href="biology_animal_nutrition.html?view=2d">使用經典版 2D</a>';
 }
-try {const {create}=await import('./scene.js?v=1c2');view=await create(request);init()}
+try {const {create}=await import('./scene.js?v=1c3');view=await create(request);init()}
 catch(error){console.error(error);failure()}

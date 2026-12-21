@@ -46,3 +46,10 @@ footer{padding:13px 4px;color:var(--muted);font-size:.9em}summary{cursor:pointer
 @media(min-width:741px){header{padding-left:176px;padding-right:0}.viewport{align-self:start;position:sticky;top:0}#stage{min-height:clamp(424px,calc(100dvh - 264px),840px)}}
 @media(min-width:741px) and (max-width:960px){header{padding-left:185px}nav a,nav b,.modes button{padding:6px 8px}}
 @media(max-width:740px){header{padding-top:54px}}
+#pins button{width:max-content;white-space:nowrap}
+.views{left:auto;right:10px;top:8px}
+.zoom{display:flex;right:10px;bottom:8px}
+.zoom button{min-width:40px}
+@media(min-width:741px){.viewport{top:70px}}
+@media(max-width:740px){.views button{padding-inline:8px}.viewport{position:relative;top:auto}#stage small{font-size:11px}}
+@media(max-width:520px){html[lang="en"] #pins button{font-size:12px;max-width:29%;line-height:1.1;white-space:normal}html[lang="en"] #steps button{font-size:12px}}
