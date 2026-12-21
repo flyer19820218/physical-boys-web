@@ -195,7 +195,7 @@ function liquids(atlas,stomach){
   p.needsUpdate=true;mesh.geometry.computeVertexNormals();
  }
  const stir=(t,q)=>{
-  mat.color.copy(pale).lerp(amber,q.fine);
+  body.visible=true;mat.color.copy(pale).lerp(amber,q.fine);
   mat.opacity=.12+.39*q.arrival+.17*q.fine;mat.userData.clock.value=t;
   update(body,44,(u,a,v)=>surfaceAt(u,a,t,q,v));
   drops.count=0;
@@ -232,7 +232,7 @@ function liquids(atlas,stomach){
    });
   });
  };
- stir.portion=streams[2];
+ stir.pool=body;stir.portion=streams[2];
  return stir;
 }
 function aim(t,side,camera,p,q){
@@ -299,6 +299,6 @@ export function gastricStage({atlas,stomach,tube,inner,external,stomachMat,duode
   inner.uniforms.bolus.value.copy(p).add(offset).sub(V(11,1199.5,70.8));
   inner.uniforms.radius.value=3+4*step(t,67,74);
   const focus=t<73?p:t<89?point(70).sub(offset):point(43-33*step(t,89,99)-39*step(t,106,114)).sub(offset);
-  return {p:focus,inside,open:q.open,gut,portion:liquid.portion};
+  return {p:focus,inside,open:q.open,gut,pool:liquid.pool,portion:liquid.portion};
  };
 }

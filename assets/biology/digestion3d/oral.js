@@ -4,12 +4,12 @@ import {anatomy,V,pose,step,mix,times as oralTimes} from './oral-rig.js?v=2b1';
 import {meal} from './oral-food.js?v=2a3';
 import {hydration} from './oral-fluid.js?v=2a3';
 
-import {preparePassage} from './swallow.js?v=3b1';
-import {gastricStage} from './gastric.js?v=3b1';
+import {preparePassage} from './swallow.js?v=3b2';
+import {gastricStage} from './gastric.js?v=3b2';
 import {microscope} from './mucosa.js?v=3a2';
-import {duodenumStage} from './duodenum.js?v=3b1';
-import {smallSteps,smallNames,finish,cueAt,molecules} from './nutrients.js?v=3b1';
-import {oilLab} from './oil-lab.js?v=3b1';
+import {duodenumStage} from './duodenum.js?v=3b2';
+import {smallSteps,smallNames,finish,cueAt,molecules} from './nutrients.js?v=3b2';
+import {oilLab} from './oil-lab.js?v=3b2';
 const times=[...oralTimes,35,41,49,56,66,73,81,89,99,...smallSteps,finish];
 const $=id=>document.getElementById(id),buttons=[...$('chapters').children];
 const cues=[
@@ -223,6 +223,9 @@ async function init(){
    aim(a);rig.move(a,profile,prior);feed(a);saliva(a);
    const esophagus=swallow(prior,profile,flip&&!inspection,camera,carrier);
    const state=duo(clock,profile,camera,gastric(Math.min(clock,114),profile,camera,carrier,esophagus));
+   // Isolate the portion that passed the pylorus. The stomach lies
+   // directly in front of the pancreas in the frontal view.
+   bite.visible=clock<114;
    if(clock>=66)head.visible=false;
    if(state){
     const {p,inside}=state;

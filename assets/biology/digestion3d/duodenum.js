@@ -2,7 +2,7 @@
 // Curves are sampled for motion and shading only. No trajectory is drawn.
 import * as T from 'three';
 import {V,step,clamp,mix,tissue,soften} from './oral-rig.js?v=2b1';
-import {point as gastricPoint,blendMaterial} from './gastric.js?v=3b1';
+import {point as gastricPoint,blendMaterial} from './gastric.js?v=3b2';
 import {liquids} from './paths.js?v=1d2';
 const offset=V(0,1530,112),zAxis=V(0,0,1),tau=Math.PI*2;
 const knots=[gastricPoint(-24),gastricPoint(-32),gastricPoint(-41),
@@ -26,7 +26,7 @@ function travel(t){
  return (port-6)*step(t,114,122)+6*step(t,122,146)+12*step(t,146,155)
   +14*step(t,155,164)+(last-port-26)*step(t,164,200);
 }
-const green=0x42ef96,blue=0x35bcff;
+const green=0x0fe97e,blue=0x14afff;
 function organ(g,color,alpha,parent){
  if(!g.attributes.normal)g.computeVertexNormals();
  const mat=tissue(color,.025,.39);
@@ -113,10 +113,10 @@ function chyme(parent,initial){
  return (t,s)=>{
   const p=initial.geometry.attributes.position,join=step(t,114,117.8),mixing=step(t,132,154);
   mesh.material.userData.clock.value=t;
-  mesh.material.color.setHex(0xc67e32).lerp(new T.Color(0xd9a052),mixing);
+  mesh.material.color.setHex(0xc67e32).lerp(new T.Color(0xcb842d),mixing);
   for(let i=0;i<p.count;i++){
    const u=Math.floor(i/23)/52,angle=(i%23)*tau/22;
-   const r=Math.sqrt(4*u*(1-u))*(1+.07*Math.sin(4*angle+u*27+t*2))*(2.76+.58*mixing);
+   const r=Math.sqrt(4*u*(1-u))*(1+.115*Math.sin(4*angle+u*27+t*2)+.06*Math.cos(angle*7+u*39+t))*(2.76+.58*mixing);
    const phase=angle+(t-114)*.67+u*2;
    const x=Math.cos(phase)*r+.6*Math.sin(5*u+t*.63),y=Math.sin(phase)*r*.82-.85+.52*Math.cos(8*u-t);
    at(s+(.5-u)*(15+4*mixing),x,y,tmp);
@@ -130,19 +130,23 @@ function secretion(parent,color,which){
  const mat=new T.MeshPhysicalMaterial({color,transparent:true,opacity:.82,depthWrite:false,roughness:.18,clearcoat:.7,emissive:color,emissiveIntensity:.15});
  const m=new T.InstancedMesh(new T.SphereGeometry(1,12,8),mat,68),o=new T.Object3D();
  m.frustumCulled=false;parent.add(m);
+ const dir=V(),along=V(0,1,0);
  const entry=which?V(-52.7,1092,79.35):V(-55.2,1091,79.45);
  return (t,s)=>{
   m.count=0;
   for(let i=0;i<68;i++){
    const born=(which?144:133.2)+i*(which?.11:.24),age=t-born;
    if(age<=0||age>=13)continue;
-   const turn=i*2.4+age*1.11+which*2.4;
+   const turn=i*.64+age*1.21+which*2.4;
    const k=step(age,0,2),fade=1-step(age,6,13);
-   const r=(.29+.32*(.5+.5*Math.sin(i*93)))*fade*step(age,0,.7);
-   const span=(i/68-.5)*12;
-   const f=3.35+.6*Math.sin(turn*1.8);
+   const r=(.2+.25*(.5+.5*Math.sin(i*93)))*fade*step(age,0,.7);
+   const span=(i/68-.5)*11;
+   const f=3.05+.48*Math.sin(turn*1.8);
    at(s+span+Math.sin(turn)*1.3,Math.cos(turn)*f,Math.sin(turn)*f-.3,o.position);
-   o.position.lerp(entry,1-k);o.scale.set(r,r*(1+.8*(1-k)),r);
+   // Stretch each translucent parcel along the local swirl.
+   at(s+span+1.4,Math.cos(turn+.7)*f,Math.sin(turn+.7)*f-.3,dir);
+   dir.sub(o.position).normalize();o.quaternion.setFromUnitVectors(along,dir);
+   o.position.lerp(entry,1-k);o.scale.set(r,r*(1.25+1.65*k),r*.8);
    o.updateMatrix();m.setMatrixAt(m.count++,o.matrix);
   }
   m.instanceMatrix.needsUpdate=true;
@@ -162,10 +166,10 @@ function emulsion(parent){
   const zoom=step(t,152,154)*(1-step(t,162.8,164)),f=step(t,155,160);
   drops.count=salts.count=0;
   for(let i=0;i<9;i++){
-   const r=1.56*zoom*Math.cbrt(i?f/8:1-f);
+   const r=1.38*zoom*Math.cbrt(i?f/8:1-f);
    if(r<.001)continue;
-   const a=i*Math.PI/4+.14*t,d=i?(1.16+1.88*f):0;
-   const c=at(s-4.6+.42*Math.cos(2*a),d*Math.cos(a),1.1+d*Math.sin(a));
+   const a=i*Math.PI/4+.14*t+.06*Math.sin(i*3+t),d=i?(1.12+(1.45+.21*Math.cos(i*3+t))*f):0;
+   const c=at(s-10.24+.33*Math.cos(2*a),d*Math.cos(a),.32+d*Math.sin(a));
    o.position.copy(c);o.scale.setScalar(r);o.updateMatrix();drops.setMatrixAt(drops.count++,o.matrix);
    for(let j=0;j<16;j++){
     const angle=j*2.4+i,cos=1-(j+.5)/8;
@@ -195,7 +199,7 @@ function cameraPose(t,s,side,camera){
   camera.fov=35;camera.near=.25;camera.far=1800;
  }else{
   const k=step(t,114,119),zoom=step(t,151,155)*(1-step(t,162.8,164));
-  const eye=at(s-16+zoom*3),focus=at(s,0,-.15+1.25*zoom);
+  const eye=at(s-16-zoom*1.76),focus=at(s,0,-.15+1.03*zoom);
   camera.position.lerp(eye.sub(offset),k);
   camera.up.set(0,1,0).lerp(zAxis,k).normalize();
   camera.lookAt(gastricPoint(-43,-3.2).lerp(focus,k).sub(offset));
@@ -213,7 +217,7 @@ export function duodenumStage(parts,foregut){
   stomachMat.opacity=.37;external.opacity=.48;
   if(!root.visible)return state;
   const s=travel(t);
-  outside.visible=side;state.portion.visible=false;
+  outside.visible=side;state.pool.visible=state.portion.visible=false;
   if(!portion)portion=chyme(root,state.portion);
   portion(t,s);bile(t,s);pan(t,s);oil(t,s);
   if(side){
