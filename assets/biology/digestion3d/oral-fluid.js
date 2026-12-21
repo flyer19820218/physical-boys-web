@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {V,mix,step,clamp} from './oral-rig.js?v=2a1';
+import {V,mix,step,clamp} from './oral-rig.js?v=2a2';
 
 // A clear surface film between the particles. The glints are deliberately
 // enlarged in the wetting close-up. No streak or screen-space path.
@@ -37,20 +37,21 @@ export function hydration(scene){
    }
   }
   const gather=a.gather;
-  const y=mix(-10+9*a.contact,-1.8,gather);
+  const y=mix(-10+9*a.contact,2.4,gather);
   for(let i=0;i<68&&wet>0;i++){
    const angle=i*2.4,rx=5.6+2.8*gather;
    const r=wet*(.16+.42*(.5+.5*Math.cos(i*89.3)));
    const l=Math.sin(i*53.4);
    const x=a.center.x+rx*Math.cos(angle)*Math.sqrt(1-l*l);
-   const z=a.center.z+10*l;
+   const z=a.center.z+(9-1.4*gather)*l;
    const h=mix(y+6.1*(1-a.contact),y+4.15,gather);
-   const v=mix(y,h,.5+.5*Math.sin(angle));
+   const v=mix(y,h,.5+.5*Math.sin(angle))-(z-a.center.z)*.27;
    bead(V(x,v,z),r,r*.65,r*1.28,angle);
   }
   drops.instanceMatrix.needsUpdate=true;
   glue.visible=gather>.025;
-  glue.position.set(a.center.x,-2.1+.65*a.swallow,a.center.z);
-  glue.scale.set(7.7*gather,4.7*gather,8.3*gather);
+  glue.position.set(a.center.x,mix(-3,2.4,gather),a.center.z);
+  glue.rotation.x=.236;
+  glue.scale.set(8.3*gather,5.35*gather,8.6*gather);
  };
 }

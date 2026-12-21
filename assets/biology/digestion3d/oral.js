@@ -1,8 +1,8 @@
 import * as T from 'three';
 import {RoomEnvironment} from '../../vendor/three/examples/jsm/environments/RoomEnvironment.js';
-import {anatomy,V,pose,step,mix,times} from './oral-rig.js?v=2a1';
-import {meal} from './oral-food.js?v=2a1';
-import {hydration} from './oral-fluid.js?v=2a1';
+import {anatomy,V,pose,step,mix,times} from './oral-rig.js?v=2a2';
+import {meal} from './oral-food.js?v=2a2';
+import {hydration} from './oral-fluid.js?v=2a2';
 
 const $=id=>document.getElementById(id),buttons=[...$('chapters').children];
 const cues=[
@@ -64,10 +64,10 @@ function controls(){
 // the same clock as the lower arch. Side inspection never advances the clock.
 const shots=[
  [0,0,-15,80,23,-25,41],[4.8,0,-13,18,5,-7,45],
- [6.3,-4,-10,13,4,-14,47],[8.95,-22,-7,2,5,-95,38],
+ [6.3,-4,-10,13,-1,-14,47],[8.95,-22,-7,2,5,-95,38],
  [13,-22,-4,1,1,-84,32],[17,-23,-4,0,4,-78,39],
  [21,-24,-2,0,6,-99,31],[23,-22,-5,1,3,-86,39],
- [26.7,-1,-3,-4,9,-68,47],[30,0,-1,-6,6,-82,44]
+ [26.7,-1,1,-4,12,-23,26],[30,0,2,-6,17,-9,21]
 ];
 function aim(a){
  let i=1;while(i<shots.length-1&&shots[i][0]<a.t)i++;
@@ -76,6 +76,10 @@ function aim(a){
  if(side){x=0;y=-7;z=Math.max(3,a.center.z*.71);pitch=4;yaw=-90;span=71}
  const q=V(x,y,z),distance=Math.max(span,span*1.48/camera.aspect)/(2*Math.tan(camera.fov*Math.PI/360));
  camera.position.setFromSphericalCoords(distance,(90-pitch)*Math.PI/180,yaw*Math.PI/180).add(q);
+ // As the tongue cups the food, move past the front row of teeth.
+ // Anchor the cut plane to the target even on a portrait screen.
+ camera.near=side?.2:mix(.2,distance-15,step(a.t,23.5,26.45));
+ camera.updateProjectionMatrix();
  camera.lookAt(q);
 }
 function failure(error){
@@ -85,18 +89,18 @@ function failure(error){
 async function init(){
  const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true});
  renderer.setPixelRatio(Math.min(2,devicePixelRatio));renderer.toneMapping=T.ACESFilmicToneMapping;
- renderer.toneMappingExposure=1.12;
+ renderer.toneMappingExposure=.91;
  const env=new RoomEnvironment(),prefilter=new T.PMREMGenerator(renderer);
- scene.environment=prefilter.fromScene(env,.045).texture;scene.environmentIntensity=.47;
+ scene.environment=prefilter.fromScene(env,.045).texture;scene.environmentIntensity=.32;
  prefilter.dispose();env.dispose();
  const rig=await anatomy(scene),feed=meal(scene,rig),saliva=hydration(scene);
- scene.add(new T.HemisphereLight(0xffedd7,0xf69898,.86));
+ scene.add(new T.HemisphereLight(0xffedd7,0xf69898,.59));
  const key=new T.DirectionalLight(0xffedd7,2.12),fill=new T.DirectionalLight(0xe4f7ff,.92);
  scene.add(key,key.target,fill);fill.position.set(-42,29,-53);
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;key.castShadow=true;
  key.shadow.mapSize.set(1024,1024);key.shadow.normalBias=.09;key.shadow.bias=-.0004;
  Object.assign(key.shadow.camera,{left:-44,right:44,bottom:-44,top:44,near:2,far:245});key.shadow.camera.updateProjectionMatrix();
- const light=new T.PointLight(0xffebd3,440,130,1.55);scene.add(light);
+ const light=new T.PointLight(0xffebd3,330,130,1.55);scene.add(light);
  function size(){
   const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
   renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();request();

@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {V,step,mix,clamp,patch,surface} from './oral-rig.js?v=2a1';
+import {V,step,mix,clamp,patch,surface} from './oral-rig.js?v=2a2';
 
 function spoon(scene){
  const holder=new T.Group();scene.add(holder);
@@ -25,9 +25,12 @@ function spoon(scene){
 function teethField(mesh,upper){
  const p=mesh.geometry.attributes.position,idx=mesh.geometry.index.array;
  const heights=new Float32Array(96*96),xyz=new Float32Array(p.count*3);
+ // Fit a smooth floor between cusps. Empty cells are interdental gaps,
+ // not a 32 mm step down to the root of the jaw.
+ let nominal=0;
  const update=()=>{
   mesh.updateWorldMatrix(true,false);const m=mesh.matrixWorld;
-  heights.fill(upper?11:-32);
+  heights.fill(upper?50:-50);nominal=upper?2.25:2.3+m.elements[13];
   const q=V();
   for(let i=0;i<p.count;i++){
     q.fromBufferAttribute(p,i).applyMatrix4(m);
@@ -50,8 +53,16 @@ function teethField(mesh,upper){
  };
  update();
  return {update,at(x,z){
-  const i=clamp(Math.round((x+43)*2),2,93)+96*clamp(Math.round((z+24)*2),2,93);
-  return (upper?Math.min:Math.max)(heights[i],heights[i-1],heights[i+1],heights[i-96],heights[i+96]);
+  const X=clamp((x+43)*2,5,90),Z=clamp((z+24)*2,5,90),i=Math.floor(X),j=Math.floor(Z);
+  const fallback=nominal-.32*z;
+  let sum=fallback*3,weight=3;
+  for(let u=i-4;u<=i+4;u++)for(let v=j-4;v<=j+4;v++){
+   const h=heights[v*96+u],r=1-((u-X)**2+(v-Z)**2)/16;
+   if(r<=0||Math.abs(h)>40)continue;
+   const limit=clamp(h,fallback-2.3,fallback+2.3);
+   weight+=r*r;sum+=r*r*limit;
+  }
+  return sum/weight+(upper?-.38:.38);
  }};
 }
 
@@ -72,6 +83,23 @@ function morsel(chicken,part,variant){
     Math.sin(a)*r*1.21+.56*Math.cos(t*2.9+variant),Math.cos(a)*r*1.65+1.15*Math.sin(2*t+variant)):
     V(t*2.72,Math.sin(a)*r*1.02+.23*t*t,Math.cos(a)*r*1.17+.14*Math.sin(3*t+variant));
  });
+ // Match tangents across unbroken sections. Give the caps separate
+ // normals so their shadows appear only after the fragment separates.
+ const sideNormals=g.attributes.normal.array.slice();
+ for(const side of [0,rows]){
+  if((side===0&&part===0)||(side===rows&&part===count-1))continue;
+  const at=side*(seg+1);
+  for(let j=0;j<=seg;j++){
+   const normal=V().fromArray(sideNormals,(at+j)*3);
+   const a=j*2*Math.PI/seg;
+   // Estimate the shared cross section slope independent of the cap.
+   const t=2*(part+side/rows)/count-1;
+   const slope=(chicken?.47:.78)*t/(1-t*t)*(chicken?.21:.4);
+   const dy=chicken?-.24*Math.sin(2.9*t+variant):.17*t;
+   const dz=chicken?.34*Math.cos(2*t+variant):.15*Math.cos(3*t+variant);
+   normal.set(slope-dy*Math.sin(a)-dz*Math.cos(a),Math.sin(a),Math.cos(a)).normalize().negate().toArray(sideNormals,(at+j)*3);
+  }
+ }
  // Cap each torn end with a recessed, slightly darker face.
  const pos=g.attributes.position.array,arr=Array.from(pos),ix=Array.from(g.index.array);
  for(const side of [0,rows]){
@@ -82,6 +110,7 @@ function morsel(chicken,part,variant){
  }
  g.setIndex(ix);g.setAttribute('position',new T.Float32BufferAttribute(arr,3));
  g.setAttribute('color',new T.Float32BufferAttribute(bright,3));g.computeVertexNormals();
+ g.attributes.normal.array.set(sideNormals);
  const pivot=(2*(part+.5)/count-1)*(chicken?6.8:2.72);
  g.translate(-pivot,0,0);return {g,pivot};
 }
@@ -101,7 +130,7 @@ function pieces(scene){
  function add(chicken,x,y,z,angle,scale){
    const variant=grains.length%3;
    const shade=random(),c=chicken?new T.Color(0xb36332).lerp(new T.Color(0xf0b976),shade):
-     new T.Color(0xf8eac7).lerp(new T.Color(0xfffdf2),shade);
+     new T.Color(0xeedeb7).lerp(new T.Color(0xfffdf2),shade);
    if(!chicken&&random()<.13)c.lerp(new T.Color(0xd29044),.45);
    const pack=V().setFromSphericalCoords(Math.cbrt(random()),Math.acos(2*random()-1),random()*Math.PI*2);
    const index=grains.length;
@@ -115,12 +144,12 @@ function pieces(scene){
    const x=i*4.45+(random()-.5)*1.3,z=j*2.25+(random()-.5)*.85;
    const r=(x/11.1)**2+(z/13.8)**2;
    if(r>1-.115*layer)continue;
-   add(false,x,1.26+layer*1.9+1.6*r+random()*.54,z,(random()-.5)*1.55,.82+random()*.21);
+   add(false,x*(.88+.037*layer),1.5+layer*1.95+(3.85-.94*layer)*r+random()*.73,z*(.9+.04*layer),(random()-.5)*1.55,.82+random()*.21);
   }
  }
  for(let i=0;i<12;i++){
    const angle=i*2.4,r=Math.sqrt(i/12);
-   add(true,5.75*Math.cos(angle)*r,9.35+(11-i)*.34,8.6*Math.sin(angle)*r,-.62+Math.sin(i*18.8)*.43+random()*.86,.68+random()*.29);
+   add(true,5.75*Math.cos(angle)*r,9.7+(11-i)*.34,8.6*Math.sin(angle)*r,-.32+Math.sin(i*15.6)*.88+random()*.7,.68+random()*.29);
  }
  return (a,upper,lower)=>{
   const {t,center,release,route,cycles,gather,swallow,wet}=a;
@@ -133,21 +162,22 @@ function pieces(scene){
    const split=step(cycles,g.breakAt,g.breakAt+.28);
    const layer=clamp((y-1)/12.5,0,1);
    const scatter=split*(1-.48*gather);
-   const rx=mix(x,x*.42,slide)+Math.sin(cycles*6.28+z)*.39*route;
-   const tx=mix(rx,pack.x*8.2,gather),tz=mix(z*.98,pack.z*8.4,gather);
+   const rx=mix(x,x*.39,slide)+Math.sin(cycles*6.28+z)*.39*route;
+   // Narrow and turn along the curved row of molars.
+   const tx=mix(rx,pack.x*8.2,gather),tz=mix(z*(.98-.13*route),pack.z*8.4,gather);
    const ty=mix(y-6.9,pack.y*5.15,gather);
    const yaw=mix(angle,angle+.84,slide);
    q.setFromEuler(e.set(roll,yaw,pitch));
-   const half=chicken?6.8:2.72;
+   
    for(const {mesh,pivot,drift,spin} of g.cuts){
     const loose=1-.31*split-.17*gather;
     v.set(pivot*scale,0,0).applyQuaternion(q);
-    const X=center.x+tx+v.x*loose+drift.x*scatter*2.1+route*a.shift*.65;
+    const X=center.x+tx+v.x*loose+drift.x*scatter*2.1+route*(a.shift*.65+.26*tz+.012*tz*tz);
     const Z=center.z+tz+v.z*loose+drift.z*scatter*2.6;
     let Y=center.y+ty+v.y*loose+drift.y*scatter*1.9;
-    Y+=release*(5.2+3.6*push)+.36*Math.sin(t*3.5+z)*route;
+    Y+=release*(4.25+4.55*push)+gather*(5.3-.24*tz)+.36*Math.sin(t*3.5+z)*route;
     const zone=step(slide,.58,1)*(1-step(t,23.2,25.2));
-    const hi=Math.min(5,upper.at(X,Z)),lo=Math.max(-18,lower.at(X,Z));
+    const hi=zone?upper.at(X,Z):5,lo=zone?lower.at(X,Z):-18;
     const gap=Math.max(.08,hi-lo);
     const height=clamp(gap/12,.045,1);
     const loc=clamp(layer*.72+.13+drift.y*scatter*.1,.12,.87);
@@ -158,7 +188,7 @@ function pieces(scene){
     d.position.set(X,Y,Z);d.rotation.set((roll+spin*scatter)*squash,yaw+spin*scatter,(pitch+spin*.39*scatter)*squash);
     d.scale.set(shrink,shrink*squash,shrink*(1-.06*split));
     d.updateMatrix();const n=mesh.count++;mesh.setMatrixAt(n,d.matrix);
-    base.copy(c).multiplyScalar(.76+.24*layer);
+    base.copy(c).multiplyScalar(.63+.37*layer);
     base.lerp(chicken?broth:starch,wet*.32+gather*.24);
     mesh.setColorAt(n,base);
    }
