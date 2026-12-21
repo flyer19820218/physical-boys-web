@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {V,mix,step,clamp} from './oral-rig.js?v=2a2';
+import {V,mix,step,clamp} from './oral-rig.js?v=2a3';
 
 // A clear surface film between the particles. The glints are deliberately
 // enlarged in the wetting close-up. No streak or screen-space path.
@@ -31,13 +31,13 @@ export function hydration(scene){
    // Discrete pearls merge along the cheek next to the upper molars.
    for(let j=0;j<6;j++){
     const u=(a.t*1.48+j*.16667)%1;
-    const pos=outlet.clone().lerp(V(-27.9,-5+4*a.contact,1.6),u*u);
+    const pos=outlet.clone().lerp(V(-27.9,-8+8*a.contact,1.6),u*u);
     const r=flow*(.28+.29*Math.sin(Math.PI*u));
     bead(pos,r,r*(1.25+u),r,.34);
    }
   }
   const gather=a.gather;
-  const y=mix(-10+9*a.contact,2.4,gather);
+  const y=mix(-13+12*a.contact,2.4,gather);
   for(let i=0;i<68&&wet>0;i++){
    const angle=i*2.4,rx=5.6+2.8*gather;
    const r=wet*(.16+.42*(.5+.5*Math.cos(i*89.3)));

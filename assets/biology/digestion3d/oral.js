@@ -1,8 +1,8 @@
 import * as T from 'three';
 import {RoomEnvironment} from '../../vendor/three/examples/jsm/environments/RoomEnvironment.js';
-import {anatomy,V,pose,step,mix,times} from './oral-rig.js?v=2a2';
-import {meal} from './oral-food.js?v=2a2';
-import {hydration} from './oral-fluid.js?v=2a2';
+import {anatomy,V,pose,step,mix,times} from './oral-rig.js?v=2a3';
+import {meal} from './oral-food.js?v=2a3';
+import {hydration} from './oral-fluid.js?v=2a3';
 
 const $=id=>document.getElementById(id),buttons=[...$('chapters').children];
 const cues=[
@@ -73,12 +73,13 @@ function aim(a){
  let i=1;while(i<shots.length-1&&shots[i][0]<a.t)i++;
  const prev=shots[i-1],next=shots[i],f=step(a.t,prev[0],next[0]);
  let [,x,y,z,pitch,yaw,span]=prev.map((val,j)=>mix(val,next[j],f));
+ y-=3.5*(1-a.contact)*step(a.t,8,9)*(1-step(a.t,21,23));
  if(side){x=0;y=-7;z=Math.max(3,a.center.z*.71);pitch=4;yaw=-90;span=71}
  const q=V(x,y,z),distance=Math.max(span,span*1.48/camera.aspect)/(2*Math.tan(camera.fov*Math.PI/360));
  camera.position.setFromSphericalCoords(distance,(90-pitch)*Math.PI/180,yaw*Math.PI/180).add(q);
  // As the tongue cups the food, move past the front row of teeth.
  // Anchor the cut plane to the target even on a portrait screen.
- camera.near=side?.2:mix(.2,distance-15,step(a.t,23.5,26.45));
+ camera.near=side?.2:mix(.2,distance-12.5,step(a.t,23,24.65));
  camera.updateProjectionMatrix();
  camera.lookAt(q);
 }

@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {V,step,mix,clamp,patch,surface} from './oral-rig.js?v=2a2';
+import {V,step,mix,clamp,patch,surface} from './oral-rig.js?v=2a3';
 
 function spoon(scene){
  const holder=new T.Group();scene.add(holder);
@@ -27,10 +27,13 @@ function teethField(mesh,upper){
  const heights=new Float32Array(96*96),xyz=new Float32Array(p.count*3);
  // Fit a smooth floor between cusps. Empty cells are interdental gaps,
  // not a 32 mm step down to the root of the jaw.
- let nominal=0;
+ let nominal=0,slope=.32;
  const update=()=>{
   mesh.updateWorldMatrix(true,false);const m=mesh.matrixWorld;
-  heights.fill(upper?50:-50);nominal=upper?2.25:2.3+m.elements[13];
+  heights.fill(upper?50:-50);// A cusp travels farther than the origin as the mandible rotates.
+  const opening=Math.max(0,-m.elements[13]-3.2);
+  nominal=upper?2.25:2.22+m.elements[13]-.39*opening;
+  slope=upper?.32:.32+.014*opening;
   const q=V();
   for(let i=0;i<p.count;i++){
     q.fromBufferAttribute(p,i).applyMatrix4(m);
@@ -54,7 +57,7 @@ function teethField(mesh,upper){
  update();
  return {update,at(x,z){
   const X=clamp((x+43)*2,5,90),Z=clamp((z+24)*2,5,90),i=Math.floor(X),j=Math.floor(Z);
-  const fallback=nominal-.32*z;
+  const fallback=nominal-slope*z;
   let sum=fallback*3,weight=3;
   for(let u=i-4;u<=i+4;u++)for(let v=j-4;v<=j+4;v++){
    const h=heights[v*96+u],r=1-((u-X)**2+(v-Z)**2)/16;
@@ -160,7 +163,8 @@ function pieces(scene){
   for(const g of grains){
    const {chicken,x,y,z,c,scale,angle,roll,pitch,pack}=g;
    const split=step(cycles,g.breakAt,g.breakAt+.28);
-   const layer=clamp((y-1)/12.5,0,1);
+   const bowl=Math.min(1,(x/10.2)**2+(z/12.7)**2);
+   const layer=clamp((y-1.7-3.85*bowl)/(11.6-3.85*bowl),0,1);
    const scatter=split*(1-.48*gather);
    const rx=mix(x,x*.39,slide)+Math.sin(cycles*6.28+z)*.39*route;
    // Narrow and turn along the curved row of molars.
@@ -172,7 +176,7 @@ function pieces(scene){
    for(const {mesh,pivot,drift,spin} of g.cuts){
     const loose=1-.31*split-.17*gather;
     v.set(pivot*scale,0,0).applyQuaternion(q);
-    const X=center.x+tx+v.x*loose+drift.x*scatter*2.1+route*(a.shift*.65+.26*tz+.012*tz*tz);
+    const X=center.x+tx+v.x*loose+drift.x*scatter*2.1+route*(a.shift*.65+.8+.26*tz+.012*tz*tz);
     const Z=center.z+tz+v.z*loose+drift.z*scatter*2.6;
     let Y=center.y+ty+v.y*loose+drift.y*scatter*1.9;
     Y+=release*(4.25+4.55*push)+gather*(5.3-.24*tz)+.36*Math.sin(t*3.5+z)*route;
@@ -180,7 +184,7 @@ function pieces(scene){
     const hi=zone?upper.at(X,Z):5,lo=zone?lower.at(X,Z):-18;
     const gap=Math.max(.08,hi-lo);
     const height=clamp(gap/12,.045,1);
-    const loc=clamp(layer*.72+.13+drift.y*scatter*.1,.12,.87);
+    const loc=clamp(layer*.84+.075+drift.y*scatter*.11,.055,.94);
     const settled=lo+Math.min(gap,12)*loc;
     Y=mix(Y,settled,zone);
     const squash=mix(1,height,zone);
