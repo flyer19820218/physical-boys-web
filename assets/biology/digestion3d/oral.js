@@ -4,7 +4,7 @@ import {anatomy,V,pose,step,mix,times as oralTimes} from './oral-rig.js?v=2b1';
 import {meal} from './oral-food.js?v=2a3';
 import {hydration} from './oral-fluid.js?v=2a3';
 
-import {preparePassage} from './swallow.js?v=2b1';
+import {preparePassage} from './swallow.js?v=2b2';
 const times=[...oralTimes,35,41,49,56,66];
 const $=id=>document.getElementById(id),buttons=[...$('chapters').children];
 const cues=[
@@ -31,17 +31,17 @@ const press=(el,flag)=>el.setAttribute('aria-pressed',String(flag));
 const time=n=>Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0');
 function labels(){
  const k=active(),second=k>=5;
- if(!second)flip=false;
+ if(t<41)flip=false;
  press($('oralStop'),!second);press($('swallowStop'),second);
- $('upright').hidden=!flip;
+ $('upright').hidden=$('closeup').hidden=!flip;
  buttons.forEach((el,i)=>{
-   el.textContent=second?names[i][+en]:tr(el.dataset.zh,el.dataset.en);
+   el.textContent=flip&&i===3?tr('放大蠕動','Close-up'):second?names[i][+en]:tr(el.dataset.zh,el.dataset.en);
  });
  $('view').hidden=flip;
  $('action').textContent=cues[k][+en];$('narration').textContent=cues[k][2+Number(en)];
  if(flip){
    $('action').textContent=tr('倒過來也能前進','Even upside down');
-   $('narration').textContent=tr('沿著食道找食團。管壁收縮的位置跟著食團移動，把它推向胃。','Watch where the wall narrows. The wave still pushes the bite toward the stomach.');
+   $('narration').textContent=tr('左圖看食團往上進入胃。右圖看食團下方的管壁如何收縮，把食團往上推。','On the left, the bite moves up toward the stomach. On the right, watch the wall squeeze just below it.');
  }else if(side&&k===8){
    $('action').textContent=tr('蠕動推著食團','The wave moves the bite');
    $('narration').textContent=tr('切回跟著食物，就能從食道內看這一段旅程。','Select Follow food to see this part from inside.');
@@ -134,6 +134,7 @@ async function init(){
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;key.castShadow=true;
  key.shadow.mapSize.set(1024,1024);key.shadow.normalBias=.09;key.shadow.bias=-.0004;
  Object.assign(key.shadow.camera,{left:-44,right:44,bottom:-44,top:44,near:2,far:245});key.shadow.camera.updateProjectionMatrix();
+ const detail=new T.PerspectiveCamera(35,1,.25,1800),size2=new T.Vector2();
  const light=new T.PointLight(0xffebd3,330,130,1.55);scene.add(light);
  function size(){
    // CSS zoom changes the displayed pixels, not the camera's field of view.
@@ -157,7 +158,26 @@ async function init(){
    key.target.position.copy(a.center);key.position.copy(a.center).add(V(-46,83,64));
    light.position.copy(a.center).lerp(camera.position,.57).add(V(-4,8,0));
    }
-   renderer.render(scene,camera);
+   if(!flip||!state){renderer.render(scene,camera);return}
+   // Both views use the same deformed mesh, food and clock.
+   const {x:w,y:h}=renderer.getSize(size2),split=w*.42,aspect=camera.aspect;
+   const draw=(cam,x,width)=>{
+     cam.aspect=width/h;cam.updateProjectionMatrix();
+     renderer.setViewport(x,0,width,h);renderer.setScissor(x,0,width,h);
+     renderer.render(scene,cam);
+   };
+   renderer.setScissorTest(true);
+   draw(camera,0,split);
+   camera.aspect=aspect;camera.updateProjectionMatrix();
+   detail.up.copy(camera.up);
+   const reach=Math.max(116,82*h/(w-split));
+   detail.position.copy(state.p).add(V(-.949*reach,0,.315*reach));
+   detail.lookAt(state.p);
+   renderer.shadowMap.autoUpdate=false;
+   draw(detail,split,w-split);
+   renderer.shadowMap.autoUpdate=true;
+   renderer.setScissorTest(false);renderer.setViewport(0,0,w,h);
+   renderer.setScissor(0,0,w,h);
  };
  window.addEventListener('resize',size);new ResizeObserver(size).observe(canvas);size();controls();
  canvas.addEventListener('webglcontextlost',()=>failure(new Error('WebGL context lost')));

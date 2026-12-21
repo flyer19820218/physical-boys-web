@@ -146,16 +146,21 @@ export async function preparePassage(){
    if(!inside)stomach.material=stomachMat;
    inner.uniforms.bolus.value.copy(p).sub(join);inner.uniforms.radius.value=3;
    wind.visible=inlet.visible=epi.visible=pharynx.visible=shell.visible=!inside&&(t<48||flip);
+   if(!inside){
+    const fade=flip?1:1-step(t,45.8,48);
+    wind.material.opacity=.54*fade;inlet.material.opacity=.55*fade;
+    pharynx.material.opacity=.34*fade;
+   }
    if(inside){
     const eye=center(d-(10.8+2.7*grow));
     camera.up.copy(up);camera.position.copy(eye);camera.lookAt(p);
     camera.near=.15;camera.fov=58;camera.far=440;
    }else{
     const long=step(t,40,47),wide=step(t,44,48)*(1-step(t,54,60));
-    const span=flip?452:side?145+215*wide:96+13*long+24*wide;
+    const span=flip?556:side?145+215*wide:96+13*long+24*wide;
     const target=flip?V(0,-178,-44):side?p.clone().lerp(V(0,-28,-20),1-step(t,38,44)).lerp(V(0,-192,-60),wide*.81):p.clone().add(V(0,-11*(1-long),-3));
     const yaw=flip?-1.25:mix(-1.57,-.3,step(t,47,57));
-    const distance=Math.max(span,span*1.24/camera.aspect)/.63;
+    const distance=Math.max(span,flip?192/(.42*camera.aspect):span*1.24/camera.aspect)/.63;
     const goal=V(distance*Math.sin(yaw),0,distance*Math.cos(yaw)).add(target);
     if(t<32&&!side&&!flip){
      const a=mix(-.157,yaw,k),el=.297*(1-k);

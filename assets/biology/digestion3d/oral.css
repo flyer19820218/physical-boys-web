@@ -71,7 +71,7 @@ main,.oral main{width:min(1080px,96%);padding-top:0}
  .lecture .explain{padding:8px 18px;gap:18px;min-height:80px}
  .lecture .explain h2{margin:0;font-size:21px;line-height:1.32}
  .lecture .explain p{font-size:19px;line-height:1.5}
- #lab #stage{min-height:clamp(382px,calc(100dvh / var(--tvz,1) - 184px),765px)}
+ #lab #stage{min-height:clamp(382px,calc(100dvh / var(--tvz,1) - 222px),765px)}
  #lab #pins button{font-size:15px}
  html[lang=en] .lecture #copy{font-size:18px;line-height:1.45}
  html[lang=en] .lecture .explain p{font-size:17px}
@@ -89,6 +89,7 @@ main,.oral main{width:min(1080px,96%);padding-top:0}
 @media(min-width:741px) and (orientation:portrait){
  .lecture:has(>#player){height:min(1120px,calc(100dvh / var(--tvz,1)))}
  .lecture>#player .lessonBody{display:flex;flex-direction:column}
+ .lecture>#player .viewport{flex:1 1 auto;min-height:0}
  .lecture .narrative{align-self:stretch;padding:15px 20px;min-height:172px}
  .lecture #chapter,.lecture #caption{display:inline;font-size:22px;margin-right:14px}
  .lecture #copy{margin-top:7px;font-size:20px}
@@ -105,6 +106,9 @@ main,.oral main{width:min(1080px,96%);padding-top:0}
 #key span::before{content:"";display:inline-block;margin-right:8px;width:.7em;height:.7em;border-radius:50%;background:#ffbc62}
 #key span:nth-child(2)::before{background:#68cfdf}
 #key span:nth-child(3)::before{background:#e57d6b}
+#theater:has(#upright:not([hidden])){background:radial-gradient(ellipse at 72% 48%,#532b29 0%,#1e1013 70%,#120e14 95%)}
+#closeup{position:absolute;left:42%;top:0;bottom:0;border-left:1px solid #fff4;padding:13px;color:#ffe7b1;font-weight:650;font-size:17px;pointer-events:none}
+@media(max-width:620px){#closeup{padding:8px;font-size:14px}#upright:not([hidden]){top:auto;bottom:6px;right:6px;font-size:14px}}
 #upright{position:absolute;right:14px;top:14px}
 #key[hidden],#upright[hidden]{display:none}
 #gravity{margin:15px 0;padding:9px;border-block:1px solid var(--line);font-size:18px}
