@@ -96,16 +96,16 @@ function secretion(mesh,anchors,color,scene,start,end,oneSide=false){
   }else p.setXYZ(i,point.x-n.getX(i)*inset,point.y-n.getY(i)*inset,point.z-n.getZ(i)*inset);
  }
  g.setAttribute('flow',new T.BufferAttribute(distance,1));
- const mat=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{time:{value:0},hue:{value:new T.Color(color)}},
+ const mat=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{time:{value:0},hue:{value:new T.Color(mesh.name==='panDuct'?0x008aff:color)}},
   vertexShader:`attribute float flow;varying float f;varying vec3 N;
   void main(){f=flow;N=normalMatrix*normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
   fragmentShader:`varying float f;varying vec3 N;uniform float time;uniform vec3 hue;
   void main(){
     float lag=time-f;
-    if(lag<0.||lag>.235)discard;
+    if(lag<0.||lag>.285)discard;
     float shine=1.-smoothstep(.0,.045,lag);
     float light=.42+.43*abs(normalize(N).z)+.14*cos(58.*lag);
-    gl_FragColor=vec4(hue*light+vec3(.27)*shine,1.);
+    gl_FragColor=vec4(hue*light+vec3(.12)*shine,1.);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
   }`});
@@ -134,7 +134,7 @@ export function contents(scene,meshes,sections,liquids){
  ];
  const duo=sections[3];
  const cream=new T.Color(0xfff5d7),amber=new T.Color(0xd88736),oat=new T.Color(0xffce73),brown=new T.Color(0x9b4d21);
- const shade=new T.Color(),base=new T.Color(),juiceColor=new T.Color(),foam=new T.Color(0xdffff7);
+ const shade=new T.Color(),base=new T.Color(),juiceColor=new T.Color(),foam=new T.Color();
  const local=(sec,d,out)=>{
    const max=sec.length-(sec.id===7?10:0),min=sec.id===1?39:0;
    if(d<min||d>max)return 0;
@@ -151,7 +151,7 @@ export function contents(scene,meshes,sections,liquids){
   const digestion=smooth(id+u,3,4.2),dry=smooth(id+u,6,7);
   base.copy(cream).lerp(oat,digestion).lerp(amber,dry);
   shade.copy(amber).lerp(brown,dry);
-  const span=[0,11,13,17,14,16,19,16][id];
+  const span=[0,12,13,17,14,16,19,16][id];
   const bite=s.guided&&id===1;
   const crushing=cue==='chew'?t:cue==='locate'?0:1;
   const close=cue==='chew'?.5-.5*Math.cos(t*Math.PI*8):0;
@@ -165,26 +165,28 @@ export function contents(scene,meshes,sections,liquids){
       const z=blend(146,112,entry)+delta*.61;
       const y=cue==='locate'?1525+2*entry:cue==='chew'?1527+4*close:1531+7*(cue==='supply'?t:1);
       out.lerp(new T.Vector3(x,y,z),1-gather);
-      return 6.8-3.9*close;
+      return 7.6-3.9*close;
     }
     let source=sec;
     if(!s.fluid&&offset<0&&id>1){source=sections[id-2];offset+=source.length;}
     if(!s.fluid&&offset>sec.length&&id<7){source=sections[id];offset-=sec.length;}
     return Math.min(local(source,offset,out),[0,6,5,14,9,8,14,11][source.id]);
-  },span,id+u,.97*(s.guided&&cue==='exit'?1-smooth(t,.73,1):1),base,shade,bite?.26+.74*crushing:1);
-  fill.forEach((fn,i)=>fn(s.fluid&&!store&&(both?i!==3:[0,0,1,2][i]===s.juice),t));
-  const f=clamp((t-.66)/.34,0,1);
+  },span,id+u,(s.fluid&&id===4?.70:.97)*(s.guided&&cue==='exit'?1-smooth(t,.73,1):1),base,shade,bite?.26+.74*crushing:1);
+  const transit=effect==='pancreas'?clamp((t-.16)/.84,0,1):t;
+  fill.forEach((fn,i)=>fn(s.fluid&&!store&&(both?i!==3:[0,0,1,2][i]===s.juice),transit));
+  const f=clamp((transit-.66)/.34,0,1);
   function release(batch,index,show){
-   juiceColor.set(liquids[index][2]);
+   juiceColor.set([0x00b861,0x007dff,0x965cff][index]);
+   foam.set([0x41ff8e,0x12cbff,0xe0c6ff][index]);
    batch(show&&f>0,(delta,out)=>{
     if(index===2){
      out.set(blend(-27,-5,f)+delta*.38,1538+Math.sin(f*3)*2,blend(110,114,f)+delta*.42);
      return 2.6;
     }
-    const space=local(duo,76+28*f+delta*f,out);
-    out.z+=space*.5*(1-f);
-    out.x+=space*(index===1?.19:-.19);
-    return space*(.2+.52*f);
+    const space=local(duo,76+21*f+delta*f,out);
+    out.z+=space*(.46-.17*f);
+    out.x+=space*(index===1?.4:-.4);
+    return space*(.20+.24*f);
    },index===2?5:10,4*f,smooth(f,0,.14),juiceColor,foam);
   }
   release(drops,s.juice,s.fluid&&!store);

@@ -2,9 +2,9 @@
 // One clock drives the organ pose, local contents, close-up and progress bar.
 const $=id=>document.getElementById(id),ease=u=>u*u*(3-2*u);
 const lerp=(a,b,u)=>a+(b-a)*u;
-const mouth=[0,1528,112,133,-65],throat=[0,1489,65,150,-82],chest=[0,1345,41,343,-30];
+const mouth=[-6,1528,114,105,-73],throat=[0,1489,65,150,-82],chest=[0,1345,41,343,-30];
 const cardia=[15,1200,73,146,-14],stomach=[31,1159,89,222,8],exit=[-20,1120,92,155,-10];
-const upper=[-10,1145,87,276,-12],bile=[-32,1144,95,176,-16],join=[-35,1101,83,150,-14],pan=[2,1119,81,199,12];
+const upper=[-10,1145,87,276,-12],bile=[-32,1144,95,176,-16],join=[-45,1097,82,117,-12],pan=[-43,1098,80,108,-6];
 const coils=[3,990,98,286,0],colon=[0,998,66,366,0],pelvis=[0,873,13,166,-20];
 const custom={
  'mouth.locate':['雞肉飯進入口腔','Chicken rice enters the mouth','從側面看，舌頭把這一口飯送到上下臼齒之間。','From the side, watch the tongue move the bite between the molars.'],
@@ -12,9 +12,9 @@ const custom={
  'mouth.swallow':['舌頭推送食團','The tongue pushes the bolus','咬碎的食物與唾液混合成柔軟的食團。吞嚥時，舌頭把食團往後推，經咽進入食道。','Chewed food and saliva form a soft bolus. The tongue pushes it through the pharynx into the esophagus.'],
  'stomach.protect':['食糜分批通過幽門','Chyme passes through the pylorus','黏液保護胃壁。食物和胃液混成半流動的食糜，分批進入十二指腸。','Mucus protects the stomach lining. Chyme, a semifluid mixture, leaves through the pylorus in portions.'],
  'small.locate':['食糜進入十二指腸','Chyme enters the duodenum','從胃出來的食糜帶有酸性。十二指腸是小腸的第一段，兩種消化液將在這裡加入。','Acidic chyme enters the first part of the small intestine, where two digestive fluids join it.'],
- 'small.liver':['肝臟製造膽汁','The liver makes bile','肝細胞分泌膽汁。兩餐之間，部分膽汁經肝管、膽囊管流入膽囊，儲存並濃縮。','Liver cells secrete bile. Between meals, some bile flows through the hepatic and cystic ducts to the gallbladder for storage and concentration.'],
+ 'small.liver':['肝臟製造膽汁','The liver makes bile','肝細胞分泌膽汁，圖中以綠色表示。兩餐之間，部分膽汁經肝管、膽囊管流入膽囊，儲存並濃縮。','Liver cells secrete bile. Between meals, some bile flows through the hepatic and cystic ducts to the gallbladder for storage and concentration.'],
  'small.bile':['膽囊排出膽汁','The gallbladder releases bile','含脂肪的食糜進入小腸後，膽囊收縮，膽汁經膽囊管、總膽管流入十二指腸。','Fat in the small intestine triggers gallbladder contraction. Bile flows through the cystic and common bile ducts into the duodenum.'],
- 'small.pancreas':['胰臟分泌胰液','The pancreas secretes juice','胰臟分泌的胰液經胰管進入十二指腸。碳酸氫根有助於中和胃酸，胰液也帶來多種消化酵素。','Pancreatic juice travels down the duct. Bicarbonate helps neutralize acid, and the juice carries digestive enzymes.'],
+ 'small.pancreas':['胰臟分泌胰液','The pancreas secretes juice','胰臟分泌胰液（圖中藍色），經胰管送入十二指腸。碳酸氫根有助於中和胃酸，胰液也帶來多種消化酵素。','Pancreatic juice travels down the duct. Bicarbonate helps neutralize acid, and the juice carries digestive enzymes.'],
  'small.mix':['兩種消化液在這裡會合','Two secretions meet chyme','綠色代表膽汁，藍色代表胰液。兩者都流入十二指腸，食糜留在腸腔裡。','Green represents bile and blue represents pancreatic juice. Both enter the duodenum, while chyme stays in the gut.'],
  'small.intestinal':['小腸壁也參與消化','The intestinal lining helps','小腸壁分泌腸液。腸道內的酵素和上皮表面的酵素接力，把養分分解成可吸收的小分子。','The lining secretes intestinal juice. Enzymes in the lumen and at the epithelial surface work together to finish digestion.'],
  'small.structure':['沿著腸圈前進','Following the intestinal coils','食糜在小腸裡混合、前進。腸壁的皺褶、絨毛與微絨毛讓吸收面積大幅增加。','Folds, villi and microvilli greatly increase the surface available for absorption.'],
@@ -27,7 +27,7 @@ const script=[
  [['locate',3,2,.14,chest],['wave',7,2,.84,chest],['arrive',3,2,1,cardia]],
  [['locate',5,3,.38,stomach],['acid',5,3,.64,stomach],['protein',8,3,.64,stomach],['protect',5,3,1,exit]],
  [['locate',4,4,.23,upper],['liver',7,4,.25,bile,'store'],['bile',7,4,.39,join,'bile'],
-  ['pancreas',7,4,.41,pan,'pancreas'],['mix',6,4,.49,join,'both'],['emulsify',6,4,.49,join],
+  ['pancreas',7,4,.41,pan,'pancreas'],['mix',6,4,.46,join,'both'],['emulsify',6,4,.49,join],
   ['lipase',8,4,.49,join],['intestinal',6,4,1,coils],['carb',8,5,.006,coils],['protein',8,5,.006,coils],
   ['structure',11,5,.54,coils],['absorb',9,5,.54,coils],['use',10,5,1,coils]],
  [['locate',7,6,.52,colon],['residue',7,6,1,colon],['store',4.5,7,.44,pelvis],['exit',4,7,1,pelvis]]
@@ -59,7 +59,7 @@ export function journey(){
    b.forEach((el,i)=>el.setAttribute('aria-pressed',String(i===k)));
    $('chapter').textContent=tr('第 '+(k+1)+' 站','Stop '+(k+1))+'　/　'+b[k].textContent;
    $('caption').textContent=tr(...c.label);$('copy').textContent=tr(...c.copy);
-   const ph=data[k].ph;
+   const ph=k===3&&['locate','liver','bile'].includes(id)?['食糜帶酸性','Acidic chyme']:k===3&&id==='pancreas'?['逐漸中和','Acid neutralization']:data[k].ph;
    $('environment').textContent=ph?tr('消化環境　','Environment · ')+tr(...ph):'';
    $('micro').hidden=!close;
   }
@@ -73,7 +73,19 @@ export function journey(){
   }
   let u=lerp(from,to,f);
   if(k===2&&id==='acid')u+=.12*Math.sin(4*Math.PI*f);
-  const sec=view.sections[part-1],pose=c.pose.map((n,i)=>lerp(n,c.dest[i],ease(f)));
+  const sec=view.sections[part-1];
+  let pose=c.pose.map((n,i)=>lerp(n,c.dest[i],ease(f)));
+  // Look toward the pancreatic tail first, then follow the duct to its outlet.
+  if(id==='pancreas'){
+    const a=[31,1131,76,128,9];
+    pose=f<.26?c.pose.map((n,i)=>lerp(n,a[i],ease(f/.26))):a.map((n,i)=>lerp(n,pan[i],ease(Math.min(1,(f-.26)/.6))));
+  }
+  if(id==='wave'){
+    const point={lerpVectors(a,b,r){this.y=lerp(a.y,b.y,r)}};
+    sec.sample(u*sec.length,point);
+    const q=Math.sin(f*Math.PI)**2;
+    pose[1]=lerp(pose[1],point.y,q);pose[3]=lerp(pose[3],159,q);
+  }
   const s={guided:true,step:1,food:true,fluid:!!effect,juice:effect==='saliva'?2:effect==='pancreas'?1:0,
    effect,phase:f,cue:id,en,t:sec.start+u*sec.duration,elapsed:t};
   view.follow(pose,part);view.draw(s,sec);

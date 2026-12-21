@@ -1,7 +1,7 @@
-import {journey} from './journey.js?v=1d1';
-import {areas,liquids} from './paths.js?v=1d1';
+import {journey} from './journey.js?v=1d2';
+import {areas,liquids} from './paths.js?v=1d2';
 const $=id=>document.getElementById(id),buttons=id=>[...$(id).querySelectorAll('button')];
-const s={step:0,t:0,food:false,fluid:false,juice:0,en:false,teacher:false,playing:false,area:0,side:false};
+const s={step:0,t:0,food:false,fluid:false,juice:0,en:false,playing:false,area:0,side:false};
 const tr=(zh,en)=>s.en?en:zh,press=(el,v)=>el.setAttribute('aria-pressed',String(v));
 const facts=[
  ['從口腔找到肛門，試著分辨哪些器官連成一條管道。點圖上的名稱可以放大。','Find the tube from mouth to anus. Tap a label for a closer look.'],
@@ -64,7 +64,6 @@ function tick(now){
   if(last)s.t=Math.min(duration(),s.t+Math.min(.1,(now-last)/1000));
   last=now;
   if(s.t>=duration()){
-   if(s.teacher&&s.step<3){step(s.step+1,true);return}
    pause();
   }
  }
@@ -168,5 +167,5 @@ function init(){
 function failure(){
  $('status').hidden=false;$('status').innerHTML='無法載入 3D 模型。<a href="biology_animal_nutrition.html?view=2d">使用經典版 2D</a>';
 }
-try {const {create}=await import('./scene.js?v=1d1');view=await create(request);init()}
+try {const {create}=await import('./scene.js?v=1d2');view=await create(request);init()}
 catch(error){console.error(error);failure()}

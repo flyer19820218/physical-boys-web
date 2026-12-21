@@ -1,9 +1,9 @@
-import {movement} from './motion.js?v=1d1';
+import {movement} from './motion.js?v=1d2';
 import * as T from 'three';
 import {GLTFLoader} from '../../vendor/three/examples/jsm/loaders/GLTFLoader.js';
 import {OrbitControls} from '../../vendor/three/examples/jsm/controls/OrbitControls.js';
-import {areas,pins,labelSets,liquids,waypoints} from './paths.js?v=1d1';
-import {passage,contents} from './lumen.js?v=1d1';
+import {areas,pins,labelSets,liquids,waypoints} from './paths.js?v=1d2';
+import {passage,contents} from './lumen.js?v=1d2';
 const $=id=>document.getElementById(id),V=p=>new T.Vector3(...p);
 const colors={teeth:0xfff6dd,gum:0xc9686b,tongue:0xdb6565,palate:0xcb6263,pharynx:0xbb6361,epiglottis:0xf7c6a9,
  eso:0xe59681,gastric:0xe58474,duodenum:0xf6b780,small:0xeb9c84,appendix:0xb85552,sphincter:0xc67972,
@@ -48,6 +48,29 @@ export async function create(redraw){
   const start=seconds;seconds+=duration;
 
   return {id,start,duration,end:seconds,...passage(id,nodes,profiles[id-1])};
+ });
+ // Surface tint marks the secreting tissue. Transport itself is confined
+ // to the registered duct surfaces in lumen.js.
+ const organLight=['liver','pancreas','saliva'].map(name=>{
+   const mesh=meshes[name],p=mesh.geometry.attributes.position;
+   const tint=new T.BufferAttribute(new Float32Array(p.count*3).fill(1),3);
+   mesh.geometry.setAttribute('color',tint);mesh.material.vertexColors=true;
+   let lit=false;
+   return s=>{
+     const on=({liver:'store',pancreas:'pancreas',saliva:'saliva'})[name]===s.effect;
+     if(!on&&!lit)return;
+     lit=on;
+     const phase=s.phase||0;
+     for(let i=0;i<p.count;i++){
+       const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
+       const delay=.08*Math.sin(x*.22)*Math.cos(z*.25+y*.13);
+       const wave=Math.exp(-(((phase-.14-delay)/.137)**2));
+       const strength=on?wave*(name==='saliva'&&x>0?0:1):0;
+       const accent=name==='liver'?[.18,8,2]:name==='pancreas'?[.08,1.6,10]:[.64,.5,3];
+       tint.setXYZ(i,...accent.map(c=>1+(c-1)*strength));
+     }
+     tint.needsUpdate=true;
+   };
  });
  const animate=contents(scene,meshes,sections,liquids),move=movement(meshes,sections);
  const labels=pins.map(([zh,en,point,id,dir],index)=>{
@@ -131,16 +154,21 @@ export async function create(redraw){
       }
     }
     if(s.guided&&s.effect==='store'&&name==='liver')opacity=.29;
-    if(s.guided&&s.effect==='pancreas'&&name==='pancreas')opacity=.35;
+    if(s.guided&&s.effect==='pancreas'&&name==='pancreas')opacity=.11+.31*(1-T.MathUtils.smoothstep(s.phase,.13,.36));
+    if(fluid&&juice!==2&&['gastric','transverse','small'].includes(name))opacity=.036;
+    if(fluid&&name==='panDuct')opacity=.105;
+    if(s.guided&&active.id===1&&name==='teeth')opacity=.36;
     if(s.guided&&s.effect==='saliva'&&name==='saliva')opacity=.39;
     m.visible=opacity>0;
     if(m.material.opacity!==opacity){
+      const recompile=m.material.transparent!==(opacity<1);
       m.material.opacity=opacity;m.material.transparent=opacity<1;m.material.depthWrite=opacity===1;
       m.material.side=opacity===1?T.DoubleSide:T.FrontSide;
-      m.material.needsUpdate=true;
+      if(recompile)m.material.needsUpdate=true;
       m.renderOrder=opacity<1?1:0;
     }
    }
+   organLight.forEach(fn=>fn(s));
    move(s,active);animate(s,active);
    camera.updateMatrixWorld();
    const ids=fluid&&juice===2&&area===1?[11,15,16,1]:area===0&&show?(fluid&&juice===2?[0,11,1,2]:[11,12,13,14,6,4]):labelSets[area].filter(i=>show||![11,12,13,14,20,21].includes(i));
