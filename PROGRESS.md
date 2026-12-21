@@ -2,7 +2,7 @@
 
 ## 待處理與驗證
 
-- [ ] `biology_animal_nutrition`　驗收 [3D 第一頁](https://physical-boys-web.flyer19820218.workers.dev/biology_digest_3d) 在 iPad 和教室電視的操作，待老師指定再做 [2A 入口與咀嚼](docs/biology_animal_nutrition_3d_plan.md)。
+- [ ] `biology_animal_nutrition`　驗收 [3D 五站連播及學生動手做](https://physical-boys-web.flyer19820218.workers.dev/biology_digest_3d) 在 iPad 和教室電視的操作，待老師指定再做 [2A 雞肉飯與咀嚼細化](docs/biology_animal_nutrition_3d_plan.md)。
 
 - [ ] `hs_phy_01`　實機檢查 iPad 橫直式及 1920×1080 電視模式的刻線、操作列與中英文換行。
 - [ ] `hs_phy_02`　實機檢查 iPad 橫直式與電視模式的中英公式、三圖游標及拖曳定位。

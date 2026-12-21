@@ -53,3 +53,46 @@ footer{padding:13px 4px;color:var(--muted);font-size:.9em}summary{cursor:pointer
 @media(min-width:741px){.viewport{top:70px}}
 @media(max-width:740px){.views button{padding-inline:8px}.viewport{position:relative;top:auto}#stage small{font-size:11px}}
 @media(max-width:520px){html[lang="en"] #pins button{font-size:12px;max-width:29%;line-height:1.1;white-space:normal}html[lang="en"] #steps button{font-size:12px}}
+
+/* The main player has one timeline. Inspection controls belong to the lab. */
+#player{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#0b2025;scroll-margin-top:74px}
+#player .viewport{position:static;align-self:stretch;border:0;border-radius:0}
+#player #stage{min-height:clamp(375px,calc(100dvh - 292px),760px)}
+.lessonBody{display:grid;grid-template-columns:minmax(0,1fr) minmax(275px,28%)}
+.narrative{align-self:center;padding:20px 26px}
+#chapter{color:var(--light);font-size:1.05em;font-weight:700}
+#caption{font-size:clamp(21px,2vw,32px);line-height:1.35;margin:16px 0}
+#copy{font-size:clamp(17px,1.46vw,24px);line-height:1.75;text-wrap:pretty;color:#f1f6ea}
+#environment{display:inline-block;color:var(--gold);font-size:1.1em;border-top:1px solid #385350;padding-top:16px;margin-top:20px}
+#environment:empty,#micro[hidden],main>#player .labOnly,#lab #chapters,#lab .narrative{display:none}
+#micro{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0b1a15}
+main>#player #model{pointer-events:none}
+#chapters{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;padding:0 14px 14px;counter-reset:num}
+#chapters button{counter-increment:num;font-size:clamp(16px,1.35vw,22px);min-height:48px}
+#chapters button:before{content:counter(num);font-size:.8em;margin-right:.6em;opacity:.78}
+#percent{white-space:nowrap;font-size:.9em}
+#lab{margin:18px auto 12px;scroll-margin-top:72px;border-block:1px solid var(--line)}
+#lab summary{padding:15px 8px;font-size:1.2em}
+#lab summary span{font-size:.82em;margin-left:16px;color:var(--muted)}
+#lab[open]{display:grid;grid-template-columns:minmax(0,1fr) minmax(325px,32%);gap:12px}
+#lab>summary,#return{grid-column:1/-1}
+#lab #player{position:sticky;top:72px}
+#lab .lessonBody{display:block}
+#lab #stage{min-height:clamp(400px,calc(100dvh - 225px),765px)}
+#lab #steps{grid-template-columns:repeat(2,1fr)}
+#return{margin:0 auto 16px}
+@media(max-width:900px){
+ .narrative{padding:12px 18px}#chapters button{padding:6px 4px}
+ .lessonBody{grid-template-columns:minmax(0,1fr) 250px}
+ #lab[open]{grid-template-columns:minmax(0,1fr) 288px}
+}
+@media(max-width:740px){
+ .title{display:flex;gap:6px;justify-content:center}header{padding-top:46px}nav{padding:0}
+ #player .lessonBody{display:block}#player #stage{min-height:clamp(248px,42dvh,445px)}
+ .narrative{padding:12px 15px}#chapter,#caption{display:inline;font-size:16px;line-height:1.45}#caption{margin-left:10px}
+ #copy{margin-top:5px;font-size:16px;line-height:1.5}#environment{margin:6px 0 0;padding:0;border:0;font-size:14px}
+ #chapters{gap:4px;padding:0 6px 8px}#chapters button{font-size:14px;line-height:1.2}#chapters button:before{display:none}
+ html[lang=en] #chapters button{font-size:12px;overflow-wrap:anywhere}
+ #lab[open]{display:block}#lab #stage{min-height:340px}#lab #player{position:relative;top:0}
+ #lab summary span{font-size:14px}#exercise{margin:10px auto}#percent{font-size:12px}
+}
