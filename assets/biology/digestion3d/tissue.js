@@ -67,9 +67,13 @@ export function tissue(){
   float rim=pow(1.-facing,3.);
   vec3 color;
   if(inner){
-    float atten=inside>.5 ? 1./(1.+.0029*d*d) : .84;
+    // Simulate exposure adaptation as the camera enters the more spacious stomach.
+    float room=smoothstep(-12.,6.,cameraPosition.x);
+    float fill=.14+.21*room;
+    float atten=inside>.5 ? fill+(1.-fill)/(1.+mix(.0026,.00074,room)*d*d) : .84;
     float illumination=(inside>.5?.45+.70*facing:.62+.39*dot(l,n)+.20*facing);
     base=mix(base,vec3(.94,.32,.275),.37)*(.85+.21*folds);
+    if(inside>.5)base*=.9+.14*folds+.07*b;
     float glow=pow(max(0.,dot(n,normalize(view+.29*l))),24.);
     float gloss=pow(max(0.,dot(n,normalize(view+.6*l))),88.);
     color=vec3(.13,.024,.034)+atten*(base*illumination+vec3(1.,.82,.75)*(.24*glow+.46*gloss+.075*rim));

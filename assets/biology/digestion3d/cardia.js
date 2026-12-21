@@ -2,20 +2,21 @@ import * as T from 'three';
 import {GLTFLoader} from '../../vendor/three/examples/jsm/loaders/GLTFLoader.js';
 import {OrbitControls} from '../../vendor/three/examples/jsm/controls/OrbitControls.js';
 import {pose,at,origin,up,seconds} from './transit.js';
-import {tissue,testBolus} from './tissue.js';
+import {tissue,testBolus} from './tissue.js?v=1a2';
 
 const $=s=>document.getElementById(s);
 const V=(...v)=>new T.Vector3(...v);
 const canvas=$('scene'),stage=$('stage'),deck=$('deck'),bar=$('time');
 const stops=[...document.querySelectorAll('#stops button')];
-const marks=[[$('esophagus'),at(-14).add(V(-4.7,0,0))],[$('cardia'),V(-2,-2,0)],[$('stomach'),V(28,-13,6)]];
+const marks=[[$('esophagus'),at(-14).add(V(-4.7,0,0))],[$('cardia'),V(-3,-5.3,1)],[$('stomach'),V(30,-16,6)]];
 const notes=[
  ['金色食團沿食道下段前進。試著在同一刻切換視角，看看它前方的開口。','The gold bolus travels down the esophagus. Switch views to see the opening ahead.'],
  ['食團正通過賁門。這裡是食道與胃相接的地方。','The bolus crosses the cardia, where the esophagus meets the stomach.'],
  ['食團進入較寬的胃腔。拖回賁門，觀察通道的寬度怎麼變。','The bolus enters the wider stomach. Scrub back to compare the width of the passage.']
 ];
+let labelsDirty=true;
 let t=0,inside=false,en=false,running=false,rate=1,last=0,raf=0,ready=false;
-let renderer,controls,wall,failed=false;
+let renderer,controls,wall,failed=false,shortStamp=false;
 const scene=new T.Scene(),outsideCam=new T.OrthographicCamera(-60,60,32,-32,.1,450);
 const innerCam=new T.PerspectiveCamera(77,1,.06,270);
 const center=V(7,0,0);
@@ -41,7 +42,8 @@ function paint(){
  renderer.render(scene,cam);
  $('refs').hidden=inside;
  $('tip').hidden=inside;
- if(!inside)for(const [el,point] of marks){
+ if(!inside&&labelsDirty)for(const [el,point] of marks){
+  labelsDirty=false;
   const pt=point.clone().project(cam),x=(pt.x+1)*50,y=(1-pt.y)*50;
   el.hidden=x<3||x>96||y<4||y>95||outsideCam.zoom>1.49||controls.getAzimuthalAngle()**2>.42;
   if(!el.hidden){
@@ -52,7 +54,7 @@ function paint(){
  }
  bar.value=Math.round(t*10000);
  bar.style.setProperty('--t',(t*100)+'%');
- $('stamp').textContent=(seconds*t).toFixed(1)+(stage.clientWidth<530?' s':' / '+seconds+' s');
+ $('stamp').textContent=(seconds*t).toFixed(1)+(shortStamp?' s':' / '+seconds+' s');
  if($('note').textContent!==notes[f.phase][+en]){
   $('note').textContent=notes[f.phase][+en];
   stops.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===f.phase)));
@@ -83,7 +85,7 @@ function toggle(){
  running=true;status();last=performance.now();raf=requestAnimationFrame(tick);
 }
 function view(b){
- inside=b;
+ inside=b;labelsDirty=true;
  $('inside').setAttribute('aria-pressed',String(b));$('outside').setAttribute('aria-pressed',String(!b));
  $('home').disabled=b;
  $('home').style.visibility=b?'hidden':'visible';
@@ -95,13 +97,14 @@ function resize(){
  if(!ready)return;
  const w=stage.clientWidth,h=stage.clientHeight;
  if(!w||!h)return;
+ shortStamp=w<530;labelsDirty=true;
  renderer.setSize(w,h,false);
  const aspect=w/h,half=Math.max(34,33/aspect);
  Object.assign(outsideCam,{left:-half*aspect,right:half*aspect,top:half,bottom:-half});
  outsideCam.updateProjectionMatrix();innerCam.aspect=aspect;innerCam.updateProjectionMatrix();paint();
 }
 function label(){
- document.documentElement.lang=en?'en':'zh-Hant';
+ labelsDirty=true;document.documentElement.lang=en?'en':'zh-Hant';
  document.querySelectorAll('[data-en]').forEach(el=>{el.dataset.zh??=el.textContent;el.textContent=en?el.dataset.en:el.dataset.zh;});
  $('lang').textContent=tr('EN','中文');
  $('lang').setAttribute('aria-label',tr('English','中文'));
@@ -121,7 +124,7 @@ function full(){
 }
 $('expand').onclick=full;
 $('outside').onclick=()=>view(false);$('inside').onclick=()=>view(true);
-$('home').onclick=()=>{controls?.reset();paint();};
+$('home').onclick=()=>{controls?.reset();labelsDirty=true;paint();};
 $('play').onclick=toggle;
 $('back').onclick=()=>seek(t-1/seconds);
 $('speed').onclick=()=>{rate=rate===1?.5:rate===.5?.25:1;$('speed').textContent=rate+'×';};
@@ -156,7 +159,7 @@ async function init(){
  controls.minAzimuthAngle=-.76;controls.maxAzimuthAngle=.76;
  controls.minPolarAngle=.66;controls.maxPolarAngle=1.55;
  controls.update();controls.saveState();
- controls.addEventListener('change',()=>{if(!running)paint();});
+ controls.addEventListener('change',()=>{labelsDirty=true;if(!running)paint();});
  ready=true;view(inside);resize();$('load').hidden=true;
  new ResizeObserver(resize).observe(stage);
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fail(Error('WebGL context lost'));});
