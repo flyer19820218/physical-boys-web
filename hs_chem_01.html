@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>物質與原子</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-base: #11261f;
+    --bg-panel: #17332a;
+    --bg-panel-hover: #1e4236;
+    --chalk-white: #f6f3ea;
+    --chalk-muted: #a3b8b0;
+    --chalk-yellow: #ffe066;
+    --chalk-teal: #4dd2ff;
+    --chalk-coral: #ff8040;
+    --chalk-green: #33cc99;
+    --rule-color: rgba(246, 243, 234, 0.22);
+    --shadow-dark: rgba(9, 20, 16, 0.55);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; background-color: var(--bg-base); color: var(--chalk-white);
+    font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 22px; line-height: 1.7; overflow-x: hidden;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px 60px; }
+
+  /* ── 右上語言切換 ── */
+  .language-switch {
+    position: fixed; top: 16px; right: 16px; z-index: 1900;
+    display: flex; align-items: center; gap: 6px; padding: 6px 10px;
+    border-radius: 999px; background: rgba(17, 38, 31, 0.92);
+    border: 2px solid var(--rule-color); box-shadow: 0 6px 16px var(--shadow-dark);
+  }
+  .language-label { font-size: 17px; color: var(--chalk-muted); padding: 0 4px 0 6px; font-family: 'JetBrains Mono', monospace; }
+  .lang-btn {
+    border: 1.5px solid transparent; background: transparent; color: var(--chalk-muted);
+    font-family: 'Noto Sans TC', 'JetBrains Mono', sans-serif; font-size: 16px; font-weight: 700;
+    padding: 6px 14px; min-height: 44px; min-width: 44px; border-radius: 999px; cursor: pointer; transition: 0.2s;
+  }
+  .lang-btn:hover { color: var(--chalk-white); }
+  .lang-btn.active { background: var(--chalk-teal); color: var(--bg-base); border-color: var(--chalk-teal); }
+
+  /* ── 頁首（無底線、無底框） ── */
+  header { text-align: center; padding: 66px 200px 16px; margin-bottom: 18px; }
+  h1 {
+    margin: 0 0 10px; font-size: 48px; font-weight: 700; color: var(--chalk-yellow);
+    letter-spacing: 1px; line-height: 1.25; text-shadow: 2px 2px 6px var(--shadow-dark);
+  }
+  .subtitle { font-size: 24px; font-weight: 700; color: var(--chalk-teal); line-height: 1.5; }
+  @media (max-width: 1120px) { header { padding: 80px 16px 16px; } }
+
+  /* ── 五個分頁鈕（補充／超綱分頁採用 danger-tab 珊瑚色與 ★ 資優高中記號） ── */
+  .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 22px; }
+  .tab-btn {
+    min-height: 92px; padding: 14px 10px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    background: rgba(255, 255, 255, 0.05); color: var(--chalk-muted);
+    border: 2px dashed var(--rule-color); border-radius: 10px;
+    cursor: pointer; transition: all 0.2s ease; text-align: center; font-family: inherit;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .tab-hook { font-size: 22px; font-weight: 700; line-height: 1.38; text-wrap: balance; word-break: normal; overflow-wrap: anywhere; }
+  .tab-sub { font-size: 17px; font-weight: 700; line-height: 1.3; opacity: 0.85; overflow-wrap: anywhere; }
+  .tab-btn:hover { background: var(--bg-panel-hover); color: var(--chalk-white); border-color: var(--chalk-white); }
+  .tab-btn.active { background: var(--chalk-yellow); color: var(--bg-base); border: 3px solid var(--chalk-yellow); box-shadow: 0 0 15px #ffe06640; }
+  .tab-btn.active .tab-hook, .tab-btn.active .tab-sub { color: var(--bg-base); }
+  .tab-btn.active .tab-sub { opacity: 0.82; }
+  .tab-btn.danger-tab {
+    border: 2.5px solid rgba(255, 128, 64, 0.68);
+    background: rgba(255, 128, 64, 0.09);
+    color: var(--chalk-white);
+  }
+  .tab-btn.danger-tab .tab-sub { color: var(--chalk-coral); opacity: 1; }
+  .tab-btn.danger-tab:hover { background: rgba(255, 128, 64, 0.20); border-color: var(--chalk-coral); }
+  .tab-btn.danger-tab.active {
+    background: var(--chalk-coral); color: var(--bg-base);
+    border: 3px solid var(--chalk-coral); box-shadow: 0 0 22px rgba(255, 128, 64, 0.55);
+  }
+  .tab-btn.danger-tab.active .tab-hook, .tab-btn.danger-tab.active .tab-sub { color: var(--bg-base); }
+  .tab-btn, .tabs > * { min-width: 0; }
+
+  .panel { background: var(--bg-panel); border: 2px solid var(--rule-color); border-radius: 16px; padding: 26px; box-shadow: 0 10px 30px rgba(9, 20, 16, 0.55); }
+  .panel.elite-panel { border-color: rgba(255, 128, 64, 0.52); }
+  .tab-view { display: none; }
+  .tab-view.active { display: block; }
+  .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px dashed var(--rule-color); padding-bottom: 12px; flex-wrap: wrap; gap: 10px; }
+  h2 { margin: 0; font-size: 32px; color: var(--chalk-teal); line-height: 1.3; }
+  .tag-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .sub-tag { font-size: 22px; color: var(--bg-base); background: var(--chalk-green); padding: 7px 20px; border-radius: 999px; font-weight: 700; font-family: 'JetBrains Mono', 'Noto Sans TC', monospace; }
+  .sub-tag.elite {
+    background: linear-gradient(135deg, #ff8040, #ffe066);
+    color: #11261f; border: 2px solid #ffe066; box-shadow: 0 0 16px rgba(255, 128, 64, 0.42);
+  }
+
+  /* ── 曉臻老師 Hook（青色薄膜疊在抬起來的面板色上） ── */
+  .hook-box {
+    display: flex; align-items: flex-start; gap: 18px;
+    background: linear-gradient(rgba(77, 210, 255, 0.08), rgba(77, 210, 255, 0.08)), var(--bg-panel);
+    border: 2px solid rgba(77, 210, 255, 0.4); border-left: 6px solid var(--chalk-teal);
+    border-radius: 12px; padding: 18px 22px; margin-bottom: 22px;
+  }
+  .panel > .hook-box { margin-bottom: 22px; }
+  .xiaozhen-logo {
+    width: 88px; height: 88px; flex: 0 0 88px; overflow: hidden;
+    border: 4px solid #55e9ff; border-radius: 50%; background: rgba(11, 26, 21, 0.6);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .xiaozhen-logo img { width: 100%; height: 100%; object-fit: cover; }
+  .hook-content { flex: 1 1 auto; min-width: 0; }
+  .hook-box .hook-title { font-size: 26px; font-weight: 700; color: var(--chalk-teal); margin-bottom: 6px; }
+  .hook-box .hook-text { font-size: 22px; line-height: 1.75; color: var(--chalk-white); overflow-wrap: anywhere; }
+  .hook-box .hook-text b { color: var(--chalk-yellow); }
+  .hook-box .hook-text span, .hook-box .hook-text b { font-size: 22px; }
+
+  /* ── 動畫舞台與步驟鈕 ── */
+  .stage-container { width: 100%; border: 2px solid var(--chalk-yellow); border-radius: 12px; overflow: hidden; background: #0d201a; position: relative; box-shadow: 0 4px 15px var(--shadow-dark); }
+  canvas { display: block; width: 100%; height: auto; aspect-ratio: 960 / 540; }
+  .step-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; margin: 12px 0 20px; padding-bottom: 2px; }
+  .step-btn {
+    flex: 1 1 170px; max-width: 100%; min-height: 44px; padding: 6px 12px;
+    font-family: inherit; font-size: 18px; font-weight: 700; line-height: 1.3;
+    border: 2px solid var(--chalk-teal); border-radius: 8px; background: transparent; color: var(--chalk-teal);
+    cursor: pointer; transition: 0.2s; touch-action: manipulation; -webkit-tap-highlight-color: transparent; white-space: normal; text-align: center; overflow-wrap: anywhere;
+  }
+  .step-btn:hover { background: rgba(77, 210, 255, 0.16); }
+  .step-btn.active { background: var(--chalk-teal); color: var(--bg-base); }
+
+  /* ── 說明、收束與資優筆記 ── */
+  .note { font-size: 22px; color: var(--chalk-white); line-height: 1.85; background: rgba(9, 20, 16, 0.34); padding: 20px 24px; border-radius: 12px; border: 2px solid var(--rule-color); }
+  .note h4 { font-size: 28px; color: var(--chalk-teal); margin: 18px 0 4px; }
+  .note h4:first-child { margin-top: 0; }
+  .note p, .closure p, .lab-panel p { margin: 8px 0; overflow-wrap: anywhere; }
+  .note b, .closure b { color: var(--chalk-yellow); }
+  .closure { margin-top: 22px; border: 2px solid var(--chalk-green); border-radius: 12px; background: rgba(51, 204, 153, 0.09); padding: 16px 24px; line-height: 1.85; }
+  .closure h3 { margin: 0 0 6px; font-size: 28px; color: var(--chalk-green); }
+  .ref-link { display: inline-block; margin-top: 14px; margin-right: 18px; font-size: 20px; color: var(--chalk-teal); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+  .ref-link:hover { color: var(--chalk-yellow); }
+  details.v5-notes { margin-top: 18px; padding: 12px 18px; border-left: 4px solid var(--chalk-teal); background: #102820; border-radius: 8px; }
+  .v5-notes summary { cursor: pointer; color: #ffc26e; font-weight: 700; line-height: 2; min-height: 44px; }
+  .v5-notes p { margin: 8px 0; }
+
+  /* ── 電影式封面（點一下進入；封面上沒有任何文字） ── */
+  .intro-screen {
+    position: fixed; inset: 0; z-index: 20000; display: grid; place-items: center;
+    overflow: hidden; background: #11261f; cursor: pointer; isolation: isolate;
+    transition: opacity .7s ease, visibility .7s ease;
+  }
+  .intro-screen::before {
+    content: ""; position: absolute; inset: -3%; z-index: -4;
+    background: #11261f url("assets/hs_chem_01/hs_chem_01_cover.jpg") center/cover no-repeat;
+  }
+  .intro-screen::after {
+    content: ""; position: absolute; inset: 0; z-index: -2;
+    background: linear-gradient(180deg, rgba(1,11,11,.02) 34%, rgba(1,12,10,.22) 65%, rgba(1,12,10,.88) 100%);
+  }
+  .intro-screen.exiting { opacity: 0; visibility: hidden; pointer-events: none; }
+  @media (max-aspect-ratio: 5/4) { .intro-screen::before { inset: 0; background-size: contain; background-position: center; } }
+
+  /* ── 老師講解／學生操作 雙模式 ── */
+  .mode-bar { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0 0 20px; }
+  .mode-bar .mode-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .mode-pill { min-height: 52px; padding: 8px 26px; border-radius: 999px; cursor: pointer; font-size: 21px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: var(--chalk-muted); border: 2px dashed #3b6e52; touch-action: manipulation; transition: all .2s; overflow-wrap: anywhere; }
+  .mode-pill:hover:not(.active) { background: rgba(255,255,255,.08); color: var(--chalk-white); }
+  .mode-pill.active { background: var(--chalk-yellow); color: var(--bg-base); border: 2px solid var(--chalk-yellow); box-shadow: 0 0 14px rgba(255,224,102,.35); }
+  .mode-hint { font-size: 17px; color: var(--chalk-muted); text-align: center; line-height: 1.5; max-width: 900px; margin: auto; }
+  .teach-bar { display: none; width: 100%; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  body.mode-teacher .teach-bar { display: flex; }
+  .teach-btn { min-height: 44px; padding: 6px 18px; border-radius: 8px; cursor: pointer; font-size: 18px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: #33cc99; border: 2px solid #33cc99; touch-action: manipulation; transition: all .2s; }
+  .teach-btn:hover { background: #33cc99; color: var(--bg-base); }
+  .teach-track { flex: 1 1 180px; min-width: 120px; height: 10px; border-radius: 6px; background: rgba(255,255,255,.14); overflow: hidden; }
+  .teach-fill { height: 100%; width: 0; background: var(--chalk-yellow); border-radius: 6px; }
+  .teach-note { display: none; }
+
+  /* ── 數學式、分式、比較表 ── */
+  .math-text { font-family: 'JetBrains Mono', monospace; color: var(--chalk-yellow); font-weight: 700; white-space: nowrap; }
+  .fraction { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 2px 4px; line-height: 1.2; font-size: 22px; font-family: 'JetBrains Mono', monospace; white-space: nowrap; max-width: 100%; }
+  .fraction > span:first-child { width: 100%; text-align: center; border-bottom: 2px solid currentColor; padding: 0 5px 1px; }
+  .fraction > span:last-child { padding: 1px 5px 0; }
+  .eq { font-family: 'JetBrains Mono', 'Noto Sans TC', monospace; font-size: 24px; font-weight: 700; text-align: center; color: var(--chalk-white); background: rgba(255,224,102,0.08); border-radius: 8px; padding: 10px 12px; margin: 10px 0; line-height: 1.65; white-space: normal; overflow-wrap: anywhere; }
+  .eq .fraction { color: var(--chalk-yellow); }
+  .eq sub, .eq sup { font-size: 75%; }
+  .cmp-wrap { overflow-x: auto; margin: 12px 0; }
+  .cmp { width: 100%; border-collapse: collapse; font-size: 22px; line-height: 1.7; font-variant-numeric: tabular-nums; }
+  .cmp th, .cmp td { border: 2px solid var(--rule-color); padding: 10px 12px; text-align: center; }
+  .cmp th { color: var(--chalk-teal); background: rgba(77, 210, 255, 0.08); }
+
+  /* ── 動手做面板（AGENTS 3.5：畫面在上 → 結果框 → 說明 → 操作鈕最下） ── */
+  .lab-panel { margin-top: 25px; padding: 14px; border: 2px solid #4dd2ff66; border-radius: 14px; background: #102820; display: flex; flex-direction: column; }
+  .lab-panel h2 { margin-bottom: 10px; order: 1; }
+  .lab-panel canvas { order: 2; aspect-ratio: auto; background: #0d201a; border-radius: 10px; max-width: 910px; margin: auto; }
+  .lab-panel output { order: 3; display: block; color: var(--chalk-yellow); font-weight: 700; font-size: 22px; text-align: center; padding: 6px 4px; min-height: 2em; }
+  .lab-panel .guide { order: 4; line-height: 1.5; margin: 4px auto 8px; text-align: center; }
+  .lab-panel .lab-row { order: 5; display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0; }
+  .lab-row button { min-height: 44px; font-weight: 700; font-family: inherit; font-size: 18px; border-radius: 8px; padding: 6px 14px; border: 2px solid #4dd2ff; color: #4dd2ff; background: #11261f; cursor: pointer; touch-action: manipulation; }
+  .lab-row button:disabled { opacity: .52; cursor: default; }
+  .lab-row button[aria-pressed=true], .lab-row button:hover:not(:disabled) { background: #4dd2ff; color: #11261f; }
+  .lab-row strong { font-variant-numeric: tabular-nums; min-width: 8em; text-align: center; }
+  .lab-panel button:focus-visible { outline: 3px solid #ffe066; outline-offset: 3px; }
+  .quiz-block .quiz-options button, .quiz-block .quiz-stem, .quiz-block .quiz-feedback { font-size: 22px; line-height: 1.65; }
+  .quiz-block .quiz-options button { min-height: 46px; }
+
+  .wrap { width: calc(100% - 32px); padding-inline: 0; }
+  .stage-container, .lab-panel, .panel-header { scroll-margin-top: 86px; }
+  html.tv-on .stage-container { max-width: 898px; margin: auto; }
+  html.tv-on .lab-panel canvas { max-width: 806px; }
+
+  /* ── 窄螢幕與 iOS 直線防護 ── */
+  @media (max-width: 1100px) { .math-text { white-space: normal; } .panel, .note, .closure { min-width: 0; max-width: 100%; } }
+  @media (max-width: 1000px) { .tabs { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 900px) { .tabs { grid-template-columns: 1fr 1fr; } .tab-btn { min-height: 112px; padding: 14px 10px; } .step-btn { flex-basis: 40%; } }
+  @media (max-width: 720px) { .xiaozhen-logo { width: 72px; height: 72px; flex: 0 0 72px; } }
+  @media (max-width: 640px) { h1 { font-size: 36px; } .hook-box { flex-direction: column; gap: 14px; padding: 16px; } .lab-panel, .note, .closure, .panel { padding: 12px; } .eq { font-size: 20px; padding: 10px 6px; } .cmp { font-size: 18px; } }
+  @media (max-width: 520px) { .language-label { display: none; } .language-switch { top: 8px; right: 8px; padding: 6px; } .tabs { grid-template-columns: 1fr; } .lab-panel .lab-row strong { min-width: 6em; } }
+  @media (hover: none) and (pointer: coarse) {
+    html, body { background-image: none !important; }
+    .home-fab, .back-fab, a.home-fab, a.back-fab, #pt-fab, #pt-bar, #pt-menu { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  }
+</style>
+<link rel="stylesheet" href="assets/home_nav_1011_v1.css">
+<link rel="stylesheet" href="assets/back_nav_1025_v1.css">
+<link rel="stylesheet" href="assets/biology/lesson_quiz_static_1026_v1.css?v=20261028-q1">
+</head>
+<body>
+<a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
+<a href="index_classic.html#advanced" class="back-fab" aria-label="回單元總覽" title="回單元總覽 Back to overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></a>
+
+<!-- 電影式封面：只有影像，沒有文字；點一下進入教材 -->
+<div class="intro-screen" id="introScreen" onclick="dismissIntro()" role="button" tabindex="0" aria-label="點一下進入教材"></div>
+
+<div class="wrap">
+  <div class="language-switch" role="group" aria-label="語言切換">
+    <span class="language-label" data-zh="語言" data-en="Language">語言</span>
+    <button class="lang-btn active" type="button" data-zh="中文" data-en="ZH" data-lang="zh" aria-pressed="true">中文</button>
+    <button class="lang-btn" type="button" data-lang="en" aria-pressed="false">EN</button>
+  </div>
+
+  <header>
+    <h1 data-zh="物質與原子" data-en="Matter and Atoms">物質與原子</h1>
+    <div class="subtitle" data-zh="從層析定量、定比與倍比定律，走進陰極射線、拉塞福散射、質譜儀與莫斯利週期律" data-en="From quantitative chromatography and combining laws to cathode rays, Rutherford scattering, mass spectrometry, and Moseley’s periodic law">從層析定量、定比與倍比定律，走進陰極射線、拉塞福散射、質譜儀與莫斯利週期律</div>
+  </header>
+
+  <div class="mode-bar" id="modeBar" role="group" aria-label="使用模式">
+    <div class="mode-row">
+      <button class="mode-pill active" id="mode-student" type="button" aria-pressed="true" data-zh="✋ 學生操作" data-en="✋ Student">✋ 學生操作</button>
+      <button class="mode-pill" id="mode-teacher" type="button" aria-pressed="false" data-zh="👩‍🏫 老師講解" data-en="👩‍🏫 Teacher">👩‍🏫 老師講解</button>
+    </div>
+    <div class="teach-bar" id="teachBar">
+      <button class="teach-btn" id="teach-pause" type="button" data-zh="⏸ 暫停" data-en="⏸ Pause">⏸ 暫停</button>
+      <button class="teach-btn" id="teach-replay" type="button" data-zh="↺ 從頭重播" data-en="↺ Replay">↺ 從頭重播</button>
+      <div class="teach-track"><div class="teach-fill" id="teach-fill"></div></div>
+      <div class="teach-note" id="teach-note"></div>
+    </div>
+    <div class="mode-hint" data-zh="學生操作每次播一步，點選步驟可重看。老師講解會連播本頁，可暫停或跳步。" data-en="Students play one step at a time. Teacher mode plays the whole tab. Pause or jump to any step.">學生操作每次播一步，點選步驟可重看。老師講解會連播本頁，可暫停或跳步。</div>
+  </div>
+
+  <nav class="tabs">
+    <button type="button" class="tab-btn active" data-tab="tab1">
+      <span class="tab-hook" data-zh="混合物怎麼分得最乾淨？" data-en="How do we separate mixtures cleanly?">混合物怎麼分得最乾淨？</span>
+      <span class="tab-sub" data-zh="物質分類與分離定量" data-en="Classification &amp; Separation">物質分類與分離定量</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="tab2">
+      <span class="tab-hook" data-zh="原子看不見，憑什麼算比例？" data-en="How can we weigh invisible atoms?">原子看不見，憑什麼算比例？</span>
+      <span class="tab-sub" data-zh="定比・倍比・氣體體積" data-en="Combining Laws &amp; Dalton">定比・倍比・氣體體積</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="tab3">
+      <span class="tab-hook" data-zh="怎麼知道原子裡藏著什麼？" data-en="How did we look inside the atom?">怎麼知道原子裡藏著什麼？</span>
+      <span class="tab-sub" data-zh="電子、原子核與散射" data-en="Electrons, Nucleus &amp; Scattering">電子、原子核與散射</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="tab4">
+      <span class="tab-hook" data-zh="同樣是碳，為什麼重量不同？" data-en="Why do atoms of one element differ in mass?">同樣是碳，為什麼重量不同？</span>
+      <span class="tab-sub" data-zh="同位素、質譜儀與原子量" data-en="Isotopes &amp; Mass Spec">同位素、質譜儀與原子量</span>
+    </button>
+    <button type="button" class="tab-btn danger-tab" data-tab="tab5">
+      <span class="tab-hook" data-zh="週期表背後藏著什麼規律？" data-en="What hidden order drives the periodic table?">週期表背後藏著什麼規律？</span>
+      <span class="tab-sub" data-zh="★ 資優高中｜莫斯利定律" data-en="★ Gifted HS · Moseley’s Law">★ 資優高中｜莫斯利定律</span>
+    </button>
+  </nav>
+
+  <!-- ==================== TAB 1 ==================== -->
+  <section class="panel tab-view active" id="tab1">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text">
+          <span data-zh="一瓶看起來完全透明的無色液體，可能是純水，也可能是乙醇與水的混合物，甚至溶了多種微量色素。" data-en="A crystal-clear liquid could be pure water, an ethanol-water mixture, or even hold trace dyes. ">一瓶看起來完全透明的無色液體，可能是純水，也可能是乙醇與水的混合物，甚至溶了多種微量色素。</span>
+          <b data-zh="不靠肉眼猜，化學家怎麼用精確的物理性質把它驗明正身、徹底分開？" data-en="Without guessing by eye, how do chemists identify and separate every component quantitatively?">不靠肉眼猜，化學家怎麼用精確的物理性質把它驗明正身、徹底分開？</b>
+        </div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="純物質判別與分離定量：分餾、層析與再結晶" data-en="Purity &amp; Quantitative Separation: Distillation, Chromatography, Recrystallization">純物質判別與分離定量：分餾、層析與再結晶</h2>
+      <div class="tag-group"><span class="sub-tag" data-zh="R_f 定量" data-en="R_f Value">R_f 定量</span></div>
+    </div>
+    <div class="stage-container"><canvas id="cvs-sep" width="960" height="540"><span data-zh="純物質與混合物升溫曲線、分餾、層析 Rf、再結晶與萃取" data-en="Heating curves, fractional distillation, Rf chromatography, recrystallization and extraction">純物質與混合物升溫曲線、分餾、層析 Rf、再結晶與萃取</span></canvas></div>
+    <div class="step-row">
+      <button type="button" class="step-btn active" id="btn-sep-1" onclick="W5.go('sep',1)" data-zh="1 熔沸點判純度" data-en="1 Purity &amp; Boiling">1 熔沸點判純度</button>
+      <button type="button" class="step-btn" id="btn-sep-2" onclick="W5.go('sep',2)" data-zh="2 分餾塔與沸點" data-en="2 Fractional Dist.">2 分餾塔與沸點</button>
+      <button type="button" class="step-btn" id="btn-sep-3" onclick="W5.go('sep',3)" data-zh="3 層析與 Rf 值" data-en="3 Chromatography Rf">3 層析與 Rf 值</button>
+      <button type="button" class="step-btn" id="btn-sep-4" onclick="W5.go('sep',4)" data-zh="4 再結晶曲線" data-en="4 Recrystallization">4 再結晶曲線</button>
+      <button type="button" class="step-btn" id="btn-sep-5" onclick="W5.go('sep',5)" data-zh="5 萃取分配" data-en="5 Extraction">5 萃取分配</button>
+    </div>
+    <div class="note">
+      <h4 data-zh="用熔點與沸點區分純物質與混合物" data-en="Distinguishing Pure Substances from Mixtures via Phase Changes">用熔點與沸點區分純物質與混合物</h4>
+      <p data-zh="純物質（元素與化合物）在固定一大氣壓下有固定的熔點與沸點，加熱曲線在相變時會出現水平停滯段；混合物沒有固定熔沸點，相變時溫度仍持續緩慢上升。" data-en="At 1 atm, a pure substance (element or compound) has sharp melting and boiling points, showing flat plateaus on a heating curve. A mixture lacks fixed transition points, so its temperature keeps rising during phase change.">純物質（元素與化合物）在固定一大氣壓下有固定的熔點與沸點，加熱曲線在相變時會出現水平停滯段；混合物沒有固定熔沸點，相變時溫度仍持續緩慢上升。</p>
+      <h4 data-zh="濾紙層析的定量指標：滯留因子 R_f" data-en="Quantitative Paper Chromatography: Retention Factor R_f">濾紙層析的定量指標：滯留因子 R_f</h4>
+      <p data-zh="層析利用待測物在「固定相（濾紙纖維吸附的水膜）」與「移動相（展開劑）」之間分配能力不同來分離。對展開劑親和力愈大，隨展開劑爬得愈高。在相同溶劑與溫度下，每一種物質都有固定的滯留因子 R_f（永遠介於 0 與 1 之間）：" data-en="Chromatography separates solutes by their relative affinity for the stationary phase (water bound to paper fibers) versus the mobile phase (eluent). Stronger affinity for the mobile phase yields faster travel. Under fixed solvent and temperature, each substance has a characteristic retention factor R_f (between 0 and 1):">層析利用待測物在「固定相（濾紙纖維吸附的水膜）」與「移動相（展開劑）」之間分配能力不同來分離。對展開劑親和力愈大，隨展開劑爬得愈高。在相同溶劑與溫度下，每一種物質都有固定的滯留因子 R_f（永遠介於 0 與 1 之間）：</p>
+      <div class="eq math-text" data-zh="R<sub>f</sub> = <span class=&quot;fraction&quot;><span>d<sub>x</sub>（色點移動距離）</span><span>d<sub>s</sub>（展開劑前沿距離）</span></span>　　0 &lt; R<sub>f</sub> &lt; 1" data-en="R<sub>f</sub> = <span class=&quot;fraction&quot;><span>d<sub>x</sub> (spot distance)</span><span>d<sub>s</sub> (solvent front)</span></span>　　0 &lt; R<sub>f</sub> &lt; 1">R<sub>f</sub> = <span class="fraction"><span>d<sub>x</sub>（色點移動距離）</span><span>d<sub>s</sub>（展開劑前沿距離）</span></span>　　0 &lt; R<sub>f</sub> &lt; 1</div>
+      <h4 data-zh="分餾、再結晶與萃取的選用原則" data-en="Choosing Distillation, Recrystallization, and Extraction">分餾、再結晶與萃取的選用原則</h4>
+      <p data-zh="互溶液體看「沸點差」用分餾；固體混合物看「溶解度對溫度的敏感度差」（如 KNO₃ 高溫驟升、NaCl 變化極小）用再結晶；不互溶雙液相中依「溶解度分配係數 K_D」把溶質拉進另一溶劑用萃取。" data-en="Miscible liquids with different boiling points use fractional distillation; solid mixtures with different temperature-solubility slopes (e.g. KNO₃ vs. NaCl) use recrystallization; solutes transferring between two immiscible solvents follow the distribution coefficient K_D in extraction.">互溶液體看「沸點差」用分餾；固體混合物看「溶解度對溫度的敏感度差」（如 KNO₃ 高溫驟升、NaCl 變化極小）用再結晶；不互溶雙液相中依「溶解度分配係數 K_D」把溶質拉進另一溶劑用萃取。</p>
+      <a class="ref-link" href="concerntration_1.html" target="_blank" rel="noopener" data-zh="先備複習｜物質的分類與分離（國中）" data-en="Review · Classification &amp; Separation (Junior High)">先備複習｜物質的分類與分離（國中）</a>
+    </div>
+    <details class="v5-notes">
+      <summary data-zh="★ 資優高中｜多次少量萃取為什麼比一次大量更有效？" data-en="★ Gifted HS · Why Multiple Small Extractions Beat One Large Extraction">★ 資優高中｜多次少量萃取為什麼比一次大量更有效？</summary>
+      <p data-zh="設溶質在有機相與水相的分配係數為 K_D = C_org / C_aq。水相體積 V_aq，每次用有機溶劑 V_org 萃取，萃一次後留在水相的比例為 V_aq / (V_aq + K_D V_org)。若把總溶劑體積 V 分成 n 次、每次用 V/n，殘留比例變為 [V_aq / (V_aq + K_D V/n)]ⁿ，隨 n 增加而顯著變小。" data-en="Let K_D = C_org / C_aq. After one extraction of aqueous volume V_aq with organic volume V_org, the remaining aqueous fraction is V_aq / (V_aq + K_D V_org). Splitting total solvent V into n portions of V/n leaves [V_aq / (V_aq + K_D V/n)]ⁿ, which drops sharply as n increases.">設溶質在有機相與水相的分配係數為 K_D = C_org / C_aq。水相體積 V_aq，每次用有機溶劑 V_org 萃取，萃一次後留在水相的比例為 V_aq / (V_aq + K_D V_org)。若把總溶劑體積 V 分成 n 次、每次用 V/n，殘留比例變為 [V_aq / (V_aq + K_D V/n)]ⁿ，隨 n 增加而顯著變小。</p>
+      <div class="eq math-text">f<sub>remain</sub> = <span class="fraction"><span>V<sub>aq</sub></span><span>V<sub>aq</sub> + K<sub>D</sub>(V / n)</span></span><sup>n</sup></div>
+    </details>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3>
+      <p data-zh="混合物分離全是物理性質差異的定量應用：沸點差用分餾、溶解度斜率差用再結晶、相間分配差用萃取與層析；層析的 R_f 值只取決於物質與溶劑系統，不隨展開時間改變。" data-en="Separating mixtures relies quantitatively on physical property differences: boiling point for distillation, solubility slope for recrystallization, and phase partitioning for extraction and chromatography. R_f depends on the solute-solvent system, not on run time.">混合物分離全是物理性質差異的定量應用：沸點差用分餾、溶解度斜率差用再結晶、相間分配差用萃取與層析；層析的 R_f 值只取決於物質與溶劑系統，不隨展開時間改變。</p>
+    </div>
+    <div class="lab-panel">
+      <h2 data-zh="動手做｜濾紙層析 R_f 定量鑑定台" data-en="Lab · Quantitative R_f Paper Chromatography">動手做｜濾紙層析 R_f 定量鑑定台</h2>
+      <canvas id="lab1" width="960" height="330"><span data-zh="調整展開距離與待測色素，計算 Rf 值鑑定成分" data-en="Adjust solvent front distance and unknown dye to compute Rf">調整展開距離與待測色素，計算 Rf 值鑑定成分</span></canvas>
+      <output id="out1" aria-live="polite"></output>
+      <p class="guide" data-zh="切換未知色素，再增減展開劑前沿距離 d_s，觀察色點距離 d_x 怎麼變、R_f = d_x / d_s 會不會跟著變？" data-en="Switch unknown dyes and vary the solvent front d_s. Watch how d_x scales while R_f = d_x / d_s stays constant.">切換未知色素，再增減展開劑前沿距離 d_s，觀察色點距離 d_x 怎麼變、R_f = d_x / d_s 會不會跟著變？</p>
+      <div class="lab-row" role="group">
+        <button type="button" id="dye1-0" aria-pressed="true" data-zh="未知樣品 X" data-en="Unknown X">未知樣品 X</button>
+        <button type="button" id="dye1-1" aria-pressed="false" data-zh="未知樣品 Y" data-en="Unknown Y">未知樣品 Y</button>
+        <button type="button" id="dye1-2" aria-pressed="false" data-zh="未知樣品 Z" data-en="Unknown Z">未知樣品 Z</button>
+      </div>
+      <div class="lab-row" role="group">
+        <button type="button" id="ds1-down" data-zh="− 展開距離 d_s" data-en="− Front d_s">− 展開距離 d_s</button>
+        <strong id="ds1-value"></strong>
+        <button type="button" id="ds1-up" data-zh="＋ 展開距離 d_s" data-en="＋ Front d_s">＋ 展開距離 d_s</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2 ==================== -->
+  <section class="panel tab-view" id="tab2">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text">
+          <span data-zh="兩百年前還沒有電子顯微鏡，沒人看過一顆原子。但道耳頓光靠天平秤量碳和氧反應的質量，就敢斷言物質是由一顆顆不可分割的原子組成。" data-en="Two centuries ago, no microscope could see an atom. Yet from balance measurements of carbon and oxygen alone, Dalton deduced that matter consists of discrete atoms. ">兩百年前還沒有電子顯微鏡，沒人看過一顆原子。但道耳頓光靠天平秤量碳和氧反應的質量，就敢斷言物質是由一顆顆不可分割的原子組成。</span>
+          <b data-zh="天平上的數字到底藏著什麼關鍵比例？" data-en="What crucial ratios were hidden in those balance readings?">天平上的數字到底藏著什麼關鍵比例？</b>
+        </div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="化學基本定律：質量守恆、定比、倍比與分子假說" data-en="Fundamental Laws: Mass Conservation, Definite &amp; Multiple Proportions, Avogadro">化學基本定律：質量守恆、定比、倍比與分子假說</h2>
+      <div class="tag-group"><span class="sub-tag" data-zh="簡單整數比" data-en="Small Integers">簡單整數比</span></div>
+    </div>
+    <div class="stage-container"><canvas id="cvs-law" width="960" height="540"><span data-zh="質量守恆、定比定律、倍比定律、道耳頓原子說與氣體化合體積定律" data-en="Conservation of mass, definite proportions, multiple proportions, Dalton's atomic theory and Gay-Lussac's law">質量守恆、定比定律、倍比定律、道耳頓原子說與氣體化合體積定律</span></canvas></div>
+    <div class="step-row">
+      <button type="button" class="step-btn active" id="btn-law-1" onclick="W5.go('law',1)" data-zh="1 質量守恆" data-en="1 Mass Conserved">1 質量守恆</button>
+      <button type="button" class="step-btn" id="btn-law-2" onclick="W5.go('law',2)" data-zh="2 定比定律" data-en="2 Definite Prop.">2 定比定律</button>
+      <button type="button" class="step-btn" id="btn-law-3" onclick="W5.go('law',3)" data-zh="3 倍比定律" data-en="3 Multiple Prop.">3 倍比定律</button>
+      <button type="button" class="step-btn" id="btn-law-4" onclick="W5.go('law',4)" data-zh="4 原子說解釋" data-en="4 Dalton’s Model">4 原子說解釋</button>
+      <button type="button" class="step-btn" id="btn-law-5" onclick="W5.go('law',5)" data-zh="5 氣體體積與分子" data-en="5 Gas Volumes">5 氣體體積與分子</button>
+    </div>
+    <div class="note">
+      <h4 data-zh="定比定律（普魯斯特）與倍比定律（道耳頓）" data-en="Laws of Definite (Proust) and Multiple Proportions (Dalton)">定比定律（普魯斯特）與倍比定律（道耳頓）</h4>
+      <p data-zh="定比定律：同一種純化合物，不論來源或製法，其組成元素的質量比恆定（例如純水中 H : O 永遠是 1 : 8）。倍比定律：甲、乙兩元素若能形成兩種以上化合物，當固定甲元素的質量時，與之化合的乙元素質量必成簡單整數比。" data-en="Definite proportions: a given compound always has the same mass ratio of its elements (e.g. H : O = 1 : 8 in pure water). Multiple proportions: when two elements form more than one compound, fixing the mass of one element makes the combining masses of the second element stand in a ratio of small whole numbers.">定比定律：同一種純化合物，不論來源或製法，其組成元素的質量比恆定（例如純水中 H : O 永遠是 1 : 8）。倍比定律：甲、乙兩元素若能形成兩種以上化合物，當固定甲元素的質量時，與之化合的乙元素質量必成簡單整數比。</p>
+      <div class="eq math-text" data-zh="固定 12 g C：CO 含 16 g O，CO<sub>2</sub> 含 32 g O　⇒　m(O) 比 = 1 : 2" data-en="Fixed 12 g C: CO has 16 g O, CO<sub>2</sub> has 32 g O　⇒　m(O) ratio = 1 : 2">固定 12 g C：CO 含 16 g O，CO<sub>2</sub> 含 32 g O　⇒　m(O) 比 = 1 : 2</div>
+      <h4 data-zh="道耳頓原子說的成功與修訂" data-en="Successes and Revisions of Dalton’s Atomic Theory">道耳頓原子說的成功與修訂</h4>
+      <p data-zh="原子說完美解釋質量守恆（原子只重新排列）、定比與倍比定律（原子以整數個結合）。但現代化學已修訂兩點：①原子可再分割成質子、中子、電子；②同種元素可有質量不同的同位素；核反應中原子種類也會改變。" data-en="Dalton explained mass conservation (rearrangement of atoms) and definite/multiple proportions (integer atom counts). Modern chemistry revised two points: atoms contain subatomic particles, isotopes of one element differ in mass, and nuclear reactions can transmute elements.">原子說完美解釋質量守恆（原子只重新排列）、定比與倍比定律（原子以整數個結合）。但現代化學已修訂兩點：①原子可再分割成質子、中子、電子；②同種元素可有質量不同的同位素；核反應中原子種類也會改變。</p>
+      <h4 data-zh="給呂薩克氣體化合體積定律與亞佛加厥假說" data-en="Gay-Lussac’s Law &amp; Avogadro’s Molecular Hypothesis">給呂薩克氣體化合體積定律與亞佛加厥假說</h4>
+      <p data-zh="同溫同壓下，2 體積氫氣 ＋ 1 體積氧氣 → 2 體積水蒸氣。若氧是單原子，1 顆氧原子就得被切成半顆！亞佛加厥提出：同溫同壓下，同體積氣體含相同數目的「分子」，且氫、氧是雙原子分子（H₂、O₂），徹底化解矛盾。" data-en="At constant T and P, 2 volumes of hydrogen + 1 volume of oxygen give 2 volumes of steam. Single-atom oxygen would require splitting an atom in half! Avogadro proposed that equal gas volumes contain equal numbers of molecules, with H₂ and O₂ being diatomic.">同溫同壓下，2 體積氫氣 ＋ 1 體積氧氣 → 2 體積水蒸氣。若氧是單原子，1 顆氧原子就得被切成半顆！亞佛加厥提出：同溫同壓下，同體積氣體含相同數目的「分子」，且氫、氧是雙原子分子（H₂、O₂），徹底化解矛盾。</p>
+      <div class="eq math-text" data-zh="2 H<sub>2(g)</sub> + 1 O<sub>2(g)</sub> → 2 H<sub>2</sub>O<sub>(g)</sub>　　V 比 = 分子數比 = 2 : 1 : 2" data-en="2 H<sub>2(g)</sub> + 1 O<sub>2(g)</sub> → 2 H<sub>2</sub>O<sub>(g)</sub>　　V ratio = molecule ratio = 2 : 1 : 2">2 H<sub>2(g)</sub> + 1 O<sub>2(g)</sub> → 2 H<sub>2</sub>O<sub>(g)</sub>　　V 比 = 分子數比 = 2 : 1 : 2</div>
+      <a class="ref-link" href="atomics_1.html" target="_blank" rel="noopener" data-zh="先備複習｜原子說與元素（國中）" data-en="Review · Atomic Theory &amp; Elements (Junior High)">先備複習｜原子說與元素（國中）</a>
+    </div>
+    <details class="v5-notes">
+      <summary data-zh="★ 資優高中｜為什麼倍比定律只適用「兩元素」化合物？" data-en="★ Gifted HS · Why Multiple Proportions Applies to Binary Compounds">★ 資優高中｜為什麼倍比定律只適用「兩元素」化合物？</summary>
+      <p data-zh="倍比定律比較的是「同一對元素 A、B 所組成的不同化合物」（如 CO 與 CO₂、H₂O 與 H₂O₂、N₂O／NO／NO₂）。像 H₂SO₃ 與 H₂SO₄ 含有三種元素，或 CO 與 CH₄ 元素種類不同，都不是嚴格定義下的倍比定律對象（不過若固定 H 與 S 兩者，仍可看到 O 的整數比）。" data-en="Strictly, the law of multiple proportions compares different compounds made of the exact same two elements (e.g. CO &amp; CO₂, H₂O &amp; H₂O₂, N₂O/NO/NO₂). Three-element pairs like H₂SO₃/H₂SO₄ or different element pairs like CO/CH₄ are excluded from the strict textbook definition.">倍比定律比較的是「同一對元素 A、B 所組成的不同化合物」（如 CO 與 CO₂、H₂O 與 H₂O₂、N₂O／NO／NO₂）。像 H₂SO₃ 與 H₂SO₄ 含有三種元素，或 CO 與 CH₄ 元素種類不同，都不是嚴格定義下的倍比定律對象（不過若固定 H 與 S 兩者，仍可看到 O 的整數比）。</p>
+    </details>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3>
+      <p data-zh="質量守恆、定比、倍比三定律把巨觀秤重與微觀原子數連起來；亞佛加厥再把「原子」與「分子」分開，讓氣體體積比直接等於分子數比。" data-en="Mass conservation, definite proportions, and multiple proportions link macroscopic weighing to discrete atoms; Avogadro separated atoms from molecules so gas volume ratios equal molecule ratios.">質量守恆、定比、倍比三定律把巨觀秤重與微觀原子數連起來；亞佛加厥再把「原子」與「分子」分開，讓氣體體積比直接等於分子數比。</p>
+    </div>
+    <div class="lab-panel">
+      <h2 data-zh="動手做｜倍比定律配對實驗台" data-en="Lab · Multiple Proportions Matcher">動手做｜倍比定律配對實驗台</h2>
+      <canvas id="lab2" width="960" height="330"><span data-zh="固定碳或氮質量，調整氧質量驗證簡單整數比" data-en="Fix C or N mass and vary O mass to verify small integer ratios">固定碳或氮質量，調整氧質量驗證簡單整數比</span></canvas>
+      <output id="out2" aria-live="polite"></output>
+      <p class="guide" data-zh="固定 12 g 碳（或 14 g 氮），逐步增加氧的質量，找出所有能穩定存在的氧化物並觀察氧質量的簡單整數比。" data-en="Fix 12 g of C (or 14 g of N) and step up the oxygen mass to find every valid oxide and check the integer ratios.">固定 12 g 碳（或 14 g 氮），逐步增加氧的質量，找出所有能穩定存在的氧化物並觀察氧質量的簡單整數比。</p>
+      <div class="lab-row" role="group">
+        <button type="button" id="el2-c" aria-pressed="true" data-zh="固定 12 g 碳 (C)" data-en="Fix 12 g Carbon (C)">固定 12 g 碳 (C)</button>
+        <button type="button" id="el2-n" aria-pressed="false" data-zh="固定 14 g 氮 (N)" data-en="Fix 14 g Nitrogen (N)">固定 14 g 氮 (N)</button>
+      </div>
+      <div class="lab-row" role="group">
+        <button type="button" id="ox2-down" data-zh="− 氧質量" data-en="− Oxygen mass">− 氧質量</button>
+        <strong id="ox2-value"></strong>
+        <button type="button" id="ox2-up" data-zh="＋ 氧質量" data-en="＋ Oxygen mass">＋ 氧質量</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3 ==================== -->
+  <section class="panel tab-view" id="tab3">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text">
+          <span data-zh="拉塞福把高速帶正電的 α 粒子射向一張極薄的金箔，原本以為它們會像子彈穿過衛生紙一樣筆直飛過，結果竟然有少數粒子幾乎原路反彈回來！" data-en="Rutherford fired fast positive alpha particles at ultra-thin gold foil, expecting them to fly straight through like bullets through tissue paper—yet a tiny fraction bounced nearly straight back! ">拉塞福把高速帶正電的 α 粒子射向一張極薄的金箔，原本以為它們會像子彈穿過衛生紙一樣筆直飛過，結果竟然有少數粒子幾乎原路反彈回來！</span>
+          <b data-zh="這代表原子內部到底長什麼樣子？" data-en="What does that prove about the structure inside an atom?">這代表原子內部到底長什麼樣子？</b>
+        </div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="原子內部結構：電子荷質比、油滴與拉塞福散射" data-en="Inside the Atom: e/m, Oil Drop, and Rutherford Scattering">原子內部結構：電子荷質比、油滴與拉塞福散射</h2>
+      <div class="tag-group"><span class="sub-tag" data-zh="e / m 與原子核" data-en="e/m &amp; Nucleus">e / m 與原子核</span></div>
+    </div>
+    <div class="stage-container"><canvas id="cvs-atom" width="960" height="540"><span data-zh="陰極射線管、密立坎油滴、拉塞福散射、原子核尺度與三大基本粒子" data-en="Cathode ray tube, Millikan oil drop, Rutherford scattering, nuclear scale and subatomic particles">陰極射線管、密立坎油滴、拉塞福散射、原子核尺度與三大基本粒子</span></canvas></div>
+    <div class="step-row">
+      <button type="button" class="step-btn active" id="btn-atom-1" onclick="W5.go('atom',1)" data-zh="1 陰極射線 e/m" data-en="1 Cathode Ray e/m">1 陰極射線 e/m</button>
+      <button type="button" class="step-btn" id="btn-atom-2" onclick="W5.go('atom',2)" data-zh="2 密立坎油滴" data-en="2 Millikan Drop">2 密立坎油滴</button>
+      <button type="button" class="step-btn" id="btn-atom-3" onclick="W5.go('atom',3)" data-zh="3 拉塞福散射" data-en="3 Rutherford Foil">3 拉塞福散射</button>
+      <button type="button" class="step-btn" id="btn-atom-4" onclick="W5.go('atom',4)" data-zh="4 原子核與中子" data-en="4 Nucleus &amp; Neutron">4 原子核與中子</button>
+      <button type="button" class="step-btn" id="btn-atom-5" onclick="W5.go('atom',5)" data-zh="5 基本粒子比較" data-en="5 Particle Table">5 基本粒子比較</button>
+    </div>
+    <div class="note">
+      <h4 data-zh="湯姆森測電子荷質比、密立坎測基本電荷" data-en="Thomson’s e/m and Millikan’s Elementary Charge">湯姆森測電子荷質比、密立坎測基本電荷</h4>
+      <p data-zh="1897 年湯姆森在陰極射線管同時施加電場 E 與磁場 B，發現不論換哪種金屬當陰極，射線皆帶負電且荷質比 e/m 相同（1.76×10¹¹ C/kg），證明所有原子都含有「電子」。1909 年密立坎用靜電力 qE 平衡油滴重力 mg，發現油滴帶電量皆為 1.60×10⁻¹⁹ C 的整數倍，進而算出電子質量約 9.11×10⁻³¹ kg。" data-en="In 1897 Thomson applied electric (E) and magnetic (B) fields to cathode rays and measured the same negative charge-to-mass ratio e/m = 1.76×10¹¹ C/kg for every cathode metal, discovering the electron. In 1909 Millikan balanced oil drops with qE = mg, finding all charges are multiples of e = 1.60×10⁻¹⁹ C, yielding electron mass 9.11×10⁻³¹ kg.">1897 年湯姆森在陰極射線管同時施加電場 E 與磁場 B，發現不論換哪種金屬當陰極，射線皆帶負電且荷質比 e/m 相同（1.76×10¹¹ C/kg），證明所有原子都含有「電子」。1909 年密立坎用靜電力 qE 平衡油滴重力 mg，發現油滴帶電量皆為 1.60×10⁻¹⁹ C 的整數倍，進而算出電子質量約 9.11×10⁻³¹ kg。</p>
+      <div class="eq math-text"><span class="fraction"><span>e</span><span>m</span></span> = 1.76 × 10<sup>11</sup> C/kg　　e = 1.60 × 10<sup>−19</sup> C　⇒　m<sub>e</sub> = 9.11 × 10<sup>−31</sup> kg</div>
+      <h4 data-zh="拉塞福金箔實驗與查兌克發現中子" data-en="Rutherford’s Gold Foil &amp; Chadwick’s Neutron">拉塞福金箔實驗與查兌克發現中子</h4>
+      <p data-zh="99.9% 以上 α 粒子直接穿過金箔 → 原子絕大部分是空曠空間；約每萬顆中有 1 顆發生大角度偏折甚至反彈 → 正電荷與絕大部分質量高度集中在直徑僅約 10⁻¹⁵ m（比整個原子 10⁻¹⁰ m 小十萬倍）的「原子核」。1932 年查兌克以 α 粒子撞擊鈹（Be）發現不帶電、質量與質子相近的「中子」。" data-en="Over 99.9% of alpha particles pass straight through gold foil (atoms are mostly empty space), while ~1 in 10,000 deflects sharply—proving positive charge and nearly all mass sit in a tiny nucleus (~10⁻¹⁵ m vs. ~10⁻¹⁰ m for the atom). In 1932 Chadwick bombarded beryllium with alpha particles and discovered the neutral neutron.">99.9% 以上 α 粒子直接穿過金箔 → 原子絕大部分是空曠空間；約每萬顆中有 1 顆發生大角度偏折甚至反彈 → 正電荷與絕大部分質量高度集中在直徑僅約 10⁻¹⁵ m（比整個原子 10⁻¹⁰ m 小十萬倍）的「原子核」。1932 年查兌克以 α 粒子撞擊鈹（Be）發現不帶電、質量與質子相近的「中子」。</p>
+      <div class="cmp-wrap">
+        <table class="cmp">
+          <thead><tr>
+            <th data-zh="粒子" data-en="Particle">粒子</th>
+            <th data-zh="符號" data-en="Symbol">符號</th>
+            <th data-zh="相對電量" data-en="Rel. Charge">相對電量</th>
+            <th data-zh="相對質量 (u)" data-en="Mass (u)">相對質量 (u)</th>
+            <th data-zh="發現者" data-en="Discoverer">發現者</th>
+          </tr></thead>
+          <tbody>
+            <tr><td data-zh="電子" data-en="Electron">電子</td><td>e<sup>−</sup></td><td>−1</td><td>0.00055 (≈ 1/1836)</td><td data-zh="湯姆森 (1897)" data-en="Thomson (1897)">湯姆森 (1897)</td></tr>
+            <tr><td data-zh="質子" data-en="Proton">質子</td><td>p<sup>+</sup></td><td>+1</td><td>1.0073 (≈ 1)</td><td data-zh="拉塞福 (1919)" data-en="Rutherford (1919)">拉塞福 (1919)</td></tr>
+            <tr><td data-zh="中子" data-en="Neutron">中子</td><td>n</td><td>0</td><td>1.0087 (≈ 1)</td><td data-zh="查兌克 (1932)" data-en="Chadwick (1932)">查兌克 (1932)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <a class="ref-link" href="atomics_2.html" target="_blank" rel="noopener" data-zh="先備複習｜原子結構（國中）" data-en="Review · Atomic Structure (Junior High)">先備複習｜原子結構（國中）</a>
+    </div>
+    <details class="v5-notes">
+      <summary data-zh="★ 資優高中｜拉塞福散射角公式與瞄準距 b" data-en="★ Gifted HS · Rutherford Scattering Angle &amp; Impact Parameter b">★ 資優高中｜拉塞福散射角公式與瞄準距 b</summary>
+      <p data-zh="動能為 K 的 α 粒子（電荷 +2e）以瞄準距 b 靠近原子序 Z 的原子核（電荷 +Ze）時，庫侖斥力使其沿雙曲線偏折，散射角 θ 滿足 tan(θ/2) = k(2e)(Ze) / (2bK) = kZe² / (bK)。瞄準距 b 愈小、核電荷 Z 愈大，偏折角愈接近 180°。" data-en="An alpha particle (+2e, kinetic energy K) passing a nucleus (+Ze) at impact parameter b follows a hyperbola with scattering angle θ given by tan(θ/2) = kZe² / (bK). Smaller b or larger Z pushes θ toward 180°.">動能為 K 的 α 粒子（電荷 +2e）以瞄準距 b 靠近原子序 Z 的原子核（電荷 +Ze）時，庫侖斥力使其沿雙曲線偏折，散射角 θ 滿足 tan(θ/2) = k(2e)(Ze) / (2bK) = kZe² / (bK)。瞄準距 b 愈小、核電荷 Z 愈大，偏折角愈接近 180°。</p>
+      <div class="eq math-text">tan(<span class="fraction"><span>θ</span><span>2</span></span>) = <span class="fraction"><span>k Z e<sup>2</sup></span><span>b K</span></span></div>
+    </details>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3>
+      <p data-zh="發現順序是「電子 → 原子核 → 質子 → 中子」。電子幾乎不佔質量卻決定整個原子大小；質子與中子擠在十萬分之一尺度的原子核裡，貢獻 99.9% 以上質量。" data-en="Discovery order: electron → nucleus → proton → neutron. Electrons occupy almost all the volume with negligible mass; protons and neutrons pack >99.9% of the mass into a nucleus 10⁵ times smaller.">發現順序是「電子 → 原子核 → 質子 → 中子」。電子幾乎不佔質量卻決定整個原子大小；質子與中子擠在十萬分之一尺度的原子核裡，貢獻 99.9% 以上質量。</p>
+    </div>
+    <div class="lab-panel">
+      <h2 data-zh="動手做｜拉塞福 α 粒子散射靶場" data-en="Lab · Rutherford Alpha-Scattering Range">動手做｜拉塞福 α 粒子散射靶場</h2>
+      <canvas id="lab3" width="960" height="330"><span data-zh="調整靶核原子序 Z 與瞄準距 b，觀察 α 粒子庫侖散射角度" data-en="Adjust target atomic number Z and impact parameter b to observe scattering angle">調整靶核原子序 Z 與瞄準距 b，觀察 α 粒子庫侖散射角度</span></canvas>
+      <output id="out3" aria-live="polite"></output>
+      <p class="guide" data-zh="改變金屬箔的核電荷數 Z（Al 13、Cu 29、Ag 47、Au 79）與瞄準距 b，找出讓 α 粒子偏折超過 90° 的條件。" data-en="Change foil nuclear charge Z (Al 13, Cu 29, Ag 47, Au 79) and impact parameter b to achieve a deflection over 90°.">改變金屬箔的核電荷數 Z（Al 13、Cu 29、Ag 47、Au 79）與瞄準距 b，找出讓 α 粒子偏折超過 90° 的條件。</p>
+      <div class="lab-row" role="group">
+        <button type="button" id="z3-down" data-zh="− 靶核 Z" data-en="− Nucleus Z">− 靶核 Z</button>
+        <strong id="z3-value"></strong>
+        <button type="button" id="z3-up" data-zh="＋ 靶核 Z" data-en="＋ Nucleus Z">＋ 靶核 Z</button>
+      </div>
+      <div class="lab-row" role="group">
+        <button type="button" id="b3-down" data-zh="− 瞄準距 b" data-en="− Impact b">− 瞄準距 b</button>
+        <strong id="b3-value"></strong>
+        <button type="button" id="b3-up" data-zh="＋ 瞄準距 b" data-en="＋ Impact b">＋ 瞄準距 b</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4 ==================== -->
+  <section class="panel tab-view" id="tab4">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text">
+          <span data-zh="質子和中子的質量都大約是 1 u，但翻開週期表一看，氯的原子量竟然是 35.45，銅是 63.55——怎麼會有小數點？" data-en="Protons and neutrons each weigh about 1 u, yet the periodic table lists chlorine as 35.45 and copper as 63.55—where do the decimals come from? ">質子和中子的質量都大約是 1 u，但翻開週期表一看，氯的原子量竟然是 35.45，銅是 63.55——怎麼會有小數點？</span>
+          <b data-zh="難道氯原子裡面藏著半顆中子嗎？" data-en="Does a chlorine atom contain half a neutron?">難道氯原子裡面藏著半顆中子嗎？</b>
+        </div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="同位素、質譜儀與平均原子量" data-en="Isotopes, Mass Spectrometry, and Average Atomic Mass">同位素、質譜儀與平均原子量</h2>
+      <div class="tag-group"><span class="sub-tag" data-zh="加權平均" data-en="Weighted Mean">加權平均</span></div>
+    </div>
+    <div class="stage-container"><canvas id="cvs-iso" width="960" height="540"><span data-zh="核素符號、碳同位素、質譜儀分離、氯平均原子量與 Cl2 分子質譜峰" data-en="Nuclide notation, carbon isotopes, mass spectrometer, Cl average atomic mass and Cl2 molecular peaks">核素符號、碳同位素、質譜儀分離、氯平均原子量與 Cl2 分子質譜峰</span></canvas></div>
+    <div class="step-row">
+      <button type="button" class="step-btn active" id="btn-iso-1" onclick="W5.go('iso',1)" data-zh="1 核素符號" data-en="1 Nuclide Symbol">1 核素符號</button>
+      <button type="button" class="step-btn" id="btn-iso-2" onclick="W5.go('iso',2)" data-zh="2 同位素比較" data-en="2 Isotopes">2 同位素比較</button>
+      <button type="button" class="step-btn" id="btn-iso-3" onclick="W5.go('iso',3)" data-zh="3 質譜儀分離" data-en="3 Mass Spec">3 質譜儀分離</button>
+      <button type="button" class="step-btn" id="btn-iso-4" onclick="W5.go('iso',4)" data-zh="4 平均原子量" data-en="4 Average Mass">4 平均原子量</button>
+      <button type="button" class="step-btn" id="btn-iso-5" onclick="W5.go('iso',5)" data-zh="5 Cl₂ 分子峰" data-en="5 Cl₂ Peaks">5 Cl₂ 分子峰</button>
+    </div>
+    <div class="note">
+      <h4 data-zh="核素表示法與同位素性質" data-en="Nuclide Notation and Properties of Isotopes">核素表示法與同位素性質</h4>
+      <p data-zh="核素寫成 ᴬ_Z X：左下角 Z 為原子序（質子數，決定元素種類與化學性質），左上角 A 為質量數（質子數＋中子數）。同位素「質子數相同、中子數不同」：化學性質幾乎相同（價電子數一樣），但質量、密度、沸點等物理性質略有差異。" data-en="A nuclide is written ᴬ_Z X: Z is the atomic number (protons, defining the element and chemistry) and A is the mass number (protons + neutrons). Isotopes share Z but differ in neutron count: nearly identical chemical properties, slightly different physical properties (mass, density, boiling point).">核素寫成 ᴬ_Z X：左下角 Z 為原子序（質子數，決定元素種類與化學性質），左上角 A 為質量數（質子數＋中子數）。同位素「質子數相同、中子數不同」：化學性質幾乎相同（價電子數一樣），但質量、密度、沸點等物理性質略有差異。</p>
+      <div class="eq math-text" data-zh="A = Z（質子數）+ N（中子數）　　電中性原子：e<sup>−</sup> 數 = Z" data-en="A = Z (protons) + N (neutrons)　　Neutral atom: e<sup>−</sup> = Z">A = Z（質子數）+ N（中子數）　　電中性原子：e<sup>−</sup> 數 = Z</div>
+      <h4 data-zh="質譜儀與平均原子量" data-en="Mass Spectrometer and Average Atomic Mass">質譜儀與平均原子量</h4>
+      <p data-zh="帶電離子經相同電壓 V 加速後進入均勻磁場 B，迴旋半徑 r = (1/B)√(2mV/q)，質量愈大偏折愈小（r 愈大），因此不同同位素會打在偵測器不同位置，訊號強度即代表天然豐度。週期表上的原子量是各同位素依天然豐度的加權平均：" data-en="Ions accelerated by voltage V enter uniform magnetic field B with radius r = (1/B)√(2mV/q): heavier isotopes curve less (larger r) and hit different detector spots, where peak height gives natural abundance. The periodic table lists the abundance-weighted average:">帶電離子經相同電壓 V 加速後進入均勻磁場 B，迴旋半徑 r = (1/B)√(2mV/q)，質量愈大偏折愈小（r 愈大），因此不同同位素會打在偵測器不同位置，訊號強度即代表天然豐度。週期表上的原子量是各同位素依天然豐度的加權平均：</p>
+      <div class="eq math-text">M<sub>avg</sub> = Σ (M<sub>i</sub> × f<sub>i</sub>)　　Cl：34.97 × 75.8% + 36.97 × 24.2% ≈ 35.45</div>
+      <a class="ref-link" href="atomics_2.html" target="_blank" rel="noopener" data-zh="先備複習｜質子與中子（國中）" data-en="Review · Protons &amp; Neutrons (Junior High)">先備複習｜質子與中子（國中）</a>
+    </div>
+    <details class="v5-notes">
+      <summary data-zh="★ 資優高中｜雙原子分子 Cl₂ 的質譜峰為何呈現 9 : 6 : 1？" data-en="★ Gifted HS · Why Cl₂ Shows a 9 : 6 : 1 Mass Spectrum Ratio">★ 資優高中｜雙原子分子 Cl₂ 的質譜峰為何呈現 9 : 6 : 1？</summary>
+      <p data-zh="自然界 ³⁵Cl 與 ³⁷Cl 豐度比約為 3 : 1（p = 3/4, q = 1/4）。兩顆氯原子隨機組成 Cl₂ 分子時，質量數 70（³⁵Cl–³⁵Cl）、72（³⁵Cl–³⁷Cl 或 ³⁷Cl–³⁵Cl）、74（³⁷Cl–³⁷Cl）的機率服從二項展開 (p + q)² = p² + 2pq + q² = 9/16 : 6/16 : 1/16，即 9 : 6 : 1！" data-en="Natural ³⁵Cl : ³⁷Cl is about 3 : 1 (p = 3/4, q = 1/4). Pairing two Cl atoms gives masses 70 (³⁵Cl₂), 72 (³⁵Cl³⁷Cl + ³⁷Cl³⁵Cl), and 74 (³⁷Cl₂) with binomial probabilities p² : 2pq : q² = 9 : 6 : 1.">自然界 ³⁵Cl 與 ³⁷Cl 豐度比約為 3 : 1（p = 3/4, q = 1/4）。兩顆氯原子隨機組成 Cl₂ 分子時，質量數 70（³⁵Cl–³⁵Cl）、72（³⁵Cl–³⁷Cl 或 ³⁷Cl–³⁵Cl）、74（³⁷Cl–³⁷Cl）的機率服從二項展開 (p + q)² = p² + 2pq + q² = 9/16 : 6/16 : 1/16，即 9 : 6 : 1！</p>
+      <div class="eq math-text">P(70) : P(72) : P(74) = (<span class="fraction"><span>3</span><span>4</span></span>)<sup>2</sup> : 2(<span class="fraction"><span>3</span><span>4</span></span>)(<span class="fraction"><span>1</span><span>4</span></span>) : (<span class="fraction"><span>1</span><span>4</span></span>)<sup>2</sup> = 9 : 6 : 1</div>
+    </details>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3>
+      <p data-zh="元素原子量不是整數，是因為自然界混有多種同位素。質譜儀用磁場依荷質比把同位素分開，再按天然豐度加權平均得到平均原子量。" data-en="Atomic weights are non-integers because natural elements are mixtures of isotopes. A mass spectrometer separates them by m/q in a magnetic field, and weighting by abundance gives the average atomic mass.">元素原子量不是整數，是因為自然界混有多種同位素。質譜儀用磁場依荷質比把同位素分開，再按天然豐度加權平均得到平均原子量。</p>
+    </div>
+    <div class="lab-panel">
+      <h2 data-zh="動手做｜質譜儀與平均原子量模擬台" data-en="Lab · Mass Spec &amp; Average Atomic Mass">動手做｜質譜儀與平均原子量模擬台</h2>
+      <canvas id="lab4" width="960" height="330"><span data-zh="切換元素並調整同位素豐度，即時看質譜圖與平均原子量" data-en="Switch elements and vary isotope abundance to watch the mass spectrum and average mass">切換元素並調整同位素豐度，即時看質譜圖與平均原子量</span></canvas>
+      <output id="out4" aria-live="polite"></output>
+      <p class="guide" data-zh="選擇元素（Cl、Cu、B），微調輕同位素的天然豐度 %，看看豐度要設成多少才會對齊週期表上的標準原子量！" data-en="Choose Cl, Cu, or B and adjust the lighter isotope’s abundance % to match the standard periodic-table atomic weight.">選擇元素（Cl、Cu、B），微調輕同位素的天然豐度 %，看看豐度要設成多少才會對齊週期表上的標準原子量！</p>
+      <div class="lab-row" role="group">
+        <button type="button" id="iso4-cl" aria-pressed="true" data-zh="氯 (³⁵Cl / ³⁷Cl)" data-en="Chlorine (³⁵Cl/³⁷Cl)">氯 (³⁵Cl / ³⁷Cl)</button>
+        <button type="button" id="iso4-cu" aria-pressed="false" data-zh="銅 (⁶³Cu / ⁶⁵Cu)" data-en="Copper (⁶³Cu/⁶⁵Cu)">銅 (⁶³Cu / ⁶⁵Cu)</button>
+        <button type="button" id="iso4-b" aria-pressed="false" data-zh="硼 (¹⁰B / ¹¹B)" data-en="Boron (¹⁰B/¹¹B)">硼 (¹⁰B / ¹¹B)</button>
+      </div>
+      <div class="lab-row" role="group">
+        <button type="button" id="ab4-down" data-zh="− 輕同位素豐度" data-en="− Light Isotope %">− 輕同位素豐度</button>
+        <strong id="ab4-value"></strong>
+        <button type="button" id="ab4-up" data-zh="＋ 輕同位素豐度" data-en="＋ Light Isotope %">＋ 輕同位素豐度</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 5 (★ 資優高中) ==================== -->
+  <section class="panel elite-panel tab-view" id="tab5">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text">
+          <span data-zh="氬（Ar）的原子量 39.95 比鉀（K）的 39.10 還要重，但門得列夫卻硬是把氬排在鉀前面，而且後來證明他排對了！" data-en="Argon (39.95) is heavier than potassium (39.10), yet Mendeleev insisted on placing argon before potassium—and history proved him right! ">氬（Ar）的原子量 39.95 比鉀（K）的 39.10 還要重，但門得列夫卻硬是把氬排在鉀前面，而且後來證明他排對了！</span>
+          <b data-zh="週期表真正該照什麼順序排？莫斯利怎麼用 X 射線一錘定音？" data-en="What true order governs the periodic table, and how did Moseley prove it with X-rays?">週期表真正該照什麼順序排？莫斯利怎麼用 X 射線一錘定音？</b>
+        </div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="週期律與莫斯利定律：從原子量到原子序" data-en="Periodic Law &amp; Moseley’s Law: From Atomic Weight to Atomic Number">週期律與莫斯利定律：從原子量到原子序</h2>
+      <div class="tag-group"><span class="sub-tag elite" data-zh="★ 資優高中" data-en="★ Gifted HS">★ 資優高中</span></div>
+    </div>
+    <div class="stage-container"><canvas id="cvs-per" width="960" height="540"><span data-zh="門得列夫預測、莫斯利 X 射線實驗、√ν-Z 線性圖、有效核電荷與原子半徑趨勢" data-en="Mendeleev predictions, Moseley X-ray setup, √ν vs Z line, effective nuclear charge and atomic radius trends">門得列夫預測、莫斯利 X 射線實驗、√ν-Z 線性圖、有效核電荷與原子半徑趨勢</span></canvas></div>
+    <div class="step-row">
+      <button type="button" class="step-btn active" id="btn-per-1" onclick="W5.go('per',1)" data-zh="1 門得列夫預測" data-en="1 Mendeleev Gaps">1 門得列夫預測</button>
+      <button type="button" class="step-btn" id="btn-per-2" onclick="W5.go('per',2)" data-zh="2 莫斯利 X 射線" data-en="2 Moseley X-Rays">2 莫斯利 X 射線</button>
+      <button type="button" class="step-btn" id="btn-per-3" onclick="W5.go('per',3)" data-zh="3 √ν–Z 直線" data-en="3 √ν vs Z Line">3 √ν–Z 直線</button>
+      <button type="button" class="step-btn" id="btn-per-4" onclick="W5.go('per',4)" data-zh="4 有效核電荷" data-en="4 Effective Z_eff">4 有效核電荷</button>
+      <button type="button" class="step-btn" id="btn-per-5" onclick="W5.go('per',5)" data-zh="5 原子半徑趨勢" data-en="5 Radius Trend">5 原子半徑趨勢</button>
+    </div>
+    <div class="note">
+      <h4 data-zh="莫斯利定律：用 X 射線量出原子序 Z" data-en="Moseley’s Law: Measuring Atomic Number Z with X-Rays">莫斯利定律：用 X 射線量出原子序 Z</h4>
+      <p data-zh="1913 年莫斯利以高能電子撞擊不同金屬靶材，量測各元素特徵 X 射線（K_α 譜線）的頻率 ν，發現 √ν 與原子序 Z 呈完美直線！這證明決定元素化學週期性的是「原子序（質子數 Z）」而非原子量，一舉解釋了 Ar(18)／K(19)、Te(52)／I(53) 的倒置之謎。" data-en="In 1913 Moseley bombarded metal targets with high-energy electrons and measured characteristic K_α X-ray frequencies ν. Plotting √ν against atomic number Z yielded a straight line, proving that proton number Z—not atomic weight—governs periodicity and resolving the Ar/K and Te/I inversions.">1913 年莫斯利以高能電子撞擊不同金屬靶材，量測各元素特徵 X 射線（K_α 譜線）的頻率 ν，發現 √ν 與原子序 Z 呈完美直線！這證明決定元素化學週期性的是「原子序（質子數 Z）」而非原子量，一舉解釋了 Ar(18)／K(19)、Te(52)／I(53) 的倒置之謎。</p>
+      <div class="eq math-text" data-zh="√ν = a (Z − b)　　K<sub>α</sub> 線：b ≈ 1，a = √(<span class=&quot;fraction&quot;><span>3</span><span>4</span></span> R<sub>∞</sub> c)" data-en="√ν = a (Z − b)　　K<sub>α</sub> line: b ≈ 1, a = √(<span class=&quot;fraction&quot;><span>3</span><span>4</span></span> R<sub>∞</sub> c)">√ν = a (Z − b)　　K<sub>α</sub> 線：b ≈ 1，a = √(<span class="fraction"><span>3</span><span>4</span></span> R<sub>∞</sub> c)</div>
+      <h4 data-zh="有效核電荷 Z_eff 與原子半徑週期性" data-en="Effective Nuclear Charge Z_eff and Atomic Radius">有效核電荷 Z_eff 與原子半徑週期性</h4>
+      <p data-zh="外層電子感受到的核吸引力會被內層電子「屏蔽（σ）」，實際感受到的是有效核電荷 Z_eff = Z − σ。同週期由左向右，電子層數相同但 Z_eff 遞增，原子核把電子云拉得更緊，故原子半徑遞減；同族由上而下，電子層數 n 增加，故原子半徑遞增。" data-en="Outer electrons are shielded (σ) by inner shells, feeling an effective nuclear charge Z_eff = Z − σ. Across a period (left to right), shell count stays constant while Z_eff rises, pulling the cloud inward so radius shrinks. Down a group, extra shells n make radius grow.">外層電子感受到的核吸引力會被內層電子「屏蔽（σ）」，實際感受到的是有效核電荷 Z_eff = Z − σ。同週期由左向右，電子層數相同但 Z_eff 遞增，原子核把電子云拉得更緊，故原子半徑遞減；同族由上而下，電子層數 n 增加，故原子半徑遞增。</p>
+      <div class="eq math-text" data-zh="Z<sub>eff</sub> = Z − σ　　同週期右移：r ↓　　同族下移：r ↑" data-en="Z<sub>eff</sub> = Z − σ　　Across period: r ↓　　Down group: r ↑">Z<sub>eff</sub> = Z − σ　　同週期右移：r ↓　　同族下移：r ↑</div>
+      <a class="ref-link" href="atomics_3.html" target="_blank" rel="noopener" data-zh="先備複習｜元素週期表（國中）" data-en="Review · Periodic Table (Junior High)">先備複習｜元素週期表（國中）</a>
+    </div>
+    <details class="v5-notes">
+      <summary data-zh="★ 資優高中｜為什麼 K_α 線的屏蔽常數 b ≈ 1？" data-en="★ Gifted HS · Why Is the Screening Constant b ≈ 1 for K_α X-Rays?">★ 資優高中｜為什麼 K_α 線的屏蔽常數 b ≈ 1？</summary>
+      <p data-zh="高能電子把最內層 n = 1（K 層，原為 2 顆電子）打飛 1 顆後，K 層只剩 1 顆電子。當 n = 2（L 層）電子掉回填補空位時，它受到原子核 +Ze 吸引，同時被 K 層剩下那 1 顆電子屏蔽約 1 單位電荷，因此淨核電荷約為 (Z − 1)e，故波耳能階差公式直接給出 ν ∝ (Z − 1)² (1/1² − 1/2²)。" data-en="When a high-energy electron knocks out one of the two n = 1 (K-shell) electrons, one electron remains in K. An n = 2 (L-shell) electron dropping into that vacancy feels the nucleus (+Ze) screened by that single remaining K electron, so Z_eff ≈ Z − 1 and ν ∝ (Z − 1)²(1/1² − 1/2²).">高能電子把最內層 n = 1（K 層，原為 2 顆電子）打飛 1 顆後，K 層只剩 1 顆電子。當 n = 2（L 層）電子掉回填補空位時，它受到原子核 +Ze 吸引，同時被 K 層剩下那 1 顆電子屏蔽約 1 單位電荷，因此淨核電荷約為 (Z − 1)e，故波耳能階差公式直接給出 ν ∝ (Z − 1)² (1/1² − 1/2²)。</p>
+      <div class="eq math-text">h ν = 13.6 eV · (Z − 1)<sup>2</sup> · (1 − <span class="fraction"><span>1</span><span>4</span></span>) = 10.2 (Z − 1)<sup>2</sup> eV</div>
+    </details>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3>
+      <p data-zh="現代週期律建立在原子序 Z（質子數）上：莫斯利以 √ν = a(Z − b) 實測證實 Z 的物理意義；配合電子層數 n 與有效核電荷 Z_eff，就能定量解釋整個週期表的性質趨勢。" data-en="Modern periodicity rests on atomic number Z: Moseley’s √ν = a(Z − b) measured Z directly, and shell number n plus effective nuclear charge Z_eff explain trends across the entire periodic table.">現代週期律建立在原子序 Z（質子數）上：莫斯利以 √ν = a(Z − b) 實測證實 Z 的物理意義；配合電子層數 n 與有效核電荷 Z_eff，就能定量解釋整個週期表的性質趨勢。</p>
+    </div>
+    <div class="lab-panel">
+      <h2 data-zh="動手做｜莫斯利定律與第三週期半徑探測台" data-en="Lab · Moseley’s Law &amp; Period-3 Radius Explorer">動手做｜莫斯利定律與第三週期半徑探測台</h2>
+      <canvas id="lab5" width="960" height="330"><span data-zh="選擇不同原子序 Z，即時對照莫斯利直線與原子半徑變化" data-en="Step through atomic number Z to compare Moseley's line and atomic radius">選擇不同原子序 Z，即時對照莫斯利直線與原子半徑變化</span></canvas>
+      <output id="out5" aria-live="polite"></output>
+      <p class="guide" data-zh="從 Na (Z=11) 一路調到 Ca (Z=20)，觀察 √ν 如何沿直線穩定上升，並注意 Ar (18) → K (19) 跨週期時原子半徑的劇烈跳升！" data-en="Step from Na (Z=11) to Ca (Z=20): watch √ν climb linearly, and notice the sharp jump in atomic radius from Ar (18) to K (19)!">從 Na (Z=11) 一路調到 Ca (Z=20)，觀察 √ν 如何沿直線穩定上升，並注意 Ar (18) → K (19) 跨週期時原子半徑的劇烈跳升！</p>
+      <div class="lab-row" role="group">
+        <button type="button" id="z5-down" data-zh="− 原子序 Z" data-en="− Atomic No. Z">− 原子序 Z</button>
+        <strong id="z5-value"></strong>
+        <button type="button" id="z5-up" data-zh="＋ 原子序 Z" data-en="＋ Atomic No. Z">＋ 原子序 Z</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  let LANG = 'zh';
+  function tr(zhText, enText) { return LANG === 'en' ? enText : zhText; }
+  function applyTranslations() {
+    document.querySelectorAll('[data-zh][data-en]').forEach(el => { el.innerHTML = el.getAttribute('data-' + LANG); });
+    document.querySelectorAll('.lang-btn').forEach(b => {
+      const on = b.dataset.lang === LANG;
+      b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on));
+    });
+  }
+  function setLanguage(lang) {
+    LANG = lang;
+    document.documentElement.lang = LANG === 'en' ? 'en' : 'zh-Hant';
+    document.title = LANG === 'en' ? 'Matter and Atoms' : '物質與原子';
+    applyTranslations();
+    document.dispatchEvent(new Event('langchange'));
+  }
+  document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => setLanguage(b.dataset.lang)));
+
+  /* 每個分頁一支步驟動畫 */
+  const TAB_ANIM = {tab1: 'sep', tab2: 'law', tab3: 'atom', tab4: 'iso', tab5: 'per'};
+  let currentTab = 'tab1';
+  function startCurrent() { if (window.W5) W5.start(TAB_ANIM[currentTab]); }
+  function switchTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll('.tab-view').forEach(v => v.classList.toggle('active', v.id === tab));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    if (!document.getElementById('introScreen')) startCurrent();
+    document.dispatchEvent(new Event('motiontab'));
+    if (window.teachOnTab) teachOnTab(tab);
+  }
+  document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+  function dismissIntro() {
+    const el = document.getElementById('introScreen');
+    if (!el || el.classList.contains('exiting')) return;
+    el.classList.add('exiting');
+    setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); startCurrent(); }, 720);
+  }
+  document.getElementById('introScreen').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dismissIntro(); } });
+  applyTranslations();
+</script>
+<script src="work_5_kit_1103_v1.js?v=20261118-a"></script>
+<script src="assets/anim_progress_bar_1105_v1.js"></script>
+<script src="hs_phy_01_modes_1217_v1.js"></script>
+<script src="hs_chem_01_art_1221_v1.js?v=20261221-a"></script>
+<script src="hs_chem_01_sep_1221_v1.js?v=20261221-a"></script>
+<script src="hs_chem_01_law_1221_v1.js?v=20261221-a"></script>
+<script src="hs_chem_01_atom_1221_v1.js?v=20261221-a"></script>
+<script src="hs_chem_01_iso_1221_v1.js?v=20261221-a"></script>
+<script src="hs_chem_01_per_1221_v1.js?v=20261221-b"></script>
+<script src="hs_chem_01_labs_1221_v1.js?v=20261221-b"></script>
+<script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
+<script defer src="assets/quiz/quiz_hs_chem_01_1221_v1.js?v=20261221-a"></script>
+<script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
+<script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
+<script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
+<script defer src="assets/visit_counter_1206_v1.js?v=20261207-b"></script>
+</body>
+</html>
