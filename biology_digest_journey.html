@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-Hant"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>跟著食物走｜一口雞肉飯的旅程</title>
+<link rel="stylesheet" href="assets/biology/digestion3d/atlas.css?v=1d2">
+<script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.js"}}</script>
+<link rel="stylesheet" href="assets/biology/digestion3d/oral.css?v=2a1">
+</head><body class="oral"><main>
+<header><nav><a href="biology_animal_nutrition.html?view=2d" data-en="‹ Classic 2D">‹ 經典版 2D</a><a class="way" href="biology_digest_3d.html" data-en="1 · Digestive system">① 認識消化系統</a><a class="way" href="biology_digest_journey.html" aria-current="page" data-en="2 · Follow the food">② 跟著食物走</a></nav>
+<div class="modes"><button id="lang">EN</button></div></header>
+
+<div class="oralTitle"><div><span data-en="STOP 01　/　ORAL CAVITY">第一站　/　口腔</span><h1 data-en="One bite of chicken rice">一口雞肉飯的旅程</h1></div>
+<button id="view" aria-pressed="false" data-en="Side cutaway">側面剖視</button></div>
+<section id="player" aria-label="口腔播放區">
+<div id="theater">
+<canvas id="mouth" aria-label="食物進入口腔與臼齒咀嚼的 3D 特寫"></canvas>
+<div id="notice" role="status">正在載入口腔模型…</div>
+</div>
+<div class="explain"><h2 id="action"></h2><p id="narration"></p></div>
+<div class="transport">
+<button id="play" disabled>▶ 播放</button><button id="replay" data-en="↺ Replay">↺ 重播</button>
+<button id="speed" aria-label="慢放" aria-pressed="false">0.5×</button>
+<input type="range" min="0" max="3000" value="0" id="track" aria-label="播放進度"><output id="percent">0:00 / 0:30</output>
+</div>
+<div id="chapters" aria-label="選擇觀察步驟">
+<button data-en="Enter">食物入口</button><button data-en="Move to molars">舌頭移送</button><button data-en="Grind">臼齒磨碎</button><button data-en="Mix with saliva">唾液混合</button><button data-en="Form a bolus">形成食團</button>
+</div>
+</section>
+<footer><span data-en="This stop ends before swallowing. Chewing is slowed down and the near cheek is cut away.">本段停在吞嚥前。為看清咀嚼動作，畫面放慢並剖開靠近鏡頭的臉頰。</span>
+<details><summary data-en="Models and teaching conventions">模型來源與示意範圍</summary>
+<p data-en="Teeth, gingiva and tongue use the atlas from the first page. Mucosal boundaries, saliva, food breakup and timing are illustrative.">牙齒、牙齦、舌頭與唾液導管沿用第一頁的圖譜。口周軟組織、唾液、食物破碎程度與時序為教學示意。</p>
+<a href="https://github.com/Z-Anatomy/Models-of-human-anatomy">Z-Anatomy — The libre 3D atlas of anatomy</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, based on “BodyParts3D, © The Database Center for Life Science”, licensed under CC Attribution 4.0 International (CC BY-SA 2.1 Japan when Z-Anatomy adapted it). Adapted for <a href="https://github.com/authorOd/3d-anatomy-atlas">Svitylo 3D Anatomy Atlas</a>. Further adapted by Physical Boys · <a href="https://github.com/flyer19820218/physical-boys-web/blob/main/assets/biology/digestion3d/sources.md">CC BY-SA 4.0</a>.
+</details></footer></main>
+<script type="module" src="assets/biology/digestion3d/oral.js?v=2a1"></script>
+<script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
+<script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
+<script defer src="assets/visit_counter_1206_v1.js?v=20261207-b"></script>
+</body></html>

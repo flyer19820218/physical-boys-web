@@ -1,0 +1,44 @@
+header nav .way{font-size:1.04em;color:#afc9c9;font-weight:650;line-height:1.5;border:1px solid #35585a;border-radius:10px;padding:7px 14px}
+header nav .way[aria-current]{color:#acf6dc;background:#143b38;border-color:#438578}
+header nav .way:hover{border-color:var(--light)}
+.oral main{width:min(1080px,96%)}
+.oralTitle{display:flex;align-items:center;justify-content:space-between;padding:12px 3px}
+.oralTitle>div{display:flex;align-items:center;gap:20px}
+.oralTitle span{color:var(--light);font-weight:650;letter-spacing:.07em}
+.oralTitle h1{font-size:clamp(21px,2vw,29px)}
+#theater{height:clamp(344px,calc(100dvh - 377px),680px);position:relative;background:radial-gradient(ellipse at 50% 48%,#532b29 0%,#1e1013 70%,#120e14 95%);overflow:hidden}
+#mouth{display:block;width:100%;height:100%}
+#notice{position:absolute;top:44%;left:50%;width:max-content;max-width:86%;padding:10px 16px;background:#0a191de8;transform:translate(-50%,-50%);border-radius:10px}
+.explain{display:flex;align-items:center;gap:20px;padding:12px 22px;min-height:74px;border-top:1px solid var(--line)}
+.explain h2{font-size:clamp(18px,1.7vw,24px);min-width:max-content;color:var(--gold)}
+.explain p{font-size:clamp(16px,1.42vw,21px);color:var(--ink);text-wrap:pretty}
+.oral #play{min-width:88px}
+.oral #speed{font-variant-numeric:tabular-nums}
+.oral #percent{min-width:95px}
+.oral #chapters button{padding:6px 4px}
+.oral #view[aria-pressed=true]{background:#2c524f;color:#e4fff5}
+@media(max-width:961px){
+ header nav{gap:5px}header nav .way{font-size:15px;padding:6px 9px}
+ .oralTitle>div{gap:10px}.oralTitle h1{font-size:22px}
+ .oralTitle span{font-size:14px}
+ .oral #theater{height:clamp(348px,56vw,540px)}
+ html[lang=en] header nav .way{font-size:13px}
+}
+@media(max-width:740px){
+ header{padding-top:54px}
+ header nav{display:contents}
+ header nav a:first-child{position:absolute;top:13px;right:62px;padding:8px}
+ header .modes{position:absolute;top:13px;right:10px}
+ header nav .way{flex:1;text-align:center;align-self:stretch;display:grid;align-items:center}
+ .oralTitle>div{display:block}.oralTitle{padding:7px 2px}
+ .oralTitle h1{font-size:19px}
+ .oral #theater{height:clamp(260px,39dvh,435px)}
+ .explain{display:block;padding:11px 14px;min-height:108px}.explain h2{margin:0 0 3px;min-width:0}
+ .oral .transport{display:grid;grid-template-columns:auto auto auto 1fr;gap:4px 7px}
+ .oral #track{grid-area:1/1/2/5;width:100%;margin:5px 0 10px}
+ .oral #percent{min-width:auto}
+ .oral #chapters button{padding:5px 2px;text-wrap:balance}
+ .oral #chapters{padding:3px 7px 9px;gap:4px}
+}
+@media(max-width:430px){.oral #chapters button{padding-inline:10px}.oral #play{min-width:0}}
+@media(max-width:740px) and (orientation:landscape){.oral #theater{height:69dvh}}
