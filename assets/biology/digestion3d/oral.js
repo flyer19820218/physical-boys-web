@@ -5,8 +5,8 @@ import {meal} from './oral-food.js?v=2a3';
 import {hydration} from './oral-fluid.js?v=2a3';
 
 import {preparePassage} from './swallow.js?v=3a1';
-import {gastricStage} from './gastric.js?v=3a1';
-import {microscope} from './mucosa.js?v=3a1';
+import {gastricStage} from './gastric.js?v=3a2';
+import {microscope} from './mucosa.js?v=3a2';
 const times=[...oralTimes,35,41,49,56,66,73,81,89,99,114];
 const $=id=>document.getElementById(id),buttons=[...$('chapters').children];
 const cues=[
@@ -99,15 +99,15 @@ function controls(){
  function jump(time){inspection=false;manual=null;flip=false;t=time;update(true)}
  $('zoomMucosa').onclick=()=>{
    if(!inspection){resume=playing;inspection=true;elapsed=0;held=false;update(false)}
-   $('player').scrollIntoView({block:'start'});
+   $('player').closest('.lecture').scrollIntoView({block:'start'});
  };
  $('holdMicro').onclick=()=>{held=!held;update(false)};
- $('returnMicro').onclick=()=>{inspection=false;update(resume);$('player').scrollIntoView({block:'start'})};
+ $('returnMicro').onclick=()=>{inspection=false;update(resume);$('player').closest('.lecture').scrollIntoView({block:'start'})};
  $('gastricStop').onclick=()=>jump(66);
  $('oralStop').onclick=()=>jump(0);
  $('swallowStop').onclick=()=>jump(30);
  $('invert').onclick=()=>{
-   inspection=false;flip=true;t=41;update(true);$('player').scrollIntoView({block:'start'});
+   inspection=false;flip=true;t=41;update(true);$('player').closest('.lecture').scrollIntoView({block:'start'});
  };
  $('upright').onclick=()=>{flip=false;update()};
  $('track').oninput=e=>{t=Number(e.target.value)/100;update(false)};
@@ -144,7 +144,7 @@ function aim(a){
 }
 function failure(error){
  console.error(error);playing=false;
- $('notice').hidden=false;$('notice').innerHTML='口腔模型無法載入，請重新整理或<a href="biology_animal_nutrition.html?view=2d">開啟經典版</a>。';
+ $('notice').hidden=false;$('notice').innerHTML='3D 模型無法載入，請重新整理或<a href="biology_animal_nutrition.html?view=2d">開啟經典版</a>。';
 }
 async function init(){
  const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true});
@@ -182,11 +182,12 @@ async function init(){
    aim(a);rig.move(a,profile,prior);feed(a);saliva(a);
    const esophagus=swallow(prior,profile,flip&&!inspection,camera,carrier);
    const state=gastric(clock,profile,camera,carrier,esophagus);
+   if(clock>=66)head.visible=false;
    if(state){
     const {p,inside}=state;
     key.target.position.copy(p);key.position.copy(p).add(V(-54,65,49));
     light.position.copy(p).lerp(camera.position,inside?.6:.15);
-    light.intensity=inside?48+40*step(clock,68,73)-56*step(clock,88,97):380;
+    light.intensity=inside?48+20*step(clock,68,73)-44*step(clock,88,97):380;
    }else{
    light.intensity=330;
    key.target.position.copy(a.center);key.position.copy(a.center).add(V(-46,83,64));

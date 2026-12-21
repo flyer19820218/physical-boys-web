@@ -20,7 +20,7 @@
 <button id="upright" hidden data-en="Return upright">恢復正立</button>
 <span id="compression" hidden data-en="Time compressed">時間壓縮示意</span>
 <div id="microTitle" hidden data-en="Gastric lining · magnified model">胃黏膜局部放大　動作示意</div>
-<div id="notice" role="status">正在載入口腔模型…</div>
+<div id="notice" role="status">正在載入消化道模型…</div>
 </div>
 <div id="protection" hidden>
 <div class="legend"><b data-en="Gastric acid · H⁺">胃酸中的氫離子</b><b data-en="Bicarbonate">碳酸氫根</b><b data-en="Mucus layer">黏液層</b><b data-en="Surface epithelium">胃上皮細胞</b></div>
@@ -49,7 +49,12 @@
 <p data-en="Teeth, gingiva and tongue use the atlas from the first page. The pharynx, epiglottis, trachea, esophagus stomach and duodenum also use the atlas. The laryngeal inlet, motions, food deformation and timing are illustrative. Pale blue highlights gastric juice. The magnified lining is a teaching model.">牙齒、牙齦、舌頭與唾液導管沿用第一頁的圖譜。咽、會厭、氣管、食道、胃與十二指腸也取自同一圖譜。喉部入口、口周軟組織、唾液、吞嚥動作、管壁伸縮及食團變形均為教學示意。胃液以淡藍色凸顯，胃黏膜放大圖為示意模型。</p>
 <a href="https://github.com/Z-Anatomy/Models-of-human-anatomy">Z-Anatomy — The libre 3D atlas of anatomy</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, based on “BodyParts3D, © The Database Center for Life Science”, licensed under CC Attribution 4.0 International (CC BY-SA 2.1 Japan when Z-Anatomy adapted it). Adapted for <a href="https://github.com/authorOd/3d-anatomy-atlas">Svitylo 3D Anatomy Atlas</a>. Further adapted by Physical Boys · <a href="https://github.com/flyer19820218/physical-boys-web/blob/main/assets/biology/digestion3d/sources.md">CC BY-SA 4.0</a>.
 </details></footer></main>
-<script type="module" src="assets/biology/digestion3d/oral.js?v=3a1"></script>
+<script type="module">
+import('./assets/biology/digestion3d/oral.js?v=3a2').catch(error=>{
+ console.error(error);
+ document.getElementById('notice').innerHTML='3D 模組載入中斷，<a href="">重新載入</a> 或 <a href="biology_animal_nutrition.html?view=2d">開啟經典版</a>。';
+});
+</script>
 <script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
 <script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
 <script defer src="assets/visit_counter_1206_v1.js?v=20261207-b"></script>

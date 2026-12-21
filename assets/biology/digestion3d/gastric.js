@@ -25,7 +25,7 @@ const bell=x=>Math.exp(-x*x);
 const peak=(s,t)=>{const x=14*(86-t)-s;return bell((x-112*Math.round(x/112))/13)*step(t,77,79)};
 const opening=t=>Math.max(...[102,110].map(time=>step(t,time-2,time-.8)*(1-step(t,time+.95,time+2.05))));
 function scaleAt(s,t,open){
- const gate=1-(.925-.47*open)*bell(s/6);
+ const gate=1-(.83-.43*open)*bell(s/7.5);
  const squeeze=(.49-.18*step(s,65,115))*step(s,4,25)*(1-step(s,99,128));
  return gate*(1-squeeze*peak(s,t));
 }
@@ -52,39 +52,84 @@ function wall(g,joins,lower){
   }
   return sections[k];
  });
+ // Propagate influence along triangle edges. The returning limb of the
+ // duodenum is spatially close but is far from the pylorus along the wall.
+ const adj=rows.map(()=>new Set()),ix=g.index.array;
+ for(let i=0;i<ix.length;i+=3)for(let j=0;j<3;j++){
+  const a=ix[i+j],b=ix[i+(j+1)%3];adj[a].add(b);adj[b].add(a);
+ }
+ const hops=new Uint16Array(rows.length).fill(65535),queue=[...joins];
+ for(const id of queue)hops[id]=0;
+ for(let i=0;i<queue.length;i++)for(const n of adj[queue[i]]){
+  if(hops[n]>hops[queue[i]]+1){hops[n]=hops[queue[i]]+1;queue.push(n)}
+ }
+ let arcs=rows.map(x=>x.s);
+ for(let j=0;j<8;j++)arcs=arcs.map((s,i)=>{
+  if(joins.has(i))return 0;
+  let avg=0;for(const n of adj[i])avg+=arcs[n];
+  return mix(rows[i].s,avg/adj[i].size,.91);
+ });
+ const influence=[];
+ for(let i=0;i<rows.length;i++){
+  const s=arcs[i],c=point(s),dist=c.distanceTo(v.fromBufferAttribute(pos,i));
+  const k=lower?1-step(hops[i],10,23):1-step(dist,22,38);
+  if(k&&s>-23&&s<128)influence.push({i,s,c,k});
+ }
  return (t,open)=>{
-  for(let i=0;i<rows.length;i++){
-   const {s,c}=rows[i],r=scaleAt(s,t,open);
+  for(const {i,s,c,k} of influence){
+   const r=mix(1,scaleAt(s,t,open),k);
    pos.setXYZ(i,c.x+(rest[3*i]-c.x)*r,c.y+(rest[3*i+1]-c.y)*r,c.z+(rest[3*i+2]-c.z)*r);
   }
   pos.needsUpdate=true;g.computeVertexNormals();
  };
 }
 function pool(t){
- const mixIn=step(t,72,86),fine=step(t,77,99),pulse=Math.sin(tau*(t-84)/8);
+ const mixIn=step(t,72,86),fine=step(t,77,99),arrival=step(t,70,77);
  const push=step(t,80,88)*(.5+.5*Math.cos(tau*(t-85.4)/8));
  const lo=51-34*mixIn-12*push,hi=98+3*Math.sin(t*.92)-4*push;
- return {mixIn,fine,lo,hi,push,pulse,open:opening(t)};
+ return {mixIn,fine,lo,hi,push,arrival,open:opening(t)};
 }
 // Flattened, rippling volume with a leading crest and a returning surface flow.
 function surfaceAt(u,a,t,q,out,r=1){
  const s=mix(q.lo,q.hi,u),edge=Math.pow(Math.max(0,4*u*(1-u)),.36);
- const fullness=(.54+.46*step(s,21,49))*(.7+.30*q.mixIn);
+ const fullness=(.54+.46*step(s,21,49))*(.78+.22*q.mixIn);
  const wobble=1+.052*Math.cos(5*a+.41*s-t*2)+.03*Math.sin(3*a-.23*s-t)+.02*Math.cos(7*a+.77*s+t);
  const k=scaleAt(s,t,q.open),wave=Math.sin(.33*s+3.2*t)+.45*Math.cos(6*a-.74*s+t*3.5);
  const breadth=fullness*edge*r*wobble;
- const h=-2.6-2.45*step(s,20,44)+(.34+.65*q.mixIn)*wave;
- const y=h+(7.4+2*q.push*bell((s-32)/13))*Math.cos(a)*breadth;
- return point(s,y*k,11.65*Math.sin(a)*breadth*k,out);
+ const h=-2.6-2.45*step(s,20,44)+(.56+.48*q.mixIn)*wave;
+ const y=h+(3.2+2.85*q.arrival+2*q.push*bell((s-32)/13))*Math.cos(a)*breadth;
+ return point(s,y*k,11.9*Math.sin(a)*breadth*k,out);
 }
 function blendMaterial(){
- const m=tissue(0xdaa452,.17,.22);
- m.side=T.DoubleSide;
+ // Low-frequency suspended particles under a moving, glossy surface.
+ const m=new T.MeshPhysicalMaterial({side:T.DoubleSide,transparent:true,depthWrite:false,
+  roughness:.29,clearcoat:.87,clearcoatRoughness:.15,envMapIntensity:.37,opacity:.72});
+ const clock={value:0};
+ m.userData.clock=clock;
+ m.onBeforeCompile=shader=>{
+  shader.uniforms.mixTime=clock;
+  shader.vertexShader='varying vec3 layerP;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nlayerP=position;');
+  shader.fragmentShader=`varying vec3 layerP;
+   uniform float mixTime;
+   float speck(vec3 p){
+    vec3 i=floor(p),f=fract(p)-.5;
+    vec3 r=fract(sin(vec3(dot(i,vec3(41.,75.,11.)),dot(i,vec3(31.,18.,87.)),dot(i,vec3(5.,63.,7.))))*479.52);
+    return (1.-smoothstep(.04,.16,length(f-.62*(r-.5))))*r.z;
+   }
+  `+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+   vec3 loc=layerP+vec3(2.1*sin(mixTime*.9+.42*layerP.z),.75*cos(.52*layerP.x+mixTime),.25*mixTime);
+   float swirl=sin(loc.x*.87+sin(.91*loc.y+mixTime)+sin(.77*loc.z+mixTime));
+   float fleck=speck(loc*.81)+.6*speck(loc*1.73);
+   diffuseColor.rgb*=.82+.12*swirl+.06*cos(1.44*loc.z);
+   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.76,.4),min(1.,fleck));
+   diffuseColor.a+=.16*fleck;
+  `);
+ };
  return m;
 }
 const start=V(34,1190.1,78.3);
 const descend=new T.CatmullRomCurve3([start,V(44,1184,81),V(57,1171,88),V(64,1152,101),V(58,1137,109),V(50,1129,113)]);
-const amber=new T.Color(0xd39249),pale=new T.Color(0xf2cb84);
+const amber=new T.Color(0xb46425),pale=new T.Color(0xc39147);
 // Same instanced grain sections as the spoon. Convert targets back into
 // each batch's local space so reversing does not integrate any velocities.
 function contents(bite){
@@ -106,7 +151,7 @@ function contents(bite){
     // Move toward the outlet, then ride the return jet back on top.
     const u=.5+.395*Math.sin(6.28*b+.7*Math.sin(run))-.095*Math.cos(run-2.5);
     const angle=(a-.5)*3.6+.6*Math.sin(run+5*b);
-    surfaceAt(clamp(u,.03,.97),angle,t,q,tmp,.86+.17*c).sub(offset).applyMatrix4(inv);
+    surfaceAt(clamp(u,.03,.97),angle,t,q,tmp,.91+.18*c).sub(offset).applyMatrix4(inv);
     mesh.getMatrixAt(i,mat);old.setFromMatrixPosition(mat).lerp(tmp,spread);
 
     mat.multiply(rot.makeRotationY(spread*(3*a+t*.5)));
@@ -122,10 +167,10 @@ const rot=new T.Matrix4(),unit=V();
 
 function liquids(atlas,stomach){
  const g=patch(44,88,()=>V()),mat=blendMaterial(),body=new T.Mesh(g,mat);atlas.add(body);
- body.frustumCulled=false;body.receiveShadow=true;
+ body.frustumCulled=false;body.renderOrder=-2;body.receiveShadow=true;
  const dummy=new T.Object3D(),tmp=V();
  const drops=new T.InstancedMesh(new T.SphereGeometry(1,10,7),
-  new T.MeshPhysicalMaterial({color:0xc1eef0,roughness:.12,clearcoat:1,opacity:.59,transparent:true,depthWrite:false}),120);
+  new T.MeshPhysicalMaterial({color:0x63d5f2,roughness:.12,clearcoat:1,opacity:.68,transparent:true,depthWrite:false}),120);
  drops.frustumCulled=false;atlas.add(drops);
  // Find the inner surface of the original gastric wall for each secretion.
  const ray=new T.Raycaster(),sites=[];
@@ -140,7 +185,7 @@ function liquids(atlas,stomach){
  stomach.material=saved;
  const streams=Array.from({length:3},(_,i)=>{
    const geo=patch(22,52,()=>V()),m=new T.Mesh(geo,blendMaterial());
-   m.frustumCulled=false;m.material.color.set(i?0xeab465:0xe1aa62);atlas.add(m);return m;
+   m.frustumCulled=false;m.renderOrder=-1;m.material.color.set(i?0xc67e32:0xd88429);atlas.add(m);return m;
  });
  function update(mesh,cols,fn){
   const p=mesh.geometry.attributes.position,rows=p.count/(cols+1)-1;
@@ -151,6 +196,7 @@ function liquids(atlas,stomach){
  }
  return (t,q)=>{
   mat.color.copy(pale).lerp(amber,q.fine);
+  mat.opacity=.12+.39*q.arrival+.17*q.fine;mat.userData.clock.value=t;
   update(body,44,(u,a,v)=>surfaceAt(u,a,t,q,v));
   drops.count=0;
   const flow=step(t,70,73)*(1-step(t,76,77.55));
@@ -169,16 +215,19 @@ function liquids(atlas,stomach){
    const a=(t-84.8+8)%8;
    m.visible=i===0?t>84.8&&a<4.6:dt>-1.9&&dt<4.5;
    if(!m.visible)return;
+   m.material.userData.clock.value=t;
    update(m,22,(u,angle,v)=>{
     const radius=Math.pow(Math.max(0,4*u*(1-u)),.49)*(1+.075*Math.sin(4*angle+28*u+3*t));
     if(!i){
-     const s=13+40*step(a,0,3.6)+28*u;
+     const s=12+46*step(a,0,3.8)+24*u;
      const k=scaleAt(s,t,q.open),h=Math.sin(Math.PI*a/4.6);
-     point(s,k*(-3+h*7+radius*2.85*h*Math.cos(angle)),k*(3*Math.sin(u*4+a)+radius*3.5*h*Math.sin(angle)),v);
+     point(s,k*(-2.4+h*6.4+radius*2.15*h*Math.cos(angle)),k*(4*Math.sin(u*4+a)+radius*4*h*Math.sin(angle)),v);
     }else{
      const s=clamp(-15*dt,-41,22)+(u-.5)*15;
      const r=radius*Math.min(2.45,4.7*scaleAt(s,t,q.open))*step(dt,-1.9,-1.05)*(i===1?1-step(dt,3,4.5):1);
-     point(s,Math.cos(angle)*r-1.45*step(s,5,18),Math.sin(angle)*r,v);
+     const ripple=Math.sin(u*9+t*3);
+     point(s,Math.cos(angle)*r*.66-1.72*step(s,5,18)-step(-s,3,22)*3.25+.36*ripple,
+      Math.sin(angle)*r*1.31+.51*Math.sin(t*3+u*7),v);
     }
    });
   });
@@ -207,7 +256,7 @@ function aim(t,side,camera,p,q){
    const u=step(t,89,99),go=step(t,108,114);
    const s=mix(66,23,u)-47*go;
    eye=point(s,(11.6-5*u)*(1-step(go,.05,.42))*scaleAt(s,t,q.open),0);
-   focus=point(s-19,-1.2,0);
+   focus=point(s-19,-1.2-2*go,0);
    camera.up.set(0,1,0);
   }
   camera.position.copy(eye).sub(offset);camera.lookAt(focus.sub(offset));

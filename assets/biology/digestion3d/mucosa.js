@@ -19,16 +19,16 @@ export function microscope(renderer,scene,overview){
   box.position.set(x,y,z);box.scale.set(w,h,d);box.updateMatrix();
   m.setMatrixAt(m.count,box.matrix);m.setColorAt(m.count++,color.set(tint));
  }
- const cellShape=patch(24,16,(u,v)=>{
+ const cellShape=patch(16,12,(u,v)=>{
   const a=tau*u,f=Math.sin(Math.PI*v)**.21;
   const r=f*.54*(1+.07*Math.sin(7*v)+.032*Math.cos(a*6));
   return V(Math.cos(a)*r,v*2.15-2.15,Math.sin(a)*r);
  });
- const sphere=new T.SphereGeometry(1,16,12);
+ const sphere=new T.SphereGeometry(1,12,8);
  const cells=instances(cellShape,tissue(0xffffff,.012,.38),240);
  const nuclei=instances(sphere,tissue(0xffffff,.008,.34),240);
- const vesicles=instances(sphere,tissue(0xffffff,.006,.26),1200);
- for(let j=0;j<9;j++)for(let i=-11;i<=11;i++){
+ const vesicles=instances(new T.SphereGeometry(1,8,5),tissue(0xffffff,.006,.26),1200);
+ for(let j=0;j<6;j++)for(let i=-11;i<=11;i++){
   const x=i+.5*(j%2),z=-.86*j,y=relief(x,z)+.1*rand(),h=.98+.08*rand();
   put(cells,x,y,z,1,h,1,[0xdc756f,0xde8179,0xeb9683,0xd4787b][Math.floor(rand()*4)]);
   put(nuclei,x-.05,y-1.39*h,z+.39,.257,.37,.2,rand()>.5?0x863f68:0x743d60);
@@ -37,13 +37,13 @@ export function microscope(renderer,scene,overview){
    put(vesicles,x+.48*(rand()-.5),y-.22-.54*rand(),z+.43,r,r*1.12,r,rand()>.5?0xf6bd9b:0xf29a82);
   }
  }
- const jelly=new T.MeshPhysicalMaterial({color:0x56e6d0,roughness:.23,clearcoat:.74,transparent:true,
-  side:T.DoubleSide,depthWrite:false,opacity:.43});
+ const jelly=new T.MeshPhysicalMaterial({color:0x23eaca,roughness:.23,clearcoat:.74,transparent:true,
+  side:T.DoubleSide,depthWrite:false,opacity:.53});
  const top=(x,z)=>1.42+relief(x,z)+.068*Math.sin(3.7*x+z);
  function film(fn){
   const m=new T.Mesh(patch(132,22,fn),jelly);world.add(m);
  }
- film((u,v)=>{const x=22*u-11,z=.53-v*7.72;return V(x,top(x,z),z)});
+ film((u,v)=>{const x=22*u-11,z=.53-v*5.02;return V(x,top(x,z),z)});
  film((u,v)=>{const x=22*u-11;return V(x,relief(x,0)-.23+v*(top(x,.53)-relief(x,0)+.23),.53)});
  const acid=instances(sphere,new T.MeshStandardMaterial({roughness:.2,emissive:0x6a3101}),80);
  const buffer=instances(sphere,new T.MeshStandardMaterial({roughness:.23,emissive:0x016475}),80);
@@ -62,7 +62,11 @@ export function microscope(renderer,scene,overview){
   eye.aspect=w/h;eye.position.set(0,2.48,11.7);eye.lookAt(0,.35,-1.6);eye.updateProjectionMatrix();
   renderer.render(world,eye);
   const inset=Math.min(w*.22,h*.41),gap=10;
-  const aspect=overview.aspect;overview.aspect=1.19;overview.updateProjectionMatrix();
+  const aspect=overview.aspect;
+  overview.aspect=1.19;
+  overview.position.set(-48,-342,210);
+  overview.up.set(0,1,0);overview.lookAt(31,-366,-22);
+  overview.fov=34;overview.updateProjectionMatrix();
   renderer.setViewport(gap,h-inset-gap,inset*1.19,inset);
   renderer.setScissor(gap,h-inset-gap,inset*1.19,inset);renderer.setScissorTest(true);
   renderer.render(scene,overview);
