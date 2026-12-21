@@ -65,3 +65,9 @@ Physical Boys 再改作的 cardia.glb 與衍生路徑以 [CC BY-SA 4.0](https://
 - 接續第 114 秒通過幽門的同一批食糜。沿用 glands.glb 的肝、膽囊、膽管及胰臟，與 foregut.glb 的胰管及十二指腸。沿用前述圖譜署名與 CC BY-SA 4.0。未更動原始模型。以導管網格內縮的表面顯示流動，沿用第一頁補出的肝管短段。膽囊容積變化、導管開口與混合為示意，綠色代表膽汁，藍色代表胰液。分開播放是為了辨識路徑，實際分泌可重疊。
 - 分子層次沿用 animal_nutrition_polymer_1012_v2.js。脂質圖示範完全水解，另提示胰脂肪酶的主要產物。澱粉及蛋白質圖概括小腸內多步驟的酵素作用。學生操作以等體積理想球比較表面積。半徑改為 1/n，顆數為 n³，總表面積為原來的 n 倍。簡化油滴、膽鹽與分子大小分別放大。
 - 生理參考 [NIDDK · Your Digestive System & How It Works](https://www.niddk.nih.gov/health-information/digestive-diseases/digestive-system-how-it-works) 及 [OpenStax · Chemical Digestion and Absorption](https://openstax.org/books/anatomy-and-physiology/pages/23-7-chemical-digestion-and-absorption-a-closer-look)。
+
+## 4A｜從皺褶到微絨毛
+
+- 接續第二頁第 200 秒。這是獨立的局部靜態黏膜教學模型。沿用原旅程及圖譜，補建圖譜沒有的微觀層次。皺褶、絨毛、上皮和刷狀緣的外觀及顏色為示意，並非從影像分割而得。單根視野移開近鄰方便觀察。細胞層選取一小排吸收細胞，略去其他細胞及深部組織。遠景減少微絨毛數量，近景呈現約 1 µm 長、0.1 µm 寬的突起。
+- 比例尺對應 3D 模型的中央焦平面。對照圖依可用寬高等比縮放，各自倍率不同。[原教材圖檔](../animal_intestine_openstax_v1.jpg) 沿用 [OpenStax College, Histology of the Small Intestine](https://commons.wikimedia.org/wiki/File:2418_Histology_Small_IntestinesN.jpg) · [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)。顯微影像 b–d 由 Regents of the University of Michigan Medical School © 2012 提供。原檔保留，顯示時截取 a 右側吸收細胞示意、b/c 光學切片及 d 電子顯微影像。單根視野將 c 逆時針旋轉 90° 便於對照。
+- 構造與尺度參考 [University of Leeds Histology Guide](https://histology.leeds.ac.uk/home/digestive/small_intestine/)、[OpenStax §23.5](https://openstax.org/books/anatomy-and-physiology-2e/pages/23-5-the-small-and-large-intestines)、[Exploring the villus](https://pmc.ncbi.nlm.nih.gov/articles/PMC6040026/) 及 [Intermediate Filaments and Polarization in the Intestinal Epithelium](https://pmc.ncbi.nlm.nih.gov/articles/PMC5040974/)。

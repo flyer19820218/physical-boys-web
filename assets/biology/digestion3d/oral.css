@@ -171,3 +171,41 @@ main,.oral main{width:min(1080px,96%);padding-top:0}
  #oilTools button{font-size:14px;padding-inline:8px}
 }
 .oilLine[hidden]{display:none}
+
+/* Separate the calibrated model from independently enlarged microscopy. */
+#theater.villusMode{--photo:0%;background:radial-gradient(ellipse at 36% 30%,#632e32,#31141d 55%,#140c14);isolation:isolate}
+#theater.withSlide{--photo:30%}
+.villusMode #mouth,.villusMode #villusUI{position:absolute;inset:0 auto 0 0;width:calc(100% - var(--photo));height:100%}
+.villusMode #mouth{touch-action:none;cursor:grab}
+.villusMode #mouth:active{cursor:grabbing}
+#villusUI{pointer-events:none;user-select:none}
+#villusUI span,#villusScale{position:absolute;left:14px;color:#fff8ee;background:#230f18cc;border-radius:9px;font-size:16px;font-weight:600}
+#villusUI span{top:12px;padding:5px 11px}
+#villusScale{bottom:14px;white-space:nowrap;text-align:center;box-sizing:content-box;padding:2px 9px 8px;font-variant-numeric:tabular-nums}
+#villusScale:after{content:'';display:block;border:solid currentColor;border-width:0 2px 3px;height:6px}
+#reference:not([hidden]){position:absolute;inset:0 0 0 auto;width:var(--photo);display:flex;flex-direction:column;justify-content:center;align-items:center;margin:0;padding:12px 14px;gap:10px;background:#0c2228;border-left:1px solid #3a4646}
+#photoType{font-size:20px;color:var(--gold);line-height:1.25}
+#villusSlide{display:block;min-height:0;max-height:63%;max-width:100%;height:auto;width:auto;border-radius:7px;object-fit:contain}
+#photoPrompt{font-size:17px;line-height:1.48;text-align:left}
+#reference a{font-size:15px}
+@media(min-width:741px){
+ html[lang=en] .oralTitle #stations button{padding-inline:6px}
+ html[lang=en] .lecture .oralTitle h1{font-size:20px}
+}
+@media(min-width:741px) and (max-width:1050px){
+ .oral .lecture .oralTitle h1{display:none}
+}
+@media(min-width:741px) and (orientation:portrait){
+ #theater.withSlide{--photo:32%}
+ #villusUI span{font-size:15px}
+}
+@media(max-width:740px){
+ .oralTitle #stations{max-width:100%;flex-wrap:wrap}
+ #theater.villusMode.withSlide{height:max(390px,57dvh);--photo:0%}
+ .withSlide #mouth,.withSlide #villusUI{height:calc(100% - 125px)}
+ #reference:not([hidden]){inset:auto 0 0;height:125px;width:100%;display:grid;grid-template-columns:38% 1fr;grid-template-rows:auto auto auto;gap:1px 10px;padding:6px 10px}
+ #villusSlide{grid-area:1/1/4/2;max-height:108px;justify-self:center}
+ #photoPrompt,#reference a{font-size:13px;line-height:1.22}
+ #photoType{font-size:15px}
+ #villusUI span,#villusScale{font-size:13px;left:6px}
+}

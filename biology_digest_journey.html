@@ -4,17 +4,27 @@
 <title>跟著食物走｜一口雞肉飯的旅程</title>
 <link rel="stylesheet" href="assets/biology/digestion3d/atlas.css?v=2b1">
 <script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.js"}}</script>
-<link rel="stylesheet" href="assets/biology/digestion3d/oral.css?v=3b2">
+<link rel="stylesheet" href="assets/biology/digestion3d/oral.css?v=4a1">
 </head><body class="oral"><main><div class="lecture">
 <header><nav><a href="biology_animal_nutrition.html?view=2d" data-en="‹ Classic 2D">‹ 經典版 2D</a><a class="way" href="biology_digest_3d.html" data-en="1 · Digestive system">① 認識消化系統</a><a class="way" href="biology_digest_journey.html" aria-current="page" data-en="2 · Follow the food">② 跟著食物走</a></nav>
 <div class="modes"><button id="lang">EN</button></div></header>
 
 <div class="oralTitle"><h1 data-en="One bite of chicken rice">一口雞肉飯的旅程</h1>
-<nav id="stations" aria-label="食物旅程"><button id="oralStop" data-en="1 · Mouth">1　口腔</button><button id="swallowStop" data-en="2 · Swallowing">2　吞嚥與食道</button><button id="gastricStop" data-en="3 · Stomach">3　胃</button><button id="smallStop" data-en="4 · Duodenum">4　十二指腸</button></nav>
+<nav id="stations" aria-label="食物旅程"><button id="oralStop" data-en="1 · Mouth">1　口腔</button><button id="swallowStop" data-en="2 · Swallowing">2　吞嚥與食道</button><button id="gastricStop" data-en="3 · Stomach">3　胃</button><button id="smallStop" data-en="4 · Duodenum">4　十二指腸</button><button id="villusStop" data-en="5 · Villi">5　小腸絨毛</button></nav>
 <button id="view" aria-pressed="false" data-en="Side cutaway">側面剖視</button></div>
 <section id="player" aria-label="消化旅程播放區">
 <div id="theater">
-<canvas id="mouth" aria-label="食物從口腔經咽、食道與胃到十二指腸的 3D 跟拍"></canvas>
+<canvas id="mouth" aria-label="食物從口腔經咽、食道與胃到小腸與絨毛的 3D 跟拍"></canvas>
+<div id="villusUI" hidden>
+ <span data-en="Drag to rotate · pauses playback">拖曳旋轉，播放會暫停</span>
+ <b id="villusScale"></b>
+</div>
+<figure hidden id="reference">
+ <strong id="photoType"></strong>
+ <canvas id="villusSlide" role="img"></canvas>
+ <figcaption id="photoPrompt"></figcaption>
+ <a href="assets/biology/animal_intestine_openstax_v1.jpg" target="_blank" rel="noopener" data-en="OpenStax · Full figure ↗">OpenStax 原圖 ↗</a>
+</figure>
 <div id="smallKey" hidden><b data-en="Bile">膽汁</b><b data-en="Pancreatic juice">胰液</b><b data-en="Chyme">食糜</b></div>
 <div id="oilLabels" hidden><b data-en="Original droplet">原來的油滴</b><b id="oilCount"></b></div>
 <canvas hidden id="molecule" width="1920" height="1320" aria-label="酵素和養分分子局部放大"></canvas>
@@ -39,7 +49,7 @@
 <div class="transport">
 <button id="play" disabled>▶ 播放</button><button id="replay" data-en="↺ Replay">↺ 重播</button>
 <button id="speed" aria-label="慢放" aria-pressed="false">0.5×</button>
-<input type="range" min="0" max="20000" value="0" id="track" aria-label="播放進度"><output id="percent">0:00 / 3:20</output>
+<input type="range" min="0" max="24000" value="0" id="track" aria-label="播放進度"><output id="percent">0:00 / 4:00</output>
 </div>
 <div id="chapters" aria-label="選擇觀察步驟">
 <button data-en="Enter">食物入口</button><button data-en="Move to molars">舌頭移送</button><button data-en="Grind">臼齒磨碎</button><button data-en="Mix with saliva">唾液混合</button><button data-en="Form a bolus">形成食團</button>
@@ -58,6 +68,8 @@
 <footer><span data-en="Swallowing is slowed down. Stomach mixing and emptying are sped up. Bile and pancreatic juice are shown separately for clarity. Their release can overlap.">吞嚥經過慢放，胃內攪拌和分批排空則加快呈現。膽汁與胰液分開演示以便觀察，實際分泌時間可以重疊。</span>
 <details><summary data-en="Models and teaching conventions">模型來源與示意範圍</summary>
 <p data-en="Teeth, gingiva and tongue use the atlas from the first page. The pharynx, epiglottis, trachea, esophagus, stomach and duodenum also use the atlas. The laryngeal inlet, motions, food deformation and timing are illustrative. Pale blue highlights gastric juice. The lining, hepatic duct connection and entry of digestive fluids are illustrative.">牙齒、牙齦、舌頭與唾液導管沿用第一頁的圖譜。咽、會厭、氣管、食道、胃與十二指腸也取自同一圖譜。喉部入口、口周軟組織、唾液、吞嚥動作、管壁伸縮及食團變形均為教學示意。胃液以淡藍色凸顯，胃黏膜、部分肝管與兩種消化液流入腸腔的接點為示意。酵素放大圖沿用本站國中分子模型。</p>
+<p data-en="The 3D patch is illustrative. Its scale bar refers to the focal plane. Reference images are independently enlarged. Panel a is a diagram, b and c are stained sections, and d is an electron micrograph.">小腸黏膜為局部 3D 示意，比例尺以模型焦平面為準。對照圖各自放大。原圖 a 為構造示意圖，b、c 為染色光學切片，d 為電子顯微照。</p>
+<p><a href="https://commons.wikimedia.org/wiki/File:2418_Histology_Small_IntestinesN.jpg">OpenStax College · Histology of the Small Intestine</a> · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> · b–d © 2012 Regents of the University of Michigan Medical School · <span data-en="Cropped views, c also rotated">局部裁切，c 另旋轉顯示</span></p>
 <a href="https://github.com/Z-Anatomy/Models-of-human-anatomy">Z-Anatomy — The libre 3D atlas of anatomy</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, based on “BodyParts3D, © The Database Center for Life Science”, licensed under CC Attribution 4.0 International (CC BY-SA 2.1 Japan when Z-Anatomy adapted it). Adapted for <a href="https://github.com/authorOd/3d-anatomy-atlas">Svitylo 3D Anatomy Atlas</a>. Further adapted by Physical Boys · <a href="https://github.com/flyer19820218/physical-boys-web/blob/main/assets/biology/digestion3d/sources.md">CC BY-SA 4.0</a>.
 </details></footer></main>
 <script defer src="assets/biology/animal_nutrition_data_v1.js"></script>
@@ -67,7 +79,7 @@
 <script defer src="assets/biology/enzymes_geometry_v2.js"></script>
 <script defer src="assets/biology/animal_nutrition_polymer_1012_v2.js"></script>
 <script type="module">
-import('./assets/biology/digestion3d/oral.js?v=3b2').catch(error=>{
+import('./assets/biology/digestion3d/oral.js?v=4a1').catch(error=>{
  console.error(error);
  document.getElementById('notice').innerHTML='3D 模組載入中斷，<a href="">重新載入</a> 或 <a href="biology_animal_nutrition.html?view=2d">開啟經典版</a>。';
 });

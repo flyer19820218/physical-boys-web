@@ -1,0 +1,71 @@
+import {villiStage} from './villi.js?v=4a1';
+export const levels=[200,208,216,224,232,240];
+export const views=[
+ ['環狀皺褶','Circular folds','小腸壁摺成一道道皺褶，朝向腸腔。沿著皺褶的邊緣看，上面還有許多更小的突起。','The wall forms folds facing the lumen. Look for smaller projections along each ridge.',
+ '光學切片','Light micrograph','找出彎曲的皺褶，再看邊緣。','Trace a fold. Look at its edge.',[9,567,390,218]],
+ ['絨毛群','Villi','放大一段皺褶。密集的絨毛有高有低，讓小腸有更大的表面和食糜接觸。','Look closer at a fold. Villi of different heights increase the surface in contact with chyme.',
+ '光學切片','Light micrograph','粉紅色來自染色。空白處是絨毛之間的空間。','The pink stain outlines villi. Look at the spaces between them.',[412,567,389,218]],
+ ['單根絨毛','One villus','移開周圍幾根，看看這根絨毛如何連著黏膜。它由許多細胞組成，表面覆蓋一層上皮。','Nearby villi are hidden to show the base. One villus contains many cells and has a single layer of surface epithelium.',
+ '光學切片','Light micrograph','沿著一根絨毛，從尖端看到基部。','Trace a villus from its tip to its base.',[412,567,389,218],true],
+ ['上皮細胞','Epithelium','放大絨毛表面的一小排吸收細胞。紫色是細胞核，朝向腸腔的一端有一圈像刷子的細邊。','Zoom in on the epithelial cells covering a villus. Purple marks nuclei. Notice the brush border on the side facing the lumen.',
+ '構造示意圖','Cell diagram','找出一個細胞頂端的刷狀緣。','Find the brush border of a single cell.',[915,120,154,236]],
+ ['微絨毛','Microvilli','一個吸收細胞頂端就有許多微絨毛。每根長約 1 微米，讓細胞與腸內養分接觸的面積更大。','One cell has many microvilli. Each is about 1 micrometre long. These membrane projections increase the area for absorption.',
+ '電子顯微照','Electron micrograph','每一條細小突起，都是細胞膜向外延伸的一部分。','Each tiny projection is part of the cell surface.',[814,567,257,218]]
+];
+export function villusView(get,canvas,request,pause){
+ const scale=get('villusScale'),slide=get('villusSlide'),ctx=slide.getContext('2d');
+ let image,model,active=-1,compare=true,drag=null,turn=0,tilt=0,dirty=true;
+ function comparePhoto(){
+  if(active<0||!image?.naturalWidth)return;
+  const [,,,,,,,,[x,y,w,h],rotate]=views[active];
+  slide.width=rotate?h:w;slide.height=rotate?w:h;
+  ctx.save();
+  if(rotate){ctx.translate(0,w);ctx.rotate(-Math.PI/2)}
+  ctx.drawImage(image,x,y,w,h,0,0,w,h);ctx.restore();
+ }
+ function labels(next,tr){
+  if(next!==active){active=next;turn=tilt=0;drag=null;dirty=true}
+  const enabled=next>=0;
+  get('theater').classList.toggle('villusMode',enabled);
+  get('theater').classList.toggle('withSlide',enabled&&compare);
+  get('reference').hidden=!enabled||!compare;get('villusUI').hidden=!enabled;
+  if(!enabled)return;
+  const row=views[next];
+  get('photoType').textContent=tr(row[4],row[5]);
+  get('photoPrompt').textContent=tr(row[6],row[7]);
+  slide.setAttribute('aria-label',tr(row[0],row[1])+' · '+get('photoType').textContent);
+  get('view').textContent=compare?tr('只看模型','Model only'):tr('並排對照','Compare');
+  get('view').setAttribute('aria-pressed',String(compare));
+  if(!image){
+   image=new Image();image.onload=comparePhoto;
+   image.onerror=()=>{get('photoPrompt').textContent=tr('原圖暫時無法載入','Image unavailable')};
+   image.src=new URL('../animal_intestine_openstax_v1.jpg',import.meta.url).href;
+  }
+  comparePhoto();
+ }
+ canvas.addEventListener('pointerdown',e=>{
+  if(active<0||drag||e.button!==0)return;
+  canvas.setPointerCapture(e.pointerId);pause();
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,turn,tilt};
+ });
+ canvas.addEventListener('pointermove',e=>{
+  if(active<0||e.pointerId!==drag?.id)return;
+  const rect=canvas.getBoundingClientRect(),limit=active<3?Infinity:active===3?1.02:.68;
+  turn=Math.max(-limit,Math.min(limit,drag.turn-(e.clientX-drag.x)*4.5/rect.width));
+  tilt=Math.max(-.64,Math.min(active<3?1:.45,drag.tilt+(e.clientY-drag.y)*2/rect.height));
+  dirty=true;request();
+ });
+ const release=e=>{if(e.pointerId===drag?.id)drag=null};
+ for(const evt of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(evt,release);
+ return {labels,toggle(){compare=!compare;dirty=true},reset(){turn=tilt=0;dirty=true},
+  resize(){dirty=true},
+  show(renderer){
+   if(active<0)return false;
+   if(dirty){
+    model??=villiStage(renderer);
+    model(active,turn,tilt,scale);dirty=false;
+   }
+   return true;
+  }
+ };
+}

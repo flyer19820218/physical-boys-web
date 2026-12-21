@@ -8,9 +8,10 @@ import {preparePassage} from './swallow.js?v=3b2';
 import {gastricStage} from './gastric.js?v=3b2';
 import {microscope} from './mucosa.js?v=3a2';
 import {duodenumStage} from './duodenum.js?v=3b2';
-import {smallSteps,smallNames,finish,cueAt,molecules} from './nutrients.js?v=3b2';
+import {smallSteps,smallNames,cueAt,molecules} from './nutrients.js?v=3b2';
 import {oilLab} from './oil-lab.js?v=3b2';
-const times=[...oralTimes,35,41,49,56,66,73,81,89,99,...smallSteps,finish];
+import {levels,views,villusView} from './villus-view.js?v=4a1';
+const times=[...oralTimes,35,41,49,56,66,73,81,89,99,...smallSteps,...levels];
 const $=id=>document.getElementById(id),buttons=[...$('chapters').children];
 const cues=[
  ['這一口還看得出什麼？','What can you recognize?', '白色米粒和雞肉絲一起送入口中。留意它們原本的大小和形狀。','Look at the size and shape of the rice grains and chicken shreds as they enter the mouth.'],
@@ -32,6 +33,7 @@ const cues=[
 const end=times.at(-1);
 const canvas=$('mouth'),scene=new T.Scene(),camera=new T.PerspectiveCamera(35,2,.2,510);
 let t=0,last=0,playing=false,slow=false,side=false,en=false,raf=0,renderFrame;
+const villi=villusView($,canvas,request,()=>update(false));
 const tr=(zh,eng)=>en?eng:zh;
 const stage=()=>times.slice(1).findIndex(until=>t<until);
 const active=()=>t>=end?times.length-2:stage();
@@ -58,14 +60,15 @@ let flip=false;
 const press=(el,flag)=>el.setAttribute('aria-pressed',String(flag));
 const time=n=>Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0');
 function labels(){
- const k=active(),fourth=k>=15,third=k>=10&&!fourth,second=k>=5&&k<10;
+ const k=active(),fifth=k>=20,fourth=k>=15&&!fifth,third=k>=10&&k<15,second=k>=5&&k<10;
  if(t<41||k>=10)flip=false;
  if(k<10)manual=null;
  press($('gastricStop'),third);press($('smallStop'),fourth);
+ press($('villusStop'),fifth);
  labLabels();
  $('molecule').hidden=!drawing();
  $('smallKey').hidden=t<120||t>=152||inspection||oil;
- $('compression').hidden=k<10||inspection||oil||drawing();
+ $('compression').hidden=k<10||fifth||inspection||oil||drawing();
  $('compression').textContent=t>=120&&t<146?tr('分段示意，分泌可重疊','Release can overlap'):
    t>=152&&t<164?tr('油滴局部放大','Droplet close-up'):tr('時間壓縮示意','Time compressed');
  $('microTitle').hidden=$('protection').hidden=!inspection;
@@ -75,10 +78,10 @@ function labels(){
  press($('oralStop'),k<5);press($('swallowStop'),second);
  $('upright').hidden=$('closeup').hidden=!flip||inspection||oil;
  buttons.forEach((el,i)=>{
-   el.textContent=fourth?smallNames[i][+en]:third?gastricNames[i][+en]:flip&&i===3?tr('放大蠕動','Close-up'):second?names[i][+en]:tr(el.dataset.zh,el.dataset.en);
+   el.textContent=fifth?views[i][+en]:fourth?smallNames[i][+en]:third?gastricNames[i][+en]:flip&&i===3?tr('放大蠕動','Close-up'):second?names[i][+en]:tr(el.dataset.zh,el.dataset.en);
  });
 
- const cue=fourth?cueAt(t).slice(1):cues[k];
+ const cue=fifth?views[k-20]:fourth?cueAt(t).slice(1):cues[k];
  $('action').textContent=cue[+en];$('narration').textContent=cue[2+Number(en)];
  if(fourth&&cue[4]&&outside())$('narration').textContent=tr('食糜繼續前進。切回腸內跟拍，可放大觀察酵素如何分解養分。','Chyme moves on. Select Inside for a magnified view of enzyme action.');
  if(flip){
@@ -92,7 +95,7 @@ function labels(){
  $('view').textContent=fourth?(outside()?tr('腸內跟拍','Inside'):tr('側面剖視','Side cutaway')):third?(outside()?tr('胃內跟拍','Inside'):tr('側面剖視','Side cutaway')):side?tr('跟著食物','Follow food'):tr('側面剖視','Side cutaway');
  $('track').setAttribute('aria-label',tr('播放進度','Playback position'));
  $('speed').setAttribute('aria-label',tr('半速慢放','Half speed'));
- press($('view'),outside());press($('speed'),slow);
+ press($('view'),outside());villi.labels(fifth&&!oil&&!inspection?k-20:-1,tr);press($('speed'),slow);
  buttons.forEach((el,i)=>press(el,i===k%5));
 }
 function request(){if(!raf&&renderFrame)raf=requestAnimationFrame(frame)}
@@ -124,7 +127,7 @@ function controls(){
  $('play').onclick=()=>{if(t===end)t=0;update(!playing)};
  $('replay').onclick=()=>{t=0;update(true)};
  $('speed').onclick=()=>{slow=!slow;update()};
- $('view').onclick=()=>{if(t>=66)manual=!outside();else side=!side;update()};
+ $('view').onclick=()=>{if(t>=levels[0])villi.toggle();else if(t>=66)manual=!outside();else side=!side;update()};
  function jump(time){oil=false;inspection=false;manual=null;flip=false;t=time;update(true)}
  $('zoomMucosa').onclick=()=>{
    if(!inspection){if(!oil)resume=playing;oil=false;inspection=true;elapsed=0;held=false;update(false)}
@@ -132,6 +135,7 @@ function controls(){
  };
  $('holdMicro').onclick=()=>{held=!held;update(false)};
  $('returnMicro').onclick=()=>{inspection=false;update(resume);$('player').closest('.lecture').scrollIntoView({block:'start'})};
+ $('villusStop').onclick=()=>{villi.reset();jump(levels[0])};
  $('smallStop').onclick=()=>jump(114);
  $('enterOil').onclick=()=>{
    if(!oil&&!inspection)resume=playing;
@@ -149,7 +153,7 @@ function controls(){
  };
  $('upright').onclick=()=>{flip=false;update()};
  $('track').oninput=e=>{const target=Number(e.target.value)/100;if((t>=114)!==(target>=114))manual=null;t=target;update(false)};
- buttons.forEach((el,i)=>el.onclick=()=>{if(t>=114)manual=null;t=times[i+5*Math.floor(active()/5)];update(true)});
+ buttons.forEach((el,i)=>el.onclick=()=>{if(t>=levels[0])villi.reset();if(t>=114)manual=null;t=times[i+5*Math.floor(active()/5)];update(true)});
  document.querySelectorAll('[data-en]').forEach(el=>el.dataset.zh=el.textContent);
  $('lang').onclick=()=>{
   en=!en;document.documentElement.lang=tr('zh-Hant','en');$('lang').textContent=tr('EN','中文');
@@ -212,9 +216,10 @@ async function init(){
    const w=box.width/z,h=box.height/z;if(!w||!h)return;
    const density=Math.min(devicePixelRatio*z,2.5);
    if(renderer.getPixelRatio()!==density)renderer.setPixelRatio(density);
-   renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();request();
+   renderer.setSize(w,h,false);villi.resize();camera.aspect=w/h;camera.updateProjectionMatrix();request();
  }
  renderFrame=a=>{
+   if(villi.show(renderer))return;
    if(drawing()){drawMolecule(oil?oilTime/8:t,tr,oil);return}
    if(oil){lab??=oilLab(renderer,scene);lab(+$('divideOil').value);return}
    camera.up.set(0,1,0);camera.fov=35;camera.far=1800;
