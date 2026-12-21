@@ -2,6 +2,8 @@
 
 ## 待處理與驗證
 
+- [ ] `biology_animal_nutrition`　驗收 [1A 雙視角試片](https://physical-boys-web.flyer19820218.workers.dev/biology_digest_1a) 進入賁門前、中、後的視角切換與倒帶，待老師指定再做 [1B](docs/biology_animal_nutrition_3d_plan.md)。
+
 - [ ] `hs_phy_01`　實機檢查 iPad 橫直式及 1920×1080 電視模式的刻線、操作列與中英文換行。
 - [ ] `hs_phy_02`　實機檢查 iPad 橫直式與電視模式的中英公式、三圖游標及拖曳定位。
 - [ ] `hs_phy_03`　實機驗收 iPad 橫直式與教室電視的中英步驟列及投籃操作。固定 9.4 m/s，保留 33° 軌跡再調到 67°，確認兩球都能命中且虛線清楚。

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>食團如何進入胃？｜食物的旅程・3D 醫學版</title>
+<link rel="stylesheet" href="assets/biology/digestion3d/cardia.css?v=1a1">
+<script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.js"}}</script>
+</head>
+<body>
+<main>
+<header><div class="series"><a href="biology_animal_nutrition.html" data-en="‹ Food’s journey">‹ 食物的旅程</a><span> / </span><b data-en="3D anatomy · 1A">3D 醫學版 · 1A</b></div>
+<button id="lang" aria-label="English">EN</button></header>
+<h1 data-en="How does a bolus enter the stomach?">食團如何進入胃？</h1>
+<div class="deck" id="deck">
+ <div class="views">
+  <div class="pair" role="group" aria-label="視角">
+   <button id="outside" aria-pressed="true" data-en="Cutaway">外部剖視</button>
+   <button id="inside" aria-pressed="false" data-en="Follow food">跟著食物走</button>
+  </div>
+  <div class="utils">
+   <button id="home" data-en="Reset view">復位</button>
+   <button id="expand" aria-label="全螢幕"><svg viewBox="0 0 24 24"><path d="M4 9V4H9 M15 4H20V9 M20 15V20H15 M9 20H4V15"/></svg></button>
+  </div>
+ </div>
+ <div class="stage" id="stage">
+  <canvas id="scene" aria-label="食道下段與胃入口三維模型"></canvas>
+  <div class="key" data-en="Test bolus">測試食團</div>
+  <div id="refs" aria-hidden="true">
+   <div class="pin" id="esophagus"><b data-en="Lower esophagus">食道下段</b></div>
+   <div class="pin" id="cardia"><b data-en="Cardia">賁門</b></div>
+   <div class="pin right" id="stomach"><b data-en="Stomach">胃</b></div>
+  </div>
+  <div id="tip" data-en="Drag to rotate · Pinch to zoom">拖曳旋轉 · 雙指縮放</div>
+  <div id="load" role="status" data-en="Loading anatomy…">正在載入解剖模型…</div>
+ </div>
+ <div class="bar">
+  <button id="play" class="primary"><svg viewBox="0 0 24 24"><path id="playicon" d="M6 4L20 12L6 20Z"/></svg><span>播放</span></button>
+  <button id="back" aria-label="倒退一秒" title="倒退一秒"><svg viewBox="0 0 24 24"><path d="M4 9a9 9 0 1 1 0 7M4 3v6h6"/></svg><small>1</small></button>
+  <input type="range" id="time" min="0" max="10000" step="1" value="0" aria-label="拖曳時間軸">
+  <output id="stamp" for="time">0.0 / 10 s</output>
+  <button id="speed" aria-label="播放速度">1×</button>
+ </div>
+ <nav id="stops" aria-label="觀察位置">
+  <button data-at=".16" aria-pressed="true"><i>01</i><span data-en="Approach">接近賁門</span></button>
+  <button data-at=".5" aria-pressed="false"><i>02</i><span data-en="Cross">通過賁門</span></button>
+  <button data-at=".9" aria-pressed="false"><i>03</i><span data-en="Enter stomach">進入胃腔</span></button>
+ </nav>
+ <p id="note"></p>
+</div>
+<footer>
+ <p data-en="Teaching model · The gold bolus, surface detail and timing are illustrative. This clip tests transit only.">教學模型・金色食團、黏膜紋理與時間為示意。本段只觀察通行路徑，尚未模擬肌肉收縮。</p>
+ <details><summary data-en="Anatomy sources and adaptations">模型來源與改作說明</summary>
+ <p data-en="Lower esophagus and stomach from the open atlas. The junction has been stitched and smoothed. Both views use one surface.">食道下段與胃取自開源圖譜，接合開口並平滑處理。兩個視角共用同一層表面。</p>
+ <a href="https://github.com/Z-Anatomy/Models-of-human-anatomy">Z-Anatomy — The libre 3D atlas of anatomy</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, based on “BodyParts3D, © The Database Center for Life Science”, licensed under CC Attribution 4.0 International (CC BY-SA 2.1 Japan when Z-Anatomy adapted it). Adapted for <a href="https://github.com/authorOd/3d-anatomy-atlas">Svitylo 3D Anatomy Atlas</a>. Further adapted by Physical Boys · <a href="https://github.com/flyer19820218/physical-boys-web/blob/main/assets/biology/digestion3d/sources.md">CC BY-SA 4.0</a>.
+ </details>
+</footer>
+<noscript>此試片需要 JavaScript 及 WebGL 2。</noscript>
+</main>
+<script type="module" src="assets/biology/digestion3d/cardia.js?v=1a1"></script>
+<script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
+<script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
+<script defer src="assets/visit_counter_1206_v1.js?v=20261207-b"></script>
+</body></html>

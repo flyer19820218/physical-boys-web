@@ -4,7 +4,7 @@
 
 [現有教材](https://physical-boys-web.flyer19820218.workers.dev/biology_animal_nutrition) · [血液循環參考課](https://physical-boys-web.flyer19820218.workers.dev/biology_human_transport) · [專案規範](../AGENTS.md) · [待辦](../PROGRESS.md)
 
-> **目前只完成規劃，尚未製作 3D 消化教材。** 下次從 **1A** 開始。每次只做指定的一段，交付可看的成果與驗證結果後停下。未完成就留在原段，等老師指定再往下走。下方的五頁是上課順序，與開發順序分開。
+> **[1A 雙視角試片](https://physical-boys-web.flyer19820218.workers.dev/biology_digest_1a) 待驗收。** 進度以 PROGRESS.md 與老師最新指示為準。每次只做指定的一段，交付可看的成果與驗證結果後停下。未完成就留在原段，等老師指定再往下走。下方的五頁是上課順序，與開發順序分開。
 
 ## 一堂課要讓學生看見什麼
 
