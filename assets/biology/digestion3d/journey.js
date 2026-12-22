@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id),ease=u=>u*u*(3-2*u);
 const lerp=(a,b,u)=>a+(b-a)*u;
 const mouth=[-6,1528,114,105,-73],throat=[0,1489,65,150,-82],chest=[0,1345,41,343,-30];
 const cardia=[15,1200,73,146,-14],stomach=[31,1159,89,222,8],exit=[-20,1120,92,155,-10];
-const upper=[-10,1145,87,276,-12],bile=[-32,1144,95,176,-16],join=[-45,1097,82,117,-12],pan=[-43,1098,80,108,-6];
+const upper=[-10,1145,87,276,-12],bile=[-19,1133,95,132,-9],join=[-45,1097,82,117,-12],pan=[-43,1098,80,108,-6];
 const coils=[3,990,98,286,0],colon=[0,998,66,366,0],pelvis=[0,873,13,166,-20];
 const custom={
  'mouth.locate':['雞肉飯進入口腔','Chicken rice enters the mouth','從側面看，舌頭把這一口飯送到上下臼齒之間。','From the side, watch the tongue move the bite between the molars.'],
@@ -12,8 +12,8 @@ const custom={
  'mouth.swallow':['舌頭推送食團','The tongue pushes the bolus','咬碎的食物與唾液混合成柔軟的食團。吞嚥時，舌頭把食團往後推，經咽進入食道。','Chewed food and saliva form a soft bolus. The tongue pushes it through the pharynx into the esophagus.'],
  'stomach.protect':['食糜分批通過幽門','Chyme passes through the pylorus','黏液保護胃壁。食物和胃液混成半流動的食糜，分批進入十二指腸。','Mucus protects the stomach lining. Chyme, a semifluid mixture, leaves through the pylorus in portions.'],
  'small.locate':['食糜進入十二指腸','Chyme enters the duodenum','從胃出來的食糜帶有酸性。十二指腸是小腸的第一段，兩種消化液將在這裡加入。','Acidic chyme enters the first part of the small intestine, where two digestive fluids join it.'],
- 'small.liver':['肝臟製造膽汁','The liver makes bile','肝細胞分泌膽汁，圖中以綠色表示。兩餐之間，部分膽汁經肝管、膽囊管流入膽囊，儲存並濃縮。','Liver cells secrete bile. Between meals, some bile flows through the hepatic and cystic ducts to the gallbladder for storage and concentration.'],
- 'small.bile':['膽囊排出膽汁','The gallbladder releases bile','含脂肪的食糜進入小腸後，膽囊收縮，膽汁經膽囊管、總膽管流入十二指腸。','Fat in the small intestine triggers gallbladder contraction. Bile flows through the cystic and common bile ducts into the duodenum.'],
+ 'small.liver':['膽汁為什麼流進膽囊？','Why does bile enter the gallbladder?','肝臟持續製造膽汁。兩餐間，通往十二指腸的出口較緊，膽囊放鬆、壓力較低。部分膽汁便經膽囊管流入膽囊，儲存並濃縮。','The liver keeps making bile. Between meals the intestinal outlet resists flow. Lower pressure in the relaxed gallbladder allows some bile in through the cystic duct. The gallbladder concentrates it.'],
+ 'small.bile':['同一條管，流向反過來','Flow reverses','含脂肪的食糜進入十二指腸後，膽囊收縮，出口的括約肌放鬆。膽汁沿同一條膽囊管流出，再經總膽管進入十二指腸。','When fat enters the duodenum, the gallbladder contracts and the outlet relaxes. Bile flows back through the cystic duct and down the common bile duct into the duodenum.'],
  'small.pancreas':['胰臟分泌胰液','The pancreas secretes juice','胰臟分泌胰液（圖中藍色），經胰管送入十二指腸。碳酸氫根有助於中和胃酸，胰液也帶來多種消化酵素。','Pancreatic juice travels down the duct. Bicarbonate helps neutralize acid, and the juice carries digestive enzymes.'],
  'small.mix':['兩種消化液在這裡會合','Two secretions meet chyme','綠色代表膽汁，藍色代表胰液。兩者都流入十二指腸，食糜留在腸腔裡。','Green represents bile and blue represents pancreatic juice. Both enter the duodenum, while chyme stays in the gut.'],
  'small.intestinal':['小腸壁也參與消化','The intestinal lining helps','小腸壁分泌腸液。腸道內的酵素和上皮表面的酵素接力，把養分分解成可吸收的小分子。','The lining secretes intestinal juice. Enzymes in the lumen and at the epithelial surface work together to finish digestion.'],
@@ -62,6 +62,8 @@ export function journey(){
    const ph=k===3&&['locate','liver','bile'].includes(id)?['食糜帶酸性','Acidic chyme']:k===3&&id==='pancreas'?['逐漸中和','Acid neutralization']:data[k].ph;
    $('environment').textContent=ph?tr('消化環境　','Environment · ')+tr(...ph):'';
    $('micro').hidden=!close;
+   $('oddiKey').hidden=effect!=='store'&&effect!=='bile';
+   $('oddiState').textContent=effect==='store'?tr('較緊，阻力較大','Higher resistance'):tr('放鬆，阻力降低','Lower resistance');
   }
   if(close){
    const p=Math.min(1,f*1.08);
@@ -75,6 +77,10 @@ export function journey(){
   if(k===2&&id==='acid')u+=.12*Math.sin(4*Math.PI*f);
   const sec=view.sections[part-1];
   let pose=c.pose.map((n,i)=>lerp(n,c.dest[i],ease(f)));
+  if(effect==='bile'){
+   const zoom=ease(Math.max(0,Math.min(1,(f-.34)/.56)));
+   pose=c.pose.map((n,i)=>lerp(n,c.dest[i],zoom));
+  }
   // Look toward the pancreatic tail first, then follow the duct to its outlet.
   if(id==='pancreas'){
     const a=[31,1131,76,128,9];

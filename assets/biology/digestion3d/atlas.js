@@ -1,5 +1,5 @@
 import {lessonSwitch} from './lesson-switch.js?v=5b1';
-import {journey} from './journey.js?v=1d2';
+import {journey} from './journey.js?v=bile1';
 import {areas,liquids} from './paths.js?v=1d2';
 const $=id=>document.getElementById(id),buttons=id=>[...$(id).querySelectorAll('button')];
 const s={step:0,t:0,food:false,fluid:false,juice:0,en:false,playing:false,area:0,side:false};
@@ -19,7 +19,7 @@ const facts=[
  ['迴腸末端接到大腸起始處。闌尾連在盲腸上，並非通往結腸的必經之路。','The ileum joins the large intestine. The appendix branches from the cecum.']
 ];
 const fluidFacts=[
- ['看膽汁從膽囊經膽管流入十二指腸。打開「食物」，觀察膽汁和食糜在哪裡混合。','Bile flows from the gallbladder through the bile duct. Turn on food to see where it meets chyme.'],
+ ['膽囊壁收縮，總膽管末端的括約肌放鬆。打開「食物」，找找膽汁在哪裡遇到食糜。','The gallbladder contracts and the sphincter at the bile duct outlet relaxes. Turn on food to see where it meets chyme.'],
  ['胰臟分泌胰液，經胰管送入十二指腸。食糜留在消化道內。','Pancreatic juice travels along the pancreatic duct to the duodenum. Chyme stays in the digestive tract.'],
  ['以一側腮腺為例，唾液經導管流入口腔，和食物混合。','Follow one parotid duct. Saliva flows into the mouth and mixes with food.']
 ];
@@ -125,7 +125,7 @@ function init(){
  buttons('chapters').forEach((el,i)=>el.onclick=()=>go(i));
  const resume=()=>{ $('lab').open=false };
  $('lab').ontoggle=()=>{
-   lab=$('lab').open;pause();$('micro').hidden=true;
+   lab=$('lab').open;pause();$('oddiKey').hidden=true;$('micro').hidden=true;
    if(lab){
      $('labPlayer').append($('player'));step(0);
      $('replay').textContent=tr('↺ 重播','↺ Replay');
@@ -171,5 +171,5 @@ function init(){
 function failure(){
  $('status').hidden=false;$('status').innerHTML='無法載入 3D 模型。<a href="biology_animal_nutrition.html?view=2d">使用經典版 2D</a>';
 }
-try {const {create}=await import('./scene.js?v=2b1');view=await create(request);init()}
+try {const {create}=await import('./scene.js?v=bile1');view=await create(request);init()}
 catch(error){console.error(error);failure()}

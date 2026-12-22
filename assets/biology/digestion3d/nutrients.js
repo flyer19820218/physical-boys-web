@@ -4,9 +4,10 @@ export const smallNames=[['食糜入腸','Chyme enters'],['膽汁輸送','Bile']
 export const finish=200;
 const script=[
  [114,'進入十二指腸','Into the duodenum','跟著剛才通過幽門的這一小批食糜。它還帶著胃酸，接下來會在小腸的第一段遇到兩種消化液。','Follow the same portion of acidic chyme into the first part of the small intestine. Two digestive fluids join it here.'],
- [120,'肝臟製造膽汁','The liver makes bile','綠色代表膽汁。肝臟持續製造膽汁。先回看兩餐之間，部分膽汁沿肝管、膽囊管流入膽囊。','Green shows bile. The liver makes it continuously. Between meals, some bile flows through the hepatic and cystic ducts into the gallbladder.'],
- [124,'膽囊儲存與濃縮','Bile is concentrated','膽囊吸收部分水分，讓儲存的膽汁更濃。注意綠色變深的位置。','The gallbladder absorbs water from stored bile. Watch the green deepen as bile becomes more concentrated.'],
- [127,'膽囊收縮','Bile is released','回到吃下雞肉飯之後。含脂肪的食糜進入十二指腸，促使膽囊收縮。膽汁沿膽囊管、總膽管流向腸內。','Back to our meal. Fatty chyme in the duodenum stimulates the gallbladder to contract. Bile passes through the cystic and common bile ducts.'],
+ [120,'膽汁為什麼會轉彎？','Why does bile turn?','肝臟持續製造膽汁。兩餐間，總膽管通往十二指腸的出口較緊，阻力較大。','The liver keeps making bile. Between meals the sphincter at the intestinal end of the common bile duct makes it harder for bile to flow into the duodenum.'],
+ [123.5,'膽囊放鬆，接收膽汁','Bile enters the gallbladder','膽囊放鬆，裡面的壓力較低。部分膽汁便沿膽囊管流入膽囊。膽囊吸收水分，讓膽汁濃縮。','The relaxed gallbladder has lower pressure. Some bile enters through the cystic duct. The gallbladder absorbs water, concentrating the bile.'],
+ [127,'膽囊收縮，出口放鬆','The outlet relaxes','脂肪進入十二指腸，刺激小腸釋放膽囊收縮素（CCK），使膽囊壁的平滑肌收縮、出口的括約肌放鬆。','Fat entering the duodenum triggers release of the hormone CCK. It promotes contraction of the gallbladder wall and relaxation of the sphincter of Oddi.'],
+ [131,'同一條膽囊管，流向相反','Flow reverses','綠色的膽汁沿原來的膽囊管反向流出，再經總膽管進入十二指腸。','Bile flows out through the same cystic duct, then down the common bile duct through the relaxed opening into the duodenum.'],
  [135,'胰臟分泌胰液','Pancreatic juice','沿著藍色看，胰液由胰臟分泌，經胰管送往十二指腸。它也帶來分解醣類、蛋白質和脂質的酵素。','Follow the blue fluid from the pancreas through the pancreatic duct. It carries enzymes for carbohydrates, proteins and fats.'],
  [141,'胰液幫助中和胃酸','Neutralizing acid','胰液中的碳酸氫根能中和胃酸，讓腸內環境較適合消化酵素作用。','Bicarbonate in pancreatic juice helps neutralize stomach acid, making conditions more suitable for intestinal digestion.'],
  [146,'兩種消化液會合','The fluids meet','綠色膽汁、藍色胰液在腸腔內和食糜混合。看食糜的位置，它一路留在消化道裡。','Green bile and blue pancreatic juice mix with the chyme in the duodenum. The food stays in the digestive tract.'],

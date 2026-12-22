@@ -1,9 +1,9 @@
-import {movement} from './motion.js?v=1d2';
+import {movement} from './motion.js?v=bile1';
 import * as T from 'three';
 import {GLTFLoader} from '../../vendor/three/examples/jsm/loaders/GLTFLoader.js';
 import {OrbitControls} from '../../vendor/three/examples/jsm/controls/OrbitControls.js';
 import {areas,pins,labelSets,liquids,waypoints} from './paths.js?v=1d2';
-import {passage,contents} from './lumen.js?v=1d2';
+import {passage,contents} from './lumen.js?v=bile1';
 const $=id=>document.getElementById(id),V=p=>new T.Vector3(...p);
 const colors={teeth:0xfff6dd,gum:0xc9686b,tongue:0xdb6565,palate:0xcb6263,pharynx:0xbb6361,epiglottis:0xf7c6a9,
  eso:0xe59681,gastric:0xe58474,duodenum:0xf6b780,small:0xeb9c84,appendix:0xb85552,sphincter:0xc67972,

@@ -4,7 +4,7 @@
 <title>食物的旅程｜消化系統・3D 醫學版</title>
 <link rel="stylesheet" href="assets/biology/digestion3d/atlas.css?v=2b1">
 <script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.js"}}</script>
-<link rel="stylesheet" href="assets/biology/digestion3d/oral.css?v=5b1">
+<link rel="stylesheet" href="assets/biology/digestion3d/oral.css?v=bile1">
 </head><body><main><div class="lecture">
 <header><nav><a href="biology_animal_nutrition.html?view=2d" data-en="‹ Classic 2D">‹ 經典版 2D</a><a class="way" href="biology_digest_3d.html" aria-current="page" data-en="1 · Digestive system">① 認識消化系統</a><a class="way" href="biology_digest_journey.html" data-en="2 · Follow the food">② 跟著食物走</a></nav>
 <div class="modes"><button id="lang">EN</button></div></header>
@@ -13,7 +13,9 @@
 <section id="player">
 <div class="lessonBody">
 <section class="viewport">
-<div id="stage"><canvas id="model" aria-label="消化系統三維模型"></canvas><svg id="leaders" aria-hidden="true"></svg><div id="pins"></div>
+<div id="stage">
+<div id="oddiKey" hidden><span><b data-en="Sphincter of Oddi">奧狄氏括約肌</b><span data-en="Bile duct outlet · enlarged">膽管出口放大</span></span><strong id="oddiState"></strong></div>
+<canvas id="model" aria-label="消化系統三維模型"></canvas><svg id="leaders" aria-hidden="true"></svg><div id="pins"></div>
 <div class="views labOnly"><button id="front" data-en="Front">正面</button><button id="side" data-en="Side">側面</button><button id="overview" data-en="Reset">全身</button></div>
 <div class="zoom labOnly"><button id="plus" aria-label="放大">＋</button><button id="minus" aria-label="縮小">−</button></div>
 <canvas hidden width="1920" height="1320" id="micro" aria-label="分子與吸收示意動畫"></canvas><div id="status" role="status">載入解剖圖譜中…</div><small class="labOnly" data-en="Drag to rotate · Pinch to zoom">拖曳旋轉 · 雙指縮放</small>
@@ -56,6 +58,7 @@
 </details>
 <footer><span data-en="Food and secretions are shown through translucent walls. Timing, colors and volumes are illustrative.">管壁以半透明呈現，食團、消化液的顏色、體積與速度為教學示意。</span>
 <details><summary data-en="Model credits & limits">模型來源與示意範圍</summary>
+<p data-en="The enlarged ring represents the sphincter at the duodenal opening. Green highlights a portion of the bile. Flow and calibre are schematic.">放大的肌肉環表示十二指腸入口的括約肌。綠色追蹤部分膽汁，開口大小與流量為示意。</p>
 <p data-en="Atlas surfaces with local adjustments at the cardia and tight bowel bends. The liquid paths, duct connections and boundaries of the cecum, rectum and anal canal are schematic. Jaw motion and food texture are simplified. Molecular and absorption close-ups reuse the classic teaching models.">沿用血液循環課的人體外形與胃，搭配同源開放圖譜。賁門及部分小腸急彎經局部修整。消化液路徑、導管接點、盲腸與直腸、肛管分界為示意。下顎、舌頭、食物形狀與管壁動作為簡化示意。分子與吸收特寫沿用經典版教學模型。</p>
 <a href="https://github.com/Z-Anatomy/Models-of-human-anatomy">Z-Anatomy — The libre 3D atlas of anatomy</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, based on “BodyParts3D, © The Database Center for Life Science”, licensed under CC Attribution 4.0 International (CC BY-SA 2.1 Japan when Z-Anatomy adapted it). Adapted for <a href="https://github.com/authorOd/3d-anatomy-atlas">Svitylo 3D Anatomy Atlas</a>. Further adapted by Physical Boys · <a href="https://github.com/flyer19820218/physical-boys-web/blob/main/assets/biology/digestion3d/sources.md">CC BY-SA 4.0</a>.
 </details></footer></main>
@@ -67,7 +70,7 @@
 <script src="assets/biology/enzymes_geometry_v2.js"></script>
 <script src="assets/biology/animal_nutrition_polymer_1012_v2.js"></script>
 <script src="assets/biology/animal_nutrition_story_data_1012_v2.js"></script>
-<script type="module" src="assets/biology/digestion3d/atlas.js?v=5b1"></script>
+<script type="module" src="assets/biology/digestion3d/atlas.js?v=bile1"></script>
 <script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
 <script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
 <script defer src="assets/visit_counter_1206_v1.js?v=20261207-b"></script>

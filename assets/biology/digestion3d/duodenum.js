@@ -1,5 +1,6 @@
 // 3B. All organ meshes use the same atlas millimetres as the pylorus.
 // Curves are sampled for motion and shading only. No trajectory is drawn.
+import {biliary} from './biliary.js?v=bile1';
 import * as T from 'three';
 import {V,step,clamp,mix,tissue,soften} from './oral-rig.js?v=2b1';
 import {point as gastricPoint,blendMaterial} from './gastric.js?v=3b2';
@@ -75,32 +76,14 @@ function glands(root,parts,panDuct){
  const pancreas=organ(parts.pancreas,0xffae6f,.38,root);
  const bile=organ(soften(parts.bile,.025),0xa2dc84,.33,root);
  const pan=organ(panDuct,0x89d4ff,.25,root);
- // Same missing common hepatic duct segment as the overview (lumen.js).
- const hepatic=[[-24,1182,98],[-20,1177,102],[-17,1169,99],[-14.9,1154.5,93]];
- const segment=organ(new T.TubeGeometry(new T.CatmullRomCurve3(hepatic.map(p=>V(...p))),24,1.46,12,false),0x9bb979,.35,root);
- const fromLiver=flow(root,segment,hepatic,green);
- const bileWay=[[-30.2,1157.8,92.9],[-24,1161.5,92],[-17,1159,93],[-14.9,1154.5,93],
-  ...liquids[0][3].slice(4,-1),[-57.55,1090.5,82.9]];
- const bileFlow=flow(root,bile,bileWay,green);
+ const updateBile=biliary(root,gall,bile);
  const panFlow=flow(root,pan,liquids[1][3].slice(0,-1),blue);
- const reservoir=new T.Mesh(gall.geometry,new T.MeshStandardMaterial({color:0x3cca78,roughness:.21,side:T.DoubleSide}));
- root.add(reservoir);
- const neck=V(-30.2,1157.8,92.9);
  return t=>{
-  const fill=step(t,122,126),drain=step(t,127,134),tank=fill-.76*drain;
   const a=step(t,118,122)*(1-step(t,125,130)),b=step(t,133,136)*(1-step(t,139,143));
   liver.material.opacity=.055+.31*a;pancreas.material.opacity=.12+.34*b;
   liver.material.emissive.setHex(0x3d170e).multiplyScalar(a);
   pancreas.material.emissive.setHex(0x444536).multiplyScalar(b);
-  gall.scale.setScalar(.79+.21*tank);gall.position.copy(neck).multiplyScalar(1-gall.scale.x);
-  reservoir.scale.setScalar(.91*gall.scale.x);
-  reservoir.position.copy(neck).multiplyScalar(1-reservoir.scale.x);
-  reservoir.material.color.setHex(0xa4ff91).lerp(new T.Color(0x26bf63),step(t,124,127));
-  reservoir.material.transparent=true;reservoir.material.opacity=.16+.77*tank;
-  fromLiver((t-120)/2,(t-124)/2);
-  // Junction at 21% of the measured duct. Reverse only the cystic portion.
-  if(t<127)bileFlow(t<122?-1:.215, .215*(1-step(t,122,124)));
-  else bileFlow((t-127)/6.2,(t-138)/7);
+  updateBile(true,t-120,t>=120&&t<135);
   panFlow((t-136)/8,(t-145)/6);
  };
 }
@@ -184,9 +167,9 @@ function emulsion(parent){
 function cameraPose(t,s,side,camera){
  if(side){
   const shots=[
-   [114,-13,1123,98,98,-.56],[120,-24,1163,87,202,-.18],
-   [124,-33,1147,103,130,-.12],[127,-36,1142,99,86,-.12],
-   [133,-36,1121,91,108,-.12],[135,2,1119,84,138,-.1],
+   [114,-13,1123,98,98,-.56],[120,-25,1139,90,144,-.12],
+   [123,-21,1131,93,112,-.1],[127,-21,1131,93,112,-.1],
+   [130,-23,1129,93,106,-.14],[133.3,-44,1101,84,50,-.33],[134.1,-44,1101,84,50,-.33],[136,2,1119,84,138,-.1],
    [139,5,1117,85,105,-.02],[145,-45,1098,83,65,.12],
    [151,-52,1092,78,54,.22],[161,-45,1074,81,87,.12],
    [180,-16,1088,83,140,0],[200,-8,1080,86,124,-.17]

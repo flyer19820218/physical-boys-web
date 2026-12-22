@@ -16,7 +16,7 @@ function lower(mesh){
  return Array.from(ids,(_,i)=>bottom.get(root(i))<1524);
 }
 export function movement(meshes,sections){
- const parts=['gum','teeth','tongue','eso','gastric','gall'].map(name=>{
+ const parts=['gum','teeth','tongue','eso','gastric'].map(name=>{
   const p=meshes[name].geometry.attributes.position;
   return {name,p,base:p.array.slice(),lowerJaw:['gum','teeth'].includes(name)?lower(meshes[name]):null};
  });
@@ -27,15 +27,15 @@ export function movement(meshes,sections){
  const near=Array.from({length:283},(_,j)=>rings.reduce((a,b)=>Math.abs(a.y-j-1195)<Math.abs(b.y-j-1195)?a:b));
  let prior;
  return (s,sec)=>{
-   const {cue,phase:f=0,effect,guided}=s;
+   const {cue,phase:f=0,guided}=s;
    const jaw=guided&&sec.id===1,swallow=sec.id===2&&s.food,stir=sec.id===3&&s.food;
    const opening=jaw?(cue==='locate'?1-.35*f:cue==='chew'?.33+.32*Math.cos(8*Math.PI*f):cue==='swallow'?.17*(1-f):.17):0;
    const bend=opening*.23,cs=Math.cos(bend),sn=Math.sin(bend);
    const u=T.MathUtils.clamp((s.t-sec.start)/sec.duration,0,1);
    if(swallow)esophagus.sample(esophagus.length*u,center);
-   const now={jaw,swallow,stir,gall:effect==='bile'||effect==='store'};
+   const now={jaw,swallow,stir};
    for(const {name,p,base,lowerJaw} of parts){
-    const key=name==='gall'?'gall':name==='gastric'?'stir':name==='eso'?'swallow':'jaw';
+    const key=name==='gastric'?'stir':name==='eso'?'swallow':'jaw';
     if(!now[key]&&!prior?.[key])continue;
     p.array.set(base);
     if(now[key])for(let i=0;i<p.count;i++){
@@ -52,9 +52,6 @@ export function movement(meshes,sections){
      }else if(name==='gastric'){
        const squeeze=T.MathUtils.smoothstep(x,14,46)*Math.sin(u*19-y*.055);
        p.setXYZ(i,x-2*squeeze,y+1.6*squeeze,z-1.6*squeeze);
-     }else{
-       const k=1-.13*(effect==='bile'?f:1-f);
-       p.setXYZ(i,-30+(x+30)*k,1158+(y-1158)*k,93+(z-93)*k);
      }
     }
     p.needsUpdate=true;

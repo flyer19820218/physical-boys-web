@@ -8,8 +8,8 @@ import {hydration} from './oral-fluid.js?v=2a3';
 import {preparePassage} from './swallow.js?v=3b2';
 import {gastricStage} from './gastric.js?v=3b2';
 import {microscope} from './mucosa.js?v=3a2';
-import {duodenumStage} from './duodenum.js?v=3b2';
-import {smallSteps,smallNames,cueAt,molecules} from './nutrients.js?v=3b2';
+import {duodenumStage} from './duodenum.js?v=bile1';
+import {smallSteps,smallNames,cueAt,molecules} from './nutrients.js?v=bile1';
 import {oilLab} from './oil-lab.js?v=3b2';
 import {levels,views,villusView} from './villus-view.js?v=5b1';
 import {uptakeTimes,uptakeNames,uptakeCue} from './uptake-story.js?v=4c1';
@@ -89,8 +89,10 @@ function labels(){
  labLabels();
  $('molecule').hidden=!drawing();
  $('smallKey').hidden=t<120||t>=152||inspection||oil;
+ $('oddiKey').hidden=!(t>=120&&t<135&&outside()&&!inspection&&!oil);
+ $('oddiState').textContent=t<127?tr('較緊，阻力較大','Higher resistance'):tr('放鬆，阻力降低','Lower resistance');
  $('compression').hidden=k<10||k>=20||inspection||oil||drawing();
- $('compression').textContent=t>=120&&t<146?tr('分段示意，分泌可重疊','Release can overlap'):
+ $('compression').textContent=t>=120&&t<135?tr(t<127?'兩餐之間':'進食後',t<127?'Between meals':'After eating'):t>=135&&t<146?tr('分段示意，分泌可重疊','Release can overlap'):
    t>=152&&t<164?tr('油滴局部放大','Droplet close-up'):tr('時間壓縮示意','Time compressed');
  $('microTitle').hidden=$('protection').hidden=!inspection;
  $('player').classList.toggle('inspecting',inspection||oil);
@@ -305,6 +307,7 @@ async function init(){
  if(Number.isFinite(swap.bookmark?.time)&&swap.bookmark.time>=0&&swap.bookmark.time<=end){
   restore(swap.bookmark,false);return;
  }
+ if(window.location.hash==='#bile')t=smallSteps[1];
  if(window.location.hash==='#colon')t=colonTimes[0];
  if(window.location.hash==='#transport')t=returnTimes[0];
  if(window.location.hash==='#absorption')t=uptakeTimes[0];

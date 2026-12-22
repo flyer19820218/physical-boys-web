@@ -1,4 +1,5 @@
 // Positions and dimensions are in atlas millimetres. No camera-dependent marker sizes.
+import {biliary} from './biliary.js?v=bile1';
 import * as T from 'three';
 const v=p=>new T.Vector3(...p),clamp=T.MathUtils.clamp,blend=T.MathUtils.lerp;
 const smooth=(x,a,b)=>T.MathUtils.smoothstep(x,a,b);
@@ -76,7 +77,7 @@ function mass(scene,liquid){
 // lumen, including its bends. The proxy samples below never become drawables.
 function secretion(mesh,anchors,color,scene,start,end,oneSide=false){
  const g=mesh.geometry.clone(),p=g.attributes.position,n=g.attributes.normal;
- const distance=new Float32Array(p.count),guide=anchors.map(v),point=new T.Vector3();
+ const distance=new Float32Array(p.count),guide=anchors.map(v),point=new T.Vector3(),abNormal=new T.Vector3();
  const len=[0];
  for(let i=1;i<guide.length;i++)len.push(len[i-1]+guide[i].distanceTo(guide[i-1]));
  for(let i=0;i<p.count;i++){
@@ -88,12 +89,9 @@ function secretion(mesh,anchors,color,scene,start,end,oneSide=false){
    const d=ax.clone().addScaledVector(ab,t).distanceToSquared(point);
    if(d<min){min=d;arc=blend(len[j-1],len[j],t);}
   }
-  const hidden=(oneSide&&point.x>0)||(mesh.name==='bile'&&start===.31&&point.y<1153);
-  distance[i]=hidden?-10:blend(start,end,arc/len.at(-1));
-  const inset=mesh.name==='gall'?.55:.07;
-  if(mesh.name==='gall'){
-    p.setXYZ(i,-30+(point.x+30)*.86,1158+(point.y-1158)*.86,93+(point.z-93)*.86);
-  }else p.setXYZ(i,point.x-n.getX(i)*inset,point.y-n.getY(i)*inset,point.z-n.getZ(i)*inset);
+  distance[i]=oneSide&&point.x>0?-10:blend(start,end,arc/len.at(-1));
+  point.addScaledVector(abNormal.fromBufferAttribute(n,i),-.07);
+  p.setXYZ(i,point.x,point.y,point.z);
  }
  g.setAttribute('flow',new T.BufferAttribute(distance,1));
  const mat=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{time:{value:0},hue:{value:new T.Color(mesh.name==='panDuct'?0x008aff:color)}},
@@ -115,20 +113,9 @@ function secretion(mesh,anchors,color,scene,start,end,oneSide=false){
 
 export function contents(scene,meshes,sections,liquids){
  const food=mass(scene,false),drops=mass(scene,true),panDrops=mass(scene,true);
- // Only the missing common hepatic duct between two atlas openings is schematic.
- const hepatic=[[-24,1182,98],[-20,1177,102],[-17,1169,99],[-14,1154,93]];
- const axis=new T.CatmullRomCurve3(hepatic.map(v));
- const duct=new T.Mesh(new T.TubeGeometry(axis,20,1.58,12,false),
-  new T.MeshStandardMaterial({color:0xbfc48d,transparent:true,opacity:.33,depthWrite:false}));
- scene.add(duct);
- const liverFlow=secretion(duct,hepatic,liquids[0][2],scene,-.06,.31);
- const storeFlow=secretion(meshes.bile,[...liquids[0][3].slice(2,4)].reverse(),liquids[0][2],scene,.31,.56);
- const storeFill=secretion(meshes.gall,[...liquids[0][3].slice(0,3)].reverse(),liquids[0][2],scene,.56,.94);
-
+ const updateBile=biliary(scene,meshes.gall,meshes.bile);
  const guides=liquids.map(q=>q[3]);
  const fill=[
-  secretion(meshes.gall,guides[0].slice(0,3),liquids[0][2],scene,-.09,.12),
-  secretion(meshes.bile,guides[0].slice(2,-1),liquids[0][2],scene,.12,.66),
   secretion(meshes.panDuct,guides[1].slice(0,-1),liquids[1][2],scene,-.06,.66),
   secretion(meshes.salivaDuct,guides[2].slice(1,-1),liquids[2][2],scene,-.06,.66,true)
  ];
@@ -143,8 +130,10 @@ export function contents(scene,meshes,sections,liquids){
  return (s,sec)=>{
   const u=clamp((s.t-sec.start)/sec.duration,0,1),t=s.guided?s.phase:clamp(s.t/6,0,1),oral=s.juice===2;
   const {cue,effect}=s,store=effect==='store',both=effect==='both';
-  duct.visible=store||effect==='bile';
-  for(const fn of [liverFlow,storeFlow,storeFill])fn(store,t);
+  // Match the first intestinal droplet at phase .66. Mixing is a
+  // continuation of release, not a second gallbladder refill.
+  const bileTime=store?7*t:effect==='pancreas'||both?15:7+6.2*t/.66;
+  updateBile(s.fluid&&!oral,bileTime,store||effect==='bile');
   const id=sec.id;
   const low=id===1?50:0,high=sec.length-(id===7?17:0);
   const d=s.fluid&&!s.guided?(oral?blend(53,68,t):blend(12,99,t)):blend(low,high,u);
@@ -173,7 +162,7 @@ export function contents(scene,meshes,sections,liquids){
     return Math.min(local(source,offset,out),[0,6,5,14,9,8,14,11][source.id]);
   },span,id+u,(s.fluid&&id===4?.70:.97)*(s.guided&&cue==='exit'?1-smooth(t,.73,1):1),base,shade,bite?.26+.74*crushing:1);
   const transit=effect==='pancreas'?clamp((t-.16)/.84,0,1):t;
-  fill.forEach((fn,i)=>fn(s.fluid&&!store&&(both?i!==3:[0,0,1,2][i]===s.juice),transit));
+  fill.forEach((fn,i)=>fn(s.fluid&&!store&&(both?i===0:i+1===s.juice),transit));
   const f=clamp((transit-.66)/.34,0,1);
   function release(batch,index,show){
    juiceColor.set([0x00b861,0x007dff,0x965cff][index]);

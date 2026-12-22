@@ -96,3 +96,9 @@ Physical Boys 再改作的 cardia.glb 與衍生路徑以 [CC BY-SA 4.0](https://
 - 沿原有腸腔取樣，依管壁距離限制內容物大小。圖譜缺少可動的迴盲瓣，且肛管末端封閉，局部補上瓣口、末端開口與環狀肌肉示意，保留原有括約肌網格。空腸和迴腸之間、各段結腸之間的分界供定位用。
 - 時間壓縮，腸壁收縮、含水量變化與內容物形狀為教學示意。水的藍點依圖譜表面定位，粒數不代表水量，畫面呈現一小批內容物。直腸暫存時停留供觀察。
 - 生理依據見 [NIDDK 消化系統](https://www.niddk.nih.gov/health-information/digestive-diseases/digestive-system-how-it-works) 與 [OpenStax Anatomy and Physiology 2e §23.5](https://openstax.org/books/anatomy-and-physiology-2e/pages/23-5-the-small-and-large-intestines)。
+
+### 膽汁的儲存與釋放
+
+- 兩個分頁共用原圖譜的膽囊、膽囊管與總膽管。配合原網格補上總肝管連接處和末端至十二指腸壁的短接面。局部放大的奧狄氏括約肌與管端肌肉環共用同一個形變網格。省略膽道與胰管出口的個體差異和週期性收縮。
+- 兩餐間出口阻力較大，放鬆的膽囊可接收並濃縮部分膽汁。餐後膽囊收縮，括約肌放鬆，膽囊管內的流向改變。動畫追蹤一部分膽汁，未將空腹狀態視為完全封閉，顏色、口徑、壓差、收縮幅度與時間為示意。
+- 生理依據見 [Shaffer, Control of gall-bladder motor function](https://pubmed.ncbi.nlm.nih.gov/10902995/)、[NCBI, Physiology, Biliary](https://www.ncbi.nlm.nih.gov/books/NBK537107/) 及 [Sphincter of Oddi](https://www.ncbi.nlm.nih.gov/books/NBK551515/)。
