@@ -2,7 +2,7 @@
 
 ## 待處理與驗證
 
-- [ ] `biology_animal_nutrition`　待老師以實機確認 [3D 五站連播](https://physical-boys-web.flyer19820218.workers.dev/biology_digest_3d) 及 [跟著食物走（口腔至排遺）](https://physical-boys-web.flyer19820218.workers.dev/biology_digest_journey) 在 iPad 與教室電視的可讀性，確認後再接 [5B 全程與裝置驗收](docs/biology_animal_nutrition_3d_plan.md)。
+- [ ] `biology_animal_nutrition`　待老師以實機確認 [3D 五站連播](https://physical-boys-web.flyer19820218.workers.dev/biology_digest_3d) 及 [跟著食物走（口腔至排遺）](https://physical-boys-web.flyer19820218.workers.dev/biology_digest_journey) 在 iPad Pro M1 Safari 的觸控、轉向、長時間流暢度與教室電視後排可讀性。[實機檢查點](docs/biology_animal_nutrition_3d_plan.md#phase-5b)
 
 - [ ] `hs_phy_01`　實機檢查 iPad 橫直式及 1920×1080 電視模式的刻線、操作列與中英文換行。
 - [ ] `hs_phy_02`　實機檢查 iPad 橫直式與電視模式的中英公式、三圖游標及拖曳定位。
