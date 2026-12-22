@@ -39,7 +39,7 @@ export function villusView(get,canvas,request,pause){
  const flow=deferred(6,()=>import('./return-flow.js?v=4d1').then(m=>m.loadReturn()));
  const colon=deferred(7,()=>import('./colon-flow.js?v=5a1').then(m=>m.loadColon()));
  const current=()=>active===6?flow:active===7?colon:null;
- let lastTime;
+ let lastTime,restoreView;
  function comparePhoto(){
   if(active<0||active>=5||!image?.naturalWidth)return;
   const [,,,,,,,,[x,y,w,h],rotate]=views[active];
@@ -51,6 +51,13 @@ export function villusView(get,canvas,request,pause){
  function labels(next,tr,t){
   const changed=next!==active;
   if(changed){active=next;turn=tilt=0;drag=null;dirty=true}
+  if(restoreView){
+   const saved=restoreView;restoreView=null;
+   if(saved.active===next&&Number.isFinite(saved.turn)&&Number.isFinite(saved.tilt)){
+    turn=saved.turn;tilt=saved.tilt;
+   }
+   compare=saved.compare!==false;wide=!!saved.wide;overview=!!saved.overview;dirty=true;
+  }
   const enabled=next>=0,transport=next===6,departing=next===5&&t>=310;
   const distal=next===7;
   if(enabled&&t>=298&&t<372&&(!flow.failed||transport&&changed))flow.prepare();
@@ -129,6 +136,8 @@ export function villusView(get,canvas,request,pause){
  return {labels,waiting:()=>!!current()&&!current().render,
   toggle(){if(active===7)overview=!overview;else if(active===6)wide=!wide;else compare=!compare;dirty=true},
   reset(){turn=tilt=0;dirty=true;if(current()?.failed)current().prepare()},
+  snapshot:()=>({active,turn,tilt,wide,overview,compare}),
+  restore(saved){restoreView=saved},
   resize(){dirty=true},
   show(renderer,t){
    if(active<0)return false;

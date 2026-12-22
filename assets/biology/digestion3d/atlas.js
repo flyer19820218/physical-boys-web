@@ -1,3 +1,4 @@
+import {lessonSwitch} from './lesson-switch.js?v=5b1';
 import {journey} from './journey.js?v=1d2';
 import {areas,liquids} from './paths.js?v=1d2';
 const $=id=>document.getElementById(id),buttons=id=>[...$(id).querySelectorAll('button')];
@@ -53,6 +54,7 @@ function tick(now){
      if(clock>=tour.duration)s.playing=false;
    }
    tour.show(clock,s.en,view);
+   $('followBite').hidden=clock<tour.duration;
    $('play').textContent=s.playing?tr('Ⅱ 暫停','Ⅱ Pause'):clock>=tour.duration?tr('↺ 從頭播放','↺ Restart'):tr('▶ 播放','▶ Play');
    $('track').value=Math.round(10000*clock/tour.duration);
    const time=x=>Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0');
@@ -121,10 +123,7 @@ function init(){
  $('meet').onclick=()=>choose(s.juice===2?0:s.juice,true);
  const go=i=>{clock=tour.starts[i];s.playing=true;last=0;sync()};
  buttons('chapters').forEach((el,i)=>el.onclick=()=>go(i));
- const resume=()=>{
-   $('lab').open=false;
-   $('player').scrollIntoView({block:'start'});
- };
+ const resume=()=>{ $('lab').open=false };
  $('lab').ontoggle=()=>{
    lab=$('lab').open;pause();$('micro').hidden=true;
    if(lab){
@@ -134,7 +133,7 @@ function init(){
    }else{
      $('homePlayer').after($('player'));tour.reset();last=0;
      $('replay').textContent=tr('↺ 重播本站','↺ Replay stop');
-     $('player').scrollIntoView({block:'start'});sync();
+     $('player').closest('.lecture').scrollIntoView({block:'start'});sync();
    }
  };
  $('return').onclick=resume;
@@ -162,7 +161,12 @@ function init(){
  };
  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
  $('model').addEventListener('webglcontextlost',()=>{pause();failure()});
- tour=journey();s.playing=true;sync();
+ tour=journey();
+ const {bookmark,en}=lessonSwitch('tour',()=>({en:s.en,time:clock}));
+ if(en)$('lang').onclick();
+ const returning=Number.isFinite(bookmark?.time)&&bookmark.time>=0&&bookmark.time<=tour.duration;
+ if(returning)clock=bookmark.time;
+ s.playing=!returning&&!document.hidden;sync();
 }
 function failure(){
  $('status').hidden=false;$('status').innerHTML='無法載入 3D 模型。<a href="biology_animal_nutrition.html?view=2d">使用經典版 2D</a>';

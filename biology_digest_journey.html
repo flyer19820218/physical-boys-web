@@ -4,7 +4,7 @@
 <title>跟著食物走｜一口雞肉飯的旅程</title>
 <link rel="stylesheet" href="assets/biology/digestion3d/atlas.css?v=2b1">
 <script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.js"}}</script>
-<link rel="stylesheet" href="assets/biology/digestion3d/oral.css?v=5a1">
+<link rel="stylesheet" href="assets/biology/digestion3d/oral.css?v=5b1">
 </head><body class="oral"><main><div class="lecture">
 <header><nav><a href="biology_animal_nutrition.html?view=2d" data-en="‹ Classic 2D">‹ 經典版 2D</a><a class="way" href="biology_digest_3d.html" data-en="1 · Digestive system">① 認識消化系統</a><a class="way" href="biology_digest_journey.html" aria-current="page" data-en="2 · Follow the food">② 跟著食物走</a></nav>
 <div class="modes"><button id="lang">EN</button></div></header>
@@ -44,7 +44,7 @@
 <canvas hidden id="molecule" width="1920" height="1320" aria-label="酵素和養分分子局部放大"></canvas>
 <div id="key" hidden><span data-en="Epiglottis">會厭</span><span data-en="Airway">呼吸道</span><span data-en="Food passage">食物通道</span></div>
 <span id="closeup" hidden data-en="Close-up">局部放大</span>
-<button id="upright" hidden data-en="Return upright">恢復正立</button>
+<button id="upright" hidden data-en="Back to journey">回到原進度</button>
 <span id="compression" hidden data-en="Time compressed">時間壓縮示意</span>
 <div id="microTitle" hidden data-en="Gastric lining · magnified model">胃黏膜局部放大　動作示意</div>
 <div id="notice" role="status">正在載入消化道模型…</div>
@@ -97,7 +97,7 @@
 <script defer src="assets/biology/enzymes_geometry_v2.js"></script>
 <script defer src="assets/biology/animal_nutrition_polymer_1012_v2.js"></script>
 <script type="module">
-import('./assets/biology/digestion3d/oral.js?v=5a1').catch(error=>{
+import('./assets/biology/digestion3d/oral.js?v=5b1').catch(error=>{
  console.error(error);
  document.getElementById('notice').innerHTML='3D 模組載入中斷，<a href="">重新載入</a> 或 <a href="biology_animal_nutrition.html?view=2d">開啟經典版</a>。';
 });

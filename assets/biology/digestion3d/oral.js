@@ -1,3 +1,4 @@
+import {lessonSwitch} from './lesson-switch.js?v=5b1';
 import * as T from 'three';
 import {RoomEnvironment} from '../../vendor/three/examples/jsm/environments/RoomEnvironment.js';
 import {anatomy,V,pose,step,mix,times as oralTimes} from './oral-rig.js?v=2b1';
@@ -10,7 +11,7 @@ import {microscope} from './mucosa.js?v=3a2';
 import {duodenumStage} from './duodenum.js?v=3b2';
 import {smallSteps,smallNames,cueAt,molecules} from './nutrients.js?v=3b2';
 import {oilLab} from './oil-lab.js?v=3b2';
-import {levels,views,villusView} from './villus-view.js?v=5a1';
+import {levels,views,villusView} from './villus-view.js?v=5b1';
 import {uptakeTimes,uptakeNames,uptakeCue} from './uptake-story.js?v=4c1';
 import {returnTimes,returnNames,returnCue,macroAt,lumenAt} from './return-story.js?v=4d1';
 import {colonTimes,colonNames,colonCue} from './colon-story.js?v=5a1';
@@ -59,12 +60,29 @@ function labLabels(){
  $('hydrolyze').textContent=hydro?tr('回到乳化','Back to droplets'):tr('看脂肪酶水解','Watch lipase act');
 }
 const names=[['舌頭後推','Tongue push'],['保護氣道','Airway'],['食道蠕動','Peristalsis'],['管內跟拍','Inside'],['通過賁門','Cardia']];
-let flip=false;
+let flip=false,bookmark=null;
+const snapshot=()=>({time:t,slow,side,manual,view:villi.snapshot()});
+function restore(state,run){
+ t=state.time;slow=!!state.slow;side=!!state.side;
+ manual=typeof state.manual==='boolean'?state.manual:null;
+ villi.restore(state.view);
+ update(run);
+}
+function enterLab(){
+ if(!bookmark){bookmark=snapshot();resume=playing}
+ oil=inspection=flip=hydro=false;
+}
+function leaveLab(){
+ oil=inspection=flip=hydro=false;
+ const saved=bookmark;bookmark=null;
+ if(saved)restore(saved,resume);else update(false);
+ $('player').closest('.lecture').scrollIntoView({block:'start'});
+}
 const press=(el,flag)=>el.setAttribute('aria-pressed',String(flag));
 const time=n=>Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0');
 function labels(){
  const k=active(),eighth=k>=35,seventh=k>=30&&k<35,sixth=k>=25&&k<30,fifth=k>=20&&k<25,fourth=k>=15&&k<20,third=k>=10&&k<15,second=k>=5&&k<10;
- if(t<41||k>=10)flip=false;
+ if(flip&&(t<41||k>=10)){flip=false;bookmark=null}
  if(k<10)manual=null;
  press($('gastricStop'),third);press($('smallStop'),fourth);
  press($('villusStop'),fifth);press($('uptakeStop'),sixth);press($('returnStop'),seventh);press($('colonStop'),eighth);
@@ -105,7 +123,7 @@ function labels(){
  press($('speed'),slow);
  buttons.forEach((el,i)=>press(el,i===k%5));
 }
-function request(){if(!raf&&renderFrame)raf=requestAnimationFrame(frame)}
+function request(){if(!document.hidden&&!raf&&renderFrame)raf=requestAnimationFrame(frame)}
 function frame(now){
  raf=0;
  if(oil&&hydro){
@@ -118,7 +136,7 @@ function frame(now){
   const before=active(),prevCue=cueAt(t),prevUptake=uptakeCue(t),prevReturn=returnCue(t),prevColon=colonCue(t);
   if(last&&!villi.waiting())t=Math.min(end,t+Math.min(.1,(now-last)/1000)*(slow?.5:1));
   last=now;
-  if(flip&&t>=66){t=66;playing=false}
+  if(flip&&t>=66){t=65.99;playing=false}
   if(t===end)playing=false;
   if(before<15&&active()>=15)manual=null;
   if(before!==active()||prevCue!==cueAt(t)||prevUptake!==uptakeCue(t)||prevReturn!==returnCue(t)||prevColon!==colonCue(t)||!playing)labels();
@@ -131,37 +149,39 @@ function frame(now){
 function update(run=playing){playing=run&&!inspection&&!oil;last=0;labels();request()}
 function controls(){
  $('play').disabled=false;
- $('play').onclick=()=>{if(t===end)t=0;update(!playing)};
- $('replay').onclick=()=>{t=0;update(true)};
+ $('play').onclick=()=>{if(t===end)t=0;else if(flip&&t>=65.99)t=41;update(!playing)};
+ $('replay').onclick=()=>{t=flip?41:0;update(true)};
  $('speed').onclick=()=>{slow=!slow;update()};
  $('view').onclick=()=>{if(t>=colonTimes[0]||t>=levels[0]&&!lumenAt(t))villi.toggle();else if(t>=66)manual=!outside();else side=!side;update()};
- function jump(time){oil=false;inspection=false;manual=null;flip=false;t=time;update(true)}
+ function jump(time){bookmark=null;oil=false;inspection=false;manual=null;flip=false;t=time;update(true)}
  $('zoomMucosa').onclick=()=>{
-   if(!inspection){if(!oil)resume=playing;oil=false;inspection=true;elapsed=0;held=false;update(false)}
+   if(!inspection){enterLab();inspection=true;elapsed=0;held=false;update(false)}
    $('player').closest('.lecture').scrollIntoView({block:'start'});
  };
  $('holdMicro').onclick=()=>{held=!held;update(false)};
- $('returnMicro').onclick=()=>{inspection=false;update(resume);$('player').closest('.lecture').scrollIntoView({block:'start'})};
+ $('returnMicro').onclick=leaveLab;
  $('colonStop').onclick=()=>{villi.reset();jump(colonTimes[0])};
  $('returnStop').onclick=()=>{villi.reset();jump(returnTimes[0])};
  $('uptakeStop').onclick=()=>{villi.reset();jump(uptakeTimes[0])};
  $('villusStop').onclick=()=>{villi.reset();jump(levels[0])};
  $('smallStop').onclick=()=>jump(114);
  $('enterOil').onclick=()=>{
-   if(!oil&&!inspection)resume=playing;
-   inspection=false;oil=true;hydro=false;update(false);
+   enterLab();oil=true;hydro=false;update(false);
    $('player').closest('.lecture').scrollIntoView({block:'start'});
  };
  $('divideOil').oninput=()=>update(false);
  $('hydrolyze').onclick=()=>{hydro=!hydro;oilTime=0;update(false)};
- $('leaveOil').onclick=()=>{oil=false;update(resume);$('player').closest('.lecture').scrollIntoView({block:'start'})};
+ $('leaveOil').onclick=leaveLab;
  $('gastricStop').onclick=()=>jump(66);
  $('oralStop').onclick=()=>jump(0);
  $('swallowStop').onclick=()=>jump(30);
  $('invert').onclick=()=>{
-   inspection=false;oil=false;flip=true;t=41;update(true);$('player').closest('.lecture').scrollIntoView({block:'start'});
+   enterLab();flip=true;t=41;update(true);$('player').closest('.lecture').scrollIntoView({block:'start'});
  };
- $('upright').onclick=()=>{flip=false;update()};
+ $('upright').onclick=leaveLab;
+ for(const [id,activeLab] of [['barrier',()=>inspection],['oilExercise',()=>oil],['gravity',()=>flip]]){
+  $(id).ontoggle=()=>{if(!$(id).open&&activeLab())leaveLab()};
+ }
  $('track').oninput=e=>{const target=Number(e.target.value)/100;if((t>=114)!==(target>=114))manual=null;t=target;update(false)};
  buttons.forEach((el,i)=>el.onclick=()=>{if(t>=levels[0])villi.reset();if(t>=114)manual=null;t=times[i+5*Math.floor(active()/5)];update(true)});
  document.querySelectorAll('[data-en]').forEach(el=>el.dataset.zh=el.textContent);
@@ -169,7 +189,7 @@ function controls(){
   en=!en;document.documentElement.lang=tr('zh-Hant','en');$('lang').textContent=tr('EN','中文');
   document.querySelectorAll('[data-en]').forEach(el=>el.textContent=tr(el.dataset.zh,el.dataset.en));update();
  };
- document.addEventListener('visibilitychange',()=>{if(document.hidden){if(inspection||oil){held=true;resume=false}update(false)}});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(bookmark){held=true;resume=false}update(false)}else request()});
 }
 // Target, elevation, azimuth and vertical field at the target, all keyed to
 // the same clock as the lower arch. Side inspection never advances the clock.
@@ -280,10 +300,15 @@ async function init(){
  window.addEventListener('resize',size);new ResizeObserver(size).observe(canvas);size();controls();
  canvas.addEventListener('webglcontextlost',()=>failure(new Error('WebGL context lost')));
  $('notice').hidden=true;
+ const swap=lessonSwitch('journey',()=>({...bookmark??snapshot(),en}));
+ if(swap.en)$('lang').onclick();
+ if(Number.isFinite(swap.bookmark?.time)&&swap.bookmark.time>=0&&swap.bookmark.time<=end){
+  restore(swap.bookmark,false);return;
+ }
  if(window.location.hash==='#colon')t=colonTimes[0];
  if(window.location.hash==='#transport')t=returnTimes[0];
  if(window.location.hash==='#absorption')t=uptakeTimes[0];
  if(window.location.hash==='#villi')t=levels[1];
- update(true);
+ update(!document.hidden);
 }
 init().catch(failure);
