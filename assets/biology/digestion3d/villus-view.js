@@ -1,5 +1,6 @@
 import {uptakeLabels} from './uptake-story.js?v=4c1';
-import {villiStage} from './villi.js?v=4c2';
+import {villiStage} from './villi.js?v=4d1';
+import {returnCue} from './return-story.js?v=4d1';
 export const levels=[200,208,216,224,232,240];
 export const views=[
  ['環狀皺褶','Circular folds','小腸壁摺成一道道皺褶，朝向腸腔。沿著皺褶的邊緣看，上面還有許多更小的突起。','The wall forms folds facing the lumen. Look for smaller projections along each ridge.',
@@ -16,10 +17,22 @@ export const views=[
 export function villusView(get,canvas,request,pause){
  const scale=get('villusScale'),slide=get('villusSlide'),ctx=slide.getContext('2d');
  let image,model,active=-1,compare=true,drag=null,turn=0,tilt=0,dirty=true;
- const moving=()=>active===1||active===2||active===5;
+ const moving=()=>active===1||active===2||active>=5;
+ let wide=false,flow,loading,failed=false;
+ const notice=get('returnLoading'),tag=get('returnTag');
+ function prepare(){
+  if(flow||loading)return;
+  failed=false;
+  loading=import('./return-flow.js?v=4d1').then(m=>m.loadReturn()).then(result=>{
+   flow=result;dirty=true;notice.hidden=true;request();
+  }).catch(error=>{
+   console.error(error);failed=true;
+   if(active===6)pause();
+  }).finally(()=>{loading=null});
+ }
  let lastTime;
  function comparePhoto(){
-  if(active<0||active===5||!image?.naturalWidth)return;
+  if(active<0||active>=5||!image?.naturalWidth)return;
   const [,,,,,,,,[x,y,w,h],rotate]=views[active];
   slide.width=rotate?h:w;slide.height=rotate?w:h;
   ctx.save();
@@ -27,16 +40,34 @@ export function villusView(get,canvas,request,pause){
   ctx.drawImage(image,x,y,w,h,0,0,w,h);ctx.restore();
  }
  function labels(next,tr,t){
-  if(next!==active){active=next;turn=tilt=0;drag=null;dirty=true}
-  const enabled=next>=0;
+  const changed=next!==active;
+  if(changed){active=next;turn=tilt=0;drag=null;dirty=true}
+  const enabled=next>=0,transport=next===6,departing=next===5&&t>=310;
+  if(enabled&&t>=298&&(!failed||transport&&changed))prepare();
+  get('view').style.visibility=departing?'hidden':'';
+  get('theater').classList.toggle('transportMode',transport);
+  get('returnGuide').hidden=!transport;
+  if(transport){
+   const row=returnCue(t);
+   tag.classList.toggle('entry',t<318);
+   tag.hidden=!row[5];tag.textContent=tr(row[5],row[6])||'';
+   tag.dataset.vessel=t>=342&&t<362?'lymph':'vein';
+   get('returnHint').textContent=t>=368?tr('藍色為靜脈，綠色為淋巴管','Blue veins · Green lymph vessels'):
+    tr('微粒放大示意 · 拖曳暫停並旋轉','Particles enlarged · Drag to pause and rotate');
+   get('view').textContent=wide?tr('跟著養分','Follow'):tr('全景','Overview');
+   get('view').setAttribute('aria-pressed',String(wide));
+   notice.hidden=!!flow;
+   notice.textContent=failed?tr('載入中斷，點選步驟重試','Select a step to retry'):tr('載入循環模型…','Loading circulation…');
+  }
   get('theater').classList.toggle('villusMode',enabled);
-  get('theater').classList.toggle('withSlide',enabled&&compare);
-  get('uptakeGuide').hidden=next!==5||!compare;
-  get('reference').hidden=!enabled||!compare||next===5;get('villusUI').hidden=!enabled;
-  if(!enabled)return;
+  get('theater').classList.toggle('withSlide',enabled&&compare&&!transport&&!departing);
+  get('uptakeGuide').hidden=next!==5||!compare||departing;
+  get('reference').hidden=!enabled||!compare||next>=5;get('villusUI').hidden=!enabled||transport;
+  if(!enabled||transport)return;
   get('villusHint').textContent=moving()
    ?tr('運動示意 · 拖曳暫停並旋轉','Motion model · Drag to pause and rotate')
    :tr('拖曳旋轉，播放會暫停','Drag to rotate · pauses playback');
+  if(departing)return;
   if(next===5){
    uptakeLabels(get,t,tr);
    get('view').textContent=compare?tr('只看模型','Model only'):tr('顯示圖例','Show key');
@@ -63,18 +94,27 @@ export function villusView(get,canvas,request,pause){
  });
  canvas.addEventListener('pointermove',e=>{
   if(active<0||e.pointerId!==drag?.id)return;
-  const rect=canvas.getBoundingClientRect(),limit=active<3||active===5?Infinity:active===3?1.02:.68;
+  const rect=canvas.getBoundingClientRect(),limit=active<3||active>=5?Infinity:active===3?1.02:.68;
   turn=Math.max(-limit,Math.min(limit,drag.turn-(e.clientX-drag.x)*4.5/rect.width));
   tilt=Math.max(-.64,Math.min(active<3?1:.45,drag.tilt+(e.clientY-drag.y)*2/rect.height));
   dirty=true;request();
  });
  const release=e=>{if(e.pointerId===drag?.id)drag=null};
  for(const evt of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(evt,release);
- return {labels,toggle(){compare=!compare;dirty=true},reset(){turn=tilt=0;dirty=true},
+ return {labels,waiting:()=>active===6&&!flow,
+  toggle(){if(active===6)wide=!wide;else compare=!compare;dirty=true},
+  reset(){turn=tilt=0;dirty=true;if(failed)prepare()},
   resize(){dirty=true},
   show(renderer,t){
    if(active<0)return false;
    if(dirty||(moving()&&t!==lastTime)){
+    if(active===6){
+     if(!flow){renderer.clear();return true}
+     const p=flow(renderer,t,wide,turn,tilt);
+     tag.style.left=(50+50*p.x)+'%';tag.style.top=(50-50*p.y)+'%';
+     tag.classList.toggle('below',p.y>.48);
+     dirty=false;lastTime=t;return true;
+    }
     model??=villiStage(renderer);
     model(active,turn,tilt,scale,t);lastTime=t;dirty=false;
    }

@@ -82,3 +82,10 @@ Physical Boys 再改作的 cardia.glb 與衍生路徑以 [CC BY-SA 4.0](https://
 - [Histology Guide · Lacteals](https://histologyguide.org/EM-view/EM-313-lacteals/10-photo-1.html) 作為絨毛內部相對位置的參考。模型沿用 4B 的絨毛表面和運動，增加上皮細胞、周邊微血管網和頂端封閉的中央乳糜管。網路的分支數、顏色和粗細為示意，省略其他細胞及深部構造。
 - [OpenStax Anatomy and Physiology 2e · Chapter 23](https://openstax.org/books/anatomy-and-physiology-2e/pages/23-chapter-review) 作為養分吸收途徑的參考。葡萄糖、胺基酸穿過上皮後進入微血管。脂質選長鏈脂肪酸與單酸甘油酯重新組裝、形成乳糜微粒並進入淋巴的路徑。略去膜運輸蛋白、胞器及其他脂質途徑。
 - 比例尺適用於絨毛模型。為追蹤位置，分子與乳糜微粒以放大的彩色符號表示，中心沿管腔移動。澱粉鏈和單顆葡萄糖分開示範，時間和移動速度經過調整。以上資料只用於核對結構和教學內容，沒有複製網站影像。
+
+## 4D　從絨毛到血液與淋巴循環
+
+- 與[本站 3D 血液循環](../anatomy3d/sources.md)共用小腸輕量圖譜 `si_scene_v1_lite.glb` 和 `si_centerlines_v1.json`。公尺換成毫米，座標軸不變。沿用腸繫膜上靜脈、脾靜脈、肝門靜脈、肝內示意分支、肝靜脈與下大靜脈的中心點和管徑。從第 200 秒食糜所在的十二指腸升部附近，補一條腸壁小靜脈，接到原本 smv 的第 57 號取樣點（從 0 起算）。
+- [Svitylo 1.2.0 的 manifest](https://github.com/authorOd/3d-anatomy-atlas/blob/4704dc61f7f9929e119ec19a57d4c497e093ddb4/packages/data/releases/1.2.0/manifest.json) 與本頁前述圖譜同版同授權。`lymph-parts.json` 擷取 standard/lymphoid/root.glb 的腸繫膜淋巴結（3056、3058）與 economy/cardiovascular/systemic_veins.2.glb 的左頸內靜脈及左鎖骨下靜脈（2206、2232）。合併重疊頂點，換算毫米，儲存三角形與座標，顯示時重算法線。這份改作及其衍生路徑沿用上方 Z-Anatomy、BodyParts3D、Svitylo 署名，依 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 分享。
+- 沿用[原淋巴課](../human_transport_lymph_journey_1013_v1.js)的流向。圖譜欠缺乳糜管至頸部的連續管道，因此另建教學示意，沿腸繫膜淋巴結接入腸淋巴幹、胸管，取常見的左靜脈角開口。左頭臂靜脈及上大靜脈內的運動依圖譜斷面定位。淋巴管的彎曲、粗細和分支簡化，粒子放大且移動加速。兩次追蹤分開呈現，實際可同時發生。
+- 構造與流向核對參考 NCBI Bookshelf 的 [肝門靜脈系統](https://www.ncbi.nlm.nih.gov/books/NBK554589/) 及 [胸管](https://www.ncbi.nlm.nih.gov/books/NBK513227/)。

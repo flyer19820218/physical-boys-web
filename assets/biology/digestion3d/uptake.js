@@ -126,23 +126,26 @@ export function absorption(root,focus){
  focus.name='absorptive villus';focus.renderOrder=4;
  const mat=focus.material;mat.transparent=true;mat.depthWrite=false;mat.defines.UPTAKE=1;
  function soluble(obj,route,s,compare){
-  const enter=compare?4:3,flow=compare?8:6.5,end=compare?12:14;
+  const enter=compare?4:3,flow=compare?8:6.5,end=compare?16:14;
   const p=obj.position;
   if(s<enter)route.entry(mix(compare?2.48:2.88,1,step(s,0,enter)),p);
   else if(s<flow)route.entry(mix(1,route.r,step(s,enter,flow)),p);
   else if(s<9.5)route.cross(step(s,flow,9.5),p);
-  else route.drain(step(s,9.5,end),p);
+  else route.drain(compare?.62*step(s,9.5,12)+.38*step(s,12,16):step(s,9.5,end),p);
   obj.rotation.y=.37*sin(s*1.7);
   obj.scale.setScalar((1-.31*step(s,enter-1,flow))*(1-step(s,end-1,end)));
  }
  return t=>{
+  // Revisit the lacteal without repeating digestion.
+  const departure=t>=310;
+  if(t>=339)t=291.5+6.5*step(t,339,342);
   const open=step(t,240.7,243);
   mat.uniforms.opacity.value=1-.905*open;
   const lipid=t>=278&&t<298;
   net.update(lipid);epithelium(open);
   sugar.visible=t>=250&&t<264||t>=298;
-  amino.visible=t>=264&&t<278;fat.visible=lipid;starch.visible=t>=298;
-  if(sugar.visible)soluble(sugar,net.glucose,t-(starch.visible?298:250),starch.visible);
+  amino.visible=t>=264&&t<278;fat.visible=lipid;starch.visible=t>=298&&!departure;
+  if(sugar.visible)soluble(sugar,net.glucose,t-(t>=298?298:250),t>=298);
   if(amino.visible)soluble(amino,net.amino,t-264,false);
   if(starch.visible){
    at(.52+.016*sin(t*1.6),PI-.22,2.35+.16*cos(t),starch.position);
@@ -165,6 +168,10 @@ export function absorption(root,focus){
 }
 // Zoom on the entry site, then return to the whole villus before drainage.
 export function uptakeShot(t){
+ if(t>=310){
+  const u=t<339?step(t,310,314):step(t,339,342);
+  return [mix(.65,.54,u),0,mix(1.28,2.72,u),.04+.28*u,.125+.17*u,.25,.025];
+ }
  const lipid=t>=278&&t<298,aa=t>=264&&t<278;
  const s=t-(lipid?278:aa?264:250);
  const zoom=t<250||t>=298?0:step(s,0,3)*(1-step(s,lipid?11:6,lipid?14:9));

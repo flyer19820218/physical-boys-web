@@ -2,7 +2,7 @@
 
 ## 待處理與驗證
 
-- [ ] `biology_animal_nutrition`　待老師以實機確認 [3D 五站連播](https://physical-boys-web.flyer19820218.workers.dev/biology_digest_3d) 及 [口腔至小腸絨毛與養分吸收](https://physical-boys-web.flyer19820218.workers.dev/biology_digest_journey) 在 iPad 與教室電視的可讀性，確認後再接 [4D 接回血液及淋巴循環](docs/biology_animal_nutrition_3d_plan.md)。
+- [ ] `biology_animal_nutrition`　待老師以實機確認 [3D 五站連播](https://physical-boys-web.flyer19820218.workers.dev/biology_digest_3d) 及 [口腔至養分吸收、血液及淋巴運輸](https://physical-boys-web.flyer19820218.workers.dev/biology_digest_journey) 在 iPad 與教室電視的可讀性，確認後再接 [5A 大腸至排遺](docs/biology_animal_nutrition_3d_plan.md)。
 
 - [ ] `hs_phy_01`　實機檢查 iPad 橫直式及 1920×1080 電視模式的刻線、操作列與中英文換行。
 - [ ] `hs_phy_02`　實機檢查 iPad 橫直式與電視模式的中英公式、三圖游標及拖曳定位。
