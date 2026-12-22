@@ -1,7 +1,7 @@
-import {colonCue} from './colon-story.js?v=5a1';
-import {uptakeLabels} from './uptake-story.js?v=4c1';
-import {villiStage} from './villi.js?v=4d1';
-import {returnCue} from './return-story.js?v=4d1';
+import {colonCue} from './colon-story.js?v=fat1';
+import {uptakeLabels} from './uptake-story.js?v=fat1';
+import {villiStage} from './villi.js?v=fat1';
+import {returnCue} from './return-story.js?v=fat1';
 export const levels=[200,208,216,224,232,240];
 export const views=[
  ['環狀皺褶','Circular folds','小腸壁摺成一道道皺褶，朝向腸腔。沿著皺褶的邊緣看，上面還有許多更小的突起。','The wall forms folds facing the lumen. Look for smaller projections along each ridge.',
@@ -36,8 +36,8 @@ export function villusView(get,canvas,request,pause){
   };
   return state;
  }
- const flow=deferred(6,()=>import('./return-flow.js?v=4d1').then(m=>m.loadReturn()));
- const colon=deferred(7,()=>import('./colon-flow.js?v=5a1').then(m=>m.loadColon()));
+ const flow=deferred(6,()=>import('./return-flow.js?v=fat1').then(m=>m.loadReturn()));
+ const colon=deferred(7,()=>import('./colon-flow.js?v=fat1').then(m=>m.loadColon()));
  const current=()=>active===6?flow:active===7?colon:null;
  let lastTime,restoreView;
  function comparePhoto(){
@@ -60,30 +60,30 @@ export function villusView(get,canvas,request,pause){
   }
   const enabled=next>=0,transport=next===6,departing=next===5&&t>=310;
   const distal=next===7;
-  if(enabled&&t>=298&&t<372&&(!flow.failed||transport&&changed))flow.prepare();
-  if(t>=368&&(!colon.failed||distal&&changed))colon.prepare();
+  if(enabled&&t>=298&&t<339&&(!flow.failed||transport&&changed))flow.prepare();
+  if(t>=336&&(!colon.failed||distal&&changed))colon.prepare();
   get('view').style.visibility=departing?'hidden':'';
   get('theater').classList.toggle('transportMode',transport||distal);
   get('theater').classList.toggle('colonMode',distal);
   get('colonSite').hidden=!distal;
   get('returnGuide').hidden=!transport&&!distal;
   if(distal){
-   const row=colonCue(t);
+   const row=colonCue(t),lining=t>=386&&t<420;
    tag.hidden=true;
    get('colonSite').textContent=tr(row[1],row[2]);
-   get('returnHint').textContent=t>=409&&t<426?tr('藍點代表水 · 時間壓縮示意','Blue dots show water · Time compressed'):
+   get('returnHint').textContent=lining?tr('局部放大示意 · 拖曳旋轉','Magnified model · Drag to rotate'):t>=375&&t<386?tr('藍點代表水 · 時間壓縮示意','Blue dots show water · Time compressed'):
     tr('時間壓縮示意 · 拖曳暫停並旋轉','Time compressed · Drag to pause and rotate');
-   get('view').textContent=overview?tr('跟著食物','Follow'):tr('全景','Overview');
+   get('view').textContent=overview?(lining?tr('局部放大','Close-up'):tr('跟著食物','Follow')):tr('全景','Overview');
    get('view').setAttribute('aria-pressed',String(overview));
   }
   if(transport){
    const row=returnCue(t);
-   tag.classList.toggle('entry',t<318);
+   tag.classList.toggle('entry',t<317);
    tag.hidden=!row[5];tag.textContent=tr(row[5],row[6])||'';
-   tag.dataset.vessel=t>=342&&t<362?'lymph':'vein';
-   get('returnHint').textContent=t>=368?tr('藍色為靜脈，綠色為淋巴管','Blue veins · Green lymph vessels'):
+   tag.dataset.vessel=t<333?'lymph':'vein';
+   get('returnHint').textContent=t>=336?tr('綠色淋巴管匯入藍色靜脈','Green lymphatic duct into blue vein'):
     tr('微粒放大示意 · 拖曳暫停並旋轉','Particles enlarged · Drag to pause and rotate');
-   get('view').textContent=wide?tr('跟著養分','Follow'):tr('全景','Overview');
+   get('view').textContent=wide?tr('跟著脂質','Follow fat'):tr('全景','Overview');
    get('view').setAttribute('aria-pressed',String(wide));
   }
   if(current()){

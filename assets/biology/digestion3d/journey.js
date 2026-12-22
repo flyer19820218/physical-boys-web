@@ -17,6 +17,7 @@ const custom={
  'small.pancreas':['胰臟分泌胰液','The pancreas secretes juice','胰臟分泌胰液（圖中藍色），經胰管送入十二指腸。碳酸氫根有助於中和胃酸，胰液也帶來多種消化酵素。','Pancreatic juice travels down the duct. Bicarbonate helps neutralize acid, and the juice carries digestive enzymes.'],
  'small.mix':['兩種消化液在這裡會合','Two secretions meet chyme','綠色代表膽汁，藍色代表胰液。兩者都流入十二指腸，食糜留在腸腔裡。','Green represents bile and blue represents pancreatic juice. Both enter the duodenum, while chyme stays in the gut.'],
  'small.intestinal':['小腸壁也參與消化','The intestinal lining helps','小腸壁分泌腸液。腸道內的酵素和上皮表面的酵素接力，把養分分解成可吸收的小分子。','The lining secretes intestinal juice. Enzymes in the lumen and at the epithelial surface work together to finish digestion.'],
+ 'small.absorb':['養分跨過腸壁','Nutrients cross the wall','葡萄糖和胺基酸進入絨毛的微血管，隨血液經肝門靜脈先到肝臟。多數長鏈脂質則包成乳糜微粒，先走淋巴。','Glucose and amino acids enter capillaries and travel first to the liver via the hepatic portal vein. Most long-chain fats travel in chylomicrons through lymph.'],
  'small.structure':['沿著腸圈前進','Following the intestinal coils','食糜在小腸裡混合、前進。腸壁的皺褶、絨毛與微絨毛讓吸收面積大幅增加。','Folds, villi and microvilli greatly increase the surface available for absorption.'],
  'small.lipase':['脂肪酶分解脂質','Lipase digests fat','脂肪酶作用在油水交界面。圖中採國中簡化模型，實際產物還包括單酸甘油酯。','Lipase acts at the oil–water interface. This simplified model omits other products such as monoglycerides.']
 };

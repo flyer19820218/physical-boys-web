@@ -10,13 +10,13 @@
 <div class="modes"><button id="lang">EN</button></div></header>
 
 <div class="oralTitle"><h1 data-en="One bite of chicken rice">一口雞肉飯的旅程</h1>
-<nav id="stations" aria-label="食物旅程"><button id="oralStop" data-en="1 · Mouth">1　口腔</button><button id="swallowStop" data-en="2 · Swallowing">2　吞嚥與食道</button><button id="gastricStop" data-en="3 · Stomach">3　胃</button><button id="smallStop" data-en="4 · Duodenum">4　十二指腸</button><button id="villusStop" data-en="5 · Villi">5　小腸絨毛</button><button id="uptakeStop" data-en="6 · Absorption">6　養分吸收</button><button id="returnStop" data-en="7 · Transport">7　養分運輸</button><button id="colonStop" data-en="8 · Colon">8　大腸與排遺</button></nav>
+<nav id="stations" aria-label="食物旅程"><button id="oralStop" data-en="1 · Mouth">1　口腔</button><button id="swallowStop" data-en="2 · Swallowing">2　吞嚥與食道</button><button id="gastricStop" data-en="3 · Stomach">3　胃</button><button id="smallStop" data-en="4 · Duodenum">4　十二指腸</button><button id="villusStop" data-en="5 · Villi">5　小腸絨毛</button><button id="uptakeStop" data-en="6 · Absorption">6　養分吸收</button><button id="returnStop" data-en="7 · Lipids">7　脂質運輸</button><button id="colonStop" data-en="8 · Colon">8　大腸與排遺</button></nav>
 <button id="view" aria-pressed="false" data-en="Side cutaway">側面剖視</button></div>
 <section id="player" aria-label="消化旅程播放區">
 <div id="theater">
 <div id="oddiKey" hidden><span><b data-en="Sphincter of Oddi">奧狄氏括約肌</b><span data-en="Bile duct outlet · enlarged">膽管出口放大</span></span><strong id="oddiState"></strong></div>
 
-<canvas id="mouth" aria-label="食物從口腔經咽、食道與胃到小腸絨毛、養分運輸、大腸與排遺的 3D 跟拍"></canvas>
+<canvas id="mouth" aria-label="食物從口腔經咽、食道與胃到小腸絨毛、脂質運輸、大腸與排遺的 3D 跟拍"></canvas>
 <div id="returnGuide" hidden>
  <strong id="colonSite" hidden></strong>
  <span id="returnHint"></span>
@@ -86,7 +86,8 @@
 <p data-en="The enlarged view shows the sphincter of Oddi at the duodenal opening. CCK stands for cholecystokinin. Flow and calibre are illustrative.">放大圖顯示十二指腸入口的奧狄氏括約肌。CCK 是膽囊收縮素。開口大小、膽汁流動和濃縮過程為加速示意。</p>
 <p data-en="Teeth, gingiva and tongue use the atlas from the first page. The pharynx, epiglottis, trachea, esophagus, stomach and duodenum also use the atlas. The laryngeal inlet, motions, food deformation and timing are illustrative. Pale blue highlights gastric juice. The lining, hepatic duct connection and entry of digestive fluids are illustrative.">牙齒、牙齦、舌頭與唾液導管沿用第一頁的圖譜。咽、會厭、氣管、食道、胃與十二指腸也取自同一圖譜。喉部入口、口周軟組織、唾液、吞嚥動作、管壁伸縮及食團變形均為教學示意。胃液以淡藍色凸顯，胃黏膜、部分肝管與兩種消化液流入腸腔的接點為示意。酵素放大圖沿用本站國中分子模型。</p>
 <p data-en="Intestinal transit is sped up. The intestines and rectum use the same atlas. The valve, outlet and muscle movements are schematic. Blue dots in the colon show water uptake.">腸道運送過程加速呈現。小腸、結腸與直腸沿用同一圖譜。迴盲瓣、肛門開口與肌肉動作為示意。大腸中的藍點代表被吸收的水。</p>
-<p data-en="The transport scene uses the circulation lesson’s anatomy. Short connections at the intestinal wall and the lymphatic ducts are schematic. Time and scale change between close-ups.">養分運輸沿用血液循環課的解剖模型。腸壁小靜脈與淋巴管路為教學示意。切換視野時，比例與時間經過調整。</p>
+<p data-en="Colon close-ups are schematic. Cell renewal is accelerated. Colours, particle counts and sizes do not show actual proportions.">大腸腸腺、細胞更新和腸道細菌為放大示意。時間經過壓縮，顏色、數量與大小比例供辨識用。</p>
+<p data-en="The transport scene uses the circulation lesson’s anatomy. The lymphatic ducts are schematic. Time and scale change between close-ups.">脂質運輸沿用血液循環課的解剖模型。淋巴管路為教學示意。切換視野時，比例與時間經過調整。</p>
 <p data-en="Particles are enlarged for tracking. Colours distinguish the capillaries and the central lacteal. The lipid example follows long-chain fatty acids.">為方便追蹤，分子和乳糜微粒都經過放大。微血管網與中央乳糜管用不同顏色區分，脂質以長鏈脂肪酸的吸收途徑為例。</p>
 <p data-en="The villus motion is based on animal observations. Timing and amplitude are illustrative, not human measurements. The cutaway shows tissue moving together. Chyme is propelled by the intestinal wall.">絨毛的伸縮與輕擺參考動物觀察，速度與幅度是教學示意，並非人體實測。剖面簡化呈現上皮和內部組織的動作。食糜沿小腸前進主要靠腸壁蠕動。</p>
 <p data-en="The 3D patch is illustrative. Its scale bar refers to the focal plane. Reference images are independently enlarged. Panel a is a diagram, b and c are stained sections, and d is an electron micrograph.">小腸黏膜為局部 3D 示意，比例尺以模型焦平面為準。對照圖各自放大。原圖 a 為構造示意圖，b、c 為染色光學切片，d 為電子顯微照。</p>
@@ -100,7 +101,7 @@
 <script defer src="assets/biology/enzymes_geometry_v2.js"></script>
 <script defer src="assets/biology/animal_nutrition_polymer_1012_v2.js"></script>
 <script type="module">
-import('./assets/biology/digestion3d/oral.js?v=bile1').catch(error=>{
+import('./assets/biology/digestion3d/oral.js?v=fat1').catch(error=>{
  console.error(error);
  document.getElementById('notice').innerHTML='3D 模組載入中斷，<a href="">重新載入</a> 或 <a href="biology_animal_nutrition.html?view=2d">開啟經典版</a>。';
 });

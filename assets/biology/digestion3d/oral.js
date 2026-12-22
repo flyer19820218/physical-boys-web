@@ -11,10 +11,10 @@ import {microscope} from './mucosa.js?v=3a2';
 import {duodenumStage} from './duodenum.js?v=bile1';
 import {smallSteps,smallNames,cueAt,molecules} from './nutrients.js?v=bile1';
 import {oilLab} from './oil-lab.js?v=3b2';
-import {levels,views,villusView} from './villus-view.js?v=5b1';
-import {uptakeTimes,uptakeNames,uptakeCue} from './uptake-story.js?v=4c1';
-import {returnTimes,returnNames,returnCue,macroAt,lumenAt} from './return-story.js?v=4d1';
-import {colonTimes,colonNames,colonCue} from './colon-story.js?v=5a1';
+import {levels,views,villusView} from './villus-view.js?v=fat1';
+import {uptakeTimes,uptakeNames,uptakeCue} from './uptake-story.js?v=fat1';
+import {returnTimes,returnNames,returnCue,macroAt,lumenAt} from './return-story.js?v=fat1';
+import {colonTimes,colonNames,colonCue} from './colon-story.js?v=fat1';
 const times=[...oralTimes,35,41,49,56,66,73,81,89,99,...smallSteps,...levels,...uptakeTimes.slice(1),...returnTimes.slice(1),...colonTimes.slice(1)];
 const $=id=>document.getElementById(id),buttons=[...$('chapters').children];
 const cues=[
@@ -308,6 +308,7 @@ async function init(){
   restore(swap.bookmark,false);return;
  }
  if(window.location.hash==='#bile')t=smallSteps[1];
+ if(window.location.hash==='#lining')t=colonTimes[2];
  if(window.location.hash==='#colon')t=colonTimes[0];
  if(window.location.hash==='#transport')t=returnTimes[0];
  if(window.location.hash==='#absorption')t=uptakeTimes[0];

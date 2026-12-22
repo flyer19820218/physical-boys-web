@@ -138,7 +138,7 @@ export function absorption(root,focus){
  return t=>{
   // Revisit the lacteal without repeating digestion.
   const departure=t>=310;
-  if(t>=339)t=291.5+6.5*step(t,339,342);
+  if(departure)t=291.5+6.5*step(t,310,313);
   const open=step(t,240.7,243);
   mat.uniforms.opacity.value=1-.905*open;
   const lipid=t>=278&&t<298;
@@ -169,7 +169,7 @@ export function absorption(root,focus){
 // Zoom on the entry site, then return to the whole villus before drainage.
 export function uptakeShot(t){
  if(t>=310){
-  const u=t<339?step(t,310,314):step(t,339,342);
+  const u=step(t,310,313);
   return [mix(.65,.54,u),0,mix(1.28,2.72,u),.04+.28*u,.125+.17*u,.25,.025];
  }
  const lipid=t>=278&&t<298,aa=t>=264&&t<278;

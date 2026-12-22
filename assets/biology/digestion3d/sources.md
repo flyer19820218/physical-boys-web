@@ -83,11 +83,11 @@ Physical Boys 再改作的 cardia.glb 與衍生路徑以 [CC BY-SA 4.0](https://
 - [OpenStax Anatomy and Physiology 2e · Chapter 23](https://openstax.org/books/anatomy-and-physiology-2e/pages/23-chapter-review) 作為養分吸收途徑的參考。葡萄糖、胺基酸穿過上皮後進入微血管。脂質選長鏈脂肪酸與單酸甘油酯重新組裝、形成乳糜微粒並進入淋巴的路徑。略去膜運輸蛋白、胞器及其他脂質途徑。
 - 比例尺適用於絨毛模型。為追蹤位置，分子與乳糜微粒以放大的彩色符號表示，中心沿管腔移動。澱粉鏈和單顆葡萄糖分開示範，時間和移動速度經過調整。以上資料只用於核對結構和教學內容，沒有複製網站影像。
 
-## 4D　從絨毛到血液與淋巴循環
+## 4D　脂質經淋巴進入血液
 
-- 與[本站 3D 血液循環](../anatomy3d/sources.md)共用小腸輕量圖譜 `si_scene_v1_lite.glb` 和 `si_centerlines_v1.json`。公尺換成毫米，座標軸不變。沿用腸繫膜上靜脈、脾靜脈、肝門靜脈、肝內示意分支、肝靜脈與下大靜脈的中心點和管徑。從第 200 秒食糜所在的十二指腸升部附近，補一條腸壁小靜脈，接到原本 smv 的第 57 號取樣點（從 0 起算）。
+- 與[本站 3D 血液循環](../anatomy3d/sources.md)共用小腸輕量圖譜 `si_scene_v1_lite.glb`。本段只追蹤長鏈脂質包成的乳糜微粒，抵達頸部靜脈後回到腸腔。葡萄糖和胺基酸經肝門靜脈先到肝的途徑在吸收段簡述。
 - [Svitylo 1.2.0 的 manifest](https://github.com/authorOd/3d-anatomy-atlas/blob/4704dc61f7f9929e119ec19a57d4c497e093ddb4/packages/data/releases/1.2.0/manifest.json) 與本頁前述圖譜同版同授權。`lymph-parts.json` 擷取 standard/lymphoid/root.glb 的腸繫膜淋巴結（3056、3058）與 economy/cardiovascular/systemic_veins.2.glb 的左頸內靜脈及左鎖骨下靜脈（2206、2232）。合併重疊頂點，換算毫米，儲存三角形與座標，顯示時重算法線。這份改作及其衍生路徑沿用上方 Z-Anatomy、BodyParts3D、Svitylo 署名，依 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 分享。
-- 沿用[原淋巴課](../human_transport_lymph_journey_1013_v1.js)的流向。圖譜欠缺乳糜管至頸部的連續管道，因此另建教學示意，沿腸繫膜淋巴結接入腸淋巴幹、胸管，取常見的左靜脈角開口。左頭臂靜脈及上大靜脈內的運動依圖譜斷面定位。淋巴管的彎曲、粗細和分支簡化，粒子放大且移動加速。兩次追蹤分開呈現，實際可同時發生。
+- 沿用[原淋巴課](../human_transport_lymph_journey_1013_v1.js)的流向。圖譜欠缺乳糜管至頸部的連續管道，因此另建教學示意，沿腸繫膜淋巴結接入腸淋巴幹、胸管，取常見的左靜脈角開口。左頭臂靜脈內的運動依圖譜斷面定位。淋巴管的彎曲、粗細和分支簡化，粒子放大且移動加速。
 - 構造與流向核對參考 NCBI Bookshelf 的 [肝門靜脈系統](https://www.ncbi.nlm.nih.gov/books/NBK554589/) 及 [胸管](https://www.ncbi.nlm.nih.gov/books/NBK513227/)。
 
 ## 5A　腸道運送、大腸吸水與排遺
@@ -102,3 +102,8 @@ Physical Boys 再改作的 cardia.glb 與衍生路徑以 [CC BY-SA 4.0](https://
 - 兩個分頁共用原圖譜的膽囊、膽囊管與總膽管。配合原網格補上總肝管連接處和末端至十二指腸壁的短接面。局部放大的奧狄氏括約肌與管端肌肉環共用同一個形變網格。省略膽道與胰管出口的個體差異和週期性收縮。
 - 兩餐間出口阻力較大，放鬆的膽囊可接收並濃縮部分膽汁。餐後膽囊收縮，括約肌放鬆，膽囊管內的流向改變。動畫追蹤一部分膽汁，未將空腹狀態視為完全封閉，顏色、口徑、壓差、收縮幅度與時間為示意。
 - 生理依據見 [Shaffer, Control of gall-bladder motor function](https://pubmed.ncbi.nlm.nih.gov/10902995/)、[NCBI, Physiology, Biliary](https://www.ncbi.nlm.nih.gov/books/NBK537107/) 及 [Sphincter of Oddi](https://www.ncbi.nlm.nih.gov/books/NBK551515/)。
+
+### 大腸黏膜與細菌（6:26–7:00）
+
+- 在原本的橫結腸處暫停巨觀運送。依據 [Indiana University](https://vmicro.iusm.iu.edu/hs_vm/docs/lab12_10.htm) 和 [Duke University](https://histology.oit.duke.edu/MBS/Videos/Histo/2015-Histo-GI-1/2015-Histo-GI-1_2-NOTES.pdf) 的組織學教材，補上圖譜未涵蓋的局部剖面與細胞層級示意。結腸無絨毛，吸收細胞頂端具有短微絨毛。杯狀細胞分泌黏液，上皮細胞持續更新。
+- [CDC 大腸桿菌](https://www.cdc.gov/ecoli/about/kinds-of-ecoli.html) 與 [NCBI 糞便組成](https://www.ncbi.nlm.nih.gov/books/NBK539732/)。顏色、相對尺寸、數量及動作速度為教學示意。大腸桿菌僅是多種腸道細菌中的一例。

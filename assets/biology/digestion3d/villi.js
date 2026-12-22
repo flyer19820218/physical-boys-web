@@ -1,6 +1,6 @@
 // A small patch of the luminal surface. World units in views 0–2 are mm,
 // in views 3–4 they are µm. These meshes never replace the atlas bowel.
-import {absorption,uptakeShot} from './uptake.js?v=4d1';
+import {absorption,uptakeShot} from './uptake.js?v=fat1';
 import * as T from 'three';
 import {animateBatch,animateFocus,bendGLSL,sectionGLSL} from './villus-motion.js?v=4b1';
 const {sin,cos,PI,exp}=Math,tau=2*PI,V=(...a)=>new T.Vector3(...a);

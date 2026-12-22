@@ -1,5 +1,5 @@
 import {lessonSwitch} from './lesson-switch.js?v=5b1';
-import {journey} from './journey.js?v=bile1';
+import {journey} from './journey.js?v=fat1';
 import {areas,liquids} from './paths.js?v=1d2';
 const $=id=>document.getElementById(id),buttons=id=>[...$(id).querySelectorAll('button')];
 const s={step:0,t:0,food:false,fluid:false,juice:0,en:false,playing:false,area:0,side:false};

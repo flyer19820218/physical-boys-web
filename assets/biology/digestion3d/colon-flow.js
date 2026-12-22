@@ -1,5 +1,6 @@
 // Atlas millimetres. Zero is the ileocecal junction. The first 3 seconds
 // pick up the chyme at the end of the duodenal close-up.
+import {colonLining} from './colon-lining.js?v=fat1';
 import * as T from 'three';
 import {GLTFLoader} from '../../vendor/three/examples/jsm/loaders/GLTFLoader.js';
 import {waypoints} from './paths.js?v=1d2';
@@ -286,7 +287,11 @@ export async function loadColon(){
  }
  const updateMeal=meal(scene,sample),updateWater=water(scene,meshes,track),updateEnds=openings(scene,meshes,shared,sample);
  const target=new V(),overview=new V(0,953,68),bowel=new V(2,1007,93),low=new V(-2,843,5);
+ let lining;
  return (renderer,t,wide,turn,tilt)=>{
+  // Hold the transverse colon at the same position during the microscope cutaway.
+  if(t>=386&&t<420)return (lining??=colonLining())(renderer,t-386,wide,turn,tilt);
+  if(t<386)t+=34;
   const d=at(t),open=smooth(t,451,452.35)*(1-smooth(t,456.2,457.45));
   sample(d,centre);sample(d-24,squeeze);sample(d-19,axis);axis.sub(squeeze).normalize();
   shared.pressure.value=smooth(t,403,404)*((1-smooth(t,441,443))*(1-smooth(t,408,409)+smooth(t,427,428))+.7*smooth(t,451,452)*(1-smooth(t,453,454.4)));
