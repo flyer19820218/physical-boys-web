@@ -4,10 +4,15 @@ const {PI,sin,cos}=Math,step=T.MathUtils.smoothstep,mix=T.MathUtils.lerp;
 const V=()=>new T.Vector3();
 const fatHeight=.654;
 
-// Columnar cells along the flanks. Fade the near and far faces to expose
+// Columnar cells on the flanks and rounded apex. Fade the near and far faces to expose
 // the interior, keeping the layer in profile as the observer rotates.
 function lining(root,at){
- const rows=55,cols=48;
+ // Rings converge at the tip. Space them by surface distance and
+ // reduce the cell count with circumference to keep a single layer.
+ const rings=Array.from({length:53},(_,j)=>[.035+j*.017,48]);
+ rings.push([.935,46],[.950,43],[.963,39],[.974,34],[.983,29],
+  [.990,23],[.995,17],[.9983,11],[.9998,5]);
+ const count=rings.reduce((sum,[,cols])=>sum+cols,0);
  function layer(color,nucleus){
   const mat=new T.ShaderMaterial({
    transparent:true,depthWrite:false,
@@ -17,7 +22,7 @@ function lining(root,at){
     void main(){
      vec4 p=modelViewMatrix*instanceMatrix*vec4(position,1.);
      vec3 axis=normalize(normalMatrix*instanceMatrix[2].xyz);
-     edge=1.-smoothstep(.12,.58,abs(dot(axis,normalize(p.xyz))));
+     edge=1.-smoothstep(.065,.37,abs(dot(axis,normalize(p.xyz))));
      light=.63+.36*dot(normalize(normalMatrix*mat3(instanceMatrix)*normal),normalize(vec3(-.6,.7,.6)));
      gl_Position=projectionMatrix*p;
     }`,
@@ -29,21 +34,33 @@ function lining(root,at){
      #include <colorspace_fragment>
     }`
   });
-  const m=new T.InstancedMesh(new T.SphereGeometry(1,7,5),mat,rows*cols);
+  const m=new T.InstancedMesh(new T.SphereGeometry(1,7,5),mat,count);
   m.instanceMatrix.setUsage(T.DynamicDrawUsage);m.frustumCulled=false;
   m.renderOrder=nucleus?5:3;root.add(m);return m;
  }
  const cells=layer(0xffb18d,false),nuclei=layer(0x822859,true);
- const p=V(),z=V(),x=V(),y=V(),tmp=V(),m=new T.Matrix4();
+ const p=V(),z=V(),x=V(),y=V(),tmp=V(),rise=V(),m=new T.Matrix4();
  return fade=>{
   cells.material.uniforms.visibility.value=.73*fade;
   nuclei.material.uniforms.visibility.value=.85*fade;
-  for(let j=0;j<rows;j++){
-   const h=.035+j*.017;
-   for(let i=0;i<cols;i++){
-    const a=2*PI*(i+.5*(j%2))/cols,k=j*cols+i;
+  let k=0;
+  for(let j=0;j<rings.length;j++){
+   const [h,cols]=rings[j],bend=step(h,.88,1);
+   for(let i=0;i<cols;i++,k++){
+    const a=2*PI*(i+.5*(j%2))/cols;
     at(h,a,.90,p);at(h,a,1,z).sub(p);
     at(h,a+PI/cols,.90,x).sub(p);
+    if(bend>0){
+     // The outward normal turns towards the apex instead of collapsing
+     // radially to zero. Keep the apical end on the animated surface.
+     tmp.copy(p).add(z);
+     at(rings[j-1][0],a,1,rise);
+     rise.subVectors(tmp,rise);
+     rise.cross(x).normalize().multiplyScalar(.0125);
+     z.lerp(rise,bend);
+     p.copy(tmp).sub(z);
+     x.addScaledVector(z,-x.dot(z)/z.lengthSq());
+    }
     y.crossVectors(z,x).normalize().multiplyScalar(.0083);
     cells.setMatrixAt(k,m.makeBasis(x,y,z).setPosition(p));
     tmp.copy(p).addScaledVector(z,-.4);
@@ -133,12 +150,12 @@ export function absorption(root,focus){
   }
   if(!lipid)return;
   if(t<291.5){
-   const r=2.54-1.54*step(t,278,282)-.10*step(t,282,283)-.10*step(t,287,288)-.80*step(t,288,291.5);
+   const r=2.54-1.54*step(t,278,282)-.115*step(t,282,283)-.085*step(t,287,288)-.80*step(t,288,291.5);
    at(fatHeight,.31,r,fat.position);
   }else net.lacteal.at((fatHeight+.045)/.85*(1-step(t,291.5,298)),fat.position);
   const join=step(t,282.3,284.7),wrap=step(t,285,286.6);
   parts.forEach((arm,j)=>{
-   const i=j-1;arm.position.set(Math.abs(i)*.019*(1-join),i*mix(.043,.011,join),0);
+   const i=j-1;arm.position.set(Math.abs(i)*.019*(1-join)-.005*join*(1-wrap),i*mix(.043,.010,join),0);
    arm.rotation.z=i*.46*(1-join);
   });
   coat.visible=wrap>0;coat.scale.setScalar(wrap);

@@ -1,5 +1,5 @@
 import {uptakeLabels} from './uptake-story.js?v=4c1';
-import {villiStage} from './villi.js?v=4c1';
+import {villiStage} from './villi.js?v=4c2';
 export const levels=[200,208,216,224,232,240];
 export const views=[
  ['環狀皺褶','Circular folds','小腸壁摺成一道道皺褶，朝向腸腔。沿著皺褶的邊緣看，上面還有許多更小的突起。','The wall forms folds facing the lumen. Look for smaller projections along each ridge.',
