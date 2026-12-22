@@ -2,6 +2,8 @@
 
 ## 待處理與驗證
 
+- [ ] `undersea_city`　待老師用 iPad 實機確認星球入口、下潛流暢度、鯊魚速度與撞畫面的舒適度；生物館待高中生物課；古城頁面目前只有中文。
+
 - [ ] `biology_animal_nutrition`　待老師以實機確認 [3D 五站連播](https://physical-boys-web.flyer19820218.workers.dev/biology_digest_3d) 及 [跟著食物走（口腔至排遺）](https://physical-boys-web.flyer19820218.workers.dev/biology_digest_journey) 在 iPad Pro M1 Safari 的觸控、轉向、長時間流暢度與教室電視後排可讀性。[實機檢查點](docs/biology_animal_nutrition_3d_plan.md#phase-5b)
 
 - [ ] `hs_phy_01`　實機檢查 iPad 橫直式及 1920×1080 電視模式的刻線、操作列與中英文換行。

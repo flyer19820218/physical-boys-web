@@ -1798,6 +1798,9 @@ export async function createScene({ canvas, halls, scientists = {}, reducedMotio
   // 四座館的方向：正四面體頂點
   const hallDirs = [[1, 1, 1], [1, -1, -1], [-1, 1, -1], [-1, -1, 1]].map(v => new THREE.Vector3(...v).normalize());
   const terrain = makeTerrain(hallDirs);
+  // 海底古城入口的位置：開站時正對畫面的那片海（離四座館的單元站都遠）
+  const SEA_GATE = new THREE.Vector3(-0.3956, 0.4916, 0.7758).normalize();
+  const nearGate = d => d.dot(SEA_GATE) > Math.cos(2.2 / R);
   const N0 = new THREE.Vector3(0, 1, 0);
   function basisOf(n) {
     const Np = N0.clone().sub(n.clone().multiplyScalar(N0.dot(n))).normalize();
@@ -2088,6 +2091,7 @@ export async function createScene({ canvas, halls, scientists = {}, reducedMotio
     while (blobs.length < 120 && guard++ < 1500) {
       dir.set(Math.random() * 2 - 1, Math.random() * 2 - 1, Math.random() * 2 - 1).normalize();
       if (hallDirs.some(h => dir.dot(h) > 0.965)) continue; // 不要一開始就蓋在雕像上
+      if (dir.dot(SEA_GATE) > 0.92) continue; // 也不要蓋住海底古城入口
       const centre = dir.clone().multiplyScalar(R + 2.7 + Math.random() * 0.8);
       const tangent = new THREE.Vector3().crossVectors(dir, new THREE.Vector3(0.3, 1, 0.2)).normalize();
       const side = new THREE.Vector3().crossVectors(dir, tangent);
@@ -2122,6 +2126,79 @@ export async function createScene({ canvas, halls, scientists = {}, reducedMotio
   const propRecs = [];   // 星球上的造景：方向、種類、大小、轉角（館內地圖照樣擺一份）
   const detailRecs = []; // 星球上的草叢、小石、小花
   let detailGeo = null;
+
+  // ----- 海底古城入口（高中先修）：海面上的漩渦、小金塔、繞圈的鯊魚鰭和氣泡，點下去進 undersea_city.html -----
+  const seaGate = (() => {
+    let h = 0;
+    const N = SEA_GATE, u = new THREE.Vector3(0, 1, 0).cross(N).normalize(), v = N.clone().cross(u);
+    for (let r = 0; r <= 1.9; r += 0.35) for (let a = 0; a < TAU; a += 0.5) {
+      h = Math.max(h, terrain(N.clone().addScaledVector(u, Math.cos(a) * r / R).addScaledVector(v, Math.sin(a) * r / R).normalize(), false).e);
+    }
+    // 正面朝向開站時的畫面下方，城堡往後仰，從上面看也看得到城門
+    const up = new THREE.Vector3(0, 1, 0).applyQuaternion(new THREE.Quaternion().setFromEuler(new THREE.Euler(TILT, 0.6, 0)).invert());
+    up.addScaledVector(N, -up.dot(N)).normalize();
+    const Z = up.clone().negate(), X = new THREE.Vector3().crossVectors(N, Z);
+    const grp = new THREE.Group();
+    grp.position.copy(N).multiplyScalar(R + h);
+    grp.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, N, Z));
+    landmarks.add(grp);
+    const C = x => new THREE.Color(x);
+    const solid = (parts, parent, w = 0.05) => { const g = buildMerged(parts, w); parent.add(new THREE.Mesh(g.body, toonMat)); if (w > 0) parent.add(new THREE.Mesh(g.hull, hullMat)); };
+    solid([
+      { g: new THREE.CylinderGeometry(1.8, 1.8, 0.8, 44), m: M(0, -0.28, 0), color: C(0x0f6784) },
+      { g: new THREE.TorusGeometry(1.8, 0.2, 8, 44), m: M(0, 0.12, 0, Math.PI / 2), color: C(0xf2e2ae) },
+      { g: new THREE.CylinderGeometry(1.0, 1.0, 0.05, 36), m: M(0, 0.12, 0), color: C(0x083d55), noHull: true },
+    ], grp);
+    const swirl = new THREE.Group();
+    swirl.position.y = 0.18;
+    grp.add(swirl);
+    solid([
+      ...[[1.46, 0], [1.14, 2.1], [0.84, 4.2]].map(([r, a]) => ({ g: new THREE.TorusGeometry(r, 0.055, 5, 36, 3.9), m: M(0, 0, 0, Math.PI / 2, 0, a), color: C(0xa6f4ea) })),
+    ], swirl, 0);
+    solid([ // 鯊魚鰭
+      { g: new THREE.ConeGeometry(0.3, 0.66, 4), m: Ms(1.32, 0.28, 0, 0.28, 1, 1, -0.35), color: C(0x8ba3b8) },
+    ], swirl, 0.04);
+    const castle = new THREE.Group();
+    castle.rotation.x = -0.62;
+    grp.add(castle);
+    const parts = [
+      { g: new THREE.BoxGeometry(1.5, 0.6, 0.46), m: M(0, 0.44, 0), color: C(0xf4b95a) },
+      { g: new THREE.CylinderGeometry(0.36, 0.44, 1.6, 12), m: M(0, 0.94, 0), color: C(0xffcf6b) },
+      { g: new THREE.ConeGeometry(0.56, 0.8, 10), m: M(0, 2.14, 0), color: C(0xf0704f) },
+      { g: new THREE.CylinderGeometry(0.17, 0.17, 0.06, 18), m: M(0, 1.4, 0.41, Math.PI / 2), color: C(0xfdfaf0) },
+      { g: new THREE.BoxGeometry(0.3, 0.44, 0.08), m: M(0, 0.4, 0.45), color: C(0x0b3b4c), noHull: true },
+    ];
+    for (const x of [-0.76, 0.76]) parts.push(
+      { g: new THREE.CylinderGeometry(0.22, 0.27, 1.05, 10), m: M(x, 0.66, 0), color: C(0xffdc92) },
+      { g: new THREE.ConeGeometry(0.34, 0.56, 10), m: M(x, 1.47, 0), color: C(0x25ac9e) },
+    );
+    solid(parts, castle);
+    const bubMat = new THREE.MeshBasicMaterial({ color: 0xdffcff, transparent: true, opacity: 0.85 });
+    const bubGeo = new THREE.IcosahedronGeometry(0.11, 1);
+    const bubbles = [[-1.15, 0.5], [1.05, 0.75], [-0.6, 1.0], [0.55, 1.15], [1.35, -0.2]].map(([x, z], i) => {
+      const m = new THREE.Mesh(bubGeo, bubMat);
+      m.position.set(x, 0.3 + i * 0.45, z);
+      m.scale.setScalar(0.7 + (i % 3) * 0.3);
+      grp.add(m);
+      return m;
+    });
+    const proxy = new THREE.Mesh(new THREE.CylinderGeometry(1.95, 1.95, 2.4, 16), new THREE.MeshBasicMaterial());
+    proxy.position.y = 0.9;
+    proxy.visible = false;
+    grp.add(proxy);
+    const anchor = new THREE.Object3D();
+    anchor.position.y = 2.75;
+    castle.add(anchor);
+    const nW = new THREE.Vector3();
+    return {
+      proxy, anchor,
+      facing: () => nW.copy(SEA_GATE).applyQuaternion(planet.quaternion).z > 0.3,
+      step(dt) {
+        swirl.rotation.y -= dt * 0.55;
+        bubbles.forEach((m, i) => { m.position.y += dt * (0.35 + i * 0.05); if (m.position.y > 2.7) m.position.y = 0.2; });
+      },
+    };
+  })();
   function addSign(unitId, sprite, h, ex) {
     let a = signs.get(unitId);
     if (!a) { a = []; signs.set(unitId, a); }
@@ -2180,7 +2257,7 @@ export async function createScene({ canvas, halls, scientists = {}, reducedMotio
       dd.copy(n).multiplyScalar(Math.cos(r)).addScaledVector(tan, Math.sin(r)).normalize();
       const t = terrain(dd);
       if (t.hall !== hi || t.mask < 0.55 || t.n < 0.62 || t.nd < rule.nd || t.pd < 3.6 || t.bd < 0.55) continue;
-      if (placed.some(pp => pp.dot(dd) > Math.cos(1.2 / R))) continue;
+      if (nearGate(dd) || placed.some(pp => pp.dot(dd) > Math.cos(1.2 / R))) continue;
       placed.push(dd.clone());
       const q = new THREE.Quaternion().setFromUnitVectors(up, dd).multiply(new THREE.Quaternion().setFromAxisAngle(up, hash3(tries, hi, 1.1) * TAU));
       const hero = placed.length <= 2;
@@ -2229,6 +2306,7 @@ export async function createScene({ canvas, halls, scientists = {}, reducedMotio
           const t = terrain(dd);
           if (t.hall !== hi || t.n < 0.57 || t.mask < 0.3 || t.nd < 1.35 || t.pd < 2.15 || t.bd < 0.42) continue;
           if (kind === 'tuft' && t.e > 0.95) continue; // 山頂積雪處不長草
+          if (nearGate(dd)) continue;
           got++;
           const h3 = hash3(tries * 0.37, hi + 2.2, kind === 'tuft' ? 1.9 : 4.7);
           q.setFromUnitVectors(up, dd).multiply(qs.setFromAxisAngle(up, h3 * TAU));
@@ -2791,6 +2869,7 @@ export async function createScene({ canvas, halls, scientists = {}, reducedMotio
   function ambientOn(now) { return !reducedMotion && state.mode === 'planet' && state.k < 0.04 && now - lastWake < AMBIENT_MS; }
   function ambientStep(dt, now) {
     clouds.rotation.y += dt * 0.012;
+    seaGate.step(dt);
     shuttleTheta -= ORB_W * dt;
     const t = now / 1000;
     starMats.forEach((m, i) => { m.userData.tw = i === 0 ? 1 : 0.8 + 0.2 * Math.sin(t * (1.1 + i * 0.7) + i * 2.1); });
@@ -3050,6 +3129,10 @@ export async function createScene({ canvas, halls, scientists = {}, reducedMotio
       handlers.onShuttlePick();
       return;
     }
+    if (state.mode === 'planet' && handlers.onGatePick && seaGate.facing() && raycaster.intersectObject(seaGate.proxy, false).length) {
+      handlers.onGatePick();
+      return;
+    }
     if (state.mode === 'planet' && groundBlend() > 0.5) {
       const hit = raycaster.intersectObjects(signSprites.concat(statueProxiesPlanet), false)[0];
       if (hit) {
@@ -3271,6 +3354,9 @@ export async function createScene({ canvas, halls, scientists = {}, reducedMotio
       tmpV.project(camera);
       return { id: h.hall.id, x: (tmpV.x * 0.5 + 0.5) * W, y: (-tmpV.y * 0.5 + 0.5) * H, show };
     });
+    seaGate.anchor.getWorldPosition(tmpV);
+    tmpV.project(camera);
+    info.plates.push({ id: 'undersea', x: (tmpV.x * 0.5 + 0.5) * W, y: (-tmpV.y * 0.5 + 0.5) * H, show: !sceneHidden && seaGate.facing() });
     if (state.mode === 'hall' && !flight && state.hallVis >= 0) {
       const h = hallObjs[state.hallVis];
       const ex = h.exhibits[h.focus];

@@ -29,6 +29,7 @@
 ## 從哪裡開始
 
 - **`index.html`｜伽利略星球**：網站首頁，四個館在這裡集合（2026-10-26 上線，持續建置中；計畫與交接見 [`galileo-planet/`](galileo-planet/)）。
+- **`undersea_city.html`｜伽利略海底古城**：高中先修入口，從星球海面上的小金塔點進來（入口在 `assets/museum/scene.js` 的 `seaGate`）。課程清單自動讀 `index_classic.html` 的高中區（`#advanced`），新增高中課只要改那裡；生物館有第一張生物卡片就自動開燈。這個檔是產生出來的，改畫面請改 `tools/undersea/` 後跑 `python3 tools/undersea/build.py --site`。
 - **`index_classic.html`｜課程清單**：舊版清單首頁，同時也是全部課程卡片的實際資料來源。
 - **單課頁面**：每一課都是獨立的 HTML（例如 `density_1.html`），課程目錄中的連結可直接開啟。
 - **本機預覽**：在專案根目錄執行 `tools/qa/serve.sh`，再開 <http://127.0.0.1:8765/>（背後只是一個 Python 靜態伺服器）。

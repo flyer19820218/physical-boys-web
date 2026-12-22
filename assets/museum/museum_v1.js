@@ -1,16 +1,18 @@
 // 伽利略星球入口：載入資料、建立畫面層、（可用時）建立 3D 場景、處理網址路由。
 // 改版時請同步更新 index.html（首頁）、本檔與下面兩個 import 的 ?v= 版本字串。
-import { createUI } from './ui.js?v=20261117e';
-import { createSchedule } from './schedule.js?v=20261117e';
+import { createUI } from './ui.js?v=202612230650';
+import { createSchedule } from './schedule.js?v=202612230650';
 import { startLaunch, WARP_MS } from './launch.js?v=202612090854';
 import { createSfx } from './sfx.js?v=202612090854';
 import { loadNarration } from './narration.js?v=202612090854';
 
-const VERSION = '202612090854';
+const VERSION = '202612230650';
 
 const CONFIG = {
   // 舊版清單（原本的首頁）。伽利略星球已經是 index.html。
   classicUrl: 'index_classic.html',
+  // 海底古城（高中先修）：星球海面上的入口
+  seaUrl: 'undersea_city.html',
   // 課程在新分頁開啟（沿用目前首頁行為；3D 狀態不會因為上課而丟掉）。
   lessonTarget: '_blank',
   dataUrl: 'assets/museum/data/lessons.json',
@@ -156,6 +158,7 @@ async function main() {
     lang: loadLang(),
     handlers: {
       onPickHall: id => go(id),
+      onPickSea: () => { location.href = CONFIG.seaUrl; },
       onBack: () => go('planet'),
       onLang: l => { saveLang(l); ui.setLang(l); schedule.setLang(l); },
       onUnitChange: (unitId, via) => {
@@ -213,6 +216,7 @@ async function main() {
       handlers: {
         onInteract: () => document.body.classList.add('touched'),
         onHallPick: id => go(id),
+        onGatePick: () => { location.href = CONFIG.seaUrl; },
         onStatuePick: id => ui.showScientist(id),
         onShuttlePick: () => { // 點太空梭：再飛一次（有旁白就從「飛行中」那句開始念，不含蟲洞）
           if (route.mode !== 'planet' || !launchDone || !scene.beginIntro()) return;

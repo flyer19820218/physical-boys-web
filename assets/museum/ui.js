@@ -92,8 +92,19 @@ export function createUI({ data, config, lang, handlers }) {
     plates.appendChild(b);
     plateEls[h.id] = b;
   });
+  // 海底古城（高中先修）的名牌：和四座館一樣跟著星球轉
+  const seaPlate = document.createElement('button');
+  seaPlate.type = 'button';
+  seaPlate.className = 'plate plate-sea is-hidden';
+  seaPlate.style.setProperty('--hall-color', '#8ff0e4');
+  seaPlate.innerHTML = '<span class="plate-name"></span><span class="plate-sub"></span>';
+  seaPlate.addEventListener('click', () => handlers.onPickSea());
+  plates.appendChild(seaPlate);
+  plateEls.undersea = seaPlate;
   const hallCount = h => h.units.reduce((n, u) => n + u.lessons.length, 0);
   function renderPlates() {
+    seaPlate.querySelector('.plate-name').textContent = state.lang === 'en' ? 'Undersea City' : '海底古城';
+    seaPlate.querySelector('.plate-sub').textContent = state.lang === 'en' ? 'Pre-high-school · Dive in' : '高中先修 · 點我下潛';
     data.halls.forEach(h => {
       const b = plateEls[h.id];
       b.querySelector('.plate-name').textContent = T().hall(pick(h));
