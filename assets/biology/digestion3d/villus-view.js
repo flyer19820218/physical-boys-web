@@ -1,3 +1,4 @@
+import {colonCue} from './colon-story.js?v=5a1';
 import {uptakeLabels} from './uptake-story.js?v=4c1';
 import {villiStage} from './villi.js?v=4d1';
 import {returnCue} from './return-story.js?v=4d1';
@@ -18,18 +19,26 @@ export function villusView(get,canvas,request,pause){
  const scale=get('villusScale'),slide=get('villusSlide'),ctx=slide.getContext('2d');
  let image,model,active=-1,compare=true,drag=null,turn=0,tilt=0,dirty=true;
  const moving=()=>active===1||active===2||active>=5;
- let wide=false,flow,loading,failed=false;
+ let wide=false,overview=false;
  const notice=get('returnLoading'),tag=get('returnTag');
- function prepare(){
-  if(flow||loading)return;
-  failed=false;
-  loading=import('./return-flow.js?v=4d1').then(m=>m.loadReturn()).then(result=>{
-   flow=result;dirty=true;notice.hidden=true;request();
-  }).catch(error=>{
-   console.error(error);failed=true;
-   if(active===6)pause();
-  }).finally(()=>{loading=null});
+ function deferred(stage,load){
+  const state={render:null,failed:false,pending:false};
+  state.prepare=()=>{
+   if(state.render||state.pending)return;
+   state.failed=false;state.pending=true;
+   load().then(render=>{
+    state.render=render;dirty=true;
+    if(active===stage){notice.hidden=true;request()}
+   }).catch(error=>{
+    console.error(error);state.failed=true;
+    if(active===stage)pause();
+   }).finally(()=>{state.pending=false});
+  };
+  return state;
  }
+ const flow=deferred(6,()=>import('./return-flow.js?v=4d1').then(m=>m.loadReturn()));
+ const colon=deferred(7,()=>import('./colon-flow.js?v=5a1').then(m=>m.loadColon()));
+ const current=()=>active===6?flow:active===7?colon:null;
  let lastTime;
  function comparePhoto(){
   if(active<0||active>=5||!image?.naturalWidth)return;
@@ -43,10 +52,23 @@ export function villusView(get,canvas,request,pause){
   const changed=next!==active;
   if(changed){active=next;turn=tilt=0;drag=null;dirty=true}
   const enabled=next>=0,transport=next===6,departing=next===5&&t>=310;
-  if(enabled&&t>=298&&(!failed||transport&&changed))prepare();
+  const distal=next===7;
+  if(enabled&&t>=298&&t<372&&(!flow.failed||transport&&changed))flow.prepare();
+  if(t>=368&&(!colon.failed||distal&&changed))colon.prepare();
   get('view').style.visibility=departing?'hidden':'';
-  get('theater').classList.toggle('transportMode',transport);
-  get('returnGuide').hidden=!transport;
+  get('theater').classList.toggle('transportMode',transport||distal);
+  get('theater').classList.toggle('colonMode',distal);
+  get('colonSite').hidden=!distal;
+  get('returnGuide').hidden=!transport&&!distal;
+  if(distal){
+   const row=colonCue(t);
+   tag.hidden=true;
+   get('colonSite').textContent=tr(row[1],row[2]);
+   get('returnHint').textContent=t>=409&&t<426?tr('藍點代表水 · 時間壓縮示意','Blue dots show water · Time compressed'):
+    tr('時間壓縮示意 · 拖曳暫停並旋轉','Time compressed · Drag to pause and rotate');
+   get('view').textContent=overview?tr('跟著食物','Follow'):tr('全景','Overview');
+   get('view').setAttribute('aria-pressed',String(overview));
+  }
   if(transport){
    const row=returnCue(t);
    tag.classList.toggle('entry',t<318);
@@ -56,14 +78,17 @@ export function villusView(get,canvas,request,pause){
     tr('微粒放大示意 · 拖曳暫停並旋轉','Particles enlarged · Drag to pause and rotate');
    get('view').textContent=wide?tr('跟著養分','Follow'):tr('全景','Overview');
    get('view').setAttribute('aria-pressed',String(wide));
-   notice.hidden=!!flow;
-   notice.textContent=failed?tr('載入中斷，點選步驟重試','Select a step to retry'):tr('載入循環模型…','Loading circulation…');
+  }
+  if(current()){
+   notice.hidden=!!current().render;
+   notice.textContent=current().failed?tr('載入中斷，點選步驟重試','Select a step to retry'):
+    distal?tr('載入腸道模型…','Loading intestines…'):tr('載入循環模型…','Loading circulation…');
   }
   get('theater').classList.toggle('villusMode',enabled);
-  get('theater').classList.toggle('withSlide',enabled&&compare&&!transport&&!departing);
+  get('theater').classList.toggle('withSlide',enabled&&compare&&!transport&&!distal&&!departing);
   get('uptakeGuide').hidden=next!==5||!compare||departing;
-  get('reference').hidden=!enabled||!compare||next>=5;get('villusUI').hidden=!enabled||transport;
-  if(!enabled||transport)return;
+  get('reference').hidden=!enabled||!compare||next>=5;get('villusUI').hidden=!enabled||transport||distal;
+  if(!enabled||transport||distal)return;
   get('villusHint').textContent=moving()
    ?tr('運動示意 · 拖曳暫停並旋轉','Motion model · Drag to pause and rotate')
    :tr('拖曳旋轉，播放會暫停','Drag to rotate · pauses playback');
@@ -101,16 +126,20 @@ export function villusView(get,canvas,request,pause){
  });
  const release=e=>{if(e.pointerId===drag?.id)drag=null};
  for(const evt of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(evt,release);
- return {labels,waiting:()=>active===6&&!flow,
-  toggle(){if(active===6)wide=!wide;else compare=!compare;dirty=true},
-  reset(){turn=tilt=0;dirty=true;if(failed)prepare()},
+ return {labels,waiting:()=>!!current()&&!current().render,
+  toggle(){if(active===7)overview=!overview;else if(active===6)wide=!wide;else compare=!compare;dirty=true},
+  reset(){turn=tilt=0;dirty=true;if(current()?.failed)current().prepare()},
   resize(){dirty=true},
   show(renderer,t){
    if(active<0)return false;
    if(dirty||(moving()&&t!==lastTime)){
+    if(current()&&!current().render){renderer.clear();return true}
+    if(active===7){
+     colon.render(renderer,t,overview,turn,tilt);
+     dirty=false;lastTime=t;return true;
+    }
     if(active===6){
-     if(!flow){renderer.clear();return true}
-     const p=flow(renderer,t,wide,turn,tilt);
+     const p=flow.render(renderer,t,wide,turn,tilt);
      tag.style.left=(50+50*p.x)+'%';tag.style.top=(50-50*p.y)+'%';
      tag.classList.toggle('below',p.y>.48);
      dirty=false;lastTime=t;return true;

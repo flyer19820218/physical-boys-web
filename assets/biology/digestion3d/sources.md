@@ -89,3 +89,10 @@ Physical Boys 再改作的 cardia.glb 與衍生路徑以 [CC BY-SA 4.0](https://
 - [Svitylo 1.2.0 的 manifest](https://github.com/authorOd/3d-anatomy-atlas/blob/4704dc61f7f9929e119ec19a57d4c497e093ddb4/packages/data/releases/1.2.0/manifest.json) 與本頁前述圖譜同版同授權。`lymph-parts.json` 擷取 standard/lymphoid/root.glb 的腸繫膜淋巴結（3056、3058）與 economy/cardiovascular/systemic_veins.2.glb 的左頸內靜脈及左鎖骨下靜脈（2206、2232）。合併重疊頂點，換算毫米，儲存三角形與座標，顯示時重算法線。這份改作及其衍生路徑沿用上方 Z-Anatomy、BodyParts3D、Svitylo 署名，依 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 分享。
 - 沿用[原淋巴課](../human_transport_lymph_journey_1013_v1.js)的流向。圖譜欠缺乳糜管至頸部的連續管道，因此另建教學示意，沿腸繫膜淋巴結接入腸淋巴幹、胸管，取常見的左靜脈角開口。左頭臂靜脈及上大靜脈內的運動依圖譜斷面定位。淋巴管的彎曲、粗細和分支簡化，粒子放大且移動加速。兩次追蹤分開呈現，實際可同時發生。
 - 構造與流向核對參考 NCBI Bookshelf 的 [肝門靜脈系統](https://www.ncbi.nlm.nih.gov/books/NBK554589/) 及 [胸管](https://www.ncbi.nlm.nih.gov/books/NBK513227/)。
+
+## 5A　腸道運送、大腸吸水與排遺
+
+- 第二頁重用本目錄的 `foregut.glb`、`bowel.glb`、`colon.glb` 與五站版的 `loops.json`、`clearance.json`。圖譜來源、改作與 CC BY-SA 4.0 授權同上。無新增人體模型下載。
+- 沿原有腸腔取樣，依管壁距離限制內容物大小。圖譜缺少可動的迴盲瓣，且肛管末端封閉，局部補上瓣口、末端開口與環狀肌肉示意，保留原有括約肌網格。空腸和迴腸之間、各段結腸之間的分界供定位用。
+- 時間壓縮，腸壁收縮、含水量變化與內容物形狀為教學示意。水的藍點依圖譜表面定位，粒數不代表水量，畫面呈現一小批內容物。直腸暫存時停留供觀察。
+- 生理依據見 [NIDDK 消化系統](https://www.niddk.nih.gov/health-information/digestive-diseases/digestive-system-how-it-works) 與 [OpenStax Anatomy and Physiology 2e §23.5](https://openstax.org/books/anatomy-and-physiology-2e/pages/23-5-the-small-and-large-intestines)。

@@ -10,10 +10,11 @@ import {microscope} from './mucosa.js?v=3a2';
 import {duodenumStage} from './duodenum.js?v=3b2';
 import {smallSteps,smallNames,cueAt,molecules} from './nutrients.js?v=3b2';
 import {oilLab} from './oil-lab.js?v=3b2';
-import {levels,views,villusView} from './villus-view.js?v=4d1';
+import {levels,views,villusView} from './villus-view.js?v=5a1';
 import {uptakeTimes,uptakeNames,uptakeCue} from './uptake-story.js?v=4c1';
 import {returnTimes,returnNames,returnCue,macroAt,lumenAt} from './return-story.js?v=4d1';
-const times=[...oralTimes,35,41,49,56,66,73,81,89,99,...smallSteps,...levels,...uptakeTimes.slice(1),...returnTimes.slice(1)];
+import {colonTimes,colonNames,colonCue} from './colon-story.js?v=5a1';
+const times=[...oralTimes,35,41,49,56,66,73,81,89,99,...smallSteps,...levels,...uptakeTimes.slice(1),...returnTimes.slice(1),...colonTimes.slice(1)];
 const $=id=>document.getElementById(id),buttons=[...$('chapters').children];
 const cues=[
  ['這一口還看得出什麼？','What can you recognize?', '白色米粒和雞肉絲一起送入口中。留意它們原本的大小和形狀。','Look at the size and shape of the rice grains and chicken shreds as they enter the mouth.'],
@@ -62,11 +63,11 @@ let flip=false;
 const press=(el,flag)=>el.setAttribute('aria-pressed',String(flag));
 const time=n=>Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0');
 function labels(){
- const k=active(),seventh=k>=30,sixth=k>=25&&k<30,fifth=k>=20&&k<25,fourth=k>=15&&k<20,third=k>=10&&k<15,second=k>=5&&k<10;
+ const k=active(),eighth=k>=35,seventh=k>=30&&k<35,sixth=k>=25&&k<30,fifth=k>=20&&k<25,fourth=k>=15&&k<20,third=k>=10&&k<15,second=k>=5&&k<10;
  if(t<41||k>=10)flip=false;
  if(k<10)manual=null;
  press($('gastricStop'),third);press($('smallStop'),fourth);
- press($('villusStop'),fifth);press($('uptakeStop'),sixth);press($('returnStop'),seventh);
+ press($('villusStop'),fifth);press($('uptakeStop'),sixth);press($('returnStop'),seventh);press($('colonStop'),eighth);
  labLabels();
  $('molecule').hidden=!drawing();
  $('smallKey').hidden=t<120||t>=152||inspection||oil;
@@ -80,10 +81,10 @@ function labels(){
  press($('oralStop'),k<5);press($('swallowStop'),second);
  $('upright').hidden=$('closeup').hidden=!flip||inspection||oil;
  buttons.forEach((el,i)=>{
-   el.textContent=seventh?returnNames[i][+en]:sixth?uptakeNames[i][+en]:fifth?views[i][+en]:fourth?smallNames[i][+en]:third?gastricNames[i][+en]:flip&&i===3?tr('放大蠕動','Close-up'):second?names[i][+en]:tr(el.dataset.zh,el.dataset.en);
+   el.textContent=eighth?colonNames[i][+en]:seventh?returnNames[i][+en]:sixth?uptakeNames[i][+en]:fifth?views[i][+en]:fourth?smallNames[i][+en]:third?gastricNames[i][+en]:flip&&i===3?tr('放大蠕動','Close-up'):second?names[i][+en]:tr(el.dataset.zh,el.dataset.en);
  });
 
- const cue=seventh?returnCue(t).slice(1):sixth?uptakeCue(t).slice(3):fifth?views[k-20]:fourth?cueAt(t).slice(1):cues[k];
+ const cue=eighth?colonCue(t).slice(3):seventh?returnCue(t).slice(1):sixth?uptakeCue(t).slice(3):fifth?views[k-20]:fourth?cueAt(t).slice(1):cues[k];
  $('action').textContent=cue[+en];$('narration').textContent=cue[2+Number(en)];
  if(fourth&&cue[4]&&outside())$('narration').textContent=tr('食糜繼續前進。切回腸內跟拍，可放大觀察酵素如何分解養分。','Chyme moves on. Select Inside for a magnified view of enzyme action.');
  if(flip){
@@ -99,8 +100,8 @@ function labels(){
  $('speed').setAttribute('aria-label',tr('半速慢放','Half speed'));
  press($('view'),outside());
  const detail=k>=20&&!lumenAt(t)&&!oil&&!inspection;
- villi.labels(detail?(macroAt(t)?6:Math.min(5,k-20)):-1,tr,t);
- if(lumenAt(t))$('view').textContent=outside()?tr('腸內跟拍','Inside'):tr('側面剖視','Side cutaway');
+ villi.labels(eighth&&!oil&&!inspection?7:detail?(macroAt(t)?6:Math.min(5,k-20)):-1,tr,t);
+ if(lumenAt(t)&&!eighth)$('view').textContent=outside()?tr('腸內跟拍','Inside'):tr('側面剖視','Side cutaway');
  press($('speed'),slow);
  buttons.forEach((el,i)=>press(el,i===k%5));
 }
@@ -114,13 +115,13 @@ function frame(now){
   if(last)elapsed+=Math.min(.1,(now-last)/1000);
   last=now;
  }else if(playing){
-  const before=active(),prevCue=cueAt(t),prevUptake=uptakeCue(t),prevReturn=returnCue(t);
+  const before=active(),prevCue=cueAt(t),prevUptake=uptakeCue(t),prevReturn=returnCue(t),prevColon=colonCue(t);
   if(last&&!villi.waiting())t=Math.min(end,t+Math.min(.1,(now-last)/1000)*(slow?.5:1));
   last=now;
   if(flip&&t>=66){t=66;playing=false}
   if(t===end)playing=false;
   if(before<15&&active()>=15)manual=null;
-  if(before!==active()||prevCue!==cueAt(t)||prevUptake!==uptakeCue(t)||prevReturn!==returnCue(t)||!playing)labels();
+  if(before!==active()||prevCue!==cueAt(t)||prevUptake!==uptakeCue(t)||prevReturn!==returnCue(t)||prevColon!==colonCue(t)||!playing)labels();
  }
  $('track').value=Math.round(t*100);$('percent').textContent=time(t)+' / '+time(end);
  $('key').hidden=t<31.7||t>43.3||flip||inspection||oil;
@@ -133,7 +134,7 @@ function controls(){
  $('play').onclick=()=>{if(t===end)t=0;update(!playing)};
  $('replay').onclick=()=>{t=0;update(true)};
  $('speed').onclick=()=>{slow=!slow;update()};
- $('view').onclick=()=>{if(t>=levels[0]&&!lumenAt(t))villi.toggle();else if(t>=66)manual=!outside();else side=!side;update()};
+ $('view').onclick=()=>{if(t>=colonTimes[0]||t>=levels[0]&&!lumenAt(t))villi.toggle();else if(t>=66)manual=!outside();else side=!side;update()};
  function jump(time){oil=false;inspection=false;manual=null;flip=false;t=time;update(true)}
  $('zoomMucosa').onclick=()=>{
    if(!inspection){if(!oil)resume=playing;oil=false;inspection=true;elapsed=0;held=false;update(false)}
@@ -141,6 +142,7 @@ function controls(){
  };
  $('holdMicro').onclick=()=>{held=!held;update(false)};
  $('returnMicro').onclick=()=>{inspection=false;update(resume);$('player').closest('.lecture').scrollIntoView({block:'start'})};
+ $('colonStop').onclick=()=>{villi.reset();jump(colonTimes[0])};
  $('returnStop').onclick=()=>{villi.reset();jump(returnTimes[0])};
  $('uptakeStop').onclick=()=>{villi.reset();jump(uptakeTimes[0])};
  $('villusStop').onclick=()=>{villi.reset();jump(levels[0])};
@@ -278,6 +280,7 @@ async function init(){
  window.addEventListener('resize',size);new ResizeObserver(size).observe(canvas);size();controls();
  canvas.addEventListener('webglcontextlost',()=>failure(new Error('WebGL context lost')));
  $('notice').hidden=true;
+ if(window.location.hash==='#colon')t=colonTimes[0];
  if(window.location.hash==='#transport')t=returnTimes[0];
  if(window.location.hash==='#absorption')t=uptakeTimes[0];
  if(window.location.hash==='#villi')t=levels[1];
