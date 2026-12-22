@@ -1,4 +1,5 @@
-import {villiStage} from './villi.js?v=4b1';
+import {uptakeLabels} from './uptake-story.js?v=4c1';
+import {villiStage} from './villi.js?v=4c1';
 export const levels=[200,208,216,224,232,240];
 export const views=[
  ['環狀皺褶','Circular folds','小腸壁摺成一道道皺褶，朝向腸腔。沿著皺褶的邊緣看，上面還有許多更小的突起。','The wall forms folds facing the lumen. Look for smaller projections along each ridge.',
@@ -15,26 +16,33 @@ export const views=[
 export function villusView(get,canvas,request,pause){
  const scale=get('villusScale'),slide=get('villusSlide'),ctx=slide.getContext('2d');
  let image,model,active=-1,compare=true,drag=null,turn=0,tilt=0,dirty=true;
- const moving=()=>active===1||active===2;
+ const moving=()=>active===1||active===2||active===5;
  let lastTime;
  function comparePhoto(){
-  if(active<0||!image?.naturalWidth)return;
+  if(active<0||active===5||!image?.naturalWidth)return;
   const [,,,,,,,,[x,y,w,h],rotate]=views[active];
   slide.width=rotate?h:w;slide.height=rotate?w:h;
   ctx.save();
   if(rotate){ctx.translate(0,w);ctx.rotate(-Math.PI/2)}
   ctx.drawImage(image,x,y,w,h,0,0,w,h);ctx.restore();
  }
- function labels(next,tr){
+ function labels(next,tr,t){
   if(next!==active){active=next;turn=tilt=0;drag=null;dirty=true}
   const enabled=next>=0;
   get('theater').classList.toggle('villusMode',enabled);
   get('theater').classList.toggle('withSlide',enabled&&compare);
-  get('reference').hidden=!enabled||!compare;get('villusUI').hidden=!enabled;
+  get('uptakeGuide').hidden=next!==5||!compare;
+  get('reference').hidden=!enabled||!compare||next===5;get('villusUI').hidden=!enabled;
   if(!enabled)return;
   get('villusHint').textContent=moving()
    ?tr('運動示意 · 拖曳暫停並旋轉','Motion model · Drag to pause and rotate')
    :tr('拖曳旋轉，播放會暫停','Drag to rotate · pauses playback');
+  if(next===5){
+   uptakeLabels(get,t,tr);
+   get('view').textContent=compare?tr('只看模型','Model only'):tr('顯示圖例','Show key');
+   get('view').setAttribute('aria-pressed',String(compare));
+   return;
+  }
   const row=views[next];
   get('photoType').textContent=tr(row[4],row[5]);
   get('photoPrompt').textContent=tr(row[6],row[7]);
@@ -55,7 +63,7 @@ export function villusView(get,canvas,request,pause){
  });
  canvas.addEventListener('pointermove',e=>{
   if(active<0||e.pointerId!==drag?.id)return;
-  const rect=canvas.getBoundingClientRect(),limit=active<3?Infinity:active===3?1.02:.68;
+  const rect=canvas.getBoundingClientRect(),limit=active<3||active===5?Infinity:active===3?1.02:.68;
   turn=Math.max(-limit,Math.min(limit,drag.turn-(e.clientX-drag.x)*4.5/rect.width));
   tilt=Math.max(-.64,Math.min(active<3?1:.45,drag.tilt+(e.clientY-drag.y)*2/rect.height));
   dirty=true;request();

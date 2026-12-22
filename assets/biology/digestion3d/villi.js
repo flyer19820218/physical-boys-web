@@ -1,5 +1,6 @@
 // A small patch of the luminal surface. World units in views 0–2 are mm,
 // in views 3–4 they are µm. These meshes never replace the atlas bowel.
+import {absorption,uptakeShot} from './uptake.js?v=4c1';
 import * as T from 'three';
 import {animateBatch,animateFocus,bendGLSL,sectionGLSL} from './villus-motion.js?v=4b1';
 const {sin,cos,PI,exp}=Math,tau=2*PI,V=(...a)=>new T.Vector3(...a);
@@ -111,6 +112,9 @@ function lining(map,base,detail,gloss=.3,alpha=1){
     light=cutFace(light,sectionProfile,W-vec3(0.,.22,0.),tex);
    #endif
    gl_FragColor=vec4(light,opacity);
+   #ifdef UPTAKE
+    gl_FragColor.a+=(1.-opacity)*(.69*smoothstep(.12,.85,rim)+.055*tex.z);
+   #endif
    #include <colorspace_fragment>
   }`
  });
@@ -139,7 +143,7 @@ function reliefHeight(x,z){
  return 1.68*cos(phi)+.32*cos(2*phi)+.18*sin(.8*x+.47*z)+.12*sin(.93*z+.29*x);
 }
 function field(root,map,level){
- const wide=level===0,single=level===2,rand=random(1821);
+ const wide=level===0,single=level===2||level===5,rand=random(1821);
  const H=wide?reliefHeight:(x,z)=>.22*cos(1.5*z+.27*sin(2*x))-.025*(x*x+z*z)+.026*sin(4*x-3*z);
  const extent=wide?15:4,steps=wide?142:single?200:84;
  // A continuous flared foot and a shallow, uneven mucosal relief at its base.
@@ -153,7 +157,7 @@ function field(root,map,level){
  });
  root.add(new T.Mesh(base,lining(map,0xba5b53,2.3,.37)));
  const skin=lining(map,0xef9682,3.6,.5);
- const updates=[];
+ const updates=[];let focusMesh;
  const groups=Array.from({length:6},()=>[]);
  const pitch=wide?.341:.371,rows=Math.floor((extent-.15)/pitch);
  for(let j=-rows;j<=rows;j++)for(let i=-rows;i<=rows;i++){
@@ -181,11 +185,12 @@ function field(root,map,level){
     return [X,Y,Z,.29+.71*Math.sqrt(tip)];
    },true);
    const focus=new T.Mesh(heroGeo,lining(map,0xfa9b78,4.9,.66));
-   root.add(focus);updates.push(animateFocus(focus,rows,cols,single));
+   focus.userData.rings={rows,cols};focusMesh=focus;
+   root.add(focus);updates.push(animateFocus(focus,rows,cols,level===2));
    continue;
   }
   const r=Math.hypot(x,z);
-  if(single&&r<.85)continue;
+  if(single&&r<(level===5?1.72:.85))continue;
   const weight=single?.42:wide?.64+.15*y:.96;
   groups[v].push({x,y,z,w,h:single?h*.67:h,d,yaw,axis,tint:new T.Color(color*weight,color**2*weight,color**2*weight)});
  }
@@ -193,6 +198,7 @@ function field(root,map,level){
   const mesh=batch(root,tongue(i,wide?6:20,wide?6:15,wide),skin,list);
   if(!wide)updates.push(animateBatch(mesh,list));
  });
+ if(level===5)updates.push(absorption(root,focusMesh));
  return t=>{for(const update of updates)update(t)};
 }
 // A cut edge through the sheet of enterocytes. The last view uses the
@@ -253,18 +259,18 @@ export function villiStage(renderer){
  return (index,turn,tilt,scale,t=208)=>{
   if(!scenes[index]){
    const root=scenes[index]=new T.Scene();
-   if(index<3)motions[index]=field(root,map,index);else epithelium(root,map,index===4);
+   if(index<3||index===5)motions[index]=field(root,map,index);else epithelium(root,map,index===4);
   }
-  const [y,z,span,yaw,pitch,bar]=shots[index],size=renderer.getSize(dims);
+  const [y,z,span,yaw,pitch,bar,x=0]=index===5?uptakeShot(t):shots[index],size=renderer.getSize(dims);
   cam.aspect=size.x/size.y;
   const height=span*Math.max(1,.94/cam.aspect);
   const dist=height/(2*Math.tan(cam.fov*PI/360));
   const a=yaw+turn,b=T.MathUtils.clamp(pitch+tilt,index<2?.28:index===2?.075:.02,1.35);
-  const target=V(0,y,z);
+  const target=V(x,y,z);
   cam.position.setFromSphericalCoords(dist,PI/2-b,a).add(target);
   cam.near=dist*.025;cam.far=dist*4;cam.lookAt(target);cam.updateProjectionMatrix();
   scale.style.width=(100*bar/(height*cam.aspect))+'%';
-  scale.textContent=index===2?'250 µm':bar+(index<3?' mm':' µm');
+  scale.textContent=index===2||index===5?Math.round(1000*bar)+' µm':bar+(index<3?' mm':' µm');
   motions[index]?.(t);
   renderer.render(scenes[index],cam);
  };

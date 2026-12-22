@@ -76,3 +76,9 @@ Physical Boys 再改作的 cardia.glb 與衍生路徑以 [CC BY-SA 4.0](https://
 
 - 第二頁 3:28–3:44 的絨毛群及單根視角使用動態網格。基部留在黏膜，伸縮與側彎沿高度逐步增加。各根依位置取得不同的節奏、幅度與起始時間。外層和剖面共用同一批頂點，內部顏色用來辨別上皮與深部組織，省略血管和乳糜管。切片保持靜態。上皮細胞上的微絨毛沒有加上拍打動作。
 - 參照 [On the Movements of the Intestinal Villi of the Dog (1970)](https://doi.org/10.2170/jjphysiol.20.465) 的快縮、慢伸及相鄰絨毛節奏差異。動作為教學示意，時間、幅度和側彎方向不是人體量測值。另參考 [Intravital imaging of intestinal lacteals unveils lipid drainage through contractility (2015)](https://www.jci.org/articles/view/76509) 的小鼠觀察，絨毛整體動作與乳糜管本身收縮應分開解讀。
+
+## 4C　絨毛內的養分吸收
+
+- [Histology Guide · Lacteals](https://histologyguide.org/EM-view/EM-313-lacteals/10-photo-1.html) 作為絨毛內部相對位置的參考。模型沿用 4B 的絨毛表面和運動，增加上皮細胞、周邊微血管網和頂端封閉的中央乳糜管。網路的分支數、顏色和粗細為示意，省略其他細胞及深部構造。
+- [OpenStax Anatomy and Physiology 2e · Chapter 23](https://openstax.org/books/anatomy-and-physiology-2e/pages/23-chapter-review) 作為養分吸收途徑的參考。葡萄糖、胺基酸穿過上皮後進入微血管。脂質選長鏈脂肪酸與單酸甘油酯重新組裝、形成乳糜微粒並進入淋巴的路徑。略去膜運輸蛋白、胞器及其他脂質途徑。
+- 比例尺適用於絨毛模型。為追蹤位置，分子與乳糜微粒以放大的彩色符號表示，中心沿管腔移動。澱粉鏈和單顆葡萄糖分開示範，時間和移動速度經過調整。以上資料只用於核對結構和教學內容，沒有複製網站影像。
