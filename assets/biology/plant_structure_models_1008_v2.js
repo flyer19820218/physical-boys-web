@@ -1,17 +1,17 @@
 /* Original 4-1 models. Photographs are not deformed or claimed to be films. */
 (function(root){
   'use strict';
-  const C={paper:'#f7f5eb',ink:'#183c31',muted:'#4c685b',water:'#147a98',sugar:'#a55a12',growth:'#aa3272',green:'#3c8652',bark:'#62412e'};
+  const C={paper:'#000000',ink:'#f4f1e4',muted:'#a9bdb1',water:'#5cc8e8',sugar:'#f0b04a',growth:'#f06aa8',green:'#6fc487',bark:'#a57a58'};
   const sources={
-    atlas:['plant_atlas_native2.png',89,'3-1','根、莖、葉剖面','Root, stem and leaf cutaway'],
-    sunflower:['sunflower_section_native2_page.png',90,'3-2B','向日葵莖橫切面 · 光學顯微照片','Sunflower stem · light micrograph'],
-    sunflowerBundle:['sunflower_bundle_native2_page.png',90,'3-2','向日葵單一維管束 · 光學顯微照片','Sunflower vascular bundle · light micrograph'],
-    corn:['corn_section_native2_page.png',91,'3-3B','玉米莖橫切面 · 光學顯微照片','Maize stem · light micrograph'],
-    cornBundle:['corn_bundle_native2_page.png',91,'3-3','玉米單一維管束 · 光學顯微照片','Maize vascular bundle · light micrograph'],
-    trunk:['trunk_cutaway_native2.png',92,'3-4','樹皮與木材剖面示意','Bark and wood cutaway'],
-    rings:['growth_rings_native2.png',92,'3-5A','真實木材年輪','Original wood growth rings'],
-    wood:['wood_cells_native2_page.png',93,'3-5B','木材橫切面 · 光學顯微照片','Wood cross-section · light micrograph'],
-    hollow:['hollow_maple_native2.png',93,'3-6','中空楓樹 · 實景照片','Hollow maple · original photograph']
+    atlas:['atlas.webp',89,'3-1','根、莖、葉剖面','Root, stem and leaf cutaway'],
+    sunflower:['sunflower.webp',90,'3-2B','向日葵莖橫切面 · 顯微構造手繪圖','Sunflower stem · hand-drawn micrograph view'],
+    sunflowerBundle:['sunflowerBundle.webp',90,'3-2','向日葵單一維管束 · 顯微構造手繪圖','Sunflower vascular bundle · hand-drawn micrograph view'],
+    corn:['corn.webp',91,'3-3B','玉米莖橫切面 · 顯微構造手繪圖','Maize stem · hand-drawn micrograph view'],
+    cornBundle:['cornBundle.webp',91,'3-3','玉米單一維管束 · 顯微構造手繪圖','Maize vascular bundle · hand-drawn micrograph view'],
+    trunk:['trunkCutaway.webp',92,'3-4','樹皮與木材剖面示意','Bark and wood cutaway'],
+    rings:['rings.webp',92,'3-5A','木材年輪手繪圖','Hand-drawn wood growth rings'],
+    wood:['woodCells.webp',93,'3-5B','木材橫切面 · 顯微構造手繪圖','Wood cross-section · hand-drawn micrograph view'],
+    hollow:['hollowMaple.webp',93,'3-6','中空楓樹 · 手繪圖','Hollow maple · hand-drawn']
   };
   const crops={whole:[0,0,2045,2514],leaf:[230,430,1110,760],stem:[390,1360,510,710],root:[420,2190,1625,324]};
   const routes={
@@ -22,7 +22,7 @@
   function text(ctx,s,x,y,size=24,color=C.ink,align='left'){ctx.fillStyle=color;ctx.font=`700 ${size}px "Noto Sans TC",sans-serif`;ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillText(s,x,y);}
   function wrap(ctx,s,x,y,width,size=22,color=C.ink){ctx.font=`600 ${size}px "Noto Sans TC",sans-serif`;let line='',dy=0;const parts=/[\u3400-\u9fff]/.test(s)?Array.from(s):s.split(/(?<=\s)/);for(const p of parts){if(ctx.measureText(line+p).width>width&&line){text(ctx,line.trim(),x,y+dy,size,color);dy+=size*1.4;line=p;}else line+=p;}if(line)text(ctx,line.trim(),x,y+dy,size,color);return dy+size*1.4;}
   function rounded(ctx,x,y,w,h,r=12){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
-  function panel(ctx,x,y,w,h){ctx.fillStyle='#ffffff';rounded(ctx,x,y,w,h);ctx.fill();ctx.strokeStyle='#d6dfcf';ctx.lineWidth=2;ctx.stroke();}
+  function panel(ctx,x,y,w,h){ctx.fillStyle=C.paper;rounded(ctx,x,y,w,h);ctx.fill();ctx.strokeStyle='#2e3b34';ctx.lineWidth=2;ctx.stroke();}
   function imageFit(ctx,im,x,y,w,h,crop){const a=crop||[0,0,im.width,im.height];const s=Math.min(w/a[2],h/a[3]);const b={x:x+(w-a[2]*s)/2,y:y+(h-a[3]*s)/2,w:a[2]*s,h:a[3]*s,scale:s,crop:a};ctx.drawImage(im,...a,b.x,b.y,b.w,b.h);return b;}
   function map(b,x,y){return [b.x+(x-b.crop[0])*b.scale,b.y+(y-b.crop[1])*b.scale];}
   function focus(ctx,x,y,rx,ry,color){ctx.save();ctx.strokeStyle=color;ctx.lineWidth=5;ctx.setLineDash([10,5]);ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.stroke();ctx.restore();}
@@ -40,7 +40,7 @@
     return Array.from({length:4},(_,i)=>along(p,(t*.12+i/4)%1));
   }
   function molecules(ctx,b,part,type,t,sink){for(const [x,y] of transportPositions(part,type,t,sink)){const [dx,dy]=map(b,x+b.crop[0],y+b.crop[1]);(type==='water'?water:sugar)(ctx,dx,dy,symbolScale[type]);}}
-  function scaleBar(ctx,b,pixels,label){const len=pixels*b.scale;const x=b.x+b.w-len-20,y=b.y+b.h-17;ctx.strokeStyle=C.ink;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+len,y);ctx.stroke();text(ctx,label,x+len/2,y-19,22,C.ink,'center');}
+  function scaleBar(ctx,b,pixels,label){const len=pixels*b.scale;const x=b.x+b.w-len-20,y=b.y+b.h-17;ctx.strokeStyle='#183c31';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+len,y);ctx.stroke();text(ctx,label,x+len/2,y-19,22,'#183c31','center');}
   function network(ctx,images,state,lang,t){
     panel(ctx,12,50,162,575);panel(ctx,190,50,758,575);
     text(ctx,tr('整株定位','Plant context',lang),27,80,22);
@@ -124,7 +124,7 @@
   function growth(ctx,images,state,lang){
     const detail=state.detail||'model';
     if(detail==='wood'){
-      text(ctx,tr('真實木材細胞：不是每條深色線都算一年','Real wood cells: a dark line alone is not one year',lang),22,28,24);
+      text(ctx,tr('木材細胞（手繪）：不是每條深色線都算一年','Wood cells (drawing): a dark line alone is not one year',lang),22,28,24);
       const b=imageFit(ctx,images.wood,25,72,910,545);scaleBar(ctx,b,94.58,'0.2 mm');return [];
     }
     if(detail==='trunk'){
@@ -133,7 +133,7 @@
       const nodes=[['bark',70,330,47,160],['phloem',235,330,32,130],['cambium',357,355,28,138],['xylem',530,320,90,140]].map(([key,x,y,rx,ry])=>({key,x:b.x+x*b.scale,y:b.y+y*b.scale,rx:rx*b.scale,ry:ry*b.scale}));
       const p=nodes.find(n=>n.key===state.focus);if(p)focus(ctx,p.x,p.y,p.rx,p.ry,p.key==='xylem'?C.water:p.key==='phloem'?C.sugar:p.key==='cambium'?C.growth:C.green);return nodes;
     }
-    text(ctx,tr('左：逐季生長示意　右：課本年輪照片','Seasonal growth model / original ring photograph',lang),22,28,24);
+    text(ctx,tr('左：逐季生長示意　右：年輪手繪圖','Seasonal growth model / drawn ring section',lang),22,28,24);
     const result=woodDisc(ctx,262,306,state.phase||0,state.selectedYear||0);
     text(ctx,tr('形成層向內：新增木質部','Cambium inward: new xylem',lang),262,560,22,C.water,'center');
     text(ctx,tr('形成層向外：新增韌皮部','Cambium outward: new phloem',lang),262,592,22,C.sugar,'center');
@@ -180,10 +180,9 @@
   }
   function cases(ctx,images,state,lang,t){
     const kind=state.kind||'normal',stage=state.stage||0,outcome=caseOutcome(kind,stage);
-    text(ctx,tr('原圖觀察 + 樹幹分層運輸','Original evidence + layered trunk transport',lang),24,28,24);
+    text(ctx,tr('外觀觀察 + 樹幹分層運輸','Outward view + layered trunk transport',lang),24,28,24,C.ink);
     imageFit(ctx,kind==='hollow'?images.hollow:images.trunk,15,85,392,398);
-    wrap(ctx,tr(kind==='hollow'?'課本的中空楓樹，樹冠仍有葉。':'木材就是木質部；中央老木與外側運輸區，工作不同。',kind==='hollow'?'The textbook maple has a hollow trunk and a leafy crown.':'Wood is xylem. Old central wood and the outer conducting zone have different roles.',lang),25,523,372,22);
-    panel(ctx,426,60,522,568);
+    wrap(ctx,tr(kind==='hollow'?'這棵中空的楓樹，樹冠仍有葉。':'木材就是木質部；中央老木與外側運輸區，工作不同。',kind==='hollow'?'This maple has a hollow trunk and a leafy crown.':'Wood is xylem. Old central wood and the outer conducting zone have different roles.',lang),25,523,372,22,C.ink);
     text(ctx,tr('葉：製糖，供應根部','Leaf supplies sugars to roots',lang),690,89,24,C.ink,'center');
     trunkSection(ctx,kind,state.hollowProgress??1);
     const span=caseTracks.flowBottom-caseTracks.flowTop;
@@ -197,9 +196,9 @@
     // During the short hollowing transition, leave the changing core unobscured.
     // Never draw dark text across a partly dark cavity.
     if(kind!=='hollow'||progress===0||progress>=.9){
-      text(ctx,tr(hollow?'中心中空':'中央老化',hollow?'Hollow centre':'Old central',lang),704,315,22,hollow?'#f2ecd9':C.ink,'center');
-      text(ctx,tr(hollow?'外側繼續運輸':'木質部',hollow?'Outer flow intact':'xylem',lang),704,350,22,hollow?'#f2ecd9':C.ink,'center');
-      if(!hollow)text(ctx,tr('不再運水','No water flow',lang),704,385,22,C.ink,'center');
+      text(ctx,tr(hollow?'中心中空':'中央老化',hollow?'Hollow centre':'Old central',lang),704,315,22,hollow?C.ink:'#183c31','center');
+      text(ctx,tr(hollow?'外側繼續運輸':'木質部',hollow?'Outer flow intact':'xylem',lang),704,350,22,hollow?C.ink:'#183c31','center');
+      if(!hollow)text(ctx,tr('不再運水','No water flow',lang),704,385,22,hollow?C.ink:'#183c31','center');
     }
     text(ctx,tr('根：吸水，也需要糖','Root absorbs water and needs sugars',lang),690,522,22,C.ink,'center');
     text(ctx,tr('外側木質部：水','Outer xylem: water',lang),444,563,22,C.water);

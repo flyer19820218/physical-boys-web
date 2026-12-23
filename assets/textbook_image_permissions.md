@@ -57,3 +57,7 @@
 ## 高中生物｜細胞的構造與觀察
 
 沿用本站細胞封面與三張已登記的顯微照片。光學、穿透式及掃描式照片保留原檔與各自授權，動畫與探究圖均為自製示意，詳見[圖像與教學來源](hs_bio_01/sources.md)。
+
+## 植物的構造｜2026-12-24 書商圖改為本站手繪
+
+`biology_plant_structure.html` 的 9 張圖改用 `assets/biology/ch4_plant_structure_hand_1224_v1/`（程式手繪、透明背景，原始碼 `tools/art/plant_structure_1224/`）。頁面不再引用 `ch4_plant_structure_1008_v1/` 的教科書圖。

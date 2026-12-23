@@ -67,7 +67,7 @@
     }
     const groups=doc.createElement('div');groups.className='ps-control-groups';controls.appendChild(groups);
     const details=doc.createElement('details');details.className='ps-help-details';
-    details.appendChild(bilingual(doc,'summary','操作提示與原圖來源','Tips and original image sources'));
+    details.appendChild(bilingual(doc,'summary','操作提示與圖像說明','Tips and figure notes'));
     const help=doc.createElement('div');help.className='ps-help-content';details.appendChild(help);
     for(const note of Array.from(controls.querySelectorAll('p')))help.appendChild(note);
     const labels={focus:['構造定位','Locate tissues'],part:['觀察位置','Location'],kind:['觀察標本','Specimen'],detail:['觀察範圍','View'],season:['生長操作','Growth controls'],stage:['後續操作','Sequence controls'],play:['動畫','Animation']};

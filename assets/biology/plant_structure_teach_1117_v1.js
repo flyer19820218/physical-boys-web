@@ -51,7 +51,7 @@
         tick: function (l) { var s = L('growth'); s.phase = 1 + Math.min(1, l / UNIT); s.targetPhase = s.phase; } },
       { zh: '再長四年', en: 'Four more years', d: 11500, enter: function () { var s = L('growth'); calm('growth'); s.detail = 'model'; s.focus = 'none'; s.phase = 2; s.targetPhase = 2; s.selectedYear = 0; s.hold = 0; },
         tick: function (l) { var s = L('growth'); s.phase = Math.min(10, 2 + l / FAST); s.targetPhase = s.phase; s.selectedYear = l >= 9800 ? 3 : 0; } },
-      { zh: '樹幹原圖', en: 'Trunk photo', d: 10500, enter: function () { var s = L('growth'); calm('growth'); s.detail = 'trunk'; s.focus = 'bark'; s.selectedYear = 0; },
+      { zh: '樹幹剖面', en: 'Trunk section', d: 10500, enter: function () { var s = L('growth'); calm('growth'); s.detail = 'trunk'; s.focus = 'bark'; s.selectedYear = 0; },
         tick: function (l) { L('growth').focus = ['bark', 'phloem', 'cambium', 'xylem'][Math.min(3, Math.floor(l / 2500))]; } },
       { zh: '木材細胞', en: 'Wood cells', d: 5500, enter: function () { var s = L('growth'); calm('growth'); s.detail = 'wood'; s.focus = 'none'; s.selectedYear = 0; } }
     ] },

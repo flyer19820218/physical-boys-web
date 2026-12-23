@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="description" content="植物的運輸構造：以課本原圖觀察木質部、韌皮部、形成層、莖切片與年輪，搭配互動動畫。">
+  <meta name="description" content="植物的運輸構造：以手繪剖面圖觀察木質部、韌皮部、形成層、莖的橫切面與年輪，搭配互動動畫。">
   <title>植物的運輸構造｜自然科學</title>
   <link rel="stylesheet" href="assets/biology/biology_v5.css">
   <link rel="stylesheet" href="assets/biology/ui_atomics_1008_v1.css">
@@ -11,9 +11,9 @@
   <link rel="stylesheet" href="assets/biology/chapter4_short_headers_1012_v1.css?v=20261012-headers1">
   <link rel="stylesheet" href="assets/biology/ch4_cinematic_cover_1009_v1.css?v=20261014-title-focus">
   <script defer src="assets/biology/ch4_cinematic_cover_1009_v1.js?v=20261029-opt"></script>
-  <script defer src="assets/biology/plant_structure_models_1008_v2.js"></script>
-  <script defer src="assets/biology/plant_structure_1008_v2.js?v=20261117-api1"></script>
-  <script defer src="assets/biology/plant_structure_layout_1008_v4.js"></script>
+  <script defer src="assets/biology/plant_structure_models_1008_v2.js?v=20261224-black2"></script>
+  <script defer src="assets/biology/plant_structure_1008_v2.js?v=20261224-hand"></script>
+  <script defer src="assets/biology/plant_structure_layout_1008_v4.js?v=20261224-hand"></script>
 <link rel="stylesheet" href="assets/home_nav_1011_v1.css">
 <link rel="stylesheet" href="assets/back_nav_1025_v1.css">
 <link rel="stylesheet" href="assets/biology/lesson_quiz_static_1026_v1.css">
@@ -25,8 +25,8 @@
 <a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
 <a href="index.html#biology" class="back-fab" aria-label="回單元總覽" title="回單元總覽 Back to overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></a>
   <button id="introScreen" class="intro-screen living-cover" type="button" aria-label="進入植物的運輸構造">
-    <img class="cover-backdrop" src="assets/biology/ch4_plant_structure_1008_v1/hollow_maple_native2.png" alt="" aria-hidden="true">
-    <span class="cover-camera"><img class="cover-image" src="assets/biology/ch4_plant_structure_1008_v1/hollow_maple_native2.png" alt="" fetchpriority="high" decoding="async"></span>
+    <img class="cover-backdrop" src="assets/biology/ch4_plant_structure_hand_1224_v1/hollowMaple.webp" alt="" aria-hidden="true">
+    <span class="cover-camera"><img class="cover-image" src="assets/biology/ch4_plant_structure_hand_1224_v1/hollowMaple.webp" alt="" fetchpriority="high" decoding="async"></span>
   </button>
   <div class="floating-lang-container" aria-label="語言切換">
     <button type="button" class="lang-btn active" data-lang="zh" aria-pressed="true">中文</button>
@@ -49,16 +49,14 @@
     <div id="lessons"></div>
     <section class="source-board" id="sources">
       <details>
-        <summary data-zh="課本原圖與使用紀錄" data-en="Textbook figures and image credits">課本原圖與使用紀錄</summary>
-        <p data-zh="圖像出自老師提供的康軒課本《生物的運輸與防禦》；依老師於 2026-10-08 回報取得的使用同意。版次及原圖作者另待核對，不宣稱開放授權或 AI 原創。" data-en="Figures from the teacher-provided Kang Hsuan textbook chapter 'Transport and defence', used under permission reported by the teacher on 8 October 2026. Edition and original artist/photographer details await confirmation; these are not open-license or AI-original images.">圖像出自老師提供的康軒課本《生物的運輸與防禦》；依老師於 2026-10-08 回報取得的使用同意。版次及原圖作者另待核對，不宣稱開放授權或 AI 原創。</p>
+        <summary data-zh="圖像說明" data-en="About the figures">圖像說明</summary>
+        <p data-zh="本頁的圖是本站以程式自行手繪的教學示意圖，不是實拍照片。構造排列參考國中課程內容，大小與比例經過簡化。" data-en="The figures on this page are original illustrations drawn in code for this site, not photographs. Layout follows the junior-high syllabus; sizes and proportions are simplified.">本頁的圖是本站以程式自行手繪的教學示意圖，不是實拍照片。構造排列參考國中課程內容，大小與比例經過簡化。</p>
         <div id="sourceList"></div>
-        <p data-zh="原始影像與旋轉方向還原檔分開保存。手寫字與課本標籤未併入底圖；教學定位框、文字、分子與生長示意為網站另加圖層。" data-en="Raw image objects and page-oriented versions are stored separately. Handwriting and printed labels are not baked into the images; website labels, focus outlines, molecules and growth models are separate teaching layers.">原始影像與旋轉方向還原檔分開保存。手寫字與課本標籤未併入底圖；教學定位框、文字、分子與生長示意為網站另加圖層。</p>
-        <a href="assets/biology/plant_structure_sources_1008_v1.md" data-zh="查看逐圖來源與處理紀錄" data-en="Open the detailed source and processing record">查看逐圖來源與處理紀錄</a>
       </details>
     </section>
     <footer data-zh="修正版 V4 · 2026-10-08 · 五頁緊湊工具列／主圖全寬 · 科學與動畫保留" data-en="Revision V4 · 8 October 2026 · Compact toolbars on all five pages / full-width figures · Science and animation preserved">修正版 V4 · 2026-10-08 · 五頁緊湊工具列／主圖全寬 · 科學與動畫保留</footer>
   </main>
-<script defer src="assets/biology/plant_structure_teach_1117_v1.js?v=20261117-t2"></script>
+<script defer src="assets/biology/plant_structure_teach_1117_v1.js?v=20261224-hand"></script>
 <script defer src="biology_plant_structure_voice_v1.js?v=20261121-auto"></script>
 <script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
 <script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
