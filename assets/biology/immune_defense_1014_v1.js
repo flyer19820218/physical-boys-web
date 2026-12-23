@@ -857,7 +857,7 @@
       }],
       act: (s, key, value) => { s[key] = value; s.elapsed = 0; },
       explain: s => ({ title: content[0].subtitle, text: joinPairs(barrierCaptions[s.scenario]) }),
-      draw: drawBarrier,
+      draw: (c, s, t, D) => ((root.ImmuneArt && root.ImmuneArt.barrier) || drawBarrier)(c, s, t, D),
       check: s => ({ skinGapOnlyInWound: s.scenario === 'wound', airwayOnlyForCilia: s.scenario === 'mucosa', modelsNotTrueScale: true, noAbsoluteBarrierGuarantee: true, facesAreDecoration: true })
     },
     {
@@ -870,7 +870,7 @@
       }],
       act: (s, key, value) => { s[key] = value; s.elapsed = 0; if (key === 'stage') s.sequence = 'step'; },
       explain: s => (s.sequence === 'auto' ? { title: bi('追蹤細胞、膜與目標', 'Follow the cell, membrane and target'), text: joinPairs([content[1].instructions, content[1].paragraphs[1]]) } : { title: phagoSteps[s.stage][0], text: phagoSteps[s.stage][1] }),
-      draw: drawPhago,
+      draw: (c, s, t, D) => ((root.ImmuneArt && root.ImmuneArt.phago) || drawPhago)(c, s, t, D),
       check: s => ({ targetEnclosedBeforeDegraded: true, normalRedCellsRemainInVessel: true, whiteCellsMayExit: true, allWhiteCellsAreNotPhagocytes: true, engulfByMembraneNotMouth: true, selectedStage: s.sequence === 'step' ? Number(s.stage) : 'continuous' })
     },
     {
@@ -882,7 +882,7 @@
       }],
       act: (s, key, value) => { s[key] = value; s.elapsed = 0; },
       explain: s => ({ title: joinPairs([inflammationModes[s.mechanism][0], symptoms[s.symptom][0]], '｜'), text: joinPairs([inflammationModes[s.mechanism][1], symptoms[s.symptom][1]]) }),
-      draw: drawInflammation,
+      draw: (c, s, t, D) => ((root.ImmuneArt && root.ImmuneArt.inflam) || drawInflammation)(c, s, t, D),
       check: s => ({ normalRedCellsRemainInVessel: true, fluidIsNotRedCells: true, dilation: Number(s.mechanism) === 1 || Number(s.mechanism) === 4, permeability: Number(s.mechanism) === 2 || Number(s.mechanism) === 4, infectionNotOnlyCause: true, localWarmthNotSystemicFever: true })
     },
     {
@@ -904,7 +904,7 @@
           else s.notice = 'needsBinding';
         } else { s[key] = value; if (key === 'antigen' || key === 'antibody') { s.dock = 0; s.dockStart = 0; s.notice = ''; } }
       },
-      explain: s => antibodyExplanation(s), draw: drawAntibody,
+      explain: s => antibodyExplanation(s), draw: (c, s, t, D) => ((root.ImmuneArt && root.ImmuneArt.antibody) || drawAntibody)(c, s, t, D),
       check: s => ({ compatible: compatible(s), bound: Boolean(s.dock && compatible(s)), assistedRemoval: s.dock === 2 && compatible(s), twoIdenticalTips: true, bindingAloneDoesNotRemoveTarget: true, epitopeNotWholePathogen: true, noFabricatedAffinityPercent: true, antibodyHasNoFace: true })
     },
     {
@@ -921,7 +921,7 @@
       }],
       act: (s, key, value) => { s[key] = value; s.elapsed = 0; },
       explain: s => ({ title: memoryCases[s.memoryCase], text: joinPairs([memoryCaptions[s.memoryCase], content[4].supplemental]) }),
-      draw: drawMemory,
+      draw: (c, s, t, D) => ((root.ImmuneArt && root.ImmuneArt.memory) || drawMemory)(c, s, t, D),
       check: s => ({ target: Number(s.memoryCase) === 2 ? 'B' : 'A', priorMemory: Number(s.memoryCase) ? 'A' : null, matchingMemory: Number(s.memoryCase) === 1, qualitativeOnly: true, measuredDays: null, titres: null, protectionPercent: null, noGuaranteedProtection: true })
     }
   ];
