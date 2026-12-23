@@ -168,10 +168,19 @@ function drawAlveoli(c,s,t){
   if(open>0){const R=lerpRect(wall,[0,0,960,600],open);c.save();c.globalAlpha=clamp(open*5);c.beginPath();c.rect(...R);c.clip();c.translate(R[0],R[1]);c.scale(R[2]/960,R[3]/600);drawExchange(c,s,0);c.restore();c.save();c.strokeStyle=rgba(C.yellow,1-open*.8);c.lineWidth=3;c.strokeRect(...R);c.restore();}
 }
 
-// ── Tab 3: what expands the chest? The picture breathes; arrows show the movements ─
-// chest_diaphragm.png is 1077×1116. DOME traces the diaphragm in those pixels.
-const CH={file:A_DIR+'chest_diaphragm.png',W:1077,H:1116,k:.466,cx:320,top:40};
-const DOME=[[175,905],[255,808],[350,742],[440,706],[530,692],[620,706],[710,742],[805,808],[885,905]];
+// ── Tab 3: what expands the chest? Pre-rendered 3D anatomy, one frame per degree of inhalation ─
+// chest3d_1223_v1/f00…f24.webp run from rest (b=0) to full inhalation (b=1). window.CHEST3D (anchors.js)
+// holds, for every frame, where the same points of the 3D meshes land in the picture (0–1 of its size);
+// CHEST3D.rest is the outline of the rib cage at rest.
+const CH3=window.CHEST3D,CH_BOX=[20,20,600,560],chestFile=i=>`assets/biology/chest3d_1223_v1/f${String(i).padStart(2,'0')}.webp?v=20261223-clear`;
+const chestXY=q=>[CH_BOX[0]+q[0]*CH_BOX[2],CH_BOX[1]+q[1]*CH_BOX[3]];
+// The nearest frame that has loaded, so the picture is never blank while the others arrive.
+function chestFrame(i){const n=CH3.frames.length;if(!chestFrame.asked){chestFrame.asked=true;for(const step of [n-1,12,6,3,1])for(let j=0;j<n;j+=step)pic(chestFile(j));}
+  for(let d=0;d<n;d++)for(const j of [i-d,i+d])if(j>=0&&j<n){const im=pic(chestFile(j));if(im)return im;}return null;}
+function chestPose(b){
+  const F=CH3.frames,u=clamp(b)*(F.length-1),i=Math.min(F.length-2,Math.floor(u)),f=u-i,A=F[i],Z=F[i+1],pt=(p,q)=>chestXY([mix(p[0],q[0],f),mix(p[1],q[1],f)]);
+  return{i,f,at:k=>pt(A[k],Z[k]),path:k=>A[k].map((p,j)=>pt(p,Z[k][j])),air:k=>A.air[k].map((p,j)=>pt(p,Z.air[k][j]))};
+}
 function breath(s,t){
   if(s.mode==='auto'){const b=.5-.5*Math.cos(t*TAU/6);s.phase=mod(t,6)<3?'in':'out';return b;}
   s.phase=s.mode;const u=ease((t-s.start)/1.6);return s.mode==='in'?u:1-u;
@@ -179,33 +188,39 @@ function breath(s,t){
 function phaseRows(c,inside,x,y,rows){
   rows.forEach(([name,a,b],i)=>{const yy=y+i*58;D.round(c,x,yy,268,46,12,'rgba(11,26,21,.55)',C.edge);text(c,name,x+14,yy+31,22,C.muted);text(c,inside?a:b,x+254,yy+31,24,inside?C.cyan:C.orange,'right');});
 }
+const RIB_REST='#ffc48a';
+function outlinedArrow(c,x1,y1,x2,y2,color,w=6){const L=Math.hypot(x2-x1,y2-y1)||1,ux=(x2-x1)/L,uy=(y2-y1)/L;arrow(c,x1-ux*2,y1-uy*2,x2+ux*4,y2+uy*4,C.ink,w+5);arrow(c,x1,y1,x2,y2,color,w);}
 function drawChest(c,s,t,b){
-  const inside=s.phase==='in';
-  panel(c,20,20,600,560);
-  const sx=1+.05*b,sy=1+.07*b,{k,cx,top}=CH,cm=(px,py)=>[cx+(px-CH.W/2)*k*sx,top+py*k*sy],cm0=(px,py)=>[cx+(px-CH.W/2)*k,top+py*k];
-  c.save();c.beginPath();c.roundRect(20,20,600,560,16);c.clip();
-  const im=pic(CH.file);if(im){const w=CH.W*k*sx,h=CH.H*k*sy;c.drawImage(im,cx-w/2,top,w,h);}
-  // air in the trachea
-  for(let i=0;i<5;i++){const u=mod(t*.5+i/5),v=inside?u:1-u,[x,y]=cm(538,mix(-60,150,v));airDot(c,x,y,6,v<.08||v>.92?.4:1);}
-  c.restore();
+  const inside=s.phase==='in',P3=chestPose(b),F=CH3.frames,rest=F[0].dome.map(chestXY),now=P3.path('dome');
+  panel(c,...CH_BOX);
+  c.save();c.beginPath();c.roundRect(...CH_BOX,16);c.clip();
+  const im=chestFrame(P3.i);if(im)c.drawImage(im,...CH_BOX);
+  const next=P3.f>.01&&chestFrame(P3.i+1);if(next&&next!==im){c.globalAlpha=P3.f;c.drawImage(next,...CH_BOX);c.globalAlpha=1;}
+  // air runs down the trachea and into both main bronchi, or back out
+  for(let i=0;i<8;i++){const path=P3.air(i%2),u=mod(t*.36+i/8),v=inside?u:1-u,[x,y]=along([[path[0][0],path[0][1]-40],...path],v);airDot(c,x,y,5.5,v<.08||v>.92?.4:1);}
+  c.restore();D.round(c,...CH_BOX,16,null,C.edge);
   // the diaphragm: faint dashes where it rests, chalk-yellow where it is now
-  c.save();c.setLineDash([8,7]);line(c,DOME.map(p=>cm0(...p)),rgba(C.white,.55),3);c.restore();
-  line(c,DOME.map(p=>cm(...p)),C.ink,8);line(c,DOME.map(p=>cm(...p)),C.yellow,4.5);
-  const peak=cm(530,692),wob=Math.sin(t*5)*3;
-  if(inside)arrow(c,peak[0],peak[1]+20+wob,peak[0],peak[1]+76+wob,C.yellow,6);else arrow(c,peak[0],peak[1]+76-wob,peak[0],peak[1]+20-wob,C.yellow,6);
-  // ribs: up and out, or down and in
-  for(const side of [-1,1]){const [x,y]=cm(side<0?175:902,560),d=inside?1:-1;arrow(c,x-side*d*-4,y+d*22,x+side*d*36,y-d*24,C.orange,6);}
-  pill(c,P('肺','Lungs'),34,170,{anchor:cm(330,420),color:C.pink});
-  pill(c,P('肋骨','Ribs'),34,470,{anchor:cm(205,600),color:C.orange});
-  pill(c,P('橫膈','Diaphragm'),470,520,{anchor:cm(720,748),color:C.yellow,maxX:612});
+  c.save();c.setLineDash([8,7]);line(c,rest,rgba(C.ink,.7),5);line(c,rest,rgba(C.white,.9),3);c.restore();
+  // the ribs at rest: outline of the cage on both sides
+  c.save();c.setLineDash([8,7]);for(const p of CH3.rest.cage){const q=p.map(chestXY);line(c,q,rgba(C.ink,.7),5);line(c,q,RIB_REST,2.5);}c.restore();
+  line(c,now,C.ink,8);line(c,now,C.yellow,4.5);
+  const peak=P3.at('peak'),wob=Math.sin(t*5)*3;
+  if(inside)outlinedArrow(c,peak[0],peak[1]+18+wob,peak[0],peak[1]+74+wob,C.yellow);else outlinedArrow(c,peak[0],peak[1]+74-wob,peak[0],peak[1]+18-wob,C.yellow);
+  // ribs: the arrows follow the direction in which the side of the seventh rib really moves in the model
+  for(const k of ['ribR','ribL']){const p0=chestXY(F[0][k]),p1=chestXY(F[F.length-1][k]),L=Math.hypot(p1[0]-p0[0],p1[1]-p0[1]),ux=(p1[0]-p0[0])/L,uy=(p1[1]-p0[1])/L,[px,py]=P3.at(k),x=px+(k==='ribR'?-16:16),y=py;
+    if(inside)outlinedArrow(c,x-ux*24,y-uy*24,x+ux*30,y+uy*30,C.orange);else outlinedArrow(c,x+ux*30,y+uy*30,x-ux*24,y-uy*24,C.orange);}
+  pill(c,P('肺','Lungs'),34,150,{anchor:P3.at('lung'),color:C.pink});
+  pill(c,P('肋骨','Ribs'),34,440,{anchor:P3.at('rib'),color:C.orange});
+  pill(c,P('橫膈','Diaphragm'),500,520,{anchor:P3.at('diaphragm'),color:C.yellow,maxX:617});
   // right: what changed
   panel(c,640,20,300,560);
   text(c,inside?P('吸氣','Inhale'):P('呼氣','Exhale'),790,74,40,inside?C.cyan:C.orange,'center');
   phaseRows(c,inside,656,104,[[P('橫膈','Diaphragm'),P('收縮、下降','down ↓'),P('放鬆、上升','up ↑')],[P('肋骨','Ribs'),P('上舉、向外','up and out'),P('下降、向內','down and in')],[P('胸腔','Chest'),P('變大','larger'),P('變小','smaller')],[P('空氣','Air'),P('進入肺','flows in'),P('排出','flows out')]]);
-  text(c,P('胸腔大小','Chest size'),656,374,22,C.muted);
-  D.round(c,656,388,268,30,12,'#0f241e',C.edge);D.round(c,659,391,(262)*mix(.42,1,b),24,10,inside?C.cyan:C.orange);
-  wrap(c,P('肺自己不會收縮；是胸腔變大，肺跟著被撐開。','Lungs do not pull by themselves; the chest pulls them open.'),656,448,268,22,C.white);
-  c.save();c.setLineDash([8,7]);line(c,[[658,538],[700,538]],rgba(C.white,.7),3);c.restore();text(c,P('放鬆時的橫膈','Relaxed diaphragm'),712,546,22,C.muted);
+  text(c,P('胸腔大小','Chest size'),656,356,22,C.muted);
+  D.round(c,656,366,268,30,12,'#0f241e',C.edge);D.round(c,659,369,(262)*mix(.42,1,b),24,10,inside?C.cyan:C.orange);
+  wrap(c,P('肺自己不會收縮；是胸腔變大，肺跟著被撐開。','Lungs do not pull by themselves; the chest pulls them open.'),656,424,268,22,C.white);
+  c.save();c.setLineDash([8,7]);line(c,[[658,508],[700,508]],RIB_REST,3);line(c,[[658,536],[700,536]],rgba(C.white,.7),3);c.restore();
+  text(c,P('放鬆時的肋骨','Relaxed ribs'),712,516,22,C.muted);text(c,P('放鬆時的橫膈','Relaxed diaphragm'),712,544,22,C.muted);
   line(c,[[658,564],[700,564]],C.yellow,4.5);text(c,P('現在的橫膈','Diaphragm now'),712,572,22,C.muted);
 }
 function drawBottle(c,s,t,b){
