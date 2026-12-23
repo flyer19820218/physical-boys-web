@@ -18,6 +18,10 @@
 
 `biology_respiration.html`「誰把胸腔撐開？」的胸腔畫格 `assets/biology/chest3d_1223_v1/`（25 格 WebP 與 `anchors.js`），由同一份開源資料集（Svitylo 3D Anatomy Atlas 1.2.0，上游 Z-Anatomy、BodyParts3D）的肋骨、胸骨、脊椎、肺、氣管與橫膈改作並預先渲染，呼吸動作為本站所加。衍生成品維持 CC BY-SA 4.0，頁面「圖像來源」有署名與授權連結；不是課本圖像，也不是 AI 生成圖。改作說明與簡化處見 [來源](biology/chest3d_1223_v1/sources.md)。原插圖 `respiration_ai_1019/chest_diaphragm.png` 保留，不再顯示。
 
+## 排泄與排遺 3D 圖（排泄與水分）｜2026-12-24 開發登記
+
+`biology_excretion_water.html`「都是排出去，一樣嗎？」的 `assets/biology/excretion_waste3d_1224_v1/`（WebP 與 `anchors.js`）：全身圖與大腸由開源資料集 Svitylo 3D Anatomy Atlas 1.2.0（上游 Z-Anatomy、BodyParts3D；腎臟為 Human Reference Atlas，CC BY 4.0）改作並預先渲染，大腸網格取自本站 `assets/biology/digestion3d/`（同源）。衍生成品維持 CC BY-SA 4.0，頁面「圖像來源」有署名與授權連結；不是課本圖像，也不是 AI 生成圖。例外：`colon_cut.webp`、`residue.webp` 為本站程式建模的示意；`skin_section.webp` 是 AI 教學插圖 `temperature_ai_1018/skin_section.png` 的改色副本，原檔不動。同分頁另沿用 `chest3d_1223_v1/`、`urinary3d_1224_v1/`。改作說明見 [來源](biology/excretion_waste3d_1224_v1/sources.md)。
+
 ## 手部姿勢庫（原創 3D 建模渲染）｜2026-11-28 開發登記
 
 `assets/hands/hands_1128_v1/`：10 個姿勢 × 4 視角的透明底卡通手與接觸點標記（anchors.json），由 `tools/hands/` 的腳本用 Blender（bpy）渲染。**本站原創**，不是課本圖像、不是照片，沒有第三方素材；來源與製作說明見該資料夾的 `sources.md`、`README.md`。老師 2026-11-28 指示：以後手部動作一律用這套（`AGENTS.md` 3.2「手的畫法」）；目前還沒有任何一課實際貼上。

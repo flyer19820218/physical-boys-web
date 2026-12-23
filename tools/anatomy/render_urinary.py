@@ -153,6 +153,16 @@ def over(a, b, k=1.):       # b 疊在 a 上，b 的不透明度乘 k
     ab = b[..., 3:] * k; o = ab + a[..., 3:] * (1 - ab); return np.concatenate([(b[..., :3] * ab + a[..., :3] * a[..., 3:] * (1 - ab)) / np.maximum(o, 1e-6), o], -1)
 def save(im, name, q=None): Image.fromarray(np.clip(im * 255 + .5, 0, 255).astype('uint8')).save(os.path.join(A.out, name + '.webp'), quality=q or A.quality, alpha_quality=88, method=6)
 
+def smooth_groin(im, V):
+    """體表圖的下腹到大腿內側抹成平滑表面（2026-12-24，國中課堂投影用）：框內顏色由四周補進來，分區線、凹陷與會陰補片都不留。只改顏色，輪廓不變。"""
+    from scipy.sparse import coo_matrix; from scipy.sparse.linalg import spsolve
+    (x0, y0), (x1, y1) = [(V.uv(np.array(q, float)) * [V.W, V.H]).astype(int) for q in ((-118, 948, 0), (118, 700, 0))]; pad = 4
+    c = im[y0 - pad:y1 + pad, x0 - pad:x1 + pad, :3]; al = im[y0 - pad:y1 + pad, x0 - pad:x1 + pad, 3]; h, w = al.shape; un = np.zeros((h, w), bool); un[pad:-pad, pad:-pad] = True; ok = al > .95; un &= ok
+    n = -np.ones((h, w), int); n[un] = np.arange(un.sum()); yy, xx = np.nonzero(un); i = n[yy, xx]; R, Cc, D_, b, dg = [], [], [], np.zeros((len(i), 3)), np.full(len(i), 1e-6)
+    for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+        y, x = yy + dy, xx + dx; k = ok[y, x]; dg += k; q = k & un[y, x]; R.append(i[q]); Cc.append(n[y[q], x[q]]); D_.append(-np.ones(q.sum())); e = k & ~un[y, x]; np.add.at(b, i[e], c[y[e], x[e]])
+    R.append(i); Cc.append(i); D_.append(dg); u = spsolve(coo_matrix((np.concatenate(D_), (np.concatenate(R), np.concatenate(Cc)))).tocsr(), b); out = im.copy(); out[y0 - pad + yy, x0 - pad + xx, :3] = u; return out
+
 BONES = [k for k in G if k.startswith((K, 'joints.')) and 'femur' not in k]
 def vessels(sd):
     s = {'l': 'left', 'r': 'right'}[sd]; return [(C + f'{s}_renal_artery', 'artery'), (C + f'anterior_branch_of_renal_artery_{sd}', 'artery'), (C + f'posterior_branch_of_renal_artery_{sd}', 'artery'), (C + f'intrarenal_arteries_of_{s}_kidney', 'artery'), (C + f'{s}_renal_vein', 'vein'), (C + f'intrarenal_veins_of_{s}_kidney', 'vein')]
@@ -169,7 +179,7 @@ if 'over' in ONLY:
     e = np.linspace(0, 2 * math.pi, 48, endpoint=False); skin.append(add(np.vstack([[[0, 787, 40]], np.c_[24 * np.cos(e), 787 + 40 * np.sin(e), 0 * e + 40]]), [[0, 1 + i, 1 + (i + 1) % 48] for i in range(48)], mat('skin'), 0))   # 會陰體表沒有使用，補一小片同色底
     bones = [part(k, mat('bone')) for k in BONES + [K + 'femur_l', K + 'femur_r']]; org = [part(k, mat(m)) for sd in 'lr' for k, m in kidney(sd) + vessels(sd) + [(S + 'ureter_' + sd, 'ureter')]] + [part(k, mat(m)) for k, m in TRUNK[:2]]
     org += [part(S + 'urinary_bladder', mat('bladder')), tube(URE, 3.2, mat('ureter'))] + [tube(UC[sd], 3.4, mat('ureter')) for sd in 'lr']
-    im = over(V.shot('ov_s', skin) * [1, 1, 1, .24], V.shot('ov_b', bones), .4); save(over(im, V.shot('ov_o', org)), 'over')
+    im = over(smooth_groin(V.shot('ov_s', skin), V) * [1, 1, 1, .24], V.shot('ov_b', bones), .4); save(over(im, V.shot('ov_o', org)), 'over')
     box = lambda ks, m: (lambda a: [*np.round(a.min(0) - m, 4).tolist(), *np.round(a.max(0) - a.min(0) + 2 * np.array(m), 4).tolist()])(V.uv(np.vstack([G[k][0] for k in ks])))
     rec('over', V, ureterL=V.pts(UC['l']), ureterR=V.pts(UC['r']), urethra=V.pts(URE), kidney=box([S + 'renal_cortex_l', S + 'renal_cortex_r'], (.03, .01)), ureter=box([S + 'ureter_l', S + 'ureter_r'], (.05, 0)), bladder=box([S + 'urinary_bladder'], (.04, .008)), urethraBox=box([S + 'urethra'], (.09, 0)))
 
