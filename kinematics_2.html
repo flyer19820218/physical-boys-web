@@ -1,313 +1,269 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-Hant">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title data-zh="平均速率、速度與 V-T 圖位移" data-en="Average Speed, Velocity & V-T Graph">平均速率、速度與 V-T 圖位移</title>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg-board: #1c3829;
-            --bg-card: #244734;
-            --border-color: #3b6e52;
-            --chalk-white: #fcfcfc;
-            --chalk-yellow: #fde047;
-            --chalk-green: #4ade80;
-            --chalk-blue: #38bdf8;
-            --chalk-orange: #fb923c;
-            --chalk-pink: #f472b6;
-            --chalk-red: #ef4444;
-        }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-        
-        body {
-            background-color: var(--bg-board);
-            color: var(--chalk-white);
-            font-size: 20px;
-            display: flex;
-            flex-direction: column;
-            min-height: 100vh;
-            padding-top: 70px; 
-            padding-bottom: 60px;
-            overflow-x: hidden;
-        }
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-zh="平均速率、速度與 V-T 圖位移｜互動黑板教學" data-en="Average Speed, Velocity and V-T Graphs">平均速率、速度與 V-T 圖位移｜互動黑板教學</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-base: #11261f;
+    --bg-panel: #17332a;
+    --bg-panel-hover: #1f4236;
+    --chalk-white: #f6f3ea;
+    --chalk-muted: #a3b8b0;
+    --chalk-yellow: #ffe066;
+    --chalk-teal: #4dd2ff;
+    --chalk-coral: #ff8040;
+    --chalk-green: #33cc99;
+    --rule-color: rgba(246, 243, 234, 0.22);
+    --shadow-dark: rgba(9, 20, 16, 0.9);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: max(20px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(60px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+    background-color: var(--bg-base);
+    color: var(--chalk-white);
+    font-family: 'Noto Sans TC', sans-serif;
+    font-size: 22px;
+    line-height: 1.65;
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+  }
+  .wrap { width: 100%; max-width: 1080px; margin: 0 auto; }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+  .nw { white-space: nowrap; }
 
-        /* 🌟 規範：右上角橫向懸浮雙語切換器 */
-        .floating-lang-container {
-            position: fixed;
-            top: 16px;
-            right: 20px;
-            z-index: 9999;
-            display: flex;
-            flex-direction: row;
-            align-items: center;
-            gap: 8px;
-            padding: 6px 10px;
-            border: 2px solid var(--chalk-blue);
-            border-radius: 12px;
-            background: rgba(28, 56, 41, 0.95);
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.8), 0 0 16px rgba(56, 189, 248, 0.2);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-        }
-        .lang-label { color: var(--chalk-blue); font-family: 'JetBrains Mono', monospace; font-size: 18px; font-weight: 700; user-select: none; margin-left: 4px; }
-        .lang-options { display: flex; flex-direction: row; gap: 4px; }
-        .lang-pill {
-            min-width: 54px;
-            padding: 6px 12px;
-            border: 2px solid rgba(255, 255, 255, 0.35);
-            border-radius: 6px;
-            background: transparent;
-            color: #fff;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 18px;
-            font-weight: 700;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.2s ease;
-            touch-action: manipulation;
-        }
-        .lang-pill.active { background: var(--chalk-blue) !important; color: #1c3829 !important; border-color: var(--chalk-blue) !important; box-shadow: 0 0 10px rgba(56, 189, 248, 0.5); }
+  header { text-align: center; margin-bottom: 24px; padding-top: 40px; padding-bottom: 16px; }
+  h1 { font-size: 48px; margin: 0 0 8px 0; color: var(--chalk-yellow); letter-spacing: 2px; font-weight: 700; line-height: 1.25; }
+  .subtitle { margin: 0; color: var(--chalk-teal); font-size: 24px; font-weight: 700; }
 
-        .container { max-width: 1080px; margin: 0 auto; width: 100%; padding: 0 20px; }
+  .language-switch {
+    position: fixed; z-index: 3000;
+    top: max(16px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right));
+    display: flex; align-items: center; gap: 8px; padding: 8px 12px;
+    border: 2px solid var(--chalk-teal); border-radius: 12px;
+    background: rgba(17, 38, 31, 0.96); box-shadow: 0 8px 24px var(--shadow-dark), 0 0 16px rgba(77, 210, 255, 0.2);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  }
+  .language-label { color: var(--chalk-teal); font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 700; }
+  .lang-btn {
+    min-width: 58px; min-height: 48px; padding: 8px 12px;
+    border: 2px solid rgba(255, 255, 255, 0.35); border-radius: 9px;
+    background: var(--bg-base); color: var(--chalk-white);
+    font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 700;
+    cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .lang-btn.active { background: var(--chalk-teal); color: var(--bg-base); border-color: var(--chalk-teal); }
+  .lang-btn:focus-visible { outline: 3px solid rgba(255, 224, 102, 0.75); outline-offset: 3px; }
 
-        header { text-align: center; margin-bottom: 20px; }
-        header h1 { font-size: 36px; font-weight: 900; color: var(--chalk-yellow); margin-bottom: 8px; }
+  /* ── Hook 小單元（分頁鈕）：選中＝實心黃底＋深色字＋黃光；補充分頁換珊瑚色 ── */
+  .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 24px; }
+  .tab-btn {
+    min-height: 136px; padding: 20px 12px; gap: 6px; line-height: 1.4;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: rgba(255, 255, 255, 0.05); color: var(--chalk-muted);
+    border: 2px dashed var(--rule-color); border-radius: 10px;
+    cursor: pointer; transition: all 0.2s ease; text-align: center; font-family: inherit;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .tab-hook { font-size: 22px; font-weight: 700; line-height: 1.38; }
+  .tab-sub { font-size: 17px; font-weight: 700; line-height: 1.3; opacity: 0.82; }
+  .tab-btn:hover { background: var(--bg-panel-hover); color: var(--chalk-white); border-color: var(--chalk-white); }
+  .tab-btn.active { background: var(--chalk-yellow); color: var(--bg-base); border: 3px solid var(--chalk-yellow); box-shadow: 0 0 20px rgba(255, 224, 102, 0.5); }
+  .tab-btn.active .tab-hook, .tab-btn.active .tab-sub { color: var(--bg-base); }
+  .tab-btn.active .tab-sub { opacity: 0.78; }
+  .tab-btn.danger-tab.active { background: var(--chalk-coral); border-color: var(--chalk-coral); box-shadow: 0 0 20px rgba(255, 128, 64, 0.5); }
 
-        /* 導航分頁按鈕 */
-        .nav-tabs {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-            gap: 8px;
-            margin-bottom: 24px;
-            border-bottom: 3px solid var(--border-color);
-            padding-bottom: 10px;
-        }
-        .tab-btn {
-            background: #172e21;
-            color: #94a3b8;
-            border: 2px solid var(--border-color);
-            padding: 10px 14px;
-            font-size: 18px;
-            font-weight: 700;
-            border-radius: 8px 8px 0 0;
-            cursor: pointer;
-            transition: all 0.2s;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            touch-action: manipulation;
-            text-align: center;
-        }
-        .tab-btn:hover { background: #1f3d2c; color: var(--chalk-white); }
-        .tab-btn.active {
-            background: var(--bg-card);
-            color: var(--chalk-yellow);
-            border-color: var(--chalk-yellow);
-            border-bottom-color: var(--bg-card);
-            transform: translateY(3px);
-            box-shadow: 0 -4px 12px rgba(253, 224, 71, 0.15);
-        }
+  .panel { background: var(--bg-panel); border: 2px solid var(--rule-color); border-radius: 16px; padding: 26px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); }
+  .sub-tabs { display: flex; flex-wrap: wrap; border-bottom: 2px solid var(--rule-color); margin-bottom: 18px; }
+  .sub-tab-btn { font: inherit; font-size: 20px; font-weight: 700; min-height: 54px; padding: 10px 20px; background: none; border: 0; border-bottom: 4px solid transparent; color: var(--chalk-muted); cursor: pointer; }
+  .sub-tab-btn:hover { color: var(--chalk-white); background: rgba(255,255,255,0.05); }
+  .sub-tab-btn.active { color: var(--chalk-yellow); border-bottom-color: var(--chalk-yellow); }
+  .sub-view { display: none; }
+  .sub-view.active { display: block; }
+  .tab-view { display: none; }
+  .tab-view.active { display: block; }
+  .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px dashed var(--rule-color); padding-bottom: 12px; flex-wrap: wrap; gap: 10px; }
+  h2 { margin: 0; font-size: 32px; color: var(--chalk-teal); line-height: 1.3; }
+  .sub-tag { font-size: 22px; color: var(--bg-base); background: var(--chalk-green); padding: 7px 20px; border-radius: 999px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+  .sub-tag.coral { background: var(--chalk-coral); }
 
-        .slide { display: none; animation: fadeIn 0.3s ease-in-out; }
-        .slide.active { display: block; }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(8px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
+  /* ── 曉臻老師 Hook ── */
+  .hook-box {
+    display: flex; align-items: flex-start; gap: 18px;
+    background: linear-gradient(rgba(77, 210, 255, 0.08), rgba(77, 210, 255, 0.08)), var(--bg-panel);
+    border: 2px solid rgba(77, 210, 255, 0.4); border-left: 6px solid var(--chalk-teal);
+    border-radius: 12px; padding: 18px 22px; margin-bottom: 22px;
+  }
+  .xiaozhen-logo {
+    width: 88px; height: 88px; flex: 0 0 88px; overflow: hidden;
+    border: 4px solid #55e9ff; border-radius: 50%; background: rgba(11, 26, 21, 0.6);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .xiaozhen-logo img { width: 100%; height: 100%; object-fit: cover; }
+  .hook-content { flex: 1 1 auto; min-width: 0; }
+  .hook-title { font-size: 26px; font-weight: 700; color: var(--chalk-teal); margin-bottom: 6px; }
+  .hook-text { font-size: 22px; line-height: 1.75; color: var(--chalk-white); }
+  .hook-text b { color: var(--chalk-yellow); }
 
-        .card {
-            background: var(--bg-card);
-            border: 2px solid var(--border-color);
-            border-radius: 12px;
-            padding: 24px 28px;
-            margin-bottom: 20px;
-            box-shadow: 0 8px 30px rgba(0,0,0,0.3);
-        }
-        h2 {
-            color: var(--chalk-blue);
-            font-size: 26px;
-            border-left: 6px solid var(--chalk-orange);
-            padding-left: 14px;
-            margin-top: 0;
-            margin-bottom: 16px;
-            font-weight: 900;
-        }
-        h3 { font-size: 22px; margin-top: 0; margin-bottom: 14px; }
+  /* ── 動畫舞台與步驟鈕 ── */
+  .stage-container { width: 100%; border: 2px solid var(--chalk-yellow); border-radius: 12px; overflow: hidden; background: #0d201a; position: relative; box-shadow: 0 4px 15px var(--shadow-dark); }
+  canvas { display: block; width: 100%; height: auto; aspect-ratio: 960 / 540; }
+  .step-row { display: flex; justify-content: center; gap: 8px; margin: 12px 0 20px; overflow-x: auto; padding-bottom: 2px; }
+  .step-btn {
+    flex: 0 0 auto; min-height: 44px; padding: 6px 14px;
+    font-family: inherit; font-size: 18px; font-weight: 700; line-height: 1.3;
+    border: 2px solid var(--chalk-teal); border-radius: 8px; background: transparent; color: var(--chalk-teal);
+    cursor: pointer; transition: 0.2s; touch-action: manipulation; -webkit-tap-highlight-color: transparent; white-space: nowrap;
+  }
+  .step-btn:hover { background: rgba(77, 210, 255, 0.16); }
+  .step-btn.active { background: var(--chalk-teal); color: var(--bg-base); }
 
-        .teacher-box {
-            background: #172e21;
-            border: 2px solid var(--chalk-pink);
-            border-radius: 10px;
-            padding: 16px 20px;
-            margin: 16px 0;
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
-        }
-        .teacher-avatar {
-            font-size: 36px;
-            background: var(--chalk-pink);
-            width: 60px; height: 60px;
-            border-radius: 50%;
-            display: flex; align-items: center; justify-content: center;
-            flex-shrink: 0;
-        }
-        .teacher-content { flex-grow: 1; }
-        .teacher-name { color: var(--chalk-pink); font-weight: 900; font-size: 18px; margin-bottom: 4px; }
-        .teacher-text { font-size: 20px; color: var(--chalk-white); margin: 0; font-weight: bold; line-height: 1.6; }
+  /* ── 說明與收束 ── */
+  .note { font-size: 22px; color: var(--chalk-white); line-height: 1.85; background: rgba(0, 0, 0, 0.22); padding: 20px 24px; border-radius: 12px; border: 2px solid var(--rule-color); }
+  .note h3 { margin: 0 0 8px; font-size: 28px; color: var(--chalk-yellow); }
+  .note ul { margin: 6px 0 0; padding-left: 26px; }
+  .note li { margin-bottom: 10px; }
+  .note b { color: var(--chalk-yellow); }
+  .closure { margin-top: 22px; border: 2px solid var(--chalk-green); border-radius: 12px; background: rgba(51, 204, 153, 0.09); padding: 16px 24px; }
+  .closure h3 { margin: 0 0 6px; font-size: 28px; color: var(--chalk-green); }
+  .closure ul { margin: 0; padding-left: 26px; }
+  .closure li { margin: 6px 0; }
+  .formula-box { font-family: 'JetBrains Mono', monospace; background: rgba(0, 0, 0, 0.35); padding: 16px 24px; border-radius: 10px; border: 1px dashed var(--chalk-white); margin: 18px 0; text-align: center; font-size: 28px; color: var(--chalk-teal); }
+  .formula-box small { display: block; margin-top: 6px; font-family: 'Noto Sans TC', sans-serif; font-size: 22px; color: var(--chalk-white); font-weight: 500; }
 
-        .highlight-yellow { color: var(--chalk-yellow); font-weight: 900; }
-        .highlight-green { color: var(--chalk-green); font-weight: 900; }
-        .highlight-orange { color: var(--chalk-orange); font-weight: 900; }
-        .highlight-blue { color: var(--chalk-blue); font-weight: 900; }
-        .highlight-red { color: var(--chalk-red); font-weight: 900; }
+  .be-fig { margin: 0 0 18px; background: #0d201a; border: 2px solid var(--chalk-yellow); border-radius: 12px; padding: 10px 6px 4px; }
+  .be-svg { display: block; width: 100%; height: auto; }
+  .be-fig figcaption { text-align: center; color: var(--chalk-muted); font-size: 20px; padding: 2px 8px 8px; }
 
-        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; background:#112219; padding:15px; border-radius:8px; border:1px dashed #475569; margin-top:10px; text-align:center; }
+  .table-wrap { overflow-x: auto; margin: 18px 0; }
+  .prop-table { width: 100%; min-width: 760px; border-collapse: collapse; background: rgba(255, 255, 255, 0.03); border-radius: 8px; overflow: hidden; }
+  .prop-table th, .prop-table td { padding: 12px 14px; text-align: left; vertical-align: top; border: 1px solid var(--rule-color); font-size: 21px; line-height: 1.6; }
+  .prop-table thead th { text-align: center; font-size: 24px; }
+  .prop-table thead th.fis { background: rgba(255, 128, 64, 0.2); color: var(--chalk-coral); }
+  .prop-table thead th.fus { background: rgba(77, 210, 255, 0.18); color: var(--chalk-teal); }
+  .prop-table tbody th { width: 17%; background: rgba(255, 255, 255, 0.06); color: var(--chalk-yellow); font-size: 21px; }
 
-        .formula-box {
-            background: #172e21;
-            border: 2px dashed var(--chalk-yellow);
-            border-radius: 10px;
-            padding: 16px 20px;
-            margin: 16px 0;
-            font-size: 24px;
-            text-align: center;
-            font-weight: 900;
-            font-family: 'JetBrains Mono', monospace;
-            box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
-        }
-        .formula-box .formula-label {
-            display: block;
-            font-size: 18px;
-            color: #a7f3d0;
-            margin-bottom: 8px;
-            font-family: 'Noto Sans TC', sans-serif;
-            font-weight: normal;
-        }
+  /* ── 補充：未來的新星 ── */
+  .fut-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 0 0 18px; }
+  .fut-card { background: rgba(0, 0, 0, 0.22); border: 2px solid var(--rule-color); border-top: 5px solid var(--chalk-coral); border-radius: 12px; padding: 16px 20px; }
+  .fut-card h3 { margin: 0 0 6px; font-size: 26px; color: var(--chalk-coral); }
+  .fut-card p { margin: 0; font-size: 22px; line-height: 1.7; }
+  .fut-card b { color: var(--chalk-yellow); }
+  .react { font-family: 'JetBrains Mono', monospace; font-size: 23px; color: var(--chalk-teal); background: rgba(0, 0, 0, 0.3); border: 1px dashed var(--chalk-teal); border-radius: 8px; padding: 6px 10px; display: inline-block; margin: 6px 0; line-height: 1.6; }
+  .timeline { list-style: none; margin: 0; padding: 0; }
+  .timeline li { display: flex; gap: 14px; align-items: flex-start; margin: 0 0 12px; font-size: 22px; line-height: 1.7; }
+  .tl-date { flex: 0 0 auto; min-width: 150px; text-align: center; font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 20px; color: var(--bg-base); background: var(--chalk-yellow); border-radius: 999px; padding: 3px 12px; margin-top: 3px; }
+  details.src { margin-top: 16px; border: 2px dashed var(--rule-color); border-radius: 10px; padding: 8px 16px; }
+  details.src summary { cursor: pointer; font-size: 22px; font-weight: 700; color: var(--chalk-muted); padding: 6px 0; }
+  details.src ul { margin: 6px 0 8px; padding-left: 24px; font-size: 20px; line-height: 1.7; color: var(--chalk-muted); }
+  details.src a { color: var(--chalk-teal); word-break: break-all; }
 
-        .controls {
-            background: #112219;
-            padding: 16px;
-            border-radius: 10px;
-            display: flex;
-            gap: 16px;
-            align-items: center;
-            margin-bottom: 16px;
-            flex-wrap: wrap;
-            border: 1px solid var(--border-color);
-        }
-        button.action-btn {
-            background-color: var(--chalk-orange);
-            color: #000;
-            border: none;
-            padding: 12px 20px;
-            font-size: 18px;
-            font-weight: 900;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: 0.2s;
-            touch-action: manipulation;
-        }
-        button.action-btn:hover { background-color: #f97316; transform: translateY(-2px); }
-        button.reset-btn { 
-            background-color: #64748b; color: white; border: none; padding: 12px 20px; font-size: 18px; font-weight: 900; border-radius: 8px; cursor: pointer; transition: 0.2s; touch-action: manipulation; 
-        }
-        button.reset-btn:hover { background-color: #475569; transform: translateY(-2px); }
+  /* ── 窄螢幕 ── */
+  @media (max-width: 1000px) { .tabs { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 900px) { .tabs { grid-template-columns: 1fr 1fr; } .tab-btn { min-height: 118px; padding: 16px 12px; } .fut-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 640px) {
+    h1 { font-size: 36px; }
+    .hook-box { gap: 14px; padding: 16px; }
+    .xiaozhen-logo { width: 72px; height: 72px; flex: 0 0 72px; }
+    .step-row { justify-content: flex-start; }
+    .timeline li { flex-direction: column; gap: 4px; }
+  }
+  @media (max-width: 520px) { .language-label { display: none; } .language-switch { top: 8px; right: 8px; padding: 6px; } .tabs { grid-template-columns: 1fr; } .panel { padding: 16px; } }
 
-        .sub-card { background: #172e21; border: 1px solid var(--border-color); border-radius: 10px; padding: 20px; margin-bottom: 16px; }
-        
-        .option-btn {
-            background: #172e21;
-            color: var(--chalk-white);
-            border: 2px solid var(--border-color);
-            text-align: left;
-            margin-bottom: 12px;
-            padding: 14px 20px;
-            font-size: 18px;
-            font-weight: 700;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: all 0.2s;
-            width: 100%;
-            touch-action: manipulation;
-        }
-        .option-btn:hover { background: #1f3d2c; border-color: var(--chalk-yellow); transform: translateX(6px); }
+/* 手機整頁直線防護（iOS）：觸控裝置（手機、平板）拿掉整頁點點背景，並關掉 fixed 浮動鈕的毛玻璃；桌面不受影響。 */
+@media (hover: none) and (pointer: coarse) {
+  html, body { background-image: none !important; }
+  .home-fab, .back-fab, a.home-fab, a.back-fab, .floating-lang-container, .language-switcher,
+  #pt-fab, #pt-bar, #pt-menu { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+}
+  /* 老師講解／學生操作 雙模式（外層加法；學生操作＝每步播完停住） */
+  .mode-bar { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0 0 20px; }
+  .mode-bar .mode-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .mode-pill { min-height: 52px; padding: 8px 26px; border-radius: 999px; cursor: pointer; font-size: 21px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: var(--chalk-muted); border: 2px dashed #3b6e52; touch-action: manipulation; transition: all .2s; }
+  .mode-pill:hover:not(.active) { background: rgba(255,255,255,.08); color: var(--chalk-white); }
+  .mode-pill.active { background: var(--chalk-yellow); color: var(--bg-base); border: 2px solid var(--chalk-yellow); box-shadow: 0 0 14px rgba(255,224,102,.35); }
+  .mode-hint { font-size: 17px; color: var(--chalk-muted); text-align: center; line-height: 1.5; max-width: 900px; }
+  .teach-bar { display: none; width: 100%; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  body.mode-teacher .teach-bar { display: flex; }
+  .teach-btn { min-height: 44px; padding: 6px 18px; border-radius: 8px; cursor: pointer; font-size: 18px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: #33cc99; border: 2px solid #33cc99; touch-action: manipulation; transition: all .2s; }
+  .teach-btn:hover { background: #33cc99; color: var(--bg-base); }
+  .teach-track { flex: 1 1 180px; min-width: 120px; height: 10px; border-radius: 6px; background: rgba(255,255,255,.14); overflow: hidden; }
+  .teach-fill { height: 100%; width: 0; background: var(--chalk-yellow); border-radius: 6px; }
+  .teach-note { flex: 1 1 100%; text-align: center; font-size: 18px; line-height: 1.5; color: var(--chalk-yellow); min-height: 1.5em; }
 
-        .footer-nav {
-            display: flex;
-            justify-content: space-between;
-            margin-top: 20px;
-            gap: 12px;
-        }
-        .nav-page-btn {
-            background: #3b6e52;
-            color: white;
-            border: none;
-            padding: 12px 20px;
-            font-size: 18px;
-            font-weight: 900;
-            border-radius: 6px;
-            cursor: pointer;
-            touch-action: manipulation;
-            flex: 1;
-        }
-        .nav-page-btn:hover { background: #4e8a67; }
+  /* ── mechanics_2 專用：分式、公式、比較表 ── */
+  .math-text { font-family: 'JetBrains Mono', monospace; color: var(--chalk-yellow); font-weight: 700; white-space: nowrap; }
+  .fraction { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 4px; line-height: 1.25; }
+  .fraction > span:first-child { border-bottom: 2px solid currentColor; padding: 0 5px 1px; }
+  .fraction > span:last-child { padding: 1px 5px 0; }
+  .hook-box .hook-text span, .hook-box .hook-text b { font-size: 22px; }
+  .cmp-wrap { overflow-x: auto; margin: 4px 0 20px; }
+  .cmp-table { width: 100%; border-collapse: collapse; font-size: 22px; line-height: 1.6; }
+  .cmp-table th, .cmp-table td { border: 2px solid var(--rule-color); padding: 12px 16px; text-align: center; }
+  .cmp-table thead th { background: rgba(77, 210, 255, 0.12); color: var(--chalk-teal); font-size: 24px; }
+  .cmp-table tbody th { background: rgba(255, 224, 102, 0.08); color: var(--chalk-yellow); text-align: left; width: 28%; }
+  .cmp-table td b { color: var(--chalk-yellow); font-family: 'JetBrains Mono', monospace; font-size: 26px; }
 
-        canvas {
-            background: #172e21;
-            border: 2px solid var(--border-color);
-            border-radius: 8px;
-            width: 100%;
-            height: auto;
-            display: block;
-        }
-        .feedback-box { display: none; background: #065f46; color: #4ade80; padding: 16px; border-radius: 8px; font-weight: bold; border: 2px solid #4ade80; margin-top: 12px; line-height: 1.6; font-size: 18px; }
-        .feedback-box.wrong { background: #7f1d1d; color: #fca5a5; border-color: #fca5a5; }
-        
-        .counter-badge { background: #111; color: var(--chalk-yellow); border: 2px solid var(--chalk-yellow); padding: 6px 14px; border-radius: 20px; font-family: 'JetBrains Mono', monospace; font-size: 18px; font-weight: bold; margin-left: auto; }
-        
-        ul { margin-left: 20px; }
-        .math-eq { display: inline-flex; align-items: center; vertical-align: middle; gap: 4px; font-family: 'JetBrains Mono', monospace; font-weight: bold; color: var(--chalk-white); }
-        .fraction { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 2px; }
-        .fraction .num { border-bottom: 2px solid currentColor; padding: 2px 4px; line-height: 1.1; }
-        .fraction .den { padding: 2px 4px; line-height: 1.1; }
-        
-        @media (max-width: 960px) { 
-            .grid-2 { grid-template-columns: 1fr; } 
-            .floating-lang-container { top: 8px; right: 8px; padding: 6px 8px; }
-            .lang-label { display: none; }
-        }
-    
-    /* 🏠 首頁懸浮按鈕（V5：全站導覽，2026-09-25 新增） */
-    .home-fab {
-      position: fixed; top: 16px; left: 20px; z-index: 9999;
-      width: 48px; height: 48px; display: flex; align-items: center; justify-content: center;
-      border-radius: 50%; text-decoration: none;
-      background: rgba(17, 38, 31, 0.92); border: 2px solid #ffe066; color: #f6f3ea;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6), 0 0 14px rgba(255, 224, 102, 0.25);
-      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-      transition: transform .15s ease, box-shadow .15s ease, background .15s ease, color .15s ease;
-    }
-    .home-fab svg { width: 24px; height: 24px; display: block; }
-    .home-fab:hover, .home-fab:focus-visible {
-      background: #ffe066; color: #11261f;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6), 0 0 20px rgba(255, 224, 102, 0.55);
-      transform: translateY(-2px);
-    }
-    .home-fab:active { transform: translateY(0); }
-    @media (max-width: 520px) {
-      .home-fab { top: 8px; left: 8px; width: 42px; height: 42px; }
-      .home-fab svg { width: 20px; height: 20px; }
-    }
-  </style>
-<!-- KINEMATICS-COVER-STYLE:BEGIN -->
+  /* ── organics_1：資優補充（紫色，沿用 optics_5 的 gifted 配色）── */
+  .tab-btn.gifted-tab { border: 3px solid #c084fc; background: rgba(88, 28, 135, 0.26); color: #f3e8ff; box-shadow: 0 0 18px rgba(192,132,252,.32), inset 0 0 16px rgba(192,132,252,.12); }
+  .tab-btn.gifted-tab:hover { background: rgba(88, 28, 135, 0.42); color: #fff; border-color: #e9d5ff; }
+  .tab-btn.gifted-tab.active { background: #c084fc; color: #1f102d; border-color: #e9d5ff; box-shadow: 0 0 30px rgba(192,132,252,.72); }
+  .tab-btn.gifted-tab.active .tab-hook, .tab-btn.gifted-tab.active .tab-sub { color: #1f102d; }
+  .sub-tag.gifted { background: #c084fc; color: #1f102d; }
+  .panel.gifted-panel { border-color: rgba(192,132,252,.55); }
+  .gifted-panel .sub-tab-btn.active { color: #e9d5ff; border-bottom-color: #c084fc; }
+  .gifted-panel .step-btn { border-color: #c084fc; color: #e9d5ff; }
+  .gifted-panel .step-btn:hover { background: rgba(192,132,252,.18); }
+  .gifted-panel .step-btn.active { background: #c084fc; color: #1f102d; }
+
+  .tab-hook { word-break: keep-all; overflow-wrap: anywhere; }
+  /* waves：分類卡 */
+  .two-col { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:0 0 20px; }
+  @media (max-width:760px){ .two-col{grid-template-columns:1fr;} }
+
+  /* ── kinematics_2：題目圖、限速牌、經典題、解題步驟 ── */
+  .two-col .note, .two-col .closure { margin:0; }
+  .anim-block { margin-bottom: 6px; }
+  .q-card { background:rgba(0,0,0,.22); border:2px solid var(--rule-color); border-radius:12px; padding:18px 22px; margin:0 0 20px; }
+  .q-card h3 { margin:0 0 8px; font-size:28px; color:var(--chalk-yellow); }
+  .q-card p { margin:0 0 10px; }
+  .q-fig { display:block; width:100%; max-width:560px; height:auto; margin:8px auto 14px; background:#102934; border-radius:12px; }
+  .q-fig text { font-family:'Noto Sans TC',sans-serif; font-weight:700; fill:#f6f3ea; }
+  .choice-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .choice { font:inherit; font-size:22px; font-weight:700; min-height:54px; border-radius:10px; border:2px solid var(--rule-color); background:transparent; color:var(--chalk-white); cursor:pointer; }
+  .choice.right { border-color:var(--chalk-green); background:rgba(51,204,153,.2); }
+  .choice.wrong { border-color:var(--chalk-coral); background:rgba(255,128,64,.2); }
+  .choice-fb { display:none; margin-top:12px; padding:12px 16px; border-radius:10px; border:2px solid var(--chalk-green); background:rgba(51,204,153,.09); }
+  .choice-fb.wrong { border-color:var(--chalk-coral); background:rgba(255,128,64,.09); }
+  .choice-fb.show { display:block; }
+  details.sol { border-left:4px solid var(--chalk-green); background:rgba(51,204,153,.06); padding:4px 16px; margin:8px 0 0; }
+  details.sol summary { cursor:pointer; color:var(--chalk-yellow); font-weight:700; min-height:44px; padding:5px 0; }
+  details.sol p { margin:6px 0 10px; }
+  .limit { display:flex; gap:22px; align-items:center; }
+  .limit-sign { width:96px; height:96px; flex:0 0 96px; border-radius:50%; background:#f6f3ea; border:10px solid #e0484b; color:#11261f; font:700 34px 'JetBrains Mono',monospace; display:flex; align-items:center; justify-content:center; }
+  .exq-sec { margin-top:24px; }
+  .exq-sec > h3 { margin:0 0 4px; font-size:28px; color:#d8b4fe; }
+  .exq-hint { color:var(--chalk-muted); margin:0; }
+  .exq { border-top:2px dashed var(--rule-color); padding:18px 0 10px; }
+  .exq-tag { display:inline-block; font-weight:700; background:#c084fc; color:#11261f; border-radius:16px; padding:1px 14px; max-width:100%; }
+  .exq .quiz-block { margin:12px 0; padding:0; background:none; border:0; }
+  .exq .quiz-block h3 { display:none; }
+  .exq .quiz-q { margin:0; padding:0; border:0; }
+  .exq .quiz-options button { overflow-wrap:anywhere; min-width:0; }
+  header { padding-top:76px; }
+  .panel > .sub-view > .note, .sub-view > .note { margin-bottom:20px; }
+  .two-col .quiz-options { grid-template-columns:1fr; }
+  @media (max-width:760px){ .choice-row{grid-template-columns:1fr;} .limit{flex-direction:column;} }
+</style>
 <link rel="stylesheet" href="assets/kinematics_cover_intro_1008_v1.css">
-<!-- KINEMATICS-COVER-STYLE:END -->
 <link rel="stylesheet" href="assets/home_nav_1011_v1.css">
 <link rel="stylesheet" href="assets/back_nav_1025_v1.css">
 <link rel="stylesheet" href="assets/biology/lesson_quiz_static_1026_v1.css?v=20261028-q1">
@@ -321,869 +277,329 @@
 <a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
 <a href="index.html#physics" class="back-fab" aria-label="回單元總覽" title="回單元總覽 Back to overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></a>
 
+<div class="wrap">
+  <div class="language-switch" role="group" aria-label="語言切換">
+    <span class="language-label" data-zh="Language" data-en="Language">Language</span>
+    <button class="lang-btn active" type="button" data-lang="zh" aria-pressed="true">中文</button>
+    <button class="lang-btn" type="button" data-lang="en" aria-pressed="false">EN</button>
+  </div>
 
-<!-- 🌟 右上角橫向懸浮雙語切換器 -->
-<div class="floating-lang-container">
-    <span class="lang-label">Language</span>
-    <div class="lang-options">
-        <button class="lang-pill active" id="btn-lang-zh" onclick="setLang('zh')">中文</button>
-        <button class="lang-pill" id="btn-lang-en" onclick="setLang('en')">EN</button>
+  <header><h1 data-zh="平均速率、速度與 V-T 圖位移" data-en="Average Speed, Velocity and V-T Graphs">平均速率、速度與 V-T 圖位移</h1><div class="subtitle" data-zh="快慢怎麼比、速度為什麼有方向、圖上的面積代表什麼" data-en="How to compare speed, why velocity has direction, what area means">快慢怎麼比、速度為什麼有方向、圖上的面積代表什麼</div></header>
+  <div class="mode-bar" id="modeBar" role="group" aria-label="使用模式">
+    <div class="mode-row">
+      <button class="mode-pill active" id="mode-student" type="button" aria-pressed="true" data-zh="✋ 學生操作" data-en="✋ Student">✋ 學生操作</button>
+      <button class="mode-pill" id="mode-teacher" type="button" aria-pressed="false" data-zh="👩‍🏫 老師講解" data-en="👩‍🏫 Teacher">👩‍🏫 老師講解</button>
     </div>
+    <div class="teach-bar" id="teachBar">
+      <button class="teach-btn" id="teach-pause" type="button" data-zh="⏸ 暫停" data-en="⏸ Pause">⏸ 暫停</button>
+      <button class="teach-btn" id="teach-replay" type="button" data-zh="↺ 從頭重播" data-en="↺ Replay">↺ 從頭重播</button>
+      <div class="teach-track"><div class="teach-fill" id="teach-fill"></div></div>
+      <div class="teach-note" id="teach-note"></div>
+    </div>
+    <div class="mode-hint" data-zh="老師講解：按下去就從這個分頁的動畫開始連續播放，可暫停、重播，也可以點步驟編號跳到那一步。學生操作：每個步驟播完停住，按下一個編號才繼續。" data-en="Teacher: the tab’s animation plays through; pause, replay or tap a step. Student: each step stops until you tap the next.">老師講解：按下去就從這個分頁的動畫開始連續播放，可暫停、重播，也可以點步驟編號跳到那一步。學生操作：每個步驟播完停住，按下一個編號才繼續。</div>
+  </div>
+
+  <div class="tabs"><button class="tab-btn active" data-tab="tab1" type="button"><span class="tab-hook" data-zh="跑得快，&lt;wbr&gt;到底要比什麼？" data-en="Fast runner: what do we compare?">跑得快，<wbr>到底要比什麼？</span><span class="tab-sub" data-zh="平均速率" data-en="Average speed">平均速率</span></button><button class="tab-btn" data-tab="tab2" type="button"><span class="tab-hook" data-zh="開車繞回原地，&lt;wbr&gt;速度怎麼是零？" data-en="Drive back home: velocity zero?">開車繞回原地，<wbr>速度怎麼是零？</span><span class="tab-sub" data-zh="平均速度" data-en="Average velocity">平均速度</span></button><button class="tab-btn" data-tab="tab3" type="button"><span class="tab-hook" data-zh="時速表顯示的&lt;wbr&gt;是哪一刻？" data-en="Which instant does it show?">時速表顯示的<wbr>是哪一刻？</span><span class="tab-sub" data-zh="瞬時與等速度" data-en="Instant &amp; uniform">瞬時與等速度</span></button><button class="tab-btn" data-tab="tab4" type="button"><span class="tab-hook" data-zh="兩台車的圖，&lt;wbr&gt;差在哪裡？" data-en="Two cars: how do graphs differ?">兩台車的圖，<wbr>差在哪裡？</span><span class="tab-sub" data-zh="x-t 與 v-t 圖" data-en="x-t and v-t graphs">x-t 與 v-t 圖</span></button><button class="tab-btn" data-tab="tab5" type="button"><span class="tab-hook" data-zh="圖上的面積，&lt;wbr&gt;為什麼是位移？" data-en="Why is area displacement?">圖上的面積，<wbr>為什麼是位移？</span><span class="tab-sub" data-zh="面積與折返" data-en="Area &amp; turnarounds">面積與折返</span></button></div>
+<div class="panel tab-view active" id="tab1">
+<div class="sub-tabs"><button class="sub-tab-btn active" type="button" data-sub="race" onclick="setSub('tab1','race')" data-zh="比快慢" data-en="Who is faster">比快慢</button><button class="sub-tab-btn" type="button" data-sub="avg" onclick="setSub('tab1','avg')" data-zh="平均速率" data-en="Average speed">平均速率</button></div>
+<div class="sub-view active" id="sub-race">
+<div class="hook-box"><div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div><div class="hook-content"><div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div><div class="hook-text"><span data-zh="班上在爭：誰跑得最快？" data-en="The class is arguing: who is the fastest? ">班上在爭：誰跑得最快？</span><span data-zh="有人看碼表，有人看跑多遠。" data-en="One checks the stopwatch, another the distance. ">有人看碼表，有人看跑多遠。</span><b data-zh="比「快」，到底要看哪個數字？" data-en="To compare speed, which number counts?">比「快」，到底要看哪個數字？</b></div></div></div>
+<div class="anim-block">
+<div class="panel-header">
+<h2 data-zh="什麼叫做「快」？" data-en="What does “fast” mean?">什麼叫做「快」？</h2>
+<span class="sub-tag" data-zh="兩種比法" data-en="Two ways">兩種比法</span>
 </div>
-
-<div class="container">
-    <header>
-        <h1 data-zh="平均速率、速度與 V-T 圖位移" data-en="Average Speed, Velocity & V-T Graph">平均速率、速度與 V-T 圖位移</h1>
-    </header>
-
-    <nav class="nav-tabs">
-        <button class="tab-btn active" onclick="switchSlide(0)" data-zh="1. 運動快慢" data-en="1. Motion Speed">1. 運動快慢</button>
-        <button class="tab-btn" onclick="switchSlide(1)" data-zh="2. 平均速度" data-en="2. Average Velocity">2. 平均速度</button>
-        <button class="tab-btn" onclick="switchSlide(2)" data-zh="3. 瞬時與等速" data-en="3. Instant & Uniform">3. 瞬時與等速</button>
-        <button class="tab-btn" onclick="switchSlide(3)" data-zh="4. 雙車實驗室" data-en="4. Racing Lab">4. 雙車實驗室</button>
-        <button class="tab-btn" onclick="switchSlide(4)" data-zh="5. 面積位移" data-en="5. Area Disp.">5. 面積位移</button>
-        <button class="tab-btn" onclick="switchSlide(5)" style="color: var(--chalk-orange); border-color: var(--chalk-orange);" data-zh="6. 經典試題動畫" data-en="6. Classic Anim">6. 經典試題動畫</button>
-    </nav>
-
-    <!-- ==================== 投影片 0~5 ==================== -->
-    <div id="slide-0" class="slide active">
-        <div class="card">
-            <h2 data-zh="什麼叫做「快」？" data-en="What does 'Fast' mean?">什麼叫做「快」？</h2>
-            
-            <div class="teacher-box">
-                <div class="teacher-avatar">👩‍🏫</div>
-                <div class="teacher-content">
-                    <div class="teacher-name" data-zh="曉臻老師的觀念引導" data-en="Ms. Hsiao-Chen's Guide">曉臻老師的觀念引導</div>
-                    <p class="teacher-text" data-zh="同學們，生活中有兩種比較快慢的方法，我們用下方兩個經典比賽情境來建立直覺吧！" data-en="Class, there are two ways to compare speed in daily life. Let's build intuition with these classic race scenarios!">同學們，生活中有兩種比較快慢的方法，我們用下方兩個經典比賽情境來建立直覺吧！</p>
-                </div>
-            </div>
-
-            <div class="grid-2">
-                <div class="sub-card" id="box-q1">
-                    <h3 style="color: var(--chalk-yellow);" data-zh="① 一百公尺比賽（固定距離）" data-en="① 100m Race (Fixed Distance)">① 一百公尺比賽（固定距離）</h3>
-                    <p data-zh="小妤跑了 12 秒、小杰跑了 13 秒、小芳跑了 12.5 秒。請問誰跑得比較快？" data-en="Yu ran 12s, Jie ran 13s, Fang ran 12.5s. Who is the fastest?">小妤跑了 12 秒、小杰跑了 13 秒、小芳跑了 12.5 秒。請問誰跑得比較快？</p>
-                </div>
-                <div class="sub-card" id="box-q2">
-                    <h3 style="color: var(--chalk-green);" data-zh="② 10秒跑遠大賽（固定時間）" data-en="② 10s Race (Fixed Time)">② 10秒跑遠大賽（固定時間）</h3>
-                    <p data-zh="小妤跑了 90 公尺、小杰跑了 80 公尺、小芳跑了 85 公尺。請問誰跑得比較快？" data-en="Yu ran 90m, Jie ran 80m, Fang ran 85m. Who is the fastest?">小妤跑了 90 公尺、小杰跑了 80 公尺、小芳跑了 85 公尺。請問誰跑得比較快？</p>
-                </div>
-            </div>
-            
-            <p style="font-size: 22px; background: #172e21; padding: 20px; border-radius: 8px; text-align: center; border: 1px dashed var(--border-color); margin-top: 20px;" data-zh="👉 <b>結論：</b>運動的快慢和<span class='highlight-yellow'>「距離」</span>與<span class='highlight-blue'>「時間」</span>兩個物理量都有關！" data-en="👉 <b>Conclusion:</b> Speed is related to both <span class='highlight-yellow'>'Distance'</span> and <span class='highlight-blue'>'Time'</span>!">
-                👉 <b>結論：</b>運動的快慢和<span class="highlight-yellow">「距離」</span>與<span class="highlight-blue">「時間」</span>兩個物理量都有關！
-            </p>
-
-            <h3 style="color: var(--chalk-orange); margin-top: 24px;" data-zh="平均速率 (Average Speed)" data-en="Average Speed">平均速率 (Average Speed)</h3>
-            <p data-zh="用來表示物體運動快慢的方法之一。指某一段時間內，物體移動的<span class='highlight-yellow'>平均路徑長度</span>。" data-en="One way to express how fast an object moves. It refers to the <span class='highlight-yellow'>average distance traveled</span> over a period of time.">用來表示物體運動快慢的方法之一。指某一段時間內，物體移動的<span class="highlight-yellow">平均路徑長度</span>。</p>
-            <div class="formula-box">
-                <span class="formula-label" data-zh="★ 平均速率計算公式（純量，不具方向性）" data-en="★ Average Speed Formula (Scalar, no direction)">★ 平均速率計算公式（純量，不具方向性）</span>
-                <span class="math-eq">V = <div class="fraction"><span class="num">L (總路徑長)</span><span class="den">t (總時間)</span></div></span>
-                <span class="formula-label" style="margin-top:12px; color: var(--chalk-blue);" data-zh="常見單位：m/s (公尺/秒)、km/hr (公里/小時)" data-en="Units: m/s, km/hr">常見單位：m/s (公尺/秒)、km/hr (公里/小時)</span>
-            </div>
-            <div class="sub-card" id="box-airport1">
-                <h3 style="color: var(--chalk-orange);" data-zh="※ 經典範例演練：台北來回機場" data-en="※ Classic Example: Airport Trip">※ 經典範例演練：台北來回機場</h3>
-                <p data-zh="若台北至桃園中正機場的路徑長為 60 公里，一部汽車在 1.5 小時之內可以來回一次，則此部汽車移動的平均速率為何？" data-en="If Taipei to Taoyuan Airport is 60 km, and a car completes a round trip in 1.5 hours, what is its average speed?">若台北至桃園中正機場的路徑長為 60 公里，一部汽車在 1.5 小時之內可以來回一次，則此部汽車移動的平均速率為何？</p>
-                <button class="option-btn" onclick="solveAirport1()" data-zh="🔍 啟動黑板解題步驟" data-en="🔍 Show Blackboard Solution">🔍 啟動黑板解題步驟</button>
-                <div id="text-airport1" style="display: none; line-height: 1.8; padding-top: 16px; border-top: 1px dashed var(--border-color);"></div>
-            </div>
-        </div>
-        <div class="footer-nav"><div></div><button class="nav-page-btn" onclick="switchSlide(1)" data-zh="下一頁：平均速度 ➔" data-en="Next: Avg Velocity ➔">下一頁：平均速度 ➔</button></div>
-    </div>
-
-    <div id="slide-1" class="slide">
-        <div class="card">
-            <h2 data-zh="平均速度 (Average Velocity)" data-en="Average Velocity">平均速度 (Average Velocity)</h2>
-            <p data-zh="某一段時間內，物體移動的<span class='highlight-green'>平均位移</span>。它包含了大小與方向。" data-en="The <span class='highlight-green'>average displacement</span> of an object over time. It includes both magnitude and direction.">某一段時間內，物體移動的<span class="highlight-green">平均位移</span>。它包含了大小與方向。</p>
-            <div class="formula-box" style="border-color: var(--chalk-green);">
-                <span class="formula-label" data-zh="★ 平均速度計算公式（向量，具有方向性！）" data-en="★ Average Velocity Formula (Vector, has direction!)">★ 平均速度計算公式（向量，具有方向性！）</span>
-                <span class="math-eq">V = <div class="fraction"><span class="num">Δx (總位移)</span><span class="den">t (總時間)</span></div></span>
-                <span class="formula-label" style="margin-top:12px; color: var(--chalk-blue);" data-zh="單位：長度/時間，答題時必須加註「方向」" data-en="Unit: length/time, MUST include 'direction' in answers">單位：長度/時間，答題時必須加註「方向」</span>
-            </div>
-
-            <div class="sub-card" style="border-left: 6px solid var(--chalk-green); margin-bottom: 24px;">
-                <h3 style="color: var(--chalk-green);" data-zh="💡 思考對比：同一個機場來回題，平均速度是多少？" data-en="💡 Compare: What is the avg velocity for the same airport round trip?">💡 思考對比：同一個機場來回題，平均速度是多少？</h3>
-                <p style="font-size: 20px;" data-zh="因為是「來回一次」回到台北起點，所以<b>總位移 Δx ＝ 0 公里</b>！<br>根據公式：平均速度 ＝ 0 ÷ 1.5 ＝ <span class='highlight-green'>0 km/hr</span>！" data-en="Because a 'round trip' returns to the starting point, <b>total displacement Δx = 0 km</b>!<br>By formula: Avg Velocity = 0 ÷ 1.5 = <span class='highlight-green'>0 km/hr</span>!">因為是「來回一次」回到台北起點，所以<b>總位移 Δx ＝ 0 公里</b>！<br>根據公式：平均速度 ＝ 0 ÷ 1.5 ＝ <span class="highlight-green">0 km/hr</span>！</p>
-            </div>
-
-            <div class="sub-card" id="box-drive">
-                <h3 style="color: var(--chalk-orange);" data-zh="✏️ 投影片精選挑戰：往北與往南開車" data-en="✏️ Challenge: Driving North & South">✏️ 投影片精選挑戰：往北與往南開車</h3>
-                <p data-zh="小明從醫院往北方開車，花了 2 小時前進了 200 公里；之後又轉身往南開車，花了 3 小時向南方前進 300 公里。求小明在這 5 小時內的平均速率與平均速度？" data-en="Ming drove North for 2 hrs covering 200 km, then turned South for 3 hrs covering 300 km. Find his average speed and velocity over these 5 hrs?">小明從醫院往北方開車，花了 2 小時前進了 200 公里；之後又轉身往南開車，花了 3 小時向南方前進 300 公里。求小明在這 5 小時內的平均速率與平均速度？</p>
-                <button class="option-btn" onclick="solveDrive()" data-zh="📝 秀出詳細黑板計算過程" data-en="📝 Show Blackboard Calc">📝 秀出詳細黑板計算過程</button>
-                <div id="text-drive" style="display: none; line-height: 1.8; margin-top: 16px;"></div>
-            </div>
-        </div>
-        <div class="footer-nav"><button class="nav-page-btn" onclick="switchSlide(0)" data-zh="⬅ 上一頁：運動快慢" data-en="⬅ Prev: Speed">⬅ 上一頁：運動快慢</button><button class="nav-page-btn" onclick="switchSlide(2)" data-zh="下一頁：瞬時與等速 ➔" data-en="Next: Instant & Uniform ➔">下一頁：瞬時與等速 ➔</button></div>
-    </div>
-
-    <div id="slide-2" class="slide">
-        <div class="card">
-            <h2 data-zh="瞬時速率/速度 ＆ 等速度運動" data-en="Instantaneous Speed/Velocity & Uniform Motion">瞬時速率/速度 ＆ 等速度運動</h2>
-            <div style="display: flex; align-items: center; background: #112219; border: 2px dashed var(--chalk-orange); padding: 20px; border-radius: 12px; margin-bottom: 24px; gap: 24px;">
-                <div style="width: 80px; height: 80px; background: white; border: 8px solid #dc2626; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 4px 10px rgba(0,0,0,0.3);">
-                    <span style="color: black; font-weight: 900; font-size: 28px; font-family: Arial, sans-serif;">100</span>
-                </div>
-                <div>
-                    <h4 style="margin: 0 0 6px 0; color: var(--chalk-orange); font-size: 22px; font-weight: 900;" data-zh="🛑 曉臻老師大推薦：高速公路限速標誌" data-en="🛑 Ms. Hsiao-Chen Recommends: Speed Limit Sign">🛑 曉臻老師大推薦：高速公路限速標誌</h4>
-                    <p style="margin: 0; font-size: 20px; line-height: 1.6;" data-zh="路邊大大的圓形紅框「100」牌子，就是生活中最完美的<span class='highlight-yellow'>瞬時速率</span>教材！它代表著警告測速照相機前<b>「通過這一瞬間的指針速度」絕對不能超越 100 km/hr</b>！" data-en="The big round red-bordered '100' sign is the perfect real-life example of <span class='highlight-yellow'>Instantaneous Speed</span>! It warns that your <b>'pointer speed at this exact instant' must not exceed 100 km/hr</b> before the speed camera!">
-                        路邊大大的圓形紅框「100」牌子，就是生活中最完美的<span class="highlight-yellow">瞬時速率</span>教材！它代表著警告測速照相機前<b>「通過這一瞬間的指針速度」絕對不能超越 100 km/hr</b>！
-                    </p>
-                </div>
-            </div>
-            <div class="grid-2">
-                <div class="sub-card">
-                    <h3 data-zh="⏱️ 瞬時 (Instantaneous) 的定義" data-en="⏱️ Definition of Instantaneous">⏱️ 瞬時 (Instantaneous) 的定義</h3>
-                    <p data-zh="在<b>某一極小段時間內</b>的速率與速度。" data-en="Speed and velocity over an <b>infinitely small time interval</b>.">在<b>某一極小段時間內</b>的速率與速度。</p>
-                    <ul style="line-height: 1.8;">
-                        <li data-zh="<b>車上時速表：</b>代表那一瞬間的快慢。" data-en="<b>Speedometer:</b> Shows the speed at that instant."><b>車上時速表：</b>代表那一瞬間的快慢。</li>
-                        <li data-zh="<span class='highlight-orange'>核心考點：</span>因為時間極短來不及轉彎，所以<b>瞬時速度的大小必定等於瞬時速率</b>！" data-en="<span class='highlight-orange'>Core Exam Point:</span> Because the time is too short to turn, <b>magnitude of inst. velocity ALWAYS equals inst. speed</b>!"><span class="highlight-orange">核心考點：</span>因為時間極短來不及轉彎，所以<b>瞬時速度的大小必定等於瞬時速率</b>！</li>
-                    </ul>
-                </div>
-                <div class="sub-card">
-                    <h3 data-zh="🚗 等速度運動的定義" data-en="🚗 Definition of Uniform Motion">🚗 等速度運動的定義</h3>
-                    <p data-zh="在相同的時間間隔內，物體的<b>位移完全相等</b>。" data-en="The object's <b>displacement is exactly equal</b> in equal time intervals.">在相同的時間間隔內，物體的<b>位移完全相等</b>。</p>
-                    <ul style="line-height: 1.8;">
-                        <li data-zh="條件嚴格：速度的<b>大小（快慢）</b>、運動的<b>方向</b>都絕對不能改變！" data-en="Strict condition: BOTH <b>magnitude (speed)</b> and <b>direction</b> MUST NOT change!">條件嚴格：速度的<b>大小（快慢）</b>、運動的<b>方向</b>都絕對不能改變！</li>
-                        <li data-zh="<b>必定為直線運動</b>，且一定是等速率運動。" data-en="It <b>must be straight-line motion</b>, and must be uniform speed."><b>必定為直線運動</b>，且一定是等速率運動。</li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-        <div class="footer-nav"><button class="nav-page-btn" onclick="switchSlide(1)" data-zh="⬅ 上一頁：平均速度" data-en="⬅ Prev: Avg Velocity">⬅ 上一頁：平均速度</button><button class="nav-page-btn" onclick="switchSlide(3)" data-zh="下一頁：雙車動畫對照 ➔" data-en="Next: Racing Lab ➔">下一頁：雙車動畫對照 ➔</button></div>
-    </div>
-
-    <!-- ==================== 投影片 3：雙車實驗室 ==================== -->
-    <div id="slide-3" class="slide">
-        <div class="card">
-            <h2 data-zh="等速度運動實時動態聯動" data-en="Uniform Motion Live Synchronization">等速度運動實時動態聯動</h2>
-            <p style="margin-bottom: 16px; font-size: 20px;" data-zh="點擊播放，觀察數線上的 <span style='color:var(--chalk-green); font-weight:bold;'>甲車（快）</span> 與 <span style='color:var(--chalk-blue); font-weight:bold;'>乙車（慢）</span> 賽跑時，下方的 <b>x-t 圖斜率</b> 與 <b>v-t 圖水平線</b> 如何同步畫出！" data-en="Click play to observe Car A (Fast) and Car B (Slow) race. See how the <b>x-t graph slopes</b> and <b>v-t graph flat lines</b> are drawn synchronously!">點擊播放，觀察數線上的 <span style="color:var(--chalk-green); font-weight:bold;">甲車（快）</span> 與 <span style="color:var(--chalk-blue); font-weight:bold;">乙車（慢）</span> 賽跑時，下方的 <b>x-t 圖斜率</b> 與 <b>v-t 圖水平線</b> 如何同步畫出！</p>
-            <div class="controls">
-                <button class="action-btn" id="btnPlay4" onclick="toggleSim4()" data-zh="▶️ 開始跑車與動態繪圖" data-en="▶️ Start Racing & Graphing">▶️ 開始跑車與動態繪圖</button>
-                <button class="reset-btn" onclick="resetSim4()" data-zh="↺ 重置畫布" data-en="↺ Reset Canvas">↺ 重置畫布</button>
-                <span class="counter-badge" style="border-color:var(--chalk-yellow);"><span data-zh="時間" data-en="Time ">時間</span> <span id="labelT4" style="color:var(--chalk-yellow);">0.0</span> s</span>
-            </div>
-            <!-- 🌟 SVG 防禦比例 (拉高正方形) -->
-            <canvas id="canvas4" width="900" height="550" style="aspect-ratio: 900 / 550;"></canvas>
-        </div>
-        <div class="footer-nav"><button class="nav-page-btn" onclick="switchSlide(2)" data-zh="⬅ 上一頁：瞬時與等速" data-en="⬅ Prev: Instant & Uniform">⬅ 上一頁：瞬時與等速</button><button class="nav-page-btn" onclick="switchSlide(4)" data-zh="下一頁：面積算位移 ➔" data-en="Next: Area Disp. ➔">下一頁：面積算位移 ➔</button></div>
-    </div>
-
-    <!-- ==================== 投影片 4：面積算位移 ==================== -->
-    <div id="slide-4" class="slide">
-        <div class="card">
-            <h2 data-zh="V-T 圖的終極奧秘「面積就是位移」" data-en="V-T Graph Secret: Area is Displacement">V-T 圖的終極奧秘「面積就是位移」</h2>
-            <p style="font-size: 22px;" data-zh="由速度公式 <b>v ＝ Δx ÷ t</b> 水平移項後，可得到：<span class='highlight-green'>Δx ＝ v × t</span>。" data-en="From v = Δx ÷ t, moving terms gives: <span class='highlight-green'>Δx = v × t</span>.">由速度公式 <b>v ＝ Δx ÷ t</b> 水平移項後，可得到：<span class="highlight-green">Δx ＝ v × t</span>。</p>
-            <div class="formula-box" style="border-color: var(--chalk-orange); background: #112219;">
-                <span class="formula-label" data-zh="🔥 物理幾何轉換（全章節最重要的核心）" data-en="🔥 Physics-Geometry Conversion (Core Concept)">🔥 物理幾何轉換（全章節最重要的核心）</span>
-                <span data-zh="V-T 圖形與時間軸所夾圍出來的「面積」 ＝ 物體的「位移 (Δx)」" data-en="The 'Area' bounded by the V-T graph and the time axis = 'Displacement (Δx)'">V-T 圖形與時間軸所夾圍出來的「面積」 ＝ 物體的「位移 (Δx)」</span>
-            </div>
-            <div class="sub-card">
-                <h3 style="color: var(--chalk-yellow);" data-zh="✏️ 課堂精選練習題（動態著色驗證）" data-en="✏️ Practice (Dynamic Coloring)">✏️ 課堂精選練習題（動態著色驗證）</h3>
-                <p data-zh="右圖為一輛汽車在筆直公路上行駛時的速度與時間 (v-t) 關係圖，請問該汽車在 <b>10 到 20 秒</b> 之間的<b>位移</b>是多少公里？" data-en="The graph shows a car's v-t relationship. What is its <b>displacement</b> between <b>10 and 20 seconds</b>?">右圖為一輛汽車在筆直公路上行駛時的速度與時間 (v-t) 關係圖，請問該汽車在 <b>10 到 20 秒</b> 之間的<b>位移</b>是多少公里？</p>
-                <div class="grid-2" style="align-items: center; margin-top: 20px;">
-                    <div>
-                        <div class="controls" style="margin-bottom: 20px; padding: 12px;">
-                            <button class="action-btn" id="btnPlay5" onclick="playSim5()" data-zh="▶️ 啟動著色計算面積" data-en="▶️ Start Coloring & Calc">▶️ 啟動著色計算面積</button>
-                            <button class="reset-btn" onclick="resetSim5()" data-zh="↺ 重置" data-en="↺ Reset">↺ 重置</button>
-                        </div>
-                        <ul style="font-size: 20px; line-height: 2;">
-                            <li data-zh="<b>長方形底（時間）：</b> 20 − 10 ＝ 10 秒" data-en="<b>Base (Time):</b> 20 - 10 = 10 s"><b>長方形底（時間）：</b> 20 − 10 ＝ 10 秒</li>
-                            <li data-zh="<b>長方形高（速度）：</b> 10 公里/秒" data-en="<b>Height (Vel):</b> 10 km/s"><b>長方形高（速度）：</b> 10 公里/秒</li>
-                            <li data-zh="<b>物體位移（面積）：</b> 10 × 10 ＝ <span class='highlight-yellow' id='labelResult5'>?</span>" data-en="<b>Displacement (Area):</b> 10 × 10 = <span class='highlight-yellow' id='labelResult5'>?</span>"><b>物體位移（面積）：</b> 10 × 10 ＝ <span class="highlight-yellow" id="labelResult5">?</span></li>
-                        </ul>
-                        <div id="feedback5" class="feedback-box"></div>
-                    </div>
-                    <!-- 🌟 近正方形 -->
-                    <div><canvas id="canvas5" width="400" height="300" style="aspect-ratio: 400 / 300;"></canvas></div>
-                </div>
-            </div>
-        </div>
-        <div class="footer-nav"><button class="nav-page-btn" onclick="switchSlide(3)" data-zh="⬅ 上一頁：雙車動畫" data-en="⬅ Prev: Racing Lab">⬅ 上一頁：雙車動畫</button><button class="nav-page-btn" onclick="switchSlide(5)" style="background: var(--chalk-orange); color: black;" data-zh="下一頁：經典試題與折返動畫 ➔" data-en="Next: Classic Anim ➔">下一頁：經典試題與折返動畫 ➔</button></div>
-    </div>
-
-    <!-- ==================== 投影片 5：經典試題 ==================== -->
-    <div id="slide-5" class="slide">
-        <div class="card">
-            <h2 data-zh="歷屆經典試題 ＆ 重點動態解析" data-en="Classic Exam Questions & Dynamic Analysis">歷屆經典試題 ＆ 重點動態解析</h2>
-            <div class="teacher-box">
-                <div class="teacher-avatar">👩‍🏫</div>
-                <div class="teacher-content">
-                    <div class="teacher-name" data-zh="曉臻老師的重點解析" data-en="Ms. Hsiao-Chen's Analysis">曉臻老師的重點解析</div>
-                    <p class="teacher-text" data-zh="這三題就是國中理化最經典的「折返陷阱」！請先點選答案，再按下方按鈕<b>親眼觀察動畫中的真實移動</b>，將圖表的 Y 軸直接與實際位置對應起來！" data-en="These 3 are the most classic 'turnaround traps'! Pick an answer, then click the button below to <b>see the real motion in the animation</b>, linking the graph's Y-axis to actual position!">這三題就是國中理化最經典的「折返陷阱」！請先點選答案，再按下方按鈕<b>親眼觀察動畫中的真實移動</b>，將圖表的 Y 軸直接與實際位置對應起來！</p>
-                </div>
-            </div>
-
-            <!-- 考古題 3：速度比大小 -->
-            <div class="sub-card">
-                <h3 style="color: var(--chalk-yellow);" data-zh="📝 經典題 3：x-t 圖斜率比速度" data-en="📝 Q3: x-t Slope compares Speed">📝 經典題 3：x-t 圖斜率比速度</h3>
-                <p data-zh="右圖為甲、乙、丙三車位置(x)與時間(t)的關係圖，則三車的速度大小順序，下列何者正確？" data-en="The graph shows x-t for cars A, B, C. What is the order of their speeds?">右圖為甲、乙、丙三車位置(x)與時間(t)的關係圖，則三車的速度大小順序，下列何者正確？</p>
-                
-                <div style="display: flex; gap: 15px; flex-wrap: wrap; margin-bottom: 12px; margin-top: 12px;">
-                    <div style="flex: 1; min-width: 240px;">
-                        <button class="option-btn" onclick="checkQ3(1)" data-zh="(A) 丙 ＞ 乙 ＞ 甲" data-en="(A) C > B > A">(A) 丙 ＞ 乙 ＞ 甲</button>
-                        <button class="option-btn" onclick="checkQ3(2)" data-zh="(B) 甲 ＞ 乙 ＞ 丙" data-en="(B) A > B > C">(B) 甲 ＞ 乙 ＞ 丙</button>
-                        <button class="option-btn" onclick="checkQ3(3)" data-zh="(C) 丙 ＞ 甲 ＞ 乙" data-en="(C) C > A > B">(C) 丙 ＞ 甲 ＞ 乙</button>
-                        <button class="option-btn" onclick="checkQ3(4)" data-zh="(D) 乙 ＞ 丙 ＞ 甲" data-en="(D) B > C > A">(D) 乙 ＞ 丙 ＞ 甲</button>
-                    </div>
-                </div>
-
-                <div class="grid-3">
-                    <div>
-                        <span style="color:#94a3b8; font-size:16px; font-weight:bold;" data-zh="① x-t 圖 (斜率=速度)" data-en="① x-t Graph (Slope=Speed)">① x-t 圖 (斜率=速度)</span>
-                        <svg viewBox="0 0 200 150" style="width: 100%; height: auto; aspect-ratio: 200/150; margin-top:8px;" xmlns="http://www.w3.org/2000/svg">
-                            <line x1="20" y1="10" x2="20" y2="130" stroke="#fff" stroke-width="2"/>
-                            <line x1="20" y1="130" x2="180" y2="130" stroke="#fff" stroke-width="2"/>
-                            <text x="5" y="15" fill="#94a3b8" font-size="14">x</text> <text x="180" y="145" fill="#94a3b8" font-size="14">t</text>
-                            <line x1="20" y1="130" x2="160" y2="20" stroke="#4ade80" stroke-width="4"/>
-                            <text x="100" y="30" fill="#4ade80" font-size="16" font-weight="bold" data-zh="乙" data-en="B">乙</text>
-                            <line x1="20" y1="130" x2="160" y2="60" stroke="#ef4444" stroke-width="4"/>
-                            <text x="110" y="80" fill="#ef4444" font-size="16" font-weight="bold" data-zh="丙" data-en="C">丙</text>
-                            <line x1="20" y1="130" x2="160" y2="100" stroke="#38bdf8" stroke-width="4"/>
-                            <text x="110" y="125" fill="#38bdf8" font-size="16" font-weight="bold" data-zh="甲" data-en="A">甲</text>
-                            <line x1="160" y1="20" x2="160" y2="130" stroke="#fff" stroke-dasharray="3,3" opacity="0.4"/>
-                        </svg>
-                    </div>
-                    <div>
-                        <span style="color:#94a3b8; font-size:16px; font-weight:bold;" data-zh="② v-t 圖 (轉換後的高低)" data-en="② v-t Graph (Heights)">② v-t 圖 (轉換後的高低)</span>
-                        <svg viewBox="0 0 200 150" style="width: 100%; height: auto; aspect-ratio: 200/150; margin-top:8px;" xmlns="http://www.w3.org/2000/svg">
-                            <line x1="20" y1="10" x2="20" y2="130" stroke="#fff" stroke-width="2"/>
-                            <line x1="20" y1="130" x2="180" y2="130" stroke="#fff" stroke-width="2"/>
-                            <text x="5" y="15" fill="#94a3b8" font-size="14">v</text> <text x="180" y="145" fill="#94a3b8" font-size="14">t</text>
-                            <line x1="20" y1="30" x2="160" y2="30" stroke="#4ade80" stroke-width="4"/>
-                            <text x="165" y="34" fill="#4ade80" font-size="14" font-weight="bold" data-zh="乙" data-en="B">乙</text>
-                            <line x1="20" y1="70" x2="160" y2="70" stroke="#ef4444" stroke-width="4"/>
-                            <text x="165" y="74" fill="#ef4444" font-size="14" font-weight="bold" data-zh="丙" data-en="C">丙</text>
-                            <line x1="20" y1="110" x2="160" y2="110" stroke="#38bdf8" stroke-width="4"/>
-                            <text x="165" y="114" fill="#38bdf8" font-size="14" font-weight="bold" data-zh="甲" data-en="A">甲</text>
-                        </svg>
-                    </div>
-                    <div>
-                        <span style="color:#94a3b8; font-size:16px; font-weight:bold;" data-zh="③ 實際軌跡動畫" data-en="③ Actual Path Anim">③ 實際軌跡動畫</span><br>
-                        <!-- 高度略微增加容納新車體 -->
-                        <canvas id="canvasQ3" width="200" height="150" style="margin-top:8px; display:block; width:100%; aspect-ratio: 200/150;"></canvas>
-                        <button class="action-btn" id="btnPlayQ3" onclick="toggleQ3()" style="margin-top:12px; padding: 10px 15px; font-size: 18px; width: 100%;" data-zh="▶️ 播放賽跑" data-en="▶️ Play Race">▶️ 播放賽跑</button>
-                    </div>
-                </div>
-                <div id="fb-q3" class="feedback-box"></div>
-            </div>
-
-            <!-- 考古題 4：x-t 圖垂直折返動畫 -->
-            <div class="sub-card" style="border-color: var(--chalk-green);">
-                <h3 style="color: var(--chalk-green);" data-zh="📝 進階題型 4：小強的 x-t 圖折返大考驗" data-en="📝 Q4: x-t Turnaround Test">📝 進階題型 4：小強的 x-t 圖折返大考驗</h3>
-                <p data-zh="若小強運動時的位置與時間關係如下圖所示，則此運動過程中，<span class='highlight-yellow'>小強共改變幾次運動方向？</span>" data-en="Given the x-t graph below, <span class='highlight-yellow'>how many times did John change direction?</span>">若小強運動時的位置與時間關係如下圖所示，則此運動過程中，<span class="highlight-yellow">小強共改變幾次運動方向？</span></p>
-                <div class="grid-2" style="margin-top: 12px; margin-bottom: 12px;">
-                    <div><button class="option-btn" onclick="checkQ4(1)" data-zh="(A) 1 次" data-en="(A) 1 time">(A) 1 次</button></div>
-                    <div><button class="option-btn" onclick="checkQ4(2)" data-zh="(B) 2 次" data-en="(B) 2 times">(B) 2 次</button></div>
-                    <div><button class="option-btn" onclick="checkQ4(3)" data-zh="(C) 3 次" data-en="(C) 3 times">(C) 3 次</button></div>
-                    <div><button class="option-btn" onclick="checkQ4(4)" data-zh="(D) 4 次" data-en="(D) 4 times">(D) 4 次</button></div>
-                </div>
-                <div id="fb-q4" class="feedback-box"></div>
-
-                <div style="background:#112219; padding:20px; border-radius:10px; border:2px dashed #475569; margin-top:20px;">
-                    <div style="color:var(--chalk-yellow); font-weight:bold; margin-bottom:10px; font-size: 22px;" data-zh="💡 x-t 垂直對照實驗室" data-en="💡 x-t Vertical Align Lab">💡 x-t 垂直對照實驗室</div>
-                    <p style="font-size:18px; margin-top:0;" data-zh="請觀察右側垂直數線上「小強(綠車)」的上下折返時機，是不是都剛好對應圖形的<b>「尖尖折點（山峰與谷底）」</b>！圖形的 Y 軸就是現實世界的位置。" data-en="Watch the green car's vertical turns on the right—they perfectly match the graph's <b>'sharp peaks and valleys'</b>! The Y-axis is the real-world position.">請觀察右側垂直數線上「小強(綠車)」的上下折返時機，是不是都剛好對應圖形的<b>「尖尖折點（山峰與谷底）」</b>！圖形的 Y 軸就是現實世界的位置。</p>
-                    <div class="controls" style="margin-bottom:12px; padding: 12px;">
-                        <button class="action-btn" id="btnPlayQ4" onclick="toggleQ4()" data-zh="▶️ 播放小強運動" data-en="▶️ Play Motion">▶️ 播放小強運動</button>
-                        <button class="reset-btn" onclick="resetQ4()" data-zh="↺ 重置" data-en="↺ Reset">↺ 重置</button>
-                        <span class="counter-badge" style="border-color:var(--chalk-green); color:var(--chalk-green);"><span data-zh="折返次數:" data-en="Turns:">折返次數:</span> <span id="countQ4">0</span></span>
-                    </div>
-                    <!-- 🌟 接近正方型 -->
-                    <canvas id="canvasQ4" width="900" height="500" style="aspect-ratio: 900/500;"></canvas>
-                </div>
-            </div>
-
-            <!-- 考古題 5：v-t 圖垂直折返動畫（雙線神級同步版） -->
-            <div class="sub-card" style="border-color: var(--chalk-red);">
-                <h3 style="color: var(--chalk-red);" data-zh="📝 進階題型 5：小華的 v-t 圖判斷題" data-en="📝 Q5: v-t Graph Advanced Test">📝 進階題型 5：小華的 v-t 圖判斷題</h3>
-                <p data-zh="若小華運動時的速度與時間關係如下圖所示，則此運動過程中，<span class='highlight-yellow'>小華共改變幾次運動方向？</span>" data-en="Given the v-t graph below, <span class='highlight-yellow'>how many times did Hua change direction?</span>">若小華運動時的速度與時間關係如下圖所示，則此運動過程中，<span class="highlight-yellow">小華共改變幾次運動方向？</span></p>
-                <div class="grid-2" style="margin-top: 12px; margin-bottom: 12px;">
-                    <div><button class="option-btn" onclick="checkQ5(1)" data-zh="(A) 1 次" data-en="(A) 1 time">(A) 1 次</button></div>
-                    <div><button class="option-btn" onclick="checkQ5(2)" data-zh="(B) 2 次" data-en="(B) 2 times">(B) 2 次</button></div>
-                    <div><button class="option-btn" onclick="checkQ5(3)" data-zh="(C) 3 次" data-en="(C) 3 times">(C) 3 次</button></div>
-                    <div><button class="option-btn" onclick="checkQ5(4)" data-zh="(D) 4 次" data-en="(D) 4 times">(D) 4 次</button></div>
-                </div>
-                <div id="fb-q5" class="feedback-box"></div>
-
-                <div style="background:#112219; padding:20px; border-radius:10px; border:2px dashed #475569; margin-top:20px;">
-                    <div style="color:var(--chalk-red); font-weight:900; margin-bottom:10px; font-size: 22px;" data-zh="💡 v-t 雙圖同框動態對照（深度剖析）" data-en="💡 v-t Dual Sync Lab (Deep Analysis)">💡 v-t 雙圖同框動態對照（深度剖析）</div>
-                    <p style="font-size:18px; margin-top:0;" data-zh="✨ <b>動態對照：</b> 老師特別在圖中幫你畫出隱藏版的 <span class='highlight-blue'>「位置 x-t 曲線（藍色）」</span>！<br>注意看，當紅線（速度）穿過 0 軸的瞬間，正是藍線（位置）到達最高點準備折返的時候！而且<b>藍線的當前高度會與右側小華的實際位置 100% 水平連線同步</b>！" data-en="✨ <b>Dynamic Sync:</b> I've drawn the hidden <span class='highlight-blue'>'x-t position curve (blue)'</span> for you!<br>Watch closely: when the red line (velocity) crosses the 0-axis, the blue line reaches its peak and turns! Plus, <b>the blue line's height perfectly syncs with the actual position on the right</b>!">
-                        ✨ <b>動態對照：</b> 老師特別在圖中幫你畫出隱藏版的 <span class="highlight-blue">「位置 x-t 曲線（藍色）」</span>！<br>
-                        注意看，當紅線（速度）穿過 0 軸的瞬間，正是藍線（位置）到達最高點準備折返的時候！而且<b>藍線的當前高度會與右側小華的實際位置 100% 水平連線同步</b>！
-                    </p>
-                    <div class="controls" style="margin-bottom:12px; padding: 12px;">
-                        <button class="action-btn" id="btnPlayQ5" onclick="toggleQ5()" style="background:var(--chalk-red); color:white;" data-zh="▶️ 播放小華運動" data-en="▶️ Play Motion">▶️ 播放小華運動</button>
-                        <button class="reset-btn" onclick="resetQ5()" data-zh="↺ 重置" data-en="↺ Reset">↺ 重置</button>
-                        <span class="counter-badge" style="border-color:var(--chalk-red); color:var(--chalk-red);"><span data-zh="折返次數:" data-en="Turns:">折返次數:</span> <span id="countQ5">0</span></span>
-                    </div>
-                    <!-- 🌟 接近正方形 -->
-                    <canvas id="canvasQ5" width="900" height="500" style="aspect-ratio: 900/500;"></canvas>
-                </div>
-            </div>
-
-        </div>
-        <div class="footer-nav"><button class="nav-page-btn" onclick="switchSlide(4)" data-zh="⬅ 上一頁：面積位移" data-en="⬅ Prev: Area Disp.">⬅ 上一頁：面積位移</button><div></div></div>
-    </div>
+<div class="stage-container"><canvas id="cvs-race" width="960" height="540"></canvas></div>
+<div class="step-row">
+<button class="step-btn active" id="btn-race-1" type="button" onclick="W5.go('race',1)" data-zh="1 100 m 開跑" data-en="1 100 m race">1 100 m 開跑</button>
+<button class="step-btn" id="btn-race-2" type="button" onclick="W5.go('race',2)" data-zh="2 比時間" data-en="2 Compare time">2 比時間</button>
+<button class="step-btn" id="btn-race-3" type="button" onclick="W5.go('race',3)" data-zh="3 跑 10 秒" data-en="3 Run for 10 s">3 跑 10 秒</button>
+<button class="step-btn" id="btn-race-4" type="button" onclick="W5.go('race',4)" data-zh="4 比距離" data-en="4 Compare distance">4 比距離</button>
+</div></div>
+<div class="two-col" style="margin-bottom:20px"><div class="note"><h3 data-zh="① 一百公尺比賽（固定距離）" data-en="① 100 m race (fixed distance)">① 一百公尺比賽（固定距離）</h3><p data-zh="小妤跑了 12 秒、小杰跑了 13 秒、小芳跑了 12.5 秒。請問誰跑得比較快？" data-en="Yu took 12 s, Jie 13 s, Fang 12.5 s. Who is the fastest?">小妤跑了 12 秒、小杰跑了 13 秒、小芳跑了 12.5 秒。請問誰跑得比較快？</p><div id="box-q1"></div></div><div class="note"><h3 data-zh="② 10 秒跑遠大賽（固定時間）" data-en="② 10 s race (fixed time)">② 10 秒跑遠大賽（固定時間）</h3><p data-zh="小妤跑了 90 公尺、小杰跑了 80 公尺、小芳跑了 85 公尺。請問誰跑得比較快？" data-en="Yu ran 90 m, Jie 80 m, Fang 85 m. Who is the fastest?">小妤跑了 90 公尺、小杰跑了 80 公尺、小芳跑了 85 公尺。請問誰跑得比較快？</p><div id="box-q2"></div></div></div>
+<div class="closure"><h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3><ul><li data-zh="運動的快慢和&lt;b&gt;「距離」&lt;/b&gt;與&lt;b&gt;「時間」&lt;/b&gt;兩個物理量都有關！" data-en="Speed depends on both &lt;b&gt;distance&lt;/b&gt; and &lt;b&gt;time&lt;/b&gt;.">運動的快慢和<b>「距離」</b>與<b>「時間」</b>兩個物理量都有關！</li><li data-zh="距離相同比時間，時間短的快；時間相同比距離，跑得遠的快。" data-en="Same distance: shorter time wins. Same time: longer distance wins.">距離相同比時間，時間短的快；時間相同比距離，跑得遠的快。</li></ul></div>
 </div>
-
-<script>
-    // 🌟 神級 Car 繪製引擎
-    function drawCoolCar(ctx, cx, cy, color, label, scale = 1, isRightDir = true) {
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.scale(isRightDir ? scale : -scale, scale);
-
-        // Body Shadow
-        ctx.fillStyle = "rgba(0,0,0,0.4)";
-        ctx.beginPath(); ctx.roundRect(-18, -10, 40, 24, 6); ctx.fill();
-
-        // Wheels
-        ctx.fillStyle = "#1e293b"; 
-        ctx.beginPath(); ctx.roundRect(-14, -15, 10, 4, 2); ctx.fill();
-        ctx.beginPath(); ctx.roundRect(6, -15, 10, 4, 2); ctx.fill();
-        ctx.beginPath(); ctx.roundRect(-14, 11, 10, 4, 2); ctx.fill();
-        ctx.beginPath(); ctx.roundRect(6, 11, 10, 4, 2); ctx.fill();
-
-        // Main Body
-        ctx.fillStyle = color;
-        ctx.beginPath(); ctx.roundRect(-20, -12, 40, 24, 6); ctx.fill();
-        
-        // Windshield
-        ctx.fillStyle = "rgba(255,255,255,0.6)";
-        ctx.beginPath(); ctx.roundRect(2, -8, 8, 16, 2); ctx.fill();
-        // Rear window
-        ctx.fillStyle = "rgba(255,255,255,0.3)";
-        ctx.beginPath(); ctx.roundRect(-16, -6, 4, 12, 1); ctx.fill();
-
-        // Headlights
-        ctx.fillStyle = "#fde047";
-        ctx.beginPath(); ctx.arc(18, -7, 2.5, 0, Math.PI*2); ctx.fill();
-        ctx.beginPath(); ctx.arc(18, 7, 2.5, 0, Math.PI*2); ctx.fill();
-
-        ctx.restore();
-        
-        // Label (Always Upright)
-        ctx.fillStyle = "#000";
-        ctx.font = `bold ${14 * scale}px sans-serif`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(label, cx - (5 * scale), cy);
-    }
-
-    let currentLang = 'zh';
-
-    function setLang(lang) {
-        currentLang = lang;
-        document.documentElement.lang = lang === 'en' ? 'en' : 'zh-Hant';
-
-        document.getElementById('btn-lang-zh').classList.toggle('active', lang === 'zh');
-        document.getElementById('btn-lang-en').classList.toggle('active', lang === 'en');
-
-        document.querySelectorAll('[data-zh][data-en]').forEach(el => {
-            el.innerHTML = el.getAttribute(`data-${lang}`);
-        });
-
-        // 重新繪製 Canvas 以更新文字
-        resetSim4(); resetSim5(); resetQ3(); resetQ4(); resetQ5();
-    }
-
-    function tr(zh, en) {
-        return currentLang === 'en' ? en : zh;
-    }
-
-    // PPT 導航
-    function switchSlide(index) {
-        document.querySelectorAll('.slide').forEach((s, i) => s.classList.toggle('active', i === index));
-        document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === index));
-        
-        // 🌟 強制更新該頁面的畫布大小
-        resizeCanvases();
-
-        if (index === 3) resetSim4();
-        if (index === 4) resetSim5();
-        if (index === 5) { resetQ3(); resetQ4(); resetQ5(); }
-    }
-
-    // 第0~2部分 解題邏輯
-    function solveAirport1() {
-        const el = document.getElementById('text-airport1'); el.style.display = "block";
-        el.innerHTML = tr(
-            "① <b>求總路徑長 (L)：</b>單程 60 公里，來回共 L ＝ 60 ＋ 60 ＝ 120 (公里)<br>② <b>總時間 (t)：</b>1.5 小時。<br>③ <b>平均速率 V ＝ 120 ÷ 1.5 ＝ <span class='highlight-orange'>80 (km/hr)</span></b>。",
-            "① <b>Total Distance (L):</b> One way 60km, round trip L = 60 + 60 = 120 km<br>② <b>Total Time (t):</b> 1.5 hours.<br>③ <b>Avg Speed V = 120 ÷ 1.5 = <span class='highlight-orange'>80 km/hr</span></b>."
-        );
-        document.getElementById('box-airport1').style.borderColor = "var(--chalk-orange)";
-    }
-    function solveDrive() {
-        const el = document.getElementById('text-drive'); el.style.display = "block";
-        el.innerHTML = tr(
-            "<div style='background:#112219; padding:12px; border-radius:8px; margin-bottom:10px;'><span class='highlight-yellow'>❶ 平均速率（路程加總）：</span><br>(200+300) ÷ 5 ＝ <b>100 km/hr</b></div><div style='background:#112219; padding:12px; border-radius:8px;'><span class='highlight-green'>❷ 平均速度（看淨位移）：</span><br>(200 - 300) ÷ 5 ＝ <b>−20 km/hr (方向：向南)</b></div>",
-            "<div style='background:#112219; padding:12px; border-radius:8px; margin-bottom:10px;'><span class='highlight-yellow'>❶ Avg Speed (Total Dist):</span><br>(200+300) ÷ 5 = <b>100 km/hr</b></div><div style='background:#112219; padding:12px; border-radius:8px;'><span class='highlight-green'>❷ Avg Velocity (Net Disp):</span><br>(200 - 300) ÷ 5 = <b>-20 km/hr (Dir: South)</b></div>"
-        );
-        document.getElementById('box-drive').style.borderColor = "var(--chalk-orange)";
-    }
-
-    // 🌟 Resizing helper for all canvases (防隱藏分頁 0 寬度 Bug)
-    function resizeCanvases() {
-        const ids = ['canvas4', 'canvas5', 'canvasQ3', 'canvasQ4', 'canvasQ5'];
-        ids.forEach(id => {
-            const c = document.getElementById(id);
-            if (c && c.parentElement) {
-                const w = c.parentElement.clientWidth;
-                if (w > 0) c.width = w;
-            }
-        });
-        drawFrame4();
-        drawFrame5();
-        drawQ3();
-        drawQ4();
-        drawQ5();
-    }
-    window.addEventListener('resize', resizeCanvases);
-    setTimeout(resizeCanvases, 100);
-
-    // 第五部分：雙車動畫
-    const cvs4 = document.getElementById('canvas4'); const ctx4 = cvs4 ? cvs4.getContext('2d') : null;
-    let animId4 = null, playing4 = false, t4 = 0, lastTime4 = 0;
-    
-    function resetSim4() { 
-        playing4 = false; cancelAnimationFrame(animId4); t4 = 0; 
-        if(document.getElementById('labelT4')) document.getElementById('labelT4').innerText = "0.0"; 
-        if(document.getElementById('btnPlay4')) document.getElementById('btnPlay4').innerText = tr("▶️ 開始跑車與動態繪圖", "▶️ Start Racing"); 
-        drawFrame4(); 
-    }
-    
-    function toggleSim4() { 
-        if(playing4) { 
-            playing4 = false; document.getElementById('btnPlay4').innerText = tr("▶️ 繼續播放", "▶️ Resume"); cancelAnimationFrame(animId4); 
-        } else { 
-            if(t4 >= 4) t4 = 0; 
-            playing4 = true; document.getElementById('btnPlay4').innerText = tr("❚❚ 暫停動畫", "❚❚ Pause"); lastTime4 = performance.now(); loop4(); 
-        } 
-    }
-    
-    function loop4() { 
-        if(!playing4) return; const dt = (performance.now() - lastTime4)/1000; lastTime4 = performance.now(); 
-        t4 += dt * 0.7; if(t4 >= 4) { t4 = 4; playing4 = false; document.getElementById('btnPlay4').innerText = tr("↺ 重新播放", "↺ Replay"); } 
-        document.getElementById('labelT4').innerText = t4.toFixed(1); drawFrame4(); if(playing4) animId4 = requestAnimationFrame(loop4); 
-    }
-    
-    function drawFrame4() {
-        if(!ctx4 || cvs4.width === 0) return; 
-        const w = cvs4.width;
-        const h = cvs4.height; // Using dynamic height (550)
-        ctx4.clearRect(0, 0, w, h);
-        const vA = 20, vB = 10;
-
-        const padX = 50;
-        
-        // --- 1. 上半部：跑道區 (美化拉高) ---
-        const trackBoxY = 15;
-        const trackBoxH = 130;
-        ctx4.fillStyle = "#112219"; 
-        ctx4.beginPath(); ctx4.roundRect(15, trackBoxY, w - 30, trackBoxH, 10); ctx4.fill();
-        ctx4.strokeStyle = "rgba(255,255,255,0.1)"; ctx4.lineWidth = 1; ctx4.stroke();
-        
-        const trackAy = trackBoxY + 45; 
-        const trackBy = trackBoxY + 95; 
-        
-        ctx4.strokeStyle = "#475569"; ctx4.lineWidth = 2; ctx4.beginPath(); 
-        ctx4.moveTo(padX, trackAy); ctx4.lineTo(w-padX, trackAy); 
-        ctx4.moveTo(padX, trackBy); ctx4.lineTo(w-padX, trackBy); ctx4.stroke();
-        
-        ctx4.fillStyle = "#94a3b8"; ctx4.font = "bold 16px sans-serif"; 
-        ctx4.fillText(tr("甲車跑道 (快)", "Car A Track (Fast)"), padX, trackAy - 15); 
-        ctx4.fillText(tr("乙車跑道 (慢)", "Car B Track (Slow)"), padX, trackBy - 15); 
-        ctx4.fillStyle = "rgba(255,255,255,0.4)";
-        ctx4.fillText(tr("起點 0m", "0m"), padX + 110, trackBy + 25);
-        
-        // 畫起點虛線
-        ctx4.beginPath(); ctx4.setLineDash([5, 5]); ctx4.moveTo(padX+130, trackBoxY+10); ctx4.lineTo(padX+130, trackBoxY+trackBoxH-10); ctx4.stroke(); ctx4.setLineDash([]);
-
-        const trackScale = (w - padX * 3 - 130) / (20 * 4); // Max distance is 80m
-        let curXA = padX + 130 + (vA * t4) * trackScale; 
-        let curXB = padX + 130 + (vB * t4) * trackScale;
-        
-        // 🌟 改用神級車車
-        drawCoolCar(ctx4, curXA, trackAy, "#4ade80", tr("甲", "A"), 1, true);
-        drawCoolCar(ctx4, curXB, trackBy, "#38bdf8", tr("乙", "B"), 1, true);
-        
-        // --- 2. 下半部：圖表區 (正方形) ---
-        const gW = (w - padX * 3) / 2; 
-        const gH = h - trackBoxY - trackBoxH - 60; // 550 - 15 - 130 - 60 = 345
-        const padY = h - 25; // bottom padding
-        const lx0 = padX;
-        const rx0 = w - gW - padX;
-        
-        ctx4.strokeStyle = "#94a3b8"; ctx4.lineWidth = 2; ctx4.beginPath(); 
-        ctx4.moveTo(lx0, padY-gH); ctx4.lineTo(lx0, padY); ctx4.lineTo(lx0+gW, padY); 
-        ctx4.moveTo(rx0, padY-gH); ctx4.lineTo(rx0, padY); ctx4.lineTo(rx0+gW, padY); ctx4.stroke();
-        
-        ctx4.fillStyle = "#fff"; ctx4.font = "bold 15px sans-serif";
-        ctx4.fillText(tr("位置 x (m)", "Pos x (m)"), lx0, padY-gH-15); ctx4.fillText(tr("時間 t (s)", "Time t (s)"), lx0+gW-40, padY+20); 
-        ctx4.fillText(tr("速度 v (m/s)", "Vel v (m/s)"), rx0, padY-gH-15); ctx4.fillText(tr("時間 t (s)", "Time t (s)"), rx0+gW-40, padY+20);
-        
-        const gScaleX = (gW - 30) / 4;
-        const gScaleY_x = (gH - 20) / 80;
-        const gScaleY_v = (gH - 20) / 25;
-
-        // 甲車圖線 (綠)
-        ctx4.strokeStyle = "#4ade80"; ctx4.lineWidth = 4; 
-        ctx4.beginPath(); ctx4.moveTo(lx0, padY); ctx4.lineTo(lx0 + t4*gScaleX, padY - (vA*t4)*gScaleY_x); ctx4.stroke();
-        ctx4.beginPath(); ctx4.moveTo(rx0, padY-vA*gScaleY_v); ctx4.lineTo(rx0 + t4*gScaleX, padY-vA*gScaleY_v); ctx4.stroke();
-
-        // 乙車圖線 (藍)
-        ctx4.strokeStyle = "#38bdf8"; ctx4.lineWidth = 4; 
-        ctx4.beginPath(); ctx4.moveTo(lx0, padY); ctx4.lineTo(lx0 + t4*gScaleX, padY - (vB*t4)*gScaleY_x); ctx4.stroke();
-        ctx4.beginPath(); ctx4.moveTo(rx0, padY-vB*gScaleY_v); ctx4.lineTo(rx0 + t4*gScaleX, padY-vB*gScaleY_v); ctx4.stroke();
-        
-        // 原點 0 標示
-        ctx4.fillStyle = "#94a3b8"; ctx4.font = "12px sans-serif";
-        ctx4.fillText("0", lx0-12, padY+12);
-        ctx4.fillText("0", rx0-12, padY+12);
-    }
-
-    // ==================== 第五部分：面積位移 ====================
-    const cvs5 = document.getElementById('canvas5'); 
-    const ctx5 = cvs5 ? cvs5.getContext('2d') : null;
-    let animId5 = null, playing5 = false, t5 = 0, lastTime5 = 0;
-
-    function resetSim5() { 
-        playing5 = false; cancelAnimationFrame(animId5); t5 = 0; 
-        if (document.getElementById('labelResult5')) document.getElementById('labelResult5').innerText = "?"; 
-        if (document.getElementById('feedback5')) document.getElementById('feedback5').style.display = "none"; 
-        if (document.getElementById('btnPlay5')) document.getElementById('btnPlay5').innerText = tr("▶️ 啟 পণ্ডিত 啟動著色計算面積", "▶️ Start Coloring & Calc"); 
-        drawFrame5(); 
-    }
-
-    function playSim5() { 
-        if (playing5) return; resetSim5(); playing5 = true; 
-        document.getElementById('btnPlay5').innerText = tr("🎨 幾何著色中...", "🎨 Coloring..."); 
-        lastTime5 = performance.now(); loop5(); 
-    }
-
-    function loop5() { 
-        if (!playing5) return; 
-        const dt = (performance.now() - lastTime5) / 1000; 
-        lastTime5 = performance.now(); 
-        t5 += dt * 0.6; 
-        if (t5 >= 1) { 
-            t5 = 1; playing5 = false; 
-            document.getElementById('btnPlay5').innerText = tr("🏁 著色完成", "🏁 Finished"); 
-            document.getElementById('labelResult5').innerText = tr("100 公里", "100 km"); 
-            const fb = document.getElementById('feedback5'); 
-            fb.style.display = "block"; 
-            fb.innerHTML = tr("🏁 成功！底(時間)×高(速度) ＝ 10×10 ＝ 100 ➔ <b>這就是物體的位移！</b>", "🏁 Success! Base(Time)×Height(Vel) = 10×10 = 100 ➔ <b>This is Displacement!</b>"); 
-        } 
-        drawFrame5(); 
-        if (playing5) animId5 = requestAnimationFrame(loop5); 
-    }
-
-    function drawFrame5() {
-        if (!ctx5 || cvs5.width === 0) return; 
-        const w = cvs5.width;
-        const h = cvs5.height; // Height is now 300
-        ctx5.clearRect(0, 0, w, h);
-        
-        const padX = 50, padY = 30;
-        const gW = w - padX * 1.5;
-        const gH = h - padY * 2;
-        
-        ctx5.strokeStyle = "#94a3b8"; ctx5.lineWidth = 2; ctx5.beginPath(); 
-        ctx5.moveTo(padX, padY); ctx5.lineTo(padX, h - padY); ctx5.lineTo(padX + gW, h - padY); ctx5.stroke();
-        
-        ctx5.fillStyle = "#fff"; ctx5.font = "14px sans-serif"; 
-        ctx5.fillText(tr("v (km/s)", "v (km/s)"), padX + 5, padY + 5); 
-        ctx5.fillText(tr("t (s)", "t (s)"), padX + gW - 20, h - padY + 18); 
-        ctx5.fillText("10", padX - 25, h - padY - gH/2 + 5); 
-        ctx5.fillText("0", padX - 15, h - padY + 15); 
-        ctx5.fillText("10", padX + gW/3 - 10, h - padY + 18); 
-        ctx5.fillText("20", padX + gW*(2/3) - 10, h - padY + 18);
-        
-        const yTop = h - padY - gH/2;
-        const x10 = padX + gW/3;
-        const x20 = padX + gW*(2/3);
-
-        ctx5.strokeStyle = "rgba(255,255,255,0.15)"; ctx5.lineWidth = 3; ctx5.beginPath(); 
-        ctx5.moveTo(padX, h - padY); ctx5.lineTo(x10, yTop); ctx5.lineTo(x20, yTop); ctx5.lineTo(padX + gW, padY); ctx5.stroke();
-        
-        if (t5 > 0) { 
-            ctx5.fillStyle = "rgba(254, 224, 71, 0.35)"; 
-            ctx5.fillRect(x10, yTop, t5 * (x20 - x10), gH/2); 
-            ctx5.strokeStyle = "#fde047"; ctx5.lineWidth = 5; ctx5.beginPath(); 
-            ctx5.moveTo(x10, yTop); ctx5.lineTo(x10 + t5 * (x20 - x10), yTop); ctx5.stroke(); 
-        }
-    }
-
-    // ==================== 第六部分：經典試題答題回饋 ====================
-    function checkQ3(ans) {
-        const fb = document.getElementById('fb-q3'); fb.style.display = "block";
-        if(ans === 4) { fb.className = "feedback-box"; fb.innerHTML = tr("🎉 <b>完全正確！答案是 (D)</b><br>在位置-時間 (x-t) 圖中，直線傾斜程度愈大（愈陡），代表在相同時間內移動的距離愈多，速度就愈快！所以 乙 ＞ 丙 ＞ 甲。", "🎉 <b>Perfect! Answer is (D)</b><br>In x-t graph, steeper slope means more distance in same time, meaning faster speed! So B > C > A."); }
-        else { fb.className = "feedback-box wrong"; fb.innerHTML = tr("❌ <b>哎呀，看錯條線囉！</b><br>請務必記住公式：速度 ＝ 位移 ÷ 時間。在 x-t 圖中，<b>越陡的直線代表速度越快</b>，請再比比看哪條線最陡！", "❌ <b>Oops, wrong line!</b><br>Remember: Speed = Disp / Time. In x-t graph, <b>steeper line means faster speed</b>. Check which line is steepest!"); }
-    }
-    function checkQ4(ans) {
-        const fb = document.getElementById('fb-q4'); fb.style.display = "block";
-        if(ans === 3) { fb.className = "feedback-box"; fb.innerHTML = tr("🎉 <b>太聰明了！答案是 (C) 3 次！</b><br>在 <b>x-t 圖</b>中，直線往上代表「向正方向走」，往下代表「向負方向走」。圖中共 <b>2 個山峰與 1 個谷底</b>，發生 3 次線段轉折，代表轉向 3 次！", "🎉 <b>Smart! Answer is (C) 3 times!</b><br>In <b>x-t graph</b>, going up is 'positive dir', going down is 'negative dir'. The graph has <b>2 peaks and 1 valley</b>, making 3 turns!"); }
-        else { fb.className = "feedback-box wrong"; fb.innerHTML = tr("❌ <b>小心陷阱！</b><br>這是「位置-時間 (x-t) 圖」。當線條從「往上」變成「往下」，就代表掉頭了！數數看有幾個<b>「尖尖的山峰與谷底」</b>？", "❌ <b>Careful!</b><br>This is an 'x-t graph'. Changing from 'going up' to 'going down' means turning around! Count the <b>peaks and valleys</b>!"); }
-    }
-    function checkQ5(ans) {
-        const fb = document.getElementById('fb-q5'); fb.style.display = "block";
-        if(ans === 3) { fb.className = "feedback-box"; fb.innerHTML = tr("🎉 <b>超級神準！答案是 (C) 3 次！</b><br>這就是會考最強陷阱！在 <b>v-t 圖</b>中，速度為正代表「往前走」，負代表「往後走」。<br>🔥 <b>關鍵破題：</b>要看線條<b>「穿過水平 0 軸」</b>的次數，穿過 3 次代表轉向 3 次！", "🎉 <b>Spot on! Answer is (C) 3 times!</b><br>Ultimate trap! In <b>v-t graph</b>, positive speed is 'forward', negative is 'backward'.<br>🔥 <b>Key:</b> Count how many times it <b>'crosses the 0-axis'</b>. Crossed 3 times = turned 3 times!"); }
-        else { fb.className = "feedback-box wrong"; fb.innerHTML = tr("❌ <b>你掉進陷阱裡囉！</b><br>請注意看縱坐標，這是「速度-時間 (v-t) 圖」！<br>• 山峰谷底：代表瞬間開最快或倒車最快，<b>根本沒有掉頭！</b><br>• 真正掉頭：是速度由正變負，也就是<b>「穿過 0 軸」</b>的地方！", "❌ <b>You fell for the trap!</b><br>Look at the Y-axis, this is a 'v-t graph'!<br>• Peaks/Valleys: Means max forward/backward speed, <b>not turning!</b><br>• True turning: When speed goes from positive to negative, crossing the <b>'0-axis'</b>!"); }
-    }
-
-    // ==================== Q3 動態軌跡動畫 ====================
-    const cvsQ3 = document.getElementById('canvasQ3'); const ctxQ3 = cvsQ3 ? cvsQ3.getContext('2d') : null;
-    let animIdQ3 = null, playQ3 = false, tQ3 = 0, lastTQ3 = 0;
-    function resetQ3() { playQ3 = false; cancelAnimationFrame(animIdQ3); tQ3 = 0; if(document.getElementById('btnPlayQ3')) document.getElementById('btnPlayQ3').innerText = tr("▶️ 播放賽跑", "▶️ Play Race"); drawQ3(); }
-    function toggleQ3() {
-        if(playQ3) { playQ3 = false; document.getElementById('btnPlayQ3').innerText = tr("▶️ 繼續", "▶️ Resume"); cancelAnimationFrame(animIdQ3); }
-        else { if(tQ3 >= 3) resetQ3(); playQ3 = true; document.getElementById('btnPlayQ3').innerText = tr("❚❚ 暫停", "❚❚ Pause"); lastTQ3 = performance.now(); loopQ3(); }
-    }
-    function loopQ3() {
-        if(!playQ3) return; const dt = (performance.now() - lastTQ3)/1000; lastTQ3 = performance.now();
-        tQ3 += dt; if(tQ3 >= 3) { tQ3 = 3; playQ3 = false; document.getElementById('btnPlayQ3').innerText = tr("↺ 重新", "↺ Replay"); }
-        drawQ3(); if(playQ3) animIdQ3 = requestAnimationFrame(loopQ3);
-    }
-    function drawQ3() {
-        if(!ctxQ3 || cvsQ3.width === 0) return; const w = cvsQ3.width, h = cvsQ3.height; ctxQ3.clearRect(0,0,w,h);
-        
-        ctxQ3.strokeStyle = "#fff"; ctxQ3.setLineDash([4,4]); ctxQ3.beginPath(); ctxQ3.moveTo(w-30, 10); ctxQ3.lineTo(w-30, h-10); ctxQ3.stroke(); ctxQ3.setLineDash([]);
-        
-        const padX = 30;
-        const trackW = w - 60;
-        let x_yi = padX + (trackW/3) * 2 * tQ3; // Fastest
-        let x_bing = padX + (trackW/3) * 1.2 * tQ3;
-        let x_jia = padX + (trackW/3) * 0.6 * tQ3;
-        
-        const drawCarTrack = (y, x, color, nameZh, nameEn) => {
-            ctxQ3.strokeStyle = "rgba(255,255,255,0.15)"; ctxQ3.lineWidth=2; ctxQ3.beginPath(); ctxQ3.moveTo(padX, y); ctxQ3.lineTo(w-20, y); ctxQ3.stroke();
-            
-            // 🌟 改用神級車車，並縮小比例以符合 Q3 畫布大小
-            drawCoolCar(ctxQ3, x, y, color, tr(nameZh, nameEn), 0.6, true);
-            
-            if(tQ3 >= 3) {
-                ctxQ3.fillStyle = color; ctxQ3.font = "12px sans-serif";
-                if(nameZh === "乙") ctxQ3.fillText(tr("跑最遠", "Farthest"), padX, y-10);
-                if(nameZh === "丙") ctxQ3.fillText(tr("居中", "Middle"), padX, y-10);
-                if(nameZh === "甲") ctxQ3.fillText(tr("最近", "Closest"), padX, y-10);
-            }
-        }
-        drawCarTrack(30, x_yi, "#4ade80", "乙", "B");
-        drawCarTrack(75, x_bing, "#ef4444", "丙", "C");
-        drawCarTrack(120, x_jia, "#38bdf8", "甲", "A");
-    }
-
-    // ==================== Q4 x-t 右側垂直動態動畫 ====================
-    const cvsQ4 = document.getElementById('canvasQ4'); const ctxQ4 = cvsQ4 ? cvsQ4.getContext('2d') : null;
-    let animIdQ4 = null, playQ4 = false, tQ4 = 0, lastTQ4 = 0, turnsQ4 = 0;
-    const ptsQ4 = [ {t:0, x:0}, {t:3, x:3}, {t:6, x:-3}, {t:9, x:3}, {t:12, x:0} ];
-
-    function resetQ4() { playQ4 = false; cancelAnimationFrame(animIdQ4); tQ4 = 0; turnsQ4 = 0; if(document.getElementById('countQ4')) document.getElementById('countQ4').innerText = "0"; if(document.getElementById('btnPlayQ4')) document.getElementById('btnPlayQ4').innerText = tr("▶️ 播放小強運動", "▶️ Play Motion"); drawQ4(); }
-    function toggleQ4() { if(playQ4) { playQ4 = false; document.getElementById('btnPlayQ4').innerText = tr("▶️ 繼續", "▶️ Resume"); cancelAnimationFrame(animIdQ4); } else { if(tQ4 >= 12) resetQ4(); playQ4 = true; document.getElementById('btnPlayQ4').innerText = tr("❚❚ 暫停", "❚❚ Pause"); lastTQ4 = performance.now(); loopQ4(); } }
-    function getXatTQ4(t) {
-        for(let i=0; i<ptsQ4.length-1; i++) {
-            if(t >= ptsQ4[i].t && t <= ptsQ4[i+1].t) {
-                let ratio = (t - ptsQ4[i].t) / (ptsQ4[i+1].t - ptsQ4[i].t);
-                return ptsQ4[i].x + ratio * (ptsQ4[i+1].x - ptsQ4[i].x);
-            }
-        } return 0;
-    }
-    function loopQ4() {
-        if(!playQ4) return; const dt = (performance.now() - lastTQ4)/1000; lastTQ4 = performance.now();
-        let oldT = tQ4; tQ4 += dt * 1.5; if(tQ4 >= 12) { tQ4 = 12; playQ4 = false; document.getElementById('btnPlayQ4').innerText = tr("↺ 重新播放", "↺ Replay"); }
-        if((oldT < 3 && tQ4 >= 3) || (oldT < 6 && tQ4 >= 6) || (oldT < 9 && tQ4 >= 9)) { turnsQ4++; document.getElementById('countQ4').innerText = turnsQ4; }
-        drawQ4(); if(playQ4) animIdQ4 = requestAnimationFrame(loopQ4);
-    }
-    function drawQ4() {
-        if(!ctxQ4 || cvsQ4.width === 0) return; const w = cvsQ4.width, h = cvsQ4.height; // Height 500
-        ctxQ4.clearRect(0, 0, w, h);
-        
-        const rightPanelX = w * 0.75;
-        const rightPanelW = w * 0.25;
-        const lineX = rightPanelX + rightPanelW/2;
-
-        ctxQ4.fillStyle = "#0d1f16"; ctxQ4.fillRect(rightPanelX, 10, rightPanelW, h-20);
-        ctxQ4.strokeStyle = "#94a3b8"; ctxQ4.lineWidth = 2; ctxQ4.beginPath(); ctxQ4.moveTo(lineX, 30); ctxQ4.lineTo(lineX, h-30); ctxQ4.stroke();
-        
-        ctxQ4.fillStyle = "#fff"; ctxQ4.font = "14px sans-serif"; ctxQ4.textAlign = "right";
-        for(let x=-3; x<=3; x++) {
-            let py = h/2 - x * 55; // Spread out to use 500 height
-            ctxQ4.beginPath(); ctxQ4.moveTo(lineX-6, py); ctxQ4.lineTo(lineX+6, py); ctxQ4.stroke();
-            ctxQ4.fillText(x+"m", lineX-15, py+5);
-        }
-        
-        let curX = getXatTQ4(tQ4); let ballY = h/2 - curX * 55;
-        
-        // 判斷車子的方向（利用微積分的斜率，但這裡簡單看時間區間即可）
-        let isRightDir = true;
-        if ((tQ4 > 3 && tQ4 <= 6) || (tQ4 > 9 && tQ4 <= 12)) {
-             isRightDir = false; // 向下/向左
-        }
-
-        // 🌟 垂直軌道上的神級車車 (旋轉 90 度畫，或者直接套用原函數)
-        // 因為軌道是上下，我們要讓車頭朝上或下。
-        // 但為了簡化，可以用預設的車子，讓它看起來是俯視直直開
-        ctxQ4.save();
-        ctxQ4.translate(lineX, ballY);
-        ctxQ4.rotate(-Math.PI/2); // 轉 90 度朝上
-        drawCoolCar(ctxQ4, 0, 0, "#4ade80", tr("強", "J"), 1, isRightDir);
-        ctxQ4.restore();
-
-        const gY0 = h/2, gX0 = 60, scaleT = (rightPanelX - gX0 - 20) / 12, scaleX = 55;
-        ctxQ4.strokeStyle = "#94a3b8"; ctxQ4.lineWidth = 2; ctxQ4.beginPath();
-        ctxQ4.moveTo(gX0, 20); ctxQ4.lineTo(gX0, h-20); 
-        ctxQ4.moveTo(gX0, gY0); ctxQ4.lineTo(rightPanelX - 10, gY0); 
-        ctxQ4.stroke();
-        ctxQ4.fillStyle = "#fff"; ctxQ4.font = "14px sans-serif";
-        ctxQ4.fillText(tr("位置 x", "Pos x"), gX0-10, 15); ctxQ4.fillText(tr("時間 t", "Time t"), rightPanelX - 30, gY0+20); ctxQ4.fillText("0", gX0-15, gY0+15);
-        ctxQ4.textAlign = "left";
-
-        ctxQ4.strokeStyle = "rgba(255,255,255,0.2)"; ctxQ4.lineWidth = 2; ctxQ4.beginPath(); ctxQ4.moveTo(gX0, gY0);
-        ptsQ4.forEach(p => ctxQ4.lineTo(gX0 + p.t*scaleT, gY0 - p.x*scaleX)); ctxQ4.stroke();
-
-        [3, 6, 9].forEach((tVal, idx) => {
-            let px = gX0 + tVal*scaleT, py = gY0 - getXatTQ4(tVal)*scaleX;
-            ctxQ4.fillStyle = tQ4 >= tVal ? "#fde047" : "rgba(255,255,255,0.25)";
-            ctxQ4.beginPath(); ctxQ4.arc(px, py, 9, 0, Math.PI*2); ctxQ4.fill();
-            if(tQ4 >= tVal) {
-                ctxQ4.fillStyle = "#fde047"; ctxQ4.font = "bold 14px sans-serif"; ctxQ4.textAlign = "center";
-                ctxQ4.fillText(tr("轉向"+(idx+1), "Turn "+(idx+1)), px, py + (tVal===6 ? 26 : -16));
-                ctxQ4.textAlign = "left";
-            }
-        });
-
-        ctxQ4.strokeStyle = "#4ade80"; ctxQ4.lineWidth = 4; ctxQ4.beginPath(); ctxQ4.moveTo(gX0, gY0);
-        for(let t=0; t<=tQ4; t+=0.1) ctxQ4.lineTo(gX0 + t*scaleT, gY0 - getXatTQ4(t)*scaleX);
-        ctxQ4.lineTo(gX0 + tQ4*scaleT, gY0 - getXatTQ4(tQ4)*scaleX); ctxQ4.stroke();
-        
-        ctxQ4.strokeStyle = "rgba(74, 222, 128, 0.4)"; ctxQ4.setLineDash([5, 5]); ctxQ4.lineWidth = 2;
-        ctxQ4.beginPath(); ctxQ4.moveTo(gX0 + tQ4*scaleT, gY0 - curX*scaleX); ctxQ4.lineTo(lineX, ballY); ctxQ4.stroke(); ctxQ4.setLineDash([]);
-    }
-
-    // ==================== Q5 雙圖神級同步動畫 ====================
-    const cvsQ5 = document.getElementById('canvasQ5'); const ctxQ5 = cvsQ5 ? cvsQ5.getContext('2d') : null;
-    let animIdQ5 = null, playQ5 = false, tQ5 = 0, lastTQ5 = 0, turnsQ5 = 0;
-    const ptsQ5_v = [ {t:0,v:0}, {t:1.5,v:3}, {t:3,v:0}, {t:4.5,v:-3}, {t:6,v:0}, {t:7.5,v:3}, {t:9,v:0}, {t:10.5,v:-3}, {t:12,v:0} ];
-
-    function resetQ5() { playQ5 = false; cancelAnimationFrame(animIdQ5); tQ5 = 0; turnsQ5 = 0; if(document.getElementById('countQ5')) document.getElementById('countQ5').innerText = "0"; if(document.getElementById('btnPlayQ5')) document.getElementById('btnPlayQ5').innerText = tr("▶️ 播放運動", "▶️ Play Motion"); drawQ5(); }
-    function toggleQ5() { if(playQ5) { playQ5 = false; document.getElementById('btnPlayQ5').innerText = tr("▶️ 繼續", "▶️ Resume"); cancelAnimationFrame(animIdQ5); } else { if(tQ5 >= 12) resetQ5(); playQ5 = true; document.getElementById('btnPlayQ5').innerText = tr("❚❚ 暫停", "❚❚ Pause"); lastTQ5 = performance.now(); loopQ5(); } }
-    
-    function getVatTQ5(t) {
-        for(let i=0; i<ptsQ5_v.length-1; i++) {
-            if(t >= ptsQ5_v[i].t && t <= ptsQ5_v[i+1].t) {
-                let ratio = (t - ptsQ5_v[i].t) / (ptsQ5_v[i+1].t - ptsQ5_v[i].t);
-                return ptsQ5_v[i].v + ratio * (ptsQ5_v[i+1].v - ptsQ5_v[i].v);
-            }
-        } return 0;
-    }
-    
-    function getXfromV(timeEnd) {
-        let x = 0;
-        for(let i=0; i<ptsQ5_v.length-1; i++) {
-            let p1 = ptsQ5_v[i], p2 = ptsQ5_v[i+1];
-            if(timeEnd >= p2.t) {
-                x += (p1.v + p2.v) * (p2.t - p1.t) / 2;
-            } else if(timeEnd > p1.t) {
-                let dt = timeEnd - p1.t;
-                let currV = p1.v + (p2.v - p1.v) * (dt / (p2.t - p1.t));
-                x += (p1.v + currV) * dt / 2;
-                break;
-            }
-        }
-        return x;
-    }
-    
-    function loopQ5() {
-        if(!playQ5) return; const dt = (performance.now() - lastTQ5)/1000; lastTQ5 = performance.now();
-        let oldT = tQ5; tQ5 += dt * 1.5; if(tQ5 >= 12) { tQ5 = 12; playQ5 = false; document.getElementById('btnPlayQ5').innerText = tr("↺ 重新播放", "↺ Replay"); }
-        if((oldT < 3 && tQ5 >= 3) || (oldT < 6 && tQ5 >= 6) || (oldT < 9 && tQ5 >= 9)) { turnsQ5++; document.getElementById('countQ5').innerText = turnsQ5; }
-        drawQ5(); if(playQ5) animIdQ5 = requestAnimationFrame(loopQ5);
-    }
-    
-    function drawQ5() {
-        if(!ctxQ5 || cvsQ5.width === 0) return; const w = cvsQ5.width, h = cvsQ5.height; // Height 500
-        ctxQ5.clearRect(0, 0, w, h);
-        
-        const rightPanelX = w * 0.75;
-        const rightPanelW = w * 0.25;
-        const lineX = rightPanelX + rightPanelW/2;
-
-        ctxQ5.fillStyle = "#0d1f16"; ctxQ5.fillRect(rightPanelX, 10, rightPanelW, h-20);
-        ctxQ5.strokeStyle = "#94a3b8"; ctxQ5.lineWidth = 2; ctxQ5.beginPath(); ctxQ5.moveTo(lineX, 30); ctxQ5.lineTo(lineX, h-30); ctxQ5.stroke();
-        
-        ctxQ5.fillStyle = "#fff"; ctxQ5.font = "14px sans-serif"; ctxQ5.textAlign = "right";
-        for(let x=-2; x<=5; x++) { 
-            let py = h/2 - x * 40; // Scale 40
-            ctxQ5.beginPath(); ctxQ5.moveTo(lineX-6, py); ctxQ5.lineTo(lineX+6, py); ctxQ5.stroke();
-            ctxQ5.fillText(x+"m", lineX-15, py+5);
-        }
-        
-        let curX = getXfromV(tQ5); let ballY = h/2 - curX * 40;
-        
-        let isRightDir = getVatTQ5(tQ5) >= 0;
-        
-        // 🌟 垂直軌道上的神級車車
-        ctxQ5.save();
-        ctxQ5.translate(lineX, ballY);
-        ctxQ5.rotate(-Math.PI/2); 
-        drawCoolCar(ctxQ5, 0, 0, "#ef4444", tr("華", "H"), 1, isRightDir);
-        ctxQ5.restore();
-
-        const gY0 = h/2, gX0 = 60, scaleT = (rightPanelX - gX0 - 20) / 12, scaleV = 55, scaleX = 40;
-        ctxQ5.strokeStyle = "#94a3b8"; ctxQ5.lineWidth = 2; ctxQ5.beginPath();
-        ctxQ5.moveTo(gX0, 20); ctxQ5.lineTo(gX0, h-20);
-        ctxQ5.moveTo(gX0, gY0); ctxQ5.lineTo(rightPanelX - 10, gY0);
-        ctxQ5.stroke();
-        
-        ctxQ5.font = "bold 14px sans-serif";
-        ctxQ5.fillStyle = "#ef4444"; ctxQ5.fillText(tr("速度 v (紅)", "Vel v (Red)"), gX0-10, 15);
-        ctxQ5.fillStyle = "#38bdf8"; ctxQ5.fillText(tr("位置 x (藍)", "Pos x (Blue)"), gX0+90, 15);
-        
-        ctxQ5.fillStyle = "#fff"; ctxQ5.font = "14px sans-serif";
-        ctxQ5.fillText(tr("時間 t", "Time t"), rightPanelX - 45, gY0-12); ctxQ5.fillText("0", gX0-15, gY0+15);
-
-        ctxQ5.strokeStyle = "rgba(239, 68, 68, 0.15)"; ctxQ5.lineWidth = 2; ctxQ5.beginPath(); ctxQ5.moveTo(gX0, gY0);
-        ptsQ5_v.forEach(p => ctxQ5.lineTo(gX0 + p.t*scaleT, gY0 - p.v*scaleV)); ctxQ5.stroke();
-
-        ctxQ5.strokeStyle = "#38bdf8"; ctxQ5.lineWidth = 4; ctxQ5.beginPath(); ctxQ5.moveTo(gX0, gY0);
-        for(let t=0; t<=tQ5; t+=0.1) ctxQ5.lineTo(gX0 + t*scaleT, gY0 - getXfromV(t)*scaleX);
-        ctxQ5.lineTo(gX0 + tQ5*scaleT, gY0 - curX*scaleX); ctxQ5.stroke();
-
-        ctxQ5.strokeStyle = "#ef4444"; ctxQ5.lineWidth = 4; ctxQ5.beginPath(); ctxQ5.moveTo(gX0, gY0);
-        for(let t=0; t<=tQ5; t+=0.1) ctxQ5.lineTo(gX0 + t*scaleT, gY0 - getVatTQ5(t)*scaleV);
-        ctxQ5.lineTo(gX0 + tQ5*scaleT, gY0 - getVatTQ5(tQ5)*scaleV); ctxQ5.stroke();
-
-        [1.5, 4.5, 7.5, 10.5].forEach(tVal => {
-            let px = gX0 + tVal*scaleT, py = gY0 - getVatTQ5(tVal)*scaleV;
-            ctxQ5.fillStyle = "rgba(239, 68, 68, 0.2)"; ctxQ5.beginPath(); ctxQ5.arc(px, py, 6, 0, Math.PI*2); ctxQ5.fill();
-            ctxQ5.fillStyle = "#ef4444"; ctxQ5.font = "12px sans-serif"; ctxQ5.textAlign = "center";
-            ctxQ5.fillText(tr("沒掉頭", "No Turn"), px, py + (getVatTQ5(tVal)>0 ? -12 : 22));
-            ctxQ5.textAlign = "left";
-        });
-
-        [3, 6, 9].forEach((tVal, idx) => {
-            let px = gX0 + tVal*scaleT, py = gY0;
-            ctxQ5.fillStyle = tQ5 >= tVal ? "#fde047" : "rgba(255,255,255,0.2)";
-            ctxQ5.beginPath(); ctxQ5.arc(px, py, 7, 0, Math.PI*2); ctxQ5.fill();
-            if(tQ5 >= tVal) {
-                ctxQ5.fillStyle = "#fde047"; ctxQ5.font = "bold 13px sans-serif"; ctxQ5.textAlign = "center";
-                ctxQ5.fillText(tr("藍線折返!", "Blue Turn!"), px, py + (idx%2===0 ? -18 : 28));
-                ctxQ5.textAlign = "left";
-            }
-        });
-
-        ctxQ5.strokeStyle = "rgba(56, 189, 248, 0.6)"; ctxQ5.setLineDash([5, 5]); ctxQ5.lineWidth = 1;
-        ctxQ5.beginPath(); ctxQ5.moveTo(gX0 + tQ5*scaleT, gY0 - curX*scaleX); ctxQ5.lineTo(lineX, ballY); ctxQ5.stroke(); ctxQ5.setLineDash([]);
-    }
-
-    // 確保頁面載入時所有 Canvas 動畫已就位
-    window.onload = () => { resetSim4(); resetSim5(); resetQ3(); resetQ4(); resetQ5(); setLang('zh'); };
-</script>
-  <!-- KINEMATICS-COVER-CREDIT:BEGIN -->
+<div class="sub-view" id="sub-avg">
+<div class="hook-box"><div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div><div class="hook-content"><div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div><div class="hook-text"><span data-zh="一趟路有紅燈、有高速公路。" data-en="A trip has red lights and highways. ">一趟路有紅燈、有高速公路。</span><span data-zh="車子一下快、一下慢。" data-en="The car keeps speeding up and slowing down. ">車子一下快、一下慢。</span><b data-zh="整趟的快慢，該用什麼數字代表？" data-en="Which number describes the whole trip?">整趟的快慢，該用什麼數字代表？</b></div></div></div>
+<div class="anim-block">
+<div class="panel-header">
+<h2 data-zh="平均速率" data-en="Average speed">平均速率</h2>
+<span class="sub-tag" data-zh="台北 ⇄ 機場" data-en="Taipei ⇄ Airport">台北 ⇄ 機場</span>
+</div>
+<div class="stage-container"><canvas id="cvs-airport" width="960" height="540"></canvas></div>
+<div class="step-row">
+<button class="step-btn active" id="btn-airport-1" type="button" onclick="W5.go('airport',1)" data-zh="1 開到機場" data-en="1 To the airport">1 開到機場</button>
+<button class="step-btn" id="btn-airport-2" type="button" onclick="W5.go('airport',2)" data-zh="2 開回台北" data-en="2 Back to Taipei">2 開回台北</button>
+<button class="step-btn" id="btn-airport-3" type="button" onclick="W5.go('airport',3)" data-zh="3 加總路徑長" data-en="3 Add the path">3 加總路徑長</button>
+<button class="step-btn" id="btn-airport-4" type="button" onclick="W5.go('airport',4)" data-zh="4 除以時間" data-en="4 Divide by time">4 除以時間</button>
+</div></div>
+<div class="note"><h3 data-zh="平均速率" data-en="Average speed">平均速率</h3><p data-zh="表示物體運動快慢的方法之一：某一段時間內，物體在&lt;b&gt;單位時間內的路徑長&lt;/b&gt;。" data-en="One way to describe how fast something moves: the &lt;b&gt;path length per unit time&lt;/b&gt; over an interval.">表示物體運動快慢的方法之一：某一段時間內，物體在<b>單位時間內的路徑長</b>。</p><div class="formula-box" data-zh="平均速率 = &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;路徑長 L&lt;/span&gt;&lt;span&gt;時間 t&lt;/span&gt;&lt;/span&gt;&lt;small&gt;純量，沒有方向。常見單位：m/s（公尺／秒）、km/hr（公里／小時）&lt;/small&gt;" data-en="Average speed = &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;path L&lt;/span&gt;&lt;span&gt;time t&lt;/span&gt;&lt;/span&gt;&lt;small&gt;A scalar with no direction. Units: m/s, km/hr&lt;/small&gt;">平均速率 = <span class="fraction"><span>路徑長 L</span><span>時間 t</span></span><small>純量，沒有方向。常見單位：m/s（公尺／秒）、km/hr（公里／小時）</small></div></div>
+<div class="q-card"><h3 data-zh="經典範例：台北來回機場" data-en="Worked example: airport round trip">經典範例：台北來回機場</h3><p data-zh="若台北至桃園國際機場的路徑長為 60 公里，一部汽車在 1.5 小時之內可以來回一次，則此部汽車移動的平均速率為何？" data-en="Taipei to Taoyuan International Airport is 60 km. A car does the round trip in 1.5 h. What is its average speed?">若台北至桃園國際機場的路徑長為 60 公里，一部汽車在 1.5 小時之內可以來回一次，則此部汽車移動的平均速率為何？</p><details class="sol"><summary data-zh="看黑板解題步驟" data-en="Show the steps">看黑板解題步驟</summary><p data-zh="① 求總路徑長：單程 60 公里，來回 L = 60 + 60 = &lt;b&gt;120 公里&lt;/b&gt;。" data-en="① Path: 60 km each way, L = 60 + 60 = &lt;b&gt;120 km&lt;/b&gt;.">① 求總路徑長：單程 60 公里，來回 L = 60 + 60 = <b>120 公里</b>。</p><p data-zh="② 總時間 t = &lt;b&gt;1.5 小時&lt;/b&gt;。" data-en="② Time t = &lt;b&gt;1.5 h&lt;/b&gt;.">② 總時間 t = <b>1.5 小時</b>。</p><p data-zh="③ 平均速率 = 120 ÷ 1.5 = &lt;b&gt;80 km/hr&lt;/b&gt;。" data-en="③ Average speed = 120 ÷ 1.5 = &lt;b&gt;80 km/hr&lt;/b&gt;.">③ 平均速率 = 120 ÷ 1.5 = <b>80 km/hr</b>。</p></details></div>
+<div class="closure"><h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3><ul><li data-zh="平均速率看的是&lt;b&gt;實際走過的路徑長&lt;/b&gt;。" data-en="Average speed uses the &lt;b&gt;actual path length&lt;/b&gt;.">平均速率看的是<b>實際走過的路徑長</b>。</li></ul></div>
+<section class="exq-sec"><h3 data-zh="會考題解析" data-en="Past exam practice">會考題解析</h3><p class="exq-hint" data-zh="先選答案，選完會出現解析。" data-en="Choose an answer; the solution appears.">先選答案，選完會出現解析。</p><article class="exq"><div class="exq-tag" data-zh="105 年會考｜自然第 12 題" data-en="2016 CAP · Q12">105 年會考｜自然第 12 題</div><p data-zh="智耀在筆直的跑道上折返跑，他從 P 點起跑，路徑為 P→Q→P→Q→P→S，總共歷時 15 s。下列何者可表示此次折返跑的平均速率？" data-en="Zhi-Yao runs on a straight track from P: P→Q→P→Q→P→S, taking 15 s in total. Which gives his average speed?">智耀在筆直的跑道上折返跑，他從 P 點起跑，路徑為 P→Q→P→Q→P→S，總共歷時 15 s。下列何者可表示此次折返跑的平均速率？</p><svg class="q-fig" viewBox="0 0 560 130" role="img" aria-label="S、P、Q 三點位置圖：SP 5 公尺，PQ 10 公尺"><line x1="50" y1="70" x2="510" y2="70" stroke="#f6f3ea" stroke-width="3" /><circle cx="50" cy="70" r="7" fill="#ffe066"/><circle cx="203" cy="70" r="7" fill="#ffe066"/><circle cx="510" cy="70" r="7" fill="#ffe066"/><text x="50" y="110" font-size="24" text-anchor="middle">S</text><text x="203" y="110" font-size="24" text-anchor="middle">P</text><text x="510" y="110" font-size="24" text-anchor="middle">Q</text><text x="126" y="50" font-size="24" text-anchor="middle">5 m</text><text x="356" y="50" font-size="24" text-anchor="middle">10 m</text><text x="505" y="30" font-size="24" text-anchor="end" data-zh="東 →" data-en="East →">東 →</text></svg><div id="ex-105"></div></article><article class="exq"><div class="exq-tag" data-zh="112 年會考｜自然第 18 題改寫" data-en="2023 CAP · Q18 adapted">112 年會考｜自然第 18 題改寫</div><p data-zh="400 公尺賽跑中，選手各跑自己的跑道，起跑位置不同，每人都要跑滿 400 公尺。最先跑完的選手，哪一項物理量必定高於其他所有選手？" data-en="In a 400 m race each runner has a lane and a staggered start, and all run exactly 400 m. Which quantity of the first finisher must exceed everyone else’s?">400 公尺賽跑中，選手各跑自己的跑道，起跑位置不同，每人都要跑滿 400 公尺。最先跑完的選手，哪一項物理量必定高於其他所有選手？</p><div id="ex-112"></div></article></section>
+</div>
+</div>
+<div class="panel tab-view" id="tab2">
+<div class="sub-tabs"><button class="sub-tab-btn active" type="button" data-sub="round" onclick="setSub('tab2','round')" data-zh="來回一趟" data-en="Round trip">來回一趟</button><button class="sub-tab-btn" type="button" data-sub="drive" onclick="setSub('tab2','drive')" data-zh="往北往南" data-en="North &amp; south">往北往南</button></div>
+<div class="sub-view active" id="sub-round">
+<div class="hook-box"><div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div><div class="hook-content"><div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div><div class="hook-text"><span data-zh="爸爸開車去機場接人，又開回家。" data-en="Dad drives to the airport and back home. ">爸爸開車去機場接人，又開回家。</span><span data-zh="里程表多了 120 公里。" data-en="The odometer gained 120 km. ">里程表多了 120 公里。</span><b data-zh="可是物理說他的平均速度是零，為什麼？" data-en="Yet physics says his average velocity is zero. Why?">可是物理說他的平均速度是零，為什麼？</b></div></div></div>
+<div class="anim-block">
+<div class="panel-header">
+<h2 data-zh="平均速度" data-en="Average velocity">平均速度</h2>
+<span class="sub-tag" data-zh="同一趟來回" data-en="Same round trip">同一趟來回</span>
+</div>
+<div class="stage-container"><canvas id="cvs-roundtrip" width="960" height="540"></canvas></div>
+<div class="step-row">
+<button class="step-btn active" id="btn-roundtrip-1" type="button" onclick="W5.go('roundtrip',1)" data-zh="1 開到機場" data-en="1 Go">1 開到機場</button>
+<button class="step-btn" id="btn-roundtrip-2" type="button" onclick="W5.go('roundtrip',2)" data-zh="2 開回起點" data-en="2 Return">2 開回起點</button>
+<button class="step-btn" id="btn-roundtrip-3" type="button" onclick="W5.go('roundtrip',3)" data-zh="3 看位移" data-en="3 Displacement">3 看位移</button>
+<button class="step-btn" id="btn-roundtrip-4" type="button" onclick="W5.go('roundtrip',4)" data-zh="4 速度和速率" data-en="4 Velocity vs speed">4 速度和速率</button>
+</div></div>
+<div class="note"><h3 data-zh="平均速度" data-en="Average velocity">平均速度</h3><p data-zh="某一段時間內，物體在&lt;b&gt;單位時間內的位移&lt;/b&gt;。它包含大小與方向。" data-en="The &lt;b&gt;displacement per unit time&lt;/b&gt; over an interval. It has both size and direction.">某一段時間內，物體在<b>單位時間內的位移</b>。它包含大小與方向。</p><div class="formula-box" data-zh="平均速度 = &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;位移 Δx&lt;/span&gt;&lt;span&gt;時間 t&lt;/span&gt;&lt;/span&gt;&lt;small&gt;向量，有方向。單位是長度／時間，答題時必須加註「方向」&lt;/small&gt;" data-en="Average velocity = &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;displacement Δx&lt;/span&gt;&lt;span&gt;time t&lt;/span&gt;&lt;/span&gt;&lt;small&gt;A vector. Units are length/time, and you MUST state the direction.&lt;/small&gt;">平均速度 = <span class="fraction"><span>位移 Δx</span><span>時間 t</span></span><small>向量，有方向。單位是長度／時間，答題時必須加註「方向」</small></div></div>
+<div class="q-card"><h3 data-zh="思考對比：同一個機場來回題" data-en="Compare: the same airport trip">思考對比：同一個機場來回題</h3><p data-zh="同樣是 1.5 小時來回一次，這部汽車的平均速度是多少？" data-en="Same 1.5 h round trip: what is the car’s average velocity?">同樣是 1.5 小時來回一次，這部汽車的平均速度是多少？</p><details class="sol"><summary data-zh="看答案" data-en="Show the answer">看答案</summary><p data-zh="因為是「來回一次」回到台北起點，所以&lt;b&gt;總位移 Δx = 0 公里&lt;/b&gt;。" data-en="A round trip ends where it began, so &lt;b&gt;Δx = 0 km&lt;/b&gt;.">因為是「來回一次」回到台北起點，所以<b>總位移 Δx = 0 公里</b>。</p><p data-zh="平均速度 = 0 ÷ 1.5 = &lt;b&gt;0 km/hr&lt;/b&gt;。" data-en="Average velocity = 0 ÷ 1.5 = &lt;b&gt;0 km/hr&lt;/b&gt;.">平均速度 = 0 ÷ 1.5 = <b>0 km/hr</b>。</p></details></div>
+<div class="closure"><h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3><ul><li data-zh="平均速度只看&lt;b&gt;起點和終點&lt;/b&gt;；回到原點，位移和平均速度都是 0。" data-en="Average velocity depends only on &lt;b&gt;start and end&lt;/b&gt;; return home and both are 0.">平均速度只看<b>起點和終點</b>；回到原點，位移和平均速度都是 0。</li></ul></div>
+<section class="exq-sec"><h3 data-zh="會考題解析" data-en="Past exam practice">會考題解析</h3><p class="exq-hint" data-zh="先選答案，選完會出現解析。" data-en="Choose an answer; the solution appears.">先選答案，選完會出現解析。</p><article class="exq"><div class="exq-tag" data-zh="108 年會考｜自然第 7 題改寫（地圖重繪）" data-en="2019 CAP · Q7 adapted (map redrawn)">108 年會考｜自然第 7 題改寫（地圖重繪）</div><p data-zh="可慧用電子地圖規劃行程。輸入起點與終點後，地圖提供步行與開車兩種路線。有關這兩種路線規劃的敘述，何者正確？" data-en="A digital map offers a walking route and a driving route between the same start and end. Which statement is correct?">可慧用電子地圖規劃行程。輸入起點與終點後，地圖提供步行與開車兩種路線。有關這兩種路線規劃的敘述，何者正確？</p><svg class="q-fig" viewBox="0 0 560 300" role="img" aria-label="步行與開車兩條路線的電子地圖示意"><path d="M120 250 C 60 180 190 170 170 110 C 160 60 300 40 440 60" fill="none" stroke="#4dd2ff" stroke-width="6"/><path d="M120 250 C 230 250 250 170 330 160 C 400 150 390 90 440 60" fill="none" stroke="#ffe066" stroke-width="6" stroke-dasharray="4 12" stroke-linecap="round"/><circle cx="120" cy="250" r="10" fill="#f6f3ea"/><circle cx="440" cy="60" r="10" fill="#ff8040"/><text x="92" y="282" font-size="24" text-anchor="middle" data-zh="起點" data-en="Start">起點</text><text x="480" y="45" font-size="24" text-anchor="middle" data-zh="終點" data-en="End">終點</text><text x="112" y="110" font-size="24" text-anchor="middle" style="fill:#4dd2ff" data-zh="開車" data-en="Drive">開車</text><text x="112" y="142" font-size="22" text-anchor="middle" style="fill:#4dd2ff" data-zh="10 分、4.5 公里" data-en="10 min, 4.5 km">10 分、4.5 公里</text><text x="405" y="200" font-size="24" text-anchor="middle" style="fill:#ffe066" data-zh="步行" data-en="Walk">步行</text><text x="405" y="232" font-size="22" text-anchor="middle" style="fill:#ffe066" data-zh="40 分、2.3 公里" data-en="40 min, 2.3 km">40 分、2.3 公里</text></svg><div id="ex-108"></div></article></section>
+</div>
+<div class="sub-view" id="sub-drive">
+<div class="hook-box"><div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div><div class="hook-content"><div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div><div class="hook-text"><span data-zh="小明開車先往北，後來又掉頭往南。" data-en="Ming drives north, then turns south. ">小明開車先往北，後來又掉頭往南。</span><span data-zh="兩段路，一長一短。" data-en="Two legs, one longer than the other. ">兩段路，一長一短。</span><b data-zh="速率和速度，會算出同一個數字嗎？" data-en="Will speed and velocity give the same number?">速率和速度，會算出同一個數字嗎？</b></div></div></div>
+<div class="anim-block">
+<div class="panel-header">
+<h2 data-zh="往北再往南" data-en="North, then south">往北再往南</h2>
+<span class="sub-tag" data-zh="位移有正負" data-en="Signed displacement">位移有正負</span>
+</div>
+<div class="stage-container"><canvas id="cvs-drive" width="960" height="540"></canvas></div>
+<div class="step-row">
+<button class="step-btn active" id="btn-drive-1" type="button" onclick="W5.go('drive',1)" data-zh="1 往北 2 小時" data-en="1 North 2 h">1 往北 2 小時</button>
+<button class="step-btn" id="btn-drive-2" type="button" onclick="W5.go('drive',2)" data-zh="2 往南 3 小時" data-en="2 South 3 h">2 往南 3 小時</button>
+<button class="step-btn" id="btn-drive-3" type="button" onclick="W5.go('drive',3)" data-zh="3 找位移" data-en="3 Displacement">3 找位移</button>
+<button class="step-btn" id="btn-drive-4" type="button" onclick="W5.go('drive',4)" data-zh="4 算兩個答案" data-en="4 Two answers">4 算兩個答案</button>
+</div></div>
+<div class="q-card"><h3 data-zh="精選挑戰：往北與往南開車" data-en="Challenge: north and south">精選挑戰：往北與往南開車</h3><p data-zh="小明從醫院往北方開車，花了 2 小時前進了 200 公里；之後又轉身往南開車，花了 3 小時向南方前進 300 公里。求小明在這 5 小時內的平均速率與平均速度？" data-en="Ming drives north from a hospital, 200 km in 2 h, then turns and drives south 300 km in 3 h. Find his average speed and velocity over the 5 h.">小明從醫院往北方開車，花了 2 小時前進了 200 公里；之後又轉身往南開車，花了 3 小時向南方前進 300 公里。求小明在這 5 小時內的平均速率與平均速度？</p><details class="sol"><summary data-zh="看詳細計算過程" data-en="Show the calculation">看詳細計算過程</summary><p data-zh="❶ 平均速率（路程加總）：(200 + 300) ÷ 5 = &lt;b&gt;100 km/hr&lt;/b&gt;" data-en="❶ Average speed (add the path): (200 + 300) ÷ 5 = &lt;b&gt;100 km/hr&lt;/b&gt;">❶ 平均速率（路程加總）：(200 + 300) ÷ 5 = <b>100 km/hr</b></p><p data-zh="❷ 平均速度（看淨位移）：(200 − 300) ÷ 5 = &lt;b&gt;−20 km/hr（方向：向南）&lt;/b&gt;" data-en="❷ Average velocity (net displacement): (200 − 300) ÷ 5 = &lt;b&gt;−20 km/hr (south)&lt;/b&gt;">❷ 平均速度（看淨位移）：(200 − 300) ÷ 5 = <b>−20 km/hr（方向：向南）</b></p></details></div>
+<div class="closure"><h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3><ul><li data-zh="先定正方向：往北為正，往南就是負。" data-en="Pick a positive direction: north positive, south negative.">先定正方向：往北為正，往南就是負。</li><li data-zh="負號代表&lt;b&gt;方向&lt;/b&gt;，不是「比較慢」。" data-en="The minus sign means &lt;b&gt;direction&lt;/b&gt;, not “slower”.">負號代表<b>方向</b>，不是「比較慢」。</li></ul></div>
+<section class="exq-sec"><h3 data-zh="會考題解析" data-en="Past exam practice">會考題解析</h3><p class="exq-hint" data-zh="先選答案，選完會出現解析。" data-en="Choose an answer; the solution appears.">先選答案，選完會出現解析。</p><article class="exq"><div class="exq-tag" data-zh="107 年會考｜自然第 45 題" data-en="2018 CAP · Q45">107 年會考｜自然第 45 題</div><p data-zh="甲、乙、丙三地位於同一條筆直的道路上，乙地在甲、丙之間，甲乙距離為 S&lt;sub&gt;1&lt;/sub&gt;，乙丙距離為 S&lt;sub&gt;2&lt;/sub&gt;。小明由甲地出發經乙地到丙地後，再折返回乙地（甲→乙→丙→乙）。此過程平均速度大小為 3 km/hr，平均速率為 15 km/hr，則 S&lt;sub&gt;1&lt;/sub&gt;：S&lt;sub&gt;2&lt;/sub&gt; 為何？" data-en="Towns A, B, C lie on one straight road with B between. AB = S&lt;sub&gt;1&lt;/sub&gt;, BC = S&lt;sub&gt;2&lt;/sub&gt;. Ming goes A→B→C→B. His average velocity has size 3 km/hr and average speed 15 km/hr. Find S&lt;sub&gt;1&lt;/sub&gt; : S&lt;sub&gt;2&lt;/sub&gt;.">甲、乙、丙三地位於同一條筆直的道路上，乙地在甲、丙之間，甲乙距離為 S<sub>1</sub>，乙丙距離為 S<sub>2</sub>。小明由甲地出發經乙地到丙地後，再折返回乙地（甲→乙→丙→乙）。此過程平均速度大小為 3 km/hr，平均速率為 15 km/hr，則 S<sub>1</sub>：S<sub>2</sub> 為何？</p><div id="ex-107"></div></article></section>
+</div>
+</div>
+<div class="panel tab-view" id="tab3">
+<div class="sub-tabs"><button class="sub-tab-btn active" type="button" data-sub="inst" onclick="setSub('tab3','inst')" data-zh="瞬時" data-en="Instantaneous">瞬時</button><button class="sub-tab-btn" type="button" data-sub="uni" onclick="setSub('tab3','uni')" data-zh="等速度" data-en="Uniform">等速度</button></div>
+<div class="sub-view active" id="sub-inst">
+<div class="hook-box"><div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div><div class="hook-content"><div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div><div class="hook-text"><span data-zh="坐車時瞄一眼時速表：90。" data-en="You glance at the speedometer: 90. ">坐車時瞄一眼時速表：90。</span><span data-zh="下一秒就變成 92 了。" data-en="A second later it reads 92. ">下一秒就變成 92 了。</span><b data-zh="這個數字，代表的是多長的一段時間？" data-en="How long a time does that number describe?">這個數字，代表的是多長的一段時間？</b></div></div></div>
+<div class="anim-block">
+<div class="panel-header">
+<h2 data-zh="瞬時速率與瞬時速度" data-en="Instantaneous speed and velocity">瞬時速率與瞬時速度</h2>
+<span class="sub-tag" data-zh="某一刻" data-en="One instant">某一刻</span>
+</div>
+<div class="stage-container"><canvas id="cvs-instant" width="960" height="540"></canvas></div>
+<div class="step-row">
+<button class="step-btn active" id="btn-instant-1" type="button" onclick="W5.go('instant',1)" data-zh="1 整段平均" data-en="1 Whole trip">1 整段平均</button>
+<button class="step-btn" id="btn-instant-2" type="button" onclick="W5.go('instant',2)" data-zh="2 時間縮短" data-en="2 Shorter interval">2 時間縮短</button>
+<button class="step-btn" id="btn-instant-3" type="button" onclick="W5.go('instant',3)" data-zh="3 越縮越短" data-en="3 Shrink more">3 越縮越短</button>
+<button class="step-btn" id="btn-instant-4" type="button" onclick="W5.go('instant',4)" data-zh="4 時速表" data-en="4 Speedometer">4 時速表</button>
+</div></div>
+<div class="note"><h3 data-zh="高速公路限速標誌" data-en="The speed limit sign">高速公路限速標誌</h3><div class="limit"><div class="limit-sign">100</div><p data-zh="路邊圓形紅框的「100」牌子，就是生活中的&lt;b&gt;瞬時速率&lt;/b&gt;教材：通過測速照相機的&lt;b&gt;那一瞬間&lt;/b&gt;，時速表顯示的速率不能超過 100 km/hr。" data-en="The round red “100” sign is about &lt;b&gt;instantaneous speed&lt;/b&gt;: at &lt;b&gt;the instant&lt;/b&gt; you pass the camera, your speed must not exceed 100 km/hr.">路邊圓形紅框的「100」牌子，就是生活中的<b>瞬時速率</b>教材：通過測速照相機的<b>那一瞬間</b>，時速表顯示的速率不能超過 100 km/hr。</p></div></div>
+<div class="closure"><h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3><ul><li data-zh="&lt;b&gt;瞬時&lt;/b&gt;：在某一極小段時間內的速率與速度。" data-en="&lt;b&gt;Instantaneous&lt;/b&gt;: speed and velocity over an extremely short time interval."><b>瞬時</b>：在某一極小段時間內的速率與速度。</li><li data-zh="車上的時速表，代表那一瞬間的快慢。" data-en="A speedometer shows how fast you are at that instant.">車上的時速表，代表那一瞬間的快慢。</li><li data-zh="時間極短、來不及轉彎，所以&lt;b&gt;瞬時速度的大小必定等於瞬時速率&lt;/b&gt;。" data-en="Too short to turn, so &lt;b&gt;the size of instantaneous velocity equals instantaneous speed&lt;/b&gt;.">時間極短、來不及轉彎，所以<b>瞬時速度的大小必定等於瞬時速率</b>。</li></ul></div>
+</div>
+<div class="sub-view" id="sub-uni">
+<div class="hook-box"><div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div><div class="hook-content"><div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div><div class="hook-text"><span data-zh="手扶梯上的人，一格一格穩穩前進。" data-en="Someone on a moving walkway glides steadily. ">手扶梯上的人，一格一格穩穩前進。</span><span data-zh="每一秒走的距離都一樣。" data-en="Each second covers the same distance. ">每一秒走的距離都一樣。</span><b data-zh="怎樣的運動，才算「等速度」？" data-en="What counts as constant velocity?">怎樣的運動，才算「等速度」？</b></div></div></div>
+<div class="anim-block">
+<div class="panel-header">
+<h2 data-zh="等速度運動" data-en="Uniform motion">等速度運動</h2>
+<span class="sub-tag" data-zh="方向也不能變" data-en="Direction fixed too">方向也不能變</span>
+</div>
+<div class="stage-container"><canvas id="cvs-uniform" width="960" height="540"></canvas></div>
+<div class="step-row">
+<button class="step-btn active" id="btn-uniform-1" type="button" onclick="W5.go('uniform',1)" data-zh="1 每秒拍一張" data-en="1 Snap each second">1 每秒拍一張</button>
+<button class="step-btn" id="btn-uniform-2" type="button" onclick="W5.go('uniform',2)" data-zh="2 位移都相等" data-en="2 Equal steps">2 位移都相等</button>
+<button class="step-btn" id="btn-uniform-3" type="button" onclick="W5.go('uniform',3)" data-zh="3 畫出速度" data-en="3 Velocity arrows">3 畫出速度</button>
+<button class="step-btn" id="btn-uniform-4" type="button" onclick="W5.go('uniform',4)" data-zh="4 轉彎就不算" data-en="4 Turning breaks it">4 轉彎就不算</button>
+</div></div>
+<div class="note"><h3 data-zh="等速度運動" data-en="Uniform motion">等速度運動</h3><ul><li data-zh="在相同的時間間隔內，物體的&lt;b&gt;位移完全相等&lt;/b&gt;。" data-en="In equal time intervals the &lt;b&gt;displacements are exactly equal&lt;/b&gt;.">在相同的時間間隔內，物體的<b>位移完全相等</b>。</li><li data-zh="速度的&lt;b&gt;大小（快慢）&lt;/b&gt;和運動的&lt;b&gt;方向&lt;/b&gt;，兩個都不能改變。" data-en="Both the &lt;b&gt;size&lt;/b&gt; and the &lt;b&gt;direction&lt;/b&gt; of velocity must stay the same.">速度的<b>大小（快慢）</b>和運動的<b>方向</b>，兩個都不能改變。</li><li data-zh="&lt;b&gt;必定是直線運動&lt;/b&gt;，而且一定是等速率運動。" data-en="It &lt;b&gt;must be straight-line motion&lt;/b&gt;, and the speed is constant."><b>必定是直線運動</b>，而且一定是等速率運動。</li></ul></div>
+<div class="closure"><h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3><ul><li data-zh="彎道上時速表固定，是等速率，&lt;b&gt;不是&lt;/b&gt;等速度。" data-en="A steady speedometer on a bend means constant speed, &lt;b&gt;not&lt;/b&gt; constant velocity.">彎道上時速表固定，是等速率，<b>不是</b>等速度。</li></ul></div>
+</div>
+</div>
+<div class="panel tab-view" id="tab4">
+<div class="sub-tabs"><button class="sub-tab-btn active" type="button" data-sub="two" onclick="setSub('tab4','two')" data-zh="雙車" data-en="Two cars">雙車</button><button class="sub-tab-btn" type="button" data-sub="three" onclick="setSub('tab4','three')" data-zh="三車比斜率" data-en="Three cars">三車比斜率</button></div>
+<div class="sub-view active" id="sub-two">
+<div class="hook-box"><div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div><div class="hook-content"><div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div><div class="hook-text"><span data-zh="甲車和乙車同時出發。" data-en="Cars A and B start together. ">甲車和乙車同時出發。</span><span data-zh="一台快，一台慢。" data-en="One is fast, one is slow. ">一台快，一台慢。</span><b data-zh="畫成圖，哪裡看得出誰快？" data-en="On a graph, where can you see who is faster?">畫成圖，哪裡看得出誰快？</b></div></div></div>
+<div class="anim-block">
+<div class="panel-header">
+<h2 data-zh="雙車實驗室" data-en="Two-car lab">雙車實驗室</h2>
+<span class="sub-tag" data-zh="x-t 和 v-t" data-en="x-t and v-t">x-t 和 v-t</span>
+</div>
+<div class="stage-container"><canvas id="cvs-twocar" width="960" height="540"></canvas></div>
+<div class="step-row">
+<button class="step-btn active" id="btn-twocar-1" type="button" onclick="W5.go('twocar',1)" data-zh="1 兩車起跑" data-en="1 Start">1 兩車起跑</button>
+<button class="step-btn" id="btn-twocar-2" type="button" onclick="W5.go('twocar',2)" data-zh="2 畫 x-t 圖" data-en="2 Draw x-t">2 畫 x-t 圖</button>
+<button class="step-btn" id="btn-twocar-3" type="button" onclick="W5.go('twocar',3)" data-zh="3 比斜率" data-en="3 Compare slopes">3 比斜率</button>
+<button class="step-btn" id="btn-twocar-4" type="button" onclick="W5.go('twocar',4)" data-zh="4 畫 v-t 圖" data-en="4 Draw v-t">4 畫 v-t 圖</button>
+</div></div>
+<div class="note"><h3 data-zh="兩種圖怎麼看" data-en="Reading the two graphs">兩種圖怎麼看</h3><ul><li data-zh="&lt;b&gt;x-t 圖&lt;/b&gt;：看斜率。線越陡，速度越快。" data-en="&lt;b&gt;x-t graph&lt;/b&gt;: read the slope. Steeper means faster."><b>x-t 圖</b>：看斜率。線越陡，速度越快。</li><li data-zh="&lt;b&gt;v-t 圖&lt;/b&gt;：看高度。等速度是一條水平線，越高越快。" data-en="&lt;b&gt;v-t graph&lt;/b&gt;: read the height. Constant velocity is a flat line; higher is faster."><b>v-t 圖</b>：看高度。等速度是一條水平線，越高越快。</li></ul></div>
+<div class="closure"><h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3><ul><li data-zh="同一段運動，可以畫成 x-t 圖，也可以畫成 v-t 圖。" data-en="One motion can be drawn as an x-t graph or a v-t graph.">同一段運動，可以畫成 x-t 圖，也可以畫成 v-t 圖。</li></ul></div>
+<section class="exq-sec"><h3 data-zh="會考題解析" data-en="Past exam practice">會考題解析</h3><p class="exq-hint" data-zh="先選答案，選完會出現解析。" data-en="Choose an answer; the solution appears.">先選答案，選完會出現解析。</p><article class="exq"><div class="exq-tag" data-zh="111 年會考｜自然第 25 題（圖重繪）" data-en="2022 CAP · Q25 (graph redrawn)">111 年會考｜自然第 25 題（圖重繪）</div><p data-zh="在筆直的道路上有甲、乙、丙、丁四輛車，下圖為四車的速度 (v) 與時間 (t) 關係圖。若 t = 0 s 時四車位於同一位置，則有關 t &gt; 0 s 車輛間距離的敘述，何者正確？" data-en="Four cars A, B, C, D move on a straight road with the v-t graph below. All are at the same spot at t = 0. Which statement about the distances for t &gt; 0 is correct?">在筆直的道路上有甲、乙、丙、丁四輛車，下圖為四車的速度 (v) 與時間 (t) 關係圖。若 t = 0 s 時四車位於同一位置，則有關 t > 0 s 車輛間距離的敘述，何者正確？</p><svg class="q-fig" viewBox="0 0 560 340" role="img" aria-label="v (m/s) 對 t 的關係圖"><line x1="162.4" y1="296.0" x2="162.4" y2="46.0" stroke="rgba(246,243,234,.18)" stroke-width="2" /><line x1="246.8" y1="296.0" x2="246.8" y2="46.0" stroke="rgba(246,243,234,.18)" stroke-width="2" /><line x1="331.2" y1="296.0" x2="331.2" y2="46.0" stroke="rgba(246,243,234,.18)" stroke-width="2" /><line x1="415.6" y1="296.0" x2="415.6" y2="46.0" stroke="rgba(246,243,234,.18)" stroke-width="2" /><line x1="500.0" y1="296.0" x2="500.0" y2="46.0" stroke="rgba(246,243,234,.18)" stroke-width="2" /><line x1="78.0" y1="296.0" x2="78.0" y2="38.0" stroke="#f6f3ea" stroke-width="3" /><line x1="78.0" y1="153.14285714285714" x2="510.0" y2="153.14285714285714" stroke="#f6f3ea" stroke-width="3" /><text x="162.4" y="324.0" font-size="22" text-anchor="middle" style="fill:#a3b8b0">1</text><text x="246.8" y="324.0" font-size="22" text-anchor="middle" style="fill:#a3b8b0">2</text><text x="331.2" y="324.0" font-size="22" text-anchor="middle" style="fill:#a3b8b0">3</text><text x="415.6" y="324.0" font-size="22" text-anchor="middle" style="fill:#a3b8b0">4</text><text x="500.0" y="324.0" font-size="22" text-anchor="middle" style="fill:#a3b8b0">5</text><text x="66" y="26" font-size="24" text-anchor="start">v (m/s)</text><text x="538" y="161.14285714285714" font-size="24" text-anchor="middle">t(s)</text><polyline points="78.0,81.7 500.0,81.7" fill="none" stroke="#ffe066" stroke-width="5" stroke-linejoin="round"/><text x="449.36" y="71.0" font-size="24" text-anchor="middle" style="fill:#ffe066" data-zh="甲" data-en="A">甲</text><polyline points="78.0,153.1 500.0,153.1" fill="none" stroke="#f6f3ea" stroke-width="5" stroke-linejoin="round"/><text x="449.36" y="142.42857142857142" font-size="24" text-anchor="middle" style="fill:#f6f3ea" data-zh="乙" data-en="B">乙</text><polyline points="78.0,153.1 500.0,242.4" fill="none" stroke="#4dd2ff" stroke-width="5" stroke-linejoin="round"/><text x="449.36" y="210.28571428571428" font-size="24" text-anchor="middle" style="fill:#4dd2ff" data-zh="丙" data-en="C">丙</text><polyline points="78.0,188.9 500.0,278.1" fill="none" stroke="#ff8040" stroke-width="5" stroke-linejoin="round"/><text x="364.96" y="274.57142857142856" font-size="24" text-anchor="middle" style="fill:#ff8040" data-zh="丁" data-en="D">丁</text></svg><div id="ex-111"></div></article></section>
+</div>
+<div class="sub-view" id="sub-three">
+<div class="hook-box"><div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div><div class="hook-content"><div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div><div class="hook-text"><span data-zh="三台車同時從起點出發。" data-en="Three cars leave the same start. ">三台車同時從起點出發。</span><span data-zh="x-t 圖上是三條斜斜的直線。" data-en="The x-t graph shows three slanted lines. ">x-t 圖上是三條斜斜的直線。</span><b data-zh="不看車子跑，能排出快慢嗎？" data-en="Can you rank them without watching them run?">不看車子跑，能排出快慢嗎？</b></div></div></div>
+<div class="q-card" id="q3"><h3 data-zh="經典題型 3：x-t 圖斜率比速度" data-en="Classic 3: slopes on an x-t graph">經典題型 3：x-t 圖斜率比速度</h3><p data-zh="下圖為甲、乙、丙三車位置 (x) 與時間 (t) 的關係圖，則三車的速度大小順序，下列何者正確？" data-en="The x-t graph shows cars A, B, C. Which gives the order of their speeds?">下圖為甲、乙、丙三車位置 (x) 與時間 (t) 的關係圖，則三車的速度大小順序，下列何者正確？</p><svg class="q-fig" viewBox="0 0 560 340" role="img" aria-label="x (m) 對 t 的關係圖"><line x1="78.0" y1="296.0" x2="78.0" y2="38.0" stroke="#f6f3ea" stroke-width="3" /><line x1="78.0" y1="296.0" x2="510.0" y2="296.0" stroke="#f6f3ea" stroke-width="3" /><text x="66" y="26" font-size="24" text-anchor="start">x (m)</text><text x="538" y="304.0" font-size="24" text-anchor="middle">t(s)</text><polyline points="78.0,296.0 415.6,66.8" fill="none" stroke="#33cc99" stroke-width="5" stroke-linejoin="round"/><text x="445.14" y="66.83333333333334" font-size="24" text-anchor="middle" style="fill:#33cc99" data-zh="乙" data-en="B">乙</text><polyline points="78.0,296.0 415.6,150.2" fill="none" stroke="#ff8040" stroke-width="5" stroke-linejoin="round"/><text x="445.14" y="150.16666666666666" font-size="24" text-anchor="middle" style="fill:#ff8040" data-zh="丙" data-en="C">丙</text><polyline points="78.0,296.0 415.6,233.5" fill="none" stroke="#4dd2ff" stroke-width="5" stroke-linejoin="round"/><text x="445.14" y="233.5" font-size="24" text-anchor="middle" style="fill:#4dd2ff" data-zh="甲" data-en="A">甲</text></svg><div class="choice-row"><button type="button" class="choice" data-ok="0" data-zh="(A) 丙 ＞ 乙 ＞ 甲" data-en="(A) C &gt; B &gt; A">(A) 丙 ＞ 乙 ＞ 甲</button><button type="button" class="choice" data-ok="0" data-zh="(B) 甲 ＞ 乙 ＞ 丙" data-en="(B) A &gt; B &gt; C">(B) 甲 ＞ 乙 ＞ 丙</button><button type="button" class="choice" data-ok="0" data-zh="(C) 丙 ＞ 甲 ＞ 乙" data-en="(C) C &gt; A &gt; B">(C) 丙 ＞ 甲 ＞ 乙</button><button type="button" class="choice" data-ok="1" data-zh="(D) 乙 ＞ 丙 ＞ 甲" data-en="(D) B &gt; C &gt; A">(D) 乙 ＞ 丙 ＞ 甲</button></div><div class="choice-fb ok-fb" data-zh="🎉 &lt;b&gt;完全正確！答案是 (D)&lt;/b&gt;&lt;br&gt;在位置－時間 (x-t) 圖中，直線傾斜程度愈大（愈陡），代表在相同時間內移動的距離愈多，速度就愈快！所以 乙 ＞ 丙 ＞ 甲。" data-en="🎉 &lt;b&gt;Correct, the answer is (D)&lt;/b&gt;&lt;br&gt;On an x-t graph a steeper line covers more distance in the same time, so it is faster: B &gt; C &gt; A.">🎉 <b>完全正確！答案是 (D)</b><br>在位置－時間 (x-t) 圖中，直線傾斜程度愈大（愈陡），代表在相同時間內移動的距離愈多，速度就愈快！所以 乙 ＞ 丙 ＞ 甲。</div><div class="choice-fb wrong ng-fb" data-zh="❌ &lt;b&gt;哎呀，看錯條線囉！&lt;/b&gt;&lt;br&gt;請記住：速度 ＝ 位移 ÷ 時間。在 x-t 圖中，&lt;b&gt;越陡的直線代表速度越快&lt;/b&gt;，再比比看哪條線最陡！" data-en="❌ &lt;b&gt;Wrong line!&lt;/b&gt;&lt;br&gt;Velocity = displacement ÷ time. On an x-t graph &lt;b&gt;the steeper line is faster&lt;/b&gt;. Which one is steepest?">❌ <b>哎呀，看錯條線囉！</b><br>請記住：速度 ＝ 位移 ÷ 時間。在 x-t 圖中，<b>越陡的直線代表速度越快</b>，再比比看哪條線最陡！</div></div>
+<div class="anim-block">
+<div class="panel-header">
+<h2 data-zh="動畫驗證" data-en="Check with animation">動畫驗證</h2>
+<span class="sub-tag" data-zh="先作答，再看動畫" data-en="Answer first">先作答，再看動畫</span>
+</div>
+<div class="stage-container"><canvas id="cvs-threecar" width="960" height="540"></canvas></div>
+<div class="step-row">
+<button class="step-btn active" id="btn-threecar-1" type="button" onclick="W5.go('threecar',1)" data-zh="1 三條 x-t 線" data-en="1 Three lines">1 三條 x-t 線</button>
+<button class="step-btn" id="btn-threecar-2" type="button" onclick="W5.go('threecar',2)" data-zh="2 同樣 3 秒" data-en="2 Same 3 s">2 同樣 3 秒</button>
+<button class="step-btn" id="btn-threecar-3" type="button" onclick="W5.go('threecar',3)" data-zh="3 轉成 v-t 圖" data-en="3 Make v-t">3 轉成 v-t 圖</button>
+<button class="step-btn" id="btn-threecar-4" type="button" onclick="W5.go('threecar',4)" data-zh="4 實際賽跑" data-en="4 Race">4 實際賽跑</button>
+</div></div>
+<div class="closure"><h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3><ul><li data-zh="x-t 圖的直線越陡，速度越快。" data-en="On an x-t graph, steeper is faster.">x-t 圖的直線越陡，速度越快。</li><li data-zh="轉成 v-t 圖後，快的車線畫得高。" data-en="On the v-t graph, the faster car’s line sits higher.">轉成 v-t 圖後，快的車線畫得高。</li></ul></div>
+</div>
+</div>
+<div class="panel tab-view" id="tab5">
+<div class="sub-tabs"><button class="sub-tab-btn active" type="button" data-sub="area" onclick="setSub('tab5','area')" data-zh="面積" data-en="Area">面積</button><button class="sub-tab-btn" type="button" data-sub="qiang" onclick="setSub('tab5','qiang')" data-zh="小強" data-en="Qiang">小強</button><button class="sub-tab-btn" type="button" data-sub="hua" onclick="setSub('tab5','hua')" data-zh="小華" data-en="Hua">小華</button></div>
+<div class="sub-view active" id="sub-area">
+<div class="hook-box"><div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div><div class="hook-content"><div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div><div class="hook-text"><span data-zh="時速固定開兩小時，路程很好算。" data-en="Two hours at a steady speed is easy to work out. ">時速固定開兩小時，路程很好算。</span><span data-zh="速度乘上時間就行。" data-en="Just multiply velocity by time. ">速度乘上時間就行。</span><b data-zh="這個乘法，在圖上長什麼樣子？" data-en="What does that product look like on a graph?">這個乘法，在圖上長什麼樣子？</b></div></div></div>
+<div class="anim-block">
+<div class="panel-header">
+<h2 data-zh="面積就是位移" data-en="Area is displacement">面積就是位移</h2>
+<span class="sub-tag" data-zh="v-t 圖" data-en="v-t graph">v-t 圖</span>
+</div>
+<div class="stage-container"><canvas id="cvs-area" width="960" height="540"></canvas></div>
+<div class="step-row">
+<button class="step-btn active" id="btn-area-1" type="button" onclick="W5.go('area',1)" data-zh="1 讀 v-t 圖" data-en="1 Read the graph">1 讀 v-t 圖</button>
+<button class="step-btn" id="btn-area-2" type="button" onclick="W5.go('area',2)" data-zh="2 10～20 秒著色" data-en="2 Shade 10–20 s">2 10～20 秒著色</button>
+<button class="step-btn" id="btn-area-3" type="button" onclick="W5.go('area',3)" data-zh="3 底乘高" data-en="3 Base × height">3 底乘高</button>
+<button class="step-btn" id="btn-area-4" type="button" onclick="W5.go('area',4)" data-zh="4 軸下方算負" data-en="4 Below is negative">4 軸下方算負</button>
+</div></div>
+<div class="note"><p data-zh="由速度公式 &lt;b&gt;v = Δx ÷ t&lt;/b&gt; 移項後，可得到：&lt;b&gt;Δx = v × t&lt;/b&gt;。" data-en="Rearranging &lt;b&gt;v = Δx ÷ t&lt;/b&gt; gives &lt;b&gt;Δx = v × t&lt;/b&gt;.">由速度公式 <b>v = Δx ÷ t</b> 移項後，可得到：<b>Δx = v × t</b>。</p><div class="formula-box" data-zh="v-t 圖形與時間軸所夾的「面積」= 位移 Δx&lt;small&gt;時間軸下方的面積，位移算負&lt;/small&gt;" data-en="Area between the v-t line and the time axis = displacement Δx&lt;small&gt;Area below the time axis counts as negative&lt;/small&gt;">v-t 圖形與時間軸所夾的「面積」= 位移 Δx<small>時間軸下方的面積，位移算負</small></div></div>
+<div class="q-card"><h3 data-zh="課堂精選練習" data-en="Class practice">課堂精選練習</h3><p data-zh="下圖為一輛汽車在筆直公路上行駛時的速度與時間 (v-t) 關係圖，請問該汽車在 &lt;b&gt;10 到 20 秒&lt;/b&gt;之間的&lt;b&gt;位移&lt;/b&gt;是多少公尺？" data-en="The graph shows a car’s v-t relationship on a straight road. What is its &lt;b&gt;displacement&lt;/b&gt; from &lt;b&gt;10 to 20 s&lt;/b&gt;, in metres?">下圖為一輛汽車在筆直公路上行駛時的速度與時間 (v-t) 關係圖，請問該汽車在 <b>10 到 20 秒</b>之間的<b>位移</b>是多少公尺？</p><svg class="q-fig" viewBox="0 0 560 340" role="img" aria-label="v (m/s) 對 t 的關係圖"><line x1="218.66666666666666" y1="296.0" x2="218.66666666666666" y2="46.0" stroke="rgba(246,243,234,.18)" stroke-width="2" /><line x1="359.3333333333333" y1="296.0" x2="359.3333333333333" y2="46.0" stroke="rgba(246,243,234,.18)" stroke-width="2" /><line x1="500.0" y1="296.0" x2="500.0" y2="46.0" stroke="rgba(246,243,234,.18)" stroke-width="2" /><line x1="78.0" y1="171.0" x2="500.0" y2="171.0" stroke="rgba(246,243,234,.18)" stroke-width="2" /><text x="66" y="179.0" font-size="22" text-anchor="end" style="fill:#a3b8b0">10</text><line x1="78.0" y1="46.0" x2="500.0" y2="46.0" stroke="rgba(246,243,234,.18)" stroke-width="2" /><text x="66" y="54.0" font-size="22" text-anchor="end" style="fill:#a3b8b0">20</text><line x1="78.0" y1="296.0" x2="78.0" y2="38.0" stroke="#f6f3ea" stroke-width="3" /><line x1="78.0" y1="296.0" x2="510.0" y2="296.0" stroke="#f6f3ea" stroke-width="3" /><text x="218.66666666666666" y="324.0" font-size="22" text-anchor="middle" style="fill:#a3b8b0">10</text><text x="359.3333333333333" y="324.0" font-size="22" text-anchor="middle" style="fill:#a3b8b0">20</text><text x="500.0" y="324.0" font-size="22" text-anchor="middle" style="fill:#a3b8b0">30</text><text x="66" y="26" font-size="24" text-anchor="start">v (m/s)</text><text x="538" y="304.0" font-size="24" text-anchor="middle">t(s)</text><polyline points="78.0,296.0 218.7,171.0 359.3,171.0 500.0,46.0" fill="none" stroke="#ffe066" stroke-width="5" stroke-linejoin="round"/></svg><details class="sol"><summary data-zh="看解法" data-en="Show the solution">看解法</summary><p data-zh="長方形底（時間）：20 − 10 = &lt;b&gt;10 秒&lt;/b&gt;" data-en="Base (time): 20 − 10 = &lt;b&gt;10 s&lt;/b&gt;">長方形底（時間）：20 − 10 = <b>10 秒</b></p><p data-zh="長方形高（速度）：&lt;b&gt;10 公尺／秒&lt;/b&gt;" data-en="Height (velocity): &lt;b&gt;10 m/s&lt;/b&gt;">長方形高（速度）：<b>10 公尺／秒</b></p><p data-zh="位移（面積）：10 × 10 = &lt;b&gt;100 公尺&lt;/b&gt;" data-en="Displacement (area): 10 × 10 = &lt;b&gt;100 m&lt;/b&gt;">位移（面積）：10 × 10 = <b>100 公尺</b></p></details></div>
+<div class="closure"><h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3><ul><li data-zh="看到 v-t 圖要算位移，就&lt;b&gt;算面積&lt;/b&gt;。" data-en="To get displacement from a v-t graph, &lt;b&gt;find the area&lt;/b&gt;.">看到 v-t 圖要算位移，就<b>算面積</b>。</li></ul></div>
+<section class="exq-sec"><h3 data-zh="會考題解析" data-en="Past exam practice">會考題解析</h3><p class="exq-hint" data-zh="先選答案，選完會出現解析。" data-en="Choose an answer; the solution appears.">先選答案，選完會出現解析。</p><article class="exq"><div class="exq-tag" data-zh="109 年會考｜自然第 29 題（圖重繪）" data-en="2020 CAP · Q29 (figures redrawn)">109 年會考｜自然第 29 題（圖重繪）</div><p data-zh="志興家和車站位於同一條筆直的馬路上，各地點距離如下圖。下方的 v-t 圖為志興由家門前出發，走直線到車站的速率與時間關係：t = 0 s 出發，t = 500 s 到達，過程中不回頭。志興家最可能在何處？" data-en="Zhi-Xing’s home and the station are on one straight road, with distances shown. The graph gives his speed from leaving home at t = 0 until reaching the station at t = 500 s, never turning back. Where is his home most likely to be?">志興家和車站位於同一條筆直的馬路上，各地點距離如下圖。下方的 v-t 圖為志興由家門前出發，走直線到車站的速率與時間關係：t = 0 s 出發，t = 500 s 到達，過程中不回頭。志興家最可能在何處？</p><svg class="q-fig" viewBox="0 0 560 150" role="img" aria-label="道路上各地點距離圖"><line x1="30" y1="90" x2="520" y2="90" stroke="#f6f3ea" stroke-width="3" /><circle cx="510.0" cy="90" r="7" fill="#ffe066"/><text x="510.0" y="66" font-size="24" text-anchor="middle" data-zh="車站" data-en="Station">車站</text><circle cx="300.0" cy="90" r="7" fill="#ffe066"/><text x="300.0" y="32" font-size="24" text-anchor="middle" data-zh="書局" data-en="Books">書局</text><circle cx="230.0" cy="90" r="7" fill="#ffe066"/><text x="230.0" y="66" font-size="24" text-anchor="middle" data-zh="銀行" data-en="Bank">銀行</text><circle cx="125.0" cy="90" r="7" fill="#ffe066"/><text x="125.0" y="32" font-size="24" text-anchor="middle" data-zh="超商" data-en="Store">超商</text><circle cx="55.00000000000006" cy="90" r="7" fill="#ffe066"/><text x="55.00000000000006" y="66" font-size="24" text-anchor="middle" data-zh="醫院" data-en="Hospital">醫院</text><text x="405.0" y="128" font-size="22" text-anchor="middle" style="fill:#a3b8b0">300 m</text><text x="265.0" y="128" font-size="22" text-anchor="middle" style="fill:#a3b8b0">100 m</text><text x="177.5" y="128" font-size="22" text-anchor="middle" style="fill:#a3b8b0">150 m</text><text x="90.00000000000003" y="128" font-size="22" text-anchor="middle" style="fill:#a3b8b0">100 m</text></svg><svg class="q-fig" viewBox="0 0 560 340" role="img" aria-label="v (m/s) 對 t 的關係圖"><line x1="162.4" y1="296.0" x2="162.4" y2="46.0" stroke="rgba(246,243,234,.18)" stroke-width="2" /><line x1="246.8" y1="296.0" x2="246.8" y2="46.0" stroke="rgba(246,243,234,.18)" stroke-width="2" /><line x1="331.2" y1="296.0" x2="331.2" y2="46.0" stroke="rgba(246,243,234,.18)" stroke-width="2" /><line x1="415.6" y1="296.0" x2="415.6" y2="46.0" stroke="rgba(246,243,234,.18)" stroke-width="2" /><line x1="500.0" y1="296.0" x2="500.0" y2="46.0" stroke="rgba(246,243,234,.18)" stroke-width="2" /><line x1="78.0" y1="191.83333333333331" x2="500.0" y2="191.83333333333331" stroke="rgba(246,243,234,.18)" stroke-width="2" /><text x="66" y="199.83333333333331" font-size="22" text-anchor="end" style="fill:#a3b8b0">0.5</text><line x1="78.0" y1="87.66666666666666" x2="500.0" y2="87.66666666666666" stroke="rgba(246,243,234,.18)" stroke-width="2" /><text x="66" y="95.66666666666666" font-size="22" text-anchor="end" style="fill:#a3b8b0">1.0</text><line x1="78.0" y1="296.0" x2="78.0" y2="38.0" stroke="#f6f3ea" stroke-width="3" /><line x1="78.0" y1="296.0" x2="510.0" y2="296.0" stroke="#f6f3ea" stroke-width="3" /><text x="162.4" y="324.0" font-size="22" text-anchor="middle" style="fill:#a3b8b0">100</text><text x="246.8" y="324.0" font-size="22" text-anchor="middle" style="fill:#a3b8b0">200</text><text x="331.2" y="324.0" font-size="22" text-anchor="middle" style="fill:#a3b8b0">300</text><text x="415.6" y="324.0" font-size="22" text-anchor="middle" style="fill:#a3b8b0">400</text><text x="500.0" y="324.0" font-size="22" text-anchor="middle" style="fill:#a3b8b0">500</text><text x="66" y="26" font-size="24" text-anchor="start">v (m/s)</text><text x="538" y="304.0" font-size="24" text-anchor="middle">t(s)</text><polyline points="78.0,296.0 246.8,87.7 415.6,87.7 500.0,296.0" fill="none" stroke="#ffe066" stroke-width="5" stroke-linejoin="round"/></svg><div id="ex-109"></div></article></section>
+</div>
+<div class="sub-view" id="sub-qiang">
+<div class="hook-box"><div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div><div class="hook-content"><div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div><div class="hook-text"><span data-zh="小強在走廊上走過來、走過去。" data-en="Qiang paces up and down a corridor. ">小強在走廊上走過來、走過去。</span><span data-zh="他的 x-t 圖長得像山峰和山谷。" data-en="His x-t graph looks like peaks and valleys. ">他的 x-t 圖長得像山峰和山谷。</span><b data-zh="從圖上數得出他掉頭幾次嗎？" data-en="Can you count his U-turns from the graph?">從圖上數得出他掉頭幾次嗎？</b></div></div></div>
+<p class="note" data-zh="接下來的題目是國中理化最經典的「折返陷阱」！先點選答案，再看動畫裡的真實移動，把圖的縱軸和實際位置對應起來。" data-en="These are the classic turnaround traps. Pick an answer, then watch the real motion and match the graph’s vertical axis to position.">接下來的題目是國中理化最經典的「折返陷阱」！先點選答案，再看動畫裡的真實移動，把圖的縱軸和實際位置對應起來。</p>
+<div class="q-card" id="q4"><h3 data-zh="經典題型 4：小強的 x-t 圖" data-en="Classic 4: Qiang’s x-t graph">經典題型 4：小強的 x-t 圖</h3><p data-zh="若小強運動時的位置與時間關係如下圖所示，則此運動過程中，小強共改變幾次運動方向？" data-en="Given this x-t graph, how many times does Qiang change direction?">若小強運動時的位置與時間關係如下圖所示，則此運動過程中，小強共改變幾次運動方向？</p><svg class="q-fig" viewBox="0 0 560 340" role="img" aria-label="x (m) 對 t 的關係圖"><line x1="183.5" y1="296.0" x2="183.5" y2="46.0" stroke="rgba(246,243,234,.18)" stroke-width="2" /><line x1="289.0" y1="296.0" x2="289.0" y2="46.0" stroke="rgba(246,243,234,.18)" stroke-width="2" /><line x1="394.5" y1="296.0" x2="394.5" y2="46.0" stroke="rgba(246,243,234,.18)" stroke-width="2" /><line x1="500.0" y1="296.0" x2="500.0" y2="46.0" stroke="rgba(246,243,234,.18)" stroke-width="2" /><line x1="78.0" y1="296.0" x2="500.0" y2="296.0" stroke="rgba(246,243,234,.18)" stroke-width="2" /><text x="66" y="304.0" font-size="22" text-anchor="end" style="fill:#a3b8b0">-3</text><line x1="78.0" y1="171.0" x2="500.0" y2="171.0" stroke="rgba(246,243,234,.18)" stroke-width="2" /><text x="66" y="179.0" font-size="22" text-anchor="end" style="fill:#a3b8b0">0</text><line x1="78.0" y1="46.0" x2="500.0" y2="46.0" stroke="rgba(246,243,234,.18)" stroke-width="2" /><text x="66" y="54.0" font-size="22" text-anchor="end" style="fill:#a3b8b0">3</text><line x1="78.0" y1="296.0" x2="78.0" y2="38.0" stroke="#f6f3ea" stroke-width="3" /><line x1="78.0" y1="171.0" x2="510.0" y2="171.0" stroke="#f6f3ea" stroke-width="3" /><text x="183.5" y="324.0" font-size="22" text-anchor="middle" style="fill:#a3b8b0">3</text><text x="289.0" y="324.0" font-size="22" text-anchor="middle" style="fill:#a3b8b0">6</text><text x="394.5" y="324.0" font-size="22" text-anchor="middle" style="fill:#a3b8b0">9</text><text x="500.0" y="324.0" font-size="22" text-anchor="middle" style="fill:#a3b8b0">12</text><text x="66" y="26" font-size="24" text-anchor="start">x (m)</text><text x="538" y="179.0" font-size="24" text-anchor="middle">t(s)</text><polyline points="78.0,171.0 183.5,46.0 289.0,296.0 394.5,46.0 500.0,171.0" fill="none" stroke="#33cc99" stroke-width="5" stroke-linejoin="round"/></svg><div class="choice-row"><button type="button" class="choice" data-ok="0" data-zh="(A) 1 次" data-en="(A) Once">(A) 1 次</button><button type="button" class="choice" data-ok="0" data-zh="(B) 2 次" data-en="(B) Twice">(B) 2 次</button><button type="button" class="choice" data-ok="1" data-zh="(C) 3 次" data-en="(C) 3 times">(C) 3 次</button><button type="button" class="choice" data-ok="0" data-zh="(D) 4 次" data-en="(D) 4 times">(D) 4 次</button></div><div class="choice-fb ok-fb" data-zh="🎉 &lt;b&gt;太聰明了！答案是 (C) 3 次！&lt;/b&gt;&lt;br&gt;在 x-t 圖中，直線往上代表向正方向走，往下代表向負方向走。圖中共 &lt;b&gt;2 個山峰與 1 個谷底&lt;/b&gt;，轉向 3 次！" data-en="🎉 &lt;b&gt;Yes, (C) 3 times!&lt;/b&gt;&lt;br&gt;On an x-t graph, rising means moving in the positive direction and falling the negative. There are &lt;b&gt;2 peaks and 1 valley&lt;/b&gt;: 3 turns.">🎉 <b>太聰明了！答案是 (C) 3 次！</b><br>在 x-t 圖中，直線往上代表向正方向走，往下代表向負方向走。圖中共 <b>2 個山峰與 1 個谷底</b>，轉向 3 次！</div><div class="choice-fb wrong ng-fb" data-zh="❌ &lt;b&gt;小心陷阱！&lt;/b&gt;&lt;br&gt;這是「位置－時間 (x-t) 圖」。線從「往上」變成「往下」就代表掉頭了！數數看有幾個&lt;b&gt;尖尖的山峰與谷底&lt;/b&gt;？" data-en="❌ &lt;b&gt;Careful!&lt;/b&gt;&lt;br&gt;This is an x-t graph. Going from rising to falling means a U-turn. Count the &lt;b&gt;peaks and valleys&lt;/b&gt;.">❌ <b>小心陷阱！</b><br>這是「位置－時間 (x-t) 圖」。線從「往上」變成「往下」就代表掉頭了！數數看有幾個<b>尖尖的山峰與谷底</b>？</div></div>
+<div class="anim-block">
+<div class="panel-header">
+<h2 data-zh="x-t 垂直對照" data-en="x-t beside a number line">x-t 垂直對照</h2>
+<span class="sub-tag" data-zh="看小強走" data-en="Watch Qiang">看小強走</span>
+</div>
+<div class="stage-container"><canvas id="cvs-qiang" width="960" height="540"></canvas></div>
+<div class="step-row">
+<button class="step-btn active" id="btn-qiang-1" type="button" onclick="W5.go('qiang',1)" data-zh="1 0～3 秒" data-en="1 0–3 s">1 0～3 秒</button>
+<button class="step-btn" id="btn-qiang-2" type="button" onclick="W5.go('qiang',2)" data-zh="2 第一次掉頭" data-en="2 Turn 1">2 第一次掉頭</button>
+<button class="step-btn" id="btn-qiang-3" type="button" onclick="W5.go('qiang',3)" data-zh="3 第二次掉頭" data-en="3 Turn 2">3 第二次掉頭</button>
+<button class="step-btn" id="btn-qiang-4" type="button" onclick="W5.go('qiang',4)" data-zh="4 第三次掉頭" data-en="4 Turn 3">4 第三次掉頭</button>
+<button class="step-btn" id="btn-qiang-5" type="button" onclick="W5.go('qiang',5)" data-zh="5 回到原點" data-en="5 Back to 0">5 回到原點</button>
+</div></div>
+<div class="closure"><h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3><ul><li data-zh="x-t 圖的&lt;b&gt;山峰與谷底&lt;/b&gt;，就是掉頭的時刻。" data-en="&lt;b&gt;Peaks and valleys&lt;/b&gt; on an x-t graph are the U-turns.">x-t 圖的<b>山峰與谷底</b>，就是掉頭的時刻。</li><li data-zh="圖的縱軸就是現實世界的位置。" data-en="The vertical axis is real position.">圖的縱軸就是現實世界的位置。</li></ul></div>
+</div>
+<div class="sub-view" id="sub-hua">
+<div class="hook-box"><div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div><div class="hook-content"><div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div><div class="hook-text"><span data-zh="小華的圖看起來跟小強好像。" data-en="Hua’s graph looks a lot like Qiang’s. ">小華的圖看起來跟小強好像。</span><span data-zh="可是縱軸寫的是 v，不是 x。" data-en="But its vertical axis is v, not x. ">可是縱軸寫的是 v，不是 x。</span><b data-zh="山峰那一刻，他真的掉頭了嗎？" data-en="At a peak, does he really turn around?">山峰那一刻，他真的掉頭了嗎？</b></div></div></div>
+<div class="q-card" id="q5"><h3 data-zh="經典題型 5：小華的 v-t 圖" data-en="Classic 5: Hua’s v-t graph">經典題型 5：小華的 v-t 圖</h3><p data-zh="若小華運動時的速度與時間關係如下圖所示，則此運動過程中，小華共改變幾次運動方向？" data-en="Given this v-t graph, how many times does Hua change direction?">若小華運動時的速度與時間關係如下圖所示，則此運動過程中，小華共改變幾次運動方向？</p><svg class="q-fig" viewBox="0 0 560 340" role="img" aria-label="v (m/s) 對 t 的關係圖"><line x1="183.5" y1="296.0" x2="183.5" y2="46.0" stroke="rgba(246,243,234,.18)" stroke-width="2" /><line x1="289.0" y1="296.0" x2="289.0" y2="46.0" stroke="rgba(246,243,234,.18)" stroke-width="2" /><line x1="394.5" y1="296.0" x2="394.5" y2="46.0" stroke="rgba(246,243,234,.18)" stroke-width="2" /><line x1="500.0" y1="296.0" x2="500.0" y2="46.0" stroke="rgba(246,243,234,.18)" stroke-width="2" /><line x1="78.0" y1="296.0" x2="500.0" y2="296.0" stroke="rgba(246,243,234,.18)" stroke-width="2" /><text x="66" y="304.0" font-size="22" text-anchor="end" style="fill:#a3b8b0">-3</text><line x1="78.0" y1="171.0" x2="500.0" y2="171.0" stroke="rgba(246,243,234,.18)" stroke-width="2" /><text x="66" y="179.0" font-size="22" text-anchor="end" style="fill:#a3b8b0">0</text><line x1="78.0" y1="46.0" x2="500.0" y2="46.0" stroke="rgba(246,243,234,.18)" stroke-width="2" /><text x="66" y="54.0" font-size="22" text-anchor="end" style="fill:#a3b8b0">3</text><line x1="78.0" y1="296.0" x2="78.0" y2="38.0" stroke="#f6f3ea" stroke-width="3" /><line x1="78.0" y1="171.0" x2="510.0" y2="171.0" stroke="#f6f3ea" stroke-width="3" /><text x="183.5" y="324.0" font-size="22" text-anchor="middle" style="fill:#a3b8b0">3</text><text x="289.0" y="324.0" font-size="22" text-anchor="middle" style="fill:#a3b8b0">6</text><text x="394.5" y="324.0" font-size="22" text-anchor="middle" style="fill:#a3b8b0">9</text><text x="500.0" y="324.0" font-size="22" text-anchor="middle" style="fill:#a3b8b0">12</text><text x="66" y="26" font-size="24" text-anchor="start">v (m/s)</text><text x="538" y="179.0" font-size="24" text-anchor="middle">t(s)</text><polyline points="78.0,171.0 130.8,46.0 183.5,171.0 236.2,296.0 289.0,171.0 341.8,46.0 394.5,171.0 447.2,296.0 500.0,171.0" fill="none" stroke="#ff8040" stroke-width="5" stroke-linejoin="round"/></svg><div class="choice-row"><button type="button" class="choice" data-ok="0" data-zh="(A) 1 次" data-en="(A) Once">(A) 1 次</button><button type="button" class="choice" data-ok="0" data-zh="(B) 2 次" data-en="(B) Twice">(B) 2 次</button><button type="button" class="choice" data-ok="1" data-zh="(C) 3 次" data-en="(C) 3 times">(C) 3 次</button><button type="button" class="choice" data-ok="0" data-zh="(D) 4 次" data-en="(D) 4 times">(D) 4 次</button></div><div class="choice-fb ok-fb" data-zh="🎉 &lt;b&gt;超級神準！答案是 (C) 3 次！&lt;/b&gt;&lt;br&gt;在 v-t 圖中，速度為正代表往前走，負代表往後走。&lt;b&gt;關鍵：&lt;/b&gt;看線條&lt;b&gt;「穿過水平 0 軸」&lt;/b&gt;的次數，穿過 3 次代表轉向 3 次！" data-en="🎉 &lt;b&gt;Spot on, (C) 3 times!&lt;/b&gt;&lt;br&gt;On a v-t graph positive is forward, negative is backward. &lt;b&gt;Key:&lt;/b&gt; count how often the line &lt;b&gt;crosses zero&lt;/b&gt;: 3 times.">🎉 <b>超級神準！答案是 (C) 3 次！</b><br>在 v-t 圖中，速度為正代表往前走，負代表往後走。<b>關鍵：</b>看線條<b>「穿過水平 0 軸」</b>的次數，穿過 3 次代表轉向 3 次！</div><div class="choice-fb wrong ng-fb" data-zh="❌ &lt;b&gt;你掉進陷阱裡囉！&lt;/b&gt;&lt;br&gt;看清楚縱軸，這是「速度－時間 (v-t) 圖」！&lt;br&gt;• 山峰谷底：往前或往後最快的瞬間，&lt;b&gt;沒有掉頭&lt;/b&gt;。&lt;br&gt;• 真正掉頭：速度正負改變，也就是&lt;b&gt;穿過 0 軸&lt;/b&gt;的地方。" data-en="❌ &lt;b&gt;You fell for it!&lt;/b&gt;&lt;br&gt;The vertical axis is v.&lt;br&gt;• Peaks and valleys: fastest forward or backward, &lt;b&gt;no turn&lt;/b&gt;.&lt;br&gt;• A real turn: velocity changes sign, &lt;b&gt;crossing zero&lt;/b&gt;.">❌ <b>你掉進陷阱裡囉！</b><br>看清楚縱軸，這是「速度－時間 (v-t) 圖」！<br>• 山峰谷底：往前或往後最快的瞬間，<b>沒有掉頭</b>。<br>• 真正掉頭：速度正負改變，也就是<b>穿過 0 軸</b>的地方。</div></div>
+<div class="anim-block">
+<div class="panel-header">
+<h2 data-zh="v-t 雙圖同框" data-en="v-t and x-t together">v-t 雙圖同框</h2>
+<span class="sub-tag" data-zh="深度剖析" data-en="Deep dive">深度剖析</span>
+</div>
+<div class="stage-container"><canvas id="cvs-hua" width="960" height="540"></canvas></div>
+<div class="step-row">
+<button class="step-btn active" id="btn-hua-1" type="button" onclick="W5.go('hua',1)" data-zh="1 看紅色 v 線" data-en="1 The v line">1 看紅色 v 線</button>
+<button class="step-btn" id="btn-hua-2" type="button" onclick="W5.go('hua',2)" data-zh="2 畫藍色 x 線" data-en="2 Add x line">2 畫藍色 x 線</button>
+<button class="step-btn" id="btn-hua-3" type="button" onclick="W5.go('hua',3)" data-zh="3 穿 0 才掉頭" data-en="3 Zero = turn">3 穿 0 才掉頭</button>
+<button class="step-btn" id="btn-hua-4" type="button" onclick="W5.go('hua',4)" data-zh="4 山峰沒掉頭" data-en="4 Peaks don’t">4 山峰沒掉頭</button>
+<button class="step-btn" id="btn-hua-5" type="button" onclick="W5.go('hua',5)" data-zh="5 共幾次" data-en="5 Count">5 共幾次</button>
+</div></div>
+<div class="note"><h3 data-zh="雙線怎麼看" data-en="Reading both lines">雙線怎麼看</h3><ul><li data-zh="紅線是速度，藍線是位置 (x-t)。" data-en="Red is velocity, blue is position (x-t).">紅線是速度，藍線是位置 (x-t)。</li><li data-zh="紅線穿過 0 軸的瞬間，藍線正好在&lt;b&gt;最高或最低點&lt;/b&gt;。" data-en="When red crosses zero, blue is at a &lt;b&gt;highest or lowest point&lt;/b&gt;.">紅線穿過 0 軸的瞬間，藍線正好在<b>最高或最低點</b>。</li></ul></div>
+<div class="closure"><h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3><ul><li data-zh="x-t 圖數&lt;b&gt;山峰與谷底&lt;/b&gt;；v-t 圖數&lt;b&gt;穿過 0 軸&lt;/b&gt;。" data-en="x-t: count &lt;b&gt;peaks and valleys&lt;/b&gt;. v-t: count &lt;b&gt;zero crossings&lt;/b&gt;.">x-t 圖數<b>山峰與谷底</b>；v-t 圖數<b>穿過 0 軸</b>。</li></ul></div>
+</div>
+</div>
+<!-- KINEMATICS-COVER-CREDIT:BEGIN -->
   <p class="kinematics-cover-credit" data-kinematics-cover-credit data-zh="封面：AI 情境插圖，非實拍；光跡與場景不作定量測量。教材內模型與數據維持原樣。" data-en="Cover: AI concept illustration, not a photograph; light trails and scenes are not quantitative measurements. Lesson models and data are unchanged.">封面：AI 情境插圖，非實拍；光跡與場景不作定量測量。教材內模型與數據維持原樣。</p>
   <script src="assets/kinematics_cover_intro_1008_v1.js"></script>
   <!-- KINEMATICS-COVER-CREDIT:END -->
-<script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
-<script defer src="assets/quiz/quiz_kinematics_2_1028_v1.js?v=20261028-q1"></script>
-<script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
+</div>
+<script src="assets/anim_progress_bar_1105_v1.js?v=20261223-a"></script>
+<script src="work_5_kit_1103_v1.js?v=20261223-a"></script>
+<script src="mechanics_3_common_1126_v1.js?v=20261223-b"></script>
+<script src="kinematics_2_common_1223_v1.js?v=20261223-b"></script>
+<script src="kinematics_2_race_1223_v1.js?v=20261223-a"></script>
+<script src="kinematics_2_airport_1223_v1.js?v=20261223-a"></script>
+<script src="kinematics_2_roundtrip_1223_v1.js?v=20261223-a"></script>
+<script src="kinematics_2_drive_1223_v1.js?v=20261223-a"></script>
+<script src="kinematics_2_instant_1223_v1.js?v=20261223-a"></script>
+<script src="kinematics_2_uniform_1223_v1.js?v=20261223-a"></script>
+<script src="kinematics_2_twocar_1223_v1.js?v=20261223-a"></script>
+<script src="kinematics_2_threecar_1223_v1.js?v=20261223-a"></script>
+<script src="kinematics_2_area_1223_v1.js?v=20261223-a"></script>
+<script src="kinematics_2_qiang_1223_v1.js?v=20261223-a"></script>
+<script src="kinematics_2_hua_1223_v1.js?v=20261223-a"></script>
+<script src="assets/kinematics_cover_intro_1008_v1.js"></script>
+<script>
+  let LANG = 'zh';
+  function tr(zhText, enText) { return LANG === 'en' ? enText : zhText; }
+  function applyTranslations() {
+    document.querySelectorAll('[data-zh][data-en]').forEach(el => { el.innerHTML = el.getAttribute('data-' + LANG); });
+    document.querySelectorAll('.lang-btn').forEach(b => {
+      const on = b.dataset.lang === LANG;
+      b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on));
+    });
+  }
+  function setLanguage(lang) {
+    LANG = lang;
+    document.documentElement.lang = LANG === 'en' ? 'en' : 'zh-Hant';
+    applyTranslations();
+    document.dispatchEvent(new Event('langchange'));
+  }
+  document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => setLanguage(b.dataset.lang)));
+
+  /* 每個子頁一支步驟動畫 */
+  const SUB_ANIM = { race: 'race', avg: 'airport', round: 'roundtrip', drive: 'drive', inst: 'instant', uni: 'uniform',
+                     two: 'twocar', three: 'threecar', area: 'area', qiang: 'qiang', hua: 'hua' };
+  const CUR_SUB = { tab1: 'race', tab2: 'round', tab3: 'inst', tab4: 'two', tab5: 'area' };
+  let currentTab = 'tab1';
+  function startCurrent() {
+    if (!window.W5) return;
+    W5.stopAll();
+    const a = SUB_ANIM[CUR_SUB[currentTab]];
+    if (a && !document.getElementById('introScreen')) W5.start(a);
+  }
+  function setSub(tab, key) {
+    CUR_SUB[tab] = key;
+    document.querySelectorAll('#' + tab + ' .sub-view').forEach(v => v.classList.toggle('active', v.id === 'sub-' + key));
+    document.querySelectorAll('#' + tab + ' .sub-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.sub === key));
+    if (tab === currentTab) startCurrent();
+  }
+  function switchTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll('.tab-view').forEach(v => v.classList.toggle('active', v.id === tab));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    startCurrent();
+    if (window.teachOnTab) teachOnTab(tab);
+  }
+  document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+  /* 經典題型：選項順序固定（沿用原題的 (A)～(D)） */
+  document.querySelectorAll('.q-card .choice').forEach(btn => btn.addEventListener('click', () => {
+    const card = btn.closest('.q-card'), ok = btn.dataset.ok === '1';
+    card.querySelectorAll('.choice').forEach(b => b.classList.remove('right', 'wrong'));
+    btn.classList.add(ok ? 'right' : 'wrong');
+    card.querySelector('.ok-fb').classList.toggle('show', ok);
+    card.querySelector('.ng-fb').classList.toggle('show', !ok);
+  }));
+
+  /* 封面移除後才開始第一支動畫 */
+  (function () {
+    const el = document.getElementById('introScreen');
+    if (!el) return;
+    new MutationObserver((_, ob) => { if (!el.isConnected) { ob.disconnect(); startCurrent(); } }).observe(document.body, { childList: true, subtree: true });
+  })();
+  applyTranslations();
+</script>
+<script src="kinematics_2_modes_1223_v1.js?v=20261223-a"></script>
+<script src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
+<script src="assets/quiz/quiz_kinematics_2_1028_v1.js?v=20261223-a"></script>
+<script src="assets/pen_tool_1031_v1.js"></script>
 <script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
 <script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
 <script defer src="assets/visit_counter_1206_v1.js?v=20261207-b"></script>
