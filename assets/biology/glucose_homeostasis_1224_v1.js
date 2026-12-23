@@ -132,7 +132,8 @@ function vessel(c,v,t,{n=10,base=99,front=null,speed=42,ox=.62,slots=26}={}){
   c.drawImage(once('lumen'+id,()=>canvasOf(W,2*r+20,2,g=>{const q=g.createLinearGradient(0,10,0,2*r+10);q.addColorStop(0,'#2f0a11');q.addColorStop(.22,'#5c1a25');q.addColorStop(.52,'#8a2c38');q.addColorStop(.8,'#5c1a25');q.addColorStop(1,'#2f0a11');g.fillStyle=q;g.fillRect(0,10,W,2*r);
     g.strokeStyle='rgba(255,190,180,.07)';g.lineWidth=2;for(let i=0;i<9;i++){const yy=16+i*(2*r-12)/8;g.beginPath();g.moveTo(0,yy);g.bezierCurveTo(W*.3,yy+5,W*.6,yy-5,W,yy);g.stroke();}})),x0,y-r-10,W,2*r+20);
   c.save();c.beginPath();c.rect(x0,y-r+3,W,2*r-6);c.clip();
-  const m=Math.round(W/52);for(let i=0;i<m;i++){const lane=((i*3)%5-2)/2,k=1-.28*lane*lane,x=x0-24+mod(i*(W+48)/m+t*speed*k+(i*37)%29,W+48),yy=y+lane*r*.56+Math.sin(t*1.1+i*2)*1.6;redCell(c,x,yy,r*.36,ox,Math.sin(i*2.1+t*.5)*.5);}
+  // Capillary: a red cell nearly fills the bore, so they pass one at a time, in single file and never overtaking.
+  const bore=2*r-6,L=W+80,m=Math.max(1,Math.round(L/150)),rad=bore*.46;for(let i=0;i<m;i++){const x=x0-40+mod(i*L/m+t*speed,L);redCell(c,x,y+Math.sin(t*1.1+i*2)*1.2,rad,ox,Math.PI/2+Math.sin(i*2.1+t*.8)*.07);}
   const N=slots;for(let i=0;i<N;i++){const rank=(i*11)%N,x=x0-14+mod(i*(W+28)/N+t*speed*.9,W+28);let a=clamp(n-rank);if(front!==null&&rank>=base)a*=clamp((front-(x-x0))/60);a*=clamp((x-x0+14)/20)*clamp((x1+14-x)/20);sugar(c,x,y+(((i*7)%5)-2)/2*(r>30?r*.44:r*.36)+Math.sin(t*1.6+i)*2,r>30?10.5:9.5,a);}
   c.restore();
   // walls: flat lining cells with narrow gaps between them
@@ -229,6 +230,8 @@ const VIL_SRC=[96,112,742,404];
 function villusView(c,t,dst){const off=once('villusCanvas',()=>{const e=document.createElement('canvas');e.width=960;e.height=600;return e;}),g=off.getContext('2d'),step=Math.round(t*30);
   // the shared view's label leaders are left out here, because its labels are not used
   if(!off.quiet){off.quiet=true;const draw=g.stroke;g.stroke=function(...a){if(!/, 0\.53/.test(this.strokeStyle))draw.apply(this,a);};}
+  // same rule for the villus capillaries: enlarge the shared view's red cells to fill the bore (loop: r 6.4, zoom: r 8.4)
+  if(!off.bigCells){off.bigCells=true;const oval=g.ellipse;g.ellipse=function(x,y,rx,ry,...a){if(x===0&&y===0&&Math.abs(ry-rx*.69)<1e-6){if(rx>5.8&&rx<7.1)this.scale(1.45,1.95);else if(rx>7.6&&rx<9.3)this.scale(1.5,2.9);}return oval.call(this,x,y,rx,ry,...a);};}
   if(off.step!==step){off.step=step;g.setTransform(1,0,0,1,0,0);window.HumanTransportExchanges.draw(g,{exchange:'intestine',substance:'glucose'},t,{...D,tr:()=>'',hit(){},status(){}});}
   c.save();c.beginPath();c.roundRect(...dst,14);c.clip();c.drawImage(off,...VIL_SRC,...dst);c.restore();}
 function drawFuel(c,s,t){
