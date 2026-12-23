@@ -1,0 +1,47 @@
+/* newton_4 ｜ n4force 向心力（5 步，俯視）：1 繩子拉住球　2 指向圓心　3 轉得快　4 彎得急　5 質量大
+   力箭頭長度嚴格按 F＝m v²／r（同一個比例），速度箭頭按 v；第 3～5 步每次只改一個量。轉動的快慢也照真實比例。 */
+(function () {
+  'use strict';
+  if (typeof W5 === 'undefined' || !window.N4) return;
+  const { L, T, P, C, A, fin, ease, pos, tan, inw, TAU, D } = N4;
+  const CX = 480, CY = 268, R = 150, W0 = 1.15;
+  const pull = (c, p, th, F, col, a) => { const i = inw(th); N4.force(c, p[0], p[1], i[0] * F, i[1] * F, col, { a: a == null ? 1 : a }); };
+
+  function whirl(c, u) { const th = -0.5 + W0 * u, p = pos(CX, CY, R, th); N4.ring(c, CX, CY, R); N4.string(c, CX, CY, p[0], p[1]); return { th, p }; }
+  function step1(c, s) {
+    const u = s.u; N4.floor(c); const q = whirl(c, u); N4.ball(c, q.p[0], q.p[1], 18); N4.fist(c, CX, CY, 5.2, 0);
+    pull(c, q.p, q.th, 92, C.t, fin(u, 0.8));
+    P(c, fin(u, 0.8), L('繩子拉球的力', 'string pulls the ball'), 790, 150, C.t, 24);
+    P(c, fin(u, 2.4), L('同時，你的手也被繩子扯著', 'Your hand feels the tug too'), 768, 400, C.white, 22);
+    N4.title(c, 1, L('手抓著繩子，甩一顆球（從正上方往下看）', 'Whirling a ball on a string (seen from above)'));
+    N4.cap(c, fin(u, 3.8), L('球能一直轉彎，是因為繩子一直拉著它', 'The ball keeps turning because the string keeps pulling'));
+  }
+  function step2(c, s) {
+    const u = s.u; N4.floor(c); N4.ring(c, CX, CY, R);
+    const n = 6; for (let k = 0; k < n; k++) { const th = (10 + 60 * k) * D, a = fin(u, 0.5 + k * 0.55, 0.35), p = pos(CX, CY, R, th); A(c, a, () => { N4.string(c, CX, CY, p[0], p[1]); N4.ball(c, p[0], p[1], 18); }); pull(c, p, th, 92, C.net, a); }
+    W5.glow(c, CX, CY, 46, '#5fe08a', 0.5 * fin(u, 4)); N4.peg(c, CX, CY, 12);
+    P(c, fin(u, 4), L('圓心', 'centre'), 812, CY, C.white, 24, 'left'); A(c, fin(u, 4), () => N4.line(c, [[806, CY], [CX + 18, CY]], C.white, 2.5, [6, 7]));
+    P(c, fin(u, 4.6), L('向心力', 'centripetal'), 90, 150, C.net, 26, 'left'); P(c, fin(u, 4.6), L('＝指向圓心的合力', '= net inward force'), 60, 200, C.net, 22, 'left');
+    N4.title(c, 1, L('在每個位置停下來，看這個力指向哪裡', 'Freeze it at each place: where does the force point?'));
+    N4.cap(c, fin(u, 5.4), L('不管球在哪裡，合力都指向圓心', 'Wherever the ball is, the net force points to the centre'));
+  }
+  /* 左右對照：q＝{r,v,m,lab}；F＝30·m·v²/(r/125)，速度箭頭 45·v，角速度 ∝ v/r */
+  function duo(c, s, q, title, cap, tag) {
+    const u = s.u, cy = 276; N4.floor(c); N4.line(c, [[480, 84], [480, 440]], 'rgba(246,243,234,0.25)', 2.5, [4, 10]);
+    q.forEach((o, i) => {
+      const cx = i ? 710 : 250, th = 0.6 + 0.85 * o.v / (o.r / 125) * u, p = pos(cx, cy, o.r, th), t = tan(th), F = 30 * o.m * o.v * o.v / (o.r / 125);
+      N4.ring(c, cx, cy, o.r); N4.string(c, cx, cy, p[0], p[1]); N4.peg(c, cx, cy, 9);
+      N4.ball(c, p[0], p[1], o.m > 1 ? 20 : 14, o.m > 1 ? '#e0a04a' : null); N4.vel(c, p[0], p[1], t[0] * 45 * o.v, t[1] * 45 * o.v, C.v); pull(c, p, th, F, C.net, fin(u, 1));
+      P(c, 1, o.lab, cx, 86, C.white, 24); P(c, fin(u, 2.4), o.res, cx, 455, C.net, 24);
+    });
+    T(c, 1, L('速度', 'velocity'), 480, 262, C.v, 22); T(c, fin(u, 1), L('向心力', 'centripetal'), 480, 296, C.net, 22);
+    P(c, 1, tag, 480, 38, C.white, 24); N4.cap(c, fin(u, 4), cap);
+  }
+  const step3 = (c, s) => duo(c, s, [{ r: 125, v: 1, m: 1, lab: L('轉得慢', 'Slow'), res: L('需要的力小', 'needs less force') }, { r: 125, v: 2, m: 1, lab: L('轉得快', 'Fast'), res: L('需要的力大很多', 'needs far more force') }], 0,
+    L('速度越大，需要的向心力越大', 'More speed needs more centripetal force'), L('圓一樣大、球一樣重，只改變快慢', 'Same circle, same ball, different speed'));
+  const step4 = (c, s) => duo(c, s, [{ r: 125, v: 1, m: 1, lab: L('大圓：慢慢彎', 'Big circle: gentle'), res: L('需要的力小', 'needs less force') }, { r: 62.5, v: 1, m: 1, lab: L('小圓：彎得急', 'Small circle: sharp'), res: L('需要的力大', 'needs more force') }], 0,
+    L('速度一樣時，半徑越小，需要的向心力越大', 'At the same speed, a smaller circle needs more force'), L('球一樣重、速度一樣快，只改變半徑', 'Same ball, same speed, different radius'));
+  const step5 = (c, s) => duo(c, s, [{ r: 125, v: 1, m: 1, lab: L('輕的球', 'Light ball'), res: L('需要的力小', 'needs less force') }, { r: 125, v: 1, m: 2, lab: L('重的球（2 倍）', 'Heavy ball (2×)'), res: L('需要的力大（2 倍）', 'needs 2× the force') }], 0,
+    L('質量越大，需要的向心力越大', 'More mass needs more centripetal force'), L('圓一樣大、速度一樣快，只改變質量', 'Same circle, same speed, different mass'));
+  W5.register('n4force', { canvas: 'cvs-n4force', steps: [7, 8, 7.5, 7.5, 7.5], draw(c, s) { [step1, step2, step3, step4, step5][s.n - 1](c, s); } });
+})();
