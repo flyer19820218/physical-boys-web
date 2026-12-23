@@ -832,83 +832,22 @@ function drawCell(c,s,t){
 }
 
 // ── Tab 5: gas exchange without lungs ──────────────────────────────────────
-// Picture boxes are in each file's own pixels; the close-ups below are drawn models.
-function waterStreaks(c,R,t){c.save();c.lineCap='round';for(let i=0;i<9;i++){const y=R[1]+20+i*(R[3]-40)/8,x=R[0]+mod(t*90+i*137,R[2]+160)-80;line(c,[[x,y],[x+70,y]],'rgba(186,230,253,.35)',3);}c.restore();}
-function gillZoom(c,R,t){
-  const [x,y,w,h]=R;c.fillStyle='#0d3442';c.fillRect(x,y,w,h);waterStreaks(c,R,t);
-  const base=y+h-34;D.round(c,x+40,base,w-80,22,10,'#e8d9b5','#9a8a64');
-  for(let i=0;i<9;i++){const fx=x+110+i*82,top=y+46;
-    for(let j=0;j<8;j++){const ly=top+16+j*19;ellipse(c,fx-15,ly,10,4,'#f87171');ellipse(c,fx+15,ly,10,4,'#f87171');}
-    D.round(c,fx-11,top,22,base-top+4,11,'#dc2626','#7f1d1d');
-    for(let j=0;j<3;j++){const v=mod(t*.5+j/3+i*.13),by=mix(base-6,top+12,v);circle(c,fx,by,4,mixHex('#7a1f2b','#ff6b6b',v));}}
-  for(let i=0;i<10;i++){const u=mod(t*.25+i/10),fx=x+110+(i%9)*82,sx=fx-60,yy=y+60+(i*29)%(h-120);O2(c,mix(sx,fx-14,ease(u)),yy,5,u>.85?(1-u)/.15:1);}
-  pill(c,P('水流過鰓絲','Water flows over the filaments'),x+12,y+8,{color:C.cyan,maxX:x+w});
-  pill(c,P('溶在水中的氧 → 鰓絲的微血管','Oxygen dissolved in water → gill capillaries'),x+w-480,y+8,{anchor:[x+110+4*82-14,y+120],color:C.pink,maxX:x+w});
-}
-function tracheaZoom(c,R,t){
-  const [x,y,w,h]=R;c.fillStyle='#2f3320';c.fillRect(x,y,w,h);
-  c.fillStyle='#6b5a2e';c.fillRect(x,y,w,30);c.fillStyle='#2f3320';c.fillRect(x+150,y,44,30);
-  const sp=[x+172,y+15];ellipse(c,sp[0],y+28,26,7,null,'#d4c27a',3);
-  const cells=[];for(let i=0;i<9;i++)cells.push([x+300+i*68,y+h-50-(i%2)*44]);
-  cells.forEach(([cx,cy])=>{circle(c,cx,cy,26,'#7d7a46','#b8b279',2);circle(c,cx,cy,8,'#4b4a2a');});
-  const main=[sp,[x+172,y+80],[x+300,y+110],[x+880,y+110]],tubes=[main];
-  cells.forEach(([cx,cy],i)=>{const bx=x+300+i*68;tubes.push([[bx,y+110],[bx+(i%2?8:-8),cy-60],[cx,cy-26]]);});
-  tubes.forEach((p,i)=>{line(c,p,'#e5e7eb',i?5:14);if(!i)line(c,p,'#9ca3af',8);});
-  for(let i=0;i<14;i++){const tube=tubes[1+(i%9)],path=main.slice(0,3).concat(tube),u=mod(t*.18+i/14);const [px,py]=along(path,u);airDot(c,px,py,5.5,u>.92?(1-u)/.08:1);}
-  pill(c,P('氣門：空氣的入口','Spiracle: the air inlet'),x+220,y+40,{anchor:[sp[0]+10,sp[1]+8],color:C.yellow,maxX:x+w});
-  pill(c,P('氣管裝的是空氣，直接送到細胞','Tracheae carry air straight to the cells'),x+w-420,y+44,{anchor:[x+300+5*68+8,y+150],color:C.cyan,maxX:x+w});
-}
-function skinZoom(c,R,t){
-  const [x,y,w,h]=R,film=y+64,epi=film+18,derm=epi+40;
-  c.fillStyle='#173a30';c.fillRect(x,y,w,film-y);
-  c.fillStyle='rgba(125,211,252,.55)';c.fillRect(x,film,w,18);
-  for(let i=0;i<20;i++){D.round(c,x+i*46,epi,44,38,8,'#6b5e4f','#a8987f');}
-  c.fillStyle='#3d2f2a';c.fillRect(x,derm,w,y+h-derm);
-  const vessel=[derm+48,derm+100];for(const vy of vessel){D.round(c,x,vy-18,w,36,18,'#5c2029','#d98c93');for(let i=0;i<6;i++){const vx=x+mod(t*50+i*170+(vy%7)*20,w+60)-30;rbc(c,vx,vy,14,.4+.6*clamp((vx-x)/w));}}
-  for(let i=0;i<10;i++){const u=mod(t*.2+i/10),gx=x+60+(i*89)%(w-120),yy=u<.35?mix(y+14,film+9,u/.35):mix(film+9,vessel[i%2],(u-.35)/.65);O2(c,gx+Math.sin(t+i)*4,yy,5,u>.9?(1-u)/.1:1);}
-  pill(c,P('溼潤的水膜：氧先溶進水裡','Moist film: oxygen dissolves first'),x+w-470,y+8,{anchor:[x+w-300,film+9],color:C.cyan,maxX:x+w});
-  pill(c,P('皮膚很薄，下面就是微血管','Thin skin, capillaries just below'),x+12,y+h-50,{anchor:[x+330,vessel[1]],color:'#ff8a8f',maxX:x+w});
-}
-function stomaZoom(c,R,t){
-  const [x,y,w,h]=R,top=y+8,pal=top+20,spg=pal+66,low=y+h-56,cx=x+w/2;
-  c.fillStyle='#0f2a22';c.fillRect(x,y,w,h);
-  for(let i=0;i<24;i++)D.round(c,x+i*38,top,36,18,5,'#bfe3a5','#6b8f55');
-  for(let i=0;i<30;i++)D.round(c,x+4+i*30,pal,26,60,10,'#4f9b45','#2f6b2a');
-  c.fillStyle='#163828';c.fillRect(x,spg,w,low-spg);
-  for(let i=0;i<22;i++)for(let j=0;j<2;j++){const sx=x+20+i*42+(j?21:0),sy=spg+24+j*44;if(Math.abs(sx-cx)<50&&j)continue;circle(c,sx,sy,17,'#5fae52','#2f6b2a',2);}
-  for(let i=0;i<24;i++){const ex=x+i*38;if(Math.abs(ex+18-cx)<50)continue;D.round(c,ex,low,36,18,5,'#bfe3a5','#6b8f55');}
-  ellipse(c,cx-27,low+9,23,16,'#22c55e','#14532d',2.5);ellipse(c,cx+27,low+9,23,16,'#22c55e','#14532d',2.5);
-  for(let i=0;i<6;i++){const u=mod(t*.22+i/6),p=along([[cx-6+(i%3)*4,y+h+10],[cx,low+9],[cx-100+i*40,spg+40]],u);O2(c,p[0],p[1],5,u>.9?(1-u)/.1:1);}
-  for(let i=0;i<5;i++){const u=mod(t*.2+i/5+.5),p=along([[cx+120-i*50,spg+50],[cx+4,low+9],[cx+10,y+h+10]],u);CO2(c,p[0],p[1],4,u>.9?(1-u)/.1:1);}
-  pill(c,P('氣孔：兩個保衛細胞圍成的開口','Stoma: an opening between two guard cells'),x+w-480,spg+8,{anchor:[cx+30,low+4],color:C.green,maxX:x+w});
-  pill(c,P('呼吸作用日夜都在進行','Respiration goes on day and night'),x+12,spg+8,{color:C.pink,maxX:x+w});
-}
-function lenticelZoom(c,R,t){
-  const [x,y,w,h]=R,cork=y+50,inner=cork+56,cx=x+w/2;
-  c.fillStyle='#173a30';c.fillRect(x,y,w,cork-y);
-  for(let j=0;j<3;j++)for(let i=0;i<26;i++){const bx=x+i*36+(j%2?18:0);if(Math.abs(bx+15-cx)<80)continue;D.round(c,bx,cork+j*18,34,17,3,'#7c4a2c','#4a2a17');}
-  c.save();c.beginPath();c.ellipse(cx,cork+20,84,46,0,Math.PI,0);c.fillStyle='#173a30';c.fill();c.restore();
-  for(let i=0;i<14;i++){const a=i/14,px=cx-70+a*140+(i%2)*8,py=cork-20+(i%3)*24;circle(c,px,py,12,'#d6b98c','#8a6a40',2);}
-  c.fillStyle='#2c3f26';c.fillRect(x,inner,w,y+h-inner);
-  for(let i=0;i<22;i++)for(let j=0;j<2;j++)circle(c,x+20+i*42+(j?21:0),inner+30+j*42,18,'#7aa35a','#45663a',2);
-  for(let i=0;i<8;i++){const u=mod(t*.2+i/8),p=along([[cx-40+i*10,y+6],[cx-8+(i%3)*8,cork+10],[x+120+i*100,inner+44]],u);airDot(c,p[0],p[1],5.5,u>.9?(1-u)/.1:1);}
-  pill(c,P('皮孔：細胞鬆鬆的，留有空隙','Lenticel: loose cells with gaps'),x+12,y+6,{anchor:[cx-60,cork-10],color:'#e8c79a',maxX:x+w});
-  pill(c,P('空氣進到莖內的活細胞','Air reaches living cells inside'),x+w-380,inner+82,{anchor:[x+w-260,inner+44],color:C.cyan,maxX:x+w});
-}
+// Picture boxes are in each file's own pixels; the close-ups are drawn in respiration_species_1223_v1.js.
+const ZOOM=window.RespSpeciesZoom;
 const SPECIES=[
- {id:'fish',name:P('魚：鰓','Fish: gills'),file:'fish_gills.png',box:[228,262,226,240],zoom:gillZoom,
+ {id:'fish',name:P('魚：鰓','Fish: gills'),file:'fish_gills.png',box:[228,262,226,240],zoom:ZOOM.fish,
   route:[P('水中溶解的氧','Oxygen dissolved in water'),P('鰓絲的微血管','Capillaries in the gills'),P('血液運送','Carried by blood'),P('全身細胞','Body cells')],
   text:P('鰓與水接觸，交換的是溶在水中的氧氣，不是把水分子拆成氧氣。鰓有大的表面積與微血管，氧氣進入血液，二氧化碳往水中擴散。','Gills exchange oxygen dissolved in water; they do not split water molecules to obtain oxygen. Their large area and capillaries support oxygen entering blood and carbon dioxide diffusing into water.')},
- {id:'insect',name:P('昆蟲：氣管','Insects: tracheae'),file:'grasshopper_tracheae.png',box:[780,345,390,160],zoom:tracheaZoom,
+ {id:'insect',name:P('昆蟲：氣管','Insects: tracheae'),file:'grasshopper_tracheae.png',box:[780,345,390,160],zoom:ZOOM.insect,
   route:[P('空氣中的氧','Oxygen in the air'),P('氣門','Spiracles'),P('氣管越分越細','Ever finer tracheae'),P('直接送到細胞','Straight to the cells')],
   text:P('氣體由氣門進入分支的氣管系統，細氣管接近組織細胞。這條氣體輸送路徑不同於人類的「肺泡→血液→細胞」，不可把昆蟲氣管畫成裝血液的管子。','Air enters spiracles and a branching tracheal system; fine branches reach tissues. Unlike the human alveolus–blood–cell route, these tubes carry air rather than blood.')},
- {id:'skin',name:P('山椒魚：溼潤皮膚','Salamander: moist skin'),file:'salamander_stream.jpg',cover:true,box:[430,258,210,110],zoom:skinZoom,
+ {id:'skin',name:P('山椒魚：溼潤皮膚','Salamander: moist skin'),file:'salamander_stream.jpg',cover:true,box:[430,258,210,110],zoom:ZOOM.skin,
   route:[P('空氣中的氧','Oxygen in the air'),P('溶進皮膚的水膜','Dissolves in the moist skin'),P('皮下微血管','Capillaries under the skin'),P('血液運送','Carried by blood')],
   text:P('課本山椒魚除用肺，也利用薄而溼潤的皮膚交換氣體。氧氣先溶於表面的水分，再跨過表面；乾燥會妨礙此途徑。圖片是 AI 教學插圖，皮膚剖面是放大示意。','The salamander uses lungs and thin, moist skin. Oxygen dissolves in surface moisture before diffusing inward; drying impairs the route. The picture is an AI teaching illustration; the skin section is an enlarged model.')},
- {id:'stoma',name:P('植物：氣孔','Plants: stomata'),file:'leaf_stomata.png',box:[380,400,200,220],zoom:stomaZoom,
+ {id:'stoma',name:P('植物：氣孔','Plants: stomata'),file:'leaf_stomata.png',box:[380,400,200,220],zoom:ZOOM.stoma,
   route:[P('空氣中的氧','Oxygen in the air'),P('氣孔','Stomata'),P('葉內的空隙','Air spaces in the leaf'),P('葉肉細胞','Leaf cells')],
   text:P('葉片氣孔可讓氣體進出；左上是葉片下表皮的顯微示意（AI 插圖，不是顯微照片）。植物的活細胞日夜都呼吸，不能把氣孔進出氣體全部等同於光合作用。','Stomata allow gas exchange. The top picture is an AI illustration of the lower leaf surface, not a micrograph. Living plant cells respire day and night; stomatal exchange is not exclusively photosynthesis.')},
- {id:'lenticel',name:P('植物：皮孔','Plants: lenticels'),file:'lenticel_branch.png',box:[610,195,150,90],zoom:lenticelZoom,
+ {id:'lenticel',name:P('植物：皮孔','Plants: lenticels'),file:'lenticel_branch.png',box:[610,195,150,90],zoom:ZOOM.lenticel,
   route:[P('空氣中的氧','Oxygen in the air'),P('皮孔','Lenticels'),P('莖內的空隙','Air spaces in the stem'),P('莖內的活細胞','Living cells in the stem')],
   text:P('木本植物莖上的皮孔能與外界交換氣體；根的表皮細胞也可與土壤空氣交換。氣孔、皮孔、根部是不同位置的途徑，植物沒有人的肺。','Lenticels in woody stems allow gas exchange; root epidermal cells also exchange gases with soil air. Stomata, lenticels and roots are distinct routes. Plants do not have human lungs.')}
 ];
@@ -928,31 +867,10 @@ function drawSpecies(c,s,t){
   D.round(c,...inner,12,null,rgba(C.yellow,.8));
 }
 
-// ── Tab 6: limewater evidence (textbook photos kept; the setup is a drawn model) ──
-function flask(c,x,y,kind,t){
-  const body=new Path2D();body.moveTo(x-14,y-62);body.lineTo(x-14,y-26);body.lineTo(x-52,y+44);body.quadraticCurveTo(x-56,y+56,x-42,y+56);body.lineTo(x+42,y+56);body.quadraticCurveTo(x+56,y+56,x+52,y+44);body.lineTo(x+14,y-26);body.lineTo(x+14,y-62);
-  c.save();c.fillStyle='rgba(220,240,255,.08)';c.fill(body);c.strokeStyle='rgba(220,240,255,.85)';c.lineWidth=3;c.stroke(body);c.restore();
-  D.round(c,x-18,y-74,36,16,4,'#6b7280','#374151');
-  for(let i=0;i<14;i++){const bx=x-34+(i%7)*11+(i>6?5:0),by=y+46-(i>6?10:0);ellipse(c,bx,by,6,4.5,'#5b7a2a','#2f4a14',1.2);if(kind==='sprout'){line(c,[[bx+3,by-2],[bx+8,by-12-((i*7)%6)]],'#f5f5dc',2.5);}}
-}
-function pump(c,x,y){ellipse(c,x,y+20,30,36,'#b91c1c','#7f1d1d',3);D.round(c,x-8,y-30,16,26,4,'#9ca3af','#4b5563');text(c,P('打氣','pump'),x,y+80,22,C.muted,'center');}
-function mouthpiece(c,x,y,t){D.round(c,x-34,y-6,68,46,18,'#f3c9a8','#9a6b4f');ellipse(c,x,y+16,16,7,'#8a2f3c');
-  for(let i=0;i<3;i++){const u=mod(t*.8+i/3);circle(c,x+mix(0,20,u),y-12-u*30,mix(5,12,u),null,rgba(C.white,.6*(1-u)),2);}
-  text(c,P('吹氣','blow'),x,y+80,22,C.muted,'center');}
-function testTube(c,cx,cloud,prog,running,t,seed){
-  const top=262,bot=500,liq=330;
-  c.save();const tube=new Path2D();tube.moveTo(cx-36,top);tube.lineTo(cx-36,bot-36);tube.arc(cx,bot-36,36,Math.PI,0,true);tube.lineTo(cx+36,top);
-  c.fillStyle='rgba(220,240,255,.06)';c.fill(tube);c.clip(tube);
-  c.fillStyle='rgba(207,232,240,.2)';c.fillRect(cx-40,liq,80,bot-liq);
-  c.fillStyle=rgba('#f2ecd9',.78*cloud);c.fillRect(cx-40,liq,80,bot-liq);
-  const n=Math.round(110*cloud);for(let i=0;i<n;i++){const px=cx-30+mod(i*.618+seed)*60,py=liq+8+mod(i*.137+seed*.3+t*.01)*(bot-liq-14);circle(c,px,py,2.2,'#ffffff');}
-  if(running&&prog<1)for(let i=0;i<6;i++){const u=mod(t*.9+i/6);circle(c,cx+Math.sin(i*2+t*3)*8,mix(bot-26,liq+4,u),mix(3,6,u),null,'rgba(242,236,217,.85)',1.6);}
-  c.restore();
-  c.save();const outline=new Path2D();outline.moveTo(cx-36,top);outline.lineTo(cx-36,bot-36);outline.arc(cx,bot-36,36,Math.PI,0,true);outline.lineTo(cx+36,top);c.strokeStyle='rgba(220,240,255,.9)';c.lineWidth=3.5;c.stroke(outline);c.restore();
-  line(c,[[cx-36,liq],[cx+36,liq]],'rgba(207,232,240,.75)',2.5);
-}
+// ── Tab 6: limewater evidence (textbook photos kept; the setup is drawn after the textbook) ──
+// The apparatus, its explanation and the hands-on panel live in respiration_lime_1223_v1.js.
 function drawLime(c,s,t){
-  const seeds=s.trial==='sprout',prog=s.started===null?0:clamp((t-s.started)/6),done=prog>=1;s.progress=prog;
+  const seeds=s.trial==='sprout',prog=s.started===null?0:clamp((t-s.started)/15);s.progress=prog;
   // left: the two groups and the textbook photographs
   panel(c,20,20,300,560);
   text(c,P('比較的兩組','The two groups'),170,56,24,C.yellow,'center');
@@ -965,19 +883,8 @@ function drawLime(c,s,t){
   text(c,P('澄清','Clear'),94,442,22,C.white,'center');text(c,P('混濁','Cloudy'),246,442,22,C.white,'center');
   wrap(c,P('白色沉澱支持：氣體中含有二氧化碳。','White precipitate = CO₂ is present.'),36,476,268,22,C.white);
   wrap(c,P('教師示範；不吸入、不飲用試液。','Teacher demo; never inhale or drink reagents.'),36,540,268,22,C.muted);
-  // right: the setup model
-  panel(c,340,20,600,560);
-  const groups=seeds?[[P('乾燥綠豆','Dry beans'),'dry',.12],[P('萌芽綠豆','Germinated beans'),'sprout',1]]:[[P('周圍空氣','Room air'),'pump',.12],[P('呼出的氣體','Exhaled air'),'mouth',1]];
-  groups.forEach(([name,kind,strength],i)=>{
-    const cx=i?790:490,sx=cx-74;
-    if(kind==='pump')pump(c,sx,120);else if(kind==='mouth')mouthpiece(c,sx,120,t);else flask(c,sx,130,kind,t);
-    const tubeTop=kind==='pump'||kind==='mouth'?[sx,kind==='pump'?90:104]:[sx,56];
-    line(c,[tubeTop,[sx,44],[cx,44],[cx,474]],'#cfe3ec',6);
-    testTube(c,cx,strength*prog,prog,s.started!==null,t,i*.37);
-    text(c,name,cx,540,22,C.white,'center');
-    if(done)pill(c,i?P('明顯混濁','Clearly cloudy'):P('幾乎澄清','Nearly clear'),cx-70,222,{active:i===1,color:i?C.white:C.muted,maxX:cx+120,minX:cx-120});
-  });
-  if(s.started===null){c.save();c.setLineDash([8,6]);line(c,[[430,330],[850,330]],rgba(C.yellow,.8),2.5);c.restore();pill(c,P('同量、同液面','Same volume, same level'),540,282,{color:C.yellow,maxX:932});}
+  // right: the textbook apparatus
+  window.RespLime.demo(c,s,t);
 }
 
 const tabs=[
@@ -986,7 +893,7 @@ const tabs=[
  {id:'ventilation',title:P('誰把胸腔撐開？','What expands the chest?'),sub:P('橫膈與呼吸運動','Diaphragm and ventilation'),hook:P('吸氣時橫膈往上，還是往下？把動作停住，比較胸腔和肺的大小。','Does the diaphragm go up or down during inhalation? Hold a phase and compare chest and lungs.'),body:P('連續看吸氣／呼氣，或定格檢查；可切換胸腔圖與課本的瓶中氣球模型。','Watch the cycle or hold a phase; switch between the chest picture and the textbook bottle model.'),reading:P('吸氣時橫膈收縮、下降，肋骨上舉向外，胸腔體積增加，肺跟著擴張、空氣進入。平靜呼氣時相關肌肉放鬆，橫膈回升、肋骨回落向內，胸腔及肺變小，空氣排出。本頁依國中教學以動作與體積建立關係，不用壓力公式。瓶內氣球模型不呈現完整肋骨活動，不能等同於真人胸腔的全部構造；也不表示肺自己像幫浦般主動收縮。','During inhalation the diaphragm contracts downward, ribs lift outward, the chest enlarges and lungs expand as air enters. In quiet exhalation muscles relax, the diaphragm rises, ribs return inward, chest and lungs become smaller and air leaves. We use movement and volume, not pressure equations. The bottle model omits full rib movement and is not complete human anatomy. Lungs are not active muscular pumps.'),closure:P('吸氣：下、外、大、進；呼氣：上、內、小、出。','Inhale: down, outward, larger, air in; exhale: up, inward, smaller, air out.'),sources:[src('Im1612.png',P('拉下橡皮膜','Bottle membrane pulled down'),167,'5-12'),src('Im1613.png',P('橡皮膜回復','Bottle membrane returned'),167,'5-12')],init:()=>({running:true,mode:'auto',phase:'in',evidence:'chest',start:0,b:0}),controls:()=>[choice(P('觀察階段','Observe phase'),'mode',[['auto',P('連續呼吸','Continuous breathing')],['in',P('定格吸氣','Hold inhalation')],['out',P('定格呼氣','Hold exhalation')]]),choice(P('看哪一個','View'),'evidence',[['chest',P('胸腔構造','Chest anatomy')],['bottle',P('瓶中氣球模型','Bottle model')]])],act(s,k,v){s[k]=v;s.start=s.elapsed;},explain:s=>({title:s.phase==='in'?P('吸氣：橫膈下降，胸腔增大','Inhale: diaphragm down, chest larger'):P('呼氣：橫膈回升，胸腔縮小','Exhale: diaphragm up, chest smaller'),text:s.phase==='in'?P('橫膈收縮下降，肋骨向上、向外，肺隨胸腔擴張，外界空氣進來。圖上的伸縮是動作放大示意。','The diaphragm contracts downward, ribs lift outward and lungs expand with the chest. Air flows inward. The stretching is an exaggerated model of the movement.'):P('平靜呼氣時肌肉放鬆，橫膈回升，肋骨向下、向內，胸腔與肺縮小，空氣沿原通道出去。這是呼吸運動，不是細胞內分解養分。','Quiet exhalation involves relaxation, a rising diaphragm and ribs moving down/inward. Chest and lungs shrink and air leaves by the same airway. This is ventilation, not nutrient breakdown inside cells.')}),draw:drawBreathing},
  {id:'cell_respiration',title:P('能量在細胞裡釋出','Energy released in cells'),sub:P('有氧呼吸作用','Aerobic cellular respiration'),hook:P('肺換進氧氣，卻沒有吃到飯。養分和氧氣在哪裡一起發揮作用？','The lungs take in oxygen, but do not eat food. Where do nutrients and oxygen work together?'),body:P('先看動物細胞裡許多小小的粒線體，再把其中一顆拉近放大，跟著葡萄糖和氧氣進入粒線體釋出能量。','First see the many tiny mitochondria inside an animal cell, then zoom into one to follow glucose and oxygen releasing energy.'),reading:P('細胞利用氧氣分解養分，產生二氧化碳、水，並釋出可利用的能量。動物細胞內有細胞核、內質網、高基氏體、中心體、小液泡與許多微小的粒線體（沒有細胞壁與葉綠體）；耗能旺盛的細胞內粒線體可達數百至數千個。這裡以單六角形表示葡萄糖（非蔗糖雙環）。呼吸運動把空氣帶到肺，氣體交換與循環把氧氣帶給細胞，消化吸收提供養分；真核細胞相關反應分布在細胞質與粒線體。植物活細胞同樣有粒線體、日夜都需要呼吸；本頁缺原料比較僅針對有氧模型。','Cells use oxygen to break down nutrients, producing carbon dioxide and water and releasing usable energy. An animal cell contains a nucleus, ER, Golgi apparatus, centrosome, small vesicles and many tiny mitochondria (no cell wall or chloroplasts); active cells may hold hundreds or thousands of mitochondria. Glucose is a single hexagon, not the two-ring sucrose symbol. In eukaryotes relevant reactions span cytoplasm and mitochondria. Plants also have mitochondria and respire day and night.'),closure:P('養分＋氧氣，經細胞內眾多粒線體的有氧呼吸產生 CO₂、水並釋出能量。','Nutrients + oxygen produce CO₂ and water and release energy through aerobic respiration in mitochondria.'),sources:[],init:()=>({running:true,oxygen:true,nutrient:true,inspect:-1,stage:-1,zoomStart:0,zoomed:false,fromZoom:false,fromCell:false}),controls:()=>[choice(P('氧氣','Oxygen'),'oxygen',[[true,P('有氧氣','Oxygen available')],[false,P('缺氧氣','Oxygen absent')]]),choice(P('養分','Nutrients'),'nutrient',[[true,P('有葡萄糖','Glucose available')],[false,P('缺葡萄糖','Glucose absent')]]),choice(P('慢慢拆解','Inspect sequence'),'inspect',[[-1,P('連續觀察','Continuous')],['cell',P('動物細胞','Animal cell')],[0,P('原料','Inputs')],[1,P('轉換','Conversion')],[2,P('產物','Products')]])],act(s,k,v){const now=s.elapsed||0;if(k==='zoomMito'){s.inspect=-1;s.zoomStart=now-LOOK_CELL;s.fromCell=true;}else if(k==='inspect'){const wasZoomed=!!s.zoomed;s.inspect=v;if(v===-1){s.zoomStart=now;s.fromZoom=false;s.fromCell=false;}else if(v==='cell'){s.zoomStart=now;s.fromZoom=wasZoomed;}else{s.zoomStart=now;s.fromCell=!wasZoomed;}}else{s[k]=v;if(s.inspect==='cell'){s.inspect=-1;s.zoomStart=now-LOOK_CELL-ZOOM_DUR;}}},explain:s=>s.inspect==='cell'||!s.zoomed?({title:P('動物細胞與眾多微小的粒線體','Animal cell & many tiny mitochondria'),text:P('動物細胞內除了細胞核，還有內質網、高基氏體、中心體、小液泡與許多小小的粒線體（無細胞壁與葉綠體）。一顆粒線體只占細胞極小比例，但數量眾多；接著將黃框中的一顆拉近放大，觀察呼吸作用。','Inside an animal cell, alongside the nucleus, are the ER, Golgi apparatus, centrosome, small vesicles and many tiny mitochondria (no cell wall or chloroplasts). Each mitochondrion is tiny, so we zoom into one to observe cellular respiration.')}):({title:P('細胞內的物質轉變','Matter changes inside cells'),text:s.oxygen&&s.nutrient?P('葡萄糖與氧氣供有氧呼吸使用；輸出是二氧化碳與水，能量用黃色閃電表示，不是另一種分子。一個葡萄糖配六個氧是關係示意，不是實測速率或人體產量。','Glucose and oxygen supply aerobic respiration; outputs are carbon dioxide and water. The yellow bolts stand for released energy, not a molecule. One glucose with six oxygen shows a relationship, not measured rates or amounts.'):P('缺少這個有氧模型的必要原料，因此停止產物與能量的輸出；不同呼吸方式需另外討論，不能推成所有細胞都只會這一條路。','A necessary aerobic input is missing, so product and energy outputs stop in this model. Other respiration pathways require separate discussion; this is not every cell\'s only pathway.')}),draw:drawCell},
  {id:'species',title:P('不用肺，也能交換','Gas exchange without lungs'),sub:P('鰓、氣管、皮膚與植物','Gills, tracheae, skin, plants'),hook:P('魚、昆蟲和樹都需要氧氣，卻不能全部替它們裝一對人的肺。','Fish, insects and trees need oxygen, but cannot all be given human lungs.'),body:P('選一種生物：上方圖片框出交換的位置，下方放大看氣體怎麼進出。','Choose an organism: the picture marks where exchange happens, and the close-up below shows how gases move.'),reading:P('交換構造常具薄、溼潤、表面積大的特徵，但運輸路徑各不相同。魚鰓把溶於水的氧氣交給血液；昆蟲氣管把氣體送近細胞；山椒魚溼潤皮膚也參與交換。植物可利用氣孔、皮孔與根部表皮和外界交換，日夜都進行細胞呼吸。想一想：昆蟲氣管和人的氣管同名，是否代表血液運氧的方式也完全一樣？','Exchange surfaces often are thin, moist and extensive, but transport routes differ. Fish gills pass dissolved oxygen to blood; insect tracheae reach tissues; salamander moist skin also exchanges gases. Plants exchange through stomata, lenticels and roots and respire day and night. Does the shared word trachea imply identical blood-based oxygen transport?'),closure:P('共同任務是氣體交換；器官與氣體輸送路徑不能混套。','The shared task is gas exchange; structures and transport routes are not interchangeable.'),sources:[],init:()=>({running:true,species:'fish',start:0}),controls:()=>[choice(P('比較','Compare'),'species',SPECIES.map(q=>[q.id,q.name]))],act(s,k,v){s[k]=v;s.start=s.elapsed;},explain:s=>{const q=SPECIES.find(p=>p.id===s.species)||SPECIES[0];return{title:q.name,text:q.text};},draw:drawSpecies},
- {id:'evidence',title:P('透明怎麼變混濁？','Why does clear turn cloudy?'),sub:P('呼吸作用的氣體證據','Evidence of respiration'),hook:P('兩管同樣的石灰水，只有一管明顯混濁。你能從這個結果推到哪一步？','Two equal limewater samples; one becomes clearly cloudier. How far does that evidence let you infer?'),body:P('先看同量、同液面的起始條件，再啟動教師示範模型。切換人或萌芽綠豆比較。','Inspect equal starting volumes and levels, then start the teacher-demonstration model; compare human gas or germinated seeds.'),reading:P('澄清石灰水遇二氧化碳會產生白色沉澱，使液體混濁。這支持待測氣體含二氧化碳，不代表氣體只有二氧化碳。呼出的氣體仍含氧；環境空氣也不是完全沒有二氧化碳。萌芽與乾燥綠豆比較時，應控制樣本量、溫度、收集氣體方式、石灰水量與觀察時間；差異是定性證據，不能讀成精確產氣速率。操作限教師溫和示範，不吸入或飲用試液，不共用入口器材。課本另以試紙觀察水分，這裡不提供氯化亞鈷的實際準備或操作。','Carbon dioxide forms white precipitate in clear limewater. Cloudiness supports CO₂ being present, not being the only gas. Exhaled air still contains oxygen and ambient air contains CO₂. Seed comparisons require controlled mass, temperature, gas collection, limewater amount and observation time; the model provides qualitative evidence, not production rates. Demonstration is gentle and teacher-led: do not inhale or drink reagents or share mouth-contact equipment. The book also uses a water indicator; no cobalt-chloride preparation or handling is provided here.'),closure:P('控制起始條件，以白色沉澱支持「待測氣體含 CO₂」。','Control initial conditions; white precipitate supports CO₂ being present.'),sources:[src('Im9987.png',P('澄清石灰水原照片','Original clear limewater photograph'),171,'實驗5-2'),src('Im9986.png',P('混濁石灰水原照片','Original cloudy limewater photograph'),171,'實驗5-2')],init:()=>({running:true,trial:'human',action:'before',started:null,progress:0}),controls:()=>[choice(P('比較情境','Comparison'),'trial',[['human',P('呼出氣體','Exhaled gas')],['sprout',P('萌芽／乾燥綠豆','Germinated / dry seeds')]]),choice(P('實驗證據','Evidence'),'action',[['before',P('看初始狀態','Initial conditions')],['run',P('開始教師示範','Start teacher demonstration')]])],act:(s,k,v)=>{if(k==='action'){s.action=v;s.started=v==='run'?(s.elapsed||0):null;s.progress=0;}else{s[k]=v;s.action='before';s.started=null;s.progress=0;}},explain:s=>({title:s.progress?P('產生白色沉澱','White precipitate forms'):P('先確認相同起始條件','First ensure identical starting conditions'),text:s.progress?P('模型把沉澱畫成液體內的白色顆粒，未把整支試管塗白；左下是課本的觀察前後原照片。混濁只支持含有二氧化碳；不能據此斷言只有二氧化碳。','The model shows white grains within the liquid, not a white-painted tube; the textbook before/after photographs are at lower left. Cloudiness supports CO₂ being present, not being the only constituent.'):P('兩管的液面、體積與顏色相同，先觀察再開始。比較時一次只改待測氣體來源；示意時間不是真實實驗倒數，也不是學生的實測紀錄。','Both samples begin with identical levels, volumes and colour. Change only the gas source. Model time is not a real experimental countdown or a student measurement.')}),draw:drawLime}
+ {id:'evidence',title:P('透明怎麼變混濁？','Why does clear turn cloudy?'),sub:P('呼吸作用的氣體證據','Evidence of respiration'),hook:P('兩管同樣的石灰水，只有一管明顯混濁。你能從這個結果推到哪一步？','Two equal limewater samples; one becomes clearly cloudier. How far does that evidence let you infer?'),body:P('先看同量、同液面的起始條件，再啟動教師示範模型。切換人或萌芽綠豆比較。','Inspect equal starting volumes and levels, then start the teacher-demonstration model; compare human gas or germinated seeds.'),reading:P('澄清石灰水遇二氧化碳會產生白色沉澱，使液體混濁。這支持待測氣體含二氧化碳，不代表氣體只有二氧化碳。呼出的氣體仍含氧；環境空氣也不是完全沒有二氧化碳。萌芽與乾燥綠豆比較時，應控制樣本量、溫度、收集氣體方式、石灰水量與觀察時間；差異是定性證據，不能讀成精確產氣速率。操作限教師溫和示範，不吸入或飲用試液，不共用入口器材。課本另以試紙觀察水分，這裡不提供氯化亞鈷的實際準備或操作。','Carbon dioxide forms white precipitate in clear limewater. Cloudiness supports CO₂ being present, not being the only gas. Exhaled air still contains oxygen and ambient air contains CO₂. Seed comparisons require controlled mass, temperature, gas collection, limewater amount and observation time; the model provides qualitative evidence, not production rates. Demonstration is gentle and teacher-led: do not inhale or drink reagents or share mouth-contact equipment. The book also uses a water indicator; no cobalt-chloride preparation or handling is provided here.'),closure:P('控制起始條件，以白色沉澱支持「待測氣體含 CO₂」。','Control initial conditions; white precipitate supports CO₂ being present.'),sources:[src('Im9987.png',P('澄清石灰水原照片','Original clear limewater photograph'),171,'實驗5-2'),src('Im9986.png',P('混濁石灰水原照片','Original cloudy limewater photograph'),171,'實驗5-2')],init:()=>({running:true,trial:'sprout',action:'before',started:null,progress:0}),controls:()=>[choice(P('比較情境','Comparison'),'trial',[['sprout',P('萌芽／乾燥綠豆','Germinated / dry seeds')],['human',P('呼出氣體','Exhaled gas')]]),choice(P('實驗證據','Evidence'),'action',[['before',P('看初始狀態','Initial conditions')],['run',P('開始教師示範','Start teacher demonstration')]])],act:(s,k,v)=>{if(k==='action'){s.action=v;s.started=v==='run'?(s.elapsed||0):null;s.progress=0;}else{s[k]=v;s.action='before';s.started=null;s.progress=0;}},explain:s=>window.RespLime.explain(s),draw:drawLime}
 ];
 B.register({id:'respiration',title:P('呼吸與氣體：空氣如何到達細胞？','Respiration: how does air reach our cells?'),subtitle:P('空氣的通道、肺泡交換、呼吸運動與細胞呼吸','Airways, alveolar exchange, breathing movements and cellular respiration'),cover:'assets/covers/biology_respiration_1009_v1.jpg',tabs});
 })();
