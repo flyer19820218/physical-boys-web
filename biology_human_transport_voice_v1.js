@@ -13,7 +13,7 @@
 (function () {
   'use strict';
   var BASE = 'audio/biology_human_transport/';
-  var AV_VER = '20261123-r2';           // 重錄後換音檔／字幕就改這個，避開瀏覽器與 Pages 的舊快取
+  var AV_VER = '20261223-l95';           // 重錄後換音檔／字幕就改這個，避開瀏覽器與 Pages 的舊快取
   var SPF = 0.3;                       // 音檔失敗時依字數估時，講解不中斷
   var AV = { '彥君': 'assets/characters/yanjun/pointer_board.png', '曉臻': 'assets/characters/xiaozhen/normal.png' };
   var WHO = { '彥君': '彥君老師', '曉臻': '曉臻助教', '合聲': '兩人' };
