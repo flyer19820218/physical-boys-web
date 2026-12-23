@@ -92,46 +92,7 @@ function chromatid(c,x,y,L,color,rot=0,dx=0,a=1,w=11){
   for(const [q,r] of [[p1,pc],[pc,p2]])for(const f of [.3,.68]){const bx=mix(q[0],r[0],f),by=mix(q[1],r[1],f);sline(c,[[bx-px*w*.42,by-py*w*.42],[bx+px*w*.42,by+py*w*.42]],'rgba(255,255,255,.4)',2.5);}
   c.restore();
 }
-function cellsUnion(c,list,fill='rgba(31,74,61,.92)',stroke='#9fd8b8'){
-  c.save();c.lineWidth=8;c.strokeStyle=stroke;for(const [x,y,rx,ry] of list){c.beginPath();c.ellipse(x,y,rx,ry,0,0,TAU);c.stroke();}
-  c.fillStyle=fill;for(const [x,y,rx,ry] of list){c.beginPath();c.ellipse(x,y,rx,ry,0,0,TAU);c.fill();}c.restore();
-}
-// Run a list of poses either as a loop or towards a held stage.
-function poseClock(s,t,n,hold=1,move=1.6){
-  if(s.stage>=0){const k=ease((t-(s.start||0))/1.4);return{a:s.from??s.stage,b:s.stage,k,show:s.stage,fade:1};}
-  const total=n*hold+(n-1)*move+1.2,u=mod(t,total);let acc=0;
-  for(let i=0;i<n;i++){if(u<acc+hold)return{a:i,b:i,k:0,show:i,fade:clamp(Math.min(u/.4,(total-u)/.4))};acc+=hold;if(i<n-1&&u<acc+move){const k=ease((u-acc)/move);return{a:i,b:i+1,k,show:k>.5?i+1:i,fade:1};}acc+=move;}
-  return{a:n-1,b:n-1,k:0,show:n-1,fade:clamp((total-u)/.4)};
-}
-function blendPose(P,clk){const A=P[clk.a],Bp=P[clk.b],k=clk.k;
-  return{actors:A.actors.map((q,i)=>{const r=Bp.actors[i];return{x:mix(q.x,r.x,k),y:mix(q.y,r.y,k),rot:mix(q.rot,r.rot,k),dx:mix(q.dx,r.dx,k)};}),cells:A.cells.map((q,i)=>q.map((v,j)=>mix(v,Bp.cells[i][j],k)))};}
 const KS=[{L:84,col:PINK},{L:84,col:CYAN},{L:50,col:PINK},{L:50,col:CYAN}];
-const SCATTER=[[-95,-45,.35],[70,-80,-.4],[-30,85,1.25],[115,55,.75]],STACK=[-128,-20,71,145];
-const MX=340,MY=320;
-function actorList(fn){const out=[];KS.forEach((q,k)=>[-1,1].forEach(sd=>out.push(fn(k,sd))));return out;}
-const MITOSIS=(()=>{const big=[MX,MY,280,208],P=[];
-  P.push({actors:actorList((k,sd)=>({x:MX+SCATTER[k][0],y:MY+SCATTER[k][1],rot:SCATTER[k][2],dx:0})),cells:[big,big]});
-  P.push({actors:actorList((k,sd)=>({x:MX+SCATTER[k][0],y:MY+SCATTER[k][1],rot:SCATTER[k][2],dx:sd*10})),cells:[big,big]});
-  P.push({actors:actorList((k,sd)=>({x:MX,y:MY+STACK[k],rot:0,dx:sd*10})),cells:[big,big]});
-  P.push({actors:actorList((k,sd)=>({x:MX+sd*178,y:MY+STACK[k],rot:sd*.06,dx:0})),cells:[[MX,MY,300,204],[MX,MY,300,204]]});
-  const jit=[[-18,.25],[16,-.3],[-8,-.6],[20,.5]];
-  P.push({actors:actorList((k,sd)=>({x:MX+sd*160+jit[k][0],y:MY+STACK[k]*.72,rot:jit[k][1],dx:0})),cells:[[MX-160,MY,150,200],[MX+160,MY,150,200]]});
-  return P;})();
-function meiosisPoses(assort){const big=[MX,MY,280,208],side=k=>k===0?-1:k===1?1:(k===2?(assort?1:-1):(assort?-1:1)),P=[];
-  const half=sd=>[MX+sd*150,MY,145,190],B4=[big,big,big,big],H4=[half(-1),half(-1),half(1),half(1)];
-  P.push({actors:actorList((k,sd)=>({x:MX+SCATTER[k][0],y:MY+SCATTER[k][1],rot:SCATTER[k][2],dx:0})),cells:B4});
-  P.push({actors:actorList((k,sd)=>({x:MX+SCATTER[k][0],y:MY+SCATTER[k][1],rot:SCATTER[k][2],dx:sd*9})),cells:B4});
-  P.push({actors:actorList((k,sd)=>({x:MX+side(k)*27,y:MY+(k<2?-78:78),rot:0,dx:sd*9})),cells:B4});
-  P.push({actors:actorList((k,sd)=>({x:MX+side(k)*150,y:MY+(k<2?-72:72),rot:0,dx:sd*9})),cells:H4});
-  P.push({actors:actorList((k,sd)=>({x:MX+side(k)*150+(k<2?-42:58),y:MY,rot:Math.PI/2,dx:sd*9})),cells:H4});
-  P.push({actors:actorList((k,sd)=>({x:MX+side(k)*150+(k<2?-42:58),y:MY-sd*96,rot:Math.PI/2,dx:0})),cells:[[MX-150,MY,140,206],[MX-150,MY,140,206],[MX+150,MY,140,206],[MX+150,MY,140,206]]});
-  P.push({actors:actorList((k,sd)=>({x:MX+side(k)*150+(k<2?-42:58),y:MY-sd*104,rot:Math.PI/2+(k%2?.12:-.1),dx:0})),cells:[[MX-150,MY-104,140,94],[MX-150,MY+104,140,94],[MX+150,MY-104,140,94],[MX+150,MY+104,140,94]]});
-  return P;}
-const MEIOSIS={true:meiosisPoses(true),false:meiosisPoses(false)};
-function drawPose(c,pose,fade){c.save();c.globalAlpha=fade;cellsUnion(c,pose.cells);pose.actors.forEach((q,i)=>{const K=KS[i>>1];chromatid(c,q.x,q.y,K.L,K.col,q.rot,q.dx);});c.restore();}
-function stageList(c,names,cur,x,y,w,h=40,gap=6,color=C.yellow){names.forEach((p,i)=>{const yy=y+i*(h+gap);D.round(c,x,yy,w,h,10,i===cur?color:'rgba(11,26,21,.6)',i===cur?C.white:C.edge);text(c,`${i+1}. ${D.tr(p)}`,x+12,yy+h/2+8,22,i===cur?C.deep:C.white);});}
-function countBox(c,p){const w=measure(c,p,22)+28;pill(c,p,648-w,32,{color:C.yellow,maxX:648});}
-
 // ── Tab 1: grow by more cells and by bigger cells ──────────────────────────
 const ONION_ROOTS=[385,600,220,195],ROOT_BOX=[[520,690,150,148],[600,555,150,150]];
 function rootModel(c,t,region){
@@ -223,33 +184,10 @@ function drawChromosomes(c,s,t){
 }
 
 // ── Tabs 3–4: mitosis and meiosis ──────────────────────────────────────────
+// Drawn by cell_division_mitosis_1223_v1.js and cell_division_meiosis_1223_v1.js (shared kit: cell_division_kit_1223_v1.js).
+const MITO=window.CellDivisionMitosis,MEIO=window.CellDivisionMeiosis,DIVISION_VIEWS=[['film',P('縮時攝影（模擬）','Time-lapse (simulated)')],['diagram',P('示意圖','Diagram')]];
 const MIT_NAMES=[P('母細胞','Parent cell'),P('複製一次','Copy once'),P('排在中央','Line up'),P('分向兩端','Pull apart'),P('兩個子細胞','Two daughters')];
-const MIT_COUNT=[P('1 個細胞：4 條','1 cell: 4'),P('1 個細胞：4 條（已複製）','1 cell: 4 (copied)'),P('1 個細胞：4 條（已複製）','1 cell: 4 (copied)'),P('兩端各 4 條','4 at each end'),P('2 個細胞：各 4 條','2 cells: 4 each')];
-function drawMitosis(c,s,t){
-  const clk=poseClock(s,t,5);s.shown=clk.show;
-  panel(c,20,20,640,560);
-  drawPose(c,blendPose(MITOSIS,clk),clk.fade);
-  pill(c,MIT_NAMES[clk.show],40,32,{active:true,color:C.yellow,maxX:650});
-  countBox(c,MIT_COUNT[clk.show]);
-  panel(c,680,20,260,560);
-  place(c,BOOK+'Im11.png',692,32,236,180);
-  text(c,P('真實照片：分裂中的細胞','Real photo: dividing cells'),810,236,22,C.muted,'center');
-  stageList(c,MIT_NAMES,clk.show,692,256,236);
-  wrap(c,P('複製一次、分裂一次：數目不變。','Copy once, divide once: same count.'),692,520,236,22,C.white);
-}
 const MEI_NAMES=[P('母細胞','Parent cell'),P('複製一次','Copy once'),P('同源染色體並排','Pairs line up'),P('第一次分裂','First division'),P('排在中央','Line up'),P('第二次分裂','Second division'),P('四個子細胞','Four daughters')];
-const MEI_COUNT=[P('1 個細胞：4 條（2 對）','1 cell: 4 (2 pairs)'),P('1 個細胞：4 條（已複製）','1 cell: 4 (copied)'),P('同源的兩條靠在一起','Pairs side by side'),P('2 個細胞：各 2 條','2 cells: 2 each'),P('2 個細胞：各 2 條','2 cells: 2 each'),P('兩份分開','Copies separate'),P('4 個細胞：各 2 條','4 cells: 2 each')];
-function drawMeiosis(c,s,t){
-  const clk=poseClock(s,t,7,.9,1.5);s.shown=clk.show;
-  panel(c,20,20,640,560);
-  drawPose(c,blendPose(MEIOSIS[s.assort],clk),clk.fade);
-  pill(c,MEI_NAMES[clk.show],40,32,{active:true,color:C.yellow,maxX:650});
-  countBox(c,MEI_COUNT[clk.show]);
-  panel(c,680,20,260,560);
-  stageList(c,MEI_NAMES,clk.show,692,34,236,42,6);
-  wrap(c,P('複製一次、分裂兩次：數目減半。','Copy once, divide twice: count halves.'),692,388,236,22,C.white);
-  wrap(c,s.assort?P('這次：左邊拿到長粉紅＋短青。','This time: long pink + short cyan go left.'):P('這次：左邊拿到長粉紅＋短粉紅。','This time: long pink + short pink go left.'),692,466,236,22,C.yellow);
-}
 
 // ── Tab 5: one set from each gamete, two sets in the zygote ───────────────
 const SPECIES=[{name:P('人類','Human'),body:46,n:23,file:'assets/biology/temperature_ai_1018/body_urinary.png',grey:true},{name:P('豌豆','Pea'),body:14,n:7,file:CD+'pea_plant.png?v=20261019b'},{name:P('黑猩猩','Chimpanzee'),body:48,n:24,file:'assets/biology/responses_ai_1018/chimp_termites.jpg',cover:true}];
@@ -285,8 +223,8 @@ function drawCounts(c,s,t){
 const tabs=[
 {id:'growth',title:P('變大，還是變多？','Bigger, or more cells?'),sub:P('生長與新細胞','Growth and new cells'),hook:P('洋蔥根一直往下長，只把原有細胞拉長就夠了嗎？','Can an onion root grow using only stretched old cells?'),body:P('從洋蔥的根放大到根尖：靠近生長點的細胞較小而密集，正在分裂；離開生長點的細胞逐漸伸長變大。兩種變化都參與生長。','Zoom from the onion to its root tip: small packed cells near the growing point divide; farther away, cells stretch and enlarge. Both contribute to growth.'),closure:P('生長可包括細胞分裂增加數量，以及細胞體積增大；不是只能二選一。','Growth includes increased cell number and cell enlargement, not just one or the other.'),sources:[source('洋蔥根尖原照片',6,'1-1')],init:()=>({running:true,region:0,start:0}),controls:()=>[choice(P('放大部位','Enlarge'),'region',[[0,P('生長點','Growing region')],[1,P('延長部位','Elongating region')]])],act(s,k,v){s[k]=v;s.start=s.elapsed;s.running=true;},explain:s=>({title:s.region===0?P('較小、密集的新生細胞','Small packed new cells'):P('細胞逐漸增大','Cells enlarge'),text:s.region===0?P('中間是洋蔥根尖的真實染色照片，許多細胞集中排列。數位放大只放大這張照片，不改顯微鏡光學倍率。','The centre shows a real stained onion-root micrograph with packed cells. Digital enlargement does not change optical magnification.'):P('離開生長點的細胞逐漸伸長，和新細胞的產生一起讓根生長。不要用兩張不同視野直接算整條根的細胞總數。','Cells elongate away from the growing tip. Do not count the whole root from these different microscope fields.')}),draw:drawGrowth},
 {id:'chromosomes',title:P('同一套，先認清','Recognize the set'),sub:P('染色體與同源染色體','Chromosomes and homologues'),hook:P('一個X形，是兩條同源染色體黏在一起嗎？','Is one X shape a pair of homologous chromosomes?'),body:P('同源染色體是大小、形狀相似的一對，通常各來自一個親代。複製後一條染色體有兩份拷貝，不能把一個X直接當一對同源染色體。','Homologues are a similar pair, usually one from each parent. One replicated chromosome contains two copies; a single X is not a homologous pair.'),closure:P('分清「一對同源染色體」和「一條染色體複製後的兩份」，才能看懂分配。','Distinguish a homologous pair from the two copies of one replicated chromosome.'),reading:P('染色體由DNA和蛋白質構成。未分裂時遺傳物質較鬆散，動畫的棒狀只是方便數數的符號。人類一般有核體細胞46條，配子23條；成熟紅血球沒有細胞核，不能硬套這個例子。','Chromosomes contain DNA and proteins. Rods are counting symbols; genetic material is looser between divisions. Typical nucleated human body cells have 46 chromosomes, gametes 23; mature red cells lack nuclei.'),sources:[source('洋蔥染色體',7,'1-2')],init:()=>({running:true,view:'pair'}),controls:()=>[choice(P('比較','Compare'),'view',[['pair',P('同源的一對','Homologous pair')],['copy',P('一條先複製','One is copied')],['original',P('原圖觀察','Originals')]])],explain:s=>({title:s.view==='copy'?P('複製增加DNA份量，不是多一對同源染色體','Copying DNA does not add a homologous pair'):P('同源的兩條，來自不同親代','Two homologues from different parents'),text:s.view==='original'?P('左邊是洋蔥根尖的真實染色照片，右邊是 DNA 纏繞成染色體的 AI 教學插圖。插圖不是直接拿顯微鏡就能看到的畫面。','Left: a real stained onion-root micrograph. Right: an AI illustration of DNA packing into a chromosome, not a direct microscope view.'):s.view==='copy'?P('一個X含同一條染色體複製出的兩份；分開後各可分配到新細胞。此圖省略高中的分裂時期名稱。','One X has the two copies of one chromosome. Separation allocates copies to new cells. High-school phase names are omitted.'):P('一條青色、一條粉紅色，表示不同親代來源；同樣長短的一對才是此模型的同源染色體。顏色不是真實染色體的天生顏色。','Cyan and pink identify parental origin; equal-length rods form a homologous pair in this model. The colours are symbolic.')}),draw:drawChromosomes},
-{id:'mitosis',title:P('複製一回，分一回','Copy once, divide once'),sub:P('一般細胞分裂','Mitosis'),hook:P('傷口補新細胞時，染色體會分到只剩一半嗎？','When new cells repair tissue, do they get half a chromosome set?'),body:P('以2對、4條染色體為例：先複製一次，再分裂一次。形成兩個子細胞，每個的染色體數目與母細胞相同。','With two pairs (four chromosomes): replicate once, divide once. Each of two daughter cells has the same chromosome count as the parent.'),closure:P('一般細胞分裂：複製一次、分裂一次；兩個子細胞的染色體數目維持相同。','Mitosis: one replication, one division, two daughters with the same chromosome count.'),sources:[source('一般細胞分裂',8,'1-6'),source('染色體分配',9,'1-7')],init:()=>({running:true,stage:-1,start:0}),controls:()=>[choice(P('觀察階段','Stage'),'stage',[[-1,P('連續播放','Continuous')],...MIT_NAMES.map((p,i)=>[i,p])])],act(s,k,v){s.from=s.stage>=0?s.stage:(s.shown||0);s[k]=v;s.start=s.elapsed;s.running=true;},explain:s=>({title:P('數目相同，不是每次減半','Same count, not halved each time'),text:P('一個母細胞2n＝4，形成兩個各2n＝4的子細胞。複製讓每個新細胞都有一套完整資料；動畫以時間壓縮重播。','One 2n = 4 parent produces two 2n = 4 daughters. Copying ensures each receives complete information. Time is compressed and the demonstration repeats.')}),draw:drawMitosis},
-{id:'meiosis',title:P('複製一回，分兩回','Copy once, divide twice'),sub:P('減數分裂','Meiosis'),hook:P('如果精子和卵都帶完整雙套，結合後的染色體不是越來越多嗎？','If both gametes carried two sets, would chromosome counts keep doubling?'),body:P('先複製一次，再分裂兩次。第一次分開同源染色體，第二次分開複製的兩份；最後各子細胞只含每對中的一條。','Replicate once, divide twice: homologues separate first, then their copies. Each final daughter receives one chromosome from each pair.'),closure:P('減數分裂使染色體套數減半；受精讓n＋n恢復2n，代代維持套數。','Meiosis halves the sets; fertilization restores n + n to 2n across generations.'),reading:P('一般化模型形成四個子細胞；人類卵形成時分配不均，不能把四個圓圈解釋成四個成熟卵。植物的配子形成還包含其他步驟，本初版不展開高中的世代交替。','The general model gives four daughter cells. Human egg formation involves unequal division, not four mature eggs. Plant gamete formation has additional steps beyond this introductory model.'),sources:[source('減數分裂觀察',10,'1-8'),source('減數分裂模型',11,'1-9')],init:()=>({running:true,stage:-1,assort:true,start:0}),controls:()=>[choice(P('觀察階段','Stage'),'stage',[[-1,P('連續播放','Continuous')],[0,MEI_NAMES[0]],[1,P('複製','Copy')],[2,P('並排','Pairs')],[3,MEI_NAMES[3]],[5,MEI_NAMES[5]],[6,MEI_NAMES[6]]]),choice(P('兩對如何分配','Distribution'),'assort',[[true,P('一種組合','Combination A')],[false,P('另一種組合','Combination B')]])],act(s,k,v){if(k==='stage'){s.from=s.stage>=0?s.stage:(s.shown||0);s.start=s.elapsed;s.running=true;}s[k]=v;},explain:s=>({title:P('四個子細胞，各只有一套','Four daughters, each with one set'),text:P('模型母細胞2n＝4，最後每個子細胞n＝2。切換組合看不同來源如何配在一起：不把同源的一對留在同一個最終子細胞。','A 2n = 4 model parent yields n = 2 daughters. Compare combinations: each final cell takes one of each homologous pair, not both members.')}),draw:drawMeiosis},
+{id:'mitosis',title:P('複製一回，分一回','Copy once, divide once'),sub:P('細胞分裂（有絲分裂）','Cell division (mitosis)'),hook:P('傷口補新細胞時，染色體會分到只剩一半嗎？','When new cells repair tissue, do they get half a chromosome set?'),body:P('以2對、4條染色體為例：先複製一次，再分裂一次。形成兩個子細胞，每個的染色體數目與母細胞相同。','With two pairs (four chromosomes): replicate once, divide once. Each of two daughter cells has the same chromosome count as the parent.'),closure:P('一般細胞分裂：複製一次、分裂一次；兩個子細胞的染色體數目維持相同。','Mitosis: one replication, one division, two daughters with the same chromosome count.'),sources:[source('一般細胞分裂',8,'1-6'),source('染色體分配',9,'1-7')],init:()=>({running:true,stage:-1,start:0,cell:'animal',view:'film'}),controls:()=>[choice(P('觀察階段','Stage'),'stage',[[-1,P('連續播放','Continuous')],...MIT_NAMES.map((p,i)=>[i,p])]),choice(P('細胞類型','Cell type'),'cell',[['animal',P('動物細胞','Animal cell')],['plant',P('植物細胞','Plant cell')]]),choice(P('顯示方式','View'),'view',DIVISION_VIEWS)],act:MITO.act,explain:s=>({title:P('細胞分裂（有絲分裂）：數目相同，不是每次減半','Cell division (mitosis): same count, not halved each time'),text:P('一個母細胞2n＝4，形成兩個各2n＝4的子細胞。複製讓每個新細胞都有一套完整資料；動畫以時間壓縮重播。','One 2n = 4 parent produces two 2n = 4 daughters. Copying ensures each receives complete information. Time is compressed and the demonstration repeats.')}),draw:MITO.draw},
+{id:'meiosis',title:P('複製一回，分兩回','Copy once, divide twice'),sub:P('減數分裂','Meiosis'),hook:P('如果精子和卵都帶完整雙套，結合後的染色體不是越來越多嗎？','If both gametes carried two sets, would chromosome counts keep doubling?'),body:P('先複製一次，再分裂兩次。第一次分開同源染色體，第二次分開複製的兩份；最後各子細胞只含每對中的一條。','Replicate once, divide twice: homologues separate first, then their copies. Each final daughter receives one chromosome from each pair.'),closure:P('減數分裂使染色體套數減半；受精讓n＋n恢復2n，代代維持套數。','Meiosis halves the sets; fertilization restores n + n to 2n across generations.'),reading:P('一般化模型形成四個子細胞；人類卵形成時分配不均，不能把四個圓圈解釋成四個成熟卵。植物的配子形成還包含其他步驟，本初版不展開高中的世代交替。','The general model gives four daughter cells. Human egg formation involves unequal division, not four mature eggs. Plant gamete formation has additional steps beyond this introductory model.'),sources:[source('減數分裂觀察',10,'1-8'),source('減數分裂模型',11,'1-9')],init:()=>({running:true,stage:-1,assort:true,start:0,cross:false,view:'film'}),controls:()=>[choice(P('觀察階段','Stage'),'stage',[[-1,P('連續播放','Continuous')],[0,MEI_NAMES[0]],[1,P('複製','Copy')],[2,P('並排','Pairs')],[3,MEI_NAMES[3]],[5,MEI_NAMES[5]],[6,MEI_NAMES[6]]]),choice(P('兩對如何分配','Distribution'),'assort',[[true,P('一種組合','Combination A')],[false,P('另一種組合','Combination B')]]),choice(P('資優補充：染色體互換','Extension: crossing over'),'cross',[[false,P('關','Off')],[true,P('開','On')]]),choice(P('顯示方式','View'),'view',DIVISION_VIEWS)],act:MEIO.act,explain:s=>({title:P('四個子細胞，各只有一套','Four daughters, each with one set'),text:P('模型母細胞2n＝4，最後每個子細胞n＝2。切換組合看不同來源如何配在一起：不把同源的一對留在同一個最終子細胞。','A 2n = 4 model parent yields n = 2 daughters. Compare combinations: each final cell takes one of each homologous pair, not both members.')}),draw:MEIO.draw},
 {id:'counts',title:P('套數怎麼接回去？','How do sets return?'),sub:P('配子與受精的數目','Gametes and fertilization'),hook:P('人類精子23條、卵23條，受精卵是多少條？先選，再解釋。','Human sperm and egg each have 23 chromosomes. What is the zygote count?'),body:P('依課本比較人類、豌豆與黑猩猩的染色體數目。這裡討論一般有核體細胞與配子，不把特殊細胞混在一起。','Compare textbook chromosome counts for humans, peas and chimpanzees. Use typical nucleated body cells and gametes, not specialized exceptions.'),closure:P('配子各帶一套，結合後恢復兩套；不是受精讓每一條再複製一次。','Gametes each carry one set; union restores two sets without another replication at fertilization.'),sources:[source('不同物種染色體數',7,'知識快遞'),source('有性生殖套數',17,'1-16')],init:()=>({running:true,species:0,answer:false}),controls:()=>[choice(P('物種','Species'),'species',[[0,P('人類','Human')],[1,P('豌豆','Pea')],[2,P('黑猩猩','Chimpanzee')]]),choice(P('顯示說明','Explanation'),'answer',[[false,P('先預測','Predict first')],[true,P('看數目','Reveal counts')]])],explain:s=>({title:P('兩套 → 一套＋一套 → 兩套','Two sets → one + one → two'),text:s.answer?P(`此例體細胞${[46,14,48][s.species]}條，配子各${[23,7,24][s.species]}條，受精卵${[46,14,48][s.species]}條。雙套的數目維持，但親代資料重新組合。`,`Body cell: ${[46,14,48][s.species]}; each gamete: ${[23,7,24][s.species]}; zygote: ${[46,14,48][s.species]}. The diploid count is maintained while parental information combines.`):P('先說出體細胞、配子和受精卵的數目，再用「套」解釋，不能只背加法。','Predict all three counts, then explain chromosome sets rather than memorizing an addition.')}),draw:drawCounts}
 ];
 B.register({id:'cell_division',title:P('細胞分裂：變多，又不亂套','Cell division and chromosome sets'),subtitle:P('從根尖的真實照片，到染色體的複製、分配與受精','From real root-tip photos to copying, sharing and joining chromosome sets'),cover:'assets/covers/biology_reproduction_cells_1009_v1.jpg',tabs});
