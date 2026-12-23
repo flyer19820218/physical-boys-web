@@ -20,22 +20,22 @@
     });
   }
   /* 正上方俯視的球員與球桿。(x,y)＝桿刃推球面的中點，ang＝推的方向。
-     局部座標：+x＝推的方向；桿刃立在冰上，俯視是沿 y 的窄長條；桿身從後跟 (−3,33) 斜向後方接到兩個手套；球員面向 +x。 */
+     局部座標：+x＝推的方向；桿刃立在冰上，俯視是沿 y 的窄長條；桿身從後跟 (−3,17) 斜向後方接到兩個手套；球員面向 +x。 */
   const NAVY = '#2f5fa8', NAVY2 = '#234a86', GLOVE = '#f2d7a0';
   function player(c, sh) {
     const f = q => (sh ? '#23434f' : q), line = (col, w, p) => { c.strokeStyle = f(col); c.lineWidth = w; c.beginPath(); p.forEach((q, i) => (i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]))); c.stroke(); };
     const oval = (x, y, a, b, r, col, ed) => { c.beginPath(); c.ellipse(x, y, a, b, r, 0, 7); c.fillStyle = f(col); c.fill(); if (!sh) { c.strokeStyle = ed; c.lineWidth = 2; c.stroke(); } };
     c.lineCap = 'round'; c.lineJoin = 'round';
     /* 桿刃（貼膠帶、略帶弧度）與桿身 */
-    const blade = () => { c.beginPath(); c.moveTo(1, -33); c.quadraticCurveTo(-7, 0, -4, 33); };
-    c.strokeStyle = f('#20262b'); c.lineWidth = 7; blade(); c.stroke();
-    if (!sh) { c.strokeStyle = '#8f9ea4'; c.lineWidth = 7; c.lineCap = 'butt'; c.setLineDash([2, 6]); blade(); c.stroke(); c.setLineDash([]); c.lineCap = 'round'; }
-    line('#6f4a25', 8, [[-4, 33], [-50, 132]]); if (!sh) line('#e0b071', 5, [[-4, 33], [-50, 132]]);
+    const blade = () => { c.beginPath(); c.moveTo(0, -17); c.quadraticCurveTo(-5, 0, -3, 17); };
+    c.strokeStyle = f('#20262b'); c.lineWidth = 6; blade(); c.stroke();
+    if (!sh) { c.strokeStyle = '#8f9ea4'; c.lineWidth = 6; c.lineCap = 'butt'; c.setLineDash([2, 5]); blade(); c.stroke(); c.setLineDash([]); c.lineCap = 'round'; }
+    line('#6f4a25', 8, [[-3, 17], [-50, 132]]); if (!sh) line('#e0b071', 5, [[-3, 17], [-50, 132]]);
     /* 肩膀、手臂、手套、頭盔 */
     oval(-92, 98, 25, 50, 0, NAVY, '#17304f');
     if (!sh) { c.strokeStyle = COL.white; c.lineWidth = 4; c.beginPath(); c.ellipse(-92, 98, 17, 41, 0, 2.0, 4.28); c.stroke(); }
-    [[[-86, 58], [-54, 48], [-24, 74]], [[-86, 138], [-64, 146], [-45, 121]]].forEach(a => { line('#17304f', 23, a); if (!sh) line(NAVY2, 19, a); });
-    oval(-22, 73, 12, 10, 1.13, GLOVE, '#6f4a25'); oval(-44, 119, 12, 10, 1.13, GLOVE, '#6f4a25');
+    [[[-86, 58], [-54, 48], [-28, 74]], [[-86, 138], [-64, 146], [-45, 121]]].forEach(a => { line('#17304f', 23, a); if (!sh) line(NAVY2, 19, a); });
+    oval(-26, 73, 12, 10, 1.13, GLOVE, '#6f4a25'); oval(-44, 119, 12, 10, 1.13, GLOVE, '#6f4a25');
     oval(-84, 98, 22, 19, 0, '#d9534f', '#7a2622');
     if (!sh) { c.strokeStyle = COL.white; c.lineWidth = 3.5; c.beginPath(); c.moveTo(-102, 98); c.lineTo(-68, 98); c.stroke(); c.strokeStyle = '#7a2622'; c.lineWidth = 2; c.beginPath(); c.arc(-86, 98, 19, -0.75, 0.75); c.stroke(); }
   }
