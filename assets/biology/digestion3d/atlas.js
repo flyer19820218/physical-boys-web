@@ -1,3 +1,4 @@
+import {helio,voiceTime as time} from './helio-player.js';
 import {narrationClock} from './narration-clock.js?v=helio1';
 import {overviewTimes} from './helio-times.js?v=helio1';
 import {lessonSwitch} from './lesson-switch.js?v=5b1';
@@ -25,7 +26,7 @@ const fluidFacts=[
  ['胰臟分泌胰液，經胰管送入十二指腸。食糜留在消化道內。','Pancreatic juice travels along the pancreatic duct to the duodenum. Chyme stays in the digestive tract.'],
  ['以一側腮腺為例，唾液經導管流入口腔，和食物混合。','Follow one parotid duct. Saliva flows into the mouth and mixes with food.']
 ];
-let timeline,tour,lab=false,clock=0,view,raf=0,last=0,check=false,previous='';
+let voice,timeline,tour,lab=false,clock=0,view,raf=0,last=0,check=false,previous='';
 const duration=()=>[3.5,view.seconds,5,6][s.step];
 function section(){
  if(s.fluid)return view.sections[s.juice===2?0:3];
@@ -51,16 +52,15 @@ function tick(now){
  raf=0;
  if(!lab){
    if(s.playing){
-     if(last)clock=timeline.advance(clock,(now-last)/1000);
+     clock=voice.advance(clock,last?(now-last)/1000:0);
      last=now;
      if(clock>=tour.duration)s.playing=false;
    }
    tour.show(clock,s.en,view);
    $('followBite').hidden=clock<tour.duration;
    $('play').textContent=s.playing?tr('Ⅱ 暫停','Ⅱ Pause'):clock>=tour.duration?tr('↺ 從頭播放','↺ Restart'):tr('▶ 播放','▶ Play');
-   const elapsed=timeline.playAt(clock);
-   $('track').value=Math.round(10000*elapsed/timeline.duration);
-   const time=x=>Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0');
+   const elapsed=timeline.playAt(clock);voice.draw(elapsed);
+   $('track').max=Math.round(timeline.duration*100);$('track').value=Math.round(100*elapsed);
    $('percent').textContent=time(elapsed)+' / '+time(timeline.duration);
    if(s.playing)request();
    return;
@@ -79,11 +79,11 @@ function tick(now){
   }
  const key=[active.id,s.playing,s.t>=duration()].join('/');
  if(previous!==key){update();previous=key}
- $('track').value=Math.round(10000*s.t/duration());$('percent').textContent=Math.round(100*s.t/duration())+'%';
+ $('track').max=10000;$('track').value=Math.round(10000*s.t/duration());$('percent').textContent=Math.round(100*s.t/duration())+'%';
  view.draw(s,active);
  if(s.playing)request();
 }
-function sync(){previous='';request()}
+function sync(){previous='';voice?.sync(clock,s.playing,lab);request()}
 function pause(){s.playing=false;last=0;sync()}
 function focus(id,side=s.side){s.area=id;s.side=side;view.frame(id,side);sync()}
 function step(i,play=false){
@@ -149,7 +149,7 @@ function init(){
  };
  $('replay').onclick=()=>{if(!lab)return go(tour.station(clock));s.t=0;last=0;if(s.step===1){s.food=true;focus(1,true)}s.playing=true;sync()};
  $('track').oninput=e=>{
-  pause();if(!lab){clock=timeline.sceneAt(timeline.duration*Number(e.target.value)/10000);return}s.t=duration()*Number(e.target.value)/10000;
+  pause();if(!lab){clock=timeline.sceneAt(Number(e.target.value)/100);sync();return}s.t=duration()*Number(e.target.value)/10000;
   if(s.step===1){s.food=true;if(s.area&&section().id!==s.area)focus(section().id)}
  };
  $('overview').onclick=()=>focus(0,false);$('front').onclick=()=>focus(s.area,false);$('side').onclick=()=>focus(s.area,true);
@@ -166,11 +166,12 @@ function init(){
  $('model').addEventListener('webglcontextlost',()=>{pause();failure()});
  tour=journey();
  timeline=narrationClock(overviewTimes,tour.duration);
+ voice=helio('A',timeline,sync,pause);
  const {bookmark,en}=lessonSwitch('tour',()=>({en:s.en,time:clock}));
  if(en)$('lang').onclick();
  const returning=Number.isFinite(bookmark?.time)&&bookmark.time>=0&&bookmark.time<=tour.duration;
  if(returning)clock=bookmark.time;
- s.playing=!returning&&!document.hidden;sync();
+ s.playing=false;sync();
 }
 function failure(){
  $('status').hidden=false;$('status').innerHTML='無法載入 3D 模型。<a href="biology_animal_nutrition.html?view=2d">使用經典版 2D</a>';

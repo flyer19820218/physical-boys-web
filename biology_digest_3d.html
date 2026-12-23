@@ -5,6 +5,7 @@
 <link rel="stylesheet" href="assets/biology/digestion3d/atlas.css?v=2b1">
 <script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.js"}}</script>
 <link rel="stylesheet" href="assets/biology/digestion3d/oral.css?v=bile1">
+<link rel="stylesheet" href="assets/biology/digestion3d/helio-player.css?v=1">
 </head><body><main><div class="lecture">
 <header><nav><a href="biology_animal_nutrition.html?view=2d" data-en="‹ Classic 2D">‹ 經典版 2D</a><a class="way" href="biology_digest_3d.html" aria-current="page" data-en="1 · Digestive system">① 認識消化系統</a><a class="way" href="biology_digest_journey.html" data-en="2 · Follow the food">② 跟著食物走</a></nav>
 <div class="modes"><button id="lang">EN</button></div></header>
@@ -26,9 +27,10 @@
 <a id="followBite" hidden href="biology_digest_journey.html" data-en="Follow one bite from the mouth →">接著，從口腔跟著這一口飯走 →</a>
 </div>
 </div>
+<div id="subtitle" lang="zh-Hant" hidden></div>
 <div class="transport">
-<button id="play" disabled>▶ 播放</button><button id="replay" data-en="↺ Replay stop">↺ 重播本站</button>
-<input id="track" type="range" min="0" max="10000" value="0" aria-label="播放進度"><output id="percent">0%</output>
+<button id="play" disabled>▶ 播放</button><button id="voice" disabled aria-pressed="true" aria-label="中文旁白與字幕">旁白開</button><button id="replay" data-en="↺ Replay stop">↺ 重播本站</button>
+<input id="track" type="range" min="0" max="18500" value="0" aria-label="播放進度"><output id="percent">0:00.0 / 3:05.0</output>
 </div>
 
 <div id="chapters" aria-label="選站連續播放">
@@ -70,7 +72,7 @@
 <script src="assets/biology/enzymes_geometry_v2.js"></script>
 <script src="assets/biology/animal_nutrition_polymer_1012_v2.js"></script>
 <script src="assets/biology/animal_nutrition_story_data_1012_v2.js"></script>
-<script type="module" src="assets/biology/digestion3d/atlas.js?v=helio1"></script>
+<script type="module" src="assets/biology/digestion3d/atlas.js?v=helio-audio1"></script>
 <script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
 <script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
 <script defer src="assets/visit_counter_1206_v1.js?v=20261207-b"></script>

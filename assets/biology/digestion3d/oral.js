@@ -1,3 +1,4 @@
+import {helio,voiceTime as time} from './helio-player.js';
 import {narrationClock} from './narration-clock.js?v=helio1';
 import {journeyTimes} from './helio-times.js?v=helio1';
 import {lessonSwitch} from './lesson-switch.js?v=5b1';
@@ -38,7 +39,7 @@ const cues=[
 ];
 const end=times.at(-1),timeline=narrationClock(journeyTimes,end);
 const canvas=$('mouth'),scene=new T.Scene(),camera=new T.PerspectiveCamera(35,2,.2,510);
-let t=0,last=0,playing=false,slow=false,side=false,en=false,raf=0,renderFrame;
+let voice,t=0,last=0,playing=false,slow=false,side=false,en=false,raf=0,renderFrame;
 const villi=villusView($,canvas,request,()=>update(false));
 const tr=(zh,eng)=>en?eng:zh;
 const stage=()=>times.slice(1).findIndex(until=>t<until);
@@ -81,7 +82,6 @@ function leaveLab(){
  $('player').closest('.lecture').scrollIntoView({block:'start'});
 }
 const press=(el,flag)=>el.setAttribute('aria-pressed',String(flag));
-const time=n=>Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0');
 function labels(){
  const k=active(),eighth=k>=35,seventh=k>=30&&k<35,sixth=k>=25&&k<30,fifth=k>=20&&k<25,fourth=k>=15&&k<20,third=k>=10&&k<15,second=k>=5&&k<10;
  if(flip&&(t<41||k>=10)){flip=false;bookmark=null}
@@ -140,7 +140,7 @@ function frame(now){
   const before=active(),prevCue=cueAt(t),prevUptake=uptakeCue(t),prevReturn=returnCue(t),prevColon=colonCue(t);
   if(last&&!villi.waiting()){
    const delta=(now-last)/1000*(slow?.5:1);
-   t=flip?t+Math.min(.1,delta):timeline.advance(t,delta);
+   t=flip?t+Math.min(.1,delta):voice.advance(t,delta);
   }
   last=now;
   if(flip&&t>=66){t=65.99;playing=false}
@@ -153,11 +153,13 @@ function frame(now){
  $('percent').textContent=time(elapsedTime)+' / '+time(total);
  $('key').hidden=t<31.7||t>43.3||flip||inspection||oil;
  renderFrame(pose(inspection?30:Math.min(t,30)));
+ if(!flip&&!inspection&&!oil)voice.draw(elapsedTime,villi.waiting());
  if(villi.waiting())last=0; // Resume at the same cue after a lazy-loaded model is ready.
  if(playing&&!villi.waiting()||inspection&&!held||oil&&hydro&&oilTime<8)request();
 }
-function update(run=playing){playing=run&&!inspection&&!oil;last=0;labels();request()}
+function update(run=playing){playing=run&&!inspection&&!oil;last=0;labels();voice?.sync(t,playing,flip||inspection||oil,slow?.5:1);request()}
 function controls(){
+ voice=helio('B',timeline,()=>update(),()=>update(false));
  $('play').disabled=false;
  $('play').onclick=()=>{if(t===end)t=0;else if(flip&&t>=65.99)t=41;update(!playing)};
  $('replay').onclick=()=>{t=flip?41:0;update(true)};
@@ -229,7 +231,7 @@ function aim(a){
  camera.lookAt(q);
 }
 function failure(error){
- console.error(error);playing=false;
+ console.error(error);playing=false;voice?.suspend();
  $('notice').hidden=false;$('notice').innerHTML='3D 模型無法載入，請重新整理或<a href="biology_animal_nutrition.html?view=2d">開啟經典版</a>。';
 }
 async function init(){
@@ -325,6 +327,6 @@ async function init(){
  if(window.location.hash==='#transport')t=returnTimes[0];
  if(window.location.hash==='#absorption')t=uptakeTimes[0];
  if(window.location.hash==='#villi')t=levels[1];
- update(!document.hidden);
+ update(false);
 }
 init().catch(failure);
