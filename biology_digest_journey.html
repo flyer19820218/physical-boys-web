@@ -65,7 +65,7 @@
 <div class="transport">
 <button id="play" disabled>▶ 播放</button><button id="replay" data-en="↺ Replay">↺ 重播</button>
 <button id="speed" aria-label="慢放" aria-pressed="false">0.5×</button>
-<input type="range" min="0" max="45900" value="0" id="track" aria-label="播放進度"><output id="percent">0:00 / 7:39</output>
+<input type="range" min="0" max="47930" value="0" id="track" aria-label="播放進度"><output id="percent">0:00 / 7:59</output>
 </div>
 <div id="chapters" aria-label="選擇觀察步驟">
 <button data-en="Enter">食物入口</button><button data-en="Move to molars">舌頭移送</button><button data-en="Grind">臼齒磨碎</button><button data-en="Mix with saliva">唾液混合</button><button data-en="Form a bolus">形成食團</button>
@@ -101,7 +101,7 @@
 <script defer src="assets/biology/enzymes_geometry_v2.js"></script>
 <script defer src="assets/biology/animal_nutrition_polymer_1012_v2.js"></script>
 <script type="module">
-import('./assets/biology/digestion3d/oral.js?v=fat1').catch(error=>{
+import('./assets/biology/digestion3d/oral.js?v=helio1').catch(error=>{
  console.error(error);
  document.getElementById('notice').innerHTML='3D 模組載入中斷，<a href="">重新載入</a> 或 <a href="biology_animal_nutrition.html?view=2d">開啟經典版</a>。';
 });

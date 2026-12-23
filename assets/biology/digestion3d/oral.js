@@ -1,3 +1,5 @@
+import {narrationClock} from './narration-clock.js?v=helio1';
+import {journeyTimes} from './helio-times.js?v=helio1';
 import {lessonSwitch} from './lesson-switch.js?v=5b1';
 import * as T from 'three';
 import {RoomEnvironment} from '../../vendor/three/examples/jsm/environments/RoomEnvironment.js';
@@ -34,7 +36,7 @@ const cues=[
  ['大部分又被推回來','Back into the stomach','幽門是胃的出口。出口縮小時，往前推的食糜大部分又被擠回胃裡，繼續混合。','The pylorus is the stomach outlet. As it narrows, most of the chyme is pushed back for more mixing.'],
  ['少量通過幽門','Small portions pass','留意幽門兩次開大。每次只有少量食糜通過。這次我們跟著第二小批，進入小腸的第一段「十二指腸」。','Watch the outlet widen twice. Only a little chyme passes each time. Follow the second portion into the duodenum.']
 ];
-const end=times.at(-1);
+const end=times.at(-1),timeline=narrationClock(journeyTimes,end);
 const canvas=$('mouth'),scene=new T.Scene(),camera=new T.PerspectiveCamera(35,2,.2,510);
 let t=0,last=0,playing=false,slow=false,side=false,en=false,raf=0,renderFrame;
 const villi=villusView($,canvas,request,()=>update(false));
@@ -136,16 +138,22 @@ function frame(now){
   last=now;
  }else if(playing){
   const before=active(),prevCue=cueAt(t),prevUptake=uptakeCue(t),prevReturn=returnCue(t),prevColon=colonCue(t);
-  if(last&&!villi.waiting())t=Math.min(end,t+Math.min(.1,(now-last)/1000)*(slow?.5:1));
+  if(last&&!villi.waiting()){
+   const delta=(now-last)/1000*(slow?.5:1);
+   t=flip?t+Math.min(.1,delta):timeline.advance(t,delta);
+  }
   last=now;
   if(flip&&t>=66){t=65.99;playing=false}
   if(t===end)playing=false;
   if(before<15&&active()>=15)manual=null;
   if(before!==active()||prevCue!==cueAt(t)||prevUptake!==uptakeCue(t)||prevReturn!==returnCue(t)||prevColon!==colonCue(t)||!playing)labels();
  }
- $('track').value=Math.round(t*100);$('percent').textContent=time(t)+' / '+time(end);
+ const elapsedTime=flip?t:timeline.playAt(t),total=flip?end:timeline.duration;
+ $('track').max=Math.round(total*100);$('track').value=Math.round(elapsedTime*100);
+ $('percent').textContent=time(elapsedTime)+' / '+time(total);
  $('key').hidden=t<31.7||t>43.3||flip||inspection||oil;
  renderFrame(pose(inspection?30:Math.min(t,30)));
+ if(villi.waiting())last=0; // Resume at the same cue after a lazy-loaded model is ready.
  if(playing&&!villi.waiting()||inspection&&!held||oil&&hydro&&oilTime<8)request();
 }
 function update(run=playing){playing=run&&!inspection&&!oil;last=0;labels();request()}
@@ -184,7 +192,11 @@ function controls(){
  for(const [id,activeLab] of [['barrier',()=>inspection],['oilExercise',()=>oil],['gravity',()=>flip]]){
   $(id).ontoggle=()=>{if(!$(id).open&&activeLab())leaveLab()};
  }
- $('track').oninput=e=>{const target=Number(e.target.value)/100;if((t>=114)!==(target>=114))manual=null;t=target;update(false)};
+ $('track').oninput=e=>{
+  const pos=Number(e.target.value)/100,target=flip?pos:timeline.sceneAt(pos);
+  if((t>=114)!==(target>=114))manual=null;
+  t=target;update(false);
+ };
  buttons.forEach((el,i)=>el.onclick=()=>{if(t>=levels[0])villi.reset();if(t>=114)manual=null;t=times[i+5*Math.floor(active()/5)];update(true)});
  document.querySelectorAll('[data-en]').forEach(el=>el.dataset.zh=el.textContent);
  $('lang').onclick=()=>{
