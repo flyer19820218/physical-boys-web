@@ -151,7 +151,7 @@ function labels(c,q){
   L(P('同源的一對','Homologous pair'),RIGHT,LOW,()=>{const v=extreme(both(at(false,1)),.6,.8);return[v[0]+8,v[1]+6];},1.93,2.1,right);
   // 3 homologues apart, sisters still joined
   L(P('2 份仍連在一起','Copies joined'),LEFT,TOP,()=>{const v=extreme(both(at(true,-1)),-.5,-1);return[v[0]-5,v[1]-10];},2.3,3.08);
-  L(P('同源的兩條分開了','Homologues apart'),RIGHT,TOP,()=>{const v=extreme(both(at(true,1)),.5,-1);return[v[0]+5,v[1]-10];},2.3,3.08,right);
+  L(P('同源的兩條分開了','Pairs apart'),RIGHT,TOP,()=>{const v=extreme(both(at(true,1)),.5,-1);return[v[0]+5,v[1]-10];},2.3,3.08,right);
   L(P('細胞膜向內凹','Membrane pinches in'),CX,LOW,null,2.48,2.74,{align:'center',color:C.orange});
   // 4 single file in each cell
   L(P('不再複製','No more copying'),LEFT,TOP,null,3.12,4.09,{color:C.orange});
