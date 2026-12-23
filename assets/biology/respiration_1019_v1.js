@@ -257,16 +257,92 @@ function drawBottle(c,s,t,b){
 }
 function drawBreathing(c,s,t){const b=breath(s,t);s.b=b;if(s.evidence==='bottle')drawBottle(c,s,t,b);else drawChest(c,s,t,b);}
 
-// ── Tab 4: cellular respiration inside a cell ─────────────────────────────
-const MITO=[470,330];
+// ── Tab 4: cellular respiration inside an animal cell (whole cell → zoom into 1 mitochondrion) ──
+const CELL_C=[432,338],CELL_RX=196,CELL_RY=144;
+// 16 proportionally small mitochondria (~26–30px long inside a ~392px-wide animal cell, ~1/14 cell width).
+// Index 0 is the target mitochondrion that smoothly zooms 9.26× into the full 3D cutaway view.
+const MITO_LIST=[
+  [486,336,-0.11,0.108], // #0 target mitochondrion (boxed & zoomed)
+  [540,310, 0.48,0.098],
+  [572,354,-0.62,0.094],
+  [524,378, 0.24,0.100],
+  [576,296, 1.05,0.090],
+  [430,294,-0.45,0.096],
+  [440,382, 0.65,0.098],
+  [398,228, 0.18,0.094],
+  [520,236,-0.35,0.095],
+  [276,296,-0.85,0.095],
+  [292,382, 0.52,0.094],
+  [354,434,-0.15,0.097],
+  [494,436,-0.42,0.095],
+  [556,410, 0.78,0.092],
+  [264,338, 1.15,0.090],
+  [424,208,-0.08,0.090]
+];
+const MITO=[450,336]; // screen center of the magnified mitochondrion when zoomed in (z=1)
+const LOOK_CELL=2.8,ZOOM_DUR=1.5;
+const easeIO=u=>{const x=clamp(u);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;};
+
 function cellUses(c,lit){
   const items=[P('肌肉收縮','Muscle contraction'),P('維持體溫','Keeping warm'),P('細胞活動','Cell activities')];
-  items.forEach((p,i)=>node(c,p,738,170+i*104,184,76,lit>i,C.yellow));
+  items.forEach((p,i)=>node(c,p,744,170+i*104,180,76,lit>i,C.yellow));
 }
-function drawMito3D(c,mx,my,t,conv,active){
+
+// Organic closed contour of an animal cell (soft natural lobes, no rigid cell wall)
+function animalCellPath(cx,cy,rx,ry,k=1){
+  const p=new Path2D(),N=64;
+  for(let i=0;i<=N;i++){
+    const a=i/N*TAU;
+    const wob=1+0.038*Math.sin(a*3+0.4)+0.024*Math.cos(a*5-0.7)+0.015*Math.sin(a*2+1.1);
+    const x=cx+Math.cos(a)*rx*k*wob,y=cy+Math.sin(a)*ry*k*wob;
+    i?p.lineTo(x,y):p.moveTo(x,y);
+  }
+  p.closePath();
+  return p;
+}
+
+// Small intact 3D bean mitochondrion (used for the ~16 small mitochondria at cell scale, or partially opened during zoom)
+function drawMitoSmall(c,mx,my,rot,scale,t,idx=0){
   c.save();
   c.translate(mx,my);
-  c.rotate(-0.11);
+  c.rotate(rot);
+  c.scale(scale,scale);
+  // Subtle drop shadow
+  c.beginPath();c.ellipse(8,14,140,68,0,0,TAU);
+  c.fillStyle='rgba(4,14,11,0.38)';c.fill();
+  // Bean body
+  const p=new Path2D();
+  p.moveTo(-140,4);
+  p.bezierCurveTo(-140,-58,-68,-74,0,-66);
+  p.bezierCurveTo(72,-76,142,-54,142,2);
+  p.bezierCurveTo(142,62,70,78,0,68);
+  p.bezierCurveTo(-70,78,-140,64,-140,4);
+  p.closePath();
+  const g=c.createRadialGradient(-45,-30,10,6,10,160);
+  g.addColorStop(0,'#fdba74');
+  g.addColorStop(0.35,'#ea580c');
+  g.addColorStop(0.78,'#9a3412');
+  g.addColorStop(1,'#431407');
+  c.fillStyle=g;c.fill(p);
+  c.strokeStyle='#fed7aa';c.lineWidth=11;c.stroke(p);
+  // Subtle glowing cristae hint visible through translucent outer membrane
+  const pulse=0.55+0.35*Math.sin(t*3.2+idx*0.8);
+  c.beginPath();
+  for(let i=0;i<=36;i++){
+    const u=i/36,x=-102+204*u,y=Math.sin(u*Math.PI*7)*32*Math.sin(u*Math.PI);
+    i?c.lineTo(x,y):c.moveTo(x,y);
+  }
+  c.strokeStyle=`rgba(254,240,138,${0.62*pulse+0.25})`;
+  c.lineWidth=12;c.lineCap='round';c.lineJoin='round';c.stroke();
+  c.restore();
+}
+
+function drawMito3D(c,mx,my,rot,scale,t,conv,active,openAmt=1){
+  if(openAmt<=0.08){drawMitoSmall(c,mx,my,rot,scale,t,0);return;}
+  c.save();
+  c.translate(mx,my);
+  c.rotate(rot);
+  c.scale(scale,scale);
   const pulse=active?0.5+0.5*Math.sin(t*4.2):0;
   const energyBoost=active&&conv>0?conv:0;
 
@@ -274,12 +350,10 @@ function drawMito3D(c,mx,my,t,conv,active){
   c.save();
   c.beginPath();
   c.ellipse(6,16,144,70,0,0,TAU);
-  c.fillStyle='rgba(4,14,11,0.48)';
-  c.filter='blur(8px)';
+  c.fillStyle='rgba(4,14,11,0.46)';
   c.fill();
   c.restore();
 
-  // Organic kidney-bean outer membrane path
   const beanPath=(sx,sy)=>{
     const p=new Path2D();
     p.moveTo(-142*sx, 4*sy);
@@ -291,7 +365,7 @@ function drawMito3D(c,mx,my,t,conv,active){
     return p;
   };
 
-  // 1) Outer membrane 3D body with realistic cylindrical/spherical lighting
+  // 1) Outer membrane 3D body
   const outerP=beanPath(1,1);
   const outerGrad=c.createRadialGradient(-44,-34,12, 8,10,165);
   outerGrad.addColorStop(0,'#fb923c');
@@ -301,10 +375,14 @@ function drawMito3D(c,mx,my,t,conv,active){
   c.fillStyle=outerGrad;
   c.fill(outerP);
   c.strokeStyle='#fdba74';
-  c.lineWidth=3.2;
+  c.lineWidth=3.4;
   c.stroke(outerP);
 
-  // Subtle 3D cutaway rim bevel (double-membrane wall thickness)
+  // Cutaway interior fades/peels open smoothly as openAmt goes 0 → 1
+  c.save();
+  c.globalAlpha=clamp(openAmt);
+
+  // Double-membrane rim bevel
   const rimP=beanPath(0.93,0.88);
   const rimGrad=c.createLinearGradient(-130,-60,130,60);
   rimGrad.addColorStop(0,'#fed7aa');
@@ -326,10 +404,8 @@ function drawMito3D(c,mx,my,t,conv,active){
   c.fillRect(-150,-80,300,160);
 
   // 3) Sculpted 3D meandering cristae (folded inner membrane baffles)
-  // Top & bottom deep finger-like folds with 3D cast shadows + warm highlights
   const cristaePath=new Path2D();
   cristaePath.moveTo(-116, 0);
-  // Top folds protruding downward
   cristaePath.bezierCurveTo(-114,-36, -96,-44, -84,-42);
   cristaePath.bezierCurveTo(-76,-40, -78,-8, -68,-8);
   cristaePath.bezierCurveTo(-58,-8, -60,-46, -46,-46);
@@ -340,7 +416,6 @@ function drawMito3D(c,mx,my,t,conv,active){
   cristaePath.bezierCurveTo( 58,-46,  54,-10, 66,-10);
   cristaePath.bezierCurveTo( 78,-10,  76,-40, 92,-38);
   cristaePath.bezierCurveTo(110,-36, 118,-18, 118, 0);
-  // Bottom folds protruding upward
   cristaePath.bezierCurveTo(118, 22, 106, 40,  86, 40);
   cristaePath.bezierCurveTo( 72, 40,  76, 12,  64, 12);
   cristaePath.bezierCurveTo( 52, 12,  56, 46,  40, 46);
@@ -353,7 +428,6 @@ function drawMito3D(c,mx,my,t,conv,active){
   cristaePath.bezierCurveTo(-114,30,-118, 16,-116, 0);
   cristaePath.closePath();
 
-  // Inner matrix glow inside the cristae loop
   const innerMatGrad=c.createRadialGradient(0,-4,6, 0,6,115);
   innerMatGrad.addColorStop(0, `rgba(254,240,138,${0.58+0.25*energyBoost+0.08*pulse})`);
   innerMatGrad.addColorStop(0.55,'rgba(245,158,11,0.52)');
@@ -361,7 +435,6 @@ function drawMito3D(c,mx,my,t,conv,active){
   c.fillStyle=innerMatGrad;
   c.fill(cristaePath);
 
-  // 3D shadow behind cristae wall
   c.save();
   c.translate(2,4);
   c.strokeStyle='rgba(67,20,7,0.72)';
@@ -370,13 +443,11 @@ function drawMito3D(c,mx,my,t,conv,active){
   c.stroke(cristaePath);
   c.restore();
 
-  // Thick warm orange-gold cristae inner membrane ribbon
   c.strokeStyle='#fb923c';
   c.lineWidth=6.5;
   c.lineJoin='round';
   c.stroke(cristaePath);
 
-  // Crisp bright highlight ridge along cristae top edge
   c.save();
   c.translate(-0.8,-1.2);
   c.strokeStyle=`rgba(254,243,199,${0.78+0.2*energyBoost})`;
@@ -384,7 +455,7 @@ function drawMito3D(c,mx,my,t,conv,active){
   c.stroke(cristaePath);
   c.restore();
 
-  // 4) Circular mtDNA rings & tiny pulsing ATP synthase granules in matrix
+  // 4) Circular mtDNA rings & pulsing ATP synthase granules
   const drawMtDNA=(dx,dy,r)=>{
     c.save();
     c.translate(dx,dy);
@@ -399,7 +470,6 @@ function drawMito3D(c,mx,my,t,conv,active){
   drawMtDNA(-52, 2, 9);
   drawMtDNA( 46,-2, 8);
 
-  // Tiny glowing ATP synthase dots along folds
   const dots=[[-88,-16],[-48,-24],[-4,-26],[42,-24],[84,-16],[-72,22],[-26,24],[20,24],[66,22],[0,2]];
   dots.forEach(([px,py],i)=>{
     const a=0.55+0.4*Math.sin(t*4.5+i*0.9);
@@ -407,13 +477,13 @@ function drawMito3D(c,mx,my,t,conv,active){
     c.beginPath();c.arc(px,py,active?2.4+0.8*energyBoost:2,0,TAU);c.fill();
   });
 
-  // Inner cutaway top-edge depth shadow
   c.strokeStyle='rgba(67,20,7,0.55)';
   c.lineWidth=5;
   c.stroke(cavP);
-  c.restore();
+  c.restore(); // end cavP clip
+  c.restore(); // end cutaway alpha
 
-  // Outer specular gloss highlight along upper-left curve
+  // Outer specular gloss highlight
   c.beginPath();
   c.moveTo(-112,-34);
   c.bezierCurveTo(-76,-60, -24,-64, 34,-58);
@@ -424,10 +494,258 @@ function drawMito3D(c,mx,my,t,conv,active){
 
   c.restore();
 }
+
+// Complete 3D Animal Cell cutaway (no cell wall, no chloroplasts, no large central vacuole)
+function drawCompleteAnimalCell(c,t,conv,active,z,detailAlpha=1){
+  const [cx,cy]=CELL_C;
+
+  // 1) Plasma membrane & translucent 3D gel cytoplasm
+  const outerShell=animalCellPath(cx,cy,CELL_RX,CELL_RY,1);
+  c.save();
+  const cellGrad=c.createRadialGradient(cx-48,cy-46,24, cx,cy,225);
+  cellGrad.addColorStop(0,'#2c705c');
+  cellGrad.addColorStop(0.52,'#1b493c');
+  cellGrad.addColorStop(0.86,'#113128');
+  cellGrad.addColorStop(1,'#0b211b');
+  c.fillStyle=cellGrad;
+  c.fill(outerShell);
+  // Phospholipid bilayer soft inner band + crisp specular membrane rim
+  c.strokeStyle='rgba(126,231,196,0.24)';c.lineWidth=9;c.stroke(outerShell);
+  c.strokeStyle='#8ce8c8';c.lineWidth=3.2;c.stroke(outerShell);
+  c.restore();
+
+  // When zoomed deep into the target mitochondrion, fade distant organelles subtly so cytoplasm stays clean
+  if(detailAlpha>0.02){
+    c.save();
+    c.globalAlpha=detailAlpha;
+    c.clip(outerShell);
+
+    // 2) Subtle cytoskeleton protein filaments in background cytosol
+    c.strokeStyle='rgba(167,243,208,0.09)';c.lineWidth=1.6;c.lineCap='round';
+    const fibers=[
+      [[260,310],[350,270],[470,276],[590,320]],
+      [[285,395],[395,415],[515,395],[605,355]],
+      [[330,215],[415,295],[465,405],[520,460]],
+      [[390,205],[455,280],[545,335],[612,380]]
+    ];
+    fibers.forEach(pts=>{
+      c.beginPath();c.moveTo(...pts[0]);
+      c.bezierCurveTo(...pts[1],...pts[2],...pts[3]);c.stroke();
+    });
+
+    // 3) Rough & Smooth Endoplasmic Reticulum (ER) wrapping around the nucleus [368,326]
+    const nx=368,ny=326,nr=46;
+    c.save();
+    // Rough ER: 4 concentric folded cisternal sacs around bottom-left & bottom-right of nucleus
+    for(let k=0;k<4;k++){
+      const rad=nr+9+k*8.5;
+      const a0=0.22*Math.PI+k*0.06,a1=1.28*Math.PI-k*0.05;
+      c.beginPath();
+      for(let s=0;s<=28;s++){
+        const u=s/28,a=mix(a0,a1,u),wob=Math.sin(u*Math.PI*5+k)*2.2;
+        const px=nx+Math.cos(a)*(rad+wob),py=ny+Math.sin(a)*(rad+wob);
+        s?c.lineTo(px,py):c.moveTo(px,py);
+      }
+      c.strokeStyle='rgba(12,74,110,0.85)';c.lineWidth=5.8;c.lineCap='round';c.stroke();
+      c.strokeStyle=k%2?'#38bdf8':'#7dd3fc';c.lineWidth=2.8;c.stroke();
+      // Ribosomes studded on Rough ER outer surface
+      c.fillStyle='#fef08a';
+      for(let s=1;s<28;s+=3){
+        const u=s/28,a=mix(a0,a1,u);
+        const px=nx+Math.cos(a)*(rad+3.3),py=ny+Math.sin(a)*(rad+3.3);
+        c.beginPath();c.arc(px,py,1.35,0,TAU);c.fill();
+      }
+    }
+    // Smooth ER: branching tubular loops extending left-downward
+    const ser=[
+      [[312,366],[296,374],[292,388],[304,396]],
+      [[302,380],[284,382],[278,370]],
+      [[322,382],[314,402],[326,412]]
+    ];
+    ser.forEach(pts=>{
+      line(c,pts,'rgba(14,116,144,0.85)',5.2);
+      line(c,pts,'#67e8f9',2.4);
+    });
+    c.restore();
+
+    // 4) 3D Cutaway Cell Nucleus, Nuclear Pores, Chromatin & Nucleolus
+    c.save();
+    // Drop shadow
+    circle(c,nx+4,ny+6,nr+2,'rgba(5,15,12,0.45)');
+    const nucGrad=c.createRadialGradient(nx-14,ny-16,6, nx,ny,nr+2);
+    nucGrad.addColorStop(0,'#a78bfa');
+    nucGrad.addColorStop(0.52,'#5b4396');
+    nucGrad.addColorStop(1,'#2a1c52');
+    circle(c,nx,ny,nr,nucGrad);
+    // Chromatin threads inside nucleus
+    c.strokeStyle='rgba(233,213,255,0.22)';c.lineWidth=1.5;
+    for(let i=0;i<6;i++){
+      c.beginPath();
+      c.arc(nx+Math.cos(i*1.1)*10,ny+Math.sin(i*1.3)*10,14+(i%3)*5,i,i+2.3);
+      c.stroke();
+    }
+    // Double nuclear envelope interrupted by 10 nuclear pores!
+    const pores=10;
+    for(let i=0;i<pores;i++){
+      const a0=i/pores*TAU+0.07,a1=(i+1)/pores*TAU-0.07;
+      c.beginPath();c.arc(nx,ny,nr,a0,a1);
+      c.strokeStyle='#ddd6fe';c.lineWidth=3.2;c.stroke();
+      const ap=(i/pores)*TAU;
+      circle(c,nx+Math.cos(ap)*nr,ny+Math.sin(ap)*nr,2.1,'#1e1b4b','#c4b5fd',1);
+    }
+    // 3D Nucleolus
+    const nlGrad=c.createRadialGradient(nx-12,ny-10,2, nx-9,ny-7,14);
+    nlGrad.addColorStop(0,'#f3e8ff');
+    nlGrad.addColorStop(0.55,'#7e22ce');
+    nlGrad.addColorStop(1,'#3b0764');
+    circle(c,nx-9,ny-7,13.5,nlGrad);
+    c.restore();
+
+    // 5) Golgi Apparatus (stacked crescent cisternae + budding secretory vesicles) at [466, 248]
+    c.save();
+    c.translate(466,248);
+    c.rotate(-0.36);
+    for(let k=0;k<5;k++){
+      const yy=-15+k*7.5,w=20+k*2.8,bend=-8-k*1.5;
+      c.beginPath();
+      c.moveTo(-w,yy);
+      c.quadraticCurveTo(0,yy+bend,w,yy);
+      c.strokeStyle='rgba(15,118,110,0.85)';c.lineWidth=5.4;c.lineCap='round';c.stroke();
+      c.strokeStyle=k%2?'#5eead4':'#99f6e4';c.lineWidth=2.6;c.stroke();
+      // Swollen cisternal end-bulbs
+      circle(c,-w,yy,3.2,'#5eead4','#0f766e',1);
+      circle(c, w,yy,3.2,'#5eead4','#0f766e',1);
+    }
+    // Budding Golgi vesicles toward plasma membrane
+    [[-26,10,3.2],[28,8,3.6],[18,22,4.2],[-14,24,3.5],[34,-6,3.0]].forEach(([vx,vy,vr])=>{
+      circle(c,vx,vy,vr,'#99f6e4','#0f766e',1.2);
+    });
+    c.restore();
+
+    // 6) Centrosome (perpendicular pair of 3D centriole barrels + microtubule aster) at [312, 256]
+    c.save();
+    c.translate(312,256);
+    glow(c,0,0,22,'#fde047',0.26);
+    // Radiating astral microtubules
+    c.strokeStyle='rgba(254,240,138,0.32)';c.lineWidth=1.2;
+    for(let i=0;i<12;i++){
+      const a=i/12*TAU;
+      line(c,[[Math.cos(a)*5,Math.sin(a)*5],[Math.cos(a)*17,Math.sin(a)*17]],'rgba(254,240,138,0.32)',1.2);
+    }
+    // Barrel 1
+    c.save();c.rotate(0.28);
+    D.round(c,-9,-3.5,14,7,2.5,'#eab308','#fef08a');
+    line(c,[[-7,-1],[3,-1]],'#713f12',1);line(c,[[-7,1.5],[3,1.5]],'#713f12',1);
+    c.restore();
+    // Barrel 2 (perpendicular!)
+    c.save();c.rotate(0.28+Math.PI/2);
+    D.round(c,-2,-8,13,6.8,2.5,'#facc15','#fef9c3');
+    circle(c,10,-4.6,2.8,'#713f12','#fef08a',1.2);
+    c.restore();
+    c.restore();
+
+    // 7) Small Vacuoles / Vesicles & Lysosomes (animal cells have small scattered vesicles, no large central vacuole!)
+    const drawSmallVacuole=(vx,vy,vr)=>{
+      const g=c.createRadialGradient(vx-vr*.35,vy-vr*.35,1,vx,vy,vr);
+      g.addColorStop(0,'rgba(224,242,254,0.85)');
+      g.addColorStop(0.55,'rgba(56,189,248,0.45)');
+      g.addColorStop(1,'rgba(3,105,161,0.65)');
+      circle(c,vx,vy,vr,g,'#bae6fd',1.5);
+    };
+    drawSmallVacuole(412,436,9.5);
+    drawSmallVacuole(542,272,7.2);
+    drawSmallVacuole(282,344,6.8);
+
+    const drawLysosome=(lx,ly,lr)=>{
+      const g=c.createRadialGradient(lx-lr*.32,ly-lr*.32,1,lx,ly,lr);
+      g.addColorStop(0,'#fbcfe8');
+      g.addColorStop(0.55,'#db2777');
+      g.addColorStop(1,'#831843');
+      circle(c,lx,ly,lr,g,'#f9a8d4',1.4);
+      circle(c,lx-2,ly+1,1.3,'#fdf2f8');circle(c,lx+2.2,ly-1.5,1.2,'#fdf2f8');
+    };
+    drawLysosome(454,420,8.8);
+    drawLysosome(514,402,7.4);
+    drawLysosome(348,226,7.0);
+
+    // 8) Scattered free ribosomes in cytosol
+    c.fillStyle='rgba(254,243,199,0.55)';
+    for(let i=0;i<26;i++){
+      const a=i*2.399,rr=48+(i*19)%126;
+      const rx=cx+Math.cos(a)*rr*0.95,ry=cy+Math.sin(a)*rr*0.72;
+      if(Math.hypot(rx-nx,ry-ny)>nr+10){
+        c.beginPath();c.arc(rx,ry,1.5,0,TAU);c.fill();
+      }
+    }
+
+    // 9) The other 15 proportionally small mitochondria scattered across the animal cell!
+    for(let i=1;i<MITO_LIST.length;i++){
+      const [mx,my,rot,sc]=MITO_LIST[i];
+      drawMitoSmall(c,mx,my,rot,sc,t,i);
+    }
+    c.restore();
+  }
+
+  // 10) Target Mitochondrion #0: seamlessly transitions from tiny intact bean (z=0) to giant 3D cutaway (z=1)!
+  const [tx,ty,trot,tsc]=MITO_LIST[0];
+  const openAmt=clamp((z-0.25)/0.68);
+  drawMito3D(c,tx,ty,trot,tsc,t,conv,active,openAmt);
+}
+
+// Corner Picture-in-Picture mini-map (bottom-right of cell viewport, away from left capillary CO₂ path)
+function drawMiniCellInset(c,alpha,t){
+  if(alpha<=0.02)return null;
+  const X=576,Y=454,W=138,H=108;
+  c.save();
+  c.globalAlpha=alpha;
+  D.round(c,X,Y,W,H,12,'rgba(9,24,19,0.92)',rgba(C.yellow,0.78));
+  const mcx=X+W*0.5,mcy=Y+H*0.52,mk=0.28;
+  const shell=animalCellPath(mcx,mcy,CELL_RX*mk,CELL_RY*mk,1);
+  c.fillStyle='#194437';c.fill(shell);
+  c.strokeStyle='#8ce8c8';c.lineWidth=1.8;c.stroke(shell);
+  // Mini nucleus & centrosome hints
+  circle(c,mcx+(368-CELL_C[0])*mk,mcy+(326-CELL_C[1])*mk,46*mk,'#6d56ad','#c4b5fd',1.2);
+  circle(c,mcx+(312-CELL_C[0])*mk,mcy+(256-CELL_C[1])*mk,3.2,'#fde047');
+  // All 16 tiny mitochondria dots in mini-map
+  MITO_LIST.forEach(([mx,my,rot],i)=>{
+    const px=mcx+(mx-CELL_C[0])*mk,py=mcy+(my-CELL_C[1])*mk;
+    ellipse(c,px,py,4.2,2.1,i===0?'#fde047':'#fb923c',null,1,rot);
+  });
+  // Yellow zoom focus box on target mitochondrion #0
+  const bx=mcx+(MITO_LIST[0][0]-CELL_C[0])*mk-8,by=mcy+(MITO_LIST[0][1]-CELL_C[1])*mk-6;
+  c.strokeStyle=C.yellow;c.lineWidth=2;c.strokeRect(bx,by,16,12);
+  // Clean dashed zoom lines pointing up-left from the mini-box to the enlarged mitochondrion
+  c.setLineDash([7,6]);
+  line(c,[[bx,by+12],[MITO[0]-82,MITO[1]+66]],rgba(C.yellow,0.34),2);
+  line(c,[[bx+16,by],[MITO[0]+134,MITO[1]+26]],rgba(C.yellow,0.34),2);
+  c.restore();
+  D.hit(X,Y,W,H,'inspect','cell');
+  return [X,Y,W,H];
+}
+
 function drawCell(c,s,t){
-  const active=s.oxygen&&s.nutrient,u=s.inspect>=0?[.2,.48,.8][s.inspect]:mod(t,7)/7;s.stage=u<.35?0:u<.6?1:2;
+  const active=s.oxygen&&s.nutrient;
+  // Determine zoom factor z ∈ [0, 1] and respiration cycle u ∈ [0, 1]
+  let z=1,u=0;
+  const dt=Math.max(0,t-(s.zoomStart||0));
+  if(s.inspect==='cell'){
+    z=s.fromZoom?1-easeIO(dt/0.9):0;
+    u=0;
+  }else if(s.inspect>=0){
+    z=s.fromCell?easeIO(dt/0.9):1;
+    u=[.2,.48,.8][s.inspect];
+  }else{
+    // Continuous mode: first show whole animal cell (2.8s), then smoothly zoom into 1 mitochondrion (1.5s), then run respiration!
+    if(dt<LOOK_CELL){z=0;u=0;}
+    else if(dt<LOOK_CELL+ZOOM_DUR){z=clamp((dt-LOOK_CELL)/ZOOM_DUR);u=0;}
+    else{z=1;u=mod(dt-LOOK_CELL-ZOOM_DUR,7)/7;}
+  }
+  const ze=easeIO(z);
+  s.zoomed=ze>=0.5;
+  s.stage=ze<0.85?-1:(u<.35?0:u<.6?1:2);
+
   panel(c,20,20,920,560);
-  // equation strip
+  // Top equation strip
   const st=s.stage,on=k=>active&&st===k;
   D.round(c,36,32,888,62,14,'rgba(11,26,21,.55)',C.edge);
   let ex=56;const item=(icon,p,lit,w0=34)=>{icon(ex+14);text(c,p,ex+w0,71,22,lit?C.yellow:C.white);ex+=w0+measure(c,p,22)+14;},plus=()=>{text(c,'+',ex,71,24,C.muted);ex+=30;};
@@ -438,86 +756,131 @@ function drawCell(c,s,t){
   item(x=>H2O(c,x,66,10),P('水','water'),on(2));plus();
   item(x=>bolt(c,x,63,15),P('能量','energy'),on(2));
 
-  // 3D cylindrical blood capillary on the left
-  c.save();c.beginPath();c.roundRect(64,140,84,424,20);c.clip();
-  const capGrad=c.createLinearGradient(64,0,148,0);
+  // Left: 3D cylindrical blood capillary
+  c.save();c.beginPath();c.roundRect(48,140,78,424,20);c.clip();
+  const capGrad=c.createLinearGradient(48,0,126,0);
   capGrad.addColorStop(0,'#2e0d13');
   capGrad.addColorStop(0.28,'#631e2a');
   capGrad.addColorStop(0.55,'#7f2736');
   capGrad.addColorStop(0.82,'#4a1620');
   capGrad.addColorStop(1,'#24090e');
-  c.fillStyle=capGrad;c.fillRect(64,140,84,424);
+  c.fillStyle=capGrad;c.fillRect(48,140,78,424);
   for(let i=0;i<6;i++){
     const y=100+mod(t*60+i*80,480);
-    rbc(c,106+Math.sin(t*1.6+i)*3,y,20,.88);
+    rbc(c,87+Math.sin(t*1.6+i)*3,y,19,.88);
   }
-  // Glossy specular glass reflection on capillary wall
   c.fillStyle='rgba(255,220,225,0.12)';
-  c.fillRect(76,144,10,416);
+  c.fillRect(59,144,9,416);
   c.restore();
-  D.round(c,64,140,84,424,20,null,'#e5a0a8');
-  text(c,P('微血管','Capillary'),106,128,22,C.muted,'center');
+  D.round(c,48,140,78,424,20,null,'#e5a0a8');
+  text(c,P('微血管','Capillary'),83,128,22,C.muted,'center');
 
-  // 3D translucent eukaryotic cell with radial cytoplasm depth & double membrane rim
-  c.save();
-  const cellGrad=c.createRadialGradient(385,290,30, 430,345,275);
-  cellGrad.addColorStop(0,'#2a6956');
-  cellGrad.addColorStop(0.55,'#1d4a3d');
-  cellGrad.addColorStop(0.88,'#13342b');
-  cellGrad.addColorStop(1,'#0d261f');
-  c.beginPath();c.ellipse(430,345,268,212,0,0,TAU);
-  c.fillStyle=cellGrad;c.fill();
-  // Soft inner cytoplasm sheen + outer phospholipid rim
-  c.strokeStyle='rgba(159,216,184,0.28)';c.lineWidth=10;c.stroke();
-  c.strokeStyle='#9fd8b8';c.lineWidth=3.5;c.stroke();
-
-  // Subtle background ER ribbons near nucleus for realistic cell depth
-  c.strokeStyle='rgba(148,163,184,0.18)';c.lineWidth=4;c.lineCap='round';
-  for(let k=0;k<3;k++){
-    c.beginPath();c.arc(300,468,56+k*11,-Math.PI*0.78,-Math.PI*0.08);c.stroke();
-  }
-  c.restore();
-
-  // 3D shaded cell nucleus + nucleolus
-  c.save();
-  const nucGrad=c.createRadialGradient(288,456,6, 300,470,46);
-  nucGrad.addColorStop(0,'#8b7bd6');
-  nucGrad.addColorStop(0.52,'#55438a');
-  nucGrad.addColorStop(1,'#2c2052');
-  c.beginPath();c.arc(300,470,44,0,TAU);
-  c.fillStyle=nucGrad;c.fill();
-  c.strokeStyle='#c4b5fd';c.lineWidth=2.6;c.stroke();
-  // Nucleolus
-  const nuclGrad=c.createRadialGradient(303,459,2, 306,462,14);
-  nuclGrad.addColorStop(0,'#c4b5fd');
-  nuclGrad.addColorStop(1,'#4c3d78');
-  c.beginPath();c.arc(306,462,13,0,TAU);c.fillStyle=nuclGrad;c.fill();
-  c.restore();
-
-  // 3D Cutaway Mitochondrion!
+  // Center viewport: logarithmic camera zoom from Whole Animal Cell (1×) → Single Mitochondrion (9.26×)
+  const VP=[136,104,586,468];
+  const [tx,ty,,tsc]=MITO_LIST[0];
+  const k=Math.pow(1/tsc,ze);
+  const sx=mix(tx,MITO[0],ze),sy=mix(ty,MITO[1],ze);
   const inT=clamp(u/.35),conv=clamp((u-.35)/.25),outT=clamp((u-.6)/.4);
-  drawMito3D(c,MITO[0],MITO[1],t,conv,active);
 
-  pill(c,P('粒線體：呼吸作用的主要場所','Mitochondrion: main site of respiration'),300,150,{anchor:[MITO[0]+20,MITO[1]-62],color:C.orange,maxX:712});
-  // inputs travel in, products leave
-  if(u<.6){
-    if(s.nutrient){const x=mix(120,MITO[0]-20,ease(inT)),a=active&&conv>0?1-conv:1;hexagon(c,x,MITO[1]-6,22,C.yellow,a,conv*3);}
-    if(s.oxygen)for(let i=0;i<6;i++){const ang=i/6*TAU,x=mix(118,MITO[0]+Math.cos(ang)*60,ease(inT)),y=mix(200+i*52,MITO[1]+Math.sin(ang)*30,ease(inT)),a=active&&conv>0?1-conv:1;O2(c,x,y,5.5,a);}
+  c.save();
+  c.beginPath();c.roundRect(...VP,16);c.clip();
+  c.save();
+  c.translate(sx,sy);
+  c.scale(k,k);
+  c.translate(-tx,-ty);
+  const detailAlpha=1-clamp((ze-0.55)/0.38)*0.65;
+  drawCompleteAnimalCell(c,t,ze>0.85?conv:0,active,ze,detailAlpha);
+  c.restore();
+
+  // Gentle ambient nutrient/O2 diffusion into the whole cell while in whole-cell view (ze < 0.7)
+  if(ze<0.7){
+    const wa=1-ze/0.7;
+    c.save();c.globalAlpha=wa;
+    if(s.nutrient){
+      for(let i=0;i<2;i++){
+        const v=mod(t*0.22+i*0.5),px=mix(116,320+i*120,ease(v)),py=mix(250+i*130,310+i*55,ease(v));
+        hexagon(c,px,py,11,C.yellow,0.85,v*2);
+      }
+    }
+    if(s.oxygen){
+      for(let i=0;i<5;i++){
+        const v=mod(t*0.28+i/5),px=mix(116,290+(i%3)*95,ease(v)),py=mix(190+i*62,255+i*36,ease(v));
+        O2(c,px,py,4.2,0.85);
+      }
+    }
+    c.restore();
   }
-  if(active&&conv>0&&conv<1)glow(c,MITO[0],MITO[1],132*conv,C.yellow,.58*(1-conv*.35));
-  if(active&&u>=.6){
-    for(let i=0;i<6;i++){const sy=MITO[1]-30+i*12,x=mix(MITO[0]-40,118,ease(outT)),y=mix(sy,420+i*22,ease(outT));CO2(c,x,y,4.5,1-Math.max(0,outT-.85)/.15);}
-    for(let i=0;i<6;i++){const ang=i/6*TAU+.4,x=MITO[0]+40+Math.cos(ang)*mix(20,150,ease(outT)),y=MITO[1]+Math.sin(ang)*mix(10,110,ease(outT));H2O(c,x,y,9);}
-    for(let i=0;i<3;i++){const v=clamp(outT*1.3-i*.15),x=mix(MITO[0]+100,734,ease(v)),y=mix(MITO[1],208+i*104,ease(v));if(v>0&&v<1)bolt(c,x,y,16);}
+  c.restore(); // end VP clip
+
+  // Whole-cell mode annotations & yellow focus box around target mitochondrion (fades out cleanly as we zoom in)
+  if(ze<0.45){
+    const la=1-ze/0.45;
+    c.save();c.globalAlpha=la;
+    // Pulsing yellow dashed zoom box on target mitochondrion #0
+    const pulsePad=2*Math.sin(t*4.5);
+    const fBox=[tx-24-pulsePad,ty-16-pulsePad,48+pulsePad*2,32+pulsePad*2];
+    dashedBox(c,fBox,C.yellow,2.8);
+    // Allow clicking ANY small mitochondrion on the whole cell to zoom right in!
+    MITO_LIST.forEach(([mx,my])=>D.hit(mx-22,my-16,44,32,'zoomMito',1));
+
+    // Top row: 4 clean non-overlapping organelle callouts (all 22px, zero overlap in both ZH & EN)
+    pill(c,P('中心體','Centrosome'),138,108,{anchor:[312,248],color:'#fde047',minX:136,maxX:726});
+    pill(c,P('細胞核','Nucleus'),304,108,{anchor:[368,284],color:'#c4b5fd',minX:136,maxX:726});
+    pill(c,P('高基氏體','Golgi'),428,108,{anchor:[466,236],color:'#5eead4',minX:136,maxX:726});
+    pill(c,P('粒線體(小而多)','Mitochondria'),540,108,{anchor:[tx,ty-16],color:C.orange,active:true,minX:136,maxX:726,hit:['zoomMito',1]});
+
+    // Bottom row: 4 clean non-overlapping organelle callouts
+    pill(c,P('內質網','ER network'),132,526,{anchor:[318,384],color:'#38bdf8',minX:130,maxX:726});
+    pill(c,P('小液泡與溶體','Vesicles'),290,526,{anchor:[412,438],color:'#f472b6',minX:130,maxX:726});
+    pill(c,P('細胞質','Cytoplasm'),426,526,{anchor:[468,452],color:'#8ce8c8',minX:130,maxX:726});
+    pill(c,P('細胞膜','Membrane'),580,526,{anchor:[592,428],color:C.cyan,minX:130,maxX:726});
+    c.restore();
   }
-  if(!active&&u>=.35){const [mx,my]=MITO;line(c,[[mx-40,my-40],[mx+40,my+40]],C.orange,8);line(c,[[mx+40,my-40],[mx-40,my+40]],C.orange,8);
-    pill(c,!s.oxygen?P('缺少氧氣：此有氧模型停止','No oxygen: this aerobic model stops'):P('缺少葡萄糖：此有氧模型停止','No glucose: this aerobic model stops'),250,404,{active:true,color:C.orange,maxX:712});}
-  if(!(active&&u>=.6&&outT>.2))pill(c,P('細胞（放大示意）','Cell (enlarged model)'),190,520,{anchor:[240,480],color:'#9fd8b8',maxX:712});
-  if(active&&u>=.6&&outT>.2)pill(c,P('CO₂ 回到血液，送到肺排出','CO₂ returns to the blood, to be breathed out'),160,560-46,{anchor:[140,470],color:C.white,maxX:712});
-  // where the energy goes
-  D.round(c,724,112,212,440,14,'rgba(11,26,21,.45)',C.edge);
-  text(c,P('能量用來…','Energy for…'),830,146,22,C.yellow,'center');
-  cellUses(c,active&&u>=.6?Math.floor(clamp(outT*1.3)*3.2):0);
+
+  // Transition indicator while actively zooming (0.15 < ze < 0.88)
+  if(ze>=0.15&&ze<=0.88){
+    const boxCur=lerpRect([tx-24,ty-16,48,32],[MITO[0]-146,MITO[1]-72,292,144],ze);
+    dashedBox(c,boxCur,rgba(C.yellow,0.85*(1-Math.abs(ze-0.5))),2.5);
+  }
+
+  // Magnified single-mitochondrion respiration stage (only runs AFTER zooming in: ze > 0.88!)
+  if(ze>0.88){
+    const za=clamp((ze-0.88)/0.12);
+    c.save();c.globalAlpha=za;
+
+    pill(c,P('放大單顆粒線體：呼吸作用主要場所','One mitochondrion enlarged: main site of respiration'),168,116,{anchor:[MITO[0]+18,MITO[1]-64],color:C.orange,minX:140,maxX:720});
+
+    // Inputs travel in, conversion glows, products leave!
+    if(u>0&&u<.6){
+      if(s.nutrient){const x=mix(106,MITO[0]-22,ease(inT)),a=active&&conv>0?1-conv:1;hexagon(c,x,MITO[1]-6,22,C.yellow,a,conv*3);}
+      if(s.oxygen)for(let i=0;i<6;i++){const ang=i/6*TAU,x=mix(104,MITO[0]+Math.cos(ang)*64,ease(inT)),y=mix(198+i*52,MITO[1]+Math.sin(ang)*32,ease(inT)),a=active&&conv>0?1-conv:1;O2(c,x,y,5.5,a);}
+    }
+    if(active&&conv>0&&conv<1)glow(c,MITO[0],MITO[1],136*conv,C.yellow,.58*(1-conv*.35));
+    if(active&&u>=.6){
+      for(let i=0;i<6;i++){const sy=MITO[1]-30+i*12,x=mix(MITO[0]-42,104,ease(outT)),y=mix(sy,412+i*22,ease(outT));CO2(c,x,y,4.5,1-Math.max(0,outT-.85)/.15);}
+      for(let i=0;i<6;i++){const ang=i/6*TAU+.4,x=MITO[0]+40+Math.cos(ang)*mix(20,148,ease(outT)),y=MITO[1]+Math.sin(ang)*mix(10,108,ease(outT));H2O(c,x,y,9);}
+      for(let i=0;i<3;i++){const v=clamp(outT*1.3-i*.15),x=mix(MITO[0]+102,740,ease(v)),y=mix(MITO[1],208+i*104,ease(v));if(v>0&&v<1)bolt(c,x,y,16);}
+    }
+    if(!active&&u>=.35){
+      const [mx,my]=MITO;
+      line(c,[[mx-40,my-40],[mx+40,my+40]],C.orange,8);line(c,[[mx+40,my-40],[mx-40,my+40]],C.orange,8);
+      pill(c,!s.oxygen?P('缺少氧氣：此有氧模型停止','No oxygen: this aerobic model stops'):P('缺少葡萄糖：此有氧模型停止','No glucose: this aerobic model stops'),152,414,{active:true,color:C.orange,minX:144,maxX:568});
+    }
+
+    // Bottom-right Picture-in-Picture whole-cell locator inset
+    drawMiniCellInset(c,za,t);
+    if(active&&u>=.6&&outT>.2){
+      pill(c,P('CO₂ 回到血液，送到肺排出','CO₂ returns to blood to be exhaled'),152,516,{anchor:[122,462],color:C.white,minX:144,maxX:568});
+    }else{
+      pill(c,P('點右下小圖回看整個動物細胞','Tap inset for whole animal cell'),176,516,{anchor:[576,516],color:'#8ce8c8',minX:144,maxX:566,hit:['inspect','cell']});
+    }
+    c.restore();
+  }
+
+  // Right panel: where the energy goes
+  D.round(c,732,112,204,450,14,'rgba(11,26,21,.45)',C.edge);
+  text(c,P('能量用來…','Energy for…'),834,146,22,C.yellow,'center');
+  cellUses(c,ze>0.88&&active&&u>=.6?Math.floor(clamp(outT*1.3)*3.2):0);
 }
 
 // ── Tab 5: gas exchange without lungs ──────────────────────────────────────
@@ -673,7 +1036,7 @@ const tabs=[
  {id:'air_route',title:P('空氣走哪條路？','Which way does air go?'),sub:P('呼吸道的路線','The airway route'),hook:P('吸進去的空氣會先到胃嗎？從鼻開始，跟著藍點找出它要走的路。','Does inhaled air first reach the stomach? Start at the nose and follow the blue dots.'),body:P('點器官名稱或圖上的位置：那一段會從左圖拉出來放大；藍點是空氣走的路。','Choose an organ or tap the picture: that part is pulled out and enlarged. Blue dots show where air goes.'),reading:P('鼻腔、咽、喉、氣管、支氣管依序把空氣送向肺內肺泡。咽是兩條系統共用的一段，氣管與食道則不同。鼻毛與纖毛協助保護呼吸道；氣體交換主要不是在大氣管，而是在肺泡與周圍微血管。想一想：空氣通道若暢通，但肺泡交換表面受損，兩者是否仍能互相代替？','The nasal cavity, pharynx, larynx, trachea and bronchi conduct air toward alveoli. The pharynx is shared, but trachea and oesophagus are separate. Hairs and cilia protect airways. Gas exchange mainly occurs across alveoli and capillaries, not the large trachea. Can an open airway compensate fully for a damaged exchange surface?'),closure:P('通道負責運送空氣；肺泡表面負責與血液交換氣體。','Airways conduct air; alveolar surfaces exchange gases with blood.'),sources:[],init:()=>({running:true,organ:'nose',start:0}),controls:()=>[choice(P('放大觀察','Enlarge'),'organ',AIR.map(q=>[q.id,q.name]))],act(s,k,v){s[k]=v;s.start=s.elapsed;},explain:s=>{const q=AIR.find(p=>p.id===s.organ)||AIR[0];return{title:q.name,text:q.text};},draw:drawAir},
  {id:'alveoli',title:P('進血液，出肺泡','Into blood, out to air'),sub:P('肺泡氣體交換','Alveolar gas exchange'),hook:P('肺泡裡有空氣，血管裡有血。氧氣要怎麼越過這個邊界？','Air is in alveoli and blood in vessels. How does oxygen cross that boundary?'),body:P('先從肺放大到肺泡，再看一條微血管繞過一個肺泡；選氧氣或二氧化碳，看它們跨過薄壁的方向。紅血球始終留在血管裡。','First zoom from lung to alveoli, then follow one capillary around one alveolus. Choose a gas and watch which way it crosses the thin walls; red cells stay in the vessel.'),reading:P('肺泡壁與微血管壁很薄，表面溼潤，肺泡眾多形成大的總表面積。氧氣由肺泡進血液，二氧化碳由血液進肺泡，隨呼氣離開；氣體各自依分壓差擴散，不是紅血球游進肺泡。血液含氧多呈鮮紅，含氧較少仍暗紅，絕不是藍血。大部分二氧化碳在運輸時以碳酸氫根形式存在血漿；這裡呈現的是交換方向而非全部化學步驟。','Thin moist alveolar and capillary walls and numerous alveoli provide a large exchange area. Oxygen diffuses into blood; carbon dioxide diffuses into alveoli to be exhaled. Each gas follows its partial-pressure gradient; red cells do not enter alveoli. Oxygen-rich blood is bright red and oxygen-poor blood dark red, never blue. Much transported carbon dioxide is plasma bicarbonate; this model shows exchange rather than every chemical step.'),closure:P('氧入血，二氧化碳入肺泡；交換小分子，不交換整顆紅血球。','Oxygen enters blood; carbon dioxide enters alveoli; molecules cross, not red cells.'),sources:[],init:()=>({running:true,gas:'both'}),controls:()=>[choice(P('追蹤氣體','Track gas'),'gas',[['both',P('兩種一起看','Both gases')],['oxygen',P('氧氣','Oxygen')],['co2',P('二氧化碳','Carbon dioxide')]])],explain:s=>({title:s.gas==='oxygen'?P('氧氣：肺泡進血液','Oxygen: alveolus to blood'):s.gas==='co2'?P('二氧化碳：血液進肺泡','Carbon dioxide: blood to alveolus'):P('兩種氣體，各有方向','Two gases, opposite directions'),text:P('氧氣由肺泡跨薄壁進入血液，紅血球由暗紅變鮮紅；二氧化碳由血液跨壁進入肺泡。動畫把分子放大供辨認，仍比紅血球小；肺泡、細胞和分子的實際尺寸沒有畫成同一比例。','Oxygen crosses the thin walls into blood and red cells turn from dark to bright red; carbon dioxide crosses toward the alveolus. Enlarged molecular symbols remain smaller than red cells. Alveolar, cellular and molecular sizes are not drawn to one scale.')}),draw:drawAlveoli},
  {id:'ventilation',title:P('誰把胸腔撐開？','What expands the chest?'),sub:P('橫膈與呼吸運動','Diaphragm and ventilation'),hook:P('吸氣時橫膈往上，還是往下？把動作停住，比較胸腔和肺的大小。','Does the diaphragm go up or down during inhalation? Hold a phase and compare chest and lungs.'),body:P('連續看吸氣／呼氣，或定格檢查；可切換胸腔圖與課本的瓶中氣球模型。','Watch the cycle or hold a phase; switch between the chest picture and the textbook bottle model.'),reading:P('吸氣時橫膈收縮、下降，肋骨上舉向外，胸腔體積增加，肺跟著擴張、空氣進入。平靜呼氣時相關肌肉放鬆，橫膈回升、肋骨回落向內，胸腔及肺變小，空氣排出。本頁依國中教學以動作與體積建立關係，不用壓力公式。瓶內氣球模型不呈現完整肋骨活動，不能等同於真人胸腔的全部構造；也不表示肺自己像幫浦般主動收縮。','During inhalation the diaphragm contracts downward, ribs lift outward, the chest enlarges and lungs expand as air enters. In quiet exhalation muscles relax, the diaphragm rises, ribs return inward, chest and lungs become smaller and air leaves. We use movement and volume, not pressure equations. The bottle model omits full rib movement and is not complete human anatomy. Lungs are not active muscular pumps.'),closure:P('吸氣：下、外、大、進；呼氣：上、內、小、出。','Inhale: down, outward, larger, air in; exhale: up, inward, smaller, air out.'),sources:[src('Im1612.png',P('拉下橡皮膜','Bottle membrane pulled down'),167,'5-12'),src('Im1613.png',P('橡皮膜回復','Bottle membrane returned'),167,'5-12')],init:()=>({running:true,mode:'auto',phase:'in',evidence:'chest',start:0,b:0}),controls:()=>[choice(P('觀察階段','Observe phase'),'mode',[['auto',P('連續呼吸','Continuous breathing')],['in',P('定格吸氣','Hold inhalation')],['out',P('定格呼氣','Hold exhalation')]]),choice(P('看哪一個','View'),'evidence',[['chest',P('胸腔構造','Chest anatomy')],['bottle',P('瓶中氣球模型','Bottle model')]])],act(s,k,v){s[k]=v;s.start=s.elapsed;},explain:s=>({title:s.phase==='in'?P('吸氣：橫膈下降，胸腔增大','Inhale: diaphragm down, chest larger'):P('呼氣：橫膈回升，胸腔縮小','Exhale: diaphragm up, chest smaller'),text:s.phase==='in'?P('橫膈收縮下降，肋骨向上、向外，肺隨胸腔擴張，外界空氣進來。圖上的伸縮是動作放大示意。','The diaphragm contracts downward, ribs lift outward and lungs expand with the chest. Air flows inward. The stretching is an exaggerated model of the movement.'):P('平靜呼氣時肌肉放鬆，橫膈回升，肋骨向下、向內，胸腔與肺縮小，空氣沿原通道出去。這是呼吸運動，不是細胞內分解養分。','Quiet exhalation involves relaxation, a rising diaphragm and ribs moving down/inward. Chest and lungs shrink and air leaves by the same airway. This is ventilation, not nutrient breakdown inside cells.')}),draw:drawBreathing},
- {id:'cell_respiration',title:P('能量在細胞裡釋出','Energy released in cells'),sub:P('有氧呼吸作用','Aerobic cellular respiration'),hook:P('肺換進氧氣，卻沒有吃到飯。養分和氧氣在哪裡一起發揮作用？','The lungs take in oxygen, but do not eat food. Where do nutrients and oxygen work together?'),body:P('跟著六角形的葡萄糖和氧氣進入細胞；比較缺氧或缺養分時，此有氧模型能否持續。','Follow hexagonal glucose and oxygen into a cell; compare whether this aerobic model continues without oxygen or nutrients.'),reading:P('細胞利用氧氣分解養分，產生二氧化碳、水，並釋出可利用的能量。這裡以葡萄糖為例，六角形不是蔗糖的雙環符號。呼吸運動把空氣帶到肺，氣體交換與循環把氧氣帶給細胞，消化吸收提供養分；它們合作但不是同一過程。真核細胞的相關反應分布在細胞質與粒線體；本圖不是全部反應的分子機制。植物活細胞也需要呼吸；本頁缺原料的比較只針對有氧模型，不否定其他呼吸方式。','Cells use oxygen to break down nutrients, producing carbon dioxide and water and releasing usable energy. Glucose is a single hexagon, not the two-ring sucrose symbol. Ventilation, exchange, circulation and digestion supply inputs but are distinct processes. In eukaryotes relevant reactions involve cytoplasm and mitochondria; the display is not every biochemical mechanism. Plants also respire. Missing-input comparisons apply to this aerobic model, not all forms of respiration.'),closure:P('養分＋氧氣，經細胞呼吸產生 CO₂、水並釋出能量。','Nutrients + oxygen produce CO₂ and water and release energy through cellular respiration.'),sources:[],init:()=>({running:true,oxygen:true,nutrient:true,inspect:-1,stage:0}),controls:()=>[choice(P('氧氣','Oxygen'),'oxygen',[[true,P('有氧氣','Oxygen available')],[false,P('缺氧氣','Oxygen absent')]]),choice(P('養分','Nutrients'),'nutrient',[[true,P('有葡萄糖','Glucose available')],[false,P('缺葡萄糖','Glucose absent')]]),choice(P('慢慢拆解','Inspect sequence'),'inspect',[[-1,P('連續觀察','Continuous')],[0,P('原料','Inputs')],[1,P('轉換','Conversion')],[2,P('產物','Products')]])],explain:s=>({title:P('細胞內的物質轉變','Matter changes inside cells'),text:s.oxygen&&s.nutrient?P('葡萄糖與氧氣供有氧呼吸使用；輸出是二氧化碳與水，能量用黃色閃電表示，不是另一種分子。一個葡萄糖配六個氧是關係示意，不是實測速率或人體產量。','Glucose and oxygen supply aerobic respiration; outputs are carbon dioxide and water. The yellow bolts stand for released energy, not a molecule. One glucose with six oxygen shows a relationship, not measured rates or amounts.'):P('缺少這個有氧模型的必要原料，因此停止產物與能量的輸出；不同呼吸方式需另外討論，不能推成所有細胞都只會這一條路。','A necessary aerobic input is missing, so product and energy outputs stop in this model. Other respiration pathways require separate discussion; this is not every cell\'s only pathway.')}),draw:drawCell},
+ {id:'cell_respiration',title:P('能量在細胞裡釋出','Energy released in cells'),sub:P('有氧呼吸作用','Aerobic cellular respiration'),hook:P('肺換進氧氣，卻沒有吃到飯。養分和氧氣在哪裡一起發揮作用？','The lungs take in oxygen, but do not eat food. Where do nutrients and oxygen work together?'),body:P('先看動物細胞裡許多小小的粒線體，再把其中一顆拉近放大，跟著葡萄糖和氧氣進入粒線體釋出能量。','First see the many tiny mitochondria inside an animal cell, then zoom into one to follow glucose and oxygen releasing energy.'),reading:P('細胞利用氧氣分解養分，產生二氧化碳、水，並釋出可利用的能量。動物細胞內有細胞核、內質網、高基氏體、中心體、小液泡與許多微小的粒線體（沒有細胞壁與葉綠體）；耗能旺盛的細胞內粒線體可達數百至數千個。這裡以單六角形表示葡萄糖（非蔗糖雙環）。呼吸運動把空氣帶到肺，氣體交換與循環把氧氣帶給細胞，消化吸收提供養分；真核細胞相關反應分布在細胞質與粒線體。植物活細胞同樣有粒線體、日夜都需要呼吸；本頁缺原料比較僅針對有氧模型。','Cells use oxygen to break down nutrients, producing carbon dioxide and water and releasing usable energy. An animal cell contains a nucleus, ER, Golgi apparatus, centrosome, small vesicles and many tiny mitochondria (no cell wall or chloroplasts); active cells may hold hundreds or thousands of mitochondria. Glucose is a single hexagon, not the two-ring sucrose symbol. In eukaryotes relevant reactions span cytoplasm and mitochondria. Plants also have mitochondria and respire day and night.'),closure:P('養分＋氧氣，經細胞內眾多粒線體的有氧呼吸產生 CO₂、水並釋出能量。','Nutrients + oxygen produce CO₂ and water and release energy through aerobic respiration in mitochondria.'),sources:[],init:()=>({running:true,oxygen:true,nutrient:true,inspect:-1,stage:-1,zoomStart:0,zoomed:false,fromZoom:false,fromCell:false}),controls:()=>[choice(P('氧氣','Oxygen'),'oxygen',[[true,P('有氧氣','Oxygen available')],[false,P('缺氧氣','Oxygen absent')]]),choice(P('養分','Nutrients'),'nutrient',[[true,P('有葡萄糖','Glucose available')],[false,P('缺葡萄糖','Glucose absent')]]),choice(P('慢慢拆解','Inspect sequence'),'inspect',[[-1,P('連續觀察','Continuous')],['cell',P('動物細胞','Animal cell')],[0,P('原料','Inputs')],[1,P('轉換','Conversion')],[2,P('產物','Products')]])],act(s,k,v){const now=s.elapsed||0;if(k==='zoomMito'){s.inspect=-1;s.zoomStart=now-LOOK_CELL;s.fromCell=true;}else if(k==='inspect'){const wasZoomed=!!s.zoomed;s.inspect=v;if(v===-1){s.zoomStart=now;s.fromZoom=false;s.fromCell=false;}else if(v==='cell'){s.zoomStart=now;s.fromZoom=wasZoomed;}else{s.zoomStart=now;s.fromCell=!wasZoomed;}}else{s[k]=v;if(s.inspect==='cell'){s.inspect=-1;s.zoomStart=now-LOOK_CELL-ZOOM_DUR;}}},explain:s=>s.inspect==='cell'||!s.zoomed?({title:P('動物細胞與眾多微小的粒線體','Animal cell & many tiny mitochondria'),text:P('動物細胞內除了細胞核，還有內質網、高基氏體、中心體、小液泡與許多小小的粒線體（無細胞壁與葉綠體）。一顆粒線體只占細胞極小比例，但數量眾多；接著將黃框中的一顆拉近放大，觀察呼吸作用。','Inside an animal cell, alongside the nucleus, are the ER, Golgi apparatus, centrosome, small vesicles and many tiny mitochondria (no cell wall or chloroplasts). Each mitochondrion is tiny, so we zoom into one to observe cellular respiration.')}):({title:P('細胞內的物質轉變','Matter changes inside cells'),text:s.oxygen&&s.nutrient?P('葡萄糖與氧氣供有氧呼吸使用；輸出是二氧化碳與水，能量用黃色閃電表示，不是另一種分子。一個葡萄糖配六個氧是關係示意，不是實測速率或人體產量。','Glucose and oxygen supply aerobic respiration; outputs are carbon dioxide and water. The yellow bolts stand for released energy, not a molecule. One glucose with six oxygen shows a relationship, not measured rates or amounts.'):P('缺少這個有氧模型的必要原料，因此停止產物與能量的輸出；不同呼吸方式需另外討論，不能推成所有細胞都只會這一條路。','A necessary aerobic input is missing, so product and energy outputs stop in this model. Other respiration pathways require separate discussion; this is not every cell\'s only pathway.')}),draw:drawCell},
  {id:'species',title:P('不用肺，也能交換','Gas exchange without lungs'),sub:P('鰓、氣管、皮膚與植物','Gills, tracheae, skin, plants'),hook:P('魚、昆蟲和樹都需要氧氣，卻不能全部替它們裝一對人的肺。','Fish, insects and trees need oxygen, but cannot all be given human lungs.'),body:P('選一種生物：上方圖片框出交換的位置，下方放大看氣體怎麼進出。','Choose an organism: the picture marks where exchange happens, and the close-up below shows how gases move.'),reading:P('交換構造常具薄、溼潤、表面積大的特徵，但運輸路徑各不相同。魚鰓把溶於水的氧氣交給血液；昆蟲氣管把氣體送近細胞；山椒魚溼潤皮膚也參與交換。植物可利用氣孔、皮孔與根部表皮和外界交換，日夜都進行細胞呼吸。想一想：昆蟲氣管和人的氣管同名，是否代表血液運氧的方式也完全一樣？','Exchange surfaces often are thin, moist and extensive, but transport routes differ. Fish gills pass dissolved oxygen to blood; insect tracheae reach tissues; salamander moist skin also exchanges gases. Plants exchange through stomata, lenticels and roots and respire day and night. Does the shared word trachea imply identical blood-based oxygen transport?'),closure:P('共同任務是氣體交換；器官與氣體輸送路徑不能混套。','The shared task is gas exchange; structures and transport routes are not interchangeable.'),sources:[],init:()=>({running:true,species:'fish',start:0}),controls:()=>[choice(P('比較','Compare'),'species',SPECIES.map(q=>[q.id,q.name]))],act(s,k,v){s[k]=v;s.start=s.elapsed;},explain:s=>{const q=SPECIES.find(p=>p.id===s.species)||SPECIES[0];return{title:q.name,text:q.text};},draw:drawSpecies},
  {id:'evidence',title:P('透明怎麼變混濁？','Why does clear turn cloudy?'),sub:P('呼吸作用的氣體證據','Evidence of respiration'),hook:P('兩管同樣的石灰水，只有一管明顯混濁。你能從這個結果推到哪一步？','Two equal limewater samples; one becomes clearly cloudier. How far does that evidence let you infer?'),body:P('先看同量、同液面的起始條件，再啟動教師示範模型。切換人或萌芽綠豆比較。','Inspect equal starting volumes and levels, then start the teacher-demonstration model; compare human gas or germinated seeds.'),reading:P('澄清石灰水遇二氧化碳會產生白色沉澱，使液體混濁。這支持待測氣體含二氧化碳，不代表氣體只有二氧化碳。呼出的氣體仍含氧；環境空氣也不是完全沒有二氧化碳。萌芽與乾燥綠豆比較時，應控制樣本量、溫度、收集氣體方式、石灰水量與觀察時間；差異是定性證據，不能讀成精確產氣速率。操作限教師溫和示範，不吸入或飲用試液，不共用入口器材。課本另以試紙觀察水分，這裡不提供氯化亞鈷的實際準備或操作。','Carbon dioxide forms white precipitate in clear limewater. Cloudiness supports CO₂ being present, not being the only gas. Exhaled air still contains oxygen and ambient air contains CO₂. Seed comparisons require controlled mass, temperature, gas collection, limewater amount and observation time; the model provides qualitative evidence, not production rates. Demonstration is gentle and teacher-led: do not inhale or drink reagents or share mouth-contact equipment. The book also uses a water indicator; no cobalt-chloride preparation or handling is provided here.'),closure:P('控制起始條件，以白色沉澱支持「待測氣體含 CO₂」。','Control initial conditions; white precipitate supports CO₂ being present.'),sources:[src('Im9987.png',P('澄清石灰水原照片','Original clear limewater photograph'),171,'實驗5-2'),src('Im9986.png',P('混濁石灰水原照片','Original cloudy limewater photograph'),171,'實驗5-2')],init:()=>({running:true,trial:'human',action:'before',started:null,progress:0}),controls:()=>[choice(P('比較情境','Comparison'),'trial',[['human',P('呼出氣體','Exhaled gas')],['sprout',P('萌芽／乾燥綠豆','Germinated / dry seeds')]]),choice(P('實驗證據','Evidence'),'action',[['before',P('看初始狀態','Initial conditions')],['run',P('開始教師示範','Start teacher demonstration')]])],act:(s,k,v)=>{if(k==='action'){s.action=v;s.started=v==='run'?(s.elapsed||0):null;s.progress=0;}else{s[k]=v;s.action='before';s.started=null;s.progress=0;}},explain:s=>({title:s.progress?P('產生白色沉澱','White precipitate forms'):P('先確認相同起始條件','First ensure identical starting conditions'),text:s.progress?P('模型把沉澱畫成液體內的白色顆粒，未把整支試管塗白；左下是課本的觀察前後原照片。混濁只支持含有二氧化碳；不能據此斷言只有二氧化碳。','The model shows white grains within the liquid, not a white-painted tube; the textbook before/after photographs are at lower left. Cloudiness supports CO₂ being present, not being the only constituent.'):P('兩管的液面、體積與顏色相同，先觀察再開始。比較時一次只改待測氣體來源；示意時間不是真實實驗倒數，也不是學生的實測紀錄。','Both samples begin with identical levels, volumes and colour. Change only the gas source. Model time is not a real experimental countdown or a student measurement.')}),draw:drawLime}
 ];
