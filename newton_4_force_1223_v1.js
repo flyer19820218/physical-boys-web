@@ -1,4 +1,4 @@
-/* newton_4 ｜ n4force 向心力（5 步，第 1 步先看三月甩球再放大成俯視）：1 繩子拉住球　2 指向圓心　3 轉得快　4 彎得急　5 質量大
+/* newton_4 ｜ n4force 向心力（5 步，第 1 步先看瑪爾斯甩球再放大成俯視）：1 繩子拉住球　2 指向圓心　3 轉得快　4 彎得急　5 質量大
    力箭頭長度嚴格按 F＝m v²／r（同一個比例），速度箭頭按 v；第 3～5 步每次只改一個量。轉動的快慢也照真實比例。 */
 (function () {
   'use strict';
@@ -7,7 +7,7 @@
   const CX = 480, CY = 268, R = 150;
   const pull = (c, p, th, F, col, a) => { const i = inw(th); N4.force(c, p[0], p[1], i[0] * F, i[1] * F, col, { a: a == null ? 1 : a }); };
 
-  /* 第 1 步：先看三月站著在頭上甩球（斜上方看，軌道是扁橢圓），再放大甩的地方、鏡頭升到正上方（橢圓變正圓）。
+  /* 第 1 步：先看瑪爾斯站著在頭上甩球（斜上方看，軌道是扁橢圓），再放大甩的地方、鏡頭升到正上方（橢圓變正圓）。
      整段只有一個圓：半徑 r、鏡頭仰角 el，畫面座標＝(x + r·cosθ, y − r·sin(el)·sinθ)；el＝90° 時就是俯視圖。逆時鐘（從上往下看）。 */
   const MARCH = new Image(); MARCH.src = 'assets/characters/march/whirl_1223_v1.png';
   const M = { h: 352, gx: 275, gy: 15, ih: 900 }, G0 = [480, 134], R1 = 96, EL = 14 * D;   /* 圖上拳頭握繩點、第一個畫面的握繩點與半徑 */
@@ -31,8 +31,8 @@
     P(c, fin(u, 2.4) * (1 - fin(u, 3.6, 0.4)), L('放大這裡，從正上方看', 'Zoom in, seen from above'), 626, 134, C.cap, 24, 'left');
     const F = inw(th); if (k >= 1) N4.force(c, p[0], p[1], F[0] * 92, F[1] * 92, C.t, { a: fin(u, 6) });
     P(c, fin(u, 6), L('繩子拉球的力', 'string pulls the ball'), 790, 150, C.t, 24);
-    P(c, note, L('圓心是三月的手，也被繩子扯著', "Centre: March's hand, tugged too"), 946, 440, C.white, 22, 'right');
-    N4.title(c, 1 - fin(u, 3.6, 0.5), L('三月抓著繩子，在頭上甩一顆球', 'March whirls a ball on a string above his head'));
+    P(c, note, L('圓心是瑪爾斯的手，也被繩子扯著', "Centre: March's hand, tugged too"), 946, 440, C.white, 22, 'right');
+    N4.title(c, 1 - fin(u, 3.6, 0.5), L('瑪爾斯抓著繩子，在頭上甩一顆球', 'March whirls a ball on a string above his head'));
     N4.title(c, fin(u, 5.2), L('放大甩球的地方（從正上方往下看）', 'A closer look at the whirling ball (seen from above)'));
     N4.cap(c, fin(u, 8.4), L('球能一直轉彎，是因為繩子一直拉著它', 'The ball keeps turning because the string keeps pulling'));
   }

@@ -40,14 +40,14 @@
     P(c, 1, '60 kg', 118, 262, C.white, 24); P(c, 1, '60 kg', 842, 262, C.white, 24);
     P(c, a, L('互相吸引', 'they attract'), 480, 252, C.w, 22); P(c, fin(u, 2.6), L('大約 0.00002 公克重', 'about 0.00002 gram-force'), 480, 94, C.w, 28);
     P(c, fin(u, 3.6), L('比一粒細鹽還輕', 'less than a grain of salt'), 480, 144, C.white, 24);
-    N4.title(c, 1, L('三月和隔壁同學，也在互相吸引', 'March and a classmate attract each other too')); N4.cap(c, fin(u, 5), L('引力真的存在，只是小到完全感覺不到', 'The pull is real, just far too small to feel'), null, 511);
+    N4.title(c, 1, L('瑪爾斯和隔壁同學，也在互相吸引', 'March and a classmate attract each other too')); N4.cap(c, fin(u, 5), L('引力真的存在，只是小到完全感覺不到', 'The pull is real, just far too small to feel'), null, 511);
   }
   function step4(c, s) {
     const u = s.u, a = fin(u, 0.8), b = fin(u, 2.2); N4.space(c, u); N4.earth(c, 262, 556, 236, 0.4); const y = 556 - 236 + 3;
-    N4.stand(c, 262, y, 210, 'normal'); N4.force(c, 262, y - 104, 0, 150, C.w, { a }); P(c, a, L('地球拉三月', 'Earth pulls him'), 300, y + 18, C.w, 22, 'left');
-    N4.panel(c, 520, 88, 416, 370); T(c, 1, L('同學拉三月', 'classmate pulls March'), 728, 128, C.white, 24); T(c, 1, L('0.00002 公克重', '0.00002 gf'), 728, 170, C.w, 30);
+    N4.stand(c, 262, y, 210, 'normal'); N4.force(c, 262, y - 104, 0, 150, C.w, { a }); P(c, a, L('地球拉瑪爾斯', 'Earth pulls him'), 300, y + 18, C.w, 22, 'left');
+    N4.panel(c, 520, 88, 416, 370); T(c, 1, L('同學拉瑪爾斯', 'classmate pulls March'), 728, 128, C.white, 24); T(c, 1, L('0.00002 公克重', '0.00002 gf'), 728, 170, C.w, 30);
     N4.line(c, [[560, 206], [896, 206]], 'rgba(246,243,234,0.35)', 2);
-    T(c, b, L('地球拉三月', 'Earth pulls March'), 728, 242, C.white, 24); T(c, b, L('60 公斤重', '60 kgf'), 728, 286, C.w, 34);
+    T(c, b, L('地球拉瑪爾斯', 'Earth pulls March'), 728, 242, C.white, 24); T(c, b, L('60 公斤重', '60 kgf'), 728, 286, C.w, 34);
     P(c, fin(u, 3.4), L('相差 20 多億倍！', 'over 2 billion times!'), 728, 350, C.white, 26); T(c, fin(u, 4.2), L('因為地球的質量超級大', 'because Earth is so massive'), 728, 412, C.white, 24);
     N4.title(c, 1, L('那為什麼地球的引力感覺得到？', 'Then why can we feel Earth\'s pull?')); N4.cap(c, fin(u, 5), L('質量越大，引力越大；要像星球那麼大才有感', 'More mass, more pull: it takes a planet to feel it'));
   }

@@ -10,7 +10,7 @@
   function step1(c, s) {
     const u = s.u, te = s.d - 1; rig(c, SW.th(SW.ttop + SW.T - RATE * Math.max(0, te - u)), {});
     P(c, fin(u, 0.6), L('慢動作', 'slow motion'), 120, 110, C.white, 22); P(c, fin(u, 2.4), L('桶子裡裝了半桶水', 'half a bucket of water'), 846, 440, C.white, 22);
-    N4.title(c, 1, L('三月站在木箱上，把水桶甩過頭頂', 'On a box, March swings a bucket overhead'));
+    N4.title(c, 1, L('瑪爾斯站在木箱上，把水桶甩過頭頂', 'On a box, March swings a bucket overhead'));
     N4.cap(c, fin(u, 4), L('桶口朝下的那一瞬間，水居然沒有掉出來', 'Even upside down, the water stays in the bucket'));
   }
   /* 放大鏡頭：把圓心搬到 (cx,cy)、放大 z 倍 */

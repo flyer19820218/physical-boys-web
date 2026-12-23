@@ -1,5 +1,5 @@
 /* ==================================================================
-   newton_4_common_1223_v1.js ｜ newton_4 共用畫法（window.N4，只有本課用；文字、力箭頭、戶外、三月、蘋果、地球搬自 newton_3_common）
+   newton_4_common_1223_v1.js ｜ newton_4 共用畫法（window.N4，只有本課用；文字、力箭頭、戶外、瑪爾斯、蘋果、地球搬自 newton_3_common）
    依賴：work_5_kit_1103_v1.js（W5）→ 本檔 → newton_4_<key>_1223_v1.js
    全部是純函式：給一樣的參數就畫一樣的東西，不累積狀態、不開 RAF；圖片沒載入前自動略過不畫。
 
@@ -10,7 +10,7 @@
    力    N4.force(c,x,y,dx,dy,色,{a}) 尾端圓點＝著力點；N4.vel(…) 速度箭頭（沒有圓點）；兩者全長都嚴格＝√(dx²+dy²)
    場景  N4.floor 俯視光滑桌面　N4.space 太空　N4.outdoor 戶外側視
    器材  N4.ball N4.string N4.peg 圓心釘　N4.ring 虛線軌道　N4.square 直角記號　N4.carTop 俯視車　N4.carRear 車尾視　N4.bucket 水桶　N4.moon N4.earth N4.apple
-   人物  N4.stand 三月正面　N4.tug 三月握繩　N4.astro 三月太空人　N4.fist 姿勢庫的拳頭（俯視）
+   人物  N4.stand 瑪爾斯正面　N4.tug 瑪爾斯握繩　N4.astro 瑪爾斯太空人　N4.fist 姿勢庫的拳頭（俯視）
    ================================================================== */
 (function (root) {
   'use strict';
@@ -171,7 +171,7 @@
     W5.glow(c, x, y, r * 1.7, '#fff3c9', 0.3); c.save(); c.beginPath(); c.arc(x, y, r, 0, TAU); c.clip(); const g = c.createRadialGradient(x - r * 0.4, y - r * 0.4, r * 0.1, x, y, r * 1.1); g.addColorStop(0, '#fffdf2'); g.addColorStop(0.6, '#d8d3c2'); g.addColorStop(1, '#8d8a80'); c.fillStyle = g; c.fillRect(x - r, y - r, 2 * r, 2 * r);
     c.fillStyle = 'rgba(120,115,100,0.45)'; [[-0.3, -0.25, 0.24], [0.35, 0.1, 0.3], [-0.15, 0.5, 0.2], [0.2, -0.55, 0.14], [-0.6, 0.2, 0.13]].forEach(q => { c.beginPath(); c.ellipse(x + q[0] * r, y + q[1] * r, q[2] * r, q[2] * r * 0.85, 0.3, 0, TAU); c.fill(); }); c.restore();
   };
-  /* 三月太空人：鞋底中點 (x,y)、身高 h、rot 弧度（順時鐘） */
+  /* 瑪爾斯太空人：鞋底中點 (x,y)、身高 h、rot 弧度（順時鐘） */
   N4.astro = function (c, x, y, h, rot) {
     const s = h / 200; c.save(); c.translate(x, y); c.rotate(rot || 0); c.scale(s, s); c.lineJoin = 'round'; c.lineCap = 'round';
     const O = '#5d6f7a', limb = (p, w) => { [[O, w + 5], ['#edf2f3', w]].forEach(q => { c.strokeStyle = q[0]; c.lineWidth = q[1]; c.beginPath(); c.moveTo(p[0], p[1]); c.quadraticCurveTo(p[2], p[3], p[4], p[5]); c.stroke(); }); };
@@ -188,7 +188,7 @@
     c.strokeStyle = 'rgba(255,255,255,0.75)'; c.lineWidth = 4; c.beginPath(); c.arc(0, -152, 35, 3.5, 4.3); c.stroke(); c.restore();
   };
   N4.box = function (c, x, y, w, h) { const g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#d9a767'); g.addColorStop(1, '#8a5a2b'); N4.shadow(c, x + w / 2, y + h + 1, w * 0.56); c.fillStyle = g; c.fillRect(x, y, w, h); c.fillStyle = '#efcf9c'; c.fillRect(x - 5, y - 6, w + 10, 9); c.strokeStyle = 'rgba(60,34,10,0.6)'; c.lineWidth = 2; c.strokeRect(x, y, w, h); N4.line(c, [[x + w / 3, y + 4], [x + w / 3, y + h]], 'rgba(60,34,10,0.35)', 2); N4.line(c, [[x + w * 2 / 3, y + 4], [x + w * 2 / 3, y + h]], 'rgba(60,34,10,0.35)', 2); };
-  /* 三月站在木箱上甩水桶：mx＝三月身體中心；圓心＝前拳。o.fill 桶裡有沒有水、o.dim 壓暗背景、o.r 桶子軌道半徑 */
+  /* 瑪爾斯站在木箱上甩水桶：mx＝瑪爾斯身體中心；圓心＝前拳。o.fill 桶裡有沒有水、o.dim 壓暗背景、o.r 桶子軌道半徑 */
   N4.RIG = { GY: 478, STAND: 74, MH: 262, R: 168 };
   N4.rigCentre = mx => [mx + 150 * 262 / 536, 478 - 74 - 6 - 272 * 262 / 536];
   N4.rig = function (c, mx, th, o) {
@@ -209,7 +209,7 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind); else bind();
   };
 
-  /* ── 戶外、三月、蘋果、地球（搬自 newton_3） ── */
+  /* ── 戶外、瑪爾斯、蘋果、地球（搬自 newton_3） ── */
   N4.room = function (c, fy, o) {
     o = o || {};
     const g = c.createLinearGradient(0, 0, 0, fy); g.addColorStop(0, '#2f5a50'); g.addColorStop(1, '#4a7a6c');
