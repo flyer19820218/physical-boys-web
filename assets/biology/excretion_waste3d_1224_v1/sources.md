@@ -12,6 +12,8 @@
 
 同一分頁另外使用 `../chest3d_1223_v1/`、`../urinary3d_1224_v1/`，來源見各自的 `sources.md`。
 
+同一頁「少一點，還是多排？」分頁（`../excretion_balance_1224_v1.js`）也使用 `body_urea`（網頁程式即時在身體輪廓內疊上水位；沒有另存新圖，畫面同樣適用 CC BY-SA 4.0）。
+
 ## 來源與授權
 
 - 骨架、體表、肺、氣管、泌尿器官、血管：Svitylo **3D Anatomy Atlas** 資料包 1.2.0（<https://github.com/authorOd/3d-anatomy-atlas>，commit `4704dc6`），上游 **Z-Anatomy**、**BodyParts3D**，**CC BY-SA 4.0**；腎臟為 **Human Reference Atlas**，**CC BY 4.0**。

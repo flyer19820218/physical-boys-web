@@ -13,6 +13,8 @@
 | `kidney_section.webp` | `../excretion_ai_1019/kidney_section.png`（老師以 Google Gemini 生成）的改色副本：藍色靜脈改暗紅，其餘不變；原檔沒有改動。不屬於下面的 CC BY-SA 衍生作品 |
 | `anchors.js` | 各圖範圍與血管、輸尿管、尿道中心線等 2D 錨點，由同一批網格自動算出，不要手改 |
 
+同一頁「少一點，還是多排？」分頁（`../excretion_balance_1224_v1.js`）也使用 `ureter`、`bf00`～`bf12`（網頁程式即時遮去 `ureter` 的靜態膀胱、疊上 `bf` 並改尿液顏色；沒有另存新圖，畫面同樣適用 CC BY-SA 4.0）。
+
 ## 來源與授權
 
 - 資料集：Svitylo **3D Anatomy Atlas** 資料包 1.2.0（<https://github.com/authorOd/3d-anatomy-atlas>，commit `4704dc6`，`packages/data/releases/1.2.0`，`standard` 品質）。只用資料，沒有用該專案的程式碼。
