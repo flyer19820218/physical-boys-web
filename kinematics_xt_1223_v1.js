@@ -31,8 +31,8 @@
       const t = n === 1 ? 0 : n === 2 ? 6 * seg(u, 0.7, 6) : n === 3 ? 6 : n === 4 ? 6 + 4 * seg(u, 0.8, 4.4) : 10, x = pos(t);
       K.street(c, GY, RB);
       c.save(); c.fillStyle = 'rgba(168,84,58,0.55)'; c.fillRect(0, 122, 960, 52); c.fillStyle = 'rgba(246,243,234,0.6)'; c.fillRect(0, 122, 960, 2); c.restore();
-      const caps = [['位置－時間圖：橫看時間，直看位置', 'Position–time graph: time across, position up'], ['向前跑：位置變大，線往上', 'Running forward: x grows, the line rises'],
-        ['折返的瞬間：線走到最高點', 'The moment he turns: the top of the line'], ['往回跑：位置變小，線往下', 'Running back: x shrinks, the line falls'],
+      const caps = [['位置－時間圖：橫看時間，直看位置', 'Position–time graph: time across, position up'], ['往前跑：位置 x 變大', 'Running forward: x grows'],
+        ['折返的瞬間：從往前變成往後', 'The turn: forward becomes backward'], ['往後跑：位置 x 變小', 'Running backward: x shrinks'],
         ['會讀圖，就知道他怎麼跑', 'Read the graph to know how he ran']][n - 1];
       K.cap(c, s, caps[0], caps[1]);
 
@@ -65,7 +65,7 @@
         row(c, 470, e(3.6), COL.white, tr('起點：0 s，0 m', 'Start: 0 s, 0 m'));
       } else if (n < 5) {
         label(c, 't = ' + (mv ? t.toFixed(1) : Math.round(t)) + ' s', PX + 18, 284, COL.white, 28, 'left', true); label(c, 'x = ' + (mv ? x.toFixed(1) : Math.round(x)) + ' m', PX + 18, 326, K.POS, 28, 'left', true);
-        const T = n === 2 ? [['每秒往右 2 m', '2 m right per s'], ['線一路往上', 'line goes up']] : n === 3 ? [['這裡最遠：12 m', 'Farthest: 12 m'], ['接著轉身往回', 'then he turns back']] : [['每秒往左 2 m', '2 m left per s'], ['線一路往下', 'line goes down']];
+        const T = n === 2 ? [['每秒往前 2 m', '2 m forward per s'], ['位置一直變大', 'x keeps growing']] : n === 3 ? [['這裡最遠：12 m', 'Farthest: 12 m'], ['接著轉身往後', 'then he turns back']] : [['每秒往後 2 m', '2 m backward per s'], ['位置一直變小', 'x keeps shrinking']];
         const k = n === 3 ? 1.2 : 1; row(c, 398, e(k), COL.white, tr(...T[0])); row(c, 438, e(k + 0.6), n === 3 ? COL.white : COL.yellow, tr(...T[1]));
         if (n === 4) row(c, 490, e(4.6), COL.white, tr('停在 4 m', 'stops at 4 m'));
         if (n === 2) row(c, 490, e(6.1), COL.white, tr('6 s 時到 12 m', 'at 12 m after 6 s'));
@@ -73,9 +73,9 @@
         K.dash(c, GX(10), GYm(4), GX(0), GYm(4), W5.rgba(K.DISP, 0.8), 2);
         K.alpha(c, e(1.6), () => { K.disp(c, GX(9.35), GYm(0), GX(9.35), GYm(4), 8); label(c, '+4 m', GX(9.35) - 14, GYm(1.7), K.DISP, 24, 'right', true); });
         K.alpha(c, e(3.4), () => { label(c, '12 m', GX(3) - 18, GYm(6) - 20, K.PATH, 24, 'right', true); label(c, '8 m', GX(8) + 16, GYm(8) - 20, K.PATH, 24, 'left', true); });
-        row(c, 282, e(0.5), COL.coral, tr('最高點：折返', 'Top: turning point')); 
-        row(c, 326, e(1.6), K.DISP, tr('最後高度 4 m', 'Final height 4 m')); row(c, 364, e(2.2), K.DISP, tr('位移 = +4 m', 'Displ. = +4 m'), 28);
-        row(c, 420, e(3.4), K.PATH, tr('上升 12，下降 8', 'Up 12, down 8')); row(c, 458, e(4.2), K.PATH, tr('路徑長 = 20 m', 'Path = 20 m'), 28);
+        row(c, 282, e(0.5), COL.coral, tr('折返點：x = 12 m', 'Turn: x = 12 m')); 
+        row(c, 326, e(1.6), K.DISP, tr('最後位置 4 m', 'Final x = 4 m')); row(c, 364, e(2.2), K.DISP, tr('位移 = +4 m', 'Displ. = +4 m'), 28);
+        row(c, 420, e(3.4), K.PATH, tr('往前 12，往後 8', 'Forward 12, back 8')); row(c, 458, e(4.2), K.PATH, tr('路徑長 = 20 m', 'Path = 20 m'), 28);
         if (n === 5) K.dot(c, px, py, 9);
       }
     }
