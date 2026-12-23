@@ -2,9 +2,11 @@
 
 ## 待處理與驗證
 
+- [ ] `hs_bio_01`　[高中生物 B01 細胞的構造與觀察](https://physical-boys-web.flyer19820218.workers.dev/hs_bio_01) 待實機驗收。從海底古城生物館進入，以 iPad 橫直式及教室電視確認中英步驟換行、纖毛轉向與離心圖表。端面應看見 9 組雙聯管與 2 根中央單管，第二次沉澱的粒線體標誌為 5 倍。
+
 - [ ] `biology_respiration` 胸腔 3D 呼吸動畫　待老師用 iPad 與電視實看，確認透明度、解剖外觀與動作幅度（幅度有放大；未畫心臟、肋間肌）。
 
-- [ ] `undersea_city`　待老師用 iPad 實機確認星球入口、下潛流暢度、鯊魚速度與撞畫面的舒適度；生物館待高中生物課；古城頁面目前只有中文。
+- [ ] `undersea_city`　待老師用 iPad 實機確認星球入口、下潛流暢度、鯊魚速度與撞畫面的舒適度；古城頁面目前只有中文。
 
 - [ ] `biology_animal_nutrition`　待老師以實機確認 [3D 五站連播](https://physical-boys-web.flyer19820218.workers.dev/biology_digest_3d) 及 [跟著食物走（口腔至排遺）](https://physical-boys-web.flyer19820218.workers.dev/biology_digest_journey) 在 iPad Pro M1 Safari 的觸控、轉向、長時間流暢度與教室電視後排可讀性。[實機檢查點](docs/biology_animal_nutrition_3d_plan.md#phase-5b)
 

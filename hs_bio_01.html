@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>細胞的構造與觀察</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-base: #11261f;
+    --bg-panel: #17332a;
+    --bg-panel-hover: #1e4236;
+    --chalk-white: #f6f3ea;
+    --chalk-muted: #a3b8b0;
+    --chalk-yellow: #ffe066;
+    --chalk-teal: #4dd2ff;
+    --chalk-coral: #ff8040;
+    --chalk-green: #33cc99;
+    --rule-color: rgba(246, 243, 234, 0.22);
+    --shadow-dark: rgba(9, 20, 16, 0.55);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; background-color: var(--bg-base); color: var(--chalk-white);
+    font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 22px; line-height: 1.7; overflow-x: hidden;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px 60px; }
+
+  /* ── 右上語言切換 ── */
+  .language-switch {
+    position: fixed; top: 16px; right: 16px; z-index: 1900;
+    display: flex; align-items: center; gap: 6px; padding: 6px 10px;
+    border-radius: 999px; background: rgba(17, 38, 31, 0.92);
+    border: 2px solid var(--rule-color); box-shadow: 0 6px 16px var(--shadow-dark);
+  }
+  .language-label { font-size: 17px; color: var(--chalk-muted); padding: 0 4px 0 6px; font-family: 'JetBrains Mono', monospace; }
+  .lang-btn {
+    border: 1.5px solid transparent; background: transparent; color: var(--chalk-muted);
+    font-family: 'Noto Sans TC', 'JetBrains Mono', sans-serif; font-size: 16px; font-weight: 700;
+    padding: 6px 14px; min-height: 44px; min-width: 44px; border-radius: 999px; cursor: pointer; transition: 0.2s;
+  }
+  .lang-btn:hover { color: var(--chalk-white); }
+  .lang-btn.active { background: var(--chalk-teal); color: var(--bg-base); border-color: var(--chalk-teal); }
+
+  /* ── 頁首（無底線、無底框） ── */
+  header { text-align: center; padding: 66px 200px 16px; margin-bottom: 18px; }
+  h1 {
+    margin: 0 0 10px; font-size: 48px; font-weight: 700; color: var(--chalk-yellow);
+    letter-spacing: 1px; line-height: 1.25; text-shadow: 2px 2px 6px var(--shadow-dark);
+  }
+  .subtitle { font-size: 24px; font-weight: 700; color: var(--chalk-teal); line-height: 1.5; }
+  @media (max-width: 1120px) { header { padding: 80px 16px 16px; } }
+
+  /* ── 五個分頁鈕（補充／超綱分頁採用 danger-tab 珊瑚色與 ★ 資優高中記號） ── */
+  .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 22px; }
+  .tab-btn {
+    min-height: 92px; padding: 14px 10px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    background: rgba(255, 255, 255, 0.05); color: var(--chalk-muted);
+    border: 2px dashed var(--rule-color); border-radius: 10px;
+    cursor: pointer; transition: all 0.2s ease; text-align: center; font-family: inherit;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .tab-hook { font-size: 22px; font-weight: 700; line-height: 1.38; text-wrap: balance; word-break: normal; overflow-wrap: anywhere; }
+  .tab-sub { font-size: 17px; font-weight: 700; line-height: 1.3; opacity: 0.85; overflow-wrap: anywhere; }
+  .tab-btn:hover { background: var(--bg-panel-hover); color: var(--chalk-white); border-color: var(--chalk-white); }
+  .tab-btn.active { background: var(--chalk-yellow); color: var(--bg-base); border: 3px solid var(--chalk-yellow); box-shadow: 0 0 15px #ffe06640; }
+  .tab-btn.active .tab-hook, .tab-btn.active .tab-sub { color: var(--bg-base); }
+  .tab-btn.active .tab-sub { opacity: 0.82; }
+  .tab-btn.danger-tab {
+    border: 2.5px solid rgba(255, 128, 64, 0.68);
+    background: rgba(255, 128, 64, 0.09);
+    color: var(--chalk-white);
+  }
+  .tab-btn.danger-tab .tab-sub { color: var(--chalk-coral); opacity: 1; }
+  .tab-btn.danger-tab:hover { background: rgba(255, 128, 64, 0.20); border-color: var(--chalk-coral); }
+  .tab-btn.danger-tab.active {
+    background: var(--chalk-coral); color: var(--bg-base);
+    border: 3px solid var(--chalk-coral); box-shadow: 0 0 22px rgba(255, 128, 64, 0.55);
+  }
+  .tab-btn.danger-tab.active .tab-hook, .tab-btn.danger-tab.active .tab-sub { color: var(--bg-base); }
+  .tab-btn, .tabs > * { min-width: 0; }
+
+  .panel { background: var(--bg-panel); border: 2px solid var(--rule-color); border-radius: 16px; padding: 26px; box-shadow: 0 10px 30px rgba(9, 20, 16, 0.55); }
+  .panel.elite-panel { border-color: rgba(255, 128, 64, 0.52); }
+  .tab-view { display: none; }
+  .tab-view.active { display: block; }
+  .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px dashed var(--rule-color); padding-bottom: 12px; flex-wrap: wrap; gap: 10px; }
+  h2 { margin: 0; font-size: 32px; color: var(--chalk-teal); line-height: 1.3; }
+  .tag-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .sub-tag { font-size: 22px; color: var(--bg-base); background: var(--chalk-green); padding: 7px 20px; border-radius: 999px; font-weight: 700; font-family: 'JetBrains Mono', 'Noto Sans TC', monospace; }
+  .sub-tag.elite {
+    background: linear-gradient(135deg, #ff8040, #ffe066);
+    color: #11261f; border: 2px solid #ffe066; box-shadow: 0 0 16px rgba(255, 128, 64, 0.42);
+  }
+
+  /* ── 曉臻老師 Hook（青色薄膜疊在抬起來的面板色上） ── */
+  .hook-box {
+    display: flex; align-items: flex-start; gap: 18px;
+    background: linear-gradient(rgba(77, 210, 255, 0.08), rgba(77, 210, 255, 0.08)), var(--bg-panel);
+    border: 2px solid rgba(77, 210, 255, 0.4); border-left: 6px solid var(--chalk-teal);
+    border-radius: 12px; padding: 18px 22px; margin-bottom: 22px;
+  }
+  .panel > .hook-box { margin-bottom: 22px; }
+  .xiaozhen-logo {
+    width: 88px; height: 88px; flex: 0 0 88px; overflow: hidden;
+    border: 4px solid #55e9ff; border-radius: 50%; background: rgba(11, 26, 21, 0.6);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .xiaozhen-logo img { width: 100%; height: 100%; object-fit: cover; }
+  .hook-content { flex: 1 1 auto; min-width: 0; }
+  .hook-box .hook-title { font-size: 26px; font-weight: 700; color: var(--chalk-teal); margin-bottom: 6px; }
+  .hook-box .hook-text { font-size: 22px; line-height: 1.75; color: var(--chalk-white); overflow-wrap: anywhere; }
+  .hook-box .hook-text b { color: var(--chalk-yellow); }
+  .hook-box .hook-text span, .hook-box .hook-text b { font-size: 22px; }
+
+  /* ── 動畫舞台與步驟鈕 ── */
+  .stage-container { width: 100%; border: 2px solid var(--chalk-yellow); border-radius: 12px; overflow: hidden; background: #0d201a; position: relative; box-shadow: 0 4px 15px var(--shadow-dark); }
+  canvas { display: block; width: 100%; height: auto; aspect-ratio: 960 / 540; }
+  .step-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; margin: 12px 0 20px; padding-bottom: 2px; }
+  .step-btn {
+    flex: 1 1 170px; max-width: 100%; min-height: 44px; padding: 6px 12px;
+    font-family: inherit; font-size: 18px; font-weight: 700; line-height: 1.3;
+    border: 2px solid var(--chalk-teal); border-radius: 8px; background: transparent; color: var(--chalk-teal);
+    cursor: pointer; transition: 0.2s; touch-action: manipulation; -webkit-tap-highlight-color: transparent; white-space: normal; text-align: center; overflow-wrap: anywhere;
+  }
+  .step-btn:hover { background: rgba(77, 210, 255, 0.16); }
+  .step-btn.active { background: var(--chalk-teal); color: var(--bg-base); }
+
+  /* ── 說明、收束與資優筆記 ── */
+  .note { font-size: 22px; color: var(--chalk-white); line-height: 1.85; background: rgba(9, 20, 16, 0.34); padding: 20px 24px; border-radius: 12px; border: 2px solid var(--rule-color); }
+  .note h4 { font-size: 28px; color: var(--chalk-teal); margin: 18px 0 4px; }
+  .note h4:first-child { margin-top: 0; }
+  .note p, .closure p, .lab-panel p { margin: 8px 0; overflow-wrap: anywhere; }
+  .note b, .closure b { color: var(--chalk-yellow); }
+  .closure { margin-top: 22px; border: 2px solid var(--chalk-green); border-radius: 12px; background: rgba(51, 204, 153, 0.09); padding: 16px 24px; line-height: 1.85; }
+  .closure h3 { margin: 0 0 6px; font-size: 28px; color: var(--chalk-green); }
+  .ref-link { display: inline-block; margin-top: 14px; margin-right: 18px; font-size: 20px; color: var(--chalk-teal); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+  .ref-link:hover { color: var(--chalk-yellow); }
+  details.v5-notes { margin-top: 18px; padding: 12px 18px; border-left: 4px solid var(--chalk-teal); background: #102820; border-radius: 8px; }
+  .v5-notes summary { cursor: pointer; color: #ffc26e; font-weight: 700; line-height: 2; min-height: 44px; }
+  .v5-notes p { margin: 8px 0; }
+
+  /* ── 電影式封面（點一下進入；封面上沒有任何文字） ── */
+  .intro-screen {
+    position: fixed; inset: 0; z-index: 20000; display: grid; place-items: center;
+    overflow: hidden; background: #11261f; cursor: pointer; isolation: isolate;
+    transition: opacity .7s ease, visibility .7s ease;
+  }
+  .intro-screen::before {
+    content: ""; position: absolute; inset: -3%; z-index: -4;
+    background: #11261f url("assets/covers/biology_cells_cover_v1.jpg") center/cover no-repeat;
+  }
+  .intro-screen::after {
+    content: ""; position: absolute; inset: 0; z-index: -2;
+    background: linear-gradient(180deg, rgba(1,11,11,.02) 34%, rgba(1,12,10,.22) 65%, rgba(1,12,10,.88) 100%);
+  }
+  .intro-screen.exiting { opacity: 0; visibility: hidden; pointer-events: none; }
+  @media (max-aspect-ratio: 5/4) { .intro-screen::before { inset: 0; background-size: contain; background-position: center; } }
+
+  /* ── 老師講解／學生操作 雙模式 ── */
+  .mode-bar { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0 0 20px; }
+  .mode-bar .mode-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .mode-pill { min-height: 52px; padding: 8px 26px; border-radius: 999px; cursor: pointer; font-size: 21px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: var(--chalk-muted); border: 2px dashed #3b6e52; touch-action: manipulation; transition: all .2s; overflow-wrap: anywhere; }
+  .mode-pill:hover:not(.active) { background: rgba(255,255,255,.08); color: var(--chalk-white); }
+  .mode-pill.active { background: var(--chalk-yellow); color: var(--bg-base); border: 2px solid var(--chalk-yellow); box-shadow: 0 0 14px rgba(255,224,102,.35); }
+  .mode-hint { font-size: 17px; color: var(--chalk-muted); text-align: center; line-height: 1.5; max-width: 900px; margin: auto; }
+  .teach-bar { display: none; width: 100%; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  body.mode-teacher .teach-bar { display: flex; }
+  .teach-btn { min-height: 44px; padding: 6px 18px; border-radius: 8px; cursor: pointer; font-size: 18px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: #33cc99; border: 2px solid #33cc99; touch-action: manipulation; transition: all .2s; }
+  .teach-btn:hover { background: #33cc99; color: var(--bg-base); }
+  .teach-track { flex: 1 1 180px; min-width: 120px; height: 10px; border-radius: 6px; background: rgba(255,255,255,.14); overflow: hidden; }
+  .teach-fill { height: 100%; width: 0; background: var(--chalk-yellow); border-radius: 6px; }
+  .teach-note { display: none; }
+
+  /* ── 數學式、分式、比較表 ── */
+  .math-text { font-family: 'JetBrains Mono', monospace; color: var(--chalk-yellow); font-weight: 700; white-space: nowrap; }
+  .fraction { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 2px 4px; line-height: 1.2; font-size: 22px; font-family: 'JetBrains Mono', monospace; white-space: nowrap; max-width: 100%; }
+  .fraction > span:first-child { width: 100%; text-align: center; border-bottom: 2px solid currentColor; padding: 0 5px 1px; }
+  .fraction > span:last-child { padding: 1px 5px 0; }
+  .eq { font-family: 'JetBrains Mono', 'Noto Sans TC', monospace; font-size: 24px; font-weight: 700; text-align: center; color: var(--chalk-white); background: rgba(255,224,102,0.08); border-radius: 8px; padding: 10px 12px; margin: 10px 0; line-height: 1.65; white-space: normal; overflow-wrap: anywhere; }
+  .eq .fraction { color: var(--chalk-yellow); }
+  .eq sub, .eq sup { font-size: 75%; }
+  .cmp-wrap { overflow-x: auto; margin: 12px 0; }
+  .cmp { width: 100%; border-collapse: collapse; font-size: 22px; line-height: 1.7; font-variant-numeric: tabular-nums; }
+  .cmp th, .cmp td { border: 2px solid var(--rule-color); padding: 10px 12px; text-align: center; }
+  .cmp th { color: var(--chalk-teal); background: rgba(77, 210, 255, 0.08); }
+
+  /* ── 動手做面板（AGENTS 3.5：畫面在上 → 結果框 → 說明 → 操作鈕最下） ── */
+  .lab-panel { margin-top: 25px; padding: 14px; border: 2px solid #4dd2ff66; border-radius: 14px; background: #102820; display: flex; flex-direction: column; }
+  .lab-panel h2 { margin-bottom: 10px; order: 1; }
+  .lab-panel canvas { order: 2; aspect-ratio: auto; background: #0d201a; border-radius: 10px; max-width: 910px; margin: auto; }
+  .lab-panel output { order: 3; display: block; color: var(--chalk-yellow); font-weight: 700; font-size: 22px; text-align: center; padding: 6px 4px; min-height: 2em; }
+  .lab-panel .guide { order: 4; line-height: 1.5; margin: 4px auto 8px; text-align: center; }
+  .lab-panel .lab-row { order: 5; display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0; }
+  .lab-row button { min-height: 44px; font-weight: 700; font-family: inherit; font-size: 18px; border-radius: 8px; padding: 6px 14px; border: 2px solid #4dd2ff; color: #4dd2ff; background: #11261f; cursor: pointer; touch-action: manipulation; }
+  .lab-row button:disabled { opacity: .52; cursor: default; }
+  .lab-row button[aria-pressed=true], .lab-row button:hover:not(:disabled) { background: #4dd2ff; color: #11261f; }
+  .lab-row strong { font-variant-numeric: tabular-nums; min-width: 8em; text-align: center; }
+  .lab-panel button:focus-visible { outline: 3px solid #ffe066; outline-offset: 3px; }
+  .quiz-block .quiz-options button, .quiz-block .quiz-stem, .quiz-block .quiz-feedback { font-size: 22px; line-height: 1.65; }
+  .quiz-block .quiz-options button { min-height: 46px; }
+
+  .wrap { width: calc(100% - 32px); padding-inline: 0; }
+  .stage-container, .lab-panel, .panel-header { scroll-margin-top: 86px; }
+  html.tv-on .stage-container { max-width: 898px; margin: auto; }
+  html.tv-on .lab-panel canvas { max-width: 806px; }
+
+  /* ── 窄螢幕與 iOS 直線防護 ── */
+  @media (max-width: 1100px) { .math-text { white-space: normal; } .panel, .note, .closure { min-width: 0; max-width: 100%; } }
+  @media (max-width: 1000px) { .tabs { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 900px) { .tabs { grid-template-columns: 1fr 1fr; } .tab-btn { min-height: 112px; padding: 14px 10px; } .step-btn { flex-basis: 40%; } }
+  @media (max-width: 720px) { .xiaozhen-logo { width: 72px; height: 72px; flex: 0 0 72px; } }
+  @media (max-width: 640px) { h1 { font-size: 36px; } .hook-box { flex-direction: column; gap: 14px; padding: 16px; } .lab-panel, .note, .closure, .panel { padding: 12px; } .eq { font-size: 20px; padding: 10px 6px; } .cmp { font-size: 18px; } }
+  @media (max-width: 520px) { .language-label { display: none; } .language-switch { top: 8px; right: 8px; padding: 6px; } .tabs { grid-template-columns: 1fr; } .lab-panel .lab-row strong { min-width: 6em; } }
+  @media (hover: none) and (pointer: coarse) {
+    html, body { background-image: none !important; }
+    .home-fab, .back-fab, a.home-fab, a.back-fab, #pt-fab, #pt-bar, #pt-menu { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  }
+
+  .v5-panel+h2,.note+.note{margin-top:22px}
+  .v5-panel+h2{margin-bottom:16px}
+  .review {margin:10px auto 0;line-height:1.55;font-size:20px}
+  .review a,.credit a{color:var(--chalk-teal);padding:8px;display:inline-block}
+  .gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0}
+  figure{margin:0} figure img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:#0d201a;border-radius:10px}
+  figcaption{font-size:22px;line-height:1.5;padding:8px 0}
+  .credit{overflow-wrap:anywhere;margin-bottom:18px}
+  .lab-row button[aria-pressed="true"]{background:var(--chalk-teal);color:var(--bg-base)}
+  .lab-panel .prediction{order:1;line-height:1.5}
+  .lab-panel canvas{width:100%;height:auto;aspect-ratio:900/300}
+  .lab-panel output{overflow-wrap:anywhere;line-height:1.45}
+  .v5-panel+h2,.lab-panel h2{font-size:32px;line-height:1.35;color:var(--chalk-teal);overflow-wrap:anywhere}
+  .lab-row button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+  .lab-row{min-width:0}
+  .model{font-size:22px;color:var(--chalk-muted);margin:8px 0;line-height:1.5}
+  .note h3{font-size:28px;color:var(--chalk-teal);margin:0}
+  @media(max-width:720px){.gallery{grid-template-columns:1fr}.review{font-size:18px}.step-btn{padding:5px}.tabs{gap:6px}}
+</style>
+<link rel="stylesheet" href="assets/home_nav_1011_v1.css">
+<link rel="stylesheet" href="assets/back_nav_1025_v1.css">
+<link rel="stylesheet" href="assets/biology/lesson_quiz_static_1026_v1.css?v=20261028-q1">
+</head>
+<body>
+<a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
+<a href="index_classic.html#advanced" class="back-fab" aria-label="回單元總覽" title="回單元總覽 Back to overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></a>
+
+<!-- 電影式封面：只有影像，沒有文字；點一下進入教材 -->
+<div class="intro-screen" id="introScreen" onclick="dismissIntro()" role="button" tabindex="0" aria-label="點一下進入教材"></div>
+
+<div class="wrap">
+  <div class="language-switch" role="group" aria-label="語言切換">
+    <span class="language-label" data-zh="語言" data-en="Language">語言</span>
+    <button class="lang-btn active" type="button" data-zh="中文" data-en="ZH" data-lang="zh" aria-pressed="true">中文</button>
+    <button class="lang-btn" type="button" data-lang="en" aria-pressed="false">EN</button>
+  </div>
+
+  <header>
+    <h1 data-zh="細胞的構造與觀察" data-en="Cell Structure and Observation">細胞的構造與觀察</h1>
+    <div class="subtitle" data-zh="看清細胞的構造，再用實驗推論它如何運作。" data-en="Observe cell structure and use evidence to infer function.">看清細胞的構造，再用實驗推論它如何運作。</div>
+  <div class="review"><span data-zh="忘了基本構造？先回國中部複習" data-en="Need a refresher? Review junior high biology">忘了基本構造？先回國中部複習</span><a target="_blank" rel="noopener" href="biology_cells.html" data-zh="細胞與玻片製作" data-en="Cells and slides">細胞與玻片製作</a><a target="_blank" rel="noopener" href="biology_microscope.html" data-zh="顯微鏡與微小世界" data-en="Microscopy">顯微鏡與微小世界</a></div>
+  </header>
+
+  <div class="mode-bar" id="modeBar" role="group" aria-label="使用模式">
+    <div class="mode-row">
+      <button class="mode-pill active" id="mode-student" type="button" aria-pressed="true" data-zh="✋ 學生操作" data-en="✋ Student">✋ 學生操作</button>
+      <button class="mode-pill" id="mode-teacher" type="button" aria-pressed="false" data-zh="👩‍🏫 老師講解" data-en="👩‍🏫 Teacher">👩‍🏫 老師講解</button>
+    </div>
+    <div class="teach-bar" id="teachBar">
+      <button class="teach-btn" id="teach-pause" type="button" data-zh="⏸ 暫停" data-en="⏸ Pause">⏸ 暫停</button>
+      <button class="teach-btn" id="teach-replay" type="button" data-zh="↺ 從頭重播" data-en="↺ Replay">↺ 從頭重播</button>
+      <div class="teach-track"><div class="teach-fill" id="teach-fill"></div></div>
+      <div class="teach-note" id="teach-note"></div>
+    </div>
+    <div class="mode-hint" data-zh="學生操作每次播一步，點選步驟可重看。老師講解會連播本頁，可暫停或跳步。" data-en="Students play one step at a time. Teacher mode plays the whole tab. Pause or jump to any step.">學生操作每次播一步，點選步驟可重看。老師講解會連播本頁，可暫停或跳步。</div>
+  </div>
+
+<nav class="tabs">
+<button class="tab-btn active" type="button" data-tab="tab1"><span class="tab-hook" data-zh="放大後一定分得開嗎？" data-en="Can zoom separate two dots?">放大後一定分得開嗎？</span><span class="tab-sub" data-zh="倍率與解析度" data-en="Magnification &amp; resolution">倍率與解析度</span></button>
+<button class="tab-btn" type="button" data-tab="tab2"><span class="tab-hook" data-zh="細胞長大後，交換跟得上嗎？" data-en="Can exchange keep up?">細胞長大後，交換跟得上嗎？</span><span class="tab-sub" data-zh="表面積與體積比" data-en="Surface area and volume">表面積與體積比</span></button>
+<button class="tab-btn" type="button" data-tab="tab3"><span class="tab-hook" data-zh="消化酵素怎麼離開細胞？" data-en="How do enzymes get out?">消化酵素怎麼離開細胞？</span><span class="tab-sub" data-zh="分泌蛋白運輸" data-en="Protein secretion">分泌蛋白運輸</span></button>
+<button class="tab-btn danger-tab" type="button" data-tab="tab4"><span class="tab-hook" data-zh="囊泡怎麼沿著固定方向走？" data-en="What guides a vesicle?">囊泡怎麼沿著固定方向走？</span><span class="tab-sub" data-zh="補充・細胞骨架" data-en="Extension · Cytoskeleton">補充・細胞骨架</span></button>
+<button class="tab-btn danger-tab" type="button" data-tab="tab5"><span class="tab-hook" data-zh="沉澱裡只有一種胞器嗎？" data-en="Is a pellet pure?">沉澱裡只有一種胞器嗎？</span><span class="tab-sub" data-zh="補充・差速離心" data-en="Extension · Fractionation">補充・差速離心</span></button>
+</nav>
+<section class="panel tab-view active" id="tab1">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+<div class="hook-text"><span data-zh="把一張模糊的照片放大兩倍，兩個貼近的亮點還是黏在一起。" data-en="Double the size of a blurred image and two nearby spots still merge. ">把一張模糊的照片放大兩倍，兩個貼近的亮點還是黏在一起。</span><b data-zh="怎樣才能確定它們是兩個？" data-en="How could you tell there are two?">怎樣才能確定它們是兩個？</b></div></div></div>
+<div class="mission-row step-row">
+<button type="button" class="step-btn active" id="btn-scope-1" onclick="W5.go('scope',1)" data-zh="1 對準兩點" data-en="1 Two points">1 對準兩點</button>
+<button type="button" class="step-btn" id="btn-scope-2" onclick="W5.go('scope',2)" data-zh="2 放大影像" data-en="2 Enlarge">2 放大影像</button>
+<button type="button" class="step-btn" id="btn-scope-3" onclick="W5.go('scope',3)" data-zh="3 提高解析度" data-en="3 Resolve">3 提高解析度</button>
+<button type="button" class="step-btn" id="btn-scope-4" onclick="W5.go('scope',4)" data-zh="4 讀比例尺" data-en="4 Scale bar">4 讀比例尺</button>
+</div>
+<div class="v5-panel"><div class="stage-container"><canvas class="v5-cv" id="cvs-scope" width="960" height="540"><span data-zh="看得多大，和分得多細" data-en="Image size and fine detail">看得多大，和分得多細</span></canvas></div><p class="model" data-zh="教學示意，比例、時間與粒子數量經簡化。" data-en="Schematic model. Scale, timing and particle counts are simplified.">教學示意，比例、時間與粒子數量經簡化。</p></div>
+<h2 data-zh="看得多大，和分得多細" data-en="Image size and fine detail">看得多大，和分得多細</h2>
+<div class="note"><p data-zh="放大倍率描述影像長度與實物長度的比值。目鏡 10 倍搭配物鏡 40 倍，總倍率為 400 倍。解析度關心兩個點靠多近還能分辨，能分辨的最小間距越小，解析度越好。" data-en="Magnification compares image length with actual length. A 10× eyepiece and a 40× objective give 400×. Resolution describes how close two points can be and still appear distinct. A smaller minimum spacing means better resolution.">放大倍率描述影像長度與實物長度的比值。目鏡 10 倍搭配物鏡 40 倍，總倍率為 400 倍。解析度關心兩個點靠多近還能分辨，能分辨的最小間距越小，解析度越好。</p>
+<p data-zh="一般光學顯微鏡在良好條件下約能分辨 0.2 μm。要看活細胞動態可用光學顯微鏡，觀察細胞內部薄切片常用穿透式電子顯微鏡（TEM），看表面起伏常用掃描式電子顯微鏡（SEM）。" data-en="A conventional light microscope can resolve about 0.2 μm under good conditions and can show living cells. Transmission electron microscopy (TEM) can reveal thin sections. Scanning electron microscopy (SEM) can show surface relief.">一般光學顯微鏡在良好條件下約能分辨 0.2 μm。要看活細胞動態可用光學顯微鏡，觀察細胞內部薄切片常用穿透式電子顯微鏡（TEM），看表面起伏常用掃描式電子顯微鏡（SEM）。</p></div>
+<div class="gallery"><figure><img src="assets/biology/photos/muscle_v2.jpg" loading="lazy" alt=""><figcaption data-zh="光學｜骨骼肌，找平行肌纖維與橫紋。" data-en="Light microscopy · Look for parallel fibers and striations in skeletal muscle.">光學｜骨骼肌，找平行肌纖維與橫紋。</figcaption></figure><figure><img src="assets/biology/photos/influenza_tem_scale_v2.jpg" loading="lazy" alt=""><figcaption data-zh="穿透式｜流感病毒顆粒。顏色為後製，病毒沒有細胞構造。" data-en="TEM · Colorized influenza particles. Viruses are acellular.">穿透式｜流感病毒顆粒。顏色為後製，病毒沒有細胞構造。</figcaption></figure><figure><img src="assets/biology/photos/redblood_v2.jpg" loading="lazy" alt=""><figcaption data-zh="掃描式｜紅血球表面中央凹陷，灰階不代表原色。" data-en="SEM · Look for the central depression of a red blood cell. Gray is not its natural color.">掃描式｜紅血球表面中央凹陷，灰階不代表原色。</figcaption></figure></div><details class="credit"><summary data-zh="圖像來源｜三張實拍各有不同尺度" data-en="Image credits · Micrographs at different scales">圖像來源｜三張實拍各有不同尺度</summary><a href="https://commons.wikimedia.org/wiki/File:Muscle_Tissue_Skeletal_Muscle_Fibers_(40153601630).jpg">Berkshire Community College · CC0</a>
+<a href="https://phil.cdc.gov/Details.aspx?pid=10072">CDC / Dr. F. A. Murphy · PHIL 10072</a>
+<a href="https://commons.wikimedia.org/wiki/File:Red_blood_cells_(2).jpg">Scootdive</a><a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></details><div class="note"><h3 data-zh="快速銜接｜原核與真核" data-en="Review · Prokaryotes and eukaryotes">快速銜接｜原核與真核</h3><p data-zh="細菌與動植物細胞都有細胞膜、核糖體與 DNA。細菌的 DNA 主要位於擬核區，沒有核膜包圍。典型真核細胞的細胞核有核膜，內部還有分工的胞器。單憑照片中看不到細胞核，能排除真核細胞嗎？想想切片位置與解析度。" data-en="Bacteria, plant and animal cells have membranes, ribosomes and DNA. Bacterial DNA lies mainly in a nucleoid without a nuclear envelope. Typical eukaryotic cells have an enclosed nucleus and specialized organelles. Can a picture with no visible nucleus rule out a eukaryote? Consider section depth and resolution.">細菌與動植物細胞都有細胞膜、核糖體與 DNA。細菌的 DNA 主要位於擬核區，沒有核膜包圍。典型真核細胞的細胞核有核膜，內部還有分工的胞器。單憑照片中看不到細胞核，能排除真核細胞嗎？想想切片位置與解析度。</p></div>
+<div class="lab-panel" id="lab-scope"><h2 data-zh="動手做｜分開兩個亮點" data-en="Investigation · Resolve the pair">動手做｜分開兩個亮點</h2><p class="prediction" data-zh="兩點相距 0.15 μm。先預測哪一項改變有效，再一次只改一項。" data-en="The spots are 0.15 μm apart. Predict what will help and change one variable at a time.">兩點相距 0.15 μm。先預測哪一項改變有效，再一次只改一項。</p><canvas width="900" height="300" id="plot-scope"><span data-zh="動手做｜分開兩個亮點" data-en="Investigation · Resolve the pair">動手做｜分開兩個亮點</span></canvas><output aria-live="polite"></output><p class="guide" data-zh="點選下方條件，比較改變前後的結果。" data-en="Choose a setting below and compare the results.">點選下方條件，比較改變前後的結果。</p><div class="lab-row"><button type="button" data-zh="影像原大" data-en="Original">影像原大</button>
+<button type="button" data-zh="影像兩倍" data-en="Double size">影像兩倍</button>
+<button type="button" data-zh="分辨限 0.20 μm" data-en="Limit 0.20 μm">分辨限 0.20 μm</button>
+<button type="button" data-zh="分辨限 0.10 μm" data-en="Limit 0.10 μm">分辨限 0.10 μm</button></div></div>
+<div class="closure"><h3 data-zh="關鍵推論" data-en="Key inference">關鍵推論</h3><p data-zh="量同一張圖，細胞長度是 5 μm 比例尺的 3 倍，實長就是 15 μm。等比例縮放整張圖，這個比值不變。" data-en="A cell spanning three 5 μm bars is 15 μm long. Resizing the entire picture preserves that ratio.">量同一張圖，細胞長度是 5 μm 比例尺的 3 倍，實長就是 15 μm。等比例縮放整張圖，這個比值不變。</p></div>
+<details class="v5-notes"><summary data-zh="補充｜物鏡也會影響解析度" data-en="Extension · The objective matters">補充｜物鏡也會影響解析度</summary><p data-zh="換高倍物鏡有時的確能看清細節，因為數值孔徑也可能增加。單純放大已拍下的影像，無法找回原先未記錄的細節。" data-en="A higher-power objective may also have a higher numerical aperture and capture more detail. Enlarging an existing image cannot recover detail that was never recorded.">換高倍物鏡有時的確能看清細節，因為數值孔徑也可能增加。單純放大已拍下的影像，無法找回原先未記錄的細節。</p></details>
+<p class="model" data-zh="原創練習｜先作答，再看提示與解析。" data-en="Original questions · Try first, then check the feedback.">原創練習｜先作答，再看提示與解析。</p></section>
+<section class="panel tab-view" id="tab2">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+<div class="hook-text"><span data-zh="想像兩個立方體細胞，大的邊長是小的兩倍。膜面積增加了，裡面要供應的體積也變大了。" data-en="One cube-shaped cell has twice the edge length of another. It has more membrane but also more volume to supply. ">想像兩個立方體細胞，大的邊長是小的兩倍。膜面積增加了，裡面要供應的體積也變大了。</span><b data-zh="每單位體積分到的膜面積會變多嗎？" data-en="Does each unit of volume get more membrane?">每單位體積分到的膜面積會變多嗎？</b></div></div></div>
+<div class="mission-row step-row">
+<button type="button" class="step-btn active" id="btn-area-1" onclick="W5.go('area',1)" data-zh="1 量邊長" data-en="1 Edge length">1 量邊長</button>
+<button type="button" class="step-btn" id="btn-area-2" onclick="W5.go('area',2)" data-zh="2 展開六面" data-en="2 Six faces">2 展開六面</button>
+<button type="button" class="step-btn" id="btn-area-3" onclick="W5.go('area',3)" data-zh="3 堆出體積" data-en="3 Build volume">3 堆出體積</button>
+<button type="button" class="step-btn" id="btn-area-4" onclick="W5.go('area',4)" data-zh="4 比較比值" data-en="4 Compare ratios">4 比較比值</button>
+</div>
+<div class="v5-panel"><div class="stage-container"><canvas class="v5-cv" id="cvs-area" width="960" height="540"><span data-zh="邊長加倍，面積變四倍，體積變八倍" data-en="Double the edge, quadruple the area, multiply volume by eight">邊長加倍，面積變四倍，體積變八倍</span></canvas></div><p class="model" data-zh="教學示意，比例、時間與粒子數量經簡化。" data-en="Schematic model. Scale, timing and particle counts are simplified.">教學示意，比例、時間與粒子數量經簡化。</p></div>
+<h2 data-zh="邊長加倍，面積變四倍，體積變八倍" data-en="Double the edge, quadruple the area, multiply volume by eight">邊長加倍，面積變四倍，體積變八倍</h2>
+<div class="note"><p data-zh="設邊長為 a。每一面面積為 a²，六個面共 6a²。底面積乘上高度得到體積 a³。把表面積除以體積，約去 a²，就得到 6/a。若 a 以 μm 表示，比值的單位是 μm⁻¹。" data-en="For edge a, each face has area a² and six faces give 6a². Base area times height gives volume a³. Cancel a² in the ratio to get 6/a. With a in μm, the ratio has units of μm⁻¹.">設邊長為 a。每一面面積為 a²，六個面共 6a²。底面積乘上高度得到體積 a³。把表面積除以體積，約去 a²，就得到 6/a。若 a 以 μm 表示，比值的單位是 μm⁻¹。</p><div class="eq">A = 6a<sup>2</sup>　 V = a<sup>3</sup><br><span class="fraction"><span>A</span><span>V</span></span> = <span class="fraction"><span>6a<sup>2</sup></span><span>a<sup>3</sup></span></span> = <span class="fraction"><span>6</span><span>a</span></span></div><p data-zh="假設每單位膜面積的交換速率固定，代謝需求與體積成正比。邊長加倍後，每單位體積可用的交換面積減半。小腸上皮細胞的微絨毛增加吸收面積，扁薄的細胞則可縮短擴散距離。" data-en="Assume a fixed exchange rate per unit membrane area and demand proportional to volume. Doubling the edge halves the area available per unit volume. Microvilli add absorptive area. Thin cells shorten diffusion paths.">假設每單位膜面積的交換速率固定，代謝需求與體積成正比。邊長加倍後，每單位體積可用的交換面積減半。小腸上皮細胞的微絨毛增加吸收面積，扁薄的細胞則可縮短擴散距離。</p></div>
+<div class="lab-panel" id="lab-area"><h2 data-zh="動手做｜總體積固定為 216 μm³" data-en="Investigation · Keep total volume at 216 μm³">動手做｜總體積固定為 216 μm³</h2><p class="prediction" data-zh="先猜總面積會變幾倍，再改變每邊的等分數。小立方體全都分開。" data-en="Predict the area multiplier. Divide each edge into equal parts and separate all the cubes.">先猜總面積會變幾倍，再改變每邊的等分數。小立方體全都分開。</p><canvas width="900" height="300" id="plot-area"><span data-zh="動手做｜總體積固定為 216 μm³" data-en="Investigation · Keep total volume at 216 μm³">動手做｜總體積固定為 216 μm³</span></canvas><output aria-live="polite"></output><p class="guide" data-zh="點選下方條件，比較改變前後的結果。" data-en="Choose a setting below and compare the results.">點選下方條件，比較改變前後的結果。</p><div class="lab-row"><button type="button" data-zh="不切分" data-en="One cube">不切分</button>
+<button type="button" data-zh="每邊二等分" data-en="Halve each edge">每邊二等分</button>
+<button type="button" data-zh="每邊三等分" data-en="Third each edge">每邊三等分</button></div></div>
+<div class="closure"><h3 data-zh="關鍵推論" data-en="Key inference">關鍵推論</h3><p data-zh="比較形態時先固定總體積。把大立方體分成八個彼此分離的小立方體，新增的切面也能接觸環境。" data-en="Hold total volume constant. Separate a cube into eight smaller cubes and the cut faces become exposed to the surroundings.">比較形態時先固定總體積。把大立方體分成八個彼此分離的小立方體，新增的切面也能接觸環境。</p></div>
+<details class="v5-notes"><summary data-zh="補充｜為什麼不能只看比值？" data-en="Extension · What else limits exchange?">補充｜為什麼不能只看比值？</summary><p data-zh="細胞膜上運輸蛋白的數量、濃度差與細胞內運輸都會影響實際速率。幾何模型無法單獨推算細胞能長到多大。" data-en="Transporter density, concentration gradients and intracellular transport affect exchange. Geometry alone cannot predict a maximum cell size.">細胞膜上運輸蛋白的數量、濃度差與細胞內運輸都會影響實際速率。幾何模型無法單獨推算細胞能長到多大。</p></details>
+<p class="model" data-zh="原創練習｜先作答，再看提示與解析。" data-en="Original questions · Try first, then check the feedback.">原創練習｜先作答，再看提示與解析。</p></section>
+<section class="panel tab-view" id="tab3">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+<div class="hook-text"><span data-zh="胰臟的腺泡細胞製造消化酵素。若只標記剛合成的一批蛋白質，隔一段時間再看，亮點的位置會改變。" data-en="Pancreatic acinar cells make digestive enzymes. Mark a batch of newly made proteins and the signal changes location over time. ">胰臟的腺泡細胞製造消化酵素。若只標記剛合成的一批蛋白質，隔一段時間再看，亮點的位置會改變。</span><b data-zh="哪個構造會先亮起來？" data-en="Which structure lights up first?">哪個構造會先亮起來？</b></div></div></div>
+<div class="mission-row step-row">
+<button type="button" class="step-btn active" id="btn-route-1" onclick="W5.go('route',1)" data-zh="1 進入內質網" data-en="1 Enter ER">1 進入內質網</button>
+<button type="button" class="step-btn" id="btn-route-2" onclick="W5.go('route',2)" data-zh="2 囊泡運送" data-en="2 Transport">2 囊泡運送</button>
+<button type="button" class="step-btn" id="btn-route-3" onclick="W5.go('route',3)" data-zh="3 高基氏體加工" data-en="3 Golgi sorting">3 高基氏體加工</button>
+<button type="button" class="step-btn" id="btn-route-4" onclick="W5.go('route',4)" data-zh="4 送到細胞膜" data-en="4 To membrane">4 送到細胞膜</button>
+<button type="button" class="step-btn" id="btn-route-5" onclick="W5.go('route',5)" data-zh="5 胞吐釋放" data-en="5 Exocytosis">5 胞吐釋放</button>
+</div>
+<div class="v5-panel"><div class="stage-container"><canvas class="v5-cv" id="cvs-route" width="960" height="540"><span data-zh="追蹤同一批分泌蛋白" data-en="Follow one batch of secretory proteins">追蹤同一批分泌蛋白</span></canvas></div><p class="model" data-zh="教學示意，比例、時間與粒子數量經簡化。" data-en="Schematic model. Scale, timing and particle counts are simplified.">教學示意，比例、時間與粒子數量經簡化。</p></div>
+<h2 data-zh="追蹤同一批分泌蛋白" data-en="Follow one batch of secretory proteins">追蹤同一批分泌蛋白</h2>
+<div class="note"><p data-zh="核糖體讀取訊息 RNA，接起胺基酸。這類蛋白質的訊號序列引導核糖體接上粗糙內質網，新生的蛋白質邊合成邊進入內質網腔，在裡面摺疊。粗糙的外觀來自附著在細胞質側的核糖體。" data-en="Ribosomes read messenger RNA and join amino acids. A signal sequence directs the translating ribosome to the rough endoplasmic reticulum (ER). The chain enters the lumen as it grows and folds there. Ribosomes on the cytosolic face give the ER its rough appearance.">核糖體讀取訊息 RNA，接起胺基酸。這類蛋白質的訊號序列引導核糖體接上粗糙內質網，新生的蛋白質邊合成邊進入內質網腔，在裡面摺疊。粗糙的外觀來自附著在細胞質側的核糖體。</p>
+<p data-zh="運輸囊泡把蛋白質送到高基氏體的接收面，經修飾、分類後，在送出面裝入分泌囊泡。囊泡膜與細胞膜融合，囊泡腔便與細胞外相通，內容物釋出。" data-en="Transport vesicles deliver cargo to the receiving face of the Golgi. After modification and sorting, cargo leaves the shipping face in secretory vesicles. Fusion with the plasma membrane opens the vesicle lumen to the outside.">運輸囊泡把蛋白質送到高基氏體的接收面，經修飾、分類後，在送出面裝入分泌囊泡。囊泡膜與細胞膜融合，囊泡腔便與細胞外相通，內容物釋出。</p></div>
+<div class="note"><h3 data-zh="其他胞器如何配合？" data-en="How do other organelles contribute?">其他胞器如何配合？</h3><p data-zh="粒線體經細胞呼吸提供 ATP，支持合成與運輸。綠色植物細胞的葉綠體能行光合作用，中央液泡儲存物質並維持膨壓。這些構造各有分工，分泌蛋白不必逐一經過。" data-en="Mitochondria supply ATP through respiration to support synthesis and transport. In green plant cells, chloroplasts perform photosynthesis and a central vacuole stores substances and maintains turgor. Secreted proteins need not visit every organelle.">粒線體經細胞呼吸提供 ATP，支持合成與運輸。綠色植物細胞的葉綠體能行光合作用，中央液泡儲存物質並維持膨壓。這些構造各有分工，分泌蛋白不必逐一經過。</p></div>
+<div class="lab-panel" id="lab-route"><h2 data-zh="動手做｜讓分泌路徑中斷" data-en="Investigation · Interrupt secretion">動手做｜讓分泌路徑中斷</h2><p class="prediction" data-zh="先猜這批蛋白質會累積在哪裡，再選阻斷位置。假設合成正常，忽略降解與其他路徑。" data-en="Predict where cargo accumulates. Block one step while synthesis continues. Ignore degradation and other routes.">先猜這批蛋白質會累積在哪裡，再選阻斷位置。假設合成正常，忽略降解與其他路徑。</p><canvas width="900" height="300" id="plot-route"><span data-zh="動手做｜讓分泌路徑中斷" data-en="Investigation · Interrupt secretion">動手做｜讓分泌路徑中斷</span></canvas><output aria-live="polite"></output><p class="guide" data-zh="點選下方條件，比較改變前後的結果。" data-en="Choose a setting below and compare the results.">點選下方條件，比較改變前後的結果。</p><div class="lab-row"><button type="button" data-zh="正常分泌" data-en="Control">正常分泌</button>
+<button type="button" data-zh="阻斷內質網出口" data-en="Block ER exit">阻斷內質網出口</button>
+<button type="button" data-zh="阻斷胞吐" data-en="Block fusion">阻斷胞吐</button></div></div>
+<div class="closure"><h3 data-zh="關鍵推論" data-en="Key inference">關鍵推論</h3><p data-zh="追蹤黃點與膜的相對位置。從內質網腔到細胞外，這批蛋白質始終在膜所圍出的腔內，直到融合開口。" data-en="Watch the yellow cargo relative to the membrane. It stays on the lumen side throughout the route until fusion opens a passage out.">追蹤黃點與膜的相對位置。從內質網腔到細胞外，這批蛋白質始終在膜所圍出的腔內，直到融合開口。</p></div>
+<details class="v5-notes"><summary data-zh="補充｜如何用實驗支持先後順序？" data-en="Extension · What establishes the order?">補充｜如何用實驗支持先後順序？</summary><p data-zh="短時間供給帶標記的胺基酸，再換成未標記的胺基酸。比較不同時間取樣的細胞，若訊號高峰依序出現，就能支持這條路徑。單張靜態照片無法決定方向。" data-en="Supply labeled amino acids briefly and then switch to unlabeled ones. Successive peaks in different compartments support a direction of travel. One static image cannot establish direction.">短時間供給帶標記的胺基酸，再換成未標記的胺基酸。比較不同時間取樣的細胞，若訊號高峰依序出現，就能支持這條路徑。單張靜態照片無法決定方向。</p></details>
+<p class="model" data-zh="原創練習｜先作答，再看提示與解析。" data-en="Original questions · Try first, then check the feedback.">原創練習｜先作答，再看提示與解析。</p></section>
+<section class="panel tab-view" id="tab4">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+<div class="hook-text"><span data-zh="神經元的軸突很長。囊泡若只靠隨機擴散，很難迅速抵達末端。" data-en="An axon can be very long. Random diffusion alone is slow over that distance. ">神經元的軸突很長。囊泡若只靠隨機擴散，很難迅速抵達末端。</span><b data-zh="細胞如何指定運送方向？" data-en="How does a cell direct its cargo?">細胞如何指定運送方向？</b></div></div></div>
+<div class="mission-row step-row">
+<button type="button" class="step-btn active" id="btn-motor-1" onclick="W5.go('motor',1)" data-zh="1 比較三種纖維" data-en="1 Three fibers">1 比較三種纖維</button>
+<button type="button" class="step-btn" id="btn-motor-2" onclick="W5.go('motor',2)" data-zh="2 辨認微管兩端" data-en="2 Track polarity">2 辨認微管兩端</button>
+<button type="button" class="step-btn" id="btn-motor-3" onclick="W5.go('motor',3)" data-zh="3 馬達移動" data-en="3 Motor steps">3 馬達移動</button>
+<button type="button" class="step-btn" id="btn-motor-4" onclick="W5.go('motor',4)" data-zh="4 纖毛橫切面" data-en="4 Cross section">4 纖毛橫切面</button>
+<button type="button" class="step-btn" id="btn-motor-5" onclick="W5.go('motor',5)" data-zh="5 滑動與彎曲" data-en="5 Bending">5 滑動與彎曲</button>
+</div>
+<div class="v5-panel"><div class="stage-container"><canvas class="v5-cv" id="cvs-motor" width="960" height="540"><span data-zh="補充｜支撐、運輸與運動" data-en="Extension · Support, transport and motion">補充｜支撐、運輸與運動</span></canvas></div><p class="model" data-zh="教學示意，比例、時間與粒子數量經簡化。" data-en="Schematic model. Scale, timing and particle counts are simplified.">教學示意，比例、時間與粒子數量經簡化。</p></div>
+<h2 data-zh="補充｜支撐、運輸與運動" data-en="Extension · Support, transport and motion">補充｜支撐、運輸與運動</h2>
+<div class="note"><p data-zh="微管是中空管，可作為長距離運輸的軌道。微絲主要由肌動蛋白構成，參與細胞形狀改變與收縮。中間絲像纜繩，幫助細胞承受拉力。三者共同構成動態的細胞骨架。" data-en="Microtubules are hollow tracks for long-distance transport. Actin microfilaments help cells change shape and contract. Cable-like intermediate filaments resist tension. Together they form a dynamic cytoskeleton.">微管是中空管，可作為長距離運輸的軌道。微絲主要由肌動蛋白構成，參與細胞形狀改變與收縮。中間絲像纜繩，幫助細胞承受拉力。三者共同構成動態的細胞骨架。</p>
+<p data-zh="微管的正、負端表示結構方向，與電荷無關。典型的驅動蛋白利用 ATP 水解，沿微管往正端移動，細胞質動力蛋白則朝負端運送。方向要依微管排列判斷。" data-en="Plus and minus refer to structural polarity, not electrical charge. Conventional kinesin uses ATP hydrolysis to move toward the plus end. Cytoplasmic dynein moves toward the minus end. Track orientation determines where cargo goes.">微管的正、負端表示結構方向，與電荷無關。典型的驅動蛋白利用 ATP 水解，沿微管往正端移動，細胞質動力蛋白則朝負端運送。方向要依微管排列判斷。</p></div>
+<div class="lab-panel" id="lab-motor"><h2 data-zh="動手做｜轉動纖毛的局部模型" data-en="Investigation · Rotate a cilium">動手做｜轉動纖毛的局部模型</h2><p class="prediction" data-zh="先從側面估計外圍有幾組，再轉到端面驗證。金色代表中央單管，青色代表外圍雙聯管。" data-en="Estimate the number of outer pairs from the side, then check end-on. Gold marks the two central singlets and cyan the outer doublets.">先從側面估計外圍有幾組，再轉到端面驗證。金色代表中央單管，青色代表外圍雙聯管。</p><canvas width="900" height="300" id="plot-motor"><span data-zh="動手做｜轉動纖毛的局部模型" data-en="Investigation · Rotate a cilium">動手做｜轉動纖毛的局部模型</span></canvas><output aria-live="polite"></output><p class="guide" data-zh="點選下方條件，比較改變前後的結果。" data-en="Choose a setting below and compare the results.">點選下方條件，比較改變前後的結果。</p><div class="lab-row"><button type="button" data-zh="側面" data-en="Side">側面</button>
+<button type="button" data-zh="斜看" data-en="Oblique">斜看</button>
+<button type="button" data-zh="端面" data-en="End-on">端面</button>
+<button type="button" data-zh="轉動 20°" data-en="Rotate 20°">轉動 20°</button></div></div>
+<div class="closure"><h3 data-zh="關鍵推論" data-en="Key inference">關鍵推論</h3><p data-zh="許多真核運動纖毛與鞭毛有九組外圍雙聯微管和兩根中央單管。軸絲動力蛋白使相鄰雙聯微管相對滑動，連結與基部的限制使滑動轉為彎曲。" data-en="Many motile eukaryotic cilia and flagella contain nine outer doublets and two central singlets. Axonemal dynein slides neighboring doublets past each other. Links and anchoring convert sliding into bending.">許多真核運動纖毛與鞭毛有九組外圍雙聯微管和兩根中央單管。軸絲動力蛋白使相鄰雙聯微管相對滑動，連結與基部的限制使滑動轉為彎曲。</p></div>
+<details class="v5-notes"><summary data-zh="補充｜所有鞭毛都一樣嗎？" data-en="Extension · Are all flagella alike?">補充｜所有鞭毛都一樣嗎？</summary><p data-zh="細菌鞭毛以旋轉方式推進，構造有別於真核細胞的運動鞭毛。有些真核纖毛負責感受刺激，也不具典型的九加二排列。" data-en="Bacterial flagella rotate and have a different architecture. Some sensory eukaryotic cilia also lack the typical nine-plus-two pattern.">細菌鞭毛以旋轉方式推進，構造有別於真核細胞的運動鞭毛。有些真核纖毛負責感受刺激，也不具典型的九加二排列。</p></details>
+<p class="model" data-zh="原創練習｜先作答，再看提示與解析。" data-en="Original questions · Try first, then check the feedback.">原創練習｜先作答，再看提示與解析。</p></section>
+<section class="panel tab-view" id="tab5">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+<div class="hook-text"><span data-zh="一管細胞均質液經離心後，底部出現一小塊沉澱。有人說，剩下的液體裡已經沒有胞器了。" data-en="A small pellet appears after the first spin. Someone claims that no organelles remain in the liquid. ">一管細胞均質液經離心後，底部出現一小塊沉澱。有人說，剩下的液體裡已經沒有胞器了。</span><b data-zh="要保留哪一層，才能繼續找粒線體？" data-en="Which fraction should we keep to look for mitochondria?">要保留哪一層，才能繼續找粒線體？</b></div></div></div>
+<div class="mission-row step-row">
+<button type="button" class="step-btn active" id="btn-spin-1" onclick="W5.go('spin',1)" data-zh="1 均質化" data-en="1 Homogenize">1 均質化</button>
+<button type="button" class="step-btn" id="btn-spin-2" onclick="W5.go('spin',2)" data-zh="2 低速沉澱" data-en="2 Low speed">2 低速沉澱</button>
+<button type="button" class="step-btn" id="btn-spin-3" onclick="W5.go('spin',3)" data-zh="3 上清再離心" data-en="3 Spin again">3 上清再離心</button>
+<button type="button" class="step-btn" id="btn-spin-4" onclick="W5.go('spin',4)" data-zh="4 分離膜碎片" data-en="4 Membranes">4 分離膜碎片</button>
+<button type="button" class="step-btn" id="btn-spin-5" onclick="W5.go('spin',5)" data-zh="5 判讀活性" data-en="5 Read markers">5 判讀活性</button>
+</div>
+<div class="v5-panel"><div class="stage-container"><canvas class="v5-cv" id="cvs-spin" width="960" height="540"><span data-zh="補充｜比較各分畫中的標誌活性" data-en="Extension · Compare marker activity across fractions">補充｜比較各分畫中的標誌活性</span></canvas></div><p class="model" data-zh="教學示意，比例、時間與粒子數量經簡化。" data-en="Schematic model. Scale, timing and particle counts are simplified.">教學示意，比例、時間與粒子數量經簡化。</p></div>
+<h2 data-zh="補充｜比較各分畫中的標誌活性" data-en="Extension · Compare marker activity across fractions">補充｜比較各分畫中的標誌活性</h2>
+<div class="note"><p data-zh="以動物細胞為例，低溫下用合適的等張緩衝液溫和破壞細胞膜，盡量保留胞器。離心後收集下方沉澱，將上方液體（上清液）移至新管，再以較大的相對離心力處理。" data-en="For animal cells, gently disrupt the plasma membrane in a cold, suitable isotonic buffer to preserve organelles. Collect the pellet and transfer the liquid above it (the supernatant) to a fresh tube for a stronger spin.">以動物細胞為例，低溫下用合適的等張緩衝液溫和破壞細胞膜，盡量保留胞器。離心後收集下方沉澱，將上方液體（上清液）移至新管，再以較大的相對離心力處理。</p>
+<p data-zh="低速沉澱常富含細胞核與未破裂細胞。接著的沉澱富含粒線體，也可能含溶體。更強的離心條件可沉下由膜碎片形成的小囊泡。粒子的大小、形狀、密度差、離心力與時間都影響結果。" data-en="The first pellet is rich in nuclei and unbroken cells. The next can contain mitochondria and lysosomes. Stronger centrifugation can sediment small vesicles derived from membranes. Size, shape, density contrast, force and duration all matter.">低速沉澱常富含細胞核與未破裂細胞。接著的沉澱富含粒線體，也可能含溶體。更強的離心條件可沉下由膜碎片形成的小囊泡。粒子的大小、形狀、密度差、離心力與時間都影響結果。</p></div>
+<div class="lab-panel" id="lab-spin"><h2 data-zh="動手做｜檢查沉澱的純度" data-en="Investigation · Test the pellet">動手做｜檢查沉澱的純度</h2><p class="prediction" data-zh="預測哪一管富含粒線體，再選取分畫。比較三種標誌酵素的比活性，均以均質液為 1。" data-en="Predict the fraction enriched in mitochondria. Compare marker activity per unit protein relative to the homogenate, set to 1.">預測哪一管富含粒線體，再選取分畫。比較三種標誌酵素的比活性，均以均質液為 1。</p><canvas width="900" height="300" id="plot-spin"><span data-zh="動手做｜檢查沉澱的純度" data-en="Investigation · Test the pellet">動手做｜檢查沉澱的純度</span></canvas><output aria-live="polite"></output><p class="guide" data-zh="模擬數據，請比較各組差異。" data-en="Simulated data. Compare across fractions.">模擬數據，請比較各組差異。</p><div class="lab-row"><button type="button" data-zh="第一次沉澱" data-en="Pellet 1">第一次沉澱</button>
+<button type="button" data-zh="第二次沉澱" data-en="Pellet 2">第二次沉澱</button>
+<button type="button" data-zh="第三次沉澱" data-en="Pellet 3">第三次沉澱</button>
+<button type="button" data-zh="最後上清液" data-en="Supernatant">最後上清液</button></div></div>
+<div class="closure"><h3 data-zh="關鍵推論" data-en="Key inference">關鍵推論</h3><p data-zh="某分畫的粒線體標誌酵素比活性最高，支持該分畫富含粒線體。要判斷純度，還得檢查其他胞器的標誌。" data-en="High specific activity of a mitochondrial marker suggests enrichment. Test markers of other organelles before judging purity.">某分畫的粒線體標誌酵素比活性最高，支持該分畫富含粒線體。要判斷純度，還得檢查其他胞器的標誌。</p></div>
+<details class="v5-notes"><summary data-zh="補充｜相同轉速，離心力相同嗎？" data-en="Extension · Same speed, same force?">補充｜相同轉速，離心力相同嗎？</summary><p data-zh="相對離心力與旋轉半徑成正比，也與每分鐘轉數的平方成正比。半徑不變時，轉速加倍，相對離心力變成四倍。圖中為教學分畫，實際分離條件依樣本而異。" data-en="Relative centrifugal force scales with rotor radius and the square of rotational speed. At fixed radius, doubling the speed quadruples the relative force. These illustrative fractions depend on the sample.">相對離心力與旋轉半徑成正比，也與每分鐘轉數的平方成正比。半徑不變時，轉速加倍，相對離心力變成四倍。圖中為教學分畫，實際分離條件依樣本而異。</p></details>
+<p class="model" data-zh="原創練習｜先作答，再看提示與解析。" data-en="Original questions · Try first, then check the feedback.">原創練習｜先作答，再看提示與解析。</p></section>
+</div>
+<script>
+  let LANG = 'zh';
+  function tr(zhText, enText) { return LANG === 'en' ? enText : zhText; }
+  function applyTranslations() {
+    document.querySelectorAll('[data-zh][data-en]').forEach(el => { el.innerHTML = el.getAttribute('data-' + LANG); });
+    document.querySelectorAll('.lang-btn').forEach(b => {
+      const on = b.dataset.lang === LANG;
+      b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on));
+    });
+  }
+  function setLanguage(lang) {
+    LANG = lang;
+    document.documentElement.lang = LANG === 'en' ? 'en' : 'zh-Hant';
+    document.title = LANG === 'en' ? 'Cell Structure and Observation' : '細胞的構造與觀察';
+    applyTranslations();
+    document.dispatchEvent(new Event('langchange'));
+  }
+  document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => setLanguage(b.dataset.lang)));
+
+  /* 每個分頁一支步驟動畫 */
+  const TAB_ANIM = {"tab1": "scope", "tab2": "area", "tab3": "route", "tab4": "motor", "tab5": "spin"};
+  let currentTab = 'tab1';
+  function startCurrent() { if (window.W5) W5.start(TAB_ANIM[currentTab]); }
+  function switchTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll('.tab-view').forEach(v => v.classList.toggle('active', v.id === tab));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    if (!document.getElementById('introScreen')) startCurrent();
+    document.dispatchEvent(new Event('motiontab'));
+    if (window.teachOnTab) teachOnTab(tab);
+  }
+  document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+  function dismissIntro() {
+    const el = document.getElementById('introScreen');
+    if (!el || el.classList.contains('exiting')) return;
+    el.classList.add('exiting');
+    setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); startCurrent(); }, 720);
+  }
+  document.getElementById('introScreen').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dismissIntro(); } });
+  applyTranslations();
+</script>
+<script src="work_5_kit_1103_v1.js?v=20261118-a"></script>
+<script src="assets/anim_progress_bar_1105_v1.js"></script>
+<script src="hs_phy_01_modes_1217_v1.js"></script>
+<script src="hs_bio_01_art_1223_v1.js?v=20261223-a"></script>
+<script src="hs_bio_01_scope_1223_v1.js?v=20261223-a"></script>
+<script src="hs_bio_01_area_1223_v1.js?v=20261223-a"></script>
+<script src="hs_bio_01_route_1223_v1.js?v=20261223-a"></script>
+<script src="hs_bio_01_motor_1223_v1.js?v=20261223-a"></script>
+<script src="hs_bio_01_spin_1223_v1.js?v=20261223-a"></script>
+<script src="hs_bio_01_labs_1223_v1.js?v=20261223-a"></script>
+<script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
+<script defer src="assets/quiz/quiz_hs_bio_01_1223_v1.js?v=20261223-a"></script>
+<script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
+<script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
+<script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
+<script defer src="assets/visit_counter_1206_v1.js?v=20261207-b"></script>
+</body>
+</html>
