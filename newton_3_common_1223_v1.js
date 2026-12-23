@@ -10,7 +10,7 @@
    時間  N3.fin(u,t0,d) 從第 t0 秒起 d 秒淡入　N3.seg(u,a,b) 線性 0..1
    力    N3.force(c,x,y,dx,dy,色,{a}) 尾端圓點＝著力點，箭頭全長嚴格＝√(dx²+dy²)
    場景  N3.room 室內　N3.outdoor 戶外
-   人物  N3.side 三月側身（掌心往前推）　N3.stand 三月正面全身（mood）　N3.tug 三月拉繩　N3.hand 姿勢庫的手
+   人物  N3.side 瑪爾斯側身（掌心往前推）　N3.stand 瑪爾斯正面全身（mood）　N3.tug 瑪爾斯拉繩　N3.hand 姿勢庫的手
    器材  N3.rope　N3.board 滑板　N3.apple　N3.block 木塊　N3.table 桌子　N3.earth 地球　N3.scale 體重計
    ================================================================== */
 (function (root) {
@@ -114,7 +114,7 @@
   };
   N3.shadow = function (c, x, y, rx, a) { c.fillStyle = 'rgba(8,16,10,' + (a == null ? 0.38 : a) + ')'; c.beginPath(); c.ellipse(x, y, rx, Math.max(4, rx * 0.11), 0, 0, TAU); c.fill(); };
 
-  /* ── 人物：三月 ── */
+  /* ── 人物：瑪爾斯 ── */
   function flipTo(c, x, y, s, flip, rot) { c.translate(x, y); if (rot) c.rotate(rot); c.scale(flip ? -s : s, s); }
   /* 側身、一手往前推；x＝身體中心、y＝鞋底、h＝身高。回傳掌心位置與雙腳 x */
   N3.side = function (c, x, y, h, o) {

@@ -51,7 +51,7 @@
   function step1(c, s) {
     const u = s.u; shaft(c, 0, 0); cab(c); rider(c, 500, 'normal', { a: fin(u, 0.6) }); info(c, 500, fin(u, 0.6), { a: fin(u, 2), t: L('N = W，合力 0', 'N = W, net 0') });
     P(c, 1, L('電梯不動', 'Lift at rest'), 126, 250, C.white, 24);
-    N3.title(c, 1, L('電梯停著，三月站在體重計上（取 g = 10）', 'Lift at rest, March on a scale (g = 10)'));
+    N3.title(c, 1, L('電梯停著，瑪爾斯站在體重計上（取 g = 10）', 'Lift at rest, March on a scale (g = 10)'));
     N3.cap(c, fin(u, 3.2), L('靜止：秤讀 50 kgw，跟平常一樣', 'At rest: the scale reads 50 kgw as usual'));
   }
   const ramp = (u, t0) => ease((u - t0) / 0.4);

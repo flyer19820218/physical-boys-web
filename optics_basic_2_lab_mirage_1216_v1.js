@@ -3,7 +3,7 @@
    依賴：W5 → M3 → M4Lab（organics_1_labkit）→ OB1UI（optics_basic_1_labui_1216_v1.js）→ 本檔
    註冊：M4Lab.make({ key:'mirage', tab:'mirage' }) → 桌台 #lab-mirage；測試 window.OB2MirageLab = { check(), S }
    ------------------------------------------------------------------
-   側視圖 960×540：海面（上蜃景：下冷上熱）。左邊一艘船（桅頂離海面 90 px），右邊三月（全身側視圖
+   側視圖 960×540：海面（上蜃景：下冷上熱）。左邊一艘船（桅頂離海面 90 px），右邊瑪爾斯（全身側視圖
      assets/characters/march/full_right_web_1216_v1.png，138×700、眼睛 (106,76)；面向左＝水平翻轉，身高 120 px、腳踩沙灘，
      眼睛離海面 107 px、x＝870，固定不動）。
    學生可改（都畫在畫布內、圖正下方）：
@@ -38,7 +38,7 @@
 
   /* ── 版面（畫布座標；h＝離海面高度，畫布 y＝G − h） ── */
   const G = 410, BEACH_X = 790, STRIP_Y = 474;
-  const EYE_X = 870, FIG_H = 120;                                   /* 三月身高 120 px → 眼睛離海面 107 px */
+  const EYE_X = 870, FIG_H = 120;                                   /* 瑪爾斯身高 120 px → 眼睛離海面 107 px */
   const SHIP_H = 70, SHIP_K = 90 / 70, MAST_H = 90, MAST_DX = -12;  /* 船（區域座標同動畫）放大 1.2857 倍 → 桅頂 90 px */
   const DIST = [520, 740];                                          /* 近／遠：桅杆到眼睛的水平距離 */
   const SMAX = 10, DV = 0.016, LAM = 0.4;
@@ -47,7 +47,7 @@
   const SEG = { x0: 720, y: 506, w: 104, h: 40 };
   const INIT = { s: 1, far: true };
 
-  /* ═════ 三月（同動畫：全身側視、面向左＝水平翻轉） ═════ */
+  /* ═════ 瑪爾斯（同動畫：全身側視、面向左＝水平翻轉） ═════ */
   const FIG = { src: 'assets/characters/march/full_right_web_1216_v1.png', w: 138, h: 700, eyeX: 106, eyeY: 76 };
   const FK = FIG_H / FIG.h, FIG_L = EYE_X - (FIG.w - FIG.eyeX) * FK, EYE_H = FIG_H - FIG.eyeY * FK;
   let FIG_IMG = null;

@@ -12,7 +12,7 @@
    幾何  N5.foot(支點,施力點,方向) 垂足與力臂　N5.dash 虛線　N5.right 直角記號　N5.arm 力臂線　N5.dim 距離標線
    轉向  N5.turn(c,x,y,r,a0,a1,色) 弧形箭頭，從 a0 轉到 a1
    器材  N5.pivot 支點　N5.beam 木棒　N5.tri 三角支架　N5.panel 底板　N5.stepGeo／stair／ground／bigBall 圓球上階梯
-   人物  N5.side 三月側身推　N5.tug 三月拉繩　N5.walk 三月全身側視　N5.hand 姿勢庫的手　N5.pic 其他圖
+   人物  N5.side 瑪爾斯側身推　N5.tug 瑪爾斯拉繩　N5.walk 瑪爾斯全身側視　N5.hand 姿勢庫的手　N5.pic 其他圖
    ================================================================== */
 (function (root) {
   'use strict';
@@ -176,18 +176,18 @@
 
   /* ── 人物與手 ── */
   function flipTo(c, x, y, s, flip, rot) { c.translate(x, y); if (rot) c.rotate(rot); c.scale(flip ? -s : s, s); }
-  /* 三月側身、一手往前推；x＝身體中心、y＝鞋底、h＝身高。掌心在 (px,py) */
+  /* 瑪爾斯側身、一手往前推；x＝身體中心、y＝鞋底、h＝身高。掌心在 (px,py) */
   N5.side = function (c, x, y, h, o) {
     o = o || {}; const s = h / 470, im = ok('ready'); if (im) { c.save(); flipTo(c, x, y, s, o.flip); c.drawImage(im, -66, -470); c.restore(); }
     return { px: x + (o.flip ? -1 : 1) * 139 * s, py: y - 292 * s };
   };
   N5.sideHand = h => 139 * h / 470;
-  /* 三月拉繩（flip＝站右邊、面朝左）；回傳前拳位置 */
+  /* 瑪爾斯拉繩（flip＝站右邊、面朝左）；回傳前拳位置 */
   N5.tug = function (c, x, y, h, o) {
     o = o || {}; const s = h / 536, im = ok('tug'); if (im) { c.save(); flipTo(c, x, y, s, o.flip); c.drawImage(im, 0, 0, 326, 572, -170, -558, 326, 572); c.restore(); }
     return { hx: x + (o.flip ? -1 : 1) * 150 * s, hy: y - 272 * s };
   };
-  /* 三月全身側視（原圖朝右）；y＝鞋底 */
+  /* 瑪爾斯全身側視（原圖朝右）；y＝鞋底 */
   N5.walk = function (c, x, y, h, o) {
     o = o || {}; const s = h / 700, im = ok('walk'); if (im) { c.save(); flipTo(c, x, y, s, o.flip); c.drawImage(im, -69, -700, 138, 700); c.restore(); } return s;
   };

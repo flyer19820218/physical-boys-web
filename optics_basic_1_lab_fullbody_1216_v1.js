@@ -3,10 +3,10 @@
    依賴：W5 → M3 → M4Lab（organics_1_labkit）→ OB1UI（optics_basic_1_labui_1216_v1.js）→ 本檔
    註冊：M4Lab.make({ key:'fullbody', tab:'fullbody' }) → 桌台 #lab-fullbody；測試 window.OB1FullbodyLab = { check(), S }
    ------------------------------------------------------------------
-   側視圖 960×540，1.8 px＝1 cm。牆上平面鏡在 x＝MX（反光面朝左）；三月（同全身鏡動畫的圖與畫法：
+   側視圖 960×540，1.8 px＝1 cm。牆上平面鏡在 x＝MX（反光面朝左）；瑪爾斯（同全身鏡動畫的圖與畫法：
      assets/characters/march/full_right_web_1216_v1.png，眼睛對齊站位鉛直線，頭頂高度虛線）。
-   學生可拖：鏡子上緣、下緣（各一個把手，整數 cm，鏡長 ≥ 10 cm）；三月站位（離鏡 50～200 cm，拖人或頭上的把手）；
-     畫布內「身高」滑桿 140～180 cm（三月等比縮放，眼高＝身高 × 142 ÷ 160）。
+   學生可拖：鏡子上緣、下緣（各一個把手，整數 cm，鏡長 ≥ 10 cm）；瑪爾斯站位（離鏡 50～200 cm，拖人或頭上的把手）；
+     畫布內「身高」滑桿 140～180 cm（瑪爾斯等比縮放，眼高＝身高 × 142 ÷ 160）。
    物理（同 optics_basic_1_fullbody_1215_v1.js 的 rig：鏡面對稱點、眼睛—像連線交鏡面＝反射點、r＝d − 2(d·n)n 驗算）：
      頭頂的反射點高＝(身高＋眼高)/2、腳底的反射點高＝眼高/2 → 最短鏡長＝身高/2，與站多遠無關。
      看得到的身體範圍＝[2·下緣 − 眼高, 2·上緣 − 眼高]（交 [0, 身高]）。反射點落在鏡子外 → 那條光線畫成淡灰虛線、標「看不到」。
@@ -52,7 +52,7 @@
   }
   const r1 = v => String(Math.round(v * 10) / 10);
 
-  /* ═════ 三月（同全身鏡動畫的畫法） ═════ */
+  /* ═════ 瑪爾斯（同全身鏡動畫的畫法） ═════ */
   const FIG = { src: 'assets/characters/march/full_right_web_1216_v1.png', w: 138, h: 700, eyeX: 106.0, crownX: 66 };
   const FIG_IMG = new Image(); FIG_IMG.src = FIG.src;
   let api = null;
@@ -202,7 +202,7 @@
     if (S.last === 'd') l3 = T(`退後或往前站，所需鏡長不變：反射點高度不會變（現在離鏡子 ${S.d} cm）`, `Step back or forward: the needed mirror stays the same; the reflection points don't move (now ${S.d} cm)`);
     else if (S.last === 'H') l3 = T('身高越高，需要的鏡子越長：永遠是身高的一半', 'Taller person → longer mirror needed: always half the height');
     else if (S.last === 'mt' || S.last === 'mb') l3 = T('上緣要到頭頂和眼睛的正中間，下緣要到眼睛高度的一半', 'Top edge: halfway between head and eye; bottom edge: half the eye height');
-    else l3 = '<span class="lw-y">' + T('拖拖看：鏡子的上緣、下緣、三月站的位置，還有身高', 'Try dragging the mirror\'s top and bottom, where March stands, and the height') + '</span>';
+    else l3 = '<span class="lw-y">' + T('拖拖看：鏡子的上緣、下緣、瑪爾斯站的位置，還有身高', 'Try dragging the mirror\'s top and bottom, where March stands, and the height') + '</span>';
     return `<div>${l1}</div><div>${l2}</div><div>${l3}</div>`;
   }
 
@@ -210,7 +210,7 @@
   api = make({
     key: 'fullbody', tab: 'fullbody',
     titleZh: '動手做：鏡子要多長才照得到全身？', titleEn: 'Try it: how long must the mirror be?',
-    subZh: '拖鏡子的上緣、下緣，拖三月前後站，再拉圖下方的「身高」，看什麼時候剛好看到全身。',
+    subZh: '拖鏡子的上緣、下緣，拖瑪爾斯前後站，再拉圖下方的「身高」，看什麼時候剛好看到全身。',
     subEn: 'Drag the mirror\'s top and bottom edges, move March back and forth, and change "Height". When can he just see his whole body?',
     tipZh: '想想看：站遠一點，鏡子可以短一點嗎？', tipEn: 'Think: if you stand farther back, can the mirror be shorter?',
     init: fresh, touchNone: true,

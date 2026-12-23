@@ -23,7 +23,7 @@
        沙漠、海面兩條光全部成立才顯示（RULE_OK），不成立會改顯示保守說法。
    顏色語意（沿用 optics_basic_2_snell／coin）：光線＝黃 #ffe066（轉回之後＝珊瑚 #ff8040）、法線＝白色虛線、
      反向延長線與虛像＝淡青虛線 #9fe3f5（並寫「虛像」）；快＝綠標籤、慢＝珊瑚標籤；熱＝暖橘、冷＝冷藍（空氣層與溫度條）。
-   人物只用三月全身側視圖 assets/characters/march/full_right_web_1216_v1.png（138×700，腳底 y＝700、眼睛 (106,76)），
+   人物只用瑪爾斯全身側視圖 assets/characters/march/full_right_web_1216_v1.png（138×700，腳底 y＝700、眼睛 (106,76)），
      本課觀察者在右、面向左，所以水平翻轉（翻轉後眼睛在圖左緣起 32 px）；腳踩地；不畫手。
    檢查用：window.OB2Mirage 匯出 trace、shoot、各步光路與 check()（逐層 Snell 誤差、到達眼睛的誤差、虛像位置與正倒、
      「彎向較慢一側」逐點驗算、fitText 字級）。
@@ -282,7 +282,7 @@
   const tagFast = (c, a, x, y, align) => P(c, a, L('熱：快', 'Hot: fast'), x, y, C_FAST, 22, align);
   const tagSlow = (c, a, x, y, align) => P(c, a, L('冷：慢', 'Cold: slow'), x, y, C_SLOW, 22, align);
 
-  /* ═══════════ 三月（全身側視；本課面向左＝水平翻轉） ═══════════ */
+  /* ═══════════ 瑪爾斯（全身側視；本課面向左＝水平翻轉） ═══════════ */
   const FIG = { src: 'assets/characters/march/full_right_web_1216_v1.png', w: 138, h: 700, eyeX: 106, eyeY: 76 };
   let FIG_IMG = null;
   function figImg() {

@@ -1,5 +1,5 @@
-/* newton_5 ｜ n5shoulder 三月肩挑（4 步）：1 右端較重，會往右倒　2 以肩為支點算力矩　3 手下拉 F ＝ 6 kgw　4 肩支撐力 16 kgw
-   1 cm＝K px（木棒、手的位置、三月身高 165 cm 同一把尺）；1 kgw＝UF px。木棒重量忽略不計。
+/* newton_5 ｜ n5shoulder 瑪爾斯肩挑（4 步）：1 右端較重，會往右倒　2 以肩為支點算力矩　3 手下拉 F ＝ 6 kgw　4 肩支撐力 16 kgw
+   1 cm＝K px（木棒、手的位置、瑪爾斯身高 165 cm 同一把尺）；1 kgw＝UF px。木棒重量忽略不計。
    F 與支撐力由力矩平衡、合力為零算出：F＝(6×90−4×90)÷30，N＝4＋6＋F。 */
 (function () {
   'use strict';
@@ -17,7 +17,7 @@
     c.fillStyle = '#8a6844'; c.beginPath(); c.ellipse(p[0], top, w / 2, 7, 0, 0, 7); c.fill(); c.stroke();
     T(c, 1, kg + ' kgw', p[0], top + h + 20, C.w, 24);
   }
-  /* 三月面朝左；遠側手臂（在身體後面）伸到肩前 30 cm 握住木棒 */
+  /* 瑪爾斯面朝左；遠側手臂（在身體後面）伸到肩前 30 cm 握住木棒 */
   function march(c, th, a, grab) {
     const h = 165 * K, sx = O[0] - 2, sy = O[1] + 16, g = at(-HD, th);
     A(c, a, () => {

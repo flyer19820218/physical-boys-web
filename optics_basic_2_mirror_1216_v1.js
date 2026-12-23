@@ -23,7 +23,7 @@
    顏色語意（沿用 optics_basic_1_reflect）：入射光＝黃 #ffe066、反射光＝珊瑚 #ff8040、法線＝白色虛線、
      入射角＝青 #4dd2ff、反射角＝綠 #33cc99；反向延長線與虛像＝淡青虛線 #9fe3f5（並寫「虛像」）、
      虛焦點＝淡青空心圈；實像＝實線（淡珊瑚 #ffb08a）；物體＝白色實線箭頭；焦點 F＝黃色發光圈＋「F」。
-   不畫手、不畫火柴人：第 5 步化妝鏡的人＝三月全身側視圖 assets/characters/march/full_right_web_1216_v1.png，
+   不畫手、不畫火柴人：第 5 步化妝鏡的人＝瑪爾斯全身側視圖 assets/characters/march/full_right_web_1216_v1.png，
      腳底貼地；鏡中虛像＝同一張圖的頭部，左右翻轉、依交點算出的倍率放大、半透明＋淡青虛線框。
    檢查用：window.OB2Mirror 匯出 reflect、各步的鏡子、焦點位置、成像交點與誤差（check()）。
    ================================================================== */
@@ -794,7 +794,7 @@
     T(c, aF, 'F', fL.x, fL.y, C_IN, 24);
     T(c, fin(s, 5, 6.8, 0.4) * a, L('陽光聚在焦點 F', 'Sunlight meets at F'), (p.x0 + p.x1) / 2, 454, C_IN, 22);
   }
-  /* (C) 化妝鏡：三月站著，臉在 F 以內 */
+  /* (C) 化妝鏡：瑪爾斯站著，臉在 F 以內 */
   const FIG = { src: 'assets/characters/march/full_right_web_1216_v1.png', w: 138, h: 700, eyeX: 106, eyeY: 76, headW: 128, headH: 128 };
   let FIG_IMG = null;
   function figImg() {
@@ -839,7 +839,7 @@
       });
       T(c, fin(s, 5, 10.4, 0.4) * a, L('虛像', 'Virtual'), x0 + w / 2, y0 + h + 22, C_VIR, 22);
     }
-    /* 三月（腳踩地） */
+    /* 瑪爾斯（腳踩地） */
     if (im) M3.withA(c, a, () => {
       c.save(); c.globalAlpha *= 0.4; c.fillStyle = M3.INK; c.beginPath(); c.ellipse(left + 66 * FK, C5.floor + 3, 30, 6, 0, 0, TAU); c.fill(); c.restore();
       c.drawImage(im, left, topY, FIG.w * FK, FIG.h * FK);

@@ -1,5 +1,5 @@
 /* newton_5 ｜ n5door 推門（4 步）：1 推門把很輕鬆　2 推靠近門軸很費力　3 正對門軸推不動　4 移動看力、轉動看力矩
-   左邊是三月推門的立體示意，右邊是同一扇門的俯視圖，兩邊共用同一個開門角度 th 與推的位置 r（公分）。
+   左邊是瑪爾斯推門的立體示意，右邊是同一扇門的俯視圖，兩邊共用同一個開門角度 th 與推的位置 r（公分）。
    俯視圖的力箭頭：離門軸 80 cm 用 F，離門軸 20 cm 要 4F 才有同樣的力矩（F×80＝4F×20），長度照比例畫。 */
 (function () {
   'use strict';
@@ -26,7 +26,7 @@
     const h = gp(82, th); c.fillStyle = '#f0c94a'; c.beginPath(); c.arc(h[0], h[1] - 102 * KS, 6, 0, 7); c.fill(); c.strokeStyle = '#6b4c08'; c.lineWidth = 2; c.stroke();
     /* 鉸鏈 */
     [30, 170].forEach(z => { c.fillStyle = C.piv; W5.rr(c, SX - 5, SY - z * KS - 12, 10, 24, 3); c.fill(); c.strokeStyle = '#4a120c'; c.lineWidth = 2; c.stroke(); });
-    /* 三月 */
+    /* 瑪爾斯 */
     const p = gp(r, th), bx = p[0] - N5.sideHand(HM) - 2; N5.shadow(c, bx + 4, p[1] + 2, 46); N5.side(c, bx, p[1] + 2, HM);
     c.restore();
     c.fillStyle = 'rgba(9,24,19,0.8)'; c.fillRect(422, 0, 5, 540);

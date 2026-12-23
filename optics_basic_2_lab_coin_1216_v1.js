@@ -3,13 +3,13 @@
    依賴：W5 → M3 → M4Lab（organics_1_labkit）→ OB1UI（optics_basic_1_labui_1216_v1.js）→ 本檔
    註冊：M4Lab.make({ key:'coin', tab:'coin' }) → 桌台 #lab-coin；測試 window.OB2CoinLab = { check(), S }
    ------------------------------------------------------------------
-   側視圖 960×540（同動畫 optics_basic_2_coin 第 1～3 步的碗、硬幣、三月，尺寸重排）：
+   側視圖 960×540（同動畫 optics_basic_2_coin 第 1～3 步的碗、硬幣、瑪爾斯，尺寸重排）：
      地面 y＝G＝436；碗內底 y＝414、內底 x 500～840，內壁外擴同動畫（每往上 216 px 外擴 24 px），壁厚 12；
      硬幣（寬 44、厚 6）在碗底 x＝700，光從硬幣頂面中心出發。
-     三月（assets/characters/march/full_right_web_1216_v1.png，138×700、眼睛 (106,76)，朝右不翻轉）身高 330 px、腳踩地，
+     瑪爾斯（assets/characters/march/full_right_web_1216_v1.png，138×700、眼睛 (106,76)，朝右不翻轉）身高 330 px、腳踩地，
      眼睛高度固定（y≈141.8）。
    學生可改（都畫在畫布內）：
-     拖三月（或腳下把手）沿地面左右移動：眼睛 x＝70～420（整數 px），只水平移動；
+     拖瑪爾斯（或腳下把手）沿地面左右移動：眼睛 x＝70～420（整數 px），只水平移動；
      圖下方「水位」滑桿：碗底（0）到碗緣，step 0.1 cm（示意比例：24 px＝1 cm）；
      分段鈕「碗：矮／高」：碗壁內深 6.0 cm／8.0 cm（碗底、硬幣、碗寬、外擴斜率都不變；換碗時水位超過碗緣就夾回）。
    物理（複製自動畫 optics_basic_2_coin_1216_v1.js 的 refractDir、solvePath、imageOf、meet、segHit，不改原檔）：
@@ -144,7 +144,7 @@
     return res;
   }
 
-  /* ═════ 三月（同動畫：全身側視、朝右） ═════ */
+  /* ═════ 瑪爾斯（同動畫：全身側視、朝右） ═════ */
   let FIG_IMG = null;
   function figImg() {
     if (!FIG_IMG && typeof Image !== 'undefined') { FIG_IMG = new Image(); FIG_IMG.src = FIG.src; }
@@ -313,7 +313,7 @@
     c.strokeStyle = 'rgba(246,243,234,0.18)'; c.lineWidth = 1; c.beginPath(); c.moveTo(0, STRIP_Y); c.lineTo(960, STRIP_Y); c.stroke(); c.restore();
     UI.slider(c, sld(S));
     UI.segs(c, sgd(S));
-    /* 三月腳下的把手（只左右） */
+    /* 瑪爾斯腳下的把手（只左右） */
     const on = !!(S.drag && S.drag.what === 'fig'), hov = S.hover === 'fig';
     UI.handle(c, footX(S.ex), HDL_Y, C_HDL, null, null, on, hov, 'lr');
   }
@@ -372,7 +372,7 @@
   const api = make({
     key: 'coin', tab: 'coin',
     titleZh: '動手做：要倒多少水，才看得見硬幣？', titleEn: 'Try it: how much water until you can see the coin?',
-    subZh: '拉圖下方的「水位」倒水，拖三月（或她腳下的把手）站遠、站近，再換矮碗、高碗。光越過碗緣進入眼睛，才看得見硬幣。',
+    subZh: '拉圖下方的「水位」倒水，拖瑪爾斯（或她腳下的把手）站遠、站近，再換矮碗、高碗。光越過碗緣進入眼睛，才看得見硬幣。',
     subEn: 'Drag "Water" under the picture to pour, drag March (or the handle at her feet) nearer or farther, and switch between a short and a tall bowl. You see the coin only when its light clears the rim into the eye.',
     tipZh: '拉水位、移動站位，找出剛好看見硬幣的水位？', tipEn: 'Change the water level and where you stand: what level lets you just see the coin?',
     init() { const S = fresh(); S.onStart = s2 => { s2.o0 = solve(s2.ex, s2.tall, s2.lvl).seen; }; return S; }, touchNone: true,
@@ -439,9 +439,9 @@
       ok('矮碗：站最近不用加水、站最遠要加水；高碗：站最近看得到、站最遠水加滿也看不到',
         mS0.grid === 0 && mSF.grid > 0 && mT0.grid != null && mTF.grid == null, [mS0.grid, mSF.grid, mT0.grid, mTF.grid].join(' / '));
       ok('同一個站位，高碗需要的水 ≥ 矮碗', (() => { for (let ex = EX_MIN; ex <= EX_MAX; ex += 5) { const a = minLevel(ex, false).grid, b = minLevel(ex, true).grid; if (a == null || (b != null && b < a)) return false; } return true; })());
-      /* 三月：腳踩地、等比例、不碰到碗 */
+      /* 瑪爾斯：腳踩地、等比例、不碰到碗 */
       const figR = figLeft(EX_MAX) + FIG.w * FK, bowlL = Math.min(BOWLS[1].RIM.x, BOWLS[0].RIM.x) - TH;
-      ok('三月腳踩地面、比例 138:700、最右也不碰到碗', Math.abs((G - FIG_H) + FIG_H - G) < 1e-9 && figR < bowlL - 10 && figLeft(EX_MIN) >= 0, '右緣 ' + figR.toFixed(1) + '／碗外壁 ' + bowlL.toFixed(1));
+      ok('瑪爾斯腳踩地面、比例 138:700、最右也不碰到碗', Math.abs((G - FIG_H) + FIG_H - G) < 1e-9 && figR < bowlL - 10 && figLeft(EX_MIN) >= 0, '右緣 ' + figR.toFixed(1) + '／碗外壁 ' + bowlL.toFixed(1));
       /* 結果框＝計算 */
       const en = T('zh', 'en') === 'en', tb = [];
       [[EX_MIN, true, 4], [EX_MIN, true, 8], [EX_MAX, false, 0], [200, false, 0], [200, false, 6], [300, true, 8], [300, true, 2]].concat(

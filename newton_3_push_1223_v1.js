@@ -17,7 +17,7 @@
     c.fillStyle = 'rgba(255,230,210,0.5)'; c.fillRect(WX, 0, 4, FY + 20);
     if (press > 0) W5.glow(c, WX, FY - 20 - 292 * H / 470, 46, '#ffffff', 0.55 * press);
   }
-  /* 穿滑輪鞋的三月：x 身體中心；dist 已滑 px */
+  /* 穿滑輪鞋的瑪爾斯：x 身體中心；dist 已滑 px */
   function skater(c, x, dist, lean) {
     const RW = 8, fy = FY - 2 * RW - 5; N3.shadow(c, x + 6, FY + 2, 78);
     const m = N3.side(c, x, fy, H, { rot: lean || 0 });
@@ -34,7 +34,7 @@
   function step1(c, s) {
     const u = s.u, q = ease(u / 3.2), x = 190 + (X0 - 190) * q; N3.room(c, FY); wall(c, 0);
     skater(c, x, x - 190, 0);
-    P(c, 1, L('三月穿著滑輪鞋，滑到牆邊', 'March rolls up to a wall on roller skates'), 340, 40, C.white, 24);
+    P(c, 1, L('瑪爾斯穿著滑輪鞋，滑到牆邊', 'March rolls up to a wall on roller skates'), 340, 40, C.white, 24);
     P(c, fin(u, 3.2), L('滑輪鞋：幾乎沒有摩擦', 'Skates: almost no friction'), 500, 416, C.white, 22, 'right');
     N3.cap(c, fin(u, 4), L('用力推牆，會發生什麼事？', 'Push hard on the wall: what happens?'), C.it);
   }
@@ -44,7 +44,7 @@
     P(c, a, L('手推牆', 'Hand pushes wall'), 830, HY - 62, C.it, 24);
     P(c, fin(u, 2), L('受力者：牆', 'Acts on: wall'), 830, HY + 54, C.it, 24);
     P(c, 1, L('手掌貼著牆，往右推', 'Palm on the wall, pushing right'), 340, 40, C.white, 24);
-    N3.cap(c, fin(u, 3), L('三月的手，給牆一個向右的力', 'The hand pushes the wall to the right'));
+    N3.cap(c, fin(u, 3), L('瑪爾斯的手，給牆一個向右的力', 'The hand pushes the wall to the right'));
   }
   function step3(c, s) {
     const u = s.u, a = fin(u, 0.5, 0.5); N3.room(c, FY); wall(c, 1);
@@ -52,7 +52,7 @@
     P(c, 1, L('手推牆', 'Hand pushes wall'), 830, HY - 62, C.it, 24);
     P(c, 1, L('受力者：牆', 'Acts on: wall'), 830, HY + 54, C.it, 24);
     P(c, a, L('牆推手', 'Wall pushes hand'), 528, HY - 30, C.me, 24, 'right');
-    P(c, fin(u, 1.2), L('受力者：三月', 'Acts on: March'), 528, HY + 24, C.me, 24, 'right');
+    P(c, fin(u, 1.2), L('受力者：瑪爾斯', 'Acts on: March'), 528, HY + 24, C.me, 24, 'right');
     const b = fin(u, 2.4);
     N3.A(c, b, () => { N3.span(c, WX - 6 - F, WX - 6, HY + 86, C.white); N3.span(c, WX + 4, WX + 4 + F, HY + 86, C.white); });
     T(c, b, L('一樣長', 'same length'), WX - 6 - F / 2, HY + 112, C.white, 22); T(c, b, L('一樣長', 'same length'), WX + 4 + F / 2, HY + 112, C.white, 22);
@@ -70,7 +70,7 @@
     N3.motion(c, x - 60, 116, -110, C.v, fin(t, TP, 0.4)); T(c, fin(t, TP, 0.4), L('人往後滑', 'rolls back'), x - 112, 88, C.v, 24);
     P(c, 1, on ? L('推的時候，兩個力都在', 'While pushing: both forces exist') : L('手一離開牆，兩個力都沒了', 'Hand leaves wall: both forces gone'), 340, 40, C.white, 24);
     P(c, fin(u, 3), L('牆連著地面，推不動', 'Wall is fixed to the ground'), 836, HY, C.it, 22);
-    N3.cap(c, fin(u, 3.6), L('讓三月後退的，是牆推他的那個力', 'The wall\'s push is what sends March back'), C.me);
+    N3.cap(c, fin(u, 3.6), L('讓瑪爾斯後退的，是牆推他的那個力', 'The wall\'s push is what sends March back'), C.me);
   }
   function step5(c, s) {
     const u = s.u, a0 = 1.6, a1 = 4.2; N3.room(c, FY); wall(c, u > a0 && u < a1 ? 1 : 0);
