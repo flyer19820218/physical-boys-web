@@ -301,44 +301,9 @@ function animalCellPath(cx,cy,rx,ry,k=1){
   return p;
 }
 
-// Small intact 3D bean mitochondrion (used for the ~16 small mitochondria at cell scale, or partially opened during zoom)
-function drawMitoSmall(c,mx,my,rot,scale,t,idx=0){
-  c.save();
-  c.translate(mx,my);
-  c.rotate(rot);
-  c.scale(scale,scale);
-  // Subtle drop shadow
-  c.beginPath();c.ellipse(8,14,140,68,0,0,TAU);
-  c.fillStyle='rgba(4,14,11,0.38)';c.fill();
-  // Bean body
-  const p=new Path2D();
-  p.moveTo(-140,4);
-  p.bezierCurveTo(-140,-58,-68,-74,0,-66);
-  p.bezierCurveTo(72,-76,142,-54,142,2);
-  p.bezierCurveTo(142,62,70,78,0,68);
-  p.bezierCurveTo(-70,78,-140,64,-140,4);
-  p.closePath();
-  const g=c.createRadialGradient(-45,-30,10,6,10,160);
-  g.addColorStop(0,'#fdba74');
-  g.addColorStop(0.35,'#ea580c');
-  g.addColorStop(0.78,'#9a3412');
-  g.addColorStop(1,'#431407');
-  c.fillStyle=g;c.fill(p);
-  c.strokeStyle='#fed7aa';c.lineWidth=11;c.stroke(p);
-  // Subtle glowing cristae hint visible through translucent outer membrane
-  const pulse=0.55+0.35*Math.sin(t*3.2+idx*0.8);
-  c.beginPath();
-  for(let i=0;i<=36;i++){
-    const u=i/36,x=-102+204*u,y=Math.sin(u*Math.PI*7)*32*Math.sin(u*Math.PI);
-    i?c.lineTo(x,y):c.moveTo(x,y);
-  }
-  c.strokeStyle=`rgba(254,240,138,${0.62*pulse+0.25})`;
-  c.lineWidth=12;c.lineCap='round';c.lineJoin='round';c.stroke();
-  c.restore();
-}
-
-function drawMito3D(c,mx,my,rot,scale,t,conv,active,openAmt=1){
-  if(openAmt<=0.08){drawMitoSmall(c,mx,my,rot,scale,t,0);return;}
+// Unified 3D cutaway mitochondrion used identically at ALL scales (whole-cell 0.1×, mini-map 0.03×, and zoomed 1.0×)
+// so zooming in/out is 100% true synchronous geometric scaling with zero shape morphing!
+function drawMito3D(c,mx,my,rot,scale,t,conv=0,active=true){
   c.save();
   c.translate(mx,my);
   c.rotate(rot);
@@ -347,12 +312,10 @@ function drawMito3D(c,mx,my,rot,scale,t,conv,active,openAmt=1){
   const energyBoost=active&&conv>0?conv:0;
 
   // Soft 3D drop shadow onto cytoplasm
-  c.save();
   c.beginPath();
   c.ellipse(6,16,144,70,0,0,TAU);
-  c.fillStyle='rgba(4,14,11,0.46)';
+  c.fillStyle='rgba(4,14,11,0.44)';
   c.fill();
-  c.restore();
 
   const beanPath=(sx,sy)=>{
     const p=new Path2D();
@@ -375,12 +338,8 @@ function drawMito3D(c,mx,my,rot,scale,t,conv,active,openAmt=1){
   c.fillStyle=outerGrad;
   c.fill(outerP);
   c.strokeStyle='#fdba74';
-  c.lineWidth=3.4;
+  c.lineWidth=3.6;
   c.stroke(outerP);
-
-  // Cutaway interior fades/peels open smoothly as openAmt goes 0 → 1
-  c.save();
-  c.globalAlpha=clamp(openAmt);
 
   // Double-membrane rim bevel
   const rimP=beanPath(0.93,0.88);
@@ -450,8 +409,8 @@ function drawMito3D(c,mx,my,rot,scale,t,conv,active,openAmt=1){
 
   c.save();
   c.translate(-0.8,-1.2);
-  c.strokeStyle=`rgba(254,243,199,${0.78+0.2*energyBoost})`;
-  c.lineWidth=2.1;
+  c.strokeStyle=`rgba(254,243,199,${0.82+0.18*energyBoost})`;
+  c.lineWidth=2.3;
   c.stroke(cristaePath);
   c.restore();
 
@@ -481,7 +440,6 @@ function drawMito3D(c,mx,my,rot,scale,t,conv,active,openAmt=1){
   c.lineWidth=5;
   c.stroke(cavP);
   c.restore(); // end cavP clip
-  c.restore(); // end cutaway alpha
 
   // Outer specular gloss highlight
   c.beginPath();
@@ -495,8 +453,8 @@ function drawMito3D(c,mx,my,rot,scale,t,conv,active,openAmt=1){
   c.restore();
 }
 
-// Complete 3D Animal Cell cutaway (no cell wall, no chloroplasts, no large central vacuole)
-function drawCompleteAnimalCell(c,t,conv,active,z,detailAlpha=1){
+// Complete 3D Animal Cell cutaway — drawn with 100% identical geometry at 1× (whole cell), 9.26× (zoomed), and 0.30× (mini-map)!
+function drawCompleteAnimalCell(c,t,conv,active){
   const [cx,cy]=CELL_C;
 
   // 1) Plasma membrane & translucent 3D gel cytoplasm
@@ -509,215 +467,192 @@ function drawCompleteAnimalCell(c,t,conv,active,z,detailAlpha=1){
   cellGrad.addColorStop(1,'#0b211b');
   c.fillStyle=cellGrad;
   c.fill(outerShell);
-  // Phospholipid bilayer soft inner band + crisp specular membrane rim
   c.strokeStyle='rgba(126,231,196,0.24)';c.lineWidth=9;c.stroke(outerShell);
   c.strokeStyle='#8ce8c8';c.lineWidth=3.2;c.stroke(outerShell);
   c.restore();
 
-  // When zoomed deep into the target mitochondrion, fade distant organelles subtly so cytoplasm stays clean
-  if(detailAlpha>0.02){
-    c.save();
-    c.globalAlpha=detailAlpha;
-    c.clip(outerShell);
+  c.save();
+  c.clip(outerShell);
 
-    // 2) Subtle cytoskeleton protein filaments in background cytosol
-    c.strokeStyle='rgba(167,243,208,0.09)';c.lineWidth=1.6;c.lineCap='round';
-    const fibers=[
-      [[260,310],[350,270],[470,276],[590,320]],
-      [[285,395],[395,415],[515,395],[605,355]],
-      [[330,215],[415,295],[465,405],[520,460]],
-      [[390,205],[455,280],[545,335],[612,380]]
-    ];
-    fibers.forEach(pts=>{
-      c.beginPath();c.moveTo(...pts[0]);
-      c.bezierCurveTo(...pts[1],...pts[2],...pts[3]);c.stroke();
-    });
+  // 2) Subtle cytoskeleton protein filaments in background cytosol
+  c.strokeStyle='rgba(167,243,208,0.09)';c.lineWidth=1.4;c.lineCap='round';
+  const fibers=[
+    [[260,310],[350,270],[470,276],[590,320]],
+    [[285,395],[395,415],[515,395],[605,355]],
+    [[330,215],[415,295],[465,405],[520,460]],
+    [[390,205],[455,280],[545,335],[612,380]]
+  ];
+  fibers.forEach(pts=>{
+    c.beginPath();c.moveTo(...pts[0]);
+    c.bezierCurveTo(...pts[1],...pts[2],...pts[3]);c.stroke();
+  });
 
-    // 3) Rough & Smooth Endoplasmic Reticulum (ER) wrapping around the nucleus [368,326]
-    const nx=368,ny=326,nr=46;
-    c.save();
-    // Rough ER: 4 concentric folded cisternal sacs around bottom-left & bottom-right of nucleus
-    for(let k=0;k<4;k++){
-      const rad=nr+9+k*8.5;
-      const a0=0.22*Math.PI+k*0.06,a1=1.28*Math.PI-k*0.05;
-      c.beginPath();
-      for(let s=0;s<=28;s++){
-        const u=s/28,a=mix(a0,a1,u),wob=Math.sin(u*Math.PI*5+k)*2.2;
-        const px=nx+Math.cos(a)*(rad+wob),py=ny+Math.sin(a)*(rad+wob);
-        s?c.lineTo(px,py):c.moveTo(px,py);
-      }
-      c.strokeStyle='rgba(12,74,110,0.85)';c.lineWidth=5.8;c.lineCap='round';c.stroke();
-      c.strokeStyle=k%2?'#38bdf8':'#7dd3fc';c.lineWidth=2.8;c.stroke();
-      // Ribosomes studded on Rough ER outer surface
-      c.fillStyle='#fef08a';
-      for(let s=1;s<28;s+=3){
-        const u=s/28,a=mix(a0,a1,u);
-        const px=nx+Math.cos(a)*(rad+3.3),py=ny+Math.sin(a)*(rad+3.3);
-        c.beginPath();c.arc(px,py,1.35,0,TAU);c.fill();
-      }
+  // 3) Rough & Smooth Endoplasmic Reticulum (ER) wrapping around the nucleus [368,326]
+  const nx=368,ny=326,nr=46;
+  c.save();
+  for(let k=0;k<4;k++){
+    const rad=nr+9+k*8.5;
+    const a0=0.22*Math.PI+k*0.06,a1=1.28*Math.PI-k*0.05;
+    c.beginPath();
+    for(let s=0;s<=28;s++){
+      const u=s/28,a=mix(a0,a1,u),wob=Math.sin(u*Math.PI*5+k)*2.2;
+      const px=nx+Math.cos(a)*(rad+wob),py=ny+Math.sin(a)*(rad+wob);
+      s?c.lineTo(px,py):c.moveTo(px,py);
     }
-    // Smooth ER: branching tubular loops extending left-downward
-    const ser=[
-      [[312,366],[296,374],[292,388],[304,396]],
-      [[302,380],[284,382],[278,370]],
-      [[322,382],[314,402],[326,412]]
-    ];
-    ser.forEach(pts=>{
-      line(c,pts,'rgba(14,116,144,0.85)',5.2);
-      line(c,pts,'#67e8f9',2.4);
-    });
-    c.restore();
-
-    // 4) 3D Cutaway Cell Nucleus, Nuclear Pores, Chromatin & Nucleolus
-    c.save();
-    // Drop shadow
-    circle(c,nx+4,ny+6,nr+2,'rgba(5,15,12,0.45)');
-    const nucGrad=c.createRadialGradient(nx-14,ny-16,6, nx,ny,nr+2);
-    nucGrad.addColorStop(0,'#a78bfa');
-    nucGrad.addColorStop(0.52,'#5b4396');
-    nucGrad.addColorStop(1,'#2a1c52');
-    circle(c,nx,ny,nr,nucGrad);
-    // Chromatin threads inside nucleus
-    c.strokeStyle='rgba(233,213,255,0.22)';c.lineWidth=1.5;
-    for(let i=0;i<6;i++){
-      c.beginPath();
-      c.arc(nx+Math.cos(i*1.1)*10,ny+Math.sin(i*1.3)*10,14+(i%3)*5,i,i+2.3);
-      c.stroke();
+    c.strokeStyle='rgba(12,74,110,0.85)';c.lineWidth=5.8;c.lineCap='round';c.stroke();
+    c.strokeStyle=k%2?'#38bdf8':'#7dd3fc';c.lineWidth=2.8;c.stroke();
+    c.fillStyle='#fef08a';
+    for(let s=1;s<28;s+=3){
+      const u=s/28,a=mix(a0,a1,u);
+      const px=nx+Math.cos(a)*(rad+3.3),py=ny+Math.sin(a)*(rad+3.3);
+      c.beginPath();c.arc(px,py,1.2,0,TAU);c.fill();
     }
-    // Double nuclear envelope interrupted by 10 nuclear pores!
-    const pores=10;
-    for(let i=0;i<pores;i++){
-      const a0=i/pores*TAU+0.07,a1=(i+1)/pores*TAU-0.07;
-      c.beginPath();c.arc(nx,ny,nr,a0,a1);
-      c.strokeStyle='#ddd6fe';c.lineWidth=3.2;c.stroke();
-      const ap=(i/pores)*TAU;
-      circle(c,nx+Math.cos(ap)*nr,ny+Math.sin(ap)*nr,2.1,'#1e1b4b','#c4b5fd',1);
+  }
+  const ser=[
+    [[312,366],[296,374],[292,388],[304,396]],
+    [[302,380],[284,382],[278,370]],
+    [[322,382],[314,402],[326,412]]
+  ];
+  ser.forEach(pts=>{
+    line(c,pts,'rgba(14,116,144,0.85)',5.2);
+    line(c,pts,'#67e8f9',2.4);
+  });
+  c.restore();
+
+  // 4) 3D Cutaway Cell Nucleus, Nuclear Pores, Chromatin & Nucleolus
+  c.save();
+  circle(c,nx+4,ny+6,nr+2,'rgba(5,15,12,0.45)');
+  const nucGrad=c.createRadialGradient(nx-14,ny-16,6, nx,ny,nr+2);
+  nucGrad.addColorStop(0,'#a78bfa');
+  nucGrad.addColorStop(0.52,'#5b4396');
+  nucGrad.addColorStop(1,'#2a1c52');
+  circle(c,nx,ny,nr,nucGrad);
+  c.strokeStyle='rgba(233,213,255,0.22)';c.lineWidth=1.5;
+  for(let i=0;i<6;i++){
+    c.beginPath();
+    c.arc(nx+Math.cos(i*1.1)*10,ny+Math.sin(i*1.3)*10,14+(i%3)*5,i,i+2.3);
+    c.stroke();
+  }
+  const pores=10;
+  for(let i=0;i<pores;i++){
+    const a0=i/pores*TAU+0.07,a1=(i+1)/pores*TAU-0.07;
+    c.beginPath();c.arc(nx,ny,nr,a0,a1);
+    c.strokeStyle='#ddd6fe';c.lineWidth=3.2;c.stroke();
+    const ap=(i/pores)*TAU;
+    circle(c,nx+Math.cos(ap)*nr,ny+Math.sin(ap)*nr,2.1,'#1e1b4b','#c4b5fd',1);
+  }
+  const nlGrad=c.createRadialGradient(nx-12,ny-10,2, nx-9,ny-7,14);
+  nlGrad.addColorStop(0,'#f3e8ff');
+  nlGrad.addColorStop(0.55,'#7e22ce');
+  nlGrad.addColorStop(1,'#3b0764');
+  circle(c,nx-9,ny-7,13.5,nlGrad);
+  c.restore();
+
+  // 5) Golgi Apparatus + budding vesicles at [466, 248]
+  c.save();
+  c.translate(466,248);
+  c.rotate(-0.36);
+  for(let k=0;k<5;k++){
+    const yy=-15+k*7.5,w=20+k*2.8,bend=-8-k*1.5;
+    c.beginPath();
+    c.moveTo(-w,yy);
+    c.quadraticCurveTo(0,yy+bend,w,yy);
+    c.strokeStyle='rgba(15,118,110,0.85)';c.lineWidth=5.4;c.lineCap='round';c.stroke();
+    c.strokeStyle=k%2?'#5eead4':'#99f6e4';c.lineWidth=2.6;c.stroke();
+    circle(c,-w,yy,3.2,'#5eead4','#0f766e',1);
+    circle(c, w,yy,3.2,'#5eead4','#0f766e',1);
+  }
+  [[-26,10,3.2],[28,8,3.6],[18,22,4.2],[-14,24,3.5],[34,-6,3.0]].forEach(([vx,vy,vr])=>{
+    circle(c,vx,vy,vr,'#99f6e4','#0f766e',1.2);
+  });
+  c.restore();
+
+  // 6) Centrosome (perpendicular pair of 3D centriole barrels + aster) at [312, 256]
+  c.save();
+  c.translate(312,256);
+  glow(c,0,0,22,'#fde047',0.26);
+  for(let i=0;i<12;i++){
+    const a=i/12*TAU;
+    line(c,[[Math.cos(a)*5,Math.sin(a)*5],[Math.cos(a)*17,Math.sin(a)*17]],'rgba(254,240,138,0.32)',1.2);
+  }
+  c.save();c.rotate(0.28);
+  D.round(c,-9,-3.5,14,7,2.5,'#eab308','#fef08a');
+  line(c,[[-7,-1],[3,-1]],'#713f12',1);line(c,[[-7,1.5],[3,1.5]],'#713f12',1);
+  c.restore();
+  c.save();c.rotate(0.28+Math.PI/2);
+  D.round(c,-2,-8,13,6.8,2.5,'#facc15','#fef9c3');
+  circle(c,10,-4.6,2.8,'#713f12','#fef08a',1.2);
+  c.restore();
+  c.restore();
+
+  // 7) Small Vacuoles / Vesicles & Lysosomes
+  const drawSmallVacuole=(vx,vy,vr)=>{
+    const g=c.createRadialGradient(vx-vr*.35,vy-vr*.35,1,vx,vy,vr);
+    g.addColorStop(0,'rgba(224,242,254,0.85)');
+    g.addColorStop(0.55,'rgba(56,189,248,0.45)');
+    g.addColorStop(1,'rgba(3,105,161,0.65)');
+    circle(c,vx,vy,vr,g,'#bae6fd',1.5);
+  };
+  drawSmallVacuole(412,436,9.5);
+  drawSmallVacuole(542,272,7.2);
+  drawSmallVacuole(282,344,6.8);
+
+  const drawLysosome=(lx,ly,lr)=>{
+    const g=c.createRadialGradient(lx-lr*.32,ly-lr*.32,1,lx,ly,lr);
+    g.addColorStop(0,'#fbcfe8');
+    g.addColorStop(0.55,'#db2777');
+    g.addColorStop(1,'#831843');
+    circle(c,lx,ly,lr,g,'#f9a8d4',1.4);
+    circle(c,lx-2,ly+1,1.3,'#fdf2f8');circle(c,lx+2.2,ly-1.5,1.2,'#fdf2f8');
+  };
+  drawLysosome(454,420,8.8);
+  drawLysosome(514,402,7.4);
+  drawLysosome(348,226,7.0);
+
+  // 8) Scattered free ribosomes in cytosol (true micro-scale r=0.8px so at 9.26× zoom they stay tiny ~7px ribosomes!)
+  c.fillStyle='rgba(254,243,199,0.52)';
+  const [tx0,ty0]=MITO_LIST[0];
+  for(let i=0;i<28;i++){
+    const a=i*2.399,rr=48+(i*19)%126;
+    const rx=cx+Math.cos(a)*rr*0.95,ry=cy+Math.sin(a)*rr*0.72;
+    if(Math.hypot(rx-nx,ry-ny)>nr+10 && Math.hypot(rx-tx0,ry-ty0)>22){
+      c.beginPath();c.arc(rx,ry,0.85,0,TAU);c.fill();
     }
-    // 3D Nucleolus
-    const nlGrad=c.createRadialGradient(nx-12,ny-10,2, nx-9,ny-7,14);
-    nlGrad.addColorStop(0,'#f3e8ff');
-    nlGrad.addColorStop(0.55,'#7e22ce');
-    nlGrad.addColorStop(1,'#3b0764');
-    circle(c,nx-9,ny-7,13.5,nlGrad);
-    c.restore();
-
-    // 5) Golgi Apparatus (stacked crescent cisternae + budding secretory vesicles) at [466, 248]
-    c.save();
-    c.translate(466,248);
-    c.rotate(-0.36);
-    for(let k=0;k<5;k++){
-      const yy=-15+k*7.5,w=20+k*2.8,bend=-8-k*1.5;
-      c.beginPath();
-      c.moveTo(-w,yy);
-      c.quadraticCurveTo(0,yy+bend,w,yy);
-      c.strokeStyle='rgba(15,118,110,0.85)';c.lineWidth=5.4;c.lineCap='round';c.stroke();
-      c.strokeStyle=k%2?'#5eead4':'#99f6e4';c.lineWidth=2.6;c.stroke();
-      // Swollen cisternal end-bulbs
-      circle(c,-w,yy,3.2,'#5eead4','#0f766e',1);
-      circle(c, w,yy,3.2,'#5eead4','#0f766e',1);
-    }
-    // Budding Golgi vesicles toward plasma membrane
-    [[-26,10,3.2],[28,8,3.6],[18,22,4.2],[-14,24,3.5],[34,-6,3.0]].forEach(([vx,vy,vr])=>{
-      circle(c,vx,vy,vr,'#99f6e4','#0f766e',1.2);
-    });
-    c.restore();
-
-    // 6) Centrosome (perpendicular pair of 3D centriole barrels + microtubule aster) at [312, 256]
-    c.save();
-    c.translate(312,256);
-    glow(c,0,0,22,'#fde047',0.26);
-    // Radiating astral microtubules
-    c.strokeStyle='rgba(254,240,138,0.32)';c.lineWidth=1.2;
-    for(let i=0;i<12;i++){
-      const a=i/12*TAU;
-      line(c,[[Math.cos(a)*5,Math.sin(a)*5],[Math.cos(a)*17,Math.sin(a)*17]],'rgba(254,240,138,0.32)',1.2);
-    }
-    // Barrel 1
-    c.save();c.rotate(0.28);
-    D.round(c,-9,-3.5,14,7,2.5,'#eab308','#fef08a');
-    line(c,[[-7,-1],[3,-1]],'#713f12',1);line(c,[[-7,1.5],[3,1.5]],'#713f12',1);
-    c.restore();
-    // Barrel 2 (perpendicular!)
-    c.save();c.rotate(0.28+Math.PI/2);
-    D.round(c,-2,-8,13,6.8,2.5,'#facc15','#fef9c3');
-    circle(c,10,-4.6,2.8,'#713f12','#fef08a',1.2);
-    c.restore();
-    c.restore();
-
-    // 7) Small Vacuoles / Vesicles & Lysosomes (animal cells have small scattered vesicles, no large central vacuole!)
-    const drawSmallVacuole=(vx,vy,vr)=>{
-      const g=c.createRadialGradient(vx-vr*.35,vy-vr*.35,1,vx,vy,vr);
-      g.addColorStop(0,'rgba(224,242,254,0.85)');
-      g.addColorStop(0.55,'rgba(56,189,248,0.45)');
-      g.addColorStop(1,'rgba(3,105,161,0.65)');
-      circle(c,vx,vy,vr,g,'#bae6fd',1.5);
-    };
-    drawSmallVacuole(412,436,9.5);
-    drawSmallVacuole(542,272,7.2);
-    drawSmallVacuole(282,344,6.8);
-
-    const drawLysosome=(lx,ly,lr)=>{
-      const g=c.createRadialGradient(lx-lr*.32,ly-lr*.32,1,lx,ly,lr);
-      g.addColorStop(0,'#fbcfe8');
-      g.addColorStop(0.55,'#db2777');
-      g.addColorStop(1,'#831843');
-      circle(c,lx,ly,lr,g,'#f9a8d4',1.4);
-      circle(c,lx-2,ly+1,1.3,'#fdf2f8');circle(c,lx+2.2,ly-1.5,1.2,'#fdf2f8');
-    };
-    drawLysosome(454,420,8.8);
-    drawLysosome(514,402,7.4);
-    drawLysosome(348,226,7.0);
-
-    // 8) Scattered free ribosomes in cytosol
-    c.fillStyle='rgba(254,243,199,0.55)';
-    for(let i=0;i<26;i++){
-      const a=i*2.399,rr=48+(i*19)%126;
-      const rx=cx+Math.cos(a)*rr*0.95,ry=cy+Math.sin(a)*rr*0.72;
-      if(Math.hypot(rx-nx,ry-ny)>nr+10){
-        c.beginPath();c.arc(rx,ry,1.5,0,TAU);c.fill();
-      }
-    }
-
-    // 9) The other 15 proportionally small mitochondria scattered across the animal cell!
-    for(let i=1;i<MITO_LIST.length;i++){
-      const [mx,my,rot,sc]=MITO_LIST[i];
-      drawMitoSmall(c,mx,my,rot,sc,t,i);
-    }
-    c.restore();
   }
 
-  // 10) Target Mitochondrion #0: seamlessly transitions from tiny intact bean (z=0) to giant 3D cutaway (z=1)!
-  const [tx,ty,trot,tsc]=MITO_LIST[0];
-  const openAmt=clamp((z-0.25)/0.68);
-  drawMito3D(c,tx,ty,trot,tsc,t,conv,active,openAmt);
+  // 9) ALL 16 mitochondria drawn with the EXACT SAME 3D cutaway drawMito3D function!
+  for(let i=MITO_LIST.length-1;i>=0;i--){
+    const [mx,my,rot,sc]=MITO_LIST[i];
+    drawMito3D(c,mx,my,rot,sc,t,i===0?conv:0,active);
+  }
+  c.restore();
 }
 
-// Corner Picture-in-Picture mini-map (bottom-right of cell viewport, away from left capillary CO₂ path)
-function drawMiniCellInset(c,alpha,t){
+// Corner Picture-in-Picture mini-map: renders the EXACT SAME drawCompleteAnimalCell via synchronous c.scale(mk, mk)!
+function drawMiniCellInset(c,alpha,t,conv,active){
   if(alpha<=0.02)return null;
-  const X=576,Y=454,W=138,H=108;
+  const X=572,Y=450,W=142,H=112;
+  const mcx=X+W*0.5,mcy=Y+H*0.5,mk=0.30;
   c.save();
   c.globalAlpha=alpha;
-  D.round(c,X,Y,W,H,12,'rgba(9,24,19,0.92)',rgba(C.yellow,0.78));
-  const mcx=X+W*0.5,mcy=Y+H*0.52,mk=0.28;
-  const shell=animalCellPath(mcx,mcy,CELL_RX*mk,CELL_RY*mk,1);
-  c.fillStyle='#194437';c.fill(shell);
-  c.strokeStyle='#8ce8c8';c.lineWidth=1.8;c.stroke(shell);
-  // Mini nucleus & centrosome hints
-  circle(c,mcx+(368-CELL_C[0])*mk,mcy+(326-CELL_C[1])*mk,46*mk,'#6d56ad','#c4b5fd',1.2);
-  circle(c,mcx+(312-CELL_C[0])*mk,mcy+(256-CELL_C[1])*mk,3.2,'#fde047');
-  // All 16 tiny mitochondria dots in mini-map
-  MITO_LIST.forEach(([mx,my,rot],i)=>{
-    const px=mcx+(mx-CELL_C[0])*mk,py=mcy+(my-CELL_C[1])*mk;
-    ellipse(c,px,py,4.2,2.1,i===0?'#fde047':'#fb923c',null,1,rot);
-  });
-  // Yellow zoom focus box on target mitochondrion #0
-  const bx=mcx+(MITO_LIST[0][0]-CELL_C[0])*mk-8,by=mcy+(MITO_LIST[0][1]-CELL_C[1])*mk-6;
-  c.strokeStyle=C.yellow;c.lineWidth=2;c.strokeRect(bx,by,16,12);
-  // Clean dashed zoom lines pointing up-left from the mini-box to the enlarged mitochondrion
+  D.round(c,X,Y,W,H,12,'rgba(9,24,19,0.94)',rgba(C.yellow,0.82));
+  c.save();
+  c.beginPath();c.roundRect(X+2,Y+2,W-4,H-4,10);c.clip();
+  c.translate(mcx,mcy);
+  c.scale(mk,mk);
+  c.translate(-CELL_C[0],-CELL_C[1]);
+  drawCompleteAnimalCell(c,t,conv,active);
+  c.restore();
+
+  // Exact yellow zoom focus box around target mitochondrion #0 in the mini-map
+  const [tx,ty,,tsc]=MITO_LIST[0];
+  const bw=300*tsc*mk+6,bh=156*tsc*mk+6;
+  const bx=mcx+(tx-CELL_C[0])*mk-bw/2,by=mcy+(ty-CELL_C[1])*mk-bh/2;
+  c.strokeStyle=C.yellow;c.lineWidth=2;c.strokeRect(bx,by,bw,bh);
+  // Dashed zoom lines connecting the mini-box directly to the enlarged mitochondrion
   c.setLineDash([7,6]);
-  line(c,[[bx,by+12],[MITO[0]-82,MITO[1]+66]],rgba(C.yellow,0.34),2);
-  line(c,[[bx+16,by],[MITO[0]+134,MITO[1]+26]],rgba(C.yellow,0.34),2);
+  line(c,[[bx,by+bh],[MITO[0]-92,MITO[1]+66]],rgba(C.yellow,0.36),2);
+  line(c,[[bx+bw,by],[MITO[0]+136,MITO[1]+24]],rgba(C.yellow,0.36),2);
   c.restore();
   D.hit(X,Y,W,H,'inspect','cell');
   return [X,Y,W,H];
@@ -788,8 +723,7 @@ function drawCell(c,s,t){
   c.translate(sx,sy);
   c.scale(k,k);
   c.translate(-tx,-ty);
-  const detailAlpha=1-clamp((ze-0.55)/0.38)*0.65;
-  drawCompleteAnimalCell(c,t,ze>0.85?conv:0,active,ze,detailAlpha);
+  drawCompleteAnimalCell(c,t,ze>0.85?conv:0,active);
   c.restore();
 
   // Gentle ambient nutrient/O2 diffusion into the whole cell while in whole-cell view (ze < 0.7)
@@ -823,17 +757,31 @@ function drawCell(c,s,t){
     // Allow clicking ANY small mitochondrion on the whole cell to zoom right in!
     MITO_LIST.forEach(([mx,my])=>D.hit(mx-22,my-16,44,32,'zoomMito',1));
 
+    const pillRow=(items,y,x0=134,x1=724)=>{
+      const ws=items.map(it=>measure(c,it.p,22)+28);
+      const sumW=ws.reduce((a,b)=>a+b,0);
+      const gap=Math.max(6,(x1-x0-sumW)/Math.max(1,items.length-1));
+      let curX=x0;
+      items.forEach((it,idx)=>{
+        pill(c,it.p,curX,y,{...it.opt,minX:x0-4,maxX:x1+4});
+        curX+=ws[idx]+gap;
+      });
+    };
     // Top row: 4 clean non-overlapping organelle callouts (all 22px, zero overlap in both ZH & EN)
-    pill(c,P('中心體','Centrosome'),138,108,{anchor:[312,248],color:'#fde047',minX:136,maxX:726});
-    pill(c,P('細胞核','Nucleus'),304,108,{anchor:[368,284],color:'#c4b5fd',minX:136,maxX:726});
-    pill(c,P('高基氏體','Golgi'),428,108,{anchor:[466,236],color:'#5eead4',minX:136,maxX:726});
-    pill(c,P('粒線體(小而多)','Mitochondria'),540,108,{anchor:[tx,ty-16],color:C.orange,active:true,minX:136,maxX:726,hit:['zoomMito',1]});
+    pillRow([
+      {p:P('中心體','Centrosome'),opt:{anchor:[312,248],color:'#fde047'}},
+      {p:P('細胞核','Nucleus'),opt:{anchor:[368,284],color:'#c4b5fd'}},
+      {p:P('高基氏體','Golgi'),opt:{anchor:[466,236],color:'#5eead4'}},
+      {p:P('粒線體(小而多)','Mitochondria'),opt:{anchor:[tx,ty-16],color:C.orange,active:true,hit:['zoomMito',1]}},
+    ],108);
 
     // Bottom row: 4 clean non-overlapping organelle callouts
-    pill(c,P('內質網','ER network'),132,526,{anchor:[318,384],color:'#38bdf8',minX:130,maxX:726});
-    pill(c,P('小液泡與溶體','Vesicles'),290,526,{anchor:[412,438],color:'#f472b6',minX:130,maxX:726});
-    pill(c,P('細胞質','Cytoplasm'),426,526,{anchor:[468,452],color:'#8ce8c8',minX:130,maxX:726});
-    pill(c,P('細胞膜','Membrane'),580,526,{anchor:[592,428],color:C.cyan,minX:130,maxX:726});
+    pillRow([
+      {p:P('內質網','ER network'),opt:{anchor:[318,384],color:'#38bdf8'}},
+      {p:P('小液泡與溶體','Vesicles'),opt:{anchor:[412,438],color:'#f472b6'}},
+      {p:P('細胞質','Cytoplasm'),opt:{anchor:[468,452],color:'#8ce8c8'}},
+      {p:P('細胞膜','Membrane'),opt:{anchor:[592,428],color:C.cyan}},
+    ],526);
     c.restore();
   }
 
@@ -848,7 +796,7 @@ function drawCell(c,s,t){
     const za=clamp((ze-0.88)/0.12);
     c.save();c.globalAlpha=za;
 
-    pill(c,P('放大單顆粒線體：呼吸作用主要場所','One mitochondrion enlarged: main site of respiration'),168,116,{anchor:[MITO[0]+18,MITO[1]-64],color:C.orange,minX:140,maxX:720});
+    pill(c,P('放大單顆粒線體：呼吸作用主要場所','Enlarged mitochondrion: main site of respiration'),168,116,{anchor:[MITO[0]+18,MITO[1]-64],color:C.orange,minX:140,maxX:720});
 
     // Inputs travel in, conversion glows, products leave!
     if(u>0&&u<.6){
@@ -867,8 +815,8 @@ function drawCell(c,s,t){
       pill(c,!s.oxygen?P('缺少氧氣：此有氧模型停止','No oxygen: this aerobic model stops'):P('缺少葡萄糖：此有氧模型停止','No glucose: this aerobic model stops'),152,414,{active:true,color:C.orange,minX:144,maxX:568});
     }
 
-    // Bottom-right Picture-in-Picture whole-cell locator inset
-    drawMiniCellInset(c,za,t);
+    // Bottom-right Picture-in-Picture whole-cell locator inset (100% live scaled copy of the exact same animal cell)
+    drawMiniCellInset(c,za,t,conv,active);
     if(active&&u>=.6&&outT>.2){
       pill(c,P('CO₂ 回到血液，送到肺排出','CO₂ returns to blood to be exhaled'),152,516,{anchor:[122,462],color:C.white,minX:144,maxX:568});
     }else{
