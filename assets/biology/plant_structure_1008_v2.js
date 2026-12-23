@@ -1,7 +1,7 @@
 (function(){
   'use strict';
   const M=globalThis.PlantStructureModel;
-  const PATH='assets/biology/ch4_plant_structure_hand_1224_v1/';
+  const PATH='assets/biology/ch4_plant_structure_hand_1224_v2/';
   const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const bi=(zh,en,tag='span',attrs='')=>`<${tag} ${attrs} data-zh="${escape(zh)}" data-en="${escape(en)}">${escape(zh)}</${tag}>`;
   const btn=(zh,en,action,value='',classes='action-btn')=>bi(zh,en,'button',`type="button" class="${classes}" data-action="${action}" data-value="${value}"`);
