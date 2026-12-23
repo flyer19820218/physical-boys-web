@@ -61,3 +61,7 @@
 ## 植物的構造｜2026-12-24 書商圖改為本站手繪
 
 `biology_plant_structure.html` 的 9 張圖改用 `assets/biology/ch4_plant_structure_hand_1224_v1/`（程式手繪、透明背景，原始碼 `tools/art/plant_structure_1224/`）。頁面不再引用 `ch4_plant_structure_1008_v1/` 的教科書圖。
+
+## 植物體內物質的運輸｜2026-12-24 書商圖改為本站手繪
+
+`biology_plant_transport.html` 的 7 張圖改用 `assets/biology/ch4_plant_transport_hand_1224_v1/` 與植物構造的手繪植株剖面。
