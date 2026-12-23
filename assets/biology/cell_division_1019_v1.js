@@ -61,12 +61,6 @@ function pill(c,p,x,y,{active=false,color=C.yellow,size=22,anchor=null,maxX=940,
 function legendRow(c,items,x,y,size=22){for(const [draw,p] of items){draw(x+10,y-7);text(c,p,x+30,y,size,C.white);x+=measure(c,p,size)+62;}}
 const choice=(label,key,items)=>({label,items:items.map(([value,text])=>({key,value,label:text}))});
 function dashedBox(c,r,color=C.yellow,w=3){c.save();c.strokeStyle=color;c.lineWidth=w;c.setLineDash([8,5]);c.strokeRect(...r);c.restore();}
-function lerpRect(a,b,u){return a.map((v,i)=>mix(v,b[i],u));}
-// Dashed lines join the small source box to its enlargement, so students see where it came from.
-function connectors(c,a,b,alpha=.6){c.save();c.setLineDash([7,6]);const col=rgba(C.yellow,alpha);
-  if(b[0]>=a[0]+a[2]-1){line(c,[[a[0]+a[2],a[1]],[b[0],b[1]]],col,2);line(c,[[a[0]+a[2],a[1]+a[3]],[b[0],b[1]+b[3]]],col,2);}
-  else{line(c,[[a[0],a[1]+a[3]],[b[0],b[1]]],col,2);line(c,[[a[0]+a[2],a[1]+a[3]],[b[0]+b[2],b[1]]],col,2);}
-  c.restore();}
 function zoomRect(box,area,maxK=3.4){const [bx,by,bw,bh]=box,[X,Y,W,H]=area,k=Math.min(W/bw,H/bh,maxK);return{k,r:[X+(W-bw*k)/2,Y+(H-bh*k)/2,bw*k,bh*k]};}
 
 // ── pictures ───────────────────────────────────────────────────────────────
@@ -93,49 +87,8 @@ function chromatid(c,x,y,L,color,rot=0,dx=0,a=1,w=11){
   c.restore();
 }
 const KS=[{L:84,col:PINK},{L:84,col:CYAN},{L:50,col:PINK},{L:50,col:CYAN}];
-// ── Tab 1: grow by more cells and by bigger cells ──────────────────────────
-const ONION_ROOTS=[385,600,220,195],ROOT_BOX=[[520,690,150,148],[600,555,150,150]];
-function rootModel(c,t,region){
-  const PX=640,COLX=[680,714],W=34,CAP=514,rate=.4;
-  panel(c,PX,20,300,560);
-  c.save();c.beginPath();c.roundRect(PX,140,300,440,16);c.clip();
-  for(let i=0;i<26;i++){const x=PX+16+(i*113)%268,y=40+mod(i*71-t*26,540);circle(c,x,y,2.5+(i%3),'rgba(160,130,90,.55)');}
-  const h=a=>a<1?14*a:a<5?14:a<9?14+(a-5)*13:66,zone=[CAP-70,CAP],zone2=[CAP-70-134,CAP-70];
-  const band=region===0?zone:zone2;c.fillStyle='rgba(253,224,71,.16)';c.fillRect(COLX[0]-14,band[0],W*2+28,band[1]-band[0]);
-  COLX.forEach((x,f)=>{const ph=mod(t*rate+f*.5,1);let yb=CAP;
-    for(let i=0;i<14&&yb>140;i++){const a=i+ph,hh=h(a);if(hh<.5){continue;}
-      const fill=a<5?'#e2d3a0':a<9?'#ece4c6':'#f3eedd';D.round(c,x,yb-hh,W,hh,4,fill,'#8a7c52');
-      circle(c,x+W/2,yb-hh/2,a<5?Math.min(5,hh*.32):4,a<5?'#7c6a3a':'#a8996a');
-      if(a>9.6){const ry=yb-hh*.5,sd=f?1:-1;sline(c,[[x+(f?W:0),ry],[x+(f?W:0)+sd*28,ry-10]],'#efe9d4',2.5);}
-      if(i===0&&a<1)glow(c,x+W/2,yb-hh,18,C.yellow,.5*(1-a));
-      yb-=hh;}});
-  c.beginPath();c.moveTo(COLX[0],CAP);c.quadraticCurveTo(COLX[0]+2,CAP+44,COLX[0]+W,CAP+46);c.quadraticCurveTo(COLX[1]+W-2,CAP+44,COLX[1]+W,CAP);c.closePath();c.fillStyle='#c9b98a';c.fill();c.strokeStyle='#8a7c52';c.lineWidth=2;c.stroke();
-  c.restore();
-  text(c,P('放大示意：根尖','Model: a root tip'),PX+150,52,22,C.muted,'center');
-  pill(c,P('根冠','Root cap'),770,520,{anchor:[COLX[1]+W-6,CAP+24],color:'#c9b98a',maxX:936});
-  pill(c,P('生長點：分裂變多','Growing point: divide'),770,436,{anchor:[COLX[1]+W,CAP-36],color:C.yellow,active:region===0,maxX:936});
-  pill(c,P('延長部位：變長','Elongation: lengthen'),770,330,{anchor:[COLX[1]+W,CAP-70-70],color:C.yellow,active:region===1,maxX:936});
-  wrap(c,P('周圍的小點往上移，表示根尖往下長。','Specks drift up: the tip grows down.'),PX+16,88,268,22,C.white);
-}
-function drawGrowth(c,s,t){
-  const tt=Math.max(0,t-s.start),z=ease(tt/.9),reg=s.region;
-  panel(c,20,20,300,560);
-  text(c,P('洋蔥泡水長出根','Onion growing roots'),36,50,22,C.muted);
-  const on=place(c,CD+'onion_water.png',30,58,280,226);
-  const rt=place(c,CD+'root_tips.png',30,330,280,168);
-  text(c,P('根的尖端','Root tips'),36,322,22,C.muted);
-  if(on&&rt){const a=on.rect(ONION_ROOTS);dashedBox(c,a,C.yellow,2.5);connectors(c,a,[rt.x,rt.y,1400*rt.k,838*rt.k],.4);}
-  panel(c,330,20,300,560);
-  const MR=[338,74,284,284];
-  if(rt){const b=rt.rect(ROOT_BOX[reg]);dashedBox(c,b);connectors(c,b,lerpRect(b,MR,z),.55);}
-  const im=pic(BOOK+(reg===0?'Im5.png':'Im4.png'));
-  if(im){const cur=lerpRect(rt?rt.rect(ROOT_BOX[reg]):MR,MR,z);c.save();c.globalAlpha=clamp(z*1.4);c.drawImage(im,...cur);c.restore();c.save();c.strokeStyle=rgba(C.yellow,.85);c.lineWidth=3;c.strokeRect(...cur);c.restore();}
-  text(c,P('真實顯微照片（染色後）','Real micrograph (stained)'),480,56,22,C.muted,'center');
-  text(c,reg===0?P('生長點','Growing point'):P('延長部位','Elongation region'),346,396,26,C.yellow);
-  wrap(c,reg===0?P('細胞小、排得很密：正在分裂，細胞數量變多。','Small, tightly packed cells: they divide, so the number grows.'):P('細胞變長、變大：根因此被推長。','Cells stretch and enlarge, so the root lengthens.'),346,434,272,22,C.white);
-  wrap(c,P('藍紫色是染料，不是細胞原本的顏色。','The blue-violet is stain, not the live colour.'),346,530,272,22,C.muted);
-  rootModel(c,t,reg);
-}
+// ── Tab 1: grow by more cells and by bigger cells: drawn by cell_division_root_1223_v1.js ──
+const ROOT=window.CellDivisionRoot;
 
 // ── Tab 2: what a chromosome is, and one X versus one pair ────────────────
 const DNA_LABELS=[[P('DNA','DNA'),[80,421]],[P('蛋白質','Protein'),[406,452]],[P('染色體','Chromosome'),[1428,421]]];
@@ -229,7 +182,7 @@ function drawCounts(c,s,t){
 }
 
 const tabs=[
-{id:'growth',title:P('變大，還是變多？','Bigger, or more cells?'),sub:P('生長與新細胞','Growth and new cells'),hook:P('洋蔥根一直往下長，只把原有細胞拉長就夠了嗎？','Can an onion root grow using only stretched old cells?'),body:P('從洋蔥的根放大到根尖：靠近生長點的細胞較小而密集，正在分裂；離開生長點的細胞逐漸伸長變大。兩種變化都參與生長。','Zoom from the onion to its root tip: small packed cells near the growing point divide; farther away, cells stretch and enlarge. Both contribute to growth.'),closure:P('生長可包括細胞分裂增加數量，以及細胞體積增大；不是只能二選一。','Growth includes increased cell number and cell enlargement, not just one or the other.'),sources:[source('洋蔥根尖原照片',6,'1-1')],init:()=>({running:true,region:0,start:0}),controls:()=>[choice(P('放大部位','Enlarge'),'region',[[0,P('生長點','Growing region')],[1,P('延長部位','Elongating region')]])],act(s,k,v){s[k]=v;s.start=s.elapsed;s.running=true;},explain:s=>({title:s.region===0?P('較小、密集的新生細胞','Small packed new cells'):P('細胞逐漸增大','Cells enlarge'),text:s.region===0?P('中間是洋蔥根尖的真實染色照片，許多細胞集中排列。數位放大只放大這張照片，不改顯微鏡光學倍率。','The centre shows a real stained onion-root micrograph with packed cells. Digital enlargement does not change optical magnification.'):P('離開生長點的細胞逐漸伸長，和新細胞的產生一起讓根生長。不要用兩張不同視野直接算整條根的細胞總數。','Cells elongate away from the growing tip. Do not count the whole root from these different microscope fields.')}),draw:drawGrowth},
+{id:'growth',title:P('變大，還是變多？','Bigger, or more cells?'),sub:P('生長與新細胞','Growth and new cells'),hook:P('洋蔥根一直往下長，只把原有細胞拉長就夠了嗎？','Can an onion root grow using only stretched old cells?'),body:P('從洋蔥的根放大到根尖：靠近生長點的細胞較小而密集，正在分裂；離開生長點的細胞逐漸伸長變大。兩種變化都參與生長。','Zoom from the onion to its root tip: small packed cells near the growing point divide; farther away, cells stretch and enlarge. Both contribute to growth.'),closure:P('生長可包括細胞分裂增加數量，以及細胞體積增大；不是只能二選一。','Growth includes increased cell number and cell enlargement, not just one or the other.'),sources:[source('洋蔥根尖原照片',6,'1-1')],init:()=>({running:true,region:0,start:0}),controls:()=>[choice(P('放大部位','Enlarge'),'region',[[0,P('生長點','Growing region')],[1,P('延長部位','Elongating region')]])],act(s,k,v){s[k]=v;s.start=s.elapsed;s.running=true;},explain:s=>({title:s.region===0?P('較小、密集的新生細胞','Small packed new cells'):P('細胞逐漸增大','Cells enlarge'),text:s.region===0?P('左邊是洋蔥根尖的真實染色照片，許多細胞集中排列；右邊是依照片畫的動畫示意。數位放大只放大這張照片，不改顯微鏡光學倍率。','On the left is a real stained onion-root micrograph with packed cells; on the right is an animated model based on it. Digital enlargement does not change optical magnification.'):P('離開生長點的細胞逐漸伸長，和新細胞的產生一起讓根生長。不要用兩張不同視野直接算整條根的細胞總數。','Cells elongate away from the growing tip. Do not count the whole root from these different microscope fields.')}),draw:ROOT.draw},
 {id:'chromosomes',title:P('同一套，先認清','Recognize the set'),sub:P('染色體與同源染色體','Chromosomes and homologues'),hook:P('一個X形，是兩條同源染色體黏在一起嗎？','Is one X shape a pair of homologous chromosomes?'),body:P('同源染色體是大小、形狀相似的一對，通常各來自一個親代。複製後一條染色體有兩份拷貝，不能把一個X直接當一對同源染色體。','Homologues are a similar pair, usually one from each parent. One replicated chromosome contains two copies; a single X is not a homologous pair.'),closure:P('分清「一對同源染色體」和「一條染色體複製後的兩份」，才能看懂分配。','Distinguish a homologous pair from the two copies of one replicated chromosome.'),reading:P('染色體由DNA和蛋白質構成。未分裂時遺傳物質較鬆散，動畫的棒狀只是方便數數的符號。人類一般有核體細胞46條，配子23條；成熟紅血球沒有細胞核，不能硬套這個例子。','Chromosomes contain DNA and proteins. Rods are counting symbols; genetic material is looser between divisions. Typical nucleated human body cells have 46 chromosomes, gametes 23; mature red cells lack nuclei.'),sources:[source('洋蔥染色體',7,'1-2')],init:()=>({running:true,view:'coil',stage:-1,start:0}),controls:s=>[choice(P('比較','Compare'),'view',[['coil',P('纏繞過程','Coiling up')],['pair',P('同源的一對','Homologous pair')],['copy',P('一條先複製','One is copied')],['original',P('原圖觀察','Originals')],['old',P('舊版模型圖','Old model')]]),...(s.view==='coil'?[choice(P('步驟','Step'),'stage',[[-1,P('連續播放','Continuous')],...COIL.names.map((p,i)=>[i,p])])]:[])],act:COIL.act,explain:s=>s.view==='old'?{title:P('舊版模型圖：科學會更新','Old model: science updates'),text:P('DNA 雙螺旋、繞在蛋白質上的串珠、濃縮成染色體，這些仍然成立。要修正的是中間整齊的粗螺旋：直接觀察人類細胞，看到的是不規則摺疊的細絲。','The double helix, the beads on a string and the condensed chromosome still hold. What changed is the neat giant coil: human cells show irregularly folded threads.')}:s.view==='coil'?{title:P('DNA 纏繞、摺疊、收攏，才變成染色體','DNA winds, folds and is gathered into a chromosome'),text:P('從 DNA 雙螺旋一路縮小鏡頭，看到一條 X 形的染色體。這是簡化示意，各步驟的比例不同。細胞分裂前，DNA 還鬆散的時候就先複製；兩份再各自纏繞、濃縮，但一直相連。所以一條 X 形染色體有相同的兩份，仍算 1 條。','Zoom out from the DNA double helix to one X-shaped chromosome. This is a simplified model and the steps are not to scale. Before division, DNA is copied while still loose; then each copy coils and condenses separately but they stay joined. One X-shaped chromosome therefore has two identical copies and still counts as 1.')}:({title:s.view==='copy'?P('複製增加DNA份量，不是多一對同源染色體','Copying DNA does not add a homologous pair'):P('同源的兩條，來自不同親代','Two homologues from different parents'),text:s.view==='original'?P('左邊是洋蔥根尖的真實染色照片，右邊是 DNA 纏繞成染色體的 AI 教學插圖。插圖不是直接拿顯微鏡就能看到的畫面。','Left: a real stained onion-root micrograph. Right: an AI illustration of DNA packing into a chromosome, not a direct microscope view.'):s.view==='copy'?P('一個X含同一條染色體複製出的兩份；分開後各可分配到新細胞。此圖省略高中的分裂時期名稱。','One X has the two copies of one chromosome. Separation allocates copies to new cells. High-school phase names are omitted.'):P('一條青色、一條粉紅色，表示不同親代來源；同樣長短的一對才是此模型的同源染色體。顏色不是真實染色體的天生顏色。','Cyan and pink identify parental origin; equal-length rods form a homologous pair in this model. The colours are symbolic.')}),draw:drawChromosomes},
 {id:'mitosis',title:P('複製一回，分一回','Copy once, divide once'),sub:P('細胞分裂（有絲分裂）','Cell division (mitosis)'),hook:P('傷口補新細胞時，染色體會分到只剩一半嗎？','When new cells repair tissue, do they get half a chromosome set?'),body:P('以2對、4條染色體為例：先複製一次，再分裂一次。形成兩個子細胞，每個的染色體數目與母細胞相同。','With two pairs (four chromosomes): replicate once, divide once. Each of two daughter cells has the same chromosome count as the parent.'),closure:P('一般細胞分裂：複製一次、分裂一次；兩個子細胞的染色體數目維持相同。','Mitosis: one replication, one division, two daughters with the same chromosome count.'),sources:[source('一般細胞分裂',8,'1-6'),source('染色體分配',9,'1-7')],init:()=>({running:true,stage:-1,start:0,cell:'animal',view:'film'}),controls:()=>[choice(P('觀察階段','Stage'),'stage',[[-1,P('連續播放','Continuous')],...MIT_NAMES.map((p,i)=>[i,p])]),choice(P('細胞類型','Cell type'),'cell',[['animal',P('動物細胞','Animal cell')],['plant',P('植物細胞','Plant cell')]]),choice(P('顯示方式','View'),'view',DIVISION_VIEWS)],act:MITO.act,explain:s=>({title:P('細胞分裂（有絲分裂）：數目相同，不是每次減半','Cell division (mitosis): same count, not halved each time'),text:P('一個母細胞2n＝4，形成兩個各2n＝4的子細胞。複製讓每個新細胞都有一套完整資料；動畫以時間壓縮重播。','One 2n = 4 parent produces two 2n = 4 daughters. Copying ensures each receives complete information. Time is compressed and the demonstration repeats.')}),draw:MITO.draw},
 {id:'meiosis',title:P('複製一回，分兩回','Copy once, divide twice'),sub:P('減數分裂','Meiosis'),hook:P('如果精子和卵都帶完整雙套，結合後的染色體不是越來越多嗎？','If both gametes carried two sets, would chromosome counts keep doubling?'),body:P('先複製一次，再分裂兩次。第一次分開同源染色體，第二次分開複製的兩份；最後各子細胞只含每對中的一條。','Replicate once, divide twice: homologues separate first, then their copies. Each final daughter receives one chromosome from each pair.'),closure:P('減數分裂使染色體套數減半；受精讓n＋n恢復2n，代代維持套數。','Meiosis halves the sets; fertilization restores n + n to 2n across generations.'),reading:P('一般化模型形成四個子細胞；人類卵形成時分配不均，不能把四個圓圈解釋成四個成熟卵。植物的配子形成還包含其他步驟，本初版不展開高中的世代交替。','The general model gives four daughter cells. Human egg formation involves unequal division, not four mature eggs. Plant gamete formation has additional steps beyond this introductory model.'),sources:[source('減數分裂觀察',10,'1-8'),source('減數分裂模型',11,'1-9')],init:()=>({running:true,stage:-1,assort:true,start:0,cross:false,view:'film'}),controls:()=>[choice(P('觀察階段','Stage'),'stage',[[-1,P('連續播放','Continuous')],[0,MEI_NAMES[0]],[1,P('複製','Copy')],[2,P('並排','Pairs')],[3,MEI_NAMES[3]],[5,MEI_NAMES[5]],[6,MEI_NAMES[6]]]),choice(P('兩對如何分配','Distribution'),'assort',[[true,P('一種組合','Combination A')],[false,P('另一種組合','Combination B')]]),choice(P('資優補充：染色體互換','Extension: crossing over'),'cross',[[false,P('關','Off')],[true,P('開','On')]]),choice(P('顯示方式','View'),'view',DIVISION_VIEWS)],act:MEIO.act,explain:s=>({title:P('四個子細胞，各只有一套','Four daughters, each with one set'),text:P('模型母細胞2n＝4，最後每個子細胞n＝2。切換組合看不同來源如何配在一起：不把同源的一對留在同一個最終子細胞。','A 2n = 4 model parent yields n = 2 daughters. Compare combinations: each final cell takes one of each homologous pair, not both members.')}),draw:MEIO.draw},
