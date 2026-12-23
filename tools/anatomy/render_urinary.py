@@ -9,6 +9,7 @@
   wave00…               輸尿管一小段的縱剖面（程式建模），蠕動波走一個週期
   front＋bf00…          膀胱冠狀切面：底圖＋由扁到脹的膀胱（透明底，疊在底圖上）
   side＋bs00…           骨盆正中縱切面（從身體左側看）：底圖＋同一組膀胱
+  kidney_section        腎臟縱切面插圖的改色副本：藍色靜脈改暗紅（全站血液與靜脈不畫藍色），原圖不動
   anchors.js            每張圖涵蓋的範圍，以及血管、輸尿管、尿道中心線與標籤點（0～1 圖座標），由同一批網格算出
 單位 mm；座標沿用資料集：+X 人體左側、+Y 上、+Z 前。相機一律正投影。
 """
@@ -19,7 +20,7 @@ from PIL import Image, ImageDraw, ImageFilter
 from scipy.spatial import cKDTree
 
 ap = argparse.ArgumentParser(); ap.add_argument('--mesh', required=True); ap.add_argument('--work', required=True); ap.add_argument('--out', required=True)
-ap.add_argument('--only', default='over,kidney,ureter,wave,front,side'); ap.add_argument('--samples', type=int, default=40); ap.add_argument('--quality', type=int, default=82)
+ap.add_argument('--only', default='over,kidney,ureter,wave,front,side,section'); ap.add_argument('--samples', type=int, default=40); ap.add_argument('--quality', type=int, default=82)
 A = ap.parse_args(); ONLY = A.only.split(','); os.makedirs(A.work, exist_ok=True); os.makedirs(A.out, exist_ok=True)
 NB, NW = 13, 24                       # 膀胱格數、蠕動格數
 smooth = lambda u: (lambda q: q * q * (3 - 2 * q))(np.clip(u, 0, 1))
@@ -97,7 +98,7 @@ def new_scene():
     bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True
     w.node_tree.nodes['Background'].inputs[0].default_value = (.62, .72, .68, 1); w.node_tree.nodes['Background'].inputs[1].default_value = .42; return sc
 PAL = dict(bone=('#c9b186', '#eadcb8', .5, 60, 0), kidney=('#8a3a30', '#b5594a', .33, 38, .15), pyramid=('#7a1f20', '#a83a38', .35, 60, .1), papilla=('#e0a596', '#f0c4b4', .4, 60, .2), fat=('#d9b98a', '#f0dcb0', .45, 90, .2),
-           ureter=('#e6bd8c', '#f6dcb4', .35, 90, .25), artery=('#b01c22', '#d8332f', .3, 50, .1), vein=('#2f4f96', '#4a6fc0', .3, 50, .1), bladder=('#c9786e', '#e6a294', .36, 60, .25), lining=('#dc8f84', '#f2b8aa', .4, 90, .25), wall=('#b9584e', '#d98074', .5, 160, .1),
+           ureter=('#e6bd8c', '#f6dcb4', .35, 90, .25), artery=('#b01c22', '#d8332f', .3, 50, .1), vein=('#4a0f1a', '#6e1c2a', .3, 50, .1), bladder=('#c9786e', '#e6a294', .36, 60, .25), lining=('#dc8f84', '#f2b8aa', .4, 90, .25), wall=('#b9584e', '#d98074', .5, 160, .1),
            prostate=('#a97a62', '#c59a80', .5, 70, .15), cart=('#a9bdc0', '#dbe6e4', .4, 40, .2), urine=('#c08a00', '#d9a200', .55, 8, 0), skin=('#d9a48c', '#e8bca4', .6, 12, 0), wallcut=('#a94c45', '#c9736a', .55, 260, .1))
 def mat(name, clip=None, cutcol=None):
     """clip＝(軸, 位置, 方向)：去掉切面前方的部分；看進殼內的背面塗成單色，當作切面。"""
@@ -238,5 +239,9 @@ if 'side' in ONLY:
     body = np.concatenate([np.ones((V.H, V.W, 3)) * np.array([232, 180, 156]) / 255, np.maximum(fill * .3, edge * .85)[..., None]], -1)
     im = over(over(body, V.shot('sd_b', bones), .6), V.shot('sd_p', pro), .5); save(over(im, V.shot('sd_o', org)), 'side'); fr = bladder_set('bs', V, half(NP // 4), (-2.5, 0, 0), 'r')
     rec('side', V, frames=fr, urethra=V.pts(URE), neck=V.pts(NECK), pubis=V.pts([0, 845, 98]), sacrum=V.pts([0, 905, -28]))
+if 'section' in ONLY:
+    im = np.asarray(Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../assets/biology/excretion_ai_1019/kidney_section.png')).convert('RGBA'), float) / 255; c = im[..., :3]
+    k = np.clip((c[..., 2] - c[..., 0] + .02) / .10, 0, 1)[..., None]       # 偏藍的像素（含邊緣過渡色）
+    l = (c @ [.3, .5, .2])[..., None]; red = np.clip(np.array([.10, .01, .03]) + l * np.array([1.05, .34, .40]) + np.clip(l - .5, 0, 1) * .9, 0, 1); im[..., :3] = c * (1 - k) + red * k; save(im, 'kidney_section', 86)
 json.dump(OUT, open(P_, 'w'))
 with open(os.path.join(A.out, 'anchors.js'), 'w') as f: f.write('/* render_urinary.py 自動產生，不要手改：各圖範圍（mm）與 0～1 圖座標的錨點。 */\nwindow.URINARY3D=' + json.dumps(OUT, separators=(',', ':')) + ';\n')

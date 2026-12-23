@@ -1,6 +1,6 @@
 # 泌尿器官 3D 圖：來源、授權與改作說明（2026-12-24）
 
-用在 `biology_excretion_water.html`「尿液不是膀胱做的」分頁。由開源解剖網格改作並預先渲染，**不是課本圖像、不是 AI 生成圖，也不是實拍或醫學影像**。腎臟縱切面的放大圖不在這裡，仍是 `excretion_ai_1019/kidney_section.png`（AI 教學插圖）。
+用在 `biology_excretion_water.html`「尿液不是膀胱做的」分頁。由開源解剖網格改作並預先渲染，**不是課本圖像、不是 AI 生成圖，也不是實拍或醫學影像**。唯一例外是 `kidney_section.webp`（AI 教學插圖的改色副本，見下表）。
 
 | 檔案 | 說明 |
 |---|---|
@@ -10,6 +10,7 @@
 | `front.webp`、`bf00`～`bf12.webp` | 骨盆冠狀切面底圖，與由扁到脹的膀胱（透明底，疊在底圖上） |
 | `side.webp`、`bs00`～`bs12.webp` | 骨盆正中縱切面（從身體左側看），與同一組膀胱 |
 | `wave00`～`wave23.webp` | 輸尿管一小段的縱剖面，蠕動波走一個週期 |
+| `kidney_section.webp` | `../excretion_ai_1019/kidney_section.png`（老師以 Google Gemini 生成）的改色副本：藍色靜脈改暗紅，其餘不變；原檔沒有改動。不屬於下面的 CC BY-SA 衍生作品 |
 | `anchors.js` | 各圖範圍與血管、輸尿管、尿道中心線等 2D 錨點，由同一批網格自動算出，不要手改 |
 
 ## 來源與授權
@@ -17,7 +18,7 @@
 - 資料集：Svitylo **3D Anatomy Atlas** 資料包 1.2.0（<https://github.com/authorOd/3d-anatomy-atlas>，commit `4704dc6`，`packages/data/releases/1.2.0`，`standard` 品質）。只用資料，沒有用該專案的程式碼。
 - 上游：**Z-Anatomy**（<https://github.com/Z-Anatomy/Models-of-human-anatomy>），再上游 **BodyParts3D**。授權 **CC BY-SA 4.0**（<https://creativecommons.org/licenses/by-sa/4.0/>）。
 - 腎臟（皮質、腎柱、腎錐體、腎乳頭、腎門）：**Human Reference Atlas**，**CC BY 4.0**（<https://creativecommons.org/licenses/by/4.0/>）。
-- 本資料夾的圖與錨點是衍生作品，以 **CC BY-SA 4.0** 提供。
+- 本資料夾的 3D 算圖與錨點是衍生作品，以 **CC BY-SA 4.0** 提供。
 
 > “Z-Anatomy — The libre 3D atlas of anatomy”, CC BY-SA 4.0, based on “BodyParts3D, © The Database Center for Life Science”, licensed under CC Attribution 4.0 International (CC BY-SA 2.1 Japan when Z-Anatomy adapted it). Adapted for Svitylo 3D Anatomy Atlas.
 
@@ -35,6 +36,8 @@
   - 血球、尿滴、箭頭與流速由網頁程式畫，只表示方向。
   - 膀胱與尿道兩個畫面裡的輸尿管，由網頁程式依網格中心線畫成管，下端跟著膀胱移動。
 - 沒有畫括約肌、腎上腺、腸與其他腹部器官、陰莖與陰囊的內部構造，也沒有女性的尿道（較短）。
+
+血色：全站血液與靜脈不畫藍色。動脈與含氧多的血鮮紅，靜脈與含氧少的血暗紅。
 
 ## 重做方法
 

@@ -1,14 +1,14 @@
 /* 「尿液不是膀胱做的」分頁的動畫：泌尿器官 3D 版（2026-12-24）。
  * 由 excretion_water_1019_v1.js 的 window.ExcArt 掛勾呼叫，參數與原本的 drawUrinary 相同；同一個 t 一定畫出同一個畫面。
  * 圖：assets/biology/urinary3d_1224_v1/（Z-Anatomy 等開源網格改作，CC BY-SA 4.0，見該資料夾 sources.md）；
- * 腎臟縱切面沿用 excretion_ai_1019/kidney_section.png。血球、尿液與箭頭由這裡畫，數量與快慢只是示意。
+ * 腎臟縱切面是 excretion_ai_1019/kidney_section.png 的改色副本。動脈鮮紅、靜脈暗紅，不畫藍色。血球、尿液與箭頭由這裡畫，數量與快慢只是示意。
  */
 (()=>{'use strict';
 const B=window.LivingBook,D=B.D,A=window.URINARY3D,P=(zh,en)=>[zh,en];
-const C={white:'#f2ecd9',yellow:'#fde047',cyan:'#55e9ff',red:'#ff8a8f',vein:'#93c5fd',panel:'#1c3d34',deep:'#0b1a15',muted:'#b9cbbd',edge:'#47675d',ink:'#0b1a15',urine:'#f5c542'};
+const C={white:'#f2ecd9',yellow:'#fde047',cyan:'#55e9ff',red:'#ff8a8f',vein:'#c9808a',panel:'#1c3d34',deep:'#0b1a15',muted:'#b9cbbd',edge:'#47675d',ink:'#0b1a15',urine:'#f5c542'};
 const TAU=Math.PI*2,clamp=n=>Math.max(0,Math.min(1,n)),mix=(a,b,u)=>a+(b-a)*u,mod=(n,d=1)=>((n%d)+d)%d,ease=u=>1-Math.pow(1-clamp(u),3),sm=u=>{u=clamp(u);return u*u*(3-2*u);};
 const rgba=(hex,a)=>{const n=parseInt(hex.slice(1),16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`;};
-const DIR='assets/biology/urinary3d_1224_v1/',V='?v=20261224-d',SECTION='assets/biology/excretion_ai_1019/kidney_section.png';
+const DIR='assets/biology/urinary3d_1224_v1/',V='?v=20261224-e',SECTION=DIR+'kidney_section.webp'+V;
 
 // ── 圖片：第一次用到才載入，載完重畫 ──
 const PICS={};
@@ -23,10 +23,10 @@ const FONT=size=>`700 ${size}px "Noto Sans TC", "JetBrains Mono", sans-serif`;
 function text(c,p,x,y,size=22,color=C.white,align='left',halo=false){c.save();c.font=FONT(size);c.textAlign=align;if(halo){c.lineJoin='round';c.lineWidth=6;c.strokeStyle='rgba(11,26,21,.85)';c.strokeText(D.tr(p),x,y);}c.fillStyle=color;c.fillText(D.tr(p),x,y);c.restore();}
 function measure(c,p,size=22){c.save();c.font=FONT(size);const w=c.measureText(D.tr(p)).width;c.restore();return w;}
 function circle(c,x,y,r,fill,stroke,w=2){c.beginPath();c.arc(x,y,r,0,TAU);if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.lineWidth=w;c.stroke();}}
-function pill(c,p,x,y,{color=C.yellow,active=false,anchor=null,maxX=932,minX=300}={}){
+function pill(c,p,x,y,{color=C.yellow,fill=null,active=false,anchor=null,maxX=932,minX=300}={}){
   const w=measure(c,p)+26,h=38;x=Math.max(minX,Math.min(x,maxX-w));
   if(anchor){const s=[Math.max(x+12,Math.min(x+w-12,anchor[0])),Math.max(y,Math.min(y+h,anchor[1]))];line(c,[s,anchor],C.ink,5);line(c,[s,anchor],color,2.5);circle(c,anchor[0],anchor[1],5,color,C.ink,1.5);}
-  D.round(c,x,y,w,h,h/2,active?color:'rgba(11,26,21,.9)',active?C.white:rgba(color,.8));text(c,p,x+w/2,y+27,22,active?C.deep:color,'center');
+  D.round(c,x,y,w,h,h/2,active?color:fill||'rgba(11,26,21,.9)',active?C.white:rgba(color,.8));text(c,p,x+w/2,y+27,22,active?C.deep:fill?C.white:color,'center');
 }
 function arrow(c,x1,y1,x2,y2,color,w=5){const go=(col,w,g)=>{const a=Math.atan2(y2-y1,x2-x1),L=15+g*2,H=9+g*1.4,ex=x2+Math.cos(a)*g,ey=y2+Math.sin(a)*g;line(c,[[x1,y1],[ex-L*.7*Math.cos(a),ey-L*.7*Math.sin(a)]],col,w);c.beginPath();c.moveTo(ex,ey);c.lineTo(ex-L*Math.cos(a)+H*Math.sin(a),ey-L*Math.sin(a)-H*Math.cos(a));c.lineTo(ex-L*Math.cos(a)-H*Math.sin(a),ey-L*Math.sin(a)+H*Math.cos(a));c.closePath();c.fillStyle=col;c.fill();};go(C.ink,w+5,3);go(color,w,0);}
 function dashed(c,r,color=C.yellow,w=3){c.save();c.setLineDash([8,5]);c.strokeStyle=color;c.lineWidth=w;c.strokeRect(...r);c.restore();}
@@ -73,19 +73,19 @@ const SCENE={
   c.save();c.beginPath();c.rect(...R);c.clip();
   flow(c,map(R,S.artery),t,9,.1,(x,y,a)=>{if(x<ivc[0]-4||x>ivc[1]-4)rbc(c,x,y,8,true,a);});   // 腎動脈從下腔靜脈後面穿過，那一段看不到
   flow(c,map(R,S.vein),t,8,.1,(x,y,a)=>rbc(c,x,y,8,false,a));flow(c,map(R,S.ureter),t,4,.2,(x,y,a)=>drop(c,x,y,6,a));c.restore();
-  pill(c,P('下腔靜脈','Inferior vena cava'),0,478,{color:C.vein,anchor:[at(R,S.ivc)[0],448],maxX:518});pill(c,P('主動脈','Aorta'),524,478,{color:C.red,anchor:[at(R,S.aorta)[0]-6,448],maxX:618});
+  pill(c,P('下腔靜脈','Inferior vena cava'),0,478,{color:C.vein,fill:'#5e1624',anchor:[at(R,S.ivc)[0],448],maxX:518});pill(c,P('主動脈','Aorta'),524,478,{color:C.red,fill:'#b8202b',anchor:[at(R,S.aorta)[0]-6,448],maxX:618});
   // 腎臟縱切面：從 3D 腎臟的位置長出來
   const from=sub(R,S.box),z=ease((tt-1)/.9),to=[612,78,270,330],im=pic(SECTION);dashed(c,from,C.yellow,2.5);if(!im||z<=0)return;
   const cur=lerpRect(from,to,z);joinBoxes(c,from,cur,.45);c.save();c.globalAlpha=clamp(z*1.4);c.drawImage(im,...cur);c.restore();if(z<.98)return;
   const m=([x,y])=>[to[0]+x/852*to[2],to[1]+y/1040*to[3]];
   flow(c,K_ART.map(m),t,5,.25,(x,y,a)=>rbc(c,x,y,7.5,true,a));flow(c,K_VEIN.map(m),t,5,.25,(x,y,a)=>rbc(c,x,y,7.5,false,a));K_URINE.forEach((p,j)=>flow(c,p.map(m),t+j*.7,4,.1,(x,y,a)=>drop(c,x,y,5.5,a)));
-  pill(c,P('腎動脈','Renal artery'),932,132,{color:C.red,anchor:m([790,398])});pill(c,P('腎靜脈','Renal vein'),932,262,{color:C.vein,anchor:m([790,470])});pill(c,P('腎盂','Renal pelvis'),606,376,{color:C.urine,anchor:m([400,560]),minX:600});
+  pill(c,P('腎動脈','Renal artery'),932,132,{color:C.red,fill:'#b8202b',anchor:m([790,398])});pill(c,P('腎靜脈','Renal vein'),932,262,{color:C.vein,fill:'#5e1624',anchor:m([790,470])});pill(c,P('腎盂','Renal pelvis'),606,376,{color:C.urine,anchor:m([400,560]),minX:600});
   [[C.red,P('血液：腎動脈進、腎靜脈出','Blood: artery → vein'),(x,y)=>rbc(c,x,y,9,true)],[C.urine,P('尿液：腎盂 → 輸尿管','Urine: pelvis → ureter'),(x,y)=>drop(c,x,y+2,7)]].forEach(([col,p,icon],i)=>{const y=422+i*46;D.round(c,624,y,308,40,12,rgba(col,.14),rgba(col,.7));icon(642,y+20);text(c,p,658,y+28,22,col);});
  },
  ureter(c,R,t,tt){
   const S=A.ureter,W=A.wave,cut=ps=>map(R,ps.filter(q=>q[1]<.805)),L=cut(S.L),Q=cut(S.R);   // 進膀胱的最後一小段在膀胱後面
   boluses(c,L,t,2,.13,6);boluses(c,Q,t+3,2,.13,6);
-  pill(c,P('腎臟','Kidneys'),300,82,{color:C.white,anchor:at(R,[.235,.2])});pill(c,P('血管','Blood vessels'),400,82,{color:C.vein,anchor:at(R,[.505,.16]),minX:420});pill(c,P('輸尿管','Ureters'),300,318,{anchor:Q[Math.floor(Q.length*.62)]});pill(c,P('膀胱','Bladder'),300,452,{color:C.white,anchor:at(R,[.44,.87])});
+  pill(c,P('腎臟','Kidneys'),300,82,{color:C.white,anchor:at(R,[.235,.2])});pill(c,P('血管','Blood vessels'),400,82,{color:C.white,anchor:at(R,[.505,.16]),minX:420});pill(c,P('輸尿管','Ureters'),300,318,{anchor:Q[Math.floor(Q.length*.62)]});pill(c,P('膀胱','Bladder'),300,452,{color:C.white,anchor:at(R,[.44,.87])});
   const mid=along(L,.4),from=[mid[0]-16,mid[1]-24,32,48],to=[672,112,208,312],z=ease((tt-1)/.9),cur=lerpRect(from,to,z);dashed(c,from,C.yellow,2.5);if(z<=0)return;
   joinBoxes(c,from,cur,.45);D.round(c,...cur,12,'#10271f',rgba(C.yellow,.85));
   const u=mod(t/2.8)*W.n,i=Math.floor(u),a=frame('wave',i,W.n),b=frame('wave',(i+1)%W.n,W.n);c.save();c.beginPath();c.roundRect(...cur,12);c.clip();c.globalAlpha=clamp(z*1.4);if(a)c.drawImage(a,...cur);if(b){c.globalAlpha*=u-i;c.drawImage(b,...cur);}c.restore();if(z<.98)return;
