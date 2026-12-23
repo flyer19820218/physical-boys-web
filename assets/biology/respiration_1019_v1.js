@@ -263,6 +263,167 @@ function cellUses(c,lit){
   const items=[P('肌肉收縮','Muscle contraction'),P('維持體溫','Keeping warm'),P('細胞活動','Cell activities')];
   items.forEach((p,i)=>node(c,p,738,170+i*104,184,76,lit>i,C.yellow));
 }
+function drawMito3D(c,mx,my,t,conv,active){
+  c.save();
+  c.translate(mx,my);
+  c.rotate(-0.11);
+  const pulse=active?0.5+0.5*Math.sin(t*4.2):0;
+  const energyBoost=active&&conv>0?conv:0;
+
+  // Soft 3D drop shadow onto cytoplasm
+  c.save();
+  c.beginPath();
+  c.ellipse(6,16,144,70,0,0,TAU);
+  c.fillStyle='rgba(4,14,11,0.48)';
+  c.filter='blur(8px)';
+  c.fill();
+  c.restore();
+
+  // Organic kidney-bean outer membrane path
+  const beanPath=(sx,sy)=>{
+    const p=new Path2D();
+    p.moveTo(-142*sx, 4*sy);
+    p.bezierCurveTo(-142*sx,-58*sy, -68*sx,-74*sy, 0,-66*sy);
+    p.bezierCurveTo( 72*sx,-76*sy, 144*sx,-54*sy, 144*sx, 2*sy);
+    p.bezierCurveTo( 144*sx, 62*sy,  70*sx, 78*sy, 0, 68*sy);
+    p.bezierCurveTo(-70*sx, 78*sy,-142*sx, 64*sy,-142*sx, 4*sy);
+    p.closePath();
+    return p;
+  };
+
+  // 1) Outer membrane 3D body with realistic cylindrical/spherical lighting
+  const outerP=beanPath(1,1);
+  const outerGrad=c.createRadialGradient(-44,-34,12, 8,10,165);
+  outerGrad.addColorStop(0,'#fb923c');
+  outerGrad.addColorStop(0.32,'#c2410c');
+  outerGrad.addColorStop(0.72,'#7c2d12');
+  outerGrad.addColorStop(1,'#431407');
+  c.fillStyle=outerGrad;
+  c.fill(outerP);
+  c.strokeStyle='#fdba74';
+  c.lineWidth=3.2;
+  c.stroke(outerP);
+
+  // Subtle 3D cutaway rim bevel (double-membrane wall thickness)
+  const rimP=beanPath(0.93,0.88);
+  const rimGrad=c.createLinearGradient(-130,-60,130,60);
+  rimGrad.addColorStop(0,'#fed7aa');
+  rimGrad.addColorStop(0.5,'#ea580c');
+  rimGrad.addColorStop(1,'#7c2d12');
+  c.fillStyle=rimGrad;
+  c.fill(rimP);
+
+  // 2) Inner cavity & luminous golden-amber Matrix
+  const cavP=beanPath(0.87,0.79);
+  c.save();
+  c.clip(cavP);
+  const matGrad=c.createRadialGradient(-10,-8,8, 0,6,130);
+  matGrad.addColorStop(0, energyBoost>0?'#fef08a':'#fde047');
+  matGrad.addColorStop(0.45,'#d97706');
+  matGrad.addColorStop(0.85,'#78350f');
+  matGrad.addColorStop(1,'#451a03');
+  c.fillStyle=matGrad;
+  c.fillRect(-150,-80,300,160);
+
+  // 3) Sculpted 3D meandering cristae (folded inner membrane baffles)
+  // Top & bottom deep finger-like folds with 3D cast shadows + warm highlights
+  const cristaePath=new Path2D();
+  cristaePath.moveTo(-116, 0);
+  // Top folds protruding downward
+  cristaePath.bezierCurveTo(-114,-36, -96,-44, -84,-42);
+  cristaePath.bezierCurveTo(-76,-40, -78,-8, -68,-8);
+  cristaePath.bezierCurveTo(-58,-8, -60,-46, -46,-46);
+  cristaePath.bezierCurveTo(-34,-46, -38,-4, -26,-4);
+  cristaePath.bezierCurveTo(-14,-4, -18,-48, -2,-48);
+  cristaePath.bezierCurveTo( 12,-48,   8,-6,  20,-6);
+  cristaePath.bezierCurveTo( 32,-6,  28,-46,  44,-46);
+  cristaePath.bezierCurveTo( 58,-46,  54,-10, 66,-10);
+  cristaePath.bezierCurveTo( 78,-10,  76,-40, 92,-38);
+  cristaePath.bezierCurveTo(110,-36, 118,-18, 118, 0);
+  // Bottom folds protruding upward
+  cristaePath.bezierCurveTo(118, 22, 106, 40,  86, 40);
+  cristaePath.bezierCurveTo( 72, 40,  76, 12,  64, 12);
+  cristaePath.bezierCurveTo( 52, 12,  56, 46,  40, 46);
+  cristaePath.bezierCurveTo( 26, 46,  30,  8,  18,  8);
+  cristaePath.bezierCurveTo(  6,  8,  10, 48,  -6, 48);
+  cristaePath.bezierCurveTo(-20, 48, -16, 10, -28, 10);
+  cristaePath.bezierCurveTo(-40, 10, -36, 46, -52, 44);
+  cristaePath.bezierCurveTo(-66, 42, -62, 12, -74, 12);
+  cristaePath.bezierCurveTo(-86, 12, -84, 38,-100, 34);
+  cristaePath.bezierCurveTo(-114,30,-118, 16,-116, 0);
+  cristaePath.closePath();
+
+  // Inner matrix glow inside the cristae loop
+  const innerMatGrad=c.createRadialGradient(0,-4,6, 0,6,115);
+  innerMatGrad.addColorStop(0, `rgba(254,240,138,${0.58+0.25*energyBoost+0.08*pulse})`);
+  innerMatGrad.addColorStop(0.55,'rgba(245,158,11,0.52)');
+  innerMatGrad.addColorStop(1,'rgba(120,53,15,0.65)');
+  c.fillStyle=innerMatGrad;
+  c.fill(cristaePath);
+
+  // 3D shadow behind cristae wall
+  c.save();
+  c.translate(2,4);
+  c.strokeStyle='rgba(67,20,7,0.72)';
+  c.lineWidth=8;
+  c.lineJoin='round';
+  c.stroke(cristaePath);
+  c.restore();
+
+  // Thick warm orange-gold cristae inner membrane ribbon
+  c.strokeStyle='#fb923c';
+  c.lineWidth=6.5;
+  c.lineJoin='round';
+  c.stroke(cristaePath);
+
+  // Crisp bright highlight ridge along cristae top edge
+  c.save();
+  c.translate(-0.8,-1.2);
+  c.strokeStyle=`rgba(254,243,199,${0.78+0.2*energyBoost})`;
+  c.lineWidth=2.1;
+  c.stroke(cristaePath);
+  c.restore();
+
+  // 4) Circular mtDNA rings & tiny pulsing ATP synthase granules in matrix
+  const drawMtDNA=(dx,dy,r)=>{
+    c.save();
+    c.translate(dx,dy);
+    c.strokeStyle='rgba(77,210,255,0.88)';
+    c.lineWidth=1.8;
+    c.beginPath();c.ellipse(0,0,r,r*0.72,0.3,0,TAU);c.stroke();
+    c.strokeStyle='rgba(186,230,253,0.65)';
+    c.lineWidth=1;
+    c.beginPath();c.ellipse(1,-0.5,r*0.76,r*0.54,-0.2,0,TAU);c.stroke();
+    c.restore();
+  };
+  drawMtDNA(-52, 2, 9);
+  drawMtDNA( 46,-2, 8);
+
+  // Tiny glowing ATP synthase dots along folds
+  const dots=[[-88,-16],[-48,-24],[-4,-26],[42,-24],[84,-16],[-72,22],[-26,24],[20,24],[66,22],[0,2]];
+  dots.forEach(([px,py],i)=>{
+    const a=0.55+0.4*Math.sin(t*4.5+i*0.9);
+    c.fillStyle=`rgba(255,244,148,${active?a:0.35})`;
+    c.beginPath();c.arc(px,py,active?2.4+0.8*energyBoost:2,0,TAU);c.fill();
+  });
+
+  // Inner cutaway top-edge depth shadow
+  c.strokeStyle='rgba(67,20,7,0.55)';
+  c.lineWidth=5;
+  c.stroke(cavP);
+  c.restore();
+
+  // Outer specular gloss highlight along upper-left curve
+  c.beginPath();
+  c.moveTo(-112,-34);
+  c.bezierCurveTo(-76,-60, -24,-64, 34,-58);
+  c.strokeStyle='rgba(255,237,213,0.42)';
+  c.lineWidth=4;
+  c.lineCap='round';
+  c.stroke();
+
+  c.restore();
+}
 function drawCell(c,s,t){
   const active=s.oxygen&&s.nutrient,u=s.inspect>=0?[.2,.48,.8][s.inspect]:mod(t,7)/7;s.stage=u<.35?0:u<.6?1:2;
   panel(c,20,20,920,560);
@@ -276,24 +437,74 @@ function drawCell(c,s,t){
   item(x=>CO2(c,x,63,5),P('二氧化碳','CO₂'),on(2),38);plus();
   item(x=>H2O(c,x,66,10),P('水','water'),on(2));plus();
   item(x=>bolt(c,x,63,15),P('能量','energy'),on(2));
-  // capillary on the left
-  c.save();c.beginPath();c.roundRect(64,140,84,424,20);c.clip();c.fillStyle='#4a1a22';c.fillRect(64,140,84,424);
-  for(let i=0;i<6;i++){const y=100+mod(t*60+i*80,480);rbc(c,106,y,20,.85);}c.restore();
-  D.round(c,64,140,84,424,20,null,'#d98c93');
+
+  // 3D cylindrical blood capillary on the left
+  c.save();c.beginPath();c.roundRect(64,140,84,424,20);c.clip();
+  const capGrad=c.createLinearGradient(64,0,148,0);
+  capGrad.addColorStop(0,'#2e0d13');
+  capGrad.addColorStop(0.28,'#631e2a');
+  capGrad.addColorStop(0.55,'#7f2736');
+  capGrad.addColorStop(0.82,'#4a1620');
+  capGrad.addColorStop(1,'#24090e');
+  c.fillStyle=capGrad;c.fillRect(64,140,84,424);
+  for(let i=0;i<6;i++){
+    const y=100+mod(t*60+i*80,480);
+    rbc(c,106+Math.sin(t*1.6+i)*3,y,20,.88);
+  }
+  // Glossy specular glass reflection on capillary wall
+  c.fillStyle='rgba(255,220,225,0.12)';
+  c.fillRect(76,144,10,416);
+  c.restore();
+  D.round(c,64,140,84,424,20,null,'#e5a0a8');
   text(c,P('微血管','Capillary'),106,128,22,C.muted,'center');
-  // the cell
-  ellipse(c,430,345,268,212,'#1f4a3d','#9fd8b8',4);
-  circle(c,300,470,44,'#4c3d78','#a78bfa',3);circle(c,306,462,13,'#7c6bb5');
-  c.save();c.translate(...MITO);c.rotate(-.12);ellipse(c,0,0,130,64,'#7c3a1d',C.orange,4);
-  c.beginPath();for(let i=0;i<=60;i++){const x=-110+220*i/60,y=Math.sin(i/60*Math.PI*9)*34*Math.sin(i/60*Math.PI);i?c.lineTo(x,y):c.moveTo(x,y);}c.strokeStyle='#fdba74';c.lineWidth=4;c.stroke();c.restore();
-  pill(c,P('粒線體：呼吸作用的主要場所','Mitochondrion: main site of respiration'),300,150,{anchor:[MITO[0]+20,MITO[1]-58],color:C.orange,maxX:712});
-  // inputs travel in, products leave
+
+  // 3D translucent eukaryotic cell with radial cytoplasm depth & double membrane rim
+  c.save();
+  const cellGrad=c.createRadialGradient(385,290,30, 430,345,275);
+  cellGrad.addColorStop(0,'#2a6956');
+  cellGrad.addColorStop(0.55,'#1d4a3d');
+  cellGrad.addColorStop(0.88,'#13342b');
+  cellGrad.addColorStop(1,'#0d261f');
+  c.beginPath();c.ellipse(430,345,268,212,0,0,TAU);
+  c.fillStyle=cellGrad;c.fill();
+  // Soft inner cytoplasm sheen + outer phospholipid rim
+  c.strokeStyle='rgba(159,216,184,0.28)';c.lineWidth=10;c.stroke();
+  c.strokeStyle='#9fd8b8';c.lineWidth=3.5;c.stroke();
+
+  // Subtle background ER ribbons near nucleus for realistic cell depth
+  c.strokeStyle='rgba(148,163,184,0.18)';c.lineWidth=4;c.lineCap='round';
+  for(let k=0;k<3;k++){
+    c.beginPath();c.arc(300,468,56+k*11,-Math.PI*0.78,-Math.PI*0.08);c.stroke();
+  }
+  c.restore();
+
+  // 3D shaded cell nucleus + nucleolus
+  c.save();
+  const nucGrad=c.createRadialGradient(288,456,6, 300,470,46);
+  nucGrad.addColorStop(0,'#8b7bd6');
+  nucGrad.addColorStop(0.52,'#55438a');
+  nucGrad.addColorStop(1,'#2c2052');
+  c.beginPath();c.arc(300,470,44,0,TAU);
+  c.fillStyle=nucGrad;c.fill();
+  c.strokeStyle='#c4b5fd';c.lineWidth=2.6;c.stroke();
+  // Nucleolus
+  const nuclGrad=c.createRadialGradient(303,459,2, 306,462,14);
+  nuclGrad.addColorStop(0,'#c4b5fd');
+  nuclGrad.addColorStop(1,'#4c3d78');
+  c.beginPath();c.arc(306,462,13,0,TAU);c.fillStyle=nuclGrad;c.fill();
+  c.restore();
+
+  // 3D Cutaway Mitochondrion!
   const inT=clamp(u/.35),conv=clamp((u-.35)/.25),outT=clamp((u-.6)/.4);
+  drawMito3D(c,MITO[0],MITO[1],t,conv,active);
+
+  pill(c,P('粒線體：呼吸作用的主要場所','Mitochondrion: main site of respiration'),300,150,{anchor:[MITO[0]+20,MITO[1]-62],color:C.orange,maxX:712});
+  // inputs travel in, products leave
   if(u<.6){
     if(s.nutrient){const x=mix(120,MITO[0]-20,ease(inT)),a=active&&conv>0?1-conv:1;hexagon(c,x,MITO[1]-6,22,C.yellow,a,conv*3);}
     if(s.oxygen)for(let i=0;i<6;i++){const ang=i/6*TAU,x=mix(118,MITO[0]+Math.cos(ang)*60,ease(inT)),y=mix(200+i*52,MITO[1]+Math.sin(ang)*30,ease(inT)),a=active&&conv>0?1-conv:1;O2(c,x,y,5.5,a);}
   }
-  if(active&&conv>0&&conv<1)glow(c,MITO[0],MITO[1],120*conv,C.yellow,.55*(1-conv*.4));
+  if(active&&conv>0&&conv<1)glow(c,MITO[0],MITO[1],132*conv,C.yellow,.58*(1-conv*.35));
   if(active&&u>=.6){
     for(let i=0;i<6;i++){const sy=MITO[1]-30+i*12,x=mix(MITO[0]-40,118,ease(outT)),y=mix(sy,420+i*22,ease(outT));CO2(c,x,y,4.5,1-Math.max(0,outT-.85)/.15);}
     for(let i=0;i<6;i++){const ang=i/6*TAU+.4,x=MITO[0]+40+Math.cos(ang)*mix(20,150,ease(outT)),y=MITO[1]+Math.sin(ang)*mix(10,110,ease(outT));H2O(c,x,y,9);}
