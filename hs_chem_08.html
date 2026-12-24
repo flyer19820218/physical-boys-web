@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>氣體</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-base: #11261f;
+    --bg-panel: #17332a;
+    --bg-panel-hover: #1e4236;
+    --chalk-white: #f6f3ea;
+    --chalk-muted: #a3b8b0;
+    --chalk-yellow: #ffe066;
+    --chalk-teal: #4dd2ff;
+    --chalk-coral: #ff8040;
+    --chalk-green: #33cc99;
+    --rule-color: rgba(246, 243, 234, 0.22);
+    --shadow-dark: rgba(9, 20, 16, 0.55);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; background-color: var(--bg-base); color: var(--chalk-white);
+    font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 22px; line-height: 1.7; overflow-x: hidden;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px 60px; }
+
+  /* ── 右上語言切換 ── */
+  .language-switch {
+    position: fixed; top: 16px; right: 16px; z-index: 1900;
+    display: flex; align-items: center; gap: 6px; padding: 6px 10px;
+    border-radius: 999px; background: rgba(17, 38, 31, 0.92);
+    border: 2px solid var(--rule-color); box-shadow: 0 6px 16px var(--shadow-dark);
+  }
+  .language-label { font-size: 17px; color: var(--chalk-muted); padding: 0 4px 0 6px; font-family: 'JetBrains Mono', monospace; }
+  .lang-btn {
+    border: 1.5px solid transparent; background: transparent; color: var(--chalk-muted);
+    font-family: 'Noto Sans TC', 'JetBrains Mono', sans-serif; font-size: 16px; font-weight: 700;
+    padding: 6px 14px; min-height: 44px; border-radius: 999px; cursor: pointer; transition: 0.2s;
+  }
+  .lang-btn:hover { color: var(--chalk-white); }
+  .lang-btn.active { background: var(--chalk-teal); color: var(--bg-base); border-color: var(--chalk-teal); }
+
+  /* ── 頁首（左右預留空間避開固定導覽與語言鈕；無底線） ── */
+  header { text-align: center; padding: 66px 200px 16px; margin-bottom: 18px; }
+  h1 {
+    margin: 0 0 10px; font-size: 48px; font-weight: 700; color: var(--chalk-yellow);
+    letter-spacing: 1px; line-height: 1.25; text-shadow: 2px 2px 6px var(--shadow-dark);
+  }
+  .subtitle { font-size: 24px; font-weight: 700; color: var(--chalk-teal); line-height: 1.5; }
+  @media (max-width: 1120px) { header { padding: 80px 16px 16px; } }
+
+  /* ── 五個分頁鈕（補充／超綱分頁採用 danger-tab 珊瑚色與 ★ 資優高中記號） ── */
+  .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 22px; }
+  .tab-btn {
+    min-height: 92px; padding: 14px 10px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    background: rgba(255, 255, 255, 0.05); color: var(--chalk-muted);
+    border: 2px dashed var(--rule-color); border-radius: 10px;
+    cursor: pointer; transition: all 0.2s ease; text-align: center; font-family: inherit;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .tab-hook { font-size: 22px; font-weight: 700; line-height: 1.38; word-break: keep-all; overflow-wrap: anywhere; }
+  .tab-sub { font-size: 17px; font-weight: 700; line-height: 1.3; opacity: 0.85; }
+  .tab-btn:hover { background: var(--bg-panel-hover); color: var(--chalk-white); border-color: var(--chalk-white); }
+  .tab-btn.active { background: var(--chalk-yellow); color: var(--bg-base); border: 3px solid var(--chalk-yellow); box-shadow: 0 0 20px rgba(255, 224, 102, 0.5); }
+  .tab-btn.active .tab-hook, .tab-btn.active .tab-sub { color: var(--bg-base); }
+  .tab-btn.active .tab-sub { opacity: 0.82; }
+  /* ★ 資優高中（超綱）分頁鈕特殊記號 */
+  .tab-btn.danger-tab {
+    border: 2.5px solid rgba(255, 128, 64, 0.68);
+    background: rgba(255, 128, 64, 0.09);
+    color: var(--chalk-white);
+  }
+  .tab-btn.danger-tab .tab-sub { color: var(--chalk-coral); opacity: 1; }
+  .tab-btn.danger-tab:hover { background: rgba(255, 128, 64, 0.20); border-color: var(--chalk-coral); }
+  .tab-btn.danger-tab.active {
+    background: var(--chalk-coral); color: var(--bg-base);
+    border: 3px solid var(--chalk-coral); box-shadow: 0 0 22px rgba(255, 128, 64, 0.55);
+  }
+  .tab-btn.danger-tab.active .tab-hook, .tab-btn.danger-tab.active .tab-sub { color: var(--bg-base); }
+
+  .panel { background: var(--bg-panel); border: 2px solid var(--rule-color); border-radius: 16px; padding: 26px; box-shadow: 0 10px 30px rgba(9, 20, 16, 0.55); }
+  .panel.elite-panel { border-color: rgba(255, 128, 64, 0.52); }
+  .tab-view { display: none; }
+  .tab-view.active { display: block; }
+  .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px dashed var(--rule-color); padding-bottom: 12px; flex-wrap: wrap; gap: 10px; }
+  h2 { margin: 0; font-size: 32px; color: var(--chalk-teal); line-height: 1.3; }
+  .tag-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .sub-tag { font-size: 22px; color: var(--bg-base); background: var(--chalk-green); padding: 7px 20px; border-radius: 999px; font-weight: 700; font-family: 'JetBrains Mono', 'Noto Sans TC', monospace; }
+  .sub-tag.gifted { background: #c084fc; color: #1f102d; }
+  .sub-tag.elite {
+    background: linear-gradient(135deg, #ff8040, #ffe066);
+    color: #11261f;
+    border: 2px solid #ffe066;
+    box-shadow: 0 0 16px rgba(255, 128, 64, 0.42);
+  }
+
+  /* ── 曉臻老師 Hook（青色薄膜疊在抬起來的面板色上） ── */
+  .hook-box {
+    display: flex; align-items: flex-start; gap: 18px;
+    background: linear-gradient(rgba(77, 210, 255, 0.08), rgba(77, 210, 255, 0.08)), var(--bg-panel);
+    border: 2px solid rgba(77, 210, 255, 0.4); border-left: 6px solid var(--chalk-teal);
+    border-radius: 12px; padding: 18px 22px; margin-bottom: 22px;
+  }
+  .panel > .hook-box { margin-bottom: 22px; }
+  .xiaozhen-logo {
+    width: 88px; height: 88px; flex: 0 0 88px; overflow: hidden;
+    border: 4px solid #55e9ff; border-radius: 50%; background: rgba(11, 26, 21, 0.6);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .xiaozhen-logo img { width: 100%; height: 100%; object-fit: cover; }
+  .hook-content { flex: 1 1 auto; min-width: 0; }
+  .hook-box .hook-title { font-size: 26px; font-weight: 700; color: var(--chalk-teal); margin-bottom: 6px; }
+  .hook-box .hook-text { font-size: 22px; line-height: 1.75; color: var(--chalk-white); }
+  .hook-box .hook-text b { color: var(--chalk-yellow); }
+  .hook-box .hook-text span, .hook-box .hook-text b { font-size: 22px; }
+
+  /* ── 動畫舞台與步驟鈕 ── */
+  .stage-container { width: 100%; border: 2px solid var(--chalk-yellow); border-radius: 12px; overflow: hidden; background: #0d201a; position: relative; box-shadow: 0 4px 15px var(--shadow-dark); }
+  canvas { display: block; width: 100%; height: auto; aspect-ratio: 960 / 540; }
+  .step-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 12px 0 20px; padding-bottom: 2px; }
+  .step-btn {
+    flex: 0 1 auto; max-width: 100%; min-height: 44px; padding: 6px 14px;
+    font-family: inherit; font-size: 18px; font-weight: 700; line-height: 1.3;
+    border: 2px solid var(--chalk-teal); border-radius: 8px; background: transparent; color: var(--chalk-teal);
+    cursor: pointer; transition: 0.2s; touch-action: manipulation; -webkit-tap-highlight-color: transparent; white-space: normal; text-align: center;
+  }
+  .step-btn:hover { background: rgba(77, 210, 255, 0.16); }
+  .step-btn.active { background: var(--chalk-teal); color: var(--bg-base); }
+
+  /* ── 說明與收束 ── */
+  .note { font-size: 22px; color: var(--chalk-white); line-height: 1.95; background: rgba(9, 20, 16, 0.34); padding: 20px 24px; border-radius: 12px; border: 2px solid var(--rule-color); }
+  .note h3 { margin: 0 0 8px; font-size: 28px; color: var(--chalk-yellow); }
+  .note ul { margin: 6px 0 0; padding-left: 26px; }
+  .note li { margin-bottom: 12px; }
+  .note b { color: var(--chalk-yellow); }
+  .closure { margin-top: 22px; border: 2px solid var(--chalk-green); border-radius: 12px; background: rgba(51, 204, 153, 0.09); padding: 16px 24px; line-height: 1.95; }
+  .closure h3 { margin: 0 0 6px; font-size: 28px; color: var(--chalk-green); }
+  .closure ul { margin: 0; padding-left: 26px; }
+  .closure li { margin: 8px 0; }
+  .closure b { color: var(--chalk-yellow); }
+  .ref-link { color: var(--chalk-teal); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+  .ref-link:hover { color: var(--chalk-yellow); }
+  .elite-inline {
+    display: inline-block; font-size: 18px; font-weight: 700; padding: 2px 12px; margin-right: 6px;
+    border-radius: 999px; background: linear-gradient(135deg, #ff8040, #ffe066); color: #11261f;
+    vertical-align: middle;
+  }
+
+  /* ── 電影式封面（點一下進入；封面上沒有任何文字）── */
+  .intro-screen {
+    position: fixed; inset: 0; z-index: 20000; display: grid; place-items: center;
+    overflow: hidden; background: #11261f; cursor: pointer; isolation: isolate;
+    transition: opacity .7s ease, visibility .7s ease;
+  }
+  .intro-screen::before {
+    content: ""; position: absolute; inset: -3%; z-index: -4;
+    background: #11261f url("assets/hs_chem_08/hs_chem_08_cover.jpg") center/cover no-repeat;
+    animation: none;
+  }
+  .intro-screen::after {
+    content: ""; position: absolute; inset: 0; z-index: -2;
+    background: linear-gradient(180deg, rgba(1,11,11,.02) 34%, rgba(1,12,10,.22) 65%, rgba(1,12,10,.88) 100%);
+  }
+  .intro-screen.exiting { opacity: 0; visibility: hidden; pointer-events: none; }
+  @keyframes introZoom { from { transform: scale(1); } to { transform: scale(1.06); } }
+  @media (prefers-reduced-motion: reduce) { .intro-screen::before { animation: none; } }
+  @media (max-aspect-ratio: 5/4) { .intro-screen::before { inset: 0; background-size: contain; background-position: center; } }
+
+  /* ── 窄螢幕 ── */
+  @media (max-width: 1000px) { .tabs { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 900px) { .tabs { grid-template-columns: 1fr 1fr; } .tab-btn { min-height: 118px; padding: 16px 12px; } }
+  @media (max-width: 720px) { .xiaozhen-logo { width: 72px; height: 72px; flex: 0 0 72px; } }
+  @media (max-width: 640px) {
+    h1 { font-size: 36px; }
+    .hook-box { gap: 14px; padding: 16px; }
+  }
+  @media (max-width: 520px) { .language-label { display: none; } .language-switch { top: 8px; right: 8px; padding: 6px; } .tabs { grid-template-columns: 1fr; } .panel { padding: 16px; } }
+
+  /* 手機整頁直線防護（iOS） */
+  @media (hover: none) and (pointer: coarse) {
+    html, body { background-image: none !important; }
+    .home-fab, .back-fab, a.home-fab, a.back-fab, .floating-lang-container, .language-switcher,
+    #pt-fab, #pt-bar, #pt-menu { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  }
+
+  /* 老師講解／學生操作 雙模式 */
+  .mode-bar { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0 0 20px; }
+  .mode-bar .mode-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .mode-pill { min-height: 52px; padding: 8px 26px; border-radius: 999px; cursor: pointer; font-size: 21px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: var(--chalk-muted); border: 2px dashed #3b6e52; touch-action: manipulation; transition: all .2s; }
+  .mode-pill:hover:not(.active) { background: rgba(255,255,255,.08); color: var(--chalk-white); }
+  .mode-pill.active { background: var(--chalk-yellow); color: var(--bg-base); border: 2px solid var(--chalk-yellow); box-shadow: 0 0 14px rgba(255,224,102,.35); }
+  .mode-hint { font-size: 17px; color: var(--chalk-muted); text-align: center; line-height: 1.5; max-width: 900px; }
+  .teach-bar { display: none; width: 100%; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  body.mode-teacher .teach-bar { display: flex; }
+  .teach-btn { min-height: 44px; padding: 6px 18px; border-radius: 8px; cursor: pointer; font-size: 18px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: #33cc99; border: 2px solid #33cc99; touch-action: manipulation; transition: all .2s; }
+  .teach-btn:hover { background: #33cc99; color: var(--bg-base); }
+  .teach-track { flex: 1 1 180px; min-width: 120px; height: 10px; border-radius: 6px; background: rgba(255,255,255,.14); overflow: hidden; }
+  .teach-fill { height: 100%; width: 0; background: var(--chalk-yellow); border-radius: 6px; }
+  .teach-note { display: none; }
+
+  /* ── 正常數學分式（分子在上、分母在下）與純 CSS 根號 ── */
+  .math-text { font-family: 'JetBrains Mono', monospace; color: var(--chalk-yellow); font-weight: 700; white-space: nowrap; }
+  .fraction {
+    display: inline-flex; flex-direction: column; align-items: center;
+    vertical-align: middle; margin: 2px 4px; line-height: 1.2; font-size: 0.92em;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .fraction > span:first-child { width:100%;text-align:center; border-bottom: 2px solid currentColor; padding: 0 5px 1px; }
+  .fraction > span:last-child { padding: 1px 5px 0; }
+  .sqrt {
+    display: inline-flex; align-items: stretch; vertical-align: middle;
+    margin: 2px 3px; font-family: 'JetBrains Mono', monospace;
+  }
+  .sqrt > .rad-sym { font-size: 1.35em; line-height: 1; display: inline-flex; align-items: center; margin-right: -1px; }
+  .sqrt > .radicand { border-top: 2px solid currentColor; padding: 2px 4px 0; display: inline-flex; align-items: center; }
+
+  .derive { margin-top: 22px; border: 2px solid var(--rule-color); border-radius: 12px; background: rgba(9, 20, 16, 0.34); padding: 18px 22px; font-size: 22px; line-height: 1.95; }
+  .derive.elite-box { border-color: rgba(255, 128, 64, 0.55); }
+  .derive > h3 { margin: 0 0 12px; font-size: 28px; color: var(--chalk-yellow); }
+  .derive ol { list-style: none; margin: 0; padding: 0; }
+  .dstep { border-top: 2px dashed var(--rule-color); padding: 14px 0 6px; }
+  .dstep h4 { margin: 0 0 6px; font-size: 24px; color: var(--chalk-teal); display: flex; align-items: center; gap: 10px; }
+  .dnum { flex: 0 0 34px; height: 34px; border-radius: 50%; background: var(--chalk-teal); color: #11261f; display: grid; place-items: center; font-size: 20px; font-family: 'JetBrains Mono', monospace; font-weight: 700; }
+  .dstep p { margin: 8px 0; }
+  .derive b { color: var(--chalk-yellow); }
+  .eq { font-family: 'JetBrains Mono', 'Noto Sans TC', monospace; font-size: 24px; font-weight: 700; text-align: center; color: var(--chalk-white); background: rgba(255,224,102,0.08); border-radius: 8px; padding: 10px 12px; margin: 10px 0; line-height: 1.8; overflow-wrap: anywhere; }
+  .eq .fraction, .eq .sqrt { color: var(--chalk-yellow); }
+  .cmp-wrap { overflow-x: auto; margin: 10px 0; }
+  .cmp { width: 100%; border-collapse: collapse; font-size: 22px; line-height: 1.75; }
+  .cmp th, .cmp td { border: 2px solid var(--rule-color); padding: 10px 12px; text-align: center; }
+  .cmp th { color: var(--chalk-teal); background: rgba(77, 210, 255, 0.08); }
+  @media (max-width: 640px) { .derive { padding: 14px 12px; } .eq { font-size: 20px; } .cmp { font-size: 18px; } }
+  /* 手機：長公式（.math-text 預設 nowrap）要能換行，否則整頁被撐寬 */
+  @media (max-width: 640px) { .math-text { white-space: normal; } .closure li, .note li, .derive p { overflow-wrap: anywhere; } }
+  @media (max-width: 1100px) { .math-text { white-space: normal; } .panel, .note, .closure, .derive { min-width: 0; max-width: 100%; } .note li, .closure li, .derive p, .eq { overflow-wrap: anywhere; } }
+
+  .wrap {width:calc(100% - 32px);padding-inline:0}
+  details.v5-notes {margin-top:18px;padding:12px 18px;border-left:4px solid var(--chalk-teal);background:#102820;border-radius:8px}
+  .v5-notes summary {cursor:pointer;color:var(--chalk-teal);font-weight:700;line-height:2;min-height:44px}
+  .v5-notes p{margin:8px 0}
+  .tab-hook {text-wrap:balance;word-break:normal}
+  .tab-btn,.tabs>* {min-width:0}
+  .mode-hint {margin:auto}
+  .lab-panel {margin-top:25px;padding:18px;border:2px solid #4dd2ff66;border-radius:14px;background:#102820}
+  .lab-panel p,.note p,.closure p{margin:8px 0}
+  .lab-panel canvas{aspect-ratio:auto;background:#0d201a;border-radius:10px}
+  .lab-panel output {display:block;color:var(--chalk-yellow);font-weight:700;padding:10px 0}
+  .lab-row{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:10px 0}
+  .lab-row button {min-height:46px;font-weight:700;font-family:inherit;font-size:20px;border-radius:8px;padding:7px 14px;border:2px solid #4dd2ff;color:#4dd2ff;background:#11261f;cursor:pointer;touch-action:manipulation}
+  .lab-row button:disabled{opacity:.52;cursor:default}
+  .lab-row button[aria-pressed=true],.lab-row button:hover:not(:disabled){background:#4dd2ff;color:#11261f}
+  .lab-row button.right {background:#33cc99;color:#11261f;border-color:#33cc99}
+  .lab-row button.wrong {color:#ffab77;border-color:#ff8040}
+  .lab-panel,.closure,.note,.lab-panel p,.quiz-block .quiz-options button,.quiz-block .quiz-stem,.quiz-block .quiz-feedback{font-size:22px;line-height:1.65}
+  .quiz-block .quiz-options button {min-height:46px}
+  .eq {font-size:24px}
+  .lab-panel p,.note p,.closure p,.hook-text {overflow-wrap:anywhere}
+  @media(max-width:630px){.hook-box{flex-direction:column}.lab-panel,.note,.closure{padding:12px}.lab-row{gap:6px}.lab-row button{padding:6px 9px}.panel{padding:12px}}
+
+  .note h4 {font-size:24px;color:var(--chalk-teal);margin:18px 0 2px}
+  .note h4:first-child{margin-top:0}
+  .ref-link {display:inline-block;margin-top:14px;font-size:20px}
+  .v5-notes summary{color:var(--chalk-yellow)}
+  .eq {line-height:1.62;overflow-wrap:anywhere}
+  .eq sub,.eq sup {font-size:75%}
+  .eq .fraction {font-size:22px}
+  .note .cmp {font-variant-numeric:tabular-nums}
+  .amp {color:#ffc26e}
+  
+  .lab-panel {padding:14px}
+  .lab-panel output{font-size:22px;text-align:center;padding:4px}
+  .lab-panel .guide{line-height:1.45;margin:4px auto 8px}
+  
+  .lab-row button.right{color:#11261f}
+  .lab-row strong{font-variant-numeric:tabular-nums}
+  .lab-panel output{min-height:2em}
+  .lab-panel .guide{text-align:center}
+  .lab-row button {font-size:18px;min-height:44px}
+  .lab-panel button:focus-visible{outline:3px solid #ffe066;outline-offset:3px}
+  .lab-panel details {margin-top:12px}
+  .lab-panel summary{color:var(--chalk-teal);min-height:44px;cursor:pointer}
+  .lab-panel canvas {max-width:910px;margin:auto}
+  .step-row {gap:9px}
+  .step-btn{flex:1 1 200px}
+  .tab-btn.active{box-shadow:0 0 15px #ffe06640}
+  .v5-notes summary{color:#ffc26e}
+  .note h4{font-size:28px}
+  .eq {white-space:normal}
+  .eq .fraction{white-space:nowrap;max-width:100%}
+  .eq .fraction > span{white-space:normal;overflow-wrap:anywhere;max-width:100%}
+  .step-btn,.tab-sub,.mode-pill{overflow-wrap:anywhere}
+  .lang-btn{min-width:44px}
+  .lab-panel .lab-row {margin-block:4px}
+  .lang-btn{min-height:44px}
+  .lab-panel h2{margin-bottom:10px}
+  .lab-panel .lab-row strong{min-width:8em;text-align:center}
+  .lab-row {align-items:center}
+  .lab-row .adjust {min-width:62px}
+  .lab-panel p.tip {color:var(--chalk-muted)}
+  .stage-container, .lab-panel, .panel-header {scroll-margin-top:86px}
+  html.tv-on .stage-container {max-width:898px;margin:auto}
+  html.tv-on .lab-panel canvas {max-width:806px}
+  .lab-row .lab-row {margin:0}
+  @media(max-width:480px){.eq .fraction {margin-inline:1px}.eq{padding-inline:0}.v5-notes .eq .fraction{display:flex;width:fit-content;margin:6px auto}}
+  @media(max-width:900px){.step-btn{flex-basis:40%}}
+  @media(max-width:540px){.lab-panel .lab-row strong{min-width:6em}.lab-row .adjust{min-width:44px}}
+  @media(max-width:700px){.step-btn{flex-basis:42%}.cmp td,.cmp th{padding:5px}.note .cmp{font-size:18px}.hook-box{align-items:flex-start}.eq{padding:10px 4px;font-size:22px}.note{padding:12px}}
+
+  .sub-tabs { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 18px; border-bottom:2px solid var(--rule-color); }
+  .sub-tab-btn { font:700 20px 'Noto Sans TC',sans-serif; background:none; border:0; border-bottom:4px solid transparent; color:var(--chalk-muted); min-height:44px; padding:6px 14px; cursor:pointer; }
+  .sub-tab-btn.active { color:var(--chalk-yellow); border-bottom-color:var(--chalk-yellow); }
+  .sub-view { display:none; } .sub-view.active { display:block; }
+  .sc-opts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:12px 0; }
+  .sc-opt, .sc-check { font:700 22px 'Noto Sans TC',sans-serif; color:#f6f3ea; background:#17332a; border:2px solid var(--rule-color); border-radius:12px; min-height:48px; padding:6px 14px; text-align:left; cursor:pointer; }
+  .sc-opt[aria-pressed="true"] { border-color:var(--chalk-yellow); background:rgba(255,224,102,.16); }
+  .sc-check { border-color:var(--chalk-teal); text-align:center; }
+  .sc-bar { display:flex; flex-wrap:wrap; align-items:center; gap:14px; margin:0 0 10px; }
+  @media (max-width:640px) { .sc-opts { grid-template-columns:1fr; } }
+  /* Worked examples follow the optics_6 exam cards. */
+  .exam { margin-top:22px; border:2px solid var(--rule-color); border-radius:12px; background:rgba(9,20,16,.34); padding:18px 22px; font-size:22px; line-height:1.75; overflow-wrap:anywhere; }
+  .exam > h3 { margin:0 0 8px; font-size:28px; color:var(--chalk-yellow); }
+  .exam b { color:var(--chalk-yellow); }
+  .exam p { margin:8px 0; }
+  .exq-hint { color:var(--chalk-muted); }
+  .exq { border-top:2px dashed var(--rule-color); padding:18px 0 10px; }
+  .exq-tag { display:inline-block; font-weight:700; background:#c084fc; color:#11261f; border-radius:16px; padding:1px 14px; max-width:100%; }
+  .exq-tag.original { background:var(--chalk-teal); }
+  .exq summary { color:var(--chalk-yellow); font-weight:700; min-height:44px; padding:5px 0; cursor:pointer; }
+  .exq ol { padding-inline-start:1.5em; margin:8px 0; }
+  .exq li { margin-bottom:10px; }
+  .exq li::marker { color:var(--chalk-teal); font-weight:700; }
+  .exq a { color:var(--chalk-teal); }
+  .exq details { border-left:4px solid var(--chalk-green); padding:0 14px; background:rgba(51,204,153,.06); }
+  .exq svg { display:block; width:100%; height:auto; margin:16px auto; border-radius:12px; background:#102934; }
+  @media(max-width:680px){
+    .exam { padding:14px 12px; }
+    .exq details { padding-inline:8px; }
+    .exq-tag { padding:4px 10px; }
+  }
+</style>
+<link rel="stylesheet" href="assets/home_nav_1011_v1.css">
+<link rel="stylesheet" href="assets/back_nav_1025_v1.css">
+<link rel="stylesheet" href="assets/biology/lesson_quiz_static_1026_v1.css?v=20261028-q1">
+</head>
+<body>
+<a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
+<a href="index_classic.html#advanced" class="back-fab" aria-label="回單元總覽" title="回單元總覽 Back to overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></a>
+
+<!-- 電影式封面：只有影像，沒有文字；點一下（或按 Enter）進入教材 -->
+<div class="intro-screen" id="introScreen" onclick="dismissIntro()" role="button" tabindex="0" aria-label="點一下進入教材">
+</div>
+
+<div class="wrap">
+  <div class="language-switch" role="group" aria-label="語言切換">
+    <span class="language-label" data-zh="語言" data-en="Language">語言</span>
+    <button class="lang-btn active" type="button" data-zh="中文" data-en="ZH" data-lang="zh" aria-pressed="true">中文</button>
+    <button class="lang-btn" type="button" data-lang="en" aria-pressed="false">EN</button>
+  </div>
+
+  <header>
+    <h1 data-zh="氣體" data-en="Gases">氣體</h1>
+    <div class="subtitle" data-zh="壓力、體積、溫度、莫耳數的關係，再解科學班氣體考題" data-en="How pressure, volume, temperature and moles are linked, then applied to science class exam problems on gas reactions.">壓力、體積、溫度、莫耳數的關係，再解科學班氣體考題</div>
+  </header>
+
+  <div class="mode-bar" id="modeBar" role="group" aria-label="使用模式">
+    <div class="mode-row">
+      <button class="mode-pill active" id="mode-student" type="button" aria-pressed="true" data-zh="✋ 學生操作" data-en="✋ Student">✋ 學生操作</button>
+      <button class="mode-pill" id="mode-teacher" type="button" aria-pressed="false" data-zh="👩‍🏫 老師講解" data-en="👩‍🏫 Teacher">👩‍🏫 老師講解</button>
+    </div>
+    <div class="teach-bar" id="teachBar">
+      <button class="teach-btn" id="teach-pause" type="button" data-zh="⏸ 暫停" data-en="⏸ Pause">⏸ 暫停</button>
+      <button class="teach-btn" id="teach-replay" type="button" data-zh="↺ 從頭重播" data-en="↺ Replay">↺ 從頭重播</button>
+      <div class="teach-track"><div class="teach-fill" id="teach-fill"></div></div>
+      <div class="teach-note" id="teach-note"></div>
+    </div>
+    <div class="mode-hint" data-zh="學生操作每次播一步，點選步驟可重看。老師講解會連播本頁，可暫停或跳步。" data-en="Students play one step at a time. Teacher mode plays the whole tab. Pause or jump to any step.">學生操作每次播一步，點選步驟可重看。老師講解會連播本頁，可暫停或跳步。</div>
+  </div>
+<nav class="tabs">
+<button type="button" class="tab-btn active" data-tab="tab1"><span class="tab-hook" data-zh="袋子壓到多深，就浮不起來？" data-en="How deep before the bag stops rising?">袋子壓到多深，就浮不起來？</span><span class="tab-sub" data-zh="波以耳定律" data-en="Boyle’s law">波以耳定律</span></button>
+<button type="button" class="tab-btn" data-tab="tab2"><span class="tab-hook" data-zh="同樣一升氣體，分子一樣多嗎？" data-en="Same litre, same number of molecules?">同樣一升氣體，分子一樣多嗎？</span><span class="tab-sub" data-zh="溫度與體積" data-en="Temperature and volume">溫度與體積</span></button>
+<button type="button" class="tab-btn" data-tab="tab3"><span class="tab-hook" data-zh="一莫耳氣體，要占多大空間？" data-en="How much room does a mole of gas take?">一莫耳氣體，要占多大空間？</span><span class="tab-sub" data-zh="PV = nRT" data-en="PV = nRT">PV = nRT</span></button>
+<button type="button" class="tab-btn" data-tab="tab4"><span class="tab-hook" data-zh="混在一起，誰出的壓力大？" data-en="In a mixture, who pushes harder?">混在一起，誰出的壓力大？</span><span class="tab-sub" data-zh="分壓" data-en="Partial pressure">分壓</span></button>
+<button type="button" class="tab-btn" data-tab="tab5"><span class="tab-hook" data-zh="甲烷燒完，體積為什麼變少？" data-en="Why does burning methane lose volume?">甲烷燒完，體積為什麼變少？</span><span class="tab-sub" data-zh="反應計量" data-en="Gas stoichiometry">反應計量</span></button>
+</nav>
+<section class="panel tab-view active" id="tab1">
+<div class="hook-box"><div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div><div class="hook-content"><div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div><div class="hook-text"><span data-zh="裝了玻璃珠和空氣的袋子，在水面浮著，壓深一點卻自己沉下去。" data-en="A bag of beads and air floats at the surface, yet sinks by itself once pushed deep. ">裝了玻璃珠和空氣的袋子，在水面浮著，壓深一點卻自己沉下去。</span><b data-zh="袋子的重量沒變，是什麼變了？" data-en="Its weight is unchanged. So what changed?">袋子的重量沒變，是什麼變了？</b></div></div></div>
+<div class="panel-header"><h2 data-zh="波以耳定律：P V = 定值" data-en="Boyle&#x27;s law: P V is constant">波以耳定律：P V = 定值</h2></div>
+<div class="stage-container"><canvas id="cvs-boyle" width="960" height="540"><span data-zh="壓力與體積的反比、P–V 圖、P–1/V 圖與潛水" data-en="The inverse relation, P–V and P–1/V graphs, and diving">壓力與體積的反比、P–V 圖、P–1/V 圖與潛水</span></canvas></div>
+<div class="step-row">
+<button type="button" class="step-btn active" id="btn-boyle-1" onclick="W5.go('boyle',1)" data-zh="1 體積減半" data-en="1 Half the volume">1 體積減半</button>
+<button type="button" class="step-btn" id="btn-boyle-2" onclick="W5.go('boyle',2)" data-zh="2 P–V 雙曲線" data-en="2 P–V hyperbola">2 P–V 雙曲線</button>
+<button type="button" class="step-btn" id="btn-boyle-3" onclick="W5.go('boyle',3)" data-zh="3 P–1/V 直線" data-en="3 P–1/V line">3 P–1/V 直線</button>
+<button type="button" class="step-btn" id="btn-boyle-4" onclick="W5.go('boyle',4)" data-zh="4 潛水用氣" data-en="4 Diving air">4 潛水用氣</button>
+</div>
+<div class="note">
+<h4 data-zh="n、T 固定：P 與 V 成反比" data-en="Fixed n and T: P is inversely proportional to V">n、T 固定：P 與 V 成反比</h4>
+<p data-zh="活塞往下壓，氣體分子數不變，容器變小，分子撞壁更頻繁，壓力變大。4 L、1 atm 壓到 2 L 時是 2 atm，壓到 1 L 時是 4 atm，P V 都等於 4 L·atm。" data-en="When the piston goes down the number of molecules stays the same but the container shrinks, so molecules hit the wall more often and the pressure rises. 4 L at 1 atm becomes 2 atm at 2 L and 4 atm at 1 L; P V is always 4 L·atm.">活塞往下壓，氣體分子數不變，容器變小，分子撞壁更頻繁，壓力變大。4 L、1 atm 壓到 2 L 時是 2 atm，壓到 1 L 時是 4 atm，P V 都等於 4 L·atm。</p>
+<div class="eq math-text">P₁V₁ = P₂V₂　　1 × 4 = 2 × 2 = 4 × 1</div>
+<h4 data-zh="P–V 圖是雙曲線" data-en="The P–V graph is a hyperbola">P–V 圖是雙曲線</h4>
+<p data-zh="P = 4 / V，曲線上每一點與兩軸圍成的長方形面積都是 4。同一條曲線上溫度相同，稱為等溫線；溫度愈高，等溫線離原點愈遠。" data-en="P = 4 / V, and for any point on the curve the rectangle it makes with the axes has area 4. A curve of constant temperature is an isotherm; the higher the temperature, the farther the isotherm lies from the origin.">P = 4 / V，曲線上每一點與兩軸圍成的長方形面積都是 4。同一條曲線上溫度相同，稱為等溫線；溫度愈高，等溫線離原點愈遠。</p>
+<div class="eq math-text">P = <span class="fraction"><span>4</span><span>V</span></span></div>
+<h4 data-zh="P 對 1/V 作圖得到直線" data-en="P against 1/V is a straight line">P 對 1/V 作圖得到直線</h4>
+<p data-zh="改用 1/V 當橫軸，P = 4 × (1/V)，是通過原點的直線，斜率就是 P V = 4 L·atm。直線比曲線更容易檢驗數據是否符合波以耳定律。" data-en="Plot 1/V on the horizontal axis and P = 4 × (1/V) is a line through the origin whose slope is P V = 4 L·atm. A straight line is easier than a curve for checking whether data obey Boyle’s law.">改用 1/V 當橫軸，P = 4 × (1/V)，是通過原點的直線，斜率就是 P V = 4 L·atm。直線比曲線更容易檢驗數據是否符合波以耳定律。</p>
+<div class="eq math-text">P = (nRT) × <span class="fraction"><span>1</span><span>V</span></span></div>
+<h4 data-zh="潛水：壓力每深 10 m 多 1 atm" data-en="Diving: pressure rises 1 atm per 10 m">潛水：壓力每深 10 m 多 1 atm</h4>
+<p data-zh="氣瓶 12 L，從 200 atm 用到 50 atm，可用空氣折成 1 atm 是 (200 − 50) × 12 = 1800 L。水面每分鐘呼吸 20 L，可用 90 分鐘；30 m 深處壓力 4 atm，同樣呼吸一口要消耗 4 倍的瓶內空氣，只能用 22.5 分鐘。" data-en="A 12 L tank used from 200 atm down to 50 atm gives (200 − 50) × 12 = 1800 L at 1 atm. Breathing 20 L/min at the surface it lasts 90 min; at 30 m the pressure is 4 atm, each breath takes four times as much, so it lasts only 22.5 min.">氣瓶 12 L，從 200 atm 用到 50 atm，可用空氣折成 1 atm 是 (200 − 50) × 12 = 1800 L。水面每分鐘呼吸 20 L，可用 90 分鐘；30 m 深處壓力 4 atm，同樣呼吸一口要消耗 4 倍的瓶內空氣，只能用 22.5 分鐘。</p>
+<div class="eq math-text">t = <span class="fraction"><span>1800</span><span>20 × P</span></span>　P = 1 → 90 min；P = 4 → 22.5 min</div>
+<h4 data-zh="浮或沉，看袋子排開多少水" data-en="Float or sink depends on the displaced volume">浮或沉，看袋子排開多少水</h4>
+<p data-zh="袋子愈深，水壓愈大，袋內空氣依波以耳定律縮小，排開的水變少，浮力跟著變小。浮力剛好等於總重的那個深度，袋子停住；再深就下沉。固體和液體幾乎壓不動，只有氣體的體積要重算。" data-en="The deeper the bag, the greater the pressure: by Boyle’s law its air shrinks, it displaces less water and buoyancy drops. At the depth where buoyancy equals the weight it stays still; deeper, it sinks. Solids and liquids barely compress, so only the gas volume changes.">袋子愈深，水壓愈大，袋內空氣依波以耳定律縮小，排開的水變少，浮力跟著變小。浮力剛好等於總重的那個深度，袋子停住；再深就下沉。固體和液體幾乎壓不動，只有氣體的體積要重算。</p>
+<div class="eq math-text" data-zh="浮力 = 排開的水重　P V = 定值（只算氣體）" data-en="Buoyancy = weight of displaced water　P V = constant (gas only)">浮力 = 排開的水重　P V = 定值（只算氣體）</div>
+<a class="ref-link" href="hs_phy_12.html" target="_blank" rel="noopener" data-zh="物理版｜理想氣體" data-en="Physics lesson · The ideal gas">物理版｜理想氣體</a>　<a class="ref-link" href="mechanics_5.html" target="_blank" rel="noopener" data-zh="先備複習｜大氣壓力與浮力" data-en="Review · Atmospheric pressure and buoyancy">先備複習｜大氣壓力與浮力</a>
+</div>
+<details class="v5-notes"><summary data-zh="★ 資優高中｜等溫過程的功是 P–V 圖下的面積" data-en="★ Gifted HS · Isothermal work is the area under the P–V curve">★ 資優高中｜等溫過程的功是 P–V 圖下的面積</summary>
+<p data-zh="氣體等溫膨脹時，對外作功 W = ∫ P dV。代入 P = nRT / V 積分，得 W = nRT ln(V₂/V₁)。1 mol、300 K、體積加倍：W = 8.314 × 300 × ln 2 ≈ 1729 J。理想氣體內能只與 T 有關，所以這份功全部來自從外界吸收的熱。" data-en="When a gas expands isothermally, the work it does is W = ∫ P dV. Putting in P = nRT / V gives W = nRT ln(V₂/V₁). For 1 mol at 300 K doubling in volume, W = 8.314 × 300 × ln 2 ≈ 1729 J. The internal energy of an ideal gas depends only on T, so all this work comes from heat absorbed.">氣體等溫膨脹時，對外作功 W = ∫ P dV。代入 P = nRT / V 積分，得 W = nRT ln(V₂/V₁)。1 mol、300 K、體積加倍：W = 8.314 × 300 × ln 2 ≈ 1729 J。理想氣體內能只與 T 有關，所以這份功全部來自從外界吸收的熱。</p>
+<div class="eq math-text">W = ∫ P dV = nRT ln <span class="fraction"><span>V₂</span><span>V₁</span></span></div>
+</details>
+<div class="closure"><h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3><p data-zh="溫度與氣體量不變時，P V = 定值：P 與 V 成反比，P–V 圖是雙曲線，P–1/V 圖是過原點的直線。" data-en="At fixed temperature and amount, P V is constant: P is inversely proportional to V, the P–V graph is a hyperbola and the P–1/V graph is a line through the origin.">溫度與氣體量不變時，P V = 定值：P 與 V 成反比，P–V 圖是雙曲線，P–1/V 圖是過原點的直線。</p></div>
+<div class="lab-panel"><h2 data-zh="動手做｜找出浮到水面是 40 mL 的氣泡" data-en="Lab · Bubbles that reach 40 mL at the surface">動手做｜找出浮到水面是 40 mL 的氣泡</h2><canvas id="lab2" width="960" height="330"><span data-zh="改變深度與氣泡大小，看浮到水面的體積" data-en="Change depth and bubble size and see the volume at the surface">改變深度與氣泡大小，看浮到水面的體積</span></canvas><output id="out2" aria-live="polite"></output><p class="guide" data-zh="水深每 10 m 多 1 atm。先用 P₁V₁ = P₂V₂ 預測，找出浮到水面剛好 40 mL 的兩組。" data-en="Pressure grows 1 atm per 10 m of water. Predict with P₁V₁ = P₂V₂ and find both pairs that reach exactly 40 mL.">水深每 10 m 多 1 atm。先用 P₁V₁ = P₂V₂ 預測，找出浮到水面剛好 40 mL 的兩組。</p><div class="lab-row" role="group"><button type="button" id="d2-down" data-zh="− 深度" data-en="− Depth">− 深度</button><strong id="d2-value"></strong><button type="button" id="d2-up" data-zh="＋ 深度" data-en="＋ Depth">＋ 深度</button></div><div class="lab-row" role="group"><button type="button" id="v2-down" data-zh="− 氣泡大小" data-en="− Bubble size">− 氣泡大小</button><strong id="v2-value"></strong><button type="button" id="v2-up" data-zh="＋ 氣泡大小" data-en="＋ Bubble size">＋ 氣泡大小</button></div></div>
+<section class="exam">
+<h3 data-zh="科學班考題解析" data-en="Science class exam questions">科學班考題解析</h3>
+<p class="exq-hint" data-zh="題目照原卷呈現。先選答案、按「核對答案」，再展開解析。" data-en="Questions are shown as on the original paper. Choose, check, then open the solution.">題目照原卷呈現。先選答案、按「核對答案」，再展開解析。</p>
+<article class="exq" data-answer="A" data-multi="0">
+<div class="exq-tag" data-zh="臺中一中科學班 113 學年度｜化學科第 12 題（單選）" data-en="TCFSH Science Class 2024 · Chemistry Q12 (single answer)">臺中一中科學班 113 學年度｜化學科第 12 題（單選）</div>
+<p data-zh="在 1atm 下，串生將一個 2.0 克重的塑膠袋裝入 48.0 克重的玻璃珠（密度為 2.5g/mL），再吹入空氣後用質量極輕細繩綁起來，放入盛滿水的容器中發現可以浮在水面上，若將此塑膠袋壓入水中，可以排掉 52mL 的水。串生發現如果將此裝有玻璃珠的塑膠袋壓入游泳池水面下 1 公尺處，發現此塑膠袋竟然往下沉而不會浮上來。串生將此發現告訴智多星老師，老師告訴串生這是因為塑膠袋受到水壓力使體積變小而改變浮力所致，同時還告訴串生這個現象與波以耳定律有關。請問將此裝有玻璃珠的塑膠袋壓入游泳池水面下多少公分處，塑膠袋可能會停住，既不會上浮也不會下沉？（波以耳定律：定溫定量的氣體，其壓力與氣體體積的乘積為定值，即公式為 PV＝定值；1 大氣壓＝1000 公分水柱高）" data-en="At 1 atm, a 2.0 g plastic bag is filled with 48.0 g of glass beads (density 2.5 g/mL), air is blown in and it is tied with a very light string. It floats in water; pushed fully under, it displaces 52 mL. At 1 m below the surface of a pool it sinks instead of rising, because water pressure shrinks it and changes the buoyancy (Boyle’s law). At what depth could the bag stay still, neither rising nor sinking? (PV is constant at fixed temperature and amount; 1 atm = 1000 cm of water.)">在 1atm 下，串生將一個 2.0 克重的塑膠袋裝入 48.0 克重的玻璃珠（密度為 2.5g/mL），再吹入空氣後用質量極輕細繩綁起來，放入盛滿水的容器中發現可以浮在水面上，若將此塑膠袋壓入水中，可以排掉 52mL 的水。串生發現如果將此裝有玻璃珠的塑膠袋壓入游泳池水面下 1 公尺處，發現此塑膠袋竟然往下沉而不會浮上來。串生將此發現告訴智多星老師，老師告訴串生這是因為塑膠袋受到水壓力使體積變小而改變浮力所致，同時還告訴串生這個現象與波以耳定律有關。請問將此裝有玻璃珠的塑膠袋壓入游泳池水面下多少公分處，塑膠袋可能會停住，既不會上浮也不會下沉？（波以耳定律：定溫定量的氣體，其壓力與氣體體積的乘積為定值，即公式為 PV＝定值；1 大氣壓＝1000 公分水柱高）</p>
+<div class="sc-opts"><button type="button" class="sc-opt" data-key="A" aria-pressed="false"><b>(A)</b> <span data-zh="70 公分" data-en="70 cm">70 公分</span></button><button type="button" class="sc-opt" data-key="B" aria-pressed="false"><b>(B)</b> <span data-zh="60 公分" data-en="60 cm">60 公分</span></button><button type="button" class="sc-opt" data-key="C" aria-pressed="false"><b>(C)</b> <span data-zh="50 公分" data-en="50 cm">50 公分</span></button><button type="button" class="sc-opt" data-key="D" aria-pressed="false"><b>(D)</b> <span data-zh="40 公分" data-en="40 cm">40 公分</span></button><button type="button" class="sc-opt" data-key="E" aria-pressed="false"><b>(E)</b> <span data-zh="30 公分" data-en="30 cm">30 公分</span></button></div>
+<div class="sc-bar"><button type="button" class="sc-check" data-zh="核對答案" data-en="Check">核對答案</button><span class="sc-result" aria-live="polite"></span></div>
+<details><summary data-zh="提示" data-en="Hint">提示</summary><p data-zh="停住時浮力等於總重；哪一部分的體積壓得動？" data-en="When it stays still, buoyancy equals total weight. Which part can be compressed?">停住時浮力等於總重；哪一部分的體積壓得動？</p></details>
+<details><summary data-zh="看解析" data-en="Solution">看解析</summary><ol><li data-zh="總質量 2.0 + 48.0 = 50 g，停住時要排開 50 mL 的水。" data-en="Total mass 2.0 + 48.0 = 50 g, so it must displace 50 mL to stay still.">總質量 2.0 + 48.0 = 50 g，停住時要排開 50 mL 的水。</li><li data-zh="玻璃珠體積 48.0 ÷ 2.5 = 19.2 mL，塑膠袋本身約 2 mL，兩者壓不動。" data-en="Beads: 48.0 ÷ 2.5 = 19.2 mL. The bag itself is about 2 mL. Neither compresses.">玻璃珠體積 48.0 ÷ 2.5 = 19.2 mL，塑膠袋本身約 2 mL，兩者壓不動。</li><li data-zh="水面下剛好時，空氣 52 − 19.2 − 2 = 30.8 mL；停住時空氣要是 50 − 19.2 − 2 = 28.8 mL。" data-en="Just under the surface the air is 52 − 19.2 − 2 = 30.8 mL; to stay still it must be 50 − 19.2 − 2 = 28.8 mL.">水面下剛好時，空氣 52 − 19.2 − 2 = 30.8 mL；停住時空氣要是 50 − 19.2 − 2 = 28.8 mL。</li><li data-zh="波以耳：1000 × 30.8 = (1000 + h) × 28.8，h ≈ 69 cm，選最接近的 (A) 70 公分。" data-en="Boyle: 1000 × 30.8 = (1000 + h) × 28.8, h ≈ 69 cm, closest to (A) 70 cm.">波以耳：1000 × 30.8 = (1000 + h) × 28.8，h ≈ 69 cm，選最接近的 (A) 70 公分。</li></ol><p class="exq-hint" data-zh="本題沒有公布官方答案，解析為本站推導，待老師核對。題目沒有給塑膠袋的體積，這裡取約 2 mL；若忽略它會算出約 65 公分，選項中沒有。" data-en="No official answer was published; this solution is our own and awaits teacher review. The bag volume is not given; we take about 2 mL. Ignoring it gives about 65 cm, which is not listed.">本題沒有公布官方答案，解析為本站推導，待老師核對。題目沒有給塑膠袋的體積，這裡取約 2 mL；若忽略它會算出約 65 公分，選項中沒有。</p></details>
+</article>
+</section>
+</section>
+<section class="panel tab-view" id="tab2">
+<div class="sub-tabs">
+<button type="button" class="sub-tab-btn active" data-sub="sub-kelvin" data-zh="絕對溫度" data-en="Absolute temperature">絕對溫度</button>
+<button type="button" class="sub-tab-btn" data-sub="sub-charles" data-zh="查理與亞佛加厥" data-en="Charles and Avogadro">查理與亞佛加厥</button>
+</div>
+<div class="sub-view active" id="sub-kelvin">
+<div class="hook-box"><div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div><div class="hook-content"><div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div><div class="hook-text"><span data-zh="溫度計裡的氣體愈冷，體積愈小，那會不會縮到零？" data-en="The colder a gas gets, the smaller it is. Could it shrink to nothing? ">溫度計裡的氣體愈冷，體積愈小，那會不會縮到零？</span><b data-zh="比例要用什麼溫度才算數？" data-en="Which temperature scale makes the ratios honest?">比例要用什麼溫度才算數？</b></div></div></div>
+<div class="panel-header"><h2 data-zh="氣體體積外推到零：絕對零度 −273°C" data-en="Extrapolating gas volume to zero gives absolute zero, −273°C">氣體體積外推到零：絕對零度 −273°C</h2></div>
+<div class="stage-container"><canvas id="cvs-kelvin" width="960" height="540"><span data-zh="體積外推、克耳文溫標、加倍的陷阱與真實氣體" data-en="Extrapolation, the kelvin scale, the doubling trap and real gases">體積外推、克耳文溫標、加倍的陷阱與真實氣體</span></canvas></div>
+<div class="step-row">
+<button type="button" class="step-btn active" id="btn-kelvin-1" onclick="W5.go('kelvin',1)" data-zh="1 外推到零" data-en="1 Extrapolate">1 外推到零</button>
+<button type="button" class="step-btn" id="btn-kelvin-2" onclick="W5.go('kelvin',2)" data-zh="2 克耳文溫標" data-en="2 Kelvin scale">2 克耳文溫標</button>
+<button type="button" class="step-btn" id="btn-kelvin-3" onclick="W5.go('kelvin',3)" data-zh="3 加倍的陷阱" data-en="3 Doubling trap">3 加倍的陷阱</button>
+<button type="button" class="step-btn" id="btn-kelvin-4" onclick="W5.go('kelvin',4)" data-zh="4 真實氣體" data-en="4 Real gases">4 真實氣體</button>
+</div>
+<div class="note">
+<h4 data-zh="定壓下，體積隨攝氏溫度成直線" data-en="At constant pressure, V is linear in Celsius">定壓下，體積隨攝氏溫度成直線</h4>
+<p data-zh="取定量氣體，壓力保持不變。0°C 時體積 273 mL，每升高 1°C 增加 1 mL，所以 V = 273 + t（mL）。把直線往低溫延長，在 t = −273°C 時體積會是 0。" data-en="Take a fixed amount of gas at constant pressure. At 0°C its volume is 273 mL and each +1°C adds 1 mL, so V = 273 + t (mL). Extending the line to low temperature gives V = 0 at t = −273°C.">取定量氣體，壓力保持不變。0°C 時體積 273 mL，每升高 1°C 增加 1 mL，所以 V = 273 + t（mL）。把直線往低溫延長，在 t = −273°C 時體積會是 0。</p>
+<div class="eq math-text">V = 273 + t（mL）</div>
+<h4 data-zh="把零點移到 −273°C：克耳文溫標" data-en="Move the zero to −273°C: the kelvin scale">把零點移到 −273°C：克耳文溫標</h4>
+<p data-zh="定義 T = t + 273（單位 K）。0°C = 273 K，27°C = 300 K，100°C = 373 K，−273°C = 0 K。用 K 表示時，V = T（mL），圖形通過原點，體積和絕對溫度成正比。" data-en="Define T = t + 273 (unit K). 0°C = 273 K, 27°C = 300 K, 100°C = 373 K and −273°C = 0 K. In kelvin, V = T (mL): the graph passes through the origin and volume is proportional to absolute temperature.">定義 T = t + 273（單位 K）。0°C = 273 K，27°C = 300 K，100°C = 373 K，−273°C = 0 K。用 K 表示時，V = T（mL），圖形通過原點，體積和絕對溫度成正比。</p>
+<div class="eq math-text">T = t + 273　　V ∝ T</div>
+<h4 data-zh="攝氏溫度加倍，體積不會加倍" data-en="Doubling the Celsius value does not double V">攝氏溫度加倍，體積不會加倍</h4>
+<p data-zh="27°C 的氣體 6 L。升到 54°C 看似加倍，但 300 K 只變成 327 K，體積只有 6.54 L。要加倍必須 T 加倍：600 K = 327°C 時體積才是 12 L。比例計算一律先換成 K。" data-en="A gas is 6 L at 27°C. Going to 54°C looks like doubling, but 300 K only becomes 327 K and the volume is just 6.54 L. The volume doubles only when T doubles: at 600 K = 327°C it is 12 L. Convert to kelvin before taking any ratio.">27°C 的氣體 6 L。升到 54°C 看似加倍，但 300 K 只變成 327 K，體積只有 6.54 L。要加倍必須 T 加倍：600 K = 327°C 時體積才是 12 L。比例計算一律先換成 K。</p>
+<div class="eq math-text">V₂ = V₁ × <span class="fraction"><span>T₂</span><span>T₁</span></span> = 6 × <span class="fraction"><span>600</span><span>300</span></span> = 12 L</div>
+<h4 data-zh="真實氣體在 0 K 之前就液化了" data-en="Real gases liquefy before 0 K">真實氣體在 0 K 之前就液化了</h4>
+<p data-zh="氦在 4 K、氮在 77 K 就變成液體，之後 V ∝ T 不再成立。直線外推出的 0 K 是理想氣體的結果；絕對零度只能逼近，無法到達。" data-en="Helium liquefies at 4 K and nitrogen at 77 K, after which V ∝ T fails. The 0 K from the extrapolation is the ideal-gas limit; absolute zero can be approached but never reached.">氦在 4 K、氮在 77 K 就變成液體，之後 V ∝ T 不再成立。直線外推出的 0 K 是理想氣體的結果；絕對零度只能逼近，無法到達。</p>
+<div class="eq math-text">T<sub>He</sub> ≈ 4 K　　T<sub>N₂</sub> ≈ 77 K</div>
+<a class="ref-link" href="hs_phy_12.html" target="_blank" rel="noopener" data-zh="物理版｜理想氣體" data-en="Physics lesson · The ideal gas">物理版｜理想氣體</a>　<a class="ref-link" href="thermo_1.html" target="_blank" rel="noopener" data-zh="先備複習｜溫度與溫度計" data-en="Review · Temperature and thermometers">先備複習｜溫度與溫度計</a>
+</div>
+<details class="v5-notes"><summary data-zh="★ 資優高中｜用定容氣體溫度計定義溫標" data-en="★ Gifted HS · Defining the scale with a constant-volume thermometer">★ 資優高中｜用定容氣體溫度計定義溫標</summary>
+<p data-zh="固定體積的氣體，壓力與溫度成正比。取水的三相點（273.16 K）當參考，量得壓力 P&lt;sub&gt;tp&lt;/sub&gt;，再量待測物的壓力 P，T = 273.16 × P / P&lt;sub&gt;tp&lt;/sub&gt;。把氣體取得愈稀，不同氣體量出的 T 愈一致，極限值就是理想氣體溫標。" data-en="For a gas at fixed volume, pressure is proportional to temperature. Use the triple point of water (273.16 K) as the reference with pressure P&lt;sub&gt;tp&lt;/sub&gt;; then T = 273.16 × P / P&lt;sub&gt;tp&lt;/sub&gt;. The thinner the gas, the better different gases agree, and the limit is the ideal-gas temperature scale.">固定體積的氣體，壓力與溫度成正比。取水的三相點（273.16 K）當參考，量得壓力 P<sub>tp</sub>，再量待測物的壓力 P，T = 273.16 × P / P<sub>tp</sub>。把氣體取得愈稀，不同氣體量出的 T 愈一致，極限值就是理想氣體溫標。</p>
+<div class="eq math-text">T = 273.16 K × <span class="fraction"><span>P</span><span>P<sub>tp</sub></span></span></div>
+</details>
+<div class="closure"><h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3><p data-zh="氣體體積外推到零，得到絕對零度 −273°C。T = t + 273（K）時 V ∝ T，所以比例計算一定要用 K，攝氏溫度加倍不代表體積加倍。" data-en="Extrapolating the volume of a gas to zero gives absolute zero, −273°C. With T = t + 273 (K), V ∝ T, so ratios must use kelvin; doubling the Celsius value does not double the volume.">氣體體積外推到零，得到絕對零度 −273°C。T = t + 273（K）時 V ∝ T，所以比例計算一定要用 K，攝氏溫度加倍不代表體積加倍。</p></div>
+<div class="lab-panel"><h2 data-zh="動手做｜體積加倍要升到幾度？" data-en="Lab · Which temperature doubles the volume?">動手做｜體積加倍要升到幾度？</h2><canvas id="lab1" width="960" height="330"><span data-zh="改變攝氏溫度，看活塞與體積" data-en="Change the Celsius temperature and watch the piston and the volume">改變攝氏溫度，看活塞與體積</span></canvas><output id="out1" aria-live="polite"></output><p class="guide" data-zh="27°C 時 6 L。先換成 K 再預測，找出體積 4 L、8 L、12 L 各是幾度。" data-en="It is 6 L at 27°C. Convert to kelvin, predict, then find the temperatures giving 4 L, 8 L and 12 L.">27°C 時 6 L。先換成 K 再預測，找出體積 4 L、8 L、12 L 各是幾度。</p><div class="lab-row" role="group"><button type="button" id="c1-down" data-zh="− 溫度" data-en="− Temperature">− 溫度</button><strong id="c1-value"></strong><button type="button" id="c1-up" data-zh="＋ 溫度" data-en="＋ Temperature">＋ 溫度</button></div></div>
+</div>
+<div class="sub-view" id="sub-charles">
+<div class="hook-box"><div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div><div class="hook-content"><div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div><div class="hook-text"><span data-zh="夏天把氣球放在車子裡，會愈脹愈大。" data-en="A balloon left in a hot car swells bigger and bigger. ">夏天把氣球放在車子裡，會愈脹愈大。</span><b data-zh="溫度升高 1 度，氣體會多膨脹多少？" data-en="How much more does a gas expand per degree?">溫度升高 1 度，氣體會多膨脹多少？</b></div></div></div>
+<div class="panel-header"><h2 data-zh="查理定律：V / T = 定值；P / T = 定值" data-en="Charles&#x27;s law: V/T is constant; P/T is constant">查理定律：V / T = 定值；P / T = 定值</h2></div>
+<div class="stage-container"><canvas id="cvs-charles" width="960" height="540"><span data-zh="定壓的 V–T、活塞加熱、定容的 P–T 與噴霧罐" data-en="Constant-P V–T, heating a piston, constant-V P–T and a spray can">定壓的 V–T、活塞加熱、定容的 P–T 與噴霧罐</span></canvas></div>
+<div class="step-row">
+<button type="button" class="step-btn active" id="btn-charles-1" onclick="W5.go('charles',1)" data-zh="1 V–T 直線" data-en="1 V–T line">1 V–T 直線</button>
+<button type="button" class="step-btn" id="btn-charles-2" onclick="W5.go('charles',2)" data-zh="2 活塞加熱" data-en="2 Heated piston">2 活塞加熱</button>
+<button type="button" class="step-btn" id="btn-charles-3" onclick="W5.go('charles',3)" data-zh="3 P–T 直線" data-en="3 P–T line">3 P–T 直線</button>
+<button type="button" class="step-btn" id="btn-charles-4" onclick="W5.go('charles',4)" data-zh="4 噴霧罐" data-en="4 Spray can">4 噴霧罐</button>
+</div>
+<div class="note">
+<h4 data-zh="定壓：V 與 T 成正比" data-en="Constant pressure: V is proportional to T">定壓：V 與 T 成正比</h4>
+<p data-zh="P、n 固定時，V / T 是定值。若 300 K 時體積 6.0 L，則 V / T = 0.02 L/K：150 K 是 3.0 L，400 K 是 8.0 L。V–T 圖是通過原點的直線。" data-en="With P and n fixed, V / T is constant. If the volume is 6.0 L at 300 K then V / T = 0.02 L/K: 3.0 L at 150 K and 8.0 L at 400 K. The V–T graph is a line through the origin.">P、n 固定時，V / T 是定值。若 300 K 時體積 6.0 L，則 V / T = 0.02 L/K：150 K 是 3.0 L，400 K 是 8.0 L。V–T 圖是通過原點的直線。</p>
+<div class="eq math-text"><span class="fraction"><span>V₁</span><span>T₁</span></span> = <span class="fraction"><span>V₂</span><span>T₂</span></span></div>
+<h4 data-zh="活塞加熱：體積加倍要 T 加倍" data-en="A heated piston: double T for double V">活塞加熱：體積加倍要 T 加倍</h4>
+<p data-zh="活塞重量不變，所以壓力不變。氣體從 300 K 加熱到 600 K，分子運動更快，把活塞推高，體積由 6 L 變成 6 × 600 / 300 = 12 L。600 K 就是 327°C。" data-en="The piston weight is constant, so the pressure is too. Heating from 300 K to 600 K makes molecules faster and pushes the piston up: 6 L becomes 6 × 600 / 300 = 12 L. And 600 K is 327°C.">活塞重量不變，所以壓力不變。氣體從 300 K 加熱到 600 K，分子運動更快，把活塞推高，體積由 6 L 變成 6 × 600 / 300 = 12 L。600 K 就是 327°C。</p>
+<div class="eq math-text">V₂ = 6 × <span class="fraction"><span>600</span><span>300</span></span> = 12 L</div>
+<h4 data-zh="定容：P 與 T 成正比" data-en="Constant volume: P is proportional to T">定容：P 與 T 成正比</h4>
+<p data-zh="剛性容器的體積不變。2.0 atm、300 K 的氣體，加熱到 360 K 時 P = 2.0 × 360 / 300 = 2.4 atm，到 450 K 時是 3.0 atm。分子撞壁更用力也更頻繁，所以壓力上升。" data-en="A rigid tank keeps its volume. Gas at 2.0 atm and 300 K reaches P = 2.0 × 360 / 300 = 2.4 atm at 360 K and 3.0 atm at 450 K. Molecules hit the wall harder and more often, so the pressure rises.">剛性容器的體積不變。2.0 atm、300 K 的氣體，加熱到 360 K 時 P = 2.0 × 360 / 300 = 2.4 atm，到 450 K 時是 3.0 atm。分子撞壁更用力也更頻繁，所以壓力上升。</p>
+<div class="eq math-text"><span class="fraction"><span>P₁</span><span>T₁</span></span> = <span class="fraction"><span>P₂</span><span>T₂</span></span></div>
+<h4 data-zh="噴霧罐不能靠近火" data-en="Never put a spray can near a fire">噴霧罐不能靠近火</h4>
+<p data-zh="密閉罐在 27°C（300 K）是 3 atm。放在 127°C（400 K）是 4 atm；放在火邊升到 327°C（600 K）時 P = 3 × 600 / 300 = 6 atm，超過 5 atm 的安全上限，罐子會爆裂。" data-en="A sealed can holds 3 atm at 27°C (300 K), 4 atm at 127°C (400 K), and near a fire at 327°C (600 K) it reaches P = 3 × 600 / 300 = 6 atm, above the 5 atm limit, so the can bursts.">密閉罐在 27°C（300 K）是 3 atm。放在 127°C（400 K）是 4 atm；放在火邊升到 327°C（600 K）時 P = 3 × 600 / 300 = 6 atm，超過 5 atm 的安全上限，罐子會爆裂。</p>
+<div class="eq math-text">P₂ = 3 × <span class="fraction"><span>600</span><span>300</span></span> = 6 atm</div>
+<h4 data-zh="亞佛加厥定律：同溫同壓，同體積有同樣多分子" data-en="Avogadro: equal volumes hold equal numbers of molecules">亞佛加厥定律：同溫同壓，同體積有同樣多分子</h4>
+<p data-zh="同溫同壓下，不管是氫、氧或二氧化碳，相同體積含有相同的分子數，所以 V 與莫耳數 n 成正比。反應式裡氣體的係數比，也就是它們的體積比。" data-en="At the same temperature and pressure, equal volumes of H₂, O₂ or CO₂ contain the same number of molecules, so V is proportional to n. The coefficient ratio of gases in an equation is also their volume ratio.">同溫同壓下，不管是氫、氧或二氧化碳，相同體積含有相同的分子數，所以 V 與莫耳數 n 成正比。反應式裡氣體的係數比，也就是它們的體積比。</p>
+<div class="eq math-text" data-zh="V ∝ n（T、P 固定）" data-en="V ∝ n (fixed T, P)">V ∝ n（T、P 固定）</div>
+<a class="ref-link" href="hs_phy_12.html" target="_blank" rel="noopener" data-zh="物理版｜理想氣體" data-en="Physics lesson · The ideal gas">物理版｜理想氣體</a>　<a class="ref-link" href="thermo_1.html" target="_blank" rel="noopener" data-zh="先備複習｜溫度與溫度計" data-en="Review · Temperature and thermometers">先備複習｜溫度與溫度計</a>
+</div>
+<details class="v5-notes"><summary data-zh="★ 資優高中｜膨脹係數就是 1/T" data-en="★ Gifted HS · The expansion coefficient is 1/T">★ 資優高中｜膨脹係數就是 1/T</summary>
+<p data-zh="定壓下 V = (V₀/T₀) T，體積膨脹係數 α = (1/V)(dV/dT) = 1/T。0°C 時 α = 1/273 每 K；300 K 時 α = 1/300 ≈ 3.33×10⁻³ 每 K，溫度愈高膨脹率愈小。國中的「每升高 1°C 膨脹 1/273」只在 0°C 附近才準確。" data-en="At constant pressure V = (V₀/T₀) T, so the volume expansion coefficient is α = (1/V)(dV/dT) = 1/T. At 0°C α = 1/273 per K; at 300 K α = 1/300 ≈ 3.33×10⁻³ per K, so the fractional expansion shrinks as T rises. “1/273 per °C” is accurate only near 0°C.">定壓下 V = (V₀/T₀) T，體積膨脹係數 α = (1/V)(dV/dT) = 1/T。0°C 時 α = 1/273 每 K；300 K 時 α = 1/300 ≈ 3.33×10⁻³ 每 K，溫度愈高膨脹率愈小。國中的「每升高 1°C 膨脹 1/273」只在 0°C 附近才準確。</p>
+<div class="eq math-text">α = <span class="fraction"><span>1</span><span>V</span></span><span class="fraction"><span>dV</span><span>dT</span></span> = <span class="fraction"><span>1</span><span>T</span></span></div>
+</details>
+<div class="closure"><h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3><p data-zh="P、n 固定時 V / T 為定值；V、n 固定時 P / T 為定值。溫度一律代入 K，才能用比例計算。" data-en="V/T is constant at fixed P and n; P/T is constant at fixed V and n. Always substitute temperatures in kelvin to use these ratios.">P、n 固定時 V / T 為定值；V、n 固定時 P / T 為定值。溫度一律代入 K，才能用比例計算。</p></div>
+<div class="lab-panel"><h2 data-zh="動手做｜密閉罐升到幾度會爆？" data-en="Lab · How hot before the can bursts?">動手做｜密閉罐升到幾度會爆？</h2><canvas id="lab3" width="960" height="330"><span data-zh="改變罐內原壓力與溫度，看壓力表" data-en="Change the starting pressure and the temperature and read the gauge">改變罐內原壓力與溫度，看壓力表</span></canvas><output id="out3" aria-live="polite"></output><p class="guide" data-zh="容積不變，P / T 為定值。先預測，找出剛好 5.0 atm 的組合，以及會超過 5.5 atm 的組合。" data-en="The volume is fixed, so P/T is constant. Predict, then find the combination giving exactly 5.0 atm and one above 5.5 atm.">容積不變，P / T 為定值。先預測，找出剛好 5.0 atm 的組合，以及會超過 5.5 atm 的組合。</p><div class="lab-row" role="group"><button type="button" id="p3-down" data-zh="− 原壓力" data-en="− Start pressure">− 原壓力</button><strong id="p3-value"></strong><button type="button" id="p3-up" data-zh="＋ 原壓力" data-en="＋ Start pressure">＋ 原壓力</button></div><div class="lab-row" role="group"><button type="button" id="t3-down" data-zh="− 溫度" data-en="− Temperature">− 溫度</button><strong id="t3-value"></strong><button type="button" id="t3-up" data-zh="＋ 溫度" data-en="＋ Temperature">＋ 溫度</button></div></div>
+</div>
+</section>
+<section class="panel tab-view" id="tab3">
+<div class="hook-box"><div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div><div class="hook-content"><div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div><div class="hook-text"><span data-zh="一個公式要同時管住壓力、體積、溫度和分子數。" data-en="One formula has to govern pressure, volume, temperature and amount. ">一個公式要同時管住壓力、體積、溫度和分子數。</span><b data-zh="PV = nRT 怎麼把四個量一次管住？" data-en="How does PV = nRT hold all four quantities?">PV = nRT 怎麼把四個量一次管住？</b></div></div></div>
+<div class="panel-header"><h2 data-zh="理想氣體方程式 P V = n R T" data-en="The ideal-gas law P V = n R T">理想氣體方程式 P V = n R T</h2></div>
+<div class="stage-container"><canvas id="cvs-ideal" width="960" height="540"><span data-zh="三定律合成、莫耳體積、求莫耳數、氣體密度" data-en="Combining the laws, molar volume, finding n and gas density">三定律合成、莫耳體積、求莫耳數、氣體密度</span></canvas></div>
+<div class="step-row">
+<button type="button" class="step-btn active" id="btn-ideal-1" onclick="W5.go('ideal',1)" data-zh="1 三定律合成" data-en="1 Combine laws">1 三定律合成</button>
+<button type="button" class="step-btn" id="btn-ideal-2" onclick="W5.go('ideal',2)" data-zh="2 莫耳體積" data-en="2 Molar volume">2 莫耳體積</button>
+<button type="button" class="step-btn" id="btn-ideal-3" onclick="W5.go('ideal',3)" data-zh="3 求莫耳數" data-en="3 Find n">3 求莫耳數</button>
+<button type="button" class="step-btn" id="btn-ideal-4" onclick="W5.go('ideal',4)" data-zh="4 氣體密度" data-en="4 Gas density">4 氣體密度</button>
+</div>
+<div class="note">
+<h4 data-zh="n 固定：P V / T 是定值" data-en="Fixed n: P V / T is constant">n 固定：P V / T 是定值</h4>
+<p data-zh="把波以耳與查理合在一起：P V / T 保持不變。1 atm、6 L、300 K 的氣體被壓縮成 2 atm、4 L，溫度要多少？1 × 6 / 300 = 2 × 4 / T₂，得 T₂ = 400 K = 127°C。" data-en="Combine Boyle and Charles: P V / T stays constant. A gas at 1 atm, 6 L and 300 K is compressed to 2 atm and 4 L; what is T? 1 × 6 / 300 = 2 × 4 / T₂ gives T₂ = 400 K = 127°C.">把波以耳與查理合在一起：P V / T 保持不變。1 atm、6 L、300 K 的氣體被壓縮成 2 atm、4 L，溫度要多少？1 × 6 / 300 = 2 × 4 / T₂，得 T₂ = 400 K = 127°C。</p>
+<div class="eq math-text"><span class="fraction"><span>P₁V₁</span><span>T₁</span></span> = <span class="fraction"><span>P₂V₂</span><span>T₂</span></span></div>
+<h4 data-zh="加上氣體量：P V = n R T" data-en="Add the amount: P V = n R T">加上氣體量：P V = n R T</h4>
+<p data-zh="P V / T 正比於分子數 n，比例常數寫成 R，就得 P V = n R T。R = 0.082 L·atm/(mol·K)（約 8.31 J/(mol·K)）。1 mol、0°C、1 atm 時 V = 0.082 × 273 / 1 = 22.4 L；300 K、1 atm 是 24.6 L；300 K、2 atm 是 12.3 L。" data-en="P V / T is proportional to the amount n; calling the constant R gives P V = n R T, with R = 0.082 L·atm/(mol·K) (about 8.31 J/(mol·K)). For 1 mol at 0°C and 1 atm, V = 0.082 × 273 / 1 = 22.4 L; at 300 K and 1 atm it is 24.6 L, and at 300 K and 2 atm 12.3 L.">P V / T 正比於分子數 n，比例常數寫成 R，就得 P V = n R T。R = 0.082 L·atm/(mol·K)（約 8.31 J/(mol·K)）。1 mol、0°C、1 atm 時 V = 0.082 × 273 / 1 = 22.4 L；300 K、1 atm 是 24.6 L；300 K、2 atm 是 12.3 L。</p>
+<div class="eq math-text">P V = n R T　　R = 0.082 L·atm/(mol·K)</div>
+<h4 data-zh="量 P、V、T 就能算出莫耳數與質量" data-en="Measure P, V, T to find the moles and mass">量 P、V、T 就能算出莫耳數與質量</h4>
+<p data-zh="一個 8.2 L 的鋼瓶，壓力 3.0 atm、溫度 300 K：n = P V / (R T) = 3.0 × 8.2 / (0.082 × 300) = 24.6 / 24.6 = 1.0 mol。若是氧氣（M = 32），質量 m = 1.0 × 32 = 32 g。反過來量得質量，也可以求莫耳質量 M = m R T / (P V)。" data-en="A 8.2 L cylinder at 3.0 atm and 300 K holds n = P V / (R T) = 3.0 × 8.2 / (0.082 × 300) = 24.6 / 24.6 = 1.0 mol. For oxygen (M = 32) the mass is 1.0 × 32 = 32 g. Conversely, a measured mass gives the molar mass M = m R T / (P V).">一個 8.2 L 的鋼瓶，壓力 3.0 atm、溫度 300 K：n = P V / (R T) = 3.0 × 8.2 / (0.082 × 300) = 24.6 / 24.6 = 1.0 mol。若是氧氣（M = 32），質量 m = 1.0 × 32 = 32 g。反過來量得質量，也可以求莫耳質量 M = m R T / (P V)。</p>
+<div class="eq math-text">n = <span class="fraction"><span>P V</span><span>R T</span></span>　　M = <span class="fraction"><span>m R T</span><span>P V</span></span></div>
+<h4 data-zh="氣體密度與莫耳質量成正比" data-en="Gas density is proportional to molar mass">氣體密度與莫耳質量成正比</h4>
+<p data-zh="密度 ρ = m / V。把 n = m / M 代入 P V = n R T，得 ρ = P M / (R T)。1 atm、300 K 時 R T = 24.6：氦（M = 4）0.16 g/L，空氣（M ≈ 29）1.18 g/L，二氧化碳（M = 44）1.79 g/L。氦比空氣輕很多，所以氦氣球會上升。" data-en="Density is ρ = m / V. Putting n = m / M into P V = n R T gives ρ = P M / (R T). At 1 atm and 300 K, R T = 24.6: helium (M = 4) is 0.16 g/L, air (M ≈ 29) 1.18 g/L and carbon dioxide (M = 44) 1.79 g/L. Helium is far lighter than air, so a helium balloon rises.">密度 ρ = m / V。把 n = m / M 代入 P V = n R T，得 ρ = P M / (R T)。1 atm、300 K 時 R T = 24.6：氦（M = 4）0.16 g/L，空氣（M ≈ 29）1.18 g/L，二氧化碳（M = 44）1.79 g/L。氦比空氣輕很多，所以氦氣球會上升。</p>
+<div class="eq math-text">ρ = <span class="fraction"><span>P M</span><span>R T</span></span></div>
+<h4 data-zh="考題常給的莫耳體積" data-en="Molar volumes used in exams">考題常給的莫耳體積</h4>
+<p data-zh="1 莫耳氣體在 0°C、1 atm 是 22.4 L，在 25°C、1 atm 是 24.5 L。題目給哪一個就用哪一個；氣體體積除以莫耳體積就是莫耳數。" data-en="One mole of gas is 22.4 L at 0°C and 1 atm, and 24.5 L at 25°C and 1 atm. Use the one given; volume divided by molar volume is the number of moles.">1 莫耳氣體在 0°C、1 atm 是 22.4 L，在 25°C、1 atm 是 24.5 L。題目給哪一個就用哪一個；氣體體積除以莫耳體積就是莫耳數。</p>
+<div class="eq math-text">n = V ÷ Vm</div>
+<a class="ref-link" href="hs_phy_12.html" target="_blank" rel="noopener" data-zh="物理版｜理想氣體" data-en="Physics lesson · The ideal gas">物理版｜理想氣體</a>　<a class="ref-link" href="mechanics_5.html" target="_blank" rel="noopener" data-zh="先備複習｜大氣壓力與浮力" data-en="Review · Atmospheric pressure and buoyancy">先備複習｜大氣壓力與浮力</a>
+</div>
+<details class="v5-notes"><summary data-zh="★ 資優高中｜真實氣體：凡得瓦方程式" data-en="★ Gifted HS · Real gases: the van der Waals equation">★ 資優高中｜真實氣體：凡得瓦方程式</summary>
+<p data-zh="凡得瓦把分子本身的體積 b 與分子間吸引力 a 加進來：(P + a n²/V²)(V − nb) = nRT。1 mol 二氧化碳、1 L、300 K，a = 3.59 L²·atm/mol²、b = 0.0427 L/mol：P = RT/(V − b) − a/V² = 24.6 / 0.9573 − 3.59 ≈ 22.1 atm，比理想氣體的 24.6 atm 低約 10%。氣體愈稀，兩者差異愈小。" data-en="Van der Waals adds the molecular volume b and the attraction a between molecules: (P + a n²/V²)(V − nb) = nRT. For 1 mol of CO₂ in 1 L at 300 K, with a = 3.59 L²·atm/mol² and b = 0.0427 L/mol, P = RT/(V − b) − a/V² = 24.6 / 0.9573 − 3.59 ≈ 22.1 atm, about 10% below the ideal 24.6 atm. The thinner the gas, the smaller the difference.">凡得瓦把分子本身的體積 b 與分子間吸引力 a 加進來：(P + a n²/V²)(V − nb) = nRT。1 mol 二氧化碳、1 L、300 K，a = 3.59 L²·atm/mol²、b = 0.0427 L/mol：P = RT/(V − b) − a/V² = 24.6 / 0.9573 − 3.59 ≈ 22.1 atm，比理想氣體的 24.6 atm 低約 10%。氣體愈稀，兩者差異愈小。</p>
+<div class="eq math-text">P = <span class="fraction"><span>nRT</span><span>V − nb</span></span> − a <span class="fraction"><span>n²</span><span>V²</span></span></div>
+</details>
+<div class="closure"><h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3><p data-zh="P V = n R T 把 P、V、T、n 連在一起：n 固定時 P V / T 為定值；氣體密度 ρ = P M / R T，與莫耳質量成正比。" data-en="P V = n R T ties P, V, T and n together: at fixed n, P V / T is constant; the density ρ = P M / R T is proportional to the molar mass.">P V = n R T 把 P、V、T、n 連在一起：n 固定時 P V / T 為定值；氣體密度 ρ = P M / R T，與莫耳質量成正比。</p></div>
+<div class="lab-panel"><h2 data-zh="動手做｜活塞與 P–V–T 圖" data-en="Lab · The piston and the P–V–T graph">動手做｜活塞與 P–V–T 圖</h2><canvas id="lab4" width="960" height="330"><span data-zh="改變壓力與溫度，看活塞與 P–V 圖上的點" data-en="Change P and T and watch the piston and the point on the P–V graph">改變壓力與溫度，看活塞與 P–V 圖上的點</span></canvas><output id="out4" aria-live="polite"></output><p class="guide" data-zh="1 mol 氣體，V = 0.082 T / P。先預測，找出 V = 12.3 L 的三組。" data-en="For 1 mol of gas, V = 0.082 T / P. Predict, then find the three pairs giving V = 12.3 L.">1 mol 氣體，V = 0.082 T / P。先預測，找出 V = 12.3 L 的三組。</p><div class="lab-row" role="group"><button type="button" id="p4-down" data-zh="− 壓力" data-en="− Pressure">− 壓力</button><strong id="p4-value"></strong><button type="button" id="p4-up" data-zh="＋ 壓力" data-en="＋ Pressure">＋ 壓力</button></div><div class="lab-row" role="group"><button type="button" id="t4-down" data-zh="− 溫度" data-en="− Temperature">− 溫度</button><strong id="t4-value"></strong><button type="button" id="t4-up" data-zh="＋ 溫度" data-en="＋ Temperature">＋ 溫度</button></div></div>
+</section>
+<section class="panel tab-view" id="tab4">
+<div class="hook-box"><div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div><div class="hook-content"><div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div><div class="hook-text"><span data-zh="一個容器裡放兩種氣體，總壓力怎麼算？" data-en="Two gases share one container. How do you find the total pressure? ">一個容器裡放兩種氣體，總壓力怎麼算？</span><b data-zh="兩種氣體混在一起，壓力怎麼算？" data-en="What is the pressure when two gases mix?">兩種氣體混在一起，壓力怎麼算？</b></div></div></div>
+<div class="panel-header"><h2 data-zh="道耳吞分壓定律：P總 = P₁ + P₂ + …" data-en="Dalton&#x27;s law of partial pressures: P total = P₁ + P₂ + …">道耳吞分壓定律：P總 = P₁ + P₂ + …</h2></div>
+<div class="stage-container"><canvas id="cvs-mix" width="960" height="540"><span data-zh="分壓相加、莫耳分率、閥門混合與排水集氣" data-en="Adding partial pressures, mole fractions, valve mixing and collection over water">分壓相加、莫耳分率、閥門混合與排水集氣</span></canvas></div>
+<div class="step-row">
+<button type="button" class="step-btn active" id="btn-mix-1" onclick="W5.go('mix',1)" data-zh="1 分壓相加" data-en="1 Partials add">1 分壓相加</button>
+<button type="button" class="step-btn" id="btn-mix-2" onclick="W5.go('mix',2)" data-zh="2 莫耳分率" data-en="2 Mole fraction">2 莫耳分率</button>
+<button type="button" class="step-btn" id="btn-mix-3" onclick="W5.go('mix',3)" data-zh="3 閥門混合" data-en="3 Valve mixing">3 閥門混合</button>
+<button type="button" class="step-btn" id="btn-mix-4" onclick="W5.go('mix',4)" data-zh="4 排水集氣" data-en="4 Over water">4 排水集氣</button>
+</div>
+<div class="note">
+<h4 data-zh="各氣體各自充滿容器，壓力相加" data-en="Each gas fills the container and the pressures add">各氣體各自充滿容器，壓力相加</h4>
+<p data-zh="不起反應的氣體互不干擾：每種氣體的壓力，就是它單獨佔滿整個容器時的壓力，稱為分壓。12.3 L、300 K 的容器裡放 1 mol 氮與 2 mol 氧，P = nRT / V = 2n（atm）：氮 2 atm，氧 4 atm，總壓 6 atm。" data-en="Gases that do not react ignore each other: the pressure of each is what it would be alone in the whole container, called its partial pressure. In a 12.3 L, 300 K container holding 1 mol N₂ and 2 mol O₂, P = nRT / V = 2n (atm): N₂ gives 2 atm, O₂ 4 atm and the total is 6 atm.">不起反應的氣體互不干擾：每種氣體的壓力，就是它單獨佔滿整個容器時的壓力，稱為分壓。12.3 L、300 K 的容器裡放 1 mol 氮與 2 mol 氧，P = nRT / V = 2n（atm）：氮 2 atm，氧 4 atm，總壓 6 atm。</p>
+<div class="eq math-text" data-zh="P總 = P₁ + P₂ + …" data-en="Ptotal = P₁ + P₂ + …">P總 = P₁ + P₂ + …</div>
+<h4 data-zh="分壓 = 莫耳分率 × 總壓" data-en="Partial pressure = mole fraction × total pressure">分壓 = 莫耳分率 × 總壓</h4>
+<p data-zh="莫耳分率 xᵢ = nᵢ / n總。上面的混合氣體氮占 1/3，所以 P(N₂) = 6 / 3 = 2 atm。空氣在 1 atm 時，氮約 0.78 atm、氧約 0.21 atm、氬約 0.01 atm（近似值）。" data-en="The mole fraction is xᵢ = nᵢ / n total. N₂ is 1/3 of the mixture above, so P(N₂) = 6 / 3 = 2 atm. In air at 1 atm, N₂ is about 0.78 atm, O₂ about 0.21 atm and Ar about 0.01 atm (approximate).">莫耳分率 xᵢ = nᵢ / n總。上面的混合氣體氮占 1/3，所以 P(N₂) = 6 / 3 = 2 atm。空氣在 1 atm 時，氮約 0.78 atm、氧約 0.21 atm、氬約 0.01 atm（近似值）。</p>
+<div class="eq math-text" data-zh="Pᵢ = xᵢ P總 = &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;nᵢ&lt;/span&gt;&lt;span&gt;n總&lt;/span&gt;&lt;/span&gt; P總" data-en="Pᵢ = xᵢ Ptotal = &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;nᵢ&lt;/span&gt;&lt;span&gt;ntotal&lt;/span&gt;&lt;/span&gt; Ptotal">Pᵢ = xᵢ P總 = <span class="fraction"><span>nᵢ</span><span>n總</span></span> P總</div>
+<h4 data-zh="打開閥門：各氣體各自用波以耳" data-en="Open the valve: each gas follows Boyle on its own">打開閥門：各氣體各自用波以耳</h4>
+<p data-zh="A 瓶 2 L、3 atm，B 瓶 3 L、2 atm，溫度相同。打開閥門後總體積 5 L。A 氣體：3 × 2 = P′ × 5，P′ᴀ = 1.2 atm；B 氣體：2 × 3 = P′ × 5，P′ʙ = 1.2 atm。總壓 2.4 atm。" data-en="Flask A is 2 L at 3 atm and flask B is 3 L at 2 atm, same temperature. After opening the valve the volume is 5 L. Gas A: 3 × 2 = P′ × 5 gives P′ᴀ = 1.2 atm; gas B: 2 × 3 = P′ × 5 gives P′ʙ = 1.2 atm. The total is 2.4 atm.">A 瓶 2 L、3 atm，B 瓶 3 L、2 atm，溫度相同。打開閥門後總體積 5 L。A 氣體：3 × 2 = P′ × 5，P′ᴀ = 1.2 atm；B 氣體：2 × 3 = P′ × 5，P′ʙ = 1.2 atm。總壓 2.4 atm。</p>
+<div class="eq math-text" data-zh="Pᵢ′ = &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;PᵢVᵢ&lt;/span&gt;&lt;span&gt;V總&lt;/span&gt;&lt;/span&gt;　　P′總 = 1.2 + 1.2 = 2.4 atm" data-en="Pᵢ′ = &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;PᵢVᵢ&lt;/span&gt;&lt;span&gt;Vtotal&lt;/span&gt;&lt;/span&gt;　　P′total = 1.2 + 1.2 = 2.4 atm">Pᵢ′ = <span class="fraction"><span>PᵢVᵢ</span><span>V總</span></span>　　P′總 = 1.2 + 1.2 = 2.4 atm</div>
+<h4 data-zh="排水集氣：總壓含水蒸氣" data-en="Collection over water: the total includes vapor">排水集氣：總壓含水蒸氣</h4>
+<p data-zh="用排水法收集氣體時，管內氣體中混有水蒸氣。管內外水面相同，總壓等於大氣壓 760 mmHg。27°C 時水的飽和蒸氣壓約 27 mmHg，所以氫氣的分壓 = 760 − 27 = 733 mmHg。1 atm = 760 mmHg。" data-en="Gas collected over water is mixed with water vapor. With equal water levels inside and outside, the total equals atmospheric pressure, 760 mmHg. The saturated vapor pressure of water at 27°C is about 27 mmHg, so the hydrogen partial pressure is 760 − 27 = 733 mmHg. 1 atm = 760 mmHg.">用排水法收集氣體時，管內氣體中混有水蒸氣。管內外水面相同，總壓等於大氣壓 760 mmHg。27°C 時水的飽和蒸氣壓約 27 mmHg，所以氫氣的分壓 = 760 − 27 = 733 mmHg。1 atm = 760 mmHg。</p>
+<div class="eq math-text">P(H₂) = 760 − 27 = 733 mmHg</div>
+<a class="ref-link" href="hs_phy_12.html" target="_blank" rel="noopener" data-zh="物理版｜理想氣體" data-en="Physics lesson · The ideal gas">物理版｜理想氣體</a>　<a class="ref-link" href="mechanics_5.html" target="_blank" rel="noopener" data-zh="先備複習｜大氣壓力與浮力" data-en="Review · Atmospheric pressure and buoyancy">先備複習｜大氣壓力與浮力</a>
+</div>
+<details class="v5-notes"><summary data-zh="★ 資優高中｜分壓定律與分體積定律等價" data-en="★ Gifted HS · Dalton and Amagat laws are equivalent">★ 資優高中｜分壓定律與分體積定律等價</summary>
+<p data-zh="理想氣體中 V = nRT / P，所以每種氣體在總壓下單獨佔有的「分體積」是 Vᵢ = nᵢRT / P = xᵢ V總。前例 6 atm、12.3 L 的混合氣體，1 mol 氮在 6 atm 下單獨的體積是 4.1 L，正好是 12.3 L 的 1/3。分壓正比於 xᵢ，分體積也正比於 xᵢ。對真實氣體兩個定律不再同時成立。" data-en="For an ideal gas V = nRT / P, so the partial volume each gas would occupy alone at the total pressure is Vᵢ = nᵢRT / P = xᵢ V total. In the 6 atm, 12.3 L mixture above, 1 mol of N₂ alone at 6 atm takes 4.1 L, exactly one third of 12.3 L. Partial pressure and partial volume are both proportional to xᵢ. For real gases the two laws no longer hold together.">理想氣體中 V = nRT / P，所以每種氣體在總壓下單獨佔有的「分體積」是 Vᵢ = nᵢRT / P = xᵢ V總。前例 6 atm、12.3 L 的混合氣體，1 mol 氮在 6 atm 下單獨的體積是 4.1 L，正好是 12.3 L 的 1/3。分壓正比於 xᵢ，分體積也正比於 xᵢ。對真實氣體兩個定律不再同時成立。</p>
+<div class="eq math-text" data-zh="Vᵢ = &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;nᵢRT&lt;/span&gt;&lt;span&gt;P&lt;/span&gt;&lt;/span&gt; = xᵢ V總" data-en="Vᵢ = &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;nᵢRT&lt;/span&gt;&lt;span&gt;P&lt;/span&gt;&lt;/span&gt; = xᵢ Vtotal">Vᵢ = <span class="fraction"><span>nᵢRT</span><span>P</span></span> = xᵢ V總</div>
+</details>
+<div class="closure"><h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3><p data-zh="不反應的混合氣體：每種氣體各自充滿容器，總壓等於分壓相加；分壓 = 莫耳分率 × 總壓。" data-en="In a non-reacting mixture every gas fills the container on its own and the total pressure is the sum of partial pressures; partial pressure = mole fraction × total pressure.">不反應的混合氣體：每種氣體各自充滿容器，總壓等於分壓相加；分壓 = 莫耳分率 × 總壓。</p></div>
+<div class="lab-panel"><h2 data-zh="動手做｜打開閥門後的總壓" data-en="Lab · The total pressure after the valve opens">動手做｜打開閥門後的總壓</h2><canvas id="lab5" width="960" height="330"><span data-zh="改變兩瓶氣體的壓力，看混合後的總壓" data-en="Change the pressures of the two flasks and read the mixed total">改變兩瓶氣體的壓力，看混合後的總壓</span></canvas><output id="out5" aria-live="polite"></output><p class="guide" data-zh="A 瓶 2 L、B 瓶 3 L。先用 P′ = PV / V總 預測，找出總壓 2.0、2.4、3.0 atm 的組合。" data-en="Flask A is 2 L and B is 3 L. Predict with P′ = PV / V total, then find the pairs giving 2.0, 2.4 and 3.0 atm.">A 瓶 2 L、B 瓶 3 L。先用 P′ = PV / V總 預測，找出總壓 2.0、2.4、3.0 atm 的組合。</p><div class="lab-row" role="group"><button type="button" id="a5-down" data-zh="− A 瓶壓力" data-en="− Flask A">− A 瓶壓力</button><strong id="a5-value"></strong><button type="button" id="a5-up" data-zh="＋ A 瓶壓力" data-en="＋ Flask A">＋ A 瓶壓力</button></div><div class="lab-row" role="group"><button type="button" id="b5-down" data-zh="− B 瓶壓力" data-en="− Flask B">− B 瓶壓力</button><strong id="b5-value"></strong><button type="button" id="b5-up" data-zh="＋ B 瓶壓力" data-en="＋ Flask B">＋ B 瓶壓力</button></div></div>
+</section>
+<section class="panel tab-view" id="tab5">
+<div class="hook-box"><div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div><div class="hook-content"><div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div><div class="hook-text"><span data-zh="密閉針筒裡燒甲烷，冷卻後活塞竟然往內縮。" data-en="Burn methane in a sealed syringe: after cooling, the plunger moves inward. ">密閉針筒裡燒甲烷，冷卻後活塞竟然往內縮。</span><b data-zh="原子一個都沒少，氣體體積跑哪去了？" data-en="No atom is lost, so where did the gas volume go?">原子一個都沒少，氣體體積跑哪去了？</b></div></div></div>
+<div class="panel-header"><h2 data-zh="氣體的反應計量：體積比就是係數比" data-en="Gas stoichiometry: volume ratios are coefficient ratios">氣體的反應計量：體積比就是係數比</h2></div>
+<div class="stage-container"><canvas id="cvs-react" width="960" height="540"><span data-zh="體積比、水凝結、混合空氣燃燒、固體生成氣體" data-en="Volume ratios, condensing water, burning in air and gas from a solid">體積比、水凝結、混合空氣燃燒、固體生成氣體</span></canvas></div>
+<div class="step-row">
+<button type="button" class="step-btn active" id="btn-react-1" onclick="W5.go('react',1)" data-zh="1 體積比" data-en="1 Volume ratio">1 體積比</button>
+<button type="button" class="step-btn" id="btn-react-2" onclick="W5.go('react',2)" data-zh="2 水凝結" data-en="2 Water condenses">2 水凝結</button>
+<button type="button" class="step-btn" id="btn-react-3" onclick="W5.go('react',3)" data-zh="3 混合空氣" data-en="3 With air">3 混合空氣</button>
+<button type="button" class="step-btn" id="btn-react-4" onclick="W5.go('react',4)" data-zh="4 固體生氣體" data-en="4 Gas from a solid">4 固體生氣體</button>
+</div>
+<div class="note">
+<h4 data-zh="同溫同壓：係數比 = 體積比" data-en="Same T and P: coefficient ratio = volume ratio">同溫同壓：係數比 = 體積比</h4>
+<p data-zh="甲烷燃燒 CH₄ + 2O₂ → CO₂ + 2H₂O。同溫同壓下，1 mL 甲烷需要 2 mL 氧氣，生成 1 mL 二氧化碳。這個比例只能用在氣體上。" data-en="Methane burns: CH₄ + 2O₂ → CO₂ + 2H₂O. At the same T and P, 1 mL of methane needs 2 mL of O₂ and gives 1 mL of CO₂. The ratio applies to gases only.">甲烷燃燒 CH₄ + 2O₂ → CO₂ + 2H₂O。同溫同壓下，1 mL 甲烷需要 2 mL 氧氣，生成 1 mL 二氧化碳。這個比例只能用在氣體上。</p>
+<div class="eq math-text">CH₄ : O₂ : CO₂ = 1 : 2 : 1</div>
+<h4 data-zh="冷回室溫，水不算氣體" data-en="At room temperature water is not a gas">冷回室溫，水不算氣體</h4>
+<p data-zh="溫度降回室溫後，水凝結成液體，體積可以忽略。氣體由 3 份變成 1 份，每燒 1 份甲烷就少 2 份。（水蒸氣分壓很小，考題計算一般不計。）" data-en="After cooling, water condenses and its volume is negligible. Three volumes of gas become one, so each volume of methane removes two. (The small vapor pressure is usually ignored in exam problems.)">溫度降回室溫後，水凝結成液體，體積可以忽略。氣體由 3 份變成 1 份，每燒 1 份甲烷就少 2 份。（水蒸氣分壓很小，考題計算一般不計。）</p>
+<div class="eq math-text" data-zh="減少的體積 = 2 × V(CH₄)" data-en="Volume drop = 2 × V(CH₄)">減少的體積 = 2 × V(CH₄)</div>
+<h4 data-zh="和空氣混合時" data-en="When mixed with air">和空氣混合時</h4>
+<p data-zh="空氣中氧氣約占 1/5，其餘主要是不反應的氮氣。甲烷與空氣共 210 mL，若含甲烷 10 mL，空氣就是 200 mL、氧 40 mL；燒完剩 190 mL，氧氣還有 20 mL。" data-en="Air is about 1/5 O₂; the rest is mainly unreactive N₂. In 210 mL of mixture with 10 mL of methane there is 200 mL of air and 40 mL of O₂; 190 mL remains, including 20 mL of O₂.">空氣中氧氣約占 1/5，其餘主要是不反應的氮氣。甲烷與空氣共 210 mL，若含甲烷 10 mL，空氣就是 200 mL、氧 40 mL；燒完剩 190 mL，氧氣還有 20 mL。</p>
+<div class="eq math-text">210 − 2 × 10 = 190 mL</div>
+<h4 data-zh="固體或溶液生出氣體" data-en="Gas from a solid or a solution">固體或溶液生出氣體</h4>
+<p data-zh="固體不能用體積比，要走莫耳數。含 80% 碳酸鈣的石灰石 20 g 與足量鹽酸反應：CaCO₃ 有 16 g，也就是 0.16 mol，生成 CO₂ 0.16 mol，25°C、1 atm 時是 3.92 L。" data-en="Solids have no volume ratio: go through moles. 20 g of limestone that is 80% CaCO₃ with excess acid holds 16 g = 0.16 mol of CaCO₃, giving 0.16 mol of CO₂, or 3.92 L at 25°C and 1 atm.">固體不能用體積比，要走莫耳數。含 80% 碳酸鈣的石灰石 20 g 與足量鹽酸反應：CaCO₃ 有 16 g，也就是 0.16 mol，生成 CO₂ 0.16 mol，25°C、1 atm 時是 3.92 L。</p>
+<div class="eq math-text">20 × 80% ÷ 100 × 24.5 = 3.92 L</div>
+<a class="ref-link" href="chem_reaction_4.html" target="_blank" rel="noopener" data-zh="先備複習｜化學計量" data-en="Review · Stoichiometry">先備複習｜化學計量</a>
+</div>
+<div class="closure"><h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3><p data-zh="同溫同壓下氣體體積比等於係數比；液體和固體不算在氣體體積裡；固體、純度的題目一律先換成莫耳數。" data-en="At the same T and P, gas volume ratios equal coefficient ratios; liquids and solids do not count as gas volume; for solids and purity, go through moles.">同溫同壓下氣體體積比等於係數比；液體和固體不算在氣體體積裡；固體、純度的題目一律先換成莫耳數。</p></div>
+<div class="lab-panel"><h2 data-zh="動手做｜甲烷和氧氣誰先用完？" data-en="Lab · Which runs out first, methane or oxygen?">動手做｜甲烷和氧氣誰先用完？</h2><canvas id="lab6" width="960" height="330"><span data-zh="改變甲烷與氧氣的體積" data-en="Change the methane and oxygen volumes">改變甲烷與氧氣的體積</span></canvas><output id="out6" aria-live="polite"></output><p class="guide" data-zh="室溫下水是液體。先預測反應後剩多少 mL，再找出恰好用完、甲烷過量、氧氣過量三種情況。" data-en="Water is liquid at room temperature. Predict the final volume, then find the exact, excess-methane and excess-oxygen cases.">室溫下水是液體。先預測反應後剩多少 mL，再找出恰好用完、甲烷過量、氧氣過量三種情況。</p><div class="lab-row" role="group"><button type="button" id="m6-down" data-zh="− 甲烷" data-en="− CH₄">− 甲烷</button><strong id="m6-value"></strong><button type="button" id="m6-up" data-zh="＋ 甲烷" data-en="＋ CH₄">＋ 甲烷</button></div><div class="lab-row" role="group"><button type="button" id="o6-down" data-zh="− 氧氣" data-en="− O₂">− 氧氣</button><strong id="o6-value"></strong><button type="button" id="o6-up" data-zh="＋ 氧氣" data-en="＋ O₂">＋ 氧氣</button></div></div>
+<section class="exam">
+<h3 data-zh="科學班考題解析" data-en="Science class exam questions">科學班考題解析</h3>
+<p class="exq-hint" data-zh="題目照原卷呈現。先選答案、按「核對答案」，再展開解析。" data-en="Questions are shown as on the original paper. Choose, check, then open the solution.">題目照原卷呈現。先選答案、按「核對答案」，再展開解析。</p>
+<article class="exq" data-answer="AC" data-multi="1">
+<div class="exq-tag" data-zh="臺中一中科學班 112 學年度｜化學科第 10 題（多選）" data-en="TCFSH Science Class 2023 · Chemistry Q10 (select all)">臺中一中科學班 112 學年度｜化學科第 10 題（多選）</div>
+<p data-zh="有甲烷與空氣之混合氣體共 100 mL，點燃使甲烷完全燃燒，並使溫度恢復至原來室溫，此時體積為 90 mL，則下列敘述何者正確？" data-en="A 100 mL mixture of methane and air is ignited so that the methane burns completely. Back at the original room temperature the volume is 90 mL. Which statements are correct?">有甲烷與空氣之混合氣體共 100 mL，點燃使甲烷完全燃燒，並使溫度恢復至原來室溫，此時體積為 90 mL，則下列敘述何者正確？</p>
+<div class="sc-opts"><button type="button" class="sc-opt" data-key="A" aria-pressed="false"><b>(A)</b> <span data-zh="反應前氧氣有 19 mL" data-en="There was 19 mL of O₂ before reaction">反應前氧氣有 19 mL</span></button><button type="button" class="sc-opt" data-key="B" aria-pressed="false"><b>(B)</b> <span data-zh="混合氣體有空氣 85 mL" data-en="The mixture contained 85 mL of air">混合氣體有空氣 85 mL</span></button><button type="button" class="sc-opt" data-key="C" aria-pressed="false"><b>(C)</b> <span data-zh="混合氣體中有甲烷 5 mL" data-en="The mixture contained 5 mL of methane">混合氣體中有甲烷 5 mL</span></button><button type="button" class="sc-opt" data-key="D" aria-pressed="false"><b>(D)</b> <span data-zh="反應後氧已耗盡" data-en="O₂ is used up after reaction">反應後氧已耗盡</span></button><button type="button" class="sc-opt" data-key="E" aria-pressed="false"><b>(E)</b> <span data-zh="反應完後產生CO₂和 H₂O共 15 mL" data-en="CO₂ and H₂O formed total 15 mL">反應完後產生CO₂和 H₂O共 15 mL</span></button></div>
+<div class="sc-bar"><button type="button" class="sc-check" data-zh="核對答案" data-en="Check">核對答案</button><span class="sc-result" aria-live="polite"></span></div>
+<details><summary data-zh="提示" data-en="Hint">提示</summary><p data-zh="室溫下水是液體。每燒 1 份甲烷，氣體少幾份？" data-en="Water is liquid at room temperature. How many volumes vanish per volume of methane?">室溫下水是液體。每燒 1 份甲烷，氣體少幾份？</p></details>
+<details><summary data-zh="看解析" data-en="Solution">看解析</summary><ol><li data-zh="CH₄ + 2O₂ → CO₂ + 2H₂O(l)：1 + 2 份氣體變成 1 份，少 2 份。" data-en="CH₄ + 2O₂ → CO₂ + 2H₂O(l): 3 volumes of gas become 1, a drop of 2.">CH₄ + 2O₂ → CO₂ + 2H₂O(l)：1 + 2 份氣體變成 1 份，少 2 份。</li><li data-zh="減少 100 − 90 = 10 mL，所以 CH₄ = 5 mL，(C) 正確。" data-en="The drop is 100 − 90 = 10 mL, so CH₄ = 5 mL. (C) is correct.">減少 100 − 90 = 10 mL，所以 CH₄ = 5 mL，(C) 正確。</li><li data-zh="空氣 100 − 5 = 95 mL，(B) 錯。氧約占空氣 1/5，O₂ = 19 mL，(A) 正確。" data-en="Air is 95 mL, so (B) is wrong. O₂ is about 1/5 of air: 19 mL, so (A) is correct.">空氣 100 − 5 = 95 mL，(B) 錯。氧約占空氣 1/5，O₂ = 19 mL，(A) 正確。</li><li data-zh="只用掉 10 mL O₂，還剩 9 mL，(D) 錯。室溫下水是液體，不能算 10 mL 水蒸氣，(E) 錯。" data-en="Only 10 mL of O₂ is used, 9 mL remains: (D) is wrong. Water is liquid, so it has no 10 mL gas volume: (E) is wrong.">只用掉 10 mL O₂，還剩 9 mL，(D) 錯。室溫下水是液體，不能算 10 mL 水蒸氣，(E) 錯。</li><li data-zh="答案 (A)(C)。" data-en="Answer: (A)(C).">答案 (A)(C)。</li></ol></details>
+</article>
+<article class="exq" data-answer="C" data-multi="0">
+<div class="exq-tag" data-zh="臺中一中科學班 111 學年度｜化學科第 6 題（單選）" data-en="TCFSH Science Class 2022 · Chemistry Q6 (single answer)">臺中一中科學班 111 學年度｜化學科第 6 題（單選）</div>
+<p data-zh="電石的主要成分為碳化鈣（CaC₂），碳化鈣遇水反應會生成乙炔，反應式如下：CaC₂(s)＋2H₂O(l) → C₂H₂(g)＋Ca(OH)₂(aq)。大華在實驗室中取出一塊重量為 X 公克的電石（假設其中含重量百分濃度 40% 的碳化鈣），將此電石與水完全反應，所產生的乙炔全部收集於容器中，若所收集的乙炔氣體在 1 atm、25℃時的體積為 4.9 公升，請問 X 為多少公克？（原子量：Ca＝40；1 atm、25℃下，1 莫耳氣體體積為 24.5 L）" data-en="Calcium carbide (CaC₂) reacts with water: CaC₂(s) + 2H₂O(l) → C₂H₂(g) + Ca(OH)₂(aq). A lump of X grams containing 40% CaC₂ by mass reacts completely and gives 4.9 L of acetylene at 1 atm and 25°C. Find X. (Ca = 40; molar volume 24.5 L at 1 atm, 25°C.)">電石的主要成分為碳化鈣（CaC₂），碳化鈣遇水反應會生成乙炔，反應式如下：CaC₂(s)＋2H₂O(l) → C₂H₂(g)＋Ca(OH)₂(aq)。大華在實驗室中取出一塊重量為 X 公克的電石（假設其中含重量百分濃度 40% 的碳化鈣），將此電石與水完全反應，所產生的乙炔全部收集於容器中，若所收集的乙炔氣體在 1 atm、25℃時的體積為 4.9 公升，請問 X 為多少公克？（原子量：Ca＝40；1 atm、25℃下，1 莫耳氣體體積為 24.5 L）</p>
+<div class="sc-opts"><button type="button" class="sc-opt" data-key="A" aria-pressed="false"><b>(A)</b> <span data-zh="12.8 公克" data-en="12.8 g">12.8 公克</span></button><button type="button" class="sc-opt" data-key="B" aria-pressed="false"><b>(B)</b> <span data-zh="25.6 公克" data-en="25.6 g">25.6 公克</span></button><button type="button" class="sc-opt" data-key="C" aria-pressed="false"><b>(C)</b> <span data-zh="32 公克" data-en="32 g">32 公克</span></button><button type="button" class="sc-opt" data-key="D" aria-pressed="false"><b>(D)</b> <span data-zh="48 公克" data-en="48 g">48 公克</span></button><button type="button" class="sc-opt" data-key="E" aria-pressed="false"><b>(E)</b> <span data-zh="64 公克" data-en="64 g">64 公克</span></button></div>
+<div class="sc-bar"><button type="button" class="sc-check" data-zh="核對答案" data-en="Check">核對答案</button><span class="sc-result" aria-live="polite"></span></div>
+<details><summary data-zh="提示" data-en="Hint">提示</summary><p data-zh="先用氣體體積求莫耳數，最後記得除以純度。" data-en="Turn the gas volume into moles first, and divide by the purity at the end.">先用氣體體積求莫耳數，最後記得除以純度。</p></details>
+<details><summary data-zh="看解析" data-en="Solution">看解析</summary><ol><li data-zh="乙炔 4.9 ÷ 24.5 = 0.20 mol。" data-en="Acetylene: 4.9 ÷ 24.5 = 0.20 mol.">乙炔 4.9 ÷ 24.5 = 0.20 mol。</li><li data-zh="係數 1 : 1，CaC₂ 也是 0.20 mol。" data-en="The ratio is 1 : 1, so CaC₂ is also 0.20 mol.">係數 1 : 1，CaC₂ 也是 0.20 mol。</li><li data-zh="CaC₂ 式量 40 + 12 × 2 = 64，質量 0.20 × 64 = 12.8 g。" data-en="Formula mass 40 + 12 × 2 = 64, so 0.20 × 64 = 12.8 g.">CaC₂ 式量 40 + 12 × 2 = 64，質量 0.20 × 64 = 12.8 g。</li><li data-zh="12.8 = X × 40%，X = 32，答案 (C)。" data-en="12.8 = X × 40%, so X = 32. Answer (C).">12.8 = X × 40%，X = 32，答案 (C)。</li></ol></details>
+</article>
+</section>
+</section>
+<script>
+  let LANG = 'zh';
+  function tr(zhText, enText) { return LANG === 'en' ? enText : zhText; }
+  function applyTranslations() {
+    document.querySelectorAll('[data-zh][data-en]').forEach(el => { el.innerHTML = el.getAttribute('data-' + LANG); });
+    document.querySelectorAll('.lang-btn').forEach(b => {
+      const on = b.dataset.lang === LANG;
+      b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on));
+    });
+  }
+  function setLanguage(lang) {
+    LANG = lang;
+    document.documentElement.lang = LANG === 'en' ? 'en' : 'zh-Hant';
+    document.title = LANG === 'en' ? 'Gases' : '氣體';
+    applyTranslations();
+    document.dispatchEvent(new Event('langchange'));
+  }
+  document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => setLanguage(b.dataset.lang)));
+
+  /* 每個分頁一支步驟動畫 */
+  const TAB_ANIM = {tab1: 'boyle', tab2: 'kelvin', tab3: 'ideal', tab4: 'mix', tab5: 'react'};
+  let currentTab = 'tab1';
+  function startCurrent() { if (window.W5) W5.start(TAB_ANIM[currentTab]); }
+  function switchTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll('.tab-view').forEach(v => v.classList.toggle('active', v.id === tab));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    if (!document.getElementById('introScreen')) startCurrent();
+    document.dispatchEvent(new Event('motiontab'));
+    if (window.teachOnTab) teachOnTab(tab);
+  }
+  document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+  function switchSub(id) {
+    W5.stop(TAB_ANIM.tab2);
+    TAB_ANIM.tab2 = id.replace('sub-', '');
+    document.querySelectorAll('.sub-view').forEach(v => v.classList.toggle('active', v.id === id));
+    document.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.sub === id));
+    startCurrent();
+    if (window.teachOnTab) teachOnTab('tab2');
+  }
+  document.querySelectorAll('.sub-tab-btn').forEach(b => b.addEventListener('click', () => switchSub(b.dataset.sub)));
+
+  function dismissIntro() {
+    const el = document.getElementById('introScreen');
+    if (!el || el.classList.contains('exiting')) return;
+    el.classList.add('exiting');
+    setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); startCurrent(); }, 720);
+  }
+  document.getElementById('introScreen').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dismissIntro(); } });
+  applyTranslations();
+</script>
+<script src="work_5_kit_1103_v1.js?v=20261118-a"></script>
+<script src="assets/anim_progress_bar_1105_v1.js"></script>
+<script src="hs_js/hs_phy_01_modes_1217_v1.js"></script>
+<script src="hs_js/hs_chem_08_art_1225_v1.js"></script>
+<script src="hs_js/hs_chem_08_kelvin_1225_v1.js"></script>
+<script src="hs_js/hs_chem_08_boyle_1225_v1.js"></script>
+<script src="hs_js/hs_chem_08_charles_1225_v1.js"></script>
+<script src="hs_js/hs_chem_08_ideal_1225_v1.js"></script>
+<script src="hs_js/hs_chem_08_mix_1225_v1.js"></script>
+<script src="hs_js/hs_chem_08_react_1225_v1.js"></script>
+<script src="hs_js/hs_chem_08_labs_1225_v1.js"></script>
+<script src="hs_js/hs_chem_08_exam_1225_v1.js"></script>
+<script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
+<script defer src="assets/quiz/quiz_hs_chem_08_1225_v1.js"></script>
+<script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
+<script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
+<script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
+<script defer src="assets/visit_counter_1206_v1.js?v=20261207-b"></script>
+</body>
+</html>
