@@ -1,0 +1,12 @@
+/* Biosphere cinema, hand-coded edition (2026-12-24). Loaded after biosphere_cinema_1011_v1.css and biosphere_compact_1030_v1.css. */
+/* The stage uses the full 1080 frame, still limited by the window height so the tools stay in view. */
+.bc-shell:not(.bc-full) .bc-stage { width:min(100%, calc((100vh - 150px) * 1.77778)); width:min(100%, calc((100dvh - 150px) * 1.77778)); }
+.bc-image-tag, .bc-scale-tag, .bc-drag-hint { font-size:22px; font-size:min(22px,2.24cqw); line-height:1.35; padding:.14em .45em; background:#0b1f2cd9; backdrop-filter:none; -webkit-backdrop-filter:none; }
+.bc-badges { top:8px; left:10px; right:10px; }
+.bc-drag-hint { left:23.4%; bottom:3.4%; max-width:44%; border-color:#ffe066a0; color:#ffe066; }
+/* Probe: only the axis strip and the dashed line take vertical drags; the rest of the picture still scrolls the page. */
+.bc-probe-strip { position:absolute; left:0; top:8.5%; bottom:0; width:13%; cursor:ns-resize; touch-action:none; }
+.bc-probe-grab { position:absolute; left:13%; right:0; height:44px; transform:translateY(-50%); cursor:ns-resize; touch-action:none; }
+.bc-probe-strip:focus-visible { outline:3px solid #55e9ff; outline-offset:-3px; border-radius:8px; }
+.bc-shell .bc-probe-tools > span { font-size:22px; color:#c8dcd8; }
+.bc-shell .bc-probe-tools button { min-height:40px; font-size:20px; padding:4px 16px; }

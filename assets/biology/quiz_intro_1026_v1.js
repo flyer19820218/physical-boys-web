@@ -63,13 +63,13 @@ LQ.addStatic('intro',{
    [P(`整顆厚厚的果肉`,`The whole thick flesh`),P(`薄薄的蘋果皮`,`The thin skin outside`),P(`正中間的果核`,`The core in the middle`),P(`蘋果上的蒂頭`,`The stem on the apple`)],1,
    P(`相較整個地球，生物圈只像很薄的外層，更接近蘋果皮。`,`Compared with the whole planet the biosphere is only a very thin outer layer, closer to the apple's skin.`),
    P(`依序按「眼前的生物」「薄薄的生物圈」「我們的地球」，比較生物圈與整個地球。`,`Press "Life around us", "The living layer" and "Our whole Earth" in turn and compare the biosphere with the whole planet.`)),
-  Q(P(`草履蟲照片的鏡頭慢慢拉遠，代表草履蟲真的這樣移動嗎？`,`The camera pulls back from the Paramecium photo. Does that mean the Paramecium really moves that way?`),
-   [P(`是，這是牠游動的錄影`,`Yes, this is a recording of it swimming`),P(`不是，只是照片的運鏡`,`No, just camera motion over a photo`),P(`是，牠會自己飛出水面`,`Yes, it flies out of the water by itself`),P(`不是，因為草履蟲不會動`,`No, because Paramecium cannot move`)],1,
-   P(`照片只做數位運鏡；不表示草履蟲真的在這樣移動。`,`The camera moves across a still photograph; this is not recorded swimming.`),
-   P(`按「水中的小生命」，讀說明的最後一句。`,`Press "Microscopic life" and read the last sentence of the note.`)),
+  Q(P(`畫面裡的草履蟲很大，代表牠實際上也這麼大嗎？`,`The Paramecium looks huge on screen. Is it really that big?`),
+   [P(`是，牠跟鴨子差不多大`,`Yes, it is about as big as the duck`),P(`不是，畫面是放大示意`,`No, the picture is greatly enlarged`),P(`是，肉眼就能看清構造`,`Yes, the naked eye can see its parts`),P(`不是，牠比細菌還要小`,`No, it is even smaller than bacteria`)],1,
+   P(`草履蟲實際長約 0.2～0.3 毫米，畫面是放大的手繪示意圖。`,`A real Paramecium is only about 0.2 to 0.3 mm long; the picture is an enlarged drawing.`),
+   P(`按「水中的小生命」，找一找牠的實際長度。`,`Press "Microscopic life" and look for its real length.`)),
   Q(P(`要看清草履蟲的輪廓與內部，需要用什麼來觀察？`,`What do you need to see the outline and interior of a Paramecium?`),
    [P(`直接用肉眼`,`The naked eye`),P(`顯微鏡`,`A microscope`),P(`望遠鏡`,`A telescope`),P(`衛星照片`,`A satellite`)],1,
-   P(`草履蟲小到肉眼難以分辨，要用顯微鏡才看得清楚；這張是真實顯微照片。`,`A Paramecium is too small for the unaided eye; a microscope shows it clearly, and this is a real micrograph.`),
-   P(`按「水中的小生命」，看照片標示的是什麼尺度。`,`Press "Microscopic life" and see which scale the photo is labelled with.`))]
+   P(`草履蟲小到肉眼難以分辨，要用顯微鏡才看得清楚。`,`A Paramecium is too small for the unaided eye; a microscope shows it clearly.`),
+   P(`按「水中的小生命」，看畫面標示的是什麼尺度。`,`Press "Microscopic life" and see which scale the picture is labelled with.`))]
 });
 })();
