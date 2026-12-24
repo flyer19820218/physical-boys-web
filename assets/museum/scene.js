@@ -1798,9 +1798,11 @@ export async function createScene({ canvas, halls, scientists = {}, reducedMotio
   // 四座館的方向：正四面體頂點
   const hallDirs = [[1, 1, 1], [1, -1, -1], [-1, 1, -1], [-1, -1, 1]].map(v => new THREE.Vector3(...v).normalize());
   const terrain = makeTerrain(hallDirs);
-  // 海底古城入口的位置：開站時正對畫面的那片海（離四座館的單元站都遠）
-  const SEA_GATE = new THREE.Vector3(-0.3956, 0.4916, 0.7758).normalize();
-  const nearGate = d => d.dot(SEA_GATE) > Math.cos(2.2 / R);
+  // 海底古城入口的位置：物理、化學、地科三區中間的大海（老師指定）
+  const SEA_GATE = new THREE.Vector3(0.5084, 0.6242, -0.5932).normalize();
+  const nearGate = d => d.dot(SEA_GATE) > Math.cos(3 / R);
+  // 開站時把星球轉到這片海正對觀眾（只轉南北軸，星球維持直立）
+  const HOME_YAW = -Math.atan2(SEA_GATE.x, SEA_GATE.z);
   const N0 = new THREE.Vector3(0, 1, 0);
   function basisOf(n) {
     const Np = N0.clone().sub(n.clone().multiplyScalar(N0.dot(n))).normalize();
@@ -2135,28 +2137,29 @@ export async function createScene({ canvas, halls, scientists = {}, reducedMotio
       h = Math.max(h, terrain(N.clone().addScaledVector(u, Math.cos(a) * r / R).addScaledVector(v, Math.sin(a) * r / R).normalize(), false).e);
     }
     // 正面朝向開站時的畫面下方，城堡往後仰，從上面看也看得到城門
-    const up = new THREE.Vector3(0, 1, 0).applyQuaternion(new THREE.Quaternion().setFromEuler(new THREE.Euler(TILT, 0.6, 0)).invert());
+    const up = new THREE.Vector3(0, 1, 0).applyQuaternion(new THREE.Quaternion().setFromEuler(new THREE.Euler(TILT, HOME_YAW, 0)).invert());
     up.addScaledVector(N, -up.dot(N)).normalize();
     const Z = up.clone().negate(), X = new THREE.Vector3().crossVectors(N, Z);
     const grp = new THREE.Group();
     grp.position.copy(N).multiplyScalar(R + h);
     grp.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, N, Z));
+    grp.scale.setScalar(1.35); // 大海夠寬，城堡放大
     landmarks.add(grp);
     const C = x => new THREE.Color(x);
     const solid = (parts, parent, w = 0.05) => { const g = buildMerged(parts, w); parent.add(new THREE.Mesh(g.body, toonMat)); if (w > 0) parent.add(new THREE.Mesh(g.hull, hullMat)); };
     solid([
-      { g: new THREE.CylinderGeometry(1.8, 1.8, 0.8, 44), m: M(0, -0.28, 0), color: C(0x0f6784) },
-      { g: new THREE.TorusGeometry(1.8, 0.2, 8, 44), m: M(0, 0.12, 0, Math.PI / 2), color: C(0xf2e2ae) },
-      { g: new THREE.CylinderGeometry(1.0, 1.0, 0.05, 36), m: M(0, 0.12, 0), color: C(0x083d55), noHull: true },
+      // 直接從海裡冒出來：只墊一圈礁石
+      { g: new THREE.CylinderGeometry(0.98, 1.22, 0.36, 14), m: M(0, 0.06, 0), color: C(0x9bb4ad) },
+      ...[[1.12, 0.5, 0.26], [-1.05, 0.62, 0.2], [-0.9, -0.8, 0.28], [0.95, -0.72, 0.18]].map(([x, z, r]) => ({ g: new THREE.IcosahedronGeometry(r, 0), m: M(x, 0.08, z), color: C(0x7f9a95) })),
     ], grp);
     const swirl = new THREE.Group();
     swirl.position.y = 0.18;
     grp.add(swirl);
     solid([
-      ...[[1.46, 0], [1.14, 2.1], [0.84, 4.2]].map(([r, a]) => ({ g: new THREE.TorusGeometry(r, 0.055, 5, 36, 3.9), m: M(0, 0, 0, Math.PI / 2, 0, a), color: C(0xa6f4ea) })),
+      ...[[1.92, 0], [1.66, 2.1], [1.42, 4.2]].map(([r, a]) => ({ g: new THREE.TorusGeometry(r, 0.055, 5, 36, 3.9), m: M(0, 0, 0, Math.PI / 2, 0, a), color: C(0xa6f4ea) })),
     ], swirl, 0);
     solid([ // 鯊魚鰭
-      { g: new THREE.ConeGeometry(0.3, 0.66, 4), m: Ms(1.32, 0.28, 0, 0.28, 1, 1, -0.35), color: C(0x8ba3b8) },
+      { g: new THREE.ConeGeometry(0.3, 0.66, 4), m: Ms(1.78, 0.28, 0, 0.28, 1, 1, -0.35), color: C(0x8ba3b8) },
     ], swirl, 0.04);
     const castle = new THREE.Group();
     castle.rotation.x = -0.62;
@@ -2187,8 +2190,8 @@ export async function createScene({ canvas, halls, scientists = {}, reducedMotio
     proxy.visible = false;
     grp.add(proxy);
     const anchor = new THREE.Object3D();
-    anchor.position.y = 2.75;
-    castle.add(anchor);
+    anchor.position.set(0, 0, 2.1); // 名牌放在城堡下方，不擋到星球標題
+    grp.add(anchor);
     const nW = new THREE.Vector3();
     return {
       proxy, anchor,
@@ -2899,7 +2902,7 @@ export async function createScene({ canvas, halls, scientists = {}, reducedMotio
   const omega = new THREE.Vector3();
   let dragging = false;
   let lastInteract = 0;
-  planet.quaternion.setFromEuler(new THREE.Euler(TILT, 0.6, 0));
+  planet.quaternion.setFromEuler(new THREE.Euler(TILT, HOME_YAW, 0));
 
   function uprightOf(q) {
     const cur = new THREE.Vector3(0, 1, 0).applyQuaternion(q);
