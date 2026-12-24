@@ -91,6 +91,14 @@ css.textContent = `
 #pt3-root .pt3-note{margin:12px 0 0;padding:12px 18px;font-size:22px;line-height:1.55;text-align:left;border-left:6px solid #33cc99;border-radius:10px;background:rgba(17,38,31,.8)}
 #pt3-root .pt3-note[hidden]{display:none}
 #pt3-root .pt3-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#pt3-root .pt3-swipe{display:none}
+/* 手機：18 族擠不進畫面，整張表放寬、用手指左右滑；點開元素卡時改回畫面寬度 */
+@media (max-width:600px){#pt3-root .pt3-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:14px}
+ #pt3-root .pt3-wrap .pt3-stage{width:720px;height:460px;touch-action:pan-x pan-y}
+ #pt3-root .pt3-wrap.open .pt3-stage{width:100%}
+ #pt3-root .pt3-swipe{display:block;margin:0 0 6px;font-size:17px;text-align:center;color:#ffe066}
+ #pt3-root .pt3-wrap.open + .pt3-swipe{display:none}
+ #pt3-root .pt3-bohr{font-size:15px}#pt3-root .pt3-bohr .n{font-size:22px}#pt3-root .pt3-bohr small{font-size:14px}}
 #pt3-root #directionBoard{margin-top:14px}
 #pt3-root .pt3-err{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:30px;font-size:24px;text-align:center}
 `;
@@ -98,6 +106,9 @@ document.head.appendChild(css);
 const $ = s => root.querySelector(s), stage = $('.pt3-stage'), board = $('#directionBoard');
 const T = (el, z, e) => { el.dataset.zh = z; el.dataset.en = e; el.innerHTML = tr(z, e); return el; };
 const mk = (tag, cls, parent, z, e) => { const n = document.createElement(tag); if (cls) n.className = cls; if (tag === 'button') n.type = 'button'; if (z !== undefined) T(n, z, e); parent.appendChild(n); return n; };
+const wrap = document.createElement('div'); wrap.className = 'pt3-wrap'; stage.before(wrap); wrap.appendChild(stage);
+const swipe = document.createElement('p'); swipe.className = 'pt3-swipe'; wrap.after(swipe);
+swipe.dataset.zh = '👈 左右滑動看整張週期表 👉'; swipe.dataset.en = '👈 Swipe to see the whole table 👉'; swipe.textContent = typeof currentLang !== 'undefined' && currentLang === 'en' ? swipe.dataset.en : swipe.dataset.zh;
 const pickRow = $('.pt3-pick'), colorRow = $('.pt3-colors'), note = $('.pt3-note');
 const frontBtn = mk('button', 'pt3-chip pt3-front', stage, '↺ 回到正面', '↺ Front view'); frontBtn.hidden = true;
 const closeBtn = mk('button', 'pt3-chip pt3-x on', stage, '✕ 收回卡片', '✕ Put card back'); closeBtn.hidden = true;
@@ -230,9 +241,9 @@ function paintPlaque() {
   x.clearRect(0, 0, w, h); x.textAlign = 'center'; x.textBaseline = 'middle';
   const zs = S.mode === 'row' ? [START[S.p], START[S.p + 1] - 1] : null;
   const title = S.mode === 'row' ? tr(`第 ${S.p} 週期　${zs[0]} → ${zs[1]} 號`, `Period ${S.p}:  ${zs[0]} → ${zs[1]}`) : S.mode === 'col' ? (S.g ? tr(`第 ${S.g} 族　由上而下 ↓`, `Group ${S.g}  ↓`) : tr('第 1 族、第 17 族 ↓', 'Groups 1 and 17  ↓')) : tr('元素週期表', 'Periodic Table');
-  const f = fitFont(x, title, 700, Math.round(38 * px), w * 0.92, FONT);
+  const f = fitFont(x, title, 700, Math.round(Math.min(38, (R.ppu || 45) * 0.9) * px), w * 0.92, FONT);
   x.shadowColor = 'rgba(5,14,11,.8)'; x.shadowBlur = 10 * px; x.fillStyle = S.mode === 'col' ? '#8fe6ff' : '#ffe066'; x.fillText(title, w / 2, h * 0.2 + 4); x.shadowBlur = 0;
-  const items = Object.values(COLORS[S.color]), fs = Math.round(22 * px), sw = fs * 0.95, gap = fs * 0.9;
+  const items = Object.values(COLORS[S.color]), fs = Math.round(Math.min(22, (R.ppu || 45) * 0.47) * px), sw = fs * 0.95, gap = fs * 0.9;
   x.font = `700 ${fs}px ${FONT}`; x.textAlign = 'left';
   const lines = [[]]; let lw = 0;
   items.forEach(it => { const iw = sw + fs * 0.35 + x.measureText(tr(it[1], it[2])).width; if (lw + iw > w * 0.96 && lines[lines.length - 1].length) { lines.push([]); lw = 0; } lines[lines.length - 1].push([it, iw]); lw += iw + gap; });
@@ -416,10 +427,10 @@ function layoutCard() {
 function openCard(i) {
   const Z = tiles[i].Z; if (!Z || (card && card.dir > 0)) return; if (card) endCard();
   card = { Z, i, k: 0, dir: 1, yaw: 0, pit: 0, burst: false }; rotBack(); buildBohr(Z); layoutCard(); paintCard(); bq.setFromEuler(new THREE.Euler(-0.62, 0.34, 0));
-  R.card.visible = true; closeBtn.hidden = false; bohrCap.hidden = Z > 20; bohrCap.style.opacity = 0; wake();
+  wrap.classList.add('open'); wrap.scrollLeft = 0; R.card.visible = true; closeBtn.hidden = false; bohrCap.hidden = Z > 20; bohrCap.style.opacity = 0; wake();
 }
 function closeCard() { if (card && card.dir > 0) { card.dir = -1; closeBtn.hidden = true; bohrCap.hidden = true; live.textContent = ''; wake(); } }
-function endCard() { card = null; R.card.visible = R.bohr.visible = false; R.veil.material.opacity = 0; closeBtn.hidden = true; bohrCap.hidden = true; frontBtn.hidden = !turned(); dirty = true; }
+function endCard() { wrap.classList.remove('open'); card = null; R.card.visible = R.bohr.visible = false; R.veil.material.opacity = 0; closeBtn.hidden = true; bohrCap.hidden = true; frontBtn.hidden = !turned(); dirty = true; }
 const bq = new THREE.Quaternion();
 const ease = u => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
 function updateCard(dt) {

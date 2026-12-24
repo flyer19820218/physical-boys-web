@@ -57,7 +57,10 @@ function addCss() {
 .fs-stage.fs-on.c3-lab>.controls{display:flex;order:7}.fs-stage.fs-on.c3-lab .c3-view{height:auto;aspect-ratio:var(--ar)}
 .fs-stage.fs-on.c3-lab>.v5-cv{border:2px solid rgba(255,224,102,.4)}
 .fs-stage.fs-on.c3-lab .c3-true{order:9;font-size:18px;width:var(--side)}
-@media (prefers-reduced-motion:reduce){.c3-tg{animation:none}}`;
+@media (prefers-reduced-motion:reduce){.c3-tg{animation:none}}
+/* 手機：舞台加高、標籤縮小，才不會疊在一起 */
+@media (max-width:600px){.c3-view{height:330px}.c3-lb{font-size:13px;padding:1px 5px;border-radius:6px}.c3-lb.pol{font-size:17px;width:22px;height:22px;line-height:20px;padding:0}
+.c3-cap{font-size:14px;padding:3px 6px}.c3-cap span,.c3-cap .lg span{font-size:13px;gap:3px}.c3-cap .lg i{width:13px;height:13px;font-size:11px;line-height:12px}.c3-flow{font-size:13px;left:6px;right:6px;bottom:6px;padding:3px 7px}}`;
   document.head.appendChild(el);
 }
 

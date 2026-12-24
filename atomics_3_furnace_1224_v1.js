@@ -126,10 +126,25 @@ css.textContent = `
  #fz-root .fz-clock{font-size:20px;border-radius:18px;padding-right:12px;gap:8px}#fz-root .fz-banner{font-size:40px;padding:8px 18px;letter-spacing:.02em}#fz-root .fz-banner.en{font-size:29px}
  #fz-root .fz-pt button{height:42px;font-size:15px}#fz-root .fz-pt button u{font-size:11px;left:2px;top:2px}#fz-root .fz-pt button s{display:none}
  #fz-root .fz-hint{display:none}}
-@media (max-width:700px){#fz-root{--l:180px;--r:130px}
- #fz-root .fz-stage{height:560px}
- #fz-root .fz-vat{grid-template-columns:1fr;align-items:end;background:rgba(17,38,31,.35)}#fz-root .fz-slot{width:100%;bottom:88px}#fz-root .fz-vi{grid-column:1;padding:0 6px 6px}
- #fz-root .fz-sym{font-size:42px}#fz-root .fz-kv{font-size:18px;white-space:normal}
+@media (max-width:700px){#fz-root{--l:0px;--r:0px;--view:380}
+ /* 手機直式：丹爐在上面佔整個寬度，三種材料排成一列在下面，最底下是清空／開爐 */
+ #fz-root .fz-stage{height:652px}
+ #fz-root .fz-left{left:6px;right:6px;top:auto;bottom:74px;width:auto;height:196px;flex-direction:row;gap:6px}
+ #fz-root .fz-vat{min-width:0;grid-template-columns:1fr;grid-template-rows:1fr auto;align-items:end;background:rgba(17,38,31,.55)}
+ #fz-root .fz-slot{width:100%;bottom:112px}#fz-root .fz-vi{grid-column:1;grid-row:2;padding:0 4px 8px;gap:5px}
+ #fz-root .fz-vh{font-size:18px;padding:0 2px}#fz-root .fz-vh b{font-size:22px}
+ #fz-root .fz-vb{grid-template-columns:1fr 1fr;gap:5px}#fz-root .fz-vb button{min-height:40px;font-size:17px}#fz-root .fz-vb button.m{grid-column:1/-1;min-height:32px}
+ #fz-root .fz-clear{position:absolute;left:0;bottom:-66px;width:34%;height:58px;font-size:17px}
+ #fz-root .fz-right{left:0;top:0;right:0;bottom:0;width:auto;display:block}
+ #fz-root .fz-card{position:absolute;right:6px;top:6px;width:112px;padding:5px 5px 7px}
+ #fz-root .fz-ct{font-size:17px;min-height:20px}#fz-root .fz-sym{font-size:34px}#fz-root .fz-sym sup{font-size:17px}
+ #fz-root .fz-nm,#fz-root .fz-nm.sm{font-size:17px}#fz-root .fz-not{font-size:19px;margin:3px 0 1px}#fz-root .fz-not i,#fz-root .fz-not sup{font-size:13px}
+ #fz-root .fz-kv{font-size:14px;white-space:normal}
+ #fz-root .fz-snd{position:absolute;left:6px;top:6px;min-height:40px;padding:0 10px;font-size:16px}
+ #fz-root .fz-qi{position:absolute;left:6px;top:52px;max-width:104px;padding:5px 6px;font-size:15px}
+ #fz-root .fz-fire{position:absolute;right:6px;bottom:8px;width:calc(66% - 18px);min-height:58px;height:58px;font-size:23px}#fz-root .fz-fire br{display:none}
+ #fz-root .fz-banner{bottom:350px;font-size:34px}#fz-root .fz-banner.en{font-size:24px}
+ #fz-root .fz-note{bottom:276px;font-size:15px}
  #fz-root .fz-res{flex-direction:column;align-items:stretch}#fz-root .fz-ms{grid-template-columns:1fr}
  #fz-root .fz-pt{gap:1px}#fz-root .fz-pt button{font-size:10px;height:30px;border-radius:3px;padding-top:4px}#fz-root .fz-pt button u{display:none}}
 @media (prefers-reduced-motion:reduce){#fz-root .fz-fire.ready{animation:none}}
@@ -617,8 +632,8 @@ function resize() {
   if (w === W && h === H && pr === R.pr) return; W = w; H = h; R.pr = pr;
   R.renderer.setPixelRatio(pr); R.renderer.setSize(w, h, false);
   const cs = getComputedStyle(root), l = parseFloat(cs.getPropertyValue('--l')), r = parseFloat(cs.getPropertyValue('--r'));
-  const mid = w - l - r, cx = l + mid / 2, ppu = Math.min(h / 7.95, mid / 4.35), tn = Math.tan(R.cam.fov * Math.PI / 360), D = h / (2 * tn * ppu), pit = 0.25;
-  R.cam.aspect = w / h; R.cam.setViewOffset(w, h, w / 2 - cx, 0, w, h);
+  const view = parseFloat(cs.getPropertyValue('--view')) || 0, mid = w - l - r, cx = l + mid / 2, ppu = Math.min((view || h) / 7.95, mid / 4.35), tn = Math.tan(R.cam.fov * Math.PI / 360), D = h / (2 * tn * ppu), pit = 0.25;
+  R.cam.aspect = w / h; R.cam.setViewOffset(w, h, w / 2 - cx, view ? (h - view) / 2 : 0, w, h);   // 手機：--view＝丹爐可用的上方高度，畫面往上移
   const ty = 3.42;
   R.camP = new THREE.Vector3(0, ty + Math.sin(pit) * D, Math.cos(pit) * D); R.camT = new THREE.Vector3(0, ty, 0);
   R.cam.position.copy(R.camP); R.cam.lookAt(R.camT); R.cam.updateMatrixWorld(); R.cam.updateProjectionMatrix();

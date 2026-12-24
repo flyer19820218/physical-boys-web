@@ -1,5 +1,5 @@
 /* atomics_4 分頁 1「三類物質導電大比拼」的 3D 畫面；共用部分在 atomics_conduct3d_1224_v1.js */
-import { THREE, V, clamp, lerp, ease, COL, rng, createBench, mats, mesh, box, lathe, gem, chamferBox, beaker, balls, sticks, tw, wait, set, to, mv } from './atomics_conduct3d_1224_v1.js?v=20261224-a';
+import { THREE, V, clamp, lerp, ease, COL, rng, createBench, mats, mesh, box, lathe, gem, chamferBox, beaker, balls, sticks, tw, wait, set, to, mv } from './atomics_conduct3d_1224_v1.js?v=20261224-b';
 
 const Z = 1.15, X = { cu: -4.35, salt: -2.7, sw: -0.85, sg: 1.05 }, WX = 2.85, BX = 4.45;
 const TIP = { cu: 0.19, salt: 0.74, sw: 0.3, sg: 0.3 }, GLOW = { cu: 1, salt: 0, sw: 0.55, sg: 0 };

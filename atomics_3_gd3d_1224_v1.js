@@ -1,5 +1,5 @@
 /* atomics_3 分頁 4「石墨和鑽石，誰會導電？」的 3D 畫面；共用部分在 atomics_conduct3d_1224_v1.js */
-import { THREE, V, clamp, lerp, ease, COL, rng, createBench, mats, mesh, box, lathe, gem, brilliant, clip, balls, sticks, tw, wait, set, to, mv } from './atomics_conduct3d_1224_v1.js?v=20261224-a';
+import { THREE, V, clamp, lerp, ease, COL, rng, createBench, mats, mesh, box, lathe, gem, brilliant, clip, balls, sticks, tw, wait, set, to, mv } from './atomics_conduct3d_1224_v1.js?v=20261224-b';
 
 const CX = -0.95, CZ = 1.05, Y = 0.485, HR = 0.95;               // 絕緣座中心、樣品高度、石墨棒半長
 const HOME = { gr: [3.05, 0.25, 1.3], dia: [4.72, 0.45, 1.3] }, TEST = [CX, Y, CZ];
