@@ -8,7 +8,7 @@ const B=window.LivingBook,D=B.D,A=window.URINARY3D,P=(zh,en)=>[zh,en];
 const C={white:'#f2ecd9',yellow:'#fde047',cyan:'#55e9ff',red:'#ff8a8f',vein:'#c9808a',panel:'#1c3d34',deep:'#0b1a15',muted:'#b9cbbd',edge:'#47675d',ink:'#0b1a15',urine:'#f5c542'};
 const TAU=Math.PI*2,clamp=n=>Math.max(0,Math.min(1,n)),mix=(a,b,u)=>a+(b-a)*u,mod=(n,d=1)=>((n%d)+d)%d,ease=u=>1-Math.pow(1-clamp(u),3),sm=u=>{u=clamp(u);return u*u*(3-2*u);};
 const rgba=(hex,a)=>{const n=parseInt(hex.slice(1),16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`;};
-const DIR='assets/biology/urinary3d_1224_v1/',V='?v=20261224-g',SECTION=DIR+'kidney_section.webp'+V;
+const DIR='assets/biology/urinary3d_1224_v1/',V='?v=20261224-j',SECTION=DIR+'kidney_section.webp'+V;
 
 // ── 圖片：第一次用到才載入，載完重畫 ──
 const PICS={};
@@ -67,6 +67,28 @@ function stream(c,ps,a,b,t,w){const q=piece(ps,a,b);if(!q.length)return;line(c,q
 
 const K_ART=[[845,405],[700,395],[560,405],[440,385],[350,380]],K_VEIN=[[410,470],[520,480],[650,470],[830,460]];
 const K_URINE=[[[300,300],[350,420],[430,560],[505,680],[525,1010]],[[230,480],[340,500],[450,600],[510,700],[528,1010]],[[300,650],[380,600],[470,620],[515,720],[530,1010]]];
+// 尿道側視圖的陰囊與內部構造（示意；睪丸實際位在中線兩側）。座標沿用 side 底圖的 960×644 像素
+function scrotum(c,t){
+  const X=x=>WIDE[0]+x*WIDE[2]/960,Y=y=>WIDE[1]+y*WIDE[3]/644,M=(x,y)=>[X(x),Y(y)];
+  const curve=ps=>{const r=[];for(let i=0;i<ps.length-1;i++){const a=ps[Math.max(0,i-1)],b=ps[i],d=ps[i+1],e=ps[Math.min(ps.length-1,i+2)];for(let k=0;k<10;k++){const u=k/10;r.push(M(...[0,1].map(j=>.5*(2*b[j]+(d[j]-a[j])*u+(2*a[j]-5*b[j]+4*d[j]-e[j])*u*u+(3*b[j]-a[j]-3*d[j]+e[j])*u*u*u))));}}r.push(M(...ps[ps.length-1]));return r;};
+  const duct=(ps,w,col)=>{line(c,ps,'rgba(11,26,21,.7)',w+3);line(c,ps,col,w);};
+  const skin=curve([[343,460],[350,510],[352,565],[332,618],[292,641],[250,632],[224,592],[217,530],[232,458]]);
+  c.save();c.lineJoin=c.lineCap='round';c.beginPath();skin.forEach((q,i)=>i?c.lineTo(...q):c.moveTo(...q));c.quadraticCurveTo(...M(290,440),...M(343,460));c.fillStyle='#5b5a4a';c.fill();line(c,skin,'#dca892',2.5);
+  // 睪丸：外膜＋裡面彎彎曲曲的細精管
+  c.beginPath();c.ellipse(X(272),Y(568),X(36)-X(0),Y(48)-Y(0),-.25,0,TAU);c.fillStyle='#e9c3a4';c.fill();c.strokeStyle='#8d5f48';c.lineWidth=2.5;c.stroke();
+  c.save();c.clip();for(let i=-2;i<=2;i++){const ps=[];for(let k=0;k<=24;k++){const u=k/24;ps.push(M(240+u*62,568+i*17*(1-u*.55)+Math.sin(u*19+i)*4.5));}line(c,ps,'#b06f5c',1.8);}c.restore();
+  const epi=curve([[270,518],[297,524],[313,548],[316,578],[308,603],[290,619]]);duct(epi,9,'#c9a0e8');
+  const vas=curve([[290,619],[318,610],[332,570],[322,505],[284,455],[258,400],[256,335],[285,262],[350,195],[450,158],[550,172],[618,240],[622,320],[570,375],[478,390]]);duct(vas,4.5,'#c9a0e8');
+  // 雄性激素不經導管，直接進入血液
+  const blood=curve([[280,548],[318,522],[345,488],[385,468],[430,462]]);duct(blood,6,'#8e2434');
+  flow(c,blood,t,5,.22,(x,y,a)=>{c.globalAlpha=a;circle(c,x,y,4.5,'#ffa53d','#3b1d08',1.5);});c.globalAlpha=1;c.restore();
+  pill(c,P('輸精管','Sperm duct'),304,196,{color:'#dcc0f5',anchor:M(262,318)});
+  pill(c,P('攝護腺','Prostate'),932,370,{color:'#e8c3ac',anchor:M(490,380)});
+  pill(c,P('雄性激素 → 血液','Male hormone → blood'),600,396,{color:'#ffc27a',anchor:M(425,462)});
+  pill(c,P('副睪','Epididymis'),600,437,{color:'#dcc0f5',anchor:M(312,549)});
+  pill(c,P('睪丸：製造精子、內分泌腺','Testis: sperm; endocrine gland'),574,478,{color:'#ffc27a',anchor:M(290,582)});
+  pill(c,P('陰囊','Scrotum'),304,484,{color:C.white,anchor:M(246,628)});
+}
 const SCENE={
  kidney(c,R,t,tt){
   const S=A.kidney,ivc=S.ivcX.map(q=>R[0]+q*R[2]);
@@ -109,11 +131,12 @@ const SCENE={
   // 一輪 9 秒：滿 → 收縮、尿液由尿道排出 → 停 → 重新裝滿（快轉）
   const S=A.side,x=mod(Math.max(0,tt-.9),9),b=x<1.2?1:x<5.8?1-sm((x-1.2)/4.6)*.97:x<6.8?.03:mix(.03,1,sm((x-6.8)/2.2)),out=x>=1.2&&x<6.2,q=drawBladder(c,'bs',S,b,8);
   const p=[q.at('bottom'),...map(WIDE,S.urethra)],tip=p[p.length-1];c.save();c.beginPath();c.rect(290,76,650,446);c.clip();
+  scrotum(c,t);
   if(x>=6.8)flow(c,q.ureters[0],t,4,.5,(px,py,a)=>{if(!inside([px,py+8],q.outline))drop(c,px,py,6,a);});
   if(out){stream(c,p,(x-5.6)/.6,(x-1.2)/.7,t,7);if(x>1.9)for(let i=0;i<2;i++){const g=mod(t*2+i/2);drop(c,tip[0]-g*3,tip[1]+8+g*28,5.5,1-g*.4);}}c.restore();
   if(out){const m=q.at('mid');for(const a of [-2.5,-1.57,-.6]){let r=20;while(r<140&&inside([m[0]+Math.cos(a)*r,m[1]+Math.sin(a)*r],q.outline))r+=2;arrow(c,m[0]+Math.cos(a)*(r+44),m[1]+Math.sin(a)*(r+44),m[0]+Math.cos(a)*(r+8),m[1]+Math.sin(a)*(r+8),C.cyan);}}
   pill(c,P('膀胱','Bladder'),932,240,{color:'#ffb4a8',anchor:q.at('wall')});pill(c,P('尿道','Urethra'),304,300,{active:true,anchor:along(p,.55)});pill(c,P('體外','Outside'),304,398,{color:C.urine,anchor:[tip[0]-2,tip[1]]});
-  pill(c,x<1.2?P('出口關著','Outlet closed'):x<5.8?P('膀胱收縮，尿液排出','Bladder squeezes, urine leaves'):x<6.8?P('排空了','Emptied'):P('重新裝尿液','Filling again'),932,440,{active:true,color:out?C.cyan:C.urine});
+  pill(c,x<1.2?P('出口關著','Outlet closed'):x<5.8?P('膀胱收縮，尿液排出','Bladder squeezes, urine leaves'):x<6.8?P('排空了','Emptied'):P('重新裝尿液','Filling again'),932,300,{active:true,color:out?C.cyan:C.urine});
   text(c,P('從側面看','Side view'),924,108,22,C.white,'right',true);text(c,P('← 身體前面','← Front of body'),306,108,22,C.white,'left',true);
  }
 };
