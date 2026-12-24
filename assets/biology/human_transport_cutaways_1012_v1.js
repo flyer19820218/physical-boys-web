@@ -135,7 +135,20 @@
   }
 
   // Biconcave discs: bright central pallor is a depression, NEVER a dark nucleus.
+  /* 2026-12-25 老師：「我要今天做的高品質紅血球」「高品質的微血管」。頁面設了 window.HT_ART_1224 才用新畫法，
+   * 借用本檔的其他課（呼吸、血糖）維持原樣。紅血球配色與形狀同 2026-12-24 各課（亮面、紅色本體、暗邊、中央凹陷、亮緣）。 */
+  const ART = () => !!root.HT_ART_1224, RBC_SPR = new Map();
+  const hx = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), tone = (a, b, u) => { const p = hx(a), q = hx(b); return `rgb(${p.map((v, i) => Math.round(v + (q[i] - v) * u)).join(',')})`; };
+  function rbcSprite(oxygen, big) {
+    const q = Math.round(Math.max(0, Math.min(1, oxygen)) * 10), key = q + (big ? 'b' : 's'); let im = RBC_SPR.get(key); if (im) return im;
+    const k = big ? 4 : 2; im = document.createElement('canvas'); im.width = im.height = 48 * k; const c = im.getContext('2d'), u = q / 10; c.scale(k, k);
+    let g = c.createRadialGradient(17, 14, 1.5, 24, 24, 22); g.addColorStop(0, tone('#c06a72', '#ffa79b', u)); g.addColorStop(.42, tone('#862839', '#e8424a', u)); g.addColorStop(.8, tone('#5f1626', '#bf2231', u)); g.addColorStop(1, tone('#3c0c18', '#8a1524', u));
+    c.fillStyle = g; c.beginPath(); c.arc(24, 24, 21, 0, TAU); c.fill(); c.strokeStyle = tone('#b0616b', '#ffb8ae', u); c.lineWidth = 1.1; c.stroke();
+    g = c.createRadialGradient(27, 28, 1, 24, 24, 13); g.addColorStop(0, tone('#6d2030', '#d43a44', u)); g.addColorStop(.55, tone('#4a101d', '#a31c2b', u)); g.addColorStop(1, 'rgba(110,16,30,0)'); c.fillStyle = g; c.beginPath(); c.arc(24, 24, 13, 0, TAU); c.fill();
+    c.strokeStyle = 'rgba(255,236,226,.5)'; c.lineWidth = 2.6; c.lineCap = 'round'; c.beginPath(); c.arc(24, 24, 16.6, 3.5, 4.75); c.stroke(); RBC_SPR.set(key, im); return im;
+  }
   function rbc(ctx, x, y, r = 9, oxygen = 1, angle = 0) {
+    if (ART() && typeof document !== 'undefined') { const w = r * 24 / 21; ctx.save(); ctx.translate(x, y); ctx.rotate(angle); ctx.drawImage(rbcSprite(oxygen, r > 13), -w, -w * .69, 2 * w, 2 * w * .69); ctx.restore(); return; }
     ctx.save(); ctx.translate(x, y); ctx.rotate(angle);
     const bright = oxygen > .6;
     const g = ctx.createRadialGradient(-r * .12, -r * .16, 0, 0, 0, r);
@@ -445,6 +458,23 @@
     ctx.strokeStyle=gradient(ctx,0,ymin,0,ymax,[[0,'#f3bba480'],[.6,'#d9a18a60'],[1,'#552f3860']]);
     ctx.lineWidth=1.6;ctx.lineJoin='round';ctx.stroke();
   }
+  /* 微血管（剖面）：一層扁平內皮細胞圍成的管，細胞核微微鼓起；管腔是淡黃血漿。radius 可以是數字或 d→半徑 */
+  function capillaryTube(ctx, routes, radius, wall = 7) {
+    const RR = typeof radius === 'function' ? radius : () => radius;
+    const P = (route, d, off) => { const p = at(route, Math.max(0, Math.min(route.length, d)), off); return [p.x, p.y]; };
+    const poly = (pts) => { ctx.beginPath(); pts.forEach((q, i) => ctx[i ? 'lineTo' : 'moveTo'](...q)); ctx.closePath(); };
+    const band = (route, e) => { const a = [], b = []; for (let i = 0; i <= 60; i++) { const d = route.length * i / 60; a.push(P(route, d, RR(d) + e)); b.push(P(route, d, -RR(d) - e)); } return [...a, ...b.reverse()]; };
+    routes.forEach((route) => { for (let i = 3; i > 0; i--) { poly(band(route, wall * .8 + i * 1.4)); ctx.fillStyle = 'rgba(8,20,16,.16)'; ctx.fill(); } });
+    routes.forEach((route, ri) => { for (const side of [1, -1]) {
+      const n = Math.max(2, Math.round(route.length / Math.max(34, RR(route.length / 2) * 2.7))), L = route.length / n;
+      for (let i = side > 0 ? 0 : -.5; i < n; i++) { const d0 = Math.max(0, i * L) + .7, d1 = Math.min(route.length, (i + 1) * L) - .7; if (d1 - d0 < 6) continue; const top = [], bot = [], m = (d0 + d1) / 2;
+        for (let k = 0; k <= 12; k++) { const d = d0 + (d1 - d0) * k / 12, e = Math.pow(Math.max(.02, Math.sin(k / 12 * Math.PI)), .16), h = Math.exp(-Math.pow((d - m) / Math.max(wall * 1.3, (d1 - d0) * .2), 2)); top.push(P(route, d, side * (RR(d) + wall * (.56 * e + .34 * h)))); bot.push(P(route, d, side * (RR(d) - wall * .10))); }
+        const c0 = P(route, m, side * RR(m)), c1 = P(route, m, side * (RR(m) + wall * 1.1)), g = ctx.createLinearGradient(c1[0], c1[1], c0[0], c0[1]); g.addColorStop(0, '#ffe0d2'); g.addColorStop(.5, '#e9a598'); g.addColorStop(1, '#b0635f');
+        poly([...top, ...bot.reverse()]); ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = '#7a3038'; ctx.lineWidth = 1; ctx.stroke();
+        const q = at(route, m); ctx.save(); ctx.translate(...P(route, m, side * (RR(m) + wall * .43))); ctx.rotate(q.angle); ellipse(ctx, 0, 0, wall * .92, wall * .29, '#8a5a94', '#5c3568', .8); ellipse(ctx, -wall * .25, -wall * .07, wall * .32, wall * .08, 'rgba(235,205,240,.5)'); ctx.restore(); } } });
+    ctx.save(); routes.forEach((route) => { poly(band(route, 0)); ctx.fillStyle = '#efe0ae'; ctx.fill(); });
+    routes.forEach((route) => { for (const [k, col] of [[.92, 'rgba(150,104,60,.16)'], [.84, 'rgba(150,104,60,.10)'], [.72, 'rgba(150,104,60,.06)'], [-.92, 'rgba(150,104,60,.16)'], [-.84, 'rgba(150,104,60,.10)'], [-.72, 'rgba(150,104,60,.06)'], [-.08, 'rgba(255,252,228,.16)'], [-.16, 'rgba(255,252,228,.16)'], [-.01, 'rgba(255,252,228,.16)']]) { ctx.beginPath(); for (let i = 0; i <= 60; i++) { const d = route.length * i / 60; ctx[i ? 'lineTo' : 'moveTo'](...P(route, d, RR(d) * k)); } ctx.strokeStyle = col; ctx.lineWidth = RR(route.length / 2) * (Math.abs(k) > .5 ? .30 : .62 + k * 1.6); ctx.stroke(); } }); ctx.restore();
+  }
   function clipTubes(ctx,routes,radii) {joinedPath(ctx,routes,radii);ctx.clip();}
   // Stable seeded irregularity, never Math.random() during a redraw: each cell
   // keeps its own offset/tilt, so pause and language changes do not reshuffle it.
@@ -612,7 +642,7 @@
   // the waist it just fits and is pressed slightly longer (area kept).
   const CAPILLARY=curve([[70,330],[330,250],[630,410],[890,330]],140);
   const CAPILLARY_WALL=9, CAPILLARY_CELL=21, CAPILLARY_SPEED=24;
-  function capillaryRadius(d){return 34-14*Math.exp(-Math.pow((d-CAPILLARY.length/2)/140,2));}
+  function capillaryRadius(d){if(ART())return 27-5.2*Math.exp(-Math.pow((d-CAPILLARY.length/2)/150,2));return 34-14*Math.exp(-Math.pow((d-CAPILLARY.length/2)/140,2));}
   function capillaryCells(t){
     const n=12,L=CAPILLARY.length+80,weights=Array.from({length:n},(_,i)=>.72+.56*scatter(i+517));
     const total=weights.reduce((a,b)=>a+b,0);let offset=0;
@@ -627,6 +657,7 @@
     const ss=CAPILLARY.samples,R=capillaryRadius,side=(extra,sign)=>ss.map(p=>({x:p.x+p.nx*(R(p.d)+extra)*sign,y:p.y+p.ny*(R(p.d)+extra)*sign}));
     const band=extra=>{const a=side(extra,1),b=side(extra,-1).reverse();ctx.beginPath();[...a,...b].forEach((q,i)=>ctx[i?'lineTo':'moveTo'](q.x,q.y));ctx.closePath();};
     // One endothelial layer (same colours as the lymph close-up cartoon).
+    if(ART())capillaryTube(ctx,[CAPILLARY],R,15);else{
     band(CAPILLARY_WALL);ctx.fillStyle='#d4daa8';ctx.fill();ctx.strokeStyle='#6c8b5b';ctx.lineWidth=2;ctx.stroke();
     band(0);ctx.fillStyle=gradient(ctx,0,250,0,410,[[0,'#f7edc5'],[1,'#e6d8a5']]);ctx.fill();
     ctx.strokeStyle='#9aa874';ctx.lineWidth=1.2;ctx.stroke();
@@ -636,6 +667,7 @@
       const q=at(CAPILLARY,d+39);
       if(d+39<CAPILLARY.length-8){ctx.save();ctx.translate(q.x+q.nx*(R(d+39)+CAPILLARY_WALL*.5)*sign,q.y+q.ny*(R(d+39)+CAPILLARY_WALL*.5)*sign);ctx.rotate(q.angle);
         ellipse(ctx,0,0,9,3.1,'#879165');ctx.restore();}
+    }
     }
     const lung=s.circuit==='lung';
     ctx.save();band(0);ctx.clip();
@@ -902,7 +934,7 @@
   }
 
   root.HumanTransportCutaways=Object.freeze({heartDraw,vesselsDraw,bloodDraw,pulseDraw,heartExplain,timeline,hemostasisFrame,hemostasisExplain,hemostasisStages:REPAIR_STAGES,
-    render:Object.freeze({tubes,clipTubes,rbc,renderCells,venousLeaflets}),
+    render:Object.freeze({tubes,clipTubes,capillaryTube,rbc,renderCells,venousLeaflets}),
     // Read-only numerical hooks let the optional validator exercise the SAME
     // geometry used by rendering, rather than a second approximate model.
     geometry:Object.freeze({curve,at,cells,pulseProfile,pulseDisplacement,veinMotion,stepVein,veinVelocity,capillary:CAPILLARY,capillaryRadius,capillaryCell:CAPILLARY_CELL,veinValves:VEIN_VALVES,

@@ -8,7 +8,7 @@
  *   ③ 腸繫膜上靜脈 → 肝門靜脈 → 肝（肝竇）→ 肝靜脈
  *   ④ 下腔靜脈（匯入腎靜脈；頭部的血走上腔靜脈）→ 右心房 → 右心室
  *   ⑤ 肺動脈 → 肺裡的微血管（換氣）→ 肺靜脈 → 左心房 → 左心室（回到起點，圈子封閉）
- * 中心線：circuit_centerlines_v1.json（tools/anatomy/build_circuit_centerlines.py 由各器官場景的中心線合成；
+ * 中心線：circuit_centerlines_v2.json?v=20261224-s1（tools/anatomy/build_circuit_centerlines.py 由各器官場景的中心線合成；
  *   主幹半徑取自網格，各器官的小血管床為示意、口徑放大）。模型：si_scene_v1.glb（心、肺、肝、腎、腸、體表）＋
  *   brain_organ_v1.glb（腦與頭頸外形，從 brain_scene_v1.glb 抽出，tools/anatomy/subset_glb.mjs）＋全身血管底圖（ht3d_preset）。
  * 座標：公尺；+Y 向上、+Z 向前、+X 為人體左側。鏡頭在 +Z 往 -Z 看時，畫面左邊＝人體右側。
@@ -16,7 +16,7 @@
  * 科學敘述：src：EXISTING＝現有頁面原句；NEW＝新增（待老師審）。血色全站共識：不畫藍色血液（充氧血＝鮮紅、缺氧血＝暗紅）。
  */
 
-import { BEST_SCENE, BEST_GROUPS, BEST_BASE, bestFloor } from './ht3d_preset_1122_v1.js?v=20261123-f2';
+import { BEST_SCENE, BEST_GROUPS, BEST_BASE, bestFloor } from './ht3d_preset_1122_v1.js?v=20261224-s1';
 
 const P = (zh, en) => [zh, en];
 const V = '?v=20261123-h5';
@@ -321,7 +321,7 @@ export const SCENE = Object.freeze({
 
   id: 'circuit', name: P('完整封閉路線', 'The complete loop'),
   glb: 'assets/biology/anatomy3d/si_scene_v1.glb', glbLite: 'assets/biology/anatomy3d/si_scene_v1_lite.glb',
-  parts: 'assets/biology/anatomy3d/si_parts_v1.json', centerlines: 'assets/biology/anatomy3d/circuit_centerlines_v1.json' + V,
+  parts: 'assets/biology/anatomy3d/si_parts_v1.json', skin: 'assets/biology/anatomy3d/skin_circuit_v1.bin?v=20261224-s1', centerlines: 'assets/biology/anatomy3d/circuit_centerlines_v2.json?v=20261224-s1',
   names: NAMES, labelAllow: LABEL_ALLOW, groups: { ...GROUPS, ...BEST_GROUPS }, material: MATERIAL, baseStyle: { ...BASE_STYLE, ...BEST_BASE }, flow: FLOW, flowKey, tubeGroup,
   maxDistance: 3.6,   // 第 1 步開頭拉遠看全身（核心選用開關）
   ringMinPx: 11,      // 黃圈在畫面上至少 11 px 半徑（核心選用開關）：總覽鏡頭遠、細管裡的血球小，否則黃圈看不見

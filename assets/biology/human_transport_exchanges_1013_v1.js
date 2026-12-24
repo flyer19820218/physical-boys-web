@@ -74,8 +74,11 @@
       flow('carbon','cell','blood',[[610,411],[511,417],[385,421],[230,421]],P('二氧化碳帶走','CO₂ carried away'),[270,458],8,.6)];
   }
   function animateFlows(ctx,s,t,D,zone){const list=flows(zone,s.lungView,s.kidneyView);for(const f of list){const active=!s.substance||s.substance==='all'||s.substance===f.kind;ctx.save();ctx.globalAlpha=active?1:.14;arrow(ctx,f.path,SPECIES[f.kind].color);if(active){for(let n=0;n<2;n++){const u=mod(t/f.period+n*.5+f.offset);ctx.globalAlpha=Math.min(1,u*12,(1-u)*12);molecule(ctx,f.kind,G.point(f.path,u),10);}ctx.globalAlpha=1;wrap(ctx,D,f.label,f.at[0],f.at[1],zone==='lung'?206:310,22,SPECIES[f.kind].color);}ctx.restore();}return list;}
+  /* 微血管：單列紅血球，直徑約佔管腔九成（老師 2026-12-24：微血管只能讓一顆紅血球通過）；新畫法只在設了 HT_ART_1224 的頁面用 */
+  function capRun(ctx,routes,t,r,oxygen,speed,gap){C.render.capillaryTube(ctx,routes,r,Math.max(5,r*.42));ctx.save();C.render.clipTubes(ctx,routes,routes.map(()=>r));routes.forEach((route,i)=>{const R=r*.9;C.geometry.cells(route,t+i*.7,[0],Math.max(R*1.75,gap||0),speed,R).forEach(p=>C.render.rbc(ctx,p.x,p.y,Math.min(R,p.r),typeof oxygen==='function'?oxygen(p.d/route.length,i):oxygen,p.angle+Math.PI/2+p.tilt*.22));});ctx.restore();}
   function blood(ctx,points,t,r=23,oxygen=1,muscle=0){const route=C.geometry.curve(points);paintBlood(ctx,[route],t,r,oxygen,muscle);return route;}
-  function paintBlood(ctx,routes,t,r,oxygen,muscle=0){C.render.tubes(ctx,routes,routes.map(()=>r),muscle,2);ctx.save();C.render.clipTubes(ctx,routes,routes.map(()=>r));routes.forEach((route,i)=>{const cells=C.geometry.cells(route,t+i*.7,r>18?[-9,9]:[0],34,24,r>18?7.2:6.2);cells.forEach(p=>C.render.rbc(ctx,p.x,p.y,p.r,typeof oxygen==='function'?oxygen(p.d/route.length):oxygen,p.angle+p.tilt));});ctx.restore();}
+  function paintBlood(ctx,routes,t,r,oxygen,muscle=0){
+    if(root.HT_ART_1224&&!muscle){capRun(ctx,routes,t,r,oxygen,24);return;}C.render.tubes(ctx,routes,routes.map(()=>r),muscle,2);ctx.save();C.render.clipTubes(ctx,routes,routes.map(()=>r));routes.forEach((route,i)=>{const cells=C.geometry.cells(route,t+i*.7,r>18?[-9,9]:[0],34,24,r>18?7.2:6.2);cells.forEach(p=>C.render.rbc(ctx,p.x,p.y,p.r,typeof oxygen==='function'?oxygen(p.d/route.length):oxygen,p.angle+p.tilt));});ctx.restore();}
   function mitochondrion(ctx,x,y,w=90,h=52){ctx.save();ctx.translate(x,y);ellipse(ctx,0,0,w/2,h/2,gradient(ctx,0,0,w/2,'#eabc81','#96583d'),'#f4cb9b');ctx.beginPath();ctx.moveTo(-w*.3,-h*.15);for(let i=0;i<6;i++)ctx.bezierCurveTo(-w*.3+i*w*.1,-h*.35,-w*.25+i*w*.1,h*.35,-w*.2+i*w*.1,i%2?h*.12:-h*.12);ctx.strokeStyle='#5e3028';ctx.lineWidth=3;ctx.stroke();ctx.restore();}
   function cell(ctx,zone,t){const x=679,y=331;ellipse(ctx,x,y,210,156,gradient(ctx,x,y,225,'#568776','#21463c'),'#86c4a7',3);ellipse(ctx,802,302,34,41,gradient(ctx,802,302,42,'#d7b6ed','#786098'),'#d4b1e2');mitochondrion(ctx,633,335,105,64);mitochondrion(ctx,737,387,83,46);if(zone==='heart'){ctx.save();ctx.beginPath();ctx.ellipse(x,y,210,156,0,0,TAU);ctx.clip();for(let i=0;i<13;i++)line(ctx,[[492+i*28,191],[492+i*28,485]],'#91c1a622',2);ctx.restore();}if(zone==='liver'){for(let i=0;i<6;i++){const p={x:762+i%3*25,y:424+Math.floor(i/3)*22};molecule(ctx,'glucose',p,8);}line(ctx,[[754,424],[812,447]],'#fde047',2);}else{for(let i=0;i<3;i++){const u=mod(t*.13+i/3);ellipse(ctx,645+u*87,360-u*14,4,4,'#fde047');}}}
   const SCALE_NOTE=P('淡黃＝血漿；分子符號放大，非比例、非分子反應計量。','Pale yellow = plasma; enlarged symbols, not scale or reaction stoichiometry.');
@@ -102,7 +105,7 @@
   const mixHex=(a,b,u)=>{const x=hex(a),y=hex(b);return'#'+x.map((v,i)=>Math.round(v+(y[i]-v)*u).toString(16).padStart(2,'0')).join('');};
   const smooth01=u=>{u=clamp(u);return u*u*(3-2*u);};
   /* 紅血球：o＝含氧程度 0（暗紅）～1（鮮紅），顏色連續漸變（同全站血色：不畫藍色） */
-  function lungRbc(ctx,x,y,r,o,angle){ctx.save();ctx.translate(x,y);ctx.rotate(angle);
+  function lungRbc(ctx,x,y,r,o,angle){if(root.HT_ART_1224){C.render.rbc(ctx,x,y,r,o,angle);return;}ctx.save();ctx.translate(x,y);ctx.rotate(angle);
     const g=ctx.createRadialGradient(-r*.12,-r*.16,0,0,0,r);
     g.addColorStop(0,mixHex('#c17a78','#f3a794',o));g.addColorStop(.32,mixHex('#a25459','#e38273',o));g.addColorStop(.64,mixHex('#852b39','#dd3f43',o));g.addColorStop(.83,mixHex('#ab5158','#ff7770',o));g.addColorStop(1,'#68232d');
     ellipse(ctx,0,0,r,r*.69,g,mixHex('#b66e6e','#f39180',o),.8);
@@ -183,6 +186,27 @@
     for(const f of list){ctx.save();ctx.globalAlpha=on(f.kind)?1:.14;text(ctx,D,f.label,f.at[0],f.at[1],22,SPECIES[f.kind].color,'right');ctx.restore();}
     return list;
   }
+  /* 新版過濾圖（HT_ART_1224）：腎絲球→腎小管用順的曲線；小分子濾出、葡萄糖和大部分的水回到血管，尿素多半留在管內。
+   * 舊圖把「腎細胞交換」的箭頭疊在上面，字會打架，這裡不再疊。 */
+  const NEPHRON=chain([[[352,262],[418,266],[372,404],[452,430]],[[452,430],[520,452],[528,404],[604,404]],[[604,404],[690,404],[726,398],[776,428]],[[776,428],[812,450],[822,478],[832,508]]]);
+  function kidneyFilter(ctx,s,t,D){
+    ctx.beginPath();ctx.arc(252,240,118,.18,TAU-.05);ctx.lineTo(352,262);ctx.fillStyle='#24463c';ctx.fill();   // 鮑氏囊的空間
+    const pts=NEPHRON.samples.map(p=>[p.x,p.y]);line(ctx,pts,'#8d6a4c',40);line(ctx,pts,'#d9b98f',36);line(ctx,pts,'#f0e2b6',25);line(ctx,pts,'#fbf4d6',9);
+    ctx.save();ctx.lineCap='round';for(const [w,c] of [[13,'#8d6a4c'],[9,'#d9b98f'],[3,'#f5dfb8']]){ctx.beginPath();ctx.arc(252,240,118,.33,TAU-.02);ctx.strokeStyle=c;ctx.lineWidth=w;ctx.stroke();}ctx.restore();
+    line(ctx,[[340,262],[382,264]],'#f0e2b6',25);
+    for(let d=70;d<NEPHRON.length-14;d+=37)for(const q of [1,-1]){const p=C.geometry.at(NEPHRON,d+(q>0?0:18),q*15.5);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.angle);ellipse(ctx,0,0,6.5,2.6,'#8a5a94','#5c3568',.8);ctx.restore();}
+    paintBlood(ctx,[...TUFT,RENAL_RETURN],t,10.5,(u,i)=>i<TUFT.length?1-u*.1:.9-u*.6);
+    const L=NEPHRON.length,V=46,kinds=['water','glucose','urea','water','water','glucose','water'],src=[[262,122],[300,150],[178,176],[210,318],[284,312],[330,205],[236,232]];
+    kinds.forEach((k,i)=>{const back=k==='urea'||i===4?2:.56+.10*(i%3),T=9.5,u=mod(t/T+i/kinds.length)*T;let x,y,a=1;const a0=src[i],w1=smooth01(u/1.7);
+      if(u<1.7){x=a0[0]+(364-a0[0])*w1;y=a0[1]+(264-a0[1])*w1+Math.sin(w1*Math.PI)*(a0[1]<230?-34:40);a=Math.min(1,u*4);}
+      else{const d=Math.min(L,(u-1.7)/(T-2.1)*L),f=d/L;if(f<back){const p=C.geometry.at(NEPHRON,d,6*Math.sin(i*2.4+d*.03));x=p.x;y=p.y;a=Math.min(1,(1-f)*12);}
+        else{const p=C.geometry.at(NEPHRON,L*back,0),e=smooth01((f-back)/.18),v=C.geometry.at(RENAL_RETURN,(p.x-330)/564*RENAL_RETURN.length+34,0);x=p.x+(v.x-p.x)*e;y=p.y+(v.y-p.y)*e;a=1-smooth01((f-back-.16)/.06);}}
+      if(a>.02){ctx.save();ctx.globalAlpha=a;if(k==='water'){ellipse(ctx,x,y,5.6,5.6,gradient(ctx,x,y,6,'#d8f6ff','#38a9dd'),'#0e5d83',1);}else molecule(ctx,k,{x,y},k==='urea'?8:8.5);ctx.restore();}});
+    text(ctx,D,P('腎絲球','Glomerulus'),150,112,24,'#fde047');text(ctx,D,P('血球留在血管內','Blood cells stay in blood'),40,394,22,'#f4b3aa');
+    text(ctx,D,P('先過濾','Filtered first'),392,226,22,'#ede1ba');text(ctx,D,P('腎小管','Renal tubule'),310,470,22,'#ede1ba');
+    text(ctx,D,P('再吸收：回到血管','Reabsorbed into blood'),590,288,22,'#fde047');text(ctx,D,P('腎靜脈回流 →','To renal vein →'),770,364,22,'#df8794');
+    [['water',P('水','Water')],['glucose',SPECIES.glucose.name],['urea',SPECIES.urea.name]].forEach(([k,n],i)=>{const x=34+i*170;if(k==='water')ellipse(ctx,x+10,539,6,6,'#62c4ec','#0e5d83',1);else molecule(ctx,k,{x:x+10,y:539},8);text(ctx,D,n,x+30,546,20,k==='water'?'#8fd8f5':SPECIES[k].color);});
+    text(ctx,D,SCALE_NOTE,24,590,18,'#b9cbbd');}
   function kidney(ctx,s,t,D){ellipse(ctx,252,247,97,101,'#27453e','#e3c3a4',4);paintBlood(ctx,[...TUFT,RENAL_RETURN],t,10,u=>1-u*.65);const tubule=[[335,289],[393,289],[398,404],[677,404],[788,404],[831,484]];line(ctx,tubule,'#cfb79d',30);line(ctx,tubule,'#eee1b8',22);ellipse(ctx,740,222,110,44,'#37594a','#a2c8aa');text(ctx,D,P('腎絲球','Glomerulus'),145,126,24,'#fde047');text(ctx,D,P('過濾膜','Filter'),331,227,22);text(ctx,D,P('先過濾','Filtered first'),356,466,22,'#ede1ba');text(ctx,D,P('腎小管','Renal tubule'),435,519,22,'#ede1ba');text(ctx,D,P('血球留在血管內','Blood cells stay in blood'),37,366,22,'#f4b3aa');text(ctx,D,P('腎細胞','Kidney cells'),739,238,22,INK,'center');text(ctx,D,P('腎靜脈回流','To renal vein'),768,299,22,'#df8794');}
   /* ---- 小腸：絨毛（老師 2026-11-23：「這根本就不像絨毛」，以課本的絨毛圖為版型重畫；只借構圖，自己畫）----
    * 左：一根手指狀的絨毛——外面一圈單層上皮細胞，裡面是微血管環（左上行、右下行）＋中央的乳糜管（淋巴管的起點，脂質走這）。
@@ -207,6 +231,7 @@
   const villusPath=(ctx,cx,r,y1)=>{ctx.beginPath();ctx.moveTo(cx-r,y1);ctx.lineTo(cx-r,TIP.y);ctx.arc(cx,TIP.y,r,Math.PI,TAU);ctx.lineTo(cx+r,y1);};
   /* 血管：血漿淡黃管＋單列紅血球（流速 IV，與溶在血漿的物質同速） */
   function bloodLoop(ctx,route,radius,t,spacing,rbcR,oxy){
+    if(root.HT_ART_1224){capRun(ctx,[route],t,radius,oxy,IV,spacing*.8);return;}
     C.render.tubes(ctx,[route],[radius],0,2);ctx.save();C.render.clipTubes(ctx,[route],[radius]);
     C.geometry.cells(route,t,[0],spacing,IV,rbcR).forEach(q=>C.render.rbc(ctx,q.x,q.y,q.r,oxy(q.d/route.length),q.angle+q.tilt));ctx.restore();}
   function villus(ctx,t,s){
@@ -288,7 +313,7 @@
     for(const f of list){ctx.save();ctx.globalAlpha=on(f.kind)?1:.14;text(ctx,D,f.label,f.at[0],f.at[1],22,SPECIES[f.kind].color,'right');ctx.restore();}
     return list;
   }
-  function draw(ctx,s,t,D){ctx.save();const zone=ZONES.find(z=>z.id===s.exchange)||ZONES[4];ctx.fillStyle=BG;ctx.fillRect(0,0,960,600);icon(ctx,zone.tile,26,30,100);wrap(ctx,D,zone.id==='lung'&&s.lungView==='cells'?LUNG_CELLS.title:zone.id==='kidney'&&s.kidneyView==='extension'?KIDNEY_EXTRA.title:zone.title,143,49,790,27,'#fde047');const time=t*(s.exchangeSpeed||1);if(zone.id==='lung'&&s.lungView!=='cells')lung(ctx,s,time,D);else if(zone.id==='kidney'&&s.kidneyView==='extension')kidney(ctx,s,time,D);else if(zone.id==='intestine')intestine(ctx,s,time,D);else basic(ctx,s,time,D,zone.id);if(zone.id==='liver')convertAmmonia(ctx,s,time);const list=zone.id==='lung'&&s.lungView!=='cells'?lungFlows(ctx,s,time,D):zone.id==='intestine'?intestineFlows(ctx,s,time,D):animateFlows(ctx,s,time,D,zone.id);legend(ctx,s,D,zone.id);s.exchangeTrace={zone:zone.id,kidneyView:zone.id==='kidney'?(s.kidneyView||'cells'):null,lungView:zone.id==='lung'?(s.lungView||'gas'):null,flows:list.map(f=>({kind:f.kind,from:f.from,to:f.to,u:mod(time/f.period+f.offset)}))};D.status(P(`${zone.name[0]}：沿箭頭看物質從哪裡來、到哪裡去。`,`${zone.name[1]}: follow each substance from its source to its destination.`));ctx.restore();return s.exchangeTrace;}
+  function draw(ctx,s,t,D){ctx.save();const zone=ZONES.find(z=>z.id===s.exchange)||ZONES[4];ctx.fillStyle=BG;ctx.fillRect(0,0,960,600);icon(ctx,zone.tile,26,30,100);wrap(ctx,D,zone.id==='lung'&&s.lungView==='cells'?LUNG_CELLS.title:zone.id==='kidney'&&s.kidneyView==='extension'?KIDNEY_EXTRA.title:zone.title,143,49,790,27,'#fde047');const time=t*(s.exchangeSpeed||1),FILTER=root.HT_ART_1224&&zone.id==='kidney'&&s.kidneyView==='extension';if(zone.id==='lung'&&s.lungView!=='cells')lung(ctx,s,time,D);else if(zone.id==='kidney'&&s.kidneyView==='extension')(root.HT_ART_1224?kidneyFilter:kidney)(ctx,s,time,D);else if(zone.id==='intestine')intestine(ctx,s,time,D);else basic(ctx,s,time,D,zone.id);if(zone.id==='liver')convertAmmonia(ctx,s,time);const list=zone.id==='lung'&&s.lungView!=='cells'?lungFlows(ctx,s,time,D):zone.id==='intestine'?intestineFlows(ctx,s,time,D):FILTER?flows(zone.id,s.lungView,s.kidneyView):animateFlows(ctx,s,time,D,zone.id);if(!FILTER)legend(ctx,s,D,zone.id);s.exchangeTrace={zone:zone.id,kidneyView:zone.id==='kidney'?(s.kidneyView||'cells'):null,lungView:zone.id==='lung'?(s.lungView||'gas'):null,flows:list.map(f=>({kind:f.kind,from:f.from,to:f.to,u:mod(time/f.period+f.offset)}))};D.status(P(`${zone.name[0]}：沿箭頭看物質從哪裡來、到哪裡去。`,`${zone.name[1]}: follow each substance from its source to its destination.`));ctx.restore();return s.exchangeTrace;}
   function explain(s){const z=ZONES.find(z=>z.id===s.exchange)||ZONES[4];return z.id==='lung'&&s.lungView==='cells'?{title:LUNG_CELLS.title,text:LUNG_CELLS.text}:z.id==='kidney'&&s.kidneyView==='extension'?{title:KIDNEY_EXTRA.title,text:KIDNEY_EXTRA.text}:{title:z.title,text:z.text};}
   const LYMPH_MEDIA='assets/biology/human_transport_media_1012_v1/';
   const LYMPH_CAPS=[

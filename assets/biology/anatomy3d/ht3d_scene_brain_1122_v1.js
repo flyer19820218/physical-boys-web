@@ -6,7 +6,7 @@
  *       → 大腦動脈環（前、後交通動脈）→ 大腦前／中／後動脈 → 腦表面的小動脈（示意）→ 灰質裡的微血管（示意）→ 小靜脈 → 腦靜脈（示意）
  *       → 上矢狀竇 → 橫竇 → 乙狀竇 → 內頸靜脈 →（＋鎖骨下靜脈）頭臂靜脈 → 上腔靜脈 → 右心房 → 右心室（接小循環）。
  * 模型：brain_scene_v1.glb（tools/anatomy/extract_brain_scene.mjs；腦回依「葉」合併、小腦、腦幹、頭頸與胸部體表外形）。
- * 中心線：brain_centerlines_v1.json（tools/anatomy/build_brain_centerlines.py）。同軸一路延續的血管合成一段（兩段同軸相接時，
+ * 中心線：brain_centerlines_v2.json?v=20261224-s1（tools/anatomy/build_brain_centerlines.py）。同軸一路延續的血管合成一段（兩段同軸相接時，
  *   兩根管的環對不齊，半透明時看得到一圈接縫），各部分在段內的位置（弧長比例）寫在 JSON 的 named.parts：
  *   aorta（升主動脈＋主動脈弓＋胸主動脈）、lcar（左頸總動脈→頸內動脈→大腦中動脈 M1→島葉支→腦表面小動脈→床 F 的軟腦膜小動脈）、
  *   rcar（頭臂動脈幹→右頸總→頸內→大腦中→床 B1）、rvb（右椎動脈→基底動脈→右大腦後動脈→床 B3）、lpcab（左大腦後動脈→床 B2）、
@@ -27,7 +27,7 @@
  * 血色：全站共識不畫藍色血液（充氧血＝鮮紅、缺氧血＝暗紅）；微血管 o2:'rich>poor'（沿路由鮮紅變暗紅）。
  */
 
-import { BEST_SCENE, BEST_GROUPS, BEST_BASE, bestFloor } from './ht3d_preset_1122_v1.js?v=20261123-f2';
+import { BEST_SCENE, BEST_GROUPS, BEST_BASE, bestFloor } from './ht3d_preset_1122_v1.js?v=20261224-s1';
 
 const P = (zh, en) => [zh, en];
 
@@ -146,7 +146,7 @@ export const LUMEN_MESH = Object.freeze({});
 
 /* ---------- 步驟 ---------- */
 const BG_BEDS = ['B1', 'B2', 'B3', 'B4', 'B5'];
-const FC = [0.06589, 1.65196, 0.02976], FN = [0.9853, 0.0247, 0.1693], FE1 = [-0.1275, 0.7658, 0.6303], FE2 = [-0.1141, -0.6426, 0.7577];   // 放大的床 F 的中心、法線、e1、e2（brain_centerlines_v1.json named.focus_*）
+const FC = [0.06589, 1.65196, 0.02976], FN = [0.9853, 0.0247, 0.1693], FE1 = [-0.1275, 0.7658, 0.6303], FE2 = [-0.1141, -0.6426, 0.7577];   // 放大的床 F 的中心、法線、e1、e2（brain_centerlines_v2.json?v=20261224-s1 named.focus_*）
 const atF = (d, u = 0, v = 0) => [0, 1, 2].map((i) => FC[i] + FN[i] * d + FE1[i] * u + FE2[i] * v);   // d：沿法線離開腦表面；u、v：沿床的兩個方向（公尺）
 
 /* 標籤：key＝NAMES 的 key；at＝錨點；side＝標籤在錨點的哪一側 */
@@ -294,7 +294,7 @@ export const SCENE = Object.freeze({
 
   id: 'brain', name: P('腦部：組織細胞', 'Brain: tissue cells'),
   glb: 'assets/biology/anatomy3d/brain_scene_v1.glb?v=20261123-f3', glbLite: 'assets/biology/anatomy3d/brain_scene_v1_lite.glb?v=20261123-f3',
-  parts: 'assets/biology/anatomy3d/brain_parts_v1.json?v=20261123-f3', centerlines: 'assets/biology/anatomy3d/brain_centerlines_v1.json?v=20261123-h5f3',
+  parts: 'assets/biology/anatomy3d/brain_parts_v1.json?v=20261123-f3', skin: 'assets/biology/anatomy3d/skin_brain_v1.bin?v=20261224-s1', centerlines: 'assets/biology/anatomy3d/brain_centerlines_v2.json?v=20261224-s1',
   names: NAMES, labelAllow: LABEL_ALLOW, groups: { ...GROUPS, ...BEST_GROUPS }, material: MATERIAL, baseStyle: { ...BASE_STYLE, ...BEST_BASE, bodyArtHead: 0, bodyVeinHead: 0 }, flow: FLOW, flowKey, tubeGroup,   // 腦場景自己畫頭頸血管（JSON 中心線），全身底圖的頭頸那組不畫（baseStyle 設 0），免得兩層重疊
   // 資料集的血管網格一律不畫，改畫單層、半徑漸變的管（半徑取自網格並平滑、單調化；網格估計值見 sources.md「腦場景」）；腦表面的血管、小動脈、小靜脈（示意）併入同材質的組
   replaceMesh: {

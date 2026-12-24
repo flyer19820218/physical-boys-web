@@ -164,13 +164,13 @@
     preloaded[scene] = 1;
     var lite = h3Lite(), get = function (u) { if (u) fetch(u, { cache: 'force-cache' }).catch(function () {}); };
     try {
-      import(h3Url('./ht3d_core_1122_v1.js?v=' + h3Ver())).catch(function () {});
+      import(h3Url('./ht3d_core_1224_v1.js?v=' + h3Ver())).catch(function () {});
       import(reg).then(function (R) {
         var d = R.SCENES && R.SCENES[scene]; if (!d) return null;
         return import(h3Url(d.file + '?v=' + h3Ver()));
       }).then(function (M) {
         var S = M && M.SCENE; if (!S) return;
-        get(lite ? S.glbLite : S.glb); get(S.parts); get(S.centerlines);
+        get(lite ? S.glbLite : S.glb); get(S.parts); get(S.centerlines); if (S.skin) get(lite ? S.skin.replace('.bin', '_lite.bin') : S.skin);
         (S.extras || []).forEach(function (x) { get(lite ? x.glbLite : x.glb); get(x.parts); });
       }).catch(function () { preloaded[scene] = 0; });
     } catch (e) { preloaded[scene] = 0; }

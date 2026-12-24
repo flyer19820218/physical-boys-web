@@ -3,7 +3,7 @@
  *
  * 路線：主動脈 → 腹腔動脈幹 → 肝動脈 → 肝內動脈分支（示意）┐
  *       小腸、脾 → 腸繫膜上靜脈＋脾靜脈 → 肝門靜脈 → 肝內門靜脈分支（示意）┴→ 肝竇（示意）→ 中央靜脈（示意）→ 肝靜脈 → 下腔靜脈 → 右心房
- * 中心線在 liver_centerlines_v1.json（tools/anatomy/build_liver_centerlines.py 產生，見 sources.md「肝臟場景」）：
+ * 中心線在 liver_centerlines_v2.json?v=20261224-s1（tools/anatomy/build_liver_centerlines.py 產生，見 sources.md「肝臟場景」）：
  *   mesh 段：aorta（到腹腔動脈幹起點）、smv、splenic、portal、ivc_lower、ivc_upper（門靜脈 5.0→4.6 mm 重設口徑）
  *   肝動脈：trunk_ha ＝ 資料集的腹腔動脈幹＋肝總動脈，後段（固有肝動脈到肝門）為程式生成
  *   示意段（肝內）：pt{層}_{n} 門靜脈分支、at{層}_{n} 肝動脈分支（與門靜脈分支並行）、ht{層}_{n} 肝靜脈分支（血流方向朝下腔靜脈）、
@@ -14,7 +14,7 @@
  * 肝內所有分支都是示意：分叉依「空間殖民＋分支定律」生成，不是真實解剖；肝竇與肝小葉為了看得見而放大。
  */
 
-import { BEST_SCENE, BEST_GROUPS, BEST_BASE, bestFloor } from './ht3d_preset_1122_v1.js?v=20261123-f2';
+import { BEST_SCENE, BEST_GROUPS, BEST_BASE, bestFloor } from './ht3d_preset_1122_v1.js?v=20261224-s1';
 
 const P = (zh, en) => [zh, en];
 
@@ -156,7 +156,7 @@ export const LUMEN_MESH = new Proxy(LUMEN_FIXED, {
 });
 
 /* ---------- 步驟 ---------- */
-/* 放大的肝小葉：位置與方向由 build_liver_centerlines.py 決定（liver_centerlines_v1.json 的 lobule）。
+/* 放大的肝小葉：位置與方向由 build_liver_centerlines.py 決定（liver_centerlines_v2.json?v=20261224-s1 的 lobule）。
  * 追蹤用的那條肝竇 lb_sin_13：起點最靠近 lb_feed_v0（門靜脈來的血），終點在中央靜脈上。 */
 const LOB = { c: [-0.04331, 1.1898, 0.12305], e1: [0.38758, 0, 0.92184], a: [0.92181, -0.00829, -0.38756], e2: [-0.00764, -0.99997, 0.00321] };
 const lobPos = (x, y, z) => [LOB.c[0] + LOB.a[0] * x + LOB.e2[0] * y + LOB.e1[0] * z, LOB.c[1] + LOB.a[1] * x + LOB.e2[1] * y + LOB.e1[1] * z, LOB.c[2] + LOB.a[2] * x + LOB.e2[2] * y + LOB.e1[2] * z];
@@ -256,7 +256,7 @@ export const STEPS = Object.freeze([
       { src: 'COORD', p: P('肝靜脈把肝臟的血送進下腔靜脈（國中課本：下大靜脈），回到右心房。', 'Hepatic veins carry blood from the liver into the inferior vena cava and back to the right atrium.') }
     ],
     camera: [K(0, 'lobSide'), K(3.0, 'liverTilt'), K(7.0, 'hvView'), K(10.0, 'hvIvc'), K(13, 'raEnd')],
-    style: { 'glow.hepVeins': 1, 'glow.ivc': 1, 'glow.sinus': 0.6, 'lit.cardiovascular.right_atrium': 1, 'cardiovascular.right_atrium': 0.62, 'lit.liver': 1, liver: 0.1, hepVeins: 0.56, sinus: 0.5, lobVein: 0.55, portalTree: 0.15, arteryTree: 0.1, lobArt: 0.3, portal: 0.15, hepArt: 0.1, aorta: 0.08, ivc: 0.55, heart: 0.4, gut: 0.05, spleen: 0.05, pancreas: 0.05, stomach: 0.05 },
+    style: { 'glow.hepVeins': 1, 'glow.ivc': 1, 'glow.sinus': 0.6, 'glow.lobVein': 1, 'lit.cardiovascular.right_atrium': 1, 'cardiovascular.right_atrium': 0.62, 'lit.liver': 1, liver: 0.1, hepVeins: 0.56, sinus: 0.5, lobVein: 0.55, portalTree: 0.15, arteryTree: 0.1, lobArt: 0.3, portal: 0.15, hepArt: 0.1, aorta: 0.08, ivc: 0.55, heart: 0.4, gut: 0.05, spleen: 0.05, pancreas: 0.05, stomach: 0.05 },
     flows: ['sn_*', 'lb_sin_*', 'lb_central', 'ht*', 'ivc_lower', 'ivc_upper'],
     labels: [{ id: 'central', at: [0.4, 3.4] }, { id: 'hvBranch', at: [4.2, 7.2] }, { id: 'hv', at: [6.8, 9.6] }, { id: 'ivc', at: [9.4, 11.6] }, { id: 'ra', at: [11.4, 13] }],
     tracer: { path: ['lb_central', ...HV_CHAIN, 'ivc_upper'], from: 1.5, to: 12.2 },
@@ -268,7 +268,7 @@ export const SCENE = Object.freeze({
   ...BEST_SCENE,   // 全部循環共用的最佳模板（ht3d_preset_1122_v1.js）：全身血管底圖、血管底線、亮度對比、血球同色發光
   id: 'liver', name: P('肝臟路線', 'Liver route'),
   glb: 'assets/biology/anatomy3d/si_scene_v1.glb', glbLite: 'assets/biology/anatomy3d/si_scene_v1_lite.glb',
-  parts: 'assets/biology/anatomy3d/si_parts_v1.json', centerlines: 'assets/biology/anatomy3d/liver_centerlines_v1.json?v=20261123-h5',
+  parts: 'assets/biology/anatomy3d/si_parts_v1.json', skin: 'assets/biology/anatomy3d/skin_liver_v1.bin?v=20261224-s1', centerlines: 'assets/biology/anatomy3d/liver_centerlines_v2.json?v=20261224-s1',
   names: NAMES, labelAllow: LABEL_ALLOW, groups: { ...GROUPS, ...BEST_GROUPS }, material: MATERIAL, baseStyle: { ...BASE_STYLE, ...BEST_BASE }, flow: FLOW, flowKey, tubeGroup,
   replaceMesh: REPLACE_MESH, replaceStyle: REPLACE_STYLE, lumenMesh: LUMEN_MESH, labels: LABELS, steps: STEPS, heartPeriod: HEART_PERIOD,
   routeVessels: [...AORTA, ...PORTAL, ...HEP_ART, 'cardiovascular.hepatic_veins', ...IVC],

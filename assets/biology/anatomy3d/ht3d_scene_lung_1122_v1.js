@@ -3,7 +3,7 @@
  *
  * 路線：右心室 → 肺動脈幹 → 左／右肺動脈 → 肺內動脈分支（示意）→ 肺泡微血管（示意；O₂ 進血、CO₂ 出血，血色由缺氧漸變為充氧）
  *       → 肺內小靜脈（示意）→ 肺靜脈（左右各兩條，共四條）→ 左心房 →（第 5 步）左心室 → 主動脈，接大循環。
- * 這個檔只放資料，不放繪圖程式。中心線在 lung_centerlines_v1.json（tools/anatomy/build_lung_centerlines.py 產生）：
+ * 這個檔只放資料，不放繪圖程式。中心線在 lung_centerlines_v2.json?v=20261224-s1（tools/anatomy/build_lung_centerlines.py 產生）：
  *   mesh 段（半徑取自網格）：pa_trunk（肺動脈幹；上端到分叉點的 2 cm 為補段）、pa_L、pa_R、aorta
  *   示意段：a_<葉>（葉動脈；LU 左上、LL 左下、RU 右上、RM 右中、RL 右下）、s_<床>（到肺泡床的小動脈，末段沿一排肺泡）、
  *           c_<床>_<k>（肺泡微血管，從小動脈脊繞肺泡表面到小靜脈脊；最後一條是繞過末端肺泡的 U 形管）、
@@ -17,7 +17,7 @@
  * 血色：核心全站共識不畫藍色血液（缺氧血＝暗紅、充氧血＝鮮紅），與 2D 頁面「兩者都是紅色血液」一致。
  */
 
-import { BEST_SCENE, BEST_GROUPS, BEST_BASE, bestFloor } from './ht3d_preset_1122_v1.js?v=20261123-f2';
+import { BEST_SCENE, BEST_GROUPS, BEST_BASE, bestFloor } from './ht3d_preset_1122_v1.js?v=20261224-s1';
 
 const P = (zh, en) => [zh, en];
 
@@ -120,7 +120,7 @@ export const LUMEN_MESH = Object.freeze({ aorta: [CV + 'ascending_aorta', CV + '
 const BEDS = ['LU0', 'LU1', 'LL0', 'LL1', 'RU0', 'RU1', 'RM0', 'RM1', 'RL0', 'RL1'];
 const FCAPS = 'c_' + FOCUS + '_*', FU = 'c_' + FOCUS + '_14';   // 追蹤的紅血球走的那條微血管（朝鏡頭那一面最外面的肺泡；json named.tracer）
 const TR_ART = ['sb_LL0_0', 'sb_LL0_1'], TR_VEN = ['vb_LL0_9', 'vb_LL0_8', 'vb_LL0_7'];   // 小動脈樹／小靜脈樹上通過那個肺泡的區段（依血流順序）。路徑：小動脈 s_ → 樹 → 微血管 → 樹 → 小靜脈 v_
-const O = [0.1064, 1.2474, 0.0790], AB = [0.6666, 0.7454, 0.0082], AE = [0.4787, -0.4365, 0.7618];   // 放大肺泡床中心與兩個軸（lung_centerlines_v1.json named.focus_*）
+const O = [0.1064, 1.2474, 0.0790], AB = [0.6666, 0.7454, 0.0082], AE = [0.4787, -0.4365, 0.7618];   // 放大肺泡床中心與兩個軸（lung_centerlines_v2.json?v=20261224-s1 named.focus_*）
 const at = (d, e = 0, y = 0) => [O[0] + AB[0] * d + AE[0] * e, O[1] + AB[1] * d + AE[1] * e + y, O[2] + AB[2] * d + AE[2] * e];
 
 /* 標籤：key＝NAMES 的 key；at＝錨點；side＝標籤在錨點的哪一側 */
@@ -132,7 +132,7 @@ export const LABELS = Object.freeze({
   lungL: { key: 'lung_L', at: { part: 'visceral.superior_lobe_of_left_lung', dx: 0.035, dy: 0.03, dz: 0.0 }, side: 'r' },
   lungR: { key: 'lung_R', at: { part: 'visceral.superior_lobe_of_right_lung', dx: -0.035, dy: 0.03, dz: 0.0 }, side: 'l' },
   intraArt: { key: 'intrapulmonary_arteries', at: { seg: 's_LL1', u: 0.3 }, side: 'r' },
-  alv: { key: 'alveoli', at: { pos: at(0.004, 0.012) }, side: 'r' },
+  alv: { key: 'alveoli', at: { pos: at(0.002, 0.004) }, side: 'r' },
   caps: { key: 'alveolar_capillaries', at: { seg: 'c_' + FOCUS + '_12', u: 0.5 }, side: 'u' },
   intraVein: { key: 'intrapulmonary_veins', at: { seg: 'v_' + FOCUS, u: 0.72 }, side: 'd' },
   pvL: { key: 'pulmonary_vein', at: { seg: 'pv_LI', u: 0.35 }, side: 'd' },
@@ -258,7 +258,7 @@ export const SCENE = Object.freeze({
 
   id: 'lung', name: P('肺循環（小循環）', 'Pulmonary circulation'),
   glb: 'assets/biology/anatomy3d/si_scene_v1.glb', glbLite: 'assets/biology/anatomy3d/si_scene_v1_lite.glb',
-  parts: 'assets/biology/anatomy3d/si_parts_v1.json', centerlines: 'assets/biology/anatomy3d/lung_centerlines_v1.json?v=20261123-h5d6',
+  parts: 'assets/biology/anatomy3d/si_parts_v1.json', skin: 'assets/biology/anatomy3d/skin_lung_v1.bin?v=20261224-s1', centerlines: 'assets/biology/anatomy3d/lung_centerlines_v2.json?v=20261224-s1',
   names: NAMES, labelAllow: LABEL_ALLOW, groups: { ...GROUPS, ...BEST_GROUPS }, material: MATERIAL, baseStyle: { ...BASE_STYLE, ...BEST_BASE }, flow: FLOW, flowKey, tubeGroup,
   // 肺動脈幹、左右肺動脈、四條肺靜脈不畫資料集的網格外殼，改畫成單層、半徑漸變的管（半徑：見 sources.md「肺場景」；網格估計值留在 JSON 的 radius_mesh）；
   // 肺內的動脈分支（a_、s_）與小靜脈（v_）併入同一組，和主幹同材質、同一個 mesh

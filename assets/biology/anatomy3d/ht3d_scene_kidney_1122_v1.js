@@ -2,7 +2,7 @@
  * 3D 醫學版血液循環｜腎臟路線的「資料與步驟」。核心引擎在 ht3d_core_1122_v1.js，格式照 ht3d_scene_small_intestine_1122_v1.js。
  *
  * 路線：心臟 → 主動脈 → 腎動脈 → 腎臟內小動脈（示意）→ 腎絲球（示意）→ 管周微血管（示意）→ 腎靜脈 → 下腔靜脈 → 右心房。
- * 這個檔只放資料，不放繪圖程式。中心線在 kidney_centerlines_v1.json（tools/anatomy/build_kidney_centerlines.py 產生）：
+ * 這個檔只放資料，不放繪圖程式。中心線在 kidney_centerlines_v2.json?v=20261224-s1（tools/anatomy/build_kidney_centerlines.py 產生）：
  *   mesh 段（半徑取自網格）：lv_out, aorta, aorta_lower, renal_a_L/R, renal_ant_L/R, renal_post_L/R, renal_v_L/R, ivc_low, ivc_upper
  *   示意段（腎臟內部，口徑放大）：
  *     左腎 5 支（L0..L4）、右腎 3 支（R0..R2），每支：kart_<側><k>（葉間→弓狀→小葉間→入球小動脈）、kglom_<側><k>（腎絲球，螺旋放大）、
@@ -13,7 +13,7 @@
  * 科學敘述（查證出處見 sources.md「腎臟場景」）。src：EXISTING＝現有頁面原句；ADAPTED＝小改；NEW／COORD＝新增（待老師審）。
  */
 
-import { BEST_SCENE, BEST_GROUPS, BEST_BASE, bestFloor } from './ht3d_preset_1122_v1.js?v=20261123-f2';
+import { BEST_SCENE, BEST_GROUPS, BEST_BASE, bestFloor } from './ht3d_preset_1122_v1.js?v=20261224-s1';
 
 const P = (zh, en) => [zh, en];
 
@@ -275,7 +275,7 @@ export const SCENE = Object.freeze({
 
   id: 'kidney', name: P('腎臟路線', 'Kidney route'),
   glb: 'assets/biology/anatomy3d/si_scene_v1.glb', glbLite: 'assets/biology/anatomy3d/si_scene_v1_lite.glb',
-  parts: 'assets/biology/anatomy3d/si_parts_v1.json', centerlines: 'assets/biology/anatomy3d/kidney_centerlines_v1.json?v=20261123-h5',
+  parts: 'assets/biology/anatomy3d/si_parts_v1.json', skin: 'assets/biology/anatomy3d/skin_kidney_v1.bin?v=20261224-s1', centerlines: 'assets/biology/anatomy3d/kidney_centerlines_v2.json?v=20261224-s1',
   names: NAMES, labelAllow: LABEL_ALLOW, groups: { ...GROUPS, ...BEST_GROUPS }, material: MATERIAL, baseStyle: { ...BASE_STYLE, ...BEST_BASE }, flow: FLOW, flowKey, tubeGroup,
   // 腎動脈（主幹＋前後分支）與腎靜脈不畫資料集的網格外殼，改畫成單層、圓頭、半徑漸變的管（半徑＝網格估計值平滑後，見 sources.md「腎臟場景」）
   replaceMesh: { renalArt: ['renal_a_L', 'renal_a_R', 'renal_ant_L', 'renal_post_L', 'renal_ant_R', 'renal_post_R'], renalVein: ['renal_v_L', 'renal_v_R'] },

@@ -3,7 +3,7 @@
  *
  * 路線：左心室 → 主動脈根部 → 左、右冠狀動脈 → 愈分愈細的分支 → 心肌微血管（示意；氧氣、養分進心肌，二氧化碳進血，血色由鮮紅漸變為暗紅）
  *       → 小靜脈 → 心靜脈（沿著動脈旁邊走，示意）→ 冠狀竇（示意）→ 右心房。
- * 這個檔只放資料，不放繪圖程式。中心線在 heart_centerlines_v1.json（tools/anatomy/build_heart_centerlines.py 產生）：
+ * 這個檔只放資料，不放繪圖程式。中心線在 heart_centerlines_v2.json?v=20261224-s1（tools/anatomy/build_heart_centerlines.py 產生）：
  *   mesh 段（半徑取自網格）：lca（左冠狀動脈主幹）、lad／lcx 與它們的分支 lad_1…、lcx_1…（資料集裡每條分支各是一段管子，建置時接到母管壁上）、
  *           rca 與分支 rca_1…（右冠狀動脈）、aorta（升主動脈）
  *   示意段：sa_<分支>（末端小動脈）、cp_<分支>_<k>（心肌微血管，每條分支末端 3 條）、sv_<分支>（小靜脈）、
@@ -16,7 +16,7 @@
  * 血色：核心全站共識不畫藍色血液（缺氧血＝暗紅、充氧血＝鮮紅），與 2D 頁面「兩者都是紅色血液」一致。
  */
 
-import { BEST_SCENE, BEST_GROUPS, BEST_BASE, bestFloor } from './ht3d_preset_1122_v1.js?v=20261123-f2';
+import { BEST_SCENE, BEST_GROUPS, BEST_BASE, bestFloor } from './ht3d_preset_1122_v1.js?v=20261224-s1';
 
 const P = (zh, en) => [zh, en];
 
@@ -115,7 +115,7 @@ export const LUMEN_MESH = Object.freeze({ aorta: [CV + 'ascending_aorta'] });
 const BEDS = ['lad', 'lad_1', 'lad_2', 'lad_3', 'lad_4', 'lad_5', 'lcx', 'lcx_1', 'lcx_2', 'lcx_3', 'lcx_4', 'lcx_5',
   'rca', 'rca_1', 'rca_2', 'rca_3', 'rca_4', 'rca_5', 'rca_6', 'rca_7', 'rca_8', 'rca_9', 'rca_10', 'rca_11', 'rca_12', 'rca_13'];
 const ALL_SA = ['sa_*'], ALL_CP = ['cp_*'], ALL_SV = ['sv_*'];
-const BED_E = [0.07331, 1.25235, 0.11443];   // 放大的微血管床的小動脈起點（heart_centerlines_v1.json named.beds.lad_2.E）
+const BED_E = [0.07331, 1.25235, 0.11443];   // 放大的微血管床的小動脈起點（heart_centerlines_v2.json?v=20261224-s1 named.beds.lad_2.E）
 const BED_C = [0.07273, 1.25032, 0.10914];   // 那一床（小動脈＋三條微血管＋小靜脈）的中心
 const BN = [0.6358, -0.5524, 0.5388];        // 由心臟中心指向那裡的外向單位向量（心臟表面的法線）
 const NU = [0.0793, 0.7413, 0.6664];         // 垂直於 BN、也垂直於微血管環開口方向：從這個方向看過去，環的深度（往心肌裡面）才不會被壓扁
@@ -248,7 +248,7 @@ export const SCENE = Object.freeze({
 
   id: 'heart', name: P('心臟：冠狀循環', 'Heart: coronary circulation'),
   glb: 'assets/biology/anatomy3d/si_scene_v1.glb', glbLite: 'assets/biology/anatomy3d/si_scene_v1_lite.glb',
-  parts: 'assets/biology/anatomy3d/si_parts_v1.json', centerlines: 'assets/biology/anatomy3d/heart_centerlines_v1.json?v=20261123-h5',
+  parts: 'assets/biology/anatomy3d/si_parts_v1.json', skin: 'assets/biology/anatomy3d/skin_heart_v1.bin?v=20261224-s1', centerlines: 'assets/biology/anatomy3d/heart_centerlines_v2.json?v=20261224-s1',
   names: NAMES, labelAllow: LABEL_ALLOW, groups: { ...GROUPS, ...BEST_GROUPS }, material: MATERIAL, baseStyle: { ...BASE_STYLE, ...BEST_BASE }, flow: FLOW, flowKey, tubeGroup,
   // 冠狀動脈不畫資料集的網格外殼，改畫成單層、半徑漸變的管（網格估計值留在 JSON 的 radius_mesh）；末端小動脈（sa_）併入同一組
   // 冠狀靜脈（資料集沒有）全部是程式生成的示意管，同一個材質、同一個 mesh，接點不會有色差或接縫

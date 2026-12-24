@@ -14,7 +14,8 @@
  */
 export const BODY_VESSELS = Object.freeze({
   glb: 'assets/biology/anatomy3d/body_vessels_v1.glb?v=20261123-f2', glbLite: 'assets/biology/anatomy3d/body_vessels_v1_lite.glb?v=20261123-f2',
-  parts: 'assets/biology/anatomy3d/body_vessels_parts_v1.json?v=20261123-f2'
+  parts: 'assets/biology/anatomy3d/body_vessels_parts_v1.json?v=20261123-f2',
+  skin: 'assets/biology/anatomy3d/skin_body_v1.bin?v=20261224-s1'   // 平滑曲面版（老師 2026-12-24）
 });
 /* 全身血管底圖的群組（8 個 node 依「動脈／靜脈 × 頭頸／手臂／腿／軀幹」）。場景要單獨調某一區時用這些群組名。 */
 export const BEST_GROUPS = Object.freeze({
