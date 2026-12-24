@@ -530,8 +530,10 @@
   @media (max-width: 900px) { .header-container h1 { font-size: 36px; } }
   @media (max-width: 720px) { .header-container h1 { font-size: 30px; } }
   .grid-2col > * { min-width: 0; }
-  .tabs { grid-template-columns: repeat(4, 1fr); }
-  @media (max-width: 900px) { .tabs { grid-template-columns: 1fr 1fr; } }
+  .tabs { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .tabs .tab-btn { padding-left: 8px; padding-right: 8px; }
+  @media (max-width: 1000px) { .tabs { gap: 8px; } .tabs .tab-btn { padding-left: 4px; padding-right: 4px; } .tabs .tab-btn .tab-main { font-size: 19px; } .tabs .tab-btn .tab-sub { font-size: 15px; } }
+  @media (max-width: 720px) { .tabs { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 480px) { .tabs { grid-template-columns: 1fr; } }
   /* 觀察紀錄表 */
   .lab-note-table { width: 100%; border-collapse: collapse; }
