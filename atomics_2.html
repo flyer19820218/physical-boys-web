@@ -418,72 +418,6 @@
     text-align: center;
   }
 
-  /* 18x7 週期表格子地圖 */
-  .period-map-wrapper {
-    overflow-x: auto;
-    margin: 20px 0;
-    padding-bottom: 10px;
-  }
-
-  .period-map {
-    display: grid;
-    grid-template-columns: 35px repeat(18, 1fr);
-    gap: 4px;
-    min-width: 900px;
-  }
-
-  .map-header {
-    font-size: 14px;
-    font-weight: bold;
-    color: var(--chalk-dim);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 4px;
-  }
-
-  .map-cell {
-    aspect-ratio: 1;
-    border: 1px solid var(--chalk-line);
-    border-radius: 4px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    background: rgba(0,0,0,0.3);
-    transition: 0.3s all ease;
-    position: relative;
-    overflow: hidden; /* 防止英文過長撐破格子 */
-  }
-
-  .map-cell.empty { border: none; background: transparent; }
-  .map-cell.dark { background: rgba(255,255,255,0.02); border-color: rgba(255,255,255,0.05); color: var(--chalk-dim); }
-  .map-cell.a-group { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.2); color: var(--chalk-white); }
-
-  .cell-alkali { background: rgba(242, 224, 120, 0.25); border-color: var(--chalk-yellow); color: var(--chalk-yellow); }
-  .cell-earth { background: rgba(157, 226, 184, 0.25); border-color: var(--chalk-green); color: var(--chalk-green); }
-  .cell-halogen { background: rgba(232, 162, 184, 0.25); border-color: var(--chalk-pink); color: var(--chalk-pink); }
-  .cell-noble { background: rgba(124, 212, 204, 0.25); border-color: var(--chalk-cyan); color: var(--chalk-cyan); }
-  .cell-other { background: rgba(255, 255, 255, 0.1); color: var(--chalk-white); }
-
-  .map-num { font-size: 10px; opacity: 0.8; line-height: 1; position: absolute; top: 2px; left: 3px; }
-  .map-sym { font-size: 15px; font-family: Consolas, monospace; font-weight: bold; line-height: 1.1; }
-  
-  /* 英文防禦：自動縮放與省略號 */
-  .map-name { 
-    font-size: 10px; 
-    line-height: 1; 
-    text-align: center; 
-    max-width: 95%; 
-    overflow: hidden; 
-    text-overflow: ellipsis; 
-    white-space: nowrap; 
-  }
-
-  .highlight-row { transform: scale(1.1); z-index: 5; box-shadow: 0 0 12px var(--chalk-yellow); border-color: var(--chalk-yellow) !important; opacity: 1 !important; }
-  .highlight-col { transform: scale(1.1); z-index: 5; box-shadow: 0 0 12px var(--chalk-cyan); border-color: var(--chalk-cyan) !important; opacity: 1 !important; }
-  .dimmed { opacity: 0.2; }
-
   ul { margin: 10px 0; padding-left: 24px; }
   li { margin-bottom: 8px; }
 
@@ -927,15 +861,12 @@
   }
   /* 原本的畫布、看板在 V5 版面裡的樣子 */
   .detail-board p, .detail-board .detail-title { font-size: 22px; }
-  .period-map-wrapper { overflow-x: auto; }
   .grid-4 .card { cursor: pointer; }
   /* 原子模型演進：說明框 */
   .mv-desc { margin-top: 6px; padding: 14px 18px; border: 1.5px solid var(--rule-color); border-radius: 12px; background: rgba(0, 0, 0, 0.22); text-align: left; min-height: 120px; }
   .mv-desc b.mv-t { display: block; color: var(--chalk-yellow); font-size: 22px; margin-bottom: 4px; }
   /* 原檔的 canvas 規則（max-width 600、比例 600/280）不要套到新的 960 畫布上 */
   .v5-cv canvas { aspect-ratio: auto; max-width: 100%; margin: 0; }
-  /* 週期表地圖：平板直放也放得下，手機就在框裡左右滑 */
-  @media (max-width: 960px) { .period-map { min-width: 680px; gap: 3px; } }
 
   /* 全螢幕畫布長寬比（build 自動產生） */
   #cr-stage { --ar: 1.7778; }
@@ -1248,23 +1179,19 @@
     <h3 data-zh="🧭 第二關：週期表大樓地圖與方向規律" data-en="🧭 Step 2: Periodic Table Map & Directions">🧭 第二關：週期表大樓地圖與方向規律</h3>
     <p data-zh="看！這就是教科書上標準的週期表外觀輪廓。點擊下方按鈕，觀察<b>「由左而右（同週期）」</b>與<b>「由上而下（同族）」</b>的格子規律：" data-en="Standard 18x7 Periodic Table outline. Click the buttons below to observe trends horizontally (periods) and vertically (groups):">看！這就是教科書上標準的週期表外觀輪廓。點擊下方按鈕，觀察<b>「由左而右（同週期）」</b>與<b>「由上而下（同族）」</b>的格子規律：</p>
 
-    <div class="interactive-box">
-      <div class="btn-group">
-        <button class="action-btn active" onclick="highlightMap('all', this)" data-zh="🌐 顯示全表輪廓" data-en="🌐 Full Table Map">🌐 顯示全表輪廓</button>
-        <button class="action-btn" onclick="highlightMap('row', this)" data-zh="➡️ 由左而右：同週期 (同一電子樓層)" data-en="➡️ Left to Right: Same Period">➡️ 由左而右：同週期 (同一電子樓層)</button>
-        <button class="action-btn" onclick="highlightMap('col', this)" data-zh="⬇️ 由上而下：同族 (化學性質相似)" data-en="⬇️ Top to Bottom: Same Group">⬇️ 由上而下：同族 (化學性質相似)</button>
+    <!-- 立體週期表：畫面與操作在 atomics_2_table3d_1224_v1.js -->
+    <div id="pt3-root">
+      <div class="pt3-row">
+        <button class="action-btn active" type="button" data-mode="all" data-zh="🌐 顯示全表輪廓" data-en="🌐 Full Table Map">🌐 顯示全表輪廓</button>
+        <button class="action-btn" type="button" data-mode="row" data-zh="➡️ 由左而右：同週期 (同一電子樓層)" data-en="➡️ Left to Right: Same Period">➡️ 由左而右：同週期 (同一電子樓層)</button>
+        <button class="action-btn" type="button" data-mode="col" data-zh="⬇️ 由上而下：同族 (化學性質相似)" data-en="⬇️ Top to Bottom: Same Group">⬇️ 由上而下：同族 (化學性質相似)</button>
       </div>
-      
-      <!-- 18x7 週期表格子輪廓 -->
-      <div class="period-map-wrapper">
-        <div class="period-map" id="periodMap">
-          <!-- 內容由 JS 產生 -->
-        </div>
-      </div>
-
-      <div class="detail-board" id="directionBoard" style="border-color: var(--chalk-yellow);">
-        <!-- 內容由 JS 動態載入 -->
-      </div>
+      <div class="pt3-row pt3-pick" hidden></div>
+      <div class="pt3-row pt3-colors"></div>
+      <div class="pt3-stage"></div>
+      <p class="pt3-hint" data-zh="左右拖曳可以轉動；點一塊元素，它會飛出來變成大卡；點邊上的數字可以選週期或族。" data-en="Drag sideways to turn the table. Tap a tile and it flies out as a big card. Tap an edge number to pick a period or group.">左右拖曳可以轉動；點一塊元素，它會飛出來變成大卡；點邊上的數字可以選週期或族。</p>
+      <div class="pt3-note" hidden></div>
+      <div class="detail-board" id="directionBoard" style="border-color: var(--chalk-yellow);"></div>
     </div>
 
     <div class="note-box" data-zh="<b>🔥 老師的會考必勝口訣：</b><br>• <b>橫列叫「週期」（共 7 個）：</b>同週期由左至右，<b>原子序＋1、外層電子也＋1</b>。性格從左邊的「活潑金屬」，過階梯線變成「非金屬」，最右邊是「安定鈍氣」。<br>• <b>縱列叫「族」（共 18 個）：</b>同族的兄弟姊妹，雖然原子序大跳躍，但<b>「最外層電子數完全一模一樣」</b>！所以由上而下的元素<b>「化學性質極為相似」</b>！" data-en="<b>🔥 Key Periodic Rules:</b><br>• <b>Horizontal Rows are 'Periods' (7 total):</b> Left to right, <b>atomic number increases by 1 and valence electrons increase by 1</b>. Transitions from reactive metals on the left to non-metals, ending in inert noble gases.<br>• <b>Vertical Columns are 'Groups' (18 total):</b> Elements in the same group have the <b>exact same number of valence electrons</b>, leading to <b>very similar chemical properties</b>!">
@@ -1474,7 +1401,6 @@
   };
 
   let currentModel = 'dalton';
-  let currentMapMode = 'all';
   let currentFamily = 'alkali';
 
   function switchTab(idx) {
@@ -1494,6 +1420,7 @@
     if (idx === 0) {
       showModel(currentModel);
     }
+    window.dispatchEvent(new CustomEvent('pb:tab', { detail: idx }));
   }
 
   function setLang(lang) {
@@ -1508,11 +1435,11 @@
     });
 
     refreshDynamicBoards();
+    window.dispatchEvent(new CustomEvent('pb:lang', { detail: lang }));
   }
 
   function refreshDynamicBoards() {
     showModel(currentModel);
-    highlightMap(currentMapMode);
     showFamily(currentFamily);
   }
 
@@ -1577,110 +1504,6 @@
         <b style="color:var(--chalk-yellow); font-size:22px;">${d.title[currentLang]}</b><br>
         <span style="font-size:20px;">${d.desc[currentLang]}</span>
       `;
-    }
-  }
-
-  // 18x7 週期表地圖渲染
-  function renderPeriodMap() {
-    const map = document.getElementById('periodMap');
-    if (!map) return;
-    map.innerHTML = '';
-    
-    map.appendChild(createCell('empty', ''));
-    for (let c = 1; c <= 18; c++) {
-      map.appendChild(createCell('header', c));
-    }
-
-    const enNames = {
-      'H':'Hydrogen','He':'Helium','Li':'Lithium','Be':'Beryllium','B':'Boron','C':'Carbon','N':'Nitrogen','O':'Oxygen','F':'Fluorine','Ne':'Neon',
-      'Na':'Sodium','Mg':'Magnesium','Al':'Aluminum','Si':'Silicon','P':'Phosphorus','S':'Sulfur','Cl':'Chlorine','Ar':'Argon',
-      'K':'Potassium','Ca':'Calcium','Br':'Bromine','Kr':'Krypton','Rb':'Rubidium','Sr':'Strontium','I':'Iodine','Xe':'Xenon',
-      'Cs':'Cesium','Ba':'Barium','Rn':'Radon','Fr':'Francium','Ra':'Radium'
-    };
-
-    const keyElements = [
-      [1, 1, 1, 'H', '氫', 'other'], [1, 18, 2, 'He', '氦', 'noble'],
-      [2, 1, 3, 'Li', '鋰', 'alkali'], [2, 2, 4, 'Be', '鈹', 'earth'], [2, 13, 5, 'B', '硼', 'other'], [2, 14, 6, 'C', '碳', 'other'], [2, 15, 7, 'N', '氮', 'other'], [2, 16, 8, 'O', '氧', 'other'], [2, 17, 9, 'F', '氟', 'halogen'], [2, 18, 10, 'Ne', '氖', 'noble'],
-      [3, 1, 11, 'Na', '鈉', 'alkali'], [3, 2, 12, 'Mg', '鎂', 'earth'], [3, 13, 13, 'Al', '鋁', 'other'], [3, 14, 14, 'Si', '矽', 'other'], [3, 15, 15, 'P', '磷', 'other'], [3, 16, 16, 'S', '硫', 'other'], [3, 17, 17, 'Cl', '氯', 'halogen'], [3, 18, 18, 'Ar', '氬', 'noble'],
-      [4, 1, 19, 'K', '鉀', 'alkali'], [4, 2, 20, 'Ca', '鈣', 'earth'], [4, 17, 35, 'Br', '溴', 'halogen'], [4, 18, 36, 'Kr', '氪', 'noble'],
-      [5, 1, 37, 'Rb', '銣', 'alkali'], [5, 2, 38, 'Sr', '鍶', 'earth'], [5, 17, 53, 'I', '碘', 'halogen'], [5, 18, 54, 'Xe', '氙', 'noble'],
-      [6, 1, 55, 'Cs', '銫', 'alkali'], [6, 2, 56, 'Ba', '鋇', 'earth'], [6, 18, 86, 'Rn', '氡', 'noble'],
-      [7, 1, 87, 'Fr', '鍅', 'alkali'], [7, 2, 88, 'Ra', '鐳', 'earth']
-    ];
-
-    for (let r = 1; r <= 7; r++) {
-      map.appendChild(createCell('header', r));
-
-      for (let c = 1; c <= 18; c++) {
-        if ((r === 1 && c > 1 && c < 18) || (r === 2 && c > 2 && c < 13) || (r === 3 && c > 2 && c < 13)) {
-          map.appendChild(createCell('empty', ''));
-          continue;
-        }
-
-        const el = keyElements.find(e => e[0] === r && e[1] === c);
-        if (el) {
-          const cell = document.createElement('div');
-          cell.className = `map-cell cell-${el[5]}`;
-          cell.dataset.row = r;
-          cell.dataset.col = c;
-          cell.innerHTML = `<span class="map-num">${el[2]}</span><span class="map-sym">${el[3]}</span><span class="map-name" data-zh="${el[4]}" data-en="${enNames[el[3]]}">${el[4]}</span>`;
-          map.appendChild(cell);
-        } else {
-          const cell = document.createElement('div');
-          if (c >= 3 && c <= 12) {
-            cell.className = `map-cell dark`;
-            cell.innerHTML = `<span style="font-size:11px;" data-zh="B族" data-en="Grp B">B族</span>`;
-          } else {
-            cell.className = `map-cell a-group`;
-            cell.innerHTML = `<span style="font-size:11px; color:var(--chalk-dim);" data-zh="A族" data-en="Grp A">A族</span>`;
-          }
-          cell.dataset.row = r;
-          cell.dataset.col = c;
-          map.appendChild(cell);
-        }
-      }
-    }
-  }
-
-  function createCell(type, text) {
-    const div = document.createElement('div');
-    if (type === 'empty') div.className = 'map-cell empty';
-    else if (type === 'header') {
-      div.className = 'map-header';
-      div.innerText = text;
-    }
-    return div;
-  }
-
-  function highlightMap(mode, btn) {
-    currentMapMode = mode;
-    if (btn) {
-      btn.parentElement.querySelectorAll('.action-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-    }
-
-    const cells = document.querySelectorAll('.map-cell:not(.empty)');
-    cells.forEach(c => {
-      c.classList.remove('highlight-row', 'highlight-col', 'dimmed');
-      if (mode === 'row') {
-        if (c.dataset.row === "3") c.classList.add('highlight-row');
-        else c.classList.add('dimmed');
-      } else if (mode === 'col') {
-        if (c.dataset.col === "1" || c.dataset.col === "17") c.classList.add('highlight-col');
-        else c.classList.add('dimmed');
-      }
-    });
-
-    const d = directionData[mode];
-    const board = document.getElementById('directionBoard');
-    if (d && board) {
-      board.innerHTML = `
-        <div class="detail-title" style="color:var(--chalk-yellow)">${d.title[currentLang]}</div>
-        <p>${d.p1[currentLang]}</p>
-        <p>${d.p2[currentLang]}</p>
-        ${d.p3 ? `<p>${d.p3[currentLang]}</p>` : ''}
-      `;
-      board.style.borderColor = mode === 'col' ? 'var(--chalk-cyan)' : 'var(--chalk-yellow)';
     }
   }
 
@@ -3067,7 +2890,6 @@
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { for (const k in K_BG) delete K_BG[k]; v5Redraw(); });
   });
   // 初始化執行
-  renderPeriodMap();
   setLang('zh');
   switchTab(0);
   showFamily('alkali', document.querySelectorAll('.grid-4 .card')[0]);
@@ -3077,6 +2899,8 @@
 <script defer src="assets/quiz/quiz_atomics_2_1028_v1.js?v=20261028-q1"></script>
 <script defer src="assets/quiz/quiz_atomics_exam_1224_v1.js?v=20261224-a"></script>
 <script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
+<script src="assets/atomics/elements_1224_v1.js?v=20261224-a"></script>
+<script type="module" src="atomics_2_table3d_1224_v1.js?v=20261224-a"></script>
 <script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
 <script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
 <script defer src="assets/visit_counter_1206_v1.js?v=20261207-b"></script>
