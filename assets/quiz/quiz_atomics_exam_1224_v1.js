@@ -6,7 +6,9 @@
 (() => {
   'use strict';
   const LQ = window.LessonQuiz; if (!LQ || !LQ.addStatic) return;
-  const { P, Q, addStatic } = LQ;
+  const { Q, addStatic } = LQ;
+  /* 英文版把代號甲乙丙丁寫成 P Q R S */
+  const P = (zh, en) => [zh, en.replace(/[甲乙丙丁]/g, c => 'PQRS'['甲乙丙丁'.indexOf(c)])];
   const inPage = typeof document !== 'undefined'; // tools/qa/mcq_check.cjs 在 Node 裡讀題庫
   const lesson = inPage ? (location.pathname.match(/atomics_(\d)/) || [])[1] : null;
 
