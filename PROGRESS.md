@@ -2,7 +2,7 @@
 
 ## 待處理與驗證
 
-- [ ] `biology_cell_division`　「數目」分頁人類受精動畫已按真實比例重做上線，待老師：①iPad（含流暢度）與電視實看 ②決定「透明帶」「放射冠細胞」兩個名詞是否保留。
+- [ ] `biology_cell_division`　「數目」分頁人類受精動畫已按真實比例重做上線，「透明帶」「放射冠細胞」保留（老師 2026-12-24）。待老師用 iPad（含流暢度）與電視實看。
 - [ ] `biology_asexual_reproduction`　六支生殖動畫已重畫上線，待老師用 iPad（草履蟲、酵母菌流暢度）與電視實看。
 - [ ] `biology_reproduction_flowers`　花的手繪插圖與傳粉、紫外蜜導、玻片動畫已重做上線，待老師用 iPad 與電視實看。豆子發芽、豌豆莢仍是老師的 Gemini AI 圖。
 - [ ] `biology_reproduction_humans`　六分頁動畫已重做，待老師：①iPad（含流暢度、直式）與教室電視實看 ②確認受精前就畫出兩個極體的簡化是否可接受。
