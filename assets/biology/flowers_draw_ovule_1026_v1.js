@@ -2,7 +2,9 @@
  * Registered as window.PlantsDraw.flowerOvule; page shell, step texts and checks: flowers_ovule_1026_v1.js (OV_*).
  * Steps 2-7 are the 6 steps of plants_draw_ovule_1022_v1.js (copied here, renamed); steps 0-1 are new.
  *
- * Pictures (teacher's Gemini AI illustrations, not photographs):
+ * 2026-12-24: both pictures are now hand-coded illustrations, flower_hand_1224_v1/single.webp and ovule.webp (+ ovuleCoat.webp),
+ * painted to the same frame; the small ovule in single.webp is the same drawing as ovule.webp, so the zoom is seamless.
+ * Pictures as first made (Gemini AI illustrations, no longer used here):
  *   ovary_single.png (450×906, "O px"): ovary cut lengthwise, mirrored; stigma on top, style with a central channel,
  *     thick ovary wall, empty ovary cavity, ONE anatropous ovule at the lower left on a short stalk, micropyle down.
  *   ovule.png (861×1216, "U px"): one anatropous ovule (see the measurements of the 1022 module below).
@@ -43,8 +45,9 @@ const K=window.PlantsKit;if(!K)return;
 const {P,C,D,text,measure,splitLines,circle,ellipse,glow,arrow,line,dashed,stageClock,fade,smooth,mix,clamp,mod,rgba,TAU}=K;
 const N=8,DUR=[8,12,8,8,8,8,8,8],TOTAL=DUR.reduce((p,q)=>p+q,0);
 let PER=8;
-const FILE='ovule.png',[IW,IH]=K.SIZE[FILE];
-const OVF='ovary_single.png',[OW,OH]=K.SIZE[OVF];
+const FA=window.FlowerArt,HAND='../flower_hand_1224_v1/';   // relative to K.AI
+const FILE=HAND+'ovule.webp'+FA.V,COAT_F=HAND+'ovuleCoat.webp'+FA.V,[IW,IH]=[861,1216];
+const OVF=HAND+'single.webp'+FA.V,[OW,OH]=[450,906];
 // colours
 const EGG={fill:'#f9a8d4',edge:'#db2777',nuc:'#be185d',lab:C.pink};
 const SYN={fill:'#fed7aa',edge:'#ea580c',nuc:'#c2410c',lab:'#fdba74'};
@@ -69,8 +72,8 @@ const WALL=[[229,392],[244,393],[260,393],[276,395],[291,400],[305,408],[318,417
 const TUBE1=[[236,4],[233,30],[229,62],[226,96],[224.5,128],[224.5,190],[224.5,250],[224.5,310],[224.5,360],[224.5,382],[227,393],[236,397],[244,397],
   [262,397],[279,402],[295,409],[309,420],[324,431],[336,443],[347,457],[358,472],[366,487],[374,503],[378,520],[384,536],[389,554],[391,571],[393,589],
   [394,607],[393,625],[392,643],[389,660],[386,678],[381,695],[375,712],[367,728],[359,744],[348,758],[336,772],[322,782],[305,789],[288,792],[270,793],
-  [252,791],[234,790],[217,789],[203,784],[198,767],[197,752],[194,739],[189,729]];
-const PG=[236,-6],RIP=[186,714],MICRO_O=[186,722],XLINE=[[227,400],[266,650]],XMARK=[246.5,525];
+  [252,791],[234,791],[222,790],[214,784],[217,776],[224,766],[231,756],[231,747],[223,745],[211,749],[199,750],[192,744],[186,734],[182,726]];
+const PG=[236,-6],RIP=[181,728],MICRO_O=[181,732],XLINE=[[227,400],[266,650]],XMARK=[246.5,525];
 // ── cameras (U px): image point (ix,iy) shown at screen (sx,sy), scale k; spot = dimming outside the sac ─────
 const KO0=.625,COV={k:KO0*M,ix:UX(225),iy:UY(452),sx:556,sy:305};
 const C0={k:.46,ix:430.5,iy:608,sx:598,sy:290},C1={k:.78,ix:400,iy:545,sx:590,sy:292};
@@ -148,30 +151,12 @@ const L_MIC=near(424,922);
 // O px (ovary_single.png): step 1
 const PATH1=spline(TUBE1,8);
 const near1=(x,y)=>nearP(PATH1,x,y);
-const L1_STYLE=near1(224.5,128),L1_MOUTH=near1(236,397),L1_WALL=near1(394,607),L1_FLOOR=near1(322,782),L1_STALK=near1(203,784),L1_END=PATH1.len;
+const L1_STYLE=near1(224.5,128),L1_MOUTH=near1(236,397),L1_WALL=near1(394,607),L1_FLOOR=near1(322,782),L1_STALK=near1(214,784),L1_END=PATH1.len;
 const L1_CH=near1(224.5,215);
 // wall points the tube touches, by tube length (closer than 16 O px)
 const WALL_T=WALL.map(([x,y])=>{let bd=1e9,bl=Infinity;PATH1.pts.forEach((p,i)=>{const d=Math.hypot(p[0]-x,p[1]-y);if(d<bd){bd=d;bl=PATH1.L[i];}});return bd<16?bl:Infinity;});
 // step 1 timeline: the tube grows from T1A for T1G seconds at a steady speed
 const T1A=1.4,T1G=7.2,tauOf=d=>T1A+T1G*d/L1_END,tube1D=tau=>L1_END*clamp((tau-T1A)/T1G);
-
-// ── seed coat: a tinted copy of the picture (everything outside the sac, not the free stalk) ─────
-let coatCv=null;
-function coatCanvas(){
-  if(coatCv)return coatCv;const im=K.pic(K.AI+FILE);if(!im)return null;
-  try{const cv=document.createElement('canvas');cv.width=IW;cv.height=IH;const g=cv.getContext('2d');g.drawImage(im,0,0);
-    const d=g.getImageData(0,0,IW,IH),a=d.data;
-    for(let y=0;y<IH;y++){let bodyEnd=IW;
-      if(y>1005)bodyEnd=0;
-      else if(y>=420){const st=[];for(let x=1;x<IW;x++){const i0=(y*IW+x-1)*4+3,i1=i0+4;if(a[i0]<100&&a[i1]>=100)st.push(x);}
-        if(st.length&&st[st.length-1]>=600)bodyEnd=st[st.length-1]-2;}
-      for(let x=0;x<IW;x++){const i=(y*IW+x)*4;if(a[i+3]<8)continue;
-        const ex=(x-SAC.x)/(SAC.rx+4),ey=(y-SAC.y)/(SAC.ry+4);
-        if(ex*ex+ey*ey<1||x>=bodyEnd){a[i+3]=0;continue;}
-        const l=(a[i]+a[i+1]+a[i+2])/765;a[i]=mix(70,206,l);a[i+1]=mix(44,160,l);a[i+2]=mix(22,104,l);}}
-    g.putImageData(d,0,0);coatCv=cv;}catch(e){coatCv=null;}
-  return coatCv;
-}
 
 // ── drawing in U px (inside the camera transform) ──────────────────────────
 const lw=w=>w/cam.k;
@@ -186,23 +171,23 @@ function placenta(c,a){
 function nucleus(c,n,t,i,a,{r=n.r,col=n.c.nuc,x=n.x,y=n.y}={}){
   if(a<=0)return;c.save();c.globalAlpha*=a;
   glow(c,x,y,r*2.1,n.c.lab,.28+.22*Math.sin(t*2.2+i*.9));
-  circle(c,x,y,r,col,C.white,lw(1.6));circle(c,x-r*.35,y-r*.35,r*.25,rgba(C.white,.35),null);
+  FA.soft(c,x,y,r,r,col,C.white,lw(1.6));
   c.restore();
 }
 // st: vis[8], deg (synergid R breaks down), zyg, endo (3n nucleus), m (seed), aux (synergids + antipodals left), pol (polar nuclei move together)
 function cells(c,t,st){
   const v=st.vis,cenA=Math.max(v[3],v[4]);
   if(cenA>0){c.save();c.globalAlpha*=cenA*(1-st.m*.9);
-    ellipse(c,SAC.x,SAC.y,SAC.rx-5,SAC.ry-5,rgba(CEN.fill,.62),CEN.edge,lw(2.6));c.restore();}
+    c.globalAlpha*=.72;FA.soft(c,SAC.x,SAC.y,SAC.rx-5,SAC.ry-5,CEN.fill,CEN.edge,lw(2.6));c.restore();}
   ANTC.forEach((a,j)=>{const al=v[5+[1,0,2][j]]*st.aux;if(al<=0)return;c.save();c.globalAlpha*=al;
-    circle(c,a.x,a.y,a.r,ANT.fill,ANT.edge,lw(2.4));c.restore();});
+    FA.soft(c,a.x,a.y,a.r,a.r,ANT.fill,ANT.edge,lw(2.4));c.restore();});
   SYNC.forEach((s,j)=>{const al=v[1+j]*st.aux;if(al<=0)return;c.save();c.globalAlpha*=al;
     const dg=j===1?st.deg:0;
-    ellipse(c,s.x,s.y,s.rx*(1-.12*dg),s.ry*(1-.1*dg),dg>0?`rgb(${mix(254,176,dg)|0},${mix(215,128,dg)|0},${mix(170,96,dg)|0})`:SYN.fill,SYN.edge,lw(2.4));
+    FA.soft(c,s.x,s.y,s.rx*(1-.12*dg),s.ry*(1-.1*dg),'#'+[[254,176],[215,128],[170,96]].map(([p,q])=>Math.round(mix(p,q,dg)).toString(16).padStart(2,'0')).join(''),SYN.edge,lw(2.4));
     line(c,[[s.x+(j?-10:10),s.y+s.ry-6],[s.x+(j?-16:16),s.y+s.ry+4]],rgba(SYN.edge,.8),lw(2));
     c.restore();});
   if(v[0]>0){c.save();c.globalAlpha*=v[0]*(1-st.m);
-    ellipse(c,EGGC.x,EGGC.y,EGGC.rx,EGGC.ry,EGG.fill,EGG.edge,lw(2.6));
+    FA.soft(c,EGGC.x,EGGC.y,EGGC.rx,EGGC.ry,EGG.fill,EGG.edge,lw(2.6));
     ellipse(c,EGGC.x,EGGC.y+22,20,16,rgba(C.white,.35),null);
     c.restore();}
   NUC.forEach((n,i)=>{let a=v[i],o={};
@@ -225,7 +210,7 @@ function seed(c,t,m){
   ellipse(c,SAC.x,SAC.y,SAC.rx-4,SAC.ry-4,'#efe3f9',CEN.edge,lw(2.4));
   c.restore();c.save();c.beginPath();c.ellipse(SAC.x,SAC.y,SAC.rx-6,SAC.ry-6,0,0,TAU);c.clip();
   ENDO_CELLS.forEach(p=>{const u=clamp((m-p.d*.6)/.35);if(u<=0)return;c.save();c.globalAlpha*=u;
-    circle(c,p.x,p.y,19,rgba('#c4a4ec',.55),rgba(CEN.edge,.7),lw(1.4));circle(c,p.x,p.y,6,CEN.nuc,null);
+    FA.soft(c,p.x,p.y,21,21,'#d2b8f0','#a06fd0',lw(1.2));FA.soft(c,p.x,p.y,6.5,6.5,CEN.nuc,'#4c1d75',0);
     circle(c,p.x,p.y,6+2.5*(.5+.5*Math.sin(t*2.6+p.ph)),null,rgba(C.white,.35),lw(1));c.restore();});
   const sy=SAC.y-SAC.ry+mod(t*.22)*2*SAC.ry,g=c.createLinearGradient(0,sy-50,0,sy+50);
   g.addColorStop(0,rgba(C.white,0));g.addColorStop(.5,rgba(C.white,.18*m));g.addColorStop(1,rgba(C.white,0));c.fillStyle=g;c.fillRect(SAC.x-SAC.rx,sy-50,2*SAC.rx,100);
@@ -237,12 +222,12 @@ function seed(c,t,m){
   glow(c,0,0,80,C.pink,.25);
   c.beginPath();c.moveTo(0,48);c.bezierCurveTo(-52,40,-60,-6,-44,-40);c.bezierCurveTo(-34,-62,-12,-58,0,-30);
   c.bezierCurveTo(12,-58,34,-62,44,-40);c.bezierCurveTo(60,-6,52,40,0,48);c.closePath();
-  c.fillStyle='#f9a8d4';c.fill();c.strokeStyle=EGG.edge;c.lineWidth=lw(2.6)/s;c.stroke();
+  {const g=c.createRadialGradient(-18,-26,4,0,0,70);g.addColorStop(0,'#fff0f7');g.addColorStop(.45,'#f9a8d4');g.addColorStop(1,'#c04a86');c.fillStyle=g;}c.fill();c.strokeStyle=EGG.edge;c.lineWidth=lw(2.6)/s;c.stroke();
   c.restore();
 }
 function tube(c,d,t,a){
   if(d<=2||a<=0)return;const pts=partial(d);c.save();c.globalAlpha*=a;
-  K.sline(c,pts,TUBE_EDGE,lw(10));K.sline(c,pts,TUBE,lw(6.5));
+  FA.tube(c,pts,lw(7.6));
   for(let s=mod(t*40,30);s<d-6;s+=30){const p=along(s);circle(c,p.x,p.y,lw(1.8),rgba(TUBE_EDGE,.9),null);}
   const tip=along(d);glow(c,tip.x,tip.y,lw(14),TUBE,.5+.3*Math.sin(t*3));c.restore();
 }
@@ -250,7 +235,7 @@ function sperm(c,x,y,ang,t,ph,a=1){
   if(a<=0)return;c.save();c.globalAlpha*=a;
   const wx=Math.sin(t*3.3+ph)*lw(1.6),wy=Math.cos(t*2.7+ph)*lw(1.2),fl=.55+.45*Math.sin(t*4.2+ph);
   glow(c,x+wx,y+wy,lw(15),C.cyan,.25+.35*fl);
-  ellipse(c,x+wx,y+wy,lw(9),lw(5.6),C.cyan,C.ink,lw(1.3),ang+.25*Math.sin(t*2+ph));
+  FA.soft(c,x+wx,y+wy,lw(9),lw(5.6),C.cyan,'#0b4f63',lw(1.3),ang+.25*Math.sin(t*2+ph));
   c.restore();
 }
 function ripples(c,t,a){
@@ -284,7 +269,7 @@ function wallTouched(c,d,t,a){
 }
 function tube1(c,d,t,a){
   if(d<=1||a<=0)return;const pts=partialP(PATH1,d),q=kO();c.save();c.globalAlpha*=a;
-  K.sline(c,pts,TUBE_EDGE,9/q);K.sline(c,pts,TUBE,5.6/q);
+  FA.tube(c,pts,6.6/q);
   const gap=17/q;for(let s=mod(t*26/q,gap);s<d-5/q;s+=gap){const p=alongP(PATH1,s);circle(c,p.x,p.y,1.5/q,rgba(TUBE_EDGE,.95),null);}
   const tip=alongP(PATH1,d);glow(c,tip.x,tip.y,15/q,TUBE,.55+.3*Math.sin(t*3));circle(c,tip.x,tip.y,2.6/q,'#fff7c2',null);
   c.restore();
@@ -292,8 +277,7 @@ function tube1(c,d,t,a){
 function pollen(c,x,y,t,a){
   if(a<=0)return;const q=kO();c.save();c.globalAlpha*=a;
   glow(c,x,y,24/q*.625,POLC,.35+.2*Math.sin(t*2.6));
-  circle(c,x,y,10,POLC,TUBE_EDGE,1.6/q);
-  for(let i=0;i<6;i++){const an=i/6*TAU+.4;circle(c,x+5.2*Math.cos(an),y+5.2*Math.sin(an),1.5,rgba(TUBE_EDGE,.8),null);}
+  FA.grain(c,x,y,10.5);
   c.restore();
 }
 function ripplesO(c,t,a){
@@ -393,7 +377,7 @@ const T={
  seedT:P(`種子\n（胚珠變的）`,`Seed\n(from the ovule)`),coat:P(`種皮（珠被變的）`,`Seed coat (from the integuments)`),
  embryo:P(`胚（受精卵變的）`,`Embryo (from the zygote)`),endo:P(`胚乳（3n 細胞變的）`,`Endosperm (from the 3n cell)`),
  gone:P(`助細胞、反足細胞：消失`,`Synergids and antipodals: gone`),
- noteAI:P(`胚珠圖：AI 插圖，\n非實拍`,`Ovule: AI illustration,\nnot a photo`),noteAIov:P(`子房圖：AI 插圖，\n非實拍`,`Ovary: AI illustration,\nnot a photo`),
+ noteAI:P(`胚珠圖：本站手繪，\n非實拍`,`Ovule: hand-coded art,\nnot a photo`),noteAIov:P(`子房圖：本站手繪，\n非實拍`,`Ovary: hand-coded art,\nnot a photo`),
  time:P(`時間已壓縮：\n實際常要好幾個小時`,`Time is compressed:\nit often takes hours`),
  note:[P(`子房縱切面`,`Ovary cut lengthwise`),P(`花粉管路線：示意`,`Tube route: schematic`),P(`胎座：示意`,`Placenta: schematic`),P(`細胞與核：示意`,`Cells and nuclei: schematic`),P(`花粉管路線、胎座：示意`,`Tube route, placenta: schematic`),
    P(`細胞與核：示意`,`Cells and nuclei: schematic`),P(`細胞與核：示意`,`Cells and nuclei: schematic`),P(`胚與胚乳：示意`,`Embryo, endosperm: schematic`)]
@@ -443,16 +427,16 @@ function draw(c,s,t){
   if(uA>0){
     placenta(c,uA);
     K.drawIn(c,FILE,{x:0,y:0,w:IW,h:IH},{alpha:uA});
-    if(m5>0){const cv=coatCanvas();if(cv){c.save();c.globalAlpha*=m5*.85;c.drawImage(cv,0,0);c.restore();}}
+    if(m5>0)K.drawIn(c,COAT_F,{x:0,y:0,w:IW,h:IH},{alpha:m5});
     cells(c,t,st);
     seed(c,t,m5);
     if(k===2){const rA=i=>fade(tau,.5+i*.6,.5)*(held?1:1-out)*uA;
-      ring(c,650,1110,62,125,t,STALK,rA(0),-.45);
-      ring(c,36,560,34,60,t,STRUCT,rA(1));ring(c,93,560,30,60,t,STRUCT,rA(1));
+      ring(c,604,1100,56,120,t,STALK,rA(0),.62);
+      ring(c,91,560,46,64,t,STRUCT,rA(1));ring(c,160,560,26,60,t,STRUCT,rA(1));
       ring(c,402,950,48,66,t,C.yellow,rA(2));
-      ring(c,165,620,40,80,t,'#e6f0b8',rA(3));
+      ring(c,284,806,38,42,t,'#e6f0b8',rA(3));
       ring(c,SAC.x,SAC.y,SAC.rx+6,SAC.ry+6,t,CEN.lab,rA(4));
-      ring(c,400,40,110,46,t,STRUCT,rA(5));}
+      ring(c,400,206,98,72,t,STRUCT,rA(5));}
   }
   c.restore();
   // ── steps 0-1 on the ovary (O px) ──
@@ -464,7 +448,7 @@ function draw(c,s,t){
       wallDash(c,t,CAVC,rA(2));
       ring(c,423,640,21,64,t,WALLC,rA(3),0,w);
       ring(c,178,641,100,116,t,OVC,rA(4),0,w);
-      ring(c,191,772,20,30,t,STALK,rA(5),0,w);}
+      ring(c,221,772,18,34,t,STALK,rA(5),.62,w);}
     if(s1A>0){
       const pf=k===1?smooth(fade(tau,.2,.9)):1,py=mix(-130,PG[1],pf)+(k===1?-3*Math.sin(clamp((tau-1.1)/.3)*Math.PI):0);
       ripplesO(c,t,s1A*.85*(k===1?fade(tau,2.2,.8):1));
@@ -513,7 +497,7 @@ function draw(c,s,t){
     tagBox(c,T.style,RX1,80,RW1,SO(226,236),STRUCT,a*fade(tau,1.1,.5));
     tagBox(c,T.cavity,RX1,214,RW1,SO(318,480),CAVC,a*fade(tau,1.7,.5));
     tagBox(c,T.wall,RX1,336,RW1,SO(424,640),WALLC,a*fade(tau,2.3,.5));
-    tagBox(c,T.stalk0,RX1,470,RW1,SO(200,776),STALK,a*fade(tau,3.5,.5));
+    tagBox(c,T.stalk0,RX1,470,RW1,SO(224,772),STALK,a*fade(tau,3.5,.5));
     const r=tagBox(c,T.ovule1,LX,74,LW,SO(96,600),OVC,a*fade(tau,2.9,.5));
     c.save();c.globalAlpha*=a*fade(tau,4.3,.6);textBlock(c,T.hint0,LX,(r?r.y+r.h:120)+44,LW,C.yellow);c.restore();
   }
@@ -545,15 +529,15 @@ function draw(c,s,t){
     if(d1>=L1_MOUTH&&yl+fitH(c,T.nope,LW)<noteTop)tagBox(c,T.nope,LX,yl,LW,SO(XMARK[0]-20,XMARK[1]),NOPE,tA(tauOf(L1_MOUTH)+.6));
   }
   if(k===2){
-    tagBox(c,T.integ,LX,110,LW,[S(36,560),S(93,560)],STRUCT,a*fade(tau,1.1,.5));
-    tagBox(c,T.nucellus,LX,196,LW,S(165,640),'#e6f0b8',a*fade(tau,2.3,.5));
+    tagBox(c,T.integ,LX,110,LW,[S(91,560),S(160,560)],STRUCT,a*fade(tau,1.1,.5));
+    tagBox(c,T.nucellus,LX,196,LW,S(284,806),'#e6f0b8',a*fade(tau,2.3,.5));
     tagBox(c,T.micro,LX,300,LW,S(402,950),C.yellow,a*fade(tau,1.7,.5));
     c.save();c.globalAlpha*=a*fade(tau,4.1,.6);
     const [mx,my]=S(402,1000);dashed(c,[[mx,my+4],[mx,Y(1196)]],rgba(C.yellow,.9),2.5,[7,6],-t*12);arrow(c,mx,Y(1150),mx,Y(1200),C.yellow,2.5);
-    textBlock(c,T.anatropous,LX,382,LW,C.yellow);c.restore();
+    textBlock(c,T.anatropous,LX,428,LW,C.yellow);c.restore();
     c.save();c.globalAlpha*=a*fade(tau,2.9,.5);fitText(c,T.sac,X(SAC.x),Y(SAC.y)-20,SAC.rx*2*cam.k-6,CEN.lab,{align:'center'});c.restore();
-    tagBox(c,T.chalaza,RX+40,24,RW-40,S(470,36),STRUCT,a*fade(tau,3.5,.5));
-    tagBox(c,T.stalk,RX+40,380,RW-40,S(690,1060),STALK,a*fade(tau,.5,.5));
+    tagBox(c,T.chalaza,RX+40,24,RW-40,S(450,206),STRUCT,a*fade(tau,3.5,.5));
+    tagBox(c,T.stalk,RX+40,380,RW-40,S(632,1064),STALK,a*fade(tau,.5,.5));
     tagBox(c,T.placenta,RX,470,RW,S(900,1236),PLAC,a*fade(tau,4.1,.5));
   }
   if(k===3){
@@ -590,7 +574,7 @@ function draw(c,s,t){
     tagBox(c,T.signal,LX,170,LW,S(372,820),SYN.lab,a*fade(tau,1.0,.5));
     tagBox(c,T.micro,LX,300,LW,S(392,968),C.yellow,a);
     if(tubeD>60){const p=along(tubeD-35);tagBox(c,T.spermIn,LX,380,LW,S(p.x,p.y),C.cyan,a*fade(tau,1.9,.5));}
-    tagBox(c,T.stalk,RX+40,300,RW-40,S(650,1060),STALK,a);
+    tagBox(c,T.stalk,RX+40,300,RW-40,S(632,1064),STALK,a);
     {const p=along(Math.min(tubeD,near(820,1199)));tagBox(c,T.tube,RX-10,372,RW+10,S(p.x,p.y-8),TUBE,a*clamp(tubeD/120));}
     tagBox(c,T.wallPlac,300,470,256,S(380,1250),PLAC,a);
   }
@@ -625,12 +609,12 @@ function draw(c,s,t){
   }
   if(k===7){
     const b=a*fade(tau,4.4,.6)*(1-out);
-    tagBox(c,T.coat,LX,96,LW,S(36,450),COAT,b);
+    tagBox(c,T.coat,LX,96,LW,S(96,450),COAT,b);
     tagBox(c,T.endo,LX,196,LW,S(330,430),CEN.lab,b);
     tagBox(c,T.embryo,LX,296,LW,S(355,690),EGG.lab,b);
     c.save();c.globalAlpha*=a*fade(tau,2.4,.6)*(1-out);textBlock(c,T.gone,LX,410,LW,SYN.lab);c.restore();
-    tagBox(c,T.seedT,RX+20,150,RW-20,S(812,330),COAT,b);
-    tagBox(c,T.stalk,RX+40,380,RW-40,S(690,1060),STALK,a*(1-out));
+    tagBox(c,T.seedT,RX+20,150,RW-20,S(660,330),COAT,b);
+    tagBox(c,T.stalk,RX+40,380,RW-40,S(632,1064),STALK,a*(1-out));
     tagBox(c,T.placenta,RX,470,RW,S(900,1236),PLAC,a*(1-out));
   }
 }

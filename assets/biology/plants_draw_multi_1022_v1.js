@@ -1,4 +1,6 @@
-/* Plants · "Many ovules: one pollen tube for each ovule" canvas (water tab, view 2), 2026-10-23.
+/* 2026-12-24: the ovary is now a hand-coded illustration, flower_hand_1224_v1/multi.webp (+ multiFruit.webp for the pod),
+ * painted along the tube routes below; the measurements still hold. The pea pod is still the AI illustration.
+ * Plants · "Many ovules: one pollen tube for each ovule" canvas (water tab, view 2), 2026-10-23.
  * The ovary is ovary_multi_1027.png (teacher's Gemini AI illustration, 607×1318: an ovary cut lengthwise, stigma and
  * style on top, 5 ovules in one column, each on a stalk from the placenta on the left wall; = ovary_multi.png with the
  * small beaks on the far right ends of the ovules removed, unbeak_ovary_multi_1027.py, nothing else changed). The two
@@ -37,7 +39,8 @@
 (()=>{'use strict';
 const K=window.PlantsKit,{P,C,D,text,measure,splitLines,circle,ellipse,glow,line,dashed,stageClock,fade,smooth,mix,clamp,mod,rgba,TAU}=K;
 const N=5,PER=8;
-const FILE='ovary_multi_1027.png',[IW,IH]=K.SIZE[FILE];
+const FA=window.FlowerArt,HAND='../flower_hand_1224_v1/';   // relative to K.AI
+const FILE=HAND+'multi.webp'+FA.V,FRUIT_F=HAND+'multiFruit.webp'+FA.V,[IW,IH]=[607,1318];
 const POD='pea_pod.png',[PW,PH]=K.SIZE[POD];
 // colours
 const EGG={fill:'#f9a8d4',edge:'#db2777',lab:C.pink};
@@ -136,34 +139,17 @@ const TP=i=>.4+.2*i,TT=i=>.5+.2*i,TO=j=>1.7+.9*j,T_EGG=.5,T_CEN=.62;
 // step 4: state B (ovule 4 not fertilized) for mod(tau,8) in [4,8)
 const NOT=3;
 
-// ── fruit canvas: a tinted copy of the picture (pod green, withered stigma and style, ovule bodies emptied) ─────
-let fruitCv=null;
-function fruitCanvas(){
-  if(fruitCv)return fruitCv;const im=K.pic(K.AI+FILE);if(!im)return null;
-  try{const cv=document.createElement('canvas');cv.width=IW;cv.height=IH;const g=cv.getContext('2d');g.drawImage(im,0,0);
-    const d=g.getImageData(0,0,IW,IH),a=d.data;
-    for(let y=0;y<IH;y++)for(let x=0;x<IW;x++){const i=(y*IW+x)*4;if(a[i+3]<8)continue;
-      const l=(a[i]+a[i+1]+a[i+2])/765;
-      if(y<335){const w=clamp((335-y)/30);a[i]=mix(mix(46,196,l),mix(70,178,l),w);a[i+1]=mix(mix(98,226,l),mix(50,138,l),w);a[i+2]=mix(mix(32,120,l),mix(26,86,l),w);continue;}
-      let inOv=false;for(let j=0;j<5;j++){const ex=(x-OVC[j][0])/(ORX[j]+12),ey=(y-OVC[j][1])/(ORY[j]+8);if(ex*ex+ey*ey<1&&x>238){inOv=true;break;}}
-      if(inOv){a[i]=60;a[i+1]=104;a[i+2]=50;continue;}
-      a[i]=mix(46,196,l);a[i+1]=mix(98,226,l);a[i+2]=mix(32,120,l);}
-    g.putImageData(d,0,0);fruitCv=cv;}catch(e){fruitCv=null;}
-  return fruitCv;
-}
-
 // ── drawing in image px (inside the camera transform) ──────────────────────
 function grain(c,x,y,t,i,a=1){
   if(a<=0)return;c.save();c.globalAlpha*=a;
   glow(c,x,y,GR*2.2,GRAIN,.25+.15*Math.sin(t*2.6+i));
-  circle(c,x,y,GR,GRAIN,TUBE_EDGE,lw(1.6));
-  for(let j=0;j<7;j++){const th=j/7*TAU+i;circle(c,x+GR*.55*Math.cos(th),y+GR*.55*Math.sin(th),GR*.15,rgba('#854d0e',.7),null);}
+  FA.grain(c,x,y,GR+.6,1,i);
   c.restore();
 }
 function tube(c,j,d,t,a=1,hi=0){
   if(d<=1||a<=0)return;const path=PATHS[j],pts=partial(path,d);c.save();c.globalAlpha*=a;
   if(hi>0)K.sline(c,pts,rgba(C.white,.55*hi),14);
-  K.sline(c,pts,TUBE_EDGE,9);K.sline(c,pts,TUBE,6);
+  FA.tube(c,pts,6.4);
   for(let s=mod(t*60,34);s<d-6;s+=34){const p=along(path,s);circle(c,p.x,p.y,1.6,rgba(TUBE_EDGE,.9),null);}
   const tip=along(path,d);glow(c,tip.x,tip.y,lw(10),TUBE,.5+.3*Math.sin(t*3+j));c.restore();
 }
@@ -171,7 +157,7 @@ function sperm(c,x,y,ang,t,ph,a=1){
   if(a<=0)return;c.save();c.globalAlpha*=a;
   const fl=.55+.45*Math.sin(t*4.2+ph),wx=Math.sin(t*3.3+ph)*lw(1),wy=Math.cos(t*2.7+ph)*lw(.8);
   glow(c,x+wx,y+wy,lw(11),C.cyan,.25+.35*fl);
-  ellipse(c,x+wx,y+wy,lw(5.6),lw(3.6),C.cyan,C.ink,lw(1.1),ang);
+  FA.soft(c,x+wx,y+wy,lw(5.6),lw(3.6),C.cyan,'#0b4f63',lw(1.1),ang);
   c.restore();
 }
 // the two sperm cells of tube j while the tube is d long (riding just behind the tip)
@@ -182,14 +168,14 @@ function spermInTube(j,d){const g=[GX[j],GY],out=[];
 function eggCell(c,j,t,a,fert){
   if(a<=0)return;const [x,y]=EGGP[j];c.save();c.globalAlpha*=a;
   if(fert>0)glow(c,x,y,30,C.pink,.45*fert*(.7+.3*Math.sin(t*2.4+j)));
-  circle(c,x,y,12,EGG.fill,EGG.edge,lw(1.8));circle(c,x+1,y-1,4.5,rgba('#9d174d',.85),null);
+  FA.soft(c,x,y,12,12,EGG.fill,EGG.edge,lw(1.8));FA.soft(c,x+1,y,4.5,4.5,'#be3270','#7a1240',0);
   if(fert>0)circle(c,x,y,(16+2*Math.sin(t*2.4+j)),null,rgba(C.yellow,.9*fert),lw(2));
   c.restore();
 }
 function cenCell(c,j,t,a,fert){
   if(a<=0)return;const [x,y]=CENP[j];c.save();c.globalAlpha*=a;
   if(fert>0)glow(c,x,y,40,CEN.lab,.4*fert*(.7+.3*Math.sin(t*2.2+j)));
-  ellipse(c,x,y,27,20,rgba(CEN.fill,.85),CEN.edge,lw(1.8));circle(c,x,y,5.5,CEN.nuc,null);
+  FA.soft(c,x,y,27,20,CEN.fill,CEN.edge,lw(1.8));FA.soft(c,x,y,5.5,5.5,CEN.nuc,'#4c1d75',0);
   if(fert>0)ellipse(c,x,y,31+2*Math.sin(t*2.2+j),24+2*Math.sin(t*2.2+j),null,rgba(C.yellow,.9*fert),lw(2));
   c.restore();
 }
@@ -262,7 +248,7 @@ const T={
  seeds:P(`種子（受精的胚珠變的）`,`Seeds (from fertilized ovules)`),
  noSeed:P(`第 4 顆沒受精：\n不會變成種子`,`Ovule 4 not fertilized:\nno seed`),
  pod:P(`豌豆莢（AI 插圖）`,`Pea pod (AI illustration)`),pod6:P(`6 顆豆＝6 顆胚珠受精`,`6 peas = 6 ovules fertilized`),
- noteAI:P(`子房圖：AI 插圖，\n非實拍`,`Ovary: AI illustration,\nnot a photo`),
+ noteAI:P(`子房圖：本站手繪，\n非實拍`,`Ovary: hand-coded art,\nnot a photo`),
  note:[P(`編號：示意`,`Numbers: schematic`),P(`花粉、花粉管：示意`,`Pollen, tubes: schematic`),P(`花粉管路線：示意`,`Tube routes: schematic`),
    P(`細胞：示意`,`Cells: schematic`),P(`種子、果實：示意`,`Seeds, fruit: schematic`)]
 };
@@ -307,7 +293,7 @@ function draw(c,s,t){
   // ── picture and schematic structures (image px) ──
   c.save();c.translate(cam.sx-cam.ix*cam.k,cam.sy-cam.iy*cam.k);c.scale(cam.k,cam.k);
   K.drawIn(c,FILE,{x:0,y:0,w:IW,h:IH});
-  if(m4>0){const cv=fruitCanvas();if(cv){c.save();c.globalAlpha*=m4;c.drawImage(cv,0,0);c.restore();}}
+  if(m4>0)K.drawIn(c,FRUIT_F,{x:0,y:0,w:IW,h:IH},{alpha:m4});
   if(k===0){const rA=i=>fade(tau,.5+i*.6,.5)*(held?1:1-out);
     ring(c,305,24,96,30,t,STRUCT,rA(0));
     ring(c,305,190,52,120,t,STRUCT,rA(1));

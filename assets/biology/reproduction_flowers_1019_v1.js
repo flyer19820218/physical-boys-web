@@ -1,9 +1,10 @@
 /* Flowering-plant reproduction · teacher-requested V5 remake, 2026-10-19.
  * Same six tabs, hooks, closures, readings and controls as reproduction_flowers_1009_v1.js.
  * Textbook photographs and micrographs (cherry, pollen tube, pollinators, anther, ovary, ovules, pollen) stay
- * as original evidence. The peach-blossom section, pistil section, lily and bean germination pictures are the
- * teacher's Gemini AI teaching illustrations (flowers_ai_1019/sources.md); the pea pod reuses
- * cell_division_ai_1019/pea_plant.png. Pollen paths, the tube, sperm cells, the ovule and the transfer
+ * as original evidence. 2026-12-24: the peach-blossom section, pistil section, lily, ovule, whole blossoms, bee, maize and
+ * slide tools are hand-coded illustrations (flower_hand_1224_v1/sources.md, drawn through flower_art_1224_v1.js, which
+ * must load first). Bean germination is still the teacher's Gemini AI illustration (flowers_ai_1019/sources.md) and the
+ * pea pod reuses cell_division_ai_1019/pea_plant.png. Pollen paths, the tube, sperm cells, the ovule and the transfer
  * diagrams are drawn models; model time is not biological time.
  */
 (()=>{'use strict';
@@ -73,17 +74,19 @@ function zoomRect(box,area,maxK=3.4){const [bx,by,bw,bh]=box,[X,Y,W,H]=area,k=Ma
 
 // ── pictures ───────────────────────────────────────────────────────────────
 const PICS={};
+// Hand-coded pictures are stored at 2x; all landmarks, crops and boxes stay in 1x picture px.
+const RES=path=>path.startsWith(FA.DIR)?2:1;
 function pic(path){let im=PICS[path];if(!im){im=new Image();im.onload=()=>B.draw();im.src=path;PICS[path]=im;}return im.complete&&im.naturalWidth?im:null;}
 // Fit a picture in a box; returns where it landed, or null while it loads.
 function place(c,path,bx,by,bw,bh,{alpha=1,cover=false,radius=14}={}){
-  const im=pic(path);if(!im)return null;const f=cover?Math.max:Math.min,k=f(bw/im.naturalWidth,bh/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k,x=bx+(bw-w)/2,y=by+(bh-h)/2;
+  const im=pic(path);if(!im)return null;const q=RES(path),iw=im.naturalWidth/q,ih=im.naturalHeight/q,f=cover?Math.max:Math.min,k=f(bw/iw,bh/ih),w=iw*k,h=ih*k,x=bx+(bw-w)/2,y=by+(bh-h)/2;
   c.save();if(cover){c.beginPath();c.roundRect(bx,by,bw,bh,radius);c.clip();}c.globalAlpha=alpha;c.drawImage(im,x,y,w,h);c.restore();
   return{x,y,k,map:(px,py)=>[x+px*k,y+py*k],rect:([px,py,pw,ph])=>[x+px*k,y+py*k,pw*k,ph*k]};
 }
-function crop(c,path,box,dst){const im=pic(path);if(!im)return;c.drawImage(im,box[0],box[1],box[2],box[3],...dst);}
+function crop(c,path,box,dst){const im=pic(path);if(!im)return;const q=RES(path);c.drawImage(im,box[0]*q,box[1]*q,box[2]*q,box[3]*q,...dst);}
 
 const BOOK='assets/biology/ch7_reproduction_1009_v1/',FX='assets/biology/flowers_ai_1019/';
-const PEACH=FX+'peach_section.png',PIST=FX+'pistil_section.png',LILY=FX+'lily.png',STRIP=FX+'germination_strip.png',SOIL=FX+'germination_soil.png',PEA='assets/biology/cell_division_ai_1019/pea_plant.png?v=20261019b';
+const FA=window.FlowerArt,HAND=FA.DIR,PEACH=HAND+'peach.webp'+FA.V,PIST=HAND+'pistil.webp'+FA.V,LILY=HAND+'lily.webp'+FA.V,STRIP=FX+'germination_strip.png',SOIL=FX+'germination_soil.png',PEA='assets/biology/cell_division_ai_1019/pea_plant.png?v=20261019b';
 const join=ps=>P(ps.map(p=>p[0]).join('\n\n'),ps.map(p=>p[1]).join('\n\n'));
 // Colours: stamen and pollen yellow, pistil green, ovule orange, egg pink, sperm cells cyan
 // (the egg pink and sperm cyan follow the animal-reproduction unit).
@@ -94,14 +97,14 @@ function stageClock(s,t,n,per=3){
   if(s.phase>=0)return{k:s.phase,u:ease((t-(s.start||0))/1.6),held:true};
   const q=mod(t-(s.start||0),n*per)/per;return{k:Math.floor(q),u:q%1,held:false};
 }
-function grain(c,x,y,r=7,a=1){c.save();c.globalAlpha=a;glow(c,x,y,r*2.4,C.yellow,.3);circle(c,x,y,r,'#fcd34d','#7a5b0c',1.6);circle(c,x-r*.32,y-r*.32,r*.34,'rgba(255,255,255,.65)');c.restore();}
-function spermCell(c,x,y,r=7){circle(c,x,y,r+2,null,C.ink,3);circle(c,x,y,r,SPERM,'#0b4f63',1.5);}
+function grain(c,x,y,r=7,a=1){c.save();c.globalAlpha=a;glow(c,x,y,r*2.2,C.yellow,.26);FA.grain(c,x,y,r);c.restore();}
+function spermCell(c,x,y,r=7){circle(c,x,y,r+1.6,null,C.ink,2.4);FA.soft(c,x,y,r,r,SPERM,'#0b4f63',1.3);}
 function cross(c,x,y,r,color='#ff6b6b'){line(c,[[x-r,y-r],[x+r,y+r]],C.ink,9);line(c,[[x+r,y-r],[x-r,y+r]],C.ink,9);line(c,[[x-r,y-r],[x+r,y+r]],color,5);line(c,[[x+r,y-r],[x-r,y+r]],color,5);}
 function tick(c,x,y,r,color=C.green){line(c,[[x-r,y],[x-r*.3,y+r*.7],[x+r,y-r*.7]],C.ink,9);line(c,[[x-r,y],[x-r*.3,y+r*.7],[x+r,y-r*.7]],color,5);}
 function subPath(pts,u){const L=pathLength(pts);let d=clamp(u)*L;const out=[pts[0]];for(let i=1;i<pts.length;i++){const s=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);if(d>=s){out.push(pts[i]);d-=s;}else{const f=s?d/s:0;out.push([mix(pts[i-1][0],pts[i][0],f),mix(pts[i-1][1],pts[i][1],f)]);break;}}return out;}
 function arc(a,b,lift,n=26){const cx=(a[0]+b[0])/2,cy=Math.min(a[1],b[1])-lift,o=[];for(let i=0;i<=n;i++){const u=i/n;o.push([(1-u)*(1-u)*a[0]+2*u*(1-u)*cx+u*u*b[0],(1-u)*(1-u)*a[1]+2*u*(1-u)*cy+u*u*b[1]]);}return o;}
 // A pollen tube: a pale-yellow tube with a dark rim so it reads on green tissue.
-function tubeLine(c,pts,w=7){if(pts.length<2)return;sline(c,pts,C.ink,w+5);sline(c,pts,'#fde68a',w);sline(c,pts,'rgba(255,255,255,.55)',Math.max(1.5,w*.28));}
+function tubeLine(c,pts,w=7){if(pts.length<2)return;FA.tube(c,pts,w);}
 function sline(c,pts,color,w){c.save();c.lineCap='round';c.lineJoin='round';c.beginPath();pts.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.strokeStyle=color;c.lineWidth=w;c.stroke();c.restore();}
 function caption(c,p,x,y,color=C.yellow){text(c,p,x,y,22,color);}
 // Zoom-in timing: the frame flies out of its source box after every change.
@@ -111,23 +114,7 @@ const mapBox=(box,r)=>(ix,iy)=>[r[0]+(ix-box[0])*r[2]/box[2],r[1]+(iy-box[1])*r[
 
 // A schematic ovule (not to scale): integuments with a micropyle at the top, the egg cell just inside it,
 // and the central cell below. Drawn, not photographed.
-function ovuleModel(c,x,y,R,{zyg=0,polar=1,t=0,eggGlow=0}={}){
-  const gap=.2;
-  c.save();c.beginPath();c.ellipse(x,y,R*.82,R,0,-Math.PI/2+gap,-Math.PI/2-gap+TAU);c.lineWidth=R*.16;c.strokeStyle='#cdb57c';c.stroke();
-  c.beginPath();c.ellipse(x,y,R*.82,R,0,-Math.PI/2+gap,-Math.PI/2-gap+TAU);c.lineWidth=2;c.strokeStyle='#8a7444';c.stroke();c.restore();
-  ellipse(c,x,y+R*.06,R*.66,R*.82,'#e9dcb4','#b9a372',2);
-  ellipse(c,x,y+R*.12,R*.4,R*.6,'rgba(255,250,235,.85)','#c9b27e',2.5);
-  const ex=x,ey=y-R*.3;
-  if(eggGlow)glow(c,ex,ey,R*.32,EGG,eggGlow);
-  circle(c,ex,ey,R*.15,zyg?mixHex('#f9d5e5','#c4f1ff',.35):'#f9d5e5',EGG,3);circle(c,ex,ey,R*.055,zyg?'#7c3a6b':'#b04a86');
-  if(polar){circle(c,x-R*.07,y+R*.18,R*.05,'#d8c89a','#9a8456',1.5);circle(c,x+R*.07,y+R*.18,R*.05,'#d8c89a','#9a8456',1.5);}
-  return{egg:[ex,ey],micro:[x,y-R],center:[x,y+R*.18]};
-}
-// Simple pollinator glyphs for the model box.
-function bee(c,x,y,s,t,dir=1){c.save();c.translate(x,y);c.scale(dir*s,s);
-  const fl=Math.sin(t*40)*.35;c.globalAlpha=.75;ellipse(c,-4,-14,12,7,'rgba(220,240,255,.85)','#cfe8ff',1.2,-.6+fl);ellipse(c,6,-14,12,7,'rgba(220,240,255,.85)','#cfe8ff',1.2,.6-fl);c.globalAlpha=1;
-  ellipse(c,0,0,20,12,'#f5b82e',C.ink,2.5);[-7,1,9].forEach(dx=>{c.fillStyle=C.ink;c.fillRect(dx,-11,4,22);});circle(c,22,-2,8,'#3b2a1a',C.ink,2);c.restore();}
-function flowerGlyph(c,x,y,r,col,t,hasPollen){for(let i=0;i<5;i++){const a=i*TAU/5+.3;ellipse(c,x+Math.cos(a)*r*.62,y+Math.sin(a)*r*.62,r*.5,r*.3,col,C.ink,2,a);}circle(c,x,y,r*.32,'#6abf69',C.ink,2);if(hasPollen)for(let i=0;i<6;i++){const a=i*TAU/6;circle(c,x+Math.cos(a)*r*.2,y+Math.sin(a)*r*.2,3.5,'#fcd34d','#7a5b0c',1);}}
+const ovuleModel=(c,x,y,R,o)=>FA.ovule(c,x,y,R,o);
 
 // ── Tab 1: where the reproductive parts are ─────────────────────────────────
 const parts=[P('完整花構造','Full flower'),P('雄蕊與花藥','Stamen and anther'),P('雌蕊與柱頭','Pistil and stigma'),P('子房內的胚珠','Ovules inside the ovary')];
@@ -137,8 +124,8 @@ const partText=[
  P('雌蕊包括柱頭、花柱和基部膨大的子房。柱頭接收花粉；子房內含胚珠。不要把柱頭、子房與胚珠叫成同一個部位。','A pistil has a stigma, style and swollen ovary. The stigma receives pollen and the ovary contains ovules. These are distinct structures.'),
  P('胚珠位在子房內，卵細胞位在胚珠內。從整朵花放大到子房，再放大到一枚胚珠，就能看清楚一層包一層的關係；胚珠不是卵細胞本身，子房也不是單一胚珠。','Ovules lie inside the ovary and the egg cell lies within an ovule. Zooming from the whole flower to the ovary and then to one ovule shows the nesting: an ovule is not the egg cell, and an ovary is not one ovule.')
 ];
-// Landmarks on peach_section.png (1175 × 982).
-const PK={stigma:[590,20],style:[588,330],ovary:[662,600],ovule:[590,560],recept:[600,760],sepal:[330,615],petal:[150,330],anther:[675,115],filament:[684,240]};
+// Landmarks on peach.webp (1175 × 982).
+const PK={stigma:[590,24],style:[596,330],ovary:[650,642],ovule:[586,582],recept:[600,790],sepal:[336,640],petal:[150,320],anther:[686,126],filament:[691,240]};
 const STRUCT=[
  {name:P('柱頭','Stigma'),at:'stigma',side:1,y:42,color:PIS,part:2},
  {name:P('花藥','Anther'),at:'anther',side:1,y:96,color:STAM,part:1},
@@ -173,11 +160,11 @@ function drawStructure(c,s,t){
     if(u<.98)return;
     const M=mapBox(box,r);
     // pollen leaves the anthers and drifts down
-    [[675,115],[410,68],[456,112],[480,160]].forEach(([ax,ay],j)=>{for(let i=0;i<5;i++){const q=mod(t*.42+i/5+j*.17);const [x,y]=M(ax+Math.sin(i*2.1+j)*30*q,ay+18+q*150);grain(c,x,y,4.5,1-q);}});
-    pill(c,P('花藥','Anther'),790,96,{anchor:M(690,112),color:STAM,maxX:936});
-    pill(c,P('花絲','Filament'),790,214,{anchor:M(684,240),color:STAM,maxX:936});
-    [[702,146],[712,156],[700,160]].forEach(p=>grain(c,...M(...p),5.5));
-    pill(c,P('花粉','Pollen'),790,330,{anchor:M(706,156),color:STAM,maxX:936});
+    [[686,126],[414,84],[459,110],[487,163]].forEach(([ax,ay],j)=>{for(let i=0;i<5;i++){const q=mod(t*.42+i/5+j*.17);const [x,y]=M(ax+Math.sin(i*2.1+j)*30*q,ay+18+q*150);grain(c,x,y,4.5,1-q);}});
+    pill(c,P('花藥','Anther'),790,96,{anchor:M(690,122),color:STAM,maxX:936});
+    pill(c,P('花絲','Filament'),790,214,{anchor:M(689,196),color:STAM,maxX:936});
+    [[718,258],[728,270],[714,274]].forEach(p=>grain(c,...M(...p),5.5));
+    pill(c,P('花粉','Pollen'),790,330,{anchor:M(728,270),color:STAM,maxX:936});
     pill(c,P('雄蕊＝花藥＋花絲','Stamen = anther + filament'),302,500,{active:true,color:STAM,maxX:936,minX:302});
     wrap(c,P('花藥裡產生花粉，成熟後花藥裂開，花粉散出來。','Pollen forms inside the anther; the ripe anther splits and releases it.'),790,400,140,22,C.white);
     s.shown=1;return;
@@ -186,9 +173,9 @@ function drawStructure(c,s,t){
     const box=[470,0,240,720],from=leftColumn(c,s,t,box,'Im5252.png',P('百合子房（課本照片）','Lily ovary'));if(!from)return;
     panel(c,292,20,648,560);const to=[316,40,173,520],u=zoomU(s,t),r=zoomed(c,PEACH,box,from,to,u);connectors(c,from,r,.55*(1-u*.4));
     if(u<.98)return;
-    const M=mapBox(box,r),route=[[590,20],[589,200],[588,420],[590,560]].map(p=>M(...p)),q=mod(t/4.2),k=q<.25?0:q<.7?1:2;
+    const M=mapBox(box,r),route=[[590,22],[590,200],[590,420],[588,512]].map(p=>M(...p)),q=mod(t/4.2),k=q<.25?0:q<.7?1:2;
     glow(c,...along(route,Math.min(1,q*1.2)),26,C.yellow,.7);
-    const rows=[[P('柱頭','Stigma'),P('接住花粉','Catches pollen'),M(590,20),52],[P('花柱','Style'),P('連接柱頭與子房','Joins stigma to ovary'),M(588,300),196],[P('子房','Ovary'),P('裡面有胚珠','Holds the ovules'),M(660,600),360]];
+    const rows=[[P('柱頭','Stigma'),P('接住花粉','Catches pollen'),M(590,20),52],[P('花柱','Style'),P('連接柱頭與子房','Joins stigma to ovary'),M(596,300),196],[P('子房','Ovary'),P('裡面有胚珠','Holds the ovules'),M(656,600),360]];
     rows.forEach(([n,d,a,y],i)=>{const p=pill(c,n,520,y,{anchor:a,active:i===k,color:PIS,maxX:936});wrap(c,d,p.x+p.w+12,y+28,936-(p.x+p.w+12),22,i===k?C.white:C.muted);});
     pill(c,P('雌蕊＝柱頭＋花柱＋子房','Pistil = stigma + style + ovary'),520,500,{active:true,color:PIS,maxX:936});
     s.shown=2;return;
@@ -198,10 +185,10 @@ function drawStructure(c,s,t){
   const to=[302,96,300,360],u1=zoomU(s,t),r=zoomed(c,PEACH,box,from,to,u1);connectors(c,from,r,.55*(1-u1*.4));
   caption(c,P('放大：子房','Enlarged: ovary'),306,80);
   if(u1<.98)return;
-  const M=mapBox(box,r),ob=[540,500,100,150],obr=[...M(ob[0],ob[1]),ob[2]*r[2]/box[2],ob[3]*r[3]/box[3]];
+  const M=mapBox(box,r),ob=[536,500,108,176],obr=[...M(ob[0],ob[1]),ob[2]*r[2]/box[2],ob[3]*r[3]/box[3]];
   dashedBox(c,obr,OVU,2.5);
-  pill(c,P('子房','Ovary'),306,470,{anchor:M(526,560),color:PIS,maxX:600});
-  pill(c,P('胚珠','Ovule'),460,470,{anchor:M(590,640),color:OVU,maxX:600});
+  pill(c,P('子房','Ovary'),306,470,{anchor:M(528,570),color:PIS,maxX:600});
+  pill(c,P('胚珠','Ovule'),460,470,{anchor:M(580,644),color:OVU,maxX:600});
   const u2=zoomU(s,t,.9,1.1),area=[640,70,280,400],R=mix(20,150,u2),cx=mix(obr[0]+obr[2]/2,780,u2),cy=mix(obr[1]+obr[3]/2,280,u2);
   if(u2>0){c.save();c.globalAlpha=clamp(u2*2);connectors(c,obr,[cx-R*.82,cy-R,R*1.64,R*2],.5);const o=ovuleModel(c,cx,cy,R,{t,eggGlow:u2>.98?.35+.2*Math.sin(t*3):0});c.restore();
     if(u2>.98){caption(c,P('一枚胚珠（放大示意）','One ovule (model)'),652,60,OVU);pill(c,P('卵細胞','Egg cell'),800,450,{anchor:o.egg,active:true,color:EGG,maxX:936});}}
@@ -213,11 +200,11 @@ function drawStructure(c,s,t){
 function drawPollination(c,s,t){
   panel(c,20,20,592,560);panel(c,628,20,312,560);
   const m=place(c,PEACH,30,60,572,476);if(!m)return;
-  const A=m.map(840,108),S=m.map(590,24),PT=m.map(1030,300),toStigma=s.target==='stigma',end=toStigma?S:PT;
+  const A=m.map(842,118),S=m.map(590,20),PT=m.map(1036,330),toStigma=s.target==='stigma',end=toStigma?S:PT;
   const path=arc(A,end,toStigma?70:40),T=t-(s.start||0),loop=mod(T,6);
   pill(c,P('花藥','Anther'),470,46,{anchor:A,color:STAM,maxX:600});
   pill(c,P('柱頭','Stigma'),40,40,{anchor:S,color:PIS,active:toStigma,hit:['target','stigma'],maxX:600});
-  pill(c,P('花瓣','Petal'),470,300,{anchor:m.map(1000,360),color:C.pink,active:!toStigma,hit:['target','petal'],maxX:600});
+  pill(c,P('花瓣','Petal'),470,300,{anchor:m.map(1010,374),color:C.pink,active:!toStigma,hit:['target','petal'],maxX:600});
   c.save();c.setLineDash([6,7]);line(c,path,rgba(C.yellow,.55),2.5);c.restore();
   const N=3,landed=[];
   for(let i=0;i<N;i++){const q=clamp((loop-i*.7)/1.8);if(q<=0)continue;const [x,y]=along(path,q);if(q<1)grain(c,x,y,7);else landed.push(i);}
@@ -226,10 +213,10 @@ function drawPollination(c,s,t){
   // enlargement on the right
   caption(c,toStigma?P('放大：柱頭表面（示意）','Enlarged stigma (model)'):P('放大：花瓣表面','Enlarged: petal surface'),644,52,toStigma?PIS:C.pink);
   const zr=[644,74,280,140];connectors(c,dz,zr,.45);D.round(c,...zr,12,C.deep);
-  const spots=toStigma?[[150,32],[205,24],[258,32]]:[[1000,290],[1030,312],[1062,296]];
+  const spots=toStigma?[[150,32],[205,24],[258,32]]:[[1000,314],[1034,340],[1066,322]];
   let Mz;
-  if(toStigma){const box=[80,0,250,135];crop(c,PIST,box,[zr[0]+26,zr[1]+6,230,124]);Mz=mapBox(box,[zr[0]+26,zr[1]+6,230,124]);}
-  else{const box=[960,250,140,90];c.save();c.beginPath();c.roundRect(...zr,12);c.clip();crop(c,PEACH,box,[zr[0],zr[1]-10,zr[2],zr[2]*90/140]);c.restore();Mz=mapBox(box,[zr[0],zr[1]-10,zr[2],zr[2]*90/140]);}
+  if(toStigma){const box=[80,0,250,145.6],to=[zr[0]+26,zr[1]+6,230,134];crop(c,PIST,box,to);Mz=mapBox(box,to);}
+  else{const box=[968,276,140,90];c.save();c.beginPath();c.roundRect(...zr,12);c.clip();crop(c,PEACH,box,[zr[0],zr[1]-10,zr[2],zr[2]*90/140]);c.restore();Mz=mapBox(box,[zr[0],zr[1]-10,zr[2],zr[2]*90/140]);}
   landed.forEach(i=>{const [x,y]=Mz(...spots[i]);grain(c,x,y-8,13);});
   const done=landed.length===N;
   if(toStigma){if(landed.length)tick(c,zr[0]+zr[2]-30,zr[1]+zr[3]-26,16);
@@ -252,7 +239,7 @@ const tubeText=[
  P('花粉管到達胚珠，把精細胞運到卵附近。開花植物的精細胞沒有用於自行游泳的鞭毛，本圖用無尾的小點表示，並清楚標為放大模型。','The pollen tube reaches an ovule and delivers sperm cells near the egg. Flowering-plant sperm lack swimming flagella. Tailless dots are enlarged model symbols.'),
  P('一個精細胞與卵結合形成受精卵，之後發育成胚。補充：開花植物另有一個精細胞參與形成胚乳；這裡聚焦卵受精，不把花粉粒說成受精卵。','One sperm cell unites with the egg to form the zygote that develops into an embryo. Extension: another sperm cell contributes to endosperm formation. This model focuses on egg fertilization; pollen is not the zygote.')
 ];
-// Route of the tube on pistil_section.png (395 × 1043): stigma → style canal → ovary cavity → lower-left ovule.
+// Route of the tube on pistil.webp (395 × 1043): stigma → style canal → ovary cavity → lower-left ovule.
 const TUBE=[[205,40],[206,130],[207,240],[207,420],[207,600],[201,660],[188,740],[168,820],[150,870],[141,884]];
 function drawTube(c,s,t){
   const {k,u,held}=stageClock(s,t,4,3.4);s.shown=k;
@@ -273,7 +260,7 @@ function drawTube(c,s,t){
   if(k===2){const sq=clamp((reach-.55)/.45);for(let i=0;i<2;i++){const [x,y]=along(pts,mix(.15,.97,clamp(sq-i*.08)));spermCell(c,x,y,5);}}
   pill(c,P('柱頭','Stigma'),556,96,{anchor:m.map(318,70),color:PIS,maxX:640});
   pill(c,P('花柱','Style'),470,250,{anchor:m.map(250,330),color:PIS,maxX:600});
-  pill(c,P('子房','Ovary'),470,370,{anchor:m.map(330,700),color:PIS,maxX:600});
+  pill(c,P('子房','Ovary'),470,370,{anchor:m.map(338,720),color:PIS,maxX:600});
   if(k>=1&&k<3)pill(c,P('花粉管','Pollen tube'),352,170,{anchor:m.map(207,330),color:C.yellow,active:true,maxX:600});
   // enlargement of the target ovule
   const ob=[85,846,84,84],obr=m.rect(ob);dashedBox(c,obr,OVU,2.5);
@@ -299,7 +286,7 @@ const germNames=[P('種子吸水膨脹','The seed takes up water'),P('胚根先�
 const SPECIAL=P('特例：櫻桃、桃的子房有 2 枚胚珠，通常只有 1 枚長成種子；縱切圖只切到 1 枚。','Special case: cherry and peach ovaries hold 2 ovules; usually only 1 becomes a seed. The section shows one.');
 // Peas inside the opened pod on pea_plant.png (1400 × 928)
 const PEAS=[[791,592],[794,621],[797,651],[800,682],[803,714],[806,746],[809,778],[812,810]];
-// Ovules on pistil_section.png
+// Ovules on pistil.webp
 const OVULES=[[145,690],[113,763],[103,833],[125,898],[275,690],[302,760],[303,820],[285,875]];
 function drawMapping(c,s,t){
   const T=t-(s.start||0),loop=mod(T,8),g=ease(clamp((loop-1)/2.4)),one=s.example===0;
@@ -307,7 +294,7 @@ function drawMapping(c,s,t){
   caption(c,P('受精後的子房','Ovary after fertilization'),36,52,PIS);caption(c,one?P('果實（課本照片）','Fruit (textbook photos)'):P('果實：豆莢','Fruit: the pod'),640,52,C.pink);
   let fromOvary,fromOvule,toFruit,toSeed;
   if(one){const box=[460,410,260,330];D.round(c,36,66,262,330,12,'rgba(11,26,21,.5)');crop(c,PEACH,box,[36,66,260,330]);const M=mapBox(box,[36,66,260,330]);
-    fromOvary=M(662,600);fromOvule=M(590,575);
+    fromOvary=M(656,600);fromOvule=M(584,606);
     const k=mix(.35,1,g);D.round(c,630,66,290,290,12,C.deep);place(c,BOOK+'Im3933.png',775-130*k,211-130*k,260*k,260*k);
     if(g>.98){place(c,BOOK+'Im3934.png',36,410,120,118);text(c,P('外觀','Outside'),166,476,22,C.muted);}
     toFruit=[648+0,250];toSeed=[775,215];
@@ -361,6 +348,8 @@ const pollinators=[
  ['Im5278.png',P('鼠尾草：降落平台','Sage: a landing platform'),P('唇形花瓣可提供昆蟲降落的位置。花的形狀和授粉行為有關，不只靠花朵顏色。','A lip-shaped petal can provide a landing platform. Flower shape matters as well as colour.'),'insect',P('唇形花瓣像降落平台，昆蟲停下來就碰到花粉。','The lip petal is a landing pad; a landing insect brushes the pollen.')],
  ['Im5279.png',P('同一花的可見光與紫外光','Visible-light and ultraviolet views'),P('上方為一般光下的驢蹄草，下方為課本呈現的紫外光／模擬昆蟲視覺。它不是人眼平常看到的黑藍花色，也不是所有昆蟲都有完全相同的視覺。','The upper marsh-marigold view uses ordinary light; the lower is the textbook ultraviolet/insect-vision representation. It is not the everyday human-visible flower colour or the exact vision of every insect.'),'uv',P('許多昆蟲看得到紫外光；花瓣上可能有人眼看不到的「路標」。','Many insects see ultraviolet; petals may carry guides we cannot see.')]
 ];
+// time since this case was chosen, so a model always starts from its first step
+function caseT(s,t){if(s.caseSeen!==s.case||t<s.caseAt){s.caseSeen=s.case;s.caseAt=t;}return t-s.caseAt;}
 function drawVectors(c,s,t){
   const a=pollinators[s.case];s.shown=s.case;
   panel(c,20,20,596,560);panel(c,632,20,308,560);
@@ -369,26 +358,18 @@ function drawVectors(c,s,t){
     const im=pic(BOOK+a[0]);if(im){const k=Math.min(560/719,454/462),w=719*k,h=462*k,x=318-w/2,y=299-h/2;c.save();c.globalAlpha=1;c.drawImage(im,0,0,719,462,x,y,w,h);c.globalAlpha=clamp((q-.3)*2.5);c.drawImage(im,0,466,719,458,x,y,w,h);c.restore();}
     pill(c,uv?P('紫外光呈現（模擬昆蟲看到的）','Ultraviolet view (insect-like)'):P('一般光（人眼看到的）','Ordinary light (human view)'),40,480,{active:true,color:uv?C.cyan:C.yellow,maxX:600});
   }else{D.round(c,30,64,576,470,12,C.deep);place(c,BOOK+a[0],34,68,568,462);}
-  caption(c,P('傳粉模型（示意）','Transfer model'),648,52,C.yellow);D.round(c,646,64,280,230,12,'rgba(11,26,21,.6)');
-  if(a[3]==='wind'){
-    // tassel releasing many light grains, wind carries a few to the silk
-    line(c,[[690,250],[690,110]],'#6abf69',5);for(let i=0;i<5;i++)line(c,[[690,112],[668+i*11,86+Math.abs(i-2)*8]],'#d6c56a',4);
-    line(c,[[880,250],[880,180]],'#6abf69',6);for(let i=0;i<5;i++)line(c,[[880,182],[858+i*10,150-Math.abs(i-2)*6]],'#e8b4a0',2);
-    for(let i=0;i<14;i++){const q=mod(t*.35+i/14),x=mix(694,880,q),y=96+Math.sin(q*6+i)*22+q*44+(i%3)*8;grain(c,x,y,3.5,1-Math.max(0,q-.85)*6);}
-    for(let i=0;i<3;i++){const w=mod(t*.6+i/3);line(c,[[660+w*240,120+i*30],[690+w*240,116+i*30]],rgba(C.cyan,.7),2.5);}
-    text(c,P('風 →','Wind →'),786,92,22,C.cyan,'center');text(c,P('雄花','Male'),690,280,22,C.white,'center');text(c,P('雌花（鬚）','Silk'),880,280,22,C.white,'center');
-  }else if(a[3]==='insect'){
-    const q=mod(t/5),fly=q<.15?0:q<.6?ease((q-.15)/.45):1,p=arc([712,170],[862,170],70)[Math.round(fly*26)];
-    flowerGlyph(c,712,190,46,'#f9a8d4',t,true);flowerGlyph(c,862,190,46,'#f9a8d4',t,q>.65);
-    bee(c,p[0],p[1]-28,1,t,fly<1?1:-1);if(fly<1){for(let i=0;i<4;i++)circle(c,p[0]-8+i*5,p[1]-18,3,'#fcd34d','#7a5b0c',1);}
-    if(q>.65)glow(c,862,190,26,C.yellow,.6*(1-mod(q*3)));
-    text(c,P('花 A','Flower A'),712,280,22,C.white,'center');text(c,P('花 B','Flower B'),862,280,22,C.white,'center');
+  caption(c,P('傳粉模型（示意）','Transfer model'),648,52,C.yellow);
+  const r=[646,64,280,290],ly=342;
+  if(a[3]==='wind'){FA.wind(c,r,t);
+    text(c,P('風 →','Wind →'),800,92,22,C.cyan,'center');text(c,P('雄花','Male'),720,ly,22,C.white,'center');text(c,P('雌花（鬚）','Silk'),862,ly,22,C.white,'center');
+  }else if(a[3]==='insect'){FA.insect(c,r,caseT(s,t));
+    text(c,P('花 A','Flower A'),718,ly,22,C.white,'center');text(c,P('花 B','Flower B'),854,ly,22,C.white,'center');
   }else{
-    const q=.5+.5*Math.sin(t*1.2);flowerGlyph(c,786,170,70,mixHex('#fde047','#60a5fa',clamp((q-.3)*2.5)),t,false);
-    if(q>.55)for(let i=0;i<5;i++){const ang=i*TAU/5+.3;line(c,[[786+Math.cos(ang)*22,170+Math.sin(ang)*22],[786+Math.cos(ang)*48,170+Math.sin(ang)*48]],'#0b1a3a',5);}
-    text(c,P('紫外光下的「路標」','Ultraviolet "guides"'),786,280,22,C.white,'center');
+    const w=clamp((.5+.5*Math.sin(t*1.2)-.3)*2.5);FA.uv(c,r,t,w);
+    c.save();c.globalAlpha=clamp(w*2-1);text(c,P('紫外光下的「路標」','Ultraviolet "guides"'),786,ly,22,C.white,'center');c.globalAlpha=clamp(1-w*2);text(c,P('一般光（人眼看到的）','Ordinary light (human view)'),786,ly,22,C.white,'center');c.restore();
   }
-  wrap(c,a[4],648,330,282,24,C.yellow);
+  D.round(c,...r,12,null,C.edge);
+  wrap(c,a[4],648,390,282,24,C.yellow);
   wrap(c,P('完整說明在畫面下方。','More notes below.'),648,560,282,22,C.muted);
 }
 
@@ -402,13 +383,13 @@ const labCases=[
  ['Im3935.png',P('百合花粉管原顯微影像','Original lily pollen-tube micrograph'),P('課本照片顯示百合花粉萌發的花粉管，比例尺為 100 μm。它是單一靜態影像，不能由一張照片算出生長速率；花粉管分頁的動畫才是另外建立的解釋模型。','The textbook photo shows a germinated lily pollen tube with a 100 μm textbook scale. A single static image gives no growth rate; the animation in the pollen-tube tab is a separate explanatory model.')]
 ];
 const labRecord=P('想一想：花色、香味與各部位，你實際看到了什麼？花粉的輪廓與紋路，和朱槿花粉有哪些異同？縱切子房裡看到的胚珠數，能支持什麼種子數的推論，還需要哪些條件？只根據實際看到的內容回答，不憑空補答案。','Think it over: what do you actually see in the flower\'s colour, scent and parts? How do the pollen outline and surface compare with hibiscus pollen? What seed-number inference does the ovule count in the ovary section support, and what conditions remain necessary? Answer only from what you really see; do not fill in answers from imagination.');
-// Landmarks on lily.png (1415 × 1023)
-const LK={stigma:[862,22],anther:[884,212],filament:[640,420],tepalOut:[120,330],tepalIn:[1240,330],ovary:[700,620]};
+// Landmarks on lily.webp (1415 × 1023)
+const LK={stigma:[861,28],anther:[884,212],filament:[652,330],tepalOut:[120,330],tepalIn:[1240,330],ovary:[700,620]};
 function drawLab(c,s,t){
   const a=labCases[s.case];s.shown=s.case;
   panel(c,20,20,612,560);panel(c,648,20,292,560);
   if(s.case===0){
-    caption(c,P('百合（AI 教學插圖）','Lily (AI teaching illustration)'),36,52,C.cyan);
+    caption(c,P('百合（手繪教學插圖）','Lily (hand-coded illustration)'),36,52,C.cyan);
     const m=place(c,LILY,30,92,600,430);if(!m)return;
     const L=[[P('柱頭（3 裂）','Stigma (3 lobes)'),'stigma',PIS,40,70],[P('花藥','Anther'),'anther',STAM,470,110],[P('花絲','Filament'),'filament',STAM,40,250],[P('花被（共 6 片）','Tepals (6 in all)'),'tepalIn',C.pink,440,440],[P('子房在花被裡面','Ovary inside the tepals'),'ovary',PIS,300,520]];
     const on=Math.floor(mod(t/1.6,L.length));
@@ -423,25 +404,23 @@ function drawLab(c,s,t){
   caption(c,P('真實照片（課本）','Real photo (textbook)'),36,52,C.cyan);D.round(c,30,64,592,470,12,C.deep);
   const m=place(c,BOOK+a[0],34,68,584,462),y0=52+wrap(c,a[1],664,52,264,22,C.yellow);
   if(s.case===1){
-    // slide preparation, drawn as a looping model
-    const q=mod(t/6),Y=y0+34;D.round(c,666,Y,256,64,6,'rgba(186,230,253,.25)','#bae6fd');
-    if(q>.15){const d=ease((q-.15)/.15);ellipse(c,794,Y+32,30*d,12*d,'rgba(125,211,252,.7)','#7dd3fc',2);}
-    if(q>.32)for(let i=0;i<6;i++){const f=ease((q-.32-i*.02)/.15),x=780+(i%3)*12,y=mix(Y-80,Y+28+(i>2?6:0),f);grain(c,x,y,4);}
-    if(q>.55){const f=ease((q-.55)/.2),ang=mix(-.6,0,f);c.save();c.translate(758,Y+26);c.rotate(ang);D.round(c,0,-4,74,8,2,'rgba(242,236,217,.6)',C.white);c.restore();}
-    const k=q<.15?0:q<.32?1:q<.55?2:3;
-    steps(c,[P('沾取花粉','Collect pollen'),P('滴一滴水','Add a water drop'),P('放上花粉','Add pollen'),P('輕放蓋玻片','Lower the coverslip')],k,664,Y+90,264,40,6);
-    caption(c,P('做玻片（步驟示意）','Making a slide (model)'),664,y0+14,C.muted);
+    // slide preparation, a looping model (flower_art_1224_v1.js); the picture takes the height the step list leaves free
+    const names=[P('沾取花粉','Collect pollen'),P('滴一滴水','Add a water drop'),P('放上花粉','Add pollen'),P('輕放蓋玻片','Lower the coverslip')];
+    const lh=names.reduce((h,p,i)=>h+Math.max(36,splitLines(c,`${i+1}. ${D.tr(p)}`,240,22).length*26+12)+4,-4);
+    caption(c,P('做玻片（步驟示意）','Making a slide (model)'),664,y0+10,C.muted);
+    const r=[660,y0+22,268,506-lh-8-(y0+22)],k=FA.slide(c,r,caseT(s,t));D.round(c,...r,12,null,C.edge);
+    steps(c,names,k,662,506-lh,264,36,4);
   }else if(s.case===2&&m){
     const A=m.map(150,330),Bp=m.map(320,120),q=mod(t/4),u=ease(clamp(q*1.4));
     c.save();c.setLineDash([10,7]);line(c,[A,[mix(A[0],Bp[0],u),mix(A[1],Bp[1],u)]],'#ff8a8a',4);c.restore();
-    const bx=mix(A[0],Bp[0],u),by=mix(A[1],Bp[1],u);c.save();c.translate(bx,by);c.rotate(Math.atan2(Bp[1]-A[1],Bp[0]-A[0]));D.round(c,-18,-26,36,18,3,'#d7dde3','#7b8794');c.restore();
+    const bx=mix(A[0],Bp[0],u),by=mix(A[1],Bp[1],u);FA.put(c,'scalpel',620,10,64,bx,by,.34,{rot:Math.atan2(Bp[1]-A[1],Bp[0]-A[0])+.5});
     pill(c,P('縱切方向','Lengthwise cut'),60,90,{anchor:m.map(235,225),color:'#ff8a8a',maxX:620});
     const warn=P('刀片由老師操作；手指不在刀口前方。','The teacher handles the blade; fingers stay clear.'),wh=splitLines(c,D.tr(warn),240,22).length*30+26;
     caption(c,P('安全','Safety'),664,y0+14,'#ff8a8a');D.round(c,664,y0+30,264,wh,12,'rgba(255,138,138,.12)','#ff8a8a');wrap(c,warn,678,y0+64,240,22,C.white);
   }else{
     wrap(c,s.case===3?P('觀察胚珠的位置；對照課本的比例尺。','Observe where the ovules sit; use the book scale.'):s.case===4?P('看輪廓和表面的刺狀紋路；這是朱槿，不是百合。','Look at the outline and spiny surface; this is hibiscus, not lily.'):P('花粉長出細長的花粉管；一張照片看不出生長速度。','The grain has grown a long tube; one photo shows no growth rate.'),664,y0+14,264,22,C.white);
   }
-  wrap(c,P('照片是觀察證據。','Photos are evidence.'),664,520,264,22,C.muted);
+  wrap(c,P('照片是觀察證據。','Photos are evidence.'),664,s.case===1?546:520,264,22,C.muted);
 }
 
 const src=(file,zh,en)=>source(P(zh,en));
