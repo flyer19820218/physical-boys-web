@@ -57,6 +57,7 @@ css.textContent = `
 #fz-root .fz-not sup{font-size:18px;line-height:0;align-self:flex-start;margin-top:8px}
 #fz-root .fz-kv{font-size:20px;line-height:1.35;color:#d5e0da;white-space:nowrap}
 #fz-root .fz-kv b{font-family:'JetBrains Mono','Noto Sans TC',monospace;color:#f6f3ea}
+#fz-root .fz-snd{flex:none;min-height:46px;border-radius:12px;border:1.5px solid rgba(246,243,234,.35);background:rgba(17,38,31,.86);color:#f6f3ea;font-size:20px;font-weight:500}
 #fz-root .fz-qi{pointer-events:none;border-radius:12px;padding:7px 6px;text-align:center;font-size:20px;font-weight:700;line-height:1.25;background:rgba(17,38,31,.86);border:2px solid var(--q,#a3b8b0);color:var(--q,#a3b8b0)}
 #fz-root .fz-fire{margin-top:auto;min-height:88px;border-radius:18px;border:2px solid #ffe9a0;color:#3a1206;font-size:27px;font-weight:700;line-height:1.2;padding:6px;background:radial-gradient(120% 130% at 50% 0,#fff0a8 0,#ffc64a 38%,#ff8040 78%,#d2521c 100%);box-shadow:0 6px 0 #8f3413,0 12px 26px rgba(255,128,64,.4);transition:transform .1s,box-shadow .1s}
 #fz-root .fz-fire:active:not(:disabled){transform:translateY(5px);box-shadow:0 1px 0 #8f3413}
@@ -143,7 +144,7 @@ root.innerHTML = `
   <div class="fz-labels"></div>
   <div class="fz-mid"><div class="fz-clock"><svg viewBox="0 0 54 54"><circle cx="27" cy="27" r="22" fill="#17332a" stroke="rgba(246,243,234,.25)" stroke-width="5"/><circle class="arc" cx="27" cy="27" r="22" fill="none" stroke="#ffe066" stroke-width="5" stroke-linecap="round" stroke-dasharray="138.2" transform="rotate(-90 27 27)"/><text class="num" x="27" y="35" text-anchor="middle" font-size="23" font-weight="700" fill="#f6f3ea" font-family="JetBrains Mono,monospace"></text></svg><div class="tx"></div></div><div class="fz-banner"></div><div class="fz-hint"></div><div class="fz-note"></div></div>
   <div class="fz-left">${VK.map(k => `<div class="fz-vat" data-k="${k}" style="--c:${COL[k]}"><button type="button" class="fz-slot"></button><div class="fz-vi"><div class="fz-vh"><span></span><b>0</b></div><div class="fz-vb"><button type="button" data-d="1">+1</button><button type="button" data-d="10">+10</button><button type="button" class="m" data-d="-1">−1</button></div></div></div>`).join('')}<button type="button" class="fz-clear"></button></div>
-  <div class="fz-right"><div class="fz-card"></div><div class="fz-qi"></div><button type="button" class="fz-fire"></button></div>
+  <div class="fz-right"><div class="fz-card"></div><div class="fz-qi"></div><button type="button" class="fz-snd"></button><button type="button" class="fz-fire"></button></div>
 </div>
 <div class="fz-res"><div class="fz-cap" aria-live="polite"></div><div class="fz-acts"></div></div>
 <div class="fz-chain"></div>
@@ -563,6 +564,7 @@ function annihilate(p) {
 /* 一次事件的聲勢：閃光、光芒、衝擊波、震動、☢、爐口的火花和煙。全部不是粒子。plain＝和輻射無關（失敗的配方） */
 function spectacle(k, o = {}) {
   if (!R) return; const at = (o.at || C0).clone(), big = k > 1.2, lite = k < 0.7, gl = o.plain ? 'gold' : 'rad';
+  if (big) playBoom();
   [R.flash, R.tref, R.sun].forEach(m => m.position.copy(at)); if (!o.plain) { radG = Math.max(radG, big ? 1.3 : lite ? 0.5 : 0.9); trefT = 0; trefK = big ? 1 : lite ? 0.35 : 0.6; }
   flashT = 0; flashK = (big ? 0.85 : lite ? 0.25 : 0.5) * (calmFx ? 0.3 : 1); sunK = big ? 1 : lite ? 0.45 : 0.75; sunA = Math.random() * 6; boomL = Math.max(boomL, k);
   shake = calmFx ? 0 : Math.max(shake, big ? 0.3 : lite ? 0.05 : 0.13);
@@ -605,6 +607,7 @@ function updateFx(dt) {
   trefT += dt; const u = trefT / (trefK > 0.8 ? 1.7 : 1.1); face(R.tref, (0.6 + (trefK > 0.8 ? 5.6 : 3.2) * (1 - Math.pow(1 - Math.min(1, u), 3))), u < 1 ? 0.8 * trefK * Math.min(1, u * 8) * (1 - u) : 0);
 }
 function clearFx() {
+  stopBoom();
   flyers.length = rays.length = emitters.length = smokes.length = sparks.length = 0; radG = 0; flashT = trefT = 9; sunK = 0; shake = boomL = flameHue = 0; labs.forEach(l => l.el.remove()); labs.length = 0;
   if (R) R.shock.forEach(x => { x.on = x.m.visible = x.r.visible = false; });
 }
@@ -765,6 +768,23 @@ async function animFission(s, k) {
   const s0 = split[0].clone(); nuc.forEach(o => { o.g = 1; });
   tween(1.7, u => { const out = Math.sin(Math.min(1, u * 1.0) * Math.PI) * rL * 0.7; split[0].copy(s0).multiplyScalar(1 - ease(u)).addScaledVector(L, -out); calm = 0; if (u >= 1) nuc.forEach(o => { o.g = 0; }); });
 }
+
+/* ═════════ 爆炸音效（只有炸爐和分裂會響；音檔由老師提供，2026-12-24） ═════════ */
+const SND_URL = 'assets/atomics/boom_1224_v1.mp3', SND_KEY = 'pb_fz_mute';
+let ac = null, boomBuf = null, boomSrc = null, muted = false;
+try { muted = localStorage.getItem(SND_KEY) === '1'; } catch (e) { /* 沒有儲存空間就算了 */ }
+/* iPad Safari 規定聲音要由點擊啟動，所以放在點擊事件裡呼叫 */
+function unlockAudio() {
+  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+  if (!ac) { ac = new AC(); fetch(SND_URL).then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => ac.decodeAudioData(b, ok, no))).then(b => { boomBuf = b; }).catch(e => console.warn('[創世丹爐] 音效', e)); }
+  if (ac.state !== 'running') ac.resume().catch(() => {});
+}
+function stopBoom() { if (boomSrc) { try { boomSrc.stop(); } catch (e) { /* 已經停了 */ } boomSrc = null; } }
+function playBoom() {
+  if (muted || !ac || !boomBuf || !visible()) return;
+  stopBoom(); boomSrc = ac.createBufferSource(); boomSrc.buffer = boomBuf; boomSrc.connect(ac.destination); boomSrc.start();
+}
+function paintSnd() { const b = $('.fz-snd'); b.textContent = muted ? tr('🔇 音效關', '🔇 Sound off') : tr('🔊 音效開', '🔊 Sound on'); b.setAttribute('aria-pressed', String(!muted)); }
 
 /* ═════════ 遊戲流程 ═════════ */
 function resetTo(ph) { phase = ph; paintBtns(); }
@@ -958,6 +978,7 @@ function paintBook() {
   $('.fz-btip').textContent = !bookSel ? tr('點一格看看是什麼元素。', 'Tap a cell to see the element.') : `${bookSel}　${sym(bookSel)}　${elName(bookSel)}：` + (o ? tr(`鍊成過 ${elName(bookSel)}-${o[1]}`, `you forged ${elName(bookSel)}-${o[1]}`) : tr(`還沒鍊成，需要 ${bookSel} 個質子。`, `not forged yet. It needs ${bookSel} proton${bookSel > 1 ? 's' : ''}.`));
 }
 function paintStatic() {
+  paintSnd();
   const nm = { p: ['質子', 'Proton'], n: ['中子', 'Neutron'], e: ['電子', 'Electron'] };
   VK.forEach(k => { const v = $(`.fz-vat[data-k=${k}]`), t = tr(...nm[k]); v.querySelector('.fz-vh span').textContent = t; v.querySelector('.fz-vh span').style.fontSize = '22px'; v.querySelector('.fz-slot').setAttribute('aria-label', tr('加入一個' + t, 'Add one ' + t.toLowerCase())); });
   $('.fz-clear').textContent = tr('清空丹爐', 'Empty the furnace'); $('.fz-fire').innerHTML = tr('開爐<br>鍊成！', 'Ignite!'); $('.fz-note').textContent = tr('☢ 真的輻射看不見，這是特效', '☢ Real radiation is invisible: this is an effect');
@@ -1062,7 +1083,7 @@ const panel = document.getElementById('fz-panel') || root;
 const visible = () => !document.hidden && panel.classList.contains('active');
 function frame(now) { raf = 0; if (!visible() || hold || !R) return; const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now; update(dt); R.renderer.render(R.scene, R.cam); raf = requestAnimationFrame(frame); }
 function wake() {
-  if (!visible() || dead) { if (raf) { cancelAnimationFrame(raf); raf = 0; } return; }
+  if (!visible() || dead) { stopBoom(); if (raf) { cancelAnimationFrame(raf); raf = 0; } return; }
   if (!R) { try { init3D(); } catch (e) { dead = true; R = null; console.warn('[創世丹爐] WebGL', e); setCap(() => tr('這台裝置無法顯示 3D 畫面，請換一台裝置或更新瀏覽器。', 'This device cannot show the 3-D scene. Please try another device or update the browser.')); busy = true; paintBtns(); return; } layoutEls(); }
   R.lim = null; resize(); if (!raf && !hold) { last = performance.now(); raf = requestAnimationFrame(frame); }
 }
@@ -1073,6 +1094,8 @@ window.addEventListener('pb:tab', wake); document.addEventListener('visibilitych
 /* ═════════ 操作 ═════════ */
 $$('.fz-vat').forEach(v => v.querySelectorAll('button').forEach(b => b.addEventListener('click', () => change(v.dataset.k, +(b.dataset.d || 1)))));
 $('.fz-clear').addEventListener('click', clearAll); $('.fz-fire').addEventListener('click', ignite);
+root.addEventListener('click', unlockAudio, true);
+$('.fz-snd').addEventListener('click', () => { muted = !muted; if (muted) stopBoom(); try { localStorage.setItem(SND_KEY, muted ? '1' : '0'); } catch (e) { /* 同上 */ } paintSnd(); });
 $('.fz-open').addEventListener('click', () => { $('.fz-book').classList.toggle('on'); paintBook(); });
 $('.fz-wipe').addEventListener('click', () => { if (!wipeArm) { wipeArm = true; paintBook(); setTimeout(() => { wipeArm = false; paintBook(); }, 3000); return; } wipeArm = false; save = { b: {}, m: {} }; store(); paintBook(); paintMis(); });
 const dz = $('.fz-drag');
