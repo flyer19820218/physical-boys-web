@@ -152,15 +152,9 @@ const MEI_NAMES=[P('母細胞','Parent cell'),P('複製一次','Copy once'),P('�
 
 // ── Tab 5: one set from each gamete, two sets in the zygote ───────────────
 const SPECIES=[{name:P('人類','Human'),body:46,n:23,file:'assets/biology/temperature_ai_1018/body_urinary.png',grey:true},{name:P('豌豆','Pea'),body:14,n:7,file:CD+'pea_plant.png?v=20261019b'},{name:P('黑猩猩','Chimpanzee'),body:48,n:24,file:'assets/biology/responses_ai_1018/chimp_termites.jpg',cover:true}];
-function glyphs(c,cx,cy,R,n,paired,colors=[PINK,CYAN],a=1){
-  const cols=Math.ceil(Math.sqrt(n)*1.25),rows=Math.ceil(n/cols),sx=R*1.38/cols,sy=R*1.3/rows;
-  c.save();c.globalAlpha=a;
-  for(let i=0;i<n;i++){const r=Math.floor(i/cols),q=i%cols,inRow=Math.min(cols,n-r*cols),x=cx+(q-(inRow-1)/2)*sx,y=cy+(r-(rows-1)/2)*sy,L=sy*mix(.82,.38,i/Math.max(1,n-1));
-    if(paired){chromatid(c,x-3.5,y,L,colors[0],0,0,1,4);chromatid(c,x+3.5,y,L,colors[1],0,0,1,4);}else chromatid(c,x,y,L,colors[0],0,0,1,5);}
-  c.restore();
-}
+// The right-hand scene is drawn by cell_division_fertilization_1224_v1.js (human: one true scale; pea: pollen tube).
 function drawCounts(c,s,t){
-  const sp=SPECIES[s.species],rev=s.answer,u=mod(t/7),meet=ease(clamp((u-.25)/.3)),fuse=clamp((u-.55)/.12);
+  const sp=SPECIES[s.species],rev=s.answer;
   panel(c,20,20,300,560);
   text(c,sp.name,170,58,28,C.yellow,'center');
   const im=pic(sp.file);
@@ -169,16 +163,8 @@ function drawCounts(c,s,t){
   text(c,P('體細胞','Body cell'),50,474,22,C.muted);text(c,rev?P(`${sp.body} 條`,`${sp.body}`):'?',290,476,30,C.white,'right');
   text(c,P('減數分裂後形成配子','Meiosis makes gametes'),170,546,22,C.muted,'center');
   panel(c,340,20,600,560);
-  const G1=[mix(470,610,meet),150+meet*120],G2=[mix(810,670,meet),150+meet*120],Z=[640,330];
-  if(fuse<1){for(const [g,col,i] of [[G1,PINK,0],[G2,CYAN,1]]){circle(c,g[0],g[1],78,'rgba(31,74,61,.95)',col,4);
-      if(rev)glyphs(c,g[0],g[1],78,sp.n,false,[col],1-fuse);else text(c,'?',g[0],g[1]+18,52,col,'center');
-      if(meet<.05){text(c,P('配子','Gamete'),g[0],g[1]-92,22,col,'center');text(c,rev?P(`${sp.n} 條（一套）`,`${sp.n} (one set)`):P('? 條','?'),g[0],g[1]+108,22,C.white,'center');}}}
-  if(fuse>0){const R=mix(80,128,fuse);circle(c,Z[0],Z[1],R,'rgba(31,74,61,.95)',C.yellow,5);glow(c,Z[0],Z[1],R*1.2,C.yellow,.18*(1-fuse)+.08);
-    if(rev)glyphs(c,Z[0],Z[1],R,sp.n,true,[PINK,CYAN],fuse);else text(c,'?',Z[0],Z[1]+20,60,C.yellow,'center');
-    text(c,P('受精卵','Zygote'),Z[0],Z[1]-R-16,24,C.yellow,'center');
-    text(c,rev?P(`${sp.body} 條（兩套，${sp.n} 對）`,`${sp.body} (two sets, ${sp.n} pairs)`):P('? 條','?'),Z[0],Z[1]+R+34,24,C.white,'center');}
-  if(meet>0&&fuse<1)text(c,P('受精','Fertilization'),640,170,24,C.yellow,'center');
-  wrap(c,rev?P('一套＋一套＝兩套：數目和親代的體細胞一樣。','One set + one set = two sets: the same as the parent\'s body cells.'):P('先在上方選「看數目」之前，自己預測看看。','Predict before choosing “Reveal counts” above.'),360,540,560,22,rev?C.white:C.muted);
+  window.CellDivisionFertilization.draw(c,sp,rev,t);
+  const note=rev?P('一套＋一套＝兩套：數目和親代的體細胞一樣。','One set + one set = two sets: the same as the parent\'s body cells.'):P('先在上方選「看數目」之前，自己預測看看。','Predict before choosing “Reveal counts” above.');wrap(c,note,356,measure(c,note,22)>572?541:554,572,22,rev?C.white:C.muted);
 }
 
 const tabs=[
