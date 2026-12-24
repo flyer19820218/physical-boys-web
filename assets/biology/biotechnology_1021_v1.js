@@ -603,6 +603,11 @@ function drawWho(c,s,t){
 }
 const CLONE_TABS=[P('桃莉怎麼來的','How Dolly was made'),P('桃莉像誰','Who she takes after')];
 
+// 2026-12-24: redrawn scenes live in biotech_*_1224_v1.js (window.BiotechArt); the drawings above stay as the fallback.
+const art=(name,old,data={})=>(c,s,t)=>{const f=window.BiotechArt&&window.BiotechArt[name];return f?f(c,s,t,data):old(c,s,t);};
+const vDough=art('dough',drawDough,{FRAMES,DOUGH_NAMES}),vFoods=art('foods',drawFoods,{FOODS}),vFamily=art('family',drawFamily,{VARS,PARTS,VCARD,VW,VH}),vSelect=art('select',drawSelect,{GENS,GEN_LABEL}),
+ vInsulin=art('insulin',drawInsulin,{INS_SHORT}),vFish=art('fish',drawFish),vDolly=art('dolly',drawDolly,{SHEEP,SX,SY,SW,SH,FACE}),vWho=art('who',drawWho,{SHEEP,SX,SY,SW,SH,FACE,GIFT});
+
 // ── tabs ───────────────────────────────────────────────────────────────────
 const viewAct=(s,k,v)=>{s[k]=v;if(k==='view'){s.phase=-1;s.start=s.elapsed;}if(k==='phase')s.start=s.elapsed;};
 const pick=(s)=>s.phase<0?(s.shown||0):s.phase;
@@ -620,7 +625,7 @@ const tabs=[
  controls:s=>[choice(P('觀察','View'),'view',FERM_TABS.map((n,i)=>[i,n])),steps(s.view===1?FOOD_SHORT:DOUGH_SHORT)],
  act:viewAct,
  explain:s=>{const k=pick(s);if(s.view===1){const f=FOODS[k];return{title:P(`${f.name[0]}：${f.microbe[0]}`,`${f.name[1]}: ${f.microbe[1]}`),text:f.note?P(f.text[0]+f.note[0],f.text[1]+' '+f.note[1]):f.text};}return{title:DOUGH_NAMES[k],text:DOUGH_TEXT[k]};},
- draw:(c,s,t)=>s.view===1?drawFoods(c,s,t):drawDough(c,s,t)},
+ draw:(c,s,t)=>s.view===1?vFoods(c,s,t):vDough(c,s,t)},
 {id:'breeding',title:P('一種菜，六種樣子','One plant, many vegetables'),sub:P('育種｜傳統生物技術','Breeding · traditional'),
  hook:P('高麗菜、青花菜、花椰菜、球莖甘藍、羽衣甘藍，長得一點都不像，其實都是同一種植物。牠們的祖先長什麼樣子？人們又是怎麼把它變成這麼多種菜的？','Cabbage, broccoli, cauliflower, kohlrabi and kale look nothing alike, yet they are all one species. What did their ancestor look like, and how did people turn it into so many vegetables?'),
  body:P('先看「同一個祖先」：野生甘藍的哪個部位被挑大了；再看「一代一代挑」：人們怎麼一代一代留下想要的植株。','First, "One ancestor": which part of wild cabbage was bred bigger. Then "Generation by generation": how people kept the plants they wanted, one generation after another.'),
@@ -634,7 +639,7 @@ const tabs=[
  controls:s=>[choice(P('觀察','View'),'view',BREED_TABS.map((n,i)=>[i,n])),steps(s.view===1?SEL_SHORT:FAM_SHORT)],
  act:viewAct,
  explain:s=>{const k=pick(s);return s.view===1?{title:GEN_LABEL[k],text:SEL_TEXT[k]}:{title:FAM_NAMES[k],text:FAM_TEXT[k]};},
- draw:(c,s,t)=>s.view===1?drawSelect(c,s,t):drawFamily(c,s,t)},
+ draw:(c,s,t)=>s.view===1?vSelect(c,s,t):vFamily(c,s,t)},
 {id:'gene-transfer',title:P('細菌也能做藥？','Bacteria that make medicine?'),sub:P('基因轉殖｜現代生物技術','Gene transfer · modern'),
  hook:P('有些糖尿病患者每天都要注射胰島素。以前的胰島素要從豬、牛的胰臟一點一點取出來；現在，工廠裡的細菌就能大量製造「人的」胰島素。細菌怎麼會做人的東西？','Some people with diabetes inject insulin every day. It used to be extracted bit by bit from pig and cattle pancreases; now bacteria in factories make human insulin in bulk. How can bacteria make something human?'),
  body:P('基因轉殖：把某種生物的基因，送進另一種生物的細胞裡，讓它表現出新的性狀。先看「胰島素」和「螢光魚」兩個例子，再看「影響與規範」。','Gene transfer puts a gene from one kind of organism into the cells of another, giving it a new trait. Watch two examples, "Insulin" and "Glowing fish", then "Impacts and rules".'),
@@ -648,7 +653,7 @@ const tabs=[
  controls:s=>[choice(P('觀察','View'),'view',GENE_TABS.map((n,i)=>[i,n])),steps(s.view===2?IMPACT_SHORT:s.view===1?FISH_SHORT:INS_SHORT)],
  act:viewAct,
  explain:s=>{const k=pick(s);return s.view===2?{title:IMPACT_SHORT[k],text:IMPACT_TEXT[k]}:s.view===1?{title:FISH_NAMES[k],text:FISH_TEXT[k]}:{title:INS_NAMES[k],text:INS_TEXT[k]};},
- draw:(c,s,t)=>s.view===2?drawImpact(c,s,t):s.view===1?drawFish(c,s,t):drawInsulin(c,s,t)},
+ draw:(c,s,t)=>s.view===2?drawImpact(c,s,t):s.view===1?vFish(c,s,t):vInsulin(c,s,t)},
 {id:'cloning',title:P('桃莉羊像誰？','Who does Dolly look like?'),sub:P('複製｜現代生物技術','Cloning · modern'),
  hook:P('桃莉羊有三個「媽媽」：一隻給細胞核、一隻給卵、一隻替牠懷孕。給卵的和懷孕的都是黑臉羊，桃莉生下來卻是白臉。為什麼？','Dolly had three "mothers": one gave a nucleus, one gave an egg, one carried her. The egg donor and the surrogate both had black faces, yet Dolly was born white-faced. Why?'),
  body:P('先看「桃莉怎麼來的」：細胞核怎麼搬進卵細胞；再看「桃莉像誰」：三隻羊各給了桃莉什麼。','First watch "How Dolly was made": how a nucleus was moved into an egg. Then "Who she takes after": what each of the three ewes gave Dolly.'),
@@ -662,7 +667,7 @@ const tabs=[
  controls:s=>[choice(P('觀察','View'),'view',CLONE_TABS.map((n,i)=>[i,n])),steps(s.view===1?WHO_SHORT:DOLLY_SHORT)],
  act:viewAct,
  explain:s=>{const k=pick(s);return s.view===1?{title:WHO_SHORT[k],text:WHO_TEXT[k]}:{title:DOLLY_NAMES[k],text:DOLLY_TEXT[k]};},
- draw:(c,s,t)=>s.view===1?drawWho(c,s,t):drawDolly(c,s,t)}
+ draw:(c,s,t)=>s.view===1?vWho(c,s,t):vDolly(c,s,t)}
 ];
 B.register({id:'biotechnology',title:P('生物技術：借用生命的能力','Biotechnology: using living systems'),subtitle:P('從麵包、蔬菜，到螢光魚和桃莉羊','From bread and vegetables to glowing fish and Dolly the sheep'),cover:'assets/covers/biology_biotechnology_1019_v1.jpg',
  assetDir:'assets/biology/genetics_originals_1010_v1/',family:P('遺傳與生物技術','Inheritance and biotechnology'),bookName:P('遺傳','Inheritance'),tabs});
