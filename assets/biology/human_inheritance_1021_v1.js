@@ -424,6 +424,7 @@ function drawBirths(c,s,t,u,held){
     wrap(c,P('每一次受精都重新抽一次：精子帶 X 或 Y，各 1/2。','Each fertilization is a fresh draw: X or Y sperm, 1/2 each.'),640,462,540,22,C.white,30,'center');}
 }
 function drawSex(c,s,t){
+  if(window.InheritSexArt)return window.InheritSexArt(c,s,t,{CHR,XC,YC}); // redrawn 2026-12-24; the drawing below is only a fallback
   const {k,u,held,tau}=stageClock(s,t,4,7);s.shown=k;
   drawSexKey(c,k);panel(c,340,20,600,560);
   if(k===0)drawKaryo(c,s,t,tau);else if(k===1)drawGametes(c,s,t,u,held);else if(k===2)drawFert(c,s,t,u,held);else drawBirths(c,s,t,u,held);
