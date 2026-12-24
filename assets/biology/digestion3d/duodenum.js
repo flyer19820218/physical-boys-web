@@ -1,10 +1,11 @@
 // 3B. All organ meshes use the same atlas millimetres as the pylorus.
 // Curves are sampled for motion and shading only. No trajectory is drawn.
-import {biliary} from './biliary.js?v=bile1';
+import {biliary,channel,outletMouth} from './biliary.js?v=joint1';
+import {joinable,stitch,ductLinks} from './joints.js?v=joint1';
 import * as T from 'three';
-import {V,step,clamp,mix,tissue,soften} from './oral-rig.js?v=2b1';
-import {point as gastricPoint,blendMaterial} from './gastric.js?v=3b2';
-import {liquids} from './paths.js?v=1d2';
+import {V,step,clamp,mix,tissue} from './oral-rig.js?v=joint1';
+import {point as gastricPoint,blendMaterial} from './gastric.js?v=joint1';
+import {liquids} from './paths.js?v=joint1';
 const offset=V(0,1530,112),zAxis=V(0,0,1),tau=Math.PI*2;
 const knots=[gastricPoint(-24),gastricPoint(-32),gastricPoint(-41),
  ...[[-54,1109,72],[-54,1098,73],[-53,1091,75],[-51,1075,76],[-44,1059,81],
@@ -30,7 +31,7 @@ function travel(t){
 const green=0x0fe97e,blue=0x14afff;
 function organ(g,color,alpha,parent){
  if(!g.attributes.normal)g.computeVertexNormals();
- const mat=tissue(color,.025,.39);
+ const mat=joinable(tissue(color,.025,.39));
  mat.depthWrite=false;mat.transparent=true;mat.opacity=alpha;
  const mesh=new T.Mesh(g,mat);parent.add(mesh);return mesh;
 }
@@ -53,10 +54,11 @@ function flow(parent,mesh,guide,color){
  }
  geometry.setAttribute('along',new T.Float32BufferAttribute(progress,1));
  const material=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{front:{value:0},tail:{value:0},ink:{value:new T.Color(color)}},
- vertexShader:`attribute float along;varying float u;varying vec3 N;
- void main(){u=along;N=normalMatrix*normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
- fragmentShader:`varying float u;varying vec3 N;uniform float front,tail;uniform vec3 ink;
+ vertexShader:`attribute float along,_flare;varying float u,mouth;varying vec3 N;
+ void main(){u=along;mouth=_flare;N=normalMatrix*normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`varying float u,mouth;varying vec3 N;uniform float front,tail;uniform vec3 ink;
  void main(){
+  if(mouth>.3)discard;
   float lag=front-u;
   if(lag<0.||tail>u)discard;
   float crest=1.-smoothstep(0.,.08,lag);
@@ -71,20 +73,23 @@ function flow(parent,mesh,guide,color){
   material.uniforms.front.value=front;material.uniforms.tail.value=tail;
  };
 }
-function glands(root,parts,panDuct){
- const liver=organ(parts.liver,0xb84b44,.36,root),gall=organ(soften(parts.gall,.06),0x8bc866,.33,root);
+function glands(root,parts,panDuct,gut){
+ const liver=organ(parts.liver,0xb84b44,.36,root),gall=organ(parts.gall,0x8bc866,.33,root);
  const pancreas=organ(parts.pancreas,0xffae6f,.38,root);
- const bile=organ(soften(parts.bile,.025),0xa2dc84,.33,root);
+ const bile=organ(parts.bile,0xa2dc84,.33,root);
  const pan=organ(panDuct,0x89d4ff,.25,root);
  const updateBile=biliary(root,gall,bile);
- const panFlow=flow(root,pan,liquids[1][3].slice(0,-1),blue);
+ const guide=liquids[1][3].slice(0,-1);
+ const panFlow=[pan,channel(bile,[3])].map(m=>flow(root,m,guide,blue));
+ const joints=stitch({bile,gall,panDuct:pan,duodenum:gut},ductLinks,[['bile','duodenum']]);
  return t=>{
   const a=step(t,118,122)*(1-step(t,125,130)),b=step(t,133,136)*(1-step(t,139,143));
   liver.material.opacity=.055+.31*a;pancreas.material.opacity=.12+.34*b;
   liver.material.emissive.setHex(0x3d170e).multiplyScalar(a);
   pancreas.material.emissive.setHex(0x444536).multiplyScalar(b);
   updateBile(true,t-120,t>=120&&t<135);
-  panFlow((t-136)/8,(t-145)/6);
+  for(const f of panFlow)f((t-136)/8,(t-145)/6);
+  joints.paint();
  };
 }
 // Continue the actual second portion from 3A. Re-evaluate its surface at
@@ -114,7 +119,7 @@ function secretion(parent,color,which){
  const m=new T.InstancedMesh(new T.SphereGeometry(1,12,8),mat,68),o=new T.Object3D();
  m.frustumCulled=false;parent.add(m);
  const dir=V(),along=V(0,1,0);
- const entry=which?V(-52.7,1092,79.35):V(-55.2,1091,79.45);
+ const entry=outletMouth;
  return (t,s)=>{
   m.count=0;
   for(let i=0;i<68;i++){
@@ -191,13 +196,15 @@ function cameraPose(t,s,side,camera){
  camera.updateProjectionMatrix();
 }
 export function duodenumStage(parts,foregut){
- const {atlas,panDuct,stomach,tube,stomachMat,external}=foregut;
+ const {atlas,panDuct,stomach,tube,stomachMat,external,joints}=foregut;
  const root=new T.Group(),outside=new T.Group();atlas.add(root);root.add(outside);root.visible=false;
- const show=glands(outside,parts,panDuct),bile=secretion(root,green,0),pan=secretion(root,blue,1),oil=emulsion(root);
+ const gut=new T.Mesh(new T.BufferGeometry(),new T.MeshStandardMaterial({color:0xffae76}));
+ const show=glands(outside,parts,panDuct,gut),bile=secretion(root,green,0),pan=secretion(root,blue,1),oil=emulsion(root);
  let portion;
  return (t,side,camera,state)=>{
   root.visible=t>=114;
   stomachMat.opacity=.37;external.opacity=.48;
+  for(const j of joints)j.paint();
   if(!root.visible)return state;
   const s=travel(t);
   outside.visible=side;state.pool.visible=state.portion.visible=false;
@@ -208,6 +215,7 @@ export function duodenumStage(parts,foregut){
    const fade=step(t,114,120);
    stomachMat.opacity=mix(.37,.052,fade);external.opacity=mix(.48,.064,fade);
    stomach.renderOrder=tube.renderOrder=0;
+   for(const j of joints)j.paint();
   }
   cameraPose(t,s,side,camera);
   return {p:at(s).sub(offset),inside:!side,s};

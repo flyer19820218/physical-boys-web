@@ -145,7 +145,7 @@ async function init(){
  renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'low-power'});
  renderer.setPixelRatio(Math.min(devicePixelRatio,matchMedia('(pointer:coarse)').matches?1.35:1.8));
  renderer.debug.onShaderError=(gl,program,vs,fs)=>{throw Error(gl.getShaderInfoLog(vs)+' '+gl.getShaderInfoLog(fs));};
- const model=await new GLTFLoader().loadAsync(new URL('./cardia.glb',import.meta.url).href);
+ const model=await new GLTFLoader().loadAsync(new URL('./cardia_v2.glb',import.meta.url).href);
  wall=model.scene.getObjectByName('cardia_1a');
  wall.geometry.scale(1000,1000,1000).translate(-origin.x,-origin.y,-origin.z);
  wall.geometry.computeVertexNormals();wall.geometry.computeBoundingSphere();wall.material=tissue();

@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {V,step,mix,clamp,patch,surface} from './oral-rig.js?v=2a3';
+import {V,step,mix,clamp,patch,surface} from './oral-rig.js?v=joint1';
 
 function spoon(scene){
  const holder=new T.Group();scene.add(holder);

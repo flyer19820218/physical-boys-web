@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import {Vector3,Ray,Triangle} from '../../assets/vendor/three/three.module.js';
 const file=name=>fs.readFileSync(new URL('../../assets/biology/digestion3d/'+name,import.meta.url));
-const glb=file('bowel.glb'),end=20+glb.readUInt32LE(12);
+const glb=file('bowel_v2.glb'),end=20+glb.readUInt32LE(12);
 const doc=JSON.parse(glb.subarray(20,end)),data=glb.subarray(end+8);
 const mesh=doc.meshes[doc.nodes.find(n=>n.name==='small').mesh].primitives[0];
 function read(i){
@@ -11,7 +11,7 @@ function read(i){
  return new Type(data.buffer,data.byteOffset+v.byteOffset,v.byteLength/Type.BYTES_PER_ELEMENT);
 }
 const coords=read(mesh.attributes.POSITION),indices=read(mesh.indices);
-const points=JSON.parse(file('loops.json')).map(p=>new Vector3(...p));
+const points=JSON.parse(file('loops_v2.json')).map(p=>new Vector3(...p));
 const vertex=i=>new Vector3().fromArray(coords,indices[i]*3);
 const wall=[];
 for(let i=0;i<indices.length;i+=3)wall.push(new Triangle(vertex(i),vertex(i+1),vertex(i+2)));

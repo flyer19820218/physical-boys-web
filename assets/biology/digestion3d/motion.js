@@ -25,6 +25,8 @@ export function movement(meshes,sections){
    esophagus.sample(esophagus.length*i/300,center);return center.clone();
  });
  const near=Array.from({length:283},(_,j)=>rings.reduce((a,b)=>Math.abs(a.y-j-1195)<Math.abs(b.y-j-1195)?a:b));
+ // The rims shared with the pharynx and the stomach stay where they are.
+ const held=y=>T.MathUtils.smoothstep(y,1206,1218)*(1-T.MathUtils.smoothstep(y,1444,1456));
  let prior;
  return (s,sec)=>{
    const {cue,phase:f=0,guided}=s;
@@ -47,7 +49,7 @@ export function movement(meshes,sections){
        p.setXYZ(i,x-4*opening*tip,y+tip*(-14*opening+(cue==='swallow'?3*Math.sin(f*Math.PI):0)),z-3*opening*tip);
      }else if(name==='eso'){
        const q=near[T.MathUtils.clamp(Math.round(y)-1195,0,282)];
-       const k=1-.42*Math.exp(-(((y-center.y-21)/9)**2))+.2*Math.exp(-(((y-center.y)/12)**2));
+       const k=1+held(y)*(-.42*Math.exp(-(((y-center.y-21)/9)**2))+.2*Math.exp(-(((y-center.y)/12)**2)));
        p.setXYZ(i,q.x+(x-q.x)*k,y,q.z+(z-q.z)*k);
      }else if(name==='gastric'){
        const squeeze=T.MathUtils.smoothstep(x,14,46)*Math.sin(u*19-y*.055);

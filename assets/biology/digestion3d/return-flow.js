@@ -1,6 +1,7 @@
 // Atlas in mm. Trace a chylomicron only as far as the neck veins.
 import * as T from 'three';
 import {GLTFLoader} from '../../vendor/three/examples/jsm/loaders/GLTFLoader.js';
+import {stitch,gutLinks,layered} from './joints.js?v=joint1';
 import {MeshoptDecoder} from '../../vendor/three/examples/jsm/libs/meshopt_decoder.module.js';
 const V=(...v)=>new T.Vector3(...v);
 const {lerp:mix,smoothstep:step,clamp}=T.MathUtils;
@@ -8,25 +9,27 @@ const dir='../anatomy3d/';
 export async function loadReturn(){
  const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
  const url=name=>new URL(name,import.meta.url).href;
- async function read(path){
-  const r=await fetch(url(path));if(!r.ok)throw Error(path+' '+r.status);return r.json();
- }
- const [atlas,parts]=await Promise.all([
-  loader.loadAsync(url(dir+'si_scene_v1_lite.glb')),
-  read('lymph-parts.json?v=4d1')
- ]);
- return buildReturn(atlas.scene,parts);
+ const [atlas,...parts]=await Promise.all([dir+'si_scene_v1_lite.glb',
+  'vessels_v2.glb','foregut_v2.glb','bowel_v2.glb','colon_v2.glb'].map(f=>loader.loadAsync(url(f))));
+ const meshes={};
+ for(const p of parts)for(const m of [...p.scene.children])meshes[m.name]=m;
+ return buildReturn(atlas.scene,meshes);
 }
 
 // Semi-transparent atlas surfaces. A soft rim preserves the organ outline
 // behind the active vessels. Vessel walls are drawn before their contents.
-function surface(color,alpha,wall=false){
+// _fade lets a vessel run on instead of ending in a cut face, _tone and
+// _vein shift its colour towards the structure it joins.
+function surface(color,alpha,wall=false,tone=color,vein=color){
  return new T.ShaderMaterial({
   transparent:true,depthWrite:false,
-  uniforms:{tone:{value:new T.Color(color)},opacity:{value:alpha},wall:{value:+wall}},
+  uniforms:{tone:{value:new T.Color(color)},opacity:{value:alpha},wall:{value:+wall},
+   toneB:{value:new T.Color(tone)},toneC:{value:new T.Color(vein)},joinA:{value:new T.Vector3()}},
   vertexShader:`
-   varying vec3 N,P;
+   attribute vec4 joinW;attribute float _fade,_tone,_vein;
+   varying vec3 N,P,mixed;varying vec4 vJoin;
    void main(){
+    vJoin=joinW;mixed=vec3(_fade,_tone,_vein);
     vec4 q=vec4(position,1.);
     vec3 n=normal;
     #ifdef USE_INSTANCING
@@ -38,14 +41,18 @@ function surface(color,alpha,wall=false){
     gl_Position=projectionMatrix*vec4(P,1.);
    }`,
   fragmentShader:`
-   varying vec3 N,P; uniform vec3 tone; uniform float opacity,wall;
+   varying vec3 N,P,mixed; varying vec4 vJoin; uniform vec3 tone,toneB,toneC,joinA; uniform float opacity,wall;
    void main(){
     vec3 n=normalize(N),v=normalize(-P),l=normalize(vec3(-.46,.73,.65));
+    vec3 hue=mix(mix(tone,toneB,mixed.y),toneC,mixed.z);
+    float a=opacity;for(int i=0;i<3;i++)a=mix(a,joinA[i],vJoin[i]);
+    a*=(1.-mixed.x)*vJoin.w;
     float rim=pow(1.-clamp(dot(n,v),0.,1.),2.);
+    a*=smoothstep(-.3,-.04,dot(n,v)); // no hard slivers on inner bends
     float d=.55+.45*dot(n,l);
     float glint=pow(max(0.,dot(n,normalize(v+l))),32.);
-    vec3 c=tone*(.31+.94*d*d+.17*wall)+(.13+.16*wall)*vec3(.68,.88,1.)*rim+glint*.32;
-    gl_FragColor=vec4(c,min(.95,opacity*(.54+.72*rim+.26*wall+.19*glint)));
+    vec3 c=hue*(.31+.94*d*d+.17*wall)+(.13+.16*wall)*vec3(.68,.88,1.)*rim+glint*.32;
+    gl_FragColor=vec4(c,min(.95,a*(.54+.72*rim+.26*wall+.19*glint)));
     #include <colorspace_fragment>
    }`
  });
@@ -69,26 +76,6 @@ function branch(knots,radius){
  const c=new T.CatmullRomCurve3(knots.map(p=>V(...p)));
  const pts=c.getSpacedPoints(Math.max(24,Math.ceil(c.getLength()/1.4)));
  return path(pts,pts.map((p,i)=>typeof radius==='function'?radius(i/(pts.length-1)):radius));
-}
-function tube(root,route,material,order){
- const {points,radii}=route,side=14,xyz=[],normals=[],index=[];
- const a=V(1,0,0),b=V(),t=V(),n=V(),p=V();
- points.forEach((q,i)=>{
-  t.subVectors(points[Math.min(i+1,points.length-1)],points[Math.max(0,i-1)]).normalize();
-  if(Math.abs(a.dot(t))>.98)a.set(0,0,1);
-  b.crossVectors(t,a).normalize();a.crossVectors(b,t).normalize();
-  for(let j=0;j<side;j++){
-   const f=2*Math.PI*j/side;
-   n.copy(a).multiplyScalar(Math.cos(f)).addScaledVector(b,Math.sin(f));
-   xyz.push(...p.copy(q).addScaledVector(n,radii[i]).toArray());normals.push(...n.toArray());
-   const k=i*side+j,l=i*side+(j+1)%side;
-   if(i)index.push(k-side,l-side,k,l-side,l,k);
-  }
- });
- const g=new T.BufferGeometry();
- g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));
- g.setAttribute('normal',new T.Float32BufferAttribute(normals,3));g.setIndex(index);
- return part(root,g,material,order);
 }
 function routes(){
  const r={};
@@ -145,41 +132,46 @@ function shot(t){
  const a=shots[i-1],b=shots[i],u=step(t,a[0],b[0]);
  return a.map((v,j)=>mix(v,b[j],u));
 }
-export function buildReturn(atlas,parts){
+export function buildReturn(atlas,meshes){
  const root=new T.Scene(),cam=new T.PerspectiveCamera(28,1,.1,5000);
  const r=routes(),locate=track(r),size=new T.Vector2();
  const mats={
   bowel:surface(0xf29277,.48),liver:surface(0xcf5c51,.55),heart:surface(0xd85665,.6),
   lung:surface(0xef9e97,.11),colon:surface(0xe7816b,.24),back:surface(0x84bad0,.13),
   arterial:surface(0xee4b46,.33,true),
-  neck:surface(0x47a5ea,.85,true),lymph:surface(0x44e8a4,1,true),
+  neck:surface(0x47a5ea,.85,true,0xd85665),lymph:surface(0x44e8a4,1,true,0x96ef96,0x47a5ea),
   nodes:surface(0x96ef96,.84,true)
  };
  for(const m of [...atlas.children]){
   if(!m.isMesh)continue;
   const id=(m.userData.name||'').split('.').at(-1);
   let key;
-  if(/^(ileum|jejunum|duodenum)$/.test(id))key='bowel';
-  else if(/colon|appendix/.test(id))key='colon';
-  else if(id==='liver')key='liver';
+  if(id==='liver')key='liver';
   else if(/lung/.test(id))key='lung';
   else if(/atrium|ventricle/.test(id))key='heart';
-  else if(/brachiocephalic_vein|superior_vena_cava/.test(id))key='neck';
-  else if(/aorta|superior_mesenteric_artery/.test(id))key='arterial';
-  else if(/stomach|spleen|pancreas|trachea/.test(id))key='back';
+  else if(/spleen|pancreas|trachea/.test(id))key='back';
   if(!key)continue;
   m.position.multiplyScalar(1000);m.scale.multiplyScalar(1000);
-  m.material=mats[key];m.renderOrder=key==='neck'?6:key==='arterial'?2:1;root.add(m);
+  m.material=mats[key];m.renderOrder=1;root.add(m);
+  if(id==='right_atrium'){
+   // The atlas closes the atrium with a flat lid. Dissolve it under the vein.
+   const p=m.geometry.attributes.position,f=new Float32Array(p.count),q=V();
+   m.updateMatrix();
+   for(let i=0;i<p.count;i++)f[i]=step(q.fromBufferAttribute(p,i).applyMatrix4(m.matrix).y,1331,1344);
+   m.geometry.setAttribute('_fade',new T.BufferAttribute(f,1));
+  }
  }
- for(const k of ['sub','jug','central','juxta']){
-  const [pos,ix]=parts[k],g=new T.BufferGeometry();
-  g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(ix);
-  const nodes=k==='central'||k==='juxta';
-  part(root,g,nodes?mats.nodes:mats.neck,nodes?8:6).name=k;
+ // One continuous bowel, shared with the other scenes. Every part has a
+ // material of its own, so neighbours can cross-fade at the joints.
+ const gut={},kinds={gastric:'back',duodenum:'bowel',small:'bowel',appendix:'colon',ascending:'colon',transverse:'colon',descending:'colon',sigmoid:'colon'};
+ for(const [name,kind] of Object.entries(kinds)){
+  const mat=mats[kind].clone();mat.uniforms.opacity=mats[kind].uniforms.opacity;
+  gut[name]=part(root,meshes[name].geometry,mat,1);gut[name].name=name;gut[name].userData=meshes[name].userData;
  }
- for(const [k,v] of Object.entries(r)){
-  if(k!=='neck')tube(root,v,mats.lymph,7).name=k;
- }
+ const joints=stitch(gut,gutLinks.filter(l=>gut[l[0]]&&gut[l[1]]));
+ layered(gut);
+ for(const [name,mat,order] of [['arteries','arterial',2],['veins','neck',6],['lymph','lymph',7],['nodes','nodes',8]])
+  part(root,meshes[name].geometry,mats[mat],order).name=name;
  const mark=particles(root);
  const target=V(),center=V(0,1190,84),spot=V();
  const set=(key,v)=>{mats[key].uniforms.opacity.value=v};
@@ -193,6 +185,7 @@ export function buildReturn(atlas,parts){
   set('neck',.93);set('bowel',.55-.21*close);
   set('colon',.33-.23*close);set('back',.12-.095*close);
   set('heart',.68-.24*close);set('liver',.31);
+  for(const {name,other,k} of joints.seams)gut[name].material.uniforms.joinA.value.setComponent(k,gut[other].material.uniforms.opacity.value);
   mark.visible=t<336;
   locate(t,mark.position);
   target.copy(center).lerp(mark.position,focus);

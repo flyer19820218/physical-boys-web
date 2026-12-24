@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {V,mix,step,clamp} from './oral-rig.js?v=2a3';
+import {V,mix,step,clamp} from './oral-rig.js?v=joint1';
 
 // A clear surface film between the particles. The glints are deliberately
 // enlarged in the wetting close-up. No streak or screen-space path.

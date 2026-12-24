@@ -107,3 +107,12 @@ Physical Boys 再改作的 cardia.glb 與衍生路徑以 [CC BY-SA 4.0](https://
 
 - 在原本的橫結腸處暫停巨觀運送。依據 [Indiana University](https://vmicro.iusm.iu.edu/hs_vm/docs/lab12_10.htm) 和 [Duke University](https://histology.oit.duke.edu/MBS/Videos/Histo/2015-Histo-GI-1/2015-Histo-GI-1_2-NOTES.pdf) 的組織學教材，補上圖譜未涵蓋的局部剖面與細胞層級示意。結腸無絨毛，吸收細胞頂端具有短微絨毛。杯狀細胞分泌黏液，上皮細胞持續更新。
 - [CDC 大腸桿菌](https://www.cdc.gov/ecoli/about/kinds-of-ecoli.html) 與 [NCBI 糞便組成](https://www.ncbi.nlm.nih.gov/books/NBK539732/)。顏色、相對尺寸、數量及動作速度為教學示意。大腸桿菌僅是多種腸道細菌中的一例。
+
+## 管子與接頭重製（*_v2.glb，2026-12-25）
+
+- 三個 3D 頁面改讀 `neck_v2`、`foregut_v2`、`bowel_v2`、`colon_v2`、`glands_v2`、`vessels_v2`、`cardia_v2`（`.glb`）與 `loops_v2.json`。上文各節所列的原檔都保留未改，作為重建的來源。`mouth.glb`、`trachea.glb` 沿用原檔。署名同上，改作以 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 提供。
+- 重建方式：`tools/anatomy/digest_joints/build.sh`。咽、食道、胃、十二指腸、小腸、結腸先接成一體的管壁，在接縫附近重新布點並平滑，再依器官切開。相鄰器官共用同一圈頂點，`joints.js` 讓兩側的法線一致，顏色和透明度漸層過渡。
+- 小腸依原圖譜的中心線與口徑重新放樣，去除急彎處互相穿插的皺褶。少數髮夾彎略微放寬（中心線最多移動約 12 mm），食物路徑隨之更新。檢查結果為交點 0 個，路徑離腸壁最近 3.3 mm。
+- 胰管主幹沿用圖譜走向，側支位置取自原網格，改為由粗漸細、末端收圓的示意形狀。肝管上端補成左、右肝管的短分支，沒入肝臟。膽總管與胰管末段改由胰頭側會合，開口移到十二指腸內側壁，即原網格留有小孔的位置。先前的開口落在前壁。乳頭隆起與括約肌為示意。
+- 肛管與肛門括約肌、迴盲瓣為平滑的示意形狀。頸部靜脈、上腔靜脈、主動脈與腸繫膜上動脈依 `si_scene_v1_lite.glb`、`lymph-parts.json` 的中心線和口徑重建為連續血管，未納入的分支以淡出表示。
+- 重建改變的是外觀與接點，不增加圖譜的精度，仍不可作為臨床量測。

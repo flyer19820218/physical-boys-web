@@ -1,5 +1,5 @@
 // Positions and dimensions are in atlas millimetres. No camera-dependent marker sizes.
-import {biliary} from './biliary.js?v=bile1';
+import {biliary,channel,outletMouth} from './biliary.js?v=joint1';
 import * as T from 'three';
 const v=p=>new T.Vector3(...p),clamp=T.MathUtils.clamp,blend=T.MathUtils.lerp;
 const smooth=(x,a,b)=>T.MathUtils.smoothstep(x,a,b);
@@ -95,10 +95,11 @@ function secretion(mesh,anchors,color,scene,start,end,oneSide=false){
  }
  g.setAttribute('flow',new T.BufferAttribute(distance,1));
  const mat=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{time:{value:0},hue:{value:new T.Color(mesh.name==='panDuct'?0x008aff:color)}},
-  vertexShader:`attribute float flow;varying float f;varying vec3 N;
-  void main(){f=flow;N=normalMatrix*normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-  fragmentShader:`varying float f;varying vec3 N;uniform float time;uniform vec3 hue;
+  vertexShader:`attribute float flow,_flare;varying float f,mouth;varying vec3 N;
+  void main(){f=flow;mouth=_flare;N=normalMatrix*normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader:`varying float f,mouth;varying vec3 N;uniform float time;uniform vec3 hue;
   void main(){
+    if(mouth>.3)discard;
     float lag=time-f;
     if(lag<0.||lag>.285)discard;
     float shine=1.-smoothstep(.0,.045,lag);
@@ -117,7 +118,9 @@ export function contents(scene,meshes,sections,liquids){
  const guides=liquids.map(q=>q[3]);
  const fill=[
   secretion(meshes.panDuct,guides[1].slice(0,-1),liquids[1][2],scene,-.06,.66),
-  secretion(meshes.salivaDuct,guides[2].slice(1,-1),liquids[2][2],scene,-.06,.66,true)
+  secretion(meshes.salivaDuct,guides[2].slice(1,-1),liquids[2][2],scene,-.06,.66,true),
+  // Both ducts share the last few millimetres before the papilla.
+  secretion(channel(meshes.bile,[3],'panDuct'),guides[1].slice(0,-1),liquids[1][2],scene,-.06,.66)
  ];
  const duo=sections[3];
  const cream=new T.Color(0xfff5d7),amber=new T.Color(0xd88736),oat=new T.Color(0xffce73),brown=new T.Color(0x9b4d21);
@@ -162,7 +165,7 @@ export function contents(scene,meshes,sections,liquids){
     return Math.min(local(source,offset,out),[0,6,5,14,9,8,14,11][source.id]);
   },span,id+u,(s.fluid&&id===4?.70:.97)*(s.guided&&cue==='exit'?1-smooth(t,.73,1):1),base,shade,bite?.26+.74*crushing:1);
   const transit=effect==='pancreas'?clamp((t-.16)/.84,0,1):t;
-  fill.forEach((fn,i)=>fn(s.fluid&&!store&&(both?i===0:i+1===s.juice),transit));
+  fill.forEach((fn,i)=>fn(s.fluid&&!store&&(both?i!==1:(i===1?2:1)===s.juice),transit));
   const f=clamp((transit-.66)/.34,0,1);
   function release(batch,index,show){
    juiceColor.set([0x00b861,0x007dff,0x965cff][index]);
@@ -175,6 +178,7 @@ export function contents(scene,meshes,sections,liquids){
     const space=local(duo,76+21*f+delta*f,out);
     out.z+=space*(.46-.17*f);
     out.x+=space*(index===1?.4:-.4);
+    out.lerp(outletMouth,1-smooth(f,0,.3));
     return space*(.20+.24*f);
    },index===2?5:10,4*f,smooth(f,0,.14),juiceColor,foam);
   }

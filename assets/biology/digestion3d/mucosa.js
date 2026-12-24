@@ -1,7 +1,7 @@
 // Local teaching model of the gastric surface. The secreted film and ions
 // are magnified independently of the epithelial cells. Reuse one renderer.
 import * as T from 'three';
-import {V,patch,tissue,step} from './oral-rig.js?v=2b1';
+import {V,patch,tissue,step} from './oral-rig.js?v=joint1';
 export function microscope(renderer,scene,overview){
  const world=new T.Scene(),eye=new T.PerspectiveCamera(31,1,.1,100);
  world.background=new T.Color(0x38191d);world.environment=scene.environment;world.environmentIntensity=.25;

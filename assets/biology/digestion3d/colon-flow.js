@@ -3,8 +3,9 @@
 import {colonLining} from './colon-lining.js?v=fat1';
 import * as T from 'three';
 import {GLTFLoader} from '../../vendor/three/examples/jsm/loaders/GLTFLoader.js';
-import {waypoints} from './paths.js?v=1d2';
-import {passage} from './lumen.js?v=1d2';
+import {waypoints} from './paths.js?v=joint1';
+import {passage} from './lumen.js?v=joint1';
+import {stitch,gutLinks,fadeEnd,layered,softRing} from './joints.js?v=joint1';
 
 const V=T.Vector3, smooth=T.MathUtils.smoothstep, mix=T.MathUtils.lerp;
 const valve=new V(-73.26,968.05,79.89),outlet=new V(-.25,801,5.8);
@@ -34,10 +35,10 @@ function transit(loop,profiles){
   if(d<0)return small.sample(small.length+d,p);
   if(d<end){
    const r=large.sample(d,p);
-   // The closed atlas seam at the valve is opened in the wall shader.
    return d<4?Math.max(2.7,r):r;
   }
-  const s=d-end,r=rectum.sample(s,p);
+  // The canal is wide open by the time anything passes this far.
+  const s=d-end,r=mix(rectum.sample(s,p),5.7,smooth(s,88,98));
   if(s<104)return r;
   const f=smooth(s,104,110);
   p.lerp(tip.set(outlet.x,923-s,outlet.z),f);
@@ -59,11 +60,12 @@ float grain(vec3 p){
             mix(mix(hash3(i+h.xxy),hash3(i+h.yxy),f.x),mix(hash3(i+h.xyy),hash3(i+h.yyy),f.x),f.y),f.z);
 }`;
 function wall(kind,shared){
- const muscle=kind==='sphincter'||kind==='rim'||kind==='valve';
+ const muscle=kind==='sphincter'||kind==='valve';
  const colon=['ascending','transverse','descending','sigmoid'].includes(kind);
  return new T.ShaderMaterial({
-  transparent:true,depthWrite:false,uniforms:{...shared,alpha:{value:1}},
+  transparent:true,depthWrite:false,uniforms:{...shared,alpha:{value:1},joinA:{value:new T.Vector3()}},
   vertexShader:`
+   attribute vec4 joinW;varying vec4 vJoin;
    uniform vec3 squeeze,axis,centre;
    uniform float pressure,full,opening;
    varying vec3 P,N;
@@ -71,18 +73,21 @@ function wall(kind,shared){
    void main(){
     vec3 q=position;
     motion=0.;
-    ${colon?`
+    vJoin=joinW;
+    ${colon||kind==='small'||kind==='appendix'?`
     vec3 v=q-squeeze;
     float z=dot(v,axis);
-    float pinch=pressure*(1.-smoothstep(1.,14.,abs(z)))*(1.-smoothstep(19.,34.,length(v)));
+    float pinch=pressure*(1.-smoothstep(1.,14.,abs(z)))*(1.-smoothstep(19.,34.,length(v)))${kind==='small'?'*2.*joinW.y':kind==='appendix'?'*2.*joinW.x':''};
     q-=(v-axis*z)*pinch*.28;
     motion=pinch;`:''}
     ${kind==='sigmoid'?`
     vec3 r=q-vec3(-3.,850.,2.);
-    q.xz+=.17*full*r.xz*(1.-smoothstep(7.,29.,abs(r.y)));`:''}
-    ${kind==='sphincter'?`
+    q.xz+=.17*full*r.xz*(1.-smoothstep(7.,29.,abs(r.y)))*(1.-2.*joinW.x);`:''}
+    ${kind==='sphincter'||kind==='sigmoid'?`
+    // Canal and muscle widen together and keep their order.
     vec2 d=q.xz-vec2(-.25,5.8);
-    q.xz+=opening*normalize(d+vec2(.0001))*max(0.,9.-length(d))*(1.-smoothstep(809.,816.,q.y));`:''}
+    float r0=length(d);
+    q.xz+=normalize(d+vec2(.0001))*max(0.,8.2-.78*r0)*opening*(1.-smoothstep(810.,825.,q.y));`:''}
     light=1.-smoothstep(10.,54.,length(q-centre));
     P=q;N=normalMatrix*normal;
     gl_Position=projectionMatrix*modelViewMatrix*vec4(q,1.);
@@ -90,12 +95,12 @@ function wall(kind,shared){
   fragmentShader:`
    varying vec3 P,N;
    varying float motion,light;
-   uniform float alpha;
+   uniform float alpha;uniform vec3 joinA;varying vec4 vJoin;
    ${noise}
    void main(){
-    ${kind==='sigmoid'?'if(P.y<813.)discard;':''}
-    ${kind==='ascending'?'if(distance(P,vec3(-73.26,968.05,79.89))<3.6)discard;':''}
+    float a=alpha;for(int i=0;i<3;i++)a=mix(a,joinA[i],vJoin[i]);a*=vJoin.w;
     vec3 n=normalize(N);
+    a*=smoothstep(-.3,-.04,n.z);
     float rim=pow(1.-abs(n.z),2.);
     float diffuse=max(0.,dot(n,vec3(-.42,.65,.63)));
     float spec=pow(max(0.,dot(n,vec3(-.25,.4,.882))),24.);
@@ -104,7 +109,7 @@ function wall(kind,shared){
     base*=.41+.66*diffuse;
     base+=vec3(.49,.26,.20)*rim+vec3(.44,.4,.32)*spec;
     base+=vec3(.24,.073,.025)*light+vec3(.45,.21,.13)*motion;
-    gl_FragColor=vec4(base,alpha*min(1.,.59+.46*rim+.17*diffuse+.19*motion-${muscle?'0.':'.32'}*light));
+    gl_FragColor=vec4(base,a*min(1.,.59+.46*rim+.17*diffuse+.19*motion-${muscle?'0.':'.32'}*light));
     #include <colorspace_fragment>
    }`
  });
@@ -228,40 +233,25 @@ function water(scene,meshes,{sample,at}){
  };
 }
 
-// Only the terminal 12 mm of the capped atlas surface are replaced.
-// Match the upper edge to the existing mesh and keep the muscle arch.
-function openings(scene,meshes,shared,sample){
- function add(kind,g){
-  const m=new T.Mesh(g,wall(kind,shared));m.frustumCulled=false;
-  m.renderOrder=4;scene.add(m);return m;
- }
- const valveRing=add('valve',new T.TorusGeometry(1,.32,10,32));
- valveRing.position.copy(valve);
+// Two soft lips where the ileum opens into the caecum. They grow out of the
+// neck wall, where they are fully transparent, and part as food goes through.
+function lips(scene,shared,sample){
+ const rows=14,sides=44,g=surface(rows,sides),m=new T.Mesh(g,wall('valve',shared));
+ m.material.side=T.DoubleSide;m.frustumCulled=false;m.renderOrder=1.5;scene.add(m);
+ const fade=new Float32Array(4*(rows+1)*sides);
+ for(let i=0;i<=rows;i++)for(let j=0;j<sides;j++)fade[4*(i*sides+j)+3]=smooth(i/rows,.02,.45);
+ g.setAttribute('joinW',new T.BufferAttribute(fade,4));
  const a=new V(),b=new V();
- sample(3,a);sample(-3,b);
- valveRing.quaternion.setFromUnitVectors(forward,a.sub(b).normalize());
- const rim=add('rim',new T.TorusGeometry(1,.26,12,40));
- rim.position.copy(outlet);rim.rotation.x=Math.PI/2;
- const sides=48,rows=10,liner=add('liner',surface(rows,sides)),g=liner.geometry;
- const ray=new T.Raycaster(),top=outlet.clone();top.y=813.2;
- meshes.sigmoid.material.side=T.DoubleSide;
- const edge=Array.from({length:sides},(_,j)=>{
-  const angle=j*2*Math.PI/sides,x=Math.cos(angle),z=Math.sin(angle);
-  ray.set(top,new V(x,0,z));
-  const distance=ray.intersectObject(meshes.sigmoid)[0]?.distance;
-  return {x,z,r:distance&&distance<17?distance:Math.hypot(x*12,z*9)};
- });
- meshes.sigmoid.material.side=T.FrontSide;
- return (t,open)=>{
+ sample(4,a);sample(-4,b);m.position.copy(a).lerp(b,.5);
+ m.quaternion.setFromUnitVectors(forward,a.sub(b).normalize());
+ let last=-1;
+ return t=>{
   const pass=smooth(t,396.6,398.4)*(1-smooth(t,402.2,403.9));
-  valveRing.scale.set(4.4,1.5+2.8*pass,3);
-  rim.scale.set(7+1.8*open,2.1+6.7*open,7);
-  for(let i=0;i<=rows;i++){
-   const u=i/rows,f=smooth(u,0,.9);
-   for(let j=0;j<sides;j++){
-    const {x,z,r}=edge[j],radius=mix(r,6.3*open+.25,f);
-    g.attributes.position.setXYZ(i*sides+j,outlet.x+x*radius,813.2-u*12.2,outlet.z+z*radius);
-   }
+  if(pass===last)return;last=pass;
+  for(let i=0;i<=rows;i++)for(let j=0;j<sides;j++){
+   const u=i/rows,f=smooth(u,0,1),phi=j*2*Math.PI/sides,curl=Math.sin(Math.PI*Math.min(1,u*1.15));
+   const x=mix(6.3,4.5,f),y=mix(6.3,.55+3.9*pass,f);
+   g.attributes.position.setXYZ(i*sides+j,x*Math.cos(phi),y*Math.sin(phi),-1.6+(3.6-1.2*pass)*u+.5*curl);
   }
   g.attributes.position.needsUpdate=true;g.computeVertexNormals();
  };
@@ -270,8 +260,8 @@ function openings(scene,meshes,shared,sample){
 export async function loadColon(){
  const url=n=>new URL(n,import.meta.url).href,loader=new GLTFLoader();
  const [profiles,loop,...parts]=await Promise.all([
-  ...['clearance','loops'].map(n=>fetch(url(n+'.json')).then(r=>r.json())),
-  ...['foregut','bowel','colon'].map(n=>loader.loadAsync(url(n+'.glb')))
+  ...['clearance.json?v=joint1','loops_v2.json'].map(n=>fetch(url(n)).then(r=>r.json())),
+  ...['foregut_v2','bowel_v2','colon_v2'].map(n=>loader.loadAsync(url(n+'.glb')))
  ]);
  const track=transit(loop,profiles),{sample,at}=track;
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(28,1,.4,2600),size=new T.Vector2();
@@ -285,7 +275,11 @@ export async function loadColon(){
   mesh.material=wall(mesh.name,shared);mesh.renderOrder=mesh.name==='small'?1:2;
   meshes[mesh.name]=mesh;scene.add(mesh);
  }
- const updateMeal=meal(scene,sample),updateWater=water(scene,meshes,track),updateEnds=openings(scene,meshes,shared,sample);
+ const joints=stitch(meshes,gutLinks.filter(l=>names.includes(l[0])&&names.includes(l[1])));
+ // The stomach is not part of this view. Let the duodenum fade towards it.
+ fadeEnd(meshes.duodenum.geometry,(x,y)=>y>1115,24);
+ layered(meshes);softRing(meshes.sphincter.geometry);
+ const updateMeal=meal(scene,sample),updateWater=water(scene,meshes,track),updateValve=lips(scene,shared,sample);
  const target=new V(),overview=new V(0,953,68),bowel=new V(2,1007,93),low=new V(-2,843,5);
  let lining;
  return (renderer,t,wide,turn,tilt)=>{
@@ -297,7 +291,7 @@ export async function loadColon(){
   shared.pressure.value=smooth(t,403,404)*((1-smooth(t,441,443))*(1-smooth(t,408,409)+smooth(t,427,428))+.7*smooth(t,451,452)*(1-smooth(t,453,454.4)));
   shared.full.value=smooth(t,443,447)*(1-smooth(t,451,454));
   shared.opening.value=open;
-  updateEnds(t,open);updateMeal(t,d);updateWater(t);
+  updateValve(t);updateMeal(t,d);updateWater(t);
   const broad=smooth(t,376,381)*(1-smooth(t,393,397));
   const follow=smooth(t,393,397),distal=smooth(t,442,446);
   const yaw=-.22*(1-follow)-.44*follow*(1-smooth(t,403,409))-.25*smooth(t,426,436);
@@ -313,6 +307,7 @@ export async function loadColon(){
     name==='sphincter'?.95:name==='appendix'?.76:.34+.54*smooth(t,393,400);
    if(wide)alpha.value=Math.max(.37,alpha.value);
   }
+  for(const {name,other,k} of joints.seams)meshes[name].material.uniforms.joinA.value.setComponent(k,meshes[other].material.uniforms.alpha.value);
   renderer.getSize(size);cam.aspect=size.x/size.y;
   const distance=height*Math.max(1,1.14/cam.aspect)/(2*Math.tan(14*Math.PI/180));
   cam.position.setFromSphericalCoords(distance,Math.PI/2-tilt-.065,(wide?0:yaw)+turn).add(target);

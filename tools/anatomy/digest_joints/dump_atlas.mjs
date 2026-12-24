@@ -1,0 +1,8 @@
+// decode meshopt atlas -> plain json for python
+import fs from 'fs';import {MeshoptDecoder as M} from '../../../assets/vendor/three/examples/jsm/libs/meshopt_decoder.module.js';
+await M.ready;const b=fs.readFileSync(new URL('../../../assets/biology/anatomy3d/si_scene_v1_lite.glb',import.meta.url));const l=b.readUInt32LE(12),j=JSON.parse(b.subarray(20,20+l)),bin=b.subarray(28+l);
+const bv=j.bufferViews.map(v=>{const e=v.extensions?.EXT_meshopt_compression;if(!e)return bin.subarray(v.byteOffset||0,(v.byteOffset||0)+v.byteLength);const o=new Uint8Array(e.count*e.byteStride);M.decodeGltfBuffer(o,e.count,e.byteStride,bin.subarray(e.byteOffset||0,(e.byteOffset||0)+e.byteLength),e.mode,e.filter);return Buffer.from(o)});
+const out={};console.log(j.extensionsUsed);
+for(const n of j.nodes){if(n.mesh===undefined)continue;const id=(n.extras?.name||n.name||'');const p=j.meshes[n.mesh].primitives[0];const rd=i=>{const a=j.accessors[i],v=j.bufferViews[a.bufferView],B=bv[a.bufferView],st=v.byteStride||v.extensions?.EXT_meshopt_compression?.byteStride,nc=a.type==='VEC3'?3:1,sz={5126:4,5123:2,5122:2,5125:4,5121:1,5120:1}[a.componentType],rdr={5126:'readFloatLE',5123:'readUInt16LE',5122:'readInt16LE',5125:'readUInt32LE',5121:'readUInt8',5120:'readInt8'}[a.componentType],s=st||nc*sz,r=[];const nm=a.normalized?{5122:32767,5123:65535,5120:127,5121:255}[a.componentType]:1;for(let k=0;k<a.count;k++)for(let c=0;c<nc;c++)r.push(B[rdr]((a.byteOffset||0)+k*s+c*sz)/nm);return r};
+ const s=n.scale||[1,1,1],t=n.translation||[0,0,0];const P=rd(p.attributes.POSITION).map((x,i)=>(x*s[i%3]+t[i%3])*1000);out[id]=[P,rd(p.indices)];}
+fs.writeFileSync('si.json',JSON.stringify(out));

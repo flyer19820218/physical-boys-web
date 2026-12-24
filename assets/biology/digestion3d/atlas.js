@@ -3,7 +3,7 @@ import {narrationClock} from './narration-clock.js?v=helio1';
 import {overviewTimes} from './helio-times.js?v=helio1';
 import {lessonSwitch} from './lesson-switch.js?v=5b1';
 import {journey} from './journey.js?v=fat1';
-import {areas,liquids} from './paths.js?v=1d2';
+import {areas,liquids} from './paths.js?v=joint1';
 const $=id=>document.getElementById(id),buttons=id=>[...$(id).querySelectorAll('button')];
 const s={step:0,t:0,food:false,fluid:false,juice:0,en:false,playing:false,area:0,side:false};
 const tr=(zh,en)=>s.en?en:zh,press=(el,v)=>el.setAttribute('aria-pressed',String(v));
@@ -176,5 +176,5 @@ function init(){
 function failure(){
  $('status').hidden=false;$('status').innerHTML='無法載入 3D 模型。<a href="biology_animal_nutrition.html?view=2d">使用經典版 2D</a>';
 }
-try {const {create}=await import('./scene.js?v=bile1');view=await create(request);init()}
+try {const {create}=await import('./scene.js?v=joint1');view=await create(request);init()}
 catch(error){console.error(error);failure()}

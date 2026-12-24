@@ -2,10 +2,11 @@
 // into the oral rig's frame. The food and camera share the same centreline.
 import * as T from 'three';
 import {GLTFLoader} from '../../vendor/three/examples/jsm/loaders/GLTFLoader.js';
-import {V,step,mix,clamp,patch,soften,change,tissue} from './oral-rig.js?v=2b1';
-import {waypoints} from './paths.js?v=1d2';
-import {passage} from './lumen.js?v=1d2';
+import {V,step,mix,clamp,patch,soften,change,tissue} from './oral-rig.js?v=joint1';
+import {waypoints} from './paths.js?v=joint1';
+import {passage} from './lumen.js?v=joint1';
 import {origin,at,pose as cardia} from './transit.js';
+import {joinable,stitch,reach,rims,thin,pharynxLining} from './joints.js?v=joint1';
 import {tissue as lining} from './tissue.js?v=1a2';
 
 const offset=V(0,1530,112),local=p=>p.clone().sub(offset),join=local(origin);
@@ -23,15 +24,14 @@ const glb=name=>new URL(name+'.glb',import.meta.url).href;
 
 // Each atlas cross-section gets its own reference centre. The bulge
 // travels with the bite and the circular contraction follows behind.
-function esophagealWall(geometry,route){
- const g=soften(soften(geometry,.04),.025);
+function esophagealWall(g,route,ends){
  const p=g.attributes.position,rest=p.array.slice(),row=[];
  const axis=Array.from({length:301},(_,i)=>{const q=V();route.sample(i*route.length/300,q);return q});
  for(let i=0;i<p.count;i++){
   const y=p.getY(i);
   let k=0;while(k<299&&axis[k+1].y>y)k++;
   const a=axis[k],b=axis[k+1],f=clamp((a.y-y)/(a.y-b.y||1),0,1);
-  row.push({x:mix(a.x,b.x,f),z:mix(a.z,b.z,f),s:(k+f)*route.length/300,edge:step(y,1199.5,1206)});
+  row.push({x:mix(a.x,b.x,f),z:mix(a.z,b.z,f),s:(k+f)*route.length/300,edge:step(Math.min(ends[i],40),.5,11)});
  }
  function deform(d,t){
   for(let i=0;i<p.count;i++){
@@ -46,11 +46,13 @@ function esophagealWall(geometry,route){
 
 export async function preparePassage(){
  const loader=new GLTFLoader();
- const [fore,air,profiles]=await Promise.all([loader.loadAsync(glb('foregut')),loader.loadAsync(glb('trachea')),
-   fetch(new URL('clearance.json',import.meta.url)).then(r=>r.json())]);
+ const [fore,air,profiles]=await Promise.all([loader.loadAsync(glb('foregut_v2')),loader.loadAsync(glb('trachea')),
+   fetch(new URL('clearance.json?v=joint1',import.meta.url)).then(r=>r.json())]);
  const route=passage(2,[entry,...waypoints([[0,0,0]])[1][2]].map(p=>V(...p)),profiles[1]);
- const wall=esophagealWall(fore.scene.getObjectByName('eso').geometry,route);
- const gastric=fore.scene.getObjectByName('gastric').geometry;
+ const eso=fore.scene.getObjectByName('eso').geometry,gastric=fore.scene.getObjectByName('gastric').geometry;
+ for(const g of [eso,gastric])g.computeVertexNormals();
+ // Distance from either rim. Both joints stay closed while the wave passes.
+ const wall=esophagealWall(eso,route,reach(eso,rims(eso),41));
  const trachea=air.scene.getObjectByName('trachea').geometry;
  const length=route.length;
  function center(s){
@@ -86,21 +88,35 @@ export async function preparePassage(){
    return mat;
   };
   const atlas=new T.Group();layer.add(atlas);atlas.position.copy(offset).negate();
-  const pharynx=mesh(soften(rig.parts.pharynx,.16),soft(0xe88576,.34),atlas);
+  const pharynx=mesh(rig.parts.pharynx,joinable(soft(0xe88576,.34)),atlas);
   const epi=mesh(soften(soften(rig.parts.epiglottis),.12),tissue(0xffbc62,.024),atlas);
-  const wind=mesh(soften(trachea,.08),soft(0x68cfdf,.54),atlas);
+  const wind=mesh(soften(trachea,.08),joinable(soft(0x68cfdf,.54)),atlas);
+  // Only this stretch of the airway is modelled. Let it run out softly.
+  thin(wind.geometry,(x,y)=>step(y,1357,1386));
   // The source trachea ends below the larynx. Bridge only that missing
   // inlet, with a fold at glottic level which closes as the larynx rises.
+  // Its lower rows start on the uneven upper rim of the trachea itself.
+  const rim=[...rims(wind.geometry)].map(i=>V().fromBufferAttribute(wind.geometry.attributes.position,i))
+   .map(p=>({p,a:(Math.atan2((p.z-64.3)/7,p.x/10)/(2*Math.PI)+1)%1})).sort((a,b)=>a.a-b.a);
+  const onRim=u=>{
+   let k=rim.findIndex(q=>q.a>=u);if(k<0)k=0;
+   const b=rim[k],a=rim[(k+rim.length-1)%rim.length],gap=(b.a-a.a+1)%1||1;
+   return a.p.clone().lerp(b.p,((u-a.a+1)%1)/gap);
+  };
   const inlet=mesh(patch(48,35,(u,v)=>{
    const a=u*Math.PI*2,waist=wave((v-.62)/.105);
-   return V((10-3*waist)*Math.cos(a),1458+35*v+2*v*Math.sin(a),64.3+9*v+(7-3*waist)*Math.sin(a));
-  }),soft(0x7fd6dc,.55),atlas);
+   const q=V((10-3*waist)*Math.cos(a),1458+35*v+2*v*Math.sin(a),64.3+9*v+(7-3*waist)*Math.sin(a));
+   const f=onRim(u%1);f.y+=35*v;f.z+=9*v;
+   return f.lerp(q,step(v,0,.34));
+  }),soft(0x68cfdf,.54),atlas);
   const shell=mesh(rig.parts.head,new T.ShaderMaterial({transparent:true,depthWrite:false,
    vertexShader:'varying vec3 n;void main(){n=normalMatrix*normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
    fragmentShader:'varying vec3 n;void main(){gl_FragColor=vec4(.38,.77,.86,.032+.23*pow(1.-abs(normalize(n).z),2.));}'}),atlas);
-  const external=soft(0xe57d6b,.48);
-  const stomachMat=soft(0xe17062,.37);
+  const external=joinable(soft(0xe57d6b,.48));
+  const stomachMat=joinable(soft(0xe17062,.37));
   const tube=mesh(wall.g,external,atlas),stomach=mesh(gastric,stomachMat,atlas);
+  const joints=stitch({pharynx,eso:tube,gastric:stomach},[['pharynx','eso',9],['eso','gastric',12]]);
+  pharynxLining(pharynx.geometry);
   // Reuse 1A's wet mucosal shader, converting just its lighting coordinates
   // back to the same millimetre frame as its original cardia close-up.
   const inner=lining();inner.uniforms.inside.value=1;
@@ -137,20 +153,21 @@ export async function preparePassage(){
       const rise=l*step(y,1418,1458);v.setXYZ(i,x,y+9*rise,z+8*rise);
     });
     change(pharynx,(x,y,z,i,v)=>{
-     const open=wave((y-1494)/18)*step(74-z,0,10);
-     v.setXYZ(i,x,y,z-4*l*open+1.65*l*wave((y-p.y-1543)/7));
+     const open=wave((y-1494)/18)*step(74-z,0,10),held=step(y,1458,1468);
+     v.setXYZ(i,x,y,z+held*(-4*l*open+1.65*l*wave((y-p.y-1543)/7)));
     });
    }
-   wall.deform(d,t);
+   wall.deform(d,t);joints.normals();
    tube.material=stomach.material=inside?inner:external;
    if(!inside)stomach.material=stomachMat;
    inner.uniforms.bolus.value.copy(p).sub(join);inner.uniforms.radius.value=3;
    wind.visible=inlet.visible=epi.visible=pharynx.visible=shell.visible=!inside&&(t<48||flip);
    if(!inside){
     const fade=flip?1:1-step(t,45.8,48);
-    wind.material.opacity=.54*fade;inlet.material.opacity=.55*fade;
+    wind.material.opacity=.54*fade;inlet.material.opacity=.54*fade;
     pharynx.material.opacity=.34*fade;
    }
+   joints.paint();
    if(inside){
     const eye=center(d-(10.8+2.7*grow));
     camera.up.copy(up);camera.position.copy(eye);camera.lookAt(p);
@@ -177,7 +194,7 @@ export async function preparePassage(){
    camera.updateProjectionMatrix();
    return {p,inside,d,l,f};
   }
-  move.foregut={panDuct:fore.scene.getObjectByName('panDuct').geometry,atlas,stomach,tube,inner,external,stomachMat,duodenum:fore.scene.getObjectByName('duodenum').geometry};
+  move.foregut={joints:[joints],panDuct:fore.scene.getObjectByName('panDuct').geometry,atlas,stomach,tube,inner,external,stomachMat,duodenum:fore.scene.getObjectByName('duodenum').geometry};
   return move;
  }
  return {position,center,wall,length,attach};

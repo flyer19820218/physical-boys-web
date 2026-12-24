@@ -6,7 +6,7 @@ import {waypoints} from '../../assets/biology/digestion3d/paths.js';
 const file=name=>new URL('../../assets/biology/digestion3d/'+name,import.meta.url);
 const surfaces={};
 for(const name of ['foregut','bowel','colon']){
- const b=fs.readFileSync(file(name+'.glb')),end=20+b.readUInt32LE(12);
+ const b=fs.readFileSync(file(name+'_v2.glb')),end=20+b.readUInt32LE(12);
  const doc=JSON.parse(b.subarray(20,end)),bytes=b.subarray(end+8);
  function array(id,Type){
    const view=doc.bufferViews[doc.accessors[id].bufferView];
@@ -23,7 +23,7 @@ for(const name of ['foregut','bowel','colon']){
  }
 }
 const tissues=[[],['eso','gastric'],['eso','gastric'],['duodenum'],['small'],['ascending','transverse','descending','sigmoid'],['sigmoid']];
-const result=[],loop=JSON.parse(fs.readFileSync(file('loops.json')));
+const result=[],loop=JSON.parse(fs.readFileSync(file('loops_v2.json')));
 let last;
 for(const [id,,arr] of waypoints(loop)){
  const points=arr.map(x=>new Vector3(...x));

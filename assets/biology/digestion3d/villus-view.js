@@ -1,6 +1,6 @@
 import {colonCue} from './colon-story.js?v=fat1';
 import {uptakeLabels} from './uptake-story.js?v=fat1';
-import {villiStage} from './villi.js?v=fat1';
+import {villiStage} from './villi.js?v=joint1';
 import {returnCue} from './return-story.js?v=fat1';
 export const levels=[200,208,216,224,232,240];
 export const views=[
@@ -36,8 +36,8 @@ export function villusView(get,canvas,request,pause){
   };
   return state;
  }
- const flow=deferred(6,()=>import('./return-flow.js?v=fat1').then(m=>m.loadReturn()));
- const colon=deferred(7,()=>import('./colon-flow.js?v=fat1').then(m=>m.loadColon()));
+ const flow=deferred(6,()=>import('./return-flow.js?v=joint1').then(m=>m.loadReturn()));
+ const colon=deferred(7,()=>import('./colon-flow.js?v=joint1').then(m=>m.loadColon()));
  const current=()=>active===6?flow:active===7?colon:null;
  let lastTime,restoreView;
  function comparePhoto(){

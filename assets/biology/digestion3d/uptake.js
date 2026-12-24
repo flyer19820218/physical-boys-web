@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {tissueSpace,network} from './villus-vessels.js?v=4c1';
+import {tissueSpace,network} from './villus-vessels.js?v=joint1';
 const {PI,sin,cos}=Math,step=T.MathUtils.smoothstep,mix=T.MathUtils.lerp;
 const V=()=>new T.Vector3();
 const fatHeight=.654;

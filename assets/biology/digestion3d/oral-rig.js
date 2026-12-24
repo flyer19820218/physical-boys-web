@@ -1,6 +1,7 @@
 // Atlas coordinates in mm. Origin at the occlusal plane between the molars.
 import * as T from 'three';
 import {GLTFLoader} from '../../vendor/three/examples/jsm/loaders/GLTFLoader.js';
+import {joinable} from './joints.js?v=joint1';
 export const V=(...args)=>new T.Vector3(...args);
 export const mix=T.MathUtils.lerp,clamp=T.MathUtils.clamp,step=(t,a,b)=>T.MathUtils.smoothstep(t,a,b);
 export const times=[0,5,9,17,23,30];
@@ -110,7 +111,7 @@ export function change(m,fn){
 const wavefront=(z,t)=>Math.exp(-(((z-13+36*step(t,30,36))/13)**2));
 export async function anatomy(scene){
  const loader=new GLTFLoader(),parts={};
- await Promise.all(['neck','mouth','glands'].map(async n=>{
+ await Promise.all(['neck_v2','mouth','glands_v2'].map(async n=>{
   const res=await loader.loadAsync(new URL(n+'.glb',import.meta.url).href);
   for(const m of res.scene.children)parts[m.name]=m.geometry;
  }));
@@ -132,7 +133,10 @@ export async function anatomy(scene){
   });
  }
  const tongue=surface(scene,soften(soften(parts.tongue.translate(0,-1530,-112),.34),.26),tissue(0xce5962,.075,.32));
- const ducts=surface(scene,parts.salivaDuct.translate(0,-1530,-112),tissue(0xe0a89b,.015),false);
+ // The glands are not shown here, so let the ducts fade where they leave them.
+ const ducts=surface(scene,parts.salivaDuct.translate(0,-1530,-112),joinable(tissue(0xe0a89b,.015)),false);
+ const mouth=parts.salivaDuct.attributes._flare;ducts.material.transparent=true;
+ ducts.geometry.setAttribute('joinW',new T.Float32BufferAttribute(Array.from({length:mouth.count},(_,i)=>[0,0,0,1-mouth.getX(i)]).flat(),4));
  const palate=surface(scene,parts.palate.translate(0,-1530,-112),tissue(0xb84a55,.033));
  // Fill the missing back wall, oral floor and buccal lining. Leave the
  // near cheek open in the section view so the occlusal surfaces stay visible.

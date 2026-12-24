@@ -1,7 +1,8 @@
 // Atlas millimetres. Signed distance along the antrum increases back into
 // the stomach. These cross-sections drive the atlas, never a drawn tube.
 import * as T from 'three';
-import {V,step,mix,clamp,patch,soften,tissue} from './oral-rig.js?v=2b1';
+import {V,step,mix,clamp,patch,tissue} from './oral-rig.js?v=joint1';
+import {joinable,stitch,reach,shared,fadeEnd} from './joints.js?v=joint1';
 const offset=V(0,1530,112),tau=Math.PI*2;
 const axis=new T.CatmullRomCurve3([
  [-54,1109,72],[-50,1122,75],[-43,1130,82],[-36,1132,90],[-28,1132,97.6],
@@ -29,18 +30,6 @@ function scaleAt(s,t,open){
  const squeeze=(.49-.18*step(s,65,115))*step(s,4,25)*(1-step(s,99,128));
  return gate*(1-squeeze*peak(s,t));
 }
-// The gastric rim has twice as many samples as the duodenal rim. Split
-// the latter once and match them in cyclic order before contracting them.
-function rims(g){
- const ix=g.index.array,p=g.attributes.position,edges=new Map();
- for(let i=0;i<ix.length;i+=3)for(let j=0;j<3;j++){
-  const a=ix[i+j],b=ix[i+(j+1)%3],key=Math.min(a,b)*p.count+Math.max(a,b);
-  if(edges.has(key))edges.delete(key);else edges.set(key,[a,b]);
- }
- const ids=new Set([...edges.values()].flat()),center=point(0);
- const angle=i=>Math.atan2(p.getY(i)-center.y,p.getX(i)-center.x);
- return [...ids].filter(i=>V().fromBufferAttribute(p,i).distanceTo(center)<15).sort((i,j)=>angle(i)-angle(j));
-}
 function wall(g,joins,lower){
  const pos=g.attributes.position,rest=pos.array.slice(),v=V();
  const rows=Array.from({length:pos.count},(_,i)=>{
@@ -52,17 +41,13 @@ function wall(g,joins,lower){
   }
   return sections[k];
  });
- // Propagate influence along triangle edges. The returning limb of the
- // duodenum is spatially close but is far from the pylorus along the wall.
+ // Measure influence along the wall. The returning limb of the duodenum
+ // is spatially close but is far from the pylorus along the surface.
  const adj=rows.map(()=>new Set()),ix=g.index.array;
  for(let i=0;i<ix.length;i+=3)for(let j=0;j<3;j++){
   const a=ix[i+j],b=ix[i+(j+1)%3];adj[a].add(b);adj[b].add(a);
  }
- const hops=new Uint16Array(rows.length).fill(65535),queue=[...joins];
- for(const id of queue)hops[id]=0;
- for(let i=0;i<queue.length;i++)for(const n of adj[queue[i]]){
-  if(hops[n]>hops[queue[i]]+1){hops[n]=hops[queue[i]]+1;queue.push(n)}
- }
+ const along=reach(g,joins,40);
  let arcs=rows.map(x=>x.s);
  for(let j=0;j<8;j++)arcs=arcs.map((s,i)=>{
   if(joins.has(i))return 0;
@@ -72,7 +57,7 @@ function wall(g,joins,lower){
  const influence=[];
  for(let i=0;i<rows.length;i++){
   const s=arcs[i],c=point(s),dist=c.distanceTo(v.fromBufferAttribute(pos,i));
-  const k=lower?1-step(hops[i],10,23):1-step(dist,22,38);
+  const k=lower?1-step(Math.min(along[i],40),12,28):1-step(dist,22,38);
   if(k&&s>-23&&s<128)influence.push({i,s,c,k});
  }
  return (t,open)=>{
@@ -267,28 +252,27 @@ function aim(t,side,camera,p,q){
  camera.updateProjectionMatrix();
  return !outside;
 }
-export function gastricStage({atlas,stomach,tube,inner,external,stomachMat,duodenum},bite){
- const base=stomach.geometry,g=soften(base,0),duo=soften(soften(duodenum,0),0);
- const upper=rims(g),lower=rims(duo);
- if(upper.length!==lower.length)throw Error('Pylorus seam mismatch');
- const a=g.attributes.position,b=duo.attributes.position;
- const v=V(),v2=V();let first=0,best=Infinity;
- for(let i=0;i<lower.length;i++){
-  const d=v.fromBufferAttribute(a,upper[0]).distanceTo(v2.fromBufferAttribute(b,lower[i]));
-  if(d<best){best=d;first=i}
- }
- upper.forEach((j,i)=>{v.fromBufferAttribute(a,j);b.setXYZ(lower[(i+first)%lower.length],v.x,v.y,v.z)});
+export function gastricStage({atlas,stomach,tube,inner,external,stomachMat,duodenum,joints},bite){
+ // Until the duodenum appears, the outlet of the stomach fades away.
+ // Stomach and duodenum share one rim at the pylorus, vertex for vertex.
+ const base=stomach.geometry,g=base.clone(),duo=duodenum.clone();duo.computeVertexNormals();
+ const rim=shared(g,duo),upper=rim.map(p=>p[0]),lower=rim.map(p=>p[1]);
+ if(!rim.length)throw Error('Pylorus seam mismatch');
+ fadeEnd(base,(x,y)=>y<1160,20);
  const moveStomach=wall(g,new Set(upper),false),moveGut=wall(duo,new Set(lower),true);
- const surface=tissue(0xffae76,.04,.38);surface.transparent=true;surface.opacity=.3;surface.depthWrite=false;
+ const surface=joinable(tissue(0xffae76,.04,.38));surface.transparent=true;surface.opacity=.3;surface.depthWrite=false;
  const group=new T.Group();atlas.add(group);
  const gut=new T.Mesh(duo,surface);group.add(gut);
+ const pylorus=stitch({gastric:{geometry:g,get material(){return stomach.material},get visible(){return stomach.visible}},duodenum:gut},[['gastric','duodenum',14]]);
+ fadeEnd(duo,(x,y)=>y<1100,26);
+ joints.push(pylorus);
  const liquid=liquids(group,stomach),food=contents(bite);
  group.visible=false;
  return (t,side,camera,carrier,state)=>{
   group.visible=t>=66;
   if(t<66){stomach.geometry=base;return state}
   stomach.geometry=g;
-  const q=pool(t);moveStomach(t,q.open);moveGut(t,q.open);
+  const q=pool(t);moveStomach(t,q.open);moveGut(t,q.open);for(const j of joints)j.normals();
   const p=carrier.position.clone(),path=descend.getPointAt(clamp((t-66)/7,0,1));
   carrier.position.lerp(path.sub(offset),step(t,66,66.6));p.copy(carrier.position);
   carrier.rotateX(step(t,66,75)*1.82);carrier.rotateZ(step(t,66,75)*.48);

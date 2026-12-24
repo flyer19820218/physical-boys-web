@@ -1,9 +1,10 @@
-import {movement} from './motion.js?v=bile1';
+import {movement} from './motion.js?v=joint1';
+import {stitch,joinable,layered,softRing,pharynxLining,gutLinks,ductLinks} from './joints.js?v=joint1';
 import * as T from 'three';
 import {GLTFLoader} from '../../vendor/three/examples/jsm/loaders/GLTFLoader.js';
 import {OrbitControls} from '../../vendor/three/examples/jsm/controls/OrbitControls.js';
-import {areas,pins,labelSets,liquids,waypoints} from './paths.js?v=1d2';
-import {passage,contents} from './lumen.js?v=bile1';
+import {areas,pins,labelSets,liquids,waypoints} from './paths.js?v=joint1';
+import {passage,contents} from './lumen.js?v=joint1';
 const $=id=>document.getElementById(id),V=p=>new T.Vector3(...p);
 const colors={teeth:0xfff6dd,gum:0xc9686b,tongue:0xdb6565,palate:0xcb6263,pharynx:0xbb6361,epiglottis:0xf7c6a9,
  eso:0xe59681,gastric:0xe58474,duodenum:0xf6b780,small:0xeb9c84,appendix:0xb85552,sphincter:0xc67972,
@@ -38,10 +39,12 @@ export async function create(redraw){
   const l=new T.DirectionalLight(c,i);l.position.copy(V(p));camera.add(l,l.target);
  }
  const meshes={},loader=new GLTFLoader(),url=name=>new URL(name,import.meta.url).href;
- const [profiles,loop,...parts]=await Promise.all([fetch(url('clearance.json')).then(r=>r.json()),fetch(url('loops.json')).then(r=>r.json()),...['mouth','neck','foregut','bowel','colon','glands'].map(n=>loader.loadAsync(url(n+'.glb')))]);
+ const [profiles,loop,...parts]=await Promise.all([fetch(url('clearance.json?v=joint1')).then(r=>r.json()),fetch(url('loops_v2.json')).then(r=>r.json()),...['mouth','neck_v2','foregut_v2','bowel_v2','colon_v2','glands_v2'].map(n=>loader.loadAsync(url(n+'.glb')))]);
  for(const part of parts)for(const mesh of [...part.scene.children]){
-   mesh.geometry.computeVertexNormals();mesh.material=material(mesh.name);scene.add(mesh);meshes[mesh.name]=mesh;
+   mesh.geometry.computeVertexNormals();mesh.material=material(mesh.name);if(colors[mesh.name])joinable(mesh.material);scene.add(mesh);meshes[mesh.name]=mesh;
  }
+ const joints=stitch(meshes,[...gutLinks,...ductLinks],[['bile','duodenum'],['salivaDuct','saliva']]);
+ layered(meshes);pharynxLining(meshes.pharynx.geometry);softRing(meshes.sphincter.geometry);
  let previous,seconds=0;
  const sections=waypoints(loop).map(([id,duration,arr])=>{
   const nodes=arr.map(V);if(previous)nodes.unshift(previous);previous=nodes.at(-1);
@@ -165,12 +168,19 @@ export async function create(redraw){
     if(s.guided&&s.effect==='saliva'&&name==='saliva')opacity=.39;
     m.visible=opacity>0;
     if(m.material.opacity!==opacity){
-      const recompile=m.material.transparent!==(opacity<1);
+      const facing=opacity===1?T.DoubleSide:T.FrontSide;
+      const recompile=m.material.transparent!==(opacity<1)||m.material.side!==facing;
       m.material.opacity=opacity;m.material.transparent=opacity<1;m.material.depthWrite=opacity===1;
-      m.material.side=opacity===1?T.DoubleSide:T.FrontSide;
+      m.material.side=facing;
       if(recompile)m.material.needsUpdate=true;
       m.renderOrder=opacity<1?1:0;
     }
+   }
+   joints.paint();
+   for(const [name,m] of Object.entries(meshes)){
+    if(m.material.opacity<1||!colors[name])continue;
+    const blend=joints.mixed(name);
+    if(m.material.transparent!==blend){m.material.transparent=blend;m.material.needsUpdate=true}
    }
    organLight.forEach(fn=>fn(s));
    move(s,active);animate(s,active);
