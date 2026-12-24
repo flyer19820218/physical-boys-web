@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>溶液與濃度</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-base: #11261f;
+    --bg-panel: #17332a;
+    --bg-panel-hover: #1e4236;
+    --chalk-white: #f6f3ea;
+    --chalk-muted: #a3b8b0;
+    --chalk-yellow: #ffe066;
+    --chalk-teal: #4dd2ff;
+    --chalk-coral: #ff8040;
+    --chalk-green: #33cc99;
+    --rule-color: rgba(246, 243, 234, 0.22);
+    --shadow-dark: rgba(9, 20, 16, 0.55);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; background-color: var(--bg-base); color: var(--chalk-white);
+    font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 22px; line-height: 1.7; overflow-x: hidden;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px 60px; }
+
+  /* ── 右上語言切換 ── */
+  .language-switch {
+    position: fixed; top: 16px; right: 16px; z-index: 1900;
+    display: flex; align-items: center; gap: 6px; padding: 6px 10px;
+    border-radius: 999px; background: rgba(17, 38, 31, 0.92);
+    border: 2px solid var(--rule-color); box-shadow: 0 6px 16px var(--shadow-dark);
+  }
+  .language-label { font-size: 17px; color: var(--chalk-muted); padding: 0 4px 0 6px; font-family: 'JetBrains Mono', monospace; }
+  .lang-btn {
+    border: 1.5px solid transparent; background: transparent; color: var(--chalk-muted);
+    font-family: 'Noto Sans TC', 'JetBrains Mono', sans-serif; font-size: 16px; font-weight: 700;
+    padding: 6px 14px; min-height: 44px; min-width: 44px; border-radius: 999px; cursor: pointer; transition: 0.2s;
+  }
+  .lang-btn:hover { color: var(--chalk-white); }
+  .lang-btn.active { background: var(--chalk-teal); color: var(--bg-base); border-color: var(--chalk-teal); }
+
+  /* ── 頁首（無底線、無底框） ── */
+  header { text-align: center; padding: 66px 200px 16px; margin-bottom: 18px; }
+  h1 {
+    margin: 0 0 10px; font-size: 48px; font-weight: 700; color: var(--chalk-yellow);
+    letter-spacing: 1px; line-height: 1.25; text-shadow: 2px 2px 6px var(--shadow-dark);
+  }
+  .subtitle { font-size: 24px; font-weight: 700; color: var(--chalk-teal); line-height: 1.5; }
+  @media (max-width: 1120px) { header { padding: 80px 16px 16px; } }
+
+  /* ── 五個分頁鈕（補充／超綱分頁採用 danger-tab 珊瑚色與 ★ 資優高中記號） ── */
+  .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 22px; }
+  .tab-btn {
+    min-height: 92px; padding: 14px 10px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    background: rgba(255, 255, 255, 0.05); color: var(--chalk-muted);
+    border: 2px dashed var(--rule-color); border-radius: 10px;
+    cursor: pointer; transition: all 0.2s ease; text-align: center; font-family: inherit;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .tab-hook { font-size: 22px; font-weight: 700; line-height: 1.38; text-wrap: balance; word-break: normal; overflow-wrap: anywhere; }
+  .tab-sub { font-size: 17px; font-weight: 700; line-height: 1.3; opacity: 0.85; overflow-wrap: anywhere; }
+  .tab-btn:hover { background: var(--bg-panel-hover); color: var(--chalk-white); border-color: var(--chalk-white); }
+  .tab-btn.active { background: var(--chalk-yellow); color: var(--bg-base); border: 3px solid var(--chalk-yellow); box-shadow: 0 0 15px #ffe06640; }
+  .tab-btn.active .tab-hook, .tab-btn.active .tab-sub { color: var(--bg-base); }
+  .tab-btn.active .tab-sub { opacity: 0.82; }
+  .tab-btn.danger-tab {
+    border: 2.5px solid rgba(255, 128, 64, 0.68);
+    background: rgba(255, 128, 64, 0.09);
+    color: var(--chalk-white);
+  }
+  .tab-btn.danger-tab .tab-sub { color: var(--chalk-coral); opacity: 1; }
+  .tab-btn.danger-tab:hover { background: rgba(255, 128, 64, 0.20); border-color: var(--chalk-coral); }
+  .tab-btn.danger-tab.active {
+    background: var(--chalk-coral); color: var(--bg-base);
+    border: 3px solid var(--chalk-coral); box-shadow: 0 0 22px rgba(255, 128, 64, 0.55);
+  }
+  .tab-btn.danger-tab.active .tab-hook, .tab-btn.danger-tab.active .tab-sub { color: var(--bg-base); }
+  .tab-btn, .tabs > * { min-width: 0; }
+
+  .panel { background: var(--bg-panel); border: 2px solid var(--rule-color); border-radius: 16px; padding: 26px; box-shadow: 0 10px 30px rgba(9, 20, 16, 0.55); }
+  .panel.elite-panel { border-color: rgba(255, 128, 64, 0.52); }
+  .tab-view { display: none; }
+  .tab-view.active { display: block; }
+  .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px dashed var(--rule-color); padding-bottom: 12px; flex-wrap: wrap; gap: 10px; }
+  h2 { margin: 0; font-size: 32px; color: var(--chalk-teal); line-height: 1.3; }
+  .tag-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .sub-tag { font-size: 22px; color: var(--bg-base); background: var(--chalk-green); padding: 7px 20px; border-radius: 999px; font-weight: 700; font-family: 'JetBrains Mono', 'Noto Sans TC', monospace; }
+  .sub-tag.elite {
+    background: linear-gradient(135deg, #ff8040, #ffe066);
+    color: #11261f; border: 2px solid #ffe066; box-shadow: 0 0 16px rgba(255, 128, 64, 0.42);
+  }
+
+  /* ── 曉臻老師 Hook（青色薄膜疊在抬起來的面板色上） ── */
+  .hook-box {
+    display: flex; align-items: flex-start; gap: 18px;
+    background: linear-gradient(rgba(77, 210, 255, 0.08), rgba(77, 210, 255, 0.08)), var(--bg-panel);
+    border: 2px solid rgba(77, 210, 255, 0.4); border-left: 6px solid var(--chalk-teal);
+    border-radius: 12px; padding: 18px 22px; margin-bottom: 22px;
+  }
+  .panel > .hook-box { margin-bottom: 22px; }
+  .xiaozhen-logo {
+    width: 88px; height: 88px; flex: 0 0 88px; overflow: hidden;
+    border: 4px solid #55e9ff; border-radius: 50%; background: rgba(11, 26, 21, 0.6);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .xiaozhen-logo img { width: 100%; height: 100%; object-fit: cover; }
+  .hook-content { flex: 1 1 auto; min-width: 0; }
+  .hook-box .hook-title { font-size: 26px; font-weight: 700; color: var(--chalk-teal); margin-bottom: 6px; }
+  .hook-box .hook-text { font-size: 22px; line-height: 1.75; color: var(--chalk-white); overflow-wrap: anywhere; }
+  .hook-box .hook-text b { color: var(--chalk-yellow); }
+  .hook-box .hook-text span, .hook-box .hook-text b { font-size: 22px; }
+
+  /* ── 動畫舞台與步驟鈕 ── */
+  .stage-container { width: 100%; border: 2px solid var(--chalk-yellow); border-radius: 12px; overflow: hidden; background: #0d201a; position: relative; box-shadow: 0 4px 15px var(--shadow-dark); }
+  canvas { display: block; width: 100%; height: auto; aspect-ratio: 960 / 540; }
+  .step-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; margin: 12px 0 20px; padding-bottom: 2px; }
+  .step-btn {
+    flex: 1 1 170px; max-width: 100%; min-height: 44px; padding: 6px 12px;
+    font-family: inherit; font-size: 18px; font-weight: 700; line-height: 1.3;
+    border: 2px solid var(--chalk-teal); border-radius: 8px; background: transparent; color: var(--chalk-teal);
+    cursor: pointer; transition: 0.2s; touch-action: manipulation; -webkit-tap-highlight-color: transparent; white-space: normal; text-align: center; overflow-wrap: anywhere;
+  }
+  .step-btn:hover { background: rgba(77, 210, 255, 0.16); }
+  .step-btn.active { background: var(--chalk-teal); color: var(--bg-base); }
+
+  /* ── 說明、收束與資優筆記 ── */
+  .note { font-size: 22px; color: var(--chalk-white); line-height: 1.85; background: rgba(9, 20, 16, 0.34); padding: 20px 24px; border-radius: 12px; border: 2px solid var(--rule-color); }
+  .note h4 { font-size: 28px; color: var(--chalk-teal); margin: 18px 0 4px; }
+  .note h4:first-child { margin-top: 0; }
+  .note p, .closure p, .lab-panel p { margin: 8px 0; overflow-wrap: anywhere; }
+  .note b, .closure b { color: var(--chalk-yellow); }
+  .closure { margin-top: 22px; border: 2px solid var(--chalk-green); border-radius: 12px; background: rgba(51, 204, 153, 0.09); padding: 16px 24px; line-height: 1.85; }
+  .closure h3 { margin: 0 0 6px; font-size: 28px; color: var(--chalk-green); }
+  .ref-link { display: inline-block; margin-top: 14px; margin-right: 18px; font-size: 20px; color: var(--chalk-teal); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+  .ref-link:hover { color: var(--chalk-yellow); }
+  details.v5-notes { margin-top: 18px; padding: 12px 18px; border-left: 4px solid var(--chalk-teal); background: #102820; border-radius: 8px; }
+  .v5-notes summary { cursor: pointer; color: #ffc26e; font-weight: 700; line-height: 2; min-height: 44px; }
+  .v5-notes p { margin: 8px 0; }
+
+  /* ── 電影式封面（點一下進入；封面上沒有任何文字） ── */
+  .intro-screen {
+    position: fixed; inset: 0; z-index: 20000; display: grid; place-items: center;
+    overflow: hidden; background: #11261f; cursor: pointer; isolation: isolate;
+    transition: opacity .7s ease, visibility .7s ease;
+  }
+  .intro-screen::before {
+    content: ""; position: absolute; inset: -3%; z-index: -4;
+    background: #11261f url("assets/hs_chem_10/hs_chem_10_cover.jpg") center/cover no-repeat;
+  }
+  .intro-screen::after {
+    content: ""; position: absolute; inset: 0; z-index: -2;
+    background: linear-gradient(180deg, rgba(1,11,11,.02) 34%, rgba(1,12,10,.22) 65%, rgba(1,12,10,.88) 100%);
+  }
+  .intro-screen.exiting { opacity: 0; visibility: hidden; pointer-events: none; }
+  @media (max-aspect-ratio: 5/4) { .intro-screen::before { inset: 0; background-size: contain; background-position: center; } }
+
+  /* ── 老師講解／學生操作 雙模式 ── */
+  .mode-bar { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0 0 20px; }
+  .mode-bar .mode-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .mode-pill { min-height: 52px; padding: 8px 26px; border-radius: 999px; cursor: pointer; font-size: 21px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: var(--chalk-muted); border: 2px dashed #3b6e52; touch-action: manipulation; transition: all .2s; overflow-wrap: anywhere; }
+  .mode-pill:hover:not(.active) { background: rgba(255,255,255,.08); color: var(--chalk-white); }
+  .mode-pill.active { background: var(--chalk-yellow); color: var(--bg-base); border: 2px solid var(--chalk-yellow); box-shadow: 0 0 14px rgba(255,224,102,.35); }
+  .mode-hint { font-size: 17px; color: var(--chalk-muted); text-align: center; line-height: 1.5; max-width: 900px; margin: auto; }
+  .teach-bar { display: none; width: 100%; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  body.mode-teacher .teach-bar { display: flex; }
+  .teach-btn { min-height: 44px; padding: 6px 18px; border-radius: 8px; cursor: pointer; font-size: 18px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: #33cc99; border: 2px solid #33cc99; touch-action: manipulation; transition: all .2s; }
+  .teach-btn:hover { background: #33cc99; color: var(--bg-base); }
+  .teach-track { flex: 1 1 180px; min-width: 120px; height: 10px; border-radius: 6px; background: rgba(255,255,255,.14); overflow: hidden; }
+  .teach-fill { height: 100%; width: 0; background: var(--chalk-yellow); border-radius: 6px; }
+  .teach-note { display: none; }
+
+  /* ── 數學式、分式、比較表 ── */
+  .math-text { font-family: 'JetBrains Mono', monospace; color: var(--chalk-yellow); font-weight: 700; white-space: nowrap; }
+  .fraction { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 2px 4px; line-height: 1.2; font-size: 22px; font-family: 'JetBrains Mono', monospace; white-space: nowrap; max-width: 100%; }
+  .fraction > span:first-child { width: 100%; text-align: center; border-bottom: 2px solid currentColor; padding: 0 5px 1px; }
+  .fraction > span:last-child { padding: 1px 5px 0; }
+  .eq { font-family: 'JetBrains Mono', 'Noto Sans TC', monospace; font-size: 24px; font-weight: 700; text-align: center; color: var(--chalk-white); background: rgba(255,224,102,0.08); border-radius: 8px; padding: 10px 12px; margin: 10px 0; line-height: 1.65; white-space: normal; overflow-wrap: anywhere; }
+  .eq .fraction { color: var(--chalk-yellow); }
+  .eq sub, .eq sup { font-size: 75%; }
+  .cmp-wrap { overflow-x: auto; margin: 12px 0; }
+  .cmp { width: 100%; border-collapse: collapse; font-size: 22px; line-height: 1.7; font-variant-numeric: tabular-nums; }
+  .cmp th, .cmp td { border: 2px solid var(--rule-color); padding: 10px 12px; text-align: center; }
+  .cmp th { color: var(--chalk-teal); background: rgba(77, 210, 255, 0.08); }
+
+  /* ── 動手做面板（AGENTS 3.5：畫面在上 → 結果框 → 說明 → 操作鈕最下） ── */
+  .lab-panel { margin-top: 25px; padding: 14px; border: 2px solid #4dd2ff66; border-radius: 14px; background: #102820; display: flex; flex-direction: column; }
+  .lab-panel h2 { margin-bottom: 10px; order: 1; }
+  .lab-panel canvas { order: 2; aspect-ratio: auto; background: #0d201a; border-radius: 10px; max-width: 910px; margin: auto; }
+  .lab-panel output { order: 3; display: block; color: var(--chalk-yellow); font-weight: 700; font-size: 22px; text-align: center; padding: 6px 4px; min-height: 2em; }
+  .lab-panel .guide { order: 4; line-height: 1.5; margin: 4px auto 8px; text-align: center; }
+  .lab-panel .lab-row { order: 5; display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0; }
+  .lab-row button { min-height: 44px; font-weight: 700; font-family: inherit; font-size: 18px; border-radius: 8px; padding: 6px 14px; border: 2px solid #4dd2ff; color: #4dd2ff; background: #11261f; cursor: pointer; touch-action: manipulation; }
+  .lab-row button:disabled { opacity: .52; cursor: default; }
+  .lab-row button[aria-pressed=true], .lab-row button:hover:not(:disabled) { background: #4dd2ff; color: #11261f; }
+  .lab-row strong { font-variant-numeric: tabular-nums; min-width: 8em; text-align: center; }
+  .lab-panel button:focus-visible { outline: 3px solid #ffe066; outline-offset: 3px; }
+  .quiz-block .quiz-options button, .quiz-block .quiz-stem, .quiz-block .quiz-feedback { font-size: 22px; line-height: 1.65; }
+  .quiz-block .quiz-options button { min-height: 46px; }
+
+  .wrap { width: calc(100% - 32px); padding-inline: 0; }
+  .stage-container, .lab-panel, .panel-header { scroll-margin-top: 86px; }
+  html.tv-on .stage-container { max-width: 898px; margin: auto; }
+  html.tv-on .lab-panel canvas { max-width: 806px; }
+
+  /* ── 窄螢幕與 iOS 直線防護 ── */
+  @media (max-width: 1100px) { .math-text { white-space: normal; } .panel, .note, .closure { min-width: 0; max-width: 100%; } }
+  @media (max-width: 1000px) { .tabs { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 900px) { .tabs { grid-template-columns: 1fr 1fr; } .tab-btn { min-height: 112px; padding: 14px 10px; } .step-btn { flex-basis: 40%; } }
+  @media (max-width: 720px) { .xiaozhen-logo { width: 72px; height: 72px; flex: 0 0 72px; } }
+  @media (max-width: 640px) { h1 { font-size: 36px; } .hook-box { flex-direction: column; gap: 14px; padding: 16px; } .lab-panel, .note, .closure, .panel { padding: 12px; } .eq { font-size: 20px; padding: 10px 6px; } .cmp { font-size: 18px; } }
+  @media (max-width: 520px) { .language-label { display: none; } .language-switch { top: 8px; right: 8px; padding: 6px; } .tabs { grid-template-columns: 1fr; } .lab-panel .lab-row strong { min-width: 6em; } }
+  @media (hover: none) and (pointer: coarse) {
+    html, body { background-image: none !important; }
+    .home-fab, .back-fab, a.home-fab, a.back-fab, #pt-fab, #pt-bar, #pt-menu { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  }
+
+  /* ── 考題解析卡（五選項、可多選） ── */
+  .exam { margin-top:22px; border:2px solid var(--rule-color); border-radius:12px; background:rgba(9,20,16,.34); padding:18px 22px; overflow-wrap:anywhere; }
+  .exam > h3 { margin:0 0 4px; font-size:28px; color:var(--chalk-yellow); }
+  .exam p { margin:8px 0; }
+  .exq-hint { color:var(--chalk-muted); }
+  .exq { border-top:2px dashed var(--rule-color); padding:18px 0 10px; }
+  .exq-tag { display:inline-block; font-weight:700; background:#c084fc; color:#11261f; border-radius:16px; padding:1px 14px; max-width:100%; }
+  .exq .cmp td { padding:6px 8px; }
+  .exfig { display:block; max-width:220px; width:40%; margin:10px auto; border-radius:8px; background:#fff; }
+  .ex-opts { display:grid; grid-template-columns:1fr; gap:8px; margin:12px 0; }
+  .ex-opts button { text-align:left; min-height:46px; font:700 22px/1.6 'Noto Sans TC',sans-serif; color:var(--chalk-white); background:var(--bg-base); border:2px solid var(--rule-color); border-radius:10px; padding:6px 14px; cursor:pointer; touch-action:manipulation; }
+  .ex-opts button[aria-pressed=true] { border-color:var(--chalk-teal); background:#123b44; }
+  .ex-opts button.right { border-color:var(--chalk-green); background:#144a37; }
+  .ex-opts button.wrong { border-color:var(--chalk-coral); background:#4a2a1b; }
+  .ex-actions { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .ex-actions button { min-height:44px; font:700 18px 'Noto Sans TC',sans-serif; color:var(--chalk-teal); background:var(--bg-base); border:2px solid var(--chalk-teal); border-radius:8px; padding:6px 18px; cursor:pointer; }
+  .ex-result { font-weight:700; color:var(--chalk-yellow); }
+  .exq summary { color:var(--chalk-yellow); font-weight:700; min-height:44px; padding:5px 0; cursor:pointer; }
+  .exq details { border-left:4px solid var(--chalk-green); padding:0 14px; margin-top:10px; background:rgba(51,204,153,.06); }
+  .exq li { margin-bottom:10px; }
+  @media(max-width:680px){ .exam { padding:14px 12px; } .exq .cmp { font-size:18px; } }
+</style>
+<link rel="stylesheet" href="assets/home_nav_1011_v1.css">
+<link rel="stylesheet" href="assets/back_nav_1025_v1.css">
+<link rel="stylesheet" href="assets/biology/lesson_quiz_static_1026_v1.css?v=20261028-q1">
+</head>
+<body>
+<a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
+<a href="index_classic.html#advanced" class="back-fab" aria-label="回單元總覽" title="回單元總覽 Back to overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></a>
+
+<!-- 電影式封面：只有影像，沒有文字；點一下進入教材 -->
+<div class="intro-screen" id="introScreen" onclick="dismissIntro()" role="button" tabindex="0" aria-label="點一下進入教材"></div>
+
+<div class="wrap">
+  <div class="language-switch" role="group" aria-label="語言切換">
+    <span class="language-label" data-zh="語言" data-en="Language">語言</span>
+    <button class="lang-btn active" type="button" data-zh="中文" data-en="ZH" data-lang="zh" aria-pressed="true">中文</button>
+    <button class="lang-btn" type="button" data-lang="en" aria-pressed="false">EN</button>
+  </div>
+
+  <header>
+    <h1 data-zh="溶液與濃度" data-en="Solutions and Concentration">溶液與濃度</h1>
+    <div class="subtitle" data-zh="從百分率、莫耳濃度與 ppm，走到稀釋混合、溶解度、過飽和與水質分析" data-en="From percent, molarity and ppm to dilution, solubility, supersaturation and water-quality analysis">從百分率、莫耳濃度與 ppm，走到稀釋混合、溶解度、過飽和與水質分析</div>
+  </header>
+
+  <div class="mode-bar" id="modeBar" role="group" aria-label="使用模式">
+    <div class="mode-row">
+      <button class="mode-pill active" id="mode-student" type="button" aria-pressed="true" data-zh="✋ 學生操作" data-en="✋ Student">✋ 學生操作</button>
+      <button class="mode-pill" id="mode-teacher" type="button" aria-pressed="false" data-zh="👩‍🏫 老師講解" data-en="👩‍🏫 Teacher">👩‍🏫 老師講解</button>
+    </div>
+    <div class="teach-bar" id="teachBar">
+      <button class="teach-btn" id="teach-pause" type="button" data-zh="⏸ 暫停" data-en="⏸ Pause">⏸ 暫停</button>
+      <button class="teach-btn" id="teach-replay" type="button" data-zh="↺ 從頭重播" data-en="↺ Replay">↺ 從頭重播</button>
+      <div class="teach-track"><div class="teach-fill" id="teach-fill"></div></div>
+      <div class="teach-note" id="teach-note"></div>
+    </div>
+    <div class="mode-hint" data-zh="學生操作每次播一步，點選步驟可重看。老師講解會連播本頁，可暫停或跳步。" data-en="Students play one step at a time. Teacher mode plays the whole tab. Pause or jump to any step.">學生操作每次播一步，點選步驟可重看。老師講解會連播本頁，可暫停或跳步。</div>
+  </div>
+
+  <nav class="tabs">
+    <button type="button" class="tab-btn active" data-tab="tab1">
+      <span class="tab-hook" data-zh="0.01 ppm 的瘦肉精，到底有多少？" data-en="How much is 0.01 ppm of a drug?">0.01 ppm 的瘦肉精，到底有多少？</span>
+      <span class="tab-sub" data-zh="濃度換算" data-en="Concentration Units">濃度換算</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="tab2">
+      <span class="tab-hook" data-zh="濃硫酸要取多少，才配得出 1 M？" data-en="How much conc. acid makes 1 M?">濃硫酸要取多少，才配得出 1 M？</span>
+      <span class="tab-sub" data-zh="稀釋與混合" data-en="Dilution &amp; Mixing">稀釋與混合</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="tab3">
+      <span class="tab-hook" data-zh="金屬塊變輕，怎麼量出溶解度？" data-en="Can a lighter block reveal solubility?">金屬塊變輕，怎麼量出溶解度？</span>
+      <span class="tab-sub" data-zh="溶解度與結晶" data-en="Solubility &amp; Crystals">溶解度與結晶</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="tab4">
+      <span class="tab-hook" data-zh="加熱後還有固體，鹽溶完了嗎？" data-en="Solid remains—is salt used up?">加熱後還有固體，鹽溶完了嗎？</span>
+      <span class="tab-sub" data-zh="飽和、過飽和與分離" data-en="Saturation &amp; Separation">飽和、過飽和與分離</span>
+    </button>
+    <button type="button" class="tab-btn danger-tab" data-tab="tab5">
+      <span class="tab-hook" data-zh="一瓶河水，怎麼算出有多髒？" data-en="How dirty is a bottle of river water?">一瓶河水，怎麼算出有多髒？</span>
+      <span class="tab-sub" data-zh="★ 資優高中｜BOD 與吸收度" data-en="★ Gifted HS · BOD &amp; Absorbance">★ 資優高中｜BOD 與吸收度</span>
+    </button>
+  </nav>
+
+  <!-- ==================== TAB 1 ==================== -->
+  <section class="panel tab-view active" id="tab1">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text">
+          <span data-zh="市場買一塊豬肉，標準寫著瘦肉精殘留不得超過零點零一 ppm。" data-en="Pork sold at market may carry no more than 0.01 ppm of ractopamine. ">市場買一塊豬肉，標準寫著瘦肉精殘留不得超過零點零一 ppm。</span>
+          <b data-zh="這麼小的數字換成毫克是多少？同一杯溶液，又為什麼能寫出三種濃度？" data-en="How many milligrams is that, and why can one solution carry three different concentrations?">這麼小的數字換成毫克是多少？同一杯溶液，又為什麼能寫出三種濃度？</b>
+        </div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="百分率、莫耳濃度與 ppm" data-en="Percent, Molarity and ppm">百分率、莫耳濃度與 ppm</h2>
+      <div class="tag-group"><span class="sub-tag">%・M・ppm</span></div>
+    </div>
+    <div class="stage-container"><canvas id="cvs-conc" width="960" height="540"><span data-zh="百分率、莫耳濃度與 ppm" data-en="Percent, Molarity and ppm">百分率、莫耳濃度與 ppm</span></canvas></div>
+    <div class="step-row">
+      <button type="button" class="step-btn active" id="btn-conc-1" onclick="W5.go('conc',1)" data-zh="1 重量百分率" data-en="1 Mass percent">1 重量百分率</button>
+      <button type="button" class="step-btn" id="btn-conc-2" onclick="W5.go('conc',2)" data-zh="2 結晶水要扣掉" data-en="2 Remove crystal water">2 結晶水要扣掉</button>
+      <button type="button" class="step-btn" id="btn-conc-3" onclick="W5.go('conc',3)" data-zh="3 體積莫耳濃度" data-en="3 Molarity">3 體積莫耳濃度</button>
+      <button type="button" class="step-btn" id="btn-conc-4" onclick="W5.go('conc',4)" data-zh="4 百萬分點 ppm" data-en="4 ppm">4 百萬分點 ppm</button>
+      <button type="button" class="step-btn" id="btn-conc-5" onclick="W5.go('conc',5)" data-zh="5 三者換算" data-en="5 Convert">5 三者換算</button>
+    </div>
+    <div class="note">
+      <h4 data-zh="三種濃度，分母不同" data-en="Three units, three denominators">三種濃度，分母不同</h4>
+      <p data-zh="重量百分率看「每 100 克溶液含幾克溶質」；體積莫耳濃度看「每公升溶液含幾莫耳」；ppm 看「每一百萬份質量中占幾份」。分母都是整體（溶液或樣品），不是溶劑。" data-en="Mass percent counts grams of solute per 100 g of solution; molarity counts moles per litre of solution; ppm counts parts per million by mass. The denominator is always the whole sample, not the solvent.">重量百分率看「每 100 克溶液含幾克溶質」；體積莫耳濃度看「每公升溶液含幾莫耳」；ppm 看「每一百萬份質量中占幾份」。分母都是整體（溶液或樣品），不是溶劑。</p>
+      <div class="eq math-text" data-zh="P% = <span class=&quot;fraction&quot;><span>溶質質量</span><span>溶液質量</span></span> × 100%　　C<sub>M</sub> = <span class=&quot;fraction&quot;><span>n（mol）</span><span>V（L）</span></span>" data-en="P% = <span class=&quot;fraction&quot;><span>mass of solute</span><span>mass of solution</span></span> × 100%　　C<sub>M</sub> = <span class=&quot;fraction&quot;><span>n (mol)</span><span>V (L)</span></span>">P% = <span class="fraction"><span>溶質質量</span><span>溶液質量</span></span> × 100%　　C<sub>M</sub> = <span class="fraction"><span>n（mol）</span><span>V（L）</span></span></div>
+      <div class="eq math-text" data-zh="ppm = <span class=&quot;fraction&quot;><span>溶質質量</span><span>樣品質量</span></span> × 10<sup>6</sup>　　1 ppm = 1 mg/kg" data-en="ppm = <span class=&quot;fraction&quot;><span>mass of solute</span><span>mass of sample</span></span> × 10<sup>6</sup>　　1 ppm = 1 mg/kg">ppm = <span class="fraction"><span>溶質質量</span><span>樣品質量</span></span> × 10<sup>6</sup>　　1 ppm = 1 mg/kg</div>
+      <p data-zh="密度 d（g/mL）是質量與體積之間的橋：C<sub>M</sub> = 10 × d × P ÷ M，其中 P 是百分率的數字，M 是莫耳質量。" data-en="Density d (g/mL) links mass to volume: C<sub>M</sub> = 10 × d × P ÷ M, where P is the percent number and M the molar mass.">密度 d（g/mL）是質量與體積之間的橋：C<sub>M</sub> = 10 × d × P ÷ M，其中 P 是百分率的數字，M 是莫耳質量。</p>
+      <h4 data-zh="含結晶水的固體" data-en="Hydrated solids">含結晶水的固體</h4>
+      <p data-zh="CuSO<sub>4</sub>·5H<sub>2</sub>O 的式量是 250，其中 CuSO<sub>4</sub> 只有 160。溶質只算無水部分，結晶水溶解後併入溶劑；但配成溶液的總質量仍包含它。" data-en="CuSO<sub>4</sub>·5H<sub>2</sub>O has formula mass 250, of which CuSO<sub>4</sub> is 160. Only the anhydrous part is solute; the crystal water joins the solvent but still counts in the total mass.">CuSO<sub>4</sub>·5H<sub>2</sub>O 的式量是 250，其中 CuSO<sub>4</sub> 只有 160。溶質只算無水部分，結晶水溶解後併入溶劑；但配成溶液的總質量仍包含它。</p>
+      <a class="ref-link" href="concerntration_2.html" target="_blank" rel="noopener" data-zh="先備複習｜重量百分濃度與 ppm（國中）" data-en="Review · Mass percent and ppm (Junior High)">先備複習｜重量百分濃度與 ppm（國中）</a>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3>
+      <p data-zh="先問清楚分母是什麼：百分率與 ppm 用質量，莫耳濃度用溶液體積；兩邊靠密度和莫耳質量互換。" data-en="Ask what the denominator is: mass for percent and ppm, solution volume for molarity. Density and molar mass convert between them.">先問清楚分母是什麼：百分率與 ppm 用質量，莫耳濃度用溶液體積；兩邊靠密度和莫耳質量互換。</p>
+    </div>
+    <section class="exam">
+      <h3 data-zh="一中科學班考題解析" data-en="Science-class exam practice">一中科學班考題解析</h3>
+      <p class="exq-hint" data-zh="先選答案、按「對答案」，再展開「看解析」。" data-en="Choose, press Check, then open the solution.">先選答案、按「對答案」，再展開「看解析」。</p>
+      <article class="exq" id="q115-20" data-answer="BD" data-multi="1">
+        <div class="exq-tag" data-zh="115 學年度 一中科學班｜化學第 20 題（多選）" data-en="Science-class exam 115 · Chemistry Q20 (multiple answers)">115 學年度 一中科學班｜化學第 20 題（多選）</div>
+        <div class="ex-stem" data-zh="&lt;p&gt;已知原子量：H=1, O=16, S=32, Cu=64，今將 25 克 CuSO&lt;sub&gt;4&lt;/sub&gt;·5H&lt;sub&gt;2&lt;/sub&gt;O 結晶溶於 100 克水中，假設所形成之水溶液密度為 1，則此 CuSO&lt;sub&gt;4(aq)&lt;/sub&gt; 之重量百分率濃度(％)與體積莫耳濃度(M)的數值哪些是正確的？&lt;/p&gt;" data-en="&lt;p&gt;Atomic masses: H=1, O=16, S=32, Cu=64. 25 g of CuSO&lt;sub&gt;4&lt;/sub&gt;·5H&lt;sub&gt;2&lt;/sub&gt;O is dissolved in 100 g of water; the solution density is 1. Which values of its mass percent and molarity are correct?&lt;/p&gt;"><p>已知原子量：H=1, O=16, S=32, Cu=64，今將 25 克 CuSO<sub>4</sub>·5H<sub>2</sub>O 結晶溶於 100 克水中，假設所形成之水溶液密度為 1，則此 CuSO<sub>4(aq)</sub> 之重量百分率濃度(％)與體積莫耳濃度(M)的數值哪些是正確的？</p></div>
+        <div class="ex-opts" role="group">
+          <button type="button" data-k="A" aria-pressed="false" data-zh="(A) 7.2％" data-en="(A) 7.2%">(A) 7.2％</button>
+          <button type="button" data-k="B" aria-pressed="false" data-zh="(B) 12.8％" data-en="(B) 12.8%">(B) 12.8％</button>
+          <button type="button" data-k="C" aria-pressed="false" data-zh="(C) 20％" data-en="(C) 20%">(C) 20％</button>
+          <button type="button" data-k="D" aria-pressed="false" data-zh="(D) 0.8M" data-en="(D) 0.8 M">(D) 0.8M</button>
+          <button type="button" data-k="E" aria-pressed="false" data-zh="(E) 1.25M" data-en="(E) 1.25 M">(E) 1.25M</button>
+        </div>
+        <div class="ex-actions"><button class="ex-check" type=button data-zh="對答案" data-en="Check">對答案</button><span class="ex-result" aria-live="polite"></span></div>
+        <details>
+          <summary data-zh="看解析" data-en="Show solution">看解析</summary>
+          <p data-zh="<b>提示：</b>溶質只算無水 CuSO<sub>4</sub>；溶液質量要連結晶水一起算。" data-en="<b>Hint:</b> Solute is anhydrous CuSO<sub>4</sub> only; the solution mass includes the crystal water."><b>提示：</b>溶質只算無水 CuSO<sub>4</sub>；溶液質量要連結晶水一起算。</p>
+          <ol>
+            <li data-zh="CuSO<sub>4</sub>·5H<sub>2</sub>O 式量 250，25 g 為 0.1 mol，含 CuSO<sub>4</sub> 16 g。" data-en="Formula mass 250, so 25 g is 0.1 mol, containing 16 g CuSO<sub>4</sub>.">CuSO<sub>4</sub>·5H<sub>2</sub>O 式量 250，25 g 為 0.1 mol，含 CuSO<sub>4</sub> 16 g。</li>
+            <li data-zh="溶液質量 25 + 100 = 125 g，P% = 16 ÷ 125 = <b>12.8%</b>。" data-en="Solution mass is 125 g, so P% = 16 ÷ 125 = <b>12.8%</b>.">溶液質量 25 + 100 = 125 g，P% = 16 ÷ 125 = <b>12.8%</b>。</li>
+            <li data-zh="密度 1 g/mL，體積 0.125 L，C<sub>M</sub> = 0.1 ÷ 0.125 = <b>0.8 M</b>。選 <b>B、D</b>。" data-en="Volume is 0.125 L, so C = 0.1 ÷ 0.125 = <b>0.8 M</b>. Choose <b>B, D</b>.">密度 1 g/mL，體積 0.125 L，C<sub>M</sub> = 0.1 ÷ 0.125 = <b>0.8 M</b>。選 <b>B、D</b>。</li>
+          </ol>
+          <p class="exq-hint" data-zh="和官方答案一致。" data-en="Matches the official key.">和官方答案一致。</p>
+        </details>
+      </article>
+      <article class="exq" id="q113-2" data-answer="E" data-multi="0">
+        <div class="exq-tag" data-zh="113 學年度 一中科學班｜化學第 2 題（單選）" data-en="Science-class exam 113 · Chemistry Q2 (single answer)">113 學年度 一中科學班｜化學第 2 題（單選）</div>
+        <div class="ex-stem" data-zh="&lt;p&gt;&lt;b&gt;「1～3 題為題組」&lt;/b&gt;瘦肉精是「乙型受體促進劑」（β agonist）的一般俗稱……其中萊克多巴胺（ractopamine），其添加於豬飼料的商品名稱為「培林」（Paylean）。根據台灣動物用藥殘留最新標準，萊克多巴胺用量如下表。（C＝12、H＝1、O＝16、N＝14）&lt;/p&gt;&lt;div class=&quot;cmp-wrap&quot;&gt;&lt;table class=&quot;cmp&quot;&gt;&lt;tr&gt;&lt;td&gt;殘留部位&lt;/td&gt;&lt;td&gt;動物種類&lt;/td&gt;&lt;td&gt;殘留容許量（ppm）&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;肌肉&lt;/td&gt;&lt;td&gt;牛&lt;/td&gt;&lt;td&gt;0.01&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;肌肉、脂（含皮）&lt;/td&gt;&lt;td&gt;豬&lt;/td&gt;&lt;td&gt;0.01&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;肝&lt;/td&gt;&lt;td&gt;豬&lt;/td&gt;&lt;td&gt;0.04&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;腎&lt;/td&gt;&lt;td&gt;豬&lt;/td&gt;&lt;td&gt;0.04&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;其他可供食用部位&lt;/td&gt;&lt;td&gt;豬&lt;/td&gt;&lt;td&gt;0.01&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/div&gt;&lt;p&gt;根據上表萊克多巴胺的對牛及豬的殘留容許率，請計算從成熟公豬取出的五花肉及豬肝各 350 克，分別可以殘留多少毫克的萊克多巴胺？&lt;/p&gt;" data-en="&lt;p&gt;Ractopamine residue limits (ppm): pig muscle and fat 0.01, pig liver 0.04. How many milligrams may remain in 350 g of pork belly and in 350 g of pig liver?&lt;/p&gt;"><p><b>「1～3 題為題組」</b>瘦肉精是「乙型受體促進劑」（β agonist）的一般俗稱……其中萊克多巴胺（ractopamine），其添加於豬飼料的商品名稱為「培林」（Paylean）。根據台灣動物用藥殘留最新標準，萊克多巴胺用量如下表。（C＝12、H＝1、O＝16、N＝14）</p><div class="cmp-wrap"><table class="cmp"><tr><td>殘留部位</td><td>動物種類</td><td>殘留容許量（ppm）</td></tr><tr><td>肌肉</td><td>牛</td><td>0.01</td></tr><tr><td>肌肉、脂（含皮）</td><td>豬</td><td>0.01</td></tr><tr><td>肝</td><td>豬</td><td>0.04</td></tr><tr><td>腎</td><td>豬</td><td>0.04</td></tr><tr><td>其他可供食用部位</td><td>豬</td><td>0.01</td></tr></table></div><p>根據上表萊克多巴胺的對牛及豬的殘留容許率，請計算從成熟公豬取出的五花肉及豬肝各 350 克，分別可以殘留多少毫克的萊克多巴胺？</p></div>
+        <div class="ex-opts" role="group">
+          <button type="button" data-k="A" aria-pressed="false" data-zh="(A) 肌肉：35、肝臟：140" data-en="(A) muscle 35, liver 140">(A) 肌肉：35、肝臟：140</button>
+          <button type="button" data-k="B" aria-pressed="false" data-zh="(B) 肌肉：3.5、肝臟：14" data-en="(B) muscle 3.5, liver 14">(B) 肌肉：3.5、肝臟：14</button>
+          <button type="button" data-k="C" aria-pressed="false" data-zh="(C) 肌肉：0.35、肝臟：1.4" data-en="(C) muscle 0.35, liver 1.4">(C) 肌肉：0.35、肝臟：1.4</button>
+          <button type="button" data-k="D" aria-pressed="false" data-zh="(D) 肌肉：0.035、肝臟：0.14" data-en="(D) muscle 0.035, liver 0.14">(D) 肌肉：0.035、肝臟：0.14</button>
+          <button type="button" data-k="E" aria-pressed="false" data-zh="(E) 肌肉：0.0035、肝臟：0.0140" data-en="(E) muscle 0.0035, liver 0.0140">(E) 肌肉：0.0035、肝臟：0.0140</button>
+        </div>
+        <div class="ex-actions"><button class="ex-check" type=button data-zh="對答案" data-en="Check">對答案</button><span class="ex-result" aria-live="polite"></span></div>
+        <details>
+          <summary data-zh="看解析" data-en="Show solution">看解析</summary>
+          <p data-zh="<b>提示：</b>1 ppm = 1 mg/kg，先把 350 g 換成公斤。" data-en="<b>Hint:</b> 1 ppm = 1 mg/kg; convert 350 g to kilograms first."><b>提示：</b>1 ppm = 1 mg/kg，先把 350 g 換成公斤。</p>
+          <ol>
+            <li data-zh="350 g = 0.350 kg；要查「豬」的欄位。" data-en="350 g = 0.350 kg; read the pig rows.">350 g = 0.350 kg；要查「豬」的欄位。</li>
+            <li data-zh="肌肉：0.01 mg/kg × 0.350 kg = <b>0.0035 mg</b>。" data-en="Muscle: 0.01 × 0.350 = <b>0.0035 mg</b>.">肌肉：0.01 mg/kg × 0.350 kg = <b>0.0035 mg</b>。</li>
+            <li data-zh="肝臟：0.04 × 0.350 = <b>0.014 mg</b>。選 <b>E</b>。" data-en="Liver: 0.04 × 0.350 = <b>0.014 mg</b>. Choose <b>E</b>.">肝臟：0.04 × 0.350 = <b>0.014 mg</b>。選 <b>E</b>。</li>
+          </ol>
+          <p class="exq-hint" data-zh="113 學年度沒有公布官方答案，本解答為推導，待老師核對。" data-en="No official key was published for 2024; this answer is derived and awaits teacher review.">113 學年度沒有公布官方答案，本解答為推導，待老師核對。</p>
+        </details>
+      </article>
+    </section>
+  </section>
+
+  <!-- ==================== TAB 2 ==================== -->
+  <section class="panel tab-view" id="tab2">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text">
+          <span data-zh="藥品櫃只有一瓶百分之九十八的濃硫酸，實驗卻需要一公升裡只有一莫耳的稀硫酸。" data-en="The shelf holds only 98% sulfuric acid, but the experiment needs 1 M. ">藥品櫃只有一瓶百分之九十八的濃硫酸，實驗卻需要一公升裡只有一莫耳的稀硫酸。</span>
+          <b data-zh="加水之後，什麼變了、什麼沒有變？" data-en="When water is added, what changes and what stays the same?">加水之後，什麼變了、什麼沒有變？</b>
+        </div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="稀釋與混合：守住溶質的量" data-en="Dilution and Mixing: Conserve the Solute">稀釋與混合：守住溶質的量</h2>
+      <div class="tag-group"><span class="sub-tag">C₁V₁ = C₂V₂</span></div>
+    </div>
+    <div class="stage-container"><canvas id="cvs-dil" width="960" height="540"><span data-zh="稀釋與混合：守住溶質的量" data-en="Dilution and Mixing: Conserve the Solute">稀釋與混合：守住溶質的量</span></canvas></div>
+    <div class="step-row">
+      <button type="button" class="step-btn active" id="btn-dil-1" onclick="W5.go('dil',1)" data-zh="1 濃硫酸有多濃" data-en="1 Stock molarity">1 濃硫酸有多濃</button>
+      <button type="button" class="step-btn" id="btn-dil-2" onclick="W5.go('dil',2)" data-zh="2 溶質不變" data-en="2 Solute conserved">2 溶質不變</button>
+      <button type="button" class="step-btn" id="btn-dil-3" onclick="W5.go('dil',3)" data-zh="3 容量瓶配製" data-en="3 Volumetric flask">3 容量瓶配製</button>
+      <button type="button" class="step-btn" id="btn-dil-4" onclick="W5.go('dil',4)" data-zh="4 兩液混合" data-en="4 Mix two solutions">4 兩液混合</button>
+      <button type="button" class="step-btn" id="btn-dil-5" onclick="W5.go('dil',5)" data-zh="5 同種離子相加" data-en="5 Add common ions">5 同種離子相加</button>
+    </div>
+    <div class="note">
+      <h4 data-zh="稀釋：莫耳數不變" data-en="Dilution keeps the moles">稀釋：莫耳數不變</h4>
+      <p data-zh="加水只讓溶液變多，溶質粒子一個也沒有少，所以稀釋前後的溶質莫耳數相等。" data-en="Adding water only increases the amount of solution; no solute particle is lost, so the moles before and after are equal.">加水只讓溶液變多，溶質粒子一個也沒有少，所以稀釋前後的溶質莫耳數相等。</p>
+      <div class="eq math-text" data-zh="C<sub>1</sub>V<sub>1</sub> = C<sub>2</sub>V<sub>2</sub>　　P<sub>1</sub>W<sub>1</sub> = P<sub>2</sub>W<sub>2</sub>" data-en="C<sub>1</sub>V<sub>1</sub> = C<sub>2</sub>V<sub>2</sub>　　P<sub>1</sub>W<sub>1</sub> = P<sub>2</sub>W<sub>2</sub>">C<sub>1</sub>V<sub>1</sub> = C<sub>2</sub>V<sub>2</sub>　　P<sub>1</sub>W<sub>1</sub> = P<sub>2</sub>W<sub>2</sub></div>
+      <h4 data-zh="混合：同種粒子加總" data-en="Mixing: add the same species">混合：同種粒子加總</h4>
+      <p data-zh="兩種溶液混合時，同一種離子的莫耳數相加，再除以混合後的總量。重量百分率要用總質量；液體體積不一定能直接相加，質量可以。" data-en="When two solutions are mixed, add the moles of the same ion and divide by the new total. For mass percent use total mass: masses always add, volumes need not.">兩種溶液混合時，同一種離子的莫耳數相加，再除以混合後的總量。重量百分率要用總質量；液體體積不一定能直接相加，質量可以。</p>
+      <h4 data-zh="配製濃硫酸溶液的順序" data-en="Order for diluting sulfuric acid">配製濃硫酸溶液的順序</h4>
+      <p data-zh="先在容量瓶中放適量水，再慢慢加入濃硫酸，冷卻後加水到刻度線。濃硫酸稀釋放出大量熱，不可以把水倒進濃硫酸。" data-en="Put some water in the flask first, add the concentrated acid slowly, let it cool, then fill to the mark. Dilution releases much heat; never pour water into concentrated acid.">先在容量瓶中放適量水，再慢慢加入濃硫酸，冷卻後加水到刻度線。濃硫酸稀釋放出大量熱，不可以把水倒進濃硫酸。</p>
+      <a class="ref-link" href="concerntration_1.html" target="_blank" rel="noopener" data-zh="先備複習｜溶液與稀釋（國中）" data-en="Review · Solutions and dilution (Junior High)">先備複習｜溶液與稀釋（國中）</a>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3>
+      <p data-zh="稀釋看「溶質不變」，混合看「同種粒子相加」。先算莫耳，再除以最後的總量。" data-en="Dilution: the solute is unchanged. Mixing: add like species. Count moles first, then divide by the final total.">稀釋看「溶質不變」，混合看「同種粒子相加」。先算莫耳，再除以最後的總量。</p>
+    </div>
+    <section class="exam">
+      <h3 data-zh="一中科學班考題解析" data-en="Science-class exam practice">一中科學班考題解析</h3>
+      <p class="exq-hint" data-zh="先選答案、按「對答案」，再展開「看解析」。" data-en="Choose, press Check, then open the solution.">先選答案、按「對答案」，再展開「看解析」。</p>
+      <article class="exq" id="q111-8" data-answer="B" data-multi="0">
+        <div class="exq-tag" data-zh="111 學年度 一中科學班｜化學第 8 題（單選）" data-en="Science-class exam 111 · Chemistry Q8 (single answer)">111 學年度 一中科學班｜化學第 8 題（單選）</div>
+        <div class="ex-stem" data-zh="&lt;p&gt;老師在實驗室中欲配製一瓶 1.0 M 之 H&lt;sub&gt;2&lt;/sub&gt;SO&lt;sub&gt;4&lt;/sub&gt; 溶液 500mL，於是從藥品櫃取出一瓶市售濃硫酸，若市售濃硫酸的比重為 1.85，重量百分率濃度為 98%，配製溶液時，老師先在一瓶 500 mL 的容量瓶中加入適量水，並利用安全吸球與吸量管吸取 Y mL 的市售濃硫酸加入容量瓶中，然後再加蒸餾水至容量瓶的刻度線，蓋上蓋子搖晃使溶液混合均勻。請問配製過程中所加入的市售濃硫酸的體積 Y 約為多少 mL？&lt;/p&gt;" data-en="&lt;p&gt;To prepare 500 mL of 1.0 M H&lt;sub&gt;2&lt;/sub&gt;SO&lt;sub&gt;4&lt;/sub&gt; from commercial acid (specific gravity 1.85, 98% by mass), about what volume Y in mL of the commercial acid is needed?&lt;/p&gt;"><p>老師在實驗室中欲配製一瓶 1.0 M 之 H<sub>2</sub>SO<sub>4</sub> 溶液 500mL，於是從藥品櫃取出一瓶市售濃硫酸，若市售濃硫酸的比重為 1.85，重量百分率濃度為 98%，配製溶液時，老師先在一瓶 500 mL 的容量瓶中加入適量水，並利用安全吸球與吸量管吸取 Y mL 的市售濃硫酸加入容量瓶中，然後再加蒸餾水至容量瓶的刻度線，蓋上蓋子搖晃使溶液混合均勻。請問配製過程中所加入的市售濃硫酸的體積 Y 約為多少 mL？</p></div>
+        <div class="ex-opts" role="group">
+          <button type="button" data-k="A" aria-pressed="false" data-zh="(A) 18.5" data-en="(A) 18.5">(A) 18.5</button>
+          <button type="button" data-k="B" aria-pressed="false" data-zh="(B) 27" data-en="(B) 27">(B) 27</button>
+          <button type="button" data-k="C" aria-pressed="false" data-zh="(C) 50" data-en="(C) 50">(C) 50</button>
+          <button type="button" data-k="D" aria-pressed="false" data-zh="(D) 54" data-en="(D) 54">(D) 54</button>
+          <button type="button" data-k="E" aria-pressed="false" data-zh="(E) 81" data-en="(E) 81">(E) 81</button>
+        </div>
+        <div class="ex-actions"><button class="ex-check" type=button data-zh="對答案" data-en="Check">對答案</button><span class="ex-result" aria-live="polite"></span></div>
+        <details>
+          <summary data-zh="看解析" data-en="Show solution">看解析</summary>
+          <p data-zh="<b>提示：</b>先求濃硫酸的莫耳濃度，再用稀釋前後莫耳數相等。" data-en="<b>Hint:</b> Find the stock molarity, then conserve moles."><b>提示：</b>先求濃硫酸的莫耳濃度，再用稀釋前後莫耳數相等。</p>
+          <ol>
+            <li data-zh="H<sub>2</sub>SO<sub>4</sub> 式量 98。1 L 濃硫酸重 1850 g，含 1850 × 98% = 1813 g，即 18.5 mol，濃度 18.5 M。" data-en="Molar mass 98. One litre weighs 1850 g and holds 1813 g = 18.5 mol, so it is 18.5 M.">H<sub>2</sub>SO<sub>4</sub> 式量 98。1 L 濃硫酸重 1850 g，含 1850 × 98% = 1813 g，即 18.5 mol，濃度 18.5 M。</li>
+            <li data-zh="18.5 × Y = 1.0 × 500，Y ≈ <b>27 mL</b>。選 <b>B</b>。" data-en="18.5 × Y = 1.0 × 500, so Y ≈ <b>27 mL</b>. Choose <b>B</b>.">18.5 × Y = 1.0 × 500，Y ≈ <b>27 mL</b>。選 <b>B</b>。</li>
+          </ol>
+          <p class="exq-hint" data-zh="和官方答案一致。" data-en="Matches the official key.">和官方答案一致。</p>
+        </details>
+      </article>
+      <article class="exq" id="q113-10" data-answer="B" data-multi="0">
+        <div class="exq-tag" data-zh="113 學年度 一中科學班｜化學第 10 題（單選）" data-en="Science-class exam 113 · Chemistry Q10 (single answer)">113 學年度 一中科學班｜化學第 10 題（單選）</div>
+        <div class="ex-stem" data-zh="&lt;p&gt;將 3.00%氫氧化鈉溶液 80 克與 5.30%碳酸鈉溶液 120 克進行混合，請問此混合溶液中的鈉離子（Na&lt;sup&gt;＋&lt;/sup&gt;）濃度為多少%？（H＝1，C＝12，O＝16，Na＝23）&lt;/p&gt;" data-en="&lt;p&gt;80 g of 3.00% NaOH is mixed with 120 g of 5.30% Na&lt;sub&gt;2&lt;/sub&gt;CO&lt;sub&gt;3&lt;/sub&gt;. What is the mass percent of Na&lt;sup&gt;+&lt;/sup&gt; in the mixture? (H=1, C=12, O=16, Na=23)&lt;/p&gt;"><p>將 3.00%氫氧化鈉溶液 80 克與 5.30%碳酸鈉溶液 120 克進行混合，請問此混合溶液中的鈉離子（Na<sup>＋</sup>）濃度為多少%？（H＝1，C＝12，O＝16，Na＝23）</p></div>
+        <div class="ex-opts" role="group">
+          <button type="button" data-k="A" aria-pressed="false" data-zh="(A) 1.38" data-en="(A) 1.38">(A) 1.38</button>
+          <button type="button" data-k="B" aria-pressed="false" data-zh="(B) 2.07" data-en="(B) 2.07">(B) 2.07</button>
+          <button type="button" data-k="C" aria-pressed="false" data-zh="(C) 2.76" data-en="(C) 2.76">(C) 2.76</button>
+          <button type="button" data-k="D" aria-pressed="false" data-zh="(D) 3.45" data-en="(D) 3.45">(D) 3.45</button>
+          <button type="button" data-k="E" aria-pressed="false" data-zh="(E) 4.14" data-en="(E) 4.14">(E) 4.14</button>
+        </div>
+        <div class="ex-actions"><button class="ex-check" type=button data-zh="對答案" data-en="Check">對答案</button><span class="ex-result" aria-live="polite"></span></div>
+        <details>
+          <summary data-zh="看解析" data-en="Show solution">看解析</summary>
+          <p data-zh="<b>提示：</b>每莫耳 Na<sub>2</sub>CO<sub>3</sub> 提供兩莫耳 Na<sup>+</sup>。" data-en="<b>Hint:</b> Each mole of Na<sub>2</sub>CO<sub>3</sub> gives two moles of Na<sup>+</sup>."><b>提示：</b>每莫耳 Na<sub>2</sub>CO<sub>3</sub> 提供兩莫耳 Na<sup>+</sup>。</p>
+          <ol>
+            <li data-zh="NaOH：80 × 3% = 2.4 g = 0.060 mol，提供 Na<sup>+</sup> 0.060 mol。" data-en="NaOH: 2.4 g = 0.060 mol, giving 0.060 mol Na<sup>+</sup>.">NaOH：80 × 3% = 2.4 g = 0.060 mol，提供 Na<sup>+</sup> 0.060 mol。</li>
+            <li data-zh="Na<sub>2</sub>CO<sub>3</sub>：120 × 5.3% = 6.36 g = 0.060 mol，提供 Na<sup>+</sup> 0.120 mol。" data-en="Na<sub>2</sub>CO<sub>3</sub>: 6.36 g = 0.060 mol, giving 0.120 mol Na<sup>+</sup>.">Na<sub>2</sub>CO<sub>3</sub>：120 × 5.3% = 6.36 g = 0.060 mol，提供 Na<sup>+</sup> 0.120 mol。</li>
+            <li data-zh="Na<sup>+</sup> 共 0.180 mol = 4.14 g，÷ 200 g = <b>2.07%</b>。選 <b>B</b>。" data-en="Total 0.180 mol = 4.14 g; ÷ 200 g = <b>2.07%</b>. Choose <b>B</b>.">Na<sup>+</sup> 共 0.180 mol = 4.14 g，÷ 200 g = <b>2.07%</b>。選 <b>B</b>。</li>
+          </ol>
+          <p class="exq-hint" data-zh="113 學年度沒有公布官方答案，本解答為推導，待老師核對。" data-en="No official key was published for 2024; this answer is derived and awaits teacher review.">113 學年度沒有公布官方答案，本解答為推導，待老師核對。</p>
+        </details>
+      </article>
+    </section>
+  </section>
+
+  <!-- ==================== TAB 3 ==================== -->
+  <section class="panel tab-view" id="tab3">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text">
+          <span data-zh="把金屬塊吊在秤下，整塊沒入硝酸鉀飽和溶液，秤上的讀數少了一截。" data-en="Hang a metal block from a scale and dip it into saturated potassium nitrate: the reading drops. ">把金屬塊吊在秤下，整塊沒入硝酸鉀飽和溶液，秤上的讀數少了一截。</span>
+          <b data-zh="少掉的重量，為什麼能告訴我們一百克水最多溶多少鹽？" data-en="How can that lost weight tell us how much salt 100 g of water can hold?">少掉的重量，為什麼能告訴我們一百克水最多溶多少鹽？</b>
+        </div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="溶解度曲線、結晶與單位換算" data-en="Solubility Curves, Crystallization and Units">溶解度曲線、結晶與單位換算</h2>
+      <div class="tag-group"><span class="sub-tag" data-zh="g / 100 g 水" data-en="g / 100 g water">g / 100 g 水</span></div>
+    </div>
+    <div class="stage-container"><canvas id="cvs-sol" width="960" height="540"><span data-zh="溶解度曲線、結晶與單位換算" data-en="Solubility Curves, Crystallization and Units">溶解度曲線、結晶與單位換算</span></canvas></div>
+    <div class="step-row">
+      <button type="button" class="step-btn active" id="btn-sol-1" onclick="W5.go('sol',1)" data-zh="1 溶解度曲線" data-en="1 Solubility curve">1 溶解度曲線</button>
+      <button type="button" class="step-btn" id="btn-sol-2" onclick="W5.go('sol',2)" data-zh="2 冷卻結晶" data-en="2 Cooling crystals">2 冷卻結晶</button>
+      <button type="button" class="step-btn" id="btn-sol-3" onclick="W5.go('sol',3)" data-zh="3 浮力量密度" data-en="3 Density by buoyancy">3 浮力量密度</button>
+      <button type="button" class="step-btn" id="btn-sol-4" onclick="W5.go('sol',4)" data-zh="4 M 換成 g/100 g" data-en="4 Convert from M">4 M 換成 g/100 g</button>
+      <button type="button" class="step-btn" id="btn-sol-5" onclick="W5.go('sol',5)" data-zh="5 三種數據比較" data-en="5 Compare data">5 三種數據比較</button>
+    </div>
+    <div class="note">
+      <h4 data-zh="溶解度的定義" data-en="What solubility means">溶解度的定義</h4>
+      <p data-zh="溶解度指定溫下，100 克「溶劑」最多能溶解的溶質克數。它和重量百分率的分母不同。" data-en="Solubility is the maximum mass of solute that dissolves in 100 g of solvent at a given temperature. Its denominator differs from mass percent.">溶解度指定溫下，100 克「溶劑」最多能溶解的溶質克數。它和重量百分率的分母不同。</p>
+      <div class="eq math-text" data-zh="飽和溶液 P% = <span class=&quot;fraction&quot;><span>S</span><span>100 + S</span></span> × 100%" data-en="Saturated P% = <span class=&quot;fraction&quot;><span>S</span><span>100 + S</span></span> × 100%">飽和溶液 P% = <span class="fraction"><span>S</span><span>100 + S</span></span> × 100%</div>
+      <h4 data-zh="冷卻結晶" data-en="Cooling crystallization">冷卻結晶</h4>
+      <p data-zh="KNO<sub>3</sub> 的溶解度隨溫度上升很快增加，熱飽和溶液冷卻就析出大量晶體；NaCl 的溶解度幾乎不隨溫度改變，要靠蒸發溶劑。" data-en="KNO<sub>3</sub> solubility rises steeply with temperature, so cooling a hot saturated solution yields many crystals. NaCl barely changes, so evaporate the solvent instead.">KNO<sub>3</sub> 的溶解度隨溫度上升很快增加，熱飽和溶液冷卻就析出大量晶體；NaCl 的溶解度幾乎不隨溫度改變，要靠蒸發溶劑。</p>
+      <h4 data-zh="由密度把 M 換成 g/100 g 水" data-en="From molarity to g per 100 g water">由密度把 M 換成 g/100 g 水</h4>
+      <p data-zh="完全沒入的物體受到的浮力等於排開溶液的重量，因此「減輕的質量 ÷ 物體體積」就是溶液密度。取 1 公升溶液：總質量扣掉溶質質量，才是水的質量。" data-en="Buoyancy on a fully submerged body equals the weight of displaced solution, so apparent mass loss ÷ volume gives the density. Take 1 L of solution: total mass minus solute mass is the water.">完全沒入的物體受到的浮力等於排開溶液的重量，因此「減輕的質量 ÷ 物體體積」就是溶液密度。取 1 公升溶液：總質量扣掉溶質質量，才是水的質量。</p>
+      <a class="ref-link" href="concerntration_3.html" target="_blank" rel="noopener" data-zh="先備複習｜溶解度與溶解度曲線（國中）" data-en="Review · Solubility curves (Junior High)">先備複習｜溶解度與溶解度曲線（國中）</a>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3>
+      <p data-zh="比較溶解度前，一定要先換成同一個單位：每 100 克水溶多少克。" data-en="Before comparing solubilities, convert everything to grams per 100 g of water.">比較溶解度前，一定要先換成同一個單位：每 100 克水溶多少克。</p>
+    </div>
+    <section class="exam">
+      <h3 data-zh="一中科學班考題解析" data-en="Science-class exam practice">一中科學班考題解析</h3>
+      <p class="exq-hint" data-zh="先選答案、按「對答案」，再展開「看解析」。" data-en="Choose, press Check, then open the solution.">先選答案、按「對答案」，再展開「看解析」。</p>
+      <article class="exq" id="q111-5" data-answer="A" data-multi="0">
+        <div class="exq-tag" data-zh="111 學年度 一中科學班｜化學第 5 題（單選）" data-en="Science-class exam 111 · Chemistry Q5 (single answer)">111 學年度 一中科學班｜化學第 5 題（單選）</div>
+        <div class="ex-stem" data-zh="&lt;p&gt;已知室溫 25℃時硝酸鉀的溶解度為 3.0M。今於 25℃室溫下，在大燒杯中倒入 380c.c.的硝酸鉀飽和溶液，並將體積 100cm&lt;sup&gt;3&lt;/sup&gt; 的金屬塊吊於吊秤上，使該金屬塊完全沒入硝酸鉀飽和溶液中，裝置如圖。若實驗結果發現金屬塊重量減輕 115 克，請問硝酸鉀在 25℃時之溶解度為？(N=14，O=16，K=39)&lt;/p&gt;&lt;img class=&quot;exfig&quot; src=&quot;assets/hs_chem_10/q111_05_fig.png&quot; alt=&quot;吊秤吊著沒入溶液的金屬塊&quot;&gt;" data-en="&lt;p&gt;At 25 °C the solubility of KNO&lt;sub&gt;3&lt;/sub&gt; is 3.0 M. A 100 cm&lt;sup&gt;3&lt;/sup&gt; metal block hung from a scale is fully immersed in 380 c.c. of saturated solution and appears 115 g lighter. What is the solubility at 25 °C? (N=14, O=16, K=39)&lt;/p&gt;"><p>已知室溫 25℃時硝酸鉀的溶解度為 3.0M。今於 25℃室溫下，在大燒杯中倒入 380c.c.的硝酸鉀飽和溶液，並將體積 100cm<sup>3</sup> 的金屬塊吊於吊秤上，使該金屬塊完全沒入硝酸鉀飽和溶液中，裝置如圖。若實驗結果發現金屬塊重量減輕 115 克，請問硝酸鉀在 25℃時之溶解度為？(N=14，O=16，K=39)</p><img class="exfig" src="assets/hs_chem_10/q111_05_fig.png" alt="吊秤吊著沒入溶液的金屬塊"></div>
+        <div class="ex-opts" role="group">
+          <button type="button" data-k="A" aria-pressed="false" data-zh="(A) 35.8g/100g 水" data-en="(A) 35.8 g/100 g water">(A) 35.8g/100g 水</button>
+          <button type="button" data-k="B" aria-pressed="false" data-zh="(B) 26.3g/100g 水" data-en="(B) 26.3 g/100 g water">(B) 26.3g/100g 水</button>
+          <button type="button" data-k="C" aria-pressed="false" data-zh="(C) 18.8g/100g 水" data-en="(C) 18.8 g/100 g water">(C) 18.8g/100g 水</button>
+          <button type="button" data-k="D" aria-pressed="false" data-zh="(D) 30.3g/100g 水" data-en="(D) 30.3 g/100 g water">(D) 30.3g/100g 水</button>
+          <button type="button" data-k="E" aria-pressed="false" data-zh="(E) 115g/100g 水" data-en="(E) 115 g/100 g water">(E) 115g/100g 水</button>
+        </div>
+        <div class="ex-actions"><button class="ex-check" type=button data-zh="對答案" data-en="Check">對答案</button><span class="ex-result" aria-live="polite"></span></div>
+        <details>
+          <summary data-zh="看解析" data-en="Show solution">看解析</summary>
+          <p data-zh="<b>提示：</b>減輕的質量就是排開溶液的質量。" data-en="<b>Hint:</b> The apparent loss equals the mass of solution displaced."><b>提示：</b>減輕的質量就是排開溶液的質量。</p>
+          <ol>
+            <li data-zh="溶液密度 = 115 g ÷ 100 cm<sup>3</sup> = 1.15 g/mL。380 c.c. 用不到。" data-en="Density = 115 ÷ 100 = 1.15 g/mL. The 380 c.c. is not needed.">溶液密度 = 115 g ÷ 100 cm<sup>3</sup> = 1.15 g/mL。380 c.c. 用不到。</li>
+            <li data-zh="1 L 溶液重 1150 g，含 KNO<sub>3</sub> 3.0 × 101 = 303 g，水 847 g。" data-en="One litre weighs 1150 g with 303 g KNO<sub>3</sub> and 847 g water.">1 L 溶液重 1150 g，含 KNO<sub>3</sub> 3.0 × 101 = 303 g，水 847 g。</li>
+            <li data-zh="S = 303 ÷ 847 × 100 = <b>35.8 g/100 g 水</b>。選 <b>A</b>。" data-en="S = 303 ÷ 847 × 100 = <b>35.8 g per 100 g water</b>. Choose <b>A</b>.">S = 303 ÷ 847 × 100 = <b>35.8 g/100 g 水</b>。選 <b>A</b>。</li>
+          </ol>
+          <p class="exq-hint" data-zh="和官方答案一致。" data-en="Matches the official key.">和官方答案一致。</p>
+        </details>
+      </article>
+      <article class="exq" id="q111-9" data-answer="E" data-multi="0">
+        <div class="exq-tag" data-zh="111 學年度 一中科學班｜化學第 9 題（單選）" data-en="Science-class exam 111 · Chemistry Q9 (single answer)">111 學年度 一中科學班｜化學第 9 題（單選）</div>
+        <div class="ex-stem" data-zh="&lt;p&gt;在 25℃時，小魚在實驗室中取出甲、乙、丙三種化合物，分別配製了甲、乙、丙的水溶液各一杯供實驗使用，其實驗數據如下：&lt;/p&gt;&lt;p&gt;數據一：在 25℃時，配製一杯 75 克的甲化合物飽和溶液，將此飽和溶液蒸乾後，最後會得到 25 克的甲固體&lt;/p&gt;&lt;p&gt;數據二：在 25℃時，乙化合物的飽和溶液的重量百分率濃度為 37.5%&lt;/p&gt;&lt;p&gt;數據三：在 25℃時，100 克的丙化合物溶液，若加入 5 克丙化合物或蒸發 5 克水，皆可使溶液變成飽和溶液&lt;/p&gt;&lt;p&gt;請問，此三種化合物的溶解度(S 克物質/100 克水)大小順序為何？&lt;/p&gt;" data-en="&lt;p&gt;At 25 °C: (1) 75 g of saturated solution of P leaves 25 g of solid when dried; (2) a saturated solution of Q is 37.5% by mass; (3) 100 g of a solution of R becomes saturated by adding 5 g of R or by evaporating 5 g of water. Order their solubilities (g per 100 g water).&lt;/p&gt;"><p>在 25℃時，小魚在實驗室中取出甲、乙、丙三種化合物，分別配製了甲、乙、丙的水溶液各一杯供實驗使用，其實驗數據如下：</p><p>數據一：在 25℃時，配製一杯 75 克的甲化合物飽和溶液，將此飽和溶液蒸乾後，最後會得到 25 克的甲固體</p><p>數據二：在 25℃時，乙化合物的飽和溶液的重量百分率濃度為 37.5%</p><p>數據三：在 25℃時，100 克的丙化合物溶液，若加入 5 克丙化合物或蒸發 5 克水，皆可使溶液變成飽和溶液</p><p>請問，此三種化合物的溶解度(S 克物質/100 克水)大小順序為何？</p></div>
+        <div class="ex-opts" role="group">
+          <button type="button" data-k="A" aria-pressed="false" data-zh="(A) 甲＞乙＞丙" data-en="(A) P &amp;gt; Q &amp;gt; R">(A) 甲＞乙＞丙</button>
+          <button type="button" data-k="B" aria-pressed="false" data-zh="(B) 丙＞甲＞乙" data-en="(B) R &amp;gt; P &amp;gt; Q">(B) 丙＞甲＞乙</button>
+          <button type="button" data-k="C" aria-pressed="false" data-zh="(C) 乙＞甲＞丙" data-en="(C) Q &amp;gt; P &amp;gt; R">(C) 乙＞甲＞丙</button>
+          <button type="button" data-k="D" aria-pressed="false" data-zh="(D) 甲＞丙＞乙" data-en="(D) P &amp;gt; R &amp;gt; Q">(D) 甲＞丙＞乙</button>
+          <button type="button" data-k="E" aria-pressed="false" data-zh="(E) 丙＞乙＞甲" data-en="(E) R &amp;gt; Q &amp;gt; P">(E) 丙＞乙＞甲</button>
+        </div>
+        <div class="ex-actions"><button class="ex-check" type=button data-zh="對答案" data-en="Check">對答案</button><span class="ex-result" aria-live="polite"></span></div>
+        <details>
+          <summary data-zh="看解析" data-en="Show solution">看解析</summary>
+          <p data-zh="<b>提示：</b>三個都換成「溶質質量 ÷ 水質量 × 100」。" data-en="<b>Hint:</b> Convert all three to solute ÷ water × 100."><b>提示：</b>三個都換成「溶質質量 ÷ 水質量 × 100」。</p>
+          <ol>
+            <li data-zh="甲：水 50 g 溶 25 g，S = 50。" data-en="P: 25 g in 50 g water, S = 50.">甲：水 50 g 溶 25 g，S = 50。</li>
+            <li data-zh="乙：37.5 ÷ 62.5 × 100 = 60。" data-en="Q: 37.5 ÷ 62.5 × 100 = 60.">乙：37.5 ÷ 62.5 × 100 = 60。</li>
+            <li data-zh="丙：設原有溶質 m，(m+5) ÷ 105 = m ÷ 95，m = 47.5；飽和時溶質 52.5 g、水 52.5 g，S = 100。" data-en="R: (m+5) ÷ 105 = m ÷ 95 gives m = 47.5; saturated it has 52.5 g solute in 52.5 g water, S = 100.">丙：設原有溶質 m，(m+5) ÷ 105 = m ÷ 95，m = 47.5；飽和時溶質 52.5 g、水 52.5 g，S = 100。</li>
+            <li data-zh="丙 ＞ 乙 ＞ 甲，選 <b>E</b>。" data-en="R &gt; Q &gt; P. Choose <b>E</b>.">丙 ＞ 乙 ＞ 甲，選 <b>E</b>。</li>
+          </ol>
+          <p class="exq-hint" data-zh="和官方答案一致。" data-en="Matches the official key.">和官方答案一致。</p>
+        </details>
+      </article>
+    </section>
+  </section>
+
+  <!-- ==================== TAB 4 ==================== -->
+  <section class="panel tab-view" id="tab4">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text">
+          <span data-zh="鹽和沙混在一起加水，攪到不能再溶，杯底還剩一堆固體；加熱之後固體少了一點，卻沒有消失。" data-en="Stir salt and sand in water until no more dissolves, then heat: the pile shrinks but remains. ">鹽和沙混在一起加水，攪到不能再溶，杯底還剩一堆固體；加熱之後固體少了一點，卻沒有消失。</span>
+          <b data-zh="剩下的固體裡，還有沒有鹽？要怎麼從數字看出來？" data-en="Is there still salt in that solid, and how can the numbers tell?">剩下的固體裡，還有沒有鹽？要怎麼從數字看出來？</b>
+        </div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="飽和、過飽和與混合物分離" data-en="Saturation, Supersaturation and Separation">飽和、過飽和與混合物分離</h2>
+      <div class="tag-group"><span class="sub-tag" data-zh="追蹤殘渣" data-en="Residue">追蹤殘渣</span></div>
+    </div>
+    <div class="stage-container"><canvas id="cvs-sat" width="960" height="540"><span data-zh="飽和、過飽和與混合物分離" data-en="Saturation, Supersaturation and Separation">飽和、過飽和與混合物分離</span></canvas></div>
+    <div class="step-row">
+      <button type="button" class="step-btn active" id="btn-sat-1" onclick="W5.go('sat',1)" data-zh="1 飽和與未飽和" data-en="1 Saturated or not">1 飽和與未飽和</button>
+      <button type="button" class="step-btn" id="btn-sat-2" onclick="W5.go('sat',2)" data-zh="2 過飽和與晶種" data-en="2 Seeding">2 過飽和與晶種</button>
+      <button type="button" class="step-btn" id="btn-sat-3" onclick="W5.go('sat',3)" data-zh="3 加熱追蹤殘渣" data-en="3 Track the residue">3 加熱追蹤殘渣</button>
+      <button type="button" class="step-btn" id="btn-sat-4" onclick="W5.go('sat',4)" data-zh="4 鹽溶完了嗎" data-en="4 All dissolved?">4 鹽溶完了嗎</button>
+      <button type="button" class="step-btn" id="btn-sat-5" onclick="W5.go('sat',5)" data-zh="5 選液體量體積" data-en="5 Choose a liquid">5 選液體量體積</button>
+    </div>
+    <div class="note">
+      <h4 data-zh="三種狀態" data-en="Three states">三種狀態</h4>
+      <p data-zh="未飽和：還能再溶。飽和：和未溶固體共存時，一定是飽和。過飽和：溶質超過該溫度的溶解度，不穩定，加入晶種就析出；通常要在沒有固體的情況下冷卻熱溶液才能得到。" data-en="Unsaturated: more can dissolve. Saturated: a solution resting on undissolved solute is saturated. Supersaturated: it holds more than the solubility allows and crystallizes when seeded; it is usually made by cooling a hot solution free of solid.">未飽和：還能再溶。飽和：和未溶固體共存時，一定是飽和。過飽和：溶質超過該溫度的溶解度，不穩定，加入晶種就析出；通常要在沒有固體的情況下冷卻熱溶液才能得到。</p>
+      <h4 data-zh="用兩個溫度解出水量" data-en="Solve for the water from two temperatures">用兩個溫度解出水量</h4>
+      <div class="eq math-text" data-zh="水的質量 x：　<span class=&quot;fraction&quot;><span>x</span><span>100</span></span> × (S<sub>高</sub> − S<sub>低</sub>) = 殘渣減少量" data-en="Water mass x:　<span class=&quot;fraction&quot;><span>x</span><span>100</span></span> × (S<sub>high</sub> − S<sub>low</sub>) = loss of residue">水的質量 x：　<span class="fraction"><span>x</span><span>100</span></span> × (S<sub>高</sub> − S<sub>低</sub>) = 殘渣減少量</div>
+      <p data-zh="只有當兩個溫度都仍有鹽沒溶完時，這個式子才成立。每一個溫度都要回頭檢查：實際溶掉的量有沒有小於最多能溶的量。" data-en="This holds only if salt is left over at both temperatures. At every temperature, check whether the amount actually dissolved is less than the maximum.">只有當兩個溫度都仍有鹽沒溶完時，這個式子才成立。每一個溫度都要回頭檢查：實際溶掉的量有沒有小於最多能溶的量。</p>
+      <h4 data-zh="用溶解度差異做事" data-en="Using solubility differences">用溶解度差異做事</h4>
+      <p data-zh="想量可溶固體的體積，可以挑一種液體：它很快就飽和、而且密度比固體小，固體才會沉在液面下。" data-en="To measure the volume of a soluble solid, pick a liquid that saturates quickly and is less dense than the solid, so the solid stays submerged.">想量可溶固體的體積，可以挑一種液體：它很快就飽和、而且密度比固體小，固體才會沉在液面下。</p>
+      <a class="ref-link" href="concerntration_3.html" target="_blank" rel="noopener" data-zh="先備複習｜飽和溶液（國中）" data-en="Review · Saturated solutions (Junior High)">先備複習｜飽和溶液（國中）</a>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3>
+      <p data-zh="「還有固體」不代表還有鹽。比較實際溶解量和最大溶解量，才知道溶液是否飽和。" data-en="Leftover solid does not prove leftover salt. Compare the dissolved amount with the maximum to judge saturation.">「還有固體」不代表還有鹽。比較實際溶解量和最大溶解量，才知道溶液是否飽和。</p>
+    </div>
+    <section class="exam">
+      <h3 data-zh="一中科學班考題解析" data-en="Science-class exam practice">一中科學班考題解析</h3>
+      <p class="exq-hint" data-zh="先選答案、按「對答案」，再展開「看解析」。" data-en="Choose, press Check, then open the solution.">先選答案、按「對答案」，再展開「看解析」。</p>
+      <article class="exq" id="q114-20" data-answer="AB" data-multi="1">
+        <div class="exq-tag" data-zh="114 學年度 一中科學班｜化學第 20 題（多選）" data-en="Science-class exam 114 · Chemistry Q20 (multiple answers)">114 學年度 一中科學班｜化學第 20 題（多選）</div>
+        <div class="ex-stem" data-zh="&lt;p&gt;混合物中含有 NaCl 固體與某不溶水的固體。在 20℃時，將該試藥加入 x 克水中，充分攪拌使其達到飽和，還有 32.4 克固體殘留；將溶液加熱至 40℃，仍有 32.0 克固體殘留，再加熱至 70℃，仍有 31.6 克固體殘留。附表為 NaCl 對水的溶解度，則下列何者正確？&lt;/p&gt;&lt;div class=&quot;cmp-wrap&quot;&gt;&lt;table class=&quot;cmp&quot;&gt;&lt;tr&gt;&lt;td&gt;溫度(℃)&lt;/td&gt;&lt;td&gt;0&lt;/td&gt;&lt;td&gt;20&lt;/td&gt;&lt;td&gt;40&lt;/td&gt;&lt;td&gt;50&lt;/td&gt;&lt;td&gt;60&lt;/td&gt;&lt;td&gt;70&lt;/td&gt;&lt;td&gt;80&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;溶解度(克/100 克水)&lt;/td&gt;&lt;td&gt;35.7&lt;/td&gt;&lt;td&gt;36&lt;/td&gt;&lt;td&gt;36.8&lt;/td&gt;&lt;td&gt;37&lt;/td&gt;&lt;td&gt;37.3&lt;/td&gt;&lt;td&gt;37.8&lt;/td&gt;&lt;td&gt;38.4&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/div&gt;" data-en="&lt;p&gt;A mixture of NaCl and an insoluble solid is stirred into x g of water at 20 °C until saturated; 32.4 g of solid remains. At 40 °C, 32.0 g remains; at 70 °C, 31.6 g remains. Using the table, which statements are correct?&lt;/p&gt;"><p>混合物中含有 NaCl 固體與某不溶水的固體。在 20℃時，將該試藥加入 x 克水中，充分攪拌使其達到飽和，還有 32.4 克固體殘留；將溶液加熱至 40℃，仍有 32.0 克固體殘留，再加熱至 70℃，仍有 31.6 克固體殘留。附表為 NaCl 對水的溶解度，則下列何者正確？</p><div class="cmp-wrap"><table class="cmp"><tr><td>溫度(℃)</td><td>0</td><td>20</td><td>40</td><td>50</td><td>60</td><td>70</td><td>80</td></tr><tr><td>溶解度(克/100 克水)</td><td>35.7</td><td>36</td><td>36.8</td><td>37</td><td>37.3</td><td>37.8</td><td>38.4</td></tr></table></div></div>
+        <div class="ex-opts" role="group">
+          <button type="button" data-k="A" aria-pressed="false" data-zh="(A) x 為 50 克" data-en="(A) x is 50 g">(A) x 為 50 克</button>
+          <button type="button" data-k="B" aria-pressed="false" data-zh="(B) 加熱至 40℃時，形成的溶液為飽和溶液" data-en="(B) At 40 °C the solution is saturated">(B) 加熱至 40℃時，形成的溶液為飽和溶液</button>
+          <button type="button" data-k="C" aria-pressed="false" data-zh="(C) 加熱至 70℃時，形成的溶液為過飽和溶液" data-en="(C) At 70 °C the solution is supersaturated">(C) 加熱至 70℃時，形成的溶液為過飽和溶液</button>
+          <button type="button" data-k="D" aria-pressed="false" data-zh="(D) 混合物中 NaCl 佔 36.8%" data-en="(D) NaCl is 36.8% of the mixture">(D) 混合物中 NaCl 佔 36.8%</button>
+          <button type="button" data-k="E" aria-pressed="false" data-zh="(E) 氯化鈉溶於水時，會使水溫上升" data-en="(E) Dissolving NaCl raises the water temperature">(E) 氯化鈉溶於水時，會使水溫上升</button>
+        </div>
+        <div class="ex-actions"><button class="ex-check" type=button data-zh="對答案" data-en="Check">對答案</button><span class="ex-result" aria-live="polite"></span></div>
+        <details>
+          <summary data-zh="看解析" data-en="Show solution">看解析</summary>
+          <p data-zh="<b>提示：</b>70℃ 時，50 克水最多能溶多少？實際溶了多少？" data-en="<b>Hint:</b> At 70 °C, how much could 50 g of water hold, and how much actually dissolved?"><b>提示：</b>70℃ 時，50 克水最多能溶多少？實際溶了多少？</p>
+          <ol>
+            <li data-zh="20→40℃：x ÷ 100 × 0.8 = 0.4，x = <b>50 g</b>，(A) 對。" data-en="20→40 °C: x ÷ 100 × 0.8 = 0.4, so x = <b>50 g</b>; (A) is true.">20→40℃：x ÷ 100 × 0.8 = 0.4，x = <b>50 g</b>，(A) 對。</li>
+            <li data-zh="40℃ 時仍有鹽未溶完（70℃ 還能再溶出 0.4 g），(B) 對。" data-en="Salt is still left at 40 °C (0.4 g more dissolves at 70 °C), so (B) is true.">40℃ 時仍有鹽未溶完（70℃ 還能再溶出 0.4 g），(B) 對。</li>
+            <li data-zh="70℃ 最多溶 18.9 g，實際溶 18.0 + 0.4 + 0.4 = 18.8 g，是未飽和，(C) 錯；鹽已溶完，31.6 g 全是不溶物。" data-en="At 70 °C up to 18.9 g could dissolve but 18.8 g did, so it is unsaturated and (C) is false; the 31.6 g is all insoluble.">70℃ 最多溶 18.9 g，實際溶 18.0 + 0.4 + 0.4 = 18.8 g，是未飽和，(C) 錯；鹽已溶完，31.6 g 全是不溶物。</li>
+            <li data-zh="原混合物 32.4 + 18.0 = 50.4 g，NaCl = 18.8 ÷ 50.4 = <b>37.3%</b>，(D) 錯。NaCl 溶解不會使水溫上升，(E) 錯。" data-en="The mixture is 50.4 g, so NaCl = 18.8 ÷ 50.4 = <b>37.3%</b>; (D) is false. Dissolving NaCl does not warm the water; (E) is false.">原混合物 32.4 + 18.0 = 50.4 g，NaCl = 18.8 ÷ 50.4 = <b>37.3%</b>，(D) 錯。NaCl 溶解不會使水溫上升，(E) 錯。</li>
+            <li data-zh="<b>本頁解答：A、B。</b>官方公布答案為 A、B、D；36.8% 等於 18.4 ÷ 50，和題目數據不符。" data-en="<b>Our answer: A, B.</b> The official key is A, B, D; 36.8% equals 18.4 ÷ 50, which does not match the data."><b>本頁解答：A、B。</b>官方公布答案為 A、B、D；36.8% 等於 18.4 ÷ 50，和題目數據不符。</li>
+          </ol>
+          <p class="exq-hint" data-zh="和官方答案（ABD）不同，原因見解析。" data-en="This differs from the official key (ABD); see the solution.">和官方答案（ABD）不同，原因見解析。</p>
+        </details>
+      </article>
+      <article class="exq" id="q113-16" data-answer="D" data-multi="0">
+        <div class="exq-tag" data-zh="113 學年度 一中科學班｜化學第 16 題（單選）" data-en="Science-class exam 113 · Chemistry Q16 (single answer)">113 學年度 一中科學班｜化學第 16 題（單選）</div>
+        <div class="ex-stem" data-zh="&lt;p&gt;串生參加科學競賽，桌上僅有下列藥品及器材：50mL 燒杯 2 個、10mL 量筒 1 個（最小刻度＝0.1mL）、無刻度滴管 1 隻、密度 1.5g/mL 未知藥粉 10g、電子天平、水 6mL、A 液體 6mL、B 液體 6mL、C 液體 6mL、D 液體 6mL。液體的相關資料如附表所示。競賽規定，只能用桌面上的藥品及器材進行實驗，不可自行添加任何器材或藥品，來幫助實驗的進行。在 25℃，1 大氣壓下，若要「測量」出 5 克未知藥粉的體積，應使用下列哪種方法？&lt;/p&gt;&lt;div class=&quot;cmp-wrap&quot;&gt;&lt;table class=&quot;cmp&quot;&gt;&lt;tr&gt;&lt;td&gt;種類&lt;/td&gt;&lt;td&gt;水&lt;/td&gt;&lt;td&gt;A&lt;/td&gt;&lt;td&gt;B&lt;/td&gt;&lt;td&gt;C&lt;/td&gt;&lt;td&gt;D&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;密度（g/mL）&lt;/td&gt;&lt;td&gt;1.0&lt;/td&gt;&lt;td&gt;1.8&lt;/td&gt;&lt;td&gt;1.7&lt;/td&gt;&lt;td&gt;0.9&lt;/td&gt;&lt;td&gt;0.8&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;對未知藥粉的溶解度（g/100g溶劑）&lt;/td&gt;&lt;td&gt;1000&lt;/td&gt;&lt;td&gt;100&lt;/td&gt;&lt;td&gt;0.1&lt;/td&gt;&lt;td&gt;20&lt;/td&gt;&lt;td&gt;150&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/div&gt;" data-en="&lt;p&gt;A powder of density 1.5 g/mL (10 g) is available with five liquids (table). To measure the volume of 5 g of the powder: measure 5 mL of a liquid, add 5 g of powder, stir, add the remaining powder, and read the increase in volume. Which liquid works?&lt;/p&gt;"><p>串生參加科學競賽，桌上僅有下列藥品及器材：50mL 燒杯 2 個、10mL 量筒 1 個（最小刻度＝0.1mL）、無刻度滴管 1 隻、密度 1.5g/mL 未知藥粉 10g、電子天平、水 6mL、A 液體 6mL、B 液體 6mL、C 液體 6mL、D 液體 6mL。液體的相關資料如附表所示。競賽規定，只能用桌面上的藥品及器材進行實驗，不可自行添加任何器材或藥品，來幫助實驗的進行。在 25℃，1 大氣壓下，若要「測量」出 5 克未知藥粉的體積，應使用下列哪種方法？</p><div class="cmp-wrap"><table class="cmp"><tr><td>種類</td><td>水</td><td>A</td><td>B</td><td>C</td><td>D</td></tr><tr><td>密度（g/mL）</td><td>1.0</td><td>1.8</td><td>1.7</td><td>0.9</td><td>0.8</td></tr><tr><td>對未知藥粉的溶解度（g/100g溶劑）</td><td>1000</td><td>100</td><td>0.1</td><td>20</td><td>150</td></tr></table></div></div>
+        <div class="ex-opts" role="group">
+          <button type="button" data-k="A" aria-pressed="false" data-zh="(A) 用量筒量取 5mL 的水，加入 5g 的未知藥粉，攪拌均勻後，再加入剩餘的未知藥粉，測量水增加的體積，即為 5g 未知藥粉的體積" data-en="(A) water">(A) 用量筒量取 5mL 的水，加入 5g 的未知藥粉，攪拌均勻後，再加入剩餘的未知藥粉，測量水增加的體積，即為 5g 未知藥粉的體積</button>
+          <button type="button" data-k="B" aria-pressed="false" data-zh="(B) 用量筒量取 5mL 的A 液體，加入 5g 的未知藥粉，攪拌均勻後，再加入剩餘的未知藥粉，測量A 液體增加的體積，即為 5g 未知藥粉的體積" data-en="(B) liquid A">(B) 用量筒量取 5mL 的A 液體，加入 5g 的未知藥粉，攪拌均勻後，再加入剩餘的未知藥粉，測量A 液體增加的體積，即為 5g 未知藥粉的體積</button>
+          <button type="button" data-k="C" aria-pressed="false" data-zh="(C) 用量筒量取 5mL 的B 液體，加入 5g 的未知藥粉，攪拌均勻後，再加入剩餘的未知藥粉，測量B 液體增加的體積，即為 5g 未知藥粉的體積" data-en="(C) liquid B">(C) 用量筒量取 5mL 的B 液體，加入 5g 的未知藥粉，攪拌均勻後，再加入剩餘的未知藥粉，測量B 液體增加的體積，即為 5g 未知藥粉的體積</button>
+          <button type="button" data-k="D" aria-pressed="false" data-zh="(D) 用量筒量取 5mL 的C 液體，加入 5g 的未知藥粉，攪拌均勻後，再加入剩餘的未知藥粉，測量C 液體增加的體積，即為 5g 未知藥粉的體積" data-en="(D) liquid C">(D) 用量筒量取 5mL 的C 液體，加入 5g 的未知藥粉，攪拌均勻後，再加入剩餘的未知藥粉，測量C 液體增加的體積，即為 5g 未知藥粉的體積</button>
+          <button type="button" data-k="E" aria-pressed="false" data-zh="(E) 用量筒量取 5mL 的D 液體，加入 5g 的未知藥粉，攪拌均勻後，再加入剩餘的未知藥粉，測量D 液體增加的體積，即為 5g 未知藥粉的體積" data-en="(E) liquid D">(E) 用量筒量取 5mL 的D 液體，加入 5g 的未知藥粉，攪拌均勻後，再加入剩餘的未知藥粉，測量D 液體增加的體積，即為 5g 未知藥粉的體積</button>
+        </div>
+        <div class="ex-actions"><button class="ex-check" type=button data-zh="對答案" data-en="Check">對答案</button><span class="ex-result" aria-live="polite"></span></div>
+        <details>
+          <summary data-zh="看解析" data-en="Show solution">看解析</summary>
+          <p data-zh="<b>提示：</b>要讓第一份藥粉把液體「餵飽」，而且藥粉不能浮起來。" data-en="<b>Hint:</b> The first portion must saturate the liquid, and the powder must not float."><b>提示：</b>要讓第一份藥粉把液體「餵飽」，而且藥粉不能浮起來。</p>
+          <ol>
+            <li data-zh="5 mL 的水、A、D 分別最多可溶 50 g、9 g、6 g，5 g 藥粉全部溶掉，沒有飽和。" data-en="5 mL of water, A or D could dissolve 50 g, 9 g or 6 g, so all 5 g would vanish.">5 mL 的水、A、D 分別最多可溶 50 g、9 g、6 g，5 g 藥粉全部溶掉，沒有飽和。</li>
+            <li data-zh="B 幾乎不溶，但密度 1.7 大於藥粉的 1.5，藥粉浮起，量不到完整體積。" data-en="B barely dissolves it, but at 1.7 g/mL the powder floats.">B 幾乎不溶，但密度 1.7 大於藥粉的 1.5，藥粉浮起，量不到完整體積。</li>
+            <li data-zh="C（4.5 g）只能溶 0.9 g，第一份就達飽和，密度 0.9 小於 1.5，第二份沉在液中，增加的體積就是它的體積。選 <b>D</b>。" data-en="C (4.5 g) dissolves only 0.9 g, saturates at once and is less dense than the powder, so the rise equals the second portion. Choose <b>D</b>.">C（4.5 g）只能溶 0.9 g，第一份就達飽和，密度 0.9 小於 1.5，第二份沉在液中，增加的體積就是它的體積。選 <b>D</b>。</li>
+            <li data-zh="註：兩份藥粉全放進量筒，總體積約 11 mL，超過 10 mL，實際操作時量筒裝不下。" data-en="Note: with both portions the total is about 11 mL, more than the 10 mL cylinder holds.">註：兩份藥粉全放進量筒，總體積約 11 mL，超過 10 mL，實際操作時量筒裝不下。</li>
+          </ol>
+          <p class="exq-hint" data-zh="113 學年度沒有公布官方答案，本解答為推導，待老師核對。" data-en="No official key was published for 2024; this answer is derived and awaits teacher review.">113 學年度沒有公布官方答案，本解答為推導，待老師核對。</p>
+        </details>
+      </article>
+    </section>
+  </section>
+
+  <!-- ==================== TAB 5 ==================== -->
+  <section class="panel tab-view" id="tab5">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text">
+          <span data-zh="兩瓶河水看起來一樣清澈，一瓶卻藏著許多有機汙染物。" data-en="Two bottles of river water look equally clear, yet one hides much organic pollution. ">兩瓶河水看起來一樣清澈，一瓶卻藏著許多有機汙染物。</span>
+          <b data-zh="眼睛看不出來，怎麼讓微生物和一束光替我們量出數字？" data-en="If eyes cannot tell, how can microbes and a beam of light give us numbers?">眼睛看不出來，怎麼讓微生物和一束光替我們量出數字？</b>
+        </div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="水質分析：生化需氧量與吸收度" data-en="Water Analysis: BOD and Absorbance">水質分析：生化需氧量與吸收度</h2>
+      <div class="tag-group"><span class="sub-tag elite" data-zh="★ 資優高中" data-en="★ Gifted HS">★ 資優高中</span></div>
+    </div>
+    <div class="stage-container"><canvas id="cvs-bod" width="960" height="540"><span data-zh="水質分析：生化需氧量與吸收度" data-en="Water Analysis: BOD and Absorbance">水質分析：生化需氧量與吸收度</span></canvas></div>
+    <div class="step-row">
+      <button type="button" class="step-btn active" id="btn-bod-1" onclick="W5.go('bod',1)" data-zh="1 溶氧與微生物" data-en="1 Oxygen &amp; microbes">1 溶氧與微生物</button>
+      <button type="button" class="step-btn" id="btn-bod-2" onclick="W5.go('bod',2)" data-zh="2 稀釋與空白" data-en="2 Dilution &amp; blank">2 稀釋與空白</button>
+      <button type="button" class="step-btn" id="btn-bod-3" onclick="W5.go('bod',3)" data-zh="3 算出 BOD" data-en="3 Compute BOD">3 算出 BOD</button>
+      <button type="button" class="step-btn" id="btn-bod-4" onclick="W5.go('bod',4)" data-zh="4 透光率與吸收度" data-en="4 T and A">4 透光率與吸收度</button>
+      <button type="button" class="step-btn" id="btn-bod-5" onclick="W5.go('bod',5)" data-zh="5 厚度加倍" data-en="5 Double thickness">5 厚度加倍</button>
+    </div>
+    <div class="note">
+      <h4 data-zh="生化需氧量 BOD" data-en="Biochemical oxygen demand">生化需氧量 BOD</h4>
+      <p data-zh="定溫下五天內，微生物分解水中有機物所消耗的氧量，單位 mg/L。數值愈大，有機汙染愈多。" data-en="BOD is the oxygen microbes consume while decomposing organic matter over five days at fixed temperature, in mg/L. A larger value means more pollution.">定溫下五天內，微生物分解水中有機物所消耗的氧量，單位 mg/L。數值愈大，有機汙染愈多。</p>
+      <div class="eq math-text" data-zh="BOD = (ΔDO<sub>水樣</sub> − ΔDO<sub>空白</sub>) × 稀釋倍率" data-en="BOD = (ΔDO<sub>sample</sub> − ΔDO<sub>blank</sub>) × dilution factor">BOD = (ΔDO<sub>水樣</sub> − ΔDO<sub>空白</sub>) × 稀釋倍率</div>
+      <p data-zh="污水要先稀釋，否則氧氣會在五天內用光；空白試驗扣掉稀釋用水本身的耗氧量。" data-en="Dirty water must be diluted or the oxygen runs out; the blank removes the oxygen used by the dilution water itself.">污水要先稀釋，否則氧氣會在五天內用光；空白試驗扣掉稀釋用水本身的耗氧量。</p>
+      <h4 data-zh="透光率與吸收度" data-en="Transmittance and absorbance">透光率與吸收度</h4>
+      <div class="eq math-text" data-zh="T = <span class=&quot;fraction&quot;><span>I</span><span>I<sub>0</sub></span></span>　　A = log <span class=&quot;fraction&quot;><span>1</span><span>T</span></span>　　A ∝ 厚度（濃度固定）" data-en="T = <span class=&quot;fraction&quot;><span>I</span><span>I<sub>0</sub></span></span>　　A = log <span class=&quot;fraction&quot;><span>1</span><span>T</span></span>　　A ∝ thickness (fixed concentration)">T = <span class="fraction"><span>I</span><span>I<sub>0</sub></span></span>　　A = log <span class="fraction"><span>1</span><span>T</span></span>　　A ∝ 厚度（濃度固定）</div>
+      <p data-zh="厚度加倍時，加倍的是吸收度 A，不是阻擋百分比。每一層都只擋掉「剩下光」的一定比例。" data-en="Doubling the thickness doubles A, not the percentage blocked. Each layer removes a fixed fraction of whatever light is left.">厚度加倍時，加倍的是吸收度 A，不是阻擋百分比。每一層都只擋掉「剩下光」的一定比例。</p>
+      <a class="ref-link" href="concerntration_4.html" target="_blank" rel="noopener" data-zh="先備複習｜氣體的溶解度（國中）" data-en="Review · Gases dissolved in water (Junior High)">先備複習｜氣體的溶解度（國中）</a>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3>
+      <p data-zh="BOD 要扣空白再乘稀釋倍率；吸收度可以相加，透光率要相乘。" data-en="For BOD subtract the blank, then multiply by the dilution. Absorbances add; transmittances multiply.">BOD 要扣空白再乘稀釋倍率；吸收度可以相加，透光率要相乘。</p>
+    </div>
+    <section class="exam">
+      <h3 data-zh="一中科學班考題解析" data-en="Science-class exam practice">一中科學班考題解析</h3>
+      <p class="exq-hint" data-zh="先選答案、按「對答案」，再展開「看解析」。" data-en="Choose, press Check, then open the solution.">先選答案、按「對答案」，再展開「看解析」。</p>
+      <article class="exq" id="q114-13" data-answer="E" data-multi="0">
+        <div class="exq-tag" data-zh="114 學年度 一中科學班｜化學第 13 題（單選）" data-en="Science-class exam 114 · Chemistry Q13 (single answer)">114 學年度 一中科學班｜化學第 13 題（單選）</div>
+        <div class="ex-stem" data-zh="&lt;p&gt;生化需氧量(BOD)是指在定溫下，五天內，水中的微生物將有機物分解所消耗的氧氣量，一般以 mg/L 表示。下表為某河川的河水試樣經過稀釋後以上述方法進行檢測結果（假設河川內汙染物皆可被微生物分解），請問該河水之 BOD 值為多少 mg/L？&lt;/p&gt;&lt;div class=&quot;cmp-wrap&quot;&gt;&lt;table class=&quot;cmp&quot;&gt;&lt;tr&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;原體積&lt;/td&gt;&lt;td&gt;以水稀釋後的體積&lt;/td&gt;&lt;td&gt;稀釋後測得的含氧量&lt;/td&gt;&lt;td&gt;經過五天後測得的含氧量&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;河川試樣&lt;/td&gt;&lt;td&gt;15 mL&lt;/td&gt;&lt;td&gt;300mL&lt;/td&gt;&lt;td&gt;9.05mg/L&lt;/td&gt;&lt;td&gt;4.25mg/L&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/div&gt;&lt;p&gt;註：以稀釋用的水 300mL 進行空白試驗，測得溶氧量為 9.05mg/L，五天後溶氧量下降為 8.8mg/L。&lt;/p&gt;" data-en="&lt;p&gt;BOD is the oxygen consumed by microbes in five days (mg/L). A 15 mL river sample is diluted to 300 mL; dissolved oxygen falls from 9.05 to 4.25 mg/L. A blank of dilution water falls from 9.05 to 8.8 mg/L. Find the BOD of the river water.&lt;/p&gt;"><p>生化需氧量(BOD)是指在定溫下，五天內，水中的微生物將有機物分解所消耗的氧氣量，一般以 mg/L 表示。下表為某河川的河水試樣經過稀釋後以上述方法進行檢測結果（假設河川內汙染物皆可被微生物分解），請問該河水之 BOD 值為多少 mg/L？</p><div class="cmp-wrap"><table class="cmp"><tr><td></td><td>原體積</td><td>以水稀釋後的體積</td><td>稀釋後測得的含氧量</td><td>經過五天後測得的含氧量</td></tr><tr><td>河川試樣</td><td>15 mL</td><td>300mL</td><td>9.05mg/L</td><td>4.25mg/L</td></tr></table></div><p>註：以稀釋用的水 300mL 進行空白試驗，測得溶氧量為 9.05mg/L，五天後溶氧量下降為 8.8mg/L。</p></div>
+        <div class="ex-opts" role="group">
+          <button type="button" data-k="A" aria-pressed="false" data-zh="(A) 4.8" data-en="(A) 4.8">(A) 4.8</button>
+          <button type="button" data-k="B" aria-pressed="false" data-zh="(B) 96" data-en="(B) 96">(B) 96</button>
+          <button type="button" data-k="C" aria-pressed="false" data-zh="(C) 0.25" data-en="(C) 0.25">(C) 0.25</button>
+          <button type="button" data-k="D" aria-pressed="false" data-zh="(D) 4.55" data-en="(D) 4.55">(D) 4.55</button>
+          <button type="button" data-k="E" aria-pressed="false" data-zh="(E) 91" data-en="(E) 91">(E) 91</button>
+        </div>
+        <div class="ex-actions"><button class="ex-check" type=button data-zh="對答案" data-en="Check">對答案</button><span class="ex-result" aria-live="polite"></span></div>
+        <details>
+          <summary data-zh="看解析" data-en="Show solution">看解析</summary>
+          <p data-zh="<b>提示：</b>先扣空白，再乘稀釋倍率。" data-en="<b>Hint:</b> Subtract the blank, then multiply by the dilution factor."><b>提示：</b>先扣空白，再乘稀釋倍率。</p>
+          <ol>
+            <li data-zh="水樣瓶耗氧 9.05 − 4.25 = 4.80 mg/L；空白耗氧 0.25 mg/L。" data-en="The sample bottle used 4.80 mg/L; the blank used 0.25 mg/L.">水樣瓶耗氧 9.05 − 4.25 = 4.80 mg/L；空白耗氧 0.25 mg/L。</li>
+            <li data-zh="稀釋倍率 300 ÷ 15 = 20。(4.80 − 0.25) × 20 = <b>91 mg/L</b>。選 <b>E</b>。" data-en="Dilution factor 20: (4.80 − 0.25) × 20 = <b>91 mg/L</b>. Choose <b>E</b>.">稀釋倍率 300 ÷ 15 = 20。(4.80 − 0.25) × 20 = <b>91 mg/L</b>。選 <b>E</b>。</li>
+            <li data-zh="嚴格地說，水樣瓶只有 285 mL 是稀釋水，空白可再乘 285/300，結果約 91.25，答案不變。" data-en="Strictly, only 285 mL of the bottle is dilution water; correcting the blank gives 91.25, same choice.">嚴格地說，水樣瓶只有 285 mL 是稀釋水，空白可再乘 285/300，結果約 91.25，答案不變。</li>
+          </ol>
+          <p class="exq-hint" data-zh="和官方答案一致。" data-en="Matches the official key.">和官方答案一致。</p>
+        </details>
+      </article>
+      <article class="exq" id="q114-8" data-answer="B" data-multi="0">
+        <div class="exq-tag" data-zh="114 學年度 一中科學班｜化學第 8 題（單選）" data-en="Science-class exam 114 · Chemistry Q8 (single answer)">114 學年度 一中科學班｜化學第 8 題（單選）</div>
+        <div class="ex-stem" data-zh="&lt;p&gt;在光譜法中，常以透光率（符號 T）與吸收度（符號 A），來表示光被吸收的程度，已知吸收度 A＝log(1/T)。今欲研究防曬乳的效果，在氯化鈉製成之透明窗上塗上一層薄薄的乳液，測出吸收光譜在紫外光區域中在 280nm 的吸收度為 0.15，約能阻擋 30%的輻射。若使防曬乳厚度加倍（假設防曬乳的厚度與紫外光的吸收度成正比），約能阻擋 280nm 紫外光多少%？（log2＝0.3、log3＝0.48）&lt;/p&gt;" data-en="&lt;p&gt;Absorbance A = log(1/T). A thin layer of sunscreen has A = 0.15 at 280 nm and blocks about 30%. If the thickness doubles (A is proportional to thickness), about what percentage of 280 nm light is blocked? (log2 = 0.3, log3 = 0.48)&lt;/p&gt;"><p>在光譜法中，常以透光率（符號 T）與吸收度（符號 A），來表示光被吸收的程度，已知吸收度 A＝log(1/T)。今欲研究防曬乳的效果，在氯化鈉製成之透明窗上塗上一層薄薄的乳液，測出吸收光譜在紫外光區域中在 280nm 的吸收度為 0.15，約能阻擋 30%的輻射。若使防曬乳厚度加倍（假設防曬乳的厚度與紫外光的吸收度成正比），約能阻擋 280nm 紫外光多少%？（log2＝0.3、log3＝0.48）</p></div>
+        <div class="ex-opts" role="group">
+          <button type="button" data-k="A" aria-pressed="false" data-zh="(A) 40%" data-en="(A) 40%">(A) 40%</button>
+          <button type="button" data-k="B" aria-pressed="false" data-zh="(B) 50%" data-en="(B) 50%">(B) 50%</button>
+          <button type="button" data-k="C" aria-pressed="false" data-zh="(C) 60%" data-en="(C) 60%">(C) 60%</button>
+          <button type="button" data-k="D" aria-pressed="false" data-zh="(D) 70%" data-en="(D) 70%">(D) 70%</button>
+          <button type="button" data-k="E" aria-pressed="false" data-zh="(E) 80%" data-en="(E) 80%">(E) 80%</button>
+        </div>
+        <div class="ex-actions"><button class="ex-check" type=button data-zh="對答案" data-en="Check">對答案</button><span class="ex-result" aria-live="polite"></span></div>
+        <details>
+          <summary data-zh="看解析" data-en="Show solution">看解析</summary>
+          <p data-zh="<b>提示：</b>加倍的是 A，再由 A 反推 T。" data-en="<b>Hint:</b> Double A, then work back to T."><b>提示：</b>加倍的是 A，再由 A 反推 T。</p>
+          <ol>
+            <li data-zh="厚度加倍，A = 0.30 = log 2。" data-en="Doubling gives A = 0.30 = log 2.">厚度加倍，A = 0.30 = log 2。</li>
+            <li data-zh="1/T = 2，T = 50%，阻擋 <b>50%</b>。選 <b>B</b>。" data-en="So T = 50% and <b>50%</b> is blocked. Choose <b>B</b>.">1/T = 2，T = 50%，阻擋 <b>50%</b>。選 <b>B</b>。</li>
+          </ol>
+          <p class="exq-hint" data-zh="和官方答案一致。" data-en="Matches the official key.">和官方答案一致。</p>
+        </details>
+      </article>
+    </section>
+  </section>
+</div>
+
+<script>
+  let LANG = 'zh';
+  function tr(zhText, enText) { return LANG === 'en' ? enText : zhText; }
+  function applyTranslations() {
+    document.querySelectorAll('[data-zh][data-en]').forEach(el => { el.innerHTML = el.getAttribute('data-' + LANG); });
+    document.querySelectorAll('.lang-btn').forEach(b => {
+      const on = b.dataset.lang === LANG;
+      b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on));
+    });
+  }
+  function setLanguage(lang) {
+    LANG = lang;
+    document.documentElement.lang = LANG === 'en' ? 'en' : 'zh-Hant';
+    document.title = LANG === 'en' ? 'Solutions and Concentration' : '溶液與濃度';
+    applyTranslations();
+    document.dispatchEvent(new Event('langchange'));
+  }
+  document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => setLanguage(b.dataset.lang)));
+
+  /* 每個分頁一支步驟動畫 */
+  const TAB_ANIM = {tab1: 'conc', tab2: 'dil', tab3: 'sol', tab4: 'sat', tab5: 'bod'};
+  let currentTab = 'tab1';
+  function startCurrent() { if (window.W5) W5.start(TAB_ANIM[currentTab]); }
+  function switchTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll('.tab-view').forEach(v => v.classList.toggle('active', v.id === tab));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    if (!document.getElementById('introScreen')) startCurrent();
+    document.dispatchEvent(new Event('motiontab'));
+    if (window.teachOnTab) teachOnTab(tab);
+  }
+  document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+  function dismissIntro() {
+    const el = document.getElementById('introScreen');
+    if (!el || el.classList.contains('exiting')) return;
+    el.classList.add('exiting');
+    setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); startCurrent(); }, 720);
+  }
+  document.getElementById('introScreen').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dismissIntro(); } });
+  applyTranslations();
+</script>
+<script src="work_5_kit_1103_v1.js?v=20261118-a"></script>
+<script src="assets/anim_progress_bar_1105_v1.js"></script>
+<script src="hs_js/hs_phy_01_modes_1217_v1.js"></script>
+<script src="assets/chem_glass25d_1207_v1.js"></script>
+<script src="assets/chem_pour_rod_1207_v1.js"></script>
+<script src="assets/chem_dropper_1207_v1.js"></script>
+<script src="hs_js/hs_chem_10_art_1225_v1.js?v=20261225-a"></script>
+<script src="hs_js/hs_chem_10_conc_1225_v1.js?v=20261225-a"></script>
+<script src="hs_js/hs_chem_10_dil_1225_v1.js?v=20261225-a"></script>
+<script src="hs_js/hs_chem_10_sol_1225_v1.js?v=20261225-a"></script>
+<script src="hs_js/hs_chem_10_sat_1225_v1.js?v=20261225-a"></script>
+<script src="hs_js/hs_chem_10_bod_1225_v1.js?v=20261225-a"></script>
+<script src="hs_js/hs_chem_10_exam_1225_v1.js?v=20261225-a"></script>
+<script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
+<script defer src="assets/quiz/quiz_hs_chem_10_1225_v1.js?v=20261225-a"></script>
+<script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
+<script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
+<script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
+<script defer src="assets/visit_counter_1206_v1.js?v=20261207-b"></script>
+</body>
+</html>
