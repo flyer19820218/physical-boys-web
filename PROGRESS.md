@@ -3,7 +3,7 @@
 ## 待處理與驗證
 
 - [ ] `biology_plant_structure`／`biology_plant_transport`　手繪新圖已上線，待老師看（iPad 與教室電視）；改稿重錄的旁白在分支 `plant-hand-art-audio`，老師聽過說 OK 才併入 main。
-- [ ] 全站其他生物課仍用書商圖（人體運輸、免疫、環境三課、生殖三課、細胞分裂、生物反應、呼吸部分圖），待照呼吸課畫法重畫；實拍照片是否也改畫要問老師。
+- [ ] 生物課書商圖：實拍／顯微照片保留，不手繪（老師 2026-12-24）。待老師決定 `biology_human_transport` 的 4 張課本插圖（heart、blood_vessel、vessel_atlas、body_circulation，在 ch4_new_1008_v1）是否手繪。
 
 - [ ] `biology_glucose_homeostasis`　[血糖調節](https://physical-boys-web.flyer19820218.workers.dev/biology_glucose_homeostasis) 五支動畫已重做，待驗收：①iPad 與教室電視實看 ②老師決定：肝胰、腎臟、心臟插圖的藍色靜脈已在複本改暗紅，是否保留 ③科學簡化確認：腎上腺素只標「腎上腺」未寫髓質、未演肌肉分解肝糖、心跳加快畫在腎上腺素之前、激素受器未標名稱。
 
