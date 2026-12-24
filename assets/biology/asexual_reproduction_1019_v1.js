@@ -2,10 +2,11 @@
  * Same six tabs, hooks, closures, readings and controls as asexual_reproduction_1009_v1.js.
  * Paramecium, yeast, starfish, Spirogyra and mould photographs stay as the textbook's original evidence.
  * Plant pictures are the teacher's Gemini AI teaching illustrations (asexual_ai_1019/sources.md).
+ * Living things in tabs 1 and 2 are drawn by asexual_art_1224_v1.js (2026-12-24); timing and labels stay here.
  * Cells, spores, culture flasks, set-ups and the population model are drawn here; times are compressed.
  */
 (()=>{'use strict';
-const B=window.LivingBook,D=B.D,P=(zh,en)=>[zh,en];
+const B=window.LivingBook,D=B.D,ART=window.AsexualArt,P=(zh,en)=>[zh,en];
 const C={white:'#f2ecd9',yellow:'#fde047',cyan:'#55e9ff',green:'#4ade80',orange:'#fb923c',pink:'#f472b6',panel:'#1c3d34',deep:'#0b1a15',muted:'#b9cbbd',edge:'#47675d',ink:'#0b1a15'};
 const TAU=Math.PI*2,clamp=n=>Math.max(0,Math.min(1,n)),mix=(a,b,u)=>a+(b-a)*u,mod=(n,d=1)=>((n%d)+d)%d,ease=u=>1-Math.pow(1-clamp(u),3);
 const rgba=(hex,a)=>{const n=parseInt(hex.slice(1),16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`;};
@@ -81,72 +82,46 @@ function place(c,path,bx,by,bw,bh,{alpha=1,cover=false,radius=14}={}){
 function crop(c,path,box,dst){const im=pic(path);if(!im)return;c.drawImage(im,box[0],box[1],box[2],box[3],...dst);}
 
 const BOOK='assets/biology/ch7_reproduction_1009_v1/',AX='assets/biology/asexual_ai_1019/';
-function unionEllipses(c,list,fill,stroke,w=6){
-  c.save();c.lineWidth=w;c.strokeStyle=stroke;for(const [x,y,rx,ry,r=0] of list){c.beginPath();c.ellipse(x,y,rx,ry,r,0,TAU);c.stroke();}
-  c.fillStyle=fill;for(const [x,y,rx,ry,r=0] of list){c.beginPath();c.ellipse(x,y,rx,ry,r,0,TAU);c.fill();}c.restore();
-}
-const inside=(px,py,[x,y,rx,ry])=>((px-x)/rx)**2+((py-y)/ry)**2<1;
 function steps(c,names,cur,x,y,w,h=42,gap=8,color=C.yellow){names.forEach((p,i)=>{const yy=y+i*(h+gap);D.round(c,x,yy,w,h,10,i===cur?color:'rgba(11,26,21,.6)',i===cur?C.white:C.edge);text(c,`${i+1}. ${D.tr(p)}`,x+12,yy+h/2+8,22,i===cur?C.deep:C.white);});}
 function pulse(c,x,y,t,color=C.yellow,r=16){const u=mod(t*.8);circle(c,x,y,r+u*22,null,rgba(color,.9*(1-u)),3);circle(c,x,y,6,color,C.ink,2);}
 function fadeLoop(tt,P){return clamp(Math.min(tt/.35,(P-tt)/.35));}
 
 // ── Tab 1: fission and budding ─────────────────────────────────────────────
-function cilia(c,cells,t,len=11){
-  c.save();c.strokeStyle='rgba(214,240,232,.85)';c.lineWidth=2;c.lineCap='round';
-  cells.forEach(([x,y,rx,ry],k)=>{const n=Math.round((rx+ry)/5);for(let i=0;i<n;i++){const q=i/n*TAU,px=x+rx*Math.cos(q),py=y+ry*Math.sin(q);
-    if(cells.some((o,j)=>j!==k&&inside(px,py,o)))continue;
-    let nx=Math.cos(q)/rx,ny=Math.sin(q)/ry;const L=Math.hypot(nx,ny);nx/=L;ny/=L;const w=Math.sin(t*9+i*.7)*.5;
-    const ex=px+(nx*Math.cos(w)-ny*Math.sin(w))*len,ey=py+(ny*Math.cos(w)+nx*Math.sin(w))*len;c.beginPath();c.moveTo(px,py);c.lineTo(ex,ey);c.stroke();}});
-  c.restore();
-}
 const FIS_NAMES=[P('細胞核複製','Nucleus copies'),P('從中間凹陷','Pinches in the middle'),P('分成兩個','Splits into two'),P('各自長大','Each grows')];
 const BUD_NAMES=[P('長出小芽','A bud forms'),P('細胞核複製並分給芽','Nucleus into the bud'),P('芽體長大','The bud grows'),P('分離成新個體','It separates')];
 function drawFission(c,t){
-  const PER=7,tt=mod(t,PER),gen=Math.floor(t/PER)%4,CX=640,CY=290,A=180,B=70;
-  const k1=ease((tt-1)/1.4),sep=ease((tt-2.4)/1.6),s2=ease((tt-4)/1),g=ease((tt-5)/1.4);
+  const PER=7,tt=mod(t,PER),gen=Math.floor(t/PER)%4,CX=640,CY=270;
+  const k1=ease((tt-1)/1.4),pinch=clamp((tt-2.4)/1.6),k=pinch*pinch*(3-2*pinch),s2=ease((tt-4)/1),g=ease((tt-5)/1.4);
   const step=tt<2.4?0:tt<4?1:tt<5?2:3;
   c.save();c.globalAlpha=fadeLoop(tt,PER);
-  let cells;
-  if(tt<2.4)cells=[[CX,CY,A,B]];
-  else{const a=mix(mix(A,A*.52,sep),130,g),d=mix(mix(0,A*.5,sep),145,s2),b=mix(B,64,sep)+6*g;cells=[[CX-d,CY,a,b],[CX+d,CY,a,b]];}
-  cilia(c,cells,t);
-  unionEllipses(c,cells,'#9fd3c4','#e3f5ef',5);
-  cells.forEach(([x,y,rx,ry])=>{c.save();c.beginPath();c.moveTo(x-rx*.15,y-ry*.55);c.quadraticCurveTo(x+rx*.25,y-ry*.05,x+rx*.05,y+ry*.45);c.strokeStyle='rgba(47,96,80,.55)';c.lineWidth=4;c.stroke();c.restore();
-    for(const sd of [-1,1]){const vx=x+sd*rx*.62;for(let i=0;i<6;i++){const q=i/6*TAU+t;line(c,[[vx,y],[vx+Math.cos(q)*ry*.2,y+Math.sin(q)*ry*.2]],'rgba(255,255,255,.55)',2);}circle(c,vx,y,ry*.1,'rgba(255,255,255,.75)');}});
-  const nd=tt<2.4?A*.42*k1:0,NR=34;
-  if(tt<2.4){for(const sd of [-1,1])ellipse(c,CX+sd*nd,CY+4,NR,NR*.7,'#8b6bb8','#d9c8f2',2.5);}
-  else cells.forEach(([x,y])=>ellipse(c,x,y+4,NR*.9,NR*.65,'#8b6bb8','#d9c8f2',2.5));
+  // the body lengthens a little while it pinches; the two halves then part and grow to full shape
+  const a=mix(184,214,k),b=56,at=ART.paramecium(c,t,tt<4?{cx:CX,cy:CY,a,b,nuc:k1,k}:{cx:CX,cy:CY,two:{a:mix(107,126,g),b:mix(b*.95,54,g),d:mix(107,139,mix(s2*.55,1,g)),g}});
   c.restore();
   pill(c,FIS_NAMES[step],360,36,{active:true,color:C.yellow,maxX:930});
-  pill(c,P('細胞核','Nucleus'),360,440-40,{anchor:tt<2.4?[CX-nd,CY+4]:[cells[0][0],cells[0][1]+4],color:'#d9c8f2',maxX:930});
-  pill(c,P('纖毛','Cilia'),780,92,{anchor:[cells[cells.length-1][0]+cells[cells.length-1][2]*.55,CY-cells[cells.length-1][3]-6],color:'#d6f0e8',maxX:930});
+  pill(c,P('細胞核','Nucleus'),360,400,{anchor:at.nucleus,color:'#d9c8f2',maxX:930});
+  pill(c,P('纖毛','Cilia'),800,92,{anchor:at.cilia,color:'#d6f0e8',maxX:930});
   // ideal doubling
   const gx=372;text(c,P('理想情況：每次分裂，個體數加倍','Ideally the number doubles each time'),gx,486,22,C.muted);
   [1,2,4,8].forEach((n,i)=>{const x0=gx+i*140,on=i===gen||i===gen+1;D.round(c,x0,500,122,66,10,on?'rgba(253,224,71,.14)':'rgba(11,26,21,.5)',on?C.yellow:C.edge);
-    for(let j=0;j<n;j++){const cols=Math.min(n,4),r=Math.floor(j/4),q=j%4;ellipse(c,x0+18+q*(n>1?(cols>1?86/(cols-1):0):0)+(n===1?42:0),512+r*20+(n<=4?10:0),11,6,'#9fd3c4');}
+    for(let j=0;j<n;j++){const cols=Math.min(n,4),r=Math.floor(j/4),q=j%4;ART.paramIcon(c,x0+18+q*(n>1?(cols>1?86/(cols-1):0):0)+(n===1?42:0),512+r*20+(n<=4?10:0),25);}
     text(c,`${n}`,x0+108,560,22,on?C.yellow:C.white,'right');if(i<3)arrow(c,x0+124,533,x0+138,533,C.muted,3);});
   return step;
 }
 function drawBudding(c,t){
-  const PER=7,tt=mod(t,PER),MX=600,MY=300,RX=105,RY=135,phi=-.75;
+  const PER=7,tt=mod(t,PER),MX=556,MY=304,RX=105,RY=135,phi=-.75;
   const grow1=ease((tt-.6)/1.6),nk=ease((tt-2.2)/1.4),grow2=ease((tt-3.6)/1.4),sepK=ease((tt-5)/1.3);
-  const step=tt<2.2?0:tt<3.6?1:tt<5?2:3,r=mix(0,42,grow1)+mix(0,40,grow2);
+  const step=tt<2.2?0:tt<3.6?1:tt<5?2:3,r=mix(0,42,grow1)+mix(0,38,grow2),shut=clamp((tt-4.2)/.8);
   const ex=MX+RX*Math.cos(phi),ey=MY+RY*Math.sin(phi),nx=Math.cos(phi)*RY,ny=Math.sin(phi)*RX,nl=Math.hypot(nx,ny),ux=nx/nl,uy=ny/nl;
-  const bx=ex+ux*(r*.68+sepK*58),by=ey+uy*(r*.68+sepK*58);
+  const off=r*mix(.62,1.03,clamp(r/46))+sepK*46,bx=ex+ux*off,by=ey+uy*off,joined=tt<5;
+  const home=[MX+8,MY-34],neck=[ex-ux*24,ey-uy*24],rest=[mix(home[0],neck[0],nk*.45),mix(home[1],neck[1],nk*.45)];
   c.save();c.globalAlpha=fadeLoop(tt,PER);
-  const cells=[[MX,MY,RX,RY]];if(r>1)cells.push([bx,by,r,r*1.12]);
-  unionEllipses(c,cells,'#d1a15e','#f5dfb4',5);
-  circle(c,MX-30,MY+40,32,'rgba(255,240,210,.45)');
-  if(sepK>0)circle(c,ex-ux*4,ey-uy*4,14*sepK,null,'rgba(120,80,30,.8)',3);
-  const home=[MX+10,MY-20],neck=[ex-ux*14,ey-uy*14];
-  if(tt<2.2)ellipse(c,...home,26,20,'#8b6bb8','#d9c8f2',2.5);
-  else{const a=[mix(home[0],neck[0],nk*.5),mix(home[1],neck[1],nk*.5)];ellipse(c,a[0],a[1],22,17,'#8b6bb8','#d9c8f2',2.5);
-    const b2=[mix(home[0],bx,nk),mix(home[1],by,nk)];ellipse(c,b2[0],b2[1],mix(22,Math.max(14,r*.32),nk),mix(17,Math.max(11,r*.25),nk),'#8b6bb8','#d9c8f2',2.5);}
+  ART.yeast(c,t,{M:{x:MX,y:MY,rx:RX,ry:RY,phi},bud:r>1?{x:bx,y:by,r}:null,neck:mix(Math.min(r*.70,27),8,shut),joined,septum:shut,dir:Math.atan2(uy,ux),scarAt:[ex-ux*3,ey-uy*3],scar:clamp(sepK*2),
+    nuc:{p:rest,q:tt<2.2?rest:[mix(home[0],bx,nk),mix(home[1],by,nk)],r1:24,r2:mix(24,Math.max(15,r*.27),nk),neck:tt<2.2?1:mix(1,.32,clamp(nk/.8))*(nk<.93?1:0)}});
   c.restore();
   pill(c,BUD_NAMES[step],360,36,{active:true,color:C.yellow,maxX:930});
-  pill(c,P('母細胞','Parent cell'),370,470,{anchor:[MX-60,MY+100],color:'#f5dfb4',maxX:930});
-  if(r>20)pill(c,P('芽體','Bud'),760,110,{anchor:[bx,by-r*.6],color:'#f5dfb4',maxX:930});
-  if(sepK>.5)pill(c,P('芽痕','Bud scar'),760,330,{anchor:[ex-ux*4,ey-uy*4],color:'#e8c79a',maxX:930});
+  pill(c,P('母細胞','Parent cell'),370,470,{anchor:[MX-62,MY+109],color:'#f5dfb4',maxX:930});
+  if(r>20)pill(c,P('芽體','Bud'),846,190,{anchor:[bx+r*.90,by+r*.48],color:'#f5dfb4',maxX:930});
+  if(sepK>.5)pill(c,P('芽痕','Bud scar'),770,330,{anchor:[ex-ux*3,ey-uy*3],color:'#e8c79a',maxX:930});
   wrap(c,P('芽體比母細胞小，但一樣帶有完整的遺傳物質。','The bud is smaller, but it has a full copy of the genetic material.'),372,540,556,22,C.muted);
   return step;
 }
@@ -162,48 +137,28 @@ function drawOneParent(c,s,t){
 }
 
 // ── Tab 2: fragmentation and spores ────────────────────────────────────────
-function starArm(c,cx,cy,ang,L,W){if(L<2)return;c.save();c.translate(cx,cy);c.rotate(ang);c.beginPath();c.moveTo(0,-W);c.quadraticCurveTo(L*.6,-W*.55,L,0);c.quadraticCurveTo(L*.6,W*.55,0,W);c.closePath();
-  const g=c.createLinearGradient(0,0,L,0);g.addColorStop(0,'#f97316');g.addColorStop(1,'#fb923c');c.fillStyle=g;c.fill();c.strokeStyle='#7c2d12';c.lineWidth=2;c.stroke();
-  for(let i=1;i<L/16;i++){circle(c,i*16,((i*7)%5-2)*W*.12,2.6,'#fff1e6');}c.restore();}
 function drawStarfish(c,t){
-  const PER=8,tt=mod(t,PER),g=ease((tt-1)/5),CX=720,CY=300,base=-.35;
-  c.save();c.globalAlpha=fadeLoop(tt,PER);
-  for(let i=1;i<5;i++)starArm(c,CX,CY,base+i*TAU/5,mix(4,120,clamp(g*1.15-(i%2)*.1)),mix(8,24,g));
-  starArm(c,CX,CY,base,150,26);
-  circle(c,CX,CY,mix(20,34,g),'#f97316','#7c2d12',2);circle(c,CX,CY,6,'#fde68a');
-  c.restore();
+  const PER=8,tt=mod(t,PER),g=ease((tt-1)/5),CX=686,CY=292,base=ART.SF.base;
+  c.save();c.globalAlpha=fadeLoop(tt,PER);ART.starfish(c,CX,CY,g,t);c.restore();
   const step=tt<1?0:g<.95?1:2;
   pill(c,[P('斷下的一段（含部分中央盤）','A broken piece (with part of the centre)'),P('長出新的腕','New arms grow'),P('長成一隻新海星','A whole new starfish')][step],476,36,{active:true,color:C.yellow,maxX:930});
-  pill(c,P('原本的腕','Original arm'),760,470,{anchor:[CX+Math.cos(base)*110,CY+Math.sin(base)*110],color:C.orange,maxX:930});
+  pill(c,P('原本的腕','Original arm'),790,470,{anchor:[CX+Math.cos(base)*140,CY+Math.sin(base)*140+6],color:C.orange,maxX:930});
   return step;
 }
 function drawSpirogyra(c,t){
-  const PER=8,tt=mod(t,PER),br=ease((tt-1.2)/1.2),g=ease((tt-2.6)/3.6),W=30,H=30,frags=[[0,5],[5,4],[9,5]];
+  const PER=8,tt=mod(t,PER),br=ease((tt-1.2)/1.2),g=ease((tt-2.6)/3.6),W=62,H=46,frags=[[0,2],[2,3],[5,2]];
   c.save();c.globalAlpha=fadeLoop(tt,PER);
-  frags.forEach(([i0,n],f)=>{const y=mix(300,190+f*110,br),wcell=W*(1+g),x0=mix(482+i0*W+(f)*0,500+(f===1?60:0),br);
-    for(let j=0;j<n;j++){const x=x0+j*wcell;D.round(c,x,y-H/2,wcell-2,H,8,'rgba(134,239,172,.25)','#4ade80');
-      c.save();c.beginPath();c.rect(x,y-H/2,wcell-2,H);c.clip();c.beginPath();for(let k=0;k<=24;k++){const u=k/24,xx=x+u*(wcell-2),yy=y+Math.sin(u*TAU*1.5+f)*H*.32;k?c.lineTo(xx,yy):c.moveTo(xx,yy);}c.strokeStyle='#15803d';c.lineWidth=4;c.stroke();c.restore();
-      if(g>.5)line(c,[[x+wcell/2-1,y-H/2+2],[x+wcell/2-1,y+H/2-2]],rgba('#4ade80',clamp((g-.5)*2)),2);}});
+  if(br<.01)ART.filament(c,0,{x0:483,y:300,n:7,w:W,h:H,g:0,rot:0,j0:0,cap:0});
+  else frags.forEach(([i0,n],f)=>ART.filament(c,t*br,{x0:mix(483+i0*W,[500,514,640][f],br),y:mix(300,176+f*124,br),n,w:W,h:H,g,rot:[-.05,.035,-.045][f]*br,j0:i0,cap:br}));
   c.restore();
   const step=tt<1.2?0:tt<2.6?1:2;
   pill(c,[P('一條絲狀的水綿','A Spirogyra filament'),P('斷成幾段','It breaks into pieces'),P('每段繼續分裂、變長','Each piece divides and grows')][step],476,36,{active:true,color:C.yellow,maxX:930});
-  text(c,P('一格＝一個細胞；螺旋綠帶是葉綠體','One box = one cell; the green spiral is the chloroplast'),476,560,22,C.muted);
+  const note=P('一格＝一個細胞；螺旋綠帶是葉綠體','One box = one cell; the green spiral is the chloroplast');wrap(c,note,476,measure(c,note,22)>450?532:560,450,22,C.muted);
   return step;
 }
 function mould(c,t,penicillium){
-  const PER=8,tt=mod(t,PER),burst=ease((tt-1.4)/.6),fly=clamp((tt-1.6)/2.6),germ=ease((tt-4.2)/2.6),col=penicillium?'#3fa58a':'#1f2937',hl=penicillium?'#a7f3d0':'#9ca3af';
-  c.save();c.globalAlpha=fadeLoop(tt,PER);
-  for(const [x0,w] of [[480,240],[760,160]]){D.round(c,x0,470,w,90,18,'#d6a35c','#8a5a2b');for(let i=0;i<8;i++)circle(c,x0+18+(i*37)%(w-30),488+(i*23)%60,4,'rgba(138,90,43,.5)');}
-  c.save();c.strokeStyle='rgba(240,240,230,.85)';c.lineWidth=2.5;for(let i=0;i<9;i++){c.beginPath();c.moveTo(490+i*25,470);c.quadraticCurveTo(500+i*25,452,520+i*25,468);c.stroke();}c.restore();
-  const stalks=[[520,330],[580,300],[640,345],[690,315]];
-  stalks.forEach(([x,y],i)=>{line(c,[[x,470],[x+4,y]],'rgba(240,240,230,.9)',3.5);
-    if(penicillium){for(const sd of [-1,0,1]){const bx=x+4+sd*12,by=y-14;line(c,[[x+4,y],[bx,by]],'rgba(240,240,230,.9)',2.5);for(let k=0;k<5;k++){if(burst>0&&k>=5-Math.ceil(burst*3))continue;circle(c,bx+sd*2,by-8-k*11,5.5,col,hl,1.5);}}}
-    else if(burst<1){circle(c,x+4,y-16,mix(22,26,burst),col,hl,2);if(burst>0)circle(c,x+4,y-16,26*burst+6,null,rgba('#ffffff',.5*(1-burst)),2);}
-    else{ellipse(c,x+4,y-6,10,6,'rgba(240,240,230,.9)');}});
-  const N=16;for(let i=0;i<N;i++){if(fly<=0)break;const s=stalks[i%4],sx=s[0]+4,sy=s[1]-20,tx=780+(i*29)%130,ty=468,u=ease(fly*(1.2-(i%4)*.05)),x=mix(sx,tx,u)+Math.sin(u*Math.PI*2+i)*18,y=mix(sy,ty,u)-Math.sin(u*Math.PI)*120;
-    circle(c,x,y,4.5,col,hl,1.2);
-    if(u>=1&&germ>0){c.save();c.strokeStyle='rgba(240,240,230,.9)';c.lineWidth=2;c.beginPath();c.moveTo(tx,ty);c.quadraticCurveTo(tx+10*germ,ty-8*germ,tx+(i%2?24:-20)*germ,ty-22*germ);c.stroke();c.restore();}}
-  c.restore();
+  const PER=8,tt=mod(t,PER),burst=ease((tt-1.4)/.6),fly=clamp((tt-1.6)/2.6),germ=ease((tt-4.2)/2.6);
+  c.save();c.globalAlpha=fadeLoop(tt,PER);c.beginPath();c.roundRect(462,22,476,556,15);c.clip();ART[penicillium?'penicillium':'blackMould'](c,t,{burst,fly,germ});c.restore();
   const step=tt<1.4?0:tt<4.2?1:2;
   pill(c,[penicillium?P('孢子一串串長在菌絲頂端','Spores grow in chains on hyphae'):P('黑色孢子囊裡有很多孢子','A black sac holds many spores'),P('孢子散播出去','Spores are released and spread'),P('落到適合的地方，萌發長出菌絲','On a suitable spot they germinate')][step],476,36,{active:true,color:C.yellow,maxX:930});
   pill(c,P('食物（養分）','Food (nutrients)'),490,516,{color:'#f5dfb4',maxX:720});
@@ -395,4 +350,5 @@ const tabs=[
 {id:'diversity',title:P('長得像，是優點也有風險','Similarity: benefit and risk'),sub:P('兩種生殖與香蕉案例','Reproductive strategies'),hook:P('品質一致的香蕉很方便，但同一種病原來了，會怎樣？','Uniform bananas are convenient. What happens when the same pathogen arrives?'),body:P('無性生殖可迅速保留親代特徵；有性生殖使親代資料重新組合，子代差異較多。比較兩種策略，不說哪一種永遠最好。','Asexual reproduction preserves traits quickly; sexual reproduction combines parental information, creating more differences. Neither is always best.'),closure:P('特徵一致有利栽培，但遺傳差異少也可能增加共同風險；有性生殖增加差異，不保證每個子代都存活。','Uniformity aids cultivation but may share vulnerabilities. Sexual variation does not guarantee every offspring survives.'),reading:P('課本香蕉案例：農民以吸芽或組織培養繁殖。黃葉病可影響木質部運水；課文強調圍堵與選育耐病品種。本單元不提供農藥或檢疫操作建議。','In the banana case, suckers or tissue culture provide plants. Fusarium wilt affects xylem transport; the reading discusses containment and resistant selection. No pesticide or quarantine advice is given.'),sources:[],init:()=>({running:true,method:'asexual'}),controls:()=>[choice(P('比較策略','Compare'),'method',[['asexual',P('無性：保留特徵','Asexual: retain traits')],['sexual',P('有性：產生差異','Sexual: variation')],['banana',P('香蕉案例','Banana case')]])],explain:s=>({title:s.method==='banana'?P('組織培養與耐病選育','Tissue culture and resistant selection'):s.method==='asexual'?P('通常相似，不是永遠零差異','Usually similar, not zero variation forever'):P('子代資料重新組合','Offspring information recombines'),text:s.method==='banana'?P('吸芽與組織培養都能快速得到特徵一致的香蕉苗。繁殖方式連到遺傳差異與病害風險；組織培養本身不保證全部抗病。','Suckers and tissue culture quickly give uniform banana plants. Propagation links to variation and disease risk; tissue culture alone does not guarantee resistance.'):s.method==='asexual'?P('不經配子結合，子代通常與親代很相似；仍可能有突變，不能說永遠完全相同。','Without gamete fusion, offspring are usually very similar; mutation can still occur.'):P('配子形成與受精造成新的組合。遺傳差異可增加族群面對環境改變的機會，不代表每個新組合都更好。','Gamete formation and fertilization create combinations. Variation can help populations in changing conditions, but not every combination is better.')}),draw:drawDiversity}
 ];
 B.register({id:'asexual_reproduction',title:P('無性生殖：不靠種子，也能延續','Asexual reproduction: new life without seeds'),subtitle:P('分裂、出芽、斷裂、孢子與植物的營養器官繁殖','Fission, budding, fragmentation, spores and plant propagation'),cover:'assets/covers/biology_reproduction_asexual_1009_v1.jpg',tabs});
+ART.hiRes();
 })();

@@ -71,3 +71,5 @@
 `biology_plant_transport.html` 的 7 張圖改用 `assets/biology/ch4_plant_transport_hand_1224_v1/` 與植物構造的手繪植株剖面。
 
 `biology_reproduction_flowers.html` 的花、雌蕊、胚珠、百合、蜜蜂、玉米與玻片器材插圖改用 `assets/biology/flower_hand_1224_v1/`（程式手繪原創、透明背景，原始碼 `tools/art/flower_1224/`）；課本照片照舊保留。
+
+`biology_asexual_reproduction.html` 的草履蟲、酵母菌、海星、水綿、黑黴菌與青黴菌動畫改用 `assets/biology/asexual_art_1224_v1.js` 與 `assets/biology/asexual_hand_1224_v1/`（程式手繪原創，原始碼 `tools/art/asexual_1224/`）；左側課本照片照舊保留。說明見 [來源](biology/asexual_hand_1224_v1/sources.md)。
