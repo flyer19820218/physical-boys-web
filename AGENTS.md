@@ -10,6 +10,7 @@
 | 老師說 | 先讀 | 再讀 |
 |---|---|---|
 | 「把 <課> 優化成 work_5 那樣」「做新一課」 | 本檔第 1～4 節 | `lessons_md/<課>.md`（講解文字）、`lessons_md/<課>.quiz.md`（題庫）、範本 `work_5.html` 的一個分頁 |
+| 「做高中課 <代號>」（物1／化2／生4…） | `docs/高中物理化學網課規畫.md` 的「接手方式」（三科共用） | 該代號那一列（生物在 `docs/高中生物網課規畫.md`） |
 | 「做 <課> 的學生操作／老師講解」 | 本檔第 3.3 節 | 範本 `work_5_modes_1118_v1.js`、`work_5_kit_1103_v1.js` |
 | 「做 <課> 的有聲講解」 | 本檔第 5 節 | `AGENTS_VOICE.md` → `tools/voice/lesson_studio/新課作業手冊.md` →（需要時）Project「網課有聲講解_自動螢光筆規範」「…雲端錄音與 Opus 精準切畫面」 |
 | 動畫或動手做裡要畫手（推、拉、握、拿、托、壓、捏、指） | 本檔 3.2「手的畫法」 | 滴管、手推：先看 `assets/hands/hands_gemini_1130_v1/`；其他姿勢：`assets/hands/hands_1128_v1/README.md`、`anchors.json` |
