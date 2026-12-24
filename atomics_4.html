@@ -1188,7 +1188,7 @@
                     <h2 data-zh="🧪 同一個分子，四種化學式" data-en="🧪 One Molecule, Four Kinds of Formula">🧪 同一個分子，四種化學式</h2>
                     <p data-zh="模型用真實的鍵長和鍵角畫成，會慢慢轉。先選分子，再切換四種寫法：<b>分子式</b>數原子、<b>實驗式</b>看比例、<b>示性式</b>找原子團、<b>結構式</b>把模型攤平。" data-en="The models use real bond lengths and angles and turn slowly. Pick a molecule, then switch between the four kinds of formula: <b>molecular</b> counts the atoms, <b>empirical</b> gives the ratio, <b>rational</b> picks out the group, <b>structural</b> flattens the model.">模型用真實的鍵長和鍵角畫成，會慢慢轉。先選分子，再切換四種寫法：<b>分子式</b>數原子、<b>實驗式</b>看比例、<b>示性式</b>找原子團、<b>結構式</b>把模型攤平。</p>
                     <div class="fs-row"><button class="action-btn fs-btn" type="button" onclick="v5Full('fm-stage')" data-zh="⛶ 全螢幕操作" data-en="⛶ Full screen">⛶ 全螢幕操作</button></div>
-                    <div class="v5-cv"><canvas id="fmCanvas" width="960" height="500"></canvas></div>
+                    <div class="v5-cv"><canvas id="fmCanvas" width="960" height="520"></canvas></div>
                     <div class="controls">
                         <div class="ctrl-row fm-row">
                             <span class="ctrl-name" data-zh="分子：" data-en="Molecule:">分子：</span>
@@ -1203,6 +1203,7 @@
                             <button class="action-btn mode-btn" id="fm-sf" type="button" onclick="fmSet('sf')" data-zh="結構式" data-en="Structural">結構式</button>
                         </div>
                         <div class="mv-desc" id="fm-desc"></div>
+                        <p class="a4m-note" data-zh="說明：鍵長和鍵角照真實值畫；球的大小和顏色是示意，真正的原子比較「胖」，會互相重疊。左右拖曳可以轉動模型。" data-en="Note: bond lengths and angles are true to life. Ball sizes and colors are only a guide; real atoms are “fatter” and overlap. Drag sideways to turn the model.">說明：鍵長和鍵角照真實值畫；球的大小和顏色是示意，真正的原子比較「胖」，會互相重疊。左右拖曳可以轉動模型。</p>
                     </div>
                 </div>
                 <div class="v5-panel teal v5-full v5-notes">
@@ -1367,7 +1368,7 @@
                     <h2 data-zh="🔬 微觀玻璃箱" data-en="🔬 The Micro Glass Box">🔬 微觀玻璃箱</h2>
                     <p data-zh="分子在箱子裡飛來飛去、互相碰撞。先數一數有幾種分子、每種分子由哪些原子組成，再判斷這一箱是<b>元素</b>、<b>化合物</b>還是<b>混合物</b>。容器 D、E 是新加的陷阱題。" data-en="The molecules fly around the box and bounce off each other. Count how many kinds of molecule there are and which atoms make each one, then decide whether the box holds an <b>element</b>, a <b>compound</b> or a <b>mixture</b>. Containers D and E are new trick questions.">分子在箱子裡飛來飛去、互相碰撞。先數一數有幾種分子、每種分子由哪些原子組成，再判斷這一箱是<b>元素</b>、<b>化合物</b>還是<b>混合物</b>。容器 D、E 是新加的陷阱題。</p>
                     <div class="fs-row"><button class="action-btn fs-btn" type="button" onclick="v5Full('mb-stage')" data-zh="⛶ 全螢幕操作" data-en="⛶ Full screen">⛶ 全螢幕操作</button></div>
-                    <div class="v5-cv"><canvas id="mbCanvas" width="960" height="480"></canvas></div>
+                    <div class="v5-cv"><canvas id="mbCanvas" width="960" height="520"></canvas></div>
                     <div class="controls">
                         <div class="ctrl-row mb-row">
                             <span class="ctrl-name" data-zh="容器：" data-en="Container:">容器：</span>
@@ -1385,6 +1386,7 @@
                         </div>
                         <div class="wb-status" id="mb-status"></div>
                         <div class="mb-score" id="mb-score"></div>
+                        <p class="a4m-note" data-zh="說明：分子的形狀照真實的鍵長和鍵角畫（水是 104.5° 的彎曲形）；原子畫得比較小，顏色是示意。真實的氣體裡，分子的間隔大約是分子大小的十倍，也飛得快很多。左右拖曳可以轉動玻璃箱。" data-en="Note: molecule shapes use real bond lengths and angles (water is bent at 104.5°). Atoms are drawn smaller than they are, and colors are only a guide. In a real gas the molecules are about ten molecule-widths apart and fly much faster. Drag sideways to turn the box.">說明：分子的形狀照真實的鍵長和鍵角畫（水是 104.5° 的彎曲形）；原子畫得比較小，顏色是示意。真實的氣體裡，分子的間隔大約是分子大小的十倍，也飛得快很多。左右拖曳可以轉動玻璃箱。</p>
                     </div>
                 </div>
 
@@ -2629,15 +2631,14 @@
   }
   function cdRefresh() { labRefresh('cd'); }
   /* ==================================================================
-     分頁二：「同一個分子，四種化學式」（960 × 500）
+     分頁二：「同一個分子，四種化學式」（960 × 520；3D 畫面在 atomics_4_micro3d_1224_v1.js）
        乙醇、甲醚的 3D 球棍模型（真實的鍵長、鍵角，慢慢轉）
        分子式：一個一個數原子 → C₂H₆O（乙醇、甲醚一樣）
        實驗式：葡萄糖 6 個 C、12 個 H、6 個 O 分成 6 份一樣的 → CH₂O（這裡是在「數個數」，不是分子形狀）
        示性式：乙醇的 –OH 原子團（醇類）；甲醚兩個 CH₃ 中間夾 O
        結構式：3D 模型攤平成 H–C–C–O–H 的平面寫法
      ================================================================== */
-  const FM = { W: 960, H: 500, C: { x: 480, y: 196 }, S: 78, U: 74,
-    COL: { C: '#ff9a3c', H: '#f6f3ea', O: '#55e9ff' }, R: { C: 17, O: 16, H: 11 },
+  const FM = {
     /* 座標（埃）：乙醇、甲醚的平衡結構；f 是結構式裡的位置（格） */
     MOL: {
       eth: { name: ['乙醇（酒精）', 'Ethanol (alcohol)'], state: ['室溫是液體，78 °C 沸騰', 'Liquid at room temperature, boils at 78 °C'],
@@ -2650,87 +2651,8 @@
         bonds: [[0, 1], [1, 2], [0, 3], [0, 4], [0, 5], [2, 6], [2, 7], [2, 8]], group: [1] }
     },
     MODES: ['mf', 'ef', 'rf', 'sf'] };
-  const FMS = { mol: 'eth', mode: 'mf', m: 0, t0: 0, e: 0 };
-  function fmSet(k) { if (FM.MOL[k]) { FMS.mol = k; FMS.t0 = kNow(); } else if (FM.MODES.includes(k)) { FMS.mode = k; FMS.t0 = kNow(); if (k === 'ef') FMS.e = 0; } fmUI(); }
-  function fmProj(p, a) {
-    const ca = Math.cos(a), sa = Math.sin(a), x = p[0] * ca + p[2] * sa, z = -p[0] * sa + p[2] * ca, f = 0.28;
-    const y = -p[1] * Math.cos(f) - z * Math.sin(f), z2 = -p[1] * Math.sin(f) + z * Math.cos(f);
-    return { x: FM.C.x + x * FM.S, y: FM.C.y + y * FM.S, z: z2 };
-  }
-  function fmAtom(c, el, x, y, r, a) {
-    c.save(); if (a !== undefined) c.globalAlpha *= a;
-    e_ball(c, x, y, r, FM.COL[el]);
-    c.fillStyle = '#0b1a15'; c.font = `bold ${Math.round(r * 1.05)}px "JetBrains Mono", "Noto Sans TC"`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(el, x, y + 1);
-    c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.restore();
-  }
-  /* 化學式分段寫：parts = [[字, 顏色], …]（要強調的原子團用黃色） */
-  function fmFormula(c, parts, x, y, size) {
-    const ws = parts.map(([s]) => kRichW(c, s, size)), W = ws.reduce((a, b) => a + b, 0); let x0 = x - W / 2;
-    c.fillStyle = 'rgba(13, 32, 26, 0.86)'; e_rr(c, x0 - 12, y - size * 1.05, W + 24, size * 1.5, 8); c.fill();
-    parts.forEach(([s, col], i) => { kRich(c, s, x0, y, size, col, 'left'); x0 += ws[i]; });
-  }
-  function fmDraw(c, t, dt) {
-    const M = FM.MOL[FMS.mol], mode = FMS.mode, since = t - FMS.t0;
-    const tgt = mode === 'sf' ? 1 : 0;
-    FMS.m = kClamp(FMS.m + (tgt ? dt : -dt) / 1.1, 0, 1);
-    const e = kEase(FMS.m), a = Math.sin(t * 0.6) * 0.6;
-    if (mode === 'ef') { fmGlucose(c, t, dt); return; }
-    /* 名字與狀態 */
-    e_label(c, tr(...M.name), 28, 40, '#ffe066', 22, 'left', true, 300);
-    e_txt(c, tr(...M.state), 28, 72, '#cfdad5', 16, 'left', 360);
-    /* 原子位置：3D 投影 ↔ 結構式的平面位置 */
-    const P = M.atoms.map(([el, p, f]) => { const q = fmProj(p, a), fx = FM.C.x + f[0] * FM.U, fy = FM.C.y + f[1] * FM.U;
-      return { el, x: kLerp(q.x, fx, e), y: kLerp(q.y, fy, e), z: kLerp(q.z, 0, e), r: kLerp(FM.R[el], el === 'H' ? 14 : 18, e) }; });
-    c.lineCap = 'round';
-    M.bonds.forEach(([i, j]) => { c.strokeStyle = e > 0.9 ? '#f6f3ea' : 'rgba(210,220,225,0.85)'; c.lineWidth = kLerp(7, 3.5, e); c.beginPath(); c.moveTo(P[i].x, P[i].y); c.lineTo(P[j].x, P[j].y); c.stroke(); });
-    c.lineCap = 'butt';
-    /* 分子式：C → H → O 輪流數，數到的原子圈起來 */
-    const cnt = { C: 0, H: 0, O: 0 }; M.atoms.forEach(([el]) => cnt[el]++);
-    const phase = Math.floor(since / 1.3) % 4, EL3 = ['C', 'H', 'O'];
-    P.map((p, i) => ({ p, i })).sort((u, v) => u.p.z - v.p.z).forEach(({ p, i }) => {
-      fmAtom(c, p.el, p.x, p.y, p.r);
-      const hot = (mode === 'mf' && phase < 3 && p.el === EL3[phase]) || (mode === 'rf' && M.group.includes(i));
-      if (hot) { c.strokeStyle = '#ffe066'; c.lineWidth = 3; c.setLineDash(mode === 'rf' ? [6, 5] : []); c.beginPath(); c.arc(p.x, p.y, p.r + 6 + Math.sin(t * 5) * 1.2, 0, Math.PI * 2); c.stroke(); c.setLineDash([]); }
-    });
-    const by = 404;
-    if (mode === 'mf') {
-      EL3.forEach((el, k) => { const x = FM.C.x - 180 + k * 180, on = phase === k; c.fillStyle = on ? 'rgba(255,224,102,0.22)' : 'rgba(13,32,26,0.8)'; e_rr(c, x - 64, by - 30, 128, 44, 10); c.fill();
-        c.strokeStyle = on ? '#ffe066' : 'rgba(246,243,234,0.3)'; c.lineWidth = 2; e_rr(c, x - 64, by - 30, 128, 44, 10); c.stroke();
-        fmAtom(c, el, x - 34, by - 8, 14); kRich(c, '× ' + (phase >= k || phase === 3 ? cnt[el] : '?'), x - 12, by, 22, on ? '#ffe066' : '#f6f3ea', 'left'); });
-      if (phase === 3) fmFormula(c, [[tr('分子式 ', 'Molecular ') + 'C_2H_6O', '#ffe066']], FM.C.x, by + 74, 30);
-      else e_txt(c, tr('一個一個數……', 'Counting…'), FM.C.x, by + 70, '#cfdad5', 18, 'center', 300);
-      e_label(c, tr('乙醇、甲醚：分子式一樣', 'Ethanol and dimethyl ether: same formula'), 932, 40, '#cfdad5', 16, 'right', true, 340);
-    } else if (mode === 'rf') {
-      const G = M.group.map(i => P[i]), gx = G.reduce((s, p) => s + p.x, 0) / G.length;
-      e_label(c, FMS.mol === 'eth' ? tr('–OH 原子團 → 醇類', '–OH group → an alcohol') : tr('中間夾一個 –O–：不是醇類', 'An –O– in the middle: not an alcohol'), kClamp(gx, 190, 770), 100, '#ffe066', 18, 'center', true, 330);
-      const W0 = '#f6f3ea', Y0 = '#ffe066', lab = tr('示性式 ', 'Rational ');
-      fmFormula(c, FMS.mol === 'eth' ? [[lab + 'C_2H_5', W0], ['OH', Y0]] : [[lab + 'CH_3', W0], ['O', Y0], ['CH_3', W0]], FM.C.x, by + 50, 32);
-    } else if (mode === 'sf') {
-      e_txt(c, e > 0.95 ? tr('結構式：每一條短線代表原子和原子「接在一起」', 'Structural formula: each line joins two atoms') : tr('把立體模型攤平……', 'Flattening the 3-D model…'), FM.C.x, by + 50, '#ffe066', 20, 'center', 760);
-    }
-  }
-  /* 實驗式：葡萄糖的原子「個數」分成 6 份一樣的（不是分子的形狀） */
-  function fmGlucose(c, t, dt) {
-    FMS.e = Math.min(1, FMS.e + dt / 2.6);
-    kPlateRich(c, tr('葡萄糖 C_6H_{12}O_6 的原子個數', 'Counting the atoms in glucose, C_6H_{12}O_6'), 28, 42, 22, '#ffe066', 'left');
-    e_txt(c, tr('（這裡是在數個數，不是分子的形狀）', '(Counting only — this is not the shape of the molecule)'), 28, 72, '#cfdad5', 16, 'left', 520);
-    const toks = []; ['C', 'H', 'O'].forEach(el => { const n = el === 'H' ? 12 : 6; for (let i = 0; i < n; i++) toks.push({ el, i }); });
-    const row = { C: 150, H: 206, O: 262 }, gx = g => FM.C.x + (g - 2.5) * 134;
-    const done = kEase(kClamp((FMS.e - 0.15) / 0.7, 0, 1));
-    if (done > 0.6) for (let g = 0; g < 6; g++) { c.strokeStyle = `rgba(255,224,102,${(done - 0.6) * 2})`; c.lineWidth = 2; c.setLineDash([6, 5]); e_rr(c, gx(g) - 46, 124, 92, 110, 12); c.stroke(); c.setLineDash([]); }
-    toks.forEach(({ el, i }) => {
-      const n = el === 'H' ? 12 : 6, sx = FM.C.x + (i - (n - 1) / 2) * (el === 'H' ? 42 : 58), sy = row[el];
-      const g = el === 'H' ? Math.floor(i / 2) : i, tx = gx(g) + (el === 'C' ? -18 : el === 'O' ? 18 : (i % 2 ? 18 : -18)), ty = el === 'H' ? 206 : 152;
-      const d = kClamp((done * 1.25 - (g / 6) * 0.25), 0, 1);
-      fmAtom(c, el, kLerp(sx, tx, d), kLerp(sy, ty, d), 15);
-    });
-    const by = 330;
-    if (done > 0.98) {
-      e_txt(c, tr('分成 6 份一樣的：每份 1 個 C、2 個 H、1 個 O', 'Six identical sets: each has 1 C, 2 H and 1 O'), FM.C.x, by, '#f6f3ea', 20, 'center', 820);
-      kRich(c, 'C : H : O = 6 : 12 : 6 = 1 : 2 : 1', FM.C.x, by + 40, 22, '#cfdad5', 'center');
-      fmFormula(c, [[tr('實驗式 ', 'Empirical ') + 'CH_2O', '#ffe066']], FM.C.x, by + 104, 32);
-    } else e_txt(c, tr('分成一樣的幾份……', 'Splitting into equal sets…'), FM.C.x, by, '#cfdad5', 18, 'center', 400);
-  }
+  const FMS = { mol: 'eth', mode: 'mf', t0: 0 };
+  function fmSet(k) { if (FM.MOL[k]) { FMS.mol = k; FMS.t0 = kNow(); } else if (FM.MODES.includes(k)) { FMS.mode = k; FMS.t0 = kNow(); } fmUI(); }
   const FM_DESC = {
     mf: { eth: ['<b>分子式</b>：一個分子裡有<b>哪幾種原子、各幾個</b>。乙醇有 2 個 C、6 個 H、1 個 O，寫成 <span class=\'chem\'>C<sub>2</sub>H<sub>6</sub>O</span>。', 'A <b>molecular formula</b> lists <b>which atoms and how many</b> are in one molecule. Ethanol has 2 C, 6 H and 1 O: <span class=\'chem\'>C<sub>2</sub>H<sub>6</sub>O</span>.'],
       dme: ['甲醚也是 2 個 C、6 個 H、1 個 O，分子式<b>一樣是</b> <span class=\'chem\'>C<sub>2</sub>H<sub>6</sub>O</span>——可是原子接的方式不同，按「結構式」看看。', 'Dimethyl ether also has 2 C, 6 H and 1 O, so its molecular formula is <b>also</b> <span class=\'chem\'>C<sub>2</sub>H<sub>6</sub>O</span> — but the atoms are joined differently. Try “Structural”.'] },
@@ -2745,6 +2667,7 @@
     FM.MODES.forEach(k => { const b = document.getElementById('fm-' + k); if (b) b.classList.toggle('active', FMS.mode === k); });
     const d = FM_DESC[FMS.mode], s = Array.isArray(d) ? d : d[FMS.mol], el = document.getElementById('fm-desc');
     if (el) el.innerHTML = tr(s[0], s[1]);
+    if (window.A4Micro) A4Micro.wake('fm');
   }
   /* ==================================================================
      分頁三：「離子配對機」（960 × 500）——取代原本的文字轉譯看板（六個例子都保留成快速鍵）
@@ -2867,16 +2790,13 @@
     IPS.fresh = null;
   }
   /* ==================================================================
-     分頁四：「微觀玻璃箱」（960 × 480）——取代原本的三個 CSS 玻璃箱（容器 A、B、C 的解說原文保留）
+     分頁四：「微觀玻璃箱」（960 × 520；3D 畫面、分子的形狀和碰撞在 atomics_4_micro3d_1224_v1.js）——取代原本的三個 CSS 玻璃箱（容器 A、B、C 的解說原文保留）
        ● 代表氫原子、○ 代表其他原子（跟原本的題目一樣）
        分子在箱子裡飛、互相碰撞彈開（分子永遠整個一起畫、不會拆開）
        先判斷：元素、化合物、還是混合物？答了才出現解說和化學式
        新增兩箱：容器 D 氦氣（單原子分子）、容器 E 氧氣＋臭氧（只有一種原子，卻是混合物）
      ================================================================== */
-  const MB = { W: 960, H: 480, BOX: { x0: 196, x1: 636, y0: 58, y1: 404 }, RH: 18, RX: 22,
-    SP: { /* 每種分子的原子位置（相對分子中心）；H＝氫（●）、X＝其他原子（○） */
-      h2: [['H', -15, 0], ['H', 15, 0]], h2o: [['X', 0, -6], ['H', -27, 15], ['H', 27, 15]], o2: [['X', -19, 0], ['X', 19, 0]],
-      o3: [['X', 0, -12], ['X', -33, 9], ['X', 33, 9]], he: [['X', 0, 0]] },
+  const MB = {
     BOXES: {
       a: { mol: ['h2', 'h2', 'h2', 'h2'], ans: 'el', f: '4H_2', name: ['容器 A', 'Container A'] },
       b: { mol: ['h2o', 'h2o', 'h2o', 'h2o'], ans: 'cp', f: '4H_2O', name: ['容器 B', 'Container B'] },
@@ -2897,61 +2817,9 @@
       e: ['• <b>微觀推導：</b>這一箱的 ○ 都是<b>氧原子</b>，只有一種原子，可是有兩種分子：2 個氧原子的 <span class=\'chem\'>O<sub>2</sub></span>（氧氣）和 3 個氧原子的 <span class=\'chem\'>O<sub>3</sub></span>（臭氧）。<br>• <b>物質分類：</b>兩種不同的純物質混在一起，屬於<b>「混合物」</b>！只有一種原子，<b>不代表</b>就是純物質。<br>• <b>會考防雷：</b>氧氣和臭氧是<b>同素異形體</b>，各自都是元素；混在一起就是混合物，沒有單一的化學式。',
         '• <b>Microscopic Deduction:</b> Every ○ here is an <b>oxygen atom</b> — one kind of atom but two kinds of molecule: <span class=\'chem\'>O<sub>2</sub></span> (oxygen, 2 atoms) and <span class=\'chem\'>O<sub>3</sub></span> (ozone, 3 atoms).<br>• <b>Classification:</b> Two different pure substances mixed together ➔ <b>\'Mixture\'</b>! One kind of atom does <b>not</b> guarantee a pure substance.<br>• <b>Exam Warning:</b> Oxygen and ozone are <b>allotropes</b>, each an element on its own; mixed together they form a mixture with no single formula.']
     } };
-  const MBS = { k: 'a', ans: {}, mol: [], last: 0 };
-  function mbInit() {
-    const Bx = MB.BOXES[MBS.k], B = MB.BOX, n = Bx.mol.length;
-    MBS.mol = Bx.mol.map((sp, i) => {
-      const at = MB.SP[sp], rb = Math.max(...at.map(([el, x, y]) => Math.hypot(x, y) + (el === 'H' ? MB.RH : MB.RX)));
-      const col = i % 2, row = Math.floor(i / 2), sp0 = 40 + labH(i + MBS.k.charCodeAt(0)) * 30, ang = labH(i * 7 + 3) * Math.PI * 2;
-      return { sp, at, rb, x: kLerp(B.x0 + 110, B.x1 - 110, col) + (row % 2) * 30, y: kLerp(B.y0 + 90, B.y1 - 90, n > 2 ? row / Math.max(1, Math.ceil(n / 2) - 1) : 0.5), vx: Math.cos(ang) * sp0, vy: Math.sin(ang) * sp0, a: labH(i + 11) * 6, w: (labH(i + 5) - 0.5) * 1.6 };
-    });
-  }
-  function mbPick(k) { if (!MB.BOXES[k]) return; MBS.k = k; mbInit(); mbUI(); }
+  const MBS = { k: 'a', ans: {}, n: 0 };   // n：每選一次容器加 1，3D 畫面看到就重新擺分子
+  function mbPick(k) { if (!MB.BOXES[k]) return; MBS.k = k; MBS.n++; mbUI(); }
   function mbAnswer(v) { MBS.ans[MBS.k] = v; mbUI(); }
-  /* 分子在箱子裡飛：撞到牆反彈、分子之間彈性碰撞（整個分子一起動） */
-  function mbStep(dt) {
-    const B = MB.BOX, M = MBS.mol;
-    M.forEach(m => { m.x += m.vx * dt; m.y += m.vy * dt; m.a += m.w * dt;
-      if (m.x - m.rb < B.x0 + 6) { m.x = B.x0 + 6 + m.rb; m.vx = Math.abs(m.vx); } if (m.x + m.rb > B.x1 - 6) { m.x = B.x1 - 6 - m.rb; m.vx = -Math.abs(m.vx); }
-      if (m.y - m.rb < B.y0 + 6) { m.y = B.y0 + 6 + m.rb; m.vy = Math.abs(m.vy); } if (m.y + m.rb > B.y1 - 6) { m.y = B.y1 - 6 - m.rb; m.vy = -Math.abs(m.vy); } });
-    for (let i = 0; i < M.length; i++) for (let j = i + 1; j < M.length; j++) {
-      const a = M[i], b = M[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, min = a.rb + b.rb;
-      if (d < min) { const nx = dx / d, ny = dy / d, ov = (min - d) / 2; a.x -= nx * ov; a.y -= ny * ov; b.x += nx * ov; b.y += ny * ov;
-        const rv = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny; if (rv < 0) { a.vx += rv * nx; a.vy += rv * ny; b.vx -= rv * nx; b.vy -= rv * ny; } }
-    }
-  }
-  function mbAtom(c, el, x, y) {
-    if (el === 'H') { e_ball(c, x, y, MB.RH, '#e8a2b8'); return; }
-    c.fillStyle = '#13221a'; c.beginPath(); c.arc(x, y, MB.RX, 0, Math.PI * 2); c.fill();
-    c.strokeStyle = '#7cd4cc'; c.lineWidth = 4; c.beginPath(); c.arc(x, y, MB.RX - 2, 0, Math.PI * 2); c.stroke();
-    c.fillStyle = 'rgba(255,255,255,0.18)'; c.beginPath(); c.ellipse(x - 5, y - 6, 5, 3, -0.6, 0, Math.PI * 2); c.fill();
-  }
-  function mbDraw(c, t, dt) {
-    const B = MB.BOX, Bx = MB.BOXES[MBS.k], ans = MBS.ans[MBS.k];
-    mbStep(Math.min(dt, 0.05));
-    /* 玻璃箱 */
-    c.fillStyle = 'rgba(160,210,240,0.07)'; e_rr(c, B.x0, B.y0, B.x1 - B.x0, B.y1 - B.y0, 16); c.fill();
-    c.strokeStyle = 'rgba(220,240,255,0.75)'; c.lineWidth = 3; e_rr(c, B.x0, B.y0, B.x1 - B.x0, B.y1 - B.y0, 16); c.stroke();
-    c.fillStyle = 'rgba(255,255,255,0.14)'; c.fillRect(B.x0 + 12, B.y0 + 16, 5, B.y1 - B.y0 - 32);
-    /* 分子（整個一起畫） */
-    MBS.mol.forEach(m => { const ca = Math.cos(m.a), sa = Math.sin(m.a); m.at.forEach(([el, x, y]) => mbAtom(c, el, m.x + x * ca - y * sa, m.y + x * sa + y * ca)); });
-    e_label(c, tr(...Bx.name), B.x0 + 16, B.y0 - 16, '#ffe066', 20, 'left', true, 160);
-    /* 圖例 */
-    const ly = B.y1 + 40, hasH = Bx.mol.some(s => MB.SP[s].some(([el]) => el === 'H'));
-    if (hasH) { mbAtom(c, 'H', B.x0 + 24, ly - 6); e_txt(c, tr('氫原子 H', 'hydrogen atom H'), B.x0 + 50, ly, '#f6f3ea', 17, 'left', 170); }
-    mbAtom(c, 'X', B.x0 + (hasH ? 238 : 24), ly - 6); e_txt(c, MBS.k === 'd' ? tr('氦原子 He', 'helium atom He') : MBS.k === 'e' ? tr('氧原子 O', 'oxygen atom O') : tr('其他原子', 'another atom'), B.x0 + (hasH ? 264 : 50), ly, '#f6f3ea', 17, 'left', 170);
-    /* 右邊：答了才出現 */
-    const X = 800;
-    if (!ans) { e_txt(c, tr('元素？', 'Element?'), X, 170, '#cfdad5', 24, 'center'); e_txt(c, tr('化合物？', 'Compound?'), X, 216, '#cfdad5', 24, 'center'); e_txt(c, tr('混合物？', 'Mixture?'), X, 262, '#cfdad5', 24, 'center'); e_txt(c, tr('👇 在下面選一個', '👇 Choose below'), X, 330, '#ffe066', 18, 'center', 260); return; }
-    const ok = ans === Bx.ans, K = MB.KIND;
-    if (ok) e_label(c, '✔ ' + tr(...K[Bx.ans]), X, 150, '#9de2b8', 30, 'center', true, 260);
-    else { e_label(c, '✘ ' + tr('不是' + K[ans][0], 'Not: ' + K[ans][1]), X, 124, '#ff9a6b', 22, 'center', true, 260); e_label(c, tr('答案：' + K[Bx.ans][0], 'Answer: ' + K[Bx.ans][1]), X, 170, '#9de2b8', 26, 'center', true, 260); }
-    if (Bx.f) { e_txt(c, tr('化學式', 'Formula'), X, 222, '#cfdad5', 17, 'center'); kPlateRich(c, Bx.f, X, 276, 40, '#ffe066', 'center'); }
-    else { e_txt(c, tr('混合物', 'A mixture has'), X, 222, '#cfdad5', 18, 'center', 260); e_txt(c, tr('沒有單一的化學式', 'no single formula'), X, 256, '#ffe066', 22, 'center', 260); }
-    const cnt = {}; Bx.mol.forEach(s => cnt[s] = (cnt[s] || 0) + 1);
-    const nm = { h2: 'H_2', h2o: 'H_2O', o2: 'O_2', o3: 'O_3', he: 'He' };
-    kRich(c, Object.keys(cnt).map(s => cnt[s] + ' × ' + nm[s]).join(' , '), X, 330, 18, '#f6f3ea', 'center');
-  }
   function mbUI() {
     Object.keys(MB.BOXES).forEach(k => { const b = document.getElementById('mb-' + k); if (b) b.classList.toggle('active', MBS.k === k); });
     const ans = MBS.ans[MBS.k], Bx = MB.BOXES[MBS.k];
@@ -2961,8 +2829,8 @@
       : `<span class="${ans === Bx.ans ? 'good' : 'bad'}">${ans === Bx.ans ? tr('✔ 答對了！', '✔ Correct!') : tr('✘ 再想想：', '✘ Think again:')}</span><br>` + tr(...MB.WHY[MBS.k]);
     const n = Object.keys(MB.BOXES).filter(k => MBS.ans[k] === MB.BOXES[k].ans).length, sc = document.getElementById('mb-score');
     if (sc) sc.innerHTML = tr(`已經答對 <b>${n}</b> / 5 箱`, `Correct so far: <b>${n}</b> / 5`);
+    if (window.A4Micro) A4Micro.wake('mb');
   }
-  mbInit();
 
   /* ==================================================================
      V5 外層：常駐動畫迴圈、分頁、語言切換、封面
@@ -2982,9 +2850,7 @@
   }
   function v5Loop() {
       if (v5Panel(0)) labDraw(LABS.cd);
-      if (v5Panel(1)) v5Canvas('fmCanvas', FM.W, FM.H, fmDraw);
       if (v5Panel(2)) v5Canvas('ipCanvas', IP.W, IP.H, ipDraw);
-      if (v5Panel(3)) v5Canvas('mbCanvas', MB.W, MB.H, mbDraw);
       requestAnimationFrame(v5Loop);
   }
   function v5Redraw() { Object.keys(LABS).forEach(labRefresh); fmUI(); ipUI(); mbUI(); }
@@ -3026,6 +2892,7 @@
 <script defer src="assets/quiz/quiz_atomics_exam_1224_v1.js?v=20261224-b"></script>
 <script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
 <script type="module" src="atomics_4_cd3d_1224_v1.js?v=20261224-a"></script>
+<script type="module" src="atomics_4_micro3d_1224_v1.js?v=20261224-a"></script>
 <script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
 <script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
 <script defer src="assets/visit_counter_1206_v1.js?v=20261207-b"></script>
