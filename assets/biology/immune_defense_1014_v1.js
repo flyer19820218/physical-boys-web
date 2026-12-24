@@ -932,7 +932,7 @@
     id: 'immune', section: '4-4', title: bi('人體的防禦作用', 'Human defenses'),
     subtitle: bi('從皮膜屏障到專一性防禦與免疫記憶', 'From barriers to specific defense and immune memory'),
     // Text-free cartoon cover drawn by drawCover() and exported to PNG.
-    cover: 'assets/covers/biology_immune_1014_v1.png', tabs,
+    cover: 'assets/covers/biology_immune_1224_v2.jpg', tabs,
     scientificSources: sources,
     review: {
       date: '2026-10-14', canvas: [960, 600],
