@@ -11,6 +11,7 @@
        current: () => '分頁 id',              // 目前分頁
        tabs: { 分頁id: { reset: fn, steps: [ { zh, en, act, wait, until, again, scroll } ] } },
        resetAll: fn,                          // 切回學生操作時，全部還原
+       nav: '.tabs', stop: '.panel button',   // （選填）模式列插在哪個分頁列前面；哪些按鈕被學生按了要暫停
        hold: /^(animate|v5Loop)/              // （選填）暫停時整個停住的 rAF 迴圈名稱，預設 /^animate/
      }
      step.act()   進到這一步時執行（按實驗台的按鈕）
@@ -47,7 +48,7 @@
   /* ── 模式列（放在頁首和分頁鈕中間，和 organics 同一套） ── */
   function buildBar() {
     if ($('modeBar')) return;
-    const nav = document.querySelector('.nav-tabs, .tab-container'); if (!nav) return;
+    const nav = document.querySelector(CFG.nav || '.nav-tabs, .tab-container'); if (!nav) return;
     const bar = document.createElement('div');
     bar.className = 'mode-bar'; bar.id = 'modeBar'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', '使用模式');
     const hintZh = '老師講解：按下去就從這個分頁的第一步開始，自動把實驗一步一步做給大家看，可暫停、從頭重播。學生操作：自己按按鈕做實驗。';
@@ -67,7 +68,7 @@
     bar.querySelectorAll('[data-zh]').forEach(el => { if (el.id !== 'teach-note') el.innerHTML = T(el.getAttribute('data-zh'), el.getAttribute('data-en')); });
     $('mode-student').addEventListener('click', () => setMode('student'));
     $('mode-teacher').addEventListener('click', () => setMode('teacher'));
-    $('teach-pause').addEventListener('click', () => { if (tourOn) { setPaused(!paused); if (!paused && run) note(run.steps[run.i] || {}); } });
+    $('teach-pause').addEventListener('click', () => { if (tourOn) { setPaused(!paused); if (!paused && run) { const st = run.steps[run.i] || {}; note(st); if (st.scroll) scrollTo(st.scroll); /* 按繼續後捲回實驗台 */ } } });
     $('teach-replay').addEventListener('click', () => { if (tourOn) { setPaused(false); startTour(CFG.current()); } });
   }
   /* 老師講解不顯示字幕：講解由老師上課口述（之後另做有聲講解），字會擋住畫面。劇本裡的 zh／en 只留作講稿 */
@@ -150,7 +151,7 @@
   /* 老師講解途中，學生自己按了分頁裡的按鈕或畫布 → 先暫停 */
   document.addEventListener('pointerdown', e => {
     if (!tourOn || !e.isTrusted || paused) return;
-    const el = e.target.closest && e.target.closest('.tab-content button, .tab-content canvas, .sub-tab-btn');
+    const el = e.target.closest && e.target.closest(CFG.stop || '.tab-content button, .tab-content canvas, .sub-tab-btn');
     if (!el || el.closest('#modeBar') || el.classList.contains('fs-btn')) return;
     setPaused(true);
     noteText('你自己按了按鈕，老師講解先暫停；按「▶ 繼續」接著播，或按「↺ 從頭重播」。', 'You pressed a button, so the tour is paused. Press “▶ Resume” to continue, or “↺ Replay”.');
