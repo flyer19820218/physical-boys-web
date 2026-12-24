@@ -245,6 +245,10 @@ if 'side' in ONLY:
             if len(q) == 2: d.line([px(q[0]), px(q[1])], fill=255, width=5)
     d.line([px(np.array([0, 802., 85])), px(np.array([0, 781., 65]))], fill=255, width=5)
     ImageDraw.floodfill(img, px(np.array([0, 940., 30])), 128); m = np.asarray(img)[:V.H * k]; m = Image.fromarray(((m > 100) * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(15)).point(lambda x: 255 if x > 127 else 0)
+    # 剖面上的陰囊會被畫框切成一塊看不懂的形狀，且不屬於泌尿系統：沿會陰修掉（座標為 960 寬輸出像素）
+    t = np.linspace(0, 1, 40)[:, None]; top = (1 - t) ** 2 * [239, 462] + 2 * (1 - t) * t * [290, 445] + t ** 2 * [341, 462]
+    cut = np.vstack([top, [[340, 500], [340, 660], [213, 660], [213, 540], [212, 515], [218, 492], [230, 473]]]) * k
+    ImageDraw.Draw(m).polygon([tuple(q) for q in cut.tolist()], fill=0)
     edge = np.asarray(m.filter(ImageFilter.MaxFilter(3)).resize((V.W, V.H), 1), float) - np.asarray(m.filter(ImageFilter.MinFilter(9)).resize((V.W, V.H), 1), float); fill = np.asarray(m.resize((V.W, V.H), 1), float) / 255; edge = np.clip(edge / 255, 0, 1)
     body = np.concatenate([np.ones((V.H, V.W, 3)) * np.array([232, 180, 156]) / 255, np.maximum(fill * .3, edge * .85)[..., None]], -1)
     im = over(over(body, V.shot('sd_b', bones), .6), V.shot('sd_p', pro), .5); save(over(im, V.shot('sd_o', org)), 'side'); fr = bladder_set('bs', V, half(NP // 4), (-2.5, 0, 0), 'r')

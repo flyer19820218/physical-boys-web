@@ -8,7 +8,7 @@ const B=window.LivingBook,D=B.D,A=window.URINARY3D,P=(zh,en)=>[zh,en];
 const C={white:'#f2ecd9',yellow:'#fde047',cyan:'#55e9ff',red:'#ff8a8f',vein:'#c9808a',panel:'#1c3d34',deep:'#0b1a15',muted:'#b9cbbd',edge:'#47675d',ink:'#0b1a15',urine:'#f5c542'};
 const TAU=Math.PI*2,clamp=n=>Math.max(0,Math.min(1,n)),mix=(a,b,u)=>a+(b-a)*u,mod=(n,d=1)=>((n%d)+d)%d,ease=u=>1-Math.pow(1-clamp(u),3),sm=u=>{u=clamp(u);return u*u*(3-2*u);};
 const rgba=(hex,a)=>{const n=parseInt(hex.slice(1),16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`;};
-const DIR='assets/biology/urinary3d_1224_v1/',V='?v=20261224-f',SECTION=DIR+'kidney_section.webp'+V;
+const DIR='assets/biology/urinary3d_1224_v1/',V='?v=20261224-g',SECTION=DIR+'kidney_section.webp'+V;
 
 // ── 圖片：第一次用到才載入，載完重畫 ──
 const PICS={};
