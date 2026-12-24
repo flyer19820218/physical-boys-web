@@ -1,0 +1,67 @@
+/* Animal reproduction tab 4 · a shelled egg is more than one egg cell. Redrawn 2026-12-24.
+ * Lengthwise section drawn in code: shell with pores, two membranes, air cell, thin and thick albumen, chalazae, yolk, germinal disc.
+ * The yolk floats: when the shell tilts, the disc still faces up and the two twisted cords take up the turn.
+ */
+(function (root) {
+'use strict';
+const K = root.ReproKit; if (!K) return;
+const { P, C, TAU, clamp, mix, mod, smooth, fade } = K;
+const X = 618, Y = 298, A = 272, B = 196, YR = 104, R = [X - 300, Y - 300, 600, 600];
+const oval = (k, e = 0) => { const q = []; for (let i = 0; i < 120; i++) { const a = i / 120 * TAU, x = Math.cos(a), y = Math.sin(a); q.push([X + x * (A * k + e), Y + y * (B * k + e) * (1 + .11 * x)]); } return q; };
+const AIR = 172; // where the inner membrane leaves the shell at the blunt end
+function shell(c) { K.layer(c, 'eggshell', R, q => {
+  const out = K.poly(oval(1)), inn = K.poly(oval(1, -17)), r = K.rng(5), ring = new Path2D(); ring.addPath(out); ring.addPath(inn);
+  for (let i = 6; i > 0; i--) { q.fillStyle = 'rgba(4,12,10,.09)'; q.beginPath(); q.ellipse(X + 4, Y + 14, A + i * 4, B + i * 4, 0, 0, TAU); q.fill(); }
+  q.fillStyle = K.wash(q, [[0, '#fff4e4'], [.45, '#e6c7a4'], [1, '#9c7355']], X - 60, Y - B, X + 60, Y + B); q.fill(ring, 'evenodd'); q.save(); q.clip(ring, 'evenodd');
+  // calcium columns and pore canals across the thickness
+  const o = oval(1), n = oval(1, -17); for (let i = 0; i < 120; i++) for (const f of [0, .33, .66]) { const j = (i + 1) % 120, a = [mix(o[i][0], o[j][0], f), mix(o[i][1], o[j][1], f)], b = [mix(n[i][0], n[j][0], f), mix(n[i][1], n[j][1], f)]; K.stroke(q, [a, b], r() < .5 ? 'rgba(120,80,56,.3)' : 'rgba(255,250,238,.35)', 1.6); }
+  for (let i = 2; i < 120; i += 6) { K.stroke(q, [o[i], n[i]], '#5e3f33', 2.6); K.stroke(q, [o[i], n[i]], '#2e2430', 1); } q.restore();
+  q.strokeStyle = '#6b4a39'; q.lineWidth = 2; q.stroke(out); q.strokeStyle = 'rgba(255,248,232,.9)'; q.lineWidth = 1.4; q.stroke(inn);
+}); }
+function clipX(q, side) { q.beginPath(); side < 0 ? q.rect(X - 320, Y - 300, 320 + AIR, 600) : q.rect(X + AIR - 40, Y - 300, 300, 600); q.clip(); }
+function white(c) { K.layer(c, 'eggwhite', R, q => {
+  const inn = K.poly(oval(1, -21)); q.save(); q.clip(inn);
+  let g = q.createLinearGradient(X + 180, 0, X + 260, 0); g.addColorStop(0, '#3a5564'); g.addColorStop(1, '#16303c'); q.fillStyle = g; q.fillRect(X - 300, Y - 220, 600, 440); K.glow(q, X + 222, Y - 40, 70, '#a9d8e6', .28);
+  // everything left of the inner membrane is albumen
+  const mem = new Path2D(); mem.moveTo(X - 300, Y - 230); mem.lineTo(X + AIR + 14, Y - 230); mem.bezierCurveTo(X + AIR + 6, Y - 100, X + AIR + 34, Y - 60, X + AIR + 30, Y); mem.bezierCurveTo(X + AIR + 34, Y + 60, X + AIR + 6, Y + 100, X + AIR + 14, Y + 230); mem.lineTo(X - 300, Y + 230); mem.closePath();
+  g = q.createRadialGradient(X - 30, Y - 30, 40, X - 10, Y, 270); g.addColorStop(0, '#f6f1d2'); g.addColorStop(.5, '#cfdcc4'); g.addColorStop(1, '#86a9a4'); q.fillStyle = g; q.fill(mem); q.save(); q.clip(mem);
+  for (let i = 0; i < 9; i++) { q.strokeStyle = 'rgba(255,255,244,.17)'; q.lineWidth = 5; q.beginPath(); q.ellipse(X - 14, Y, 238 - i * 5, 158 - i * 4.5, 0, 0, TAU); q.stroke(); } q.fillStyle = 'rgba(255,252,226,.28)'; q.beginPath(); q.ellipse(X - 14, Y, 196, 146, 0, 0, TAU); q.fill(); q.strokeStyle = 'rgba(255,255,246,.75)'; q.lineWidth = 2; q.stroke(); const r = K.rng(8); for (let i = 0; i < 24; i++) K.glow(q, X - 250 + r() * 430, Y - 160 + r() * 320, 14 + r() * 36, i % 2 ? '#fffef0' : '#7fa29c', .16); q.restore();
+  q.strokeStyle = '#fffaf0'; q.lineWidth = 4; q.stroke(mem); q.strokeStyle = '#c7a9a0'; q.lineWidth = 1.4; q.stroke(mem); q.restore();
+  q.strokeStyle = '#fffaf0'; q.lineWidth = 4.6; q.stroke(K.poly(oval(1, -20))); q.strokeStyle = '#b48f8c'; q.lineWidth = 1.3; q.stroke(K.poly(oval(1, -23)));
+}); }
+const yolkIm = () => K.once('eggyolk', () => K.canvasOf(240, 240, 2.4, q => { q.translate(120, 120); const g = q.createRadialGradient(-30, -44, 5, 0, 0, 106); g.addColorStop(0, '#fff2ae'); g.addColorStop(.32, '#ffd049'); g.addColorStop(.75, '#f39a1b'); g.addColorStop(1, '#a9560e'); q.fillStyle = g; q.beginPath(); q.arc(0, 0, YR, 0, TAU); q.fill(); q.save(); q.clip(); for (let i = 1; i < 6; i++) { q.strokeStyle = 'rgba(255,240,160,.2)'; q.lineWidth = 6; q.beginPath(); q.ellipse(0, 6, i * 18, i * 17, 0, 0, TAU); q.stroke(); } const r = K.rng(3); for (let i = 0; i < 230; i++) { const a = r() * TAU, d = Math.sqrt(r()) * 100; q.fillStyle = i % 2 ? 'rgba(255,246,190,.4)' : 'rgba(178,88,10,.2)'; q.beginPath(); q.arc(Math.cos(a) * d, Math.sin(a) * d, 1 + r() * 2.6, 0, TAU); q.fill(); } q.restore(); q.beginPath(); q.arc(0, 0, YR, 0, TAU); q.strokeStyle = '#8a430c'; q.lineWidth = 3.4; q.stroke(); q.strokeStyle = '#fff0bd'; q.lineWidth = 1.6; q.stroke(); K.glow(q, -50, -44, 34, '#ffffff', .55); }));
+// Twisted cord from the yolk to the thick albumen near one end; the strands slide as the yolk turns.
+function cord(c, a, b, tw, col, w) { const n = 60, dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L; for (const z of [0, 1]) for (let s = 0; s < 3; s++) { const ph = s / 3 * TAU + tw; let run = []; const flush = () => { if (run.length > 1) { K.stroke(c, run, 'rgba(94,104,96,.75)', w + 3); K.stroke(c, run, z ? col : '#c3ccb8', w); if (z) K.stroke(c, run.map(p => [p[0] - .6, p[1] - 1.4]), 'rgba(255,255,255,.85)', w * .3); } run = []; }; for (let i = 0; i <= n; i++) { const u = i / n, v = u * 24 + ph, q = Math.sin(v) * w * 1.05 * (1 - .4 * u), sag = Math.sin(u * Math.PI) * 5; if ((Math.cos(v) > 0) === !!z) run.push([a[0] + dx * u + nx * q, a[1] + dy * u + ny * q + sag]); else flush(); } flush(); } }
+function disc(c, x, y, a) { const g = c.createRadialGradient(x - 3, y - 2, 1, x, y, 21); g.addColorStop(0, '#ffffff'); g.addColorStop(.7, '#fff3d2'); g.addColorStop(1, '#e2b56b'); c.fillStyle = g; c.beginPath(); c.ellipse(x, y, 20, 8.5, 0, 0, TAU); c.fill(); c.strokeStyle = '#b06a1c'; c.lineWidth = 1.4; c.stroke(); c.fillStyle = '#a779c4'; c.beginPath(); c.ellipse(x, y, 4, 2.7, 0, 0, TAU); c.fill(); if (a) K.glow(c, x, y, 34, C.pink, a); }
+function close(c, x, y, r, t) { // the disc enlarged
+  c.fillStyle = K.wash(c, [[0, '#a9c2b4'], [1, '#e9ead0']], 0, y - r, 0, y - 20); c.fillRect(x - r, y - r, 2 * r, 2 * r); const top = q => y - 34 + (q - x) ** 2 / 560, yk = new Path2D(); yk.moveTo(x - r, top(x - r)); for (let q = x - r; q <= x + r; q += 6) yk.lineTo(q, top(q)); yk.lineTo(x + r, y + r); yk.lineTo(x - r, y + r); yk.closePath(); c.fillStyle = K.wash(c, [[0, '#ffc53a'], [1, '#d97a10']], 0, y - 30, 0, y + r); c.fill(yk); c.save(); c.clip(yk); const rr = K.rng(4);
+  for (let i = 0; i < 60; i++) { const a = x - r + rr() * 2 * r, b = y - 20 + rr() * (r + 10), q = 5 + rr() * 9; const g = c.createRadialGradient(a - q * .3, b - q * .4, .5, a, b, q); g.addColorStop(0, '#fff3b4'); g.addColorStop(1, '#e08a18'); c.fillStyle = g; c.beginPath(); c.arc(a, b + Math.sin(t + i) * 1.2, q, 0, TAU); c.fill(); } c.restore();
+  const d = K.closed([[x - 74, top(x - 74) + 3], [x - 36, top(x - 36) + 1], [x, y - 33], [x + 36, top(x + 36) + 1], [x + 74, top(x + 74) + 3], [x + 40, y + 14], [x, y + 25], [x - 40, y + 14]]); c.fillStyle = K.wash(c, [[0, '#fffdf4'], [1, '#f3dcae']], 0, y - 34, 0, y + 24); c.fill(d); c.strokeStyle = '#b57a38'; c.lineWidth = 2; c.stroke(d); c.save(); c.clip(d); K.speckle(c, x - 70, y - 34, 140, 60, 70, ['rgba(190,140,80,.35)', 'rgba(255,255,255,.8)'], K.rng(2), 1.7); c.restore();
+  const z = 19 + Math.sin(t * 2) * .7; K.glow(c, x, y - 6, 42, '#c79bff', .5 + .15 * Math.sin(t * 2)); K.nucleus(c, x, y - 6, z * 1.1, z * .8, '#8f66c6'); const m = []; for (let q = x - r; q <= x + r; q += 6) m.push([q, top(q) - 1]); K.stroke(c, m, '#8a5a24', 4.4); K.stroke(c, m, '#fff2c4', 2.2);
+}
+root.ReproArt.egg = function (c, s, t, { names }) {
+  const p = Number(s.part), hot = 1 + .5 * Math.sin(t * 3); c.fillStyle = C.bg; c.fillRect(0, 0, 960, 600);
+  K.panelBox(c, [20, 20, 272, 560]); K.text(c, P('真實照片：氣室', 'Photo: air cell'), 34, 52, C.yellow); const m1 = K.photo(c, 'Im2969.png', [32, 64, 248, 172], { col: '#d9cfa6' }); K.text(c, P('真實照片：打開的雞蛋', 'Photo: opened egg'), 34, 272, C.yellow); const m2 = K.photo(c, 'Im2970.png', [32, 284, 248, 172], { col: '#d9cfa6' });
+  // ring the same structure in the photographs
+  const ring = (q, rx, ry, col) => { const u = mod(t * .6); c.strokeStyle = col; c.lineWidth = 3; c.setLineDash([9, 6]); c.lineDashOffset = -t * 14; c.beginPath(); c.ellipse(q[0], q[1], rx, ry, 0, 0, TAU); c.stroke(); c.setLineDash([]); c.strokeStyle = K.rgba(col, .8 * (1 - u)); c.beginPath(); c.ellipse(q[0], q[1], rx + u * 9, ry + u * 9, 0, 0, TAU); c.stroke(); };
+  if (m1 && p === 0) ring(m1(.485, .265), 38, 20, C.cyan); if (m2 && p === 1) ring(m2(.525, .57), 66, 58, '#c2410c'); if (m2 && p === 3) ring(m2(.225, .55), 26, 26, '#0e7490'); K.wrap(c, P('未受精的蛋孵不出小雞。', 'An unfertilized egg cannot hatch.'), 34, 492, 246, C.chalk);
+  K.panelBox(c, [306, 20, 634, 560], '#20485a', '#0f2530'); K.text(c, names[p], 324, 58, C.yellow, 28);
+  const tilt = (p === 3 ? .24 : .035) * Math.sin(t * (p === 3 ? 1.5 : .9)), rot = (x, y) => [X + (x - X) * Math.cos(tilt) - (y - Y) * Math.sin(tilt), Y + (x - X) * Math.sin(tilt) + (y - Y) * Math.cos(tilt)], yy = Y - 6 + Math.sin(t * 1.1) * 2.5, YX = X - 14, D = [YX, yy - YR + 13];
+  c.save(); c.translate(X, Y); c.rotate(tilt); c.translate(-X, -Y); shell(c); white(c); c.restore();
+  if (p === 1 || p === 4 || p === 3) { const o = K.poly(oval(1).map(q => rot(...q))); c.fillStyle = `rgba(8,24,32,${p === 3 ? .28 : .5})`; c.fill(o); }
+  const tw = -tilt * 9, cc = p === 3 ? '#ffffff' : '#f7f6e6'; if (p === 3) { K.glow(c, YX - 160, yy, 90, C.cyan, .35 * hot); K.glow(c, YX + 150, yy, 80, C.cyan, .35 * hot); } cord(c, [YX - YR + 6, yy + 4], rot(X - 216, Y + 8), tw, cc, 7); cord(c, [YX + YR - 6, yy + 4], rot(X + 172, Y - 4), -tw, cc, 7);
+  if (p === 1 || p === 4) K.glow(c, YX, yy, 176, p === 4 ? C.pink : C.orange, .4); c.drawImage(yolkIm(), YX - 120, yy - 120, 240, 240);
+  if (p === 2) { c.fillStyle = 'rgba(30,20,10,.42)'; c.beginPath(); c.arc(YX, yy, YR, 0, TAU); c.fill(); c.strokeStyle = K.rgba(C.cyan, .55 + .3 * Math.sin(t * 3)); c.lineWidth = 4; c.stroke(K.poly(oval(1, -24).map(q => [Math.min(q[0], X + AIR + 24), q[1]]).map(q => rot(...q)))); }
+  disc(c, ...D, p === 4 ? .5 * hot : 0);
+  const r = K.rng(16);
+  if (p === 1) for (let i = 0; i < 26; i++) { const u = mod(t * .16 + i / 26), a = r() * TAU, d = 24 + r() * 66, x = mix(YX + Math.cos(a) * d, D[0] + (r() - .5) * 22, smooth(u)), y = mix(yy + 16 + Math.sin(a) * d * .8, D[1] + 6, smooth(u)); fade(c, Math.min(1, u * 6, (1 - u) * 6), () => { const g = c.createRadialGradient(x - 2, y - 2, .5, x, y, 7); g.addColorStop(0, '#ffffff'); g.addColorStop(.5, '#fff07a'); g.addColorStop(1, '#c96f0a'); c.fillStyle = g; c.beginPath(); c.arc(x, y, 6.5, 0, TAU); c.fill(); }); }
+  if (p === 2 || p === 0) for (let i = 0, n = p ? 30 : 12; i < n; i++) { const u = mod(t * .09 + i / n * 3.7), a = i * 2.4, w = [YX + Math.cos(a) * mix(192, YR + 9, u), yy + Math.sin(a) * mix(148, YR + 7, u)]; if (Math.abs(Math.sin(a)) < .2) continue; fade(c, Math.min(1, u * 6, (1 - u) * 6), () => { if (i % 2) { c.fillStyle = 'rgba(24,78,104,.62)'; c.beginPath(); c.arc(w[0], w[1] - 2, 14, 0, TAU); c.fill(); K.D.water(c, w[0], w[1], 11); } else { c.fillStyle = '#ffd93b'; c.strokeStyle = '#a3700b'; c.lineWidth = 1.6; c.beginPath(); c.arc(w[0], w[1], 6, 0, TAU); c.fill(); c.stroke(); } }); }
+  if (p === 0) { const T = (q, l, col, o) => K.pill(c, l, q[0], q[1], col, { lim: [314, 932], ...o }); const L = (x, y) => rot(x, y);
+    T([792, 50], P('蛋白', 'Albumen'), C.chalk, { to: L(X + 128, Y - 104) }); T([314, 130], P('殼膜', 'Shell membranes'), C.chalk, { to: L(X - 236, Y - 49) }); T([320, 418], P('繫帶', 'Chalazae'), C.cyan, { to: L(X - 168, Y + 6) }); T([318, 468], P('蛋殼', 'Shell'), C.chalk, { to: L(X - 100, Y + 173) }); T([590, 50], P('胚盤', 'Germinal disc'), C.pink, { to: D }); T([780, 470], P('卵黃', 'Yolk'), C.orange, { to: [YX + 48, yy + 56] }); T([930, 100], P('氣室', 'Air cell'), C.cyan, { align: 'right', to: L(X + 226, Y - 34) });
+    K.wrap(c, P('卵黃和胚盤屬於卵細胞；蛋白、殼膜、蛋殼包在外面。', 'Yolk and disc belong to the egg cell; albumen, membranes and shell are outer layers.'), 324, 536, 604, C.chalk, 22, 'left', 1.3); }
+  if (p === 1) K.pill(c, P('養分供胚胎發育', 'Nutrients for the embryo'), 324, 526, C.orange, { to: [YX - 52, yy + 62] });
+  if (p === 2) { c.fillStyle = 'rgba(9,24,30,.8)'; const a = K.width(c, P('水分', 'Water')), b = K.width(c, P('養分', 'Nutrients')); c.beginPath(); c.roundRect(324, 526, a + b + 116, 42, 21); c.fill(); K.D.water(c, 350, 550, 12); K.text(c, P('水分', 'Water'), 370, 555, C.chalk); c.fillStyle = '#ffd93b'; c.beginPath(); c.arc(400 + a, 547, 8, 0, TAU); c.fill(); K.text(c, P('養分', 'Nutrients'), 416 + a, 555, C.chalk); }
+  if (p === 3) { K.pill(c, P('繫帶', 'Chalazae'), 324, 86, C.cyan, { to: [YX - 156, yy + 3] }); K.pill(c, P('蛋傾斜，卵黃仍在中間', 'Egg tilts; the yolk stays in the middle'), 324, 526, C.yellow); }
+  if (p === 4) { K.lens(c, D, 25, 818, 446, 106, () => close(c, 818, 446, 108, t), C.pink); K.pill(c, P('細胞核', 'Nucleus'), 928, 300, '#d3bcff', { align: 'right', to: [818, 438], lim: [314, 932] }); K.pill(c, P('胚盤', 'Germinal disc'), 730, 50, C.pink, { to: [D[0] + 14, D[1] - 3] }); K.pill(c, P('卵細胞＝卵黃＋胚盤', 'Egg cell = yolk + disc'), 324, 526, C.pink); }
+};
+}(window));

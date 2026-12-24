@@ -2,6 +2,7 @@
 
 ## 待處理與驗證
 
+- [ ] `biology_reproduction_humans`　六分頁動畫已重做，待老師：①iPad（含流暢度、直式）與教室電視實看 ②確認受精前就畫出兩個極體的簡化是否可接受。
 - [ ] `biology_immune_defense` 動畫與封面已重做　待老師用 iPad（含流暢度）與電視實看、聽一次有聲講解。
 - [ ] `biology_plant_structure`／`biology_plant_transport`　手繪新圖已上線，待老師看（iPad 與教室電視）；改稿重錄的旁白在分支 `plant-hand-art-audio`，老師聽過說 OK 才併入 main。
 - [ ] 生物課書商圖：實拍／顯微照片保留，不手繪（老師 2026-12-24）。待老師決定 `biology_human_transport` 的 4 張課本插圖（heart、blood_vessel、vessel_atlas、body_circulation，在 ch4_new_1008_v1）是否手繪。

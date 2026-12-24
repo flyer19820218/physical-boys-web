@@ -11,3 +11,4 @@
 | egg_section.png | 雞蛋構造與功能 | Chicken egg cut lengthwise: shell, membranes, air cell, albumen, yolk, chalazae, germinal disc | 依背景色去背（保留白色蛋殼與蛋白） |
 
 - 染色體、精子、卵與胚胎、移動路線、胎盤交換面與紅血球為程式繪製示意；粉紅、青色分別代表來自媽媽、爸爸的染色體。
+- 2026-12-24 起，課頁畫面改用程式繪製（`repro_*_1224_v1.js`）；這四張 AI 插圖保留為備用，新畫法未載入時才會出現。
