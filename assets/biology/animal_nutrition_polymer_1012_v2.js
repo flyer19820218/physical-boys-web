@@ -56,6 +56,7 @@
   if(p>=.98)D.text(c,tr('酵素保留，可再次作用','Enzyme remains and can act again'),480,542,24,D.C.teal,'center',870);
  }
  function draw(c,phase,tr,options={}){
+  if(root.DigestRelay)return root.DigestRelay.draw(c,phase,tr,{kind:options.kind||'starch',complete:!!options.complete});
   const kind=options.kind||'starch',complete=!!options.complete,g=graph(phase,complete,kind);D.bg(c);
   const title=g.phase>=.98?complete?(kind==='starch'?['小腸完成消化：葡萄糖','Intestinal digestion completed: glucose']:['小腸完成消化：胺基酸','Intestinal digestion completed: amino acids']):(kind==='starch'?['澱粉初步分解：較短鏈與麥芽糖','Initial starch digestion: short chains and maltose']:['蛋白質初步分解：較短鏈','Initial protein digestion: shorter chains']):(kind==='starch'?['澱粉：許多葡萄糖單元相連','Starch: many linked glucose units']:['蛋白質：許多胺基酸單元相連','Protein: many linked amino-acid units']);
   D.text(c,tr(...title),480,40,28,kind==='starch'?D.C.yellow:D.C.pink,'center',900);

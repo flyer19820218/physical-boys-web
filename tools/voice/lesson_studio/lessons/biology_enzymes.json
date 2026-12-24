@@ -1,5 +1,5 @@
 {
-  "_note": "biology_enzymes：步驟＝enzymes_v3.js 的子步驟（1 起算）。model 1靠近 2吻合 3分解 4釋放 5靠近(合成) 6吻合 7接合 8釋放；specificity 1澱粉酶+澱粉 2澱粉酶+蛋白質 3蛋白酶+蛋白質 4蛋白酶+澱粉 5脂肪酶+脂質 6脂肪酶+澱粉；temperature 1降到5°C 2回37 3升50 4高溫65 5再回37（失活） 6新酵素；ph 1胃蛋白酶酸性 2胃蛋白酶近中性 3唾液澱粉酶近中性 4唾液澱粉酶酸性 5小腸偏鹼；experiment 1等量唾液 2只煮甲 3冷卻 4加澱粉 5溫水作用 6加本氏液 7一起加熱 8比較結果；lab（動手做實驗台）1＝甲清水、乙生唾液、開始實驗。有聲講解播放時，動畫每個子步驟播完就停（stop=step）。",
+  "_note": "biology_enzymes：步驟＝enzymes_v3.js 的子步驟（1 起算）。model 1靠近 2吻合 3分解 4釋放 5靠近(合成) 6吻合 7接合 8釋放；specificity 1澱粉酶+澱粉 2澱粉酶+蛋白質 3麥芽糖酶+麥芽糖 4麥芽糖酶+胜肽 5蛋白酶+蛋白質 6蛋白酶+澱粉 7胜肽酶+胜肽 8胜肽酶+麥芽糖 9脂肪酶+脂質 10脂肪酶+澱粉；temperature 1降到5°C 2回37 3升50 4高溫65 5再回37（失活） 6新酵素；ph 1胃蛋白酶酸性 2胃蛋白酶近中性 3唾液澱粉酶近中性 4唾液澱粉酶酸性 5小腸偏鹼；experiment 1等量唾液 2只煮甲 3冷卻 4加澱粉 5溫水作用 6加本氏液 7一起加熱 8比較結果；lab（動手做實驗台）1＝甲清水、乙生唾液、開始實驗。有聲講解播放時，動畫每個子步驟播完就停（stop=step）。",
   "lesson": "biology_enzymes",
   "page": "biology_enzymes.html",
   "script": "tools/voice/lesson_studio/scripts/biology_enzymes_script.txt",
@@ -35,7 +35,7 @@
   },
   "steps": {
     "model": 8,
-    "specificity": 6,
+    "specificity": 10,
     "temperature": 6,
     "ph": 5,
     "experiment": 8,
@@ -90,17 +90,17 @@
     "35": [
       "specificity",
       null,
-      3
+      5
     ],
     "36": [
       "specificity",
       null,
-      4
+      6
     ],
     "37": [
       "specificity",
       null,
-      5
+      9
     ],
     "45": [
       "temperature",
@@ -217,7 +217,7 @@
         0.62,
         "specificity",
         null,
-        6
+        10
       ]
     ],
     "81": [

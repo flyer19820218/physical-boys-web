@@ -10,7 +10,7 @@ C3 = '愈熱愈快嗎？（溫度與活性）'
 C4 = '胃裡能工作嗎？（酸鹼與活性）'
 C5 = '煮過就不一樣？（唾液澱粉酶實驗）'
 CUTS = {C1: ['model', None], C2: ['specificity', None], C3: ['temperature', None], C4: ['ph', None], C5: ['experiment', None]}
-STEPS = {'model': 8, 'specificity': 6, 'temperature': 6, 'ph': 5, 'experiment': 8, 'lab': 3}
+STEPS = {'model': 8, 'specificity': 10, 'temperature': 6, 'ph': 5, 'experiment': 8, 'lab': 3}
 
 Y, X, H = '彥君', '曉臻', '合聲'
 def L(who, text, at=None, acts=None): return ('line', who, text, at, acts)
@@ -56,9 +56,9 @@ S = [
  L(Y, '同一個唾液澱粉酶，換成蛋白質來試試看。', ('specificity', None, 2)),
  L(X, '蛋白質靠近了，可是形狀對不上，又離開了。'),
  L(Y, '形狀不吻合就無法結合，也就不能催化這個受質。'),
- L(Y, '再換成蛋白酶，遇到蛋白質，形狀就對上了。', ('specificity', None, 3)),
- L(X, '可是蛋白酶遇到澱粉，就對不上了。', ('specificity', None, 4)),
- L(Y, '最後是脂肪酶，它能作用在脂質上，遇到澱粉一樣沒辦法。', ('specificity', None, 5), [(0.62, 'specificity', None, 6)]),
+ L(Y, '再換成蛋白酶，遇到蛋白質，形狀就對上了。', ('specificity', None, 5)),
+ L(X, '可是蛋白酶遇到澱粉，就對不上了。', ('specificity', None, 6)),
+ L(Y, '最後是脂肪酶，它能作用在脂質上，遇到澱粉一樣沒辦法。', ('specificity', None, 9), [(0.62, 'specificity', None, 10)]),
  L(X, '我懂了，就像一把鑰匙只能開一個鎖。'),
  L(Y, '很好的比喻。一種酵素只作用在特定的受質上，這叫做專一性。'),
  pin('專一性：一種酵素只作用在特定的受質'),
@@ -148,7 +148,7 @@ text = '\n'.join(out) + '\n'
 chars = sum(len(o.split('： ', 1)[1]) for o in out if not o.startswith('＊'))
 (REPO / 'tools/voice/lesson_studio/scripts/biology_enzymes_script.txt').write_text(text, 'utf-8')
 cfg = {
- '_note': 'biology_enzymes：步驟＝enzymes_v3.js 的子步驟（1 起算）。model 1靠近 2吻合 3分解 4釋放 5靠近(合成) 6吻合 7接合 8釋放；specificity 1澱粉酶+澱粉 2澱粉酶+蛋白質 3蛋白酶+蛋白質 4蛋白酶+澱粉 5脂肪酶+脂質 6脂肪酶+澱粉；temperature 1降到5°C 2回37 3升50 4高溫65 5再回37（失活） 6新酵素；ph 1胃蛋白酶酸性 2胃蛋白酶近中性 3唾液澱粉酶近中性 4唾液澱粉酶酸性 5小腸偏鹼；experiment 1等量唾液 2只煮甲 3冷卻 4加澱粉 5溫水作用 6加本氏液 7一起加熱 8比較結果；lab（動手做實驗台）1＝甲清水、乙生唾液、開始實驗。有聲講解播放時，動畫每個子步驟播完就停（stop=step）。',
+ '_note': 'biology_enzymes：步驟＝enzymes_v3.js 的子步驟（1 起算）。model 1靠近 2吻合 3分解 4釋放 5靠近(合成) 6吻合 7接合 8釋放；specificity 1澱粉酶+澱粉 2澱粉酶+蛋白質 3麥芽糖酶+麥芽糖 4麥芽糖酶+胜肽 5蛋白酶+蛋白質 6蛋白酶+澱粉 7胜肽酶+胜肽 8胜肽酶+麥芽糖 9脂肪酶+脂質 10脂肪酶+澱粉；temperature 1降到5°C 2回37 3升50 4高溫65 5再回37（失活） 6新酵素；ph 1胃蛋白酶酸性 2胃蛋白酶近中性 3唾液澱粉酶近中性 4唾液澱粉酶酸性 5小腸偏鹼；experiment 1等量唾液 2只煮甲 3冷卻 4加澱粉 5溫水作用 6加本氏液 7一起加熱 8比較結果；lab（動手做實驗台）1＝甲清水、乙生唾液、開始實驗。有聲講解播放時，動畫每個子步驟播完就停（stop=step）。',
  'lesson': 'biology_enzymes', 'page': 'biology_enzymes.html',
  'script': 'tools/voice/lesson_studio/scripts/biology_enzymes_script.txt',
  'expect_lines': n, 'expect_chorus': chorus, 'cuts': CUTS, 'steps': STEPS, 'at': at, 'acts': acts,

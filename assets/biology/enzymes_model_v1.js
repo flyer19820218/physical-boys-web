@@ -1,8 +1,10 @@
 /* Original qualitative teaching model; never an experimental rate measurement. */
 (function(root){'use strict';
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),smooth=v=>{v=clamp(v,0,1);return v*v*(3-2*v);};
- const pairs=[{id:'amylase',zh:'唾液澱粉酶',en:'Salivary amylase',target:'starch',substrate:['澱粉','Starch'],product:['麥芽糖等較小的糖','Maltose and smaller sugars'],color:'#55e9ff'},
- {id:'protease',zh:'蛋白酶',en:'Protease',target:'protein',substrate:['蛋白質','Protein'],product:['較小的胜肽','Smaller peptides'],color:'#f472b6'},
+ const pairs=[{id:'amylase',zh:'澱粉酶',en:'Amylase',target:'starch',substrate:['澱粉','Starch'],product:['麥芽糖等較小的糖','Maltose and smaller sugars'],color:'#55e9ff'},
+ {id:'maltase',zh:'麥芽糖酶',en:'Maltase',target:'maltose',substrate:['麥芽糖','Maltose'],product:['葡萄糖','Glucose'],color:'#4ade80'},
+ {id:'protease',zh:'蛋白酶',en:'Protease',target:'protein',substrate:['蛋白質','Protein'],product:['較短的胜肽','Shorter peptides'],color:'#f472b6'},
+ {id:'peptidase',zh:'胜肽酶',en:'Peptidase',target:'peptide',substrate:['胜肽','Peptide'],product:['胺基酸','Amino acids'],color:'#c4a1f5'},
  {id:'lipase',zh:'脂肪酶',en:'Lipase',target:'fat',substrate:['脂質','Lipids'],product:['較小的分解產物','Smaller breakdown products'],color:'#fb923c'}];
  function tempRate(t){return t<=37?Math.pow(clamp((t+5)/42,0,1),1.65):Math.exp(-Math.pow((t-37)/12,2));}
  const phSpecs=[{id:'stomach',zh:'胃的蛋白酶',en:'Stomach protease',center:2,width:1.8,color:'#fb923c'}, {id:'saliva',zh:'唾液澱粉酶',en:'Salivary amylase',center:7,width:1.6,color:'#55e9ff'}, {id:'intestine',zh:'小腸酵素示例',en:'Intestinal enzyme example',center:8.5,width:1.5,color:'#4ade80'}];

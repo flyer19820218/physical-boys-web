@@ -11,7 +11,8 @@
  if(p.part!=='whole'){c.strokeStyle='#fff0d4';c.lineWidth=2;c.beginPath();c.moveTo(0,-102);c.lineTo(0,52);c.stroke();}
  c.restore();}
  function bond(c,x,y,amount){if(amount<=0)return;c.save();c.globalAlpha=amount;c.strokeStyle='#f2ecd9';c.lineWidth=7;c.beginPath();c.moveTo(x-17,y-28);c.lineTo(x+17,y-28);c.stroke();for(const dx of [-21,21]){c.beginPath();c.arc(x+dx,y-28,5,0,Math.PI*2);c.fillStyle='#fff1d2';c.fill();}c.restore();}
- function molecular(c,u,l){background(c);const s=G.scene(u),label=base.label;
+ function molecular(c,u,l){if(u.tab===1&&root.DigestRelay){root.DigestRelay.drawSite(c,u,l);return;}
+ background(c);const s=G.scene(u),label=base.label;
  const title=u.tab===0?tr(l,s.join?'合成：兩個部分接成完整產物':'分解：完整受質分成兩個部分',s.join?'Synthesis: two parts become one':'Breakdown: one substrate becomes two'):tr(l,s.match?'形狀吻合，才能結合並反應':'形狀不合，不能催化這個受質',s.match?'Matching shapes allow binding':'A mismatch does not react');label(c,title,480,49,860,'#fde047');
  label(c,tr(l,s.join?'受質一':'受質',s.join?'Substrate 1':'Substrate'),195,97,260,'#fb923c');label(c,tr(l,s.join&&s.phase<.66?'受質二':s.join?'完整產物':'分解產物',s.join&&s.phase<.66?'Substrate 2':s.join?'Joined product':'Products'),790,97,230,s.join&&s.phase<.66?'#f8bb55':'#4ade80');
  enzyme(c,s);for(const p of s.pieces)piece(c,s.id,p,s.failed);
