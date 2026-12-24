@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>化學鍵與分子結構</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-base: #11261f;
+    --bg-panel: #17332a;
+    --bg-panel-hover: #1e4236;
+    --chalk-white: #f6f3ea;
+    --chalk-muted: #a3b8b0;
+    --chalk-yellow: #ffe066;
+    --chalk-teal: #4dd2ff;
+    --chalk-coral: #ff8040;
+    --chalk-green: #33cc99;
+    --rule-color: rgba(246, 243, 234, 0.22);
+    --shadow-dark: rgba(9, 20, 16, 0.55);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; background-color: var(--bg-base); color: var(--chalk-white);
+    font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 22px; line-height: 1.7; overflow-x: hidden;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px 60px; }
+
+  /* ── 右上語言切換 ── */
+  .language-switch {
+    position: fixed; top: 16px; right: 16px; z-index: 1900;
+    display: flex; align-items: center; gap: 6px; padding: 6px 10px;
+    border-radius: 999px; background: rgba(17, 38, 31, 0.92);
+    border: 2px solid var(--rule-color); box-shadow: 0 6px 16px var(--shadow-dark);
+  }
+  .language-label { font-size: 17px; color: var(--chalk-muted); padding: 0 4px 0 6px; font-family: 'JetBrains Mono', monospace; }
+  .lang-btn {
+    border: 1.5px solid transparent; background: transparent; color: var(--chalk-muted);
+    font-family: 'Noto Sans TC', 'JetBrains Mono', sans-serif; font-size: 16px; font-weight: 700;
+    padding: 6px 14px; min-height: 44px; min-width: 44px; border-radius: 999px; cursor: pointer; transition: 0.2s;
+  }
+  .lang-btn:hover { color: var(--chalk-white); }
+  .lang-btn.active { background: var(--chalk-teal); color: var(--bg-base); border-color: var(--chalk-teal); }
+
+  /* ── 頁首（無底線、無底框） ── */
+  header { text-align: center; padding: 66px 200px 16px; margin-bottom: 18px; }
+  h1 {
+    margin: 0 0 10px; font-size: 48px; font-weight: 700; color: var(--chalk-yellow);
+    letter-spacing: 1px; line-height: 1.25; text-shadow: 2px 2px 6px var(--shadow-dark);
+  }
+  .subtitle { font-size: 24px; font-weight: 700; color: var(--chalk-teal); line-height: 1.5; }
+  @media (max-width: 1120px) { header { padding: 80px 16px 16px; } }
+
+  /* ── 五個分頁鈕（補充／超綱分頁採用 danger-tab 珊瑚色與 ★ 資優高中記號） ── */
+  .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 22px; }
+  .tab-btn {
+    min-height: 92px; padding: 14px 10px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    background: rgba(255, 255, 255, 0.05); color: var(--chalk-muted);
+    border: 2px dashed var(--rule-color); border-radius: 10px;
+    cursor: pointer; transition: all 0.2s ease; text-align: center; font-family: inherit;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .tab-hook { font-size: 22px; font-weight: 700; line-height: 1.38; text-wrap: balance; word-break: normal; overflow-wrap: anywhere; }
+  .tab-sub { font-size: 17px; font-weight: 700; line-height: 1.3; opacity: 0.85; overflow-wrap: anywhere; }
+  .tab-btn:hover { background: var(--bg-panel-hover); color: var(--chalk-white); border-color: var(--chalk-white); }
+  .tab-btn.active { background: var(--chalk-yellow); color: var(--bg-base); border: 3px solid var(--chalk-yellow); box-shadow: 0 0 15px #ffe06640; }
+  .tab-btn.active .tab-hook, .tab-btn.active .tab-sub { color: var(--bg-base); }
+  .tab-btn.active .tab-sub { opacity: 0.82; }
+  .tab-btn.danger-tab {
+    border: 2.5px solid rgba(255, 128, 64, 0.68);
+    background: rgba(255, 128, 64, 0.09);
+    color: var(--chalk-white);
+  }
+  .tab-btn.danger-tab .tab-sub { color: var(--chalk-coral); opacity: 1; }
+  .tab-btn.danger-tab:hover { background: rgba(255, 128, 64, 0.20); border-color: var(--chalk-coral); }
+  .tab-btn.danger-tab.active {
+    background: var(--chalk-coral); color: var(--bg-base);
+    border: 3px solid var(--chalk-coral); box-shadow: 0 0 22px rgba(255, 128, 64, 0.55);
+  }
+  .tab-btn.danger-tab.active .tab-hook, .tab-btn.danger-tab.active .tab-sub { color: var(--bg-base); }
+  .tab-btn, .tabs > * { min-width: 0; }
+
+  .panel { background: var(--bg-panel); border: 2px solid var(--rule-color); border-radius: 16px; padding: 26px; box-shadow: 0 10px 30px rgba(9, 20, 16, 0.55); }
+  .panel.elite-panel { border-color: rgba(255, 128, 64, 0.52); }
+  .tab-view { display: none; }
+  .tab-view.active { display: block; }
+  .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px dashed var(--rule-color); padding-bottom: 12px; flex-wrap: wrap; gap: 10px; }
+  h2 { margin: 0; font-size: 32px; color: var(--chalk-teal); line-height: 1.3; }
+  .tag-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .sub-tag { font-size: 22px; color: var(--bg-base); background: var(--chalk-green); padding: 7px 20px; border-radius: 999px; font-weight: 700; font-family: 'JetBrains Mono', 'Noto Sans TC', monospace; }
+  .sub-tag.elite {
+    background: linear-gradient(135deg, #ff8040, #ffe066);
+    color: #11261f; border: 2px solid #ffe066; box-shadow: 0 0 16px rgba(255, 128, 64, 0.42);
+  }
+
+  /* ── 曉臻老師 Hook（青色薄膜疊在抬起來的面板色上） ── */
+  .hook-box {
+    display: flex; align-items: flex-start; gap: 18px;
+    background: linear-gradient(rgba(77, 210, 255, 0.08), rgba(77, 210, 255, 0.08)), var(--bg-panel);
+    border: 2px solid rgba(77, 210, 255, 0.4); border-left: 6px solid var(--chalk-teal);
+    border-radius: 12px; padding: 18px 22px; margin-bottom: 22px;
+  }
+  .panel > .hook-box { margin-bottom: 22px; }
+  .xiaozhen-logo {
+    width: 88px; height: 88px; flex: 0 0 88px; overflow: hidden;
+    border: 4px solid #55e9ff; border-radius: 50%; background: rgba(11, 26, 21, 0.6);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .xiaozhen-logo img { width: 100%; height: 100%; object-fit: cover; }
+  .hook-content { flex: 1 1 auto; min-width: 0; }
+  .hook-box .hook-title { font-size: 26px; font-weight: 700; color: var(--chalk-teal); margin-bottom: 6px; }
+  .hook-box .hook-text { font-size: 22px; line-height: 1.75; color: var(--chalk-white); overflow-wrap: anywhere; }
+  .hook-box .hook-text b { color: var(--chalk-yellow); }
+  .hook-box .hook-text span, .hook-box .hook-text b { font-size: 22px; }
+
+  /* ── 動畫舞台與步驟鈕 ── */
+  .stage-container { width: 100%; border: 2px solid var(--chalk-yellow); border-radius: 12px; overflow: hidden; background: #0d201a; position: relative; box-shadow: 0 4px 15px var(--shadow-dark); }
+  canvas { display: block; width: 100%; height: auto; aspect-ratio: 960 / 540; }
+  .step-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; margin: 12px 0 20px; padding-bottom: 2px; }
+  .step-btn {
+    flex: 1 1 170px; max-width: 100%; min-height: 44px; padding: 6px 12px;
+    font-family: inherit; font-size: 18px; font-weight: 700; line-height: 1.3;
+    border: 2px solid var(--chalk-teal); border-radius: 8px; background: transparent; color: var(--chalk-teal);
+    cursor: pointer; transition: 0.2s; touch-action: manipulation; -webkit-tap-highlight-color: transparent; white-space: normal; text-align: center; overflow-wrap: anywhere;
+  }
+  .step-btn:hover { background: rgba(77, 210, 255, 0.16); }
+  .step-btn.active { background: var(--chalk-teal); color: var(--bg-base); }
+
+  /* ── 說明、收束與資優筆記 ── */
+  .note { font-size: 22px; color: var(--chalk-white); line-height: 1.85; background: rgba(9, 20, 16, 0.34); padding: 20px 24px; border-radius: 12px; border: 2px solid var(--rule-color); }
+  .note h4 { font-size: 28px; color: var(--chalk-teal); margin: 18px 0 4px; }
+  .note h4:first-child { margin-top: 0; }
+  .note p, .closure p, .lab-panel p { margin: 8px 0; overflow-wrap: anywhere; }
+  .note b, .closure b { color: var(--chalk-yellow); }
+  .closure { margin-top: 22px; border: 2px solid var(--chalk-green); border-radius: 12px; background: rgba(51, 204, 153, 0.09); padding: 16px 24px; line-height: 1.85; }
+  .closure h3 { margin: 0 0 6px; font-size: 28px; color: var(--chalk-green); }
+  .ref-link { display: inline-block; margin-top: 14px; margin-right: 18px; font-size: 20px; color: var(--chalk-teal); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+  .ref-link:hover { color: var(--chalk-yellow); }
+  details.v5-notes { margin-top: 18px; padding: 12px 18px; border-left: 4px solid var(--chalk-teal); background: #102820; border-radius: 8px; }
+  .v5-notes summary { cursor: pointer; color: #ffc26e; font-weight: 700; line-height: 2; min-height: 44px; }
+  .v5-notes p { margin: 8px 0; }
+
+  /* ── 電影式封面（點一下進入；封面上沒有任何文字） ── */
+  .intro-screen {
+    position: fixed; inset: 0; z-index: 20000; display: grid; place-items: center;
+    overflow: hidden; background: #11261f; cursor: pointer; isolation: isolate;
+    transition: opacity .7s ease, visibility .7s ease;
+  }
+  .intro-screen::before {
+    content: ""; position: absolute; inset: -3%; z-index: -4;
+    background: #11261f url("assets/hs_chem_14/hs_chem_14_cover.jpg") center/cover no-repeat;
+  }
+  .intro-screen::after {
+    content: ""; position: absolute; inset: 0; z-index: -2;
+    background: linear-gradient(180deg, rgba(1,11,11,.02) 34%, rgba(1,12,10,.22) 65%, rgba(1,12,10,.88) 100%);
+  }
+  .intro-screen.exiting { opacity: 0; visibility: hidden; pointer-events: none; }
+  @media (max-aspect-ratio: 5/4) { .intro-screen::before { inset: 0; background-size: contain; background-position: center; } }
+
+  /* ── 老師講解／學生操作 雙模式 ── */
+  .mode-bar { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0 0 20px; }
+  .mode-bar .mode-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .mode-pill { min-height: 52px; padding: 8px 26px; border-radius: 999px; cursor: pointer; font-size: 21px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: var(--chalk-muted); border: 2px dashed #3b6e52; touch-action: manipulation; transition: all .2s; overflow-wrap: anywhere; }
+  .mode-pill:hover:not(.active) { background: rgba(255,255,255,.08); color: var(--chalk-white); }
+  .mode-pill.active { background: var(--chalk-yellow); color: var(--bg-base); border: 2px solid var(--chalk-yellow); box-shadow: 0 0 14px rgba(255,224,102,.35); }
+  .mode-hint { font-size: 17px; color: var(--chalk-muted); text-align: center; line-height: 1.5; max-width: 900px; margin: auto; }
+  .teach-bar { display: none; width: 100%; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  body.mode-teacher .teach-bar { display: flex; }
+  .teach-btn { min-height: 44px; padding: 6px 18px; border-radius: 8px; cursor: pointer; font-size: 18px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: #33cc99; border: 2px solid #33cc99; touch-action: manipulation; transition: all .2s; }
+  .teach-btn:hover { background: #33cc99; color: var(--bg-base); }
+  .teach-track { flex: 1 1 180px; min-width: 120px; height: 10px; border-radius: 6px; background: rgba(255,255,255,.14); overflow: hidden; }
+  .teach-fill { height: 100%; width: 0; background: var(--chalk-yellow); border-radius: 6px; }
+  .teach-note { display: none; }
+
+  /* ── 數學式、分式、比較表 ── */
+  .math-text { font-family: 'JetBrains Mono', monospace; color: var(--chalk-yellow); font-weight: 700; white-space: nowrap; }
+  .fraction { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 2px 4px; line-height: 1.2; font-size: 22px; font-family: 'JetBrains Mono', monospace; white-space: nowrap; max-width: 100%; }
+  .fraction > span:first-child { width: 100%; text-align: center; border-bottom: 2px solid currentColor; padding: 0 5px 1px; }
+  .fraction > span:last-child { padding: 1px 5px 0; }
+  .eq { font-family: 'JetBrains Mono', 'Noto Sans TC', monospace; font-size: 24px; font-weight: 700; text-align: center; color: var(--chalk-white); background: rgba(255,224,102,0.08); border-radius: 8px; padding: 10px 12px; margin: 10px 0; line-height: 1.65; white-space: normal; overflow-wrap: anywhere; }
+  .eq .fraction { color: var(--chalk-yellow); }
+  .eq sub, .eq sup { font-size: 75%; }
+  .cmp-wrap { overflow-x: auto; margin: 12px 0; }
+  .cmp { width: 100%; border-collapse: collapse; font-size: 22px; line-height: 1.7; font-variant-numeric: tabular-nums; }
+  .cmp th, .cmp td { border: 2px solid var(--rule-color); padding: 10px 12px; text-align: center; }
+  .cmp th { color: var(--chalk-teal); background: rgba(77, 210, 255, 0.08); }
+
+  /* ── 動手做面板（AGENTS 3.5：畫面在上 → 結果框 → 說明 → 操作鈕最下） ── */
+  .lab-panel { margin-top: 25px; padding: 14px; border: 2px solid #4dd2ff66; border-radius: 14px; background: #102820; display: flex; flex-direction: column; }
+  .lab-panel h2 { margin-bottom: 10px; order: 1; }
+  .lab-panel canvas { order: 2; aspect-ratio: auto; background: #0d201a; border-radius: 10px; max-width: 910px; margin: auto; }
+  .lab-panel output { order: 3; display: block; color: var(--chalk-yellow); font-weight: 700; font-size: 22px; text-align: center; padding: 6px 4px; min-height: 2em; }
+  .lab-panel .guide { order: 4; line-height: 1.5; margin: 4px auto 8px; text-align: center; }
+  .lab-panel .lab-row { order: 5; display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0; }
+  .lab-row button { min-height: 44px; font-weight: 700; font-family: inherit; font-size: 18px; border-radius: 8px; padding: 6px 14px; border: 2px solid #4dd2ff; color: #4dd2ff; background: #11261f; cursor: pointer; touch-action: manipulation; }
+  .lab-row button:disabled { opacity: .52; cursor: default; }
+  .lab-row button[aria-pressed=true], .lab-row button:hover:not(:disabled) { background: #4dd2ff; color: #11261f; }
+  .lab-row strong { font-variant-numeric: tabular-nums; min-width: 8em; text-align: center; }
+  .lab-panel button:focus-visible { outline: 3px solid #ffe066; outline-offset: 3px; }
+  .quiz-block .quiz-options button, .quiz-block .quiz-stem, .quiz-block .quiz-feedback { font-size: 22px; line-height: 1.65; }
+  .quiz-block .quiz-options button { min-height: 46px; }
+
+  .wrap { width: calc(100% - 32px); padding-inline: 0; }
+  .stage-container, .lab-panel, .panel-header { scroll-margin-top: 86px; }
+  html.tv-on .stage-container { max-width: 898px; margin: auto; }
+  html.tv-on .lab-panel canvas { max-width: 806px; }
+
+  /* ── 窄螢幕與 iOS 直線防護 ── */
+  @media (max-width: 1100px) { .math-text { white-space: normal; } .panel, .note, .closure { min-width: 0; max-width: 100%; } }
+  @media (max-width: 1000px) { .tabs { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 900px) { .tabs { grid-template-columns: 1fr 1fr; } .tab-btn { min-height: 112px; padding: 14px 10px; } .step-btn { flex-basis: 40%; } }
+  @media (max-width: 720px) { .xiaozhen-logo { width: 72px; height: 72px; flex: 0 0 72px; } }
+  @media (max-width: 640px) { h1 { font-size: 36px; } .hook-box { flex-direction: column; gap: 14px; padding: 16px; } .lab-panel, .note, .closure, .panel { padding: 12px; } .eq { font-size: 20px; padding: 10px 6px; } .cmp { font-size: 18px; } }
+  @media (max-width: 520px) { .language-label { display: none; } .language-switch { top: 8px; right: 8px; padding: 6px; } .tabs { grid-template-columns: 1fr; } .lab-panel .lab-row strong { min-width: 6em; } }
+  @media (hover: none) and (pointer: coarse) {
+    html, body { background-image: none !important; }
+    .home-fab, .back-fab, a.home-fab, a.back-fab, #pt-fab, #pt-bar, #pt-menu { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  }
+  /* Worked examples follow the optics_6 exam cards. */
+  .exam { margin-top:22px; border:2px solid var(--rule-color); border-radius:12px; background:rgba(9,20,16,.34); padding:18px 22px; font-size:22px; line-height:1.75; overflow-wrap:anywhere; }
+  .exam > h3 { margin:0 0 8px; font-size:28px; color:var(--chalk-yellow); }
+  .exam b { color:var(--chalk-yellow); }
+  .exam p { margin:8px 0; }
+  .exq-hint { color:var(--chalk-muted); }
+  .exq { border-top:2px dashed var(--rule-color); padding:18px 0 10px; }
+  .exq-tag { display:inline-block; font-weight:700; background:#c084fc; color:#11261f; border-radius:16px; padding:1px 14px; max-width:100%; }
+  .exq-tag.original { background:var(--chalk-teal); }
+  .exq .quiz-block { margin:12px 0; padding:0; background:none; border:0; }
+  .exq .quiz-block h3 { display:none; }
+  .exq .quiz-q { margin:0; padding:0; border:0; }
+  .exq .quiz-options { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .exq .quiz-options button { overflow-wrap:anywhere; min-width:0; }
+  .exq summary { color:var(--chalk-yellow); font-weight:700; min-height:44px; padding:5px 0; cursor:pointer; }
+  .exq ol { padding-inline-start:1.5em; margin:8px 0; }
+  .exq li { margin-bottom:10px; }
+  .exq li::marker { color:var(--chalk-teal); font-weight:700; }
+  .exq a { color:var(--chalk-teal); }
+  .exq details { border-left:4px solid var(--chalk-green); padding:0 14px; background:rgba(51,204,153,.06); }
+  .exq svg { display:block; width:100%; height:auto; margin:16px auto; border-radius:12px; background:#102934; }
+  .exq svg text { font:700 25px 'Noto Sans TC',sans-serif; fill:#f6f3ea; text-anchor:middle; }
+  .exq .fraction { font-family:'JetBrains Mono',monospace; margin-block:6px; }
+  @media(max-width:680px){
+    .exam { padding:14px 12px; }
+    .exq .quiz-options { grid-template-columns:1fr; }
+    .exq details { padding-inline:8px; }
+    .exq-tag { padding:4px 10px; }
+  }
+  .exam .stem{margin:10px 0}
+  .exam .opts{display:grid;gap:10px;margin:12px 0}
+  .exam .opts button{min-height:48px;text-align:left;font:700 22px/1.5 'Noto Sans TC',sans-serif;color:var(--chalk-white);background:var(--bg-base);border:2px solid var(--rule-color);border-radius:10px;padding:8px 14px;cursor:pointer;touch-action:manipulation}
+  .exam .opts button[aria-pressed=true]{border-color:var(--chalk-yellow);background:rgba(255,224,102,.16)}
+  .exam .opts button.right{border-color:var(--chalk-green);background:rgba(51,204,153,.20)}
+  .exam .opts button.wrong{border-color:var(--chalk-coral);background:rgba(255,128,64,.20)}
+  .exam .send{min-height:44px;font:700 18px 'Noto Sans TC',sans-serif;border-radius:8px;border:2px solid var(--chalk-teal);color:var(--chalk-teal);background:transparent;padding:6px 18px;cursor:pointer}
+  .exam output{display:block;font-weight:700;color:var(--chalk-yellow);min-height:1.7em;margin:6px 0}
+  .exam img{display:block;max-width:min(100%,520px);height:auto;margin:12px auto;border-radius:10px;background:#fff;padding:8px}
+  .exam img.wide{max-width:100%}
+</style>
+
+<link rel="stylesheet" href="assets/home_nav_1011_v1.css">
+<link rel="stylesheet" href="assets/back_nav_1025_v1.css">
+<link rel="stylesheet" href="assets/biology/lesson_quiz_static_1026_v1.css?v=20261028-q1">
+</head>
+<body>
+<a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
+<a href="index_classic.html#advanced" class="back-fab" aria-label="回單元總覽" title="回單元總覽 Back to overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></a>
+
+<!-- 電影式封面：只有影像，沒有文字；點一下進入教材 -->
+<div class="intro-screen" id="introScreen" onclick="dismissIntro()" role="button" tabindex="0" aria-label="點一下進入教材"></div>
+
+<div class="wrap">
+  <div class="language-switch" role="group" aria-label="語言切換">
+    <span class="language-label" data-zh="語言" data-en="Language">語言</span>
+    <button class="lang-btn active" type="button" data-zh="中文" data-en="ZH" data-lang="zh" aria-pressed="true">中文</button>
+    <button class="lang-btn" type="button" data-lang="en" aria-pressed="false">EN</button>
+  </div>
+
+  <header>
+    <h1 data-zh="化學鍵與分子結構" data-en="Chemical Bonds and Molecular Structure">化學鍵與分子結構</h1>
+    <div class="subtitle" data-zh="追著電子走，看懂三種化學鍵、分子形狀、氫鍵與固體性質" data-en="Follow the electrons: bonds, shapes, hydrogen bonds and solids">追著電子走，看懂三種化學鍵、分子形狀、氫鍵與固體性質</div>
+  </header>
+
+  <div class="mode-bar" id="modeBar" role="group" aria-label="使用模式">
+    <div class="mode-row">
+      <button class="mode-pill active" id="mode-student" type="button" aria-pressed="true" data-zh="✋ 學生操作" data-en="✋ Student">✋ 學生操作</button>
+      <button class="mode-pill" id="mode-teacher" type="button" aria-pressed="false" data-zh="👩‍🏫 老師講解" data-en="👩‍🏫 Teacher">👩‍🏫 老師講解</button>
+    </div>
+    <div class="teach-bar" id="teachBar">
+      <button class="teach-btn" id="teach-pause" type="button" data-zh="⏸ 暫停" data-en="⏸ Pause">⏸ 暫停</button>
+      <button class="teach-btn" id="teach-replay" type="button" data-zh="↺ 從頭重播" data-en="↺ Replay">↺ 從頭重播</button>
+      <div class="teach-track"><div class="teach-fill" id="teach-fill"></div></div>
+      <div class="teach-note" id="teach-note"></div>
+    </div>
+    <div class="mode-hint" data-zh="學生操作每次播一步，點選步驟可重看。老師講解會連播本頁，可暫停或跳步。" data-en="Students play one step at a time. Teacher mode plays the whole tab. Pause or jump to any step.">學生操作每次播一步，點選步驟可重看。老師講解會連播本頁，可暫停或跳步。</div>
+  </div>
+
+  <nav class="tabs">
+    <button type="button" class="tab-btn active" data-tab="tab1">
+      <span class="tab-hook" data-zh="鈉碰上氯，電子跑去哪裡？" data-en="Where do sodium’s electrons go?">鈉碰上氯，電子跑去哪裡？</span>
+      <span class="tab-sub" data-zh="三種化學鍵" data-en="Three Kinds of Bonds">三種化學鍵</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="tab2">
+      <span class="tab-hook" data-zh="碳為什麼總是伸出四隻手？" data-en="Why does carbon make four bonds?">碳為什麼總是伸出四隻手？</span>
+      <span class="tab-sub" data-zh="路易斯結構與電子數" data-en="Lewis Structures">路易斯結構與電子數</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="tab3">
+      <span class="tab-hook" data-zh="一樣是碳，鑽石和石墨差在哪？" data-en="Diamond vs graphite: what differs?">一樣是碳，鑽石和石墨差在哪？</span>
+      <span class="tab-sub" data-zh="分子形狀・同素異形體" data-en="Shapes &amp; Allotropes">分子形狀・同素異形體</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="tab4">
+      <span class="tab-hook" data-zh="冰融化時，氫鍵全都斷了嗎？" data-en="Does melting break every H-bond?">冰融化時，氫鍵全都斷了嗎？</span>
+      <span class="tab-sub" data-zh="分子間力與氫鍵" data-en="Forces Between Molecules">分子間力與氫鍵</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="tab5">
+      <span class="tab-hook" data-zh="固體鹽不導電，溶水為何就通了？" data-en="Why does salt conduct only in water?">固體鹽不導電，溶水為何就通了？</span>
+      <span class="tab-sub" data-zh="固體種類與性質" data-en="Types of Solids">固體種類與性質</span>
+    </button>
+  </nav>
+
+  <!-- ==================== TAB 1 ==================== -->
+  <section class="panel tab-view active" id="tab1">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="廚房裡的鹽，是由一碰水就冒泡起火的鈉，和有毒的氯氣反應而成。" data-en="Table salt forms from sodium, which fizzes violently in water, and toxic chlorine gas. ">廚房裡的鹽，是由一碰水就冒泡起火的鈉，和有毒的氯氣反應而成。</span><span data-zh="國中只說「形成離子」，科學班還要你分清楚一個物質裡有幾種鍵。" data-en="The gifted exam asks how many kinds of bonds one substance holds. ">國中只說「形成離子」，科學班還要你分清楚一個物質裡有幾種鍵。</span><b data-zh="電子到底是送出去、一起用，還是大家共享？" data-en="Are electrons given away, shared by two, or shared by all?">電子到底是送出去、一起用，還是大家共享？</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="離子鍵、共價鍵、金屬鍵" data-en="Ionic, Covalent and Metallic Bonds">離子鍵、共價鍵、金屬鍵</h2>
+    </div>
+    <div class="stage-container"><canvas id="cvs-bond" width="960" height="540"><span data-zh="電子轉移、離子晶體、共用電子、電子海與原子團" data-en="Electron transfer, ionic lattice, shared pairs, electron sea and polyatomic ions">電子轉移、離子晶體、共用電子、電子海與原子團</span></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" type="button" id="btn-bond-1" onclick="W5.go('bond',1)" data-zh="1 電子轉移" data-en="1 Transfer">1 電子轉移</button>
+      <button class="step-btn" type="button" id="btn-bond-2" onclick="W5.go('bond',2)" data-zh="2 離子晶體" data-en="2 Ionic crystal">2 離子晶體</button>
+      <button class="step-btn" type="button" id="btn-bond-3" onclick="W5.go('bond',3)" data-zh="3 共用電子" data-en="3 Sharing">3 共用電子</button>
+      <button class="step-btn" type="button" id="btn-bond-4" onclick="W5.go('bond',4)" data-zh="4 電子海" data-en="4 Electron sea">4 電子海</button>
+      <button class="step-btn" type="button" id="btn-bond-5" onclick="W5.go('bond',5)" data-zh="5 兩種鍵並存" data-en="5 Both at once">5 兩種鍵並存</button>
+    </div>
+    <div class="note">
+      <h4 data-zh="看電子的去向" data-en="Follow the electrons">看電子的去向</h4>
+      <p data-zh="&lt;b&gt;離子鍵&lt;/b&gt;：金屬原子失去電子變成陽離子，非金屬原子得到電子變成陰離子，靠正負電吸引。吸引力朝四面八方，所以 NaCl 是一大塊交錯排列的晶體，化學式只表示個數比 1 : 1。" data-en="&lt;b&gt;Ionic bond&lt;/b&gt;: a metal loses electrons to become a cation and a non-metal gains them to become an anion; opposite charges attract in all directions. NaCl is a giant lattice, and the formula only gives the 1 : 1 ratio."><b>離子鍵</b>：金屬原子失去電子變成陽離子，非金屬原子得到電子變成陰離子，靠正負電吸引。吸引力朝四面八方，所以 NaCl 是一大塊交錯排列的晶體，化學式只表示個數比 1 : 1。</p>
+      <p data-zh="&lt;b&gt;共價鍵&lt;/b&gt;：兩個非金屬原子共用電子對，兩顆原子核一起吸住中間的電子。" data-en="&lt;b&gt;Covalent bond&lt;/b&gt;: two non-metal atoms share electron pairs, and both nuclei attract the shared electrons."><b>共價鍵</b>：兩個非金屬原子共用電子對，兩顆原子核一起吸住中間的電子。</p>
+      <p data-zh="&lt;b&gt;金屬鍵&lt;/b&gt;：金屬原子把外層電子放出來讓整塊金屬共用，陽離子泡在可以自由移動的「電子海」裡。" data-en="&lt;b&gt;Metallic bond&lt;/b&gt;: metal atoms release outer electrons to the whole piece; cations sit in a mobile “electron sea”."><b>金屬鍵</b>：金屬原子把外層電子放出來讓整塊金屬共用，陽離子泡在可以自由移動的「電子海」裡。</p>
+      <h4 data-zh="原子團：裡面共價，外面離子" data-en="Polyatomic ions: covalent inside, ionic outside">原子團：裡面共價，外面離子</h4>
+      <p data-zh="OH⁻、NO₃⁻、SO₄²⁻、CH₃COO⁻、NH₄⁺ 這些原子團，&lt;b&gt;內部&lt;/b&gt;的原子用共價鍵綁住；整團帶電，再和別的離子用&lt;b&gt;離子鍵&lt;/b&gt;結合。所以 KNO₃、Ca(OH)₂、NH₄Cl 同時有兩種鍵。" data-en="Inside OH⁻, NO₃⁻, SO₄²⁻, CH₃COO⁻ and NH₄⁺ the atoms are held by &lt;b&gt;covalent&lt;/b&gt; bonds; the whole charged group then forms &lt;b&gt;ionic&lt;/b&gt; bonds. So KNO₃, Ca(OH)₂ and NH₄Cl contain both.">OH⁻、NO₃⁻、SO₄²⁻、CH₃COO⁻、NH₄⁺ 這些原子團，<b>內部</b>的原子用共價鍵綁住；整團帶電，再和別的離子用<b>離子鍵</b>結合。所以 KNO₃、Ca(OH)₂、NH₄Cl 同時有兩種鍵。</p>
+      <p data-zh="快速判斷：有金屬或 NH₄⁺ 配上非金屬部分 → 有離子鍵；只有非金屬 → 共價鍵；只有金屬 → 金屬鍵。氦、氖這類單原子分子，原子之間沒有化學鍵。" data-en="Quick test: a metal or NH₄⁺ with a non-metal part → ionic bonding; non-metals only → covalent; metals only → metallic. Monatomic He or Ne has no chemical bond between atoms.">快速判斷：有金屬或 NH₄⁺ 配上非金屬部分 → 有離子鍵；只有非金屬 → 共價鍵；只有金屬 → 金屬鍵。氦、氖這類單原子分子，原子之間沒有化學鍵。</p>
+      <a class="ref-link" href="atomics_4.html" target="_blank" rel="noopener" data-zh="先備複習｜物質結構與化學式（國中）" data-en="Review · Structure &amp;amp; Formulas (Junior High)">先備複習｜物質結構與化學式（國中）</a>
+    </div>
+    <section class="exam">
+      <h3 data-zh="科學班歷屆考題" data-en="Past gifted-class exam questions">科學班歷屆考題</h3>
+      <p class="exq-hint" data-zh="臺中一中科學班原題。先作答，再展開「看解析」。" data-en="Original Taichung First Senior High gifted-class questions. Answer first, then open the solution.">臺中一中科學班原題。先作答，再展開「看解析」。</p>
+      <article class="exq" id="ex-112-06"></article>
+      <article class="exq" id="ex-112-07"></article>
+    </section>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3>
+      <p data-zh="判斷鍵型看電子去向：&lt;b&gt;轉移是離子鍵、兩原子共用是共價鍵、整塊共享是金屬鍵&lt;/b&gt;；含原子團的離子化合物兩種鍵都有。" data-en="Follow the electrons: &lt;b&gt;transfer is ionic, a pair shared by two is covalent, sharing by all is metallic&lt;/b&gt;. Ionic compounds with polyatomic ions have two kinds.">判斷鍵型看電子去向：<b>轉移是離子鍵、兩原子共用是共價鍵、整塊共享是金屬鍵</b>；含原子團的離子化合物兩種鍵都有。</p>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2 ==================== -->
+  <section class="panel tab-view" id="tab2">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="甲烷是 CH₄、水是 H₂O、氮氣是兩個 N 綁得超緊。" data-en="Methane is CH₄, water is H₂O, and nitrogen is a tightly bound N₂. ">甲烷是 CH₄、水是 H₂O、氮氣是兩個 N 綁得超緊。</span><span data-zh="這些比例不是背出來的，是數電子數出來的。" data-en="These ratios come from counting electrons, not memorising. ">這些比例不是背出來的，是數電子數出來的。</span><b data-zh="每種原子能伸幾隻手，你能自己推出來嗎？" data-en="Can you work out how many bonds each atom makes?">每種原子能伸幾隻手，你能自己推出來嗎？</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="路易斯結構：數清楚每一顆電子" data-en="Lewis Structures: Count Every Electron">路易斯結構：數清楚每一顆電子</h2>
+    </div>
+    <div class="stage-container"><canvas id="cvs-lewis" width="960" height="540"><span data-zh="價電子、八隅體、多重鍵與氧化數" data-en="Valence electrons, octet, multiple bonds and oxidation numbers">價電子、八隅體、多重鍵與氧化數</span></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" type="button" id="btn-lewis-1" onclick="W5.go('lewis',1)" data-zh="1 價電子" data-en="1 Valence e⁻">1 價電子</button>
+      <button class="step-btn" type="button" id="btn-lewis-2" onclick="W5.go('lewis',2)" data-zh="2 八隅體" data-en="2 Octet">2 八隅體</button>
+      <button class="step-btn" type="button" id="btn-lewis-3" onclick="W5.go('lewis',3)" data-zh="3 單鍵到參鍵" data-en="3 Multiple bonds">3 單鍵到參鍵</button>
+      <button class="step-btn" type="button" id="btn-lewis-4" onclick="W5.go('lewis',4)" data-zh="4 氟化氧" data-en="4 OF₂">4 氟化氧</button>
+      <button class="step-btn" type="button" id="btn-lewis-5" onclick="W5.go('lewis',5)" data-zh="5 氫化鈉" data-en="5 NaH">5 氫化鈉</button>
+    </div>
+    <div class="note">
+      <h4 data-zh="價電子與八隅體" data-en="Valence electrons and the octet">價電子與八隅體</h4>
+      <p data-zh="最外層的電子叫&lt;b&gt;價電子&lt;/b&gt;。原子傾向湊成最外層 8 顆（氫只要 2 顆）。把價電子畫成點，共用的一對叫&lt;b&gt;鍵結電子對&lt;/b&gt;，沒共用的叫&lt;b&gt;孤對電子&lt;/b&gt;。" data-en="Outer-shell electrons are &lt;b&gt;valence electrons&lt;/b&gt;. Atoms tend to reach 8 (hydrogen needs 2). A shared pair is a &lt;b&gt;bonding pair&lt;/b&gt;; an unshared one is a &lt;b&gt;lone pair&lt;/b&gt;.">最外層的電子叫<b>價電子</b>。原子傾向湊成最外層 8 顆（氫只要 2 顆）。把價電子畫成點，共用的一對叫<b>鍵結電子對</b>，沒共用的叫<b>孤對電子</b>。</p>
+      <div class="cmp-wrap"><table class="cmp">
+        <tr><th data-zh="原子" data-en="Atom">原子</th><th data-zh="H" data-en="H">H</th><th data-zh="C" data-en="C">C</th><th data-zh="N" data-en="N">N</th><th data-zh="O" data-en="O">O</th><th data-zh="F / Cl" data-en="F / Cl">F / Cl</th></tr>
+        <tr><td data-zh="價電子" data-en="Valence e⁻">價電子</td><td data-zh="1" data-en="1">1</td><td data-zh="4" data-en="4">4</td><td data-zh="5" data-en="5">5</td><td data-zh="6" data-en="6">6</td><td data-zh="7" data-en="7">7</td></tr>
+        <tr><td data-zh="常見鍵數" data-en="Usual bonds">常見鍵數</td><td data-zh="1" data-en="1">1</td><td data-zh="4" data-en="4">4</td><td data-zh="3" data-en="3">3</td><td data-zh="2" data-en="2">2</td><td data-zh="1" data-en="1">1</td></tr>
+        <tr><td data-zh="孤對電子對" data-en="Lone pairs">孤對電子對</td><td data-zh="0" data-en="0">0</td><td data-zh="0" data-en="0">0</td><td data-zh="1" data-en="1">1</td><td data-zh="2" data-en="2">2</td><td data-zh="3" data-en="3">3</td></tr>
+      </table></div>
+      <p data-zh="缺幾顆就共用幾對：O₂ 是雙鍵、N₂ 是參鍵、CO₂ 是兩個雙鍵。" data-en="Share as many pairs as you are short: O₂ has a double bond, N₂ a triple bond, CO₂ two double bonds.">缺幾顆就共用幾對：O₂ 是雙鍵、N₂ 是參鍵、CO₂ 是兩個雙鍵。</p>
+      <h4 data-zh="氧化數：把共用電子判給拉力大的一方" data-en="Oxidation number: give shared pairs to the stronger puller">氧化數：把共用電子判給拉力大的一方</h4>
+      <p data-zh="算氧化數時，把每對共用電子整對判給吸引電子較強的原子。氟的吸引力最強，化合物中永遠是 −1，所以 OF₂ 裡的氧是 &lt;b&gt;+2&lt;/b&gt;。氫和鈉結合時，反而是氫拿到電子，NaH 裡的氫是 &lt;b&gt;−1&lt;/b&gt;。" data-en="Assign each shared pair to the atom that attracts electrons more strongly. Fluorine is always −1 in compounds, so oxygen in OF₂ is &lt;b&gt;+2&lt;/b&gt;. With sodium, hydrogen takes the electron: in NaH hydrogen is &lt;b&gt;−1&lt;/b&gt;.">算氧化數時，把每對共用電子整對判給吸引電子較強的原子。氟的吸引力最強，化合物中永遠是 −1，所以 OF₂ 裡的氧是 <b>+2</b>。氫和鈉結合時，反而是氫拿到電子，NaH 裡的氫是 <b>−1</b>。</p>
+      <div class="eq math-text" data-zh="H&lt;sub&gt;2&lt;/sub&gt;O：O 是 −2　　OF&lt;sub&gt;2&lt;/sub&gt;：O 是 +2　　HCl：H 是 +1　　NaH：H 是 −1" data-en="H&lt;sub&gt;2&lt;/sub&gt;O: O is −2　　OF&lt;sub&gt;2&lt;/sub&gt;: O is +2　　HCl: H is +1　　NaH: H is −1">H<sub>2</sub>O：O 是 −2　　OF<sub>2</sub>：O 是 +2　　HCl：H 是 +1　　NaH：H 是 −1</div>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3>
+      <p data-zh="先數價電子，再湊八隅體，就能推出鍵數；&lt;b&gt;氧化數把共用電子判給拉力大的一方&lt;/b&gt;。" data-en="Count valence electrons, complete octets, and bond numbers follow; &lt;b&gt;for oxidation numbers, give shared pairs to the stronger puller&lt;/b&gt;.">先數價電子，再湊八隅體，就能推出鍵數；<b>氧化數把共用電子判給拉力大的一方</b>。</p>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3 ==================== -->
+  <section class="panel tab-view" id="tab3">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="鑽石能切玻璃，鉛筆芯輕輕一劃就掉粉，足球形狀的碳六十還能昇華。" data-en="Diamond cuts glass, pencil lead rubs off, and football-shaped C₆₀ can sublime. ">鑽石能切玻璃，鉛筆芯輕輕一劃就掉粉，足球形狀的碳六十還能昇華。</span><span data-zh="三種東西裡面都只有碳原子。" data-en="All three contain only carbon atoms. ">三種東西裡面都只有碳原子。</span><b data-zh="原子一樣，性質怎麼會差這麼多？" data-en="How can the same atoms behave so differently?">原子一樣，性質怎麼會差這麼多？</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="分子形狀與碳的同素異形體" data-en="Molecular Shapes and Carbon Allotropes">分子形狀與碳的同素異形體</h2>
+    </div>
+    <div class="stage-container"><canvas id="cvs-shape" width="960" height="540"><span data-zh="分子形狀、金剛石、石墨與碳六十" data-en="Molecular shapes, diamond, graphite and C60">分子形狀、金剛石、石墨與碳六十</span></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" type="button" id="btn-shape-1" onclick="W5.go('shape',1)" data-zh="1 分子形狀" data-en="1 Shapes">1 分子形狀</button>
+      <button class="step-btn" type="button" id="btn-shape-2" onclick="W5.go('shape',2)" data-zh="2 金剛石" data-en="2 Diamond">2 金剛石</button>
+      <button class="step-btn" type="button" id="btn-shape-3" onclick="W5.go('shape',3)" data-zh="3 石墨" data-en="3 Graphite">3 石墨</button>
+      <button class="step-btn" type="button" id="btn-shape-4" onclick="W5.go('shape',4)" data-zh="4 碳六十" data-en="4 C₆₀">4 碳六十</button>
+      <button class="step-btn" type="button" id="btn-shape-5" onclick="W5.go('shape',5)" data-zh="5 數邊" data-en="5 Count edges">5 數邊</button>
+    </div>
+    <div class="note">
+      <h4 data-zh="電子對互相推開，決定形狀" data-en="Electron pairs repel and set the shape">電子對互相推開，決定形狀</h4>
+      <div class="cmp-wrap"><table class="cmp">
+        <tr><th data-zh="分子" data-en="Molecule">分子</th><th data-zh="中心原子周圍" data-en="Around centre">中心原子周圍</th><th data-zh="形狀" data-en="Shape">形狀</th><th data-zh="鍵角" data-en="Angle">鍵角</th></tr>
+        <tr><td data-zh="CO₂" data-en="CO₂">CO₂</td><td data-zh="2 組雙鍵" data-en="2 double bonds">2 組雙鍵</td><td data-zh="直線" data-en="linear">直線</td><td data-zh="180°" data-en="180°">180°</td></tr>
+        <tr><td data-zh="CH₄" data-en="CH₄">CH₄</td><td data-zh="4 鍵、0 孤對" data-en="4 bonds, 0 lone">4 鍵、0 孤對</td><td data-zh="正四面體" data-en="tetrahedral">正四面體</td><td data-zh="109.5°" data-en="109.5°">109.5°</td></tr>
+        <tr><td data-zh="NH₃" data-en="NH₃">NH₃</td><td data-zh="3 鍵、1 孤對" data-en="3 bonds, 1 lone">3 鍵、1 孤對</td><td data-zh="三角錐" data-en="trigonal pyramid">三角錐</td><td data-zh="107°" data-en="107°">107°</td></tr>
+        <tr><td data-zh="H₂O" data-en="H₂O">H₂O</td><td data-zh="2 鍵、2 孤對" data-en="2 bonds, 2 lone">2 鍵、2 孤對</td><td data-zh="彎曲" data-en="bent">彎曲</td><td data-zh="104.5°" data-en="104.5°">104.5°</td></tr>
+      </table></div>
+      <h4 data-zh="同素異形體：同一種元素，接法不同" data-en="Allotropes: one element, different wiring">同素異形體：同一種元素，接法不同</h4>
+      <p data-zh="&lt;b&gt;金剛石&lt;/b&gt;：每個碳接 4 個碳，往立體方向接成整塊網狀固體，非常硬，沒有可自由移動的電子。" data-en="&lt;b&gt;Diamond&lt;/b&gt;: each carbon bonds to 4 others in a 3-D network; very hard, with no mobile electrons."><b>金剛石</b>：每個碳接 4 個碳，往立體方向接成整塊網狀固體，非常硬，沒有可自由移動的電子。</p>
+      <p data-zh="&lt;b&gt;石墨&lt;/b&gt;：每個碳接 3 個碳，排成一層層六角網；剩下的 1 顆電子能在層內移動，所以導電。層與層之間只靠分子間力，容易滑開。" data-en="&lt;b&gt;Graphite&lt;/b&gt;: each carbon bonds to 3 others in hexagonal sheets; the fourth electron moves within a sheet, so it conducts. Sheets are held only weakly and slide."><b>石墨</b>：每個碳接 3 個碳，排成一層層六角網；剩下的 1 顆電子能在層內移動，所以導電。層與層之間只靠分子間力，容易滑開。</p>
+      <p data-zh="&lt;b&gt;碳六十&lt;/b&gt;：60 個碳組成一顆顆獨立分子，有 12 個五邊形、20 個六邊形。分子之間只靠分子間力，是&lt;b&gt;分子固體&lt;/b&gt;，不是網狀固體。" data-en="&lt;b&gt;C₆₀&lt;/b&gt;: separate molecules of 60 carbons with 12 pentagons and 20 hexagons. Only intermolecular forces act between them: it is a &lt;b&gt;molecular solid&lt;/b&gt;, not a network solid."><b>碳六十</b>：60 個碳組成一顆顆獨立分子，有 12 個五邊形、20 個六邊形。分子之間只靠分子間力，是<b>分子固體</b>，不是網狀固體。</p>
+      <div class="eq math-text" data-zh="60 個頂點 × 3 條邊 ÷ 2 = 90 條邊；五邊形互不相鄰 → 五六共用邊 = 12 × 5 = 60" data-en="60 vertices × 3 edges ÷ 2 = 90 edges; pentagons never touch → pentagon–hexagon edges = 12 × 5 = 60">60 個頂點 × 3 條邊 ÷ 2 = 90 條邊；五邊形互不相鄰 → 五六共用邊 = 12 × 5 = 60</div>
+    </div>
+    <section class="exam">
+      <h3 data-zh="科學班歷屆考題" data-en="Past gifted-class exam questions">科學班歷屆考題</h3>
+      <p class="exq-hint" data-zh="臺中一中科學班原題。先作答，再展開「看解析」。" data-en="Original Taichung First Senior High gifted-class questions. Answer first, then open the solution.">臺中一中科學班原題。先作答，再展開「看解析」。</p>
+      <article class="exq" id="ex-114-12"></article>
+    </section>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3>
+      <p data-zh="性質由&lt;b&gt;原子怎麼接&lt;/b&gt;決定：金剛石和石墨是網狀固體，碳六十是分子固體。" data-en="Properties follow &lt;b&gt;how atoms connect&lt;/b&gt;: diamond and graphite are networks, C₆₀ is molecular.">性質由<b>原子怎麼接</b>決定：金剛石和石墨是網狀固體，碳六十是分子固體。</p>
+    </div>
+    <div class="lab-panel">
+      <h2 data-zh="動手做｜轉一轉碳六十，把邊數出來" data-en="Lab · Spin C₆₀ and count its edges">動手做｜轉一轉碳六十，把邊數出來</h2>
+      <canvas id="lab3" width="960" height="420"><span data-zh="拖曳旋轉碳六十，切換要點亮的邊" data-en="Drag to rotate C60 and choose which edges to light">拖曳旋轉碳六十，切換要點亮的邊</span></canvas>
+      <output id="out3" aria-live="polite"></output>
+      <p class="guide" data-zh="用手指拖曳轉動分子，再選一種邊點亮。兩種邊加起來是不是 90？" data-en="Drag to rotate, then light one kind of edge. Do the two kinds add up to 90?">用手指拖曳轉動分子，再選一種邊點亮。兩種邊加起來是不是 90？</p>
+      <div class="lab-row" role="group">
+        <button type="button" id="c60-ph" aria-pressed="false" data-zh="五邊形接六邊形" data-en="Pentagon–hexagon">五邊形接六邊形</button>
+        <button type="button" id="c60-hh" aria-pressed="false" data-zh="六邊形接六邊形" data-en="Hexagon–hexagon">六邊形接六邊形</button>
+        <button type="button" id="c60-pent" aria-pressed="false" data-zh="顯示五邊形" data-en="Show pentagons">顯示五邊形</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4 ==================== -->
+  <section class="panel tab-view" id="tab4">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="冰塊放在桌上慢慢變成水，熱量跑去拆分子之間的氫鍵。" data-en="An ice cube melts as heat pulls apart hydrogen bonds between molecules. ">冰塊放在桌上慢慢變成水，熱量跑去拆分子之間的氫鍵。</span><span data-zh="可是水分子彼此還是黏在一起，倒得出形狀。" data-en="Yet liquid water still clings together. ">可是水分子彼此還是黏在一起，倒得出形狀。</span><b data-zh="熔化的那一刻，到底拆掉了百分之幾？" data-en="What percentage actually breaks on melting?">熔化的那一刻，到底拆掉了百分之幾？</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="分子間力與氫鍵" data-en="Intermolecular Forces and Hydrogen Bonds">分子間力與氫鍵</h2>
+    </div>
+    <div class="stage-container"><canvas id="cvs-hbond" width="960" height="540"><span data-zh="分子間力、冰的氫鍵網路與熔化" data-en="Intermolecular forces, the ice network and melting">分子間力、冰的氫鍵網路與熔化</span></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" type="button" id="btn-hbond-1" onclick="W5.go('hbond',1)" data-zh="1 鍵與分子間力" data-en="1 Bond vs force">1 鍵與分子間力</button>
+      <button class="step-btn" type="button" id="btn-hbond-2" onclick="W5.go('hbond',2)" data-zh="2 四個氫鍵" data-en="2 Four H-bonds">2 四個氫鍵</button>
+      <button class="step-btn" type="button" id="btn-hbond-3" onclick="W5.go('hbond',3)" data-zh="3 兩人分一條" data-en="3 Shared by two">3 兩人分一條</button>
+      <button class="step-btn" type="button" id="btn-hbond-4" onclick="W5.go('hbond',4)" data-zh="4 冰融化" data-en="4 Melting">4 冰融化</button>
+      <button class="step-btn" type="button" id="btn-hbond-5" onclick="W5.go('hbond',5)" data-zh="5 算比例" data-en="5 Percentage">5 算比例</button>
+    </div>
+    <div class="note">
+      <h4 data-zh="先分清楚兩個層次" data-en="Two different levels">先分清楚兩個層次</h4>
+      <p data-zh="&lt;b&gt;化學鍵&lt;/b&gt;在分子「裡面」把原子綁住；&lt;b&gt;分子間力&lt;/b&gt;在分子「之間」互相吸引。冰融化、水沸騰，拆的是分子間力，水分子本身沒有斷。" data-en="&lt;b&gt;Chemical bonds&lt;/b&gt; hold atoms inside a molecule; &lt;b&gt;intermolecular forces&lt;/b&gt; act between molecules. Melting and boiling water overcome the latter; molecules stay intact."><b>化學鍵</b>在分子「裡面」把原子綁住；<b>分子間力</b>在分子「之間」互相吸引。冰融化、水沸騰，拆的是分子間力，水分子本身沒有斷。</p>
+      <p data-zh="分子間力有三種常見來源：所有分子都有的&lt;b&gt;分散力&lt;/b&gt;（電子愈多通常愈強）、極性分子的&lt;b&gt;偶極力&lt;/b&gt;，以及最強的一類&lt;b&gt;氫鍵&lt;/b&gt;：接在 N、O、F 上的氫，去吸另一個分子 N、O、F 的孤對電子。" data-en="Three common kinds: &lt;b&gt;dispersion forces&lt;/b&gt; in all molecules (usually stronger with more electrons), &lt;b&gt;dipole forces&lt;/b&gt; between polar molecules, and the strongest class, &lt;b&gt;hydrogen bonds&lt;/b&gt;: H on N, O or F attracted to a lone pair on N, O or F of another molecule.">分子間力有三種常見來源：所有分子都有的<b>分散力</b>（電子愈多通常愈強）、極性分子的<b>偶極力</b>，以及最強的一類<b>氫鍵</b>：接在 N、O、F 上的氫，去吸另一個分子 N、O、F 的孤對電子。</p>
+      <h4 data-zh="冰裡到底有幾個氫鍵" data-en="How many H-bonds does ice hold?">冰裡到底有幾個氫鍵</h4>
+      <p data-zh="每個水分子和 4 個鄰居牽手，但一條氫鍵是兩個分子共用的，平均每個分子只分到 &lt;b&gt;2 條&lt;/b&gt;。四面體排列撐出很多空隙，所以冰比水輕。" data-en="Each molecule links to 4 neighbours, but every H-bond belongs to two molecules: on average &lt;b&gt;2 per molecule&lt;/b&gt;. The open tetrahedral network makes ice less dense than water.">每個水分子和 4 個鄰居牽手，但一條氫鍵是兩個分子共用的，平均每個分子只分到 <b>2 條</b>。四面體排列撐出很多空隙，所以冰比水輕。</p>
+      <div class="eq math-text" data-zh="熔化 1 mol 冰：340 × 18 = 6120 J&lt;br&gt;拆光氫鍵：2 × 6 × 10&lt;sup&gt;23&lt;/sup&gt; × 3 × 10&lt;sup&gt;−20&lt;/sup&gt; = 36000 J&lt;br&gt;打斷比例 = 6120 ÷ 36000 = 17%" data-en="Melting 1 mol ice: 340 × 18 = 6120 J&lt;br&gt;Breaking all H-bonds: 2 × 6 × 10&lt;sup&gt;23&lt;/sup&gt; × 3 × 10&lt;sup&gt;−20&lt;/sup&gt; = 36000 J&lt;br&gt;Fraction broken = 6120 ÷ 36000 = 17%">熔化 1 mol 冰：340 × 18 = 6120 J<br>拆光氫鍵：2 × 6 × 10<sup>23</sup> × 3 × 10<sup>−20</sup> = 36000 J<br>打斷比例 = 6120 ÷ 36000 = 17%</div>
+      <a class="ref-link" href="thermo_5.html" target="_blank" rel="noopener" data-zh="先備複習｜熱對物質的影響（國中）" data-en="Review · Heat and Matter (Junior High)">先備複習｜熱對物質的影響（國中）</a>
+    </div>
+    <section class="exam">
+      <h3 data-zh="科學班歷屆考題" data-en="Past gifted-class exam questions">科學班歷屆考題</h3>
+      <p class="exq-hint" data-zh="臺中一中科學班原題。先作答，再展開「看解析」。" data-en="Original Taichung First Senior High gifted-class questions. Answer first, then open the solution.">臺中一中科學班原題。先作答，再展開「看解析」。</p>
+      <article class="exq" id="ex-114-09"></article>
+    </section>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3>
+      <p data-zh="融化冰只需打斷&lt;b&gt;約六分之一&lt;/b&gt;的氫鍵；化學鍵完全沒有斷。" data-en="Melting ice breaks only &lt;b&gt;about one sixth&lt;/b&gt; of the H-bonds, and no chemical bonds.">融化冰只需打斷<b>約六分之一</b>的氫鍵；化學鍵完全沒有斷。</p>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 5 ==================== -->
+  <section class="panel tab-view" id="tab5">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="乾的食鹽接上電池，燈泡不亮；丟進水裡攪一攪，燈就亮了。" data-en="Dry salt will not light a bulb, but salt water will. ">乾的食鹽接上電池，燈泡不亮；丟進水裡攪一攪，燈就亮了。</span><span data-zh="糖溶進水裡，燈卻還是不亮。" data-en="Sugar water still will not. ">糖溶進水裡，燈卻還是不亮。</span><b data-zh="只看熔點和導電，你能認出瓶子裡裝什麼嗎？" data-en="Can you identify a solid from melting point and conductivity alone?">只看熔點和導電，你能認出瓶子裡裝什麼嗎？</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="四類固體：熔點、溶解與導電" data-en="Four Solids: Melting, Solubility, Conduction">四類固體：熔點、溶解與導電</h2>
+    </div>
+    <div class="stage-container"><canvas id="cvs-solid" width="960" height="540"><span data-zh="四類固體的熔點與導電比較" data-en="Melting points and conductivity of four solid types">四類固體的熔點與導電比較</span></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" type="button" id="btn-solid-1" onclick="W5.go('solid',1)" data-zh="1 四類固體" data-en="1 Four solids">1 四類固體</button>
+      <button class="step-btn" type="button" id="btn-solid-2" onclick="W5.go('solid',2)" data-zh="2 熔點" data-en="2 Melting point">2 熔點</button>
+      <button class="step-btn" type="button" id="btn-solid-3" onclick="W5.go('solid',3)" data-zh="3 固態導電" data-en="3 Solid conducts?">3 固態導電</button>
+      <button class="step-btn" type="button" id="btn-solid-4" onclick="W5.go('solid',4)" data-zh="4 溶水導電" data-en="4 In water">4 溶水導電</button>
+      <button class="step-btn" type="button" id="btn-solid-5" onclick="W5.go('solid',5)" data-zh="5 判斷順序" data-en="5 Identify">5 判斷順序</button>
+    </div>
+    <div class="note">
+      <h4 data-zh="看「誰和誰」連在一起" data-en="Ask what holds the particles together">看「誰和誰」連在一起</h4>
+      <div class="cmp-wrap"><table class="cmp">
+        <tr><th data-zh="種類" data-en="Type">種類</th><th data-zh="靠什麼結合" data-en="Held by">靠什麼結合</th><th data-zh="熔點" data-en="Melting point">熔點</th><th data-zh="導電" data-en="Conducts">導電</th><th data-zh="例子" data-en="Examples">例子</th></tr>
+        <tr><td data-zh="離子固體" data-en="Ionic">離子固體</td><td data-zh="離子鍵" data-en="ionic bonds">離子鍵</td><td data-zh="高" data-en="high">高</td><td data-zh="固態不導電；熔融或水溶液可" data-en="only molten or dissolved">固態不導電；熔融或水溶液可</td><td data-zh="NaCl（801°C）" data-en="NaCl (801°C)">NaCl（801°C）</td></tr>
+        <tr><td data-zh="分子固體" data-en="Molecular">分子固體</td><td data-zh="分子間力" data-en="intermolecular forces">分子間力</td><td data-zh="低" data-en="low">低</td><td data-zh="多不導電" data-en="mostly no">多不導電</td><td data-zh="碘、葡萄糖、碳六十" data-en="I₂, glucose, C₆₀">碘、葡萄糖、碳六十</td></tr>
+        <tr><td data-zh="共價網狀" data-en="Network covalent">共價網狀</td><td data-zh="共價鍵" data-en="covalent bonds">共價鍵</td><td data-zh="極高" data-en="very high">極高</td><td data-zh="多不導電（石墨可）" data-en="mostly no (graphite yes)">多不導電（石墨可）</td><td data-zh="金剛石、SiO₂" data-en="diamond, SiO₂">金剛石、SiO₂</td></tr>
+        <tr><td data-zh="金屬固體" data-en="Metallic">金屬固體</td><td data-zh="金屬鍵" data-en="metallic bonds">金屬鍵</td><td data-zh="範圍很大" data-en="wide range">範圍很大</td><td data-zh="固態就導電" data-en="yes, even solid">固態就導電</td><td data-zh="Cu、Fe、Hg" data-en="Cu, Fe, Hg">Cu、Fe、Hg</td></tr>
+      </table></div>
+      <h4 data-zh="導電要有「會跑的帶電粒子」" data-en="Current needs mobile charges">導電要有「會跑的帶電粒子」</h4>
+      <p data-zh="金屬和石墨靠&lt;b&gt;電子&lt;/b&gt;；熔融鹽和電解質水溶液靠&lt;b&gt;離子&lt;/b&gt;。固態鹽的離子被卡在晶格裡，跑不動。" data-en="Metals and graphite use &lt;b&gt;electrons&lt;/b&gt;; molten salts and electrolyte solutions use &lt;b&gt;ions&lt;/b&gt;. Ions in solid salt are locked in place.">金屬和石墨靠<b>電子</b>；熔融鹽和電解質水溶液靠<b>離子</b>。固態鹽的離子被卡在晶格裡，跑不動。</p>
+      <p data-zh="&lt;b&gt;電解質&lt;/b&gt;是溶於水（或熔融）能導電的&lt;b&gt;化合物&lt;/b&gt;。HCl 本身是分子，溶水後解離出離子，也是電解質；葡萄糖溶水仍是整顆分子，是非電解質。石墨和銅會導電，但它們是元素，不叫電解質。" data-en="An &lt;b&gt;electrolyte&lt;/b&gt; is a &lt;b&gt;compound&lt;/b&gt; that conducts when dissolved or molten. HCl is molecular but ionises in water; glucose stays as whole molecules. Graphite and copper conduct but are elements, not electrolytes."><b>電解質</b>是溶於水（或熔融）能導電的<b>化合物</b>。HCl 本身是分子，溶水後解離出離子，也是電解質；葡萄糖溶水仍是整顆分子，是非電解質。石墨和銅會導電，但它們是元素，不叫電解質。</p>
+      <a class="ref-link" href="electrolyte_1.html" target="_blank" rel="noopener" data-zh="先備複習｜電解質與微觀電離說（國中）" data-en="Review · Electrolytes (Junior High)">先備複習｜電解質與微觀電離說（國中）</a>
+    </div>
+    <section class="exam">
+      <h3 data-zh="科學班歷屆考題" data-en="Past gifted-class exam questions">科學班歷屆考題</h3>
+      <p class="exq-hint" data-zh="臺中一中科學班原題。先作答，再展開「看解析」。" data-en="Original Taichung First Senior High gifted-class questions. Answer first, then open the solution.">臺中一中科學班原題。先作答，再展開「看解析」。</p>
+      <article class="exq" id="ex-111-16"></article>
+      <article class="exq" id="ex-115-12"></article>
+    </section>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3>
+      <p data-zh="先看熔點，再看固態、水溶液能不能導電，就能分出固體的種類。" data-en="Check melting point, then conduction as solid and in water, to classify a solid.">先看熔點，再看固態、水溶液能不能導電，就能分出固體的種類。</p>
+    </div>
+    <div class="lab-panel">
+      <h2 data-zh="動手做｜固體鑑定台" data-en="Lab · Identify the mystery solid">動手做｜固體鑑定台</h2>
+      <canvas id="lab5" width="960" height="420"><span data-zh="對未知固體做熔點、溶解與導電測試" data-en="Test melting point, solubility and conductivity of unknown solids">對未知固體做熔點、溶解與導電測試</span></canvas>
+      <output id="out5" aria-live="polite"></output>
+      <p class="guide" data-zh="先選一瓶，做三種測試，最後判斷它屬於哪一類。" data-en="Pick a jar, run the three tests, then decide which type it is.">先選一瓶，做三種測試，最後判斷它屬於哪一類。</p>
+      <div class="lab-row" role="group">
+        <button type="button" id="jar-0" aria-pressed="false" data-zh="甲 瓶" data-en="Jar A">甲 瓶</button>
+        <button type="button" id="jar-1" aria-pressed="false" data-zh="乙 瓶" data-en="Jar B">乙 瓶</button>
+        <button type="button" id="jar-2" aria-pressed="false" data-zh="丙 瓶" data-en="Jar C">丙 瓶</button>
+        <button type="button" id="jar-3" aria-pressed="false" data-zh="丁 瓶" data-en="Jar D">丁 瓶</button>
+      </div>
+      <div class="lab-row" role="group">
+        <button type="button" id="test-mp" aria-pressed="false" data-zh="加熱測熔點" data-en="Melt">加熱測熔點</button>
+        <button type="button" id="test-solid" aria-pressed="false" data-zh="固體通電" data-en="Conduct (solid)">固體通電</button>
+        <button type="button" id="test-water" aria-pressed="false" data-zh="加水通電" data-en="Dissolve &amp;amp; conduct">加水通電</button>
+      </div>
+      <div class="lab-row" role="group">
+        <button type="button" id="guess-ionic" aria-pressed="false" data-zh="離子固體" data-en="Ionic">離子固體</button>
+        <button type="button" id="guess-mol" aria-pressed="false" data-zh="分子固體" data-en="Molecular">分子固體</button>
+        <button type="button" id="guess-net" aria-pressed="false" data-zh="共價網狀" data-en="Network">共價網狀</button>
+        <button type="button" id="guess-metal" aria-pressed="false" data-zh="金屬固體" data-en="Metallic">金屬固體</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  let LANG = 'zh';
+  function tr(zhText, enText) { return LANG === 'en' ? enText : zhText; }
+  function applyTranslations() {
+    document.querySelectorAll('[data-zh][data-en]').forEach(el => { el.innerHTML = el.getAttribute('data-' + LANG); });
+    document.querySelectorAll('.lang-btn').forEach(b => {
+      const on = b.dataset.lang === LANG;
+      b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on));
+    });
+  }
+  function setLanguage(lang) {
+    LANG = lang;
+    document.documentElement.lang = LANG === 'en' ? 'en' : 'zh-Hant';
+    document.title = LANG === 'en' ? 'Chemical Bonds and Molecular Structure' : '化學鍵與分子結構';
+    applyTranslations();
+    document.dispatchEvent(new Event('langchange'));
+  }
+  document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => setLanguage(b.dataset.lang)));
+
+  /* 每個分頁一支步驟動畫 */
+  const TAB_ANIM = {tab1: 'bond', tab2: 'lewis', tab3: 'shape', tab4: 'hbond', tab5: 'solid'};
+  let currentTab = 'tab1';
+  function startCurrent() { if (window.W5) W5.start(TAB_ANIM[currentTab]); }
+  function switchTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll('.tab-view').forEach(v => v.classList.toggle('active', v.id === tab));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    if (!document.getElementById('introScreen')) startCurrent();
+    document.dispatchEvent(new Event('motiontab'));
+    if (window.teachOnTab) teachOnTab(tab);
+  }
+  document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+  function dismissIntro() {
+    const el = document.getElementById('introScreen');
+    if (!el || el.classList.contains('exiting')) return;
+    el.classList.add('exiting');
+    setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); startCurrent(); }, 720);
+  }
+  document.getElementById('introScreen').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dismissIntro(); } });
+  applyTranslations();
+</script>
+<script src="work_5_kit_1103_v1.js?v=20261118-a"></script>
+<script src="assets/anim_progress_bar_1105_v1.js"></script>
+<script src="hs_js/hs_phy_01_modes_1217_v1.js"></script>
+<script src="hs_js/hs_chem_01_art_1221_v1.js?v=20261225-a"></script>
+<script src="hs_js/hs_chem_14_art_1225_v1.js?v=20261225-a"></script>
+<script src="hs_js/hs_chem_14_bond_1225_v1.js?v=20261225-a"></script>
+<script src="hs_js/hs_chem_14_lewis_1225_v1.js?v=20261225-a"></script>
+<script src="hs_js/hs_chem_14_shape_1225_v1.js?v=20261225-a"></script>
+<script src="hs_js/hs_chem_14_hbond_1225_v1.js?v=20261225-a"></script>
+<script src="hs_js/hs_chem_14_solid_1225_v1.js?v=20261225-a"></script>
+<script src="hs_js/hs_chem_14_labs_1225_v1.js?v=20261225-a"></script>
+<script src="hs_js/hs_chem_14_exam_1225_v1.js?v=20261225-a"></script>
+<script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
+<script defer src="assets/quiz/quiz_hs_chem_14_1225_v1.js?v=20261225-a"></script>
+<script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
+<script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
+<script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
+<script defer src="assets/visit_counter_1206_v1.js?v=20261207-b"></script>
+</body>
+</html>
