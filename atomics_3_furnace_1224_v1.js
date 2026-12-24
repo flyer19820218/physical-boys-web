@@ -30,7 +30,7 @@ css.textContent = `
 #fz-root .fz-drag{position:absolute;top:0;bottom:0;left:var(--l);right:0;touch-action:pan-y;cursor:grab}
 #fz-root .fz-drag:active{cursor:grabbing}
 #fz-root .fz-labels,#fz-root .fz-fx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-#fz-root .fz-lab{position:absolute;left:0;top:0;font:700 24px/1 'JetBrains Mono','Noto Sans TC',monospace;white-space:nowrap;padding:5px 9px;border-radius:10px;background:rgba(17,38,31,.82);border:1.5px solid currentColor;will-change:transform}
+#fz-root .fz-lab{position:absolute;left:0;top:0;font:700 27px/1 'JetBrains Mono','Noto Sans TC',monospace;white-space:nowrap;padding:6px 10px;border-radius:10px;background:rgba(17,38,31,.82);border:1.5px solid currentColor;will-change:transform}
 #fz-root .fz-left{position:absolute;left:10px;top:10px;bottom:10px;width:calc(var(--l) - 14px);display:flex;flex-direction:column;gap:8px}
 #fz-root .fz-vat{position:relative;flex:1 1 0;min-height:0;display:grid;grid-template-columns:104px 1fr;align-items:center;border-radius:16px;border:1.5px solid color-mix(in srgb,var(--c) 45%,transparent);background:linear-gradient(100deg,rgba(17,38,31,0) 28%,rgba(17,38,31,.72) 46%)}
 #fz-root .fz-slot{position:absolute;left:0;top:0;bottom:0;width:104px;background:none;border:0;padding:0;border-radius:16px}
@@ -72,6 +72,9 @@ css.textContent = `
 #fz-root .fz-banner.go{animation:fzban 2.3s cubic-bezier(.2,1.3,.4,1) forwards}
 @keyframes fzban{0%{opacity:0;transform:scale(1.7)}14%{opacity:1;transform:scale(1)}78%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.02)}}
 #fz-root .fz-hint{position:absolute;bottom:10px;font-size:20px;color:#a3b8b0;text-shadow:0 1px 4px #11261f}
+#fz-root .fz-note{position:absolute;bottom:9px;max-width:96%;padding:3px 12px;border-radius:9px;font-size:19px;line-height:1.35;text-align:center;color:#d8f7c4;background:rgba(17,38,31,.82);opacity:0;transition:opacity .4s}
+#fz-root .fz-note.on{opacity:1}
+#fz-root .fz-truth{margin-top:8px;font-size:20px;line-height:1.5;color:#c3d3cb}
 #fz-root .fz-res{margin-top:10px;min-height:112px;border-radius:14px;padding:12px 18px;display:flex;align-items:center;gap:16px;background:#1b3d32;border-left:7px solid var(--q,#a3b8b0)}
 #fz-root .fz-cap{flex:1;font-size:23px;line-height:1.5}
 #fz-root .fz-cap b{font-size:inherit;color:#ffe066}
@@ -138,12 +141,13 @@ root.innerHTML = `
 <div class="fz-stage">
   <div class="fz-drag"></div>
   <div class="fz-labels"></div>
-  <div class="fz-mid"><div class="fz-clock"><svg viewBox="0 0 54 54"><circle cx="27" cy="27" r="22" fill="#17332a" stroke="rgba(246,243,234,.25)" stroke-width="5"/><circle class="arc" cx="27" cy="27" r="22" fill="none" stroke="#ffe066" stroke-width="5" stroke-linecap="round" stroke-dasharray="138.2" transform="rotate(-90 27 27)"/><text class="num" x="27" y="35" text-anchor="middle" font-size="23" font-weight="700" fill="#f6f3ea" font-family="JetBrains Mono,monospace"></text></svg><div class="tx"></div></div><div class="fz-banner"></div><div class="fz-hint"></div></div>
+  <div class="fz-mid"><div class="fz-clock"><svg viewBox="0 0 54 54"><circle cx="27" cy="27" r="22" fill="#17332a" stroke="rgba(246,243,234,.25)" stroke-width="5"/><circle class="arc" cx="27" cy="27" r="22" fill="none" stroke="#ffe066" stroke-width="5" stroke-linecap="round" stroke-dasharray="138.2" transform="rotate(-90 27 27)"/><text class="num" x="27" y="35" text-anchor="middle" font-size="23" font-weight="700" fill="#f6f3ea" font-family="JetBrains Mono,monospace"></text></svg><div class="tx"></div></div><div class="fz-banner"></div><div class="fz-hint"></div><div class="fz-note"></div></div>
   <div class="fz-left">${VK.map(k => `<div class="fz-vat" data-k="${k}" style="--c:${COL[k]}"><button type="button" class="fz-slot"></button><div class="fz-vi"><div class="fz-vh"><span></span><b>0</b></div><div class="fz-vb"><button type="button" data-d="1">+1</button><button type="button" data-d="10">+10</button><button type="button" class="m" data-d="-1">−1</button></div></div></div>`).join('')}<button type="button" class="fz-clear"></button></div>
   <div class="fz-right"><div class="fz-card"></div><div class="fz-qi"></div><button type="button" class="fz-fire"></button></div>
 </div>
 <div class="fz-res"><div class="fz-cap" aria-live="polite"></div><div class="fz-acts"></div></div>
 <div class="fz-chain"></div>
+<div class="fz-truth"></div>
 <div class="fz-sec"><div class="fz-h fz-mh"></div><div class="fz-ms"></div><div class="fz-tip"></div></div>
 <div class="fz-sec fz-bar"><button type="button" class="fz-open" aria-expanded="false"></button><span class="cnt"></span><button type="button" class="sub fz-wipe"></button></div>
 <div class="fz-book"><div class="fz-pt"></div><div class="fz-leg"></div><div class="fz-tip fz-btip"></div></div>`;
@@ -192,9 +196,10 @@ function liveHint() {
   const b = best(Z), nm = elName(Z);
   let s = tr(`現在有 ${Z} 個質子，是<b>${nm}</b>。`, `${Z} proton${Z > 1 ? 's make' : ' makes'} it <b>${nm.toLowerCase()}</b>. `);
   if (k === 'stable') s += tr('爐氣很平穩，可以開爐了！', 'The furnace is calm. Ready to ignite!');
-  else if (b && N < b.lo) s += tr('中子太少，黏不住互相排斥的質子。', 'Too few neutrons to hold the repelling protons together.');
-  else if (b && N > b.hi) s += tr('中子太多了，原子核會不穩定。', 'Too many neutrons: the nucleus is unstable.');
-  else if (b && !b.stable) s += tr('這個元素沒有穩定的原子核，這已經是最耐久的一種。', 'This element has no stable nucleus; this is its longest-lived one.');
+  else if (k === 'none') s += Z > 20 ? tr('科學家沒有見過這種原子核，', 'Scientists have never seen this nucleus; ') + (N < b.lo ? tr('中子再多一些看看。', 'try more neutrons.') : tr('中子再少一些看看。', 'try fewer neutrons.')) : N < b.lo ? tr('中子太少，這樣黏不住。', 'Too few neutrons to hold it together.') : tr('中子太多，這樣黏不住。', 'Too many neutrons to hold.');
+  else if (!b.stable) s += k === 'unmade' ? (F.lookup(Z, N).predicted ? tr('科學家從來沒有見過這種原子核。', 'Scientists have never seen this nucleus.') : tr('科學家見過它，但半衰期還沒量出來。', 'It has been seen, but its half-life is not measured yet.')) : N === b.lo ? tr('這個元素沒有穩定的原子核，這已經是最耐久的一種。', 'This element has no stable nucleus; this is its longest-lived one.') : tr('這個元素沒有穩定的原子核，只能比誰撐得久。', 'This element has no stable nucleus; some just last longer than others.');
+  else if (N < b.lo) s += tr('中子偏少，原子核不穩定。', 'Rather few neutrons: the nucleus is unstable.');
+  else if (N > b.hi) s += tr('中子偏多，原子核不穩定。', 'Rather many neutrons: the nucleus is unstable.');
   else s += tr('差一點點！中子數再調一下。', 'So close! Adjust the neutrons a little.');
   const q = Z - E;
   s += `<small>${q === 0 ? tr('電子數＝質子數，電中性的原子。', 'Electrons = protons: a neutral atom.') : q > 0 ? tr(`電子比質子少 ${q} 個，帶正電。`, `${q} fewer electron${q > 1 ? 's' : ''} than protons: positive charge.`) : tr(`電子比質子多 ${-q} 個，帶負電。`, `${-q} more electron${q < -1 ? 's' : ''} than protons: negative charge.`)}</small>`;
@@ -248,6 +253,7 @@ const modeLab = m => (MLAB[m] ? tr(...MLAB[m]) : m.replace(/p$/, tr('質子', 'p
 let R = null;   // 建好之後放 renderer 等
 let W = 0, H = 0;
 const atomQ = new THREE.Quaternion(), C0 = new THREE.Vector3(0, 5.02, 0);
+const C0Y = C0.y;
 const nuc = [], els = [], flights = [], flyers = [], sparks = [], shocks = [], labs = [];
 let yaw = 0, wob = 0, heat = 0.45, heatTo = 0.45, shake = 0, boomL = 0, calm = 0, flameHue = 0, nucR = 0.3, nucS = 0.3;
 const v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), v3 = new THREE.Vector3(), q1 = new THREE.Quaternion(), m1 = new THREE.Matrix4(), c1 = new THREE.Color();
@@ -481,11 +487,126 @@ function init3D() {
   R.pts = new THREE.Points(pg, new THREE.ShaderMaterial({ uniforms: { k: { value: 500 } }, vertexShader: 'attribute vec4 col;attribute float size;uniform float k;varying vec4 c;void main(){c=col;vec4 m=modelViewMatrix*vec4(position,1.);gl_PointSize=min(size*k/-m.z,420.);gl_Position=projectionMatrix*m;}', fragmentShader: 'varying vec4 c;void main(){float d=length(gl_PointCoord-.5)*2.;float a=max(0.,1.-d);a=a*a*.75+smoothstep(.34,.0,d)*.6;gl_FragColor=vec4(c.rgb,a*c.a);}', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
   R.pts.frustumCulled = false; scene.add(R.pts);
   /* 衝擊波（球殼＋光環） */
-  R.shock = [0, 1, 2].map(() => {
+  R.shock = [0, 1, 2, 3, 4, 5].map(() => {
     const m = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 28), new THREE.ShaderMaterial({ uniforms: { c: { value: new THREE.Color() }, a: { value: 0 } }, vertexShader: 'varying float f;void main(){vec4 p=modelViewMatrix*vec4(position,1.);vec3 n=normalize(normalMatrix*normal);f=1.-abs(dot(n,normalize(-p.xyz)));gl_Position=projectionMatrix*p;}', fragmentShader: 'uniform vec3 c;uniform float a;varying float f;void main(){gl_FragColor=vec4(c,a*(pow(f,3.5)+.05));}', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
     const r = new THREE.Mesh(new THREE.TorusGeometry(1, 0.035, 6, 90), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); r.geometry.rotateX(Math.PI / 2);
     m.visible = r.visible = false; scene.add(m, r); return { m, r, on: false };
   });
+  initRays(scene);
+}
+/* ═════════ 輻射特效 ═════════
+   規則：畫成「粒子」的東西，種類和數量完全照 Furnace.decay（一次 α 衰變就只有一個 α 粒子），每顆粒子後面接一條直的光尾。
+   γ（波浪線）只出現在確定會有的地方：分裂的瞬間、正電子和電子互相消滅（剛好兩道、方向相反）。
+   射程：α 很快停下、β 明顯比較遠、中子和 γ 穿出畫面。閃光、光芒、衝擊波、震動、爐口火花是特效，不代表粒子。
+   光尾共用一個 instanced 緞帶（一次 draw call）。形狀 sh：0 直線、2 波浪。 */
+const RMAX = 320, rays = [], emitters = [], smokes = [], SMAX = 70;
+const calmFx = !!(window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches);
+let radG = 0, flashA = 0, flashT = 9, flashK = 0, trefT = 9, trefK = 0, noteOn = null;
+function initRays(scene) {
+  const SEG = 56, g = new THREE.InstancedBufferGeometry(), v = [], ix = [];
+  for (let i = 0; i <= SEG; i++) { v.push(i / SEG, -1, 0, i / SEG, 1, 0); if (i < SEG) { const a = i * 2; ix.push(a, a + 1, a + 2, a + 2, a + 1, a + 3); } }
+  g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setIndex(ix);
+  const at = (n, k) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(RMAX * k), k).setUsage(THREE.DynamicDrawUsage); g.setAttribute(n, a); return a; };
+  R.ra = { o: at('iO', 3), d: at('iD', 3), a: at('iA', 4), c: at('iC', 4), p: at('iP', 3) }; g.instanceCount = 0;
+  R.rays = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
+    vertexShader: `attribute vec3 iO,iD,iP;attribute vec4 iA,iC;varying vec2 u;varying vec4 c;varying float sh;
+void main(){float s=position.x,L=iA.x-iA.y*(1.-s),d=max(L,0.);sh=iA.w;u=vec2(s,position.y);c=iC;
+vec4 q=modelViewMatrix*vec4(iO+iD*d,1.);vec3 t=normalize((modelViewMatrix*vec4(iD,0.)).xyz),e=normalize(-q.xyz),n=normalize(cross(t,e));
+float k=iP.y,f=iP.x,A=iP.z*min(1.,d*.7),a=k*d-f;vec3 T=t;
+if(sh>1.){q.xyz+=A*sin(a)*n;T=t+A*k*cos(a)*n;}
+vec3 w=normalize(cross(normalize(T),e));float W=iA.z*(sh<.5?mix(.12,1.,s*s*(3.-2.*s)):1.);
+q.xyz+=w*position.y*W;gl_Position=projectionMatrix*q;}`,
+    fragmentShader: `varying vec2 u;varying vec4 c;varying float sh;
+void main(){float v=abs(u.y),g=(1.-v)*(1.-v),h=1.-smoothstep(.1,.42,v),l;
+if(sh<.5)l=smoothstep(0.,.4,u.x)*(1.-smoothstep(.93,1.,u.x));
+else l=smoothstep(0.,.22,u.x)*(1.-smoothstep(.78,1.,u.x));
+vec3 k=mix(c.rgb,vec3(1.,.98,.92),h*h*.55);gl_FragColor=vec4(k,clamp(g*.75+h*.75,0.,1.)*l*c.a);}` }));
+  R.rays.frustumCulled = false; R.rays.renderOrder = 3; scene.add(R.rays);
+  /* 單次閃光、綠色輝光、☢ 標誌：三張永遠面向鏡頭的圖 */
+  const [gc, gx] = cv2(256, 256), G = gx.createRadialGradient(128, 128, 0, 128, 128, 128);
+  G.addColorStop(0, 'rgba(255,255,255,1)'); G.addColorStop(0.18, 'rgba(255,255,255,.62)'); G.addColorStop(0.5, 'rgba(255,255,255,.2)'); G.addColorStop(1, 'rgba(255,255,255,0)'); gx.fillStyle = G; gx.fillRect(0, 0, 256, 256);
+  const [tc, tx] = cv2(512, 512); tx.translate(256, 256); tx.fillStyle = tx.strokeStyle = '#fff'; tx.shadowColor = '#fff'; tx.shadowBlur = 16;
+  tx.beginPath(); tx.arc(0, 0, 36, 0, 7); tx.fill();
+  for (let i = 0; i < 3; i++) { const a = -Math.PI / 2 + Math.PI / 3 + i * Math.PI * 2 / 3, w = Math.PI / 6; tx.beginPath(); tx.arc(0, 0, 184, a - w, a + w); tx.arc(0, 0, 58, a + w, a - w, true); tx.closePath(); tx.fill(); }
+  tx.lineWidth = 9; tx.beginPath(); tx.arc(0, 0, 222, 0, 7); tx.stroke();
+  const [lc, lx] = cv2(512, 512); lx.translate(256, 256);                  // 光芒：寬而柔的光束，和細長的粒子尾巴分得開
+  for (let i = 0; i < 15; i++) { const a = i / 15 * 6.283 + rnd(-0.12, 0.12), w = rnd(0.07, 0.17), L = rnd(170, 254); for (let j = 1; j <= 7; j++) { const q = lx.createRadialGradient(0, 0, 0, 0, 0, L); q.addColorStop(0, 'rgba(255,255,255,.17)'); q.addColorStop(1, 'rgba(255,255,255,0)'); lx.fillStyle = q; lx.beginPath(); lx.moveTo(0, 0); lx.arc(0, 0, L, a - w * j / 7, a + w * j / 7); lx.closePath(); lx.fill(); } }
+  const bill = (c, col, order, dt) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), color: col, transparent: true, opacity: 0, depthWrite: false, depthTest: dt, blending: THREE.AdditiveBlending, toneMapped: false })); m.position.copy(C0); m.visible = false; m.renderOrder = order; scene.add(m); return m; };
+  R.glow = bill(gc, '#3fe06a', 0, true); R.flash = bill(gc, '#ffc27a', 4, false); R.tref = bill(tc, '#c8ff5a', 5, false); R.sun = bill(lc, '#ffd9a0', 0, false);
+  /* 煙：一般混色，不發光 */
+  const sg = new THREE.BufferGeometry(); R.sa = new Float32Array(SMAX * 3); R.sb = new Float32Array(SMAX * 4); R.ss = new Float32Array(SMAX);
+  sg.setAttribute('position', new THREE.BufferAttribute(R.sa, 3).setUsage(THREE.DynamicDrawUsage)); sg.setAttribute('col', new THREE.BufferAttribute(R.sb, 4).setUsage(THREE.DynamicDrawUsage)); sg.setAttribute('size', new THREE.BufferAttribute(R.ss, 1).setUsage(THREE.DynamicDrawUsage)); sg.setDrawRange(0, 0);
+  R.smoke = new THREE.Points(sg, new THREE.ShaderMaterial({ uniforms: R.pts.material.uniforms, vertexShader: R.pts.material.vertexShader, fragmentShader: 'varying vec4 c;void main(){float d=length(gl_PointCoord-.5)*2.;float a=max(0.,1.-d);gl_FragColor=vec4(c.rgb*(.75+.5*(1.-gl_PointCoord.y)),a*a*(3.-2.*a)*c.a);}', transparent: true, depthWrite: false }));
+  R.smoke.frustumCulled = false; R.smoke.renderOrder = 1; scene.add(R.smoke);
+}
+/* 往畫面四周的方向：少往正下方（會被爐身擋住） */
+function rayDir() { let a; do { a = Math.random() * 6.283; } while (Math.sin(a) < -0.62 && Math.random() < 0.75); const z = rnd(-0.3, 0.45), k = Math.sqrt(1 - z * z); return new THREE.Vector3(Math.cos(a) * k, Math.sin(a) * k, z); }
+const RAYC = { alpha: [1, 0.66, 0.16], p: [1, 0.4, 0.16], n: [0.86, 0.92, 0.96], e: [0.2, 0.7, 1], ep: [1, 0.4, 0.68], nu: [0.5, 0.58, 0.55], g: [0.62, 1, 0.42] };
+/* 光尾：粗細、長度 */
+const TAIL = { alpha: [0.5, 3.2], p: [0.24, 3], n: [0.2, 6], e: [0.17, 5], ep: [0.17, 4], nu: [0.05, 5] };
+function tail(kind, f, w = 1) { if (rays.length < RMAX) rays.push({ fl: f, o: f.p.clone(), d: f.v.clone().normalize(), sh: 0, w: TAIL[kind][0] * w, len: TAIL[kind][1], c: RAYC[kind], kk: 0, am: 0, f: 0, t: 0, fade: 0, al: kind === 'nu' ? 0.45 : 1 }); }
+/* 各種粒子的射程（只表示誰比較遠，不照比例）：α 短、β 中、其他穿出畫面 */
+function rangeOf(kind) { const side = R.right * 0.86; return kind === 'alpha' ? 2.75 * reach() : kind === 'p' ? 3 * reach() : kind === 'e' ? Math.min(5.7, side) : kind === 'ep' ? Math.min(4.3, side * 0.78) : R.far * 1.35; }
+function shoot(kind, from, dir, o = {}) {
+  const out = kind === 'n' || kind === 'nu', life = o.life || (out ? 1.25 : kind === 'ep' ? 1.25 : kind === 'e' ? 1.7 : 2.4), drag = out ? 0 : kind === 'ep' ? 0.9 : 1.7, L = o.range || rangeOf(kind);
+  const f = eject(kind === 'alpha' ? 'p' : kind, from, dir, drag ? L * drag / (1 - Math.exp(-drag * life)) : L / life, { life, drag, trail: 0, r: { n: Math.max(nucS, 0.2), p: Math.max(nucS, 0.2), e: 0.19, ep: 0.19, nu: 0.07 }[kind], glow: kind === 'nu' ? 0.4 : 1, end: o.end, ...o.x });
+  if (!o.noTail) tail(kind, f); return f;
+}
+/* γ：波浪線，穿出畫面 */
+function gamma(at, dir) { rays.push({ o: at.clone(), d: dir.clone().normalize(), sh: 2, w: 0.13, len: 4.6, c: RAYC.g, kk: 3.4, am: 0.25, f: rnd(0, 6), t: 0, L: 1.25, far: R.far * 1.35, al: 1 }); }
+/* 正電子遇到電子，互相消滅，變成兩道方向相反的 γ */
+function annihilate(p) {
+  const at = p.clone(), d = new THREE.Vector3(-0.5, 0.86, 0.12).normalize(); gamma(at, d); gamma(at, d.clone().negate());
+  label(tr('和電子互相消滅 → 2 道 γ', 'meets an electron → 2 γ rays'), '#b6ff8a', () => at, 1.5);
+  spark(at.x, at.y, at.z, 0, 0, 0, 0.5, 2.4, [1, 0.72, 0.86]); shock(at, 0.9, 0.5, 'pink', false, 0.7);
+}
+/* 一次事件的聲勢：閃光、光芒、衝擊波、震動、☢、爐口的火花和煙。全部不是粒子。plain＝和輻射無關（失敗的配方） */
+function spectacle(k, o = {}) {
+  if (!R) return; const at = (o.at || C0).clone(), big = k > 1.2, lite = k < 0.7, gl = o.plain ? 'gold' : 'rad';
+  [R.flash, R.tref, R.sun].forEach(m => m.position.copy(at)); if (!o.plain) { radG = Math.max(radG, big ? 1.3 : lite ? 0.5 : 0.9); trefT = 0; trefK = big ? 1 : lite ? 0.35 : 0.6; }
+  flashT = 0; flashK = (big ? 0.85 : lite ? 0.25 : 0.5) * (calmFx ? 0.3 : 1); sunK = big ? 1 : lite ? 0.45 : 0.75; sunA = Math.random() * 6; boomL = Math.max(boomL, k);
+  shake = calmFx ? 0 : Math.max(shake, big ? 0.3 : lite ? 0.05 : 0.13);
+  shock(at, big ? 8.5 : lite ? 2.8 : 4.4, big ? 1.5 : 1, 'gold', true, 1, 0.25);
+  if (big) { shock(at, 6.8, 2.1, gl, true, 0.95, 0.35); shock(at, 5, 2.6, 'coral', true, 0.9, 0.7); shock(new THREE.Vector3(0, 0.12, 0), 6, 1.7, gl, true, 0.7); emitters.push({ t: 0, dur: 1.9 }); }
+  for (let i = 0; i < (big ? 190 : lite ? 24 : 70); i++) { const a = Math.random() * 6.28, q = Math.random(), v = big ? 1 : 0.7; spark(Math.cos(a) * q, 3, Math.sin(a) * q, Math.cos(a) * rnd(0.4, 3) * v, rnd(3, 8.2) * v, Math.sin(a) * rnd(0.3, 2.2) * v, rnd(1, 2.4), rnd(0.07, 0.17), i % 3 ? RGB.fire : RGB.gold, -4.6, 0.4); }
+  if (big) for (let i = 0; i < 45; i++) { const a = Math.random() * 6.28, q = rnd(0.2, 1); spark(Math.cos(a) * q, 3.1, Math.sin(a) * q, Math.cos(a) * rnd(0.3, 1.6), rnd(0.5, 2.2), Math.sin(a) * 0.6, rnd(2.4, 3.8), rnd(0.08, 0.15), RGB.gold, 0.12, 0.9); }
+}
+let sunK = 0, sunA = 0;
+/* 等待衰變的原子核什麼都不放出，只會發光、顫動（示意「不穩定」） */
+function warn() {
+  const on = ['long', 'short', 'decay', 'after', 'boil'].includes(phase) && nuc.length, i = on ? F.lookup(S.Z, S.N) : null, hot = !!(i && i.kind !== 'stable' && i.modes.length);
+  if (hot) radG = Math.max(radG, (phase === 'boil' ? 0.55 : 0.28) + 0.08 * Math.sin(T * 2.4));
+  const show = hot || (rays.length > 0 && !rays.quiet); if (show !== noteOn) { noteOn = show; $('.fz-note').classList.toggle('on', show); }
+}
+function updateFx(dt) {
+  warn();
+  for (let i = emitters.length - 1; i >= 0; i--) {
+    const e = emitters[i]; e.t += dt; if (e.t >= e.dur) { emitters.splice(i, 1); continue; }
+    if (Math.random() < dt * 34 && smokes.length < SMAX) { const a = Math.random() * 6.28; smokes.push({ x: Math.cos(a) * 0.7, y: 3.0, z: Math.sin(a) * 0.5, vx: Math.cos(a) * rnd(0.3, 1.5), vy: rnd(1, 2.4), t: 0, L: rnd(1.7, 2.8), s: rnd(0.9, 1.6) }); }
+  }
+  const A = R.ra; let n = 0;
+  for (let i = rays.length - 1; i >= 0; i--) {
+    const q = rays[i]; q.t += dt; if (q.fl && q.fl.t >= q.fl.life) q.fade += dt / 0.45; if (q.fl ? q.fade >= 1 : q.t >= q.L) { rays[i] = rays[rays.length - 1]; rays.pop(); }
+  }
+  for (const q of rays) {
+    let h, al = q.al; if (q.fl) { h = v1.copy(q.fl.p).sub(q.o).length(); al *= (1 - q.fade) * clamp((q.fl.life - q.fl.t) / 0.7 + 0.25, 0, 1); } else { const u = q.t / q.L; h = q.far * u; }
+    const len = Math.min(q.len, h) + 0.02;
+    A.o.setXYZ(n, q.o.x, q.o.y, q.o.z); A.d.setXYZ(n, q.d.x, q.d.y, q.d.z); A.a.setXYZW(n, h + 0.02, len, q.w, q.sh); A.c.setXYZW(n, q.c[0], q.c[1], q.c[2], al); A.p.setXYZ(n, q.f + T * 9, q.kk, q.am); n++;
+  }
+  R.rays.geometry.instanceCount = n; R.rays.visible = n > 0; for (const k in A) A[k].needsUpdate = true;
+  let m = 0;
+  for (let i = smokes.length - 1; i >= 0; i--) { const q = smokes[i]; q.t += dt; if (q.t >= q.L) { smokes.splice(i, 1); continue; } q.vx *= Math.exp(-dt * 0.9); q.x += q.vx * dt; q.y += q.vy * dt; const u = q.t / q.L; R.sa.set([q.x, q.y, q.z], m * 3); R.sb.set([0.26, 0.36, 0.3, 0.42 * Math.min(1, u * 6) * (1 - u)], m * 4); R.ss[m++] = q.s * (1 + u * 1.7); }
+  const sg = R.smoke.geometry; sg.setDrawRange(0, m); if (m) for (const k of ['position', 'col', 'size']) sg.attributes[k].needsUpdate = true;
+  /* 每次事件只亮一下：0.07 秒升起、約 0.8 秒退去 */
+  flashT += dt; flashA = flashT < 0.07 ? flashT / 0.07 : Math.max(0, 1 - (flashT - 0.07) / 0.8); flashA *= flashA * flashK;
+  const face = (o, sc, al) => { o.visible = al > 0.005; o.material.opacity = al; o.scale.setScalar(sc); o.quaternion.copy(R.cam.quaternion); };
+  face(R.flash, R.far * 2.1, flashA); radG *= Math.exp(-dt * 0.85); face(R.glow, 5 + 5 * Math.min(1, radG), Math.min(0.34, radG * 0.4));
+  { const w = Math.min(1, flashT / 1.3); face(R.sun, R.far * (1.1 + 1.1 * w), sunK * (1 - w) * (1 - w) * Math.min(1, flashT * 14)); R.sun.rotateZ(sunA + flashT * 0.25); }
+  trefT += dt; const u = trefT / (trefK > 0.8 ? 1.7 : 1.1); face(R.tref, (0.6 + (trefK > 0.8 ? 5.6 : 3.2) * (1 - Math.pow(1 - Math.min(1, u), 3))), u < 1 ? 0.8 * trefK * Math.min(1, u * 8) * (1 - u) : 0);
+}
+function clearFx() {
+  flyers.length = rays.length = emitters.length = smokes.length = sparks.length = 0; radG = 0; flashT = trefT = 9; sunK = 0; shake = boomL = flameHue = 0; labs.forEach(l => l.el.remove()); labs.length = 0;
+  if (R) R.shock.forEach(x => { x.on = x.m.visible = x.r.visible = false; });
 }
 function resize() {
   if (!R) return; const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return;
@@ -498,7 +619,7 @@ function resize() {
   const ty = 3.42;
   R.camP = new THREE.Vector3(0, ty + Math.sin(pit) * D, Math.cos(pit) * D); R.camT = new THREE.Vector3(0, ty, 0);
   R.cam.position.copy(R.camP); R.cam.lookAt(R.camT); R.cam.updateMatrixWorld(); R.cam.updateProjectionMatrix();
-  R.maxR = clamp(mid / ppu / 2 - 0.1, 1.9, 3.05); R.ppu = ppu;
+  R.maxR = clamp(mid / ppu / 2 - 0.1, 1.9, 3.05); R.ppu = ppu; R.right = (w - cx) / ppu; R.far = Math.max(w - cx, cx, h * 0.75) / ppu * 1.05;
   R.pts.material.uniforms.k.value = h * pr / (2 * tn);
   const sr = stage.getBoundingClientRect(), z = zoomOf();
   VK.forEach(k => {
@@ -510,7 +631,7 @@ function resize() {
     const zz = v3.copy(R.cam.position).sub(V.g.position).normalize().clone(), yy = new THREE.Vector3().setFromMatrixColumn(R.cam.matrixWorld, 1).addScaledVector(zz, -zz.dot(v2.setFromMatrixColumn(R.cam.matrixWorld, 1))).normalize(), xx = yy.clone().cross(zz);
     V.g.quaternion.setFromRotationMatrix(m1.makeBasis(xx, yy, zz)).multiply(q1.setFromAxisAngle(v2.set(1, 0, 0), 0.36));
   });
-  v1.copy(C0).project(R.cam); paintBackdrop((v1.x + 1) / 2 * w, (1 - v1.y) / 2 * h, Math.min(mid / 2 - 14, h * 0.4));
+  v1.set(0, C0Y, 0).project(R.cam); paintBackdrop((v1.x + 1) / 2 * w, (1 - v1.y) / 2 * h, Math.min(mid / 2 - 14, h * 0.4));
   R.renderer.shadowMap.needsUpdate = true;
 }
 
@@ -553,23 +674,15 @@ function flightPath(f) {
 }
 function landed(f) { if (f.k === 'e') { els.push({ k: 0, at: 0, a: Math.random() * 6.28, p: C0.clone(), gl: 1 }); layoutEls(); } else { addNucleon(f.k); layoutEls(); } }
 function spark(x, y, z, vx, vy, vz, life, size, col, g = 0, drag = 0.6) { if (sparks.length < 900) sparks.push({ x, y, z, vx, vy, vz, l: life, L: life, s: size, c: col, g, d: drag }); }
-const RGB = { fire: [1, 0.5, 0.16], gold: [1, 0.82, 0.32], jade: [0.3, 0.95, 0.66], blue: [0.3, 0.8, 1], coral: [1, 0.42, 0.24], grey: [0.7, 0.8, 0.8], pink: [1, 0.5, 0.68] };
-function burst(p, n, sp, cols, size = 0.16, life = 1.1, g = -2.2) {
-  for (let i = 0; i < n; i++) { const u = rnd(-1, 1), a = Math.random() * 6.28, s = Math.sqrt(1 - u * u), v = sp * rnd(0.35, 1); spark(p.x, p.y, p.z, s * Math.cos(a) * v, u * v, s * Math.sin(a) * v, life * rnd(0.5, 1), size * rnd(0.5, 1.2), RGB[cols[i % cols.length]], g, 1.4); }
-}
-function shock(p, to, dur, col, ring = true, al = 0.9) { if (!R) return; const s = R.shock.find(x => !x.on) || R.shock[0]; Object.assign(s, { on: true, t: 0, dur, to, al, ring }); s.m.position.copy(p); s.r.position.copy(p); s.m.material.uniforms.c.value.setRGB(...RGB[col]); s.r.material.color.setRGB(...RGB[col]); }
-function boom(k, cols = ['coral', 'fire', 'gold']) {
-  shock(C0, 2 + k * 1.6, 0.9, cols[0]); burst(C0, Math.round(60 + k * 90), 3.5 + k * 2.4, cols, 0.17, 1.3);
-  shake = Math.max(shake, 0.05 + 0.09 * k); boomL = Math.max(boomL, k);
-  if (k > 0.7) for (let i = 0; i < 26; i++) { const a = Math.random() * 6.28, u = rnd(-1, 1), s = Math.sqrt(1 - u * u), v = rnd(0.6, 2.4); spark(C0.x, C0.y, C0.z, s * Math.cos(a) * v, u * v, s * Math.sin(a) * v, rnd(0.6, 1.2), rnd(1, 2), [0.42, 0.16, 0.05], 0.6, 1.2); }
-}
+const RGB = { fire: [1, 0.5, 0.16], gold: [1, 0.82, 0.32], jade: [0.3, 0.95, 0.66], rad: [0.45, 1, 0.32], blue: [0.3, 0.8, 1], coral: [1, 0.42, 0.24], grey: [0.7, 0.8, 0.8], pink: [1, 0.5, 0.68] };
+function shock(p, to, dur, col, ring = true, al = 0.9, tilt = 0) { if (!R) return; const s = R.shock.find(x => !x.on) || R.shock[0]; Object.assign(s, { on: true, t: 0, dur, to, al, ring }); s.m.position.copy(p); s.r.position.copy(p); s.r.rotation.set(tilt * 1.32, 0, tilt * 0.12); s.m.material.uniforms.c.value.setRGB(...RGB[col]); s.r.material.color.setRGB(...RGB[col]); }
 function label(html, col, get, life) {
   const el = document.createElement('div'); el.className = 'fz-lab'; el.innerHTML = html; el.style.color = col; el.style.opacity = 0; labels.appendChild(el);
   labs.push({ el, get, t: 0, life, w: 0 });
 }
 /* 射出去的東西：kind p/n/e/ep/nu */
 function eject(kind, from, dir, sp, o = {}) {
-  const f = { kind, p: from.clone(), v: dir.clone().normalize().multiplyScalar(sp), t: 0, life: o.life || 2.1, drag: o.drag === undefined ? 1.5 : o.drag, m: kind === 'n' ? 1 : 0, r: o.r || (kind === 'p' || kind === 'n' ? nucS : kind === 'nu' ? 0.05 : 0.1), glow: o.glow === undefined ? 1 : o.glow, trail: o.trail === undefined ? 1 : o.trail };
+  const f = { kind, p: from.clone(), v: dir.clone().normalize().multiplyScalar(sp), t: 0, life: o.life || 2.1, drag: o.drag === undefined ? 1.5 : o.drag, m: kind === 'n' ? 1 : 0, r: o.r || (kind === 'p' || kind === 'n' ? nucS : kind === 'nu' ? 0.05 : 0.1), glow: o.glow === undefined ? 1 : o.glow, trail: o.trail === undefined ? 1 : o.trail, end: o.end };
   flyers.push(f); return f;
 }
 function pickNear(type, dirW, n) {        // 靠近指定方向表面的核子
@@ -588,13 +701,13 @@ function populate(z, n, e) {
 }
 
 /* ═════════ 衰變動畫 ═════════ */
-const DL = new THREE.Vector3(-0.9, 0.42, 0.45), DR = new THREE.Vector3(0.88, 0.5, 0.45), DD = new THREE.Vector3(0.75, -0.42, 0.7), DU = new THREE.Vector3(-0.35, 0.75, 0.55);
+const DL = new THREE.Vector3(-0.9, 0.42, 0.45), DR = new THREE.Vector3(0.88, 0.5, 0.45), DD = new THREE.Vector3(0.86, -0.5, 0.3), DD2 = new THREE.Vector3(-0.86, -0.5, 0.3), DU = new THREE.Vector3(-0.35, 0.75, 0.55);
 const reach = () => (R ? R.maxR / 3 : 1);
 const LAB = { alpha: 'α', e: 'e⁻', ep: 'e⁺', nu: 'ν', p: 'p', n: 'n' };
 function emitLabel(kind, f) {
-  const names = { alpha: ['α 粒子', 'α particle'], e: ['電子', 'electron'], ep: ['正電子', 'positron'], nu: ['微中子', 'neutrino'], p: ['質子', 'proton'], n: ['中子', 'neutron'] };
-  const c = { alpha: '#ffe066', e: COL.e, ep: COL.ep, nu: '#a3b8b0', p: COL.p, n: '#d3dcde' }[kind];
-  label(kind === 'alpha' ? tr(...names[kind]) : `${LAB[kind]} ${tr(...names[kind])}`, c, () => f.p, f.life);
+  const names = { alpha: ['α 粒子', 'α particle'], e: ['電子', 'electron'], ep: ['正電子', 'positron'], nu: ['微中子', 'neutrino'], anu: ['反微中子', 'antineutrino'], p: ['質子', 'proton'], n: ['中子', 'neutron'] };
+  const c = { alpha: '#ffe066', e: COL.e, ep: COL.ep, nu: '#a3b8b0', anu: '#a3b8b0', p: COL.p, n: '#d3dcde' }[kind];
+  label(kind === 'alpha' ? tr(...names[kind]) : `${LAB[kind] ? LAB[kind] + ' ' : ''}${tr(...names[kind])}`, c, () => f.p, Math.max(1.6, f.life));
 }
 async function convert(type, count, dir) {     // 中子↔質子，先發亮再變色
   const picks = pickNear(type, dir, count); wakeNuc();
@@ -604,32 +717,32 @@ async function convert(type, count, dir) {     // 中子↔質子，先發亮再
   picks.forEach(o => { o.big = 0; });
   const o = picks[0]; return o ? toWorld(o, new THREE.Vector3()) : C0.clone();
 }
-function throwNucleons(type, count, dir, sp) {
-  pickNear(type, dir, count).forEach((o, i) => { const w = toWorld(o, new THREE.Vector3()); takeOut(o); const d = dir.clone().add(v1.set(0, (i - (count - 1) / 2) * 0.5, 0)); const f = eject(type, w, d, sp * reach()); if (!i) emitLabel(type, f); });
+function throwNucleons(type, count, dir) {
+  pickNear(type, dir, count).forEach((o, i) => { const w = toWorld(o, new THREE.Vector3()); takeOut(o); const f = shoot(type, w, dir.clone().add(v1.set(0, (i - (count - 1) / 2) * 0.55, 0))); if (!i) emitLabel(type, f); });
 }
 async function animDecay(s, k) {      // k：爆的力道
   const w0 = wob; await tween(0.45, u => { wob = Math.max(w0, u * 0.22); heatTo = 1 + u * 0.4; });
   if (s.mode === 'SF') return animFission(s, k);
   if (s.mode === 'A') {
     const c = new THREE.Vector3(), list = [...pickNear('p', DR, 2), ...pickNear('n', DR, 2)]; list.forEach(o => c.add(toWorld(o, v1))); c.multiplyScalar(1 / list.length);
-    list.forEach(takeOut); const off = [[1, 1, 1], [-1, -1, 1], [-1, 1, -1], [1, -1, -1]], rr = Math.max(nucS, 0.15);
-    let lead; list.forEach((o, i) => { const f = eject(o.t, c.clone().add(v1.set(...off[[0, 2, 1, 3][i]]).multiplyScalar(rr * 0.62)), DR, 5.2 * reach(), { life: 2.5, r: rr, drag: 1.55 }); if (!i) lead = f; });
-    emitLabel('alpha', lead); boom(k, ['gold', 'fire', 'coral']);
-  } else if (s.mode === 'B-' || s.mode === '2B-') {
-    const c = s.mode === 'B-' ? 1 : 2, w = await convert('n', c, new THREE.Vector3(0.3, 0.1, 1)); boom(k * 0.8, ['blue', 'grey', 'gold']);
-    for (let i = 0; i < c; i++) { const f = eject('e', w, i ? DD : DR, 6 * reach(), { life: 2.2, drag: 1.8 }), g = eject('nu', w, i ? DU : DL, 4.6 * reach(), { life: 2.2, glow: 0.35, trail: 0.35 }); if (!i) { emitLabel('e', f); emitLabel('nu', g); } }
-  } else if (s.mode === 'B+' || s.mode === '2B+') {
-    const c = s.mode === 'B+' ? 1 : 2, w = await convert('p', c, new THREE.Vector3(0.3, 0.1, 1)); boom(k * 0.8, ['pink', 'gold', 'grey']);
-    for (let i = 0; i < c; i++) { const f = eject('ep', w, i ? DD : DR, 6 * reach(), { life: 2.2, drag: 1.8 }), g = eject('nu', w, i ? DU : DL, 4.6 * reach(), { life: 2.2, glow: 0.35, trail: 0.35 }); if (!i) { emitLabel('ep', f); emitLabel('nu', g); } }
+    list.forEach(takeOut); const off = [[1, 1, 1], [-1, -1, 1], [-1, 1, -1], [1, -1, -1]], rr = Math.max(nucS, 0.19);
+    let lead; list.forEach((o, i) => { const f = shoot('alpha', c.clone().add(v1.set(...off[[0, 2, 1, 3][i]]).multiplyScalar(rr * 0.62)), DR, { noTail: true, x: { r: rr } }); f.kind = o.t; f.m = o.t === 'n' ? 1 : 0; if (!i) lead = f; });
+    const mid = eject('nu', c, DR, lead.v.length(), { life: lead.life, drag: lead.drag, trail: 0, glow: 0, r: 0.001 }); tail('alpha', mid); emitLabel('alpha', mid); spectacle(k);
+  } else if (/^2?B-$/.test(s.mode)) {
+    const c = s.mode === 'B-' ? 1 : 2, w = await convert('n', c, new THREE.Vector3(0.3, 0.1, 1)); spectacle(k);
+    for (let i = 0; i < c; i++) { const f = shoot('e', w, i ? DD2 : DD), g = shoot('nu', w, i ? DU : DL); if (!i) { emitLabel('e', f); emitLabel('anu', g); } }
+  } else if (/^2?B\+$/.test(s.mode)) {
+    const c = s.mode === 'B+' ? 1 : 2, w = await convert('p', c, new THREE.Vector3(0.3, 0.1, 1)); spectacle(k);
+    for (let i = 0; i < c; i++) { const f = shoot('ep', w, i ? DD2 : DD, { end: annihilate }), g = shoot('nu', w, i ? DU : DL); if (!i) { emitLabel('ep', f); emitLabel('nu', g); } }
   } else if (s.mode === 'EC') {
     const e = els.length ? els.shift() : null, a = e ? e.p.clone() : DR.clone().multiplyScalar(2).add(C0), f = { kind: 'e', p: a.clone(), v: new THREE.Vector3(), t: 0, life: 99, drag: 0, m: 0, r: 0.1, glow: 1.4, trail: 1 };
     flyers.push(f); label(`e⁻ ${tr('掉進原子核', 'falls in')}`, COL.e, () => f.p, 1.2); layoutEls();
     await tween(1.05, u => { const q = u * u; f.p.copy(a).lerp(C0, q); f.p.y += Math.sin(u * Math.PI) * 0.35; }); flyers.splice(flyers.indexOf(f), 1);
-    const w = await convert('p', 1, new THREE.Vector3(0.3, 0.1, 1)); boom(k * 0.7, ['jade', 'gold', 'grey']); emitLabel('nu', eject('nu', w, DL, 4.6 * reach(), { life: 2.2, glow: 0.4, trail: 0.4 }));
+    const w = await convert('p', 1, new THREE.Vector3(0.3, 0.1, 1)); spectacle(k); emitLabel('nu', shoot('nu', w, DL));
   } else {
-    const t = s.mode.slice(-1), c = +(s.mode.slice(0, -1) || 1); throwNucleons(t, c, DR, 5); boom(k, t === 'p' ? ['coral', 'gold', 'fire'] : ['grey', 'gold', 'fire']);
+    const t = s.mode.slice(-1), c = +(s.mode.slice(0, -1) || 1); throwNucleons(t, c, DR); spectacle(k);
   }
-  if (s.delayed) { await wait(0.35); throwNucleons(s.delayed, 1, DL, 5); shock(C0, 1.6, 0.6, 'grey', false, 0.6); }
+  if (s.delayed) { await wait(0.35); throwNucleons(s.delayed, 1, DL); }
 }
 const split = [new THREE.Vector3(), new THREE.Vector3()];
 async function animFission(s, k) {
@@ -638,14 +751,16 @@ async function animFission(s, k) {
   P.forEach((o, i) => { o.g = i < a.Z ? 1 : 2; }); N.forEach((o, i) => { o.g = i < a.N ? 1 : i < a.N + nu ? 3 : 2; });
   const rL = 1.12 * Math.cbrt(nuc.length);
   await tween(1.7, u => { const e = ease(u), d = rL * (0.12 + 0.72 * e); split[0].copy(L).multiplyScalar(-d); split[1].copy(L).multiplyScalar(d * 1.12); calm = 0; wob = 0.14 + 0.1 * u; });
-  boom(Math.max(1, k), ['coral', 'gold', 'fire']);
+  spectacle(1.35);
+  for (let i = 0; i < 6; i++) { const a = (i + 0.5) / 6 * 6.283 + rnd(-0.2, 0.2); gamma(C0, v1.set(Math.cos(a), Math.sin(a), rnd(0, 0.3))); }     // 分裂瞬間一定伴隨 γ（條數示意）
+  { const g = rays.slice(-6).reduce((a, b) => (b.d.y - b.d.x > a.d.y - a.d.x ? b : a)); label('γ', '#b6ff8a', () => v2.copy(g.o).addScaledVector(g.d, Math.min(3.4, g.t * 6)), 1.4); }
   const rest = nuc.filter(o => o.g === 2), free = nuc.filter(o => o.g === 3);
   let lead = null;
-  rest.forEach((o, i) => { const f = eject(o.t, toWorld(o, new THREE.Vector3()), ax.clone(), 5 * reach(), { life: 2.6, drag: 1.7, glow: 0, trail: 0 }); f.m = o.m; if (!i) lead = f; });
+  rest.forEach((o, i) => { const f = eject(o.t, toWorld(o, new THREE.Vector3()), ax.clone(), 4.2 * reach(), { life: 2.6, drag: 1.7, glow: 0, trail: 0 }); f.m = o.m; if (!i) lead = f; });
   const cen = new THREE.Vector3(); rest.forEach(o => cen.add(toWorld(o, v1))); cen.multiplyScalar(1 / Math.max(1, rest.length));
   const off = lead ? cen.clone().sub(lead.p) : cen, bz = b;
   if (lead) label(isEn() ? `${sym(bz.Z)}-${bz.Z + bz.N}` : iso(bz.Z, bz.N), '#ffe066', () => v1.copy(lead.p).add(off), 2.5);
-  free.forEach((o, i) => { const f = eject('n', toWorld(o, new THREE.Vector3()), new THREE.Vector3(rnd(-0.5, 0.5), i % 2 ? -0.8 : 1, 0.5), 5.4 * reach(), { life: 2.2 }); if (!i) emitLabel('n', f); });
+  free.forEach((o, i) => { const f = shoot('n', toWorld(o, new THREE.Vector3()), new THREE.Vector3([0.45, -0.6, -0.35, 0.7][i % 4], [0.9, -0.55, 0.9, -0.5][i % 4], 0.4)); if (i === Math.min(1, free.length - 1)) emitLabel('n', f); });
   for (let i = nuc.length - 1; i >= 0; i--) if (nuc[i].g !== 1) nuc.splice(i, 1);
   const s0 = split[0].clone(); nuc.forEach(o => { o.g = 1; });
   tween(1.7, u => { const out = Math.sin(Math.min(1, u * 1.0) * Math.PI) * rL * 0.7; split[0].copy(s0).multiplyScalar(1 - ease(u)).addScaledVector(L, -out); calm = 0; if (u >= 1) nuc.forEach(o => { o.g = 0; }); });
@@ -668,11 +783,12 @@ function change(k, d) {
   if (phase !== 'idle') chain = []; phase = 'idle'; capFn = actsFn = null; paintAll();
 }
 function clearAll() {
+  clearFx(); C0.y = C0Y;
   tasks = []; auto = false; timeScale = 1; clockEl.classList.remove('on'); split[0].set(0, 0, 0); split[1].set(0, 0, 0);
   nuc.forEach(o => { const w = toWorld(o, new THREE.Vector3()); const f = eject(o.t, w, new THREE.Vector3(rnd(-0.5, 0.5), rnd(-1, 0.2), rnd(-0.2, 0.6)), rnd(1, 2.4), { life: 0.75, glow: 0, trail: 0 }); f.m = o.m; f.g = -7; });
   nuc.length = els.length = flights.length = 0; Object.assign(S, { Z: 0, N: 0, E: 0 }); chain = []; phase = 'idle'; capFn = actsFn = null; layoutEls(); wob = 0; heatTo = 0.45; busy = false; paintAll();
 }
-function restore() { if (!lastRecipe || busy) return; const r = lastRecipe; phase = 'idle'; chain = []; capFn = actsFn = null; populate(r.Z, r.N, r.E); burst(C0, 50, 2.4, ['gold', 'jade'], 0.13, 0.8, 0); }
+function restore() { if (!lastRecipe || busy) return; const r = lastRecipe; phase = 'idle'; chain = []; capFn = actsFn = null; populate(r.Z, r.N, r.E); }
 const backAct = () => ['↩ 回到剛才的配方', '↩ Bring back my mix', restore];
 async function countdown(sec, t) {
   const arc = clockEl.querySelector('.arc'), num = clockEl.querySelector('.num'); clockEl.classList.add('on');
@@ -680,32 +796,44 @@ async function countdown(sec, t) {
   await tween(sec, u => { arc.style.strokeDashoffset = 138.2 * u; num.textContent = Math.max(1, Math.ceil(sec * (1 - u))); });
   clockEl.classList.remove('on');
 }
+/* 只有輕的核（Z≤20）才說「黏不住」；重的、以及只有理論預測的，只說沒有人見過 */
+const unseen = (Z, k) => k === 'unmade' || (k === 'none' && Z > 20);
 function explainFail(Z, N) {
   if (N === 0) return tr('質子都帶正電，互相<b>排斥</b>。沒有中子幫忙，黏不起來。', 'Protons are all positive and <b>repel</b> each other. Without neutrons they cannot stick.');
-  if (Z === 0) return tr('只有中子<b>黏不成</b>原子核，還需要質子。', 'Neutrons alone <b>do not</b> stick into a nucleus. You need protons too.');
-  const b = best(Z); return b && N < b.lo ? tr('中子<b>太少</b>了，質子互相排斥，馬上散開。', 'Far <b>too few</b> neutrons: the protons push each other apart.') : tr('中子<b>太多</b>了，原子核抓不住。', 'Far <b>too many</b> neutrons for the nucleus to hold.');
+  if (Z === 0) return tr('只有中子，<b>黏不成</b>原子核，還需要質子。', 'Neutrons alone <b>do not</b> stick into a nucleus. You need protons too.');
+  const b = best(Z); return b && N < b.lo ? tr('中子<b>太少</b>了，質子互相排斥，這個原子核黏不住。', 'Far <b>too few</b> neutrons: the protons repel and the nucleus cannot hold together.') : tr('中子<b>太多</b>了，這個原子核黏不住。', 'Far <b>too many</b> neutrons for the nucleus to hold.');
 }
-function scatter() {
-  nuc.forEach(o => { const w = toWorld(o, new THREE.Vector3()), d = w.clone().sub(C0).add(v1.set(rnd(-0.3, 0.3), rnd(-0.3, 0.3), rnd(-0.3, 0.3))); const f = eject(o.t, w, d, rnd(2.4, 5), { life: 1.5, drag: 1.2, glow: 0, trail: 0 }); f.m = o.m; f.g = -3; });
-  els.forEach(e => eject('e', e.p, e.p.clone().sub(C0), rnd(2, 4), { life: 1.2, glow: 0.8, trail: 0 }));
+/* 失敗的配方：把學生放進去的粒子全部炸出爐口（沒有形成原子核，所以不呼叫 Furnace.decay） */
+function flingAll(at) {
+  const nn = nuc.length, sp = nn > 30 ? [5, 13] : [4, 8], seen = {};
+  const out = (kind, p, m, a, b, o) => { const d = p.clone().sub(at).normalize().multiplyScalar(0.7).add(rayDir()); d.y += 0.45; const f = eject(kind, p, d, rnd(a, b), { trail: 0, ...o }); f.m = m; tail(kind, f, nn > 60 ? 0.35 : nn > 20 ? 0.6 : 1); if (!seen[kind]) { seen[kind] = 1; emitLabel(kind, f); } };
+  nuc.forEach(o => out(o.t, toWorld(o, new THREE.Vector3()), o.m, sp[0], sp[1], { life: rnd(1.7, 2.3), drag: o.t === 'n' ? 0.1 : 0.9, r: Math.max(nucS, 0.15), glow: nn > 60 ? 0.4 : 1 }));
+  els.forEach(e => out('e', e.p.clone(), 0, ...(nn ? [1.6, 3.4] : [4, 8]), { life: rnd(1.8, 2.4), drag: 0.8, r: nn > 60 ? 0.08 : 0.14, glow: nn > 60 ? 0.4 : 1 }));
   nuc.length = els.length = 0; Object.assign(S, { Z: 0, N: 0, E: 0 }); layoutEls(); wob = 0; paintCard();
 }
+async function failBlast(Z, N, k) {
+  phase = 'crush'; showBanner('炸爐！', 'Furnace blast!', '#ff9d6b'); heatTo = 1.6;
+  await tween(0.75, u => { C0.y = C0Y - 1.05 * ease(u); wob = 0.18 + 0.3 * u; });     // 沉進爐口再炸開
+  const at = C0.clone(), A = Z + N; spectacle(1.35, { at, plain: true });
+  rays.quiet = !A; flingAll(at); C0.y = C0Y; heatTo = 0.7;
+  const cap = () => { const h = tr('<b>炸爐！</b>', '<b>Furnace blast!</b> ');
+    if (!A) return h + tr('只有電子，沒有原子核。電子都帶負電，互相<b>排斥</b>，所以散開了。', 'Electrons only, no nucleus. Electrons are all negative, so they <b>repel</b> each other and scatter.');
+    return h + (unseen(Z, k) ? tr(`科學家<b>從來沒有</b>做出或觀察到 ${iso(Z, N)}。`, `Scientists have <b>never</b> made or observed ${iso(Z, N)}.`) : explainFail(Z, N)) + `<small>${tr('粒子飛散是遊戲表示失敗的方式。質子、中子如果真的高速飛出來，本身就是一種輻射。', 'The scattering is the game’s way of showing a failure. If protons or neutrons really fly out fast, they are themselves radiation.')}</small>`; };
+  setCap(cap); await wait(2.6); phase = 'fail'; heatTo = 0.45; setCap(cap, () => [backAct()]); setBusy(false);
+}
 async function ignite() {
+  rays.quiet = false;
   if (busy || (!S.Z && !S.N && !S.E)) return;
   setBusy(true); $('.fz-hint').style.display = 'none'; chain = []; paintChain(); phase = 'judge'; paintBtns();
-  setCap(() => tr('開爐！爐火正在收緊原子核……', 'Igniting! The fire squeezes the nucleus…'));
+  setCap(() => tr('開爐！爐火正在把材料壓在一起……', 'Igniting! The fire squeezes everything together…'));
   await until(() => !flights.length);
-  const extra = S.E - S.Z; let shed = 0;
+  const k0 = F.lookup(S.Z, S.N), fail = k0.kind === 'empty' || k0.kind === 'none' || (k0.kind === 'unmade' && k0.predicted), extra = S.E - S.Z; let shed = 0;
   heatTo = 1.6; await tween(1.15, u => { wob = 0.05 + 0.13 * u; if (Math.random() < 0.6) { const a = Math.random() * 6.28; spark(Math.cos(a) * 2.4, 3.2 + rnd(0, 3), Math.sin(a) * 2.4, -Math.cos(a) * 2.2, rnd(0, 1), -Math.sin(a) * 2.2, 0.9, 0.14, RGB.gold); } });
-  if (S.Z && extra > 3) { shed = extra; for (let i = 0; i < extra; i++) { const e = els.pop(); if (e) eject('e', e.p, e.p.clone().sub(C0), 4, { life: 1 }); } S.E = S.Z; layoutEls(); }
+  if (!fail && S.Z && extra > 3) { shed = extra; for (let i = 0; i < extra; i++) { const e = els.pop(); if (e) eject('e', e.p, e.p.clone().sub(C0), 1.4, { life: 1.1, glow: 0.3, trail: 0, r: 0.07 }); } S.E = S.Z; layoutEls(); }
   const { Z, N, E } = S; lastRecipe = { Z, N, E }; const info = F.lookup(Z, N), k = info.kind;
   const shedTx = () => (shed ? tr(`<small>原子核抓不住那麼多電子，多的 ${shed} 個飛走了。</small>`, `<small>The nucleus cannot hold that many electrons: ${shed} flew away.</small>`) : '');
-  if (k === 'empty' || k === 'none') {
-    lastRecipe = { Z, N, E }; boom(0.45, ['grey', 'fire', 'gold']); showBanner('組不起來', 'Won’t hold together', '#f6f3ea'); scatter(); heatTo = 0.45; phase = 'fail';
-    setCap(() => (k === 'empty' ? tr('<b>組不起來！</b>只有電子，沒有原子核，電子沒有東西可以繞。', '<b>Won’t hold together!</b> Electrons only: with no nucleus there is nothing to hold them.') : `<b>${tr('組不起來！', 'Won’t hold together!')}</b>${explainFail(Z, N)}`), () => [backAct()]);
-    setBusy(false); return;
-  }
-  chain = [{ Z, N }]; checkMissions(Z, N, E, k); if (Z) unlock(Z, N, k === 'unmade' && !info.predicted ? 'flash' : k);
+  if (fail) return failBlast(Z, N, k);
+  chain = [{ Z, N }]; checkMissions(Z, N, E, k); if (Z) unlock(Z, N, k === 'unmade' ? 'flash' : k);
   const q = Z - E, eTx = () => (!Z ? '' : `<small>${q === 0 ? tr(`${E} 個電子剛好和質子一樣多，是電中性的原子。`, `${E} electrons match the protons: a neutral atom.`) : E === 0 ? tr('沒有電子，是一顆光溜溜的原子核。', 'No electrons: a bare nucleus.') : q > 0 ? tr(`電子少 ${q} 個，是帶正電的離子 `, `${q} electron${q > 1 ? 's' : ''} short: a positive ion `) + symQ(Z, q) : tr(`電子多 ${-q} 個，是帶負電的離子 `, `${-q} extra electron${q < -1 ? 's' : ''}: a negative ion `) + symQ(Z, q)}${info.abundance ? tr(`　自然界的${elName(Z)}有 ${info.abundance}% 是這一種。`, `　${info.abundance}% of natural ${elName(Z).toLowerCase()} is this kind.`) : ''}</small>`);
   if (k === 'stable' || k === 'long') {
     showBanner('鍊成成功', 'Forged!', k === 'stable' ? '#ffe066' : '#7ff0c4'); success(k); paintCard(true); wob = k === 'long' ? 0.045 : 0; phase = k; heatTo = 0.6;
@@ -718,15 +846,15 @@ async function ignite() {
     setCap(() => `<b>${tr('鍊成了 ', 'You made ')}${iso(Z, N)}</b>${tr(`，可是它<b>不穩定</b>，半衰期只有 <b>${hl(info.t)}</b>……`, `, but it is <b>unstable</b>: half-life only <b>${hl(info.t)}</b>…`)}${shedTx() || eTx()}`);
     await countdown(4, info.t); await decayOnce(1, ''); return finishStep();
   }
-  /* flash／unmade：馬上爆 */
+  /* flash，以及少數「見過但還沒量到半衰期」的核種：馬上爆，照資料衰變 */
   showBanner('炸爐！', 'Furnace blast!', '#ff9d6b');
-  await tween(0.5, u => { wob = 0.18 + 0.22 * u; });
-  const pre = () => (k === 'unmade' && !info.predicted ? tr(`<b>炸爐！</b>科學家見過 ${iso(Z, N)}，可是它的半衰期還沒量出來。`, `<b>Blast!</b> ${iso(Z, N)} has been observed, but its half-life has not been measured. `) : k === 'unmade' ? tr('<b>炸爐！</b>這種原子核，科學家還沒做出來，只有理論預測。', '<b>Blast!</b> Scientists have not made this nucleus yet; it is only a prediction. ') : tr(`<b>炸爐！</b>${iso(Z, N)} 的半衰期${info.t === null ? hl(null) : (/^不/.test(hl(info.t)) ? '' : '只有 ') + hl(info.t)}，一出現就衰變。`, `<b>Blast!</b> ${iso(Z, N)}: half-life ${hl(info.t)}. It decays at once. `));
+  phase = 'boil'; await tween(0.8, u => { wob = 0.18 + 0.26 * u; heatTo = 1.6; });
+  const pre = () => (k === 'unmade' ? tr(`<b>炸爐！</b>科學家見過 ${iso(Z, N)}，可是它的半衰期還沒量出來。`, `<b>Blast!</b> ${iso(Z, N)} has been observed, but its half-life has not been measured. `) : tr(`<b>炸爐！</b>${iso(Z, N)} 的半衰期${info.t === null ? hl(null) : (/^不/.test(hl(info.t)) ? '' : '只有 ') + hl(info.t)}，一出現就衰變。`, `<b>Blast!</b> ${iso(Z, N)}: half-life ${hl(info.t)}. It decays at once. `));
   await decayOnce(1.35, pre); finishStep();
 }
-function success(k) {
-  const g = k === 'short' ? ['gold', 'fire'] : k === 'long' ? ['jade', 'gold'] : ['gold', 'jade'];
-  flameHue = 1; shock(C0, k === 'short' ? 2 : 3.2, 1.2, g[0], true, 0.75); shock(new THREE.Vector3(0, 0.1, 0), 3.4, 1.1, g[0], true, 0.35); burst(C0, 70, 3.6, g, 0.16, 1.4);
+function success() {
+  /* 金色噴泉從爐口往上噴、光環貼著地面；原子核本身不射出任何東西，免得和輻射混淆 */
+  const g = ['gold', 'fire']; heat = 1.6; shock(new THREE.Vector3(0, 0.1, 0), 3.6, 1.2, 'gold', true, 0.6);
   for (let i = 0; i < 110; i++) { const a = Math.random() * 6.28, r = Math.random() * 0.9; spark(Math.cos(a) * r, 3, Math.sin(a) * r, Math.cos(a) * rnd(0.3, 1.7), rnd(3, 6.4), Math.sin(a) * rnd(0.3, 1.7), rnd(0.9, 1.7), rnd(0.08, 0.2), RGB[g[i % 2]], -4.5, 0.5); }
 }
 /* 衰變一次：動畫＋更新數字 */
@@ -741,7 +869,9 @@ async function decayOnce(k, pre) {
   if (s.mode === 'EC') { if (bare) note = () => tr('（這顆原子核沒有電子，從旁邊抓了一個。）', '(This bare nucleus grabbed a passing electron.)'); }
   else if (!bare) {
     const want = Math.max(0, d.Z - (s.mode === 'SF' ? 0 : q)), diff = want - S.E;
-    if (diff < 0) { for (let i = 0; i < -diff; i++) { const e = els.pop(); if (e) eject('e', e.p, e.p.clone().sub(C0).add(v1.set(rnd(-2, 2), rnd(-2, 2), rnd(-2, 2))), rnd(1.6, 3), { life: 1.3, glow: 0.6, trail: 0.2 }); } if (s.mode !== 'SF') note = () => tr(`多出來的 ${-diff} 個電子飄走了。`, `${-diff} extra electron${diff < -1 ? 's' : ''} drift${diff < -1 ? '' : 's'} away.`); }
+    if (diff < 0) { for (let i = 0; i < -diff; i++) { const e = els.pop(); if (!e) continue;
+      if (s.mode === 'SF') { const u = rnd(-1, 1), a = Math.random() * 6.28, q = Math.sqrt(1 - u * u); eject('e', C0.clone().add(v1.set(1.1 + q * Math.cos(a), 0.15 + u, q * Math.sin(a))), new THREE.Vector3(1, 0.16, 0.12), 4.2 * reach(), { life: 2.6, drag: 1.7, glow: 0.25, trail: 0, r: 0.06 }); }   // 跟著另一塊碎片走
+      else eject('e', e.p, e.p.clone().sub(C0), 0.45, { life: 0.9, glow: 0.2, trail: 0, r: 0.06 }); } if (s.mode !== 'SF') note = () => tr(`多出來的 ${-diff} 個電子飄走了。`, `${-diff} extra electron${diff < -1 ? 's' : ''} drift${diff < -1 ? '' : 's'} away.`); }
     else if (diff > 0) { for (let i = 0; i < diff; i++) els.push({ k: 6, at: 0, a: Math.random() * 6.28, p: C0.clone().add(v1.set(rnd(-3, 3), rnd(0.5, 2), -2)), gl: 1 }); note = () => tr(`質子多了 ${diff} 個，從旁邊補進 ${diff} 個電子。`, `One more proton, so the atom picks up ${diff} electron${diff > 1 ? 's' : ''} from its surroundings.`); }
     S.E = want;
   }
@@ -749,11 +879,11 @@ async function decayOnce(k, pre) {
   chain.push({ Z: d.Z, N: d.N, lab: () => modeLab(s.mode) }); paintCard(true); paintChain();
   stepInfo = { Z, N, s, note, pre: typeof pre === 'function' ? pre : null, pred: info.kind === 'unmade' && info.predicted, bare };
   setCap(() => stepText(), () => (auto ? [['停止', 'Stop', () => { auto = false; paintCap(); }]] : []));
-  await wait(1.5); return true;
+  await wait(k > 1.2 || s.mode === 'SF' ? 2.9 : k < 0.7 ? 1.4 : 2.1); return true;
 }
 function stepText() {
   const { Z, N, s, note, pre, pred, bare } = stepInfo, a = iso(Z, N), d = s.to[0], b = iso(d.Z, d.N), m = s.mode; let x;
-  const O = { A: ['α 衰變', 'Alpha decay', '放出 1 個 α 粒子（2 質子＋2 中子）', 'emits 1 alpha particle (2 p + 2 n)'], 'B-': ['β⁻ 衰變', 'Beta-minus decay', '1 個中子變成質子，放出 1 個電子和微中子', 'a neutron turns into a proton, emitting an electron and a neutrino'], '2B-': ['雙 β⁻ 衰變', 'Double beta decay', '2 個中子變成質子，放出 2 個電子', '2 neutrons turn into protons, emitting 2 electrons'], 'B+': ['β⁺ 衰變', 'Beta-plus decay', '1 個質子變成中子，放出 1 個正電子和微中子', 'a proton turns into a neutron, emitting a positron and a neutrino'], '2B+': ['雙 β⁺ 衰變', 'Double beta-plus decay', '2 個質子變成中子', '2 protons turn into neutrons'], EC: ['電子捕獲', 'Electron capture', `原子核抓進 1 個${bare ? '' : '內層'}電子，1 個質子變成中子`, 'the nucleus captures an electron and a proton turns into a neutron'] };
+  const O = { A: ['α 衰變', 'Alpha decay', '放出 1 個 α 粒子（2 質子＋2 中子）', 'emits 1 alpha particle (2 p + 2 n)'], 'B-': ['β⁻ 衰變', 'Beta-minus decay', '1 個中子變成質子，放出 1 個電子和 1 個反微中子', 'a neutron turns into a proton, emitting an electron and an antineutrino'], '2B-': ['雙 β⁻ 衰變', 'Double beta decay', '2 個中子變成質子，放出 2 個電子', '2 neutrons turn into protons, emitting 2 electrons'], 'B+': ['β⁺ 衰變', 'Beta-plus decay', '1 個質子變成中子，放出 1 個正電子和 1 個微中子', 'a proton turns into a neutron, emitting a positron and a neutrino'], '2B+': ['雙 β⁺ 衰變', 'Double beta-plus decay', '2 個質子變成中子', '2 protons turn into neutrons'], EC: ['電子捕獲', 'Electron capture', `原子核抓進 1 個${bare ? '' : '內層'}電子，1 個質子變成中子`, 'the nucleus captures an electron and a proton turns into a neutron'] };
   if (m === 'SF') { const f = s.to[1], n = s.emit[0].count; x = tr(`<b>自發分裂</b>：${a} → ${b}＋${iso(f.Z, f.N)}＋${n} 個中子。`, `<b>Spontaneous fission</b>: ${a} → ${b} + ${iso(f.Z, f.N)} + ${n} neutrons.`); }
   else {
     let o = O[m]; if (!o) { const c = +(m.slice(0, -1) || 1), p = m.slice(-1) === 'p'; o = p ? ['質子發射', 'Proton emission', `丟出 ${c} 個質子`, `throws out ${c} proton${c > 1 ? 's' : ''}`] : ['中子發射', 'Neutron emission', `丟出 ${c} 個中子`, `throws out ${c} neutron${c > 1 ? 's' : ''}`]; }
@@ -766,7 +896,7 @@ function stepText() {
 }
 function finishStep() {
   timeScale = 1; auto = false; phase = 'after'; const i = F.lookup(S.Z, S.N), more = i.kind !== 'stable' && i.modes.length; wob = more ? 0.05 : 0; heatTo = 0.55;
-  if (i.kind === 'stable' && chain.length > 1) { flameHue = 1; shock(C0, 2.6, 1.1, 'jade', true, 0.6); burst(C0, 60, 2.8, ['jade', 'gold'], 0.15, 1.2); }
+  if (i.kind === 'stable' && chain.length > 1) success('stable');
   setCap(() => stepText(), () => (more ? [['繼續衰變', 'Decay again', () => step(false), 1], ['自動衰變到穩定', 'Auto-decay to stable', () => step(true)]] : [backAct()]));
   setBusy(false);
 }
@@ -830,7 +960,9 @@ function paintBook() {
 function paintStatic() {
   const nm = { p: ['質子', 'Proton'], n: ['中子', 'Neutron'], e: ['電子', 'Electron'] };
   VK.forEach(k => { const v = $(`.fz-vat[data-k=${k}]`), t = tr(...nm[k]); v.querySelector('.fz-vh span').textContent = t; v.querySelector('.fz-vh span').style.fontSize = '22px'; v.querySelector('.fz-slot').setAttribute('aria-label', tr('加入一個' + t, 'Add one ' + t.toLowerCase())); });
-  $('.fz-clear').textContent = tr('清空丹爐', 'Empty the furnace'); $('.fz-fire').innerHTML = tr('開爐<br>鍊成！', 'Ignite!'); $('.fz-hint').textContent = tr('左右拖曳可以旋轉', 'Drag sideways to rotate');
+  $('.fz-clear').textContent = tr('清空丹爐', 'Empty the furnace'); $('.fz-fire').innerHTML = tr('開爐<br>鍊成！', 'Ignite!'); $('.fz-note').textContent = tr('☢ 真的輻射看不見，這是特效', '☢ Real radiation is invisible: this is an effect');
+  $('.fz-truth').textContent = tr('☢ 真實的輻射用眼睛看不見，一個原子衰變也不會真的爆炸。閃光、震動和光的尾巴都是特效，大小和距離沒有照比例。', '☢ Real radiation is invisible, and one atom decaying does not actually explode. The flash, shake and glowing trails are visual effects, not to scale.');
+  $('.fz-hint').textContent = tr('左右拖曳可以旋轉', 'Drag sideways to rotate');
 }
 function paintAll() { paintCard(); paintBtns(); paintCap(); paintChain(); }
 function relang() { banner.classList.remove('go'); paintStatic(); paintAll(); paintMis(); paintBook(); if (clockEl._p) clockEl._p(); }
@@ -855,7 +987,7 @@ function update(dt0) {
   }
   heat += (heatTo - heat) * Math.min(1, dt * 3); if (phase === 'idle' && !busy) { const k = F.lookup(S.Z, S.N).kind; heatTo = { empty: 0.45, stable: 0.55, long: 0.7, short: 0.85, flash: 1.05, unmade: 1.05, none: 0.6 }[k]; wob += (({ long: 0.03, short: 0.06, flash: 0.1, unmade: 0.1, none: 0.08 }[k] || 0) - wob) * Math.min(1, dt * 4); }
   else if (!busy && phase === 'fail') wob = 0;
-  flameHue = Math.max(0, flameHue - dt * 0.42); shake *= Math.exp(-dt * 4.2); boomL *= Math.exp(-dt * 3.4);
+  flameHue += (clamp(radG * 1.1 - 0.12, 0, 1) - flameHue) * Math.min(1, dt * 5); shake *= Math.exp(-dt * 4.2); boomL *= Math.exp(-dt * 3.4);
   /* 旋轉 */
   if (!drag) { q1.setFromAxisAngle(v1.set(0, 1, 0), dt * 0.32); atomQ.premultiply(q1).normalize(); }
   simNuc(dt);
@@ -883,10 +1015,10 @@ function update(dt0) {
   }
   /* 射出去的粒子 */
   for (let k = flyers.length - 1; k >= 0; k--) {
-    const f = flyers[k]; f.t += dt; if (f.t >= f.life) { flyers.splice(k, 1); continue; }
+    const f = flyers[k]; f.t += dt; if (f.t >= f.life) { flyers.splice(k, 1); if (f.end) f.end(f.p); continue; }
     if (f.g) f.v.y += f.g * dt; f.v.multiplyScalar(Math.exp(-f.drag * dt)); f.p.addScaledVector(f.v, dt); const fade = Math.min(1, (f.life - f.t) / 0.4), s = f.r * fade;
     if (f.kind === 'p' || f.kind === 'n') { c1.copy(CP).lerp(CN, f.m); putF(f.p, s, c1); if (f.glow) P(f.p.x, f.p.y, f.p.z - 0.05, ...(f.kind === 'p' ? [1, 0.55, 0.22] : [0.7, 0.75, 0.7]), s * 5, 0.35 * fade); }
-    else { c1.set(f.kind === 'ep' ? COL.ep : f.kind === 'nu' ? '#8fa49c' : COL.e); putE(f.p, s, c1); const g = f.kind === 'ep' ? RGB.pink : f.kind === 'nu' ? RGB.grey : RGB.blue; P(f.p.x, f.p.y, f.p.z, g[0], g[1], g[2], s * 8, 0.8 * f.glow * fade); }
+    else { c1.set(f.kind === 'ep' ? COL.ep : f.kind === 'nu' ? '#8fa49c' : COL.e); (f.kind === 'e' ? putE : putF)(f.p, s, c1); const g = f.kind === 'ep' ? RGB.pink : f.kind === 'nu' ? RGB.grey : RGB.blue; P(f.p.x, f.p.y, f.p.z, g[0], g[1], g[2], s * 8, 0.8 * f.glow * fade); }
     if (f.trail && f.v.lengthSq() > 0.3 && Math.random() < f.trail) spark(f.p.x, f.p.y, f.p.z, 0, 0, 0, 0.55, f.kind === 'p' || f.kind === 'n' ? 0.3 : 0.24, f.kind === 'e' ? RGB.blue : f.kind === 'ep' ? RGB.pink : f.kind === 'nu' ? [0.3, 0.36, 0.34] : f.kind === 'n' ? [0.5, 0.5, 0.42] : RGB.fire);
   }
   /* 電子與軌道 */
@@ -900,9 +1032,10 @@ function update(dt0) {
   /* 火星 */
   if (Math.random() < dt * (10 + heat * 22)) { const m = Math.random() < 0.5, a = Math.random() * 6.28, r = Math.random() * (m ? 0.9 : 1.1); spark(Math.cos(a) * r, m ? 3 : 0.2, Math.sin(a) * r + (m ? 0 : 0.4), rnd(-0.25, 0.25), rnd(0.7, 1.9), rnd(-0.2, 0.3), rnd(0.9, 2), rnd(0.05, 0.1), flameHue > 0.3 ? RGB.jade : RGB.fire, 0.3, 0.3); }
   for (let k = sparks.length - 1; k >= 0; k--) { const s = sparks[k]; s.l -= dt; if (s.l <= 0) { sparks[k] = sparks[sparks.length - 1]; sparks.pop(); continue; } s.vy += s.g * dt; const q = Math.exp(-s.d * dt); s.vx *= q; s.vy *= q; s.vz *= q; s.x += s.vx * dt; s.y += s.vy * dt; s.z += s.vz * dt; const a = Math.min(1, s.l / s.L * 1.6); P(s.x, s.y, s.z, s.c[0], s.c[1], s.c[2], s.s * (0.5 + 0.5 * a) * 1.8, a * 0.9); }
+  updateFx(dt);
   const g = R.pts.geometry; g.setDrawRange(0, pc); g.attributes.position.needsUpdate = g.attributes.col.needsUpdate = g.attributes.size.needsUpdate = true;
   /* 衝擊波 */
-  R.shock.forEach(s => { if (!s.on) return; s.t += dt; const u = s.t / s.dur; if (u >= 1) { s.on = s.m.visible = s.r.visible = false; return; } const e = 1 - Math.pow(1 - u, 2.6), a = s.al * (1 - u) * (1 - u); s.m.visible = true; s.r.visible = s.ring; s.m.scale.setScalar(0.2 + s.to * e); s.r.scale.setScalar(0.2 + s.to * e * 1.05); s.m.material.uniforms.a.value = a; s.r.material.opacity = a * 0.8; });
+  R.shock.forEach(s => { if (!s.on) return; s.t += dt; const u = s.t / s.dur; if (u >= 1) { s.on = s.m.visible = s.r.visible = false; return; } const e = 1 - Math.pow(1 - u, 2.6), a = s.al * (1 - u) * (1 - u); s.m.visible = true; s.r.visible = s.ring; s.m.scale.setScalar(0.2 + s.to * e); s.r.scale.setScalar(0.2 + s.to * e * 1.05); s.m.material.uniforms.a.value = a * (s.to > 4 ? 0.6 : 1); s.r.material.opacity = a * 0.8; });
   /* 爐火、陣法、燈 */
   const fk = 0.88 + 0.12 * Math.sin(T * 9.1) * Math.sin(T * 13.7);
   R.flames.forEach(o => { const u = o.material.uniforms, d = o.userData; u.t.value = T; u.hue.value = flameHue; const h = heat * (d.g ? 0.75 : 1.1) + 0.32; u.heat.value = h * 1.05; o.scale.y = d.h * (0.62 + h * 0.42); });
@@ -951,7 +1084,7 @@ atomQ.setFromEuler(new THREE.Euler(0.15, 0.4, 0));
 relang(); wake();
 /* 測試用掛勾：hold 停住畫面迴圈、adv 手動推進時間、shot 畫一張 */
 window.__fz = {
-  S, set: populate, ignite, step, clear: clearAll, get phase() { return phase; }, get busy() { return busy; }, get chain() { return chain.map(c => c.Z + ',' + c.N); }, get save() { return save; }, get counts() { return { nuc: nuc.length, p: nuc.filter(o => o.t === 'p').length, els: els.length, raf: !!raf, calls: R && R.renderer.info.render.calls, tris: R && R.renderer.info.render.triangles }; },
+  S, set: populate, ignite, step, clear: clearAll, get phase() { return phase; }, get busy() { return busy; }, get chain() { return chain.map(c => c.Z + ',' + c.N); }, get save() { return save; }, get counts() { return { flying: flyers.filter(f => f.r > 0.01 && f.glow > 0.3).map(f => f.kind).join(), gammas: rays.filter(q => !q.fl).length, rays: rays.length, emit: emitters.length, sparks: sparks.length, nuc: nuc.length, p: nuc.filter(o => o.t === 'p').length, els: els.length, raf: !!raf, calls: R && R.renderer.info.render.calls, tris: R && R.renderer.info.render.triangles }; },
   hold(b) { hold = b; if (!b) wake(); }, async adv(sec, h = 1 / 30) { for (let t = 0; t < sec; t += h) { update(h); await new Promise(r => setTimeout(r, 0)); } }, shot() { R.renderer.render(R.scene, R.cam); }
 };
 }
