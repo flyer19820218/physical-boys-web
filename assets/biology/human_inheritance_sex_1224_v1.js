@@ -8,7 +8,7 @@
 'use strict';
 const K = root.ReproKit; if (!K) return;
 const { P, C, DAD, MOM, TAU, clamp, mix, mod, smooth, part, fade, rgba, tint } = K;
-const PER = [10.5, 12, 11.5, 13], UNIT = .45, X0 = 284, X1 = 944, XM = (X0 + X1) / 2;
+const PER = [10.5, 12, 14, 17], UNIT = .45, X0 = 284, X1 = 944, XM = (X0 + X1) / 2;
 let CHR, XC, YC;
 const spec = i => i < 22 ? CHR[i] : i === 22 ? XC : YC; // 22 = X, 23 = Y
 const N = x => P(x, x.replace('＋', '+')), light = col => tint(col, '#ffffff', .55);
@@ -64,6 +64,8 @@ function key(c, k, t) {
   K.text(c, [P('長度依真實比例', 'Lengths to scale'), P('性染色體放大畫', 'X, Y drawn larger'), P('圓窗內是放大圖', 'Circle: enlarged'), P('精子放大畫', 'Sperm enlarged')][k], 22, 576, C.muted);
 }
 function head(c, p, a = 1) { fade(c, a, () => K.text(c, p, XM + 4, 44, C.yellow, 24, 'center')); }
+// Titles in turn: at[i] is when title i + 1 takes over.
+function titles(c, list, at, T) { list.forEach((p, i) => head(c, p, (i ? part(T, at[i - 1], at[i - 1] + .4) : 1) * (at[i] ? 1 - part(T, at[i] - .4, at[i]) : 1))); }
 function heads(c, a, b, u) { head(c, a, 1 - clamp(u * 2)); head(c, b, clamp(u * 2 - 1)); }
 
 // ── 0 · 46 chromosomes sort themselves into 23 pairs ───────────────────────
@@ -127,19 +129,32 @@ function father(c, t, T) {
     for (const v of (d2 > .01 ? [-1, 1] : [0])) { const sw = Math.sin(t * 2 + v + sd) * 4 * f, X = cx + sd * sw, Y = y + v * e + Math.sin(t * 1.5 + v * 2) * 2 * f; if (f > 0) bigSperm(c, X, Y, sd > 0 ? 0 : Math.PI, t, 122, { a: f, tail: .85 * f, seed: v * 2 + sd });
       set(c, X - sd * 3 * f, Y, DAD, id, { f: mix(.74, .5, d2), fy: mix(.74, .47, d2), ka: mix(AK, .2, d2), ks: mix(SK, .62, d2), dbl: d2 < .02, t }); } });
 }
+/* The released egg: stopped in the middle of its second division, one small polar body, 23 chromosomes that are still two sister copies each, on a spindle.
+ * Only a sperm sets sep going: the copies part, one set leaves in the second polar body, the other set goes to home and becomes the egg's nucleus.
+ * (x, y) spindle centre, ang = direction of the polar bodies, v = arriving on the spindle from the loose arrangement f0. */
+const PLATE = Array.from({ length: 22 }, (_, i) => { const q = i % 11, row = q < 4 ? 0 : q < 8 ? 1 : 2, n = row < 2 ? 4 : 3; return [(q - row * 4 - (n - 1) / 2) * 10, (i < 11 ? -1 : 1) * (31 + row * 12)]; }).concat([[0, 0]]);
+const rimmed = (c, x, y, r) => { K.polar(c, x, y, r); c.strokeStyle = '#4d2338'; c.lineWidth = Math.min(1.6, r * .2); c.beginPath(); c.arc(x, y, r * 1.05, 0, TAU); c.stroke(); };
+function polars(c, x, y, R, ang, second = 0) { rimmed(c, x + Math.cos(ang) * R * 1.08, y + Math.sin(ang) * R * 1.08, R * .125); if (second > .02) rimmed(c, x + Math.cos(ang + .27) * R * mix(.95, 1.08, second), y + Math.sin(ang + .27) * R * mix(.95, 1.08, second), R * .118 * second); }
+function arrested(c, x, y, ang, { z = 1, ka = .2, ks = .6, v = 1, f0 = .72, ka0 = ka, ks0 = ks, fib = 1, sep = 0, out = 50, home = null, sc = MOM, only = false, t = 0 }) {
+  const ux = Math.cos(ang), uy = Math.sin(ang), W = (a, b) => [x + a * ux - b * uy, y + a * uy + b * ux], reach = only ? 26 : 40;
+  fade(c, fib, () => { for (let i = -3; i <= 3; i++) { const q = K.curve([W(-reach * z, 0), W(0, i * (only ? 9 : 19) * z), W(reach * z, 0)], 6); K.stroke(c, q, 'rgba(84,36,66,.55)', 3); K.stroke(c, q, 'rgba(255,250,214,.8)', 1.2); } for (const e of [-1, 1]) K.glow(c, ...W(e * reach * z, 0), 11 * z, '#fff3b0', .85); });
+  for (let i = only ? 22 : 0; i < 23; i++) { const big = i === 22, k = mix(big ? ks0 : ka0, big ? ks : ka, v), a = mix(FORM[i][0] * f0, PLATE[i][0] * z, v), b = mix(FORM[i][1] * f0, PLATE[i][1] * z, v) + Math.sin(t * 1.4 + i) * .6, col = big ? sc : shade(MOM, (i * 7) % 3 === 0);
+    if (sep <= 0) { chr(c, i, ...W(a, b), k, col, { rot: ang, dbl: true }); continue; }
+    const far = W(a * (1 - sep) + sep * out, b * (1 - sep * .85)); chr(c, i, ...far, k * (1 - sep * .72), col, { rot: ang, a: 1 - part(sep, .85, 1) });
+    const near = W(a - sep * 9 * z, b), h = home ? home.v : 0; chr(c, i, h ? mix(near[0], home.x + FORM[i][0] * home.f, h) : near[0], h ? mix(near[1], home.y + FORM[i][1] * home.f, h) : near[1], h ? mix(k, big ? home.ks : home.ka, h) : k, col, { rot: ang * (1 - h) }); }
+}
 function mother(c, x, y, flip, seed, t, T) {
-  const p = part(T, 1.1, 2.7), d1 = part(T, 3.3, 5.1), d2 = part(T, 5.5, 7), f = part(T, 7.2, 8.7), r = 84, far = 103;
+  const p = part(T, 1.1, 2.7), d1 = part(T, 3.3, 5.1), r = 84, far = 103, an = -.32, bx = x + Math.cos(an) * far, by = y + Math.sin(an) * far;
   if (T < 5.3) {
-    const bx = x + Math.cos(-.32) * far, by = y + Math.sin(-.32) * far, sr = mix(46, 19, d1); d1 > .9 ? (round(c, x, y, r, MOM, t, seed), round(c, x + (bx - x) * d1, y + (by - y) * d1, sr, MOM, t, 4)) : d1 > .01 ? body(c, dividing(x, y, 0, far * d1, r, sr, part(d1, .3, .9), -.32, t), MOM) : round(c, x, y, r, MOM, t, seed);
+    const sr = mix(46, 19, d1); d1 > .9 ? (round(c, x, y, r, MOM, t, seed), round(c, x + (bx - x) * d1, y + (by - y) * d1, sr, MOM, t, 4)) : d1 > .01 ? body(c, dividing(x, y, 0, far * d1, r, sr, part(d1, .3, .9), an, t), MOM) : round(c, x, y, r, MOM, t, seed);
     envelope(c, x, y, 68, 1 - part(T, .9, 2), MOM); fibres(c, x, y, 66, 17, part(T, 2, 2.9) * (1 - part(d1, .5, .9)));
-    const an = -.32 * d1; c.save(); c.translate(x, y); c.rotate(an); pairs(c, 0, 0, MOM, [22, 22], t + seed, { p, dL: -4 * d1, dR: far * d1, fL: mix(1, .86, d1), fR: mix(1, .16, clamp(d1 * 1.9)), kR: mix(1, .34, clamp(d1 * 1.6)), dbl: T > .8, z: .84, flip }); c.restore(); return;
+    c.save(); c.translate(x, y); c.rotate(an * d1); pairs(c, 0, 0, MOM, [22, 22], t + seed, { p, dL: -4 * d1, dR: far * d1, fL: mix(1, .86, d1), fR: mix(1, .16, clamp(d1 * 1.9)), kR: mix(1, .34, clamp(d1 * 1.6)), dbl: T > .8, z: .84, flip }); c.restore(); return;
   }
-  const bx = x + Math.cos(-.32) * far, by = y + Math.sin(-.32) * far; const X1c = flip ? light(MOM) : MOM; T < 6 ? round(c, bx, by - 12 * d2, 19 - 4 * d2, MOM, t, 4) : K.polar(c, bx - 4 * f, by - 12 * d2, 15);
-  if (f < 1) fade(c, 1 - f, () => body(c, d2 > .01 && d2 < .9 ? dividing(x, y, 0, far * d2, r, mix(44, 17, d2), part(d2, .3, .9), .1, t) : K.outline(x, y, r, t, seed, { n: 22, amp: .5 }), MOM));
-  if (d2 > 0) K.polar(c, x + Math.cos(.1) * far * d2 - 3 * f, y + Math.sin(.1) * far * d2, 14 * part(d2, .85, .95));
-  if (f > 0) { fade(c, f, () => K.oocyte(c, x, y, 76, t)); envelope(c, x, y, 52, f * .95, '#8f62b8'); }
-  if (d2 > .05 && d2 < .95) { set(c, x + far * d2, y + 10 * d2, MOM, 22, { f: .72 * (1 - d2 * .8), ka: AK * .84 * (1 - d2 * .7), ks: SK * .84 * (1 - d2 * .7), t, sc: X1c }); }
-  set(c, x - 4 * (1 - f), y, MOM, 22, { sc: X1c, f: mix(.72, .56, f), ka: mix(AK * .84, .23, f), ks: mix(SK * .84, .66, f), dbl: d2 < .05, t });
+  // it starts the second division and stops there
+  const v = part(T, 5.6, 7.2), f = part(T, 6.2, 7.8), R = 76, px = mix(bx, x + Math.cos(an) * R * 1.08, f), py = mix(by, y + Math.sin(an) * R * 1.08, f), pr = mix(19, R * .125, f);
+  if (f < 1) fade(c, 1 - f, () => round(c, x, y, r, MOM, t, seed)); if (f > 0) fade(c, f, () => K.oocyte(c, x, y, R, t));
+  if (f < 1) fade(c, 1 - f, () => round(c, px, py, pr, MOM, t, 4)); fade(c, f, () => rimmed(c, px, py, pr));
+  const o = mix(-4, 12, v); fade(c, f * .5, () => K.glow(c, x + Math.cos(an) * o, y + Math.sin(an) * o, 74, '#5a2350', 1)); arrested(c, x + Math.cos(an) * o, y + Math.sin(an) * o, an, { v, ka0: AK * .84, ks0: SK * .84, ks: .62, fib: part(T, 6.8, 7.8) * (.8 + .2 * Math.sin(t * 2.2 + seed)), sc: flip ? light(MOM) : MOM, t });
 }
 function meiosis(c, s, t, T) {
   const e = part(T, 8.3, 9.2), pulse = .5 + .5 * Math.sin(t * 2.6);
@@ -149,32 +164,36 @@ function meiosis(c, s, t, T) {
   fade(c, e, () => {
     [[332, '22＋X'], [896, '22＋Y']].forEach(([x, l]) => { K.text(c, N(l), x, 178, DAD, 26, 'center'); K.text(c, P('占 1/2', '1/2'), x, 210, C.chalk, 22, 'center'); });
     for (const x of [436, 706]) K.text(c, P('卵　22＋X', 'Egg 22+X'), x, 574, MOM, 24, 'center');
-    K.wrap(c, P('留哪一條，都是 X', 'Always an X'), 884, 420, K.D.tr([92, 104]), C.chalk, 22, 'center', 1.35);
+    K.text(c, P('卵停在這一步，精子進入後才分裂完成', 'Eggs pause here until a sperm enters'), XM, 326, C.chalk, 22, 'center'); K.wrap(c, P('留哪一條，都是 X', 'Always an X'), 884, 420, K.D.tr([92, 104]), C.chalk, 22, 'center', 1.35);
     for (const x of [436, 706]) K.glow(c, x, 446, 46, '#ffffff', .1 * pulse); });
 }
 
 // ── 2 · fertilization ──────────────────────────────────────────────────────
 function lane(c, x, sex, seed, t, T) {
-  const E = [x, 366], R = 84, Z = R * 1.27, inn = part(T, 3.5, 4.6), go = part(T, 0, 3.3), mv = part(T, 4.2, 5.7), j = part(T, 6, 7.5), an = -1.02, rim = [E[0] + Math.cos(an) * Z, E[1] + Math.sin(an) * Z];
+  const E = [x, 366], R = 84, Z = R * 1.27, inn = part(T, 3.5, 4.6), go = part(T, 0, 3.3), mv = part(T, 4.6, 6.6), j = part(T, 7.8, 9.3), PA = .5, done = part(T, 4.9, 7), an = -1.02, rim = [E[0] + Math.cos(an) * Z, E[1] + Math.sin(an) * Z];
   // crowd: the others stop at the clear coat
-  const r = K.rng(seed), zoom = part(T, 5.8, 7.4); c.save(); c.beginPath(); c.rect(X0 - 10, 62, 700, 540); c.clip(); c.translate(E[0], mix(E[1], 300, zoom)); c.scale(1 + .3 * zoom, 1 + .3 * zoom); c.translate(-E[0], -E[1]); K.oocyte(c, ...E, R, t);
+  const r = K.rng(seed), zoom = part(T, 7.6, 9.2); c.save(); c.beginPath(); c.rect(X0 - 10, 62, 700, 540); c.clip(); c.translate(E[0], mix(E[1], 300, zoom)); c.scale(1 + .3 * zoom, 1 + .3 * zoom); c.translate(-E[0], -E[1]); K.oocyte(c, ...E, R, t);
   for (let i = 0; i < 11; i++) { const a = -Math.PI * (.02 + (i + r() * .7) / 11 * .96), d0 = 230 + r() * 190, e = 1 - Math.pow(1 - clamp(T / (3.4 + r() * 3)), 2), d = mix(d0, Z + 6 + r() * 5, e), w = Math.sin(t * 1.5 + i * 2) * .05; if (Math.abs(a - an) < .16) continue; K.sperm(c, E[0] + Math.cos(a + w) * d, E[1] + Math.sin(a + w) * d, a + w + Math.PI + Math.sin(t * 2.2 + i) * .12, t, 10, { seed: i * 1.9, a: .85 }); }
-  const path = K.once('isxway' + x, () => K.curve([[x + 172, 74], [x + 96, 120], [x + 116, 200], [rim[0] + 16, rim[1] - 26], [rim[0], rim[1]]], 3)), q = K.at(path, go), deep = [E[0] + 24, E[1] - 44];
+  const path = K.once('isxway' + x, () => K.curve([[x + 172, 74], [x + 96, 120], [x + 116, 200], [rim[0] + 16, rim[1] - 26], [rim[0], rim[1]]], 3)), q = K.at(path, go), deep = [E[0] + 2, E[1] - 50];
   const sx = mix(q[0], deep[0], inn), sy = mix(q[1], deep[1], inn) + Math.sin(t * 4) * 2.5 * (1 - go), ang = mix(q[2], Math.atan2(deep[1] - rim[1], deep[0] - rim[0]), part(go, .8, 1));
   if (inn > 0) { const z = part(T, 3.7, 5); c.strokeStyle = rgba(C.yellow, .95 * (1 - z * .6)); c.lineWidth = 8 - 4 * z; c.beginPath(); c.arc(...E, R * 1.16, an - z * Math.PI, an + z * Math.PI); c.stroke(); }
-  // the egg's own nucleus; the lens shrinks into the egg and becomes the sperm's nucleus
-  const L0 = [x - 86, 146], mr = 60, m1 = [E[0] - 38, E[1] - 4], f1 = [E[0] + 36, E[1] + 6], fx = mix(E[0] + 6, f1[0], mv), g1 = smooth(mv / .6), g2 = smooth((mv - .6) / .4), M = [mix(mix(mix(L0[0], deep[0], g1), m1[0], g2), E[0], j), mix(mix(mix(L0[1], deep[1], g1), m1[1], g2), E[1], j)], sw = mix(mix(1, .5, g1), 1, g2), F = [mix(fx, E[0], j), mix(E[1] + 10, E[1], j)], rr = mix(mix(mr, 37, mv) * sw, 62, j), fr = mix(39, 62, j);
-  envelope(c, F[0], F[1], fr, 1 - part(j, .35, .9), MOM);
-  if (T < 4.2) { K.glow(c, sx, sy, 24, '#ffffff', .6); K.sperm(c, sx, sy, ang, t, 11.5, { beat: 1 - inn * .7 }); K.lens(c, [sx, sy], 13, M[0], M[1], mr, () => { c.fillStyle = '#1b3a4c'; c.fillRect(M[0] - 70, M[1] - 70, 140, 140); K.glow(c, M[0] - 20, M[1] - 20, 70, '#5f93a8', .5); bigSperm(c, M[0] + 2, M[1], 0, t, 116); }, DAD); }
+  // only now does the egg finish its second division: second polar body, then its own nucleus
+  polars(c, ...E, R, PA, part(done, .45, .9));
+  // the lens shrinks into the egg and becomes the sperm's nucleus
+  const L0 = [x - 86, 146], mr = 60, m1 = [E[0] - 38, E[1] - 4], f1 = [E[0] + 36, E[1] + 6], g1 = smooth(mv / .6), g2 = smooth((mv - .6) / .4), M = [mix(mix(mix(L0[0], deep[0], g1), m1[0], g2), E[0], j), mix(mix(mix(L0[1], deep[1], g1), m1[1], g2), E[1], j)], sw = mix(mix(1, .5, g1), 1, g2), F = [mix(f1[0], E[0], j), mix(f1[1], E[1], j)], rr = mix(mix(mr, 37, mv) * sw, 62, j), fr = mix(39, 62, j);
+  envelope(c, F[0], F[1], fr, part(T, 6.8, 7.5) * (1 - part(j, .35, .9)), MOM);
+  if (T < 7.6) { fade(c, .5 * (1 - part(T, 6.4, 7.2)), () => K.glow(c, E[0] + 21, E[1] + 12, 58, '#5a2350', 1)); arrested(c, E[0] + 21, E[1] + 12, PA, { z: .7, ka: .15, ks: .46, fib: 1 - part(done, .5, .9), sep: part(done, 0, .75), out: 66, home: { x: f1[0], y: f1[1], f: .44, ka: .17, ks: .52, v: part(T, 6.5, 7.5) }, t }); }
+  if (T < 4.6) { K.glow(c, sx, sy, 24, '#ffffff', .6); K.sperm(c, sx, sy, ang, t, 11.5, { beat: 1 - inn * .7 }); K.lens(c, [sx, sy], 13, M[0], M[1], mr, () => { c.fillStyle = '#1b3a4c'; c.fillRect(M[0] - 70, M[1] - 70, 140, 140); K.glow(c, M[0] - 20, M[1] - 20, 70, '#5f93a8', .5); bigSperm(c, M[0] + 2, M[1], 0, t, 116); }, DAD); }
   else { fade(c, 1 - part(mv, .5, .95), () => K.sperm(c, sx, sy, ang, t, 11.5, { beat: .2 })); envelope(c, M[0], M[1], rr, 1 - part(j, .35, .9), DAD); fade(c, 1 - mv, () => bigSperm(c, M[0] + 2, M[1], 0, t, 116 * mix(1, .6, mv) * sw, { tail: .02 })); }
   if (j > 0) { envelope(c, ...E, 64, part(j, .3, .9), '#8d78d6'); K.glow(c, ...E, 60, C.yellow, .22 * part(j, .6, 1) * (.8 + .3 * Math.sin(t * 3))); }
-  const kf = mix(.44, .62, j), ka = mix(.17, .24, j), ks = mix(.52, .84, j); set(c, F[0] + 3 * j, F[1], MOM, 22, { f: kf, ka, ks, t, dx: 11 * j }); set(c, M[0] - 3 * j, M[1], DAD, sex, { f: mix(mix(.52, .42, mv) * sw, .62, j), fy: mix(mix(.47, .44, mv) * sw, .62, j), ka: mix(mix(.2, .17, mv) * sw, .24, j), ks: mix(mix(.62, .5, mv) * sw, .84, j), t: t + 1, dx: -11 * j }); c.restore();
-  fade(c, 1 - part(T, 4.2, 4.8), () => { K.pill(c, sex === 22 ? P('精子 22＋X', 'Sperm 22+X') : P('精子 22＋Y', 'Sperm 22+Y'), x - 86, 212, DAD, { align: 'center', lim: [288, 940] }); K.text(c, P('卵 22＋X', 'Egg 22+X'), x, 512, MOM, 24, 'center'); });
-  fade(c, part(T, 7.2, 8), () => { const up = (1 - part(T, 7.2, 8)) * 14; K.text(c, N(sex === 22 ? '44＋XX' : '44＋XY'), x, 498 + up, C.chalk, 30, 'center'); K.text(c, sex === 22 ? P('女生　機率 1/2', 'Girl: chance 1/2') : P('男生　機率 1/2', 'Boy: chance 1/2'), x, 542 + up, C.yellow, 26, 'center'); });
+  const kf = mix(.44, .62, j), ka = mix(.17, .24, j), ks = mix(.52, .84, j); if (T >= 7.6) set(c, F[0] + 3 * j, F[1], MOM, 22, { f: kf, ka, ks, t, dx: 11 * j }); set(c, M[0] - 3 * j, M[1], DAD, sex, { f: mix(mix(.52, .42, mv) * sw, .62, j), fy: mix(mix(.47, .44, mv) * sw, .62, j), ka: mix(mix(.2, .17, mv) * sw, .24, j), ks: mix(mix(.62, .5, mv) * sw, .84, j), t: t + 1, dx: -11 * j }); c.restore();
+  fade(c, 1 - part(T, 4.5, 4.9), () => { K.pill(c, sex === 22 ? P('精子 22＋X', 'Sperm 22+X') : P('精子 22＋Y', 'Sperm 22+Y'), x - 86, 212, DAD, { align: 'center', lim: [288, 940] }); K.text(c, P('卵 22＋X', 'Egg 22+X'), x, 512, MOM, 24, 'center'); });
+  fade(c, part(T, 5.8, 6.3) * (1 - part(T, 7.5, 7.9)), () => K.pill(c, P('第二極體', '2nd polar body'), x + 60, 500, '#ffd9a8', { align: 'center', lim: [288, 940], to: [E[0] + Math.cos(PA + .27) * R * 1.08, E[1] + Math.sin(PA + .27) * R * 1.08] }));
+  fade(c, part(T, 9, 9.8), () => { const up = (1 - part(T, 9, 9.8)) * 14; K.text(c, N(sex === 22 ? '44＋XX' : '44＋XY'), x, 498 + up, C.chalk, 30, 'center'); K.text(c, sex === 22 ? P('女生　機率 1/2', 'Girl: chance 1/2') : P('男生　機率 1/2', 'Boy: chance 1/2'), x, 542 + up, C.yellow, 26, 'center'); });
 }
 function fertilize(c, s, t, T) {
   K.motes(c, [X0, 60, 660, 520], t, 18, '#cfe9ff'); lane(c, 442, 22, 19, t, T); lane(c, 782, 23, 33, t + .7, T);
-  heads(c, P('一個帶 X 的精子，一個帶 Y 的精子', 'One sperm carries X, the other carries Y'), P('精子帶 X 或帶 Y，決定了性別', 'The sperm, X or Y, decides the sex'), part(T, 6.8, 7.8));
+  titles(c, [P('一個帶 X 的精子，一個帶 Y 的精子', 'One sperm carries X, the other carries Y'), P('精子進入後，卵才完成分裂', 'Only now does the egg finish dividing'), P('精子帶 X 或帶 Y，決定了性別', 'The sperm, X or Y, decides the sex')], [4.8, 8.6], T);
 }
 
 // ── 3 · three children ─────────────────────────────────────────────────────
@@ -209,27 +228,30 @@ function cradle(c, x, t, seed, a) {
 }
 const tag = (c, x, y, ang, id, t) => { bigSperm(c, x, y, ang, t, 62, { tail: .8, seed: id }); chr(c, id, x - Math.cos(ang) * 2, y - Math.sin(ang) * 2, .6, DAD, { rot: ang + Math.PI / 2 }); };
 function childX(c, x, n, t, T, t0) { // one finished fertilization: X sperm → XX → a girl
-  const u = part(T, t0, t0 + 1.4), j = part(T, t0 + 1.2, t0 + 2), fall = part(T, t0 + 2, t0 + 3), born = part(T, t0 + 2.8, t0 + 3.5), y = 186, R = 45, a = part(T, t0 - .5, t0);
+  const u = part(T, t0, t0 + 1.4), j = part(T, t0 + 1.3, t0 + 2), done = part(T, t0 + 1.7, t0 + 2.9), joint = part(T, t0 + 2.7, t0 + 3.3), fall = part(T, t0 + 3.2, t0 + 4.1), born = part(T, t0 + 3.9, t0 + 4.6), PA = -.6, y = 186, R = 45, a = part(T, t0 - .5, t0);
   cradle(c, x, t, n * 2, born);
-  fade(c, a, () => { K.oocyte(c, x, y, R, t); envelope(c, x, y, 34, .9, '#8f62b8'); chr(c, 22, x + 10 * j, y, .62, MOM); if (j < 1) fade(c, 1 - part(j, .3, .9), () => tag(c, x - 4 * j, mix(322, y + 84 - 60 * j, u), -Math.PI / 2, 22, t)); chr(c, 22, x - 10, y, .62, DAD, { a: part(j, .4, 1) }); });
+  fade(c, a, () => { K.oocyte(c, x, y, R, t); polars(c, x, y, R, PA, part(done, .45, .9)); envelope(c, x, y, 34, joint * .95, '#8f62b8');
+    arrested(c, x + 9, y - 6, PA, { only: true, z: .8, ks: .5, fib: 1 - part(done, .4, .8), sep: part(done, 0, .7), out: 34, home: { x: x + 10, y, f: 0, ks: .6, v: joint }, t });
+    if (j < 1) fade(c, 1 - part(j, .3, .9), () => tag(c, x - 4 * j, mix(322, y + 84 - 60 * j, u), -Math.PI / 2, 22, t)); chr(c, 22, mix(x - 6, x - 10, joint), mix(y + 22, y, joint), .6, DAD, { a: part(j, .4, 1), rot: 1.2 * (1 - joint) }); });
   if (fall > 0 && fall < 1) for (let i = 0; i < 6; i++) { const f = clamp(fall - i * .05); K.glow(c, x + Math.sin(f * 7) * 10, mix(y + 40, FLOOR - 100, f), 24 - i * 3, C.yellow, .8 - i * .12); }
   if (born > 0 && born < 1) { c.strokeStyle = rgba(C.yellow, 1 - born); c.lineWidth = 4; c.beginPath(); c.arc(x, FLOOR - 90, 30 + born * 60, 0, TAU); c.stroke(); }
   K.text(c, n ? P('第二胎', '2nd child') : P('第一胎', '1st child'), x, 514, C.chalk, 22, 'center'); fade(c, born, () => { K.text(c, P('女生', 'Girl'), x, 548, C.yellow, 24, 'center'); K.text(c, N('44＋XX'), x, 580, C.muted, 22, 'center'); });
 }
 function births(c, s, t, T) {
-  childX(c, 358, 0, t, T, .5); childX(c, 514, 1, t, T, 3.4);
-  const x = 790, y = 192, R = 60, a = part(T, 6.3, 7.2), q = Math.max(0, T - 7), beat = q * .55, half = Math.floor(beat) % 2, v = Math.sin(mod(beat) * Math.PI), near = [half === 0 ? v : 0, half === 1 ? v : 0];
+  childX(c, 358, 0, t, T, .5); childX(c, 514, 1, t, T, 4.4);
+  const x = 790, y = 192, R = 60, a = part(T, 8.6, 9.4), q = Math.max(0, T - 9.2), beat = q * .55, half = Math.floor(beat) % 2, v = Math.sin(mod(beat) * Math.PI), near = [half === 0 ? v : 0, half === 1 ? v : 0];
   K.glow(c, x, FLOOR - 92, 100, C.yellow, a * (.26 + .1 * Math.sin(t * 3))); cradle(c, x, t, 5, 0);
   fade(c, a, () => {
-    K.oocyte(c, x, y, R, t); envelope(c, x, y, 48, .92, '#8f62b8'); chr(c, 22, x + 15, y, .8, MOM);
-    // the father's chromosome is still open: the place turns between X and Y
-    const turn = Math.cos(clamp((mod(beat) - .8) / .2) * Math.PI), id = (turn > 0 ? half : 1 - half) ? 23 : 22; c.save(); c.translate(x - 15, y); c.scale(Math.max(.08, Math.abs(turn)), 1); K.glow(c, 0, 0, 30, C.yellow, .35 * v); chr(c, id, 0, 0, .8, DAD); c.restore();
+    // no sperm has entered yet, so this egg still has one polar body and its X is still two copies
+    K.oocyte(c, x, y, R, t); polars(c, x, y, R, -1); arrested(c, x + 7, y - 11, -1, { only: true, ks: .62, t });
+    // over the cradle: X from the mother is certain, the father's place keeps turning between X and Y
+    const turn = Math.cos(clamp((mod(beat) - .8) / .2) * Math.PI), id = (turn > 0 ? half : 1 - half) ? 23 : 22, py = 346; chr(c, 22, x + 13, py, .72, MOM); c.save(); c.translate(x - 13, py); c.scale(Math.max(.08, Math.abs(turn)), 1); K.glow(c, 0, 0, 30, C.yellow, .35 * v); chr(c, id, 0, 0, .72, DAD); c.restore();
     [[-1, 22], [1, 23]].forEach(([sd, k], i) => { const d = mix(134, 108, near[i]); K.glow(c, x + sd * d, y, 46, C.yellow, .5 * near[i]); tag(c, x + sd * d, y + Math.sin(t * 1.8 + i * 2) * 4, sd > 0 ? Math.PI : 0, k, t); });
-    [[-1, P('女 1/2', 'Girl 1/2')], [1, P('男 1/2', 'Boy 1/2')]].forEach(([sd, p], i) => K.text(c, p, x + sd * 74, 312, near[i] > .35 ? C.yellow : C.chalk, 26, 'center'));
-    K.text(c, '？', x, FLOOR - 104 + Math.sin(t * 2.4) * 4, C.yellow, 46, 'center');
+    [[-1, P('女 1/2', 'Girl 1/2')], [1, P('男 1/2', 'Boy 1/2')]].forEach(([sd, p], i) => K.text(c, p, x + sd * 78, 306, near[i] > .35 ? C.yellow : C.chalk, 26, 'center'));
+    K.text(c, '？', x + 52, 368 + Math.sin(t * 2.4) * 3, C.yellow, 40, 'center');
   });
   K.text(c, P('第三胎', '3rd child'), x, 514, C.chalk, 22, 'center'); fade(c, a, () => { K.text(c, P('還是各 1/2', 'Still 1/2 each'), x, 548, C.yellow, 24, 'center'); });
-  heads(c, P('一個家庭的三胎，每次都重新受精', 'Three children, three separate fertilizations'), P('前兩胎是女兒，第三胎的機率不變', 'Two daughters do not change the third chance'), part(T, 6.6, 7.6));
+  heads(c, P('一個家庭的三胎，每次都重新受精', 'Three children, three separate fertilizations'), P('前兩胎是女兒，第三胎的機率不變', 'Two daughters do not change the third chance'), part(T, 8.8, 9.8));
 }
 
 const SCENE = [karyotype, meiosis, fertilize, births], ALL = PER.reduce((a, b) => a + b, 0);

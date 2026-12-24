@@ -59,10 +59,11 @@ function figure(c) { K.layer(c, 'womanbody', [20, 60, 220, 510], q => {
   K.glow(q, X, 384, 62, '#ff7d86', .5); q.save(); q.translate(X - 49, 358); q.scale(.07, .07); organs(q); q.restore();
 }, 2); }
 // The followed cell at any size: used on the map and in the round enlargement.
-function cellAt(c, k, u, x, y, r, t, big) {
-  if (k === 0) K.oocyte(c, x, y, r * .8, t, { corona: 1 });
-  else if (k === 1) { K.oocyte(c, x, y, r * .8, t, { corona: .8 }); if (u > .84) K.glow(c, x, y, r * 2, C.yellow, .5 * Math.sin((u - .84) / .16 * Math.PI)); }
-  else if (k === 2) K.cleave(c, x, y, r * .82, clamp(u < .3 ? part(u, .06, .24) : u < .62 ? 1 + part(u, .34, .54) : 2 + part(u, .66, .86), 0, 3), t);
+function cellAt(c, k, u, x, y, r, t) {
+  const PA = -1.1, near = r > 40, q = r * .8, tiny = near ? { s: q / 128, chroms: [[46, -q * .13, q * .1, 0], [28, q * .2, q * .3, 0]] } : { a: 0 };
+  if (k === 0) { K.oocyte(c, x, y, q, t, { corona: 1 }); K.releasedEgg(c, x, y, q, t, { ang: PA, ...tiny }); }
+  else if (k === 1) { K.oocyte(c, x, y, q, t, { corona: .8 }); K.releasedEgg(c, x, y, q, t, { ang: PA, done: part(u, .76, 1), ...tiny }); if (u > .74) K.glow(c, x, y, r * 2, C.yellow, .5 * Math.sin((u - .74) / .26 * Math.PI)); } // second polar body only after the sperm is in
+  else if (k === 2) { K.cleave(c, x, y, r * .82, clamp(u < .3 ? part(u, .06, .24) : u < .62 ? 1 + part(u, .34, .54) : 2 + part(u, .66, .86), 0, 3), t); K.eggPolars(c, x, y, r * .82, PA, 1); }
   else if (k === 3) { const h = part(u, .35, .62); if (h < 1) fade(c, 1 - h, () => K.cleave(c, x, y, r * .82, 3 + part(u, 0, .2), t)); if (h) fade(c, h, () => K.blastocyst(c, x, y, r * .84, t, { rot: Math.PI / 2, coat: 1 })); }
 }
 function implant(c, x, y, r, u, t) { // cluster side first, then the lining closes behind it
@@ -80,7 +81,7 @@ root.ReproArt.journey = function (c, s, t, { names }) {
     if (f === 1) { const vis = e => K.once('cilia' + (e === EA), () => e.map(p => M(...p))); K.cilia(c, vis(EA), 9, 1, t, { gap: 1, way: 1, w: 1.3 }); K.cilia(c, vis(EB), 9, -1, t, { gap: 1, way: -1, w: 1.3 }); }
     c.save(); c.lineDashOffset = -t * 16; c.setLineDash([9, 9]); c.strokeStyle = 'rgba(253,224,71,.6)'; c.lineWidth = 3; c.beginPath(); const a0 = Math.floor((k === 0 ? 0 : k === 1 ? MEET : k === 2 ? MEET : DOOR - .04) * (EGG.length - 1)), a1 = Math.floor((k === 0 ? MEET : k === 1 ? MEET : k === 2 ? DOOR - .04 : 1) * (EGG.length - 1)); for (let i = a0; i <= a1; i += 2) c.lineTo(...M(...EGG[i])); if (k !== 4) c.stroke(); c.restore();
     if (k === 0) { const [fx, fy] = M(1206, 346), b = 1 - part(u, 0, .3); K.glow(c, fx, fy, 60 * z, '#fff1b0', .6 * b); }
-    if (k === 1) for (let i = 17; i >= 0; i--) { const last = i < 5 ? .985 - i * .012 : .55 + (17 - i) * .03, v = Math.min(last, u * (1.24 - i * .012) - i * .018); if (v <= 0) continue; const q = K.at(SPERM, v), n = [-Math.sin(q[2]), Math.cos(q[2])], off = Math.sin(i * 2.3) * (v > .55 ? 13 : 9) * (i ? 1 : .3), p = M(q[0] + n[0] * off, q[1] + n[1] * off); if (i === 0 && u > .88) continue; K.sperm(c, p[0], p[1], q[2] + Math.sin(t * 3 + i) * .12, t, Math.max(5.2, 8 * z), { seed: i, tail: .5 }); }
+    if (k === 1) for (let i = 17; i >= 0; i--) { const last = i < 5 ? .985 - i * .012 : .55 + (17 - i) * .03, v = Math.min(last, u * (i ? 1.24 - i * .012 : 1.32) - i * .018); if (v <= 0) continue; const q = K.at(SPERM, v), n = [-Math.sin(q[2]), Math.cos(q[2])], off = Math.sin(i * 2.3) * (v > .55 ? 13 : 9) * (i ? 1 : .3), p = M(q[0] + n[0] * off, q[1] + n[1] * off); if (i === 0 && u > .76) continue; K.sperm(c, p[0], p[1], q[2] + Math.sin(t * 3 + i) * .12, t, Math.max(5.2, 8 * z), { seed: i, tail: .5 }); }
     if (k === 4) implant(c, x, y, r * .86, u, t); else cellAt(c, k, u, x, y, r, t);
     if (f) K.motes(c, A, t, 34, '#ffe1ee', 9);
   }); K.border(c, A, 12, '#5f7f92');
@@ -95,7 +96,7 @@ root.ReproArt.journey = function (c, s, t, { names }) {
   if (k === 4 && f !== 1) lab(P('著床在這裡', 'Implantation here'), [SITE[0], mix(200, SITE[1], sink) + 24], f ? 700 : 690, f ? 330 : 72, C.yellow);
   if (f === 0) { const L = [838, 432, 88]; K.lens(c, [x, y], r + 5, ...L, () => {
     if (k === 4) { K.layer(c, 'liningzoom', [750, 344, 176, 176], q => { q.fillStyle = K.wash(q, [[0, '#93293f'], [1, '#e67a80']], 0, 344, 0, 470); q.fillRect(750, 344, 176, 176); const rr = K.rng(6); for (let i = 0; i < 8; i++) { const gx = 756 + i * 24, g = K.curve([[gx, 350], [gx + 6, 385], [gx - 5, 425], [gx, 468]], 3); K.stroke(q, g, '#ffd3c9', 9); K.stroke(q, g, '#8d3350', 4); if (i % 2) { const v = K.curve([[gx + 12, 340], [gx + 17, 370], [gx + 8, 400], [gx + 15, 440]], 3); K.stroke(q, v, '#6e0f22', 7); K.stroke(q, v, '#ff5a5f', 4); } } q.fillStyle = '#3a1230'; q.fillRect(750, 470, 176, 60); K.lining(q, K.curve([[744, 470], [838, 468], [932, 470]], 3), 17, -1, { size: 15 }); }, 2); implant(c, 838, mix(498, 432, sink), 42, u, t); const cap = part(u, .75, 1); fade(c, cap, () => K.lining(c, K.curve([[790, 474], [838, 482], [886, 474]], 3), 15, -1, { size: 14 })); }
-    else { K.fluid(c, 'jl', [740, 334, 200, 200], ['#6e3a58', '#472545', '#2a142f']); if (k === 1) { const v = K.rng(9); for (let i = 1; i < 9; i++) { const a = i / 8 * TAU, d = mix(110, 62, smooth(u * 1.6 - v() * .3)); K.sperm(c, 838 + Math.cos(a) * d, 432 + Math.sin(a) * d, a + Math.PI, t, 7, { seed: i, tail: .6 }); } } cellAt(c, k, u, 838, 432, k === 0 || k === 1 ? 54 : 62, t); if (k === 1) { const m = part(u, .3, .88); K.sperm(c, mix(740, 822, m), mix(400, 428, m), .32, t, 7, { tail: .6 }); } }
+    else { K.fluid(c, 'jl', [740, 334, 200, 200], ['#6e3a58', '#472545', '#2a142f']); if (k === 1) { const v = K.rng(9); for (let i = 1; i < 9; i++) { const a = i / 8 * TAU, d = mix(110, 62, smooth(u * 1.6 - v() * .3)); K.sperm(c, 838 + Math.cos(a) * d, 432 + Math.sin(a) * d, a + Math.PI, t, 7, { seed: i, tail: .6 }); } } cellAt(c, k, u, 838, 432, k === 0 || k === 1 ? 54 : 62, t); if (k === 1) { const m = part(u, .26, .72); K.sperm(c, mix(740, 822, m), mix(400, 428, m), .32, t, 7, { tail: .6, a: 1 - part(u, .8, .92) }); } }
   }); }
   K.pill(c, names[k], 270, 23, C.yellow, { size: 22, lim: [264, 936] });
   c.save(); K.oocyte(c, 288, 555, 9, 0); K.text(c, P('卵／胚胎', 'Egg / embryo'), 308, 563, C.chalk); const lx = 330 + K.width(c, P('卵／胚胎', 'Egg / embryo')); K.sperm(c, lx + 48, 555, 0, 0, 9, { tail: .5 }); K.text(c, P('精子', 'Sperm'), lx + 64, 563, C.chalk); c.restore();
