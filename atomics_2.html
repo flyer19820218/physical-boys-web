@@ -932,22 +932,6 @@
   /* 原子模型演進：說明框 */
   .mv-desc { margin-top: 6px; padding: 14px 18px; border: 1.5px solid var(--rule-color); border-radius: 12px; background: rgba(0, 0, 0, 0.22); text-align: left; min-height: 120px; }
   .mv-desc b.mv-t { display: block; color: var(--chalk-yellow); font-size: 22px; margin-bottom: 4px; }
-  /* 原子建造師 */
-  .nb-row { align-items: center; }
-  .nb-row .nb-name { min-width: 64px; font-size: 22px; }
-  .nb-pm { min-width: 64px; font-size: 26px; font-weight: 700; }
-  .nb-count { display: inline-block; min-width: 48px; text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 26px; font-weight: 700; color: var(--chalk-yellow); }
-  #nb-p-n { color: #ff9a6b; } #nb-n-n { color: #b9c4c8; } #nb-e-n { color: #7ce3ff; }
-  .nb-tasks-box { margin-top: 10px; border: 1.5px solid var(--rule-color); border-radius: 12px; padding: 10px 16px; }
-  .nb-tasks-box h3 { margin: 0 0 6px; color: var(--chalk-cyan); font-size: 22px; }
-  .nb-tasks { margin: 0; padding-left: 0; list-style: none; }
-  .nb-tasks li { font-size: 20px; padding: 4px 0; }
-  .nb-tasks li.done { color: var(--chalk-yellow); }
-  .fs-stage.fs-on .nb-row { flex-direction: row !important; flex-wrap: nowrap; }
-  .fs-stage.fs-on .nb-row .action-btn { width: auto; flex: 1 1 0; }
-  .fs-stage.fs-on .nb-row .nb-name { display: inline-block; min-width: 0; font-size: 16px; }
-  .fs-stage.fs-on .nb-tasks li { font-size: 15px; padding: 2px 0; }
-  .fs-stage.fs-on .nb-tasks-box h3 { font-size: 16px; }
   /* 原檔的 canvas 規則（max-width 600、比例 600/280）不要套到新的 960 畫布上 */
   .v5-cv canvas { aspect-ratio: auto; max-width: 100%; margin: 0; }
   /* 週期表地圖：平板直放也放得下，手機就在框裡左右滑 */
@@ -956,7 +940,6 @@
   /* 全螢幕畫布長寬比（build 自動產生） */
   #cr-stage { --ar: 1.7778; }
   #au-stage { --ar: 1.7778; }
-  #nb-stage { --ar: 1.7778; }
   #ak-stage { --ar: 1.7778; }
   
 /* 手機整頁直線防護（iOS）：觸控裝置（手機、平板）拿掉整頁點點背景，並關掉 fixed 浮動鈕的毛玻璃；桌面不受影響。 */
@@ -1222,7 +1205,7 @@
                 <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
                 <div class="hook-content">
                     <div class="hook-title" data-zh="曉臻老師的疑問" data-en="Ms. Xiaozhen wonders">曉臻老師的疑問</div>
-                    <div class="hook-text"><span data-zh="會考題本最後面一定附一張週期表——" data-en="Every exam paper ends with a periodic table — ">會考題本最後面一定附一張週期表——</span><b data-zh="格子裡的每個數字代表什麼？" data-en="so what does each number in a cell mean?">格子裡的每個數字代表什麼？</b><span data-zh="解開格子的密碼、看懂週期表的橫列和直行，最後到第三關，自己用質子、中子、電子組一個原子。" data-en=" Decode a cell, read the rows and columns, then in Step 3 build your own atom from protons, neutrons and electrons.">解開格子的密碼、看懂週期表的橫列和直行，最後到第三關，自己用質子、中子、電子組一個原子。</span></div>
+                    <div class="hook-text"><span data-zh="會考題本最後面一定附一張週期表——" data-en="Every exam paper ends with a periodic table — ">會考題本最後面一定附一張週期表——</span><b data-zh="格子裡的每個數字代表什麼？" data-en="so what does each number in a cell mean?">格子裡的每個數字代表什麼？</b><span data-zh="解開格子的密碼、看懂週期表的橫列和直行。" data-en=" Decode a cell and read the rows and columns.">解開格子的密碼、看懂週期表的橫列和直行。</span></div>
                 </div>
             </div>
     <h2>
@@ -1289,40 +1272,6 @@
       • <b>橫列叫「週期」（共 7 個）：</b>同週期由左至右，<b>原子序＋1、外層電子也＋1</b>。性格從左邊的「活潑金屬」，過階梯線變成「非金屬」，最右邊是「安定鈍氣」。<br>
       • <b>縱列叫「族」（共 18 個）：</b>同族的兄弟姊妹，雖然原子序大跳躍，但<b>「最外層電子數完全一模一樣」</b>！所以由上而下的元素<b>「化學性質極為相似」</b>！
     </div>
-                <div class="v5-panel yellow v5-full fs-stage" id="nb-stage">
-                    <h2 data-zh="🎮 第三關：原子建造師" data-en="🎮 Step 3: Atom Builder">🎮 第三關：原子建造師</h2>
-                    <p data-zh="用 ＋／－ 放進<b>質子</b>、<b>中子</b>、<b>電子</b>：質子數決定是哪一種元素（原子序），質子＋中子＝質量數，質子和電子一樣多才是不帶電的原子。畫面會告訴你，這個原子核在自然界<b>真的存在嗎？</b>" data-en="Use ＋／－ to add <b>protons</b>, <b>neutrons</b> and <b>electrons</b>: the number of protons decides the element (atomic number), protons + neutrons = mass number, and equal protons and electrons make a neutral atom. The screen tells you whether that nucleus <b>really exists</b> in nature.">用 ＋／－ 放進<b>質子</b>、<b>中子</b>、<b>電子</b>：質子數決定是哪一種元素（原子序），質子＋中子＝質量數，質子和電子一樣多才是不帶電的原子。畫面會告訴你，這個原子核在自然界<b>真的存在嗎？</b></p>
-                    <div class="fs-row"><button class="action-btn fs-btn" type="button" onclick="v5Full('nb-stage')" data-zh="⛶ 全螢幕操作" data-en="⛶ Full screen">⛶ 全螢幕操作</button></div>
-                    <div class="v5-cv"><canvas id="nbCanvas" width="960" height="540"></canvas></div>
-                    <div class="controls">
-                        <div class="ctrl-row nb-row">
-                            <span class="ctrl-name nb-name" data-zh="質子" data-en="Protons">質子</span>
-                            <button class="action-btn nb-pm" id="nb-p-dn" type="button" onclick="nbAdd('p', -1)" aria-label="−">－</button>
-                            <span class="nb-count" id="nb-p-n">0</span>
-                            <button class="action-btn nb-pm" id="nb-p-up" type="button" onclick="nbAdd('p', 1)" aria-label="+">＋</button>
-                        </div>
-                        <div class="ctrl-row nb-row">
-                            <span class="ctrl-name nb-name" data-zh="中子" data-en="Neutrons">中子</span>
-                            <button class="action-btn nb-pm" id="nb-n-dn" type="button" onclick="nbAdd('n', -1)" aria-label="−">－</button>
-                            <span class="nb-count" id="nb-n-n">0</span>
-                            <button class="action-btn nb-pm" id="nb-n-up" type="button" onclick="nbAdd('n', 1)" aria-label="+">＋</button>
-                        </div>
-                        <div class="ctrl-row nb-row">
-                            <span class="ctrl-name nb-name" data-zh="電子" data-en="Electrons">電子</span>
-                            <button class="action-btn nb-pm" id="nb-e-dn" type="button" onclick="nbAdd('e', -1)" aria-label="−">－</button>
-                            <span class="nb-count" id="nb-e-n">0</span>
-                            <button class="action-btn nb-pm" id="nb-e-up" type="button" onclick="nbAdd('e', 1)" aria-label="+">＋</button>
-                        </div>
-                        <div class="ctrl-row">
-                            <button class="action-btn" id="nb-reset" type="button" onclick="nbReset()" data-zh="🔄 全部清空" data-en="🔄 Clear all">🔄 全部清空</button>
-                        </div>
-                        <div class="wb-status" id="nb-status"></div>
-                        <div class="nb-tasks-box">
-                            <h3 data-zh="🎯 任務：做得出來嗎？" data-en="🎯 Missions: can you build these?">🎯 任務：做得出來嗎？</h3>
-                            <ul class="nb-tasks" id="nb-tasks"></ul>
-                        </div>
-                    </div>
-                </div>
                 <div class="v5-panel teal v5-full v5-notes">
                     <h2 data-zh="📘 補充：現行週期表" data-en="📘 Extra: Today's Periodic Table">📘 補充：現行週期表</h2>
                     <div class="notes-grid">
@@ -2926,156 +2875,6 @@
   }
   function auRefresh() { labRefresh('au'); }
   /* ==================================================================
-     分頁三：第三關「原子建造師」（960 × 540）
-       學生用 ＋／－ 放質子、中子、電子：
-         質子數 → 元素（原子序）；質子＋中子 → 質量數；質子－電子 → 電荷（原子或離子）
-         這個原子核真的存在嗎？前 20 個元素用真實資料：穩定／放射性（有名的幾個）／不穩定／組不起來
-       電子一層一層排（2、8、8…），跟「最外層電子」接得上
-     ================================================================== */
-  const NB = { W: 960, H: 540, C: { x: 268, y: 276 }, SH: [104, 150, 196, 240], CAP: [2, 8, 8, 18], PMAX: 20, NMAX: 30,
-    EL: [null, ['氫', 'H', 'Hydrogen'], ['氦', 'He', 'Helium'], ['鋰', 'Li', 'Lithium'], ['鈹', 'Be', 'Beryllium'], ['硼', 'B', 'Boron'], ['碳', 'C', 'Carbon'], ['氮', 'N', 'Nitrogen'], ['氧', 'O', 'Oxygen'], ['氟', 'F', 'Fluorine'], ['氖', 'Ne', 'Neon'],
-      ['鈉', 'Na', 'Sodium'], ['鎂', 'Mg', 'Magnesium'], ['鋁', 'Al', 'Aluminium'], ['矽', 'Si', 'Silicon'], ['磷', 'P', 'Phosphorus'], ['硫', 'S', 'Sulfur'], ['氯', 'Cl', 'Chlorine'], ['氬', 'Ar', 'Argon'], ['鉀', 'K', 'Potassium'], ['鈣', 'Ca', 'Calcium']],
-    /* 穩定（自然界找得到）的中子數 */
-    STABLE: { 1: [0, 1], 2: [1, 2], 3: [3, 4], 4: [5], 5: [5, 6], 6: [6, 7], 7: [7, 8], 8: [8, 9, 10], 9: [10], 10: [10, 11, 12], 11: [12], 12: [12, 13, 14], 13: [14], 14: [14, 15, 16], 15: [16], 16: [16, 17, 18, 20], 17: [18, 20], 18: [18, 20, 22], 19: [20, 22], 20: [20, 22, 23, 24, 26, 28] },
-    /* 有名的放射性同位素（會慢慢衰變） */
-    RADIO: { '1,2': ['氚（氫-3），大約 12 年會衰變掉一半', 'Tritium (hydrogen-3): half of it decays in about 12 years'], '4,3': ['大約 53 天會衰變掉一半', 'Half of it decays in about 53 days'], '4,6': ['大約 140 萬年會衰變掉一半', 'Half of it decays in about 1.4 million years'],
-      '6,8': ['考古學家用它推算年代，大約 5730 年會衰變掉一半', 'Used to date ancient remains; half of it decays in about 5730 years'], '11,11': ['大約 2.6 年會衰變掉一半', 'Half of it decays in about 2.6 years'], '13,13': ['大約 72 萬年會衰變掉一半', 'Half of it decays in about 720 000 years'],
-      '15,17': ['大約 14 天會衰變掉一半', 'Half of it decays in about 14 days'], '16,19': ['大約 87 天會衰變掉一半', 'Half of it decays in about 87 days'], '17,19': ['大約 30 萬年會衰變掉一半', 'Half of it decays in about 300 000 years'],
-      '19,21': ['香蕉裡就有一點點，大約 12.5 億年會衰變掉一半', 'Bananas contain a tiny bit; half of it decays in about 1.25 billion years'], '20,21': ['大約 10 萬年會衰變掉一半', 'Half of it decays in about 100 000 years'], '20,25': ['大約 163 天會衰變掉一半', 'Half of it decays in about 163 days'] },
-    TASKS: [
-      ['alpha', ['做出一個 α 粒子（氦的原子核，沒有電子）', 'Build an alpha particle (a helium nucleus, no electrons)'], S => S.p === 2 && S.n === 2 && S.e === 0],
-      ['c12', ['做出一個碳-12 原子', 'Build a carbon-12 atom'], S => S.p === 6 && S.n === 6 && S.e === 6],
-      ['c14', ['做出一個碳-14 原子（考古定年用）', 'Build a carbon-14 atom (used for dating)'], S => S.p === 6 && S.n === 8 && S.e === 6],
-      ['na', ['做出一個鈉離子 Na⁺（鈉-23）', 'Build a sodium ion Na⁺ (sodium-23)'], S => S.p === 11 && S.n === 12 && S.e === 10],
-      ['cl', ['做出一個氯離子 Cl⁻（穩定的氯）', 'Build a chloride ion Cl⁻ (a stable chlorine)'], S => S.p === 17 && [18, 20].includes(S.n) && S.e === 18],
-      ['noble', ['做出一個鈍氣原子（最外層填滿、穩定的原子核）', 'Build a noble-gas atom (full outer shell, stable nucleus)'], S => [2, 10, 18].includes(S.p) && S.e === S.p && NB.STABLE[S.p].includes(S.n)]
-    ] };
-  const NBS = { p: 0, n: 0, e: 0, done: {}, pop: { p: 0, n: 0, e: 0 }, flash: 0, fresh: null, last: 0 };
-  /* 這個組合的資料 */
-  function nbInfo(p, n, e) {
-    const out = { p, n, e, A: p + n, q: p - e, el: NB.EL[p] || null };
-    if (!p) { out.kind = n ? 'none' : 'empty'; return out; }
-    const st = NB.STABLE[p], key = p + ',' + n;
-    if (st.includes(n)) out.kind = 'stable';
-    else if (NB.RADIO[key]) { out.kind = 'radio'; out.fact = NB.RADIO[key]; }
-    else out.kind = Math.min(...st.map(s => Math.abs(s - n))) <= 3 ? 'unstable' : 'nope';
-    return out;
-  }
-  /* 電子排列：2、8、8、其餘 */
-  function nbShells(e) { const out = []; let r = e; NB.CAP.forEach(c => { if (r > 0) { out.push(Math.min(c, r)); r -= c; } }); return out; }
-  function nbSup(q) { if (!q) return ''; const a = Math.abs(q); return (a > 1 ? a : '') + (q > 0 ? '+' : '−'); }
-  function nbIsoName(I) {
-    if (!I.el) return '';
-    if (I.p === 1) return tr(['氕（氫-1）', '氘（氫-2）', '氚（氫-3）'][I.n] || `氫-${I.A}`, `hydrogen-${I.A}`);
-    return tr(`${I.el[0]}-${I.A}`, `${I.el[2].toLowerCase()}-${I.A}`);
-  }
-  function nbAdd(k, d) {
-    const S = NBS, emax = p => p ? Math.min(22, p + 2) : 0, max = k === 'p' ? NB.PMAX : k === 'n' ? NB.NMAX : emax(S.p);
-    const v = S[k] + d;
-    if (v < 0 || v > max) return;
-    S[k] = v; if (d > 0) S.pop[k] = 1;
-    if (S.e > emax(S.p)) S.e = emax(S.p);
-    NB.TASKS.forEach(([id, , ok]) => { if (!S.done[id] && ok(S)) { S.done[id] = true; S.fresh = id; S.flash = 1; } });
-    nbUI();
-  }
-  function nbReset() { NBS.p = 0; NBS.n = 0; NBS.e = 0; nbUI(); }
-  function nbSet(p, n, e) { NBS.p = p; NBS.n = n; NBS.e = e; NB.TASKS.forEach(([id, , ok]) => { if (!NBS.done[id] && ok(NBS)) NBS.done[id] = true; }); nbUI(); }
-  function nbLine(I) {
-    const K = {
-      empty: ['👆 先放<b>質子</b>：質子數決定是哪一種元素', '👆 Start with <b>protons</b>: their number decides the element'],
-      none: ['只有中子、沒有質子 → <b>還不是任何元素</b>', 'Neutrons only, no protons → <b>not an element yet</b>'],
-      stable: ['✅ <b>穩定</b>：自然界找得到這種原子核', '✅ <b>Stable</b>: this nucleus exists in nature'],
-      radio: ['☢️ <b>放射性</b>：存在，但會慢慢衰變', '☢️ <b>Radioactive</b>: it exists but slowly decays'],
-      unstable: ['⚠️ <b>不穩定</b>：中子太多或太少，很快就會衰變或散開', '⚠️ <b>Unstable</b>: too many or too few neutrons — it soon decays or falls apart'],
-      nope: ['❌ <b>組不起來</b>：質子和中子差太多，原子核一下子就散了', '❌ <b>Cannot hold together</b>: protons and neutrons are too unbalanced']
-    }[I.kind];
-    let h = tr(K[0], K[1]);
-    if (I.fact) h += tr('——' + I.fact[0], ' — ' + I.fact[1]);
-    if (I.p === 2 && I.n === 2) h += tr('<br>☀️ 這就是 <b>α 粒子</b>（氦的原子核）！太陽裡的<b>核融合</b>，就是把氫原子核融合成氦原子核，放出大量能量。', '<br>☀️ This is an <b>alpha particle</b> (a helium nucleus)! <b>Fusion</b> in the Sun joins hydrogen nuclei into helium nuclei, releasing huge amounts of energy.');
-    return h;
-  }
-  function nbUI() {
-    const S = NBS, I = nbInfo(S.p, S.n, S.e);
-    ['p', 'n', 'e'].forEach(k => { const el = document.getElementById('nb-' + k + '-n'); if (el) el.textContent = S[k]; });
-    const up = (k, dis) => { const b = document.getElementById('nb-' + k); if (b) b.disabled = dis; };
-    up('p-dn', !S.p); up('n-dn', !S.n); up('e-dn', !S.e); up('p-up', S.p >= NB.PMAX); up('n-up', S.n >= NB.NMAX); up('e-up', S.e >= (S.p ? Math.min(22, S.p + 2) : 0));
-    const st = document.getElementById('nb-status'); if (st) st.innerHTML = nbLine(I);
-    const ul = document.getElementById('nb-tasks');
-    if (ul) ul.innerHTML = NB.TASKS.map(([id, txt]) => `<li class="${S.done[id] ? 'done' : ''}">${S.done[id] ? '✅' : '⬜'} ${tr(...txt)}</li>`).join('');
-  }
-  /* 原子核裡的質子、中子：向日葵排列，質子和中子平均交錯 */
-  function nbNucleons(p, n) {
-    const A = p + n, out = [];
-    for (let i = 0; i < A; i++) {
-      const isP = Math.floor((i + 1) * p / A) > Math.floor(i * p / A);
-      const r = 9.6 * Math.sqrt(i + 0.35), a = i * 2.39996;
-      out.push({ k: isP ? 'p' : 'n', x: Math.cos(a) * r, y: Math.sin(a) * r, i });
-    }
-    return out;
-  }
-  function nbDraw() {
-    const cv = document.getElementById('nbCanvas'); if (!cv) return;
-    const c = cv.getContext('2d'), t = kNow(), dt = NBS.last ? Math.min(0.05, t - NBS.last) : 0.016; NBS.last = t;
-    const S = NBS, I = nbInfo(S.p, S.n, S.e), C = NB.C;
-    ['p', 'n', 'e'].forEach(k => { S.pop[k] = Math.max(0, S.pop[k] - dt * 2.5); });
-    S.flash = Math.max(0, S.flash - dt * 0.6);
-    c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.clearRect(0, 0, NB.W, NB.H);
-    c.drawImage(kBackground(NB.W, NB.H, NB.H), 0, 0);
-    /* 電子殼層與電子 */
-    const sh = nbShells(S.e);
-    sh.forEach((m, j) => {
-      const R = NB.SH[j];
-      c.strokeStyle = 'rgba(124,227,255,0.28)'; c.lineWidth = 1.6; c.setLineDash([5, 6]); c.beginPath(); c.arc(C.x, C.y, R, 0, Math.PI * 2); c.stroke(); c.setLineDash([]);
-      for (let i = 0; i < m; i++) { const a = t * (0.5 - j * 0.09) + i * Math.PI * 2 / m + j; const last = j === sh.length - 1 && i === m - 1 && S.pop.e > 0;
-        ptBall(c, 'e', C.x + Math.cos(a) * R, C.y + Math.sin(a) * R, last ? 9 + 5 * S.pop.e : 9); }
-    });
-    /* 原子核 */
-    const N = nbNucleons(S.p, S.n), A = N.length;
-    if (A) { c.save(); c.globalCompositeOperation = 'lighter'; kBlob(c, '#ff9a6b', C.x, C.y, 30 + 10 * Math.sqrt(A), 0.18); c.restore(); }
-    N.slice().sort((a, b) => a.y - b.y).forEach(q => { const pop = (q.i === A - 1) ? Math.max(S.pop.p, S.pop.n) : 0; ptBall(c, q.k, C.x + q.x, C.y + q.y, 10 + 6 * pop); });
-    if (!A) e_txt(c, tr('原子核（空的）', 'Nucleus (empty)'), C.x, C.y + 6, '#a3b8b0', 17, 'center', 200);
-    /* 圖例 */
-    [['p', tr('質子（＋）', 'Proton (+)')], ['n', tr('中子（不帶電）', 'Neutron (0)')], ['e', tr('電子（−）', 'Electron (−)')]].forEach(([k, s], i) => { ptBall(c, k, 590 + i * 124, 500, 8); e_txt(c, s, 604 + i * 124, 506, '#cfdad5', 15, 'left', 104); });
-    e_txt(c, tr('（原子核畫大了很多倍）', '(nucleus drawn far larger)'), 20, NB.H - 14, '#a3b8b0', 14, 'left', 220);
-    /* 右邊：像考卷週期表的一格 */
-    const X0 = 560, X1 = 940;
-    const bx = 590, by = 28, bw = 170, bh = 196;
-    c.fillStyle = 'rgba(13,32,26,0.92)'; e_rr(c, bx, by, bw, bh, 12); c.fill(); c.strokeStyle = I.el ? '#ffe066' : 'rgba(246,243,234,0.4)'; c.lineWidth = 3; e_rr(c, bx, by, bw, bh, 12); c.stroke();
-    if (I.el) {
-      e_txt(c, String(S.p), bx + 14, by + 34, '#ffe066', 26, 'left', 60);
-      c.fillStyle = '#f6f3ea'; c.font = 'bold 64px "JetBrains Mono", monospace'; c.textAlign = 'center'; c.fillText(I.el[1], bx + bw / 2, by + 112); c.textAlign = 'left';
-      e_txt(c, tr(I.el[0], I.el[2]), bx + bw / 2, by + 146, '#7ce3ff', 22, 'center', bw - 16);
-      e_txt(c, tr('質量數 ', 'Mass no. ') + I.A, bx + bw / 2, by + 180, '#ff9a6b', 18, 'center', bw - 16);
-    } else e_txt(c, '?', bx + bw / 2, by + 118, '#a3b8b0', 60, 'center');
-    e_txt(c, tr('原子序', 'Atomic no.'), bx + bw + 14, by + 32, '#ffe066', 15, 'left', 150);
-    e_txt(c, tr('＝ 質子數', '= protons'), bx + bw + 14, by + 54, '#ffe066', 15, 'left', 150);
-    e_txt(c, tr('質量數', 'Mass number'), bx + bw + 14, by + 172, '#ff9a6b', 15, 'left', 150);
-    e_txt(c, tr('＝ 質子＋中子', '= p + n'), bx + bw + 14, by + 194, '#ff9a6b', 15, 'left', 150);
-    /* 符號寫法：左上質量數、左下原子序、右上電荷 */
-    if (I.el) {
-      const sx = 650, sy = 300;
-      c.fillStyle = '#f6f3ea'; c.font = 'bold 44px "JetBrains Mono", monospace'; c.textAlign = 'left'; c.fillText(I.el[1], sx, sy);
-      const w = c.measureText(I.el[1]).width;
-      e_txt(c, String(I.A), sx - 6, sy - 26, '#ff9a6b', 20, 'right', 60);
-      e_txt(c, String(S.p), sx - 6, sy + 4, '#ffe066', 20, 'right', 60);
-      if (I.q) e_txt(c, nbSup(I.q), sx + w + 4, sy - 26, I.q > 0 ? '#ff9a6b' : '#7ce3ff', 22, 'left', 60);
-      e_txt(c, nbIsoName(I), sx + w + 60, sy - 4, '#cfdad5', 18, 'left', X1 - sx - w - 60);
-    }
-    /* 數字整理 */
-    const rows = [
-      [tr('質子', 'Protons'), S.p, '#ff9a6b'], [tr('中子', 'Neutrons'), S.n, '#b9c4c8'], [tr('電子', 'Electrons'), S.e, '#7ce3ff'],
-      [tr('電荷', 'Charge'), I.q > 0 ? '+' + I.q : I.q < 0 ? '−' + (-I.q) : '0', '#f6f3ea']];
-    rows.forEach(([s, v, col], i) => { const y = 350 + i * 30; e_txt(c, s, X0 + 30, y, col, 17, 'left', 90); e_txt(c, String(v), X0 + 150, y, col, 19, 'right', 60); });
-    const q = I.q, what = !S.p ? '' : !S.e && q ? tr('只有原子核（沒有電子）', 'Bare nucleus (no electrons)') : q > 0 ? tr(`陽離子：少了 ${q} 個電子`, `Positive ion: ${q} electron${q > 1 ? 's' : ''} missing`) : q < 0 ? tr(`陰離子：多了 ${-q} 個電子`, `Negative ion: ${-q} extra electron${q < -1 ? 's' : ''}`) : tr('中性原子：質子數＝電子數', 'Neutral atom: protons = electrons');
-    if (what) e_txt(c, what, X0 + 180, 440, '#f6f3ea', 16, 'left', X1 - X0 - 190);
-    if (sh.length) e_txt(c, tr('電子排法：', 'Shells: ') + sh.join('、'), X0 + 180, 410, '#7ce3ff', 16, 'left', X1 - X0 - 190);
-    /* 真的存在嗎？ */
-    const KC = { stable: ['#9dffc0', tr('✔ 穩定', '✔ Stable')], radio: ['#ffe066', tr('☢ 放射性', '☢ Radioactive')], unstable: ['#ffb070', tr('⚠ 不穩定', '⚠ Unstable')], nope: ['#ff8a8a', tr('✘ 組不起來', '✘ Falls apart')] }[I.kind];
-    if (KC) { e_txt(c, tr('原子核真的存在嗎？', 'Does this nucleus exist?'), X0 + 180, 350, '#cfdad5', 16, 'left', 200); e_label(c, KC[1], X0 + 180, 380, KC[0], 20, 'left', true, 190); }
-    /* 任務完成 */
-    if (S.flash > 0 && S.fresh) { c.save(); c.globalAlpha = Math.min(1, S.flash * 2); e_label(c, tr('🎉 任務完成！', '🎉 Mission complete!'), C.x, 36, '#ffe066', 24, 'center', true, 260); c.restore(); }
-  }
-  /* ==================================================================
      分頁四：實驗台「鋰、鈉、鉀丟進水裡」（960 × 540，老師示範實驗）
        三個一樣的水槽、一樣多的水、各滴 3 滴酚酞（對照條件相同）
        綠豆大小的金屬用鑷子從煤油裡夾出來丟進去（鋰比煤油輕，浮在油面；鈉、鉀沉在油裡）
@@ -3243,11 +3042,10 @@
   function v5Panel(i) { const p = document.querySelectorAll('.panel')[i]; return !!p && p.classList.contains('active'); }
   function v5Loop() {
       if (v5Panel(0)) { mvDraw(); labDraw(LABS.cr); labDraw(LABS.au); }
-      if (v5Panel(2)) nbDraw();
       if (v5Panel(3)) labDraw(LABS.ak);
       requestAnimationFrame(v5Loop);
   }
-  function v5Redraw() { Object.keys(LABS).forEach(labRefresh); mvText(); nbUI(); }
+  function v5Redraw() { Object.keys(LABS).forEach(labRefresh); mvText(); }
   /* 原本的 setLang 一字不改，只在外面包一層（第四定律 4.3） */
   const v5BaseSetLang = setLang;
   setLang = function (lang) { v5BaseSetLang(lang); v5Redraw(); };

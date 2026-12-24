@@ -234,7 +234,7 @@
   /* ── 第五定律：分頁鈕＝Hook 小單元，四格一排、雙行主副標題 ──
      選中的那一格是「整塊實心黃 ＋ 深色字 ＋ 外圈黃光」，不是「深底配黃字」。 */
   .tabs {
-    display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px;
     background: transparent; border: none; padding: 0; margin: 24px 0;
   }
   .tab-btn {
@@ -639,6 +639,10 @@
             <span class="tab-main" data-zh="鑽石和石墨是同一種東西？" data-en="Are diamond and graphite the same?">鑽石和石墨是同一種東西？</span>
             <span class="tab-sub" data-zh="同素異形體對決" data-en="Allotropes">同素異形體對決</span>
         </button>
+        <button class="tab-btn" id="btn-tab-4" type="button" onclick="switchTab(4)">
+            <span class="tab-main" data-zh="元素可以自己做出來嗎？" data-en="Can you build an element?">元素可以自己做出來嗎？</span>
+            <span class="tab-sub" data-zh="創世丹爐" data-en="Genesis Furnace">創世丹爐</span>
+        </button>
   </div>
 
   <!-- ================= 分頁 1：原子的三大微粒 ================= -->
@@ -1030,6 +1034,42 @@
                 </div>
   </div>
 
+  <!-- ================= 分頁 5：創世丹爐 ================= -->
+  <div class="panel" id="fz-panel">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="古代煉丹家想用爐火把鉛變成金子，怎麼煉都失敗。" data-en="Ancient alchemists tried to turn lead into gold with fire, and always failed. ">古代煉丹家想用爐火把鉛變成金子，怎麼煉都失敗。</span><b data-zh="要換一種元素，到底要改變原子裡的什麼？" data-en="To change one element into another, what inside the atom must change?">要換一種元素，到底要改變原子裡的什麼？</b><span data-zh="把質子、中子、電子丟進丹爐，自己煉煉看。" data-en=" Drop protons, neutrons and electrons into the furnace and find out.">把質子、中子、電子丟進丹爐，自己煉煉看。</span></div>
+      </div>
+    </div>
+    <h2><span data-zh="創世丹爐" data-en="Genesis Furnace">創世丹爐</span> <span class="tag" data-zh="元素鍊成" data-en="Element Forge">元素鍊成</span></h2>
+    <div id="fz-root"></div>
+    <div class="v5-panel teal v5-full v5-notes">
+      <h2 data-zh="📘 資優補充：原子核為什麼會衰變？" data-en="📘 Gifted extra: why do nuclei decay?">📘 資優補充：原子核為什麼會衰變？</h2>
+      <div class="notes-grid">
+        <div class="note-card">
+          <h3 data-zh="幾種常見的衰變" data-en="Common kinds of decay">幾種常見的衰變</h3>
+          <ul>
+            <li data-zh="<b>α 衰變</b>：丟出一個氦原子核（2 質子＋2 中子），原子序減 2" data-en="<b>Alpha</b>: a helium nucleus (2 p + 2 n) is thrown out; atomic number drops by 2"><b>α 衰變</b>：丟出一個氦原子核（2 質子＋2 中子），原子序減 2</li>
+            <li data-zh="<b>β⁻ 衰變</b>：一個中子變成質子，放出電子，原子序加 1" data-en="<b>Beta minus</b>: a neutron turns into a proton and an electron flies out; atomic number rises by 1"><b>β⁻ 衰變</b>：一個中子變成質子，放出電子，原子序加 1</li>
+            <li data-zh="<b>β⁺ 衰變／電子捕獲</b>：一個質子變成中子，原子序減 1" data-en="<b>Beta plus / electron capture</b>: a proton turns into a neutron; atomic number drops by 1"><b>β⁺ 衰變／電子捕獲</b>：一個質子變成中子，原子序減 1</li>
+            <li data-zh="<b>自發分裂</b>：很重的原子核裂成兩大塊，還噴出幾個中子" data-en="<b>Spontaneous fission</b>: a very heavy nucleus splits into two big pieces and a few neutrons"><b>自發分裂</b>：很重的原子核裂成兩大塊，還噴出幾個中子</li>
+          </ul>
+        </div>
+        <div class="note-card">
+          <h3 data-zh="遊戲和真實世界的差別" data-en="Game versus reality">遊戲和真實世界的差別</h3>
+          <ul>
+            <li data-zh="真實世界<b>沒辦法一顆一顆堆</b>出原子核；新元素是在加速器裡讓兩種原子核高速相撞做出來的" data-en="Nobody can <b>stack nuclei one particle at a time</b>; new elements are made by colliding two nuclei in accelerators">真實世界<b>沒辦法一顆一顆堆</b>出原子核；新元素是在加速器裡讓兩種原子核高速相撞做出來的</li>
+            <li data-zh="<b>半衰期</b>：一大群原子裡，有一半衰變掉所需要的時間" data-en="<b>Half-life</b>: the time for half of a large group of atoms to decay"><b>半衰期</b>：一大群原子裡，有一半衰變掉所需要的時間</li>
+            <li data-zh="畫面上的時間經過快轉，爆炸效果是示意" data-en="Time is fast-forwarded and the explosion is only an illustration">畫面上的時間經過快轉，爆炸效果是示意</li>
+          </ul>
+        </div>
+      </div>
+      <details><summary data-zh="資料來源" data-en="Data source">資料來源</summary><p data-zh="半衰期與衰變方式：NUBASE2026（Kondev 等，Chinese Physics C 50，120001，2026）。" data-en="Half-lives and decay modes: NUBASE2026 (Kondev et al., Chinese Physics C 50, 120001, 2026).">半衰期與衰變方式：NUBASE2026（Kondev 等，Chinese Physics C 50，120001，2026）。</p></details>
+    </div>
+  </div>
+
 </div>
 
 <script>
@@ -1056,6 +1096,7 @@
 
     // 強制重新計算以更新面板內的動態文字
     calculate();
+    window.dispatchEvent(new CustomEvent('pb:lang', { detail: lang }));
   }
 
   // 分頁切換邏輯
@@ -1072,6 +1113,7 @@
         panels[i].classList.remove('active');
       }
     });
+    window.dispatchEvent(new CustomEvent('pb:tab', { detail: idx }));
   }
 
   // 元素序號字典 (前20個元素為示範)
@@ -2323,6 +2365,10 @@
 <script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
 <script defer src="assets/quiz/quiz_atomics_3_1028_v1.js?v=20261028-q1"></script>
 <script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
+<script src="assets/atomics/elements_1224_v1.js?v=20261224-a"></script>
+<script src="assets/atomics/nuclides_1224_v1.js?v=20261224-a"></script>
+<script src="atomics_3_furnace_core_1224_v1.js?v=20261224-a"></script>
+<script type="module" src="atomics_3_furnace_1224_v1.js?v=20261224-a"></script>
 <script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
 <script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
 <script defer src="assets/visit_counter_1206_v1.js?v=20261207-b"></script>
