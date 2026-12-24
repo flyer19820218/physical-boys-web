@@ -945,7 +945,7 @@
                 <div class="v5-panel teal v5-full">
                     <h2 data-zh="🔭 原子模型演進" data-en="🔭 How the Atomic Model Changed">🔭 原子模型演進</h2>
                     <p data-zh="點科學家，看原子模型怎麼一步步改變。畫面上的原子核都<b>放大了很多倍</b>：真正的原子核小到畫不出來。" data-en="Tap a scientist to see how the model changed. The nucleus is drawn <b>far larger than life</b> — a real one is too small to draw.">點科學家，看原子模型怎麼一步步改變。畫面上的原子核都<b>放大了很多倍</b>：真正的原子核小到畫不出來。</p>
-                    <div class="v5-cv"><canvas id="mvCanvas" width="960" height="400"></canvas></div>
+                    <div class="v5-cv"><canvas id="mvCanvas" width="960" height="540"></canvas></div>
                     <div class="controls">
                         <div class="ctrl-row">
                         <button class="action-btn mode-btn" id="mv-dalton" type="button" onclick="mvShow('dalton')" data-zh="1803 道耳吞" data-en="1803 Dalton">1803 道耳吞</button>
@@ -967,8 +967,11 @@
                         <div class="ctrl-row">
                             <button class="action-btn btn-green lab-go" id="cr-go" type="button" onclick="labGo('cr')"></button>
                             <button class="action-btn" id="cr-reset" type="button" onclick="labReset('cr')" data-zh="🔄 再做一次" data-en="🔄 Try again">🔄 再做一次</button>
+                            <button class="action-btn" id="cr-mag" type="button" disabled></button>
+                            <button class="action-btn" id="cr-flip" type="button" disabled></button>
                         </div>
                         <div class="wb-status" id="cr-status"></div>
+                        <div class="wb-status" id="cr-magnote" style="display: none;"></div>
                     </div>
                     <div class="lab-tip">
                         <img id="cr-tip-img" src="assets/characters/xiaozhen/safety.png" alt="曉臻老師">
@@ -993,6 +996,7 @@
                         <div class="ctrl-row">
                             <button class="action-btn btn-green lab-go" id="au-go" type="button" onclick="labGo('au')"></button>
                             <button class="action-btn" id="au-reset" type="button" onclick="labReset('au')" data-zh="🔄 再做一次" data-en="🔄 Try again">🔄 再做一次</button>
+                            <button class="action-btn" id="au-view" type="button" style="display: none;"></button>
                         </div>
                         <div class="wb-status" id="au-status"></div>
                     </div>
@@ -2364,11 +2368,10 @@
     });
   }
   /* ==================================================================
-     分頁一：原子模型演進（960 × 400，會動）
-       取代原本 600 × 280 的靜態小畫布（拉塞福那張有一顆電子畫到畫布外）；說明文字沿用原本的 modelData
+     分頁一：原子模型演進（按鈕與說明文字；3D 畫面在 atomics_2_models3d_1224_v1.js）
        道耳吞：實心球 → 湯姆森：帶正電的球嵌著電子 → 拉塞福：很小的原子核＋外圍電子 → 查兌克：原子核裡有質子和中子
      ================================================================== */
-  const MV = { W: 960, H: 400, C: { x: 480, y: 232 }, KEYS: ['dalton', 'thomson', 'rutherford', 'chadwick'] };
+  const MV = { KEYS:['dalton', 'thomson', 'rutherford', 'chadwick'] };
   /* 粒子的顏色（本單元共用：電子青、質子橘、中子灰） */
   const PT = { e: '#7ce3ff', p: '#ff9a6b', n: '#b9c4c8' };
   function ptBall(c, k, x, y, r, a) {
@@ -2377,10 +2380,10 @@
     if (k !== 'n' && r >= 7) { c.strokeStyle = '#0b1a15'; c.lineWidth = Math.max(1.6, r * 0.18); c.lineCap = 'round'; c.beginPath(); c.moveTo(x - r * 0.42, y); c.lineTo(x + r * 0.42, y); if (k === 'p') { c.moveTo(x, y - r * 0.42); c.lineTo(x, y + r * 0.42); } c.stroke(); c.lineCap = 'butt'; }
     c.restore();
   }
-  const MVS = { cur: 'dalton', prev: null, k: 1, last: 0 };
+  const MVS = { cur: 'dalton' };
   function mvShow(t) {
     if (t === MVS.cur) return;
-    MVS.prev = MVS.cur; MVS.cur = t; MVS.k = 0;
+    MVS.cur = t;
     mvText();
   }
   function mvText() {
@@ -2388,86 +2391,14 @@
     const d = modelData[MVS.cur], el = document.getElementById('mv-desc');
     if (d && el) el.innerHTML = `<b class="mv-t">${d.title[currentLang]}</b>${d.desc[currentLang]}`;
   }
-  function mvDraw() {
-    const cv = document.getElementById('mvCanvas'); if (!cv) return;
-    const c = cv.getContext('2d'), t = kNow(), dt = MVS.last ? Math.min(0.05, t - MVS.last) : 0.016; MVS.last = t;
-    MVS.k = Math.min(1, MVS.k + dt * 2.2);
-    c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.clearRect(0, 0, MV.W, MV.H);
-    c.drawImage(kBackground(MV.W, MV.H, MV.H), 0, 0);
-    /* 時間軸 */
-    const xs = [150, 370, 590, 810], yy = 40;
-    c.strokeStyle = 'rgba(246,243,234,0.35)'; c.lineWidth = 3; c.beginPath(); c.moveTo(xs[0], yy); c.lineTo(xs[3], yy); c.stroke();
-    const NAME = { dalton: ['1803 道耳吞', '1803 Dalton'], thomson: ['1897 湯姆森', '1897 Thomson'], rutherford: ['1911 拉塞福', '1911 Rutherford'], chadwick: ['1932 查兌克', '1932 Chadwick'] };
-    MV.KEYS.forEach((k, i) => {
-      const on = k === MVS.cur;
-      c.fillStyle = on ? '#ffe066' : '#16332a'; c.strokeStyle = on ? '#ffe066' : 'rgba(246,243,234,0.6)'; c.lineWidth = 3;
-      c.beginPath(); c.arc(xs[i], yy, on ? 10 : 7, 0, Math.PI * 2); c.fill(); c.stroke();
-      e_txt(c, tr(...NAME[k]), xs[i], yy + 34, on ? '#ffe066' : '#cfdad5', 17, 'center', 190);
-    });
-    const e = kEase(MVS.k);
-    if (MVS.prev && e < 1) mvModel(c, t, MVS.prev, 1 - e);
-    mvModel(c, t, MVS.cur, e);
-  }
-  /* 畫一個模型；a 是透明度（切換時交叉淡入淡出） */
-  function mvModel(c, t, k, a) {
-    const C = MV.C;
-    c.save(); c.globalAlpha = a;
-    let cap = '', note = '';
-    if (k === 'dalton') {
-      e_ball(c, C.x, C.y, 104, '#e9d27a');
-      cap = tr('實心的小球，不能再分割', 'A solid ball that cannot be divided');
-    } else if (k === 'thomson') {
-      const g = c.createRadialGradient(C.x - 40, C.y - 40, 20, C.x, C.y, 128);
-      g.addColorStop(0, 'rgba(255,170,140,0.55)'); g.addColorStop(1, 'rgba(230,120,110,0.28)');
-      c.fillStyle = g; c.beginPath(); c.arc(C.x, C.y, 124, 0, Math.PI * 2); c.fill();
-      c.strokeStyle = 'rgba(255,190,170,0.9)'; c.lineWidth = 3; c.stroke();
-      c.strokeStyle = 'rgba(255,230,210,0.5)'; c.lineWidth = 2.5;
-      [[-70, -20], [60, -60], [-20, 70], [80, 40], [-60, 60], [10, -90], [-90, -60], [100, -10]].forEach(([x, y]) => { c.beginPath(); c.moveTo(C.x + x - 6, C.y + y); c.lineTo(C.x + x + 6, C.y + y); c.moveTo(C.x + x, C.y + y - 6); c.lineTo(C.x + x, C.y + y + 6); c.stroke(); });
-      [[-40, -50], [45, -25], [-10, 45], [60, 70], [-80, 20], [15, -95], [85, -70], [-55, 85]].forEach(([x, y], i) => ptBall(c, 'e', C.x + x + Math.sin(t * 2 + i) * 2, C.y + y + Math.cos(t * 2.3 + i) * 2, 11));
-      cap = tr('帶正電的球裡，嵌著帶負電的電子', 'Electrons set in a ball of positive charge');
-    } else {
-      const two = k === 'chadwick';
-      [[-0.42, 0], [0.42, 1.8]].forEach(([rot, ph], i) => {
-        c.save(); c.translate(C.x, C.y); c.rotate(rot);
-        c.strokeStyle = 'rgba(246,243,234,0.32)'; c.lineWidth = 1.6; c.setLineDash([6, 6]); c.beginPath(); c.ellipse(0, 0, 196, 62, 0, 0, Math.PI * 2); c.stroke(); c.setLineDash([]);
-        const u = t * (0.9 + i * 0.25) + ph;
-        ptBall(c, 'e', Math.cos(u) * 196, Math.sin(u) * 62, 10);
-        c.restore();
-      });
-      if (!two) { ptBall(c, 'p', C.x, C.y, 16); cap = tr('中心有很小、帶正電、質量很大的原子核，其他地方幾乎是空的', 'A tiny, heavy, positive nucleus in the middle — the rest is almost empty'); }
-      else {
-        [[-9, -8, 'p'], [9, -9, 'n'], [0, 8, 'p'], [-12, 9, 'n'], [12, 8, 'n'], [0, -1, 'p']].sort((m, n) => m[1] - n[1]).forEach(([x, y, q]) => ptBall(c, q, C.x + x, C.y + y, 11));
-        cap = tr('原子核裡有帶正電的質子，和不帶電的中子', 'The nucleus holds positive protons and neutral neutrons');
-      }
-      note = tr('（原子核放大了很多倍才畫得出來）', '(nucleus drawn far larger than life)');
-    }
-    c.restore();
-    c.save(); c.globalAlpha = a;
-    e_label(c, cap, C.x, MV.H - 16, '#f6f3ea', 18, 'center', true, 620);
-    if (note) e_txt(c, note, MV.W - 24, 118, '#a3b8b0', 14, 'right', 250);
-    /* 圖例 */
-    const leg = k === 'thomson' ? [['e', tr('電子（−）', 'Electron (−)')]] : k === 'rutherford' ? [['p', tr('原子核（＋）', 'Nucleus (+)')], ['e', tr('電子（−）', 'Electron (−)')]] : k === 'chadwick' ? [['p', tr('質子（＋）', 'Proton (+)')], ['n', tr('中子（不帶電）', 'Neutron (0)')], ['e', tr('電子（−）', 'Electron (−)')]] : [];
-    leg.forEach(([q, s], i) => { ptBall(c, q, 40, 110 + i * 34, 9); e_txt(c, s, 58, 116 + i * 34, '#cfdad5', 16, 'left', 150); });
-    c.restore();
-  }
   /* ==================================================================
      分頁一：實驗台「湯姆森的陰極射線」（960 × 540，1897 年）
        抽成接近真空的玻璃管，陰極（−）接高壓電、陽極（＋）中間有小孔：射線穿過小孔打在螢光幕上發亮
        上下兩片偏轉板加電場：亮點偏向正極板 → 射線帶負電；電場反過來，改往另一邊偏
        換鋁、銅、鐵做陰極，偏轉都一樣 → 每種原子裡都有這種帶負電的粒子：電子
-     射線本身看不見：畫面用虛線和小點畫出路徑
+     這裡是步驟、紀錄表和提示；3D 畫面、射線路徑和磁鐵在 atomics_2_models3d_1224_v1.js（zone 是畫面上可以點的零件名稱）
      ================================================================== */
-  const CR = { W: 960, H: 540, B: 440, Y: 250, R: 44, X0: 120, X1: 700, SX: 800, SR: 100,
-    KX: 160, AX: 250, P0: 420, P1: 580, PY: 28, DMAX: 20, HV: { x0: 40, x1: 220, y0: 350, y1: 430 }, FB: { x0: 830, x1: 950, y0: 350, y1: 430 },
-    LOUPE: { x: 500, y: 92, r: 78 }, METAL: [['鋁', 'Al', '#c8ced2'], ['銅', 'Cu', '#d9895b'], ['鐵', 'Fe', '#7d858a']] };
-  /* 射線路徑：偏轉板之間是拋物線，出來以後走直線 */
-  function crY(x, fld) {
-    const D = CR.DMAX * fld, L = CR.P1 - CR.P0;
-    if (x <= CR.P0) return CR.Y;
-    if (x <= CR.P1) return CR.Y - D * Math.pow((x - CR.P0) / L, 2);
-    return CR.Y - D - (2 * D / L) * (x - CR.P1);
-  }
-  function crInit(L) { L.hv = 0; L.beam = 0; L.fld = 0; L.metal = 0; L.loupe = 0; L.swap = 0; }
+  function crInit(L) { L.hv = 0; L.beam = 0; L.fld = 0; L.metal = 0; L.swap = 1; }
   const CR_TIP = {
     on: ['safety', '陰極射線管要接<b>幾千伏特的高壓電</b>，只能由老師操作，手不可以碰接頭。按下高壓電源的開關。', 'The tube needs <b>thousands of volts</b>: only the teacher operates it, and nobody touches the terminals. Switch on the high-voltage supply.'],
     onB: ['surprised', '管尾的螢光幕上出現一個<b>亮點</b>！射線從<b>陰極</b>射出、穿過陽極的小孔，一路直直打過去。', 'A <b>bright spot</b> appears on the screen! The ray leaves the <b>cathode</b>, passes through the hole in the anode and flies straight on.'],
@@ -2480,16 +2411,16 @@
     metalB: ['surprised', '不管用哪一種金屬，亮點<b>偏得一模一樣</b>！', 'Whatever the metal, the spot moves <b>exactly the same way</b>!']
   };
   const crLab = labMake({
-    id: 'cr', W: CR.W, H: CR.H, B: CR.B, init: crInit,
+    id: 'cr', init: crInit,
     flow: [
-      { step: ['接上高壓電', 'Switch on the high voltage'], btn: ['⚡ 打開高壓電源', '⚡ Switch on the high voltage'], zone: { x: CR.HV.x0, y: CR.HV.y0, w: CR.HV.x1 - CR.HV.x0, h: CR.HV.y1 - CR.HV.y0 }, tip: CR_TIP.on, busy: CR_TIP.onB,
+      { step: ['接上高壓電', 'Switch on the high voltage'], btn: ['⚡ 打開高壓電源', '⚡ Switch on the high voltage'], zone: 'hv', tip: CR_TIP.on, busy: CR_TIP.onB,
         run: L => [labTween(p => { L.hv = p; }, 0.6, 'hv', () => { L.hv = 1; }), labTween(p => { L.beam = p; }, 1.4, 'ray', () => { L.beam = 1; labSee(L, 'spot'); })] },
       { step: ['先猜猜看', 'Predict'], guess: [['up', ['往上（靠近正極板）', 'Up (toward the positive plate)']], ['down', ['往下（靠近負極板）', 'Down (toward the negative plate)']], ['none', ['不會動', 'It stays put']]], ask: ['我猜', 'I predict'], tip: CR_TIP.guess },
-      { step: ['加上電場', 'Add the electric field'], btn: ['🔋 打開電場（上正、下負）', '🔋 Field on (top +, bottom −)'], zone: { x: CR.FB.x0, y: CR.FB.y0, w: CR.FB.x1 - CR.FB.x0, h: CR.FB.y1 - CR.FB.y0 }, tip: CR_TIP.field, busy: CR_TIP.fieldB,
+      { step: ['加上電場', 'Add the electric field'], btn: ['🔋 打開電場（上正、下負）', '🔋 Field on (top +, bottom −)'], zone: 'fb', tip: CR_TIP.field, busy: CR_TIP.fieldB,
         run: L => [labTween(p => { L.fld = kEase(p); }, 1.8, 'field', () => { L.fld = 1; labSee(L, 'bend'); labSee(L, 'neg'); }), labWait(0.8, 'hold')] },
-      { step: ['電場反過來', 'Reverse the field'], btn: ['🔁 電場反過來（上負、下正）', '🔁 Reverse the field (top −, bottom +)'], zone: { x: CR.FB.x0, y: CR.FB.y0, w: CR.FB.x1 - CR.FB.x0, h: CR.FB.y1 - CR.FB.y0 }, tip: CR_TIP.flip, busy: CR_TIP.flipB,
+      { step: ['電場反過來', 'Reverse the field'], btn: ['🔁 電場反過來（上負、下正）', '🔁 Reverse the field (top −, bottom +)'], zone: 'fb', tip: CR_TIP.flip, busy: CR_TIP.flipB,
         run: L => [labTween(p => { L.fld = 1 - 2 * kEase(p); }, 2.2, 'flip', () => { L.fld = -1; labSee(L, 'flip'); }), labWait(0.8, 'hold')] },
-      { step: ['換不同金屬做陰極', 'Try other cathode metals'], btn: ['🔩 換鋁、銅、鐵做陰極', '🔩 Try aluminium, copper and iron'], zone: { x: CR.X0 - 10, y: CR.Y - CR.R - 10, w: 110, h: 2 * CR.R + 20 }, tip: CR_TIP.metal, busy: CR_TIP.metalB,
+      { step: ['換不同金屬做陰極', 'Try other cathode metals'], btn: ['🔩 換鋁、銅、鐵做陰極', '🔩 Try aluminium, copper and iron'], zone: 'cathode', tip: CR_TIP.metal, busy: CR_TIP.metalB,
         run: L => { const q = [labTween(p => { L.fld = -1 + kEase(p); }, 0.8, 'fieldOff', () => { L.fld = 0; })];
           [1, 2, 0].forEach(m => q.push(labTween(p => { L.swap = p < 0.5 ? 1 - p * 2 : (p - 0.5) * 2; if (p >= 0.5) L.metal = m; }, 0.8, 'swap', () => { L.swap = 1; L.metal = m; }),
             labTween(p => { L.fld = kEase(p); }, 0.9, 'field', () => { L.fld = 1; }), labWait(0.5, 'hold'), labTween(p => { L.fld = 1 - kEase(p); }, 0.6, 'fieldOff', () => { L.fld = 0; })));
@@ -2505,102 +2436,17 @@
       ['end', ['結論', 'Conclusion'], ['陰極射線是帶負電的粒子流 → <b>電子</b>；原子<b>還可以再分</b>', 'Cathode rays are a stream of negative particles → <b>electrons</b>; atoms <b>can be divided</b>']]
     ],
     end: L => ['celebrating', '湯姆森發現了<b>電子</b>！每種原子裡都有帶負電的電子，所以原子不是道耳吞說的「不能再分割的實心球」。原子整體不帶電，所以他想：電子嵌在一顆<b>帶正電的球</b>裡——這就是後來的<b>西瓜模型</b>。', 'Thomson had found the <b>electron</b>! Every atom contains negative electrons, so an atom is not Dalton\'s “indivisible solid ball”. Atoms are neutral overall, so he pictured the electrons set in a ball of <b>positive charge</b> — later called the <b>plum-pudding model</b>.'],
-    status: L => L.seen.bend ? labJudge(L, 'up', '射線帶<b>負電</b>：被上面的正極板吸引、被下面的負極板排斥，所以亮點往上偏。', 'The ray is <b>negative</b>: the positive top plate attracts it and the negative bottom plate repels it, so the spot moves up.') : '',
-    draw: crDraw
+    status: L => L.seen.bend ? labJudge(L, 'up', '射線帶<b>負電</b>：被上面的正極板吸引、被下面的負極板排斥，所以亮點往上偏。', 'The ray is <b>negative</b>: the positive top plate attracts it and the negative bottom plate repels it, so the spot moves up.') : ''
   });
-  function crTube(c) {
-    const T = CR.Y - CR.R, Bt = CR.Y + CR.R;
-    c.beginPath(); c.moveTo(CR.X1, T); c.lineTo(CR.X0 + 20, T); c.quadraticCurveTo(CR.X0 - 6, T, CR.X0 - 6, CR.Y); c.quadraticCurveTo(CR.X0 - 6, Bt, CR.X0 + 20, Bt);
-    c.lineTo(CR.X1, Bt); c.quadraticCurveTo(CR.X1 + 40, Bt + 4, CR.SX - 6, CR.Y + CR.SR); c.lineTo(CR.SX, CR.Y + CR.SR - 6); c.lineTo(CR.SX, CR.Y - CR.SR + 6); c.lineTo(CR.SX - 6, CR.Y - CR.SR); c.quadraticCurveTo(CR.X1 + 40, T - 4, CR.X1, T); c.closePath();
-  }
-  function crWire(c, pts, col) { c.lineJoin = 'round'; c.strokeStyle = col; c.lineWidth = 4; c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.stroke(); c.lineJoin = 'miter'; }
-  function crDraw(c, t, dt, L) {
-    const B = CR.B, Y = CR.Y, M = CR.METAL[L.metal], f = L.fld;
-    const topCol = f > 0.05 ? '#ff8040' : f < -0.05 ? '#4dd2ff' : '#8f9a9e', botCol = f > 0.05 ? '#4dd2ff' : f < -0.05 ? '#ff8040' : '#8f9a9e';
-    /* 木架 */
-    [330, 660].forEach(x => { c.fillStyle = '#6f5238'; c.fillRect(x - 14, Y + CR.R, 28, B - Y - CR.R); c.fillStyle = '#8a6440'; e_rr(c, x - 40, B - 12, 80, 12, 4); c.fill(); });
-    /* 導線（在玻璃管後面） */
-    const hvOn = L.hv > 0.5;
-    crWire(c, [[CR.X0 - 6, Y], [90, Y], [90, CR.HV.y0]], hvOn ? '#4dd2ff' : '#8f9a9e');
-    crWire(c, [[CR.AX, Y + CR.R], [CR.AX, 330], [190, 330], [190, CR.HV.y0]], hvOn ? '#ff8040' : '#8f9a9e');
-    crWire(c, [[500, Y - CR.PY], [500, 180], [816, 180], [816, 372], [CR.FB.x0, 372]], topCol);
-    crWire(c, [[500, Y + CR.PY], [500, 408], [CR.FB.x0, 408]], botCol);
-    /* 玻璃管 */
-    c.fillStyle = 'rgba(200,232,248,0.08)'; crTube(c); c.fill();
-    /* 螢光幕（管尾內側塗螢光粉）＋刻度 */
-    c.fillStyle = 'rgba(150,255,170,0.10)'; c.fillRect(CR.SX - 8, Y - CR.SR + 8, 8, 2 * CR.SR - 16);
-    c.strokeStyle = 'rgba(246,243,234,0.55)'; c.lineWidth = 1.2; for (let k = -4; k <= 4; k++) { const y = Y + k * 20; c.beginPath(); c.moveTo(CR.SX - (k % 2 ? 6 : 12), y); c.lineTo(CR.SX, y); c.stroke(); }
-    /* 陰極、陽極、偏轉板 */
-    c.fillStyle = M[2]; e_rr(c, CR.KX - 5, Y - 20, 10, 40, 3); c.fill(); c.fillStyle = '#9aa6a8'; c.fillRect(CR.X0 - 6, Y - 2, CR.KX - CR.X0 + 2, 4);
-    if (L.swap < 0.99) { c.save(); c.globalAlpha = 1 - L.swap; kBlob(c, '#ffffff', CR.KX, Y, 30, 0.5); c.restore(); }
-    c.fillStyle = '#9aa6a8'; c.fillRect(CR.AX - 4, Y - CR.R + 4, 8, CR.R - 10); c.fillRect(CR.AX - 4, Y + 6, 8, CR.R - 10);
-    c.fillStyle = '#b9c2c6'; c.fillRect(CR.P0, Y - CR.PY - 4, CR.P1 - CR.P0, 5); c.fillRect(CR.P0, Y + CR.PY - 1, CR.P1 - CR.P0, 5);
-    if (Math.abs(f) > 0.05) { c.save(); c.globalAlpha = Math.min(1, Math.abs(f)); e_label(c, f > 0 ? '+' : '−', CR.P1 + 18, Y - CR.PY + 5, f > 0 ? '#ff9a6b' : '#7ce3ff', 22, 'center', false); e_label(c, f > 0 ? '−' : '+', CR.P1 + 18, Y + CR.PY + 9, f > 0 ? '#7ce3ff' : '#ff9a6b', 22, 'center', false); c.restore(); }
-    /* 射線：本身看不見，用虛線＋往前跑的電子標出路徑 */
-    if (L.beam > 0.01) {
-      const xEnd = CR.KX + (CR.SX - CR.KX) * L.beam;
-      c.save(); c.setLineDash([6, 7]); c.strokeStyle = 'rgba(150,255,190,0.45)'; c.lineWidth = 2; c.beginPath();
-      for (let x = CR.KX + 6; x <= xEnd; x += 4) { const y = crY(x, f); x === CR.KX + 6 ? c.moveTo(x, y) : c.lineTo(x, y); } c.stroke(); c.restore();
-      for (let i = 0; i < 16; i++) { const x = CR.KX + 8 + ((t * 0.55 + i / 16) % 1) * (CR.SX - CR.KX - 10); if (x > xEnd) continue; c.fillStyle = PT.e; c.beginPath(); c.arc(x, crY(x, f), 3, 0, Math.PI * 2); c.fill(); }
-      if (L.beam >= 1) { const sy = crY(CR.SX, f); c.save(); c.globalCompositeOperation = 'lighter'; kBlob(c, '#7dffa0', CR.SX - 4, sy, 26, 0.9); kBlob(c, '#e8ffe8', CR.SX - 4, sy, 9, 1); c.restore(); }
-    }
-    c.strokeStyle = 'rgba(220,240,255,0.85)'; c.lineWidth = 2.6; crTube(c); c.stroke();
-    c.fillStyle = 'rgba(255,255,255,0.14)'; c.fillRect(CR.X0 + 20, Y - CR.R + 6, CR.X1 - CR.X0 - 30, 4);
-    /* 高壓電源、電場電源 */
-    const box = (b, on) => { c.fillStyle = '#34413f'; e_rr(c, b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0, 8); c.fill(); c.strokeStyle = on ? '#ffe066' : 'rgba(246,243,234,0.5)'; c.lineWidth = 2; e_rr(c, b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0, 8); c.stroke();
-      c.fillStyle = on ? '#7dffa0' : '#3a4a46'; c.beginPath(); c.arc(b.x1 - 20, b.y0 + 20, 7, 0, Math.PI * 2); c.fill(); };
-    box(CR.HV, hvOn);
-    c.fillStyle = '#20252a'; c.beginPath(); c.arc(90, CR.HV.y0, 7, 0, Math.PI * 2); c.fill(); c.fillStyle = '#b8322a'; c.beginPath(); c.arc(190, CR.HV.y0, 7, 0, Math.PI * 2); c.fill();
-    c.strokeStyle = '#cfd6d8'; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); c.moveTo(130, 400); c.lineTo(130 + (hvOn ? 16 : -16), 380); c.stroke(); c.lineCap = 'butt';
-    e_txt(c, '−', 90, CR.HV.y0 + 30, '#cfdad5', 18, 'center'); e_txt(c, '+', 190, CR.HV.y0 + 30, '#cfdad5', 18, 'center');
-    box(CR.FB, Math.abs(f) > 0.05);
-    e_txt(c, f < -0.05 ? tr('上－下＋', 'top − / bot +') : tr('上＋下－', 'top + / bot −'), (CR.FB.x0 + CR.FB.x1) / 2 - 6, CR.FB.y1 - 14, Math.abs(f) > 0.05 ? '#ffe066' : '#a3b8b0', 15, 'center', 96);
-    /* 放大鏡：兩片偏轉板之間 */
-    const show = Math.abs(f) > 0.05 && L.cur && ['field', 'hold', 'flip'].includes(L.cur.n) ? 1 : 0;
-    L.loupe = kClamp(L.loupe + (show ? dt * 2.5 : -dt * 2.5), 0, 1);
-    const O = CR.LOUPE;
-    if (L.loupe > 0.01) { c.save(); c.globalAlpha = L.loupe; c.strokeStyle = 'rgba(246,243,234,0.5)'; c.lineWidth = 2; c.setLineDash([5, 5]); c.beginPath(); c.moveTo(O.x, O.y + O.r); c.lineTo(O.x, Y - CR.PY - 8); c.stroke(); c.setLineDash([]); c.restore(); }
-    labLoupe(c, O.x, O.y, O.r, L.loupe, cc => crMicro(cc, t, O, f));
-    /* 標籤 */
-    const col = '#cfdad5';
-    e_label(c, tr(`陰極（${M[0]}）`, `Cathode (${M[1]})`), CR.KX, Y - CR.R - 14, col, 16, 'center', true, 110);
-    e_label(c, tr('陽極', 'Anode'), CR.AX + 30, Y - CR.R - 14, col, 16, 'center', true, 70);
-    e_label(c, tr('偏轉板', 'Plates'), 560, Y + CR.R + 30, col, 16, 'center', true, 80);
-    e_label(c, tr('螢光幕', 'Screen'), CR.SX - 50, Y + CR.SR + 22, col, 16, 'center', true, 80);
-    if (L.beam > 0.5) e_label(c, tr('射線的路徑（本身看不見）', 'Path of the ray (itself invisible)'), 370, Y + CR.R + 30, '#9dffc0', 15, 'center', true, 200);
-    e_txt(c, tr('高壓電源', 'High voltage'), (CR.HV.x0 + CR.HV.x1) / 2, B + 30, col, 16, 'center', 140);
-    e_txt(c, tr('電場電源', 'Plate supply'), (CR.FB.x0 + CR.FB.x1) / 2, B + 30, col, 16, 'center', 120);
-    e_txt(c, tr('真空玻璃管', 'Vacuum tube'), 470, B + 30, col, 16, 'center', 140);
-  }
-  /* 放大鏡：電子（−）從左邊飛進來，被正極板吸過去 */
-  function crMicro(c, t, O, f) {
-    c.fillStyle = 'rgba(120,255,170,0.06)'; c.fillRect(O.x - O.r, O.y - O.r, O.r * 2, O.r * 2);
-    const up = f > 0 ? 1 : -1, a = Math.min(1, Math.abs(f));
-    c.fillStyle = up > 0 ? '#ff9a6b' : '#7ce3ff'; c.fillRect(O.x - 70, O.y - 46, 140, 8);
-    c.fillStyle = up > 0 ? '#7ce3ff' : '#ff9a6b'; c.fillRect(O.x - 70, O.y + 38, 140, 8);
-    e_txt(c, up > 0 ? '+ + + +' : '− − − −', O.x, O.y - 52, up > 0 ? '#ff9a6b' : '#7ce3ff', 15, 'center', 110);
-    e_txt(c, up > 0 ? '− − − −' : '+ + + +', O.x, O.y + 64, up > 0 ? '#7ce3ff' : '#ff9a6b', 15, 'center', 110);
-    for (let i = 0; i < 5; i++) { const u = (t * 0.45 + i / 5) % 1, x = O.x - 76 + u * 152, y = O.y - up * a * 30 * u * u; ptBall(c, 'e', x, y, 8); }
-  }
   function crRefresh() { labRefresh('cr'); }
   /* ==================================================================
      分頁一：實驗台「拉塞福的 α 粒子撞金箔」（960 × 540，從上往下看的裝置）
        鉛盒裡的放射性物質射出 α 粒子（帶正電）→ 很薄的金箔 → 四周一圈螢光幕，被打到的地方閃一下
        大部分直直穿過、少數偏轉、極少數彈回來 → 原子大部分是空的，中心有很小、很重、帶正電的原子核
      真實比例：大約 8000 個才有 1 個彈回來；畫面為了看得到，把偏轉的比例放大了（說明裡有寫）
+     這裡是步驟、紀錄表和提示；3D 畫面、偏轉角和計數在 atomics_2_models3d_1224_v1.js
      ================================================================== */
-  const AU = { W: 960, H: 540, B: 540, F: { x: 520, y: 270 }, R: 190, SRC: { x0: 100, x1: 190, y0: 240, y1: 300 }, SPD: 430,
-    LOUPE: { x: 830, y: 128, r: 104 }, CNT: { x0: 740, x1: 944, y0: 300, y1: 440 }, GAP: 0.13 };
-  /* 第 i 顆 α 粒子的偏轉角（固定的「亂數」，每次做結果一樣）：大部分 0°～3°，少數 10°～90°，第 37、81 顆彈回來 */
-  function auAngle(i) {
-    const r = labH(i * 7.31 + 1.7), s = labH(i * 3.17 + 5.1) < 0.5 ? -1 : 1;
-    if (i === 37 || i === 81) return s * (i === 37 ? 2.55 : 2.2);
-    if (r < 0.10) return s * (0.2 + labH(i + 9.3) * 0.75);
-    if (r < 0.13) return s * (1.05 + labH(i + 4.4) * 0.45);
-    return s * labH(i + 2.2) * 0.05;
-  }
-  function auKind(a) { a = Math.abs(a); return a < 0.17 ? 'most' : a < Math.PI / 2 ? 'some' : 'back'; }
-  function auInit(L) { L.open = 0; L.pa = []; L.fl = []; L.n = 0; L.cnt = { most: 0, some: 0, back: 0 }; L.spawn = 0; L.loupe = 0; L.look = 0; L.firing = 0; }
+  function auInit(L) { L.open = 0; L.pa = []; L.fl = []; L.n = 0; L.cnt = { most: 0, some: 0, back: 0 }; L.spawn = 0; L.look = 0; L.firing = 0; }
   const AU_TIP = {
     guess: ['thinking', '當時大家相信湯姆森的西瓜模型：正電平均分布在整顆原子裡。帶正電的 <b>α 粒子</b>射向很薄的金箔，你覺得會怎樣？', 'Everyone then believed Thomson\'s plum-pudding model, with positive charge spread through the atom. What happens when positive <b>alpha particles</b> hit a very thin gold foil?'],
     fire: ['safety', 'α 粒子來自放射性物質，平常關在<b>鉛盒</b>裡；整個裝置抽成<b>真空</b>。打開鉛盒的蓋子，數一數螢光幕上的閃光。', 'The alpha particles come from a radioactive source kept in a <b>lead box</b>, and the whole set-up is a <b>vacuum</b>. Open the box and count the flashes on the screen.'],
@@ -2609,13 +2455,13 @@
     lookB: ['surprised', '金原子裡<b>幾乎是空的</b>；只有剛好靠近中心那個<b>很小、帶正電、很重</b>的東西，才會把 α 粒子推開或彈回來。', 'A gold atom is <b>almost empty</b>; only a particle that comes close to the <b>tiny, heavy, positive</b> centre gets pushed aside or thrown back.']
   };
   const auLab = labMake({
-    id: 'au', W: AU.W, H: AU.H, B: AU.B, init: auInit,
+    id: 'au', init: auInit,
     flow: [
       { step: ['先猜猜看', 'Predict'], guess: [['all', ['全部直直穿過去', 'They all go straight through']], ['most', ['大部分穿過、少數偏轉、極少數彈回來', 'Most go through, some swerve, a very few bounce back']], ['back', ['全部被彈回來', 'They all bounce back']]], ask: ['我猜', 'I predict'], tip: AU_TIP.guess },
-      { step: ['打開鉛盒', 'Open the lead box'], btn: ['☢️ 打開鉛盒，射出 α 粒子', '☢️ Open the box and fire alpha particles'], zone: { x: AU.SRC.x0 - 10, y: AU.SRC.y0 - 20, w: AU.SRC.x1 - AU.SRC.x0 + 20, h: AU.SRC.y1 - AU.SRC.y0 + 40 }, tip: AU_TIP.fire, busy: AU_TIP.fireB,
+      { step: ['打開鉛盒', 'Open the lead box'], btn: ['☢️ 打開鉛盒，射出 α 粒子', '☢️ Open the box and fire alpha particles'], zone: 'box', tip: AU_TIP.fire, busy: AU_TIP.fireB,
         run: L => [labTween(p => { L.open = p; }, 0.6, 'open', () => { L.open = 1; L.firing = 1; }), labWait(10.5, 'fire'), labSet(() => { L.firing = 0; }), labWait(1.4, 'settle'), labTween(p => { L.open = 1 - p; }, 0.5, 'close', () => { L.open = 0; })] },
-      { step: ['看金箔裡面', 'Look inside the foil'], btn: ['🔍 用放大鏡看金箔裡面', '🔍 Zoom inside the gold foil'], zone: { x: AU.F.x - 30, y: AU.F.y - 60, w: 60, h: 120 }, tip: AU_TIP.look, busy: AU_TIP.lookB,
-        run: L => [labTween(p => { L.look = p; }, 7.5, 'look', () => { L.look = 1; labSee(L, 'nuc'); labSee(L, 'end'); })] }
+      { step: ['看金箔裡面', 'Look inside the foil'], btn: ['🔍 用放大鏡看金箔裡面', '🔍 Zoom inside the gold foil'], zone: 'foil', tip: AU_TIP.look, busy: AU_TIP.lookB,
+        run: L => [labTween(p => { L.look = p; }, 13, 'look', () => { L.look = 1; labSee(L, 'nuc'); labSee(L, 'end'); })] }
     ],
     notes: [
       ['most', ['大部分的 α 粒子', 'Most alpha particles'], ['直直穿過金箔 → 原子裡大部分是<b>空的</b>', 'Go straight through → an atom is mostly <b>empty</b>']],
@@ -2625,77 +2471,8 @@
       ['end', ['結論', 'Conclusion'], ['西瓜模型被推翻 → 拉塞福提出<b>行星式模型</b>（原子核＋外圍電子）', 'The plum-pudding model falls → Rutherford proposes the <b>planetary model</b> (nucleus + electrons around it)']]
     ],
     end: L => ['celebrating', '拉塞福推論：原子大部分是<b>空的</b>，中心有一個<b>很小、很重、帶正電</b>的<b>原子核</b>，電子在外面繞——這就是<b>行星式模型</b>。（真實實驗裡大約 <b>8000 個</b>才有 1 個彈回來，畫面為了讓你看得到，把偏轉的比例放大了。）', 'Rutherford concluded that an atom is mostly <b>empty</b>, with a <b>tiny, heavy, positive nucleus</b> in the centre and electrons moving around it — the <b>planetary model</b>. (In the real experiment only about <b>1 in 8000</b> bounced back; the screen exaggerates the swerves so you can see them.)'],
-    status: L => L.seen.back ? labJudge(L, 'most', '大部分直直穿過、少數偏轉、極少數彈回來——跟西瓜模型的預測（全部幾乎直直穿過）不一樣！', 'Most go straight through, some swerve and a very few bounce back — not what the plum-pudding model predicted (all straight through)!') : '',
-    draw: auDraw
+    status: L => L.seen.back ? labJudge(L, 'most', '大部分直直穿過、少數偏轉、極少數彈回來——跟西瓜模型的預測（全部幾乎直直穿過）不一樣！', 'Most go straight through, some swerve and a very few bounce back — not what the plum-pudding model predicted (all straight through)!') : ''
   });
-  /* α 粒子在螢光幕上的落點 */
-  function auHit(a) { return { x: AU.F.x + Math.cos(a) * AU.R, y: AU.F.y + Math.sin(a) * AU.R }; }
-  function auDraw(c, t, dt, L) {
-    const F = AU.F, S = AU.SRC, k = kClamp(dt, 0, 0.05);
-    /* 真空容器 */
-    c.strokeStyle = 'rgba(246,243,234,0.18)'; c.lineWidth = 2; c.setLineDash([8, 8]); c.beginPath(); c.arc(F.x, F.y, AU.R + 26, 0, Math.PI * 2); c.stroke(); c.setLineDash([]);
-    /* 一圈螢光幕（左邊留一個缺口讓 α 粒子進來） */
-    c.strokeStyle = 'rgba(150,255,190,0.35)'; c.lineWidth = 10; c.beginPath(); c.arc(F.x, F.y, AU.R, -Math.PI + AU.GAP, Math.PI - AU.GAP); c.stroke();
-    c.strokeStyle = 'rgba(220,255,230,0.6)'; c.lineWidth = 1.5; c.beginPath(); c.arc(F.x, F.y, AU.R - 5, -Math.PI + AU.GAP, Math.PI - AU.GAP); c.stroke();
-    /* 發射 α 粒子 */
-    if (L.firing) { L.spawn += k; while (L.spawn > 0.075) { L.spawn -= 0.075; L.pa.push({ i: L.n++, x: S.x1, y: F.y + (labH(L.n * 1.3) - 0.5) * 4, a: null, hit: false }); } }
-    L.pa.forEach(q => {
-      const d = AU.SPD * k;
-      if (q.a === null) { q.x += d; if (q.x >= F.x) { q.x = F.x; q.a = auAngle(q.i); q.r = 0; } }
-      else { q.r += d; const P = { x: F.x + Math.cos(q.a) * q.r, y: F.y + Math.sin(q.a) * q.r }; q.x = P.x; q.y = P.y + (F.y - F.y); if (q.r >= AU.R - 5) { q.hit = true; const kd = auKind(q.a); L.cnt[kd]++; L.fl.push({ ...auHit(q.a), life: 1 }); labSee(L, kd); } }
-    });
-    L.pa = L.pa.filter(q => !q.hit);
-    /* 閃光 */
-    L.fl.forEach(f => { f.life -= k * 1.6; });
-    L.fl = L.fl.filter(f => f.life > 0);
-    c.save(); c.globalCompositeOperation = 'lighter'; L.fl.forEach(f => { kBlob(c, '#7dffa0', f.x, f.y, 20, 0.9 * f.life); kBlob(c, '#ffffff', f.x, f.y, 6, f.life); }); c.restore();
-    /* α 粒子 */
-    L.pa.forEach(q => { c.fillStyle = '#ffb35c'; c.beginPath(); c.arc(q.x, q.y, 3.4, 0, Math.PI * 2); c.fill(); });
-    /* 金箔（從上面看是一條細線） */
-    c.fillStyle = '#e8c34a'; c.fillRect(F.x - 2, F.y - 56, 4, 112); c.fillStyle = 'rgba(255,240,170,0.8)'; c.fillRect(F.x - 2, F.y - 56, 1.5, 112);
-    /* 鉛盒（放射源） */
-    c.fillStyle = '#50585c'; e_rr(c, S.x0, S.y0, S.x1 - S.x0, S.y1 - S.y0, 6); c.fill();
-    c.fillStyle = '#3a4044'; c.fillRect(S.x0 + 10, F.y - 4, S.x1 - S.x0 - 10, 8);
-    c.fillStyle = '#ffb35c'; c.beginPath(); c.arc(S.x0 + 22, F.y, 6, 0, Math.PI * 2); c.fill();
-    c.fillStyle = '#6a7478'; c.fillRect(S.x1 - 4, F.y - 16 - 18 * L.open, 8, 32);
-    /* 計數板 */
-    const B = AU.CNT;
-    c.fillStyle = 'rgba(13,32,26,0.9)'; e_rr(c, B.x0, B.y0, B.x1 - B.x0, B.y1 - B.y0, 10); c.fill(); c.strokeStyle = 'rgba(246,243,234,0.45)'; c.lineWidth = 2; e_rr(c, B.x0, B.y0, B.x1 - B.x0, B.y1 - B.y0, 10); c.stroke();
-    e_txt(c, tr('閃光計數', 'Flash count'), (B.x0 + B.x1) / 2, B.y0 + 28, '#ffe066', 17, 'center', 180);
-    [['most', tr('直直穿過', 'Straight through'), '#9dffc0'], ['some', tr('偏轉', 'Swerved'), '#ffd08a'], ['back', tr('彈回來', 'Bounced back'), '#ff8a8a']].forEach(([kk, s, cl], i) => {
-      e_txt(c, s, B.x0 + 16, B.y0 + 60 + i * 30, cl, 16, 'left', 120); e_txt(c, String(L.cnt[kk]), B.x1 - 18, B.y0 + 60 + i * 30, cl, 18, 'right', 60);
-    });
-    /* 放大鏡：金箔裡的金原子 */
-    const show = L.cur && L.cur.n === 'look' ? 1 : 0;
-    L.loupe = kClamp(L.loupe + (show ? dt * 2.5 : -dt * 2.5), 0, 1);
-    const O = AU.LOUPE;
-    if (L.loupe > 0.01) { c.save(); c.globalAlpha = L.loupe; c.strokeStyle = 'rgba(246,243,234,0.5)'; c.lineWidth = 2; c.setLineDash([5, 5]); c.beginPath(); c.moveTo(O.x - O.r * 0.8, O.y + O.r * 0.6); c.lineTo(F.x + 6, F.y - 40); c.stroke(); c.setLineDash([]); c.restore(); }
-    labLoupe(c, O.x, O.y, O.r, L.loupe, cc => auMicro(cc, t, O, L.look));
-    if (L.loupe > 0.5) e_label(c, tr('原子核很小（畫大了），其他幾乎是空的', 'Tiny nuclei (enlarged); mostly empty'), O.x - 14, O.y + O.r + 30, '#f6f3ea', 15, 'center', true, 240);
-    /* 標籤 */
-    const col = '#cfdad5';
-    e_label(c, tr('鉛盒（放射性物質）', 'Lead box (radioactive source)'), (S.x0 + S.x1) / 2, S.y1 + 30, col, 16, 'center', true, 200);
-    e_label(c, tr('金箔', 'Gold foil'), F.x, F.y + 84, '#e8c34a', 16, 'center', true, 80);
-    e_label(c, tr('一圈螢光幕', 'Ring of fluorescent screen'), F.x, F.y - AU.R - 22, '#9dffc0', 16, 'center', true, 220);
-    e_txt(c, tr('（從上往下看）', '(seen from above)'), 20, 30, '#a3b8b0', 15, 'left', 200);
-  }
-  /* 放大鏡：金原子幾乎是空的，只有很小的原子核；靠太近的 α 粒子被推開，正面撞上的彈回來 */
-  function auMicro(c, t, O, look) {
-    c.fillStyle = 'rgba(232,195,74,0.05)'; c.fillRect(O.x - O.r, O.y - O.r, O.r * 2, O.r * 2);
-    const nuc = [];
-    for (let r = -1; r <= 1; r++) for (let q = -1; q <= 1; q++) nuc.push({ x: O.x + q * 58 + (r % 2 ? 29 : 0), y: O.y + r * 58 });
-    nuc.forEach(n => { c.strokeStyle = 'rgba(124,227,255,0.18)'; c.lineWidth = 1; c.setLineDash([3, 4]); c.beginPath(); c.arc(n.x, n.y, 27, 0, Math.PI * 2); c.stroke(); c.setLineDash([]); ptBall(c, 'p', n.x, n.y, 5); });
-    /* 四條 α 粒子：兩條從空隙直直穿過、一條擦過原子核被推開、一條正面撞上彈回來 */
-    const u = (t / 3.2) % 1, x = O.x - O.r - 10 + u * (O.r * 2 + 20);
-    const lanes = [{ y: O.y - 29, k: 0 }, { y: O.y - 9, k: 1, nx: O.x }, { y: O.y + 29, k: 0 }, { y: O.y + 58, k: 2, nx: O.x - 29 }];
-    lanes.forEach(ln => {
-      let P = { x, y: ln.y };
-      if (ln.k === 1 && x > ln.nx - 26) { const d = x - (ln.nx - 26); P = { x: ln.nx - 26 + d * 0.86, y: ln.y - d * 0.5 }; }
-      if (ln.k === 2 && x > ln.nx - 12) { const d = x - (ln.nx - 12); P = { x: ln.nx - 12 - d * 0.9, y: ln.y - d * 0.12 }; }
-      c.fillStyle = '#ffb35c'; c.beginPath(); c.arc(P.x, P.y, 4.5, 0, Math.PI * 2); c.fill();
-      c.strokeStyle = 'rgba(255,179,92,0.35)'; c.lineWidth = 2; c.beginPath(); c.moveTo(P.x - 14, P.y); c.lineTo(P.x - 4, P.y); c.stroke();
-    });
-  }
   function auRefresh() { labRefresh('au'); }
   /* ==================================================================
      分頁四：實驗台「鋰、鈉、鉀丟進水裡」（960 × 540，老師示範實驗）
@@ -2864,7 +2641,7 @@
   function tr(zh, en) { return currentLang === 'en' ? en : zh; }
   function v5Panel(i) { const p = document.querySelectorAll('.panel')[i]; return !!p && p.classList.contains('active'); }
   function v5Loop() {
-      if (v5Panel(0)) { mvDraw(); labDraw(LABS.cr); labDraw(LABS.au); }
+      /* 分頁 1 的三張 3D 畫布由 atomics_2_models3d_1224_v1.js 自己推進和繪製 */
       if (v5Panel(3)) labDraw(LABS.ak);
       requestAnimationFrame(v5Loop);
   }
@@ -2895,9 +2672,10 @@
   showFamily('alkali', document.querySelectorAll('.grid-4 .card')[0]);
 </script>
 
+<script type="module" src="atomics_2_models3d_1224_v1.js?v=20261224-a"></script>
 <script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
 <script defer src="assets/quiz/quiz_atomics_2_1028_v1.js?v=20261028-q1"></script>
-<script defer src="assets/quiz/quiz_atomics_exam_1224_v1.js?v=20261224-a"></script>
+<script defer src="assets/quiz/quiz_atomics_exam_1224_v1.js?v=20261224-b"></script>
 <script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
 <script src="assets/atomics/elements_1224_v1.js?v=20261224-a"></script>
 <script type="module" src="atomics_2_table3d_1224_v1.js?v=20261224-a"></script>
