@@ -23,20 +23,30 @@ function womb(c) { K.layer(c, 'fetusroom', L, q => {
 }, 2); }
 const amnion = t => { const q = []; for (let i = 0; i <= 90; i++) { const a = i / 90 * TAU, aa = a > Math.PI ? a - TAU : a; q.push(egg(a, 1, -30 - (aa > P0 && aa < P1 ? bump(aa) : 0) + Math.sin(a * 5 + t) * .8)); } return K.poly(q); };
 // Soft rounded limb or trunk: every shade is laid along the whole path at once, so joints leave no seams.
-function soft(c, list, cols, shade = 1) { const paths = list.map(([pts, w]) => [K.curve(pts, 2), w]), n = 20; const lay = (k, dx, dy, col) => { c.fillStyle = col; for (const [f, w] of paths) { c.beginPath(); f.forEach((q, i) => { const u = i / (f.length - 1), r = w(u) * .5; c.moveTo(q[0] + r * dx + r * k, q[1] + r * dy); c.arc(q[0] + r * dx, q[1] + r * dy, r * k, 0, TAU); }); c.fill(); } }; if (shade) { c.save(); c.shadowColor = 'rgba(74,20,28,.55)'; c.shadowBlur = 16; c.shadowOffsetY = 5; lay(1, 0, 0, cols[0]); c.restore(); } for (let i = 0; i < n; i++) { const f = i / (n - 1); lay(1 - f * .9, -.2 * f, -.3 * f, f < .5 ? K.tint(cols[0], cols[1], f * 2) : K.tint(cols[1], cols[2], (f * 2 - 1) * .85)); } }
+function soft(c, list, cols, shade = 1) { const paths = list.map(([pts, w, step = 2]) => [K.curve(pts, step), w]), n = 20; const lay = (k, dx, dy, col) => { c.fillStyle = col; for (const [f, w] of paths) { c.beginPath(); f.forEach((q, i) => { const u = i / (f.length - 1), r = w(u) * .5; c.moveTo(q[0] + r * dx + r * k, q[1] + r * dy); c.arc(q[0] + r * dx, q[1] + r * dy, r * k, 0, TAU); }); c.fill(); } }; if (shade) { c.save(); c.shadowColor = 'rgba(74,20,28,.55)'; c.shadowBlur = 16; c.shadowOffsetY = 5; lay(1, 0, 0, cols[0]); c.restore(); } for (let i = 0; i < n; i++) { const f = i / (n - 1); lay(1 - f * .9, -.2 * f, -.3 * f, f < .5 ? K.tint(cols[0], cols[1], f * 2) : K.tint(cols[1], cols[2], (f * 2 - 1) * .85)); } }
 const widths = (...w) => u => { const f = u * (w.length - 1), i = Math.min(w.length - 2, Math.floor(f)); return mix(w[i], w[i + 1], smooth(f - i)); };
-// Curled fetus facing right, chin down; the forearm ends out of sight under the chin.
+// Hand and foot, in local axes: u runs toward the fingertips or toes, v across. Both show the back (nail) side of the right limb.
+const BIG = 1.14, frame = (x, y, a) => (u, v) => [x + (Math.cos(a) * u - Math.sin(a) * v) * BIG, y + (Math.sin(a) * u + Math.cos(a) * v) * BIG]; // a little larger than life so digits can be counted
+const HAND = frame(209, 316, -1.11), FOOT = frame(197, 436, -.12); // thumb on the face side; big toe on the far (upper) side
+const digit = (F, pts, ...w) => [pts.map(q => F(...q)), widths(...w.map(q => q * BIG)), .6];
+const FINGERS = [[[[4, -5], [13, -17], [25, -22]], 11, 11.5, 9], [[[13, -6], [30, -13], [43, -17]], 5, 10, 8.2], [[[13, -2], [33, -4], [48, -5]], 5, 10, 8.2], [[[13, 3], [32, 5.5], [45, 9]], 5, 10, 8.2], [[[11, 6], [26, 14], [37, 20.5]], 5, 9, 7.4]].map(([p, ...w]) => digit(HAND, p, ...w));
+const TOES = [[[[22, -5], [35, -10], [46, -12]], 8, 13, 13.5], [[[24, -1], [37, -1.8], [47, -2]], 4, 8.6, 8.8], [[[23, 3], [35, 5], [44.5, 6]], 4, 8.2, 8.4], [[[20, 6], [31, 11], [40, 13.5]], 4, 7.8, 8], [[[16, 9], [26, 16], [34, 20]], 4, 7.4, 7.6]].map(([p, ...w]) => digit(FOOT, p, ...w));
+function nails(c, list, k) { for (const [pts, w] of list) { const a = pts[pts.length - 2], b = pts[pts.length - 1], z = w(1) * k; c.save(); c.translate(...b); c.rotate(Math.atan2(b[1] - a[1], b[0] - a[0])); c.fillStyle = 'rgba(255,240,232,.9)'; c.strokeStyle = 'rgba(168,84,76,.75)'; c.lineWidth = .7; c.beginPath(); c.ellipse(z * .15, 0, z * .95, z * .72, 0, 0, TAU); c.fill(); c.stroke(); c.restore(); } }
+const crease = (c, F, list) => { for (const q of list) K.stroke(c, K.curve(q.map(z => F(...z)), 1), 'rgba(160,78,70,.5)', 1); };
+// Curled fetus facing right, chin down; one hand raised beside the chin, ankles crossed.
 function fetus(c) {
-  soft(c, [[[[168, 400], [214, 372], [250, 350], [250, 376], [240, 408], [230, 440]], widths(46, 44, 38, 32, 24, 18)]], DIM);
+  soft(c, [[[[168, 400], [214, 372], [250, 350], [250, 376], [238, 404], [216, 432]], widths(46, 44, 38, 32, 24, 18)]], DIM);
   soft(c, [[[[148, 262], [132, 292], [126, 336], [134, 380], [158, 404]], widths(64, 86, 100, 102, 92)]], SKIN);
-  soft(c, [[[[156, 406], [196, 396], [234, 374], [240, 392], [222, 424], [200, 446], [212, 456], [232, 455]], widths(76, 62, 44, 36, 28, 21, 18, 12)]], SKIN);
-  soft(c, [[[[132, 290], [144, 322], [166, 342], [184, 322], [182, 290], [174, 258]], widths(38, 34, 30, 27, 22, 18)]], SKIN);
+  soft(c, [[[[156, 406], [196, 396], [234, 374], [240, 390], [222, 416], [199, 432]], widths(76, 62, 44, 36, 29, 24)], digit(FOOT, [[-9, 3], [6, 0], [24, -3]], 23, 23, 28), digit(FOOT, [[-6, 4], [8, 5], [21, 8]], 20, 20, 22), ...TOES], SKIN);
+  nails(c, TOES, .3);
   c.save(); c.translate(152, 214); c.rotate(.34); const h = K.closed([[-62, 6], [-54, -36], [-20, -62], [22, -62], [52, -40], [60, -12], [57, 4], [67, 20], [58, 28], [60, 37], [54, 45], [46, 57], [24, 61], [-6, 60], [-36, 52], [-56, 32]]); c.save(); c.shadowColor = 'rgba(60,20,24,.5)'; c.shadowBlur = 10; c.shadowOffsetY = 4; c.fillStyle = SKIN[1]; c.fill(h); c.restore();
   const g = c.createRadialGradient(-8, -30, 6, 2, 0, 76); g.addColorStop(0, '#fff0e2'); g.addColorStop(.5, '#f3b49e'); g.addColorStop(.85, '#d5816f'); g.addColorStop(1, '#a4554e'); c.fillStyle = g; c.fill(h); c.strokeStyle = 'rgba(122,54,52,.6)'; c.lineWidth = 1.4; c.stroke(h); c.save(); c.clip(h); K.glow(c, 42, 26, 20, '#ff8f80', .4); c.restore();
   K.stroke(c, K.curve([[28, 9], [36, 14], [46, 9]], 2), '#7c3a36', 2.6); K.stroke(c, K.curve([[26, 0], [36, -4], [47, 0]], 2), 'rgba(150,80,70,.55)', 2); K.stroke(c, [[52, 37], [60, 35]], '#9a4742', 2.2); c.strokeStyle = '#a65a50'; c.lineWidth = 3; c.beginPath(); c.ellipse(-10, 16, 9, 13, .2, 0, TAU); c.stroke(); c.lineWidth = 1.8; c.beginPath(); c.arc(-9, 17, 5, 1, 4.6); c.stroke(); c.restore();
+  soft(c, [[[[134, 298], [144, 326], [164, 343], [186, 332], [209, 316]], widths(36, 34, 31, 26, 20)], digit(HAND, [[0, 0], [9, 0], [18, 0]], 18, 25, 26), ...FINGERS], SKIN);
+  nails(c, FINGERS, .3); crease(c, HAND, [[[0, -7], [1.5, 0], [0, 7]]]);
 }
-const fetusIm = () => K.once('fetus', () => K.canvasOf(260, 360, 2.4, q => { q.translate(-50, -130); fetus(q); }));
-const CORD0 = [[196, 356], [236, 330], [268, 344], [292, 318], [276, 284], [246, 268], [246, 236], [262, 212]];
+const fetusIm = () => K.once('fetus', () => K.canvasOf(260, 360, 2.4, q => { q.translate(-50, -138); fetus(q); }));
+const CORD0 = [[196, 348], [236, 324], [268, 334], [290, 312], [284, 284], [264, 262], [260, 236], [268, 214]];
 
 // ── right: one exchange finger, enlarged ──
 const VIL = K.curve([[980, 156], [860, 150], [730, 158], [600, 164], [520, 188], [482, 238], [482, 304], [520, 352], [600, 376], [730, 382], [860, 390], [980, 386]], 4);
@@ -61,10 +71,10 @@ root.ReproArt.placenta = function (c, s, t, { routes }) {
   womb(c); const am = amnion(t); c.fillStyle = 'rgba(200,240,255,.1)'; c.fill(am); c.strokeStyle = 'rgba(224,248,255,.85)'; c.lineWidth = 2; c.stroke(am); c.save(); c.clip(am); K.motes(c, [50, 90, 280, 410], t, 22, '#ffffff', 5); c.restore();
   const dy = Math.sin(t * .8) * 4, dx = Math.cos(t * .55) * 2, cord = K.curve(CORD0.map(([x, y], i) => { const k = 1 - i / (CORD0.length - 1); return [x + dx * k + Math.sin(t + i) * 2 * Math.sin(k * Math.PI), y + dy * k]; }), 3), N = cord.length - 1;
   K.tube(c, cord, () => 19, ['#7d6a94', '#cfc0dc', '#ffffff'], -.15); for (const [col, ph, w] of [['#4c4a9c', 0, 3], ['#4c4a9c', 2.2, 3], ['#e23b4c', 4.2, 5]]) for (let i = 0; i < N; i += 1) { const v = i * .3 + ph; if (Math.cos(v) < -.1) continue; const a = cord[i], b = cord[i + 1], n = K.normal(cord, i), h = Math.sin(v) * 6, h2 = Math.sin(v + .3) * 6; K.stroke(c, [[a[0] + n[0] * h, a[1] + n[1] * h], [b[0] + n[0] * h2, b[1] + n[1] * h2]], col, w); }
-  c.drawImage(fetusIm(), 50 + dx, 130 + dy, 260, 360); K.glow(c, 150 + dx, 322 + dy, 15, '#ff3b50', .22 + .2 * Math.max(0, Math.sin(t * 8)));
+  c.drawImage(fetusIm(), 50 + dx, 130 + dy, 260, 360); K.glow(c, 150 + dx, 314 + dy, 15, '#ff3b50', .22 + .2 * Math.max(0, Math.sin(t * 8)));
   for (let i = 0; i < 4; i++) { const u = mod(t * .16 + i / 4), q = K.at(cord, inward ? 1 - u : u); material(c, r, q[0], q[1], Math.min(1, u * 8, (1 - u) * 8), 1.1); }
   const src = [247, 134, 62, 62]; K.connect(c, src, R, .55); K.dashed(c, src, C.yellow, 2.8);
-  K.pill(c, P('胎盤', 'Placenta'), 344, 40, C.pink, { align: 'right', lim: [28, 348], to: [232, 118] }); K.pill(c, P('羊水', 'Amniotic fluid'), 28, 32, C.cyan, { lim: [28, 348], to: [92, 170] }); K.pill(c, P('臍帶', 'Umbilical cord'), 346, 500, C.chalk, { align: 'right', lim: [28, 348], to: [290, 322 + dy * .5] }); K.pill(c, P('胎兒', 'Fetus'), 30, 530, C.chalk, { lim: [28, 348], to: [128, 430 + dy] });
+  K.pill(c, P('胎盤', 'Placenta'), 344, 40, C.pink, { align: 'right', lim: [28, 348], to: [232, 118] }); K.pill(c, P('羊水', 'Amniotic fluid'), 28, 32, C.cyan, { lim: [28, 348], to: [122, 130] }); K.pill(c, P('臍帶', 'Umbilical cord'), 346, 500, C.chalk, { align: 'right', lim: [28, 348], to: [290, 314 + dy * .5] }); K.pill(c, P('胎兒', 'Fetus'), 30, 530, C.chalk, { lim: [28, 348], to: [128, 420 + dy] });
   // ── exchange surface ──
   K.clipBox(c, R, 12, () => {
     zoomStill(c); const nv = VIL.length - 1, mid = Math.floor(nv / 2);
