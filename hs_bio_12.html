@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DNA 到蛋白質</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-base: #11261f;
+    --bg-panel: #17332a;
+    --bg-panel-hover: #1e4236;
+    --chalk-white: #f6f3ea;
+    --chalk-muted: #a3b8b0;
+    --chalk-yellow: #ffe066;
+    --chalk-teal: #4dd2ff;
+    --chalk-coral: #ff8040;
+    --chalk-green: #33cc99;
+    --rule-color: rgba(246, 243, 234, 0.22);
+    --shadow-dark: rgba(9, 20, 16, 0.55);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; background-color: var(--bg-base); color: var(--chalk-white);
+    font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 22px; line-height: 1.7; overflow-x: hidden;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px 60px; }
+
+  /* ── 右上語言切換 ── */
+  .language-switch {
+    position: fixed; top: 16px; right: 16px; z-index: 1900;
+    display: flex; align-items: center; gap: 6px; padding: 6px 10px;
+    border-radius: 999px; background: rgba(17, 38, 31, 0.92);
+    border: 2px solid var(--rule-color); box-shadow: 0 6px 16px var(--shadow-dark);
+  }
+  .language-label { font-size: 17px; color: var(--chalk-muted); padding: 0 4px 0 6px; font-family: 'JetBrains Mono', monospace; }
+  .lang-btn {
+    border: 1.5px solid transparent; background: transparent; color: var(--chalk-muted);
+    font-family: 'Noto Sans TC', 'JetBrains Mono', sans-serif; font-size: 16px; font-weight: 700;
+    padding: 6px 14px; min-height: 44px; min-width: 44px; border-radius: 999px; cursor: pointer; transition: 0.2s;
+  }
+  .lang-btn:hover { color: var(--chalk-white); }
+  .lang-btn.active { background: var(--chalk-teal); color: var(--bg-base); border-color: var(--chalk-teal); }
+
+  /* ── 頁首（無底線、無底框） ── */
+  header { text-align: center; padding: 66px 200px 16px; margin-bottom: 18px; }
+  h1 {
+    margin: 0 0 10px; font-size: 48px; font-weight: 700; color: var(--chalk-yellow);
+    letter-spacing: 1px; line-height: 1.25; text-shadow: 2px 2px 6px var(--shadow-dark);
+  }
+  .subtitle { font-size: 24px; font-weight: 700; color: var(--chalk-teal); line-height: 1.5; }
+  @media (max-width: 1120px) { header { padding: 80px 16px 16px; } }
+
+  /* ── 五個分頁鈕（補充／超綱分頁採用 danger-tab 珊瑚色與 ★ 資優高中記號） ── */
+  .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 22px; }
+  .tab-btn {
+    min-height: 92px; padding: 14px 10px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    background: rgba(255, 255, 255, 0.05); color: var(--chalk-muted);
+    border: 2px dashed var(--rule-color); border-radius: 10px;
+    cursor: pointer; transition: all 0.2s ease; text-align: center; font-family: inherit;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .tab-hook { font-size: 22px; font-weight: 700; line-height: 1.38; text-wrap: balance; word-break: normal; overflow-wrap: anywhere; }
+  .tab-sub { font-size: 17px; font-weight: 700; line-height: 1.3; opacity: 0.85; overflow-wrap: anywhere; }
+  .tab-btn:hover { background: var(--bg-panel-hover); color: var(--chalk-white); border-color: var(--chalk-white); }
+  .tab-btn.active { background: var(--chalk-yellow); color: var(--bg-base); border: 3px solid var(--chalk-yellow); box-shadow: 0 0 15px #ffe06640; }
+  .tab-btn.active .tab-hook, .tab-btn.active .tab-sub { color: var(--bg-base); }
+  .tab-btn.active .tab-sub { opacity: 0.82; }
+  .tab-btn.danger-tab {
+    border: 2.5px solid rgba(255, 128, 64, 0.68);
+    background: rgba(255, 128, 64, 0.09);
+    color: var(--chalk-white);
+  }
+  .tab-btn.danger-tab .tab-sub { color: var(--chalk-coral); opacity: 1; }
+  .tab-btn.danger-tab:hover { background: rgba(255, 128, 64, 0.20); border-color: var(--chalk-coral); }
+  .tab-btn.danger-tab.active {
+    background: var(--chalk-coral); color: var(--bg-base);
+    border: 3px solid var(--chalk-coral); box-shadow: 0 0 22px rgba(255, 128, 64, 0.55);
+  }
+  .tab-btn.danger-tab.active .tab-hook, .tab-btn.danger-tab.active .tab-sub { color: var(--bg-base); }
+  .tab-btn, .tabs > * { min-width: 0; }
+
+  .panel { background: var(--bg-panel); border: 2px solid var(--rule-color); border-radius: 16px; padding: 26px; box-shadow: 0 10px 30px rgba(9, 20, 16, 0.55); }
+  .panel.elite-panel { border-color: rgba(255, 128, 64, 0.52); }
+  .tab-view { display: none; }
+  .tab-view.active { display: block; }
+  .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px dashed var(--rule-color); padding-bottom: 12px; flex-wrap: wrap; gap: 10px; }
+  h2 { margin: 0; font-size: 32px; color: var(--chalk-teal); line-height: 1.3; }
+  .tag-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .sub-tag { font-size: 22px; color: var(--bg-base); background: var(--chalk-green); padding: 7px 20px; border-radius: 999px; font-weight: 700; font-family: 'JetBrains Mono', 'Noto Sans TC', monospace; }
+  .sub-tag.elite {
+    background: linear-gradient(135deg, #ff8040, #ffe066);
+    color: #11261f; border: 2px solid #ffe066; box-shadow: 0 0 16px rgba(255, 128, 64, 0.42);
+  }
+
+  /* ── 曉臻老師 Hook（青色薄膜疊在抬起來的面板色上） ── */
+  .hook-box {
+    display: flex; align-items: flex-start; gap: 18px;
+    background: linear-gradient(rgba(77, 210, 255, 0.08), rgba(77, 210, 255, 0.08)), var(--bg-panel);
+    border: 2px solid rgba(77, 210, 255, 0.4); border-left: 6px solid var(--chalk-teal);
+    border-radius: 12px; padding: 18px 22px; margin-bottom: 22px;
+  }
+  .panel > .hook-box { margin-bottom: 22px; }
+  .xiaozhen-logo {
+    width: 88px; height: 88px; flex: 0 0 88px; overflow: hidden;
+    border: 4px solid #55e9ff; border-radius: 50%; background: rgba(11, 26, 21, 0.6);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .xiaozhen-logo img { width: 100%; height: 100%; object-fit: cover; }
+  .hook-content { flex: 1 1 auto; min-width: 0; }
+  .hook-box .hook-title { font-size: 26px; font-weight: 700; color: var(--chalk-teal); margin-bottom: 6px; }
+  .hook-box .hook-text { font-size: 22px; line-height: 1.75; color: var(--chalk-white); overflow-wrap: anywhere; }
+  .hook-box .hook-text b { color: var(--chalk-yellow); }
+  .hook-box .hook-text span, .hook-box .hook-text b { font-size: 22px; }
+
+  /* ── 動畫舞台與步驟鈕 ── */
+  .stage-container { width: 100%; border: 2px solid var(--chalk-yellow); border-radius: 12px; overflow: hidden; background: #0d201a; position: relative; box-shadow: 0 4px 15px var(--shadow-dark); }
+  canvas { display: block; width: 100%; height: auto; aspect-ratio: 960 / 540; }
+  .step-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; margin: 12px 0 20px; padding-bottom: 2px; }
+  .step-btn {
+    flex: 1 1 170px; max-width: 100%; min-height: 44px; padding: 6px 12px;
+    font-family: inherit; font-size: 18px; font-weight: 700; line-height: 1.3;
+    border: 2px solid var(--chalk-teal); border-radius: 8px; background: transparent; color: var(--chalk-teal);
+    cursor: pointer; transition: 0.2s; touch-action: manipulation; -webkit-tap-highlight-color: transparent; white-space: normal; text-align: center; overflow-wrap: anywhere;
+  }
+  .step-btn:hover { background: rgba(77, 210, 255, 0.16); }
+  .step-btn.active { background: var(--chalk-teal); color: var(--bg-base); }
+
+  /* ── 說明、收束與資優筆記 ── */
+  .note { font-size: 22px; color: var(--chalk-white); line-height: 1.85; background: rgba(9, 20, 16, 0.34); padding: 20px 24px; border-radius: 12px; border: 2px solid var(--rule-color); }
+  .note h4 { font-size: 28px; color: var(--chalk-teal); margin: 18px 0 4px; }
+  .note h4:first-child { margin-top: 0; }
+  .note p, .closure p, .lab-panel p { margin: 8px 0; overflow-wrap: anywhere; }
+  .note b, .closure b { color: var(--chalk-yellow); }
+  .closure { margin-top: 22px; border: 2px solid var(--chalk-green); border-radius: 12px; background: rgba(51, 204, 153, 0.09); padding: 16px 24px; line-height: 1.85; }
+  .closure h3 { margin: 0 0 6px; font-size: 28px; color: var(--chalk-green); }
+  .ref-link { display: inline-block; margin-top: 14px; margin-right: 18px; font-size: 20px; color: var(--chalk-teal); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+  .ref-link:hover { color: var(--chalk-yellow); }
+  details.v5-notes { margin-top: 18px; padding: 12px 18px; border-left: 4px solid var(--chalk-teal); background: #102820; border-radius: 8px; }
+  .v5-notes summary { cursor: pointer; color: #ffc26e; font-weight: 700; line-height: 2; min-height: 44px; }
+  .v5-notes p { margin: 8px 0; }
+
+  /* ── 電影式封面（點一下進入；封面上沒有任何文字） ── */
+  .intro-screen {
+    position: fixed; inset: 0; z-index: 20000; display: grid; place-items: center;
+    overflow: hidden; background: #11261f; cursor: pointer; isolation: isolate;
+    transition: opacity .7s ease, visibility .7s ease;
+  }
+  .intro-screen::before {
+    content: ""; position: absolute; inset: -3%; z-index: -4;
+    background: #11261f url("assets/hs_bio_12/hs_bio_12_cover.jpg") center/cover no-repeat;
+  }
+  .intro-screen::after {
+    content: ""; position: absolute; inset: 0; z-index: -2;
+    background: linear-gradient(180deg, rgba(1,11,11,.02) 34%, rgba(1,12,10,.22) 65%, rgba(1,12,10,.88) 100%);
+  }
+  .intro-screen.exiting { opacity: 0; visibility: hidden; pointer-events: none; }
+  @media (max-aspect-ratio: 5/4) { .intro-screen::before { inset: 0; background-size: contain; background-position: center; } }
+
+  /* ── 老師講解／學生操作 雙模式 ── */
+  .mode-bar { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0 0 20px; }
+  .mode-bar .mode-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .mode-pill { min-height: 52px; padding: 8px 26px; border-radius: 999px; cursor: pointer; font-size: 21px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: var(--chalk-muted); border: 2px dashed #3b6e52; touch-action: manipulation; transition: all .2s; overflow-wrap: anywhere; }
+  .mode-pill:hover:not(.active) { background: rgba(255,255,255,.08); color: var(--chalk-white); }
+  .mode-pill.active { background: var(--chalk-yellow); color: var(--bg-base); border: 2px solid var(--chalk-yellow); box-shadow: 0 0 14px rgba(255,224,102,.35); }
+  .mode-hint { font-size: 17px; color: var(--chalk-muted); text-align: center; line-height: 1.5; max-width: 900px; margin: auto; }
+  .teach-bar { display: none; width: 100%; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  body.mode-teacher .teach-bar { display: flex; }
+  .teach-btn { min-height: 44px; padding: 6px 18px; border-radius: 8px; cursor: pointer; font-size: 18px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: #33cc99; border: 2px solid #33cc99; touch-action: manipulation; transition: all .2s; }
+  .teach-btn:hover { background: #33cc99; color: var(--bg-base); }
+  .teach-track { flex: 1 1 180px; min-width: 120px; height: 10px; border-radius: 6px; background: rgba(255,255,255,.14); overflow: hidden; }
+  .teach-fill { height: 100%; width: 0; background: var(--chalk-yellow); border-radius: 6px; }
+  .teach-note { display: none; }
+
+  /* ── 數學式、分式、比較表 ── */
+  .math-text { font-family: 'JetBrains Mono', monospace; color: var(--chalk-yellow); font-weight: 700; white-space: nowrap; }
+  .fraction { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 2px 4px; line-height: 1.2; font-size: 22px; font-family: 'JetBrains Mono', monospace; white-space: nowrap; max-width: 100%; }
+  .fraction > span:first-child { width: 100%; text-align: center; border-bottom: 2px solid currentColor; padding: 0 5px 1px; }
+  .fraction > span:last-child { padding: 1px 5px 0; }
+  .eq { font-family: 'JetBrains Mono', 'Noto Sans TC', monospace; font-size: 24px; font-weight: 700; text-align: center; color: var(--chalk-white); background: rgba(255,224,102,0.08); border-radius: 8px; padding: 10px 12px; margin: 10px 0; line-height: 1.65; white-space: normal; overflow-wrap: anywhere; }
+  .eq .fraction { color: var(--chalk-yellow); }
+  .eq sub, .eq sup { font-size: 75%; }
+  .cmp-wrap { overflow-x: auto; margin: 12px 0; }
+  .cmp { width: 100%; border-collapse: collapse; font-size: 22px; line-height: 1.7; font-variant-numeric: tabular-nums; }
+  .cmp th, .cmp td { border: 2px solid var(--rule-color); padding: 10px 12px; text-align: center; }
+  .cmp th { color: var(--chalk-teal); background: rgba(77, 210, 255, 0.08); }
+
+  /* ── 動手做面板（AGENTS 3.5：畫面在上 → 結果框 → 說明 → 操作鈕最下） ── */
+  .lab-panel { margin-top: 25px; padding: 14px; border: 2px solid #4dd2ff66; border-radius: 14px; background: #102820; display: flex; flex-direction: column; }
+  .lab-panel h2 { margin-bottom: 10px; order: 1; }
+  .lab-panel canvas { order: 2; aspect-ratio: auto; background: #0d201a; border-radius: 10px; max-width: 910px; margin: auto; }
+  .lab-panel output { order: 3; display: block; color: var(--chalk-yellow); font-weight: 700; font-size: 22px; text-align: center; padding: 6px 4px; min-height: 2em; }
+  .lab-panel .guide { order: 4; line-height: 1.5; margin: 4px auto 8px; text-align: center; }
+  .lab-panel .lab-row { order: 5; display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0; }
+  .lab-row button { min-height: 44px; font-weight: 700; font-family: inherit; font-size: 18px; border-radius: 8px; padding: 6px 14px; border: 2px solid #4dd2ff; color: #4dd2ff; background: #11261f; cursor: pointer; touch-action: manipulation; }
+  .lab-row button:disabled { opacity: .52; cursor: default; }
+  .lab-row button[aria-pressed=true], .lab-row button:hover:not(:disabled) { background: #4dd2ff; color: #11261f; }
+  .lab-row strong { font-variant-numeric: tabular-nums; min-width: 8em; text-align: center; }
+  .lab-panel button:focus-visible { outline: 3px solid #ffe066; outline-offset: 3px; }
+  .quiz-block .quiz-options button, .quiz-block .quiz-stem, .quiz-block .quiz-feedback { font-size: 22px; line-height: 1.65; }
+  .quiz-block .quiz-options button { min-height: 46px; }
+
+  .wrap { width: calc(100% - 32px); padding-inline: 0; }
+  .stage-container, .lab-panel, .panel-header { scroll-margin-top: 86px; }
+  html.tv-on .stage-container { max-width: 898px; margin: auto; }
+  html.tv-on .lab-panel canvas { max-width: 806px; }
+
+  /* ── 窄螢幕與 iOS 直線防護 ── */
+  @media (max-width: 1100px) { .math-text { white-space: normal; } .panel, .note, .closure { min-width: 0; max-width: 100%; } }
+  @media (max-width: 1000px) { .tabs { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 900px) { .tabs { grid-template-columns: 1fr 1fr; } .tab-btn { min-height: 112px; padding: 14px 10px; } .step-btn { flex-basis: 40%; } }
+  @media (max-width: 720px) { .xiaozhen-logo { width: 72px; height: 72px; flex: 0 0 72px; } }
+  @media (max-width: 640px) { h1 { font-size: 36px; } .hook-box { flex-direction: column; gap: 14px; padding: 16px; } .lab-panel, .note, .closure, .panel { padding: 12px; } .eq { font-size: 20px; padding: 10px 6px; } .cmp { font-size: 18px; } }
+  @media (max-width: 520px) { .language-label { display: none; } .language-switch { top: 8px; right: 8px; padding: 6px; } .tabs { grid-template-columns: 1fr; } .lab-panel .lab-row strong { min-width: 6em; } }
+  @media (hover: none) and (pointer: coarse) {
+    html, body { background-image: none !important; }
+    .home-fab, .back-fab, a.home-fab, a.back-fab, #pt-fab, #pt-bar, #pt-menu { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  }
+
+  /* ── 子分頁 ── */
+  .sub-tabs { display: flex; flex-wrap: wrap; border-bottom: 2px solid var(--rule-color); margin-bottom: 18px; }
+  .sub-tab-btn { font: inherit; font-size: 20px; font-weight: 700; min-height: 54px; padding: 10px 20px; background: none; border: 0; border-bottom: 4px solid transparent; color: var(--chalk-muted); cursor: pointer; touch-action: manipulation; }
+  .sub-tab-btn:hover { color: var(--chalk-white); background: rgba(255,255,255,0.05); }
+  .sub-tab-btn.active { color: var(--chalk-yellow); border-bottom-color: var(--chalk-yellow); }
+  .sub-view { display: none; }
+  .sub-view.active { display: block; }
+  .tab-hook{word-break:keep-all;overflow-wrap:anywhere}
+  #lab2,#lab4,#lab5{aspect-ratio:960/460;touch-action:manipulation}
+  html.tv-on .lab-panel canvas{max-width:806px}
+</style>
+<link rel="stylesheet" href="assets/home_nav_1011_v1.css">
+<link rel="stylesheet" href="assets/back_nav_1025_v1.css">
+<link rel="stylesheet" href="assets/biology/lesson_quiz_static_1026_v1.css?v=20261028-q1">
+</head>
+<body>
+
+<a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
+<a href="index_classic.html#advanced" class="back-fab" aria-label="回單元總覽" title="回單元總覽 Back to overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></a>
+
+<!-- 電影式封面：只有影像，沒有文字；點一下進入教材 -->
+<div class="intro-screen" id="introScreen" onclick="dismissIntro()" role="button" tabindex="0" aria-label="點一下進入教材"></div>
+
+<div class="wrap">
+  <div class="language-switch" role="group" aria-label="語言切換">
+    <span class="language-label" data-zh="語言" data-en="Language">語言</span>
+    <button class="lang-btn active" type="button" data-zh="中文" data-en="ZH" data-lang="zh" aria-pressed="true">中文</button>
+    <button class="lang-btn" type="button" data-lang="en" aria-pressed="false">EN</button>
+  </div>
+  <header>
+    <h1 data-zh="DNA 到蛋白質" data-en="From DNA to Protein">DNA 到蛋白質</h1>
+    <div class="subtitle" data-zh="四個字母怎麼存資訊、怎麼複製、又怎麼變成會做事的蛋白質" data-en="How four letters store information, get copied and become working proteins">四個字母怎麼存資訊、怎麼複製、又怎麼變成會做事的蛋白質</div>
+  </header>
+
+  <div class="mode-bar" id="modeBar" role="group" aria-label="使用模式">
+    <div class="mode-row">
+      <button class="mode-pill active" id="mode-student" type="button" aria-pressed="true" data-zh="✋ 學生操作" data-en="✋ Student">✋ 學生操作</button>
+      <button class="mode-pill" id="mode-teacher" type="button" aria-pressed="false" data-zh="👩‍🏫 老師講解" data-en="👩‍🏫 Teacher">👩‍🏫 老師講解</button>
+    </div>
+    <div class="teach-bar" id="teachBar">
+      <button class="teach-btn" id="teach-pause" type="button" data-zh="⏸ 暫停" data-en="⏸ Pause">⏸ 暫停</button>
+      <button class="teach-btn" id="teach-replay" type="button" data-zh="↺ 從頭重播" data-en="↺ Replay">↺ 從頭重播</button>
+      <div class="teach-track"><div class="teach-fill" id="teach-fill"></div></div>
+      <div class="teach-note" id="teach-note"></div>
+    </div>
+    <div class="mode-hint" data-zh="學生操作每次播一步，點選步驟可重看。老師講解會連播本頁，可暫停或跳步。" data-en="Students play one step at a time. Teacher mode plays the whole tab. Pause or jump to any step.">學生操作每次播一步，點選步驟可重看。老師講解會連播本頁，可暫停或跳步。</div>
+  </div>
+
+  <nav class="tabs">
+    <button type="button" class="tab-btn active" data-tab="tab1">
+      <span class="tab-hook" data-zh="四種字母，怎麼寫出一個人？" data-en="Four letters write a whole you?">四種字母，怎麼寫出一個人？</span>
+      <span class="tab-sub" data-zh="DNA 結構" data-en="DNA Structure">DNA 結構</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="tab2">
+      <span class="tab-hook" data-zh="一份 DNA，怎麼變成兩份？" data-en="How does one DNA become two?">一份 DNA，怎麼變成兩份？</span>
+      <span class="tab-sub" data-zh="DNA 複製" data-en="Replication">DNA 複製</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="tab3">
+      <span class="tab-hook" data-zh="DNA 不出核，蛋白質怎麼做？" data-en="DNA stays in. How to build protein?">DNA 不出核，蛋白質怎麼做？</span>
+      <span class="tab-sub" data-zh="轉錄" data-en="Transcription">轉錄</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="tab4">
+      <span class="tab-hook" data-zh="三個字母，怎麼指定胺基酸？" data-en="How do 3 letters pick amino acids?">三個字母，怎麼指定胺基酸？</span>
+      <span class="tab-sub" data-zh="轉譯" data-en="Translation">轉譯</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="tab5">
+      <span class="tab-hook" data-zh="基因都一樣，細胞為何不同？" data-en="Same genes. Why different cells?">基因都一樣，細胞為何不同？</span>
+      <span class="tab-sub" data-zh="基因調控" data-en="Gene Regulation">基因調控</span>
+    </button>
+  </nav>
+
+  <section class="panel tab-view active" id="tab1">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="你全身的建造說明書，只用 A、T、G、C 四個字母寫成。" data-en="Your whole body’s instruction book uses only four letters: A, T, G and C. ">你全身的建造說明書，只用 A、T、G、C 四個字母寫成。</span><b data-zh="字母很少，關鍵在排列的順序。" data-en="Few letters, but their order is everything.">字母很少，關鍵在排列的順序。</b></div>
+      </div>
+    </div>
+    <div class="panel-header"><h2 data-zh="從核苷酸到雙螺旋" data-en="From Nucleotide to Double Helix">從核苷酸到雙螺旋</h2><div class="tag-group"><span class="sub-tag" data-zh="先看零件，再看怎麼接" data-en="Parts first, then joining">先看零件，再看怎麼接</span></div></div>
+    <div class="stage-container"><canvas id="cvs-dna" width="960" height="540" role="img" aria-label="從核苷酸到雙螺旋"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" type="button" id="btn-dna-1" onclick="W5.go('dna',1)" data-zh="1 核苷酸" data-en="1 Nucleotide">1 核苷酸</button>
+      <button class="step-btn" type="button" id="btn-dna-2" onclick="W5.go('dna',2)" data-zh="2 串成一股" data-en="2 One strand">2 串成一股</button>
+      <button class="step-btn" type="button" id="btn-dna-3" onclick="W5.go('dna',3)" data-zh="3 鹼基配對" data-en="3 Base pairs">3 鹼基配對</button>
+      <button class="step-btn" type="button" id="btn-dna-4" onclick="W5.go('dna',4)" data-zh="4 反向平行" data-en="4 Antiparallel">4 反向平行</button>
+      <button class="step-btn" type="button" id="btn-dna-5" onclick="W5.go('dna',5)" data-zh="5 雙螺旋" data-en="5 Double helix">5 雙螺旋</button>
+    </div>
+    <div class="note"><div class="eq" data-zh="A＝T　G＝C　所以　A＋G＝T＋C" data-en="A = T　G = C　so　A + G = T + C">A＝T　G＝C　所以　A＋G＝T＋C</div><h4 data-zh="一個核苷酸有三個零件" data-en="A nucleotide has three parts">一個核苷酸有三個零件</h4><p data-zh="磷酸＋去氧核糖＋含氮鹼基。核苷酸之間靠&lt;b&gt;磷酸和糖&lt;/b&gt;接成一股，鹼基朝向中間。" data-en="Phosphate, deoxyribose and a nitrogenous base. &lt;b&gt;Phosphates and sugars&lt;/b&gt; link into a backbone; the bases point inward.">磷酸＋去氧核糖＋含氮鹼基。核苷酸之間靠<b>磷酸和糖</b>接成一股，鹼基朝向中間。</p><h4 data-zh="兩股怎麼對上" data-en="How two strands fit">兩股怎麼對上</h4><p data-zh="A 配 T（2 條氫鍵），G 配 C（3 條氫鍵）。上面的等式只適用於&lt;b&gt;雙股&lt;/b&gt; DNA。" data-en="A pairs with T (2 hydrogen bonds), G with C (3). The equation above holds only for &lt;b&gt;double-stranded&lt;/b&gt; DNA.">A 配 T（2 條氫鍵），G 配 C（3 條氫鍵）。上面的等式只適用於<b>雙股</b> DNA。</p><p data-zh="兩股方向相反：一股 5′→3′，另一股 3′→5′。&lt;b&gt;基因&lt;/b&gt;是 DNA 上一段帶有功能資訊的序列。" data-en="The strands run opposite ways: one 5′→3′, the other 3′→5′. A &lt;b&gt;gene&lt;/b&gt; is a stretch of DNA that carries functional information.">兩股方向相反：一股 5′→3′，另一股 3′→5′。<b>基因</b>是 DNA 上一段帶有功能資訊的序列。</p><p data-zh="&lt;b&gt;國中學過的&lt;/b&gt;（DNA 怎麼纏成染色體、基因與遺傳）直接看原單元：" data-en="&lt;b&gt;From junior high&lt;/b&gt; (how DNA packs into chromosomes, genes and inheritance):"><b>國中學過的</b>（DNA 怎麼纏成染色體、基因與遺傳）直接看原單元：</p><a class="ref-link" href="biology_cell_division.html" target="_blank" data-zh="🧬 染色體與細胞分裂 →" data-en="🧬 Chromosomes &amp;amp; cell division →">🧬 染色體與細胞分裂 →</a><a class="ref-link" href="biology_human_inheritance.html" target="_blank" data-zh="👪 人類遺傳 →" data-en="👪 Human inheritance →">👪 人類遺傳 →</a></div>
+    <div class="closure"><h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3><p data-zh="遺傳資訊藏在鹼基的順序裡；兩股互補，知道一股就寫得出另一股。" data-en="Information lies in the order of bases. The strands are complementary: one tells you the other.">遺傳資訊藏在鹼基的順序裡；兩股互補，知道一股就寫得出另一股。</p></div>
+  </section>
+
+  <section class="panel tab-view" id="tab2">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="你從一顆受精卵長成現在這樣，DNA 被抄了一次又一次。" data-en="From one fertilised egg to you today, DNA has been copied again and again. ">你從一顆受精卵長成現在這樣，DNA 被抄了一次又一次。</span><b data-zh="抄的時候，舊的一股就是新股的範本。" data-en="Each old strand serves as the pattern for a new one.">抄的時候，舊的一股就是新股的範本。</b></div>
+      </div>
+    </div>
+    <div class="panel-header"><h2 data-zh="複製：舊股當範本" data-en="Replication: Old Strand as Template">複製：舊股當範本</h2><div class="tag-group"><span class="sub-tag" data-zh="一舊一新，叫半保留" data-en="One old, one new">一舊一新，叫半保留</span></div></div>
+    <div class="stage-container"><canvas id="cvs-repl" width="960" height="540" role="img" aria-label="複製：舊股當範本"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" type="button" id="btn-repl-1" onclick="W5.go('repl',1)" data-zh="1 打開雙股" data-en="1 Unzip">1 打開雙股</button>
+      <button class="step-btn" type="button" id="btn-repl-2" onclick="W5.go('repl',2)" data-zh="2 照著配新股" data-en="2 Build">2 照著配新股</button>
+      <button class="step-btn" type="button" id="btn-repl-3" onclick="W5.go('repl',3)" data-zh="3 一舊一新" data-en="3 Half old">3 一舊一新</button>
+      <button class="step-btn" type="button" id="btn-repl-4" onclick="W5.go('repl',4)" data-zh="4 標記舊 DNA" data-en="4 Label">4 標記舊 DNA</button>
+      <button class="step-btn" type="button" id="btn-repl-5" onclick="W5.go('repl',5)" data-zh="5 第一代結果" data-en="5 Generation 1">5 第一代結果</button>
+    </div>
+    <div class="note"><div class="eq" data-zh="第 n 代：2ⁿ 個 DNA，其中 2 個一舊一新" data-en="Generation n: 2ⁿ DNA molecules, 2 of them half old">第 n 代：2ⁿ 個 DNA，其中 2 個一舊一新</div><h4 data-zh="複製的分工" data-en="Who does what">複製的分工</h4><p data-zh="解旋酶打開雙股，&lt;b&gt;DNA 聚合酶&lt;/b&gt;依配對規則接上新核苷酸。" data-en="Helicase unzips the helix; &lt;b&gt;DNA polymerase&lt;/b&gt; adds new nucleotides by the pairing rules.">解旋酶打開雙股，<b>DNA 聚合酶</b>依配對規則接上新核苷酸。</p><p data-zh="補充：DNA 聚合酶只能朝 5′→3′ 接，所以一股連續做，另一股分段做再接起來。" data-en="Extra: DNA polymerase only builds 5′→3′, so one new strand is continuous and the other is made in pieces and joined.">補充：DNA 聚合酶只能朝 5′→3′ 接，所以一股連續做，另一股分段做再接起來。</p><h4 data-zh="梅瑟生與史塔爾的實驗（1958）" data-en="Meselson and Stahl (1958)">梅瑟生與史塔爾的實驗（1958）</h4><p data-zh="讓大腸桿菌長期吃重氮 &lt;b&gt;¹⁵N&lt;/b&gt;，再換到普通的 ¹⁴N。每一代抽出 DNA 高速離心，DNA 依&lt;b&gt;密度&lt;/b&gt;停在不同高度。" data-en="Grow E. coli on heavy &lt;b&gt;¹⁵N&lt;/b&gt;, then move it to ordinary ¹⁴N. Spin each generation’s DNA: it settles at a height set by its &lt;b&gt;density&lt;/b&gt;.">讓大腸桿菌長期吃重氮 <b>¹⁵N</b>，再換到普通的 ¹⁴N。每一代抽出 DNA 高速離心，DNA 依<b>密度</b>停在不同高度。</p></div>
+    <div class="closure"><h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3><p data-zh="半保留複製：每個新的 DNA 都留下一股舊的，配上一股新的。" data-en="Semiconservative replication: every new DNA keeps one old strand and gains one new one.">半保留複製：每個新的 DNA 都留下一股舊的，配上一股新的。</p></div>
+    <div class="lab-panel">
+      <h2 data-zh="動手做｜猜離心帶" data-en="Try it｜Predict the Bands">動手做｜猜離心帶</h2>
+      <canvas id="lab2" width="960" height="460" role="img" aria-label="動手做｜猜離心帶"></canvas>
+      <output id="out2" aria-live="polite"></output>
+      <p class="guide" data-zh="先選第幾代，點離心管上的位置標出你預測的帶，再按「離心」對答案。" data-en="Choose a generation, tap the tube to mark the bands you predict, then press Spin.">先選第幾代，點離心管上的位置標出你預測的帶，再按「離心」對答案。</p>
+      <div class="lab-row" id="ctl2"></div>
+    </div>
+  </section>
+
+  <section class="panel tab-view" id="tab3">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="DNA 像圖書館的孤本，只能在細胞核裡讀，不外借。" data-en="DNA is like a rare library book: read it in the nucleus, never take it out. ">DNA 像圖書館的孤本，只能在細胞核裡讀，不外借。</span><b data-zh="要做蛋白質，就抄一張便條帶出去。" data-en="To make a protein, copy a note and carry that out.">要做蛋白質，就抄一張便條帶出去。</b></div>
+      </div>
+    </div>
+    <div class="panel-header"><h2 data-zh="轉錄：抄出一張便條" data-en="Transcription: Copying a Note">轉錄：抄出一張便條</h2><div class="tag-group"><span class="sub-tag" data-zh="DNA 留在核裡" data-en="DNA stays in the nucleus">DNA 留在核裡</span></div></div>
+    <div class="stage-container"><canvas id="cvs-txn" width="960" height="540" role="img" aria-label="轉錄：抄出一張便條"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" type="button" id="btn-txn-1" onclick="W5.go('txn',1)" data-zh="1 DNA 與 RNA" data-en="1 DNA vs RNA">1 DNA 與 RNA</button>
+      <button class="step-btn" type="button" id="btn-txn-2" onclick="W5.go('txn',2)" data-zh="2 找到起點" data-en="2 Find start">2 找到起點</button>
+      <button class="step-btn" type="button" id="btn-txn-3" onclick="W5.go('txn',3)" data-zh="3 抄出 mRNA" data-en="3 Make mRNA">3 抄出 mRNA</button>
+      <button class="step-btn" type="button" id="btn-txn-4" onclick="W5.go('txn',4)" data-zh="4 抄完放手" data-en="4 Release">4 抄完放手</button>
+      <button class="step-btn" type="button" id="btn-txn-5" onclick="W5.go('txn',5)" data-zh="5 剪接出核" data-en="5 Splice, exit">5 剪接出核</button>
+    </div>
+    <div class="note"><div class="cmp-wrap"><table class="cmp"><tbody><tr><th data-zh="比較" data-en="Feature">比較</th><th data-zh="DNA" data-en="DNA">DNA</th><th data-zh="RNA" data-en="RNA">RNA</th></tr><tr><td data-zh="五碳糖" data-en="Sugar">五碳糖</td><td data-zh="去氧核糖" data-en="deoxyribose">去氧核糖</td><td data-zh="核糖" data-en="ribose">核糖</td></tr><tr><td data-zh="鹼基" data-en="Bases">鹼基</td><td data-zh="A T G C" data-en="A T G C">A T G C</td><td data-zh="A &lt;b&gt;U&lt;/b&gt; G C" data-en="A &lt;b&gt;U&lt;/b&gt; G C">A <b>U</b> G C</td></tr><tr><td data-zh="股數" data-en="Strands">股數</td><td data-zh="多為雙股" data-en="usually two">多為雙股</td><td data-zh="多為單股" data-en="usually one">多為單股</td></tr><tr><td data-zh="真核細胞中" data-en="In eukaryotes">真核細胞中</td><td data-zh="主要在細胞核" data-en="mainly nucleus">主要在細胞核</td><td data-zh="核內製造、可出核" data-en="made in nucleus, can leave">核內製造、可出核</td></tr></tbody></table></div><h4 data-zh="轉錄的重點" data-en="Key points">轉錄的重點</h4><p data-zh="&lt;b&gt;RNA 聚合酶&lt;/b&gt;認出基因前方的啟動子，只拿其中一股當&lt;b&gt;模板股&lt;/b&gt;。抄出的 mRNA 和另一股（編碼股）序列相同，只是 &lt;b&gt;T 換成 U&lt;/b&gt;。" data-en="&lt;b&gt;RNA polymerase&lt;/b&gt; recognises the promoter before a gene and reads only the &lt;b&gt;template strand&lt;/b&gt;. The mRNA matches the other (coding) strand, with &lt;b&gt;U in place of T&lt;/b&gt;."><b>RNA 聚合酶</b>認出基因前方的啟動子，只拿其中一股當<b>模板股</b>。抄出的 mRNA 和另一股（編碼股）序列相同，只是 <b>T 換成 U</b>。</p><p data-zh="補充：真核細胞的初級 RNA 要先加上頭尾保護、剪掉&lt;b&gt;內含子&lt;/b&gt;、接起&lt;b&gt;外顯子&lt;/b&gt;，才出核。細菌沒有細胞核，通常邊轉錄邊轉譯。" data-en="Extra: eukaryotic RNA is capped and tailed, &lt;b&gt;introns&lt;/b&gt; are cut out and &lt;b&gt;exons&lt;/b&gt; joined before it leaves. Bacteria have no nucleus and often translate while transcribing.">補充：真核細胞的初級 RNA 要先加上頭尾保護、剪掉<b>內含子</b>、接起<b>外顯子</b>，才出核。細菌沒有細胞核，通常邊轉錄邊轉譯。</p></div>
+    <div class="closure"><h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3><p data-zh="轉錄把 DNA 上的一段抄成 RNA；DNA 本身留在原地。" data-en="Transcription copies a stretch of DNA into RNA; the DNA itself stays put.">轉錄把 DNA 上的一段抄成 RNA；DNA 本身留在原地。</p></div>
+  </section>
+
+  <section class="panel tab-view" id="tab4">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="mRNA 只有四種字母，蛋白質卻有二十種胺基酸。" data-en="mRNA has only four letters, yet proteins use twenty amino acids. ">mRNA 只有四種字母，蛋白質卻有二十種胺基酸。</span><b data-zh="答案是：三個字母一組來讀。" data-en="The answer: read the letters three at a time.">答案是：三個字母一組來讀。</b></div>
+      </div>
+    </div>
+    <div class="panel-header"><h2 data-zh="轉譯：三個字母一組" data-en="Translation: Three Letters at a Time">轉譯：三個字母一組</h2><div class="tag-group"><span class="sub-tag" data-zh="在核糖體上組裝" data-en="Assembled on a ribosome">在核糖體上組裝</span></div></div>
+    <div class="stage-container"><canvas id="cvs-tln" width="960" height="540" role="img" aria-label="轉譯：三個字母一組"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" type="button" id="btn-tln-1" onclick="W5.go('tln',1)" data-zh="1 密碼子" data-en="1 Codons">1 密碼子</button>
+      <button class="step-btn" type="button" id="btn-tln-2" onclick="W5.go('tln',2)" data-zh="2 tRNA" data-en="2 tRNA">2 tRNA</button>
+      <button class="step-btn" type="button" id="btn-tln-3" onclick="W5.go('tln',3)" data-zh="3 起始" data-en="3 Start">3 起始</button>
+      <button class="step-btn" type="button" id="btn-tln-4" onclick="W5.go('tln',4)" data-zh="4 接成長鏈" data-en="4 Elongate">4 接成長鏈</button>
+      <button class="step-btn" type="button" id="btn-tln-5" onclick="W5.go('tln',5)" data-zh="5 停止" data-en="5 Stop">5 停止</button>
+    </div>
+    <div class="note"><div class="eq" data-zh="DNA →（轉錄）→ RNA →（轉譯）→ 蛋白質" data-en="DNA → (transcription) → RNA → (translation) → protein">DNA →（轉錄）→ RNA →（轉譯）→ 蛋白質</div><h4 data-zh="遺傳密碼" data-en="The genetic code">遺傳密碼</h4><p data-zh="三個鹼基＝一個&lt;b&gt;密碼子&lt;/b&gt;，共 4×4×4＝64 種：61 種指定胺基酸，3 種代表停止。AUG 是起始密碼子，也指定甲硫胺酸。" data-en="Three bases make a &lt;b&gt;codon&lt;/b&gt;: 4×4×4 = 64. Of these, 61 code for amino acids and 3 mean stop. AUG starts the chain and codes for methionine.">三個鹼基＝一個<b>密碼子</b>，共 4×4×4＝64 種：61 種指定胺基酸，3 種代表停止。AUG 是起始密碼子，也指定甲硫胺酸。</p><p data-zh="胺基酸只有 20 種，所以&lt;b&gt;好幾個密碼子可指定同一種&lt;/b&gt;。tRNA 的反密碼子和密碼子配對，另一端帶著對應的胺基酸。" data-en="With only 20 amino acids, &lt;b&gt;several codons can mean the same one&lt;/b&gt;. A tRNA pairs its anticodon with the codon and carries the matching amino acid.">胺基酸只有 20 種，所以<b>好幾個密碼子可指定同一種</b>。tRNA 的反密碼子和密碼子配對，另一端帶著對應的胺基酸。</p><h4 data-zh="生活連結：病毒" data-en="Real life: viruses">生活連結：病毒</h4><p data-zh="病毒沒有核糖體，要&lt;b&gt;借宿主細胞的機器&lt;/b&gt;做自己的蛋白質。抗生素主要針對細菌的構造，所以對病毒無效。" data-en="Viruses have no ribosomes and &lt;b&gt;borrow the host’s machinery&lt;/b&gt;. Antibiotics target bacterial structures, so they do not work on viruses.">病毒沒有核糖體，要<b>借宿主細胞的機器</b>做自己的蛋白質。抗生素主要針對細菌的構造，所以對病毒無效。</p><a class="ref-link" href="biology_mutations.html" target="_blank" data-zh="🧪 國中：突變與鐮形血球 →" data-en="🧪 Junior high: mutations &amp;amp; sickle cells →">🧪 國中：突變與鐮形血球 →</a></div>
+    <div class="closure"><h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3><p data-zh="轉譯由核糖體讀 mRNA，每三個字母接上一個胺基酸，直到停止密碼子。" data-en="Ribosomes read mRNA three letters at a time, adding one amino acid each, until a stop codon.">轉譯由核糖體讀 mRNA，每三個字母接上一個胺基酸，直到停止密碼子。</p></div>
+    <div class="lab-panel">
+      <h2 data-zh="動手做｜改一個字母" data-en="Try it｜Change One Letter">動手做｜改一個字母</h2>
+      <canvas id="lab4" width="960" height="460" role="img" aria-label="動手做｜改一個字母"></canvas>
+      <output id="out4" aria-live="polite"></output>
+      <p class="guide" data-zh="點一個鹼基，換掉、刪掉或多插一個，看蛋白質怎麼變。" data-en="Tap a base, then replace, delete or insert, and watch the protein change.">點一個鹼基，換掉、刪掉或多插一個，看蛋白質怎麼變。</p>
+      <div class="lab-row" id="ctl4"></div>
+    </div>
+  </section>
+
+  <section class="panel tab-view" id="tab5">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="你的眼睛細胞和肝細胞，手上幾乎是同一套 DNA。" data-en="Your eye cells and liver cells hold almost the same DNA. ">你的眼睛細胞和肝細胞，手上幾乎是同一套 DNA。</span><b data-zh="差別不在有哪些基因，在哪些基因被打開。" data-en="What differs is not which genes they have, but which are switched on.">差別不在有哪些基因，在哪些基因被打開。</b></div>
+      </div>
+    </div>
+    <div class="panel-header"><h2 data-zh="基因調控：開或不開" data-en="Gene Regulation: On or Off">基因調控：開或不開</h2><div class="tag-group"><span class="sub-tag" data-zh="同一套 DNA，不同用法" data-en="Same DNA, different use">同一套 DNA，不同用法</span></div></div>
+    <div class="stage-container"><canvas id="cvs-reg" width="960" height="540" role="img" aria-label="基因調控：開或不開"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" type="button" id="btn-reg-1" onclick="W5.go('reg',1)" data-zh="1 同基因不同用" data-en="1 Same genes">1 同基因不同用</button>
+      <button class="step-btn" type="button" id="btn-reg-2" onclick="W5.go('reg',2)" data-zh="2 轉錄因子" data-en="2 Factors">2 轉錄因子</button>
+      <button class="step-btn" type="button" id="btn-reg-3" onclick="W5.go('reg',3)" data-zh="3 鬆開染色質" data-en="3 Open up">3 鬆開染色質</button>
+      <button class="step-btn" type="button" id="btn-reg-4" onclick="W5.go('reg',4)" data-zh="4 氧氣充足" data-en="4 Enough O₂">4 氧氣充足</button>
+      <button class="step-btn" type="button" id="btn-reg-5" onclick="W5.go('reg',5)" data-zh="5 缺氧" data-en="5 Low O₂">5 缺氧</button>
+    </div>
+    <div class="note"><h4 data-zh="兩種常見的開關" data-en="Two common switches">兩種常見的開關</h4><p data-zh="&lt;b&gt;轉錄因子&lt;/b&gt;是蛋白質，結合到特定 DNA 序列，幫助或阻止 RNA 聚合酶。&lt;b&gt;組蛋白乙醯化&lt;/b&gt;讓染色質變鬆，基因通常比較容易被轉錄。" data-en="&lt;b&gt;Transcription factors&lt;/b&gt; are proteins that bind specific DNA sequences to help or block RNA polymerase. &lt;b&gt;Histone acetylation&lt;/b&gt; loosens chromatin, usually making transcription easier."><b>轉錄因子</b>是蛋白質，結合到特定 DNA 序列，幫助或阻止 RNA 聚合酶。<b>組蛋白乙醯化</b>讓染色質變鬆，基因通常比較容易被轉錄。</p><h4 data-zh="例子：細胞怎麼知道缺氧" data-en="Example: sensing low oxygen">例子：細胞怎麼知道缺氧</h4><p data-zh="HIF-1α 一直在被製造。氧氣充足時，它先被加上記號，由 &lt;b&gt;VHL&lt;/b&gt; 蛋白認出後送去分解；缺氧時記號加不上，HIF-1α 累積、進核，和夥伴蛋白一起打開紅血球生成素（EPO）、血管新生等基因。" data-en="HIF-1α is made all the time. With enough oxygen it is tagged, recognised by &lt;b&gt;VHL&lt;/b&gt; and destroyed. Without oxygen the tag is not added: HIF-1α builds up, enters the nucleus and, with a partner protein, switches on genes such as EPO and those for new blood vessels.">HIF-1α 一直在被製造。氧氣充足時，它先被加上記號，由 <b>VHL</b> 蛋白認出後送去分解；缺氧時記號加不上，HIF-1α 累積、進核，和夥伴蛋白一起打開紅血球生成素（EPO）、血管新生等基因。</p><p data-zh="研究細胞如何感知氧氣的三位科學家，獲得 2019 年諾貝爾生理醫學獎。（補充：人體內調控 EPO 的主力其實是同家族的 HIF-2α，作用方式相同。）" data-en="The work on how cells sense oxygen won the 2019 Nobel Prize in Physiology or Medicine. (Extra: in the body EPO is driven mainly by the related HIF-2α, which works the same way.)">研究細胞如何感知氧氣的三位科學家，獲得 2019 年諾貝爾生理醫學獎。（補充：人體內調控 EPO 的主力其實是同家族的 HIF-2α，作用方式相同。）</p><a class="ref-link" href="biology_biotechnology.html" target="_blank" data-zh="🔧 國中：重組 DNA 與基因轉殖 →" data-en="🔧 Junior high: recombinant DNA &amp;amp; transgenics →">🔧 國中：重組 DNA 與基因轉殖 →</a></div>
+    <div class="closure"><h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3><p data-zh="細胞的差異主要來自基因表現不同，而表現可以隨環境調整。" data-en="Cells differ mainly in which genes they express, and expression can respond to the environment.">細胞的差異主要來自基因表現不同，而表現可以隨環境調整。</p></div>
+    <div class="lab-panel">
+      <h2 data-zh="動手做｜基因開不開" data-en="Try it｜On or Off?">動手做｜基因開不開</h2>
+      <canvas id="lab5" width="960" height="460" role="img" aria-label="動手做｜基因開不開"></canvas>
+      <output id="out5" aria-live="polite"></output>
+      <p class="guide" data-zh="切換三個條件。挑戰：氧氣充足，卻讓缺氧基因打開。" data-en="Flip the three conditions. Challenge: enough oxygen, yet the low-oxygen genes switch on.">切換三個條件。挑戰：氧氣充足，卻讓缺氧基因打開。</p>
+      <div class="lab-row" id="ctl5"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+  let LANG = 'zh';
+  function tr(zhText, enText) { return LANG === 'en' ? enText : zhText; }
+  function applyTranslations() {
+    document.querySelectorAll('[data-zh][data-en]').forEach(el => { el.innerHTML = el.getAttribute('data-' + LANG); });
+    document.querySelectorAll('.lang-btn').forEach(b => {
+      const on = b.dataset.lang === LANG;
+      b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on));
+    });
+  }
+  function setLanguage(lang) {
+    LANG = lang;
+    document.documentElement.lang = LANG === 'en' ? 'en' : 'zh-Hant';
+    document.title = LANG === 'en' ? 'From DNA to Protein' : 'DNA 到蛋白質';
+    applyTranslations();
+    document.dispatchEvent(new Event('langchange'));
+  }
+  document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => setLanguage(b.dataset.lang)));
+
+  /* 每個分頁一支步驟動畫 */
+  const TAB_ANIM = {'tab1': 'dna', 'tab2': 'repl', 'tab3': 'txn', 'tab4': 'tln', 'tab5': 'reg'};
+  let currentTab = 'tab1';
+  function startCurrent() { if (window.W5) W5.start(TAB_ANIM[currentTab]); }
+  function switchTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll('.tab-view').forEach(v => v.classList.toggle('active', v.id === tab));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    if (!document.getElementById('introScreen')) startCurrent();
+    document.dispatchEvent(new Event('motiontab'));
+  }
+  document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+  function dismissIntro() {
+    const el = document.getElementById('introScreen');
+    if (!el || el.classList.contains('exiting')) return;
+    el.classList.add('exiting');
+    setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); startCurrent(); }, 720);
+  }
+  document.getElementById('introScreen').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dismissIntro(); } });
+  applyTranslations();
+</script>
+<script src="work_5_kit_1103_v1.js?v=20261118-a"></script>
+<script src="assets/anim_progress_bar_1105_v1.js"></script>
+<script src="hs_js/hs_bio_12_modes_1225_v1.js?v=20261225-a"></script>
+<script src="hs_js/hs_bio_12_dna_1225_v1.js?v=20261225-a"></script>
+<script src="hs_js/hs_bio_12_repl_1225_v1.js?v=20261225-a"></script>
+<script src="hs_js/hs_bio_12_txn_1225_v1.js?v=20261225-a"></script>
+<script src="hs_js/hs_bio_12_tln_1225_v1.js?v=20261225-a"></script>
+<script src="hs_js/hs_bio_12_reg_1225_v1.js?v=20261225-a"></script>
+<script src="hs_js/hs_bio_12_labs_1225_v1.js?v=20261225-a"></script>
+<script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
+<script defer src="assets/quiz/quiz_hs_bio_12_1225_v1.js?v=20261225-a"></script>
+<script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
+<script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
+<script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
+<script defer src="assets/visit_counter_1206_v1.js?v=20261207-b"></script>
+</body>
+</html>
