@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>化學平衡與沉澱溶解</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-base: #11261f;
+    --bg-panel: #17332a;
+    --bg-panel-hover: #1e4236;
+    --chalk-white: #f6f3ea;
+    --chalk-muted: #a3b8b0;
+    --chalk-yellow: #ffe066;
+    --chalk-teal: #4dd2ff;
+    --chalk-coral: #ff8040;
+    --chalk-green: #33cc99;
+    --rule-color: rgba(246, 243, 234, 0.22);
+    --shadow-dark: rgba(9, 20, 16, 0.55);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; background-color: var(--bg-base); color: var(--chalk-white);
+    font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 22px; line-height: 1.7; overflow-x: hidden;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px 60px; }
+
+  /* ── 右上語言切換 ── */
+  .language-switch {
+    position: fixed; top: 16px; right: 16px; z-index: 1900;
+    display: flex; align-items: center; gap: 6px; padding: 6px 10px;
+    border-radius: 999px; background: rgba(17, 38, 31, 0.92);
+    border: 2px solid var(--rule-color); box-shadow: 0 6px 16px var(--shadow-dark);
+  }
+  .language-label { font-size: 17px; color: var(--chalk-muted); padding: 0 4px 0 6px; font-family: 'JetBrains Mono', monospace; }
+  .lang-btn {
+    border: 1.5px solid transparent; background: transparent; color: var(--chalk-muted);
+    font-family: 'Noto Sans TC', 'JetBrains Mono', sans-serif; font-size: 16px; font-weight: 700;
+    padding: 6px 14px; min-height: 44px; min-width: 44px; border-radius: 999px; cursor: pointer; transition: 0.2s;
+  }
+  .lang-btn:hover { color: var(--chalk-white); }
+  .lang-btn.active { background: var(--chalk-teal); color: var(--bg-base); border-color: var(--chalk-teal); }
+
+  /* ── 頁首（無底線、無底框） ── */
+  header { text-align: center; padding: 66px 200px 16px; margin-bottom: 18px; }
+  h1 {
+    margin: 0 0 10px; font-size: 48px; font-weight: 700; color: var(--chalk-yellow);
+    letter-spacing: 1px; line-height: 1.25; text-shadow: 2px 2px 6px var(--shadow-dark);
+  }
+  .subtitle { font-size: 24px; font-weight: 700; color: var(--chalk-teal); line-height: 1.5; }
+  @media (max-width: 1120px) { header { padding: 80px 16px 16px; } }
+
+  /* ── 五個分頁鈕（補充／超綱分頁採用 danger-tab 珊瑚色與 ★ 資優高中記號） ── */
+  .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 22px; }
+  .tab-btn {
+    min-height: 92px; padding: 14px 10px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    background: rgba(255, 255, 255, 0.05); color: var(--chalk-muted);
+    border: 2px dashed var(--rule-color); border-radius: 10px;
+    cursor: pointer; transition: all 0.2s ease; text-align: center; font-family: inherit;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .tab-hook { font-size: 22px; font-weight: 700; line-height: 1.38; text-wrap: balance; word-break: normal; overflow-wrap: anywhere; }
+  .tab-sub { font-size: 17px; font-weight: 700; line-height: 1.3; opacity: 0.85; overflow-wrap: anywhere; }
+  .tab-btn:hover { background: var(--bg-panel-hover); color: var(--chalk-white); border-color: var(--chalk-white); }
+  .tab-btn.active { background: var(--chalk-yellow); color: var(--bg-base); border: 3px solid var(--chalk-yellow); box-shadow: 0 0 15px #ffe06640; }
+  .tab-btn.active .tab-hook, .tab-btn.active .tab-sub { color: var(--bg-base); }
+  .tab-btn.active .tab-sub { opacity: 0.82; }
+  .tab-btn.danger-tab {
+    border: 2.5px solid rgba(255, 128, 64, 0.68);
+    background: rgba(255, 128, 64, 0.09);
+    color: var(--chalk-white);
+  }
+  .tab-btn.danger-tab .tab-sub { color: var(--chalk-coral); opacity: 1; }
+  .tab-btn.danger-tab:hover { background: rgba(255, 128, 64, 0.20); border-color: var(--chalk-coral); }
+  .tab-btn.danger-tab.active {
+    background: var(--chalk-coral); color: var(--bg-base);
+    border: 3px solid var(--chalk-coral); box-shadow: 0 0 22px rgba(255, 128, 64, 0.55);
+  }
+  .tab-btn.danger-tab.active .tab-hook, .tab-btn.danger-tab.active .tab-sub { color: var(--bg-base); }
+  .tab-btn, .tabs > * { min-width: 0; }
+
+  .panel { background: var(--bg-panel); border: 2px solid var(--rule-color); border-radius: 16px; padding: 26px; box-shadow: 0 10px 30px rgba(9, 20, 16, 0.55); }
+  .panel.elite-panel { border-color: rgba(255, 128, 64, 0.52); }
+  .tab-view { display: none; }
+  .tab-view.active { display: block; }
+  .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px dashed var(--rule-color); padding-bottom: 12px; flex-wrap: wrap; gap: 10px; }
+  h2 { margin: 0; font-size: 32px; color: var(--chalk-teal); line-height: 1.3; }
+  .tag-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .sub-tag { font-size: 22px; color: var(--bg-base); background: var(--chalk-green); padding: 7px 20px; border-radius: 999px; font-weight: 700; font-family: 'JetBrains Mono', 'Noto Sans TC', monospace; }
+  .sub-tag.elite {
+    background: linear-gradient(135deg, #ff8040, #ffe066);
+    color: #11261f; border: 2px solid #ffe066; box-shadow: 0 0 16px rgba(255, 128, 64, 0.42);
+  }
+
+  /* ── 曉臻老師 Hook（青色薄膜疊在抬起來的面板色上） ── */
+  .hook-box {
+    display: flex; align-items: flex-start; gap: 18px;
+    background: linear-gradient(rgba(77, 210, 255, 0.08), rgba(77, 210, 255, 0.08)), var(--bg-panel);
+    border: 2px solid rgba(77, 210, 255, 0.4); border-left: 6px solid var(--chalk-teal);
+    border-radius: 12px; padding: 18px 22px; margin-bottom: 22px;
+  }
+  .panel > .hook-box { margin-bottom: 22px; }
+  .xiaozhen-logo {
+    width: 88px; height: 88px; flex: 0 0 88px; overflow: hidden;
+    border: 4px solid #55e9ff; border-radius: 50%; background: rgba(11, 26, 21, 0.6);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .xiaozhen-logo img { width: 100%; height: 100%; object-fit: cover; }
+  .hook-content { flex: 1 1 auto; min-width: 0; }
+  .hook-box .hook-title { font-size: 26px; font-weight: 700; color: var(--chalk-teal); margin-bottom: 6px; }
+  .hook-box .hook-text { font-size: 22px; line-height: 1.75; color: var(--chalk-white); overflow-wrap: anywhere; }
+  .hook-box .hook-text b { color: var(--chalk-yellow); }
+  .hook-box .hook-text span, .hook-box .hook-text b { font-size: 22px; }
+
+  /* ── 動畫舞台與步驟鈕 ── */
+  .stage-container { width: 100%; border: 2px solid var(--chalk-yellow); border-radius: 12px; overflow: hidden; background: #0d201a; position: relative; box-shadow: 0 4px 15px var(--shadow-dark); }
+  canvas { display: block; width: 100%; height: auto; aspect-ratio: 960 / 540; }
+  .step-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; margin: 12px 0 20px; padding-bottom: 2px; }
+  .step-btn {
+    flex: 1 1 170px; max-width: 100%; min-height: 44px; padding: 6px 12px;
+    font-family: inherit; font-size: 18px; font-weight: 700; line-height: 1.3;
+    border: 2px solid var(--chalk-teal); border-radius: 8px; background: transparent; color: var(--chalk-teal);
+    cursor: pointer; transition: 0.2s; touch-action: manipulation; -webkit-tap-highlight-color: transparent; white-space: normal; text-align: center; overflow-wrap: anywhere;
+  }
+  .step-btn:hover { background: rgba(77, 210, 255, 0.16); }
+  .step-btn.active { background: var(--chalk-teal); color: var(--bg-base); }
+
+  /* ── 說明、收束與資優筆記 ── */
+  .note { font-size: 22px; color: var(--chalk-white); line-height: 1.85; background: rgba(9, 20, 16, 0.34); padding: 20px 24px; border-radius: 12px; border: 2px solid var(--rule-color); }
+  .note h4 { font-size: 28px; color: var(--chalk-teal); margin: 18px 0 4px; }
+  .note h4:first-child { margin-top: 0; }
+  .note p, .closure p, .lab-panel p { margin: 8px 0; overflow-wrap: anywhere; }
+  .note b, .closure b { color: var(--chalk-yellow); }
+  .closure { margin-top: 22px; border: 2px solid var(--chalk-green); border-radius: 12px; background: rgba(51, 204, 153, 0.09); padding: 16px 24px; line-height: 1.85; }
+  .closure h3 { margin: 0 0 6px; font-size: 28px; color: var(--chalk-green); }
+  .ref-link { display: inline-block; margin-top: 14px; margin-right: 18px; font-size: 20px; color: var(--chalk-teal); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+  .ref-link:hover { color: var(--chalk-yellow); }
+  details.v5-notes { margin-top: 18px; padding: 12px 18px; border-left: 4px solid var(--chalk-teal); background: #102820; border-radius: 8px; }
+  .v5-notes summary { cursor: pointer; color: #ffc26e; font-weight: 700; line-height: 2; min-height: 44px; }
+  .v5-notes p { margin: 8px 0; }
+
+  /* ── 電影式封面（點一下進入；封面上沒有任何文字） ── */
+  .intro-screen {
+    position: fixed; inset: 0; z-index: 20000; display: grid; place-items: center;
+    overflow: hidden; background: #11261f; cursor: pointer; isolation: isolate;
+    transition: opacity .7s ease, visibility .7s ease;
+  }
+  .intro-screen::before {
+    content: ""; position: absolute; inset: -3%; z-index: -4;
+    background: #11261f url("assets/hs_chem_17/hs_chem_17_cover.jpg") center/cover no-repeat;
+  }
+  .intro-screen::after {
+    content: ""; position: absolute; inset: 0; z-index: -2;
+    background: linear-gradient(180deg, rgba(1,11,11,.02) 34%, rgba(1,12,10,.22) 65%, rgba(1,12,10,.88) 100%);
+  }
+  .intro-screen.exiting { opacity: 0; visibility: hidden; pointer-events: none; }
+  @media (max-aspect-ratio: 5/4) { .intro-screen::before { inset: 0; background-size: contain; background-position: center; } }
+
+  /* ── 老師講解／學生操作 雙模式 ── */
+  .mode-bar { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0 0 20px; }
+  .mode-bar .mode-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .mode-pill { min-height: 52px; padding: 8px 26px; border-radius: 999px; cursor: pointer; font-size: 21px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: var(--chalk-muted); border: 2px dashed #3b6e52; touch-action: manipulation; transition: all .2s; overflow-wrap: anywhere; }
+  .mode-pill:hover:not(.active) { background: rgba(255,255,255,.08); color: var(--chalk-white); }
+  .mode-pill.active { background: var(--chalk-yellow); color: var(--bg-base); border: 2px solid var(--chalk-yellow); box-shadow: 0 0 14px rgba(255,224,102,.35); }
+  .mode-hint { font-size: 17px; color: var(--chalk-muted); text-align: center; line-height: 1.5; max-width: 900px; margin: auto; }
+  .teach-bar { display: none; width: 100%; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  body.mode-teacher .teach-bar { display: flex; }
+  .teach-btn { min-height: 44px; padding: 6px 18px; border-radius: 8px; cursor: pointer; font-size: 18px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: #33cc99; border: 2px solid #33cc99; touch-action: manipulation; transition: all .2s; }
+  .teach-btn:hover { background: #33cc99; color: var(--bg-base); }
+  .teach-track { flex: 1 1 180px; min-width: 120px; height: 10px; border-radius: 6px; background: rgba(255,255,255,.14); overflow: hidden; }
+  .teach-fill { height: 100%; width: 0; background: var(--chalk-yellow); border-radius: 6px; }
+  .teach-note { display: none; }
+
+  /* ── 數學式、分式、比較表 ── */
+  .math-text { font-family: 'JetBrains Mono', monospace; color: var(--chalk-yellow); font-weight: 700; white-space: nowrap; }
+  .fraction { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 2px 4px; line-height: 1.2; font-size: 22px; font-family: 'JetBrains Mono', monospace; white-space: nowrap; max-width: 100%; }
+  .fraction > span:first-child { width: 100%; text-align: center; border-bottom: 2px solid currentColor; padding: 0 5px 1px; }
+  .fraction > span:last-child { padding: 1px 5px 0; }
+  .eq { font-family: 'JetBrains Mono', 'Noto Sans TC', monospace; font-size: 24px; font-weight: 700; text-align: center; color: var(--chalk-white); background: rgba(255,224,102,0.08); border-radius: 8px; padding: 10px 12px; margin: 10px 0; line-height: 1.65; white-space: normal; overflow-wrap: anywhere; }
+  .eq .fraction { color: var(--chalk-yellow); }
+  .eq sub, .eq sup { font-size: 75%; }
+  .cmp-wrap { overflow-x: auto; margin: 12px 0; }
+  .cmp { width: 100%; border-collapse: collapse; font-size: 22px; line-height: 1.7; font-variant-numeric: tabular-nums; }
+  .cmp th, .cmp td { border: 2px solid var(--rule-color); padding: 10px 12px; text-align: center; }
+  .cmp th { color: var(--chalk-teal); background: rgba(77, 210, 255, 0.08); }
+
+  /* ── 動手做面板（AGENTS 3.5：畫面在上 → 結果框 → 說明 → 操作鈕最下） ── */
+  .lab-panel { margin-top: 25px; padding: 14px; border: 2px solid #4dd2ff66; border-radius: 14px; background: #102820; display: flex; flex-direction: column; }
+  .lab-panel h2 { margin-bottom: 10px; order: 1; }
+  .lab-panel canvas { order: 2; aspect-ratio: auto; background: #0d201a; border-radius: 10px; max-width: 910px; margin: auto; }
+  .lab-panel output { order: 3; display: block; color: var(--chalk-yellow); font-weight: 700; font-size: 22px; text-align: center; padding: 6px 4px; min-height: 2em; }
+  .lab-panel .guide { order: 4; line-height: 1.5; margin: 4px auto 8px; text-align: center; }
+  .lab-panel .lab-row { order: 5; display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0; }
+  .lab-row button { min-height: 44px; font-weight: 700; font-family: inherit; font-size: 18px; border-radius: 8px; padding: 6px 14px; border: 2px solid #4dd2ff; color: #4dd2ff; background: #11261f; cursor: pointer; touch-action: manipulation; }
+  .lab-row button:disabled { opacity: .52; cursor: default; }
+  .lab-row button[aria-pressed=true], .lab-row button:hover:not(:disabled) { background: #4dd2ff; color: #11261f; }
+  .lab-row strong { font-variant-numeric: tabular-nums; min-width: 8em; text-align: center; }
+  .lab-panel button:focus-visible { outline: 3px solid #ffe066; outline-offset: 3px; }
+  .quiz-block .quiz-options button, .quiz-block .quiz-stem, .quiz-block .quiz-feedback { font-size: 22px; line-height: 1.65; }
+  .quiz-block .quiz-options button { min-height: 46px; }
+
+  .wrap { width: calc(100% - 32px); padding-inline: 0; }
+  .stage-container, .lab-panel, .panel-header { scroll-margin-top: 86px; }
+  html.tv-on .stage-container { max-width: 898px; margin: auto; }
+  html.tv-on .lab-panel canvas { max-width: 806px; }
+
+  /* ── 窄螢幕與 iOS 直線防護 ── */
+  @media (max-width: 1100px) { .math-text { white-space: normal; } .panel, .note, .closure { min-width: 0; max-width: 100%; } }
+  @media (max-width: 1000px) { .tabs { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 900px) { .tabs { grid-template-columns: 1fr 1fr; } .tab-btn { min-height: 112px; padding: 14px 10px; } .step-btn { flex-basis: 40%; } }
+  @media (max-width: 720px) { .xiaozhen-logo { width: 72px; height: 72px; flex: 0 0 72px; } }
+  @media (max-width: 640px) { h1 { font-size: 36px; } .hook-box { flex-direction: column; gap: 14px; padding: 16px; } .lab-panel, .note, .closure, .panel { padding: 12px; } .eq { font-size: 20px; padding: 10px 6px; } .cmp { font-size: 18px; } }
+  @media (max-width: 520px) { .language-label { display: none; } .language-switch { top: 8px; right: 8px; padding: 6px; } .tabs { grid-template-columns: 1fr; } .lab-panel .lab-row strong { min-width: 6em; } }
+  @media (hover: none) and (pointer: coarse) {
+    html, body { background-image: none !important; }
+    .home-fab, .back-fab, a.home-fab, a.back-fab, #pt-fab, #pt-bar, #pt-menu { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  }
+
+  /* ── 子分頁 ── */
+  .sub-tabs { display: flex; flex-wrap: wrap; border-bottom: 2px solid var(--rule-color); margin-bottom: 18px; }
+  .sub-tab-btn { font: inherit; font-size: 20px; font-weight: 700; min-height: 54px; padding: 10px 20px; background: none; border: 0; border-bottom: 4px solid transparent; color: var(--chalk-muted); cursor: pointer; touch-action: manipulation; }
+  .sub-tab-btn:hover { color: var(--chalk-white); background: rgba(255,255,255,0.05); }
+  .sub-tab-btn.active { color: var(--chalk-yellow); border-bottom-color: var(--chalk-yellow); }
+  .sub-view { display: none; }
+  .sub-view.active { display: block; }
+  .exam{margin-top:22px;border:2px solid var(--rule-color);border-radius:12px;background:rgba(9,20,16,.34);padding:18px 22px;line-height:1.75;overflow-wrap:anywhere}
+  .exam>h3{margin:0 0 8px;font-size:28px;color:var(--chalk-yellow)}
+  .exam b{color:var(--chalk-yellow)}
+  .exq-hint{color:var(--chalk-muted);margin:8px 0}
+  .exq{border-top:2px dashed var(--rule-color);padding:18px 0 10px}
+  .exq p{margin:10px 0}
+  .exq-tag{display:inline-block;font-weight:700;background:#c084fc;color:#11261f;border-radius:16px;padding:1px 14px}
+  .exq-stem{border-left:4px solid var(--chalk-teal);padding-left:14px}
+  .exq-opts{display:grid;gap:8px;margin:12px 0}
+  .exq button{font:700 22px/1.6 'Noto Sans TC','JetBrains Mono',sans-serif;min-height:46px;border-radius:10px;border:2px solid var(--rule-color);background:transparent;color:var(--chalk-white);text-align:left;padding:6px 16px;cursor:pointer;touch-action:manipulation}
+  .exq button.sel{border-color:var(--chalk-yellow);background:rgba(255,224,102,.16)}
+  .exq button.right{border-color:var(--chalk-green);background:rgba(51,204,153,.22)}
+  .exq button.wrong{border-color:var(--chalk-coral);background:rgba(255,128,64,.2)}
+  .exq button.exq-check{border-color:var(--chalk-teal);color:var(--chalk-teal);text-align:center}
+  .exq-result{display:inline-block;margin-left:14px;font-weight:700;color:var(--chalk-yellow)}
+  .exq summary{color:var(--chalk-yellow);font-weight:700;min-height:44px;padding:5px 0;cursor:pointer}
+  .exq ol{padding-inline-start:1.4em}
+  .exq svg{display:block;width:100%;max-width:640px;height:auto;margin:12px auto;border-radius:12px;background:#102934}
+  .exq svg text{font:700 24px 'Noto Sans TC',sans-serif;fill:#f6f3ea;text-anchor:middle}
+  @media(max-width:640px){.exam{padding:14px 12px}.exq-result{display:block;margin:6px 0}}
+  #lab3{aspect-ratio:960/520;touch-action:pan-y}
+  #lab4,#lab5{aspect-ratio:960/460}
+  html.tv-on .lab-panel canvas{max-width:806px}
+</style>
+<link rel="stylesheet" href="assets/home_nav_1011_v1.css">
+<link rel="stylesheet" href="assets/back_nav_1025_v1.css">
+<link rel="stylesheet" href="assets/biology/lesson_quiz_static_1026_v1.css?v=20261028-q1">
+</head>
+<body>
+<a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
+<a href="index_classic.html#advanced" class="back-fab" aria-label="回單元總覽" title="回單元總覽 Back to overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></a>
+
+<!-- 電影式封面：只有影像，沒有文字；點一下進入教材 -->
+<div class="intro-screen" id="introScreen" onclick="dismissIntro()" role="button" tabindex="0" aria-label="點一下進入教材"></div>
+
+<div class="wrap">
+  <div class="language-switch" role="group" aria-label="語言切換">
+    <span class="language-label" data-zh="語言" data-en="Language">語言</span>
+    <button class="lang-btn active" type="button" data-zh="中文" data-en="ZH" data-lang="zh" aria-pressed="true">中文</button>
+    <button class="lang-btn" type="button" data-lang="en" aria-pressed="false">EN</button>
+  </div>
+
+  <header>
+    <h1 data-zh="化學平衡與沉澱溶解" data-en="Chemical Equilibrium and Precipitation">化學平衡與沉澱溶解</h1>
+    <div class="subtitle" data-zh="看似靜止，其實兩邊都在跑；從顏色、壓力、燈泡一路看到溶度積" data-en="Still on the outside, busy inside: from colour and pressure to the solubility product">看似靜止，其實兩邊都在跑；從顏色、壓力、燈泡一路看到溶度積</div>
+  </header>
+
+  <nav class="tabs">
+    <button type="button" class="tab-btn active" data-tab="tab1">
+      <span class="tab-hook" data-zh="反應停了，分子也停了嗎？" data-en="Has the reaction really stopped?">反應停了，分子也停了嗎？</span>
+      <span class="tab-sub" data-zh="動態平衡・平衡常數" data-en="Dynamic Equilibrium &amp; K">動態平衡・平衡常數</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="tab2">
+      <span class="tab-hook" data-zh="一加壓，紅棕色為何先深後淺？" data-en="Why darker, then paler?">一加壓，紅棕色為何先深後淺？</span>
+      <span class="tab-sub" data-zh="勒沙特列原理" data-en="Le Chatelier's Principle">勒沙特列原理</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="tab3">
+      <span class="tab-hook" data-zh="多放石灰石，壓力會變大嗎？" data-en="More limestone, more pressure?">多放石灰石，壓力會變大嗎？</span>
+      <span class="tab-sub" data-zh="非均相平衡" data-en="Heterogeneous Equilibrium">非均相平衡</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="tab4">
+      <span class="tab-hook" data-zh="越加越多，燈泡為何反而變暗？" data-en="Why does adding more dim the bulb?">越加越多，燈泡為何反而變暗？</span>
+      <span class="tab-sub" data-zh="電解質・沉澱・導電度" data-en="Electrolytes &amp; Conductivity">電解質・沉澱・導電度</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="tab5">
+      <span class="tab-hook" data-zh="不溶於水，真的一點都不溶嗎？" data-en="Is “insoluble” really zero?">不溶於水，真的一點都不溶嗎？</span>
+      <span class="tab-sub" data-zh="Ksp・同離子效應" data-en="Ksp &amp; Common Ion">Ksp・同離子效應</span>
+    </button>
+  </nav>
+
+  <section class="panel tab-view active" id="tab1">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="汽水沒打開的時候，瓶裡看起來安安靜靜，什麼都沒發生。" data-en="A sealed bottle of soda looks perfectly still, as if nothing is happening. ">汽水沒打開的時候，瓶裡看起來安安靜靜，什麼都沒發生。</span><b data-zh="如果能縮到分子那麼小，你會看到它們真的全部停下來了嗎？" data-en="If you shrank to molecular size, would you really see everything standing still?">如果能縮到分子那麼小，你會看到它們真的全部停下來了嗎？</b></div>
+      </div>
+    </div><div class="panel-header"><h2 data-zh="動態平衡：看起來不變，其實兩邊都在跑" data-en="Dynamic equilibrium: unchanged outside, busy inside">動態平衡：看起來不變，其實兩邊都在跑</h2><div class="tag-group"><span class="sub-tag" data-zh="可逆反應" data-en="Reversible">可逆反應</span></div></div>
+    <div class="stage-container"><canvas id="cvs-eq" width="960" height="540" role="img" aria-label="動態平衡：看起來不變，其實兩邊都在跑"></canvas></div>
+    <div class="step-row">
+      <button type="button" class="step-btn active" id="btn-eq-1" onclick="W5.go('eq',1)" data-zh="1 只有反應物" data-en="1 Reactants only">1 只有反應物</button>
+      <button type="button" class="step-btn" id="btn-eq-2" onclick="W5.go('eq',2)" data-zh="2 逆反應出現" data-en="2 Reverse appears">2 逆反應出現</button>
+      <button type="button" class="step-btn" id="btn-eq-3" onclick="W5.go('eq',3)" data-zh="3 動態平衡" data-en="3 Equilibrium">3 動態平衡</button>
+      <button type="button" class="step-btn" id="btn-eq-4" onclick="W5.go('eq',4)" data-zh="4 從另一邊出發" data-en="4 From the other side">4 從另一邊出發</button>
+      <button type="button" class="step-btn" id="btn-eq-5" onclick="W5.go('eq',5)" data-zh="5 K 與 Q" data-en="5 K and Q">5 K 與 Q</button>
+      </div><div class="note"><h4 data-zh="可逆反應與動態平衡" data-en="Reversible reactions and dynamic equilibrium">可逆反應與動態平衡</h4><p data-zh="氫氣和碘蒸氣會生成碘化氫，碘化氫也會分解回去，寫成雙向箭頭。在&lt;b&gt;密閉容器&lt;/b&gt;中定溫放置，當&lt;b&gt;正反應速率＝逆反應速率&lt;/b&gt;時，各物質的濃度和顏色都不再改變，但反應一直在進行。" data-en="Hydrogen and iodine vapour form hydrogen iodide, which also splits back: a double arrow. In a &lt;b&gt;closed vessel&lt;/b&gt; at constant temperature, once &lt;b&gt;forward rate = reverse rate&lt;/b&gt;, concentrations and colour stop changing while both reactions carry on.">氫氣和碘蒸氣會生成碘化氫，碘化氫也會分解回去，寫成雙向箭頭。在<b>密閉容器</b>中定溫放置，當<b>正反應速率＝逆反應速率</b>時，各物質的濃度和顏色都不再改變，但反應一直在進行。</p><div class="eq" data-zh="H&lt;sub&gt;2&lt;/sub&gt;(g) ＋ I&lt;sub&gt;2&lt;/sub&gt;(g) ⇌ 2HI(g)" data-en="H&lt;sub&gt;2&lt;/sub&gt;(g) + I&lt;sub&gt;2&lt;/sub&gt;(g) ⇌ 2HI(g)">H<sub>2</sub>(g) ＋ I<sub>2</sub>(g) ⇌ 2HI(g)</div><h4 data-zh="平衡常數 K" data-en="The equilibrium constant K">平衡常數 K</h4><p data-zh="反應 aA ＋ bB ⇌ cC ＋ dD 達平衡時，下面這個比值在同一溫度下是定值。方括號表示體積莫耳濃度，&lt;b&gt;係數寫在次方&lt;/b&gt;。" data-en="For aA + bB ⇌ cC + dD at equilibrium, this ratio is fixed at a given temperature. Brackets mean molar concentration and &lt;b&gt;coefficients become powers&lt;/b&gt;.">反應 aA ＋ bB ⇌ cC ＋ dD 達平衡時，下面這個比值在同一溫度下是定值。方括號表示體積莫耳濃度，<b>係數寫在次方</b>。</p><div class="eq" data-zh="K ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;[C]&lt;sup&gt;c&lt;/sup&gt;[D]&lt;sup&gt;d&lt;/sup&gt;&lt;/span&gt;&lt;span&gt;[A]&lt;sup&gt;a&lt;/sup&gt;[B]&lt;sup&gt;b&lt;/sup&gt;&lt;/span&gt;&lt;/span&gt;" data-en="K = &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;[C]&lt;sup&gt;c&lt;/sup&gt;[D]&lt;sup&gt;d&lt;/sup&gt;&lt;/span&gt;&lt;span&gt;[A]&lt;sup&gt;a&lt;/sup&gt;[B]&lt;sup&gt;b&lt;/sup&gt;&lt;/span&gt;&lt;/span&gt;">K ＝ <span class="fraction"><span>[C]<sup>c</sup>[D]<sup>d</sup></span><span>[A]<sup>a</sup>[B]<sup>b</sup></span></span></div><h4 data-zh="反應商 Q：判斷往哪邊走" data-en="Reaction quotient Q: which way next?">反應商 Q：判斷往哪邊走</h4><p data-zh="把&lt;b&gt;任何時刻&lt;/b&gt;的濃度代進同一個式子就是 Q。Q &amp;lt; K，反應向右淨進行；Q &amp;gt; K，向左淨進行；Q ＝ K，已經平衡。" data-en="Put the concentrations &lt;b&gt;at any moment&lt;/b&gt; into the same expression to get Q. If Q &amp;lt; K the net reaction goes right; if Q &amp;gt; K it goes left; if Q = K it is at equilibrium.">把<b>任何時刻</b>的濃度代進同一個式子就是 Q。Q &lt; K，反應向右淨進行；Q &gt; K，向左淨進行；Q ＝ K，已經平衡。</p><a class="ref-link" href="chem_reaction_balance_3.html" target="_blank" rel="noopener" data-zh="先備複習｜可逆反應與平衡（國中）" data-en="Review · Reversible reactions (Junior High)">先備複習｜可逆反應與平衡（國中）</a></div><details class="v5-notes"><summary data-zh="★ 資優高中｜K 和速率常數的關係" data-en="★ Gifted · K and the rate constants">★ 資優高中｜K 和速率常數的關係</summary><p data-zh="這個反應在平衡時 k&lt;sub&gt;正&lt;/sub&gt;[H&lt;sub&gt;2&lt;/sub&gt;][I&lt;sub&gt;2&lt;/sub&gt;] ＝ k&lt;sub&gt;逆&lt;/sub&gt;[HI]&lt;sup&gt;2&lt;/sup&gt;，移項得 K ＝ k&lt;sub&gt;正&lt;/sub&gt; ÷ k&lt;sub&gt;逆&lt;/sub&gt;。速率定律要由實驗決定，不能一般地直接照係數寫；但平衡常數的式子一定照總反應式的係數寫。" data-en="At equilibrium k&lt;sub&gt;f&lt;/sub&gt;[H&lt;sub&gt;2&lt;/sub&gt;][I&lt;sub&gt;2&lt;/sub&gt;] = k&lt;sub&gt;r&lt;/sub&gt;[HI]&lt;sup&gt;2&lt;/sup&gt;, so K = k&lt;sub&gt;f&lt;/sub&gt; ÷ k&lt;sub&gt;r&lt;/sub&gt;. Rate laws come from experiment and cannot in general be read off the coefficients, but the K expression always follows the overall equation.">這個反應在平衡時 k<sub>正</sub>[H<sub>2</sub>][I<sub>2</sub>] ＝ k<sub>逆</sub>[HI]<sup>2</sup>，移項得 K ＝ k<sub>正</sub> ÷ k<sub>逆</sub>。速率定律要由實驗決定，不能一般地直接照係數寫；但平衡常數的式子一定照總反應式的係數寫。</p></details><div class="closure"><h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3><p data-zh="平衡不是停止，是&lt;b&gt;正、逆兩邊一樣快&lt;/b&gt;。同一溫度下 K 固定，Q 和 K 一比就知道方向。" data-en="Equilibrium is not a stop: &lt;b&gt;both directions run equally fast&lt;/b&gt;. K is fixed at one temperature, and comparing Q with K gives the direction.">平衡不是停止，是<b>正、逆兩邊一樣快</b>。同一溫度下 K 固定，Q 和 K 一比就知道方向。</p></div>
+  </section>
+
+  <section class="panel tab-view" id="tab2">
+    <div class="sub-tabs"><button type="button" class="sub-tab-btn active" data-sub="conc" onclick="setSub('conc')" data-zh="濃度" data-en="Concentration">濃度</button><button type="button" class="sub-tab-btn" data-sub="press" onclick="setSub('press')" data-zh="壓力" data-en="Pressure">壓力</button><button type="button" class="sub-tab-btn" data-sub="temp" onclick="setSub('temp')" data-zh="溫度" data-en="Temperature">溫度</button></div><div class="sub-view active" id="tab2-conc">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="同一瓶黃色溶液，滴幾滴酸就變成橙色，滴幾滴鹼又變回黃色。" data-en="One yellow solution turns orange with a few drops of acid, and yellow again with base. ">同一瓶黃色溶液，滴幾滴酸就變成橙色，滴幾滴鹼又變回黃色。</span><b data-zh="顏色可以這樣來回變，是誰在決定它往哪邊走？" data-en="The colour goes back and forth. What decides which way it moves?">顏色可以這樣來回變，是誰在決定它往哪邊走？</b></div>
+      </div>
+    </div><div class="panel-header"><h2 data-zh="改變濃度：鉻酸根和二鉻酸根" data-en="Changing concentration: chromate and dichromate">改變濃度：鉻酸根和二鉻酸根</h2><div class="tag-group"><span class="sub-tag" data-zh="黃 ⇌ 橙" data-en="Yellow ⇌ orange">黃 ⇌ 橙</span></div></div>
+    <div class="stage-container"><canvas id="cvs-conc" width="960" height="540" role="img" aria-label="改變濃度：鉻酸根和二鉻酸根"></canvas></div>
+    <div class="step-row">
+      <button type="button" class="step-btn active" id="btn-conc-1" onclick="W5.go('conc',1)" data-zh="1 黃橙共存" data-en="1 Both colours">1 黃橙共存</button>
+      <button type="button" class="step-btn" id="btn-conc-2" onclick="W5.go('conc',2)" data-zh="2 加酸" data-en="2 Add acid">2 加酸</button>
+      <button type="button" class="step-btn" id="btn-conc-3" onclick="W5.go('conc',3)" data-zh="3 加鹼" data-en="3 Add base">3 加鹼</button>
+      <button type="button" class="step-btn" id="btn-conc-4" onclick="W5.go('conc',4)" data-zh="4 比較 Q 與 K" data-en="4 Compare Q and K">4 比較 Q 與 K</button>
+      <button type="button" class="step-btn" id="btn-conc-5" onclick="W5.go('conc',5)" data-zh="5 只抵消一部分" data-en="5 Only partly undone">5 只抵消一部分</button>
+      </div><div class="note"><div class="eq" data-zh="2CrO&lt;sub&gt;4&lt;/sub&gt;&lt;sup&gt;2−&lt;/sup&gt;(黃) ＋ 2H&lt;sup&gt;+&lt;/sup&gt; ⇌ Cr&lt;sub&gt;2&lt;/sub&gt;O&lt;sub&gt;7&lt;/sub&gt;&lt;sup&gt;2−&lt;/sup&gt;(橙) ＋ H&lt;sub&gt;2&lt;/sub&gt;O" data-en="2CrO&lt;sub&gt;4&lt;/sub&gt;&lt;sup&gt;2−&lt;/sup&gt; (yellow) + 2H&lt;sup&gt;+&lt;/sup&gt; ⇌ Cr&lt;sub&gt;2&lt;/sub&gt;O&lt;sub&gt;7&lt;/sub&gt;&lt;sup&gt;2−&lt;/sup&gt; (orange) + H&lt;sub&gt;2&lt;/sub&gt;O">2CrO<sub>4</sub><sup>2−</sup>(黃) ＋ 2H<sup>+</sup> ⇌ Cr<sub>2</sub>O<sub>7</sub><sup>2−</sup>(橙) ＋ H<sub>2</sub>O</div><p data-zh="&lt;b&gt;勒沙特列原理&lt;/b&gt;：對平衡系施加一個改變，平衡會向&lt;b&gt;削弱這個改變&lt;/b&gt;的方向移動。" data-en="&lt;b&gt;Le Chatelier's principle&lt;/b&gt;: when an equilibrium is disturbed, it shifts in the direction that &lt;b&gt;weakens the disturbance&lt;/b&gt;."><b>勒沙特列原理</b>：對平衡系施加一個改變，平衡會向<b>削弱這個改變</b>的方向移動。</p><p data-zh="加酸使 [H&lt;sup&gt;+&lt;/sup&gt;] 變大，Q &amp;lt; K，向右移動變橙色；加鹼把 H&lt;sup&gt;+&lt;/sup&gt; 中和掉，Q &amp;gt; K，向左移動變黃色。稀薄水溶液中的水是溶劑，不寫進 K。" data-en="Adding acid raises [H&lt;sup&gt;+&lt;/sup&gt;], so Q &amp;lt; K and it shifts right to orange. Base removes H&lt;sup&gt;+&lt;/sup&gt;, so Q &amp;gt; K and it shifts left to yellow. Water is the solvent in dilute solution and is left out of K.">加酸使 [H<sup>+</sup>] 變大，Q &lt; K，向右移動變橙色；加鹼把 H<sup>+</sup> 中和掉，Q &gt; K，向左移動變黃色。稀薄水溶液中的水是溶劑，不寫進 K。</p></div><div class="closure"><h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3><p data-zh="改濃度，平衡會移動、顏色會變，但&lt;b&gt;溫度沒變，K 就沒變&lt;/b&gt;。" data-en="Changing concentration shifts the equilibrium and the colour, but &lt;b&gt;K stays the same while temperature does&lt;/b&gt;.">改濃度，平衡會移動、顏色會變，但<b>溫度沒變，K 就沒變</b>。</p></div>
+    </div><div class="sub-view" id="tab2-press">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="針筒裡裝著紅棕色的二氧化氮，用力一壓，顏色立刻變深。" data-en="A syringe of red-brown nitrogen dioxide turns darker the instant you push. ">針筒裡裝著紅棕色的二氧化氮，用力一壓，顏色立刻變深。</span><b data-zh="可是手按著不動，顏色又自己慢慢淡了一些。為什麼？" data-en="Yet while you hold still, the colour fades a little by itself. Why?">可是手按著不動，顏色又自己慢慢淡了一些。為什麼？</b></div>
+      </div>
+    </div><div class="panel-header"><h2 data-zh="改變壓力：針筒裡的 N₂O₄ 和 NO₂" data-en="Changing pressure: N₂O₄ and NO₂ in a syringe">改變壓力：針筒裡的 N₂O₄ 和 NO₂</h2><div class="tag-group"><span class="sub-tag" data-zh="氣體莫耳數" data-en="Gas moles">氣體莫耳數</span></div></div>
+    <div class="stage-container"><canvas id="cvs-press" width="960" height="540" role="img" aria-label="改變壓力：針筒裡的 N₂O₄ 和 NO₂"></canvas></div>
+    <div class="step-row">
+      <button type="button" class="step-btn active" id="btn-press-1" onclick="W5.go('press',1)" data-zh="1 原平衡" data-en="1 At equilibrium">1 原平衡</button>
+      <button type="button" class="step-btn" id="btn-press-2" onclick="W5.go('press',2)" data-zh="2 壓縮瞬間" data-en="2 Just compressed">2 壓縮瞬間</button>
+      <button type="button" class="step-btn" id="btn-press-3" onclick="W5.go('press',3)" data-zh="3 平衡左移" data-en="3 Shifts left">3 平衡左移</button>
+      <button type="button" class="step-btn" id="btn-press-4" onclick="W5.go('press',4)" data-zh="4 擴大體積" data-en="4 Expand">4 擴大體積</button>
+      <button type="button" class="step-btn" id="btn-press-5" onclick="W5.go('press',5)" data-zh="5 不移動的情況" data-en="5 No shift">5 不移動的情況</button>
+      </div><div class="note"><div class="eq" data-zh="N&lt;sub&gt;2&lt;/sub&gt;O&lt;sub&gt;4&lt;/sub&gt;(g，無色) ⇌ 2NO&lt;sub&gt;2&lt;/sub&gt;(g，紅棕色)　ΔH &amp;gt; 0" data-en="N&lt;sub&gt;2&lt;/sub&gt;O&lt;sub&gt;4&lt;/sub&gt;(g, colourless) ⇌ 2NO&lt;sub&gt;2&lt;/sub&gt;(g, red-brown)　ΔH &amp;gt; 0">N<sub>2</sub>O<sub>4</sub>(g，無色) ⇌ 2NO<sub>2</sub>(g，紅棕色)　ΔH &gt; 0</div><p data-zh="定溫下&lt;b&gt;壓縮體積&lt;/b&gt;，平衡向&lt;b&gt;氣體莫耳數少&lt;/b&gt;的方向移動；擴大體積則向氣體莫耳數多的方向移動。" data-en="At constant temperature, &lt;b&gt;compression&lt;/b&gt; shifts towards &lt;b&gt;fewer gas moles&lt;/b&gt;; expansion shifts towards more.">定溫下<b>壓縮體積</b>，平衡向<b>氣體莫耳數少</b>的方向移動；擴大體積則向氣體莫耳數多的方向移動。</p><p data-zh="顏色深淺看的是 &lt;b&gt;NO&lt;sub&gt;2&lt;/sub&gt; 的濃度&lt;/b&gt;（從針筒側面看）。壓縮後達新平衡，NO&lt;sub&gt;2&lt;/sub&gt; 濃度仍比原來大，所以比原來深，只是比剛壓完時淡。" data-en="Colour depth follows the &lt;b&gt;concentration of NO&lt;sub&gt;2&lt;/sub&gt;&lt;/b&gt; (seen from the side). At the new equilibrium it is still higher than before, so the gas is darker than at first, only paler than just after pushing.">顏色深淺看的是 <b>NO<sub>2</sub> 的濃度</b>（從針筒側面看）。壓縮後達新平衡，NO<sub>2</sub> 濃度仍比原來大，所以比原來深，只是比剛壓完時淡。</p><div class="cmp-wrap"><table class="cmp"><tr><th data-zh="操作" data-en="Change">操作</th><th data-zh="平衡移動" data-en="Shift">平衡移動</th></tr><tr><td data-zh="反應前後氣體莫耳數相同（如 H&lt;sub&gt;2&lt;/sub&gt;＋I&lt;sub&gt;2&lt;/sub&gt; ⇌ 2HI），改變體積" data-en="Equal gas moles (H&lt;sub&gt;2&lt;/sub&gt; + I&lt;sub&gt;2&lt;/sub&gt; ⇌ 2HI), change volume">反應前後氣體莫耳數相同（如 H<sub>2</sub>＋I<sub>2</sub> ⇌ 2HI），改變體積</td><td data-zh="不移動" data-en="None">不移動</td></tr><tr><td data-zh="定溫定容加入不反應的氦氣" data-en="Add inert He at constant T and V">定溫定容加入不反應的氦氣</td><td data-zh="不移動" data-en="None">不移動</td></tr><tr><td data-zh="定溫定容再加入 NO&lt;sub&gt;2&lt;/sub&gt; 或 N&lt;sub&gt;2&lt;/sub&gt;O&lt;sub&gt;4&lt;/sub&gt;" data-en="Add more NO&lt;sub&gt;2&lt;/sub&gt; or N&lt;sub&gt;2&lt;/sub&gt;O&lt;sub&gt;4&lt;/sub&gt; at constant T and V">定溫定容再加入 NO<sub>2</sub> 或 N<sub>2</sub>O<sub>4</sub></td><td data-zh="重新平衡後兩者濃度都變大，顏色變深" data-en="Both concentrations end higher; darker">重新平衡後兩者濃度都變大，顏色變深</td></tr></table></div></div><div class="closure"><h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3><p data-zh="壓力的影響要看&lt;b&gt;各氣體的濃度有沒有改變&lt;/b&gt;；只是總壓變大、濃度沒變，平衡就不動。" data-en="Pressure matters only if it &lt;b&gt;changes the gas concentrations&lt;/b&gt;; a higher total pressure with unchanged concentrations shifts nothing.">壓力的影響要看<b>各氣體的濃度有沒有改變</b>；只是總壓變大、濃度沒變，平衡就不動。</p></div>
+    </div><div class="sub-view" id="tab2-temp">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="同一支密封的紅棕色氣體管，泡熱水變深，泡冰水變淺。" data-en="One sealed tube of red-brown gas darkens in hot water and pales in ice. ">同一支密封的紅棕色氣體管，泡熱水變深，泡冰水變淺。</span><b data-zh="管子沒有漏氣、也沒有加任何東西，多出來的顏色從哪裡來？" data-en="Nothing leaked and nothing was added. Where does the extra colour come from?">管子沒有漏氣、也沒有加任何東西，多出來的顏色從哪裡來？</b></div>
+      </div>
+    </div><div class="panel-header"><h2 data-zh="改變溫度：只有它會改變 K" data-en="Changing temperature: the only thing that changes K">改變溫度：只有它會改變 K</h2><div class="tag-group"><span class="sub-tag" data-zh="ΔH 的正負" data-en="Sign of ΔH">ΔH 的正負</span></div></div>
+    <div class="stage-container"><canvas id="cvs-temp" width="960" height="540" role="img" aria-label="改變溫度：只有它會改變 K"></canvas></div>
+    <div class="step-row">
+      <button type="button" class="step-btn active" id="btn-temp-1" onclick="W5.go('temp',1)" data-zh="1 室溫" data-en="1 Room temperature">1 室溫</button>
+      <button type="button" class="step-btn" id="btn-temp-2" onclick="W5.go('temp',2)" data-zh="2 放進熱水" data-en="2 Hot water">2 放進熱水</button>
+      <button type="button" class="step-btn" id="btn-temp-3" onclick="W5.go('temp',3)" data-zh="3 放進冰水" data-en="3 Ice water">3 放進冰水</button>
+      <button type="button" class="step-btn" id="btn-temp-4" onclick="W5.go('temp',4)" data-zh="4 只有溫度改變 K" data-en="4 Only T changes K">4 只有溫度改變 K</button>
+      <button type="button" class="step-btn" id="btn-temp-5" onclick="W5.go('temp',5)" data-zh="5 催化劑" data-en="5 Catalyst">5 催化劑</button>
+      </div><div class="note"><p data-zh="升高溫度，平衡向&lt;b&gt;吸熱&lt;/b&gt;方向移動；降低溫度，向&lt;b&gt;放熱&lt;/b&gt;方向移動。N&lt;sub&gt;2&lt;/sub&gt;O&lt;sub&gt;4&lt;/sub&gt; 分解是吸熱（ΔH &amp;gt; 0），所以升溫 K 變大、顏色變深。" data-en="Heating shifts towards the &lt;b&gt;endothermic&lt;/b&gt; direction and cooling towards the &lt;b&gt;exothermic&lt;/b&gt; one. Splitting N&lt;sub&gt;2&lt;/sub&gt;O&lt;sub&gt;4&lt;/sub&gt; absorbs heat (ΔH &amp;gt; 0), so heating raises K and deepens the colour.">升高溫度，平衡向<b>吸熱</b>方向移動；降低溫度，向<b>放熱</b>方向移動。N<sub>2</sub>O<sub>4</sub> 分解是吸熱（ΔH &gt; 0），所以升溫 K 變大、顏色變深。</p><p data-zh="&lt;b&gt;催化劑&lt;/b&gt;讓正、逆反應一起變快，只會更早到達平衡，平衡位置和 K 都不變。" data-en="A &lt;b&gt;catalyst&lt;/b&gt; speeds both directions: equilibrium arrives sooner, but its position and K do not change."><b>催化劑</b>讓正、逆反應一起變快，只會更早到達平衡，平衡位置和 K 都不變。</p><div class="cmp-wrap"><table class="cmp"><tr><th data-zh="改變" data-en="Change">改變</th><th data-zh="平衡移動" data-en="Shift">平衡移動</th><th data-zh="K" data-en="K">K</th></tr><tr><td data-zh="濃度" data-en="Concentration">濃度</td><td data-zh="會" data-en="Yes">會</td><td data-zh="不變" data-en="Same">不變</td></tr><tr><td data-zh="體積（壓力）" data-en="Volume (pressure)">體積（壓力）</td><td data-zh="氣體莫耳數有差才會" data-en="If gas moles differ">氣體莫耳數有差才會</td><td data-zh="不變" data-en="Same">不變</td></tr><tr><td data-zh="溫度" data-en="Temperature">溫度</td><td data-zh="會" data-en="Yes">會</td><td data-zh="改變" data-en="Changes">改變</td></tr><tr><td data-zh="催化劑" data-en="Catalyst">催化劑</td><td data-zh="不會" data-en="No">不會</td><td data-zh="不變" data-en="Same">不變</td></tr></table></div></div><div class="closure"><h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3><p data-zh="濃度和體積只改變&lt;b&gt;位置&lt;/b&gt;，溫度連 &lt;b&gt;K&lt;/b&gt; 一起改，催化劑只改&lt;b&gt;到達的快慢&lt;/b&gt;。" data-en="Concentration and volume move only the &lt;b&gt;position&lt;/b&gt;, temperature changes &lt;b&gt;K&lt;/b&gt; too, and a catalyst changes only the &lt;b&gt;speed&lt;/b&gt;.">濃度和體積只改變<b>位置</b>，溫度連 <b>K</b> 一起改，催化劑只改<b>到達的快慢</b>。</p></div><section class="exam" id="exam-tab2"></section>
+    </div>
+  </section>
+
+  <section class="panel tab-view" id="tab3">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="石灰窯裡把石灰石燒成生石灰，如果窯是密閉的，燒到後來就燒不動了。" data-en="A lime kiln turns limestone into quicklime, but in a sealed kiln the change stalls. ">石灰窯裡把石灰石燒成生石灰，如果窯是密閉的，燒到後來就燒不動了。</span><b data-zh="這時再丟一大把石灰石進去，二氧化碳的壓力會不會再升高？" data-en="If you then add a big handful of limestone, will the CO&lt;sub&gt;2&lt;/sub&gt; pressure rise?">這時再丟一大把石灰石進去，二氧化碳的壓力會不會再升高？</b></div>
+      </div>
+    </div><div class="panel-header"><h2 data-zh="固體也在平衡裡，但不寫進 K" data-en="Solids take part, but stay out of K">固體也在平衡裡，但不寫進 K</h2><div class="tag-group"><span class="sub-tag" data-zh="CaCO₃ 分解" data-en="CaCO₃">CaCO₃ 分解</span></div></div>
+    <div class="stage-container"><canvas id="cvs-hetero" width="960" height="540" role="img" aria-label="固體也在平衡裡，但不寫進 K"></canvas></div>
+    <div class="step-row">
+      <button type="button" class="step-btn active" id="btn-hetero-1" onclick="W5.go('hetero',1)" data-zh="1 加熱分解" data-en="1 Heating">1 加熱分解</button>
+      <button type="button" class="step-btn" id="btn-hetero-2" onclick="W5.go('hetero',2)" data-zh="2 達到平衡" data-en="2 Equilibrium">2 達到平衡</button>
+      <button type="button" class="step-btn" id="btn-hetero-3" onclick="W5.go('hetero',3)" data-zh="3 多加固體" data-en="3 Add solid">3 多加固體</button>
+      <button type="button" class="step-btn" id="btn-hetero-4" onclick="W5.go('hetero',4)" data-zh="4 改變體積" data-en="4 Change volume">4 改變體積</button>
+      <button type="button" class="step-btn" id="btn-hetero-5" onclick="W5.go('hetero',5)" data-zh="5 升高溫度" data-en="5 Heat more">5 升高溫度</button>
+      </div><div class="note"><div class="eq" data-zh="CaCO&lt;sub&gt;3&lt;/sub&gt;(s) ⇌ CaO(s) ＋ CO&lt;sub&gt;2&lt;/sub&gt;(g)　ΔH &amp;gt; 0" data-en="CaCO&lt;sub&gt;3&lt;/sub&gt;(s) ⇌ CaO(s) + CO&lt;sub&gt;2&lt;/sub&gt;(g)　ΔH &amp;gt; 0">CaCO<sub>3</sub>(s) ⇌ CaO(s) ＋ CO<sub>2</sub>(g)　ΔH &gt; 0</div><div class="eq" data-zh="K ＝ [CO&lt;sub&gt;2&lt;/sub&gt;]　（K&lt;sub&gt;p&lt;/sub&gt; ＝ P&lt;sub&gt;CO&lt;sub&gt;2&lt;/sub&gt;&lt;/sub&gt;）" data-en="K = [CO&lt;sub&gt;2&lt;/sub&gt;]　(K&lt;sub&gt;p&lt;/sub&gt; = P&lt;sub&gt;CO&lt;sub&gt;2&lt;/sub&gt;&lt;/sub&gt;)">K ＝ [CO<sub>2</sub>]　（K<sub>p</sub> ＝ P<sub>CO<sub>2</sub></sub>）</div><p data-zh="純固體和純液體的「濃度」由密度決定，不隨用量改變，所以&lt;b&gt;不列入平衡常數&lt;/b&gt;。只要兩種固體都還在，定溫下 CO&lt;sub&gt;2&lt;/sub&gt; 的壓力就是固定值。" data-en="The “concentration” of a pure solid or liquid is set by its density, not its amount, so it is &lt;b&gt;left out of K&lt;/b&gt;. While both solids remain, the CO&lt;sub&gt;2&lt;/sub&gt; pressure is fixed at a given temperature.">純固體和純液體的「濃度」由密度決定，不隨用量改變，所以<b>不列入平衡常數</b>。只要兩種固體都還在，定溫下 CO<sub>2</sub> 的壓力就是固定值。</p><p data-zh="壓縮容器，一部分 CO&lt;sub&gt;2&lt;/sub&gt; 會和 CaO 結合；擴大容器，就有更多 CaCO&lt;sub&gt;3&lt;/sub&gt; 分解。最後壓力都回到原值。" data-en="Compress and some CO&lt;sub&gt;2&lt;/sub&gt; combines with CaO; expand and more CaCO&lt;sub&gt;3&lt;/sub&gt; decomposes. Either way the pressure returns to its old value.">壓縮容器，一部分 CO<sub>2</sub> 會和 CaO 結合；擴大容器，就有更多 CaCO<sub>3</sub> 分解。最後壓力都回到原值。</p></div><details class="v5-notes"><summary data-zh="★ 資優高中｜「兩種固體都要在」這個條件" data-en="★ Gifted · Why both solids must be present">★ 資優高中｜「兩種固體都要在」這個條件</summary><p data-zh="如果容器非常大，CaCO&lt;sub&gt;3&lt;/sub&gt; 全部分解完仍達不到平衡壓力，系統就不再是這個平衡，這時壓力會隨體積照波以耳定律改變。考題沒有特別說明時，都是指兩種固體仍然存在。" data-en="In a very large vessel all the CaCO&lt;sub&gt;3&lt;/sub&gt; may decompose before the equilibrium pressure is reached. The equilibrium no longer exists and pressure then follows Boyle's law. Unless stated otherwise, exam questions assume both solids remain.">如果容器非常大，CaCO<sub>3</sub> 全部分解完仍達不到平衡壓力，系統就不再是這個平衡，這時壓力會隨體積照波以耳定律改變。考題沒有特別說明時，都是指兩種固體仍然存在。</p></details><div class="closure"><h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3><p data-zh="固體加多加少都不移動平衡；這個系統的壓力&lt;b&gt;只聽溫度的話&lt;/b&gt;。" data-en="Adding or removing solid shifts nothing; the pressure here &lt;b&gt;answers only to temperature&lt;/b&gt;.">固體加多加少都不移動平衡；這個系統的壓力<b>只聽溫度的話</b>。</p></div><div class="lab-panel">
+      <h2 data-zh="動手做｜推活塞、加石灰石，壓力會怎樣？" data-en="Lab · Piston, limestone and pressure">動手做｜推活塞、加石灰石，壓力會怎樣？</h2>
+      <canvas id="lab3" width="960" height="520" role="img" aria-label="動手做｜推活塞、加石灰石，壓力會怎樣？"></canvas>
+      <output id="out3" aria-live="polite"></output>
+      <p class="guide" data-zh="先猜再動手：拉下面的滑桿改變體積和溫度，或按鈕加固體，看壓力計最後停在哪裡。" data-en="Predict first: drag the sliders for volume and temperature, or add solid, and see where the gauge settles.">先猜再動手：拉下面的滑桿改變體積和溫度，或按鈕加固體，看壓力計最後停在哪裡。</p>
+      <div class="lab-row" id="ctl3"></div>
+    </div><section class="exam" id="exam-tab3"></section>
+  </section>
+
+  <section class="panel tab-view" id="tab4">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="硫酸銅溶液可以讓燈泡發亮，慢慢加入另一種溶液，燈泡卻越來越暗。" data-en="Copper sulfate solution lights a bulb, yet as another solution is added the bulb dims. ">硫酸銅溶液可以讓燈泡發亮，慢慢加入另一種溶液，燈泡卻越來越暗。</span><b data-zh="東西明明越加越多，能導電的東西怎麼反而變少了？" data-en="More and more goes in, so why are there fewer things able to carry charge?">東西明明越加越多，能導電的東西怎麼反而變少了？</b></div>
+      </div>
+    </div><div class="panel-header"><h2 data-zh="燈泡亮度在數什麼？數能跑的離子" data-en="The bulb counts the ions that can move">燈泡亮度在數什麼？數能跑的離子</h2><div class="tag-group"><span class="sub-tag" data-zh="沉澱反應" data-en="Precipitation">沉澱反應</span></div></div>
+    <div class="stage-container"><canvas id="cvs-cond" width="960" height="540" role="img" aria-label="燈泡亮度在數什麼？數能跑的離子"></canvas></div>
+    <div class="step-row">
+      <button type="button" class="step-btn active" id="btn-cond-1" onclick="W5.go('cond',1)" data-zh="1 硫酸銅導電" data-en="1 CuSO₄ conducts">1 硫酸銅導電</button>
+      <button type="button" class="step-btn" id="btn-cond-2" onclick="W5.go('cond',2)" data-zh="2 滴入氫氧化鋇" data-en="2 Add Ba(OH)₂">2 滴入氫氧化鋇</button>
+      <button type="button" class="step-btn" id="btn-cond-3" onclick="W5.go('cond',3)" data-zh="3 燈快熄了" data-en="3 Almost out">3 燈快熄了</button>
+      <button type="button" class="step-btn" id="btn-cond-4" onclick="W5.go('cond',4)" data-zh="4 過量又亮" data-en="4 Bright again">4 過量又亮</button>
+      <button type="button" class="step-btn" id="btn-cond-5" onclick="W5.go('cond',5)" data-zh="5 換別的物質" data-en="5 Other additions">5 換別的物質</button>
+      </div><div class="note"><h4 data-zh="電解質" data-en="Electrolytes">電解質</h4><p data-zh="溶於水（或熔融）能導電的化合物叫電解質，靠的是能移動的離子。&lt;b&gt;強電解質&lt;/b&gt;幾乎完全解離；&lt;b&gt;弱電解質&lt;/b&gt;只有一小部分解離，和未解離的分子形成平衡。" data-en="Compounds that conduct in water (or molten) are electrolytes, thanks to mobile ions. &lt;b&gt;Strong&lt;/b&gt; electrolytes ionise almost completely; &lt;b&gt;weak&lt;/b&gt; ones only partly, in equilibrium with molecules.">溶於水（或熔融）能導電的化合物叫電解質，靠的是能移動的離子。<b>強電解質</b>幾乎完全解離；<b>弱電解質</b>只有一小部分解離，和未解離的分子形成平衡。</p><div class="eq" data-zh="Cu&lt;sup&gt;2+&lt;/sup&gt; ＋ SO&lt;sub&gt;4&lt;/sub&gt;&lt;sup&gt;2−&lt;/sup&gt; ＋ Ba&lt;sup&gt;2+&lt;/sup&gt; ＋ 2OH&lt;sup&gt;−&lt;/sup&gt; → Cu(OH)&lt;sub&gt;2&lt;/sub&gt;↓ ＋ BaSO&lt;sub&gt;4&lt;/sub&gt;↓" data-en="Cu&lt;sup&gt;2+&lt;/sup&gt; + SO&lt;sub&gt;4&lt;/sub&gt;&lt;sup&gt;2−&lt;/sup&gt; + Ba&lt;sup&gt;2+&lt;/sup&gt; + 2OH&lt;sup&gt;−&lt;/sup&gt; → Cu(OH)&lt;sub&gt;2&lt;/sub&gt;↓ + BaSO&lt;sub&gt;4&lt;/sub&gt;↓">Cu<sup>2+</sup> ＋ SO<sub>4</sub><sup>2−</sup> ＋ Ba<sup>2+</sup> ＋ 2OH<sup>−</sup> → Cu(OH)<sub>2</sub>↓ ＋ BaSO<sub>4</sub>↓</div><p data-zh="兩種產物都是沉澱，離子被「關」進固體裡。&lt;b&gt;恰好完全反應&lt;/b&gt;時溶液中離子最少；之後多加的 Ba(OH)&lt;sub&gt;2&lt;/sub&gt; 解離出的離子留在水中，燈泡又亮起來。" data-en="Both products are precipitates, locking the ions into solids. At &lt;b&gt;exact reaction&lt;/b&gt; the ions are fewest; extra Ba(OH)&lt;sub&gt;2&lt;/sub&gt; stays dissolved and the bulb lights again.">兩種產物都是沉澱，離子被「關」進固體裡。<b>恰好完全反應</b>時溶液中離子最少；之後多加的 Ba(OH)<sub>2</sub> 解離出的離子留在水中，燈泡又亮起來。</p><h4 data-zh="常見的沉澱規則（室溫水溶液）" data-en="Common precipitation rules (room temperature)">常見的沉澱規則（室溫水溶液）</h4><div class="cmp-wrap"><table class="cmp"><tr><th data-zh="離子" data-en="Ions">離子</th><th data-zh="溶解情形" data-en="Behaviour">溶解情形</th></tr><tr><td data-zh="Na&lt;sup&gt;+&lt;/sup&gt;、K&lt;sup&gt;+&lt;/sup&gt;、NH&lt;sub&gt;4&lt;/sub&gt;&lt;sup&gt;+&lt;/sup&gt;、NO&lt;sub&gt;3&lt;/sub&gt;&lt;sup&gt;−&lt;/sup&gt; 的化合物" data-en="Salts of Na&lt;sup&gt;+&lt;/sup&gt;, K&lt;sup&gt;+&lt;/sup&gt;, NH&lt;sub&gt;4&lt;/sub&gt;&lt;sup&gt;+&lt;/sup&gt;, NO&lt;sub&gt;3&lt;/sub&gt;&lt;sup&gt;−&lt;/sup&gt;">Na<sup>+</sup>、K<sup>+</sup>、NH<sub>4</sub><sup>+</sup>、NO<sub>3</sub><sup>−</sup> 的化合物</td><td data-zh="可溶" data-en="Soluble">可溶</td></tr><tr><td data-zh="SO&lt;sub&gt;4&lt;/sub&gt;&lt;sup&gt;2−&lt;/sup&gt; 遇 Ba&lt;sup&gt;2+&lt;/sup&gt;、Pb&lt;sup&gt;2+&lt;/sup&gt;" data-en="SO&lt;sub&gt;4&lt;/sub&gt;&lt;sup&gt;2−&lt;/sup&gt; with Ba&lt;sup&gt;2+&lt;/sup&gt;, Pb&lt;sup&gt;2+&lt;/sup&gt;">SO<sub>4</sub><sup>2−</sup> 遇 Ba<sup>2+</sup>、Pb<sup>2+</sup></td><td data-zh="沉澱" data-en="Precipitate">沉澱</td></tr><tr><td data-zh="OH&lt;sup&gt;−&lt;/sup&gt; 遇多數金屬離子（如 Cu&lt;sup&gt;2+&lt;/sup&gt;）" data-en="OH&lt;sup&gt;−&lt;/sup&gt; with most metal ions such as Cu&lt;sup&gt;2+&lt;/sup&gt;">OH<sup>−</sup> 遇多數金屬離子（如 Cu<sup>2+</sup>）</td><td data-zh="沉澱" data-en="Precipitate">沉澱</td></tr><tr><td data-zh="CO&lt;sub&gt;3&lt;/sub&gt;&lt;sup&gt;2−&lt;/sup&gt; 遇 Ca&lt;sup&gt;2+&lt;/sup&gt;、Mg&lt;sup&gt;2+&lt;/sup&gt;、Ba&lt;sup&gt;2+&lt;/sup&gt;" data-en="CO&lt;sub&gt;3&lt;/sub&gt;&lt;sup&gt;2−&lt;/sup&gt; with Ca&lt;sup&gt;2+&lt;/sup&gt;, Mg&lt;sup&gt;2+&lt;/sup&gt;, Ba&lt;sup&gt;2+&lt;/sup&gt;">CO<sub>3</sub><sup>2−</sup> 遇 Ca<sup>2+</sup>、Mg<sup>2+</sup>、Ba<sup>2+</sup></td><td data-zh="沉澱" data-en="Precipitate">沉澱</td></tr></table></div><a class="ref-link" href="electrolyte_1.html" target="_blank" rel="noopener" data-zh="先備複習｜電解質與導電（國中）" data-en="Review · Electrolytes (Junior High)">先備複習｜電解質與導電（國中）</a></div><div class="closure"><h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3><p data-zh="導電好壞看&lt;b&gt;能移動的離子有多少&lt;/b&gt;，不是看加了多少東西。" data-en="Conductivity follows &lt;b&gt;how many ions can move&lt;/b&gt;, not how much was added.">導電好壞看<b>能移動的離子有多少</b>，不是看加了多少東西。</p></div><div class="lab-panel">
+      <h2 data-zh="動手做｜五種物質，誰能讓燈泡先暗後亮？" data-en="Lab · Which addition dims, then brightens?">動手做｜五種物質，誰能讓燈泡先暗後亮？</h2>
+      <canvas id="lab4" width="960" height="460" role="img" aria-label="動手做｜五種物質，誰能讓燈泡先暗後亮？"></canvas>
+      <output id="out4" aria-live="polite"></output>
+      <p class="guide" data-zh="選一種物質，先猜燈泡會怎麼變，再一份一份加進硫酸銅溶液。" data-en="Choose a substance, predict the bulb, then add it to copper sulfate one portion at a time.">選一種物質，先猜燈泡會怎麼變，再一份一份加進硫酸銅溶液。</p>
+      <div class="lab-row" id="ctl4"></div>
+    </div><section class="exam" id="exam-tab4"></section>
+  </section>
+
+  <section class="panel tab-view" id="tab5">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="攀岩選手手上抹的白粉是碳酸鎂，大家都說它「不溶於水」。" data-en="The white chalk on a climber's hands is magnesium carbonate, said to be “insoluble”. ">攀岩選手手上抹的白粉是碳酸鎂，大家都說它「不溶於水」。</span><b data-zh="把它丟進水裡，真的一顆離子都不會跑出來嗎？" data-en="Drop it in water: does truly not a single ion come out?">把它丟進水裡，真的一顆離子都不會跑出來嗎？</b></div>
+      </div>
+    </div><div class="panel-header"><h2 data-zh="難溶鹽也有平衡：溶度積 Ksp" data-en="Sparingly soluble salts and the solubility product">難溶鹽也有平衡：溶度積 Ksp</h2><div class="tag-group"><span class="sub-tag" data-zh="MgCO₃" data-en="MgCO₃">MgCO₃</span></div></div>
+    <div class="stage-container"><canvas id="cvs-ksp" width="960" height="540" role="img" aria-label="難溶鹽也有平衡：溶度積 Ksp"></canvas></div>
+    <div class="step-row">
+      <button type="button" class="step-btn active" id="btn-ksp-1" onclick="W5.go('ksp',1)" data-zh="1 溶解平衡" data-en="1 Dissolving">1 溶解平衡</button>
+      <button type="button" class="step-btn" id="btn-ksp-2" onclick="W5.go('ksp',2)" data-zh="2 算出溶解度" data-en="2 Solubility">2 算出溶解度</button>
+      <button type="button" class="step-btn" id="btn-ksp-3" onclick="W5.go('ksp',3)" data-zh="3 同離子效應" data-en="3 Common ion">3 同離子效應</button>
+      <button type="button" class="step-btn" id="btn-ksp-4" onclick="W5.go('ksp',4)" data-zh="4 加酸與通 CO₂" data-en="4 Acid and CO₂">4 加酸與通 CO₂</button>
+      <button type="button" class="step-btn" id="btn-ksp-5" onclick="W5.go('ksp',5)" data-zh="5 溶液呈鹼性" data-en="5 Why basic">5 溶液呈鹼性</button>
+      </div><div class="note"><div class="eq" data-zh="MgCO&lt;sub&gt;3&lt;/sub&gt;(s) ⇌ Mg&lt;sup&gt;2+&lt;/sup&gt;(aq) ＋ CO&lt;sub&gt;3&lt;/sub&gt;&lt;sup&gt;2−&lt;/sup&gt;(aq)" data-en="MgCO&lt;sub&gt;3&lt;/sub&gt;(s) ⇌ Mg&lt;sup&gt;2+&lt;/sup&gt;(aq) + CO&lt;sub&gt;3&lt;/sub&gt;&lt;sup&gt;2−&lt;/sup&gt;(aq)">MgCO<sub>3</sub>(s) ⇌ Mg<sup>2+</sup>(aq) ＋ CO<sub>3</sub><sup>2−</sup>(aq)</div><div class="eq" data-zh="K&lt;sub&gt;sp&lt;/sub&gt; ＝ [Mg&lt;sup&gt;2+&lt;/sup&gt;][CO&lt;sub&gt;3&lt;/sub&gt;&lt;sup&gt;2−&lt;/sup&gt;]" data-en="K&lt;sub&gt;sp&lt;/sub&gt; = [Mg&lt;sup&gt;2+&lt;/sup&gt;][CO&lt;sub&gt;3&lt;/sub&gt;&lt;sup&gt;2−&lt;/sup&gt;]">K<sub>sp</sub> ＝ [Mg<sup>2+</sup>][CO<sub>3</sub><sup>2−</sup>]</div><p data-zh="固體不列入，所以只剩兩個離子濃度相乘，叫&lt;b&gt;溶度積&lt;/b&gt;。若 25 °C 時 K&lt;sub&gt;sp&lt;/sub&gt; ＝ 4×10&lt;sup&gt;−6&lt;/sup&gt;（考題所給的值），純水中溶解度 s ＝ 2×10&lt;sup&gt;−3&lt;/sup&gt; M，相當於 100 mL 水約 16.8 mg。" data-en="The solid is left out, leaving the product of ion concentrations, the &lt;b&gt;solubility product&lt;/b&gt;. With K&lt;sub&gt;sp&lt;/sub&gt; = 4×10&lt;sup&gt;−6&lt;/sup&gt; at 25 °C (the exam value), the solubility in pure water is s = 2×10&lt;sup&gt;−3&lt;/sup&gt; M, about 16.8 mg per 100 mL.">固體不列入，所以只剩兩個離子濃度相乘，叫<b>溶度積</b>。若 25 °C 時 K<sub>sp</sub> ＝ 4×10<sup>−6</sup>（考題所給的值），純水中溶解度 s ＝ 2×10<sup>−3</sup> M，相當於 100 mL 水約 16.8 mg。</p><p data-zh="兩種離子濃度相乘得到 Q：&lt;b&gt;Q &amp;gt; K&lt;sub&gt;sp&lt;/sub&gt; 就沉澱&lt;/b&gt;，Q &amp;lt; K&lt;sub&gt;sp&lt;/sub&gt; 則固體還能繼續溶。" data-en="Multiply the current ion concentrations to get Q: &lt;b&gt;if Q &amp;gt; K&lt;sub&gt;sp&lt;/sub&gt; a precipitate forms&lt;/b&gt;; if Q &amp;lt; K&lt;sub&gt;sp&lt;/sub&gt; more solid can dissolve.">兩種離子濃度相乘得到 Q：<b>Q &gt; K<sub>sp</sub> 就沉澱</b>，Q &lt; K<sub>sp</sub> 則固體還能繼續溶。</p><h4 data-zh="讓平衡移動" data-en="Shifting it">讓平衡移動</h4><div class="cmp-wrap"><table class="cmp"><tr><th data-zh="加入" data-en="Add">加入</th><th data-zh="原因" data-en="Why">原因</th><th data-zh="MgCO&lt;sub&gt;3&lt;/sub&gt; 溶解量" data-en="MgCO&lt;sub&gt;3&lt;/sub&gt; dissolved">MgCO<sub>3</sub> 溶解量</th></tr><tr><td data-zh="Na&lt;sub&gt;2&lt;/sub&gt;CO&lt;sub&gt;3&lt;/sub&gt;" data-en="Na&lt;sub&gt;2&lt;/sub&gt;CO&lt;sub&gt;3&lt;/sub&gt;">Na<sub>2</sub>CO<sub>3</sub></td><td data-zh="同離子 CO&lt;sub&gt;3&lt;/sub&gt;&lt;sup&gt;2−&lt;/sup&gt; 變多" data-en="More of the common ion">同離子 CO<sub>3</sub><sup>2−</sup> 變多</td><td data-zh="減少" data-en="Less">減少</td></tr><tr><td data-zh="酸" data-en="Acid">酸</td><td data-zh="H&lt;sup&gt;+&lt;/sup&gt; 把 CO&lt;sub&gt;3&lt;/sub&gt;&lt;sup&gt;2−&lt;/sup&gt; 拿走" data-en="H&lt;sup&gt;+&lt;/sup&gt; removes CO&lt;sub&gt;3&lt;/sub&gt;&lt;sup&gt;2−&lt;/sup&gt;">H<sup>+</sup> 把 CO<sub>3</sub><sup>2−</sup> 拿走</td><td data-zh="增加" data-en="More">增加</td></tr><tr><td data-zh="CO&lt;sub&gt;2&lt;/sub&gt;" data-en="CO&lt;sub&gt;2&lt;/sub&gt;">CO<sub>2</sub></td><td data-zh="生成 HCO&lt;sub&gt;3&lt;/sub&gt;&lt;sup&gt;−&lt;/sup&gt;" data-en="Forms HCO&lt;sub&gt;3&lt;/sub&gt;&lt;sup&gt;−&lt;/sup&gt;">生成 HCO<sub>3</sub><sup>−</sup></td><td data-zh="增加" data-en="More">增加</td></tr></table></div><div class="eq" data-zh="MgCO&lt;sub&gt;3&lt;/sub&gt; ＋ CO&lt;sub&gt;2&lt;/sub&gt; ＋ H&lt;sub&gt;2&lt;/sub&gt;O → Mg&lt;sup&gt;2+&lt;/sup&gt; ＋ 2HCO&lt;sub&gt;3&lt;/sub&gt;&lt;sup&gt;−&lt;/sup&gt;" data-en="MgCO&lt;sub&gt;3&lt;/sub&gt; + CO&lt;sub&gt;2&lt;/sub&gt; + H&lt;sub&gt;2&lt;/sub&gt;O → Mg&lt;sup&gt;2+&lt;/sup&gt; + 2HCO&lt;sub&gt;3&lt;/sub&gt;&lt;sup&gt;−&lt;/sup&gt;">MgCO<sub>3</sub> ＋ CO<sub>2</sub> ＋ H<sub>2</sub>O → Mg<sup>2+</sup> ＋ 2HCO<sub>3</sub><sup>−</sup></div><p data-zh="CO&lt;sub&gt;3&lt;/sub&gt;&lt;sup&gt;2−&lt;/sup&gt; 會向水搶 H&lt;sup&gt;+&lt;/sup&gt;（水解），生出 OH&lt;sup&gt;−&lt;/sup&gt;，所以碳酸鎂水溶液的 pH 大於 7。" data-en="CO&lt;sub&gt;3&lt;/sub&gt;&lt;sup&gt;2−&lt;/sup&gt; takes H&lt;sup&gt;+&lt;/sup&gt; from water (hydrolysis), producing OH&lt;sup&gt;−&lt;/sup&gt;, so magnesium carbonate solution has pH above 7.">CO<sub>3</sub><sup>2−</sup> 會向水搶 H<sup>+</sup>（水解），生出 OH<sup>−</sup>，所以碳酸鎂水溶液的 pH 大於 7。</p></div><details class="v5-notes"><summary data-zh="★ 資優高中｜題目的 s² 省略了什麼" data-en="★ Gifted · What s² leaves out">★ 資優高中｜題目的 s² 省略了什麼</summary><p data-zh="s&lt;sup&gt;2&lt;/sup&gt; ＝ K&lt;sub&gt;sp&lt;/sub&gt; 是假設溶出的 CO&lt;sub&gt;3&lt;/sub&gt;&lt;sup&gt;2−&lt;/sup&gt; 全部保持原樣。實際上有一部分水解成 HCO&lt;sub&gt;3&lt;/sub&gt;&lt;sup&gt;−&lt;/sup&gt;，等於被拿走一些，固體會再多溶一點，所以實際溶解度比 2×10&lt;sup&gt;−3&lt;/sup&gt; M 稍大。" data-en="s&lt;sup&gt;2&lt;/sup&gt; = K&lt;sub&gt;sp&lt;/sub&gt; assumes every dissolved CO&lt;sub&gt;3&lt;/sub&gt;&lt;sup&gt;2−&lt;/sup&gt; stays that way. Some is hydrolysed to HCO&lt;sub&gt;3&lt;/sub&gt;&lt;sup&gt;−&lt;/sup&gt;, so a little more solid dissolves and the real solubility is slightly above 2×10&lt;sup&gt;−3&lt;/sup&gt; M.">s<sup>2</sup> ＝ K<sub>sp</sub> 是假設溶出的 CO<sub>3</sub><sup>2−</sup> 全部保持原樣。實際上有一部分水解成 HCO<sub>3</sub><sup>−</sup>，等於被拿走一些，固體會再多溶一點，所以實際溶解度比 2×10<sup>−3</sup> M 稍大。</p></details><div class="closure"><h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3><p data-zh="「難溶」是&lt;b&gt;溶得很少&lt;/b&gt;，不是不溶。同離子讓它更少，酸和 CO&lt;sub&gt;2&lt;/sub&gt; 讓它更多。" data-en="“Insoluble” means &lt;b&gt;very slightly soluble&lt;/b&gt;. A common ion lowers it; acid and CO&lt;sub&gt;2&lt;/sub&gt; raise it.">「難溶」是<b>溶得很少</b>，不是不溶。同離子讓它更少，酸和 CO<sub>2</sub> 讓它更多。</p></div><div class="lab-panel">
+      <h2 data-zh="動手做｜讓白色固體變多，或讓它消失" data-en="Lab · Grow the white solid, or make it vanish">動手做｜讓白色固體變多，或讓它消失</h2>
+      <canvas id="lab5" width="960" height="460" role="img" aria-label="動手做｜讓白色固體變多，或讓它消失"></canvas>
+      <output id="out5" aria-live="polite"></output>
+      <p class="guide" data-zh="選一種處理方式，先猜固體會變多還是變少，再一份一份加。" data-en="Choose a treatment, predict more or less solid, then add it one portion at a time.">選一種處理方式，先猜固體會變多還是變少，再一份一份加。</p>
+      <div class="lab-row" id="ctl5"></div>
+    </div><section class="exam" id="exam-tab5"></section>
+  </section>
+
+</div>
+
+<script>
+  let LANG = 'zh';
+  function tr(zhText, enText) { return LANG === 'en' ? enText : zhText; }
+  function applyTranslations() {
+    document.querySelectorAll('[data-zh][data-en]').forEach(el => { el.innerHTML = el.getAttribute('data-' + LANG); });
+    document.querySelectorAll('.lang-btn').forEach(b => {
+      const on = b.dataset.lang === LANG;
+      b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on));
+    });
+  }
+  function setLanguage(lang) {
+    LANG = lang;
+    document.documentElement.lang = LANG === 'en' ? 'en' : 'zh-Hant';
+    document.title = LANG === 'en' ? 'Chemical Equilibrium and Precipitation' : '化學平衡與沉澱溶解';
+    applyTranslations();
+    document.dispatchEvent(new Event('langchange'));
+  }
+  document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => setLanguage(b.dataset.lang)));
+
+  /* 每個分頁一支步驟動畫 */
+  const TAB_ANIM = {tab1: 'eq', tab2: 'conc', tab3: 'hetero', tab4: 'cond', tab5: 'ksp'};
+  let currentTab = 'tab1', currentSub = 'conc';
+  function startCurrent() { if (window.W5) W5.start(currentTab === 'tab2' ? currentSub : TAB_ANIM[currentTab]); }
+  function setSub(key) {
+    currentSub = key;
+    document.querySelectorAll('.sub-view').forEach(v => v.classList.toggle('active', v.id === 'tab2-' + key));
+    document.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.sub === key));
+    startCurrent();
+    document.dispatchEvent(new Event('motiontab'));
+  }
+  function switchTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll('.tab-view').forEach(v => v.classList.toggle('active', v.id === tab));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    if (!document.getElementById('introScreen')) startCurrent();
+    document.dispatchEvent(new Event('motiontab'));
+  }
+  document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+  function dismissIntro() {
+    const el = document.getElementById('introScreen');
+    if (!el || el.classList.contains('exiting')) return;
+    el.classList.add('exiting');
+    setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); startCurrent(); }, 720);
+  }
+  document.getElementById('introScreen').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dismissIntro(); } });
+  applyTranslations();
+</script>
+<script src="work_5_kit_1103_v1.js?v=20261118-a"></script>
+<script src="assets/anim_progress_bar_1105_v1.js"></script>
+<script src="assets/chem_dropper_1207_v1.js"></script>
+<script src="hs_js/hs_chem_01_art_1221_v1.js?v=20261221-a"></script>
+<script src="hs_js/hs_chem_17_art_1225_v1.js?v=20261225-a"></script>
+<script src="hs_js/hs_chem_17_eq_1225_v1.js?v=20261225-a"></script>
+<script src="hs_js/hs_chem_17_conc_1225_v1.js?v=20261225-a"></script>
+<script src="hs_js/hs_chem_17_press_1225_v1.js?v=20261225-a"></script>
+<script src="hs_js/hs_chem_17_temp_1225_v1.js?v=20261225-a"></script>
+<script src="hs_js/hs_chem_17_hetero_1225_v1.js?v=20261225-a"></script>
+<script src="hs_js/hs_chem_17_cond_1225_v1.js?v=20261225-a"></script>
+<script src="hs_js/hs_chem_17_ksp_1225_v1.js?v=20261225-a"></script>
+<script src="hs_js/hs_chem_17_exam_1225_v1.js?v=20261225-a"></script>
+<script src="hs_js/hs_chem_17_labs_1225_v1.js?v=20261225-a"></script>
+<script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
+<script defer src="assets/quiz/quiz_hs_chem_17_1225_v1.js?v=20261225-a"></script>
+<script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
+<script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
+<script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
+<script defer src="assets/visit_counter_1206_v1.js?v=20261207-b"></script>
+</body>
+</html>
