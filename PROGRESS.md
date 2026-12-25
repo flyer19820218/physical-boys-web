@@ -35,7 +35,7 @@
 - [ ] `biology_respiration` 胸腔 3D 呼吸動畫　待老師用 iPad 與電視實看，確認透明度、解剖外觀與動作幅度（幅度有放大；未畫心臟、肋間肌）。
 - [ ] `biology_respiration` 分頁5 放大圖、分頁6 綠豆實驗與動手做　待老師用 iPad（含拖曳時間軸）與電視實看；鰓弓、鰓小片、黏液腺、木栓層是否保留由老師決定。
 
-- [ ] `undersea_city`　待老師用 iPad 實機確認星球入口、下潛流暢度、鯊魚速度與撞畫面的舒適度；古城頁面目前只有中文。
+- [ ] `undersea_city`　待老師用手機實機看館內兩欄小磚版（分組名稱與順序是否順手）；用 iPad 實機確認星球入口、下潛流暢度、鯊魚速度與撞畫面的舒適度；古城頁面目前只有中文。
 
 - [ ] `biology_animal_nutrition`　待老師以實機確認 [3D 五站連播](https://physical-boys-web.flyer19820218.workers.dev/biology_digest_3d) 及 [跟著食物走（口腔至排遺）](https://physical-boys-web.flyer19820218.workers.dev/biology_digest_journey) 在 iPad Pro M1 Safari 的觸控、轉向、長時間流暢度與教室電視後排可讀性，並確認 12/25 重製的管子接頭，以及膽胰管開口改到十二指腸內側壁是否合意。[實機檢查點](docs/biology_animal_nutrition_3d_plan.md#phase-5b)
 
