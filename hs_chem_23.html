@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>電池、電解與電鍍</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-base: #11261f;
+    --bg-panel: #17332a;
+    --bg-panel-hover: #1e4236;
+    --chalk-white: #f6f3ea;
+    --chalk-muted: #a3b8b0;
+    --chalk-yellow: #ffe066;
+    --chalk-teal: #4dd2ff;
+    --chalk-coral: #ff8040;
+    --chalk-green: #33cc99;
+    --rule-color: rgba(246, 243, 234, 0.22);
+    --shadow-dark: rgba(9, 20, 16, 0.55);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; background-color: var(--bg-base); color: var(--chalk-white);
+    font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 22px; line-height: 1.7; overflow-x: hidden;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px 60px; }
+
+  /* ── 右上語言切換 ── */
+  .language-switch {
+    position: fixed; top: 16px; right: 16px; z-index: 1900;
+    display: flex; align-items: center; gap: 6px; padding: 6px 10px;
+    border-radius: 999px; background: rgba(17, 38, 31, 0.92);
+    border: 2px solid var(--rule-color); box-shadow: 0 6px 16px var(--shadow-dark);
+  }
+  .language-label { font-size: 17px; color: var(--chalk-muted); padding: 0 4px 0 6px; font-family: 'JetBrains Mono', monospace; }
+  .lang-btn {
+    border: 1.5px solid transparent; background: transparent; color: var(--chalk-muted);
+    font-family: 'Noto Sans TC', 'JetBrains Mono', sans-serif; font-size: 16px; font-weight: 700;
+    padding: 6px 14px; min-height: 44px; min-width: 44px; border-radius: 999px; cursor: pointer; transition: 0.2s;
+  }
+  .lang-btn:hover { color: var(--chalk-white); }
+  .lang-btn.active { background: var(--chalk-teal); color: var(--bg-base); border-color: var(--chalk-teal); }
+
+  /* ── 頁首（無底線、無底框） ── */
+  header { text-align: center; padding: 66px 200px 16px; margin-bottom: 18px; }
+  h1 {
+    margin: 0 0 10px; font-size: 48px; font-weight: 700; color: var(--chalk-yellow);
+    letter-spacing: 1px; line-height: 1.25; text-shadow: 2px 2px 6px var(--shadow-dark);
+  }
+  .subtitle { font-size: 24px; font-weight: 700; color: var(--chalk-teal); line-height: 1.5; }
+  @media (max-width: 1120px) { header { padding: 80px 16px 16px; } }
+
+  /* ── 五個分頁鈕（補充／超綱分頁採用 danger-tab 珊瑚色與 ★ 資優高中記號） ── */
+  .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 22px; }
+  .tab-btn {
+    min-height: 92px; padding: 14px 10px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    background: rgba(255, 255, 255, 0.05); color: var(--chalk-muted);
+    border: 2px dashed var(--rule-color); border-radius: 10px;
+    cursor: pointer; transition: all 0.2s ease; text-align: center; font-family: inherit;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .tab-hook { font-size: 22px; font-weight: 700; line-height: 1.38; text-wrap: balance; word-break: normal; overflow-wrap: anywhere; }
+  .tab-sub { font-size: 17px; font-weight: 700; line-height: 1.3; opacity: 0.85; overflow-wrap: anywhere; }
+  .tab-btn:hover { background: var(--bg-panel-hover); color: var(--chalk-white); border-color: var(--chalk-white); }
+  .tab-btn.active { background: var(--chalk-yellow); color: var(--bg-base); border: 3px solid var(--chalk-yellow); box-shadow: 0 0 15px #ffe06640; }
+  .tab-btn.active .tab-hook, .tab-btn.active .tab-sub { color: var(--bg-base); }
+  .tab-btn.active .tab-sub { opacity: 0.82; }
+  .tab-btn.danger-tab {
+    border: 2.5px solid rgba(255, 128, 64, 0.68);
+    background: rgba(255, 128, 64, 0.09);
+    color: var(--chalk-white);
+  }
+  .tab-btn.danger-tab .tab-sub { color: var(--chalk-coral); opacity: 1; }
+  .tab-btn.danger-tab:hover { background: rgba(255, 128, 64, 0.20); border-color: var(--chalk-coral); }
+  .tab-btn.danger-tab.active {
+    background: var(--chalk-coral); color: var(--bg-base);
+    border: 3px solid var(--chalk-coral); box-shadow: 0 0 22px rgba(255, 128, 64, 0.55);
+  }
+  .tab-btn.danger-tab.active .tab-hook, .tab-btn.danger-tab.active .tab-sub { color: var(--bg-base); }
+  .tab-btn, .tabs > * { min-width: 0; }
+
+  .panel { background: var(--bg-panel); border: 2px solid var(--rule-color); border-radius: 16px; padding: 26px; box-shadow: 0 10px 30px rgba(9, 20, 16, 0.55); }
+  .panel.elite-panel { border-color: rgba(255, 128, 64, 0.52); }
+  .tab-view { display: none; }
+  .tab-view.active { display: block; }
+  .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px dashed var(--rule-color); padding-bottom: 12px; flex-wrap: wrap; gap: 10px; }
+  h2 { margin: 0; font-size: 32px; color: var(--chalk-teal); line-height: 1.3; }
+  .tag-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .sub-tag { font-size: 22px; color: var(--bg-base); background: var(--chalk-green); padding: 7px 20px; border-radius: 999px; font-weight: 700; font-family: 'JetBrains Mono', 'Noto Sans TC', monospace; }
+  .sub-tag.elite {
+    background: linear-gradient(135deg, #ff8040, #ffe066);
+    color: #11261f; border: 2px solid #ffe066; box-shadow: 0 0 16px rgba(255, 128, 64, 0.42);
+  }
+
+  /* ── 曉臻老師 Hook（青色薄膜疊在抬起來的面板色上） ── */
+  .hook-box {
+    display: flex; align-items: flex-start; gap: 18px;
+    background: linear-gradient(rgba(77, 210, 255, 0.08), rgba(77, 210, 255, 0.08)), var(--bg-panel);
+    border: 2px solid rgba(77, 210, 255, 0.4); border-left: 6px solid var(--chalk-teal);
+    border-radius: 12px; padding: 18px 22px; margin-bottom: 22px;
+  }
+  .panel > .hook-box { margin-bottom: 22px; }
+  .xiaozhen-logo {
+    width: 88px; height: 88px; flex: 0 0 88px; overflow: hidden;
+    border: 4px solid #55e9ff; border-radius: 50%; background: rgba(11, 26, 21, 0.6);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .xiaozhen-logo img { width: 100%; height: 100%; object-fit: cover; }
+  .hook-content { flex: 1 1 auto; min-width: 0; }
+  .hook-box .hook-title { font-size: 26px; font-weight: 700; color: var(--chalk-teal); margin-bottom: 6px; }
+  .hook-box .hook-text { font-size: 22px; line-height: 1.75; color: var(--chalk-white); overflow-wrap: anywhere; }
+  .hook-box .hook-text b { color: var(--chalk-yellow); }
+  .hook-box .hook-text span, .hook-box .hook-text b { font-size: 22px; }
+
+  /* ── 動畫舞台與步驟鈕 ── */
+  .stage-container { width: 100%; border: 2px solid var(--chalk-yellow); border-radius: 12px; overflow: hidden; background: #0d201a; position: relative; box-shadow: 0 4px 15px var(--shadow-dark); }
+  canvas { display: block; width: 100%; height: auto; aspect-ratio: 960 / 540; }
+  .step-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; margin: 12px 0 20px; padding-bottom: 2px; }
+  .step-btn {
+    flex: 1 1 170px; max-width: 100%; min-height: 44px; padding: 6px 12px;
+    font-family: inherit; font-size: 18px; font-weight: 700; line-height: 1.3;
+    border: 2px solid var(--chalk-teal); border-radius: 8px; background: transparent; color: var(--chalk-teal);
+    cursor: pointer; transition: 0.2s; touch-action: manipulation; -webkit-tap-highlight-color: transparent; white-space: normal; text-align: center; overflow-wrap: anywhere;
+  }
+  .step-btn:hover { background: rgba(77, 210, 255, 0.16); }
+  .step-btn.active { background: var(--chalk-teal); color: var(--bg-base); }
+
+  /* ── 說明、收束與資優筆記 ── */
+  .note { font-size: 22px; color: var(--chalk-white); line-height: 1.85; background: rgba(9, 20, 16, 0.34); padding: 20px 24px; border-radius: 12px; border: 2px solid var(--rule-color); }
+  .note h4 { font-size: 28px; color: var(--chalk-teal); margin: 18px 0 4px; }
+  .note h4:first-child { margin-top: 0; }
+  .note p, .closure p, .lab-panel p { margin: 8px 0; overflow-wrap: anywhere; }
+  .note b, .closure b { color: var(--chalk-yellow); }
+  .closure { margin-top: 22px; border: 2px solid var(--chalk-green); border-radius: 12px; background: rgba(51, 204, 153, 0.09); padding: 16px 24px; line-height: 1.85; }
+  .closure h3 { margin: 0 0 6px; font-size: 28px; color: var(--chalk-green); }
+  .ref-link { display: inline-block; margin-top: 14px; margin-right: 18px; font-size: 20px; color: var(--chalk-teal); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+  .ref-link:hover { color: var(--chalk-yellow); }
+  details.v5-notes { margin-top: 18px; padding: 12px 18px; border-left: 4px solid var(--chalk-teal); background: #102820; border-radius: 8px; }
+  .v5-notes summary { cursor: pointer; color: #ffc26e; font-weight: 700; line-height: 2; min-height: 44px; }
+  .v5-notes p { margin: 8px 0; }
+
+  /* ── 電影式封面（點一下進入；封面上沒有任何文字） ── */
+  .intro-screen {
+    position: fixed; inset: 0; z-index: 20000; display: grid; place-items: center;
+    overflow: hidden; background: #11261f; cursor: pointer; isolation: isolate;
+    transition: opacity .7s ease, visibility .7s ease;
+  }
+  .intro-screen::before {
+    content: ""; position: absolute; inset: -3%; z-index: -4;
+    background: #11261f url("assets/hs_chem_23/hs_chem_23_cover.jpg") center/cover no-repeat;
+  }
+  .intro-screen::after {
+    content: ""; position: absolute; inset: 0; z-index: -2;
+    background: linear-gradient(180deg, rgba(1,11,11,.02) 34%, rgba(1,12,10,.22) 65%, rgba(1,12,10,.88) 100%);
+  }
+  .intro-screen.exiting { opacity: 0; visibility: hidden; pointer-events: none; }
+  @media (max-aspect-ratio: 5/4) { .intro-screen::before { inset: 0; background-size: contain; background-position: center; } }
+
+  /* ── 老師講解／學生操作 雙模式 ── */
+  .mode-bar { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0 0 20px; }
+  .mode-bar .mode-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .mode-pill { min-height: 52px; padding: 8px 26px; border-radius: 999px; cursor: pointer; font-size: 21px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: var(--chalk-muted); border: 2px dashed #3b6e52; touch-action: manipulation; transition: all .2s; overflow-wrap: anywhere; }
+  .mode-pill:hover:not(.active) { background: rgba(255,255,255,.08); color: var(--chalk-white); }
+  .mode-pill.active { background: var(--chalk-yellow); color: var(--bg-base); border: 2px solid var(--chalk-yellow); box-shadow: 0 0 14px rgba(255,224,102,.35); }
+  .mode-hint { font-size: 17px; color: var(--chalk-muted); text-align: center; line-height: 1.5; max-width: 900px; margin: auto; }
+  .teach-bar { display: none; width: 100%; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  body.mode-teacher .teach-bar { display: flex; }
+  .teach-btn { min-height: 44px; padding: 6px 18px; border-radius: 8px; cursor: pointer; font-size: 18px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: #33cc99; border: 2px solid #33cc99; touch-action: manipulation; transition: all .2s; }
+  .teach-btn:hover { background: #33cc99; color: var(--bg-base); }
+  .teach-track { flex: 1 1 180px; min-width: 120px; height: 10px; border-radius: 6px; background: rgba(255,255,255,.14); overflow: hidden; }
+  .teach-fill { height: 100%; width: 0; background: var(--chalk-yellow); border-radius: 6px; }
+  .teach-note { display: none; }
+
+  /* ── 數學式、分式、比較表 ── */
+  .math-text { font-family: 'JetBrains Mono', monospace; color: var(--chalk-yellow); font-weight: 700; white-space: nowrap; }
+  .fraction { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 2px 4px; line-height: 1.2; font-size: 22px; font-family: 'JetBrains Mono', monospace; white-space: nowrap; max-width: 100%; }
+  .fraction > span:first-child { width: 100%; text-align: center; border-bottom: 2px solid currentColor; padding: 0 5px 1px; }
+  .fraction > span:last-child { padding: 1px 5px 0; }
+  .eq { font-family: 'JetBrains Mono', 'Noto Sans TC', monospace; font-size: 24px; font-weight: 700; text-align: center; color: var(--chalk-white); background: rgba(255,224,102,0.08); border-radius: 8px; padding: 10px 12px; margin: 10px 0; line-height: 1.65; white-space: normal; overflow-wrap: anywhere; }
+  .eq .fraction { color: var(--chalk-yellow); }
+  .eq sub, .eq sup { font-size: 75%; }
+  .cmp-wrap { overflow-x: auto; margin: 12px 0; }
+  .cmp { width: 100%; border-collapse: collapse; font-size: 22px; line-height: 1.7; font-variant-numeric: tabular-nums; }
+  .cmp th, .cmp td { border: 2px solid var(--rule-color); padding: 10px 12px; text-align: center; }
+  .cmp th { color: var(--chalk-teal); background: rgba(77, 210, 255, 0.08); }
+
+  /* ── 動手做面板（AGENTS 3.5：畫面在上 → 結果框 → 說明 → 操作鈕最下） ── */
+  .lab-panel { margin-top: 25px; padding: 14px; border: 2px solid #4dd2ff66; border-radius: 14px; background: #102820; display: flex; flex-direction: column; }
+  .lab-panel h2 { margin-bottom: 10px; order: 1; }
+  .lab-panel canvas { order: 2; aspect-ratio: auto; background: #0d201a; border-radius: 10px; max-width: 910px; margin: auto; }
+  .lab-panel output { order: 3; display: block; color: var(--chalk-yellow); font-weight: 700; font-size: 22px; text-align: center; padding: 6px 4px; min-height: 2em; }
+  .lab-panel .guide { order: 4; line-height: 1.5; margin: 4px auto 8px; text-align: center; }
+  .lab-panel .lab-row { order: 5; display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0; }
+  .lab-row button { min-height: 44px; font-weight: 700; font-family: inherit; font-size: 18px; border-radius: 8px; padding: 6px 14px; border: 2px solid #4dd2ff; color: #4dd2ff; background: #11261f; cursor: pointer; touch-action: manipulation; }
+  .lab-row button:disabled { opacity: .52; cursor: default; }
+  .lab-row button[aria-pressed=true], .lab-row button:hover:not(:disabled) { background: #4dd2ff; color: #11261f; }
+  .lab-row strong { font-variant-numeric: tabular-nums; min-width: 8em; text-align: center; }
+  .lab-panel button:focus-visible { outline: 3px solid #ffe066; outline-offset: 3px; }
+  .quiz-block .quiz-options button, .quiz-block .quiz-stem, .quiz-block .quiz-feedback { font-size: 22px; line-height: 1.65; }
+  .quiz-block .quiz-options button { min-height: 46px; }
+
+  .wrap { width: calc(100% - 32px); padding-inline: 0; }
+  .stage-container, .lab-panel, .panel-header { scroll-margin-top: 86px; }
+  html.tv-on .stage-container { max-width: 898px; margin: auto; }
+  html.tv-on .lab-panel canvas { max-width: 806px; }
+
+  /* ── 窄螢幕與 iOS 直線防護 ── */
+  @media (max-width: 1100px) { .math-text { white-space: normal; } .panel, .note, .closure { min-width: 0; max-width: 100%; } }
+  @media (max-width: 1000px) { .tabs { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 900px) { .tabs { grid-template-columns: 1fr 1fr; } .tab-btn { min-height: 112px; padding: 14px 10px; } .step-btn { flex-basis: 40%; } }
+  @media (max-width: 720px) { .xiaozhen-logo { width: 72px; height: 72px; flex: 0 0 72px; } }
+  @media (max-width: 640px) { h1 { font-size: 36px; } .hook-box { flex-direction: column; gap: 14px; padding: 16px; } .lab-panel, .note, .closure, .panel { padding: 12px; } .eq { font-size: 20px; padding: 10px 6px; } .cmp { font-size: 18px; } }
+  @media (max-width: 520px) { .language-label { display: none; } .language-switch { top: 8px; right: 8px; padding: 6px; } .tabs { grid-template-columns: 1fr; } .lab-panel .lab-row strong { min-width: 6em; } }
+  @media (hover: none) and (pointer: coarse) {
+    html, body { background-image: none !important; }
+    .home-fab, .back-fab, a.home-fab, a.back-fab, #pt-fab, #pt-bar, #pt-menu { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  }
+</style>
+<style>
+  .tab-btn.danger-tab{border-style:dashed}
+  .exam{margin-top:22px;border:2px solid var(--rule-color);border-radius:12px;background:rgba(9,20,16,.34);padding:18px 22px;line-height:1.75;overflow-wrap:anywhere}
+  .exam>h3{margin:0 0 8px;font-size:28px;color:var(--chalk-yellow)}
+  .exam b{color:var(--chalk-yellow)}
+  .exq-hint{color:var(--chalk-muted);margin:8px 0}
+  .exq{border-top:2px dashed var(--rule-color);padding:18px 0 10px}
+  .exq p{margin:10px 0}
+  .exq-tag{display:inline-block;font-weight:700;background:#c084fc;color:#11261f;border-radius:16px;padding:1px 14px}
+  .exq-stem{border-left:4px solid var(--chalk-teal);padding-left:14px}
+  .exq-opts{display:grid;gap:8px;margin:12px 0}
+  .exq button{font:700 22px/1.6 'Noto Sans TC','JetBrains Mono',sans-serif;min-height:46px;border-radius:10px;border:2px solid var(--rule-color);background:transparent;color:var(--chalk-white);text-align:left;padding:6px 16px;cursor:pointer;touch-action:manipulation}
+  .exq button.sel{border-color:var(--chalk-yellow);background:rgba(255,224,102,.16)}
+  .exq button.right{border-color:var(--chalk-green);background:rgba(51,204,153,.22)}
+  .exq button.wrong{border-color:var(--chalk-coral);background:rgba(255,128,64,.2)}
+  .exq button.exq-check{border-color:var(--chalk-teal);color:var(--chalk-teal);text-align:center}
+  .exq-result{display:inline-block;margin-left:14px;font-weight:700;color:var(--chalk-yellow)}
+  .exq summary{color:var(--chalk-yellow);font-weight:700;min-height:44px;padding:5px 0;cursor:pointer}
+  .exq ol{padding-inline-start:1.4em}
+  .exq svg{display:block;width:100%;max-width:640px;height:auto;margin:12px auto;border-radius:12px;background:#102934}
+  .exq svg text{font:700 24px 'Noto Sans TC',sans-serif;fill:#f6f3ea;text-anchor:middle}
+  @media(max-width:640px){.exam{padding:14px 12px}.exq-result{display:block;margin:6px 0}}
+  #lab2,#lab3,#lab4{aspect-ratio:auto;touch-action:pan-y}
+  html.tv-on .lab-panel canvas{max-width:806px}
+</style>
+<style>
+  .sub-tabs { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 18px; border-bottom:2px solid var(--rule-color); }
+  .sub-tab-btn { flex:1; min-width:140px; font:700 22px 'Noto Sans TC',sans-serif; background:none; border:0; border-bottom:4px solid transparent; color:var(--chalk-muted); min-height:54px; padding:8px 14px; cursor:pointer; touch-action:manipulation; }
+  .sub-tab-btn.active { color:var(--chalk-yellow); border-bottom-color:var(--chalk-yellow); }
+  .sub-view { display:none; } .sub-view.active { display:block; }
+  .note ol { padding-inline-start:1.4em; margin:8px 0; }
+</style>
+<link rel="stylesheet" href="assets/home_nav_1011_v1.css">
+<link rel="stylesheet" href="assets/back_nav_1025_v1.css">
+<link rel="stylesheet" href="assets/biology/lesson_quiz_static_1026_v1.css?v=20261028-q1">
+</head>
+<body>
+
+<a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
+<a href="index_classic.html#advanced" class="back-fab" aria-label="回單元總覽" title="回單元總覽 Back to overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></a>
+
+<!-- 電影式封面：只有影像，沒有文字；點一下進入教材 -->
+<div class="intro-screen" id="introScreen" onclick="dismissIntro()" role="button" tabindex="0" aria-label="點一下進入教材"></div>
+
+<div class="wrap">
+  <div class="language-switch" role="group" aria-label="語言切換">
+    <span class="language-label" data-zh="語言" data-en="Language">語言</span>
+    <button class="lang-btn active" type="button" data-zh="中文" data-en="ZH" data-lang="zh" aria-pressed="true">中文</button>
+    <button class="lang-btn" type="button" data-lang="en" aria-pressed="false">EN</button>
+  </div>
+
+  <header>
+<h1 data-zh="電池、電解與電鍍" data-en="Batteries, Electrolysis and Plating">電池、電解與電鍍</h1>
+<div class="subtitle" data-zh="從電位表、實際電池，到電解、法拉第定律與電鍍" data-en="From reduction potentials and real cells to electrolysis, Faraday&#x27;s laws and plating">從電位表、實際電池，到電解、法拉第定律與電鍍</div>
+  </header>
+  <div class="mode-bar" id="modeBar" role="group" aria-label="使用模式">
+    <div class="mode-row">
+      <button class="mode-pill active" id="mode-student" type="button" aria-pressed="true" data-zh="✋ 學生操作" data-en="✋ Student">✋ 學生操作</button>
+      <button class="mode-pill" id="mode-teacher" type="button" aria-pressed="false" data-zh="👩‍🏫 老師講解" data-en="👩‍🏫 Teacher">👩‍🏫 老師講解</button>
+    </div>
+    <div class="teach-bar" id="teachBar">
+      <button class="teach-btn" id="teach-pause" type="button" data-zh="⏸ 暫停" data-en="⏸ Pause">⏸ 暫停</button>
+      <button class="teach-btn" id="teach-replay" type="button" data-zh="↺ 從頭重播" data-en="↺ Replay">↺ 從頭重播</button>
+      <div class="teach-track"><div class="teach-fill" id="teach-fill"></div></div>
+      <div class="teach-note" id="teach-note"></div>
+    </div>
+    <div class="mode-hint" data-zh="學生操作每次播一步，點選步驟可重看。老師講解會連播本頁，可暫停或跳步。" data-en="Students play one step at a time. Teacher mode plays the whole tab. Pause or jump to any step.">學生操作每次播一步，點選步驟可重看。老師講解會連播本頁，可暫停或跳步。</div>
+  </div>
+
+  <nav class="tabs">
+    <button type="button" class="tab-btn active" data-tab="tab1"><span class="tab-hook" data-zh="鋅銅電池的 1.1&amp;nbsp;V 怎麼來的？" data-en="Where does 1.1 V come from?">鋅銅電池的 1.1&nbsp;V 怎麼來的？</span><span class="tab-sub" data-zh="電化電池與標準電位" data-en="Cells and Potentials">電化電池與標準電位</span></button>
+    <button type="button" class="tab-btn" data-tab="tab2"><span class="tab-hook" data-zh="電瓶放電，兩極為何都變重？" data-en="Why do both plates get heavier?">電瓶放電，兩極為何都變重？</span><span class="tab-sub" data-zh="乾電池與鉛蓄電池" data-en="Dry and Lead-acid Cells">乾電池與鉛蓄電池</span></button>
+    <button type="button" class="tab-btn" data-tab="tab3"><span class="tab-hook" data-zh="電解水加酸或加鹼，氣體會變嗎？" data-en="Acid or base: same gases?">電解水加酸或加鹼，氣體會變嗎？</span><span class="tab-sub" data-zh="電解與電極反應" data-en="Electrolysis">電解與電極反應</span></button>
+    <button type="button" class="tab-btn" data-tab="tab4"><span class="tab-hook" data-zh="一串電解槽，哪支電極會冒泡？" data-en="Cells in series: who bubbles?">一串電解槽，哪支電極會冒泡？</span><span class="tab-sub" data-zh="法拉第定律與串聯電解" data-en="Faraday&#x27;s Laws">法拉第定律與串聯電解</span></button>
+    <button type="button" class="tab-btn" data-tab="tab5"><span class="tab-hook" data-zh="一片鐵，怎麼穿上鋅的外衣？" data-en="How does iron get a zinc coat?">一片鐵，怎麼穿上鋅的外衣？</span><span class="tab-sub" data-zh="電鍍" data-en="Electroplating">電鍍</span></button>
+  </nav>
+<section class="panel tab-view active" id="tab1">
+<div class="hook-box"><div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div><div class="hook-content"><div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div><div class="hook-text"><span data-zh="鋅銅電池接上伏特計，讀數大約 1.1 V；換成銅配銀，卻連一半都不到。" data-en="A zinc–copper cell reads about 1.1 V on a voltmeter; copper with silver gives less than half of that. ">鋅銅電池接上伏特計，讀數大約 1.1 V；換成銅配銀，卻連一半都不到。</span><b data-zh="電壓由誰決定？能不能先算出來？" data-en="What sets the voltage, and can we predict it?">電壓由誰決定？能不能先算出來？</b></div></div></div><div class="panel-header"><h2 data-zh="標準電位：誰比較想要電子" data-en="Potentials: who wants electrons more">標準電位：誰比較想要電子</h2></div>
+<div class="stage-container"><canvas id="cvs-cell" width="960" height="540" role="img" aria-label="標準電位：誰比較想要電子"></canvas></div>
+<div class="step-row">
+<button type="button" class="step-btn active" id="btn-cell-1" onclick="W5.go('cell',1)" data-zh="1 先複習電池" data-en="1 Review the cell">1 先複習電池</button>
+<button type="button" class="step-btn" id="btn-cell-2" onclick="W5.go('cell',2)" data-zh="2 搶電子" data-en="2 Tug of war">2 搶電子</button>
+<button type="button" class="step-btn" id="btn-cell-3" onclick="W5.go('cell',3)" data-zh="3 氫電極當零點" data-en="3 Hydrogen is zero">3 氫電極當零點</button>
+<button type="button" class="step-btn" id="btn-cell-4" onclick="W5.go('cell',4)" data-zh="4 電位表" data-en="4 The table">4 電位表</button>
+<button type="button" class="step-btn" id="btn-cell-5" onclick="W5.go('cell',5)" data-zh="5 算電壓" data-en="5 Find the voltage">5 算電壓</button>
+</div>
+<div class="note">
+<h3 data-zh="國三學過的，一句話收好" data-en="What you already know">國三學過的，一句話收好</h3>
+<p data-zh="活性大的金屬失去電子（陽極，氧化），另一端得到電子（陰極，還原）；&lt;b&gt;電子走導線，離子走鹽橋&lt;/b&gt;。" data-en="The more reactive metal loses electrons (anode, oxidation); the other side gains them (cathode, reduction). &lt;b&gt;Electrons use the wire, ions use the salt bridge&lt;/b&gt;.">活性大的金屬失去電子（陽極，氧化），另一端得到電子（陰極，還原）；<b>電子走導線，離子走鹽橋</b>。</p>
+<h3 data-zh="標準還原電位 E°" data-en="Standard reduction potential E°">標準還原電位 E°</h3>
+<p data-zh="把每個半反應都寫成「得電子」，再和標準氫電極比較（25°C、離子 1 M、氣體 1 atm），氫訂為 0 V。&lt;b&gt;E° 越大，越容易得到電子&lt;/b&gt;。" data-en="Write every half-reaction as a gain of electrons and compare it with the standard hydrogen electrode (25 °C, 1 M ions, 1 atm gases), set at 0 V. &lt;b&gt;The larger E°, the more readily it gains electrons&lt;/b&gt;.">把每個半反應都寫成「得電子」，再和標準氫電極比較（25°C、離子 1 M、氣體 1 atm），氫訂為 0 V。<b>E° 越大，越容易得到電子</b>。</p>
+<div class="cmp-wrap"><table class="cmp"><thead><tr><th data-zh="半反應（還原）" data-en="Reduction half-reaction">半反應（還原）</th><th data-zh="E°（V）" data-en="E° (V)">E°（V）</th></tr></thead><tbody><tr><td data-zh="F₂ + 2e⁻ → 2F⁻" data-en="F₂ + 2e⁻ → 2F⁻">F₂ + 2e⁻ → 2F⁻</td><td data-zh="+2.87" data-en="+2.87">+2.87</td></tr><tr><td data-zh="MnO₄⁻ + 8H⁺ + 5e⁻ → Mn²⁺ + 4H₂O" data-en="MnO₄⁻ + 8H⁺ + 5e⁻ → Mn²⁺ + 4H₂O">MnO₄⁻ + 8H⁺ + 5e⁻ → Mn²⁺ + 4H₂O</td><td data-zh="+1.51" data-en="+1.51">+1.51</td></tr><tr><td data-zh="Cl₂ + 2e⁻ → 2Cl⁻" data-en="Cl₂ + 2e⁻ → 2Cl⁻">Cl₂ + 2e⁻ → 2Cl⁻</td><td data-zh="+1.36" data-en="+1.36">+1.36</td></tr><tr><td data-zh="O₂ + 4H⁺ + 4e⁻ → 2H₂O" data-en="O₂ + 4H⁺ + 4e⁻ → 2H₂O">O₂ + 4H⁺ + 4e⁻ → 2H₂O</td><td data-zh="+1.23" data-en="+1.23">+1.23</td></tr><tr><td data-zh="Br₂ + 2e⁻ → 2Br⁻" data-en="Br₂ + 2e⁻ → 2Br⁻">Br₂ + 2e⁻ → 2Br⁻</td><td data-zh="+1.07" data-en="+1.07">+1.07</td></tr><tr><td data-zh="Ag⁺ + e⁻ → Ag" data-en="Ag⁺ + e⁻ → Ag">Ag⁺ + e⁻ → Ag</td><td data-zh="+0.80" data-en="+0.80">+0.80</td></tr><tr><td data-zh="Fe³⁺ + e⁻ → Fe²⁺" data-en="Fe³⁺ + e⁻ → Fe²⁺">Fe³⁺ + e⁻ → Fe²⁺</td><td data-zh="+0.77" data-en="+0.77">+0.77</td></tr><tr><td data-zh="I₂ + 2e⁻ → 2I⁻" data-en="I₂ + 2e⁻ → 2I⁻">I₂ + 2e⁻ → 2I⁻</td><td data-zh="+0.54" data-en="+0.54">+0.54</td></tr><tr><td data-zh="Cu²⁺ + 2e⁻ → Cu" data-en="Cu²⁺ + 2e⁻ → Cu">Cu²⁺ + 2e⁻ → Cu</td><td data-zh="+0.34" data-en="+0.34">+0.34</td></tr><tr><td data-zh="2H⁺ + 2e⁻ → H₂" data-en="2H⁺ + 2e⁻ → H₂">2H⁺ + 2e⁻ → H₂</td><td data-zh="0.00" data-en="0.00">0.00</td></tr><tr><td data-zh="Pb²⁺ + 2e⁻ → Pb" data-en="Pb²⁺ + 2e⁻ → Pb">Pb²⁺ + 2e⁻ → Pb</td><td data-zh="−0.13" data-en="−0.13">−0.13</td></tr><tr><td data-zh="Fe²⁺ + 2e⁻ → Fe" data-en="Fe²⁺ + 2e⁻ → Fe">Fe²⁺ + 2e⁻ → Fe</td><td data-zh="−0.44" data-en="−0.44">−0.44</td></tr><tr><td data-zh="Zn²⁺ + 2e⁻ → Zn" data-en="Zn²⁺ + 2e⁻ → Zn">Zn²⁺ + 2e⁻ → Zn</td><td data-zh="−0.76" data-en="−0.76">−0.76</td></tr><tr><td data-zh="2H₂O + 2e⁻ → H₂ + 2OH⁻" data-en="2H₂O + 2e⁻ → H₂ + 2OH⁻">2H₂O + 2e⁻ → H₂ + 2OH⁻</td><td data-zh="−0.83" data-en="−0.83">−0.83</td></tr><tr><td data-zh="Al³⁺ + 3e⁻ → Al" data-en="Al³⁺ + 3e⁻ → Al">Al³⁺ + 3e⁻ → Al</td><td data-zh="−1.66" data-en="−1.66">−1.66</td></tr><tr><td data-zh="Mg²⁺ + 2e⁻ → Mg" data-en="Mg²⁺ + 2e⁻ → Mg">Mg²⁺ + 2e⁻ → Mg</td><td data-zh="−2.37" data-en="−2.37">−2.37</td></tr><tr><td data-zh="Na⁺ + e⁻ → Na" data-en="Na⁺ + e⁻ → Na">Na⁺ + e⁻ → Na</td><td data-zh="−2.71" data-en="−2.71">−2.71</td></tr><tr><td data-zh="Li⁺ + e⁻ → Li" data-en="Li⁺ + e⁻ → Li">Li⁺ + e⁻ → Li</td><td data-zh="−3.04" data-en="−3.04">−3.04</td></tr></tbody></table></div>
+<h3 data-zh="算電池電壓" data-en="Finding the cell voltage">算電池電壓</h3>
+<div class="eq math-text" data-zh="E°電池 ＝ E°（陰極）− E°（陽極）" data-en="E°cell = E°(cathode) − E°(anode)">E°電池 ＝ E°（陰極）− E°（陽極）</div>
+<p data-zh="兩個都用&lt;b&gt;還原電位&lt;/b&gt;。鋅銅電池：0.34 − (−0.76) ＝ 1.10 V；銅銀電池：0.80 − 0.34 ＝ 0.46 V。" data-en="Use &lt;b&gt;reduction potentials&lt;/b&gt; for both. Zn–Cu: 0.34 − (−0.76) = 1.10 V; Cu–Ag: 0.80 − 0.34 = 0.46 V.">兩個都用<b>還原電位</b>。鋅銅電池：0.34 − (−0.76) ＝ 1.10 V；銅銀電池：0.80 − 0.34 ＝ 0.46 V。</p>
+<p data-zh="結果是正值，反應能自發進行。為了配平電子把半反應乘上倍數時，&lt;b&gt;E° 不跟著乘&lt;/b&gt;。" data-en="A positive value means the reaction runs on its own. When you multiply a half-reaction to balance electrons, &lt;b&gt;E° is not multiplied&lt;/b&gt;.">結果是正值，反應能自發進行。為了配平電子把半反應乘上倍數時，<b>E° 不跟著乘</b>。</p>
+<a class="ref-link" href="galvanic_batteries_4.html" target="_blank" rel="noopener" data-zh="先備複習｜電池（國中）" data-en="Review · Batteries (Junior High)">先備複習｜電池（國中）</a>
+</div>
+<div class="closure"><h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3><p data-zh="還原電位高的一端當陰極，低的一端當陽極；&lt;b&gt;兩者相減就是電池電壓&lt;/b&gt;。" data-en="The higher reduction potential is the cathode, the lower one the anode; &lt;b&gt;their difference is the cell voltage&lt;/b&gt;.">還原電位高的一端當陰極，低的一端當陽極；<b>兩者相減就是電池電壓</b>。</p></div>
+</section>
+<section class="panel tab-view" id="tab2">
+<div class="sub-tabs"><button type="button" class="sub-tab-btn active" data-sub="sub-dry" data-zh="乾電池" data-en="Dry cell">乾電池</button><button type="button" class="sub-tab-btn" data-sub="sub-lead" data-zh="鉛蓄電池" data-en="Lead-acid">鉛蓄電池</button></div>
+<div class="sub-view active" id="sub-dry">
+<div class="hook-box"><div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div><div class="hook-content"><div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div><div class="hook-text"><span data-zh="乾電池倒不出水，可是完全沒有水，離子就走不動。" data-en="Nothing pours out of a dry cell, yet with no water at all ions could not move. ">乾電池倒不出水，可是完全沒有水，離子就走不動。</span><b data-zh="裡面到底裝了什麼？" data-en="So what is really inside?">裡面到底裝了什麼？</b></div></div></div><div class="panel-header"><h2 data-zh="乾電池：剖開來看" data-en="Inside a dry cell">乾電池：剖開來看</h2></div>
+<div class="stage-container"><canvas id="cvs-dry" width="960" height="540" role="img" aria-label="乾電池：剖開來看"></canvas></div>
+<div class="step-row">
+<button type="button" class="step-btn active" id="btn-dry-1" onclick="W5.go('dry',1)" data-zh="1 剖開來看" data-en="1 Cut it open">1 剖開來看</button>
+<button type="button" class="step-btn" id="btn-dry-2" onclick="W5.go('dry',2)" data-zh="2 鋅殼給電子" data-en="2 Zinc gives">2 鋅殼給電子</button>
+<button type="button" class="step-btn" id="btn-dry-3" onclick="W5.go('dry',3)" data-zh="3 MnO₂ 收電子" data-en="3 MnO₂ takes">3 MnO₂ 收電子</button>
+<button type="button" class="step-btn" id="btn-dry-4" onclick="W5.go('dry',4)" data-zh="4 氨氣去哪" data-en="4 Where NH₃ goes">4 氨氣去哪</button>
+<button type="button" class="step-btn" id="btn-dry-5" onclick="W5.go('dry',5)" data-zh="5 一次電池" data-en="5 Single use">5 一次電池</button>
+</div>
+<div class="note">
+<h3 data-zh="各個成分在做什麼" data-en="What each part does">各個成分在做什麼</h3>
+<div class="cmp-wrap"><table class="cmp"><thead><tr><th data-zh="成分" data-en="Part">成分</th><th data-zh="角色" data-en="Job">角色</th></tr></thead><tbody><tr><td data-zh="鋅殼" data-en="Zinc can">鋅殼</td><td data-zh="陽極（負極），自己被氧化" data-en="Anode (negative), gets oxidised">陽極（負極），自己被氧化</td></tr><tr><td data-zh="碳棒" data-en="Carbon rod">碳棒</td><td data-zh="正極的導電棒，本身不反應" data-en="Conductor at the positive end; does not react">正極的導電棒，本身不反應</td></tr><tr><td data-zh="二氧化錳 MnO₂" data-en="MnO₂">二氧化錳 MnO₂</td><td data-zh="在正極得電子（氧化劑）" data-en="Gains electrons at the positive end (oxidiser)">在正極得電子（氧化劑）</td></tr><tr><td data-zh="NH₄Cl、ZnCl₂ 糊狀物" data-en="NH₄Cl and ZnCl₂ paste">NH₄Cl、ZnCl₂ 糊狀物</td><td data-zh="電解質，呈酸性" data-en="Electrolyte, acidic">電解質，呈酸性</td></tr><tr><td data-zh="隔膜" data-en="Separator">隔膜</td><td data-zh="隔開兩邊，讓離子通過" data-en="Keeps the two sides apart, lets ions pass">隔開兩邊，讓離子通過</td></tr></tbody></table></div>
+<div class="eq math-text" data-zh="陽極：Zn → Zn²⁺ + 2e⁻" data-en="Anode: Zn → Zn²⁺ + 2e⁻">陽極：Zn → Zn²⁺ + 2e⁻</div>
+<div class="eq math-text" data-zh="陰極：2MnO₂ + 2NH₄⁺ + 2e⁻ → Mn₂O₃ + 2NH₃ + H₂O" data-en="Cathode: 2MnO₂ + 2NH₄⁺ + 2e⁻ → Mn₂O₃ + 2NH₃ + H₂O">陰極：2MnO₂ + 2NH₄⁺ + 2e⁻ → Mn₂O₃ + 2NH₃ + H₂O</div>
+<div class="eq math-text" data-zh="總反應：Zn + 2MnO₂ + 2NH₄⁺ → Zn(NH₃)₂²⁺ + Mn₂O₃ + H₂O" data-en="Overall: Zn + 2MnO₂ + 2NH₄⁺ → Zn(NH₃)₂²⁺ + Mn₂O₃ + H₂O">總反應：Zn + 2MnO₂ + 2NH₄⁺ → Zn(NH₃)₂²⁺ + Mn₂O₃ + H₂O</div>
+<p data-zh="電壓約 1.5 V，用完不能充電，是&lt;b&gt;一次電池&lt;/b&gt;。鹼性電池把電解質換成 KOH，壽命較長。" data-en="About 1.5 V and not rechargeable: a &lt;b&gt;primary cell&lt;/b&gt;. Alkaline cells use KOH instead and last longer.">電壓約 1.5 V，用完不能充電，是<b>一次電池</b>。鹼性電池把電解質換成 KOH，壽命較長。</p>
+</div>
+<div class="closure"><h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3><p data-zh="鋅給電子，MnO₂ 收電子，&lt;b&gt;碳棒只負責導電&lt;/b&gt;。" data-en="Zinc gives electrons, MnO₂ takes them, and &lt;b&gt;the carbon rod only conducts&lt;/b&gt;.">鋅給電子，MnO₂ 收電子，<b>碳棒只負責導電</b>。</p></div>
+<section class="exam" id="exam-dry"></section>
+</div>
+<div class="sub-view" id="sub-lead">
+<div class="hook-box"><div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div><div class="hook-content"><div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div><div class="hook-text"><span data-zh="汽車電瓶放電放久了會沒力，充一充又能用。放電時兩塊極板卻都變重了，" data-en="A car battery runs down and can be recharged. While it discharges, both plates get heavier. ">汽車電瓶放電放久了會沒力，充一充又能用。放電時兩塊極板卻都變重了，</span><b data-zh="多出來的重量從哪裡來？" data-en="Where does the extra mass come from?">多出來的重量從哪裡來？</b></div></div></div><div class="panel-header"><h2 data-zh="鉛蓄電池：放電與充電" data-en="Lead-acid: discharge and charge">鉛蓄電池：放電與充電</h2></div>
+<div class="stage-container"><canvas id="cvs-lead" width="960" height="540" role="img" aria-label="鉛蓄電池：放電與充電"></canvas></div>
+<div class="step-row">
+<button type="button" class="step-btn active" id="btn-lead-1" onclick="W5.go('lead',1)" data-zh="1 兩片板一缸酸" data-en="1 Two plates in acid">1 兩片板一缸酸</button>
+<button type="button" class="step-btn" id="btn-lead-2" onclick="W5.go('lead',2)" data-zh="2 負極放電" data-en="2 Negative plate">2 負極放電</button>
+<button type="button" class="step-btn" id="btn-lead-3" onclick="W5.go('lead',3)" data-zh="3 正極放電" data-en="3 Positive plate">3 正極放電</button>
+<button type="button" class="step-btn" id="btn-lead-4" onclick="W5.go('lead',4)" data-zh="4 硫酸變稀" data-en="4 Acid weakens">4 硫酸變稀</button>
+<button type="button" class="step-btn" id="btn-lead-5" onclick="W5.go('lead',5)" data-zh="5 充電倒著走" data-en="5 Recharge">5 充電倒著走</button>
+</div>
+<div class="note">
+<h3 data-zh="放電時" data-en="On discharge">放電時</h3>
+<div class="eq math-text" data-zh="負極（陽極）：Pb + SO₄²⁻ → PbSO₄ + 2e⁻" data-en="Negative (anode): Pb + SO₄²⁻ → PbSO₄ + 2e⁻">負極（陽極）：Pb + SO₄²⁻ → PbSO₄ + 2e⁻</div>
+<div class="eq math-text" data-zh="正極（陰極）：PbO₂ + 4H⁺ + SO₄²⁻ + 2e⁻ → PbSO₄ + 2H₂O" data-en="Positive (cathode): PbO₂ + 4H⁺ + SO₄²⁻ + 2e⁻ → PbSO₄ + 2H₂O">正極（陰極）：PbO₂ + 4H⁺ + SO₄²⁻ + 2e⁻ → PbSO₄ + 2H₂O</div>
+<div class="eq math-text" data-zh="Pb + PbO₂ + 2H₂SO₄ ⇌ 2PbSO₄ + 2H₂O" data-en="Pb + PbO₂ + 2H₂SO₄ ⇌ 2PbSO₄ + 2H₂O">Pb + PbO₂ + 2H₂SO₄ ⇌ 2PbSO₄ + 2H₂O</div>
+<div class="cmp-wrap"><table class="cmp"><thead><tr><th data-zh="每通過 2 mol 電子" data-en="Per 2 mol of electrons">每通過 2 mol 電子</th><th data-zh="變化" data-en="Change">變化</th></tr></thead><tbody><tr><td data-zh="負極板" data-en="Negative plate">負極板</td><td data-zh="增重 96 g" data-en="gains 96 g">增重 96 g</td></tr><tr><td data-zh="正極板" data-en="Positive plate">正極板</td><td data-zh="增重 64 g" data-en="gains 64 g">增重 64 g</td></tr><tr><td data-zh="H₂SO₄" data-en="H₂SO₄">H₂SO₄</td><td data-zh="減少 2 mol" data-en="2 mol used up">減少 2 mol</td></tr><tr><td data-zh="H₂O" data-en="H₂O">H₂O</td><td data-zh="增加 2 mol" data-en="2 mol formed">增加 2 mol</td></tr></tbody></table></div>
+<p data-zh="硫酸被用掉、又生出水，&lt;b&gt;電解液密度下降&lt;/b&gt;，量密度就知道電量剩多少。每一格約 2 V，汽車電瓶串六格約 12 V。" data-en="Acid is used up and water forms, so &lt;b&gt;the electrolyte gets less dense&lt;/b&gt;; its density shows the charge left. Each cell gives about 2 V; six in series make a 12 V car battery.">硫酸被用掉、又生出水，<b>電解液密度下降</b>，量密度就知道電量剩多少。每一格約 2 V，汽車電瓶串六格約 12 V。</p>
+<p data-zh="充電時外加直流電源（正接正、負接負），反應倒著走，所以是&lt;b&gt;二次電池&lt;/b&gt;。" data-en="To recharge, connect a DC supply positive to positive and negative to negative. The reaction runs backwards: a &lt;b&gt;secondary cell&lt;/b&gt;.">充電時外加直流電源（正接正、負接負），反應倒著走，所以是<b>二次電池</b>。</p>
+</div>
+<div class="closure"><h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3><p data-zh="放電時兩極都長出 PbSO₄ 而變重，硫酸變稀；&lt;b&gt;充電就反過來&lt;/b&gt;。" data-en="On discharge both plates collect PbSO₄ and the acid weakens; &lt;b&gt;charging reverses it&lt;/b&gt;.">放電時兩極都長出 PbSO₄ 而變重，硫酸變稀；<b>充電就反過來</b>。</p></div>
+<section class="exam" id="exam-lead"></section>
+<div class="lab-panel"><h2 data-zh="動手做｜放電到多少，電瓶剩多少？" data-en="Lab · How far has the battery run down?">動手做｜放電到多少，電瓶剩多少？</h2><canvas id="lab2" width="960" height="480" role="img" aria-label="動手做｜放電到多少，電瓶剩多少？"></canvas><output id="out2" aria-live="polite"></output><p class="guide" data-zh="在圖上拖動滑桿改變放出的電子數；往右是放電，往左是充電。" data-en="Drag the slider in the picture: right to discharge, left to recharge.">在圖上拖動滑桿改變放出的電子數；往右是放電，往左是充電。</p><div class="lab-row" id="ctl2"></div></div>
+</div>
+</section>
+<section class="panel tab-view" id="tab3">
+<div class="hook-box"><div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div><div class="hook-content"><div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div><div class="hook-text"><span data-zh="電解水時加硫酸或加氫氧化鈉都能導電，冒出的氣體看起來一樣。" data-en="Water can be electrolysed with sulfuric acid or with sodium hydroxide, and the gases look the same. ">電解水時加硫酸或加氫氧化鈉都能導電，冒出的氣體看起來一樣。</span><b data-zh="電極上的反應也一樣嗎？" data-en="Are the electrode reactions the same too?">電極上的反應也一樣嗎？</b></div></div></div><div class="panel-header"><h2 data-zh="電解：用電逼反應發生" data-en="Electrolysis: forcing a reaction">電解：用電逼反應發生</h2></div>
+<div class="stage-container"><canvas id="cvs-elec" width="960" height="540" role="img" aria-label="電解：用電逼反應發生"></canvas></div>
+<div class="step-row">
+<button type="button" class="step-btn active" id="btn-elec-1" onclick="W5.go('elec',1)" data-zh="1 電源定陰陽" data-en="1 Who is anode">1 電源定陰陽</button>
+<button type="button" class="step-btn" id="btn-elec-2" onclick="W5.go('elec',2)" data-zh="2 酸中電解水" data-en="2 Water in acid">2 酸中電解水</button>
+<button type="button" class="step-btn" id="btn-elec-3" onclick="W5.go('elec',3)" data-zh="3 鹼中電解水" data-en="3 Water in base">3 鹼中電解水</button>
+<button type="button" class="step-btn" id="btn-elec-4" onclick="W5.go('elec',4)" data-zh="4 誰先反應" data-en="4 Who goes first">4 誰先反應</button>
+<button type="button" class="step-btn" id="btn-elec-5" onclick="W5.go('elec',5)" data-zh="5 食鹽水例外" data-en="5 Brine">5 食鹽水例外</button>
+</div>
+<div class="note">
+<h3 data-zh="先看接哪一極" data-en="Start from the power supply">先看接哪一極</h3>
+<p data-zh="接電源&lt;b&gt;正極的是陽極&lt;/b&gt;，發生氧化；接&lt;b&gt;負極的是陰極&lt;/b&gt;，發生還原。電池和電解槽都一樣：陽極氧化、陰極還原。" data-en="The electrode on the &lt;b&gt;positive terminal is the anode&lt;/b&gt; (oxidation); the one on the &lt;b&gt;negative terminal is the cathode&lt;/b&gt; (reduction). In cells and electrolysis alike, oxidation happens at the anode.">接電源<b>正極的是陽極</b>，發生氧化；接<b>負極的是陰極</b>，發生還原。電池和電解槽都一樣：陽極氧化、陰極還原。</p>
+<div class="cmp-wrap"><table class="cmp"><thead><tr><th data-zh="電解水" data-en="Electrolyte">電解水</th><th data-zh="陰極" data-en="Cathode">陰極</th><th data-zh="陽極" data-en="Anode">陽極</th></tr></thead><tbody><tr><td data-zh="稀 H₂SO₄" data-en="dil. H₂SO₄">稀 H₂SO₄</td><td data-zh="2H⁺ + 2e⁻ → H₂" data-en="2H⁺ + 2e⁻ → H₂">2H⁺ + 2e⁻ → H₂</td><td data-zh="2H₂O → O₂ + 4H⁺ + 4e⁻" data-en="2H₂O → O₂ + 4H⁺ + 4e⁻">2H₂O → O₂ + 4H⁺ + 4e⁻</td></tr><tr><td data-zh="稀 NaOH" data-en="dil. NaOH">稀 NaOH</td><td data-zh="2H₂O + 2e⁻ → H₂ + 2OH⁻" data-en="2H₂O + 2e⁻ → H₂ + 2OH⁻">2H₂O + 2e⁻ → H₂ + 2OH⁻</td><td data-zh="4OH⁻ → O₂ + 2H₂O + 4e⁻" data-en="4OH⁻ → O₂ + 2H₂O + 4e⁻">4OH⁻ → O₂ + 2H₂O + 4e⁻</td></tr></tbody></table></div>
+<p data-zh="氣體都是 H₂：O₂ ＝ 2：1，&lt;b&gt;半反應的寫法不同&lt;/b&gt;。" data-en="Both give H₂ : O₂ = 2 : 1, but &lt;b&gt;the half-reactions differ&lt;/b&gt;.">氣體都是 H₂：O₂ ＝ 2：1，<b>半反應的寫法不同</b>。</p>
+<h3 data-zh="好幾種可以反應時，誰先？" data-en="When several could react, who goes first?">好幾種可以反應時，誰先？</h3>
+<p data-zh="&lt;b&gt;陰極&lt;/b&gt;：還原電位大的先得電子（Ag⁺ 先於 Cu²⁺，再來才是 H⁺ 或水）；Na⁺、K⁺、Al³⁺ 在水溶液中不會析出金屬。" data-en="&lt;b&gt;Cathode&lt;/b&gt;: the larger reduction potential goes first (Ag⁺ before Cu²⁺, then H⁺ or water). Na⁺, K⁺ and Al³⁺ give no metal from water."><b>陰極</b>：還原電位大的先得電子（Ag⁺ 先於 Cu²⁺，再來才是 H⁺ 或水）；Na⁺、K⁺、Al³⁺ 在水溶液中不會析出金屬。</p>
+<p data-zh="&lt;b&gt;陽極&lt;/b&gt;：先看電極本身會不會被氧化（銅、銀會溶解）；惰性電極才輪到 I⁻、Br⁻、Cl⁻ 或水，SO₄²⁻、NO₃⁻ 不反應。" data-en="&lt;b&gt;Anode&lt;/b&gt;: first ask whether the electrode itself is oxidised (copper and silver dissolve). With an inert electrode it is I⁻, Br⁻, Cl⁻ or water; SO₄²⁻ and NO₃⁻ do not react."><b>陽極</b>：先看電極本身會不會被氧化（銅、銀會溶解）；惰性電極才輪到 I⁻、Br⁻、Cl⁻ 或水，SO₄²⁻、NO₃⁻ 不反應。</p>
+<div class="cmp-wrap"><table class="cmp"><thead><tr><th data-zh="惰性電極" data-en="Inert electrodes">惰性電極</th><th data-zh="陰極" data-en="Cathode">陰極</th><th data-zh="陽極" data-en="Anode">陽極</th></tr></thead><tbody><tr><td data-zh="CuSO₄" data-en="CuSO₄">CuSO₄</td><td data-zh="Cu" data-en="Cu">Cu</td><td data-zh="O₂（液體變酸）" data-en="O₂ (turns acidic)">O₂（液體變酸）</td></tr><tr><td data-zh="AgNO₃" data-en="AgNO₃">AgNO₃</td><td data-zh="Ag" data-en="Ag">Ag</td><td data-zh="O₂（液體變酸）" data-en="O₂ (turns acidic)">O₂（液體變酸）</td></tr><tr><td data-zh="KI" data-en="KI">KI</td><td data-zh="H₂（液體變鹼）" data-en="H₂ (turns basic)">H₂（液體變鹼）</td><td data-zh="I₂" data-en="I₂">I₂</td></tr><tr><td data-zh="濃 NaCl" data-en="conc. NaCl">濃 NaCl</td><td data-zh="H₂（液體變鹼）" data-en="H₂ (turns basic)">H₂（液體變鹼）</td><td data-zh="Cl₂" data-en="Cl₂">Cl₂</td></tr></tbody></table></div>
+<p data-zh="濃食鹽水照電位應該先放出 O₂，但產生 O₂ 需要額外的電壓（&lt;b&gt;超電壓&lt;/b&gt;），實際放出的是 Cl₂。" data-en="By potentials, brine should give O₂ first, but making O₂ needs extra voltage (&lt;b&gt;overpotential&lt;/b&gt;), so Cl₂ comes off.">濃食鹽水照電位應該先放出 O₂，但產生 O₂ 需要額外的電壓（<b>超電壓</b>），實際放出的是 Cl₂。</p>
+<a class="ref-link" href="electrolysis_5.html" target="_blank" rel="noopener" data-zh="先備複習｜電解與電鍍（國中）" data-en="Review · Electrolysis and plating (Junior High)">先備複習｜電解與電鍍（國中）</a>
+</div>
+<div class="closure"><h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3><p data-zh="陰極比誰最想拿電子，陽極比誰最容易給電子；&lt;b&gt;電極本身也要算進去&lt;/b&gt;。" data-en="At the cathode ask who takes electrons most readily, at the anode who gives them most readily; &lt;b&gt;count the electrode itself&lt;/b&gt;.">陰極比誰最想拿電子，陽極比誰最容易給電子；<b>電極本身也要算進去</b>。</p></div>
+<section class="exam" id="exam-tab3"></section>
+<div class="lab-panel"><h2 data-zh="動手做｜換一杯、換電極，兩極會生出什麼？" data-en="Lab · Change the solution: what appears?">動手做｜換一杯、換電極，兩極會生出什麼？</h2><canvas id="lab3" width="960" height="480" role="img" aria-label="動手做｜換一杯、換電極，兩極會生出什麼？"></canvas><output id="out3" aria-live="polite"></output><p class="guide" data-zh="在圖上拖動滑桿選溶液和電極，先猜兩極產物，再按按鈕通電。" data-en="Drag the sliders to pick a solution and electrodes, guess the products, then switch on.">在圖上拖動滑桿選溶液和電極，先猜兩極產物，再按按鈕通電。</p><div class="lab-row" id="ctl3"></div></div>
+</section>
+<section class="panel tab-view" id="tab4">
+<div class="hook-box"><div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div><div class="hook-content"><div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div><div class="hook-text"><span data-zh="好幾個電解槽串成一串，接在同一個電源上。" data-en="Several electrolysis cells are wired in series to one supply. ">好幾個電解槽串成一串，接在同一個電源上。</span><b data-zh="不用秤，怎麼算出每支電極多了多少？" data-en="Without weighing, how much did each electrode gain?">不用秤，怎麼算出每支電極多了多少？</b></div></div></div><div class="panel-header"><h2 data-zh="法拉第定律：數電子" data-en="Faraday&#x27;s laws: count the electrons">法拉第定律：數電子</h2></div>
+<div class="stage-container"><canvas id="cvs-faraday" width="960" height="540" role="img" aria-label="法拉第定律：數電子"></canvas></div>
+<div class="step-row">
+<button type="button" class="step-btn active" id="btn-faraday-1" onclick="W5.go('faraday',1)" data-zh="1 算電量" data-en="1 Charge">1 算電量</button>
+<button type="button" class="step-btn" id="btn-faraday-2" onclick="W5.go('faraday',2)" data-zh="2 換成電子" data-en="2 Electrons">2 換成電子</button>
+<button type="button" class="step-btn" id="btn-faraday-3" onclick="W5.go('faraday',3)" data-zh="3 換成產物" data-en="3 Products">3 換成產物</button>
+<button type="button" class="step-btn" id="btn-faraday-4" onclick="W5.go('faraday',4)" data-zh="4 串聯電解" data-en="4 In series">4 串聯電解</button>
+<button type="button" class="step-btn" id="btn-faraday-5" onclick="W5.go('faraday',5)" data-zh="5 反過來算" data-en="5 Work backwards">5 反過來算</button>
+</div>
+<div class="note">
+<div class="eq math-text" data-zh="Q ＝ I × t（庫侖 ＝ 安培 × 秒）" data-en="Q = I × t (coulomb = ampere × second)">Q ＝ I × t（庫侖 ＝ 安培 × 秒）</div>
+<div class="eq math-text" data-zh="n(e⁻) ＝ Q ÷ 96500" data-en="n(e⁻) = Q ÷ 96500">n(e⁻) ＝ Q ÷ 96500</div>
+<p data-zh="1 莫耳電子的電量約 96500 庫侖，稱為 1 &lt;b&gt;法拉第（F）&lt;/b&gt;。產物莫耳數要看半反應中的電子係數。" data-en="One mole of electrons carries about 96500 C, one &lt;b&gt;faraday (F)&lt;/b&gt;. The amount of product depends on the electron coefficient in the half-reaction.">1 莫耳電子的電量約 96500 庫侖，稱為 1 <b>法拉第（F）</b>。產物莫耳數要看半反應中的電子係數。</p>
+<div class="cmp-wrap"><table class="cmp"><thead><tr><th data-zh="每 1 mol 電子" data-en="Per 1 mol e⁻">每 1 mol 電子</th><th data-zh="產物莫耳數" data-en="Moles">產物莫耳數</th><th data-zh="量" data-en="Amount">量</th></tr></thead><tbody><tr><td data-zh="Ag" data-en="Ag">Ag</td><td data-zh="1" data-en="1">1</td><td data-zh="108 g" data-en="108 g">108 g</td></tr><tr><td data-zh="Cu" data-en="Cu">Cu</td><td data-zh="1/2" data-en="1/2">1/2</td><td data-zh="31.8 g" data-en="31.8 g">31.8 g</td></tr><tr><td data-zh="H₂" data-en="H₂">H₂</td><td data-zh="1/2" data-en="1/2">1/2</td><td data-zh="11.2 L（0°C、1 atm）" data-en="11.2 L (0 °C, 1 atm)">11.2 L（0°C、1 atm）</td></tr><tr><td data-zh="O₂" data-en="O₂">O₂</td><td data-zh="1/4" data-en="1/4">1/4</td><td data-zh="5.6 L（0°C、1 atm）" data-en="5.6 L (0 °C, 1 atm)">5.6 L（0°C、1 atm）</td></tr></tbody></table></div>
+<p data-zh="&lt;b&gt;串聯&lt;/b&gt;的每一槽通過相同的電子數；並聯則是總電量分給各支路。" data-en="Cells in &lt;b&gt;series&lt;/b&gt; pass the same number of electrons; in parallel the total charge is shared."><b>串聯</b>的每一槽通過相同的電子數；並聯則是總電量分給各支路。</p>
+<h3 data-zh="解題四步" data-en="Four steps">解題四步</h3>
+<p data-zh="① 由 I、t 求 Q　② Q ÷ 96500 得電子莫耳數　③ 寫出每一極的半反應　④ 按係數換成質量或體積。" data-en="① Get Q from I and t　② Q ÷ 96500 gives mol e⁻　③ Write each half-reaction　④ Use the coefficients for mass or volume.">① 由 I、t 求 Q　② Q ÷ 96500 得電子莫耳數　③ 寫出每一極的半反應　④ 按係數換成質量或體積。</p>
+</div>
+<div class="closure"><h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3><p data-zh="先換成&lt;b&gt;電子莫耳數&lt;/b&gt;，再換成各極的產物。" data-en="Turn everything into &lt;b&gt;moles of electrons&lt;/b&gt; first, then into products.">先換成<b>電子莫耳數</b>，再換成各極的產物。</p></div>
+<section class="exam" id="exam-tab4"></section>
+<div class="lab-panel"><h2 data-zh="動手做｜電流開多大、通多久？" data-en="Lab · How much current, for how long?">動手做｜電流開多大、通多久？</h2><canvas id="lab4" width="960" height="480" role="img" aria-label="動手做｜電流開多大、通多久？"></canvas><output id="out4" aria-live="polite"></output><p class="guide" data-zh="在圖上拖動滑桿改電流和時間，比較串聯三槽各析出多少。" data-en="Drag current and time in the picture and compare three cells in series.">在圖上拖動滑桿改電流和時間，比較串聯三槽各析出多少。</p><div class="lab-row" id="ctl4"></div></div>
+</section>
+<section class="panel tab-view" id="tab5">
+<div class="hook-box"><div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div><div class="hook-content"><div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div><div class="hook-text"><span data-zh="鐵便宜又堅固，卻很容易生鏽。鐵片鍍上一層鋅之後，" data-en="Iron is cheap and strong but rusts easily. After it is coated with zinc, ">鐵便宜又堅固，卻很容易生鏽。鐵片鍍上一層鋅之後，</span><b data-zh="刮破了鐵也不太鏽，為什麼？" data-en="it resists rust even when scratched. Why?">刮破了鐵也不太鏽，為什麼？</b></div></div></div><div class="panel-header"><h2 data-zh="電鍍：穿上金屬外衣" data-en="Plating: a metal coat">電鍍：穿上金屬外衣</h2></div>
+<div class="stage-container"><canvas id="cvs-plate" width="960" height="540" role="img" aria-label="電鍍：穿上金屬外衣"></canvas></div>
+<div class="step-row">
+<button type="button" class="step-btn active" id="btn-plate-1" onclick="W5.go('plate',1)" data-zh="1 鐵會生鏽" data-en="1 Iron rusts">1 鐵會生鏽</button>
+<button type="button" class="step-btn" id="btn-plate-2" onclick="W5.go('plate',2)" data-zh="2 誰接哪一極" data-en="2 Wiring">2 誰接哪一極</button>
+<button type="button" class="step-btn" id="btn-plate-3" onclick="W5.go('plate',3)" data-zh="3 鋅長上去" data-en="3 Zinc builds up">3 鋅長上去</button>
+<button type="button" class="step-btn" id="btn-plate-4" onclick="W5.go('plate',4)" data-zh="4 鍍多厚" data-en="4 How thick">4 鍍多厚</button>
+<button type="button" class="step-btn" id="btn-plate-5" onclick="W5.go('plate',5)" data-zh="5 刮破也保護" data-en="5 Scratched">5 刮破也保護</button>
+</div>
+<div class="note">
+<h3 data-zh="三樣東西怎麼擺" data-en="Where the three things go">三樣東西怎麼擺</h3>
+<div class="cmp-wrap"><table class="cmp"><thead><tr><th data-zh="東西" data-en="Item">東西</th><th data-zh="接法" data-en="Connection">接法</th><th data-zh="反應" data-en="Reaction">反應</th></tr></thead><tbody><tr><td data-zh="要鍍的鐵片" data-en="The iron object">要鍍的鐵片</td><td data-zh="陰極（接負極）" data-en="Cathode (negative)">陰極（接負極）</td><td data-zh="Zn²⁺ + 2e⁻ → Zn" data-en="Zn²⁺ + 2e⁻ → Zn">Zn²⁺ + 2e⁻ → Zn</td></tr><tr><td data-zh="鋅塊" data-en="Zinc block">鋅塊</td><td data-zh="陽極（接正極）" data-en="Anode (positive)">陽極（接正極）</td><td data-zh="Zn → Zn²⁺ + 2e⁻" data-en="Zn → Zn²⁺ + 2e⁻">Zn → Zn²⁺ + 2e⁻</td></tr><tr><td data-zh="ZnSO₄ 溶液" data-en="ZnSO₄ solution">ZnSO₄ 溶液</td><td data-zh="含鍍層金屬離子" data-en="Holds the coating ion">含鍍層金屬離子</td><td data-zh="濃度大致不變" data-en="Concentration stays about the same">濃度大致不變</td></tr></tbody></table></div>
+<h3 data-zh="鍍多少、多厚" data-en="How much and how thick">鍍多少、多厚</h3>
+<div class="eq math-text" data-zh="鋅的質量 ＝ n(e⁻) ÷ 2 × 65.4 g" data-en="mass of Zn = n(e⁻) ÷ 2 × 65.4 g">鋅的質量 ＝ n(e⁻) ÷ 2 × 65.4 g</div>
+<div class="eq math-text" data-zh="厚度 ＝ 質量 ÷ 密度 ÷ 面積" data-en="thickness = mass ÷ density ÷ area">厚度 ＝ 質量 ÷ 密度 ÷ 面積</div>
+<p data-zh="鋅比鐵活潑（E° 更負），鍍層刮破後&lt;b&gt;仍是鋅先被氧化&lt;/b&gt;。鍍錫的馬口鐵相反：一刮破，鐵反而鏽得更快。" data-en="Zinc is more reactive than iron (more negative E°), so even when scratched &lt;b&gt;zinc is oxidised first&lt;/b&gt;. Tin plate is the opposite: once scratched, the iron rusts faster.">鋅比鐵活潑（E° 更負），鍍層刮破後<b>仍是鋅先被氧化</b>。鍍錫的馬口鐵相反：一刮破，鐵反而鏽得更快。</p>
+<h3 data-zh="銅的電解精煉" data-en="Refining copper">銅的電解精煉</h3>
+<p data-zh="粗銅當陽極、純銅當陰極、電解液含 Cu²⁺；比銅不活潑的銀、金不溶解，掉到槽底成為&lt;b&gt;陽極泥&lt;/b&gt;。" data-en="Impure copper is the anode, pure copper the cathode, in a Cu²⁺ solution. Silver and gold do not dissolve and fall as &lt;b&gt;anode mud&lt;/b&gt;.">粗銅當陽極、純銅當陰極、電解液含 Cu²⁺；比銅不活潑的銀、金不溶解，掉到槽底成為<b>陽極泥</b>。</p>
+<a class="ref-link" href="electrolysis_5.html" target="_blank" rel="noopener" data-zh="先備複習｜電解與電鍍（國中）" data-en="Review · Electrolysis and plating (Junior High)">先備複習｜電解與電鍍（國中）</a>
+</div>
+<div class="closure"><h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3><p data-zh="要鍍的接負極，鍍層金屬接正極，&lt;b&gt;溶液放它的離子&lt;/b&gt;。" data-en="Object on negative, coating metal on positive, and &lt;b&gt;its ions in the solution&lt;/b&gt;.">要鍍的接負極，鍍層金屬接正極，<b>溶液放它的離子</b>。</p></div>
+</section>
+</div>
+
+<script>
+  let LANG = 'zh';
+  function tr(zhText, enText) { return LANG === 'en' ? enText : zhText; }
+  function applyTranslations() {
+    document.querySelectorAll('[data-zh][data-en]').forEach(el => { el.innerHTML = el.getAttribute('data-' + LANG); });
+    document.querySelectorAll('.lang-btn').forEach(b => {
+      const on = b.dataset.lang === LANG;
+      b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on));
+    });
+  }
+  function setLanguage(lang) {
+    LANG = lang;
+    document.documentElement.lang = LANG === 'en' ? 'en' : 'zh-Hant';
+    document.title = LANG === 'en' ? 'Batteries, Electrolysis and Plating' : '電池、電解與電鍍';
+    applyTranslations();
+    document.dispatchEvent(new Event('langchange'));
+  }
+  document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => setLanguage(b.dataset.lang)));
+
+  /* 每個分頁一支步驟動畫 */
+  const TAB_ANIM = {tab1: 'cell', tab2: 'dry', tab3: 'elec', tab4: 'faraday', tab5: 'plate'};
+  let currentTab = 'tab1';
+  function startCurrent() { if (window.W5) W5.start(TAB_ANIM[currentTab]); }
+  function switchTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll('.tab-view').forEach(v => v.classList.toggle('active', v.id === tab));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    if (!document.getElementById('introScreen')) startCurrent();
+    document.dispatchEvent(new Event('motiontab'));
+  }
+  document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+  /* 子分頁：分頁 2 兩個，每個子頁一支動畫 */
+  function switchSub(btn) {
+    const view = btn.closest('.tab-view'), id = btn.dataset.sub;
+    W5.stop(TAB_ANIM[view.id]);
+    TAB_ANIM[view.id] = id.replace('sub-', '');
+    view.querySelectorAll('.sub-view').forEach(v => v.classList.toggle('active', v.id === id));
+    view.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+    startCurrent();
+    document.dispatchEvent(new Event('motiontab'));
+  }
+  document.querySelectorAll('.sub-tab-btn').forEach(b => b.addEventListener('click', () => switchSub(b)));
+
+  function dismissIntro() {
+    const el = document.getElementById('introScreen');
+    if (!el || el.classList.contains('exiting')) return;
+    el.classList.add('exiting');
+    setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); startCurrent(); }, 720);
+  }
+  document.getElementById('introScreen').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dismissIntro(); } });
+  applyTranslations();
+</script>
+<script src="work_5_kit_1103_v1.js?v=20261118-a"></script>
+<script src="assets/anim_progress_bar_1105_v1.js"></script>
+<script src="assets/chem_glass25d_1207_v1.js"></script>
+<script src="assets/chem_dropper_1207_v1.js"></script>
+<script src="hs_js/hs_chem_23_art_1225_v1.js?v=20261225-a"></script>
+<script src="hs_js/hs_chem_23_modes_1225_v1.js?v=20261225-a"></script>
+<script src="hs_js/hs_chem_23_cell_1225_v1.js?v=20261225-a"></script>
+<script src="hs_js/hs_chem_23_dry_1225_v1.js?v=20261225-a"></script>
+<script src="hs_js/hs_chem_23_lead_1225_v1.js?v=20261225-a"></script>
+<script src="hs_js/hs_chem_23_elec_1225_v1.js?v=20261225-a"></script>
+<script src="hs_js/hs_chem_23_faraday_1225_v1.js?v=20261225-a"></script>
+<script src="hs_js/hs_chem_23_plate_1225_v1.js?v=20261225-a"></script>
+<script src="hs_js/hs_chem_23_labs_1225_v1.js?v=20261225-a"></script>
+<script src="hs_js/hs_chem_23_exam_1225_v1.js?v=20261225-a"></script>
+<script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
+<script defer src="assets/quiz/quiz_hs_chem_23_1225_v1.js?v=20261225-a"></script>
+<script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
+<script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
+<script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
+<script defer src="assets/visit_counter_1206_v1.js?v=20261207-b"></script>
+</body>
+</html>
