@@ -39,6 +39,7 @@
 - [ ] `biology_animal_nutrition`　待老師以實機確認 [3D 五站連播](https://physical-boys-web.flyer19820218.workers.dev/biology_digest_3d) 及 [跟著食物走（口腔至排遺）](https://physical-boys-web.flyer19820218.workers.dev/biology_digest_journey) 在 iPad Pro M1 Safari 的觸控、轉向、長時間流暢度與教室電視後排可讀性，並確認 12/25 重製的管子接頭，以及膽胰管開口改到十二指腸內側壁是否合意。[實機檢查點](docs/biology_animal_nutrition_3d_plan.md#phase-5b)
 
 - [ ] `hs_phy_01`　實機檢查 iPad 橫直式及 1920×1080 電視模式的刻線、操作列與中英文換行。
+- [ ] `hs_phy_02`　物1 直線運動已補 5 題科學班考題卡。待老師：①iPad 與教室電視實看 ②113 學年度物理第 2、8、14 題無官方答案，解答為推導（C、B、AD），請核對。
 - [ ] `hs_phy_02`　實機檢查 iPad 橫直式與電視模式的中英公式、三圖游標及拖曳定位。
 - [ ] `hs_phy_03`　實機驗收 iPad 橫直式與教室電視的中英步驟列及投籃操作。固定 9.4 m/s，保留 33° 軌跡再調到 67°，確認兩球都能命中且虛線清楚。
 - [ ] `hs_phy_04`　驗收 iPad 橫直式及教室電視模式的中英公式、步驟列與觸控。斜面 30°、懸掛 2 kg 時應平衡，人在橋板 6 m 處時將右吊點從 5.3 m 移至 5.4 m，應由無法平衡轉為兩索繃緊。

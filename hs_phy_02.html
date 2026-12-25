@@ -290,6 +290,29 @@
 <link rel="stylesheet" href="assets/home_nav_1011_v1.css">
 <link rel="stylesheet" href="assets/back_nav_1025_v1.css">
 <link rel="stylesheet" href="assets/biology/lesson_quiz_static_1026_v1.css?v=20261028-q1">
+<style>
+  .exam{margin-top:22px;border:2px solid var(--rule-color);border-radius:12px;background:rgba(9,20,16,.34);padding:18px 22px;line-height:1.75;overflow-wrap:anywhere}
+  .exam>h3{margin:0 0 8px;font-size:28px;color:var(--chalk-yellow)}
+  .exam b{color:var(--chalk-yellow)}
+  .exq-hint{color:var(--chalk-muted);margin:8px 0}
+  .exq{border-top:2px dashed var(--rule-color);padding:18px 0 10px}
+  .exq p{margin:10px 0}
+  .exq-tag{display:inline-block;font-weight:700;background:#c084fc;color:#11261f;border-radius:16px;padding:1px 14px}
+  .exq-stem{border-left:4px solid var(--chalk-teal);padding-left:14px}
+  .exq-opts{display:grid;gap:8px;margin:12px 0}
+  .exq button{font:700 22px/1.6 'Noto Sans TC','JetBrains Mono',sans-serif;min-height:46px;border-radius:10px;border:2px solid var(--rule-color);background:transparent;color:var(--chalk-white);text-align:left;padding:6px 16px;cursor:pointer;touch-action:manipulation}
+  .exq button.sel{border-color:var(--chalk-yellow);background:rgba(255,224,102,.16)}
+  .exq button.right{border-color:var(--chalk-green);background:rgba(51,204,153,.22)}
+  .exq button.wrong{border-color:var(--chalk-coral);background:rgba(255,128,64,.2)}
+  .exq button.exq-check{border-color:var(--chalk-teal);color:var(--chalk-teal);text-align:center}
+  .exq-result{display:inline-block;margin-left:14px;font-weight:700;color:var(--chalk-yellow)}
+  .exq summary{color:var(--chalk-yellow);font-weight:700;min-height:44px;padding:5px 0;cursor:pointer}
+  .exq ol{padding-inline-start:1.4em}
+  .exq svg{display:block;width:100%;max-width:640px;height:auto;margin:12px auto;border-radius:12px;background:#102934}
+  .exq svg text{font:700 24px 'Noto Sans TC',sans-serif;fill:#f6f3ea;text-anchor:middle}
+  @media(max-width:640px){.exam{padding:14px 12px}.exq-result{display:block;margin:6px 0}}
+  .exq img.exq-fig{display:block;width:100%;max-width:760px;height:auto;margin:12px auto;border-radius:12px}
+</style>
 </head>
 <body>
 <a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
@@ -418,6 +441,7 @@
 <div class="eq">v<sub>S</sub>² − v<sub>T</sub>² = <span class="fraction"><span>(v − u)²</span><span>4</span></span> ≥ 0</div>
 <p  data-zh="兩端速率不同時，位置中點的速率一定較大。減速時，跑者先到位置中點，之後才到時間中點。" data-en="For unequal endpoint speeds, speed at half distance is greater. When slowing down, the runner reaches half distance before half time.">兩端速率不同時，位置中點的速率一定較大。減速時，跑者先到位置中點，之後才到時間中點。</p>
 </details><div class="closure"><h3  data-zh="概念收束" data-en="Takeaway">概念收束</h3><p  data-zh="先看題目把「時間」還是「路程」分成兩半。前者用速度的算術平均，後者用速率的方均根。以上都假設等加速度且不折返。" data-en="For constant acceleration without reversal, use the arithmetic mean at half time and the root mean square at half distance.">先看題目把「時間」還是「路程」分成兩半。前者用速度的算術平均，後者用速率的方均根。以上都假設等加速度且不折返。</p></div>
+  <section class="exam" id="exam-tab3"></section>
 </section>
 <section class="panel tab-view" id="tab4">
 <div class="hook-box"><div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div><div class="hook-content"><div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div><div class="hook-text"><span  data-zh="你在向右行駛的列車上往車尾走。月台上的同學卻說你一直向右移動。" data-en="You walk toward the rear of a train moving right. A friend on the platform sees you move right. ">你在向右行駛的列車上往車尾走。月台上的同學卻說你一直向右移動。</span><b  data-zh="兩人各自量到的速度，怎麼換算？" data-en="How do the two measured velocities fit together?">兩人各自量到的速度，怎麼換算？</b></div></div></div>
@@ -444,6 +468,7 @@
 <div class="eq">a<sub>P/T</sub> = a<sub>P/G</sub> − a<sub>T/G</sub></div>
 <p  data-zh="若列車向右加速 1 m/s²，乘客扶穩站在車內，乘客相對車廂加速度為零，相對地面卻有向右 1 m/s² 的加速度。" data-en="If the train accelerates right at 1 m/s² and a passenger stands still inside it, the passenger has zero acceleration relative to the train and 1 m/s² to the right relative to the ground.">若列車向右加速 1 m/s²，乘客扶穩站在車內，乘客相對車廂加速度為零，相對地面卻有向右 1 m/s² 的加速度。</p>
 </details><div class="closure"><h3  data-zh="概念收束" data-en="Takeaway">概念收束</h3><p  data-zh="先標明誰在看誰，再把帶方向的速度相減。交換觀察者與被觀察者，速度的正負號也會交換。" data-en="Name the object and observer before subtracting signed velocities. Reversing their roles reverses the sign.">先標明誰在看誰，再把帶方向的速度相減。交換觀察者與被觀察者，速度的正負號也會交換。</p></div>
+  <section class="exam" id="exam-tab4"></section>
 </section>
 <section class="panel tab-view" id="tab5">
 <div class="hook-box"><div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div><div class="hook-content"><div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div><div class="hook-text"><span  data-zh="兩車在相鄰的平行車道行駛，後車逐漸減速。第 4 秒，兩個速度表同時顯示 4 m/s。" data-en="Two cars are in parallel lanes. The car behind slows down. At 4 s both speedometers show 4 m/s. ">兩車在相鄰的平行車道行駛，後車逐漸減速。第 4 秒，兩個速度表同時顯示 4 m/s。</span><b  data-zh="此時兩車並排，還是中間仍有一段距離？" data-en="At that instant, are the cars side by side or still apart?">此時兩車並排，還是中間仍有一段距離？</b></div></div></div>
@@ -472,6 +497,7 @@
 <details class="v5-notes"><summary  data-zh="資優筆記｜有兩個實根就有兩次相遇嗎？" data-en="Explore · Do two real roots imply two meetings?">資優筆記｜有兩個實根就有兩次相遇嗎？</summary>
 <p  data-zh="若 D = 7，解得 t = 1 或 7。第 7 秒超出煞車模型的有效區間，不能沿用原式。若 B 停車後不動，A 會在第 7.25 秒追上停在 36 m 的 B。" data-en="For D = 7 the roots are 1 and 7. The braking equation ends at 6 s, so discard 7. If B stays at 36 m after stopping, A reaches it at 7.25 s.">若 D = 7，解得 t = 1 或 7。第 7 秒超出煞車模型的有效區間，不能沿用原式。若 B 停車後不動，A 會在第 7.25 秒追上停在 36 m 的 B。</p>
 </details><div class="closure"><h3  data-zh="概念收束" data-en="Takeaway">概念收束</h3><p  data-zh="位置相等才是相遇。相對速度為零是找間距極值的線索，還要檢查位置差、時間範圍和兩個端點。" data-en="Equal position means a meeting. Zero relative velocity suggests a possible extreme. Check the signed gap, valid times and both endpoints.">位置相等才是相遇。相對速度為零是找間距極值的線索，還要檢查位置差、時間範圍和兩個端點。</p></div>
+  <section class="exam" id="exam-tab5"></section>
 </section>
 </div>
 <script>
@@ -526,6 +552,7 @@
 <script src="hs_js/hs_phy_02_midpoint_1217_v1.js"></script>
 <script src="hs_js/hs_phy_02_frame_1217_v1.js"></script>
 <script src="hs_js/hs_phy_02_catchup_1217_v1.js"></script>
+<script src="hs_js/hs_phy_02_exam_1225_v1.js?v=20261225-a"></script>
 <script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
 <script defer src="assets/quiz/quiz_hs_phy_02_1217_v1.js"></script>
 <script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
