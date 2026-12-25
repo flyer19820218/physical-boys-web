@@ -360,5 +360,6 @@ function drawSite(c,state={},lang='zh'){
   c.restore();
   return{match,stage,x,y};
 }
-const api={draw,drawSite};root.DigestRelay=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
+const kit={ENZ,SUB,enzyme,geometry,glucose,amino,stick,spark,lipid,capsule,text,background,tint,groove,cleft,hexagon,link,aminoShape,lipidShapes:SUB.fat.shapes}; // 供酵素課沿用同一套畫風
+const api={draw,drawSite,kit};root.DigestRelay=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

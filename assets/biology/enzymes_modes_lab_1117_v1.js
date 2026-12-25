@@ -157,6 +157,7 @@
   /* ───────── 每格：推進與繪圖（只畫目前分頁那一張） ───────── */
   function step(key, dt) {
     const s = S[key];
+    s.clock = (s.clock || 0) + dt;
     if (key === 'model' || key === 'specificity') {
       if (s.running) { M.tick(s, dt); if (!s.running) s.rest = 0.001; }
       else if (s.rest > 0) { s.rest += dt; if (s.rest > 1.6) { s.rest = 0; s.phase = 0; } }
