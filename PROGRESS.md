@@ -32,6 +32,10 @@
 - [ ] `hs_bio_01`　[高中生物 B01 細胞的構造與觀察](https://physical-boys-web.flyer19820218.workers.dev/hs_bio_01) 待實機驗收。從海底古城生物館進入，以 iPad 橫直式及教室電視確認中英步驟換行、纖毛轉向與離心圖表。端面應看見 9 組雙聯管與 2 根中央單管，第二次沉澱的粒線體標誌為 5 倍。
 - [ ] `hs_bio_33`　[生1 科學探究：實驗判讀](https://physical-boys-web.flyer19820218.workers.dev/hs_bio_33) 待驗收：題組版型是否照這樣做生3、生5～8；113 第 17 題（C）、第 18 題（B，另一可能為 A）無官方答案待核對；封面為程式繪製暫用圖。
 - [ ] `hs_bio_12`　[生2 DNA 到蛋白質](https://physical-boys-web.flyer19820218.workers.dev/hs_bio_12) 待驗收：iPad（含流暢度）與教室電視實看五支動畫和三個動手做；確認動畫的科學簡化（見專案製作紀錄）；封面為程式繪製暫用圖。
+- [ ] `hs_bio_17`　[生5 能量與代謝](https://physical-boys-web.flyer19820218.workers.dev/hs_bio_17) 待驗收：113 第 19～23 題無官方答案待核對（第 20 題 D、第 22 題 A 有爭議）；112 第 9 題 E 未列官方答案；封面為程式繪製暫用圖。
+- [ ] `hs_bio_26`　[生6 病毒、細菌與共生](https://physical-boys-web.flyer19820218.workers.dev/hs_bio_26) 待驗收：113 第 13～16 題無官方答案待核對（第 15 題 C 有爭議）；111 第 4 題官方含 C，文末敘述可商榷；封面為程式繪製暫用圖。
+- [ ] `hs_bio_16`　[生7 植物與生態](https://physical-boys-web.flyer19820218.workers.dev/hs_bio_16) 待驗收：113 第 9～12 題無官方答案待核對；114 第 20 題題幹未給排除 E 的鹽度界線；封面為程式繪製暫用圖。
+- [ ] `hs_bio_24`　[生8 神經與生理](https://physical-boys-web.flyer19820218.workers.dev/hs_bio_24) 待驗收：113 第 24、25 題無官方答案待核對；腦科學文章部分說法非定論；封面為程式繪製暫用圖。
 
 - [ ] `biology_respiration` 胸腔 3D 呼吸動畫　待老師用 iPad 與電視實看，確認透明度、解剖外觀與動作幅度（幅度有放大；未畫心臟、肋間肌）。
 - [ ] `biology_respiration` 分頁5 放大圖、分頁6 綠豆實驗與動手做　待老師用 iPad（含拖曳時間軸）與電視實看；鰓弓、鰓小片、黏液腺、木栓層是否保留由老師決定。
