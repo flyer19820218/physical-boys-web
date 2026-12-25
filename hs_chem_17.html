@@ -275,6 +275,20 @@
     <div class="subtitle" data-zh="看似靜止，其實兩邊都在跑；從顏色、壓力、燈泡一路看到溶度積" data-en="Still on the outside, busy inside: from colour and pressure to the solubility product">看似靜止，其實兩邊都在跑；從顏色、壓力、燈泡一路看到溶度積</div>
   </header>
 
+  <div class="mode-bar" id="modeBar" role="group" aria-label="使用模式">
+    <div class="mode-row">
+      <button class="mode-pill active" id="mode-student" type="button" aria-pressed="true" data-zh="✋ 學生操作" data-en="✋ Student">✋ 學生操作</button>
+      <button class="mode-pill" id="mode-teacher" type="button" aria-pressed="false" data-zh="👩‍🏫 老師講解" data-en="👩‍🏫 Teacher">👩‍🏫 老師講解</button>
+    </div>
+    <div class="teach-bar" id="teachBar">
+      <button class="teach-btn" id="teach-pause" type="button" data-zh="⏸ 暫停" data-en="⏸ Pause">⏸ 暫停</button>
+      <button class="teach-btn" id="teach-replay" type="button" data-zh="↺ 從頭重播" data-en="↺ Replay">↺ 從頭重播</button>
+      <div class="teach-track"><div class="teach-fill" id="teach-fill"></div></div>
+      <div class="teach-note" id="teach-note"></div>
+    </div>
+    <div class="mode-hint" data-zh="學生操作每次播一步，點選步驟可重看。老師講解會連播本頁，可暫停或跳步。" data-en="Students play one step at a time. Teacher mode plays the whole tab. Pause or jump to any step.">學生操作每次播一步，點選步驟可重看。老師講解會連播本頁，可暫停或跳步。</div>
+  </div>
+
   <nav class="tabs">
     <button type="button" class="tab-btn active" data-tab="tab1">
       <span class="tab-hook" data-zh="反應停了，分子也停了嗎？" data-en="Has the reaction really stopped?">反應停了，分子也停了嗎？</span>
@@ -494,7 +508,7 @@
 <script src="assets/anim_progress_bar_1105_v1.js"></script>
 <script src="assets/chem_dropper_1207_v1.js"></script>
 <script src="hs_js/hs_chem_01_art_1221_v1.js?v=20261221-a"></script>
-<script src="hs_js/hs_chem_17_art_1225_v1.js?v=20261225-a"></script>
+<script src="hs_js/hs_chem_17_modes_1225_v1.js?v=20261225-b"></script>
 <script src="hs_js/hs_chem_17_eq_1225_v1.js?v=20261225-a"></script>
 <script src="hs_js/hs_chem_17_conc_1225_v1.js?v=20261225-a"></script>
 <script src="hs_js/hs_chem_17_press_1225_v1.js?v=20261225-a"></script>
