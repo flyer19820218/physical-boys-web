@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>科學探究：實驗判讀</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-base: #11261f;
+    --bg-panel: #17332a;
+    --bg-panel-hover: #1e4236;
+    --chalk-white: #f6f3ea;
+    --chalk-muted: #a3b8b0;
+    --chalk-yellow: #ffe066;
+    --chalk-teal: #4dd2ff;
+    --chalk-coral: #ff8040;
+    --chalk-green: #33cc99;
+    --rule-color: rgba(246, 243, 234, 0.22);
+    --shadow-dark: rgba(9, 20, 16, 0.55);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; background-color: var(--bg-base); color: var(--chalk-white);
+    font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 22px; line-height: 1.7; overflow-x: hidden;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px 60px; }
+
+  /* ── 右上語言切換 ── */
+  .language-switch {
+    position: fixed; top: 16px; right: 16px; z-index: 1900;
+    display: flex; align-items: center; gap: 6px; padding: 6px 10px;
+    border-radius: 999px; background: rgba(17, 38, 31, 0.92);
+    border: 2px solid var(--rule-color); box-shadow: 0 6px 16px var(--shadow-dark);
+  }
+  .language-label { font-size: 17px; color: var(--chalk-muted); padding: 0 4px 0 6px; font-family: 'JetBrains Mono', monospace; }
+  .lang-btn {
+    border: 1.5px solid transparent; background: transparent; color: var(--chalk-muted);
+    font-family: 'Noto Sans TC', 'JetBrains Mono', sans-serif; font-size: 16px; font-weight: 700;
+    padding: 6px 14px; min-height: 44px; min-width: 44px; border-radius: 999px; cursor: pointer; transition: 0.2s;
+  }
+  .lang-btn:hover { color: var(--chalk-white); }
+  .lang-btn.active { background: var(--chalk-teal); color: var(--bg-base); border-color: var(--chalk-teal); }
+
+  /* ── 頁首（無底線、無底框） ── */
+  header { text-align: center; padding: 66px 200px 16px; margin-bottom: 18px; }
+  h1 {
+    margin: 0 0 10px; font-size: 48px; font-weight: 700; color: var(--chalk-yellow);
+    letter-spacing: 1px; line-height: 1.25; text-shadow: 2px 2px 6px var(--shadow-dark);
+  }
+  .subtitle { font-size: 24px; font-weight: 700; color: var(--chalk-teal); line-height: 1.5; }
+  @media (max-width: 1120px) { header { padding: 80px 16px 16px; } }
+
+  /* ── 五個分頁鈕（補充／超綱分頁採用 danger-tab 珊瑚色與 ★ 資優高中記號） ── */
+  .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 22px; }
+  .tab-btn {
+    min-height: 92px; padding: 14px 10px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    background: rgba(255, 255, 255, 0.05); color: var(--chalk-muted);
+    border: 2px dashed var(--rule-color); border-radius: 10px;
+    cursor: pointer; transition: all 0.2s ease; text-align: center; font-family: inherit;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .tab-hook { font-size: 22px; font-weight: 700; line-height: 1.38; text-wrap: balance; word-break: normal; overflow-wrap: anywhere; }
+  .tab-sub { font-size: 17px; font-weight: 700; line-height: 1.3; opacity: 0.85; overflow-wrap: anywhere; }
+  .tab-btn:hover { background: var(--bg-panel-hover); color: var(--chalk-white); border-color: var(--chalk-white); }
+  .tab-btn.active { background: var(--chalk-yellow); color: var(--bg-base); border: 3px solid var(--chalk-yellow); box-shadow: 0 0 15px #ffe06640; }
+  .tab-btn.active .tab-hook, .tab-btn.active .tab-sub { color: var(--bg-base); }
+  .tab-btn.active .tab-sub { opacity: 0.82; }
+  .tab-btn.danger-tab {
+    border: 2.5px solid rgba(255, 128, 64, 0.68);
+    background: rgba(255, 128, 64, 0.09);
+    color: var(--chalk-white);
+  }
+  .tab-btn.danger-tab .tab-sub { color: var(--chalk-coral); opacity: 1; }
+  .tab-btn.danger-tab:hover { background: rgba(255, 128, 64, 0.20); border-color: var(--chalk-coral); }
+  .tab-btn.danger-tab.active {
+    background: var(--chalk-coral); color: var(--bg-base);
+    border: 3px solid var(--chalk-coral); box-shadow: 0 0 22px rgba(255, 128, 64, 0.55);
+  }
+  .tab-btn.danger-tab.active .tab-hook, .tab-btn.danger-tab.active .tab-sub { color: var(--bg-base); }
+  .tab-btn, .tabs > * { min-width: 0; }
+
+  .panel { background: var(--bg-panel); border: 2px solid var(--rule-color); border-radius: 16px; padding: 26px; box-shadow: 0 10px 30px rgba(9, 20, 16, 0.55); }
+  .panel.elite-panel { border-color: rgba(255, 128, 64, 0.52); }
+  .tab-view { display: none; }
+  .tab-view.active { display: block; }
+  .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px dashed var(--rule-color); padding-bottom: 12px; flex-wrap: wrap; gap: 10px; }
+  h2 { margin: 0; font-size: 32px; color: var(--chalk-teal); line-height: 1.3; }
+  .tag-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .sub-tag { font-size: 22px; color: var(--bg-base); background: var(--chalk-green); padding: 7px 20px; border-radius: 999px; font-weight: 700; font-family: 'JetBrains Mono', 'Noto Sans TC', monospace; }
+  .sub-tag.elite {
+    background: linear-gradient(135deg, #ff8040, #ffe066);
+    color: #11261f; border: 2px solid #ffe066; box-shadow: 0 0 16px rgba(255, 128, 64, 0.42);
+  }
+
+  /* ── 曉臻老師 Hook（青色薄膜疊在抬起來的面板色上） ── */
+  .hook-box {
+    display: flex; align-items: flex-start; gap: 18px;
+    background: linear-gradient(rgba(77, 210, 255, 0.08), rgba(77, 210, 255, 0.08)), var(--bg-panel);
+    border: 2px solid rgba(77, 210, 255, 0.4); border-left: 6px solid var(--chalk-teal);
+    border-radius: 12px; padding: 18px 22px; margin-bottom: 22px;
+  }
+  .panel > .hook-box { margin-bottom: 22px; }
+  .xiaozhen-logo {
+    width: 88px; height: 88px; flex: 0 0 88px; overflow: hidden;
+    border: 4px solid #55e9ff; border-radius: 50%; background: rgba(11, 26, 21, 0.6);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .xiaozhen-logo img { width: 100%; height: 100%; object-fit: cover; }
+  .hook-content { flex: 1 1 auto; min-width: 0; }
+  .hook-box .hook-title { font-size: 26px; font-weight: 700; color: var(--chalk-teal); margin-bottom: 6px; }
+  .hook-box .hook-text { font-size: 22px; line-height: 1.75; color: var(--chalk-white); overflow-wrap: anywhere; }
+  .hook-box .hook-text b { color: var(--chalk-yellow); }
+  .hook-box .hook-text span, .hook-box .hook-text b { font-size: 22px; }
+
+  /* ── 動畫舞台與步驟鈕 ── */
+  .stage-container { width: 100%; border: 2px solid var(--chalk-yellow); border-radius: 12px; overflow: hidden; background: #0d201a; position: relative; box-shadow: 0 4px 15px var(--shadow-dark); }
+  canvas { display: block; width: 100%; height: auto; aspect-ratio: 960 / 540; }
+  .step-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; margin: 12px 0 20px; padding-bottom: 2px; }
+  .step-btn {
+    flex: 1 1 170px; max-width: 100%; min-height: 44px; padding: 6px 12px;
+    font-family: inherit; font-size: 18px; font-weight: 700; line-height: 1.3;
+    border: 2px solid var(--chalk-teal); border-radius: 8px; background: transparent; color: var(--chalk-teal);
+    cursor: pointer; transition: 0.2s; touch-action: manipulation; -webkit-tap-highlight-color: transparent; white-space: normal; text-align: center; overflow-wrap: anywhere;
+  }
+  .step-btn:hover { background: rgba(77, 210, 255, 0.16); }
+  .step-btn.active { background: var(--chalk-teal); color: var(--bg-base); }
+
+  /* ── 說明、收束與資優筆記 ── */
+  .note { font-size: 22px; color: var(--chalk-white); line-height: 1.85; background: rgba(9, 20, 16, 0.34); padding: 20px 24px; border-radius: 12px; border: 2px solid var(--rule-color); }
+  .note h4 { font-size: 28px; color: var(--chalk-teal); margin: 18px 0 4px; }
+  .note h4:first-child { margin-top: 0; }
+  .note p, .closure p, .lab-panel p { margin: 8px 0; overflow-wrap: anywhere; }
+  .note b, .closure b { color: var(--chalk-yellow); }
+  .closure { margin-top: 22px; border: 2px solid var(--chalk-green); border-radius: 12px; background: rgba(51, 204, 153, 0.09); padding: 16px 24px; line-height: 1.85; }
+  .closure h3 { margin: 0 0 6px; font-size: 28px; color: var(--chalk-green); }
+  .ref-link { display: inline-block; margin-top: 14px; margin-right: 18px; font-size: 20px; color: var(--chalk-teal); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+  .ref-link:hover { color: var(--chalk-yellow); }
+  details.v5-notes { margin-top: 18px; padding: 12px 18px; border-left: 4px solid var(--chalk-teal); background: #102820; border-radius: 8px; }
+  .v5-notes summary { cursor: pointer; color: #ffc26e; font-weight: 700; line-height: 2; min-height: 44px; }
+  .v5-notes p { margin: 8px 0; }
+
+  /* ── 電影式封面（點一下進入；封面上沒有任何文字） ── */
+  .intro-screen {
+    position: fixed; inset: 0; z-index: 20000; display: grid; place-items: center;
+    overflow: hidden; background: #11261f; cursor: pointer; isolation: isolate;
+    transition: opacity .7s ease, visibility .7s ease;
+  }
+  .intro-screen::before {
+    content: ""; position: absolute; inset: -3%; z-index: -4;
+    background: #11261f url("assets/hs_bio_33/hs_bio_33_cover.jpg") center/cover no-repeat;
+  }
+  .intro-screen::after {
+    content: ""; position: absolute; inset: 0; z-index: -2;
+    background: linear-gradient(180deg, rgba(1,11,11,.02) 34%, rgba(1,12,10,.22) 65%, rgba(1,12,10,.88) 100%);
+  }
+  .intro-screen.exiting { opacity: 0; visibility: hidden; pointer-events: none; }
+  @media (max-aspect-ratio: 5/4) { .intro-screen::before { inset: 0; background-size: contain; background-position: center; } }
+
+  /* ── 老師講解／學生操作 雙模式 ── */
+  .mode-bar { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0 0 20px; }
+  .mode-bar .mode-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .mode-pill { min-height: 52px; padding: 8px 26px; border-radius: 999px; cursor: pointer; font-size: 21px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: var(--chalk-muted); border: 2px dashed #3b6e52; touch-action: manipulation; transition: all .2s; overflow-wrap: anywhere; }
+  .mode-pill:hover:not(.active) { background: rgba(255,255,255,.08); color: var(--chalk-white); }
+  .mode-pill.active { background: var(--chalk-yellow); color: var(--bg-base); border: 2px solid var(--chalk-yellow); box-shadow: 0 0 14px rgba(255,224,102,.35); }
+  .mode-hint { font-size: 17px; color: var(--chalk-muted); text-align: center; line-height: 1.5; max-width: 900px; margin: auto; }
+  .teach-bar { display: none; width: 100%; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  body.mode-teacher .teach-bar { display: flex; }
+  .teach-btn { min-height: 44px; padding: 6px 18px; border-radius: 8px; cursor: pointer; font-size: 18px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: #33cc99; border: 2px solid #33cc99; touch-action: manipulation; transition: all .2s; }
+  .teach-btn:hover { background: #33cc99; color: var(--bg-base); }
+  .teach-track { flex: 1 1 180px; min-width: 120px; height: 10px; border-radius: 6px; background: rgba(255,255,255,.14); overflow: hidden; }
+  .teach-fill { height: 100%; width: 0; background: var(--chalk-yellow); border-radius: 6px; }
+  .teach-note { display: none; }
+
+  /* ── 數學式、分式、比較表 ── */
+  .math-text { font-family: 'JetBrains Mono', monospace; color: var(--chalk-yellow); font-weight: 700; white-space: nowrap; }
+  .fraction { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 2px 4px; line-height: 1.2; font-size: 22px; font-family: 'JetBrains Mono', monospace; white-space: nowrap; max-width: 100%; }
+  .fraction > span:first-child { width: 100%; text-align: center; border-bottom: 2px solid currentColor; padding: 0 5px 1px; }
+  .fraction > span:last-child { padding: 1px 5px 0; }
+  .eq { font-family: 'JetBrains Mono', 'Noto Sans TC', monospace; font-size: 24px; font-weight: 700; text-align: center; color: var(--chalk-white); background: rgba(255,224,102,0.08); border-radius: 8px; padding: 10px 12px; margin: 10px 0; line-height: 1.65; white-space: normal; overflow-wrap: anywhere; }
+  .eq .fraction { color: var(--chalk-yellow); }
+  .eq sub, .eq sup { font-size: 75%; }
+  .cmp-wrap { overflow-x: auto; margin: 12px 0; }
+  .cmp { width: 100%; border-collapse: collapse; font-size: 22px; line-height: 1.7; font-variant-numeric: tabular-nums; }
+  .cmp th, .cmp td { border: 2px solid var(--rule-color); padding: 10px 12px; text-align: center; }
+  .cmp th { color: var(--chalk-teal); background: rgba(77, 210, 255, 0.08); }
+
+  /* ── 動手做面板（AGENTS 3.5：畫面在上 → 結果框 → 說明 → 操作鈕最下） ── */
+  .lab-panel { margin-top: 25px; padding: 14px; border: 2px solid #4dd2ff66; border-radius: 14px; background: #102820; display: flex; flex-direction: column; }
+  .lab-panel h2 { margin-bottom: 10px; order: 1; }
+  .lab-panel canvas { order: 2; aspect-ratio: auto; background: #0d201a; border-radius: 10px; max-width: 910px; margin: auto; }
+  .lab-panel output { order: 3; display: block; color: var(--chalk-yellow); font-weight: 700; font-size: 22px; text-align: center; padding: 6px 4px; min-height: 2em; }
+  .lab-panel .guide { order: 4; line-height: 1.5; margin: 4px auto 8px; text-align: center; }
+  .lab-panel .lab-row { order: 5; display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0; }
+  .lab-row button { min-height: 44px; font-weight: 700; font-family: inherit; font-size: 18px; border-radius: 8px; padding: 6px 14px; border: 2px solid #4dd2ff; color: #4dd2ff; background: #11261f; cursor: pointer; touch-action: manipulation; }
+  .lab-row button:disabled { opacity: .52; cursor: default; }
+  .lab-row button[aria-pressed=true], .lab-row button:hover:not(:disabled) { background: #4dd2ff; color: #11261f; }
+  .lab-row strong { font-variant-numeric: tabular-nums; min-width: 8em; text-align: center; }
+  .lab-panel button:focus-visible { outline: 3px solid #ffe066; outline-offset: 3px; }
+  .quiz-block .quiz-options button, .quiz-block .quiz-stem, .quiz-block .quiz-feedback { font-size: 22px; line-height: 1.65; }
+  .quiz-block .quiz-options button { min-height: 46px; }
+
+  .wrap { width: calc(100% - 32px); padding-inline: 0; }
+  .stage-container, .lab-panel, .panel-header { scroll-margin-top: 86px; }
+  html.tv-on .stage-container { max-width: 898px; margin: auto; }
+  html.tv-on .lab-panel canvas { max-width: 806px; }
+
+  /* ── 窄螢幕與 iOS 直線防護 ── */
+  @media (max-width: 1100px) { .math-text { white-space: normal; } .panel, .note, .closure { min-width: 0; max-width: 100%; } }
+  @media (max-width: 1000px) { .tabs { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 900px) { .tabs { grid-template-columns: 1fr 1fr; } .tab-btn { min-height: 112px; padding: 14px 10px; } .step-btn { flex-basis: 40%; } }
+  @media (max-width: 720px) { .xiaozhen-logo { width: 72px; height: 72px; flex: 0 0 72px; } }
+  @media (max-width: 640px) { h1 { font-size: 36px; } .hook-box { flex-direction: column; gap: 14px; padding: 16px; } .lab-panel, .note, .closure, .panel { padding: 12px; } .eq { font-size: 20px; padding: 10px 6px; } .cmp { font-size: 18px; } }
+  @media (max-width: 520px) { .language-label { display: none; } .language-switch { top: 8px; right: 8px; padding: 6px; } .tabs { grid-template-columns: 1fr; } .lab-panel .lab-row strong { min-width: 6em; } }
+  @media (hover: none) and (pointer: coarse) {
+    html, body { background-image: none !important; }
+    .home-fab, .back-fab, a.home-fab, a.back-fab, #pt-fab, #pt-bar, #pt-menu { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  }
+</style>
+<link rel="stylesheet" href="assets/home_nav_1011_v1.css">
+<link rel="stylesheet" href="assets/back_nav_1025_v1.css">
+<link rel="stylesheet" href="assets/biology/lesson_quiz_static_1026_v1.css?v=20261028-q1">
+<style>
+  .tab-btn.danger-tab{border-style:dashed}
+  .exam{margin-top:22px;border:2px solid var(--rule-color);border-radius:12px;background:rgba(9,20,16,.34);padding:18px 22px;line-height:1.75;overflow-wrap:anywhere}
+  .exam>h3{margin:0 0 8px;font-size:28px;color:var(--chalk-yellow)}
+  .exam b{color:var(--chalk-yellow)}
+  .exq-hint{color:var(--chalk-muted);margin:8px 0}
+  .exq{border-top:2px dashed var(--rule-color);padding:18px 0 10px}
+  .exq p{margin:10px 0}
+  .exq-tag{display:inline-block;font-weight:700;background:#c084fc;color:#11261f;border-radius:16px;padding:1px 14px}
+  .exq-stem{border-left:4px solid var(--chalk-teal);padding-left:14px}
+  .exq-opts{display:grid;gap:8px;margin:12px 0}
+  .exq button{font:700 22px/1.6 'Noto Sans TC','JetBrains Mono',sans-serif;min-height:46px;border-radius:10px;border:2px solid var(--rule-color);background:transparent;color:var(--chalk-white);text-align:left;padding:6px 16px;cursor:pointer;touch-action:manipulation}
+  .exq button.sel{border-color:var(--chalk-yellow);background:rgba(255,224,102,.16)}
+  .exq button.right{border-color:var(--chalk-green);background:rgba(51,204,153,.22)}
+  .exq button.wrong{border-color:var(--chalk-coral);background:rgba(255,128,64,.2)}
+  .exq button.exq-check{border-color:var(--chalk-teal);color:var(--chalk-teal);text-align:center}
+  .exq-result{display:inline-block;margin-left:14px;font-weight:700;color:var(--chalk-yellow)}
+  .exq summary{color:var(--chalk-yellow);font-weight:700;min-height:44px;padding:5px 0;cursor:pointer}
+  .exq ol{padding-inline-start:1.4em}
+  .exq svg{display:block;width:100%;max-width:640px;height:auto;margin:12px auto;border-radius:12px;background:#102934}
+  .exq svg text{font:700 24px 'Noto Sans TC',sans-serif;fill:#f6f3ea;text-anchor:middle}
+  @media(max-width:640px){.exam{padding:14px 12px}.exq-result{display:block;margin:6px 0}}
+</style>
+<style>
+  .read{margin:0 0 22px;padding:18px 24px;border-radius:12px;border:2px solid var(--rule-color);border-left:6px solid var(--chalk-yellow);background:rgba(246,243,234,.05);line-height:1.95;overflow-wrap:anywhere}
+  .read h3{margin:0 0 8px;font-size:28px;color:var(--chalk-yellow)}
+  .read p{margin:10px 0}
+  .read ol{padding-inline-start:1.4em;margin:8px 0}
+  .term{font:700 22px/1.5 'Noto Sans TC',sans-serif;color:var(--chalk-teal);background:rgba(77,210,255,.1);border:0;border-bottom:3px dotted var(--chalk-teal);border-radius:6px;padding:6px 6px;min-height:44px;cursor:pointer;touch-action:manipulation}
+  .term[aria-expanded=true]{background:var(--chalk-teal);color:var(--bg-base)}
+  .term-def{display:block;margin:8px 0;padding:8px 14px;border-radius:8px;background:#102820;border:2px solid var(--chalk-teal);color:var(--chalk-white)}
+  .lab-panel .lab-view{order:2;display:block;width:100%;max-width:910px;height:auto;margin:0 auto;background:#0d201a;border-radius:10px;touch-action:pan-y}
+  .lab-panel div.lab-view{padding:14px;text-align:center}
+  .lab-view text{font-family:'Noto Sans TC',sans-serif;font-weight:700;fill:#f6f3ea}
+  .lab-view .cmp{font-size:22px}
+  .lab-row label{display:flex;align-items:center;gap:10px;font-weight:700;flex:1 1 340px;max-width:460px}
+  .lab-row input[type=range]{flex:1;min-width:120px;height:44px;accent-color:#ffe066;touch-action:pan-y}
+  .predict{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;margin:8px 0}
+  .predict>span{flex:1 1 100%;text-align:center;font-weight:700}
+  .exq img,.exam-fig img{display:block;max-width:100%;height:auto;margin:12px auto;border-radius:10px;background:#fff}
+  .exam-fig{border:2px solid var(--rule-color);border-radius:12px;padding:12px;margin:14px 0}
+  .exam-fig figcaption{font-size:20px;color:var(--chalk-muted);line-height:1.7}
+  figure{margin:0}
+  .exam-fig img[src*="q111_01"]{max-width:520px}
+  .exam-fig svg{display:block;width:100%;max-width:760px;height:auto;margin:8px auto;border-radius:12px;background:#102934}
+  .exam-fig svg text{font:700 22px 'Noto Sans TC',sans-serif;fill:#f6f3ea;text-anchor:middle}
+  .cmp td.out{text-decoration:line-through;color:var(--chalk-muted)}
+  @media(max-width:640px){.read{padding:12px}.term-def{font-size:20px}}
+</style>
+</head>
+<body>
+<a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
+<a href="index_classic.html#advanced" class="back-fab" aria-label="回單元總覽" title="回單元總覽 Back to overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></a>
+
+<!-- 電影式封面：只有影像，沒有文字；點一下進入教材 -->
+<div class="intro-screen" id="introScreen" onclick="dismissIntro()" role="button" tabindex="0" aria-label="點一下進入教材"></div>
+
+<div class="wrap">
+  <div class="language-switch" role="group" aria-label="語言切換">
+    <span class="language-label" data-zh="語言" data-en="Language">語言</span>
+    <button class="lang-btn active" type="button" data-zh="中文" data-en="ZH" data-lang="zh" aria-pressed="true">中文</button>
+    <button class="lang-btn" type="button" data-lang="en" aria-pressed="false">EN</button>
+  </div>
+
+  <header>
+    <h1 data-zh="科學探究：實驗判讀" data-en="Scientific Inquiry: Reading Experiments">科學探究：實驗判讀</h1>
+    <div class="subtitle" data-zh="配濃度、找對照、讀圖表：科學班生物實驗題的基本功" data-en="Mix doses, pick controls, read graphs: core skills for biology experiment questions">配濃度、找對照、讀圖表：科學班生物實驗題的基本功</div>
+  </header>
+
+  <nav class="tabs">
+    <button type="button" class="tab-btn active" data-tab="tab1">
+      <span class="tab-hook" data-zh="藥要加幾滴，濃度才剛好？" data-en="How much drug gives the right dose?">藥要加幾滴，濃度才剛好？</span>
+      <span class="tab-sub" data-zh="劑量與濃度" data-en="Dose &amp; Concentration">劑量與濃度</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="tab2">
+      <span class="tab-hook" data-zh="沒有對照組，能說有效嗎？" data-en="No control, so does it work?">沒有對照組，能說有效嗎？</span>
+      <span class="tab-sub" data-zh="對照組與抑菌" data-en="Controls &amp; Mould">對照組與抑菌</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="tab3">
+      <span class="tab-hook" data-zh="蘋果怎麼放，熟得比較慢？" data-en="How can apples ripen more slowly?">蘋果怎麼放，熟得比較慢？</span>
+      <span class="tab-sub" data-zh="乙烯與植物" data-en="Ethylene in Plants">乙烯與植物</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="tab4">
+      <span class="tab-hook" data-zh="要比哪兩組，才知道原因？" data-en="Which two groups reveal the cause?">要比哪兩組，才知道原因？</span>
+      <span class="tab-sub" data-zh="最佳對照" data-en="The Right Comparison">最佳對照</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="tab5">
+      <span class="tab-hook" data-zh="鳥群為什麼不是越大越好？" data-en="Why is a bigger flock not better?">鳥群為什麼不是越大越好？</span>
+      <span class="tab-sub" data-zh="讀生態圖" data-en="Ecology Graphs">讀生態圖</span>
+    </button>
+  </nav>
+
+  <section class="panel tab-view active" id="tab1">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="藥物實驗的第一步不是加藥，是先算好要吸幾微升。算錯一位數，整批細胞就白養了。" data-en="The first step of a drug test is not adding the drug but working out how many microlitres to take. Slip one decimal place and the whole batch is wasted.">藥物實驗的第一步不是加藥，是先算好要吸幾微升。算錯一位數，整批細胞就白養了。</span></div>
+      </div>
+    </div>
+    <div class="panel-header"><h2 data-zh="劑量、稀釋與「一半」" data-en="Dose, dilution and the half point">劑量、稀釋與「一半」</h2></div>
+    <article class="read">
+      <h3 data-zh="文章：做實驗之前，先把濃度配對" data-en="Reading: get the concentration right first">文章：做實驗之前，先把濃度配對</h3>
+      <p data-zh="測試藥物對細胞的影響時，科學家先把細胞養在&lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;提供細胞水分與養分的液體；題目裡的 DMEM 就是一種培養基。&quot; data-de=&quot;A liquid that supplies cells with water and nutrients; DMEM is one kind.&quot;&gt;培養基&lt;/button&gt;裡，再把高濃度的藥物稀釋到需要的濃度。細胞數和藥物濃度都要算準，實驗才能比較。" data-en="To test a drug, scientists grow cells in &lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;提供細胞水分與養分的液體；題目裡的 DMEM 就是一種培養基。&quot; data-de=&quot;A liquid that supplies cells with water and nutrients; DMEM is one kind.&quot;&gt;culture medium&lt;/button&gt;, then dilute a concentrated drug. Cell number and drug concentration must both be exact, or results cannot be compared.">測試藥物對細胞的影響時，科學家先把細胞養在<button type="button" class="term" aria-expanded="false" data-dz="提供細胞水分與養分的液體；題目裡的 DMEM 就是一種培養基。" data-de="A liquid that supplies cells with water and nutrients; DMEM is one kind.">培養基</button>裡，再把高濃度的藥物稀釋到需要的濃度。細胞數和藥物濃度都要算準，實驗才能比較。</p>
+      <p data-zh="第 61 屆全國科展「水熊蟲分類與建立模式生物系統評估」，探討不同濃度的氯化鈉與銅離子壓力對水熊蟲的影響。水熊蟲面臨環境變化時，會觸發&lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;水熊蟲遇到惡劣環境時縮成一團、幾乎停止代謝；回到正常環境可恢復活動。&quot; data-de=&quot;Under stress a tardigrade curls up and nearly stops metabolism; it can recover later.&quot;&gt;隱生&lt;/button&gt;機制抵抗壓力。作者用 One Way ANOVA 比較各組是否有&lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;統計上不太可能只是碰巧造成的差別：p &amp;lt; 0.05 記 *，p &amp;lt; 0.01 記 **。&quot; data-de=&quot;A difference unlikely to be chance: * means p &amp;lt; 0.05, ** means p &amp;lt; 0.01.&quot;&gt;顯著差異&lt;/button&gt;。" data-en="A national science-fair project studied how sodium chloride and copper ions stress tardigrades. When conditions change, a tardigrade enters &lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;水熊蟲遇到惡劣環境時縮成一團、幾乎停止代謝；回到正常環境可恢復活動。&quot; data-de=&quot;Under stress a tardigrade curls up and nearly stops metabolism; it can recover later.&quot;&gt;cryptobiosis&lt;/button&gt;. The authors used one-way ANOVA to look for a &lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;統計上不太可能只是碰巧造成的差別：p &amp;lt; 0.05 記 *，p &amp;lt; 0.01 記 **。&quot; data-de=&quot;A difference unlikely to be chance: * means p &amp;lt; 0.05, ** means p &amp;lt; 0.01.&quot;&gt;significant difference&lt;/button&gt;.">第 61 屆全國科展「水熊蟲分類與建立模式生物系統評估」，探討不同濃度的氯化鈉與銅離子壓力對水熊蟲的影響。水熊蟲面臨環境變化時，會觸發<button type="button" class="term" aria-expanded="false" data-dz="水熊蟲遇到惡劣環境時縮成一團、幾乎停止代謝；回到正常環境可恢復活動。" data-de="Under stress a tardigrade curls up and nearly stops metabolism; it can recover later.">隱生</button>機制抵抗壓力。作者用 One Way ANOVA 比較各組是否有<button type="button" class="term" aria-expanded="false" data-dz="統計上不太可能只是碰巧造成的差別：p &lt; 0.05 記 *，p &lt; 0.01 記 **。" data-de="A difference unlikely to be chance: * means p &lt; 0.05, ** means p &lt; 0.01.">顯著差異</button>。</p>
+    </article>
+    <div class="note">
+      <h4 data-zh="稀釋公式" data-en="Dilution rule">稀釋公式</h4>
+      <div class="eq" data-zh="C&lt;sub&gt;1&lt;/sub&gt; × V&lt;sub&gt;1&lt;/sub&gt; ＝ C&lt;sub&gt;2&lt;/sub&gt; × V&lt;sub&gt;2&lt;/sub&gt;" data-en="C&lt;sub&gt;1&lt;/sub&gt; × V&lt;sub&gt;1&lt;/sub&gt; = C&lt;sub&gt;2&lt;/sub&gt; × V&lt;sub&gt;2&lt;/sub&gt;">C<sub>1</sub> × V<sub>1</sub> ＝ C<sub>2</sub> × V<sub>2</sub></div>
+      <p data-zh="稀釋前後溶質的量不變。細胞也一樣：&lt;b&gt;需要的細胞數 ÷ 原液每 μl 的細胞數&lt;/b&gt;，就是要吸取的體積。" data-en="Dilution keeps the amount of solute. For cells: &lt;b&gt;cells needed ÷ cells per μl&lt;/b&gt; gives the volume to take.">稀釋前後溶質的量不變。細胞也一樣：<b>需要的細胞數 ÷ 原液每 μl 的細胞數</b>，就是要吸取的體積。</p>
+      <h4 data-zh="三個「一半」" data-en="Three “half” measures">三個「一半」</h4>
+      <p data-zh="&lt;b&gt;BCT50&lt;/b&gt;：一半的水熊蟲進入隱生要花多久（時間）。&lt;br&gt;&lt;b&gt;BCC50&lt;/b&gt;：讓一半的水熊蟲進入隱生的濃度。&lt;br&gt;&lt;b&gt;EC50&lt;/b&gt;：讓一半的個體出現某效應的濃度（本題是還能正常活動的比例剩一半）。" data-en="&lt;b&gt;BCT50&lt;/b&gt;: time for half to enter cryptobiosis.&lt;br&gt;&lt;b&gt;BCC50&lt;/b&gt;: concentration that makes half enter cryptobiosis.&lt;br&gt;&lt;b&gt;EC50&lt;/b&gt;: concentration that produces an effect in half (here, half still move normally)."><b>BCT50</b>：一半的水熊蟲進入隱生要花多久（時間）。<br><b>BCC50</b>：讓一半的水熊蟲進入隱生的濃度。<br><b>EC50</b>：讓一半的個體出現某效應的濃度（本題是還能正常活動的比例剩一半）。</p>
+      <p data-zh="R&lt;sup&gt;2&lt;/sup&gt; 介於 0 和 1，表示曲線和數據點貼合的程度，看不出是上升還是下降。" data-en="R&lt;sup&gt;2&lt;/sup&gt; runs from 0 to 1 and shows how well the curve fits the points, not whether it rises or falls.">R<sup>2</sup> 介於 0 和 1，表示曲線和數據點貼合的程度，看不出是上升還是下降。</p>
+    </div>
+    <div class="lab-panel" id="labA">
+      <h2 data-zh="動手做：配藥台" data-en="Try it: mixing bench">動手做：配藥台</h2>
+      <svg class="lab-view" id="labA-view" viewBox="0 0 960 420" role="img" aria-label="mixing bench"></svg>
+      <output id="labA-out" aria-live="polite"></output>
+      <p class="guide" data-zh="目標：500 μl 裡有 5 萬個細胞，藥物濃度 1 μM。培養基會自動補到 500 μl。" data-en="Goal: 50,000 cells and 1 μM drug in 500 μl. Medium fills up the rest.">目標：500 μl 裡有 5 萬個細胞，藥物濃度 1 μM。培養基會自動補到 500 μl。</p>
+      <div class="lab-row" id="labA-ctl"><label><span data-zh="細胞液" data-en="Cells">細胞液</span><input type="range" id="labA-cell" min="1" max="40" value="2"></label><label><span data-zh="藥物" data-en="Drug">藥物</span><input type="range" id="labA-drug" min="1" max="100" value="10"></label></div>
+    </div>
+    <div class="lab-panel" id="labB">
+      <h2 data-zh="動手做：在曲線上找「一半」" data-en="Try it: find the half point">動手做：在曲線上找「一半」</h2>
+      <svg class="lab-view" id="labB-view" viewBox="0 0 960 440" role="img" aria-label="dose response curve"></svg>
+      <output id="labB-out" aria-live="polite"></output>
+      <p class="guide" data-zh="先左右拖動黃線，猜哪個濃度剛好 50%，再按「看答案」。曲線是依原圖畫的示意曲線。" data-en="Drag the yellow line to guess where 50% is, then reveal. The curves are sketched from the original graphs.">先左右拖動黃線，猜哪個濃度剛好 50%，再按「看答案」。曲線是依原圖畫的示意曲線。</p>
+      <div class="lab-row" id="labB-ctl"><button type="button" data-curve="nacl" aria-pressed="true" data-zh="氯化鈉：隱生" data-en="NaCl: cryptobiosis">氯化鈉：隱生</button><button type="button" data-curve="cuc" aria-pressed="false" data-zh="銅離子：隱生" data-en="Cu²⁺: cryptobiosis">銅離子：隱生</button><button type="button" data-curve="cua" aria-pressed="false" data-zh="銅離子：正常活動" data-en="Cu²⁺: still active">銅離子：正常活動</button><button type="button" data-reveal="1" data-zh="看答案" data-en="Reveal">看答案</button></div>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3>
+      <p data-zh="先分清楚量的是&lt;b&gt;時間&lt;/b&gt;、&lt;b&gt;濃度&lt;/b&gt;還是&lt;b&gt;比例&lt;/b&gt;，再看圖；讀「50%」要看清楚縱軸是什麼的 50%。" data-en="First decide whether a value is a &lt;b&gt;time&lt;/b&gt;, a &lt;b&gt;concentration&lt;/b&gt; or a &lt;b&gt;fraction&lt;/b&gt;; for any “50%”, check what it is 50% of.">先分清楚量的是<b>時間</b>、<b>濃度</b>還是<b>比例</b>，再看圖；讀「50%」要看清楚縱軸是什麼的 50%。</p>
+    </div>
+    <section class="exam" id="exam-tab1"></section>
+  </section>
+  <section class="panel tab-view" id="tab2">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="吐司泡了綠豆水，黴菌長得少。可是「少」是跟誰比？先找到對照組，結論才站得住。" data-en="Toast soaked in bean water grows less mould. Less than what? Find the control before drawing a conclusion.">吐司泡了綠豆水，黴菌長得少。可是「少」是跟誰比？先找到對照組，結論才站得住。</span></div>
+      </div>
+    </div>
+    <div class="panel-header"><h2 data-zh="變因、對照組與數據表" data-en="Variables, controls and data tables">變因、對照組與數據表</h2></div>
+    <article class="read">
+      <h3 data-zh="文章：綠豆發芽水抑制黴菌" data-en="Reading: mung-bean sprout water against mould">文章：綠豆發芽水抑制黴菌</h3>
+      <p data-zh="2020 年，建國中學兩位學長發現綠豆水可以抑制黴菌的生長，因此做了【綠豆發芽水抑制黴菌效果之探討】，榮獲臺灣國際科展三等獎。" data-en="In 2020 two students at Jianguo High School found that mung-bean water could slow mould, and their study won third prize at the Taiwan International Science Fair.">2020 年，建國中學兩位學長發現綠豆水可以抑制黴菌的生長，因此做了【綠豆發芽水抑制黴菌效果之探討】，榮獲臺灣國際科展三等獎。</p>
+      <ol data-zh="&lt;li&gt;&lt;b&gt;浸泡&lt;/b&gt;：RO 水滅菌，布丁杯與量筒用酒精消毒；豆子與滅菌水倒入布丁杯後用石臘膜封住。&lt;/li&gt;&lt;li&gt;&lt;b&gt;生長&lt;/b&gt;：吐司切成四等分，用電鍋蒸 30 分鐘後放入培養皿；倒上 10 ml 溶液，點上五點黑麴黴（Aspergillus niger）。&lt;/li&gt;&lt;li&gt;&lt;b&gt;紀錄&lt;/b&gt;：放進恆溫培養箱，每天拍照，用 ImageJ 量出覆蓋率（黴菌像素 ÷ 吐司像素）。&lt;/li&gt;" data-en="&lt;li&gt;&lt;b&gt;Soak&lt;/b&gt;: sterilise RO water, wipe cups and cylinders with alcohol; seal beans and water in a cup with film.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Grow&lt;/b&gt;: cut toast in quarters, steam 30 minutes, place in a dish; add 10 ml of solution and five spots of &lt;i&gt;Aspergillus niger&lt;/i&gt;.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Record&lt;/b&gt;: incubate, photograph daily, and measure coverage with ImageJ (mould pixels ÷ toast pixels).&lt;/li&gt;"><li><b>浸泡</b>：RO 水滅菌，布丁杯與量筒用酒精消毒；豆子與滅菌水倒入布丁杯後用石臘膜封住。</li><li><b>生長</b>：吐司切成四等分，用電鍋蒸 30 分鐘後放入培養皿；倒上 10 ml 溶液，點上五點黑麴黴（Aspergillus niger）。</li><li><b>紀錄</b>：放進恆溫培養箱，每天拍照，用 ImageJ 量出覆蓋率（黴菌像素 ÷ 吐司像素）。</li></ol>
+      <p data-zh="他們另外在綠豆發芽水中加入&lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;能抓住金屬離子的物質；本實驗用的 EDTA 可去除二價陽離子（例如 Ca²⁺）。&quot; data-de=&quot;A substance that grabs metal ions; EDTA here removes divalent cations such as Ca²⁺.&quot;&gt;螯合劑&lt;/button&gt;（EDTA，濃度 2 mM），也用不同&lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;濾膜的分子量界線：分子量比它小的物質能通過半透膜。kD 是分子量單位。&quot; data-de=&quot;The size limit of a filter: molecules lighter than it pass the membrane. kD is a mass unit.&quot;&gt;cut off&lt;/button&gt;的濃縮管過濾。" data-en="They also added a &lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;能抓住金屬離子的物質；本實驗用的 EDTA 可去除二價陽離子（例如 Ca²⁺）。&quot; data-de=&quot;A substance that grabs metal ions; EDTA here removes divalent cations such as Ca²⁺.&quot;&gt;chelator&lt;/button&gt; (EDTA, 2 mM) to the sprout water, and filtered it with tubes of different &lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;濾膜的分子量界線：分子量比它小的物質能通過半透膜。kD 是分子量單位。&quot; data-de=&quot;The size limit of a filter: molecules lighter than it pass the membrane. kD is a mass unit.&quot;&gt;cut-off&lt;/button&gt;.">他們另外在綠豆發芽水中加入<button type="button" class="term" aria-expanded="false" data-dz="能抓住金屬離子的物質；本實驗用的 EDTA 可去除二價陽離子（例如 Ca²⁺）。" data-de="A substance that grabs metal ions; EDTA here removes divalent cations such as Ca²⁺.">螯合劑</button>（EDTA，濃度 2 mM），也用不同<button type="button" class="term" aria-expanded="false" data-dz="濾膜的分子量界線：分子量比它小的物質能通過半透膜。kD 是分子量單位。" data-de="The size limit of a filter: molecules lighter than it pass the membrane. kD is a mass unit.">cut off</button>的濃縮管過濾。</p>
+    </article>
+    <div class="note">
+      <h4 data-zh="變因要分清楚" data-en="Sort out the variables">變因要分清楚</h4>
+      <p data-zh="&lt;b&gt;操縱變因&lt;/b&gt;：故意改變的那一項。&lt;b&gt;控制變因&lt;/b&gt;：保持相同的其他條件。&lt;b&gt;應變變因&lt;/b&gt;：量到的結果（本實驗是黴菌覆蓋率）。" data-en="&lt;b&gt;Independent variable&lt;/b&gt;: what you change on purpose. &lt;b&gt;Controlled variables&lt;/b&gt;: what you keep the same. &lt;b&gt;Dependent variable&lt;/b&gt;: what you measure (here, mould coverage)."><b>操縱變因</b>：故意改變的那一項。<b>控制變因</b>：保持相同的其他條件。<b>應變變因</b>：量到的結果（本實驗是黴菌覆蓋率）。</p>
+      <p data-zh="&lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;除了要研究的那一項以外，其他條件都相同，用來比較的組別。&quot; data-de=&quot;A group identical except for the one factor being studied, used for comparison.&quot;&gt;對照組&lt;/button&gt;讓我們知道「什麼都沒加特別的東西」時會長多少。同一條件做三次叫三重複；明顯偏離的&lt;b&gt;極端值&lt;/b&gt;可以註記後不列入平均，但要交代理由。" data-en="The &lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;除了要研究的那一項以外，其他條件都相同，用來比較的組別。&quot; data-de=&quot;A group identical except for the one factor being studied, used for comparison.&quot;&gt;control group&lt;/button&gt; shows how much grows when nothing special is added. Three runs per condition are replicates; a clear &lt;b&gt;outlier&lt;/b&gt; may be marked and left out of the mean, with a stated reason."><button type="button" class="term" aria-expanded="false" data-dz="除了要研究的那一項以外，其他條件都相同，用來比較的組別。" data-de="A group identical except for the one factor being studied, used for comparison.">對照組</button>讓我們知道「什麼都沒加特別的東西」時會長多少。同一條件做三次叫三重複；明顯偏離的<b>極端值</b>可以註記後不列入平均，但要交代理由。</p>
+    </div>
+    <div class="lab-panel" id="labC">
+      <h2 data-zh="動手做：先預測，再看數據" data-en="Try it: predict, then check">動手做：先預測，再看數據</h2>
+      <svg class="lab-view" id="labC-view" viewBox="0 0 960 430" role="img" aria-label="mould coverage chart"></svg>
+      <output id="labC-out" aria-live="polite"></output>
+      <p class="guide" data-zh="每一種處理都先猜「還能不能抑菌」，猜完長條才會出現。" data-en="For each treatment, guess whether it still blocks mould; the bar appears after you guess.">每一種處理都先猜「還能不能抑菌」，猜完長條才會出現。</p>
+      <div class="lab-row" id="labC-ctl"><button type="button" data-guess="1" data-zh="還能抑菌" data-en="Still blocks">還能抑菌</button><button type="button" data-guess="0" data-zh="失去效果" data-en="Loses effect">失去效果</button><button type="button" data-reset="1" data-zh="重來" data-en="Reset">重來</button></div>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3>
+      <p data-zh="每一句結論都要能指出是&lt;b&gt;哪兩組&lt;/b&gt;在比；不同日期、不同批的數據，先各自和自己那批的對照組比。" data-en="Every conclusion should name &lt;b&gt;which two groups&lt;/b&gt; it compares; for separate batches, compare each with its own control first.">每一句結論都要能指出是<b>哪兩組</b>在比；不同日期、不同批的數據，先各自和自己那批的對照組比。</p>
+    </div>
+    <section class="exam" id="exam-tab2"></section>
+  </section>
+  <section class="panel tab-view" id="tab3">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="一顆熟過頭的蘋果，會讓旁邊的水果也快點熟，因為它一直放出一種看不見的氣體。" data-en="One overripe apple speeds up its neighbours because it keeps releasing an invisible gas.">一顆熟過頭的蘋果，會讓旁邊的水果也快點熟，因為它一直放出一種看不見的氣體。</span></div>
+      </div>
+    </div>
+    <div class="panel-header"><h2 data-zh="乙烯與植物生長" data-en="Ethylene and plant growth">乙烯與植物生長</h2></div>
+    <article class="read">
+      <h3 data-zh="文章：讓葉子掉落的氣體" data-en="Reading: the gas that drops leaves">文章：讓葉子掉落的氣體</h3>
+      <p data-zh="秋天的葉子變紅與凋落其實和&lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;一種氣體植物激素（C₂H₄），和果實成熟、葉片老化脫落有關。&quot; data-de=&quot;A gaseous plant hormone (C₂H₄) linked to ripening and leaf fall.&quot;&gt;乙烯&lt;/button&gt;（ethylene）很有關係。乙烯可以促進分解細胞壁的纖維素酶之合成，在枝梗上產生&lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;葉柄基部由幾層細胞形成的分離區，細胞壁被分解後葉子就掉下來。&quot; data-de=&quot;A band of cells at the leaf base; when their walls break down, the leaf falls.&quot;&gt;離層&lt;/button&gt;，將葉子分離，葉子因而老化，而後因重力而掉落。此外科學家也發現乙烯與植物的生長調節有密切關係。" data-en="Autumn reddening and leaf fall are closely tied to &lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;一種氣體植物激素（C₂H₄），和果實成熟、葉片老化脫落有關。&quot; data-de=&quot;A gaseous plant hormone (C₂H₄) linked to ripening and leaf fall.&quot;&gt;ethylene&lt;/button&gt;. It boosts the synthesis of cellulase, which breaks down cell walls and forms an &lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;葉柄基部由幾層細胞形成的分離區，細胞壁被分解後葉子就掉下來。&quot; data-de=&quot;A band of cells at the leaf base; when their walls break down, the leaf falls.&quot;&gt;abscission layer&lt;/button&gt;; the leaf separates, ages and falls. Ethylene also helps regulate plant growth.">秋天的葉子變紅與凋落其實和<button type="button" class="term" aria-expanded="false" data-dz="一種氣體植物激素（C₂H₄），和果實成熟、葉片老化脫落有關。" data-de="A gaseous plant hormone (C₂H₄) linked to ripening and leaf fall.">乙烯</button>（ethylene）很有關係。乙烯可以促進分解細胞壁的纖維素酶之合成，在枝梗上產生<button type="button" class="term" aria-expanded="false" data-dz="葉柄基部由幾層細胞形成的分離區，細胞壁被分解後葉子就掉下來。" data-de="A band of cells at the leaf base; when their walls break down, the leaf falls.">離層</button>，將葉子分離，葉子因而老化，而後因重力而掉落。此外科學家也發現乙烯與植物的生長調節有密切關係。</p>
+    </article>
+    <div class="note">
+      <h4 data-zh="一次只改一個變因" data-en="Change one variable at a time">一次只改一個變因</h4>
+      <p data-zh="蘋果實驗的三張圖，每張只改一個因素（溫度、O&lt;sub&gt;2&lt;/sub&gt; 或 CO&lt;sub&gt;2&lt;/sub&gt;），所以要&lt;b&gt;分開讀&lt;/b&gt;，不能把三張圖的數值直接相加。" data-en="Each apple graph changes one factor (temperature, O&lt;sub&gt;2&lt;/sub&gt; or CO&lt;sub&gt;2&lt;/sub&gt;), so read them &lt;b&gt;separately&lt;/b&gt; and never add their values.">蘋果實驗的三張圖，每張只改一個因素（溫度、O<sub>2</sub> 或 CO<sub>2</sub>），所以要<b>分開讀</b>，不能把三張圖的數值直接相加。</p>
+      <h4 data-zh="「一起變」不等於「造成」" data-en="Changing together is not causing">「一起變」不等於「造成」</h4>
+      <p data-zh="壓力變大時乙烯變多、根莖變短，只能說兩件事一起發生。要知道乙烯是不是原因，得&lt;b&gt;不加壓力、只加乙烯&lt;/b&gt;，看會不會出現一樣的變化。" data-en="If pressure raises ethylene and shortens roots, the two merely happen together. To test ethylene as the cause, &lt;b&gt;add ethylene without pressure&lt;/b&gt; and look for the same change.">壓力變大時乙烯變多、根莖變短，只能說兩件事一起發生。要知道乙烯是不是原因，得<b>不加壓力、只加乙烯</b>，看會不會出現一樣的變化。</p>
+    </div>
+    <div class="lab-panel" id="labD">
+      <h2 data-zh="動手做：蘋果貯藏室" data-en="Try it: apple storeroom">動手做：蘋果貯藏室</h2>
+      <svg class="lab-view" id="labD-view" viewBox="0 0 960 430" role="img" aria-label="apple ethylene graph"></svg>
+      <output id="labD-out" aria-live="polite"></output>
+      <p class="guide" data-zh="選一個因素，先猜曲線的樣子，再看研究人員量到的數據。" data-en="Pick a factor, guess the shape, then see the measured data.">選一個因素，先猜曲線的樣子，再看研究人員量到的數據。</p>
+      <div class="lab-row" id="labD-ctl"><button type="button" data-fac="t" aria-pressed="true" data-zh="溫度" data-en="Temperature">溫度</button><button type="button" data-fac="o" aria-pressed="false" data-zh="氧氣" data-en="Oxygen">氧氣</button><button type="button" data-fac="c" aria-pressed="false" data-zh="二氧化碳" data-en="CO₂">二氧化碳</button><button type="button" data-shape="up" data-zh="越多越高" data-en="Keeps rising">越多越高</button><button type="button" data-shape="down" data-zh="越多越低" data-en="Keeps falling">越多越低</button><button type="button" data-shape="peak" data-zh="先升後降" data-en="Rises, then falls">先升後降</button><button type="button" data-shape="step" data-zh="到某值跳升" data-en="Jumps at a point">到某值跳升</button></div>
+    </div>
+    <div class="lab-panel" id="labE">
+      <h2 data-zh="動手做：證據夠不夠？" data-en="Try it: is the evidence enough?">動手做：證據夠不夠？</h2>
+      <div class="lab-view" id="labE-view"></div>
+      <output id="labE-out" aria-live="polite"></output>
+      <p class="guide" data-zh="按下你手上有的證據，看看能推論到哪一步。" data-en="Switch on the evidence you have and see how far you can infer.">按下你手上有的證據，看看能推論到哪一步。</p>
+      <div class="lab-row" id="labE-ctl"><button type="button" data-ev="a" aria-pressed="false" data-zh="甲：加壓力看根莖" data-en="甲: pressure on roots">甲：加壓力看根莖</button><button type="button" data-ev="b" aria-pressed="false" data-zh="乙：加壓力量乙烯" data-en="乙: ethylene under pressure">乙：加壓力量乙烯</button><button type="button" data-ev="c" aria-pressed="false" data-zh="丙：只加乙烯" data-en="丙: ethylene only">丙：只加乙烯</button></div>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3>
+      <p data-zh="要說 A 透過乙烯影響 B，需要三塊證據：&lt;b&gt;A 改變 B&lt;/b&gt;、&lt;b&gt;A 改變乙烯&lt;/b&gt;、&lt;b&gt;單給乙烯也改變 B&lt;/b&gt;。" data-en="To claim A acts on B through ethylene you need three pieces: &lt;b&gt;A changes B&lt;/b&gt;, &lt;b&gt;A changes ethylene&lt;/b&gt;, and &lt;b&gt;ethylene alone changes B&lt;/b&gt;.">要說 A 透過乙烯影響 B，需要三塊證據：<b>A 改變 B</b>、<b>A 改變乙烯</b>、<b>單給乙烯也改變 B</b>。</p>
+    </div>
+    <section class="exam" id="exam-tab3"></section>
+  </section>
+  <section class="panel tab-view" id="tab4">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="插銅線本身就會傷到葉子。如果只比「有電」和「完全沒碰」，你分不出是電的功勞還是傷口的功勞。" data-en="Inserting wire already wounds a leaf. Compare “shocked” with “untouched” alone and you cannot tell shock from wound.">插銅線本身就會傷到葉子。如果只比「有電」和「完全沒碰」，你分不出是電的功勞還是傷口的功勞。</span></div>
+      </div>
+    </div>
+    <div class="panel-header"><h2 data-zh="找出最佳對照" data-en="Finding the best control">找出最佳對照</h2></div>
+    <article class="read">
+      <h3 data-zh="文章：電擊能讓植物提高警覺嗎？" data-en="Reading: can a shock put a plant on guard?">文章：電擊能讓植物提高警覺嗎？</h3>
+      <p data-zh="賴與李兩位學姊以「以菸草探討電擊對植物免疫的影響」為題，榮獲 2022 年臺灣國際科學展覽會二等獎。她們把菸草葉分為電擊葉與&lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;同一株植物上沒有直接被處理的另一片葉子，用來看訊息有沒有傳出去。&quot; data-de=&quot;Another leaf on the same plant that was not treated, used to see whether a signal travelled.&quot;&gt;系統葉&lt;/button&gt;。" data-en="Two students studied how electric shock affects tobacco immunity and won second prize at the 2022 Taiwan International Science Fair. They separated shocked leaves from a &lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;同一株植物上沒有直接被處理的另一片葉子，用來看訊息有沒有傳出去。&quot; data-de=&quot;Another leaf on the same plant that was not treated, used to see whether a signal travelled.&quot;&gt;systemic leaf&lt;/button&gt;.">賴與李兩位學姊以「以菸草探討電擊對植物免疫的影響」為題，榮獲 2022 年臺灣國際科學展覽會二等獎。她們把菸草葉分為電擊葉與<button type="button" class="term" aria-expanded="false" data-dz="同一株植物上沒有直接被處理的另一片葉子，用來看訊息有沒有傳出去。" data-de="Another leaf on the same plant that was not treated, used to see whether a signal travelled.">系統葉</button>。</p>
+      <p data-zh="她們發現電擊的刺激能使圓葉菸草的&lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;植物防禦病原時會用到的訊息分子；PR1 基因的表現量常用來表示這條防禦路徑啟動了。&quot; data-de=&quot;A signal molecule in plant defence; PR1 expression is used to show this pathway is on.&quot;&gt;水楊酸&lt;/button&gt;標誌基因 PR1 表現量提升，並使&lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;感染菸草葉、造成斑點的病毒，簡稱 TMV。&quot; data-de=&quot;A virus (TMV) that infects tobacco leaves and leaves spots.&quot;&gt;菸草鑲嵌病毒&lt;/button&gt;的感染斑點數下降。" data-en="Shock raised expression of PR1, a marker gene for &lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;植物防禦病原時會用到的訊息分子；PR1 基因的表現量常用來表示這條防禦路徑啟動了。&quot; data-de=&quot;A signal molecule in plant defence; PR1 expression is used to show this pathway is on.&quot;&gt;salicylic acid&lt;/button&gt;, in &lt;i&gt;Nicotiana benthamiana&lt;/i&gt;, and reduced infection spots from &lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;感染菸草葉、造成斑點的病毒，簡稱 TMV。&quot; data-de=&quot;A virus (TMV) that infects tobacco leaves and leaves spots.&quot;&gt;tobacco mosaic virus&lt;/button&gt;.">她們發現電擊的刺激能使圓葉菸草的<button type="button" class="term" aria-expanded="false" data-dz="植物防禦病原時會用到的訊息分子；PR1 基因的表現量常用來表示這條防禦路徑啟動了。" data-de="A signal molecule in plant defence; PR1 expression is used to show this pathway is on.">水楊酸</button>標誌基因 PR1 表現量提升，並使<button type="button" class="term" aria-expanded="false" data-dz="感染菸草葉、造成斑點的病毒，簡稱 TMV。" data-de="A virus (TMV) that infects tobacco leaves and leaves spots.">菸草鑲嵌病毒</button>的感染斑點數下降。</p>
+    </article>
+    <div class="note">
+      <h4 data-zh="最佳對照：只差一個變因" data-en="Best comparison: one difference only">最佳對照：只差一個變因</h4>
+      <p data-zh="兩組之間如果只有&lt;b&gt;一項&lt;/b&gt;不同，結果的差別才能算在那一項頭上。差兩項以上，就分不出是誰造成的。" data-en="Only when two groups differ in &lt;b&gt;one&lt;/b&gt; thing can the result be credited to it. With two or more differences you cannot tell which did it.">兩組之間如果只有<b>一項</b>不同，結果的差別才能算在那一項頭上。差兩項以上，就分不出是誰造成的。</p>
+      <p data-zh="對照組 C 插了銅線但不通電，用來扣掉「刺傷」的影響；健康組 H 完全不處理。圖上的 * 表示兩組有顯著差異，沒有標 * 就不能說有差。" data-en="Control C has copper wire but no current, to remove the effect of wounding; H is untouched. A * marks a significant difference; without it you cannot claim one.">對照組 C 插了銅線但不通電，用來扣掉「刺傷」的影響；健康組 H 完全不處理。圖上的 * 表示兩組有顯著差異，沒有標 * 就不能說有差。</p>
+    </div>
+    <div class="lab-panel" id="labF">
+      <h2 data-zh="動手做：挑兩組來比" data-en="Try it: pick two groups">動手做：挑兩組來比</h2>
+      <div class="lab-view" id="labF-view"></div>
+      <output id="labF-out" aria-live="polite"></output>
+      <p class="guide" data-zh="點兩個組別，看它們差在哪裡、能回答什麼問題。" data-en="Tap two groups to see how they differ and what they can answer.">點兩個組別，看它們差在哪裡、能回答什麼問題。</p>
+      <div class="lab-row" id="labF-ctl"><button type="button" data-grp="H" aria-pressed="false" data-zh="H 健康組" data-en="H healthy">H 健康組</button><button type="button" data-grp="C" aria-pressed="true" data-zh="C 插銅線" data-en="C wire only">C 插銅線</button><button type="button" data-grp="E7V" aria-pressed="true" data-zh="E7V" data-en="E7V">E7V</button><button type="button" data-grp="E10V" aria-pressed="false" data-zh="E10V" data-en="E10V">E10V</button></div>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3>
+      <p data-zh="先問「想知道哪一個變因的效果」，再挑&lt;b&gt;只差那一個變因&lt;/b&gt;的兩組。" data-en="Ask which variable you want to test, then pick the two groups that differ &lt;b&gt;only in that one&lt;/b&gt;.">先問「想知道哪一個變因的效果」，再挑<b>只差那一個變因</b>的兩組。</p>
+    </div>
+    <section class="exam" id="exam-tab4"></section>
+  </section>
+  <section class="panel tab-view" id="tab5">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="人多好辦事，鳥多就一定安全又吃得飽嗎？看看牠們把時間花在哪裡。" data-en="Many hands make light work, but does a bigger flock mean safer, fuller birds? See where their time goes.">人多好辦事，鳥多就一定安全又吃得飽嗎？看看牠們把時間花在哪裡。</span></div>
+      </div>
+    </div>
+    <div class="panel-header"><h2 data-zh="讀生態圖：取捨與干擾" data-en="Reading ecology graphs">讀生態圖：取捨與干擾</h2></div>
+    <article class="read">
+      <h3 data-zh="文章：影響群聚數量的因素" data-en="Reading: what sets flock size?">文章：影響群聚數量的因素</h3>
+      <p data-zh="許多動物常因存在著特定掠食者而出現&lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;同種個體聚在一起生活或覓食。&quot; data-de=&quot;Members of one species gathering to live or feed together.&quot;&gt;群聚&lt;/button&gt;的行為。一般而言，當群聚數量越多，族群內個體的競爭則越激烈。相對的，族群數量越少，個體則會花費更多精力關注掠食者的活動，這些因素也就影響了族群的群聚數量。" data-en="Many animals begin &lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;同種個體聚在一起生活或覓食。&quot; data-de=&quot;Members of one species gathering to live or feed together.&quot;&gt;flocking&lt;/button&gt; because of particular predators. The larger the group, the fiercer the competition inside it; the smaller the group, the more effort each member spends watching for predators. Both affect group size.">許多動物常因存在著特定掠食者而出現<button type="button" class="term" aria-expanded="false" data-dz="同種個體聚在一起生活或覓食。" data-de="Members of one species gathering to live or feed together.">群聚</button>的行為。一般而言，當群聚數量越多，族群內個體的競爭則越激烈。相對的，族群數量越少，個體則會花費更多精力關注掠食者的活動，這些因素也就影響了族群的群聚數量。</p>
+      <p data-zh="一群生態學者研究在海邊結群覓食的濱鷸（老鷹是其掠食者）。濱鷸的活動可歸納為三項：打鬥、監視上空老鷹攻擊、覓食，幾乎佔據所有活動時間。族群大小介於 20 隻至 200 隻之間，但絕大多數的群聚數量約為 110 隻。" data-en="Ecologists studied sandpipers feeding in flocks on the shore (hawks hunt them). Nearly all their time goes to three things: fighting, watching the sky for hawks, and feeding. Flocks range from 20 to 200 birds, but most hold about 110.">一群生態學者研究在海邊結群覓食的濱鷸（老鷹是其掠食者）。濱鷸的活動可歸納為三項：打鬥、監視上空老鷹攻擊、覓食，幾乎佔據所有活動時間。族群大小介於 20 隻至 200 隻之間，但絕大多數的群聚數量約為 110 隻。</p>
+      <p data-zh="另一個影響生物數量與種類的因素是&lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;火災、風災、砍伐等讓群集中生物大量減少、空出棲地的事件。&quot; data-de=&quot;Fire, storms, logging and the like that remove organisms and free up habitat.&quot;&gt;干擾&lt;/button&gt;：它發生得多頻繁，會改變一個群集裡能同時存在的物種數。" data-en="Another factor is &lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;火災、風災、砍伐等讓群集中生物大量減少、空出棲地的事件。&quot; data-de=&quot;Fire, storms, logging and the like that remove organisms and free up habitat.&quot;&gt;disturbance&lt;/button&gt;: how often it happens changes how many species a community can hold at once.">另一個影響生物數量與種類的因素是<button type="button" class="term" aria-expanded="false" data-dz="火災、風災、砍伐等讓群集中生物大量減少、空出棲地的事件。" data-de="Fire, storms, logging and the like that remove organisms and free up habitat.">干擾</button>：它發生得多頻繁，會改變一個群集裡能同時存在的物種數。</p>
+    </article>
+    <div class="note">
+      <h4 data-zh="取捨" data-en="Trade-off">取捨</h4>
+      <p data-zh="時間只有一份：花在警戒和打鬥的越多，覓食就越少。讀這種圖時，要找的是&lt;b&gt;兩種代價加起來最小&lt;/b&gt;的地方。" data-en="Time is limited: more spent watching or fighting means less feeding. In such graphs, look for where &lt;b&gt;the two costs together are smallest&lt;/b&gt;.">時間只有一份：花在警戒和打鬥的越多，覓食就越少。讀這種圖時，要找的是<b>兩種代價加起來最小</b>的地方。</p>
+      <h4 data-zh="中度干擾" data-en="Intermediate disturbance">中度干擾</h4>
+      <p data-zh="干擾太頻繁，只有長得快的先驅種來得及出現；太少干擾，競爭力強的物種排擠掉其他種。&lt;b&gt;中等頻率&lt;/b&gt;時物種數常最多。" data-en="Too frequent: only fast pioneers appear in time. Too rare: strong competitors crowd out the rest. Species numbers often peak at &lt;b&gt;intermediate&lt;/b&gt; frequency.">干擾太頻繁，只有長得快的先驅種來得及出現；太少干擾，競爭力強的物種排擠掉其他種。<b>中等頻率</b>時物種數常最多。</p>
+    </div>
+    <div class="lab-panel" id="labG">
+      <h2 data-zh="動手做：調整鳥群大小" data-en="Try it: change the flock size">動手做：調整鳥群大小</h2>
+      <svg class="lab-view" id="labG-view" viewBox="0 0 960 400" role="img" aria-label="sandpiper time budget"></svg>
+      <output id="labG-out" aria-live="polite"></output>
+      <p class="guide" data-zh="拖動滑桿，看三種活動的時間怎麼分。這是幫助理解的示意模型，不是研究的實測數據。" data-en="Move the slider to see how time is split. This is an illustrative model, not the study’s data.">拖動滑桿，看三種活動的時間怎麼分。這是幫助理解的示意模型，不是研究的實測數據。</p>
+      <div class="lab-row" id="labG-ctl"><label><span data-zh="鳥群隻數" data-en="Birds">鳥群隻數</span><input type="range" id="labG-n" min="20" max="200" value="30"></label></div>
+    </div>
+    <div class="lab-panel" id="labH">
+      <h2 data-zh="動手做：干擾越頻繁，物種越多嗎？" data-en="Try it: does more disturbance mean more species?">動手做：干擾越頻繁，物種越多嗎？</h2>
+      <svg class="lab-view" id="labH-view" viewBox="0 0 960 440" role="img" aria-label="disturbance and species number"></svg>
+      <output id="labH-out" aria-live="polite"></output>
+      <p class="guide" data-zh="同一段時間內干擾 1、2、4、8 次，各按一次，右邊的圖會一點一點畫出來。這是依題圖簡化的模型。" data-en="Try 1, 2, 4 and 8 disturbances in the same period; the graph on the right builds up. A model simplified from the exam figure.">同一段時間內干擾 1、2、4、8 次，各按一次，右邊的圖會一點一點畫出來。這是依題圖簡化的模型。</p>
+      <div class="lab-row" id="labH-ctl"><button type="button" data-dn="1" aria-pressed="false" data-zh="1 次" data-en="Once">1 次</button><button type="button" data-dn="2" aria-pressed="false" data-zh="2 次" data-en="Twice">2 次</button><button type="button" data-dn="4" aria-pressed="false" data-zh="4 次" data-en="4 times">4 次</button><button type="button" data-dn="8" aria-pressed="false" data-zh="8 次" data-en="8 times">8 次</button></div>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3>
+      <p data-zh="生態圖常有「中間最好」的形狀：找出兩端&lt;b&gt;各自付出什麼代價&lt;/b&gt;，就能解釋高峰為什麼在中間。" data-en="Ecology graphs often peak in the middle: name the &lt;b&gt;cost at each end&lt;/b&gt; and the peak explains itself.">生態圖常有「中間最好」的形狀：找出兩端<b>各自付出什麼代價</b>，就能解釋高峰為什麼在中間。</p>
+    </div>
+    <section class="exam" id="exam-tab5"></section>
+  </section>
+</div>
+
+<script>
+  let LANG = 'zh';
+  function tr(zhText, enText) { return LANG === 'en' ? enText : zhText; }
+  function applyTranslations() {
+    document.querySelectorAll('[data-zh][data-en]').forEach(el => { el.innerHTML = el.getAttribute('data-' + LANG); });
+    document.querySelectorAll('.lang-btn').forEach(b => {
+      const on = b.dataset.lang === LANG;
+      b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on));
+    });
+  }
+  function setLanguage(lang) {
+    LANG = lang;
+    document.documentElement.lang = LANG === 'en' ? 'en' : 'zh-Hant';
+    document.title = LANG === 'en' ? 'Scientific Inquiry: Reading Experiments' : '科學探究：實驗判讀';
+    applyTranslations();
+    document.dispatchEvent(new Event('langchange'));
+  }
+  document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => setLanguage(b.dataset.lang)));
+
+  function switchTab(tab) {
+    document.querySelectorAll('.tab-view').forEach(v => v.classList.toggle('active', v.id === tab));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    document.dispatchEvent(new Event('motiontab'));
+  }
+  document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+  function dismissIntro() {
+    const el = document.getElementById('introScreen');
+    if (!el || el.classList.contains('exiting')) return;
+    el.classList.add('exiting');
+    setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 720);
+  }
+  document.getElementById('introScreen').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dismissIntro(); } });
+  applyTranslations();
+</script>
+<script src="hs_js/hs_bio_33_labs_1225_v1.js?v=20261225-a"></script>
+<script src="hs_js/hs_bio_33_exam_1225_v1.js?v=20261225-a"></script>
+<script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
+<script defer src="assets/quiz/quiz_hs_bio_33_1225_v1.js?v=20261225-a"></script>
+<script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
+<script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
+<script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
+<script defer src="assets/visit_counter_1206_v1.js?v=20261207-b"></script>
+</body>
+</html>
