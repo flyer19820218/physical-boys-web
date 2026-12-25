@@ -224,6 +224,28 @@
 <link rel="stylesheet" href="assets/home_nav_1011_v1.css">
 <link rel="stylesheet" href="assets/back_nav_1025_v1.css">
 <link rel="stylesheet" href="assets/biology/lesson_quiz_static_1026_v1.css?v=20261028-q1">
+<style>
+  .exam{margin-top:22px;border:2px solid var(--rule-color);border-radius:12px;background:rgba(9,20,16,.34);padding:18px 22px;line-height:1.75;overflow-wrap:anywhere}
+  .exam>h3{margin:0 0 8px;font-size:28px;color:var(--chalk-yellow)}
+  .exam b{color:var(--chalk-yellow)}
+  .exq-hint{color:var(--chalk-muted);margin:8px 0}
+  .exq{border-top:2px dashed var(--rule-color);padding:18px 0 10px}
+  .exq p{margin:10px 0}
+  .exq-tag{display:inline-block;font-weight:700;background:#c084fc;color:#11261f;border-radius:16px;padding:1px 14px}
+  .exq-stem{border-left:4px solid var(--chalk-teal);padding-left:14px}
+  .exq-opts{display:grid;gap:8px;margin:12px 0}
+  .exq button{font:700 22px/1.6 'Noto Sans TC','JetBrains Mono',sans-serif;min-height:46px;border-radius:10px;border:2px solid var(--rule-color);background:transparent;color:var(--chalk-white);text-align:left;padding:6px 16px;cursor:pointer;touch-action:manipulation}
+  .exq button.sel{border-color:var(--chalk-yellow);background:rgba(255,224,102,.16)}
+  .exq button.right{border-color:var(--chalk-green);background:rgba(51,204,153,.22)}
+  .exq button.wrong{border-color:var(--chalk-coral);background:rgba(255,128,64,.2)}
+  .exq button.exq-check{border-color:var(--chalk-teal);color:var(--chalk-teal);text-align:center}
+  .exq-result{display:inline-block;margin-left:14px;font-weight:700;color:var(--chalk-yellow)}
+  .exq summary{color:var(--chalk-yellow);font-weight:700;min-height:44px;padding:5px 0;cursor:pointer}
+  .exq ol{padding-inline-start:1.4em}
+  .exq svg{display:block;width:100%;max-width:640px;height:auto;margin:12px auto;border-radius:12px;background:#102934}
+  .exq svg text{font:700 24px 'Noto Sans TC',sans-serif;fill:#f6f3ea;text-anchor:middle}
+  @media(max-width:640px){.exam{padding:14px 12px}.exq-result{display:block;margin:6px 0}}
+</style>
 </head>
 <body>
 <a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
@@ -340,6 +362,7 @@
         <button type="button" id="ds1-up" data-zh="＋ 展開距離 d_s" data-en="＋ Front d_s">＋ 展開距離 d_s</button>
       </div>
     </div>
+    <section class="exam" id="exam-tab1"></section>
   </section>
 
   <!-- ==================== TAB 2 ==================== -->
@@ -535,6 +558,7 @@
         <button type="button" id="ab4-up" data-zh="＋ 輕同位素豐度" data-en="＋ Light Isotope %">＋ 輕同位素豐度</button>
       </div>
     </div>
+    <section class="exam" id="exam-tab4"></section>
   </section>
 
   <!-- ==================== TAB 5 (★ 資優高中) ==================== -->
@@ -590,6 +614,7 @@
         <button type="button" id="z5-up" data-zh="＋ 原子序 Z" data-en="＋ Atomic No. Z">＋ 原子序 Z</button>
       </div>
     </div>
+    <section class="exam" id="exam-tab5"></section>
   </section>
 </div>
 
@@ -645,6 +670,7 @@
 <script src="hs_js/hs_chem_01_iso_1221_v1.js?v=20261221-a"></script>
 <script src="hs_js/hs_chem_01_per_1221_v1.js?v=20261221-b"></script>
 <script src="hs_js/hs_chem_01_labs_1221_v1.js?v=20261221-b"></script>
+<script src="hs_js/hs_chem_01_exam_1225_v1.js?v=20261225-a"></script>
 <script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
 <script defer src="assets/quiz/quiz_hs_chem_01_1221_v1.js?v=20261221-a"></script>
 <script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
