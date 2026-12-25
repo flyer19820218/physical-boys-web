@@ -315,6 +315,34 @@
 <link rel="stylesheet" href="assets/home_nav_1011_v1.css">
 <link rel="stylesheet" href="assets/back_nav_1025_v1.css">
 <link rel="stylesheet" href="assets/biology/lesson_quiz_static_1026_v1.css?v=20261028-q1">
+<style>
+  .exam{margin-top:22px;border:2px solid var(--rule-color);border-radius:12px;background:rgba(9,20,16,.34);padding:18px 22px;line-height:1.75;overflow-wrap:anywhere}
+  .exam>h3{margin:0 0 8px;font-size:28px;color:var(--chalk-yellow)}
+  .exam b{color:var(--chalk-yellow)}
+  .exq-hint{color:var(--chalk-muted);margin:8px 0}
+  .exq{border-top:2px dashed var(--rule-color);padding:18px 0 10px}
+  .exq p{margin:10px 0}
+  .exq-tag{display:inline-block;font-weight:700;background:#c084fc;color:#11261f;border-radius:16px;padding:1px 14px}
+  .exq-stem{border-left:4px solid var(--chalk-teal);padding-left:14px}
+  .exq-opts{display:grid;gap:8px;margin:12px 0}
+  .exq button{font:700 22px/1.6 'Noto Sans TC','JetBrains Mono',sans-serif;min-height:46px;border-radius:10px;border:2px solid var(--rule-color);background:transparent;color:var(--chalk-white);text-align:left;padding:6px 16px;cursor:pointer;touch-action:manipulation}
+  .exq button.sel{border-color:var(--chalk-yellow);background:rgba(255,224,102,.16)}
+  .exq button.right{border-color:var(--chalk-green);background:rgba(51,204,153,.22)}
+  .exq button.wrong{border-color:var(--chalk-coral);background:rgba(255,128,64,.2)}
+  .exq button.exq-check{border-color:var(--chalk-teal);color:var(--chalk-teal);text-align:center}
+  .exq-result{display:inline-block;margin-left:14px;font-weight:700;color:var(--chalk-yellow)}
+  .exq summary{color:var(--chalk-yellow);font-weight:700;min-height:44px;padding:5px 0;cursor:pointer}
+  .exq ol{padding-inline-start:1.4em}
+  .exq svg{display:block;width:100%;max-width:640px;height:auto;margin:12px auto;border-radius:12px;background:#102934}
+  .exq svg text{font:700 24px 'Noto Sans TC',sans-serif;fill:#f6f3ea;text-anchor:middle}
+  @media(max-width:640px){.exam{padding:14px 12px}.exq-result{display:block;margin:6px 0}}
+  .exq svg{font-style:normal}
+  .exq-opts.exq-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .exq .exq-grid button{padding:8px;text-align:left}
+  .exq .exq-grid button svg{margin:0 auto;max-width:100%!important}
+  @media(max-width:860px){.exq-opts.exq-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:560px){.exq-opts.exq-grid{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
 <a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
@@ -387,6 +415,7 @@
 <div class="lab-panel" id="balance"><h2 data-zh="動手做｜找到剛好平衡的坡角" data-en="Lab · Find the angle that balances the masses">動手做｜找到剛好平衡的坡角</h2>
 <canvas id="rig" width="960" height="350"><span data-zh="斜面連結體的沿繩分力" data-en="Forces along the cord">斜面連結體的沿繩分力</span></canvas><output id="result" aria-live="polite"></output>
 <p class="guide" data-zh="固定 A 為 4 kg。改變 B 或坡角，預測由靜止釋放時 B 的運動方向。" data-en="Keep A at 4 kg. Change B or the slope and predict how B will move from rest.">固定 A 為 4 kg。改變 B 或坡角，預測由靜止釋放時 B 的運動方向。</p><div class="lab-row"><div class="lab-row" role="group"><button type="button" id="mass-down" data-zh="− 質量" data-en="− Mass">− 質量</button><strong id="mass-value"></strong><button type="button" id="mass-up" data-zh="＋ 質量" data-en="＋ Mass">＋ 質量</button></div><div class="lab-row" role="group"><button type="button" id="angle-down" data-zh="− 坡角" data-en="− Angle">− 坡角</button><strong id="angle-value"></strong><button type="button" id="angle-up" data-zh="＋ 坡角" data-en="＋ Angle">＋ 坡角</button></div></div><div class="lab-row"><button type="button" data-pick="1" data-zh="B 下降" data-en="B falls">B 下降</button><button type="button" data-pick="0" data-zh="維持靜止" data-en="At rest">維持靜止</button><button type="button" data-pick="-1" data-zh="B 上升" data-en="B rises">B 上升</button></div><p class="tip" data-zh="挑戰：讓 B 先下降，再只改坡角讓 B 上升。每次調整後都從靜止重新判斷。" data-en="Challenge: make B fall, then make it rise by changing only the angle. Each trial starts from rest.">挑戰：讓 B 先下降，再只改坡角讓 B 上升。每次調整後都從靜止重新判斷。</p></div>
+<section class="exam" id="exam-tab1"></section>
 </section>
 <section class="panel tab-view" id="tab2">
 <div class="hook-box"><div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div><div class="hook-content"><div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div><div class="hook-text"><span data-zh="一端固定在天花板，繩子繞過動滑輪，再跨過定滑輪接上砝碼。兩個砝碼由同一條繩子相連。" data-en="A cord is anchored to the ceiling, passes under a moving pulley and over a fixed pulley, then ends at a hanging mass. ">一端固定在天花板，繩子繞過動滑輪，再跨過定滑輪接上砝碼。兩個砝碼由同一條繩子相連。</span><b data-zh="同一條繩上的兩個物體，加速度大小就一定相等嗎？" data-en="Must the two masses have equal acceleration magnitudes?">同一條繩上的兩個物體，加速度大小就一定相等嗎？</b></div></div></div>
@@ -449,6 +478,7 @@
 <div class="eq math-text">α ≈ 26.57°　　F<sub>min</sub> ≈ 44.72 N</div>
 </details>
 <div class="closure"><h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3><p data-zh="靜止時先求所需摩擦力，只有在臨界點才取最大值。水平面斜拉的最佳仰角滿足 tan α = μ&lt;sub&gt;s&lt;/sub&gt;。" data-en="Find the friction needed for rest. Use the maximum only at the threshold. The best pull angle on level ground satisfies tan α = μ&lt;sub&gt;s&lt;/sub&gt;.">靜止時先求所需摩擦力，只有在臨界點才取最大值。水平面斜拉的最佳仰角滿足 tan α = μ<sub>s</sub>。</p></div>
+<section class="exam" id="exam-tab3"></section>
 </section>
 <section class="panel tab-view" id="tab4">
 <div class="hook-box"><div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div><div class="hook-content"><div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div><div class="hook-text"><span data-zh="列車持續向右等加速，懸球穩定地偏向左方。車內同學看它不動，月台上的同學看它跟車一起加速。" data-en="A train accelerates steadily to the right. A suspended bob hangs at a steady angle to the left. A passenger sees a stationary bob. A platform observer sees it accelerating. ">列車持續向右等加速，懸球穩定地偏向左方。車內同學看它不動，月台上的同學看它跟車一起加速。</span><b data-zh="兩位同學算出的繩張力應該一樣嗎？" data-en="Should they calculate the same tension?">兩位同學算出的繩張力應該一樣嗎？</b></div></div></div>
@@ -509,6 +539,7 @@
 </details>
 <div class="closure"><h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3><p data-zh="梯腳將滑時，摩擦力達到上限。橋板將翻倒時，一側吊索的張力降到零。" data-en="At impending slip, friction reaches its limit. At impending tipping, one cable tension falls to zero.">梯腳將滑時，摩擦力達到上限。橋板將翻倒時，一側吊索的張力降到零。</p></div>
 <div class="lab-panel"><h2 data-zh="動手做｜把右吊索移到哪裡才走得到橋頭？" data-en="Lab · Where should the right cable go?">動手做｜把右吊索移到哪裡才走得到橋頭？</h2><canvas id="bridge" width="960" height="300"><span data-zh="橋面負載與兩條吊索" data-en="Deck load and two cables">橋面負載與兩條吊索</span></canvas><output id="bridge-answer" aria-live="polite"></output><p class="guide" data-zh="左吊點固定在 1 m。把人移到橋板右端，再調整右吊點。右吊點至少要離左端多遠，兩條索才都有張力？" data-en="The left cable stays at 1 m. Move the person to the right end, then find the smallest right support position that keeps both cables taut.">左吊點固定在 1 m。把人移到橋板右端，再調整右吊點。右吊點至少要離左端多遠，兩條索才都有張力？</p><div class="lab-row"><div class="lab-row" role="group"><button type="button" id="load-down" data-zh="− 人往左" data-en="− Walk left">− 人往左</button><strong id="load-value"></strong><button type="button" id="load-up" data-zh="＋ 人往右" data-en="＋ Walk right">＋ 人往右</button></div><div class="lab-row" role="group"><button type="button" id="support-down" data-zh="− 右吊點" data-en="− Support">− 右吊點</button><strong id="support-value"></strong><button type="button" id="support-up" data-zh="＋ 右吊點" data-en="＋ Support">＋ 右吊點</button></div></div><p class="tip" data-zh="每次移動 0.1 m。圖中保留水平位置來檢查能否平衡，鬆索時不模擬翻落後的運動。" data-en="Each step is 0.1 m. The diagram tests the horizontal position and stops at the stability check.">每次移動 0.1 m。圖中保留水平位置來檢查能否平衡，鬆索時不模擬翻落後的運動。</p></div>
+<section class="exam" id="exam-tab5"></section>
 </section>
 </div>
 <script>
@@ -563,6 +594,7 @@
 <script src="hs_js/hs_phy_04_frame_1218_v1.js"></script>
 <script src="hs_js/hs_phy_04_rigid_1218_v1.js"></script>
 <script src="hs_js/hs_phy_04_lab_1218_v1.js"></script>
+<script src="hs_js/hs_phy_04_exam_1225_v1.js?v=20261225-a"></script>
 <script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
 <script defer src="assets/quiz/quiz_hs_phy_04_1218_v1.js"></script>
 <script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
