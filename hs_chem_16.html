@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>反應速率與催化</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-base: #11261f;
+    --bg-panel: #17332a;
+    --bg-panel-hover: #1e4236;
+    --chalk-white: #f6f3ea;
+    --chalk-muted: #a3b8b0;
+    --chalk-yellow: #ffe066;
+    --chalk-teal: #4dd2ff;
+    --chalk-coral: #ff8040;
+    --chalk-green: #33cc99;
+    --rule-color: rgba(246, 243, 234, 0.22);
+    --shadow-dark: rgba(9, 20, 16, 0.55);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; background-color: var(--bg-base); color: var(--chalk-white);
+    font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 22px; line-height: 1.7; overflow-x: hidden;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px 60px; }
+
+  /* ── 右上語言切換 ── */
+  .language-switch {
+    position: fixed; top: 16px; right: 16px; z-index: 1900;
+    display: flex; align-items: center; gap: 6px; padding: 6px 10px;
+    border-radius: 999px; background: rgba(17, 38, 31, 0.92);
+    border: 2px solid var(--rule-color); box-shadow: 0 6px 16px var(--shadow-dark);
+  }
+  .language-label { font-size: 17px; color: var(--chalk-muted); padding: 0 4px 0 6px; font-family: 'JetBrains Mono', monospace; }
+  .lang-btn {
+    border: 1.5px solid transparent; background: transparent; color: var(--chalk-muted);
+    font-family: 'Noto Sans TC', 'JetBrains Mono', sans-serif; font-size: 16px; font-weight: 700;
+    padding: 6px 14px; min-height: 44px; min-width: 44px; border-radius: 999px; cursor: pointer; transition: 0.2s;
+  }
+  .lang-btn:hover { color: var(--chalk-white); }
+  .lang-btn.active { background: var(--chalk-teal); color: var(--bg-base); border-color: var(--chalk-teal); }
+
+  /* ── 頁首（無底線、無底框） ── */
+  header { text-align: center; padding: 66px 200px 16px; margin-bottom: 18px; }
+  h1 {
+    margin: 0 0 10px; font-size: 48px; font-weight: 700; color: var(--chalk-yellow);
+    letter-spacing: 1px; line-height: 1.25; text-shadow: 2px 2px 6px var(--shadow-dark);
+  }
+  .subtitle { font-size: 24px; font-weight: 700; color: var(--chalk-teal); line-height: 1.5; }
+  @media (max-width: 1120px) { header { padding: 80px 16px 16px; } }
+
+  /* ── 五個分頁鈕（補充／超綱分頁採用 danger-tab 珊瑚色與 ★ 資優高中記號） ── */
+  .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 22px; }
+  .tab-btn {
+    min-height: 92px; padding: 14px 10px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    background: rgba(255, 255, 255, 0.05); color: var(--chalk-muted);
+    border: 2px dashed var(--rule-color); border-radius: 10px;
+    cursor: pointer; transition: all 0.2s ease; text-align: center; font-family: inherit;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .tab-hook { font-size: 22px; font-weight: 700; line-height: 1.38; text-wrap: balance; word-break: normal; overflow-wrap: anywhere; }
+  .tab-sub { font-size: 17px; font-weight: 700; line-height: 1.3; opacity: 0.85; overflow-wrap: anywhere; }
+  .tab-btn:hover { background: var(--bg-panel-hover); color: var(--chalk-white); border-color: var(--chalk-white); }
+  .tab-btn.active { background: var(--chalk-yellow); color: var(--bg-base); border: 3px solid var(--chalk-yellow); box-shadow: 0 0 15px #ffe06640; }
+  .tab-btn.active .tab-hook, .tab-btn.active .tab-sub { color: var(--bg-base); }
+  .tab-btn.active .tab-sub { opacity: 0.82; }
+  .tab-btn.danger-tab {
+    border: 2.5px solid rgba(255, 128, 64, 0.68);
+    background: rgba(255, 128, 64, 0.09);
+    color: var(--chalk-white);
+  }
+  .tab-btn.danger-tab .tab-sub { color: var(--chalk-coral); opacity: 1; }
+  .tab-btn.danger-tab:hover { background: rgba(255, 128, 64, 0.20); border-color: var(--chalk-coral); }
+  .tab-btn.danger-tab.active {
+    background: var(--chalk-coral); color: var(--bg-base);
+    border: 3px solid var(--chalk-coral); box-shadow: 0 0 22px rgba(255, 128, 64, 0.55);
+  }
+  .tab-btn.danger-tab.active .tab-hook, .tab-btn.danger-tab.active .tab-sub { color: var(--bg-base); }
+  .tab-btn, .tabs > * { min-width: 0; }
+
+  .panel { background: var(--bg-panel); border: 2px solid var(--rule-color); border-radius: 16px; padding: 26px; box-shadow: 0 10px 30px rgba(9, 20, 16, 0.55); }
+  .panel.elite-panel { border-color: rgba(255, 128, 64, 0.52); }
+  .tab-view { display: none; }
+  .tab-view.active { display: block; }
+  .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px dashed var(--rule-color); padding-bottom: 12px; flex-wrap: wrap; gap: 10px; }
+  h2 { margin: 0; font-size: 32px; color: var(--chalk-teal); line-height: 1.3; }
+  .tag-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .sub-tag { font-size: 22px; color: var(--bg-base); background: var(--chalk-green); padding: 7px 20px; border-radius: 999px; font-weight: 700; font-family: 'JetBrains Mono', 'Noto Sans TC', monospace; }
+  .sub-tag.elite {
+    background: linear-gradient(135deg, #ff8040, #ffe066);
+    color: #11261f; border: 2px solid #ffe066; box-shadow: 0 0 16px rgba(255, 128, 64, 0.42);
+  }
+
+  /* ── 曉臻老師 Hook（青色薄膜疊在抬起來的面板色上） ── */
+  .hook-box {
+    display: flex; align-items: flex-start; gap: 18px;
+    background: linear-gradient(rgba(77, 210, 255, 0.08), rgba(77, 210, 255, 0.08)), var(--bg-panel);
+    border: 2px solid rgba(77, 210, 255, 0.4); border-left: 6px solid var(--chalk-teal);
+    border-radius: 12px; padding: 18px 22px; margin-bottom: 22px;
+  }
+  .panel > .hook-box { margin-bottom: 22px; }
+  .xiaozhen-logo {
+    width: 88px; height: 88px; flex: 0 0 88px; overflow: hidden;
+    border: 4px solid #55e9ff; border-radius: 50%; background: rgba(11, 26, 21, 0.6);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .xiaozhen-logo img { width: 100%; height: 100%; object-fit: cover; }
+  .hook-content { flex: 1 1 auto; min-width: 0; }
+  .hook-box .hook-title { font-size: 26px; font-weight: 700; color: var(--chalk-teal); margin-bottom: 6px; }
+  .hook-box .hook-text { font-size: 22px; line-height: 1.75; color: var(--chalk-white); overflow-wrap: anywhere; }
+  .hook-box .hook-text b { color: var(--chalk-yellow); }
+  .hook-box .hook-text span, .hook-box .hook-text b { font-size: 22px; }
+
+  /* ── 動畫舞台與步驟鈕 ── */
+  .stage-container { width: 100%; border: 2px solid var(--chalk-yellow); border-radius: 12px; overflow: hidden; background: #0d201a; position: relative; box-shadow: 0 4px 15px var(--shadow-dark); }
+  canvas { display: block; width: 100%; height: auto; aspect-ratio: 960 / 540; }
+  .step-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; margin: 12px 0 20px; padding-bottom: 2px; }
+  .step-btn {
+    flex: 1 1 170px; max-width: 100%; min-height: 44px; padding: 6px 12px;
+    font-family: inherit; font-size: 18px; font-weight: 700; line-height: 1.3;
+    border: 2px solid var(--chalk-teal); border-radius: 8px; background: transparent; color: var(--chalk-teal);
+    cursor: pointer; transition: 0.2s; touch-action: manipulation; -webkit-tap-highlight-color: transparent; white-space: normal; text-align: center; overflow-wrap: anywhere;
+  }
+  .step-btn:hover { background: rgba(77, 210, 255, 0.16); }
+  .step-btn.active { background: var(--chalk-teal); color: var(--bg-base); }
+
+  /* ── 說明、收束與資優筆記 ── */
+  .note { font-size: 22px; color: var(--chalk-white); line-height: 1.85; background: rgba(9, 20, 16, 0.34); padding: 20px 24px; border-radius: 12px; border: 2px solid var(--rule-color); }
+  .note h4 { font-size: 28px; color: var(--chalk-teal); margin: 18px 0 4px; }
+  .note h4:first-child { margin-top: 0; }
+  .note p, .closure p, .lab-panel p { margin: 8px 0; overflow-wrap: anywhere; }
+  .note b, .closure b { color: var(--chalk-yellow); }
+  .closure { margin-top: 22px; border: 2px solid var(--chalk-green); border-radius: 12px; background: rgba(51, 204, 153, 0.09); padding: 16px 24px; line-height: 1.85; }
+  .closure h3 { margin: 0 0 6px; font-size: 28px; color: var(--chalk-green); }
+  .ref-link { display: inline-block; margin-top: 14px; margin-right: 18px; font-size: 20px; color: var(--chalk-teal); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+  .ref-link:hover { color: var(--chalk-yellow); }
+  details.v5-notes { margin-top: 18px; padding: 12px 18px; border-left: 4px solid var(--chalk-teal); background: #102820; border-radius: 8px; }
+  .v5-notes summary { cursor: pointer; color: #ffc26e; font-weight: 700; line-height: 2; min-height: 44px; }
+  .v5-notes p { margin: 8px 0; }
+
+  /* ── 電影式封面（點一下進入；封面上沒有任何文字） ── */
+  .intro-screen {
+    position: fixed; inset: 0; z-index: 20000; display: grid; place-items: center;
+    overflow: hidden; background: #11261f; cursor: pointer; isolation: isolate;
+    transition: opacity .7s ease, visibility .7s ease;
+  }
+  .intro-screen::before {
+    content: ""; position: absolute; inset: -3%; z-index: -4;
+    background: #11261f url("assets/hs_chem_16/hs_chem_16_cover.jpg") center/cover no-repeat;
+  }
+  .intro-screen::after {
+    content: ""; position: absolute; inset: 0; z-index: -2;
+    background: linear-gradient(180deg, rgba(1,11,11,.02) 34%, rgba(1,12,10,.22) 65%, rgba(1,12,10,.88) 100%);
+  }
+  .intro-screen.exiting { opacity: 0; visibility: hidden; pointer-events: none; }
+  @media (max-aspect-ratio: 5/4) { .intro-screen::before { inset: 0; background-size: contain; background-position: center; } }
+
+  /* ── 老師講解／學生操作 雙模式 ── */
+  .mode-bar { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0 0 20px; }
+  .mode-bar .mode-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .mode-pill { min-height: 52px; padding: 8px 26px; border-radius: 999px; cursor: pointer; font-size: 21px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: var(--chalk-muted); border: 2px dashed #3b6e52; touch-action: manipulation; transition: all .2s; overflow-wrap: anywhere; }
+  .mode-pill:hover:not(.active) { background: rgba(255,255,255,.08); color: var(--chalk-white); }
+  .mode-pill.active { background: var(--chalk-yellow); color: var(--bg-base); border: 2px solid var(--chalk-yellow); box-shadow: 0 0 14px rgba(255,224,102,.35); }
+  .mode-hint { font-size: 17px; color: var(--chalk-muted); text-align: center; line-height: 1.5; max-width: 900px; margin: auto; }
+  .teach-bar { display: none; width: 100%; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  body.mode-teacher .teach-bar { display: flex; }
+  .teach-btn { min-height: 44px; padding: 6px 18px; border-radius: 8px; cursor: pointer; font-size: 18px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: #33cc99; border: 2px solid #33cc99; touch-action: manipulation; transition: all .2s; }
+  .teach-btn:hover { background: #33cc99; color: var(--bg-base); }
+  .teach-track { flex: 1 1 180px; min-width: 120px; height: 10px; border-radius: 6px; background: rgba(255,255,255,.14); overflow: hidden; }
+  .teach-fill { height: 100%; width: 0; background: var(--chalk-yellow); border-radius: 6px; }
+  .teach-note { display: none; }
+
+  /* ── 數學式、分式、比較表 ── */
+  .math-text { font-family: 'JetBrains Mono', monospace; color: var(--chalk-yellow); font-weight: 700; white-space: nowrap; }
+  .fraction { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 2px 4px; line-height: 1.2; font-size: 22px; font-family: 'JetBrains Mono', monospace; white-space: nowrap; max-width: 100%; }
+  .fraction > span:first-child { width: 100%; text-align: center; border-bottom: 2px solid currentColor; padding: 0 5px 1px; }
+  .fraction > span:last-child { padding: 1px 5px 0; }
+  .eq { font-family: 'JetBrains Mono', 'Noto Sans TC', monospace; font-size: 24px; font-weight: 700; text-align: center; color: var(--chalk-white); background: rgba(255,224,102,0.08); border-radius: 8px; padding: 10px 12px; margin: 10px 0; line-height: 1.65; white-space: normal; overflow-wrap: anywhere; }
+  .eq .fraction { color: var(--chalk-yellow); }
+  .eq sub, .eq sup { font-size: 75%; }
+  .cmp-wrap { overflow-x: auto; margin: 12px 0; }
+  .cmp { width: 100%; border-collapse: collapse; font-size: 22px; line-height: 1.7; font-variant-numeric: tabular-nums; }
+  .cmp th, .cmp td { border: 2px solid var(--rule-color); padding: 10px 12px; text-align: center; }
+  .cmp th { color: var(--chalk-teal); background: rgba(77, 210, 255, 0.08); }
+
+  /* ── 動手做面板（AGENTS 3.5：畫面在上 → 結果框 → 說明 → 操作鈕最下） ── */
+  .lab-panel { margin-top: 25px; padding: 14px; border: 2px solid #4dd2ff66; border-radius: 14px; background: #102820; display: flex; flex-direction: column; }
+  .lab-panel h2 { margin-bottom: 10px; order: 1; }
+  .lab-panel canvas { order: 2; aspect-ratio: auto; background: #0d201a; border-radius: 10px; max-width: 910px; margin: auto; }
+  .lab-panel output { order: 3; display: block; color: var(--chalk-yellow); font-weight: 700; font-size: 22px; text-align: center; padding: 6px 4px; min-height: 2em; }
+  .lab-panel .guide { order: 4; line-height: 1.5; margin: 4px auto 8px; text-align: center; }
+  .lab-panel .lab-row { order: 5; display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0; }
+  .lab-row button { min-height: 44px; font-weight: 700; font-family: inherit; font-size: 18px; border-radius: 8px; padding: 6px 14px; border: 2px solid #4dd2ff; color: #4dd2ff; background: #11261f; cursor: pointer; touch-action: manipulation; }
+  .lab-row button:disabled { opacity: .52; cursor: default; }
+  .lab-row button[aria-pressed=true], .lab-row button:hover:not(:disabled) { background: #4dd2ff; color: #11261f; }
+  .lab-row strong { font-variant-numeric: tabular-nums; min-width: 8em; text-align: center; }
+  .lab-panel button:focus-visible { outline: 3px solid #ffe066; outline-offset: 3px; }
+  .quiz-block .quiz-options button, .quiz-block .quiz-stem, .quiz-block .quiz-feedback { font-size: 22px; line-height: 1.65; }
+  .quiz-block .quiz-options button { min-height: 46px; }
+
+  .wrap { width: calc(100% - 32px); padding-inline: 0; }
+  .stage-container, .lab-panel, .panel-header { scroll-margin-top: 86px; }
+  html.tv-on .stage-container { max-width: 898px; margin: auto; }
+  html.tv-on .lab-panel canvas { max-width: 806px; }
+
+  /* ── 窄螢幕與 iOS 直線防護 ── */
+  @media (max-width: 1100px) { .math-text { white-space: normal; } .panel, .note, .closure { min-width: 0; max-width: 100%; } }
+  @media (max-width: 1000px) { .tabs { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 900px) { .tabs { grid-template-columns: 1fr 1fr; } .tab-btn { min-height: 112px; padding: 14px 10px; } .step-btn { flex-basis: 40%; } }
+  @media (max-width: 720px) { .xiaozhen-logo { width: 72px; height: 72px; flex: 0 0 72px; } }
+  @media (max-width: 640px) { h1 { font-size: 36px; } .hook-box { flex-direction: column; gap: 14px; padding: 16px; } .lab-panel, .note, .closure, .panel { padding: 12px; } .eq { font-size: 20px; padding: 10px 6px; } .cmp { font-size: 18px; } }
+  @media (max-width: 520px) { .language-label { display: none; } .language-switch { top: 8px; right: 8px; padding: 6px; } .tabs { grid-template-columns: 1fr; } .lab-panel .lab-row strong { min-width: 6em; } }
+  @media (hover: none) and (pointer: coarse) {
+    html, body { background-image: none !important; }
+    .home-fab, .back-fab, a.home-fab, a.back-fab, #pt-fab, #pt-bar, #pt-menu { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  }
+</style>
+<link rel="stylesheet" href="assets/home_nav_1011_v1.css">
+<link rel="stylesheet" href="assets/back_nav_1025_v1.css">
+<link rel="stylesheet" href="assets/biology/lesson_quiz_static_1026_v1.css?v=20261028-q1">
+<style>
+  .tab-btn.danger-tab{border-style:dashed}
+  .exam{margin-top:22px;border:2px solid var(--rule-color);border-radius:12px;background:rgba(9,20,16,.34);padding:18px 22px;line-height:1.75;overflow-wrap:anywhere}
+  .exam>h3{margin:0 0 8px;font-size:28px;color:var(--chalk-yellow)}
+  .exam b{color:var(--chalk-yellow)}
+  .exq-hint{color:var(--chalk-muted);margin:8px 0}
+  .exq{border-top:2px dashed var(--rule-color);padding:18px 0 10px}
+  .exq p{margin:10px 0}
+  .exq-tag{display:inline-block;font-weight:700;background:#c084fc;color:#11261f;border-radius:16px;padding:1px 14px}
+  .exq-stem{border-left:4px solid var(--chalk-teal);padding-left:14px}
+  .exq-opts{display:grid;gap:8px;margin:12px 0}
+  .exq button{font:700 22px/1.6 'Noto Sans TC','JetBrains Mono',sans-serif;min-height:46px;border-radius:10px;border:2px solid var(--rule-color);background:transparent;color:var(--chalk-white);text-align:left;padding:6px 16px;cursor:pointer;touch-action:manipulation}
+  .exq button.sel{border-color:var(--chalk-yellow);background:rgba(255,224,102,.16)}
+  .exq button.right{border-color:var(--chalk-green);background:rgba(51,204,153,.22)}
+  .exq button.wrong{border-color:var(--chalk-coral);background:rgba(255,128,64,.2)}
+  .exq button.exq-check{border-color:var(--chalk-teal);color:var(--chalk-teal);text-align:center}
+  .exq-result{display:inline-block;margin-left:14px;font-weight:700;color:var(--chalk-yellow)}
+  .exq summary{color:var(--chalk-yellow);font-weight:700;min-height:44px;padding:5px 0;cursor:pointer}
+  .exq ol{padding-inline-start:1.4em}
+  .exq svg{display:block;width:100%;max-width:640px;height:auto;margin:12px auto;border-radius:12px;background:#102934}
+  .exq svg text{font:700 24px 'Noto Sans TC',sans-serif;fill:#f6f3ea;text-anchor:middle}
+  @media(max-width:640px){.exam{padding:14px 12px}.exq-result{display:block;margin:6px 0}}
+  #lab4{aspect-ratio:960/480;touch-action:pan-y}
+  html.tv-on .lab-panel canvas{max-width:806px}
+</style>
+</head>
+<body>
+<a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
+<a href="index_classic.html#advanced" class="back-fab" aria-label="回單元總覽" title="回單元總覽 Back to overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></a>
+
+<!-- 電影式封面：只有影像，沒有文字；點一下進入教材 -->
+<div class="intro-screen" id="introScreen" onclick="dismissIntro()" role="button" tabindex="0" aria-label="點一下進入教材"></div>
+
+<div class="wrap">
+  <div class="language-switch" role="group" aria-label="語言切換">
+    <span class="language-label" data-zh="語言" data-en="Language">語言</span>
+    <button class="lang-btn active" type="button" data-zh="中文" data-en="ZH" data-lang="zh" aria-pressed="true">中文</button>
+    <button class="lang-btn" type="button" data-lang="en" aria-pressed="false">EN</button>
+  </div>
+
+  <header>
+    <h1 data-zh="反應速率與催化" data-en="Reaction Rates and Catalysis">反應速率與催化</h1>
+    <div class="subtitle" data-zh="反應有快有慢：怎麼量、為什麼，又怎麼控制" data-en="Fast or slow: how to measure it, why, and how to control it">反應有快有慢：怎麼量、為什麼，又怎麼控制</div>
+  </header>
+
+  <div class="mode-bar" id="modeBar" role="group" aria-label="使用模式">
+    <div class="mode-row">
+      <button class="mode-pill active" id="mode-student" type="button" aria-pressed="true" data-zh="✋ 學生操作" data-en="✋ Student">✋ 學生操作</button>
+      <button class="mode-pill" id="mode-teacher" type="button" aria-pressed="false" data-zh="👩‍🏫 老師講解" data-en="👩‍🏫 Teacher">👩‍🏫 老師講解</button>
+    </div>
+    <div class="teach-bar" id="teachBar">
+      <button class="teach-btn" id="teach-pause" type="button" data-zh="⏸ 暫停" data-en="⏸ Pause">⏸ 暫停</button>
+      <button class="teach-btn" id="teach-replay" type="button" data-zh="↺ 從頭重播" data-en="↺ Replay">↺ 從頭重播</button>
+      <div class="teach-track"><div class="teach-fill" id="teach-fill"></div></div>
+      <div class="teach-note" id="teach-note"></div>
+    </div>
+    <div class="mode-hint" data-zh="學生操作每次播一步，點選步驟可重看。老師講解會連播本頁，可暫停或跳步。" data-en="Students play one step at a time. Teacher mode plays the whole tab. Pause or jump to any step.">學生操作每次播一步，點選步驟可重看。老師講解會連播本頁，可暫停或跳步。</div>
+  </div>
+
+  <nav class="tabs">
+    <button type="button" class="tab-btn active" data-tab="tab1">
+      <span class="tab-hook" data-zh="反應的快慢，要拿什麼來量？" data-en="How do we measure how fast?">反應的快慢，要拿什麼來量？</span>
+      <span class="tab-sub" data-zh="反應速率的表示" data-en="Expressing rate">反應速率的表示</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="tab2">
+      <span class="tab-hook" data-zh="切得越碎，為什麼反應越快？" data-en="Why do smaller pieces react faster?">切得越碎，為什麼反應越快？</span>
+      <span class="tab-sub" data-zh="碰撞學說・接觸面積" data-en="Collisions &amp;amp; Surface Area">碰撞學說・接觸面積</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="tab3">
+      <span class="tab-hook" data-zh="濃度加倍，速率一定加倍嗎？" data-en="Double the amount, double the rate?">濃度加倍，速率一定加倍嗎？</span>
+      <span class="tab-sub" data-zh="濃度與速率定律" data-en="Rate Laws">濃度與速率定律</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="tab4">
+      <span class="tab-hook" data-zh="無色溶液怎麼突然變成藍黑色？" data-en="Why does it suddenly turn blue-black?">無色溶液怎麼突然變成藍黑色？</span>
+      <span class="tab-sub" data-zh="碘鐘與反應級數" data-en="Iodine Clock &amp;amp; Order">碘鐘與反應級數</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="tab5">
+      <span class="tab-hook" data-zh="雙氧水滴在傷口，為什麼猛冒泡？" data-en="Why does peroxide fizz on a cut?">雙氧水滴在傷口，為什麼猛冒泡？</span>
+      <span class="tab-sub" data-zh="溫度與催化劑" data-en="Temperature &amp;amp; Catalysts">溫度與催化劑</span>
+    </button>
+  </nav>
+
+  <section class="panel tab-view active" id="tab1">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="雙氧水放著也會慢慢變成水和氧氣，只是慢到看不出來。" data-en="Hydrogen peroxide slowly turns into water and oxygen on its own, too slowly to see. ">雙氧水放著也會慢慢變成水和氧氣，只是慢到看不出來。</span><b data-zh="「快」和「慢」，要拿什麼當尺來量？" data-en="So what ruler measures “fast” and “slow”?">「快」和「慢」，要拿什麼當尺來量？</b></div>
+      </div>
+    </div>
+    <div class="panel-header"><h2 data-zh="速率就是濃度對時間的斜率" data-en="Rate is the slope of concentration against time">速率就是濃度對時間的斜率</h2></div>
+    <div class="stage-container"><canvas id="cvs-rate" width="960" height="540"><span data-zh="速率就是濃度對時間的斜率" data-en="Rate is the slope of concentration against time">速率就是濃度對時間的斜率</span></canvas></div>
+    <div class="step-row">
+      <button type="button" class="step-btn active" id="btn-rate-1" onclick="W5.go('rate',1)" data-zh="1 誰在變" data-en="1 What changes">1 誰在變</button>
+      <button type="button" class="step-btn" id="btn-rate-2" onclick="W5.go('rate',2)" data-zh="2 平均速率" data-en="2 Average rate">2 平均速率</button>
+      <button type="button" class="step-btn" id="btn-rate-3" onclick="W5.go('rate',3)" data-zh="3 越來越慢" data-en="3 Slowing down">3 越來越慢</button>
+      <button type="button" class="step-btn" id="btn-rate-4" onclick="W5.go('rate',4)" data-zh="4 瞬時速率" data-en="4 Instant rate">4 瞬時速率</button>
+      <button type="button" class="step-btn" id="btn-rate-5" onclick="W5.go('rate',5)" data-zh="5 係數換算" data-en="5 Coefficients">5 係數換算</button>
+    </div>
+    <div class="note">
+      <h4 data-zh="反應速率" data-en="Reaction rate">反應速率</h4>
+      <p data-zh="上面動畫的雙氧水數據是示意值，相當於&lt;b&gt;加了催化劑&lt;/b&gt;、快到量得出來的情形（催化劑在第 5 分頁）。" data-en="The peroxide data in the animation are illustrative: they stand for a &lt;b&gt;catalysed&lt;/b&gt; sample, fast enough to measure (catalysts are in tab 5).">上面動畫的雙氧水數據是示意值，相當於<b>加了催化劑</b>、快到量得出來的情形（催化劑在第 5 分頁）。</p>
+      <p data-zh="反應速率是&lt;b&gt;單位時間內&lt;/b&gt;反應物濃度的減少量，或生成物濃度的增加量，常用單位是 M/s。M 代表每公升溶液含幾莫耳。" data-en="Reaction rate is the drop in a reactant&amp;#39;s concentration, or the rise in a product&amp;#39;s, &lt;b&gt;per unit time&lt;/b&gt;, usually in M/s. M means moles per litre of solution.">反應速率是<b>單位時間內</b>反應物濃度的減少量，或生成物濃度的增加量，常用單位是 M/s。M 代表每公升溶液含幾莫耳。</p>
+      <h4 data-zh="平均速率與瞬時速率" data-en="Average and instantaneous rate">平均速率與瞬時速率</h4>
+      <p data-zh="一段時間的&lt;b&gt;平均速率&lt;/b&gt;是圖上兩點連線（割線）的斜率；某一瞬間的&lt;b&gt;瞬時速率&lt;/b&gt;是那一點切線的斜率。反應剛開始那一刻的瞬時速率叫初速率。" data-en="The &lt;b&gt;average rate&lt;/b&gt; over an interval is the slope of the line joining two points (a secant). The &lt;b&gt;instantaneous rate&lt;/b&gt; is the slope of the tangent at one point. At the very start it is called the initial rate.">一段時間的<b>平均速率</b>是圖上兩點連線（割線）的斜率；某一瞬間的<b>瞬時速率</b>是那一點切線的斜率。反應剛開始那一刻的瞬時速率叫初速率。</p>
+      <h4 data-zh="用係數換算" data-en="Using the coefficients">用係數換算</h4>
+      <p data-zh="反應 aA ＋ bB → cC ＋ dD 中，各物質濃度變化的快慢和係數成正比。除以自己的係數後，用哪一種物質算都一樣。" data-en="In aA + bB → cC + dD, each concentration changes in proportion to its coefficient. Divide by the coefficient and every substance gives the same rate.">反應 aA ＋ bB → cC ＋ dD 中，各物質濃度變化的快慢和係數成正比。除以自己的係數後，用哪一種物質算都一樣。</p>
+      <div class="eq" data-zh="r ＝ −(1/a)Δ[A]/Δt ＝ −(1/b)Δ[B]/Δt ＝ (1/c)Δ[C]/Δt ＝ (1/d)Δ[D]/Δt" data-en="r = −(1/a)Δ[A]/Δt = −(1/b)Δ[B]/Δt = (1/c)Δ[C]/Δt = (1/d)Δ[D]/Δt">r ＝ −(1/a)Δ[A]/Δt ＝ −(1/b)Δ[B]/Δt ＝ (1/c)Δ[C]/Δt ＝ (1/d)Δ[D]/Δt</div>
+      <h4 data-zh="實際上怎麼量" data-en="How it is measured">實際上怎麼量</h4>
+      <p data-zh="不必直接量濃度。收集氣體的體積、量壓力、看顏色深淺、秤質量減少、測導電度，只要某個量會隨反應改變，就能用來追蹤速率。" data-en="Concentration need not be measured directly. Gas volume, pressure, colour depth, mass loss or conductivity: any quantity that changes with the reaction can track it.">不必直接量濃度。收集氣體的體積、量壓力、看顏色深淺、秤質量減少、測導電度，只要某個量會隨反應改變，就能用來追蹤速率。</p>
+      <a class="ref-link" href="chem_reaction_balance_1.html" target="_blank" rel="noopener" data-zh="先備複習｜反應速率與碰撞學說（國中）" data-en="Review · Reaction rates and collisions (Junior High)">先備複習｜反應速率與碰撞學說（國中）</a>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3>
+      <p data-zh="速率是濃度–時間圖的&lt;b&gt;斜率&lt;/b&gt;；除以係數後，一個反應只有一個速率。" data-en="Rate is the &lt;b&gt;slope&lt;/b&gt; on a concentration–time graph; divided by the coefficients, a reaction has one rate.">速率是濃度–時間圖的<b>斜率</b>；除以係數後，一個反應只有一個速率。</p>
+    </div>
+  </section>
+
+  <section class="panel tab-view" id="tab2">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="一根木頭要燒很久，磨成木屑卻一下就燒光。" data-en="A log burns for hours, but the same wood as sawdust is gone in moments. ">一根木頭要燒很久，磨成木屑卻一下就燒光。</span><b data-zh="東西一樣多，只是切碎了，為什麼反應就快這麼多？" data-en="Same amount of wood. Why does cutting it up speed things up so much?">東西一樣多，只是切碎了，為什麼反應就快這麼多？</b></div>
+      </div>
+    </div>
+    <div class="panel-header"><h2 data-zh="撞得到、撞得夠力、撞對方向" data-en="Collide, hit hard enough, and face the right way">撞得到、撞得夠力、撞對方向</h2></div>
+    <div class="stage-container"><canvas id="cvs-collide" width="960" height="540"><span data-zh="撞得到、撞得夠力、撞對方向" data-en="Collide, hit hard enough, and face the right way">撞得到、撞得夠力、撞對方向</span></canvas></div>
+    <div class="step-row">
+      <button type="button" class="step-btn active" id="btn-collide-1" onclick="W5.go('collide',1)" data-zh="1 要先撞到" data-en="1 Must collide">1 要先撞到</button>
+      <button type="button" class="step-btn" id="btn-collide-2" onclick="W5.go('collide',2)" data-zh="2 能量要夠" data-en="2 Enough energy">2 能量要夠</button>
+      <button type="button" class="step-btn" id="btn-collide-3" onclick="W5.go('collide',3)" data-zh="3 方向要對" data-en="3 Right direction">3 方向要對</button>
+      <button type="button" class="step-btn" id="btn-collide-4" onclick="W5.go('collide',4)" data-zh="4 切出新面" data-en="4 New faces">4 切出新面</button>
+      <button type="button" class="step-btn" id="btn-collide-5" onclick="W5.go('collide',5)" data-zh="5 面積倍數" data-en="5 How many times">5 面積倍數</button>
+    </div>
+    <div class="note">
+      <h4 data-zh="碰撞學說" data-en="Collision theory">碰撞學說</h4>
+      <p data-zh="粒子要先&lt;b&gt;碰撞&lt;/b&gt;才可能反應，但大部分碰撞只是彈開。能讓反應發生的叫&lt;b&gt;有效碰撞&lt;/b&gt;，它要同時滿足兩件事：能量至少達到&lt;b&gt;活化能&lt;/b&gt;，而且&lt;b&gt;方向（方位）正確&lt;/b&gt;。動畫裡撞 40 次反應 3 次只是示意，實際上有效碰撞的比例通常低得多。" data-en="Particles must &lt;b&gt;collide&lt;/b&gt; to react, but most collisions just bounce. An &lt;b&gt;effective collision&lt;/b&gt; needs both energy of at least the &lt;b&gt;activation energy&lt;/b&gt; and the &lt;b&gt;right orientation&lt;/b&gt;. The 3 reactions in 40 collisions shown in the animation are only illustrative; real effective collisions are usually far rarer.">粒子要先<b>碰撞</b>才可能反應，但大部分碰撞只是彈開。能讓反應發生的叫<b>有效碰撞</b>，它要同時滿足兩件事：能量至少達到<b>活化能</b>，而且<b>方向（方位）正確</b>。動畫裡撞 40 次反應 3 次只是示意，實際上有效碰撞的比例通常低得多。</p>
+      <h4 data-zh="接觸面積" data-en="Contact area">接觸面積</h4>
+      <p data-zh="固體和氣體、液體反應時，只有表面的粒子撞得到。切得越碎，露出的表面越多，每秒的有效碰撞次數越多。" data-en="When a solid meets a gas or liquid, only surface particles can be hit. Smaller pieces expose more surface, so there are more effective collisions each second.">固體和氣體、液體反應時，只有表面的粒子撞得到。切得越碎，露出的表面越多，每秒的有效碰撞次數越多。</p>
+      <h4 data-zh="切開後面積變幾倍" data-en="How much area does cutting give?">切開後面積變幾倍</h4>
+      <p data-zh="邊長 L 的正立方體，三個邊分別等分為 a、b、c 份，得到 abc 個小長方體（a＝b＝c 時是小立方體）。" data-en="Cut a cube of side L into a, b and c equal parts along its three edges: you get abc small boxes (cubes when a = b = c).">邊長 L 的正立方體，三個邊分別等分為 a、b、c 份，得到 abc 個小長方體（a＝b＝c 時是小立方體）。</p>
+      <p data-zh="切一刀就多出兩個面。以 a＝3、b＝2、c＝1 為例：原來的面積是 6L²；切兩刀的方向多 4L²，切一刀的方向多 2L²，沒切的方向不增加，共 12L²，是原來的 &lt;b&gt;2 倍&lt;/b&gt;。" data-en="Each cut adds two faces. Take a = 3, b = 2, c = 1: the cube starts with 6L²; the direction cut twice adds 4L², the one cut once adds 2L², the uncut one adds nothing. That is 12L², &lt;b&gt;2 times&lt;/b&gt; the original.">切一刀就多出兩個面。以 a＝3、b＝2、c＝1 為例：原來的面積是 6L²；切兩刀的方向多 4L²，切一刀的方向多 2L²，沒切的方向不增加，共 12L²，是原來的 <b>2 倍</b>。</p>
+      <p data-zh="每邊都切成 n 份，面積就是 &lt;b&gt;n 倍&lt;/b&gt;。麵粉、煤粉這類細粉末揚在空氣中，接觸面積極大，遇到火花會發生粉塵爆炸。" data-en="Cut every edge into n parts and the area is &lt;b&gt;n times&lt;/b&gt;. Fine powders such as flour or coal dust suspended in air have huge contact area and can explode from a spark.">每邊都切成 n 份，面積就是 <b>n 倍</b>。麵粉、煤粉這類細粉末揚在空氣中，接觸面積極大，遇到火花會發生粉塵爆炸。</p>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3>
+      <p data-zh="切碎沒有改變活化能，是讓&lt;b&gt;撞得到的地方變多&lt;/b&gt;。" data-en="Cutting does not change the activation energy; it &lt;b&gt;gives more places to be hit&lt;/b&gt;.">切碎沒有改變活化能，是讓<b>撞得到的地方變多</b>。</p>
+    </div>
+    <section class="exam" id="exam-tab2"></section>
+    <div class="lab-panel">
+      <h2 data-zh="動手做｜切幾刀，面積變幾倍？" data-en="Lab · Cut it up: how much more area?">動手做｜切幾刀，面積變幾倍？</h2>
+      <canvas id="lab2" width="960" height="540"></canvas>
+      <output id="out2" aria-live="polite"></output>
+      <p class="guide" data-zh="拖動三條滑桿改變三個邊的等分數。先猜總表面積是原來的幾倍，再看結果。" data-en="Drag the three sliders to divide each edge. Guess how many times the area grows, then check.">拖動三條滑桿改變三個邊的等分數。先猜總表面積是原來的幾倍，再看結果。</p>
+    </div>
+  </section>
+
+  <section class="panel tab-view" id="tab3">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="很多人以為，反應物加倍，速率就跟著加倍。" data-en="Many people assume that doubling a reactant doubles the rate. ">很多人以為，反應物加倍，速率就跟著加倍。</span><b data-zh="可是有的加倍後快四倍，有的一點也沒變快，怎麼回事？" data-en="Yet some become four times faster and others not at all. Why?">可是有的加倍後快四倍，有的一點也沒變快，怎麼回事？</b></div>
+      </div>
+    </div>
+    <div class="panel-header"><h2 data-zh="級數要靠實驗量出來" data-en="Reaction order comes from experiment">級數要靠實驗量出來</h2></div>
+    <div class="stage-container"><canvas id="cvs-law" width="960" height="540"><span data-zh="級數要靠實驗量出來" data-en="Reaction order comes from experiment">級數要靠實驗量出來</span></canvas></div>
+    <div class="step-row">
+      <button type="button" class="step-btn active" id="btn-law-1" onclick="W5.go('law',1)" data-zh="1 三組實驗" data-en="1 Three runs">1 三組實驗</button>
+      <button type="button" class="step-btn" id="btn-law-2" onclick="W5.go('law',2)" data-zh="2 只加倍 O₂" data-en="2 Double O₂">2 只加倍 O₂</button>
+      <button type="button" class="step-btn" id="btn-law-3" onclick="W5.go('law',3)" data-zh="3 只加倍 NO" data-en="3 Double NO">3 只加倍 NO</button>
+      <button type="button" class="step-btn" id="btn-law-4" onclick="W5.go('law',4)" data-zh="4 速率定律" data-en="4 Rate law">4 速率定律</button>
+      <button type="button" class="step-btn" id="btn-law-5" onclick="W5.go('law',5)" data-zh="5 零一二級" data-en="5 Orders 0, 1, 2">5 零一二級</button>
+    </div>
+    <div class="note">
+      <h4 data-zh="速率定律式" data-en="Rate law">速率定律式</h4>
+      <p data-zh="定溫下，反應 aA ＋ bB → 產物的速率常可寫成下式。m、n 是對 A、B 的&lt;b&gt;反應級數&lt;/b&gt;，m＋n 是總級數，k 是&lt;b&gt;速率常數&lt;/b&gt;。" data-en="At constant temperature the rate of aA + bB → products can often be written as below. m and n are the &lt;b&gt;orders&lt;/b&gt; in A and B, m + n is the overall order and k is the &lt;b&gt;rate constant&lt;/b&gt;.">定溫下，反應 aA ＋ bB → 產物的速率常可寫成下式。m、n 是對 A、B 的<b>反應級數</b>，m＋n 是總級數，k 是<b>速率常數</b>。</p>
+      <div class="eq" data-zh="r ＝ k [A]&lt;sup&gt;m&lt;/sup&gt; [B]&lt;sup&gt;n&lt;/sup&gt;" data-en="r = k [A]&lt;sup&gt;m&lt;/sup&gt; [B]&lt;sup&gt;n&lt;/sup&gt;">r ＝ k [A]<sup>m</sup> [B]<sup>n</sup></div>
+      <p data-zh="&lt;b&gt;m、n 只能由實驗決定，不能直接抄反應式的係數。&lt;/b&gt;例如 2H₂O₂ → 2H₂O ＋ O₂ 中 H₂O₂ 的係數是 2，實驗量到的級數卻是 1。" data-en="&lt;b&gt;m and n come only from experiment, not from the coefficients.&lt;/b&gt; In 2H₂O₂ → 2H₂O + O₂ the coefficient of H₂O₂ is 2, yet the measured order is 1."><b>m、n 只能由實驗決定，不能直接抄反應式的係數。</b>例如 2H₂O₂ → 2H₂O ＋ O₂ 中 H₂O₂ 的係數是 2，實驗量到的級數卻是 1。</p>
+      <h4 data-zh="初速率法" data-en="Method of initial rates">初速率法</h4>
+      <p data-zh="一次只改一種反應物的濃度，比較初速率。濃度變 x 倍、速率變 x&lt;sup&gt;m&lt;/sup&gt; 倍，就知道 m。" data-en="Change one concentration at a time and compare initial rates. If the concentration is x times and the rate x&lt;sup&gt;m&lt;/sup&gt; times, the order is m.">一次只改一種反應物的濃度，比較初速率。濃度變 x 倍、速率變 x<sup>m</sup> 倍，就知道 m。</p>
+      <h4 data-zh="速率常數 k" data-en="The rate constant k">速率常數 k</h4>
+      <p data-zh="k 不隨濃度改變，但會隨&lt;b&gt;溫度&lt;/b&gt;和&lt;b&gt;催化劑&lt;/b&gt;改變。它的單位隨總級數而不同：零級 M·s&lt;sup&gt;-1&lt;/sup&gt;、一級 s&lt;sup&gt;-1&lt;/sup&gt;、二級 M&lt;sup&gt;-1&lt;/sup&gt;·s&lt;sup&gt;-1&lt;/sup&gt;。" data-en="k does not depend on concentration, but it does on &lt;b&gt;temperature&lt;/b&gt; and &lt;b&gt;catalysts&lt;/b&gt;. Its unit depends on the overall order: M·s&lt;sup&gt;-1&lt;/sup&gt; (zero), s&lt;sup&gt;-1&lt;/sup&gt; (first), M&lt;sup&gt;-1&lt;/sup&gt;·s&lt;sup&gt;-1&lt;/sup&gt; (second).">k 不隨濃度改變，但會隨<b>溫度</b>和<b>催化劑</b>改變。它的單位隨總級數而不同：零級 M·s<sup>-1</sup>、一級 s<sup>-1</sup>、二級 M<sup>-1</sup>·s<sup>-1</sup>。</p>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3>
+      <p data-zh="要知道濃度的影響有多大，只能&lt;b&gt;一次改一個、量給它看&lt;/b&gt;。" data-en="To know how much concentration matters, &lt;b&gt;change one at a time and measure&lt;/b&gt;.">要知道濃度的影響有多大，只能<b>一次改一個、量給它看</b>。</p>
+    </div>
+    <div class="lab-panel">
+      <h2 data-zh="動手做｜神祕反應的級數" data-en="Lab · Find the hidden orders">動手做｜神祕反應的級數</h2>
+      <canvas id="lab3" width="960" height="540"></canvas>
+      <output id="out3" aria-live="polite"></output>
+      <p class="guide" data-zh="拖滑桿改變 [A]、[B] 的倍數，觀察速率，再選出你認為的 m 和 n。" data-en="Drag the sliders to set [A] and [B], watch the rate, then choose m and n.">拖滑桿改變 [A]、[B] 的倍數，觀察速率，再選出你認為的 m 和 n。</p>
+      <div class="lab-row" id="row3"></div>
+    </div>
+  </section>
+
+  <section class="panel tab-view" id="tab4">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="兩杯透明的藥水倒在一起，等了好久什麼都沒發生。" data-en="Two clear solutions are mixed, and for a long while nothing happens. ">兩杯透明的藥水倒在一起，等了好久什麼都沒發生。</span><b data-zh="忽然整杯瞬間變成藍黑色！安靜的那段時間裡發生了什麼？" data-en="Then the whole beaker turns blue-black at once. What happened in the quiet?">忽然整杯瞬間變成藍黑色！安靜的那段時間裡發生了什麼？</b></div>
+      </div>
+    </div>
+    <div class="panel-header"><h2 data-zh="用「變色時間」量速率" data-en="Measure rate with the colour-change time">用「變色時間」量速率</h2></div>
+    <div class="stage-container"><canvas id="cvs-clock" width="960" height="540"><span data-zh="用「變色時間」量速率" data-en="Measure rate with the colour-change time">用「變色時間」量速率</span></canvas></div>
+    <div class="step-row">
+      <button type="button" class="step-btn active" id="btn-clock-1" onclick="W5.go('clock',1)" data-zh="1 慢慢生出 I₃⁻" data-en="1 I₃⁻ forms slowly">1 慢慢生出 I₃⁻</button>
+      <button type="button" class="step-btn" id="btn-clock-2" onclick="W5.go('clock',2)" data-zh="2 馬上被吃掉" data-en="2 Eaten at once">2 馬上被吃掉</button>
+      <button type="button" class="step-btn" id="btn-clock-3" onclick="W5.go('clock',3)" data-zh="3 突然變色" data-en="3 Sudden colour">3 突然變色</button>
+      <button type="button" class="step-btn" id="btn-clock-4" onclick="W5.go('clock',4)" data-zh="4 量到了什麼" data-en="4 What was timed">4 量到了什麼</button>
+      <button type="button" class="step-btn" id="btn-clock-5" onclick="W5.go('clock',5)" data-zh="5 比快慢的方法" data-en="5 Comparing runs">5 比快慢的方法</button>
+    </div>
+    <div class="note">
+      <h4 data-zh="碘鐘的三個反應" data-en="Three reactions in the clock">碘鐘的三個反應</h4>
+      <div class="eq" data-zh="① S₂O₈&lt;sup&gt;2−&lt;/sup&gt; ＋ 3I&lt;sup&gt;−&lt;/sup&gt; → 2SO₄&lt;sup&gt;2−&lt;/sup&gt; ＋ I₃&lt;sup&gt;−&lt;/sup&gt;　（慢，要量的反應）" data-en="① S₂O₈&lt;sup&gt;2−&lt;/sup&gt; + 3I&lt;sup&gt;−&lt;/sup&gt; → 2SO₄&lt;sup&gt;2−&lt;/sup&gt; + I₃&lt;sup&gt;−&lt;/sup&gt;　(slow, the one we study)">① S₂O₈<sup>2−</sup> ＋ 3I<sup>−</sup> → 2SO₄<sup>2−</sup> ＋ I₃<sup>−</sup>　（慢，要量的反應）</div>
+      <div class="eq" data-zh="② 2S₂O₃&lt;sup&gt;2−&lt;/sup&gt; ＋ I₃&lt;sup&gt;−&lt;/sup&gt; → S₄O₆&lt;sup&gt;2−&lt;/sup&gt; ＋ 3I&lt;sup&gt;−&lt;/sup&gt;　（很快）" data-en="② 2S₂O₃&lt;sup&gt;2−&lt;/sup&gt; + I₃&lt;sup&gt;−&lt;/sup&gt; → S₄O₆&lt;sup&gt;2−&lt;/sup&gt; + 3I&lt;sup&gt;−&lt;/sup&gt;　(very fast)">② 2S₂O₃<sup>2−</sup> ＋ I₃<sup>−</sup> → S₄O₆<sup>2−</sup> ＋ 3I<sup>−</sup>　（很快）</div>
+      <div class="eq" data-zh="③ I₃&lt;sup&gt;−&lt;/sup&gt; ＋ 澱粉 → 藍黑色錯合物" data-en="③ I₃&lt;sup&gt;−&lt;/sup&gt; + starch → blue-black complex">③ I₃<sup>−</sup> ＋ 澱粉 → 藍黑色錯合物</div>
+      <p data-zh="加入&lt;b&gt;少量&lt;/b&gt;硫代硫酸根 S₂O₃&lt;sup&gt;2−&lt;/sup&gt; 當計時器：只要它還在，I₃&lt;sup&gt;−&lt;/sup&gt; 一生成就被吃掉，溶液保持無色。它一用完，I₃&lt;sup&gt;−&lt;/sup&gt; 馬上累積，遇到澱粉就變色。" data-en="A &lt;b&gt;small&lt;/b&gt; amount of thiosulfate S₂O₃&lt;sup&gt;2−&lt;/sup&gt; works as the timer: while any is left, I₃&lt;sup&gt;−&lt;/sup&gt; is removed as soon as it forms and the solution stays colourless. Once it is used up, I₃&lt;sup&gt;−&lt;/sup&gt; builds up and the starch changes colour.">加入<b>少量</b>硫代硫酸根 S₂O₃<sup>2−</sup> 當計時器：只要它還在，I₃<sup>−</sup> 一生成就被吃掉，溶液保持無色。它一用完，I₃<sup>−</sup> 馬上累積，遇到澱粉就變色。</p>
+      <h4 data-zh="從時間算速率" data-en="From time to rate">從時間算速率</h4>
+      <p data-zh="由 ①② 可知，每消耗 2 份 S₂O₃&lt;sup&gt;2−&lt;/sup&gt;，表示已有 1 份 S₂O₈&lt;sup&gt;2−&lt;/sup&gt; 反應掉。所以：" data-en="From ① and ②, every 2 portions of S₂O₃&lt;sup&gt;2−&lt;/sup&gt; used mean 1 portion of S₂O₈&lt;sup&gt;2−&lt;/sup&gt; has reacted, so:">由 ①② 可知，每消耗 2 份 S₂O₃<sup>2−</sup>，表示已有 1 份 S₂O₈<sup>2−</sup> 反應掉。所以：</p>
+      <div class="eq" data-zh="r ＝ −Δ[S₂O₈&lt;sup&gt;2−&lt;/sup&gt;]/Δt ＝ [S₂O₃&lt;sup&gt;2−&lt;/sup&gt;]&lt;sub&gt;初&lt;/sub&gt; ÷ 2 ÷ 變色時間" data-en="r = −Δ[S₂O₈&lt;sup&gt;2−&lt;/sup&gt;]/Δt = [S₂O₃&lt;sup&gt;2−&lt;/sup&gt;]&lt;sub&gt;initial&lt;/sub&gt; ÷ 2 ÷ colour-change time">r ＝ −Δ[S₂O₈<sup>2−</sup>]/Δt ＝ [S₂O₃<sup>2−</sup>]<sub>初</sub> ÷ 2 ÷ 變色時間</div>
+      <p data-zh="各組要用&lt;b&gt;相同的總體積&lt;/b&gt;（不足的部分用不參與反應的溶液補足），這樣加入的毫升數比就等於濃度比。硫代硫酸根的量如果也改了，不能只比時間。" data-en="Keep the &lt;b&gt;total volume the same&lt;/b&gt; in every run (top up with solutions that do not react), so millilitre ratios equal concentration ratios. If the thiosulfate amount changes too, comparing times alone is not enough.">各組要用<b>相同的總體積</b>（不足的部分用不參與反應的溶液補足），這樣加入的毫升數比就等於濃度比。硫代硫酸根的量如果也改了，不能只比時間。</p>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3>
+      <p data-zh="變色時間是「做出固定量產物要多久」；&lt;b&gt;速率 ∝ 硫代硫酸根的量 ÷ 時間&lt;/b&gt;。" data-en="The colour-change time is how long a fixed amount of product takes: &lt;b&gt;rate ∝ thiosulfate amount ÷ time&lt;/b&gt;.">變色時間是「做出固定量產物要多久」；<b>速率 ∝ 硫代硫酸根的量 ÷ 時間</b>。</p>
+    </div>
+    <section class="exam" id="exam-tab4"></section>
+    <div class="lab-panel">
+      <h2 data-zh="動手做｜自己配一次碘鐘" data-en="Lab · Mix your own iodine clock">動手做｜自己配一次碘鐘</h2>
+      <canvas id="lab4" width="960" height="540"></canvas>
+      <output id="out4" aria-live="polite"></output>
+      <p class="guide" data-zh="拖滑桿決定三種藥水的毫升數，先預測變色要多久，再按「混合」。各組總體積固定。時間以 10 倍速播放。" data-en="Set the three volumes with the sliders, predict the time, then press Mix. Total volume is fixed. Time plays 10× faster.">拖滑桿決定三種藥水的毫升數，先預測變色要多久，再按「混合」。各組總體積固定。時間以 10 倍速播放。</p>
+      <div class="lab-row" id="row4"></div>
+    </div>
+  </section>
+
+  <section class="panel tab-view" id="tab5">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="雙氧水滴在完好的皮膚上幾乎沒動靜，滴在傷口上卻馬上冒泡。" data-en="Peroxide on unbroken skin does almost nothing, but on a cut it fizzes at once. ">雙氧水滴在完好的皮膚上幾乎沒動靜，滴在傷口上卻馬上冒泡。</span><b data-zh="同一瓶藥水，為什麼差這麼多？" data-en="Same bottle. Why such a difference?">同一瓶藥水，為什麼差這麼多？</b></div>
+      </div>
+    </div>
+    <div class="panel-header"><h2 data-zh="活化能：反應要翻過的門檻" data-en="Activation energy: the barrier to get over">活化能：反應要翻過的門檻</h2></div>
+    <div class="stage-container"><canvas id="cvs-catalyst" width="960" height="540"><span data-zh="活化能：反應要翻過的門檻" data-en="Activation energy: the barrier to get over">活化能：反應要翻過的門檻</span></canvas></div>
+    <div class="step-row">
+      <button type="button" class="step-btn active" id="btn-catalyst-1" onclick="W5.go('catalyst',1)" data-zh="1 能量有高有低" data-en="1 Energy spread">1 能量有高有低</button>
+      <button type="button" class="step-btn" id="btn-catalyst-2" onclick="W5.go('catalyst',2)" data-zh="2 升溫" data-en="2 Heating">2 升溫</button>
+      <button type="button" class="step-btn" id="btn-catalyst-3" onclick="W5.go('catalyst',3)" data-zh="3 換一條矮路" data-en="3 A lower path">3 換一條矮路</button>
+      <button type="button" class="step-btn" id="btn-catalyst-4" onclick="W5.go('catalyst',4)" data-zh="4 過門檻變多" data-en="4 More get over">4 過門檻變多</button>
+      <button type="button" class="step-btn" id="btn-catalyst-5" onclick="W5.go('catalyst',5)" data-zh="5 傷口的酵素" data-en="5 Enzyme in a cut">5 傷口的酵素</button>
+    </div>
+    <div class="note">
+      <h4 data-zh="溫度" data-en="Temperature">溫度</h4>
+      <p data-zh="同一溫度下，分子的動能有高有低。升溫後平均動能增加，&lt;b&gt;能量超過活化能的分子比例&lt;/b&gt;明顯變大，有效碰撞增多，k 也變大。" data-en="At one temperature molecules have a spread of energies. Heating raises the average, so the &lt;b&gt;fraction above the activation energy&lt;/b&gt; grows sharply, effective collisions increase and k rises.">同一溫度下，分子的動能有高有低。升溫後平均動能增加，<b>能量超過活化能的分子比例</b>明顯變大，有效碰撞增多，k 也變大。</p>
+      <h4 data-zh="催化劑" data-en="Catalysts">催化劑</h4>
+      <p data-zh="催化劑提供&lt;b&gt;活化能較低的另一條反應路徑&lt;/b&gt;。它會參與中間步驟，反應後又復原，所以反應前後質量和化學性質不變。" data-en="A catalyst opens &lt;b&gt;another path with lower activation energy&lt;/b&gt;. It takes part in intermediate steps and is restored, so its mass and chemical nature are unchanged afterwards.">催化劑提供<b>活化能較低的另一條反應路徑</b>。它會參與中間步驟，反應後又復原，所以反應前後質量和化學性質不變。</p>
+      <p data-zh="正反應和逆反應的活化能降低同樣的量，兩邊一起變快。&lt;b&gt;反應熱 ΔH、平衡常數、最後的產量都不變&lt;/b&gt;。" data-en="Forward and reverse activation energies drop by the same amount, so both speed up. &lt;b&gt;ΔH, the equilibrium constant and the final yield do not change&lt;/b&gt;.">正反應和逆反應的活化能降低同樣的量，兩邊一起變快。<b>反應熱 ΔH、平衡常數、最後的產量都不變</b>。</p>
+      <h4 data-zh="雙氧水的分解" data-en="Decomposing hydrogen peroxide">雙氧水的分解</h4>
+      <div class="eq" data-zh="2H₂O₂ → 2H₂O ＋ O₂" data-en="2H₂O₂ → 2H₂O + O₂">2H₂O₂ → 2H₂O ＋ O₂</div>
+      <p data-zh="H₂O₂ 中氧的氧化數是 −1。分解後，一部分氧變成水中的 −2（被還原），一部分變成 O₂ 中的 0（被氧化）。同一種物質自己氧化又自己還原，叫&lt;b&gt;自身氧化還原&lt;/b&gt;。" data-en="Oxygen in H₂O₂ has oxidation number −1. On decomposing, some becomes −2 in water (reduced) and some 0 in O₂ (oxidised). One substance both oxidised and reduced is &lt;b&gt;disproportionation&lt;/b&gt;.">H₂O₂ 中氧的氧化數是 −1。分解後，一部分氧變成水中的 −2（被還原），一部分變成 O₂ 中的 0（被氧化）。同一種物質自己氧化又自己還原，叫<b>自身氧化還原</b>。</p>
+      <p data-zh="血液和組織裡有&lt;b&gt;過氧化氫酶&lt;/b&gt;，它的活性中心含有鐵離子，能讓雙氧水快速分解；冒出的泡泡是氧氣。完好的皮膚表面有角質層隔開，雙氧水接觸不到多少酵素。" data-en="Blood and tissue contain the enzyme &lt;b&gt;catalase&lt;/b&gt;, whose active site holds an iron ion and breaks peroxide down quickly; the bubbles are oxygen. The outer layer of unbroken skin keeps the peroxide away from most of it.">血液和組織裡有<b>過氧化氫酶</b>，它的活性中心含有鐵離子，能讓雙氧水快速分解；冒出的泡泡是氧氣。完好的皮膚表面有角質層隔開，雙氧水接觸不到多少酵素。</p>
+      <a class="ref-link" href="chem_reaction_balance_2.html" target="_blank" rel="noopener" data-zh="先備複習｜活化能與催化劑（國中）" data-en="Review · Activation energy and catalysts (Junior High)">先備複習｜活化能與催化劑（國中）</a>
+      <a class="ref-link" href="redox_1.html" target="_blank" rel="noopener" data-zh="先備複習｜氧化還原（國中）" data-en="Review · Oxidation and reduction (Junior High)">先備複習｜氧化還原（國中）</a>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3>
+      <p data-zh="溫度讓&lt;b&gt;過得了門檻的分子變多&lt;/b&gt;；催化劑讓&lt;b&gt;門檻變矮&lt;/b&gt;。" data-en="Heat &lt;b&gt;puts more molecules over the barrier&lt;/b&gt;; a catalyst &lt;b&gt;lowers the barrier&lt;/b&gt;.">溫度讓<b>過得了門檻的分子變多</b>；催化劑讓<b>門檻變矮</b>。</p>
+    </div>
+    <section class="exam" id="exam-tab5"></section>
+  </section>
+
+</div>
+
+<script>
+  let LANG = 'zh';
+  function tr(zhText, enText) { return LANG === 'en' ? enText : zhText; }
+  function applyTranslations() {
+    document.querySelectorAll('[data-zh][data-en]').forEach(el => { el.innerHTML = el.getAttribute('data-' + LANG); });
+    document.querySelectorAll('.lang-btn').forEach(b => {
+      const on = b.dataset.lang === LANG;
+      b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on));
+    });
+  }
+  function setLanguage(lang) {
+    LANG = lang;
+    document.documentElement.lang = LANG === 'en' ? 'en' : 'zh-Hant';
+    document.title = LANG === 'en' ? 'Reaction Rates and Catalysis' : '反應速率與催化';
+    applyTranslations();
+    document.dispatchEvent(new Event('langchange'));
+  }
+  document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => setLanguage(b.dataset.lang)));
+
+  /* 每個分頁一支步驟動畫 */
+  const TAB_ANIM = {tab1: 'rate', tab2: 'collide', tab3: 'law', tab4: 'clock', tab5: 'catalyst'};
+  let currentTab = 'tab1';
+  function startCurrent() { if (window.W5) W5.start(TAB_ANIM[currentTab]); }
+  function switchTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll('.tab-view').forEach(v => v.classList.toggle('active', v.id === tab));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    if (!document.getElementById('introScreen')) startCurrent();
+    document.dispatchEvent(new Event('motiontab'));
+    if (window.teachOnTab) teachOnTab(tab);
+  }
+  document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+  function dismissIntro() {
+    const el = document.getElementById('introScreen');
+    if (!el || el.classList.contains('exiting')) return;
+    el.classList.add('exiting');
+    setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); startCurrent(); }, 720);
+  }
+  document.getElementById('introScreen').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dismissIntro(); } });
+  applyTranslations();
+</script>
+<script src="work_5_kit_1103_v1.js?v=20261118-a"></script>
+<script src="assets/anim_progress_bar_1105_v1.js"></script>
+<script src="hs_js/hs_phy_01_modes_1217_v1.js"></script>
+<script src="hs_js/hs_chem_01_art_1221_v1.js?v=20261221-a"></script>
+<script src="assets/chem_dropper_1207_v1.js"></script>
+<script src="hs_js/hs_chem_16_rate_1225_v1.js?v=20261225-a"></script>
+<script src="hs_js/hs_chem_16_collide_1225_v1.js?v=20261225-a"></script>
+<script src="hs_js/hs_chem_16_law_1225_v1.js?v=20261225-a"></script>
+<script src="hs_js/hs_chem_16_clock_1225_v1.js?v=20261225-a"></script>
+<script src="hs_js/hs_chem_16_catalyst_1225_v1.js?v=20261225-a"></script>
+<script src="hs_js/hs_chem_16_exam_1225_v1.js?v=20261225-a"></script>
+<script src="hs_js/hs_chem_16_labs_1225_v1.js?v=20261225-a"></script>
+<script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
+<script defer src="assets/quiz/quiz_hs_chem_16_1225_v1.js?v=20261225-a"></script>
+<script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
+<script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
+<script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
+<script defer src="assets/visit_counter_1206_v1.js?v=20261207-b"></script>
+</body>
+</html>
