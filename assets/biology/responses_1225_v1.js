@@ -153,48 +153,69 @@ function drawAnimal(c,s,t){
 }
 
 // ── Tab 2: phototropism — light makes auxin uneven, the shaded side elongates more ──
-const LIGHT_POS={'-1':[74,96],'0':[300,64],'1':[546,96]},BASE=[300,508],SEG=12,HW0=36;
-function stemGeometry(L,theta){
+const LIGHT_POS={'-1':[62,66],'0':[200,62],'1':[578,66]},SEG=12;
+// A seedling in normal proportion: thin stem, pot about as wide as the leaves. Its cells are shown in a close-up beside it.
+function stemGeometry(base,L,theta){
   const w=[];for(let i=0;i<SEG;i++)w.push(Math.pow((i+1)/SEG,1.3));const sum=w.reduce((a,b)=>a+b,0);
-  const pts=[[...BASE]],heads=[];let acc=0;const l=L/SEG;
+  const pts=[[...base]],heads=[];let acc=0;const l=L/SEG;
   for(let i=0;i<SEG;i++){acc+=w[i]/sum;const hi=-Math.PI/2+theta*(acc-w[i]/sum/2);heads.push(hi);const p=pts[i];pts.push([p[0]+Math.cos(hi)*l,p[1]+Math.sin(hi)*l]);}
-  const norms=pts.map((_,i)=>{const hA=heads[Math.max(0,i-1)],hB=heads[Math.min(SEG-1,i)],hh=(hA+hB)/2;return[Math.sin(hh),-Math.cos(hh)];});
-  const wide=v=>HW0*(1-.74*smooth((v-SEG+2.6)/2.6));
-  const map=(u,v)=>{const i=Math.min(SEG-1,Math.max(0,Math.floor(v))),r=v-i,n=[mix(norms[i][0],norms[i+1][0],r),mix(norms[i][1],norms[i+1][1],r)],k=u*wide(v);return[mix(pts[i][0],pts[i+1][0],r)+n[0]*k,mix(pts[i][1],pts[i+1][1],r)+n[1]*k];};
-  return{pts,heads,norms,map};
+  return{pts,heads};
 }
 function lightTimeline(s){const tt=Math.max(0,s.elapsed-s.start);return{tt,shift:s.light===0?0:ease(clamp((tt-.8)/2.6)),grow:ease(clamp((tt-2.2)/10)),bend:s.light===0?0:ease(clamp((tt-3.4)/9))};}
-const COLS=[-1,-.66,0,.66,1];
-function stemCells(c,G,dir){
-  const edge=[];for(let i=0;i<=SEG*2;i++)edge.push(G.map(1.05,i/2));for(let i=SEG*2;i>=0;i--)edge.push(G.map(-1.05,i/2));
-  c.save();c.shadowColor='rgba(3,12,8,.7)';c.shadowBlur=18;c.shadowOffsetY=6;c.fillStyle='#2c5a22';poly(c,edge);c.fill();c.restore();
-  for(let i=0;i<SEG;i++)for(let k=0;k<4;k++){const skin=k===0||k===3,shade=dir!==0&&(COLS[k]+COLS[k+1])*dir>0;
-    pcell(c,G.map,COLS[k],COLS[k+1],i+1,i,shade?SHADECELL:skin?SKINCELL:LEAFCELL,{chl:skin?0:4,nuc:!skin,seed:i*3+k,gap:.9});}
+const COLS=[-1,-.66,0,.66,1],ROWS=5;
+// Close-up of a short length of stem. The bend is an arc, so the outer (shaded) side really is longer and its cells are longer.
+function zoomStem(box,dir,grow,bend){
+  const [x,y,w,h]=box,cx=x+w/2-dir*42,y0=y+h-92,len=262+50*grow,phi=.68*bend*(dir?1:0),W=64;
+  const map=(u,v)=>{const f=v/ROWS,a=phi*f,R=phi>.001?len/phi:0,px=R?R*(1-Math.cos(a)):0,py=R?R*Math.sin(a):len*f,d=dir||1;
+    return[cx+d*px+u*W*Math.cos(a),y0-py+d*u*W*Math.sin(a)];};
+  return{map,cx,y0,len,W};
+}
+function zoomCells(c,Z,dir){
+  const edge=[];for(let i=0;i<=ROWS*4;i++)edge.push(Z.map(1.07,i/4));for(let i=ROWS*4;i>=0;i--)edge.push(Z.map(-1.07,i/4));
+  c.save();c.shadowColor='rgba(3,12,8,.7)';c.shadowBlur=16;c.shadowOffsetY=5;c.fillStyle='#2c5a22';poly(c,edge);c.fill();c.restore();
+  for(let i=0;i<ROWS;i++)for(let k=0;k<4;k++){const skin=k===0||k===3,shade=dir!==0&&(COLS[k]+COLS[k+1])*dir<0;
+    pcell(c,Z.map,COLS[k],COLS[k+1],i+1,i,shade?SHADECELL:skin?SKINCELL:LEAFCELL,{chl:skin?0:5,nuc:!skin,seed:i*3+k,gap:1.6});}
 }
 function room(c,dir,floor=true){ // a dim room; the side with the window is brighter
   const x=dir<0?20:dir>0?620:320,g=c.createRadialGradient(x,80,20,x,80,620);g.addColorStop(0,'#4d6a4a');g.addColorStop(.35,'#274a3b');g.addColorStop(1,'#10271f');c.fillStyle=g;c.fillRect(20,20,600,560);
   if(!floor)return;c.fillStyle=wash(c,[[0,'#5d4630'],[.12,'#7b5d3e'],[1,'#33251a']],0,560,0,600);c.fillRect(20,560,600,22);
 }
 function drawSeedling(c,s,t){
-  const {tt,shift,grow,bend}=lightTimeline(s),dir=s.light,L=150+155*grow,G=stemGeometry(L,dir*1.0*bend),{pts}=G,tip=pts[SEG],lp=LIGHT_POS[String(dir)];
+  const {tt,shift,grow,bend}=lightTimeline(s),dir=s.light,base=[dir>0?410:dir<0?230:172,400],G=stemGeometry(base,128+102*grow,dir*.92*bend),{pts,heads}=G,tip=pts[SEG],lp=LIGHT_POS[String(dir)];
+  const box=[dir<0||dir===0?336:36,36,268,532],K=.78;
   clipBox(c,[20,20,600,560],16,()=>{
     A.still(c,'room'+dir,[20,20,600,560],k=>room(k,dir));sun(c,lp[0],lp[1],t,28);
-    const mid=pts[Math.round(SEG*.62)];beam(c,lp,dir?[mid[0],mid[1]]:[300,430],dir?16:18,dir?120:100,t);
-    A.still(c,'clay',[170,455,260,130],k=>{A.pic(k,CLAY,[300-118*.88,505-216*0-34*.88,236*.88,246*.88],{crop:[247,214,236,246]});},[CLAY]);
-    const ht=G.heads[SEG-1]+Math.PI/2;stamp(c,CROWN,tip[0],tip[1]+4,.44,ht);
-    const fine=tt>14;if(fine)A.still(c,'stem'+dir,[100,150,400,380],k=>stemCells(k,G,dir));else stemCells(c,G,dir);
-    // crumbs of soil in front of the foot of the shoot
-    A.still(c,'crumbs',[240,490,120,34],k=>{const r=rng(8);for(let i=0;i<70;i++){const x=252+r()*96,y=506+r()*10-Math.abs(x-300)*.05,q=2+r()*4;EL(k,x,y,q*1.2,q,['#2a1d14','#3b2a1d','#1c130d','#5a4431'][i%4]);if(i%9===0)EL(k,x,y-1,q*.7,q*.5,'#c9b48f');}});
-    // auxin: made at the tip, carried down; it gathers on the shaded side when light is one-sided
-    glow(c,tip[0],tip[1],40,AUXIN,.45+.15*Math.sin(t*4));
-    for(let k=0;k<34;k++){const u=mod(t*.09+k/34);if(u<.03)continue;const even=((k*.618)%1-.5)*1.5,lat=mix(even,dir*(.32+.55*((k*.37)%1)),shift)*.92,p=G.map(lat,(1-u)*SEG*.985);A.sphere(c,p[0],p[1],5.4,AUXIN);}
+    const mid=pts[Math.round(SEG*.7)];beam(c,lp,[mid[0],mid[1]],16,dir?100:110,t);
+    A.still(c,'clay'+dir,[base[0]-110,base[1]-40,220,230],k=>{A.pic(k,CLAY,[base[0]-118.5*K,base[1]-34*K,236*K,246*K],{crop:[247,214,236,246]});},[CLAY]);
+    // thin stem, tapering toward the tip
+    const half=i=>mix(7.5,4,i/SEG),side=(i,k)=>{const h=heads[Math.min(SEG-1,i)];return[pts[i][0]-Math.sin(h)*half(i)*k,pts[i][1]+Math.cos(h)*half(i)*k];};
+    const outline=[];for(let i=0;i<=SEG;i++)outline.push(side(i,1));for(let i=SEG;i>=0;i--)outline.push(side(i,-1));
+    c.save();c.lineJoin='round';poly(c,outline);c.strokeStyle='#40601f';c.lineWidth=2.6;c.stroke();c.fillStyle='#9fbe58';c.fill();c.restore();
+    stroke(c,pts.map((_,i)=>side(i,dir>0?-.45:.45)),'rgba(236,250,190,.8)',2.2);
+    const at=(i,S,k,turn,flip)=>stamp(c,S,pts[i][0],pts[i][1],k,heads[Math.min(SEG-1,i)]+Math.PI/2+turn,flip);
+    at(4,LEAF_L,.62,0);at(6,LEAF_R,.66,-.15);
+    stamp(c,CROWN,tip[0],tip[1]+3,.5,heads[SEG-1]+Math.PI/2);
+    A.still(c,'crumbs'+dir,[base[0]-40,base[1]-18,80,32],k=>{const r=rng(8);for(let i=0;i<30;i++){const x=base[0]-22+r()*44,y=base[1]+1+r()*7,q=1.5+r()*3;EL(k,x,y,q*1.2,q,['#2a1d14','#3b2a1d','#1c130d','#5a4431'][i%4]);}});
+    // where the close-up is taken from
+    const q=pts[Math.round(SEG*.5)],mark=[q[0]-22,q[1]-22,44,44];A.dashed(c,mark,C.yellow,2.5);A.link(c,mark,box,.5);
+    // close-up panel
+    c.save();c.beginPath();c.roundRect(...box,18);c.fillStyle='#0f261e';c.fill();c.strokeStyle=C.yellow;c.lineWidth=2.5;c.stroke();c.restore();
+    clipBox(c,box,18,()=>{
+      const Z=zoomStem(box,dir,grow,bend),mx=box[0]+box[2]/2;
+      text(c,P('莖的局部放大','Stem close-up'),mx,box[1]+34,24,C.yellow,'center');
+      const lg=P('紫點＝生長素','Purple = auxin'),lw=measure(c,lg,22);A.sphere(c,mx-lw/2-10,box[1]+62,8,AUXIN);text(c,lg,mx+10,box[1]+70,22,C.white,'center');
+      if(tt>14)A.still(c,'zoomcells'+dir,[box[0],box[1],box[2],box[3]],k=>zoomCells(k,Z,dir));else zoomCells(c,Z,dir);
+      // auxin comes down from the tip; one-sided light gathers it on the shaded side
+      for(let k=0;k<22;k++){const u=mod(t*.11+k/22),even=((k*.618)%1-.5)*1.55,lat=mix(even,-dir*(.3+.6*((k*.37)%1)),shift)*.92,p=Z.map(lat,(1-u)*ROWS);fade(c,smooth(u/.06)*smooth((1-u)/.06),()=>A.sphere(c,p[0],p[1],6.4,AUXIN));}
+      if(dir!==0){const sx=Z.cx+dir*74,ex=mx+dir*122,ay=Z.y0-52;arrow(c,ex,ay,sx+dir*6,ay,C.yellow,4);text(c,P('光','Light'),(ex+sx)/2+dir*6,ay-14,22,C.yellow,'center');}
+      const by=box[1]+box[3]-76,L=box[0]+10,R=box[0]+box[2]-10;
+      if(dir===0)lab(c,P('兩側伸長一樣多','Both sides grow equally'),mx,by+14,C.green,{center:true,maxW:250});
+      else fade(c,.35+.65*smooth((bend-.2)/.2),()=>{
+        lab(c,P('背光側：伸長多','Shaded: more'),dir>0?L:R,by,C.pink,{right:dir<0,maxW:128});
+        lab(c,P('向光側：伸長少','Lit: less'),dir>0?R:L,by,C.yellow,{right:dir>0,maxW:128});});
+    });
   });
   c.save();c.strokeStyle=C.edge;c.lineWidth=2;c.beginPath();c.roundRect(20,20,600,560,16);c.stroke();c.restore();
-  if(dir!==0&&bend>.25){const sh=G.map(dir*.86,SEG*.5),li=G.map(-dir*.86,SEG*.36);
-    const a=smooth((bend-.25)/.1);fade(c,a,()=>{lab(c,P('背光側：生長素多，細胞伸長多','Shaded side: more auxin, longer cells'),dir>0?34:606,250,C.pink,{right:dir<0,maxW:228,to:sh});
-    lab(c,P('向光側：伸長少','Lit side: less growth'),dir>0?606:34,400,C.yellow,{right:dir>0,maxW:206,to:li});});}
-  const lx=dir<0?606:34,p=P('紫點＝生長素（放大示意）','Purple dots = auxin (symbol)'),rows=lines(c,D.tr(p),D.tr(P(0,1))==='1'?168:150),lw=Math.max(...rows.map(r=>measure(c,r,22)))+48,x0=dir<0?lx-lw:lx;
-  c.save();c.fillStyle='rgba(11,26,21,.8)';c.beginPath();c.roundRect(x0,34,lw,14+rows.length*28,16);c.fill();c.restore();A.sphere(c,x0+20,56,8,AUXIN);rows.forEach((r,i)=>text(c,r,x0+36,63+i*28,22,C.white));
   return{tt,dir};
 }
 // Close-up: export pumps sit at the bottom of each cell; one-sided light moves them to the face toward the shaded side.

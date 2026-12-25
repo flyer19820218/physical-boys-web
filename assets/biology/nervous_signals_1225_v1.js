@@ -479,15 +479,18 @@ function arm(c,x,tip,right){
   // sleeve of cloth, then the palm picture turned to point down (thumbs toward the middle)
   const wrist=tip-576*HK,im=A.img(PALM);
   if(im.ok){c.save();c.translate(x,tip);if(!right)c.scale(-1,1);c.rotate(Math.PI/2);c.drawImage(im,-754*HK,-400*HK,800*HK,800*HK);c.restore();}
-  const top=64,b=Math.max(top+26,wrist+26),col=right?['#123f3b','#2c7f74','#5aa99c']:['#6e3312','#bf6a2c','#e39a5e'],w=34,rand=rng(right?4:2),n=Math.max(3,Math.round((b-top)/18));
+  // The whole sleeve is one rigid piece that travels with the hand: its outline, weave and folds are
+  // measured from the cuff, and the part above y=64 is simply out of view (the arm never stretches).
+  const top=64,b=wrist+26,LEN=360,col=right?['#123f3b','#2c7f74','#5aa99c']:['#6e3312','#bf6a2c','#e39a5e'],w=34,rand=rng(right?4:2),n=Math.round(LEN/18);
+  c.save();c.beginPath();c.rect(x-w-30,top,2*(w+30),600);c.clip();
   // knitted cloth: matte, a slightly uneven outline, soft folds
-  const L=[],R=[];for(let i=0;i<=n;i++){const y=mix(top,b-14,i/n),j=i===0||i===n?0:(rand()-.5)*4.5;L.push([x-w-4*(1-i/n)+j,y]);R.push([x+w+4*(1-i/n)+(rand()-.5)*(i===0||i===n?0:4.5),y]);}
+  const L=[],R=[];for(let i=0;i<=n;i++){const d=i*LEN/n,y=b-14-d,wide=w+4*Math.min(d/200,1),j=i===0?0:(rand()-.5)*4.5,k=i===0?0:(rand()-.5)*4.5;L.push([x-wide+j,y]);R.push([x+wide+k,y]);}
   const LC=A.curve(L,4),RC=A.curve(R,4),p=new Path2D();LC.concat(RC.slice().reverse()).forEach((q,i)=>i?p.lineTo(...q):p.moveTo(...q));p.closePath();
   const g=c.createLinearGradient(x-w,0,x+w,0);[[0,col[0]],[.22,col[1]],[.42,col[2]],[.66,col[1]],[1,col[0]]].forEach(q=>g.addColorStop(...q));
   c.save();c.shadowColor='rgba(0,0,0,.5)';c.shadowBlur=10;c.shadowOffsetY=4;c.fillStyle=g;c.fill(p);c.restore();
-  c.save();c.clip(p);for(let y=top+3,i=0;y<b;y+=4,i++){c.strokeStyle=i%2?rgba(col[0],.22):rgba(col[2],.2);c.lineWidth=1.4;c.beginPath();c.moveTo(x-w-4,y);c.quadraticCurveTo(x,y+7,x+w+4,y);c.stroke();}
-  for(let i=0;i<n-2;i++){const y=top+20+i*((b-top-34)/Math.max(1,n-2)),s=i%2?1:-1;for(const [k,lw,a] of [[col[0],9,.22],[col[0],4,.3]]){c.strokeStyle=rgba(k,a);c.lineWidth=lw;c.lineCap='round';c.beginPath();c.moveTo(x+s*(w+4),y);c.quadraticCurveTo(x+s*12,y+12,x-s*10,y+6);c.stroke();}}c.restore();
-  c.strokeStyle=rgba(col[0],.9);c.lineWidth=1.4;c.stroke(p);
+  c.save();c.clip(p);for(let d=4,i=0;d<LEN;d+=4,i++){const y=b-d;c.strokeStyle=i%2?rgba(col[0],.22):rgba(col[2],.2);c.lineWidth=1.4;c.beginPath();c.moveTo(x-w-4,y);c.quadraticCurveTo(x,y+7,x+w+4,y);c.stroke();}
+  for(let i=0;i*20+34<LEN;i++){const y=b-34-i*20,s=i%2?1:-1;for(const [k,lw,a] of [[col[0],9,.22],[col[0],4,.3]]){c.strokeStyle=rgba(k,a);c.lineWidth=lw;c.lineCap='round';c.beginPath();c.moveTo(x+s*(w+4),y);c.quadraticCurveTo(x+s*12,y+12,x-s*10,y+6);c.stroke();}}c.restore();
+  c.strokeStyle=rgba(col[0],.9);c.lineWidth=1.4;c.stroke(p);c.restore();
   // ribbed cuff
   const q=new Path2D();q.moveTo(x-w-2,b-18);q.quadraticCurveTo(x,b-9,x+w+2,b-18);q.quadraticCurveTo(x+w+4,b-8,x+w,b+1);q.quadraticCurveTo(x,b+11,x-w,b+1);q.quadraticCurveTo(x-w-4,b-8,x-w-2,b-18);q.closePath();c.save();c.shadowColor='rgba(0,0,0,.45)';c.shadowBlur=7;c.shadowOffsetY=3;c.fillStyle=g;c.fill(q);c.restore();c.save();c.clip(q);for(let i=-8;i<9;i++)stroke(c,[[x+i*4.4,b-20],[x+i*4.2,b+10]],i%2?rgba(col[0],.5):rgba(col[2],.4),1.7);c.restore();c.strokeStyle=col[0];c.lineWidth=1.4;c.stroke(q);
 }
@@ -533,27 +536,20 @@ function disc(c,cx,cy,r){c.save();c.shadowColor='rgba(0,0,0,.55)';c.shadowBlur=1
 const FACE=[-120,-120,240,240];
 function face(c,cx,cy,r,kind,bare){const k=r/120;c.save();c.translate(cx,cy);c.scale(k,k);A.still(c,'face-'+kind+(bare?'-b':''),FACE,q=>{if(!bare)disc(q,0,0,108);if(kind==='disc')return;if(kind!=='bird')cage(q,0,10,1.32,'back');if(kind!=='cage')bird(q,0,kind==='both'?16:4,kind==='both'?1:1.45);if(kind!=='bird')cage(q,0,10,1.32,'front');},[BIRD]);c.restore();}
 function cord(c,x0,x1,y,t,vib=0){if(x1-x0<4)return;const pts=[];for(let i=0;i<=16;i++){const u=i/16;pts.push([mix(x0,x1,u),y+Math.sin(u*Math.PI)*vib*Math.sin(t*75)]);}stroke(c,pts,'#5c1420',7);stroke(c,pts,'#d6455a',4.6);c.save();c.setLineDash([3,5]);stroke(c,pts,'#ffb3bd',1.8);c.restore();}
-// fruit and night-sky targets; the afterimage uses the same shapes in complementary colours, with soft edges and no detail
+// Fruit and night-sky targets in plain flat colours (no texture, so students watch the +).
+// The afterimage uses the same shapes in the complementary colours.
 function target(c,kind,after){
-  const rand=rng(13);
   if(kind==='apple'){
-    const body=[[0,-52],[-34,-66],[-72,-42],[-80,4],[-60,56],[-26,80],[0,72],[26,80],[60,56],[80,4],[72,-42],[34,-66]],R=after?['#0f9c8e','#2dd4bf','#a8f7ec']:['#6d0a10','#e0262b','#ff8a72'],lf=after?['#c01a4a','#f43f5e','#ffb0c0']:['#14541f','#2fae48','#a8ee8c'];
-    const p=A.closed(body);if(!after){EL(c,2,84,60,9,'rgba(0,0,0,.45)');}
-    const g=c.createRadialGradient(-28,-26,4,0,8,100);g.addColorStop(0,R[2]);g.addColorStop(.3,R[1]);g.addColorStop(1,after?R[1]:R[0]);c.fillStyle=g;c.fill(p);
-    if(!after){c.save();c.clip(p);for(let i=0;i<70;i++){const a=rand()*TAU,x=Math.cos(a)*78,y0=-50+rand()*30;c.strokeStyle=rand()<.5?'rgba(255,196,120,.2)':'rgba(110,4,14,.2)';c.lineWidth=1+rand()*1.6;c.beginPath();c.moveTo(x*.35,y0);c.quadraticCurveTo(x*1.15,y0+50,x*.9,y0+96+rand()*20);c.stroke();}A.speckle(c,-80,-60,160,140,90,['rgba(255,226,170,.55)'],rand,1);
-      const d=c.createRadialGradient(0,-54,2,0,-50,34);d.addColorStop(0,'rgba(60,24,4,.9)');d.addColorStop(1,'rgba(60,24,4,0)');c.fillStyle=d;c.beginPath();c.ellipse(0,-52,34,14,0,0,TAU);c.fill();EL(c,-36,-26,13,24,'rgba(255,255,255,.35)',.45);EL(c,-40,-34,5,9,'rgba(255,255,255,.8)',.45);c.restore();}
-    A.tube(c,A.curve([[0,-50],[2,-68],[10,-86]]),after?6:7,after?6:9,after?['#cbd5e1']:A.ramp('#3b1c08','#8a5224','#d9a064',7),after?{}:{edge:'#2a1204'});
-    const L=new Path2D();L.moveTo(4,-66);L.bezierCurveTo(18,-98,50,-96,68,-74);L.bezierCurveTo(50,-52,22,-50,4,-66);const lg=c.createLinearGradient(10,-92,44,-52);lg.addColorStop(0,lf[2]);lg.addColorStop(.45,lf[1]);lg.addColorStop(1,after?lf[1]:lf[0]);c.fillStyle=lg;c.fill(L);
-    if(!after){c.save();c.clip(L);stroke(c,A.curve([[4,-66],[34,-76],[68,-74]]),'#d4f7b8',2);for(let i=0;i<5;i++){const x=16+i*10,y=-70-i*1.4;stroke(c,[[x,y],[x+9,y-13]],'rgba(212,247,184,.6)',1);stroke(c,[[x,y],[x+11,y+11]],'rgba(212,247,184,.6)',1);}c.restore();c.strokeStyle='#0f3f18';c.lineWidth=1.4;c.stroke(L);}
+    const body=[[0,-52],[-34,-66],[-72,-42],[-80,4],[-60,56],[-26,80],[0,72],[26,80],[60,56],[80,4],[72,-42],[34,-66]];
+    c.fillStyle=after?'#2dd4bf':'#e0262b';c.fill(A.closed(body));
+    stroke(c,A.curve([[0,-50],[2,-68],[10,-86]]),after?'#cbd5e1':'#7a4a1e',8);
+    const L=new Path2D();L.moveTo(4,-66);L.bezierCurveTo(18,-98,50,-96,68,-74);L.bezierCurveTo(50,-52,22,-50,4,-66);c.fillStyle=after?'#f43f5e':'#2fae48';c.fill(L);
   }else{
-    const sky=after?['#fef9c3','#fde86a','#facc15']:['#3f74f0','#1d4ed8','#0f2a80'],mo=after?['#93c0ff','#3b82f6','#2f6ee0']:['#fffbd0','#fde047','#d99a14'];
-    const g=c.createRadialGradient(-20,-22,8,0,4,84);sky.forEach((v,i)=>g.addColorStop(i/2,v));EL(c,0,4,84,84,g);
-    if(!after){c.strokeStyle='#0a1c50';c.lineWidth=2.5;c.beginPath();c.arc(0,4,84,0,TAU);c.stroke();}
+    const sky=after?'#fde86a':'#1d4ed8',moon=after?'#3b82f6':'#fde047';
+    EL(c,0,4,84,84,sky);
     const m=new Path2D(),a=.72*Math.PI;m.arc(-4,4,54,-a,a,false);m.bezierCurveTo(16,32,16,-24,-4+54*Math.cos(-a),4+54*Math.sin(-a));m.closePath();
-    if(!after){c.save();c.shadowColor='rgba(255,224,90,.8)';c.shadowBlur=20;c.fillStyle=mo[1];c.fill(m);c.restore();}
-    const q=c.createRadialGradient(28,-14,4,6,6,62);mo.forEach((v,i)=>q.addColorStop(i/2,v));c.fillStyle=q;c.fill(m);
-    if(!after){c.save();c.clip(m);for(const [x,y,r] of [[36,-10,7],[30,18,9],[40,6,4],[12,44,6],[16,-38,5],[24,34,4],[30,-28,4]]){EL(c,x,y,r,r*.9,'rgba(176,118,16,.35)');EL(c,x+1.4,y+1.6,r*.8,r*.7,'rgba(255,248,190,.4)');}c.restore();}
-    const star=(x,y,s)=>{c.beginPath();for(let i=0;i<10;i++){const r=i%2?s*.42:s,b=i*Math.PI/5-Math.PI/2;c.lineTo(x+Math.cos(b)*r,y+Math.sin(b)*r);}c.closePath();c.fill();};c.fillStyle=mo[1];star(-38,4,14);
+    c.fillStyle=moon;c.fill(m);
+    c.beginPath();for(let i=0;i<10;i++){const r=i%2?6:14,b=i*Math.PI/5-Math.PI/2;c.lineTo(-38+Math.cos(b)*r,4+Math.sin(b)*r);}c.closePath();c.fill();
   }
 }
 // One line, or two centred lines when the English text is too wide for its panel.
@@ -583,12 +579,13 @@ function drawVision(c,s,t){
   A.text(c,P('視覺疲勞：凝視鮮豔圖案後看白紙，浮現顏色互補的「負片後像」','Visual fatigue: staring at bright colours reveals a complementary afterimage'),26,40,24,C.yellow);
   A.panel(c,24,58,442,424);A.panel(c,490,58,446,424);
   A.text(c,P('① 凝視區：盯住中心「＋」字','1. Stare at the center + cross'),42,92,22,C.yellow);A.text(c,P('② 白紙區：移開視線看這裡','2. Look at the white paper here'),508,92,22,C.yellow);
-  const white=s.step==='white';
-  A.still(c,'targ-'+s.target,[40,104,410,296],k=>{k.beginPath();k.roundRect(46,108,398,286,16);k.fillStyle=wash(k,[[0,'#1b3a32'],[1,'#0f231d']],0,108,0,394);k.fill();k.strokeStyle=C.edge;k.lineWidth=2;k.stroke();k.translate(245,250);k.scale(1.38,1.38);target(k,s.target,false);});
-  cross(c,245,255.5);
-  const progress=white?1:clamp((t-s.stepStart)/12);
+  // After 20 s of staring (same as the lesson hook) the left picture turns into a white sheet by itself, so the eyes stay on the +
+  // and the real afterimage appears in place.
+  const white=s.step==='white',progress=white?1:clamp((t-s.stepStart)/20),done=progress>=1;
+  if(done){c.beginPath();c.roundRect(46,108,398,286,16);c.fillStyle='#f8fafc';c.fill();cross(c,245,255.5,'#334155');}
+  else{A.still(c,'targ-'+s.target,[40,104,410,296],k=>{k.beginPath();k.roundRect(46,108,398,286,16);k.fillStyle='#14302a';k.fill();k.strokeStyle=C.edge;k.lineWidth=2;k.stroke();k.translate(245,250);k.scale(1.38,1.38);target(k,s.target,false);});cross(c,245,255.5);}
   c.beginPath();c.roundRect(46,406,398,20,10);c.fillStyle='#0c1d17';c.fill();c.strokeStyle=C.edge;c.lineWidth=2;c.stroke();const bw=Math.max(16,394*progress),bc=progress>=1?C.yellow:C.cyan;c.beginPath();c.roundRect(48,408,bw,16,8);c.fillStyle=wash(c,[[0,tint(bc,'#ffffff',.6)],[.5,bc],[1,tint(bc,'#10201a',.35)]],0,408,0,424);c.fill();
-  A.text(c,white?P('受器已產生視覺疲勞 → 請看右側白紙！','Fatigue reached → look at white paper!'):P(`受器持續受刺激（疲勞累積 ${Math.round(progress*100)}%）`,`Receptors adapting (${Math.round(progress*100)}%)`),245,460,22,progress>=1?C.yellow:C.white,'center');
+  centred(c,white?P('受器已產生視覺疲勞 → 請看右側白紙！','Fatigue reached → look at white paper!'):done?P('變白了！眼睛別動，繼續看「＋」','Now white: keep your eyes on the +'):P(`受器持續受刺激（疲勞累積 ${Math.round(progress*100)}%）`,`Receptors adapting (${Math.round(progress*100)}%)`),245,460,430,done?C.yellow:C.white);
   A.still(c,'paper',[500,98,426,318],k=>{k.save();k.shadowColor='rgba(0,0,0,.6)';k.shadowBlur=18;k.shadowOffsetY=8;k.fillStyle='#f8fafc';k.beginPath();k.moveTo(512,108);k.lineTo(914,108);k.lineTo(914,400);k.quadraticCurveTo(700,404,512,400);k.closePath();k.fill();k.restore();k.fillStyle=wash(k,[[0,'rgba(255,255,255,0)'],[1,'rgba(150,164,172,.2)']],512,108,914,400);k.fillRect(512,108,402,292);const rand=rng(8);A.speckle(k,512,108,402,290,500,['rgba(120,136,146,.09)','rgba(255,255,255,.6)'],rand,.9);});
   if(white){
     c.strokeStyle=C.cyan;c.lineWidth=4;c.strokeRect(512,108,402,292);
@@ -597,7 +594,7 @@ function drawVision(c,s,t){
     for(const [dx,dy,a] of [[-2.5,0,.4],[2.5,1,.4],[0,-1.5,.55]])fade(c,f*a*1.25,()=>A.stillAt(c,'after-'+s.target,[-120,-130,240,240],713+dx,250+dy,1.38,k=>target(k,s.target,true)));
     cross(c,713,255.5,'#475569');
     centred(c,s.target==='apple'?P('浮現「青綠蘋果＋紅葉」負片後像！','A cyan-green apple with a red leaf appears!'):P('浮現「藍月亮＋黃底」負片後像！','A blue moon on a yellow background appears!'),713,452,420,C.yellow);
-  }else{cross(c,713,255.5,'#334155');centred(c,P('盯完左圖後，點上方「② 看白紙」','After staring, tap "2. Look at white paper"'),713,452,420,C.muted);}
+  }else{cross(c,713,255.5,'#334155');centred(c,done?P('要對照顏色，再點上方「② 看白紙」','To compare colours, tap "2. Look at white paper"'):P('盯住左圖「＋」，時間到會自動變白','Keep watching the +. The left side turns white.'),713,452,420,C.muted);}
   A.panel(c,24,496,912,86);
   const lead=P('負片後像（互補色）：','Negative afterimage:'),pairs=[['#ef4444','#2dd4bf',P('紅 ⇄ 綠','Red ⇄ Green')],['#3b82f6','#fde047',P('藍 ⇄ 黃','Blue ⇄ Yellow')],['#1e293b','#f8fafc',P('黑 ⇄ 白','Black ⇄ White')]],wl=A.measure(c,lead),ws=pairs.map(q=>64+A.measure(c,q[2])),gap=(872-wl-ws.reduce((a,b)=>a+b,0))/3;
   A.text(c,lead,42,547,22,C.cyan);let x=42+wl;pairs.forEach(([a,b,l],i)=>{x+=gap;A.sphere(c,x+14,539,14,a);A.sphere(c,x+42,539,14,b);A.text(c,l,x+64,547);x+=ws[i];});
@@ -679,7 +676,7 @@ const tabs=[
           s.target==='apple'
           ?'After staring at the red apple and green leaf, those colour receptors fatigue. On white paper, the complementary cyan-green apple and red leaf appear.'
           :'After staring at the yellow moon on blue, looking at white paper reveals the complementary blue moon on yellow.')
-        :P('請專心盯住左側圖案中央的「＋」字約 15～20 秒不要眨眼或移開，再點選「② 看右側白紙」觀察後像。','Fix your gaze on the center + of the left figure for 15–20 seconds, then select "2. Look at white paper" to observe the afterimage.')
+        :P('請專心盯住左側圖案中央的「＋」字約 20 秒，不要移開。時間到圖案會自動變成白底，繼續看「＋」就能看到後像；要對照顏色再點「② 看右側白紙」。','Fix your gaze on the center + of the left figure for about 20 seconds. The picture then turns white by itself: keep watching the + to see the afterimage, and select "2. Look at white paper" to compare colours.')
     }),
   draw:drawVision}
 ];
