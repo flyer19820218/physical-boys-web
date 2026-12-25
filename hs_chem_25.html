@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>物質性質、反應與鑑定</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-base: #11261f;
+    --bg-panel: #17332a;
+    --bg-panel-hover: #1e4236;
+    --chalk-white: #f6f3ea;
+    --chalk-muted: #a3b8b0;
+    --chalk-yellow: #ffe066;
+    --chalk-teal: #4dd2ff;
+    --chalk-coral: #ff8040;
+    --chalk-green: #33cc99;
+    --rule-color: rgba(246, 243, 234, 0.22);
+    --shadow-dark: rgba(9, 20, 16, 0.55);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; background-color: var(--bg-base); color: var(--chalk-white);
+    font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 22px; line-height: 1.7; overflow-x: hidden;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px 60px; }
+
+  /* ── 右上語言切換 ── */
+  .language-switch {
+    position: fixed; top: 16px; right: 16px; z-index: 1900;
+    display: flex; align-items: center; gap: 6px; padding: 6px 10px;
+    border-radius: 999px; background: rgba(17, 38, 31, 0.92);
+    border: 2px solid var(--rule-color); box-shadow: 0 6px 16px var(--shadow-dark);
+  }
+  .language-label { font-size: 17px; color: var(--chalk-muted); padding: 0 4px 0 6px; font-family: 'JetBrains Mono', monospace; }
+  .lang-btn {
+    border: 1.5px solid transparent; background: transparent; color: var(--chalk-muted);
+    font-family: 'Noto Sans TC', 'JetBrains Mono', sans-serif; font-size: 16px; font-weight: 700;
+    padding: 6px 14px; min-height: 44px; min-width: 44px; border-radius: 999px; cursor: pointer; transition: 0.2s;
+  }
+  .lang-btn:hover { color: var(--chalk-white); }
+  .lang-btn.active { background: var(--chalk-teal); color: var(--bg-base); border-color: var(--chalk-teal); }
+
+  /* ── 頁首（無底線、無底框） ── */
+  header { text-align: center; padding: 66px 200px 16px; margin-bottom: 18px; }
+  h1 {
+    margin: 0 0 10px; font-size: 48px; font-weight: 700; color: var(--chalk-yellow);
+    letter-spacing: 1px; line-height: 1.25; text-shadow: 2px 2px 6px var(--shadow-dark);
+  }
+  .subtitle { font-size: 24px; font-weight: 700; color: var(--chalk-teal); line-height: 1.5; }
+  @media (max-width: 1120px) { header { padding: 80px 16px 16px; } }
+
+  /* ── 五個分頁鈕（補充／超綱分頁採用 danger-tab 珊瑚色與 ★ 資優高中記號） ── */
+  .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 22px; }
+  .tab-btn {
+    min-height: 92px; padding: 14px 10px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    background: rgba(255, 255, 255, 0.05); color: var(--chalk-muted);
+    border: 2px dashed var(--rule-color); border-radius: 10px;
+    cursor: pointer; transition: all 0.2s ease; text-align: center; font-family: inherit;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .tab-hook { font-size: 22px; font-weight: 700; line-height: 1.38; text-wrap: balance; word-break: normal; overflow-wrap: anywhere; }
+  .tab-sub { font-size: 17px; font-weight: 700; line-height: 1.3; opacity: 0.85; overflow-wrap: anywhere; }
+  .tab-btn:hover { background: var(--bg-panel-hover); color: var(--chalk-white); border-color: var(--chalk-white); }
+  .tab-btn.active { background: var(--chalk-yellow); color: var(--bg-base); border: 3px solid var(--chalk-yellow); box-shadow: 0 0 15px #ffe06640; }
+  .tab-btn.active .tab-hook, .tab-btn.active .tab-sub { color: var(--bg-base); }
+  .tab-btn.active .tab-sub { opacity: 0.82; }
+  .tab-btn.danger-tab {
+    border: 2.5px solid rgba(255, 128, 64, 0.68);
+    background: rgba(255, 128, 64, 0.09);
+    color: var(--chalk-white);
+  }
+  .tab-btn.danger-tab .tab-sub { color: var(--chalk-coral); opacity: 1; }
+  .tab-btn.danger-tab:hover { background: rgba(255, 128, 64, 0.20); border-color: var(--chalk-coral); }
+  .tab-btn.danger-tab.active {
+    background: var(--chalk-coral); color: var(--bg-base);
+    border: 3px solid var(--chalk-coral); box-shadow: 0 0 22px rgba(255, 128, 64, 0.55);
+  }
+  .tab-btn.danger-tab.active .tab-hook, .tab-btn.danger-tab.active .tab-sub { color: var(--bg-base); }
+  .tab-btn, .tabs > * { min-width: 0; }
+
+  .panel { background: var(--bg-panel); border: 2px solid var(--rule-color); border-radius: 16px; padding: 26px; box-shadow: 0 10px 30px rgba(9, 20, 16, 0.55); }
+  .panel.elite-panel { border-color: rgba(255, 128, 64, 0.52); }
+  .tab-view { display: none; }
+  .tab-view.active { display: block; }
+  .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px dashed var(--rule-color); padding-bottom: 12px; flex-wrap: wrap; gap: 10px; }
+  h2 { margin: 0; font-size: 32px; color: var(--chalk-teal); line-height: 1.3; }
+  .tag-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .sub-tag { font-size: 22px; color: var(--bg-base); background: var(--chalk-green); padding: 7px 20px; border-radius: 999px; font-weight: 700; font-family: 'JetBrains Mono', 'Noto Sans TC', monospace; }
+  .sub-tag.elite {
+    background: linear-gradient(135deg, #ff8040, #ffe066);
+    color: #11261f; border: 2px solid #ffe066; box-shadow: 0 0 16px rgba(255, 128, 64, 0.42);
+  }
+
+  /* ── 曉臻老師 Hook（青色薄膜疊在抬起來的面板色上） ── */
+  .hook-box {
+    display: flex; align-items: flex-start; gap: 18px;
+    background: linear-gradient(rgba(77, 210, 255, 0.08), rgba(77, 210, 255, 0.08)), var(--bg-panel);
+    border: 2px solid rgba(77, 210, 255, 0.4); border-left: 6px solid var(--chalk-teal);
+    border-radius: 12px; padding: 18px 22px; margin-bottom: 22px;
+  }
+  .panel > .hook-box { margin-bottom: 22px; }
+  .xiaozhen-logo {
+    width: 88px; height: 88px; flex: 0 0 88px; overflow: hidden;
+    border: 4px solid #55e9ff; border-radius: 50%; background: rgba(11, 26, 21, 0.6);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .xiaozhen-logo img { width: 100%; height: 100%; object-fit: cover; }
+  .hook-content { flex: 1 1 auto; min-width: 0; }
+  .hook-box .hook-title { font-size: 26px; font-weight: 700; color: var(--chalk-teal); margin-bottom: 6px; }
+  .hook-box .hook-text { font-size: 22px; line-height: 1.75; color: var(--chalk-white); overflow-wrap: anywhere; }
+  .hook-box .hook-text b { color: var(--chalk-yellow); }
+  .hook-box .hook-text span, .hook-box .hook-text b { font-size: 22px; }
+
+  /* ── 動畫舞台與步驟鈕 ── */
+  .stage-container { width: 100%; border: 2px solid var(--chalk-yellow); border-radius: 12px; overflow: hidden; background: #0d201a; position: relative; box-shadow: 0 4px 15px var(--shadow-dark); }
+  canvas { display: block; width: 100%; height: auto; aspect-ratio: 960 / 540; }
+  .step-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; margin: 12px 0 20px; padding-bottom: 2px; }
+  .step-btn {
+    flex: 1 1 170px; max-width: 100%; min-height: 44px; padding: 6px 12px;
+    font-family: inherit; font-size: 18px; font-weight: 700; line-height: 1.3;
+    border: 2px solid var(--chalk-teal); border-radius: 8px; background: transparent; color: var(--chalk-teal);
+    cursor: pointer; transition: 0.2s; touch-action: manipulation; -webkit-tap-highlight-color: transparent; white-space: normal; text-align: center; overflow-wrap: anywhere;
+  }
+  .step-btn:hover { background: rgba(77, 210, 255, 0.16); }
+  .step-btn.active { background: var(--chalk-teal); color: var(--bg-base); }
+
+  /* ── 說明、收束與資優筆記 ── */
+  .note { font-size: 22px; color: var(--chalk-white); line-height: 1.85; background: rgba(9, 20, 16, 0.34); padding: 20px 24px; border-radius: 12px; border: 2px solid var(--rule-color); }
+  .note h4 { font-size: 28px; color: var(--chalk-teal); margin: 18px 0 4px; }
+  .note h4:first-child { margin-top: 0; }
+  .note p, .closure p, .lab-panel p { margin: 8px 0; overflow-wrap: anywhere; }
+  .note b, .closure b { color: var(--chalk-yellow); }
+  .closure { margin-top: 22px; border: 2px solid var(--chalk-green); border-radius: 12px; background: rgba(51, 204, 153, 0.09); padding: 16px 24px; line-height: 1.85; }
+  .closure h3 { margin: 0 0 6px; font-size: 28px; color: var(--chalk-green); }
+  .ref-link { display: inline-block; margin-top: 14px; margin-right: 18px; font-size: 20px; color: var(--chalk-teal); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+  .ref-link:hover { color: var(--chalk-yellow); }
+  details.v5-notes { margin-top: 18px; padding: 12px 18px; border-left: 4px solid var(--chalk-teal); background: #102820; border-radius: 8px; }
+  .v5-notes summary { cursor: pointer; color: #ffc26e; font-weight: 700; line-height: 2; min-height: 44px; }
+  .v5-notes p { margin: 8px 0; }
+
+  /* ── 電影式封面（點一下進入；封面上沒有任何文字） ── */
+  .intro-screen {
+    position: fixed; inset: 0; z-index: 20000; display: grid; place-items: center;
+    overflow: hidden; background: #11261f; cursor: pointer; isolation: isolate;
+    transition: opacity .7s ease, visibility .7s ease;
+  }
+  .intro-screen::before {
+    content: ""; position: absolute; inset: -3%; z-index: -4;
+    background: #11261f url("assets/hs_chem_25/hs_chem_25_cover.jpg") center/cover no-repeat;
+  }
+  .intro-screen::after {
+    content: ""; position: absolute; inset: 0; z-index: -2;
+    background: linear-gradient(180deg, rgba(1,11,11,.02) 34%, rgba(1,12,10,.22) 65%, rgba(1,12,10,.88) 100%);
+  }
+  .intro-screen.exiting { opacity: 0; visibility: hidden; pointer-events: none; }
+  @media (max-aspect-ratio: 5/4) { .intro-screen::before { inset: 0; background-size: contain; background-position: center; } }
+
+  /* ── 老師講解／學生操作 雙模式 ── */
+  .mode-bar { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0 0 20px; }
+  .mode-bar .mode-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .mode-pill { min-height: 52px; padding: 8px 26px; border-radius: 999px; cursor: pointer; font-size: 21px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: var(--chalk-muted); border: 2px dashed #3b6e52; touch-action: manipulation; transition: all .2s; overflow-wrap: anywhere; }
+  .mode-pill:hover:not(.active) { background: rgba(255,255,255,.08); color: var(--chalk-white); }
+  .mode-pill.active { background: var(--chalk-yellow); color: var(--bg-base); border: 2px solid var(--chalk-yellow); box-shadow: 0 0 14px rgba(255,224,102,.35); }
+  .mode-hint { font-size: 17px; color: var(--chalk-muted); text-align: center; line-height: 1.5; max-width: 900px; margin: auto; }
+  .teach-bar { display: none; width: 100%; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  body.mode-teacher .teach-bar { display: flex; }
+  .teach-btn { min-height: 44px; padding: 6px 18px; border-radius: 8px; cursor: pointer; font-size: 18px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: #33cc99; border: 2px solid #33cc99; touch-action: manipulation; transition: all .2s; }
+  .teach-btn:hover { background: #33cc99; color: var(--bg-base); }
+  .teach-track { flex: 1 1 180px; min-width: 120px; height: 10px; border-radius: 6px; background: rgba(255,255,255,.14); overflow: hidden; }
+  .teach-fill { height: 100%; width: 0; background: var(--chalk-yellow); border-radius: 6px; }
+  .teach-note { display: none; }
+
+  /* ── 數學式、分式、比較表 ── */
+  .math-text { font-family: 'JetBrains Mono', monospace; color: var(--chalk-yellow); font-weight: 700; white-space: nowrap; }
+  .fraction { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 2px 4px; line-height: 1.2; font-size: 22px; font-family: 'JetBrains Mono', monospace; white-space: nowrap; max-width: 100%; }
+  .fraction > span:first-child { width: 100%; text-align: center; border-bottom: 2px solid currentColor; padding: 0 5px 1px; }
+  .fraction > span:last-child { padding: 1px 5px 0; }
+  .eq { font-family: 'JetBrains Mono', 'Noto Sans TC', monospace; font-size: 24px; font-weight: 700; text-align: center; color: var(--chalk-white); background: rgba(255,224,102,0.08); border-radius: 8px; padding: 10px 12px; margin: 10px 0; line-height: 1.65; white-space: normal; overflow-wrap: anywhere; }
+  .eq .fraction { color: var(--chalk-yellow); }
+  .eq sub, .eq sup { font-size: 75%; }
+  .cmp-wrap { overflow-x: auto; margin: 12px 0; }
+  .cmp { width: 100%; border-collapse: collapse; font-size: 22px; line-height: 1.7; font-variant-numeric: tabular-nums; }
+  .cmp th, .cmp td { border: 2px solid var(--rule-color); padding: 10px 12px; text-align: center; }
+  .cmp th { color: var(--chalk-teal); background: rgba(77, 210, 255, 0.08); }
+
+  /* ── 動手做面板（AGENTS 3.5：畫面在上 → 結果框 → 說明 → 操作鈕最下） ── */
+  .lab-panel { margin-top: 25px; padding: 14px; border: 2px solid #4dd2ff66; border-radius: 14px; background: #102820; display: flex; flex-direction: column; }
+  .lab-panel h2 { margin-bottom: 10px; order: 1; }
+  .lab-panel canvas { order: 2; aspect-ratio: auto; background: #0d201a; border-radius: 10px; max-width: 910px; margin: auto; }
+  .lab-panel output { order: 3; display: block; color: var(--chalk-yellow); font-weight: 700; font-size: 22px; text-align: center; padding: 6px 4px; min-height: 2em; }
+  .lab-panel .guide { order: 4; line-height: 1.5; margin: 4px auto 8px; text-align: center; }
+  .lab-panel .lab-row { order: 5; display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0; }
+  .lab-row button { min-height: 44px; font-weight: 700; font-family: inherit; font-size: 18px; border-radius: 8px; padding: 6px 14px; border: 2px solid #4dd2ff; color: #4dd2ff; background: #11261f; cursor: pointer; touch-action: manipulation; }
+  .lab-row button:disabled { opacity: .52; cursor: default; }
+  .lab-row button[aria-pressed=true], .lab-row button:hover:not(:disabled) { background: #4dd2ff; color: #11261f; }
+  .lab-row strong { font-variant-numeric: tabular-nums; min-width: 8em; text-align: center; }
+  .lab-panel button:focus-visible { outline: 3px solid #ffe066; outline-offset: 3px; }
+  .quiz-block .quiz-options button, .quiz-block .quiz-stem, .quiz-block .quiz-feedback { font-size: 22px; line-height: 1.65; }
+  .quiz-block .quiz-options button { min-height: 46px; }
+
+  .wrap { width: calc(100% - 32px); padding-inline: 0; }
+  .stage-container, .lab-panel, .panel-header { scroll-margin-top: 86px; }
+  html.tv-on .stage-container { max-width: 898px; margin: auto; }
+  html.tv-on .lab-panel canvas { max-width: 806px; }
+
+  /* ── 窄螢幕與 iOS 直線防護 ── */
+  @media (max-width: 1100px) { .math-text { white-space: normal; } .panel, .note, .closure { min-width: 0; max-width: 100%; } }
+  @media (max-width: 1000px) { .tabs { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 900px) { .tabs { grid-template-columns: 1fr 1fr; } .tab-btn { min-height: 112px; padding: 14px 10px; } .step-btn { flex-basis: 40%; } }
+  @media (max-width: 720px) { .xiaozhen-logo { width: 72px; height: 72px; flex: 0 0 72px; } }
+  @media (max-width: 640px) { h1 { font-size: 36px; } .hook-box { flex-direction: column; gap: 14px; padding: 16px; } .lab-panel, .note, .closure, .panel { padding: 12px; } .eq { font-size: 20px; padding: 10px 6px; } .cmp { font-size: 18px; } }
+  @media (max-width: 520px) { .language-label { display: none; } .language-switch { top: 8px; right: 8px; padding: 6px; } .tabs { grid-template-columns: 1fr; } .lab-panel .lab-row strong { min-width: 6em; } }
+  @media (hover: none) and (pointer: coarse) {
+    html, body { background-image: none !important; }
+    .home-fab, .back-fab, a.home-fab, a.back-fab, #pt-fab, #pt-bar, #pt-menu { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  }
+
+  /* ── 子分頁 ── */
+  .sub-tabs { display: flex; flex-wrap: wrap; border-bottom: 2px solid var(--rule-color); margin-bottom: 18px; }
+  .sub-tab-btn { font: inherit; font-size: 20px; font-weight: 700; min-height: 54px; padding: 10px 20px; background: none; border: 0; border-bottom: 4px solid transparent; color: var(--chalk-muted); cursor: pointer; touch-action: manipulation; }
+  .sub-tab-btn:hover { color: var(--chalk-white); background: rgba(255,255,255,0.05); }
+  .sub-tab-btn.active { color: var(--chalk-yellow); border-bottom-color: var(--chalk-yellow); }
+  .sub-view { display: none; }
+  .sub-view.active { display: block; }
+  .exam{margin-top:22px;border:2px solid var(--rule-color);border-radius:12px;background:rgba(9,20,16,.34);padding:18px 22px;line-height:1.75;overflow-wrap:anywhere}
+  .exam>h3{margin:0 0 8px;font-size:28px;color:var(--chalk-yellow)}
+  .exam b{color:var(--chalk-yellow)}
+  .exq-hint{color:var(--chalk-muted);margin:8px 0}
+  .exq{border-top:2px dashed var(--rule-color);padding:18px 0 10px}
+  .exq p{margin:10px 0}
+  .exq-tag{display:inline-block;font-weight:700;background:#c084fc;color:#11261f;border-radius:16px;padding:1px 14px}
+  .exq-stem{border-left:4px solid var(--chalk-teal);padding-left:14px}
+  .exq-opts{display:grid;gap:8px;margin:12px 0}
+  .exq button{font:700 22px/1.6 'Noto Sans TC','JetBrains Mono',sans-serif;min-height:46px;border-radius:10px;border:2px solid var(--rule-color);background:transparent;color:var(--chalk-white);text-align:left;padding:6px 16px;cursor:pointer;touch-action:manipulation}
+  .exq button.sel{border-color:var(--chalk-yellow);background:rgba(255,224,102,.16)}
+  .exq button.right{border-color:var(--chalk-green);background:rgba(51,204,153,.22)}
+  .exq button.wrong{border-color:var(--chalk-coral);background:rgba(255,128,64,.2)}
+  .exq button.exq-check{border-color:var(--chalk-teal);color:var(--chalk-teal);text-align:center}
+  .exq-result{display:inline-block;margin-left:14px;font-weight:700;color:var(--chalk-yellow)}
+  .exq summary{color:var(--chalk-yellow);font-weight:700;min-height:44px;padding:5px 0;cursor:pointer}
+  .exq ol{padding-inline-start:1.4em}
+  .exq svg{display:block;width:100%;max-width:640px;height:auto;margin:12px auto;border-radius:12px;background:#102934}
+  .exq svg text{font:700 24px 'Noto Sans TC',sans-serif;fill:#f6f3ea;text-anchor:middle}
+  @media(max-width:640px){.exam{padding:14px 12px}.exq-result{display:block;margin:6px 0}}
+  #lab1{aspect-ratio:960/480;touch-action:manipulation}
+  #lab3{aspect-ratio:960/500;touch-action:manipulation}
+  #lab5{aspect-ratio:960/480;touch-action:manipulation}
+  html.tv-on .lab-panel canvas{max-width:806px}
+</style>
+<link rel="stylesheet" href="assets/home_nav_1011_v1.css">
+<link rel="stylesheet" href="assets/back_nav_1025_v1.css">
+<link rel="stylesheet" href="assets/biology/lesson_quiz_static_1026_v1.css?v=20261028-q1">
+</head>
+<body>
+<a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
+<a href="index_classic.html#advanced" class="back-fab" aria-label="回單元總覽" title="回單元總覽 Back to overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></a>
+
+<!-- 電影式封面：只有影像，沒有文字；點一下進入教材 -->
+<div class="intro-screen" id="introScreen" onclick="dismissIntro()" role="button" tabindex="0" aria-label="點一下進入教材"></div>
+
+<div class="wrap">
+  <div class="language-switch" role="group" aria-label="語言切換">
+    <span class="language-label" data-zh="語言" data-en="Language">語言</span>
+    <button class="lang-btn active" type="button" data-zh="中文" data-en="ZH" data-lang="zh" aria-pressed="true">中文</button>
+    <button class="lang-btn" type="button" data-lang="en" aria-pressed="false">EN</button>
+  </div>
+
+  <header>
+    <h1 data-zh="物質性質、反應與鑑定" data-en="Properties, Reactions and Identification">物質性質、反應與鑑定</h1>
+    <div class="subtitle" data-zh="看顏色、氣泡、沉澱和火焰，把沒有標籤的物質一個一個認出來" data-en="Read colours, bubbles, precipitates and flames to name unlabelled substances">看顏色、氣泡、沉澱和火焰，把沒有標籤的物質一個一個認出來</div>
+  </header>
+
+  <div class="mode-bar" id="modeBar" role="group" aria-label="使用模式">
+    <div class="mode-row">
+      <button class="mode-pill active" id="mode-student" type="button" aria-pressed="true" data-zh="✋ 學生操作" data-en="✋ Student">✋ 學生操作</button>
+      <button class="mode-pill" id="mode-teacher" type="button" aria-pressed="false" data-zh="👩‍🏫 老師講解" data-en="👩‍🏫 Teacher">👩‍🏫 老師講解</button>
+    </div>
+    <div class="teach-bar" id="teachBar">
+      <button class="teach-btn" id="teach-pause" type="button" data-zh="⏸ 暫停" data-en="⏸ Pause">⏸ 暫停</button>
+      <button class="teach-btn" id="teach-replay" type="button" data-zh="↺ 從頭重播" data-en="↺ Replay">↺ 從頭重播</button>
+      <div class="teach-track"><div class="teach-fill" id="teach-fill"></div></div>
+      <div class="teach-note" id="teach-note"></div>
+    </div>
+    <div class="mode-hint" data-zh="學生操作每次播一步，點選步驟可重看。老師講解會連播本頁，可暫停或跳步。" data-en="Students play one step at a time. Teacher mode plays the whole tab. Pause or jump to any step.">學生操作每次播一步，點選步驟可重看。老師講解會連播本頁，可暫停或跳步。</div>
+  </div>
+
+  <nav class="tabs">
+    <button type="button" class="tab-btn active" data-tab="tab1">
+      <span class="tab-hook" data-zh="無色溶液通氯氣，為何變色？" data-en="Why does chlorine colour it?">無色溶液通氯氣，為何變色？</span>
+      <span class="tab-sub" data-zh="鹵素・氯的化合物" data-en="Halogens &amp;amp; Chlorine">鹵素・氯的化合物</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="tab2">
+      <span class="tab-hook" data-zh="沒有酸，也能冒出氫氣嗎？" data-en="Hydrogen without any acid?">沒有酸，也能冒出氫氣嗎？</span>
+      <span class="tab-sub" data-zh="製氫・活潑金屬" data-en="Making Hydrogen">製氫・活潑金屬</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="tab3">
+      <span class="tab-hook" data-zh="標籤掉了的白粉，怎麼認回來？" data-en="How to name an unlabelled powder?">標籤掉了的白粉，怎麼認回來？</span>
+      <span class="tab-sub" data-zh="沉澱・焰色・氣體" data-en="Precipitates, Flames, Gases">沉澱・焰色・氣體</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="tab4">
+      <span class="tab-hook" data-zh="鋁罐裝濃硝酸，為何沒被吃穿？" data-en="Why does nitric acid spare aluminium?">鋁罐裝濃硝酸，為何沒被吃穿？</span>
+      <span class="tab-sub" data-zh="濃酸・試劑保存" data-en="Concentrated Acids &amp;amp; Storage">濃酸・試劑保存</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="tab5">
+      <span class="tab-hook" data-zh="只推第一張骨牌，後面怎麼接？" data-en="One domino falls; what follows?">只推第一張骨牌，後面怎麼接？</span>
+      <span class="tab-sub" data-zh="反應流程推理" data-en="Reaction Chains">反應流程推理</span>
+    </button>
+  </nav>
+
+  <section class="panel tab-view active" id="tab1">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="一管無色的溴化鉀溶液，通進氯氣就變成橙色，好像憑空冒出新東西。" data-en="A colourless potassium bromide solution turns orange when chlorine goes in, as if something appeared from nowhere. ">一管無色的溴化鉀溶液，通進氯氣就變成橙色，好像憑空冒出新東西。</span><b data-zh="其實是氯搶走了電子，把原本藏在溶液裡的溴趕了出來。" data-en="Chlorine takes the electrons and drives out bromine that was hiding in the solution.">其實是氯搶走了電子，把原本藏在溶液裡的溴趕了出來。</b></div>
+      </div>
+    </div>
+<div class="panel-header"><h2 data-zh="鹵素的顏色與活性" data-en="Halogen Colours and Reactivity">鹵素的顏色與活性</h2><div class="tag-group"><span class="sub-tag" data-zh="F₂ &gt; Cl₂ &gt; Br₂ &gt; I₂" data-en="F₂ &gt; Cl₂ &gt; Br₂ &gt; I₂">F₂ > Cl₂ > Br₂ > I₂</span></div></div>
+    <div class="stage-container"><canvas id="cvs-halo" width="960" height="540" role="img" aria-label="鹵素的顏色與活性"></canvas></div>
+    <div class="step-row">
+      <button type="button" class="step-btn active" id="btn-halo-1" onclick="W5.go('halo',1)" data-zh="1 鹵素家族" data-en="1 The family">1 鹵素家族</button>
+      <button type="button" class="step-btn" id="btn-halo-2" onclick="W5.go('halo',2)" data-zh="2 誰能趕走誰" data-en="2 Displacement">2 誰能趕走誰</button>
+      <button type="button" class="step-btn" id="btn-halo-3" onclick="W5.go('halo',3)" data-zh="3 萃取看顏色" data-en="3 Extraction">3 萃取看顏色</button>
+      <button type="button" class="step-btn" id="btn-halo-4" onclick="W5.go('halo',4)" data-zh="4 鹵化銀" data-en="4 Silver halides">4 鹵化銀</button>
+      <button type="button" class="step-btn" id="btn-halo-5" onclick="W5.go('halo',5)" data-zh="5 氯的自身氧化還原" data-en="5 Disproportionation">5 氯的自身氧化還原</button>
+    </div>
+<div class="note"><div class="eq" data-zh="Cl&lt;sub&gt;2&lt;/sub&gt; ＋ 2Br&lt;sup&gt;−&lt;/sup&gt; → 2Cl&lt;sup&gt;−&lt;/sup&gt; ＋ Br&lt;sub&gt;2&lt;/sub&gt;" data-en="Cl&lt;sub&gt;2&lt;/sub&gt; + 2Br&lt;sup&gt;−&lt;/sup&gt; → 2Cl&lt;sup&gt;−&lt;/sup&gt; + Br&lt;sub&gt;2&lt;/sub&gt;">Cl<sub>2</sub> ＋ 2Br<sup>−</sup> → 2Cl<sup>−</sup> ＋ Br<sub>2</sub></div><p data-zh="&lt;b&gt;氧化力強的鹵素單質，能把氧化力弱的鹵離子氧化成單質&lt;/b&gt;；反過來不會發生。加正己烷振盪，溴在上層呈橙紅色、碘呈紫色。" data-en="&lt;b&gt;A stronger halogen oxidises the ion of a weaker one&lt;/b&gt;, never the reverse. In hexane (top layer) bromine looks orange-red and iodine violet."><b>氧化力強的鹵素單質，能把氧化力弱的鹵離子氧化成單質</b>；反過來不會發生。加正己烷振盪，溴在上層呈橙紅色、碘呈紫色。</p><p data-zh="鹵化銀沉澱：AgCl 白、AgBr 淡黃、AgI 黃；AgF 可溶。AgBr 照光會分解，曾用於底片。" data-en="Silver halides: AgCl white, AgBr cream, AgI yellow; AgF dissolves. AgBr decomposes in light, the basis of film.">鹵化銀沉澱：AgCl 白、AgBr 淡黃、AgI 黃；AgF 可溶。AgBr 照光會分解，曾用於底片。</p><div class="eq" data-zh="Cl&lt;sub&gt;2&lt;/sub&gt; ＋ 2NaOH → NaCl ＋ NaClO ＋ H&lt;sub&gt;2&lt;/sub&gt;O" data-en="Cl&lt;sub&gt;2&lt;/sub&gt; + 2NaOH → NaCl + NaClO + H&lt;sub&gt;2&lt;/sub&gt;O">Cl<sub>2</sub> ＋ 2NaOH → NaCl ＋ NaClO ＋ H<sub>2</sub>O</div><p data-zh="同一種元素一部分升高、一部分降低氧化數，叫&lt;b&gt;自身氧化還原&lt;/b&gt;。漂白水（NaClO）&lt;b&gt;不可和鹽酸混用&lt;/b&gt;，會放出有毒的氯氣。" data-en="One element going both up and down in oxidation number is &lt;b&gt;disproportionation&lt;/b&gt;. &lt;b&gt;Never mix bleach with hydrochloric acid&lt;/b&gt;: toxic chlorine is released.">同一種元素一部分升高、一部分降低氧化數，叫<b>自身氧化還原</b>。漂白水（NaClO）<b>不可和鹽酸混用</b>，會放出有毒的氯氣。</p></div>
+<div class="closure"><h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3><p data-zh="顏色的改變，多半是電子換了主人。" data-en="A colour change here means electrons have changed owner.">顏色的改變，多半是電子換了主人。</p></div>
+<a class="ref-link" href="hs_chem_22.html" data-zh="← 複習：氧化數與電子守恆" data-en="← Review: oxidation numbers">← 複習：氧化數與電子守恆</a>
+<div class="lab-panel">
+      <h2 data-zh="動手做｜誰趕得走誰" data-en="Lab: who displaces whom?">動手做｜誰趕得走誰</h2>
+      <canvas id="lab1" width="960" height="480" role="img" aria-label="動手做｜誰趕得走誰"></canvas>
+      <output id="out1" aria-live="polite"></output>
+      <p class="guide" data-zh="選一種鹵素單質和一種鹵化鉀溶液，先預測，再看正己烷層的顏色。" data-en="Pick a halogen and a potassium halide, predict, then check the hexane layer.">選一種鹵素單質和一種鹵化鉀溶液，先預測，再看正己烷層的顏色。</p>
+      <div class="lab-row" id="ctl1"></div>
+    </div>
+  </section>
+
+  <section class="panel tab-view" id="tab2">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="國中做氫氣，總是拿鋅配鹽酸。可是通水管的藥劑沒有酸，一樣冒出大量氫氣。" data-en="At junior high, hydrogen means zinc and acid. Yet some drain cleaners contain no acid and still release plenty of it. ">國中做氫氣，總是拿鋅配鹽酸。可是通水管的藥劑沒有酸，一樣冒出大量氫氣。</span><b data-zh="只要有東西肯給電子、有氫願意收下，就會冒泡。" data-en="Whenever something gives electrons and hydrogen accepts them, bubbles appear.">只要有東西肯給電子、有氫願意收下，就會冒泡。</b></div>
+      </div>
+    </div>
+<div class="panel-header"><h2 data-zh="氫氣從哪裡來" data-en="Where Hydrogen Comes From">氫氣從哪裡來</h2><div class="tag-group"><span class="sub-tag" data-zh="不只有酸" data-en="Not only acids">不只有酸</span></div></div>
+    <div class="stage-container"><canvas id="cvs-h2" width="960" height="540" role="img" aria-label="氫氣從哪裡來"></canvas></div>
+    <div class="step-row">
+      <button type="button" class="step-btn active" id="btn-h2-1" onclick="W5.go('h2',1)" data-zh="1 鋁＋強鹼" data-en="1 Al with alkali">1 鋁＋強鹼</button>
+      <button type="button" class="step-btn" id="btn-h2-2" onclick="W5.go('h2',2)" data-zh="2 水煤氣" data-en="2 Water gas">2 水煤氣</button>
+      <button type="button" class="step-btn" id="btn-h2-3" onclick="W5.go('h2',3)" data-zh="3 氫化鈣" data-en="3 Calcium hydride">3 氫化鈣</button>
+      <button type="button" class="step-btn" id="btn-h2-4" onclick="W5.go('h2',4)" data-zh="4 電解食鹽水" data-en="4 Brine electrolysis">4 電解食鹽水</button>
+      <button type="button" class="step-btn" id="btn-h2-5" onclick="W5.go('h2',5)" data-zh="5 鈉遇水和醇" data-en="5 Sodium">5 鈉遇水和醇</button>
+    </div>
+<div class="note"><div class="eq" data-zh="2Al ＋ 2NaOH ＋ 6H&lt;sub&gt;2&lt;/sub&gt;O → 2Na[Al(OH)&lt;sub&gt;4&lt;/sub&gt;] ＋ 3H&lt;sub&gt;2&lt;/sub&gt;" data-en="2Al + 2NaOH + 6H&lt;sub&gt;2&lt;/sub&gt;O → 2Na[Al(OH)&lt;sub&gt;4&lt;/sub&gt;] + 3H&lt;sub&gt;2&lt;/sub&gt;">2Al ＋ 2NaOH ＋ 6H<sub>2</sub>O → 2Na[Al(OH)<sub>4</sub>] ＋ 3H<sub>2</sub></div><p data-zh="鋁酸鈉也常寫成 NaAlO&lt;sub&gt;2&lt;/sub&gt;。鋁是&lt;b&gt;兩性金屬&lt;/b&gt;，遇酸、遇強鹼都能產生氫氣。" data-en="Sodium aluminate is also written NaAlO&lt;sub&gt;2&lt;/sub&gt;. Aluminium is &lt;b&gt;amphoteric&lt;/b&gt;: both acids and strong bases release H&lt;sub&gt;2&lt;/sub&gt;.">鋁酸鈉也常寫成 NaAlO<sub>2</sub>。鋁是<b>兩性金屬</b>，遇酸、遇強鹼都能產生氫氣。</p><p data-zh="鈉與水、醇反應都放 H&lt;sub&gt;2&lt;/sub&gt;，與醚不反應。實驗室剩下的小鈉粒&lt;b&gt;用酒精慢慢處理掉&lt;/b&gt;，不能直接丟進水槽。" data-en="Sodium releases H&lt;sub&gt;2&lt;/sub&gt; from water and alcohols but not ethers. Leftover sodium is &lt;b&gt;destroyed slowly with ethanol&lt;/b&gt;, never dropped in the sink.">鈉與水、醇反應都放 H<sub>2</sub>，與醚不反應。實驗室剩下的小鈉粒<b>用酒精慢慢處理掉</b>，不能直接丟進水槽。</p><p data-zh="&lt;b&gt;氧化鈉 Na&lt;sub&gt;2&lt;/sub&gt;O 加水只生成 NaOH&lt;/b&gt;，沒有氣體：Na&lt;sub&gt;2&lt;/sub&gt;O ＋ H&lt;sub&gt;2&lt;/sub&gt;O → 2NaOH。" data-en="&lt;b&gt;Sodium oxide gives only NaOH with water&lt;/b&gt;, no gas: Na&lt;sub&gt;2&lt;/sub&gt;O + H&lt;sub&gt;2&lt;/sub&gt;O → 2NaOH."><b>氧化鈉 Na<sub>2</sub>O 加水只生成 NaOH</b>，沒有氣體：Na<sub>2</sub>O ＋ H<sub>2</sub>O → 2NaOH。</p></div>
+<div class="closure"><h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3><p data-zh="看有沒有氫氣，先看反應前後誰的氧化數改變。" data-en="To judge whether H₂ forms, check whose oxidation number changes.">看有沒有氫氣，先看反應前後誰的氧化數改變。</p></div>
+<a class="ref-link" href="atomics_2.html" data-zh="← 回顧國中：鹼金屬遇水" data-en="← Review: alkali metals and water">← 回顧國中：鹼金屬遇水</a>
+<section class="exam" id="exam-tab2"></section>
+  </section>
+
+  <section class="panel tab-view" id="tab3">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="實驗室有一瓶白色粉末，標籤掉了。不能嚐、不能聞，怎麼知道它是什麼？" data-en="A bottle of white powder has lost its label. You may not taste or sniff it, so how can you tell? ">實驗室有一瓶白色粉末，標籤掉了。不能嚐、不能聞，怎麼知道它是什麼？</span><b data-zh="一次問一個問題，把不可能的選項逐一劃掉。" data-en="Ask one question at a time and cross out what it cannot be.">一次問一個問題，把不可能的選項逐一劃掉。</b></div>
+      </div>
+    </div>
+<div class="panel-header"><h2 data-zh="陰離子、陽離子與氣體的鑑別" data-en="Identifying Ions and Gases">陰離子、陽離子與氣體的鑑別</h2><div class="tag-group"><span class="sub-tag" data-zh="一步排除一批" data-en="Eliminate step by step">一步排除一批</span></div></div>
+    <div class="stage-container"><canvas id="cvs-ident" width="960" height="540" role="img" aria-label="陰離子、陽離子與氣體的鑑別"></canvas></div>
+    <div class="step-row">
+      <button type="button" class="step-btn active" id="btn-ident-1" onclick="W5.go('ident',1)" data-zh="1 先看溶不溶" data-en="1 Does it dissolve?">1 先看溶不溶</button>
+      <button type="button" class="step-btn" id="btn-ident-2" onclick="W5.go('ident',2)" data-zh="2 加酸冒氣嗎" data-en="2 Add acid">2 加酸冒氣嗎</button>
+      <button type="button" class="step-btn" id="btn-ident-3" onclick="W5.go('ident',3)" data-zh="3 沉澱抓陰離子" data-en="3 Precipitate anions">3 沉澱抓陰離子</button>
+      <button type="button" class="step-btn" id="btn-ident-4" onclick="W5.go('ident',4)" data-zh="4 焰色認陽離子" data-en="4 Flame test">4 焰色認陽離子</button>
+      <button type="button" class="step-btn" id="btn-ident-5" onclick="W5.go('ident',5)" data-zh="5 五種氣體" data-en="5 Five gases">5 五種氣體</button>
+    </div>
+<div class="note"><p data-zh="&lt;b&gt;陰離子&lt;/b&gt;：CO&lt;sub&gt;3&lt;/sub&gt;&lt;sup&gt;2−&lt;/sup&gt; 加酸冒 CO&lt;sub&gt;2&lt;/sub&gt;；Cl&lt;sup&gt;−&lt;/sup&gt; 加 AgNO&lt;sub&gt;3&lt;/sub&gt; 生白色沉澱；SO&lt;sub&gt;4&lt;/sub&gt;&lt;sup&gt;2−&lt;/sup&gt; 加 BaCl&lt;sub&gt;2&lt;/sub&gt; 生不溶於酸的白色沉澱。" data-en="&lt;b&gt;Anions&lt;/b&gt;: carbonate fizzes with acid; Cl&lt;sup&gt;−&lt;/sup&gt; gives a white precipitate with AgNO&lt;sub&gt;3&lt;/sub&gt;; sulfate gives an acid-insoluble white precipitate with BaCl&lt;sub&gt;2&lt;/sub&gt;."><b>陰離子</b>：CO<sub>3</sub><sup>2−</sup> 加酸冒 CO<sub>2</sub>；Cl<sup>−</sup> 加 AgNO<sub>3</sub> 生白色沉澱；SO<sub>4</sub><sup>2−</sup> 加 BaCl<sub>2</sub> 生不溶於酸的白色沉澱。</p><p data-zh="&lt;b&gt;焰色&lt;/b&gt;：Li 紅、Na 黃、K 紫、Ca 磚紅、Sr 深紅、Ba 黃綠、Cu 藍綠。" data-en="&lt;b&gt;Flames&lt;/b&gt;: Li red, Na yellow, K violet, Ca brick-red, Sr crimson, Ba yellow-green, Cu blue-green."><b>焰色</b>：Li 紅、Na 黃、K 紫、Ca 磚紅、Sr 深紅、Ba 黃綠、Cu 藍綠。</p><p data-zh="&lt;b&gt;氣體&lt;/b&gt;：H&lt;sub&gt;2&lt;/sub&gt; 點火有爆鳴聲；O&lt;sub&gt;2&lt;/sub&gt; 使餘燼復燃；CO&lt;sub&gt;2&lt;/sub&gt; 使石灰水混濁；NH&lt;sub&gt;3&lt;/sub&gt; 使濕紅色石蕊變藍；Cl&lt;sub&gt;2&lt;/sub&gt; 使濕碘化鉀澱粉試紙變藍。" data-en="&lt;b&gt;Gases&lt;/b&gt;: H&lt;sub&gt;2&lt;/sub&gt; pops; O&lt;sub&gt;2&lt;/sub&gt; relights a splint; CO&lt;sub&gt;2&lt;/sub&gt; clouds limewater; NH&lt;sub&gt;3&lt;/sub&gt; turns damp red litmus blue; Cl&lt;sub&gt;2&lt;/sub&gt; turns damp KI-starch paper blue."><b>氣體</b>：H<sub>2</sub> 點火有爆鳴聲；O<sub>2</sub> 使餘燼復燃；CO<sub>2</sub> 使石灰水混濁；NH<sub>3</sub> 使濕紅色石蕊變藍；Cl<sub>2</sub> 使濕碘化鉀澱粉試紙變藍。</p></div>
+<div class="closure"><h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3><p data-zh="焰色認金屬離子，沉澱和氣體認陰離子。" data-en="Flames name the metal ion; precipitates and gases name the anion.">焰色認金屬離子，沉澱和氣體認陰離子。</p></div>
+<a class="ref-link" href="hs_chem_17.html" data-zh="← 複習：沉澱與溶度積" data-en="← Review: precipitation and Ksp">← 複習：沉澱與溶度積</a>
+<div class="lab-panel">
+      <h2 data-zh="動手做｜無名白粉鑑定台" data-en="Lab: name the mystery powder">動手做｜無名白粉鑑定台</h2>
+      <canvas id="lab3" width="960" height="500" role="img" aria-label="動手做｜無名白粉鑑定台"></canvas>
+      <output id="out3" aria-live="polite"></output>
+      <p class="guide" data-zh="選試驗、看現象，用最少的步驟猜出它是誰。" data-en="Choose tests, read the results, and name it in as few steps as you can.">選試驗、看現象，用最少的步驟猜出它是誰。</p>
+      <div class="lab-row" id="ctl3"></div>
+    </div><section class="exam" id="exam-tab3"></section>
+  </section>
+
+  <section class="panel tab-view" id="tab4">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="硝酸能溶掉銅，工廠卻用鋁槽裝濃硝酸運送。" data-en="Nitric acid dissolves copper, yet it is shipped in aluminium tanks. ">硝酸能溶掉銅，工廠卻用鋁槽裝濃硝酸運送。</span><b data-zh="不是沒反應，而是一開始的反應替鋁穿上了一層盔甲。" data-en="It does react, and that first reaction gives aluminium a suit of armour.">不是沒反應，而是一開始的反應替鋁穿上了一層盔甲。</b></div>
+      </div>
+    </div>
+<div class="panel-header"><h2 data-zh="濃酸的脾氣與試劑怎麼放" data-en="Concentrated Acids and Storage">濃酸的脾氣與試劑怎麼放</h2><div class="tag-group"><span class="sub-tag" data-zh="濃度改變結果" data-en="Concentration matters">濃度改變結果</span></div></div>
+    <div class="stage-container"><canvas id="cvs-conc" width="960" height="540" role="img" aria-label="濃酸的脾氣與試劑怎麼放"></canvas></div>
+    <div class="step-row">
+      <button type="button" class="step-btn active" id="btn-conc-1" onclick="W5.go('conc',1)" data-zh="1 稀硝酸和濃硝酸" data-en="1 Dilute vs conc.">1 稀硝酸和濃硝酸</button>
+      <button type="button" class="step-btn" id="btn-conc-2" onclick="W5.go('conc',2)" data-zh="2 鈍化的保護膜" data-en="2 Passivation">2 鈍化的保護膜</button>
+      <button type="button" class="step-btn" id="btn-conc-3" onclick="W5.go('conc',3)" data-zh="3 熱濃硫酸" data-en="3 Hot H₂SO₄">3 熱濃硫酸</button>
+      <button type="button" class="step-btn" id="btn-conc-4" onclick="W5.go('conc',4)" data-zh="4 照光會分解" data-en="4 Light">4 照光會分解</button>
+      <button type="button" class="step-btn" id="btn-conc-5" onclick="W5.go('conc',5)" data-zh="5 怎麼保存" data-en="5 Storage">5 怎麼保存</button>
+    </div>
+<div class="note"><p data-zh="硝酸、熱濃硫酸是&lt;b&gt;氧化性酸&lt;/b&gt;，能溶解銅，放出的是 NO、NO&lt;sub&gt;2&lt;/sub&gt; 或 SO&lt;sub&gt;2&lt;/sub&gt;，&lt;b&gt;不是氫氣&lt;/b&gt;。" data-en="Nitric and hot concentrated sulfuric acid are &lt;b&gt;oxidising acids&lt;/b&gt;: they dissolve copper and release NO, NO&lt;sub&gt;2&lt;/sub&gt; or SO&lt;sub&gt;2&lt;/sub&gt;, &lt;b&gt;not hydrogen&lt;/b&gt;.">硝酸、熱濃硫酸是<b>氧化性酸</b>，能溶解銅，放出的是 NO、NO<sub>2</sub> 或 SO<sub>2</sub>，<b>不是氫氣</b>。</p><p data-zh="&lt;b&gt;鈍化&lt;/b&gt;：Al、Fe、Cr 在冷的濃硝酸、濃硫酸中，表面生成緻密氧化膜，反應很快停住。" data-en="&lt;b&gt;Passivation&lt;/b&gt;: Al, Fe and Cr form a dense oxide film in cold concentrated nitric or sulfuric acid, and the reaction stops."><b>鈍化</b>：Al、Fe、Cr 在冷的濃硝酸、濃硫酸中，表面生成緻密氧化膜，反應很快停住。</p><div class="eq" data-zh="4HNO&lt;sub&gt;3&lt;/sub&gt; —光→ 4NO&lt;sub&gt;2&lt;/sub&gt; ＋ O&lt;sub&gt;2&lt;/sub&gt; ＋ 2H&lt;sub&gt;2&lt;/sub&gt;O" data-en="4HNO&lt;sub&gt;3&lt;/sub&gt; —light→ 4NO&lt;sub&gt;2&lt;/sub&gt; + O&lt;sub&gt;2&lt;/sub&gt; + 2H&lt;sub&gt;2&lt;/sub&gt;O">4HNO<sub>3</sub> —光→ 4NO<sub>2</sub> ＋ O<sub>2</sub> ＋ 2H<sub>2</sub>O</div><p data-zh="&lt;b&gt;保存&lt;/b&gt;：濃硝酸用棕色瓶；鈉泡煤油；白磷泡水；NaOH 溶液不用玻璃塞。" data-en="&lt;b&gt;Storage&lt;/b&gt;: nitric acid in brown bottles; sodium under kerosene; white phosphorus under water; no glass stopper for NaOH."><b>保存</b>：濃硝酸用棕色瓶；鈉泡煤油；白磷泡水；NaOH 溶液不用玻璃塞。</p></div>
+<div class="closure"><h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3><p data-zh="「看起來沒反應」可能是反應太快做完了一層膜。" data-en="“No reaction” may mean a film formed almost at once.">「看起來沒反應」可能是反應太快做完了一層膜。</p></div>
+<a class="ref-link" href="electrolyte_2.html" data-zh="← 回顧國中：濃硫酸脫水與稀釋" data-en="← Review: sulfuric acid, dehydration and dilution">← 回顧國中：濃硫酸脫水與稀釋</a>
+<section class="exam" id="exam-tab4"></section>
+  </section>
+
+  <section class="panel tab-view" id="tab5">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="一套密閉裝置，只打開最上面的活栓，後面四支試管就接力起了變化。" data-en="Open one tap on a sealed line of glassware and four tubes react one after another. ">一套密閉裝置，只打開最上面的活栓，後面四支試管就接力起了變化。</span><b data-zh="沿著氣體壓力走一遍，每一站都問：推進來的是什麼？碰到誰？" data-en="Follow the gas pressure and ask at each stop: what arrives, and what does it meet?">沿著氣體壓力走一遍，每一站都問：推進來的是什麼？碰到誰？</b></div>
+      </div>
+    </div>
+<div class="panel-header"><h2 data-zh="跟著氣體走的反應推理" data-en="Following the Gas">跟著氣體走的反應推理</h2><div class="tag-group"><span class="sub-tag" data-zh="壓力是接力棒" data-en="Pressure passes the baton">壓力是接力棒</span></div></div>
+    <div class="stage-container"><canvas id="cvs-chain" width="960" height="540" role="img" aria-label="跟著氣體走的反應推理"></canvas></div>
+    <div class="step-row">
+      <button type="button" class="step-btn active" id="btn-chain-1" onclick="W5.go('chain',1)" data-zh="1 先讀裝置圖" data-en="1 Read the set-up">1 先讀裝置圖</button>
+      <button type="button" class="step-btn" id="btn-chain-2" onclick="W5.go('chain',2)" data-zh="2 氣壓推液體" data-en="2 Gas pushes liquid">2 氣壓推液體</button>
+      <button type="button" class="step-btn" id="btn-chain-3" onclick="W5.go('chain',3)" data-zh="3 液體再引反應" data-en="3 Liquid reacts">3 液體再引反應</button>
+      <button type="button" class="step-btn" id="btn-chain-4" onclick="W5.go('chain',4)" data-zh="4 最後驗氣體" data-en="4 Test the gas">4 最後驗氣體</button>
+      <button type="button" class="step-btn" id="btn-chain-5" onclick="W5.go('chain',5)" data-zh="5 銅的循環" data-en="5 Copper cycle">5 銅的循環</button>
+    </div>
+<div class="note"><p data-zh="&lt;b&gt;長導管伸到液面下&lt;/b&gt;：上方氣壓增大，液體被壓出去。&lt;b&gt;短導管在液面上&lt;/b&gt;：只讓氣體通過。氣體要冒過溶液，導管得反過來：長管進、短管出。" data-en="&lt;b&gt;A long tube below the liquid&lt;/b&gt; lets gas pressure push liquid out. To bubble gas through a liquid instead, the gas enters by the long tube and leaves by the short one."><b>長導管伸到液面下</b>：上方氣壓增大，液體被壓出去。<b>短導管在液面上</b>：只讓氣體通過。氣體要冒過溶液，導管得反過來：長管進、短管出。</p><p data-zh="遇到代號反應式，先找&lt;b&gt;唯一能確定的物質&lt;/b&gt;，再用原子守恆往前後推。" data-en="For equations with unknowns, find &lt;b&gt;the one substance you are sure of&lt;/b&gt;, then use atom conservation both ways.">遇到代號反應式，先找<b>唯一能確定的物質</b>，再用原子守恆往前後推。</p></div>
+<div class="closure"><h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3><p data-zh="元素不會消失：追著同一種原子走，整條流程就接起來了。" data-en="Elements do not vanish: follow one atom and the whole chain connects.">元素不會消失：追著同一種原子走，整條流程就接起來了。</p></div>
+<div class="lab-panel">
+      <h2 data-zh="動手做｜組一條化學骨牌" data-en="Lab: build a chemical domino line">動手做｜組一條化學骨牌</h2>
+      <canvas id="lab5" width="960" height="480" role="img" aria-label="動手做｜組一條化學骨牌"></canvas>
+      <output id="out5" aria-live="polite"></output>
+      <p class="guide" data-zh="目標：讓最後的澄清石灰水變混濁。選好藥品，再一張一張推倒。" data-en="Goal: cloud the limewater at the end. Choose chemicals, then push the dominoes.">目標：讓最後的澄清石灰水變混濁。選好藥品，再一張一張推倒。</p>
+      <div class="lab-row" id="ctl5"></div>
+    </div><section class="exam" id="exam-tab5"></section>
+  </section>
+
+</div>
+
+<script>
+  let LANG = 'zh';
+  function tr(zhText, enText) { return LANG === 'en' ? enText : zhText; }
+  function applyTranslations() {
+    document.querySelectorAll('[data-zh][data-en]').forEach(el => { el.innerHTML = el.getAttribute('data-' + LANG); });
+    document.querySelectorAll('.lang-btn').forEach(b => {
+      const on = b.dataset.lang === LANG;
+      b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on));
+    });
+  }
+  function setLanguage(lang) {
+    LANG = lang;
+    document.documentElement.lang = LANG === 'en' ? 'en' : 'zh-Hant';
+    document.title = LANG === 'en' ? 'Properties, Reactions and Identification' : '物質性質、反應與鑑定';
+    applyTranslations();
+    document.dispatchEvent(new Event('langchange'));
+  }
+  document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => setLanguage(b.dataset.lang)));
+
+  /* 每個分頁一支步驟動畫 */
+  const TAB_ANIM = {'tab1': 'halo', 'tab2': 'h2', 'tab3': 'ident', 'tab4': 'conc', 'tab5': 'chain'};
+  let currentTab = 'tab1';
+  function startCurrent() { if (window.W5) W5.start(TAB_ANIM[currentTab]); }
+  function switchTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll('.tab-view').forEach(v => v.classList.toggle('active', v.id === tab));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    if (!document.getElementById('introScreen')) startCurrent();
+    document.dispatchEvent(new Event('motiontab'));
+  }
+  document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+  function switchSub(id) {
+    const view = document.getElementById(id), tab = view.closest('.tab-view');
+    W5.stop(TAB_ANIM[tab.id]);
+    TAB_ANIM[tab.id] = id.replace('sub-', '');
+    tab.querySelectorAll('.sub-view').forEach(v => v.classList.toggle('active', v.id === id));
+    tab.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.sub === id));
+    if (tab.id === currentTab) startCurrent();
+    document.dispatchEvent(new Event('motiontab'));
+  }
+  document.querySelectorAll('.sub-tab-btn').forEach(b => b.addEventListener('click', () => switchSub(b.dataset.sub)));
+
+  function dismissIntro() {
+    const el = document.getElementById('introScreen');
+    if (!el || el.classList.contains('exiting')) return;
+    el.classList.add('exiting');
+    setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); startCurrent(); }, 720);
+  }
+  document.getElementById('introScreen').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dismissIntro(); } });
+  applyTranslations();
+</script>
+<script src="work_5_kit_1103_v1.js?v=20261118-a"></script>
+<script src="assets/anim_progress_bar_1105_v1.js"></script>
+<script src="assets/chem_dropper_1207_v1.js"></script>
+<script src="assets/chem_glass25d_1207_v1.js"></script>
+<script src="hs_js/hs_chem_01_art_1221_v1.js?v=20261221-a"></script>
+<script src="hs_js/hs_chem_25_modes_1225_v1.js?v=20261225-a"></script>
+<script src="hs_js/hs_chem_25_halo_1225_v1.js?v=20261225-a"></script>
+<script src="hs_js/hs_chem_25_h2_1225_v1.js?v=20261225-a"></script>
+<script src="hs_js/hs_chem_25_ident_1225_v1.js?v=20261225-a"></script>
+<script src="hs_js/hs_chem_25_conc_1225_v1.js?v=20261225-a"></script>
+<script src="hs_js/hs_chem_25_chain_1225_v1.js?v=20261225-a"></script>
+<script src="hs_js/hs_chem_25_exam_1225_v1.js?v=20261225-a"></script>
+<script src="hs_js/hs_chem_25_labs_1225_v1.js?v=20261225-a"></script>
+<script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
+<script defer src="assets/quiz/quiz_hs_chem_25_1225_v1.js?v=20261225-a"></script>
+<script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
+<script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
+<script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
+<script defer src="assets/visit_counter_1206_v1.js?v=20261207-b"></script>
+</body>
+</html>
