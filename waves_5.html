@@ -243,6 +243,35 @@
 <link rel="stylesheet" href="assets/home_nav_1011_v1.css">
 <link rel="stylesheet" href="assets/back_nav_1025_v1.css">
 <link rel="stylesheet" href="assets/biology/lesson_quiz_static_1026_v1.css?v=20261028-q1">
+<style>
+  /* 分頁 1 子分頁＋科學班考題卡（2026-12-25） */
+  .sub-tabs{display:flex;flex-wrap:wrap;border-bottom:2px solid var(--rule-color);margin-bottom:18px}
+  .sub-tab-btn{font:inherit;font-size:20px;font-weight:700;min-height:54px;padding:10px 20px;background:none;border:0;border-bottom:4px solid transparent;color:var(--chalk-muted);cursor:pointer;touch-action:manipulation}
+  .sub-tab-btn.active{color:var(--chalk-yellow);border-bottom-color:var(--chalk-yellow)}
+  .sub-view{display:none}
+  .sub-view.active{display:block}
+  .exam{margin-top:22px;border:2px solid var(--rule-color);border-radius:12px;background:rgba(9,20,16,.34);padding:18px 22px;line-height:1.75;overflow-wrap:anywhere}
+  .exam>h3{margin:0 0 8px;font-size:28px;color:var(--chalk-yellow)}
+  .exam b{color:var(--chalk-yellow)}
+  .exq-hint{color:var(--chalk-muted);margin:8px 0}
+  .exq{border-top:2px dashed var(--rule-color);padding:18px 0 10px}
+  .exq p{margin:10px 0}
+  .exq-tag{display:inline-block;font-weight:700;background:#c084fc;color:#11261f;border-radius:16px;padding:1px 14px}
+  .exq-stem{border-left:4px solid var(--chalk-teal);padding-left:14px}
+  .exq-opts{display:grid;gap:8px;margin:12px 0}
+  .exq button{font:700 22px/1.6 'Noto Sans TC','JetBrains Mono',sans-serif;min-height:46px;border-radius:10px;border:2px solid var(--rule-color);background:transparent;color:var(--chalk-white);text-align:left;padding:6px 16px;cursor:pointer;touch-action:manipulation}
+  .exq button.sel{border-color:var(--chalk-yellow);background:rgba(255,224,102,.16)}
+  .exq button.right{border-color:var(--chalk-green);background:rgba(51,204,153,.22)}
+  .exq button.wrong{border-color:var(--chalk-coral);background:rgba(255,128,64,.2)}
+  .exq button.exq-check{border-color:var(--chalk-teal);color:var(--chalk-teal);text-align:center}
+  .exq-result{display:inline-block;margin-left:14px;font-weight:700;color:var(--chalk-yellow)}
+  .exq summary{color:var(--chalk-yellow);font-weight:700;min-height:44px;padding:5px 0;cursor:pointer}
+  .exq ol{padding-inline-start:1.4em}
+  .exq svg{display:block;width:100%;max-width:640px;height:auto;margin:12px auto;border-radius:12px;background:#102934}
+  .exq svg text{font:700 24px 'Noto Sans TC',sans-serif;fill:#f6f3ea;text-anchor:middle}
+  @media(max-width:640px){.exam{padding:14px 12px}.exq-result{display:block;margin:6px 0}}
+  .exq img.exq-fig{display:block;width:100%;max-width:760px;height:auto;margin:12px auto;border-radius:12px}
+</style>
 </head>
 <body>
 <a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
@@ -303,6 +332,11 @@
 
   <!-- ==================== 分頁 1：波形圖 y-x、振動圖 y-t 與繩波波速 ==================== -->
   <div class="panel tab-view active" id="tab1">
+    <div class="sub-tabs" role="tablist">
+      <button class="sub-tab-btn active" type="button" data-sub="yxt" onclick="setSub('yxt')" data-zh="兩張圖怎麼分" data-en="Two graphs">兩張圖怎麼分</button>
+      <button class="sub-tab-btn" type="button" data-sub="front" onclick="setSub('front')" data-zh="波剛到，誰在動" data-en="The wave arrives">波剛到，誰在動</button>
+    </div>
+    <div class="sub-view active" id="sv-yxt">
     <div class="hook-box">
       <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
       <div class="hook-content">
@@ -365,6 +399,49 @@
       </div>
       <div class="eq" data-zh="繩波波速 v ＝ &lt;span class=&quot;sqrt&quot;&gt;&lt;span class=&quot;rad-sym&quot;&gt;√&lt;/span&gt;&lt;span class=&quot;radicand&quot;&gt;&lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;F&lt;/span&gt;&lt;span&gt;μ&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;　｜　單位檢驗：&lt;span class=&quot;sqrt&quot;&gt;&lt;span class=&quot;rad-sym&quot;&gt;√&lt;/span&gt;&lt;span class=&quot;radicand&quot;&gt;&lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;kg·m/s&lt;sup&gt;2&lt;/sup&gt;&lt;/span&gt;&lt;span&gt;kg/m&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/span&gt; ＝ &lt;span class=&quot;sqrt&quot;&gt;&lt;span class=&quot;rad-sym&quot;&gt;√&lt;/span&gt;&lt;span class=&quot;radicand&quot;&gt;&lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;m&lt;sup&gt;2&lt;/sup&gt;&lt;/span&gt;&lt;span&gt;s&lt;sup&gt;2&lt;/sup&gt;&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/span&gt; ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;m&lt;/span&gt;&lt;span&gt;s&lt;/span&gt;&lt;/span&gt; ✔" data-en="String wave speed v ＝ &lt;span class=&quot;sqrt&quot;&gt;&lt;span class=&quot;rad-sym&quot;&gt;√&lt;/span&gt;&lt;span class=&quot;radicand&quot;&gt;&lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;F&lt;/span&gt;&lt;span&gt;μ&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;　|　Units: &lt;span class=&quot;sqrt&quot;&gt;&lt;span class=&quot;rad-sym&quot;&gt;√&lt;/span&gt;&lt;span class=&quot;radicand&quot;&gt;&lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;kg·m/s&lt;sup&gt;2&lt;/sup&gt;&lt;/span&gt;&lt;span&gt;kg/m&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/span&gt; ＝ &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;m&lt;/span&gt;&lt;span&gt;s&lt;/span&gt;&lt;/span&gt; ✔">繩波波速 v ＝ <span class="sqrt"><span class="rad-sym">√</span><span class="radicand"><span class="fraction"><span>F</span><span>μ</span></span></span></span>　｜　單位檢驗：<span class="sqrt"><span class="rad-sym">√</span><span class="radicand"><span class="fraction"><span>kg·m/s<sup>2</sup></span><span>kg/m</span></span></span></span> ＝ <span class="sqrt"><span class="rad-sym">√</span><span class="radicand"><span class="fraction"><span>m<sup>2</sup></span><span>s<sup>2</sup></span></span></span></span> ＝ <span class="fraction"><span>m</span><span>s</span></span> ✔</div>
     </section>
+    <section class="exam" id="exam-yxt"></section>
+    </div>
+
+    <div class="sub-view" id="sv-front">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="一條靜止的繩子，波從左邊傳過來，繩上各點不是一起動。" data-en="A string is at rest and a wave comes from the left. Its points do not start together. ">一條靜止的繩子，波從左邊傳過來，繩上各點不是一起動。</span><b data-zh="波還沒到的點在做什麼？已經在動的點，是越跑越快還是越跑越慢？" data-en="What is a point doing before the wave arrives? Once moving, is it speeding up or slowing down?">波還沒到的點在做什麼？已經在動的點，是越跑越快還是越跑越慢？</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="波傳到哪裡，哪一點才開始動" data-en="Each point moves only when the wave reaches it">波傳到哪裡，哪一點才開始動</h2>
+      <span class="sub-tag gifted" data-zh="高中先修" data-en="Pre-high-school">高中先修</span>
+    </div>
+    <div class="stage-container"><canvas id="cvs-wfront" width="960" height="540"></canvas></div>
+    <div class="step-row">
+      <button class="step-btn active" id="btn-wfront-1" type="button" onclick="W5.go('wfront',1)" data-zh="1 波到才起跳" data-en="1 Arrival">1 波到才起跳</button>
+      <button class="step-btn" id="btn-wfront-2" type="button" onclick="W5.go('wfront',2)" data-zh="2 晚多久起跳" data-en="2 Delay">2 晚多久起跳</button>
+      <button class="step-btn" id="btn-wfront-3" type="button" onclick="W5.go('wfront',3)" data-zh="3 速度變化" data-en="3 Velocity">3 速度變化</button>
+      <button class="step-btn" id="btn-wfront-4" type="button" onclick="W5.go('wfront',4)" data-zh="4 加速度變化" data-en="4 Acceleration">4 加速度變化</button>
+      <button class="step-btn" id="btn-wfront-5" type="button" onclick="W5.go('wfront',5)" data-zh="5 指定時段判讀" data-en="5 Time window">5 指定時段判讀</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="看動畫時，想一想" data-en="While you watch">看動畫時，想一想</h3>
+      <ul>
+        <li data-zh="&lt;b&gt;還沒到就不動&lt;/b&gt;：波速 &lt;span class=&quot;math-text&quot;&gt;v&lt;/span&gt;，距離 &lt;span class=&quot;math-text&quot;&gt;x&lt;/span&gt; 的點要等到 &lt;span class=&quot;math-text&quot;&gt;t ＝ x ÷ v&lt;/span&gt; 才起跳。" data-en="&lt;b&gt;Not there yet, not moving&lt;/b&gt;: a point at distance &lt;span class=&quot;math-text&quot;&gt;x&lt;/span&gt; starts only at &lt;span class=&quot;math-text&quot;&gt;t = x ÷ v&lt;/span&gt;."><b>還沒到就不動</b>：波速 <span class="math-text">v</span>，距離 <span class="math-text">x</span> 的點要等到 <span class="math-text">t ＝ x ÷ v</span> 才起跳。</li>
+        <li data-zh="&lt;b&gt;起跳後照抄波源&lt;/b&gt;：第一下的方向和波源相同。先算它已經動了多久：&lt;span class=&quot;math-text&quot;&gt;t − x ÷ v&lt;/span&gt;，再看是幾個 &lt;span class=&quot;math-text&quot;&gt;T ÷ 4&lt;/span&gt;。" data-en="&lt;b&gt;Copy the source&lt;/b&gt;: the first move matches the source. Find how long it has been moving, &lt;span class=&quot;math-text&quot;&gt;t − x ÷ v&lt;/span&gt;, then count quarter periods."><b>起跳後照抄波源</b>：第一下的方向和波源相同。先算它已經動了多久：<span class="math-text">t − x ÷ v</span>，再看是幾個 <span class="math-text">T ÷ 4</span>。</li>
+        <li data-zh="&lt;b&gt;平衡點最快、端點瞬間靜止&lt;/b&gt;；加速度永遠指向平衡點，離平衡點越遠越大。" data-en="&lt;b&gt;Fastest at equilibrium, momentarily at rest at the extremes&lt;/b&gt;; acceleration points back to equilibrium and grows with displacement."><b>平衡點最快、端點瞬間靜止</b>；加速度永遠指向平衡點，離平衡點越遠越大。</li>
+      </ul>
+    </div>
+    <div class="closure">
+      <h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3>
+      <div class="cmp-wrap"><table class="cmp">
+        <tr><th data-zh="起跳後經過" data-en="Time since start">起跳後經過</th><th data-zh="運動" data-en="Motion">運動</th><th data-zh="速率" data-en="Speed">速率</th><th data-zh="加速度大小" data-en="Size of acceleration">加速度大小</th></tr>
+        <tr><th data-zh="0～T/4" data-en="0 – T/4">0～T/4</th><td data-zh="往上，離開平衡點" data-en="Up, leaving">往上，離開平衡點</td><td data-zh="變小" data-en="Decreasing">變小</td><td data-zh="變大" data-en="Increasing">變大</td></tr>
+        <tr><th data-zh="T/4～T/2" data-en="T/4 – T/2">T/4～T/2</th><td data-zh="往下，回平衡點" data-en="Down, returning">往下，回平衡點</td><td data-zh="變大" data-en="Increasing">變大</td><td data-zh="變小" data-en="Decreasing">變小</td></tr>
+        <tr><th data-zh="T/2～3T/4" data-en="T/2 – 3T/4">T/2～3T/4</th><td data-zh="往下，離開平衡點" data-en="Down, leaving">往下，離開平衡點</td><td data-zh="變小" data-en="Decreasing">變小</td><td data-zh="變大" data-en="Increasing">變大</td></tr>
+        <tr><th data-zh="3T/4～T" data-en="3T/4 – T">3T/4～T</th><td data-zh="往上，回平衡點" data-en="Up, returning">往上，回平衡點</td><td data-zh="變大" data-en="Increasing">變大</td><td data-zh="變小" data-en="Decreasing">變小</td></tr>
+      </table></div>
+    </div>
+    <section class="exam" id="exam-front"></section>
+    </div>
   </div>
 
   <!-- ==================== 分頁 2：邊界反射、透射與駐波形成 ==================== -->
@@ -630,6 +707,15 @@
   const TAB_ANIM = { tab1: 'wyxt', tab2: 'wstand', tab3: 'wpipe', tab4: 'wrip', tab5: 'wdop' };
   let currentTab = 'tab1';
   function startCurrent() { if (window.W5) W5.start(TAB_ANIM[currentTab]); }
+  /* 分頁 1 的兩個子頁各一支動畫：切子頁就換掉 TAB_ANIM.tab1 */
+  const SUB_ANIM = { yxt: 'wyxt', front: 'wfront' };
+  function setSub(sub) {
+    TAB_ANIM.tab1 = SUB_ANIM[sub];
+    document.querySelectorAll('#tab1 .sub-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.sub === sub));
+    document.querySelectorAll('#tab1 .sub-view').forEach(v => v.classList.toggle('active', v.id === 'sv-' + sub));
+    if (!document.getElementById('introScreen')) startCurrent();
+    if (window.teachOnTab) teachOnTab(currentTab);
+  }
   function switchTab(tab) {
     currentTab = tab;
     document.querySelectorAll('.tab-view').forEach(v => v.classList.toggle('active', v.id === tab));
@@ -652,6 +738,7 @@
 <script src="mechanics_3_common_1126_v1.js?v=20261126-a"></script>
 <script src="hs_js/waves_5_common_1214_v1.js?v=20261214-c"></script>
 <script src="hs_js/waves_5_yxt_1214_v1.js?v=20261214-c"></script>
+<script src="hs_js/waves_5_front_1225_v1.js?v=20261225-a"></script>
 <script src="hs_js/waves_5_standing_1214_v1.js?v=20261214-c"></script>
 <script src="hs_js/waves_5_pipes_1214_v1.js?v=20261214-c"></script>
 <script src="hs_js/waves_5_ripple_1214_v1.js?v=20261214-c"></script>
@@ -660,9 +747,10 @@
 <script src="hs_js/waves_5_lab_ripple_1214_v1.js?v=20261214-c"></script>
 <script src="hs_js/waves_5_lab_doppler_1214_v1.js?v=20261215-c"></script>
 <script>window.WAV5_LABS = { tab4: ['ripple'], tab5: ['doppler'] };</script>
-<script src="hs_js/waves_5_modes_1214_v1.js?v=20261214-c"></script>
+<script src="hs_js/waves_5_modes_1214_v1.js?v=20261225-a"></script>
+<script src="hs_js/waves_5_exam_1225_v1.js?v=20261225-a"></script>
 <script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
-<script defer src="assets/quiz/quiz_waves_5_1214_v1.js?v=20261214-c"></script>
+<script defer src="assets/quiz/quiz_waves_5_1214_v1.js?v=20261225-a"></script>
 <script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
 <script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
 <script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>

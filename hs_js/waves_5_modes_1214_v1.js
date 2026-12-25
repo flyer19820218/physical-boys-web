@@ -18,7 +18,11 @@
   }
   function arm() {
     if (!tourOn) return;
-    W5.onEnd = () => {};
+    /* 分頁 1：第一個子頁播完，自動接第二個子頁 */
+    W5.onEnd = name => {
+      if (name !== 'wyxt') return;
+      setTimeout(() => { if (tourOn && !paused && currentTab === 'tab1' && TAB_ANIM.tab1 === 'wyxt') window.setSub('front'); }, 900);
+    };
     ensureLoop();
   }
 

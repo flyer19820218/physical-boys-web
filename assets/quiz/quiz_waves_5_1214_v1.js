@@ -3,7 +3,7 @@
 (()=>{'use strict';
 const LQ=window.LessonQuiz;if(!LQ||!LQ.addStatic)return;const {P,Q}=LQ;
 LQ.addStatic('waves_5',{
- '#tab1':[
+ '#sv-yxt':[
   Q(P(`某繩波在 t ＝ 0 時的波形圖（y-x 圖）波長為 4.0 m，x ＝ 2.0 m 處質點 Q 恰在平衡位置（左鄰波峰、右鄰波谷）；由 Q 點振動圖（y-t 圖）知週期為 0.50 s，且 t ＝ 0 後 Q 先向下運動，則此繩波的波速與傳播方向為何？`,`At t = 0 a string's y-x waveform has λ = 4.0 m, with particle Q at x = 2.0 m at equilibrium (crest on left, trough on right). Q's y-t graph shows T = 0.50 s and Q moves downward right after t = 0. Find wave speed and travel direction.`),
    [P(`8.0 m/s，向 +x 方向`,`8.0 m/s toward +x`),P(`8.0 m/s，向 −x 方向`,`8.0 m/s toward −x`),P(`2.0 m/s，向 +x 方向`,`2.0 m/s toward +x`),P(`2.0 m/s，向 −x 方向`,`2.0 m/s toward −x`)],1,
    P(`波速 v ＝ λ ÷ T ＝ 4.0 ÷ 0.50 ＝ 8.0 m/s；t ＝ 0 時 Q 左側為波峰、右側為波谷，欲使 Q 下一瞬間向下掉入波谷，波形必須向左（−x 方向）平移。`,`v = λ / T = 4.0 / 0.50 = 8.0 m/s; shifting the right-side trough leftward (−x) onto x = 2.0 m pulls Q downward.`),
