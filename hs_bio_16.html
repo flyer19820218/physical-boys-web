@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>植物與生態</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-base: #11261f;
+    --bg-panel: #17332a;
+    --bg-panel-hover: #1e4236;
+    --chalk-white: #f6f3ea;
+    --chalk-muted: #a3b8b0;
+    --chalk-yellow: #ffe066;
+    --chalk-teal: #4dd2ff;
+    --chalk-coral: #ff8040;
+    --chalk-green: #33cc99;
+    --rule-color: rgba(246, 243, 234, 0.22);
+    --shadow-dark: rgba(9, 20, 16, 0.55);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; background-color: var(--bg-base); color: var(--chalk-white);
+    font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 22px; line-height: 1.7; overflow-x: hidden;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px 60px; }
+
+  /* ── 右上語言切換 ── */
+  .language-switch {
+    position: fixed; top: 16px; right: 16px; z-index: 1900;
+    display: flex; align-items: center; gap: 6px; padding: 6px 10px;
+    border-radius: 999px; background: rgba(17, 38, 31, 0.92);
+    border: 2px solid var(--rule-color); box-shadow: 0 6px 16px var(--shadow-dark);
+  }
+  .language-label { font-size: 17px; color: var(--chalk-muted); padding: 0 4px 0 6px; font-family: 'JetBrains Mono', monospace; }
+  .lang-btn {
+    border: 1.5px solid transparent; background: transparent; color: var(--chalk-muted);
+    font-family: 'Noto Sans TC', 'JetBrains Mono', sans-serif; font-size: 16px; font-weight: 700;
+    padding: 6px 14px; min-height: 44px; min-width: 44px; border-radius: 999px; cursor: pointer; transition: 0.2s;
+  }
+  .lang-btn:hover { color: var(--chalk-white); }
+  .lang-btn.active { background: var(--chalk-teal); color: var(--bg-base); border-color: var(--chalk-teal); }
+
+  /* ── 頁首（無底線、無底框） ── */
+  header { text-align: center; padding: 66px 200px 16px; margin-bottom: 18px; }
+  h1 {
+    margin: 0 0 10px; font-size: 48px; font-weight: 700; color: var(--chalk-yellow);
+    letter-spacing: 1px; line-height: 1.25; text-shadow: 2px 2px 6px var(--shadow-dark);
+  }
+  .subtitle { font-size: 24px; font-weight: 700; color: var(--chalk-teal); line-height: 1.5; }
+  @media (max-width: 1120px) { header { padding: 80px 16px 16px; } }
+
+  /* ── 五個分頁鈕（補充／超綱分頁採用 danger-tab 珊瑚色與 ★ 資優高中記號） ── */
+  .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 22px; }
+  .tab-btn {
+    min-height: 92px; padding: 14px 10px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    background: rgba(255, 255, 255, 0.05); color: var(--chalk-muted);
+    border: 2px dashed var(--rule-color); border-radius: 10px;
+    cursor: pointer; transition: all 0.2s ease; text-align: center; font-family: inherit;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .tab-hook { font-size: 22px; font-weight: 700; line-height: 1.38; text-wrap: balance; word-break: normal; overflow-wrap: anywhere; }
+  .tab-sub { font-size: 17px; font-weight: 700; line-height: 1.3; opacity: 0.85; overflow-wrap: anywhere; }
+  .tab-btn:hover { background: var(--bg-panel-hover); color: var(--chalk-white); border-color: var(--chalk-white); }
+  .tab-btn.active { background: var(--chalk-yellow); color: var(--bg-base); border: 3px solid var(--chalk-yellow); box-shadow: 0 0 15px #ffe06640; }
+  .tab-btn.active .tab-hook, .tab-btn.active .tab-sub { color: var(--bg-base); }
+  .tab-btn.active .tab-sub { opacity: 0.82; }
+  .tab-btn.danger-tab {
+    border: 2.5px solid rgba(255, 128, 64, 0.68);
+    background: rgba(255, 128, 64, 0.09);
+    color: var(--chalk-white);
+  }
+  .tab-btn.danger-tab .tab-sub { color: var(--chalk-coral); opacity: 1; }
+  .tab-btn.danger-tab:hover { background: rgba(255, 128, 64, 0.20); border-color: var(--chalk-coral); }
+  .tab-btn.danger-tab.active {
+    background: var(--chalk-coral); color: var(--bg-base);
+    border: 3px solid var(--chalk-coral); box-shadow: 0 0 22px rgba(255, 128, 64, 0.55);
+  }
+  .tab-btn.danger-tab.active .tab-hook, .tab-btn.danger-tab.active .tab-sub { color: var(--bg-base); }
+  .tab-btn, .tabs > * { min-width: 0; }
+
+  .panel { background: var(--bg-panel); border: 2px solid var(--rule-color); border-radius: 16px; padding: 26px; box-shadow: 0 10px 30px rgba(9, 20, 16, 0.55); }
+  .panel.elite-panel { border-color: rgba(255, 128, 64, 0.52); }
+  .tab-view { display: none; }
+  .tab-view.active { display: block; }
+  .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px dashed var(--rule-color); padding-bottom: 12px; flex-wrap: wrap; gap: 10px; }
+  h2 { margin: 0; font-size: 32px; color: var(--chalk-teal); line-height: 1.3; }
+  .tag-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .sub-tag { font-size: 22px; color: var(--bg-base); background: var(--chalk-green); padding: 7px 20px; border-radius: 999px; font-weight: 700; font-family: 'JetBrains Mono', 'Noto Sans TC', monospace; }
+  .sub-tag.elite {
+    background: linear-gradient(135deg, #ff8040, #ffe066);
+    color: #11261f; border: 2px solid #ffe066; box-shadow: 0 0 16px rgba(255, 128, 64, 0.42);
+  }
+
+  /* ── 曉臻老師 Hook（青色薄膜疊在抬起來的面板色上） ── */
+  .hook-box {
+    display: flex; align-items: flex-start; gap: 18px;
+    background: linear-gradient(rgba(77, 210, 255, 0.08), rgba(77, 210, 255, 0.08)), var(--bg-panel);
+    border: 2px solid rgba(77, 210, 255, 0.4); border-left: 6px solid var(--chalk-teal);
+    border-radius: 12px; padding: 18px 22px; margin-bottom: 22px;
+  }
+  .panel > .hook-box { margin-bottom: 22px; }
+  .xiaozhen-logo {
+    width: 88px; height: 88px; flex: 0 0 88px; overflow: hidden;
+    border: 4px solid #55e9ff; border-radius: 50%; background: rgba(11, 26, 21, 0.6);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .xiaozhen-logo img { width: 100%; height: 100%; object-fit: cover; }
+  .hook-content { flex: 1 1 auto; min-width: 0; }
+  .hook-box .hook-title { font-size: 26px; font-weight: 700; color: var(--chalk-teal); margin-bottom: 6px; }
+  .hook-box .hook-text { font-size: 22px; line-height: 1.75; color: var(--chalk-white); overflow-wrap: anywhere; }
+  .hook-box .hook-text b { color: var(--chalk-yellow); }
+  .hook-box .hook-text span, .hook-box .hook-text b { font-size: 22px; }
+
+  /* ── 動畫舞台與步驟鈕 ── */
+  .stage-container { width: 100%; border: 2px solid var(--chalk-yellow); border-radius: 12px; overflow: hidden; background: #0d201a; position: relative; box-shadow: 0 4px 15px var(--shadow-dark); }
+  canvas { display: block; width: 100%; height: auto; aspect-ratio: 960 / 540; }
+  .step-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; margin: 12px 0 20px; padding-bottom: 2px; }
+  .step-btn {
+    flex: 1 1 170px; max-width: 100%; min-height: 44px; padding: 6px 12px;
+    font-family: inherit; font-size: 18px; font-weight: 700; line-height: 1.3;
+    border: 2px solid var(--chalk-teal); border-radius: 8px; background: transparent; color: var(--chalk-teal);
+    cursor: pointer; transition: 0.2s; touch-action: manipulation; -webkit-tap-highlight-color: transparent; white-space: normal; text-align: center; overflow-wrap: anywhere;
+  }
+  .step-btn:hover { background: rgba(77, 210, 255, 0.16); }
+  .step-btn.active { background: var(--chalk-teal); color: var(--bg-base); }
+
+  /* ── 說明、收束與資優筆記 ── */
+  .note { font-size: 22px; color: var(--chalk-white); line-height: 1.85; background: rgba(9, 20, 16, 0.34); padding: 20px 24px; border-radius: 12px; border: 2px solid var(--rule-color); }
+  .note h4 { font-size: 28px; color: var(--chalk-teal); margin: 18px 0 4px; }
+  .note h4:first-child { margin-top: 0; }
+  .note p, .closure p, .lab-panel p { margin: 8px 0; overflow-wrap: anywhere; }
+  .note b, .closure b { color: var(--chalk-yellow); }
+  .closure { margin-top: 22px; border: 2px solid var(--chalk-green); border-radius: 12px; background: rgba(51, 204, 153, 0.09); padding: 16px 24px; line-height: 1.85; }
+  .closure h3 { margin: 0 0 6px; font-size: 28px; color: var(--chalk-green); }
+  .ref-link { display: inline-block; margin-top: 14px; margin-right: 18px; font-size: 20px; color: var(--chalk-teal); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+  .ref-link:hover { color: var(--chalk-yellow); }
+  details.v5-notes { margin-top: 18px; padding: 12px 18px; border-left: 4px solid var(--chalk-teal); background: #102820; border-radius: 8px; }
+  .v5-notes summary { cursor: pointer; color: #ffc26e; font-weight: 700; line-height: 2; min-height: 44px; }
+  .v5-notes p { margin: 8px 0; }
+
+  /* ── 電影式封面（點一下進入；封面上沒有任何文字） ── */
+  .intro-screen {
+    position: fixed; inset: 0; z-index: 20000; display: grid; place-items: center;
+    overflow: hidden; background: #11261f; cursor: pointer; isolation: isolate;
+    transition: opacity .7s ease, visibility .7s ease;
+  }
+  .intro-screen::before {
+    content: ""; position: absolute; inset: -3%; z-index: -4;
+    background: #11261f url("assets/hs_bio_16/hs_bio_16_cover.jpg") center/cover no-repeat;
+  }
+  .intro-screen::after {
+    content: ""; position: absolute; inset: 0; z-index: -2;
+    background: linear-gradient(180deg, rgba(1,11,11,.02) 34%, rgba(1,12,10,.22) 65%, rgba(1,12,10,.88) 100%);
+  }
+  .intro-screen.exiting { opacity: 0; visibility: hidden; pointer-events: none; }
+  @media (max-aspect-ratio: 5/4) { .intro-screen::before { inset: 0; background-size: contain; background-position: center; } }
+
+  /* ── 老師講解／學生操作 雙模式 ── */
+  .mode-bar { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0 0 20px; }
+  .mode-bar .mode-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .mode-pill { min-height: 52px; padding: 8px 26px; border-radius: 999px; cursor: pointer; font-size: 21px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: var(--chalk-muted); border: 2px dashed #3b6e52; touch-action: manipulation; transition: all .2s; overflow-wrap: anywhere; }
+  .mode-pill:hover:not(.active) { background: rgba(255,255,255,.08); color: var(--chalk-white); }
+  .mode-pill.active { background: var(--chalk-yellow); color: var(--bg-base); border: 2px solid var(--chalk-yellow); box-shadow: 0 0 14px rgba(255,224,102,.35); }
+  .mode-hint { font-size: 17px; color: var(--chalk-muted); text-align: center; line-height: 1.5; max-width: 900px; margin: auto; }
+  .teach-bar { display: none; width: 100%; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  body.mode-teacher .teach-bar { display: flex; }
+  .teach-btn { min-height: 44px; padding: 6px 18px; border-radius: 8px; cursor: pointer; font-size: 18px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: #33cc99; border: 2px solid #33cc99; touch-action: manipulation; transition: all .2s; }
+  .teach-btn:hover { background: #33cc99; color: var(--bg-base); }
+  .teach-track { flex: 1 1 180px; min-width: 120px; height: 10px; border-radius: 6px; background: rgba(255,255,255,.14); overflow: hidden; }
+  .teach-fill { height: 100%; width: 0; background: var(--chalk-yellow); border-radius: 6px; }
+  .teach-note { display: none; }
+
+  /* ── 數學式、分式、比較表 ── */
+  .math-text { font-family: 'JetBrains Mono', monospace; color: var(--chalk-yellow); font-weight: 700; white-space: nowrap; }
+  .fraction { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 2px 4px; line-height: 1.2; font-size: 22px; font-family: 'JetBrains Mono', monospace; white-space: nowrap; max-width: 100%; }
+  .fraction > span:first-child { width: 100%; text-align: center; border-bottom: 2px solid currentColor; padding: 0 5px 1px; }
+  .fraction > span:last-child { padding: 1px 5px 0; }
+  .eq { font-family: 'JetBrains Mono', 'Noto Sans TC', monospace; font-size: 24px; font-weight: 700; text-align: center; color: var(--chalk-white); background: rgba(255,224,102,0.08); border-radius: 8px; padding: 10px 12px; margin: 10px 0; line-height: 1.65; white-space: normal; overflow-wrap: anywhere; }
+  .eq .fraction { color: var(--chalk-yellow); }
+  .eq sub, .eq sup { font-size: 75%; }
+  .cmp-wrap { overflow-x: auto; margin: 12px 0; }
+  .cmp { width: 100%; border-collapse: collapse; font-size: 22px; line-height: 1.7; font-variant-numeric: tabular-nums; }
+  .cmp th, .cmp td { border: 2px solid var(--rule-color); padding: 10px 12px; text-align: center; }
+  .cmp th { color: var(--chalk-teal); background: rgba(77, 210, 255, 0.08); }
+
+  /* ── 動手做面板（AGENTS 3.5：畫面在上 → 結果框 → 說明 → 操作鈕最下） ── */
+  .lab-panel { margin-top: 25px; padding: 14px; border: 2px solid #4dd2ff66; border-radius: 14px; background: #102820; display: flex; flex-direction: column; }
+  .lab-panel h2 { margin-bottom: 10px; order: 1; }
+  .lab-panel canvas { order: 2; aspect-ratio: auto; background: #0d201a; border-radius: 10px; max-width: 910px; margin: auto; }
+  .lab-panel output { order: 3; display: block; color: var(--chalk-yellow); font-weight: 700; font-size: 22px; text-align: center; padding: 6px 4px; min-height: 2em; }
+  .lab-panel .guide { order: 4; line-height: 1.5; margin: 4px auto 8px; text-align: center; }
+  .lab-panel .lab-row { order: 5; display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0; }
+  .lab-row button { min-height: 44px; font-weight: 700; font-family: inherit; font-size: 18px; border-radius: 8px; padding: 6px 14px; border: 2px solid #4dd2ff; color: #4dd2ff; background: #11261f; cursor: pointer; touch-action: manipulation; }
+  .lab-row button:disabled { opacity: .52; cursor: default; }
+  .lab-row button[aria-pressed=true], .lab-row button:hover:not(:disabled) { background: #4dd2ff; color: #11261f; }
+  .lab-row strong { font-variant-numeric: tabular-nums; min-width: 8em; text-align: center; }
+  .lab-panel button:focus-visible { outline: 3px solid #ffe066; outline-offset: 3px; }
+  .quiz-block .quiz-options button, .quiz-block .quiz-stem, .quiz-block .quiz-feedback { font-size: 22px; line-height: 1.65; }
+  .quiz-block .quiz-options button { min-height: 46px; }
+
+  .wrap { width: calc(100% - 32px); padding-inline: 0; }
+  .stage-container, .lab-panel, .panel-header { scroll-margin-top: 86px; }
+  html.tv-on .stage-container { max-width: 898px; margin: auto; }
+  html.tv-on .lab-panel canvas { max-width: 806px; }
+
+  /* ── 窄螢幕與 iOS 直線防護 ── */
+  @media (max-width: 1100px) { .math-text { white-space: normal; } .panel, .note, .closure { min-width: 0; max-width: 100%; } }
+  @media (max-width: 1000px) { .tabs { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 900px) { .tabs { grid-template-columns: 1fr 1fr; } .tab-btn { min-height: 112px; padding: 14px 10px; } .step-btn { flex-basis: 40%; } }
+  @media (max-width: 720px) { .xiaozhen-logo { width: 72px; height: 72px; flex: 0 0 72px; } }
+  @media (max-width: 640px) { h1 { font-size: 36px; } .hook-box { flex-direction: column; gap: 14px; padding: 16px; } .lab-panel, .note, .closure, .panel { padding: 12px; } .eq { font-size: 20px; padding: 10px 6px; } .cmp { font-size: 18px; } }
+  @media (max-width: 520px) { .language-label { display: none; } .language-switch { top: 8px; right: 8px; padding: 6px; } .tabs { grid-template-columns: 1fr; } .lab-panel .lab-row strong { min-width: 6em; } }
+  @media (hover: none) and (pointer: coarse) {
+    html, body { background-image: none !important; }
+    .home-fab, .back-fab, a.home-fab, a.back-fab, #pt-fab, #pt-bar, #pt-menu { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  }
+</style>
+<link rel="stylesheet" href="assets/home_nav_1011_v1.css">
+<link rel="stylesheet" href="assets/back_nav_1025_v1.css">
+<link rel="stylesheet" href="assets/biology/lesson_quiz_static_1026_v1.css?v=20261028-q1">
+<style>
+  .tab-btn.danger-tab{border-style:dashed}
+  .exam{margin-top:22px;border:2px solid var(--rule-color);border-radius:12px;background:rgba(9,20,16,.34);padding:18px 22px;line-height:1.75;overflow-wrap:anywhere}
+  .exam>h3{margin:0 0 8px;font-size:28px;color:var(--chalk-yellow)}
+  .exam b{color:var(--chalk-yellow)}
+  .exq-hint{color:var(--chalk-muted);margin:8px 0}
+  .exq{border-top:2px dashed var(--rule-color);padding:18px 0 10px}
+  .exq p{margin:10px 0}
+  .exq-tag{display:inline-block;font-weight:700;background:#c084fc;color:#11261f;border-radius:16px;padding:1px 14px}
+  .exq-stem{border-left:4px solid var(--chalk-teal);padding-left:14px}
+  .exq-opts{display:grid;gap:8px;margin:12px 0}
+  .exq button{font:700 22px/1.6 'Noto Sans TC','JetBrains Mono',sans-serif;min-height:46px;border-radius:10px;border:2px solid var(--rule-color);background:transparent;color:var(--chalk-white);text-align:left;padding:6px 16px;cursor:pointer;touch-action:manipulation}
+  .exq button.sel{border-color:var(--chalk-yellow);background:rgba(255,224,102,.16)}
+  .exq button.right{border-color:var(--chalk-green);background:rgba(51,204,153,.22)}
+  .exq button.wrong{border-color:var(--chalk-coral);background:rgba(255,128,64,.2)}
+  .exq button.exq-check{border-color:var(--chalk-teal);color:var(--chalk-teal);text-align:center}
+  .exq-result{display:inline-block;margin-left:14px;font-weight:700;color:var(--chalk-yellow)}
+  .exq summary{color:var(--chalk-yellow);font-weight:700;min-height:44px;padding:5px 0;cursor:pointer}
+  .exq ol{padding-inline-start:1.4em}
+  .exq svg{display:block;width:100%;max-width:640px;height:auto;margin:12px auto;border-radius:12px;background:#102934}
+  .exq svg text{font:700 24px 'Noto Sans TC',sans-serif;fill:#f6f3ea;text-anchor:middle}
+  @media(max-width:640px){.exam{padding:14px 12px}.exq-result{display:block;margin:6px 0}}
+</style>
+<style>
+  .read{margin:0 0 22px;padding:18px 24px;border-radius:12px;border:2px solid var(--rule-color);border-left:6px solid var(--chalk-yellow);background:rgba(246,243,234,.05);line-height:1.95;overflow-wrap:anywhere}
+  .read h3{margin:0 0 8px;font-size:28px;color:var(--chalk-yellow)}
+  .read p{margin:10px 0}
+  .read ol{padding-inline-start:1.4em;margin:8px 0}
+  .term{font:700 22px/1.5 'Noto Sans TC',sans-serif;color:var(--chalk-teal);background:rgba(77,210,255,.1);border:0;border-bottom:3px dotted var(--chalk-teal);border-radius:6px;padding:6px 6px;min-height:44px;cursor:pointer;touch-action:manipulation}
+  .term[aria-expanded=true]{background:var(--chalk-teal);color:var(--bg-base)}
+  .term-def{display:block;margin:8px 0;padding:8px 14px;border-radius:8px;background:#102820;border:2px solid var(--chalk-teal);color:var(--chalk-white)}
+  .lab-panel .lab-view{order:2;display:block;width:100%;max-width:910px;height:auto;margin:0 auto;background:#0d201a;border-radius:10px;touch-action:pan-y}
+  .lab-panel div.lab-view{padding:14px;text-align:center}
+  .lab-view text{font-family:'Noto Sans TC',sans-serif;font-weight:700;fill:#f6f3ea}
+  .lab-view .cmp{font-size:22px}
+  .lab-row label{display:flex;align-items:center;gap:10px;font-weight:700;flex:1 1 340px;max-width:460px}
+  .lab-row input[type=range]{flex:1;min-width:120px;height:44px;accent-color:#ffe066;touch-action:pan-y}
+  .predict{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;margin:8px 0}
+  .predict>span{flex:1 1 100%;text-align:center;font-weight:700}
+  .exq img,.exam-fig img{display:block;max-width:100%;height:auto;margin:12px auto;border-radius:10px;background:#fff}
+  .exam-fig{border:2px solid var(--rule-color);border-radius:12px;padding:12px;margin:14px 0}
+  .exam-fig figcaption{font-size:20px;color:var(--chalk-muted);line-height:1.7}
+  figure{margin:0}
+  .exam-fig img.narrow{max-width:420px}
+  .exam-fig img.mid{max-width:700px}
+  .exam-fig svg{display:block;width:100%;max-width:760px;height:auto;margin:8px auto;border-radius:12px;background:#102934}
+  .exam-fig svg text{font:700 22px 'Noto Sans TC',sans-serif;fill:#f6f3ea;text-anchor:middle}
+  .cmp td.out{text-decoration:line-through;color:var(--chalk-muted)}
+  @media(max-width:640px){.read{padding:12px}.term-def{font-size:20px}}
+</style>
+</head>
+<body>
+<a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
+<a href="index_classic.html#advanced" class="back-fab" aria-label="回單元總覽" title="回單元總覽 Back to overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></a>
+
+<!-- 電影式封面：只有影像，沒有文字；點一下進入教材 -->
+<div class="intro-screen" id="introScreen" onclick="dismissIntro()" role="button" tabindex="0" aria-label="點一下進入教材"></div>
+
+<div class="wrap">
+  <div class="language-switch" role="group" aria-label="語言切換">
+    <span class="language-label" data-zh="語言" data-en="Language">語言</span>
+    <button class="lang-btn active" type="button" data-zh="中文" data-en="ZH" data-lang="zh" aria-pressed="true">中文</button>
+    <button class="lang-btn" type="button" data-lang="en" aria-pressed="false">EN</button>
+  </div>
+
+  <header>
+    <h1 data-zh="植物與生態" data-en="Plants and Ecology">植物與生態</h1>
+    <div class="subtitle" data-zh="耐旱、傷口癒合、大樹與菟絲子、藻礁、伏流水層" data-en="Drought, wound healing, trees and dodder, algal reefs and the hyporheic zone">耐旱、傷口癒合、大樹與菟絲子、藻礁、伏流水層</div>
+  </header>
+
+  <nav class="tabs">
+    <button type="button" class="tab-btn active" data-tab="tab1">
+      <span class="tab-hook" data-zh="植物缺水還能活嗎？" data-en="Can dry plants survive?">植物缺水還能活嗎？</span>
+      <span class="tab-sub" data-zh="耐旱與靜水壓" data-en="Drought and Turgor">耐旱與靜水壓</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="tab2">
+      <span class="tab-hook" data-zh="細菌纖維素能療傷？" data-en="Can bacteria heal leaves?">細菌纖維素能療傷？</span>
+      <span class="tab-sub" data-zh="傷口癒合與分生組織" data-en="Healing and Meristems">傷口癒合與分生組織</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="tab3">
+      <span class="tab-hook" data-zh="誰是最會吸碳的樹？" data-en="Which tree traps carbon?">誰是最會吸碳的樹？</span>
+      <span class="tab-sub" data-zh="樹木、菟絲子與演化" data-en="Trees, Dodder, Evolution">樹木、菟絲子與演化</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="tab4">
+      <span class="tab-hook" data-zh="藻類也能蓋出礁？" data-en="Can algae build reefs?">藻類也能蓋出礁？</span>
+      <span class="tab-sub" data-zh="桃園藻礁" data-en="Algal Reefs">桃園藻礁</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="tab5">
+      <span class="tab-hook" data-zh="河流也有「腸道」？" data-en="Do rivers have guts?">河流也有「腸道」？</span>
+      <span class="tab-sub" data-zh="伏流水層" data-en="The Hyporheic Zone">伏流水層</span>
+    </button>
+  </nav>
+
+  <section class="panel tab-view active" id="tab1">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="「耐旱」和「耐脫水」是兩回事：一個是很會存水，一個是乾掉了也沒關係。讀這篇時，把兩種本事分開。" data-en="Coping with drought and surviving being dried out are different skills: one stores water, the other can lose it. Keep them apart as you read.">「耐旱」和「耐脫水」是兩回事：一個是很會存水，一個是乾掉了也沒關係。讀這篇時，把兩種本事分開。</span></div>
+      </div>
+    </div>
+    <div class="panel-header"><h2 data-zh="缺水、休眠與靜水壓" data-en="Water loss, dormancy and hydrostatic pressure">缺水、休眠與靜水壓</h2></div>
+    <article class="read">
+      <h3 data-zh="文章：植物如何抵抗缺水" data-en="Reading: How plants resist water loss">文章：植物如何抵抗缺水</h3>
+      <p data-zh="陸生植物登陸時，首先要面對的便是水分的缺乏。水除了是良好溶劑可以讓很多生化反應順利進行外，細胞膜系的建立與蛋白質的正確構型也都仰賴水的參與，因此陸生植物皆已演化出對缺水環境的因應方法。" data-en="When plants moved onto land, the first challenge was lack of water. Water is a good solvent that lets many biochemical reactions run smoothly, and building cell membranes and folding proteins correctly also depend on it, so land plants have evolved ways of coping with dry conditions.">陸生植物登陸時，首先要面對的便是水分的缺乏。水除了是良好溶劑可以讓很多生化反應順利進行外，細胞膜系的建立與蛋白質的正確構型也都仰賴水的參與，因此陸生植物皆已演化出對缺水環境的因應方法。</p>
+      <p data-zh="仙人掌和多肉植物便是廣為人知的耐旱植物，然而它們對植物體內缺水的耐受性卻不佳。相反的平時常在潮濕環境被發現的&lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;沒有維管束、多長在潮濕處的植物。&quot; data-de=&quot;Small plants of damp places without vascular tissue.&quot;&gt;蘚苔植物&lt;/button&gt;則大多可忍受水分的極度缺乏。在無水的環境下，這類植物於細胞中累積可產生氫鍵的分子，包含脯胺酸、麩胺酸、甜菜鹼、甘露醇、山梨糖醇、聚果糖、海藻糖、蔗糖和寡糖等。這些分子可包覆在蛋白質外圍來穩定其結構。此外，與開花植物在種子發育後期大量表現的LEA蛋白同源的蛋白也會被誘導表現。這類蛋白不具特定構型，可自由包覆在膜系與蛋白質外圍，進而使細胞的膜系在缺水時不會互相黏合而瓦解，也使蛋白質不會受到缺水的侵害，最終植物進入休眠等待水分再次到來。開花植物大多已喪失這種能力，僅在種子與花粉中保留此一特性。" data-en="Cacti and succulents are well-known drought-tolerant plants, yet they tolerate poorly a lack of water inside their own bodies. In contrast, &lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;沒有維管束、多長在潮濕處的植物。&quot; data-de=&quot;Small plants of damp places without vascular tissue.&quot;&gt;mosses&lt;/button&gt;, usually found in damp places, can mostly withstand extreme water loss. Without water their cells accumulate molecules able to form hydrogen bonds, such as proline, glutamic acid, betaine, mannitol, sorbitol, fructans, trehalose, sucrose and oligosaccharides, which surround proteins and stabilise their structure. Proteins homologous to the LEA proteins that flowering plants express heavily late in seed development are also induced. These have no fixed shape and freely coat membranes and proteins, so that membranes do not stick together and collapse when dry and proteins are not harmed; the plant then goes dormant until water returns. Flowering plants have mostly lost this ability and keep it only in seeds and pollen.">仙人掌和多肉植物便是廣為人知的耐旱植物，然而它們對植物體內缺水的耐受性卻不佳。相反的平時常在潮濕環境被發現的<button type="button" class="term" aria-expanded="false" data-dz="沒有維管束、多長在潮濕處的植物。" data-de="Small plants of damp places without vascular tissue.">蘚苔植物</button>則大多可忍受水分的極度缺乏。在無水的環境下，這類植物於細胞中累積可產生氫鍵的分子，包含脯胺酸、麩胺酸、甜菜鹼、甘露醇、山梨糖醇、聚果糖、海藻糖、蔗糖和寡糖等。這些分子可包覆在蛋白質外圍來穩定其結構。此外，與開花植物在種子發育後期大量表現的LEA蛋白同源的蛋白也會被誘導表現。這類蛋白不具特定構型，可自由包覆在膜系與蛋白質外圍，進而使細胞的膜系在缺水時不會互相黏合而瓦解，也使蛋白質不會受到缺水的侵害，最終植物進入休眠等待水分再次到來。開花植物大多已喪失這種能力，僅在種子與花粉中保留此一特性。</p>
+      <p data-zh="大多的開花植物於種子與花粉的成熟過程中，會累積&lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;植物荷爾蒙（ABA），能讓氣孔關閉、促使種子休眠。&quot; data-de=&quot;A plant hormone (ABA) that closes stomata and promotes seed dormancy.&quot;&gt;離層素&lt;/button&gt;進而使種子與花粉脫水進入休眠狀態。然而面臨缺水考驗時，開花植物也能進行與蘚苔植物相似的反應，只是在程度上有所差別。而植物抵抗無水環境機制的相關研究，也在育種上提供了提升作物耐缺水能力的參考。" data-en="In most flowering plants, &lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;植物荷爾蒙（ABA），能讓氣孔關閉、促使種子休眠。&quot; data-de=&quot;A plant hormone (ABA) that closes stomata and promotes seed dormancy.&quot;&gt;abscisic acid&lt;/button&gt; accumulates as seeds and pollen mature, drying them into dormancy. Facing drought, flowering plants can also react much as mosses do, only to a different degree. Research on how plants resist waterless conditions also guides breeding crops that cope better with drought.">大多的開花植物於種子與花粉的成熟過程中，會累積<button type="button" class="term" aria-expanded="false" data-dz="植物荷爾蒙（ABA），能讓氣孔關閉、促使種子休眠。" data-de="A plant hormone (ABA) that closes stomata and promotes seed dormancy.">離層素</button>進而使種子與花粉脫水進入休眠狀態。然而面臨缺水考驗時，開花植物也能進行與蘚苔植物相似的反應，只是在程度上有所差別。而植物抵抗無水環境機制的相關研究，也在育種上提供了提升作物耐缺水能力的參考。</p>
+    </article>
+    <div class="note">
+      <h4 data-zh="高中觀念小卡：水的性質與靜水壓" data-en="High-school card: properties of water and hydrostatic pressure">高中觀念小卡：水的性質與靜水壓</h4>
+      <p data-zh="水分子之間有&lt;b&gt;氫鍵&lt;/b&gt;：比熱大、表面張力大；是很好的&lt;b&gt;溶劑&lt;/b&gt;；會少量解離成 H&lt;sup&gt;+&lt;/sup&gt; 和 OH⁻。" data-en="Water molecules form &lt;b&gt;hydrogen bonds&lt;/b&gt;: high specific heat and surface tension; water is a good &lt;b&gt;solvent&lt;/b&gt; and ionises slightly into H&lt;sup&gt;+&lt;/sup&gt; and OH⁻.">水分子之間有<b>氫鍵</b>：比熱大、表面張力大；是很好的<b>溶劑</b>；會少量解離成 H<sup>+</sup> 和 OH⁻。</p>
+      <p data-zh="&lt;b&gt;靜水壓&lt;/b&gt;：先累積溶質 → 水被動進入 → 產生壓力（撐開細胞壁、推動液體）。" data-en="&lt;b&gt;Hydrostatic pressure&lt;/b&gt;: solutes build up → water follows passively → pressure (stretching walls, pushing fluid)."><b>靜水壓</b>：先累積溶質 → 水被動進入 → 產生壓力（撐開細胞壁、推動液體）。</p>
+    </div>
+    <a class="ref-link" href="biology_plant_transport.html" data-zh="國中複習：根吸水、氣孔與蒸散 →" data-en="Junior review: water uptake, stomata, transpiration →">國中複習：根吸水、氣孔與蒸散 →</a>
+    <section class="exam" id="exam-tab1"></section>
+  </section>
+  <section class="panel tab-view" id="tab2">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="這是一篇標準的實驗文章。先找出有幾組、各比什麼，圖表題自然就看得懂。" data-en="A textbook experiment: first find how many groups there are and what each compares, and the charts will make sense.">這是一篇標準的實驗文章。先找出有幾組、各比什麼，圖表題自然就看得懂。</span></div>
+      </div>
+    </div>
+    <div class="panel-header"><h2 data-zh="植物的傷口怎麼長好" data-en="How plant wounds heal">植物的傷口怎麼長好</h2></div>
+    <article class="read">
+      <h3 data-zh="文章：細菌纖維素與植物再生" data-en="Reading: Bacterial cellulose and plant regeneration">文章：細菌纖維素與植物再生</h3>
+      <p data-zh="植物具有強大的再生能力，可以形成新的器官或個體，有些植物也可以自己癒合傷口。這種再生過程通常依賴外源激素（如細胞分裂素與生長素）誘導&lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;傷口處長出、尚未分化的一團細胞。&quot; data-de=&quot;A mass of undifferentiated cells that forms at a wound.&quot;&gt;癒傷組織&lt;/button&gt;（callus）形成。然而，並非所有的組織都具有很強的癒合能力，例如非&lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;持續分裂產生新細胞的組織；非分生組織就不太分裂。&quot; data-de=&quot;Meristems keep dividing; other tissues hardly divide.&quot;&gt;分生組織&lt;/button&gt;（nonmeristematic tissues）的癒合力較差，因此農民希望能找到有效促進植物組織癒合的機制。" data-en="Plants regenerate powerfully, forming new organs or individuals, and some heal their own wounds. This usually relies on added hormones such as cytokinin and auxin to induce &lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;傷口處長出、尚未分化的一團細胞。&quot; data-de=&quot;A mass of undifferentiated cells that forms at a wound.&quot;&gt;callus&lt;/button&gt;. Not all tissues heal well, however: &lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;持續分裂產生新細胞的組織；非分生組織就不太分裂。&quot; data-de=&quot;Meristems keep dividing; other tissues hardly divide.&quot;&gt;nonmeristematic tissues&lt;/button&gt; heal poorly, so farmers hope for an effective way to promote healing.">植物具有強大的再生能力，可以形成新的器官或個體，有些植物也可以自己癒合傷口。這種再生過程通常依賴外源激素（如細胞分裂素與生長素）誘導<button type="button" class="term" aria-expanded="false" data-dz="傷口處長出、尚未分化的一團細胞。" data-de="A mass of undifferentiated cells that forms at a wound.">癒傷組織</button>（callus）形成。然而，並非所有的組織都具有很強的癒合能力，例如非<button type="button" class="term" aria-expanded="false" data-dz="持續分裂產生新細胞的組織；非分生組織就不太分裂。" data-de="Meristems keep dividing; other tissues hardly divide.">分生組織</button>（nonmeristematic tissues）的癒合力較差，因此農民希望能找到有效促進植物組織癒合的機制。</p>
+      <p data-zh="科學家研究探討由細菌產生的纖維素（BC, bacterial cellulose）是否能夠誘導植物傷口的再生，研究團隊在菸草與阿拉伯芥葉片上製造傷口，並用木質醋酸菌（Komagataeibacter xylinus）所產生的細菌纖維素（BC）覆蓋傷口，發現超過80%的傷口在7天內癒合，相比之下，未覆蓋BC的傷口大多仍保持開放。透過電子顯微鏡進行觀察顯示，BC覆蓋的傷口處有新細胞增生與組織再生，而未覆蓋的傷口則出現乾燥和老化跡象。有趣的是，植物來源的纖維素（PC, plant cellulose）與藻類來源的瓊脂（agarose）卻無法誘導相同的再生效果，顯示BC具有獨特的生物活性。" data-en="Scientists asked whether cellulose made by bacteria (bacterial cellulose, BC) can induce wound regeneration. They wounded leaves of tobacco and Arabidopsis and covered the wounds with BC made by Komagataeibacter xylinus. More than 80% of wounds healed within 7 days, while most uncovered wounds stayed open. Electron microscopy showed new cells and tissue under BC, but drying and ageing without it. Plant cellulose (PC) and algal agarose could not induce the same regeneration, so BC has a special biological activity.">科學家研究探討由細菌產生的纖維素（BC, bacterial cellulose）是否能夠誘導植物傷口的再生，研究團隊在菸草與阿拉伯芥葉片上製造傷口，並用木質醋酸菌（Komagataeibacter xylinus）所產生的細菌纖維素（BC）覆蓋傷口，發現超過80%的傷口在7天內癒合，相比之下，未覆蓋BC的傷口大多仍保持開放。透過電子顯微鏡進行觀察顯示，BC覆蓋的傷口處有新細胞增生與組織再生，而未覆蓋的傷口則出現乾燥和老化跡象。有趣的是，植物來源的纖維素（PC, plant cellulose）與藻類來源的瓊脂（agarose）卻無法誘導相同的再生效果，顯示BC具有獨特的生物活性。</p>
+      <p data-zh="為什麼植物自己的纖維素無法幫忙自己再生呢？研究團隊認為，可能是PC除了纖維素以外，還含有木質素、果膠等雜質，影響再生能力，而BC是純纖維素。研究團隊在後續的測試發現，BC可誘導細胞分裂素、抗病基因的活化，促進自由基（ROS）累積，幫助細胞增生，但是PC無法達成上述所有效果。另外，研究團隊認為，BC可能含有有助於再生的微量植物激素（細胞分裂素、生長素），而PC不具此特性。" data-en="Why can a plant’s own cellulose not help? The team suggests PC contains impurities such as lignin and pectin besides cellulose, whereas BC is pure cellulose. Later tests showed BC induces cytokinin and disease-resistance genes and promotes the build-up of reactive oxygen species (ROS), helping cells proliferate; PC does none of this. The team also suggests BC may contain traces of plant hormones (cytokinin, auxin) that aid regeneration, which PC lacks.">為什麼植物自己的纖維素無法幫忙自己再生呢？研究團隊認為，可能是PC除了纖維素以外，還含有木質素、果膠等雜質，影響再生能力，而BC是純纖維素。研究團隊在後續的測試發現，BC可誘導細胞分裂素、抗病基因的活化，促進自由基（ROS）累積，幫助細胞增生，但是PC無法達成上述所有效果。另外，研究團隊認為，BC可能含有有助於再生的微量植物激素（細胞分裂素、生長素），而PC不具此特性。</p>
+    </article>
+    <a class="ref-link" href="biology_plant_structure.html" data-zh="國中複習：形成層、導管與維管束 →" data-en="Junior review: cambium, vessels, vascular bundles →">國中複習：形成層、導管與維管束 →</a>
+    <section class="exam" id="exam-tab2"></section>
+  </section>
+  <section class="panel tab-view" id="tab3">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="一篇短文裡塞了三個主角：鵝掌楸、棕櫚、菟絲子。分類階層和植物演化的順序，是這組題目的暗線。" data-en="One text, three stars: tulip tree, palm and dodder. Classification ranks and the order of plant evolution run underneath.">一篇短文裡塞了三個主角：鵝掌楸、棕櫚、菟絲子。分類階層和植物演化的順序，是這組題目的暗線。</span></div>
+      </div>
+    </div>
+    <div class="panel-header"><h2 data-zh="木材、長壽細胞、寄生植物與植物演化" data-en="Wood, long-lived cells, parasites and plant evolution">木材、長壽細胞、寄生植物與植物演化</h2></div>
+    <article class="read">
+      <h3 data-zh="文章：樹木的固碳與菟絲子" data-en="Reading: Carbon-storing trees and dodder">文章：樹木的固碳與菟絲子</h3>
+      <p data-zh="樹木從空氣中吸收二氧化碳並將其儲存在木材中，是天然的固碳模式之一。科學家根據樹木所產生的木材類型將它們分為生長速度較快的軟木（例如松樹、冷杉）和需要數十年卻也因此質地較緻密的硬木（例如橡樹、楓樹）。在美國中大西洋地區，以北美鵝掌楸（Liriodendron tulipifera，俗稱的鬱金香樹）為主的森林，儲存的碳量是其他種類樹木主導的森林的2~6倍。與其近親鵝掌楸（Liriodendron chinense，即中國地區的馬褂木），都屬於可追溯至5000萬至3000萬年前的古老樹種，當時大氣中二氧化碳含量變化劇烈，只有這兩個物種存活下來，這可能是這些樹木捕捉碳能力如此出色的原因。" data-en="Trees take up carbon dioxide and store it in wood, a natural way of fixing carbon. Scientists divide trees by their wood into fast-growing softwoods (such as pine and fir) and hardwoods (such as oak and maple) that take decades and are denser. In the US mid-Atlantic region, forests dominated by the tulip tree (Liriodendron tulipifera) store 2–6 times as much carbon as forests dominated by other trees. It and its close relative Liriodendron chinense are ancient species dating back 30–50 million years, when atmospheric CO&lt;sub&gt;2&lt;/sub&gt; changed sharply and only these two survived, perhaps why they capture carbon so well.">樹木從空氣中吸收二氧化碳並將其儲存在木材中，是天然的固碳模式之一。科學家根據樹木所產生的木材類型將它們分為生長速度較快的軟木（例如松樹、冷杉）和需要數十年卻也因此質地較緻密的硬木（例如橡樹、楓樹）。在美國中大西洋地區，以北美鵝掌楸（Liriodendron tulipifera，俗稱的鬱金香樹）為主的森林，儲存的碳量是其他種類樹木主導的森林的2~6倍。與其近親鵝掌楸（Liriodendron chinense，即中國地區的馬褂木），都屬於可追溯至5000萬至3000萬年前的古老樹種，當時大氣中二氧化碳含量變化劇烈，只有這兩個物種存活下來，這可能是這些樹木捕捉碳能力如此出色的原因。</p>
+      <p data-zh="與傳統方法不同，劍橋大學的研究團隊保留了木材中的水分，忠實呈現活體木材結構，並藉由低溫掃描電子顯微鏡，觀察到鬱金香木材在結構上的獨特性。實驗結果在《新植物學家》揭露了鬱金香木的纖維直徑介於軟木（纖維直徑約為28奈米）和硬木（纖維直徑約為16奈米）之間，使科學家重新定義了一個全新的分類：中木（纖維直徑約為22奈米）。鬱金香樹的木材之所以如此獨特，可能與數百萬年前的大氣變化有關。當時大氣中的二氧化碳濃度從1000ppm下降至500ppm，促使鬱金香樹發展出高效的碳捕捉機制，在現今的環境正好發揮它們餓碳（carbon-hungry）的特性，成為當代的碳捕捉樹王。" data-en="Unlike traditional methods, a Cambridge team kept the water in the wood to preserve living structure and observed it by cryo-scanning electron microscopy. Reported in New Phytologist, tulip wood has a fibre diameter between softwood (about 28 nm) and hardwood (about 16 nm), so scientists defined a new class: midwood (about 22 nm). This may stem from atmospheric change: CO&lt;sub&gt;2&lt;/sub&gt; fell from 1000 ppm to 500 ppm, pushing the tulip tree to evolve efficient carbon capture, and its “carbon-hungry” nature serves well today.">與傳統方法不同，劍橋大學的研究團隊保留了木材中的水分，忠實呈現活體木材結構，並藉由低溫掃描電子顯微鏡，觀察到鬱金香木材在結構上的獨特性。實驗結果在《新植物學家》揭露了鬱金香木的纖維直徑介於軟木（纖維直徑約為28奈米）和硬木（纖維直徑約為16奈米）之間，使科學家重新定義了一個全新的分類：中木（纖維直徑約為22奈米）。鬱金香樹的木材之所以如此獨特，可能與數百萬年前的大氣變化有關。當時大氣中的二氧化碳濃度從1000ppm下降至500ppm，促使鬱金香樹發展出高效的碳捕捉機制，在現今的環境正好發揮它們餓碳（carbon-hungry）的特性，成為當代的碳捕捉樹王。</p>
+      <p data-zh="松樹可以活數千年，是最長壽的樹木。但是科學家發現，棕櫚樹可以活得更久，至少在細胞層面如此。最近發表在《美國植物學期刊》的一篇文章指出，一般的樹木會經歷「&lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;形成層讓莖和根加粗的生長。&quot; data-de=&quot;Growth by cambium that thickens stems and roots.&quot;&gt;次生&lt;/button&gt;」生長期，藉由不斷產生的年輕細胞來維持組織的功能，但棕櫚樹並不如此。例如右方顯微照片裡的棕屬植物，在它長達100~740年的一生中，每一個細胞都會持續活著。照片中間維管束的橫切面寬1.5公釐。" data-en="Pines can live thousands of years and are the longest-lived trees. But palms can live longer, at least at the cell level: an article in the American Journal of Botany notes that ordinary trees undergo &lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;形成層讓莖和根加粗的生長。&quot; data-de=&quot;Growth by cambium that thickens stems and roots.&quot;&gt;“secondary” growth&lt;/button&gt;, constantly making young cells to keep tissues working, but palms do not. In a palm of the genus shown in the micrograph, every cell stays alive through its 100–740 years. The vascular bundle cross-section in the middle is 1.5 mm wide.">松樹可以活數千年，是最長壽的樹木。但是科學家發現，棕櫚樹可以活得更久，至少在細胞層面如此。最近發表在《美國植物學期刊》的一篇文章指出，一般的樹木會經歷「<button type="button" class="term" aria-expanded="false" data-dz="形成層讓莖和根加粗的生長。" data-de="Growth by cambium that thickens stems and roots.">次生</button>」生長期，藉由不斷產生的年輕細胞來維持組織的功能，但棕櫚樹並不如此。例如右方顯微照片裡的棕屬植物，在它長達100~740年的一生中，每一個細胞都會持續活著。照片中間維管束的橫切面寬1.5公釐。</p>
+      <p data-zh="菟絲子是一種特別的植物、沒有葉子，因為缺乏葉綠素所以不是綠色的。菟絲子屬於旋花科一年生的草本被子植物，是一種構造頗為特殊的&lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;從另一株植物身上吸取水分和養分的植物。&quot; data-de=&quot;A plant that draws water and nutrients from another plant.&quot;&gt;寄生植物&lt;/button&gt;，缺乏根與葉的構造，所以無法自己行光合作用製造養分，也無法從土壤裡吸取水分，因而完全利用其爬藤狀的莖攀附在其他植物上，並從接觸植物的部位，長出吸器伸入植物體內，吸取寄主的養分維生。在台灣，菟絲子的寄生種類相當多樣，包括蕨類、裸子植物、雙子葉植物及單子葉植物，自草本、藤本到木本的灌木、喬木等，例如：平原菟絲子的寄主多達兩百多種，台灣菟絲子有一百多種寄主。此外，菟絲子有自我纏繞寄生的自我寄生現象（self-parasitim），也有寄生在別種寄生植物的重寄生現象（hyperparasitism），例如：平原菟絲子寄生在台灣菟絲子上、平原菟絲子寄生在一種樟科半寄生性植物無根藤（Cassytha filiformis）上。菟絲子為藥用植物，種子為中藥材，全株為草藥。『神農本草經』記載「菟絲子」為藥之上品，稱其&quot;主續絕傷，補不足，益氣力，肥健人。汁去面黚，久服明目，輕身延年。&quot;明代『本草綱目』及清代『本草綱目拾遺』等本草書籍均有收錄，能促進腎小細胞再生。對腎衰竭有療效。" data-en="Dodder is an unusual plant with no leaves; lacking chlorophyll, it is not green. It is an annual herbaceous angiosperm of the morning glory family, a parasite without roots or leaves that cannot make its own food or draw water from soil. It climbs other plants with its vine-like stem and sends haustoria into them to take nutrients. In Taiwan dodders parasitise ferns, gymnosperms, dicots and monocots, from herbs and vines to shrubs and trees: Cuscuta campestris has over 200 hosts and the Taiwan dodder over 100. Dodder can also parasitise itself (self-parasitism) or other &lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;從另一株植物身上吸取水分和養分的植物。&quot; data-de=&quot;A plant that draws water and nutrients from another plant.&quot;&gt;parasitic plants&lt;/button&gt; (hyperparasitism), for instance C. campestris on Taiwan dodder or on the hemiparasite Cassytha filiformis. It is medicinal: the seeds are a herbal drug and the whole plant a herb, recorded in classic Chinese materia medica and said to aid the kidneys.">菟絲子是一種特別的植物、沒有葉子，因為缺乏葉綠素所以不是綠色的。菟絲子屬於旋花科一年生的草本被子植物，是一種構造頗為特殊的<button type="button" class="term" aria-expanded="false" data-dz="從另一株植物身上吸取水分和養分的植物。" data-de="A plant that draws water and nutrients from another plant.">寄生植物</button>，缺乏根與葉的構造，所以無法自己行光合作用製造養分，也無法從土壤裡吸取水分，因而完全利用其爬藤狀的莖攀附在其他植物上，並從接觸植物的部位，長出吸器伸入植物體內，吸取寄主的養分維生。在台灣，菟絲子的寄生種類相當多樣，包括蕨類、裸子植物、雙子葉植物及單子葉植物，自草本、藤本到木本的灌木、喬木等，例如：平原菟絲子的寄主多達兩百多種，台灣菟絲子有一百多種寄主。此外，菟絲子有自我纏繞寄生的自我寄生現象（self-parasitim），也有寄生在別種寄生植物的重寄生現象（hyperparasitism），例如：平原菟絲子寄生在台灣菟絲子上、平原菟絲子寄生在一種樟科半寄生性植物無根藤（Cassytha filiformis）上。菟絲子為藥用植物，種子為中藥材，全株為草藥。『神農本草經』記載「菟絲子」為藥之上品，稱其"主續絕傷，補不足，益氣力，肥健人。汁去面黚，久服明目，輕身延年。"明代『本草綱目』及清代『本草綱目拾遺』等本草書籍均有收錄，能促進腎小細胞再生。對腎衰竭有療效。</p>
+    </article>
+    <figure class="exam-fig"><img src="assets/hs_bio_16/fig_palm.png" alt="棕櫚類莖內維管束橫切面顯微照片（原試卷附圖）" class="mid" loading="lazy"><figcaption data-zh="棕櫚類莖內維管束橫切面顯微照片（原試卷附圖）" data-en="Micrograph: vascular bundle in a palm stem (from the exam)">棕櫚類莖內維管束橫切面顯微照片（原試卷附圖）</figcaption></figure>
+    <div class="note">
+      <h4 data-zh="高中觀念小卡：植物演化的關鍵構造" data-en="High-school card: key steps in plant evolution">高中觀念小卡：植物演化的關鍵構造</h4>
+      <p data-zh="孢子（蘚苔就有）→ &lt;b&gt;維管束&lt;/b&gt;（蕨類）→ &lt;b&gt;種子&lt;/b&gt;（裸子）→ &lt;b&gt;花與子房&lt;/b&gt;（被子）。" data-en="Spores (already in mosses) → &lt;b&gt;vascular tissue&lt;/b&gt; (ferns) → &lt;b&gt;seeds&lt;/b&gt; (gymnosperms) → &lt;b&gt;flowers and ovary&lt;/b&gt; (angiosperms).">孢子（蘚苔就有）→ <b>維管束</b>（蕨類）→ <b>種子</b>（裸子）→ <b>花與子房</b>（被子）。</p>
+      <p data-zh="果實由子房發育而來；真正的種子要從果實裡面取出。" data-en="Fruits develop from the ovary; a true seed is taken out from inside a fruit.">果實由子房發育而來；真正的種子要從果實裡面取出。</p>
+    </div>
+    <a class="ref-link" href="biology_plants_diversity.html" data-zh="國中複習：蘚苔、蕨類、裸子與被子植物 →" data-en="Junior review: mosses, ferns, gymnosperms, angiosperms →">國中複習：蘚苔、蕨類、裸子與被子植物 →</a>
+    <a class="ref-link" href="biology_naming_classification.html" data-zh="國中複習：界門綱目科屬種 →" data-en="Junior review: classification ranks →">國中複習：界門綱目科屬種 →</a>
+    <section class="exam" id="exam-tab3"></section>
+  </section>
+  <section class="panel tab-view" id="tab4">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="這是一篇很長的文章。先抓三件事：誰在造礁、什麼環境它贏、它為什麼能堆起來。" data-en="A long text. Track three things: who builds the reef, where they win, and why their skeletons pile up.">這是一篇很長的文章。先抓三件事：誰在造礁、什麼環境它贏、它為什麼能堆起來。</span></div>
+      </div>
+    </div>
+    <div class="panel-header"><h2 data-zh="殼狀珊瑚藻與相對優勢模型" data-en="Crustose coralline algae and the relative dominance model">殼狀珊瑚藻與相對優勢模型</h2></div>
+    <article class="read">
+      <h3 data-zh="文章：桃園藻礁" data-en="Reading: The Taoyuan algal reef">文章：桃園藻礁</h3>
+      <p data-zh="桃園市大園區、觀音區及新屋區的海岸線，一段綿延27公里的藻礁地形，是臺灣面積最大的藻礁。「藻礁（Algal Reef）」顧名思義是由藻類所建構而成的礁體，與大家熟知的珊瑚礁有所不同，珊瑚礁的造礁生物為珊瑚蟲，桃園藻礁的主要造礁生物是&lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;平貼著生長、細胞壁會沉積碳酸鈣的紅藻。&quot; data-de=&quot;Red algae that grow flat and deposit calcium carbonate in their cell walls.&quot;&gt;殼狀珊瑚藻&lt;/button&gt;。殼狀珊瑚藻與珊瑚一樣，具有鈣化能力，形成碳酸鈣以穩定的&lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;碳酸鈣的一種穩定結晶形式。&quot; data-de=&quot;A stable crystal form of calcium carbonate.&quot;&gt;方解石&lt;/button&gt;結晶形式累積在細胞壁內，藻體層層堆疊建構出石灰岩礁體，造就出高生產力且豐富多樣性的藻礁生態環境與世界級壯觀的地景─ ─「桃園藻礁」。" data-en="Along the coast of Dayuan, Guanyin and Xinwu in Taoyuan stretches 27 km of algal reef, the largest in Taiwan. An algal reef is built by algae, unlike a coral reef built by coral polyps; the main builders in Taoyuan are &lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;平貼著生長、細胞壁會沉積碳酸鈣的紅藻。&quot; data-de=&quot;Red algae that grow flat and deposit calcium carbonate in their cell walls.&quot;&gt;crustose coralline algae&lt;/button&gt;. Like coral they calcify, laying down stable &lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;碳酸鈣的一種穩定結晶形式。&quot; data-de=&quot;A stable crystal form of calcium carbonate.&quot;&gt;calcite&lt;/button&gt; in their cell walls, and layer upon layer they build limestone reef, creating a productive, diverse habitat and a world-class landscape.">桃園市大園區、觀音區及新屋區的海岸線，一段綿延27公里的藻礁地形，是臺灣面積最大的藻礁。「藻礁（Algal Reef）」顧名思義是由藻類所建構而成的礁體，與大家熟知的珊瑚礁有所不同，珊瑚礁的造礁生物為珊瑚蟲，桃園藻礁的主要造礁生物是<button type="button" class="term" aria-expanded="false" data-dz="平貼著生長、細胞壁會沉積碳酸鈣的紅藻。" data-de="Red algae that grow flat and deposit calcium carbonate in their cell walls.">殼狀珊瑚藻</button>。殼狀珊瑚藻與珊瑚一樣，具有鈣化能力，形成碳酸鈣以穩定的<button type="button" class="term" aria-expanded="false" data-dz="碳酸鈣的一種穩定結晶形式。" data-de="A stable crystal form of calcium carbonate.">方解石</button>結晶形式累積在細胞壁內，藻體層層堆疊建構出石灰岩礁體，造就出高生產力且豐富多樣性的藻礁生態環境與世界級壯觀的地景─ ─「桃園藻礁」。</p>
+      <p data-zh="珊瑚藻是一群具有鈣化能力的紅藻，在分類上屬於紅藻門、真紅藻綱、珊瑚藻亞綱。全世界珊瑚藻亞綱物種數約700餘種。珊瑚藻亞綱可被分成珊瑚藻目（Corallinales）、軟石藻目（Hapalidiales）、胞石藻目（Sporolithales）和紅柳珊瑚藻目（Rhodogorgonales）四個目。其中，以珊瑚藻目多樣性最高（約400餘種），軟石藻目則次之（約有200餘種），而胞石藻目與紅柳珊瑚藻目的藻種數遠低於前述兩者，共約30餘種。根據目前已知年代最早的珊瑚藻化石紀錄，其出現時間可回朔至前寒武紀晚期約5億8000萬年前。在珊瑚藻的四個目中，除紅柳珊瑚藻目因鈣化能力弱無法造礁，其它三個目則有較好的鈣化能力而能參與造礁。" data-en="Coralline algae are red algae that calcify (phylum Rhodophyta, class Florideophyceae, subclass Corallinophycidae), with about 700 species worldwide in four orders: Corallinales (the most diverse, over 400), Hapalidiales (over 200), Sporolithales and Rhodogorgonales (only about 30 together). The earliest coralline fossils date back about 580 million years to the late Precambrian. Rhodogorgonales calcify too weakly to build reefs; the other three can.">珊瑚藻是一群具有鈣化能力的紅藻，在分類上屬於紅藻門、真紅藻綱、珊瑚藻亞綱。全世界珊瑚藻亞綱物種數約700餘種。珊瑚藻亞綱可被分成珊瑚藻目（Corallinales）、軟石藻目（Hapalidiales）、胞石藻目（Sporolithales）和紅柳珊瑚藻目（Rhodogorgonales）四個目。其中，以珊瑚藻目多樣性最高（約400餘種），軟石藻目則次之（約有200餘種），而胞石藻目與紅柳珊瑚藻目的藻種數遠低於前述兩者，共約30餘種。根據目前已知年代最早的珊瑚藻化石紀錄，其出現時間可回朔至前寒武紀晚期約5億8000萬年前。在珊瑚藻的四個目中，除紅柳珊瑚藻目因鈣化能力弱無法造礁，其它三個目則有較好的鈣化能力而能參與造礁。</p>
+      <p data-zh="在造礁珊瑚藻中，由藻體的外觀形態可分為兩類，一是有關節狀結構的有節珊瑚藻，藻體形態有明顯分支結構，由固定於基質上的一點向上生長突出。另一類稱為無節珊瑚藻，藻體無關節狀結構，生長時黏附在硬的基質上，如礫石、珊瑚礁等表面，形態如葉狀、枝狀、疣瘤狀或殼狀，無論是哪一種形態都是平貼表面生長，在外觀上形成一層堅硬的殼狀結構，因此無節珊瑚藻又名為殼狀珊瑚藻。有節珊瑚藻雖然鈣化能力與殼狀珊瑚藻相似，但因為藻體突出，所以細胞死去後，藻體會由基質脫離無法堆疊，唯獨殼狀珊瑚藻的藻體能層層堆疊，最後累積形成礁石。" data-en="Reef-building corallines have two forms. Geniculate (jointed) ones branch upward from a fixed point. Nongeniculate ones have no joints and stick flat to hard surfaces such as gravel or coral, forming a hard crust, hence “crustose”. Jointed forms calcify as well, but because they stick out, dead thalli break off and cannot pile up; only crustose corallines accumulate layer by layer into reef rock.">在造礁珊瑚藻中，由藻體的外觀形態可分為兩類，一是有關節狀結構的有節珊瑚藻，藻體形態有明顯分支結構，由固定於基質上的一點向上生長突出。另一類稱為無節珊瑚藻，藻體無關節狀結構，生長時黏附在硬的基質上，如礫石、珊瑚礁等表面，形態如葉狀、枝狀、疣瘤狀或殼狀，無論是哪一種形態都是平貼表面生長，在外觀上形成一層堅硬的殼狀結構，因此無節珊瑚藻又名為殼狀珊瑚藻。有節珊瑚藻雖然鈣化能力與殼狀珊瑚藻相似，但因為藻體突出，所以細胞死去後，藻體會由基質脫離無法堆疊，唯獨殼狀珊瑚藻的藻體能層層堆疊，最後累積形成礁石。</p>
+      <p data-zh="在桃園這片壯麗的現生藻礁上，到底哪些殼狀珊瑚藻物種為主要的建造者？桃園觀音藻礁共有8種殼狀珊瑚藻，分別為三種膨石藻（Phymatolithon）、一種中葉藻（Mesophyllum）、兩種哈式石葉藻（Harveylithon）、一種石枝藻（Lithothamnion）及一種胞石藻（Sporolithon），且這8種殼狀珊瑚皆是新種，有待進一步的命名。此結果著實令人感到驚訝，在相隔不到2公里的藻礁區塊，各自有不同且過去未曾記錄的種類，顯示桃園藻礁不僅蘊含許多未知的生物多樣性，也是產生殼狀珊瑚藻新種的熱點。桃園藻礁則是臺灣現生藻礁中，涵蓋範圍最大的分布地點。雖然恆春半島的旭海及風吹砂也有發現零星小區塊藻礁，但多數已是抬升隆起珊瑚礁中的一部分，成為地質化石。" data-en="Which crustose species build the Taoyuan reef? The Guanyin reef has eight: three of Phymatolithon, one Mesophyllum, two Harveylithon, one Lithothamnion and one Sporolithon, all eight new to science. Patches less than 2 km apart hold different, previously unrecorded species, showing rich unknown diversity and a hotspot for new species. Taoyuan has the widest living algal reef in Taiwan; the small patches on the Hengchun peninsula are mostly fossil parts of raised coral reef.">在桃園這片壯麗的現生藻礁上，到底哪些殼狀珊瑚藻物種為主要的建造者？桃園觀音藻礁共有8種殼狀珊瑚藻，分別為三種膨石藻（Phymatolithon）、一種中葉藻（Mesophyllum）、兩種哈式石葉藻（Harveylithon）、一種石枝藻（Lithothamnion）及一種胞石藻（Sporolithon），且這8種殼狀珊瑚皆是新種，有待進一步的命名。此結果著實令人感到驚訝，在相隔不到2公里的藻礁區塊，各自有不同且過去未曾記錄的種類，顯示桃園藻礁不僅蘊含許多未知的生物多樣性，也是產生殼狀珊瑚藻新種的熱點。桃園藻礁則是臺灣現生藻礁中，涵蓋範圍最大的分布地點。雖然恆春半島的旭海及風吹砂也有發現零星小區塊藻礁，但多數已是抬升隆起珊瑚礁中的一部分，成為地質化石。</p>
+      <p data-zh="一般印象中臺灣西部海岸多為沙岸，河川帶來大量泥沙，容易形成泥灘地的潮間帶，會使附近水域的泥沙量提高，而不適合珊瑚藻生長，但為何桃園大園至新屋的潮間帶是一大片藻礁的海岸？利用碳–14放射性同位素定年，分析桃園藻礁岩芯，發現礁體開始形成的時間最早始於約7500年前，是建構在古石門沖積扇所帶來的大量礫石之上，在當時氣候變暖使得海平面快速上升，逐漸淹過古石門沖積扇所形成的桃園台地前緣，台地前緣的礫石成為殼狀珊瑚藻的生長基質。當這些礫石表面長滿殼狀珊瑚藻後，進一步吸引珊瑚幼蟲的入添，形成以珊瑚為主的礁體。但大約在4400年前因氣候變得更溫暖潮濕，加上河水注入增加了營養鹽及海浪擾動，造成海沙來去覆蓋，使得珊瑚為主的生態系，逐漸轉為更耐水體懸浮沉積物的殼狀珊瑚藻為主之生態系。整體而言，桃園藻礁礁體以珊瑚藻與珊瑚交織而成，下半部以珊瑚礁為主，而上半部則以珊瑚藻為主的結構。由地質探鑽研究得知，桃園藻礁發育連續且範圍寬廣，是目前全臺灣現生藻礁中最大的一片，且此區域的殼狀珊瑚藻仍很活躍，生態上要維持殼狀珊湖藻為主要造礁生物，需要天時地利且因緣巧合的環境因子組合。" data-en="Taiwan’s west coast is usually sandy or muddy and unsuited to coralline algae, so why is there reef here? Carbon-14 dating of cores shows reef growth began about 7,500 years ago on the abundant gravel of the old Shimen alluvial fan, as warming raised the sea over the edge of the Taoyuan tableland. Crustose corallines covered the gravel, which then attracted coral larvae, giving a coral-dominated reef. From about 4,400 years ago, a warmer, wetter climate with more river nutrients, wave disturbance and shifting sand turned the coral system into one dominated by corallines, which tolerate suspended sediment better. So the lower reef is mainly coral and the upper part mainly coralline algae, and these algae are still very active.">一般印象中臺灣西部海岸多為沙岸，河川帶來大量泥沙，容易形成泥灘地的潮間帶，會使附近水域的泥沙量提高，而不適合珊瑚藻生長，但為何桃園大園至新屋的潮間帶是一大片藻礁的海岸？利用碳–14放射性同位素定年，分析桃園藻礁岩芯，發現礁體開始形成的時間最早始於約7500年前，是建構在古石門沖積扇所帶來的大量礫石之上，在當時氣候變暖使得海平面快速上升，逐漸淹過古石門沖積扇所形成的桃園台地前緣，台地前緣的礫石成為殼狀珊瑚藻的生長基質。當這些礫石表面長滿殼狀珊瑚藻後，進一步吸引珊瑚幼蟲的入添，形成以珊瑚為主的礁體。但大約在4400年前因氣候變得更溫暖潮濕，加上河水注入增加了營養鹽及海浪擾動，造成海沙來去覆蓋，使得珊瑚為主的生態系，逐漸轉為更耐水體懸浮沉積物的殼狀珊瑚藻為主之生態系。整體而言，桃園藻礁礁體以珊瑚藻與珊瑚交織而成，下半部以珊瑚礁為主，而上半部則以珊瑚藻為主的結構。由地質探鑽研究得知，桃園藻礁發育連續且範圍寬廣，是目前全臺灣現生藻礁中最大的一片，且此區域的殼狀珊瑚藻仍很活躍，生態上要維持殼狀珊湖藻為主要造礁生物，需要天時地利且因緣巧合的環境因子組合。</p>
+      <p data-zh="根據「相對優勢模型假說（relative dominance model hypothesis）」如圖，在熱帶亞熱帶海域中，「營養鹽」與「擾動」兩個主要的環境因子，會決定那一類光合作用生物成為主要優勢。桃園沿海有許多細小的河川，因水流量不大無法衝破東北季風造成由北而南沿岸流所堆積的沙丘，導致河水轉彎向南出海或以伏流方式進入大海，造成附近海水營養鹽增加但又不受河口大量泥沉積物的影響，另外還有海沙季節性來去覆蓋的影響，這樣環境不適合珊瑚生長，卻是殼狀珊瑚藻最佳生長的場域。" data-en="The “relative dominance model” (figure) says that in tropical and subtropical seas, nutrients and disturbance decide which photosynthetic organisms dominate. Off Taoyuan many small rivers cannot break through the sand dunes built by the monsoon-driven current, so they turn south or seep out underground, raising nutrients without large mud deposits at river mouths; sand also covers and uncovers the reef seasonally. Corals do poorly here, but crustose corallines thrive.">根據「相對優勢模型假說（relative dominance model hypothesis）」如圖，在熱帶亞熱帶海域中，「營養鹽」與「擾動」兩個主要的環境因子，會決定那一類光合作用生物成為主要優勢。桃園沿海有許多細小的河川，因水流量不大無法衝破東北季風造成由北而南沿岸流所堆積的沙丘，導致河水轉彎向南出海或以伏流方式進入大海，造成附近海水營養鹽增加但又不受河口大量泥沉積物的影響，另外還有海沙季節性來去覆蓋的影響，這樣環境不適合珊瑚生長，卻是殼狀珊瑚藻最佳生長的場域。</p>
+      <p data-zh="藻類學家認為鈣化能力的演化，是為了在偏鹼性的海洋環境中促進光合作用，或抵禦藻食性動物的啃食。海藻中約有5%的種類，能吸收外界鈣離子（Ca2+）及重碳酸氫根離子（HCO3-），發生鈣化反應，除形成碳酸鈣累積，也促進光合作用反應合成其生長所需之碳水化合物。Ca2+ + 2HCO3→CaCO3+ O2+ CH2O但並非所有具鈣化能力的藻類都能成為造礁生物，多數具有鈣化能力的藻類，是將碳酸鈣以不穩定的霰石（aragonite）結晶形式累積在細胞壁表面或細胞間隙，細胞在老化死去後藻體會整個碎裂無法累積成礁石，唯獨殼狀珊瑚藻，將碳酸鈣累積在細胞壁內，藻體可累積形成礁石，因此，殼狀珊瑚藻生態系被視為全球相當重要的碳固定生態系統。停駐在低潮位，望著裸露出的藻礁前緣，猶如紅寶石般的殼狀珊瑚藻，在夕陽的餘暉下閃耀著，彷彿訴說著她的特殊與珍貴，用千年的時間所建構出的美麗。當我們以減碳為口號所提出的短期建設，卻一夕之間全盤毀滅真正能長期減碳的生態系，或許我們該停下來好好思考這些問題，並做出更好的規畫。" data-en="Phycologists think calcification evolved to aid photosynthesis in alkaline seawater or to deter grazers. About 5% of seaweeds take up Ca²⁺ and HCO₃⁻ to calcify: Ca²⁺ + 2HCO₃⁻ → CaCO₃ + O&lt;sub&gt;2&lt;/sub&gt; + CH&lt;sub&gt;2&lt;/sub&gt;O. Not all calcifying algae build reefs: most deposit unstable aragonite on or between cells and crumble when they die. Only crustose corallines deposit it inside the cell walls, so their ecosystem is seen as an important carbon sink worldwide.">藻類學家認為鈣化能力的演化，是為了在偏鹼性的海洋環境中促進光合作用，或抵禦藻食性動物的啃食。海藻中約有5%的種類，能吸收外界鈣離子（Ca2+）及重碳酸氫根離子（HCO3-），發生鈣化反應，除形成碳酸鈣累積，也促進光合作用反應合成其生長所需之碳水化合物。Ca2+ + 2HCO3→CaCO3+ O2+ CH2O但並非所有具鈣化能力的藻類都能成為造礁生物，多數具有鈣化能力的藻類，是將碳酸鈣以不穩定的霰石（aragonite）結晶形式累積在細胞壁表面或細胞間隙，細胞在老化死去後藻體會整個碎裂無法累積成礁石，唯獨殼狀珊瑚藻，將碳酸鈣累積在細胞壁內，藻體可累積形成礁石，因此，殼狀珊瑚藻生態系被視為全球相當重要的碳固定生態系統。停駐在低潮位，望著裸露出的藻礁前緣，猶如紅寶石般的殼狀珊瑚藻，在夕陽的餘暉下閃耀著，彷彿訴說著她的特殊與珍貴，用千年的時間所建構出的美麗。當我們以減碳為口號所提出的短期建設，卻一夕之間全盤毀滅真正能長期減碳的生態系，或許我們該停下來好好思考這些問題，並做出更好的規畫。</p>
+    </article>
+    <figure class="exam-fig"><img src="assets/hs_bio_16/fig_model.png" alt="相對優勢模型（原試卷附圖）：營養鹽與干擾強度決定誰占優勢" class="mid" loading="lazy"><figcaption data-zh="相對優勢模型（原試卷附圖）：營養鹽與干擾強度決定誰占優勢" data-en="The relative dominance model (from the exam): nutrients and disturbance decide who dominates">相對優勢模型（原試卷附圖）：營養鹽與干擾強度決定誰占優勢</figcaption></figure>
+    <a class="ref-link" href="biology_ecology_environment.html" data-zh="國中複習：海洋生態與保育 →" data-en="Junior review: marine ecosystems and conservation →">國中複習：海洋生態與保育 →</a>
+    <section class="exam" id="exam-tab4"></section>
+  </section>
+  <section class="panel tab-view" id="tab5">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="作者把河床下面比喻成腸道。類比題要問的是：兩邊「哪一點像」，哪一點其實不像。" data-en="The writer compares the riverbed to a gut. For analogy questions ask which points match and which do not.">作者把河床下面比喻成腸道。類比題要問的是：兩邊「哪一點像」，哪一點其實不像。</span></div>
+      </div>
+    </div>
+    <div class="panel-header"><h2 data-zh="生態過渡帶、生物膜與溪流復育" data-en="Ecotones, biofilms and stream restoration">生態過渡帶、生物膜與溪流復育</h2></div>
+    <article class="read">
+      <h3 data-zh="文章：伏流水層：河川的腸道" data-en="Reading: The hyporheic zone: a river’s gut">文章：伏流水層：河川的腸道</h3>
+      <p data-zh="伏流水層:河川腸道鮮為人知的伏流水層，是由一層潮濕的石頭與沉積物所組成，裡頭充滿微小生物。它位在河川、溪流或溪床的下方，並延伸至河岸之外，為河道供給營養物質，並能清除污染物，功能類似於人類的腸道或肝臟。對大型河川來說，伏流水層可能深達數公尺，且可橫向延伸到河岸外約1.6公里之遠。它能調節各種重要的物理、生物及化學作用，維持水道健康，包括河床空氣流通、河水的含氧、水溫調節、清除污染及生產食物等。" data-en="The little-known hyporheic zone is a layer of wet stones and sediment full of tiny life. It lies beneath rivers and streambeds and extends beyond the banks, supplying nutrients to the channel and removing pollutants, much like the human intestine or liver. Under large rivers it can be several metres deep and reach about 1.6 km sideways. It regulates physical, biological and chemical processes that keep waterways healthy: air exchange in the bed, oxygen and temperature of the water, pollutant removal and food production.">伏流水層:河川腸道鮮為人知的伏流水層，是由一層潮濕的石頭與沉積物所組成，裡頭充滿微小生物。它位在河川、溪流或溪床的下方，並延伸至河岸之外，為河道供給營養物質，並能清除污染物，功能類似於人類的腸道或肝臟。對大型河川來說，伏流水層可能深達數公尺，且可橫向延伸到河岸外約1.6公里之遠。它能調節各種重要的物理、生物及化學作用，維持水道健康，包括河床空氣流通、河水的含氧、水溫調節、清除污染及生產食物等。</p>
+      <p data-zh="上方的溪水向下滲入伏流水層，與從下方往上湧出的地下水匯合，之後向下游流動（不過比地表水慢得多）並調節極度寒冷或溫熱的溪流水溫。降雨以及偶然發生於河岸外的泛濫，有助補充地下水及伏流水層的水量。健康的伏流水層充滿生機：甲殼類、蠕蟲及水生昆蟲不斷來去於伏流水層與地面逕流（surface flow）之間；各種線蟲、橈足類、輪蟲及緩步動物也會上下挖掘出供水流在地下混合的空間；微生物在這整片區域裡繁殖；從下方湧出的水，為溪床上的鮭魚卵帶入氧氣。並為甲殼類、魚類及其他溪流生物提供食物。微生物分解污染物並協助氮、磷及碳等營養物質的循環。伏流水層是個充滿生機的地方，其間的水化學、溫度及生物形式，與上方的溪流及下方的地下水都不一樣。這類介於兩者之間的生態系，稱為&lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;兩種生態系交界、兼有兩邊特徵與生物的區域。&quot; data-de=&quot;The zone where two ecosystems meet, sharing features and species of both.&quot;&gt;生態過渡帶&lt;/button&gt;（ecotone），是個可以蘊藏豐富生物多樣性的過渡空間，因為來自鄰近環境的物種也會行經這裡，與那些只生活在該空間的微生物及其他小生物交流。" data-en="Stream water seeps down into it, meets groundwater welling up from below, and flows downstream (much more slowly than surface water), moderating very cold or warm temperatures; rain and occasional floods recharge it. A healthy zone teems with life: crustaceans, worms and aquatic insects move between it and the surface flow; nematodes, copepods, rotifers and tardigrades burrow and open spaces for mixing; microbes multiply throughout; upwelling water brings oxygen to salmon eggs. Microbes break down pollutants and help cycle nitrogen, phosphorus and carbon. Its water chemistry, temperature and life forms differ from both the stream above and the groundwater below. Such an in-between ecosystem is an &lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;兩種生態系交界、兼有兩邊特徵與生物的區域。&quot; data-de=&quot;The zone where two ecosystems meet, sharing features and species of both.&quot;&gt;ecotone&lt;/button&gt;, a transition space that can hold rich biodiversity because species from neighbouring environments pass through and interact with those living only there.">上方的溪水向下滲入伏流水層，與從下方往上湧出的地下水匯合，之後向下游流動（不過比地表水慢得多）並調節極度寒冷或溫熱的溪流水溫。降雨以及偶然發生於河岸外的泛濫，有助補充地下水及伏流水層的水量。健康的伏流水層充滿生機：甲殼類、蠕蟲及水生昆蟲不斷來去於伏流水層與地面逕流（surface flow）之間；各種線蟲、橈足類、輪蟲及緩步動物也會上下挖掘出供水流在地下混合的空間；微生物在這整片區域裡繁殖；從下方湧出的水，為溪床上的鮭魚卵帶入氧氣。並為甲殼類、魚類及其他溪流生物提供食物。微生物分解污染物並協助氮、磷及碳等營養物質的循環。伏流水層是個充滿生機的地方，其間的水化學、溫度及生物形式，與上方的溪流及下方的地下水都不一樣。這類介於兩者之間的生態系，稱為<button type="button" class="term" aria-expanded="false" data-dz="兩種生態系交界、兼有兩邊特徵與生物的區域。" data-de="The zone where two ecosystems meet, sharing features and species of both.">生態過渡帶</button>（ecotone），是個可以蘊藏豐富生物多樣性的過渡空間，因為來自鄰近環境的物種也會行經這裡，與那些只生活在該空間的微生物及其他小生物交流。</p>
+      <p data-zh="然而，都市往往把溪流截彎取直，建造水泥河岸，大大損傷伏流水層。落在人行道及屋頂上的雨水無法滲入土壤，而是從這些堅硬的表面沖刷而過，一路挾帶細小的灰塵及污染物、衝進溪流。這些生態學家稱為「湍流」（flashy）的水流會產生水龍帶效應（firehose effect），把溪床和下方伏流水層沉積了好幾世紀的物質沖刷一空，最後只剩下方不透水的岩層，例如真岩或花崗岩層。一條有堤岸的筆直河道通常無法容納這些湍急的逕流，導致大量水溢出河岸，淹沒周圍地區。有良好伏流水層的溪流其緩慢的水流更容易滲入地下，經過一段時間之後，其中有部份會透過伏流水層重返溪流，在乾旱時期補充水量。具有穩定伏流水層的天然溪流，冬季與夏季之間的流量差異較小，有助於溪流終年維持水位的平衡，在乾旱地區亦是如此。這些作用讓溪流能自力維持穩定，如果伏流水層受到破壞，溪流的腸道就失去功能，要維持河道健康的機會渺茫，就類似於人類因腸道微生物群系失衡而出現嚴重消化道問題。" data-en="Cities, however, often straighten streams and build concrete banks, badly damaging the zone. Rain on pavements and roofs cannot soak in; it washes off with dust and pollutants into streams. These “flashy” flows create a firehose effect that scours away material deposited over centuries, leaving only impermeable rock such as granite. A straight, embanked channel often cannot hold the torrent, which floods the surroundings. In streams with a good hyporheic zone, slow water sinks more easily and part of it later returns, topping up the stream in droughts. Natural streams with a stable zone vary less between winter and summer. If the zone is destroyed, the stream’s gut stops working, much as people suffer serious digestive trouble when gut microbes are out of balance.">然而，都市往往把溪流截彎取直，建造水泥河岸，大大損傷伏流水層。落在人行道及屋頂上的雨水無法滲入土壤，而是從這些堅硬的表面沖刷而過，一路挾帶細小的灰塵及污染物、衝進溪流。這些生態學家稱為「湍流」（flashy）的水流會產生水龍帶效應（firehose effect），把溪床和下方伏流水層沉積了好幾世紀的物質沖刷一空，最後只剩下方不透水的岩層，例如真岩或花崗岩層。一條有堤岸的筆直河道通常無法容納這些湍急的逕流，導致大量水溢出河岸，淹沒周圍地區。有良好伏流水層的溪流其緩慢的水流更容易滲入地下，經過一段時間之後，其中有部份會透過伏流水層重返溪流，在乾旱時期補充水量。具有穩定伏流水層的天然溪流，冬季與夏季之間的流量差異較小，有助於溪流終年維持水位的平衡，在乾旱地區亦是如此。這些作用讓溪流能自力維持穩定，如果伏流水層受到破壞，溪流的腸道就失去功能，要維持河道健康的機會渺茫，就類似於人類因腸道微生物群系失衡而出現嚴重消化道問題。</p>
+      <p data-zh="保育伏流水層是否也有孕育生物並減少污染的效果？科學家團隊嘗試在人為建造的伏流水層復育生物。就像重建人類腸道內生態一樣，該過程有點像餵食益生菌，甚至像糞便移植，以恢復其腸道微生物群系。結果發現，在整治的河段中開始生長的微生物，比起附近未整治河段裡的微生物更加活躍，也許是形成&lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;一群微生物黏在表面形成的薄層。&quot; data-de=&quot;A thin layer of microbes stuck to a surface.&quot;&gt;生物膜&lt;/button&gt;(是指一群微生物)、清除污染物或分解有機物質。在河段整治後的伏流水層中，甲殼類動物、蠕蟲及昆蟲增加七倍，整體物種多樣性也大幅增加。" data-en="Can conserving the zone also foster life and cut pollution? Scientists tried restoring life in artificial hyporheic zones, a bit like feeding probiotics or even a faecal transplant to restore gut microbes. Microbes that grew in restored reaches were more active than in nearby unrestored ones, perhaps forming &lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;一群微生物黏在表面形成的薄層。&quot; data-de=&quot;A thin layer of microbes stuck to a surface.&quot;&gt;biofilms&lt;/button&gt;, removing pollutants or decomposing organic matter. Crustaceans, worms and insects increased sevenfold and species diversity rose greatly.">保育伏流水層是否也有孕育生物並減少污染的效果？科學家團隊嘗試在人為建造的伏流水層復育生物。就像重建人類腸道內生態一樣，該過程有點像餵食益生菌，甚至像糞便移植，以恢復其腸道微生物群系。結果發現，在整治的河段中開始生長的微生物，比起附近未整治河段裡的微生物更加活躍，也許是形成<button type="button" class="term" aria-expanded="false" data-dz="一群微生物黏在表面形成的薄層。" data-de="A thin layer of microbes stuck to a surface.">生物膜</button>(是指一群微生物)、清除污染物或分解有機物質。在河段整治後的伏流水層中，甲殼類動物、蠕蟲及昆蟲增加七倍，整體物種多樣性也大幅增加。</p>
+      <p data-zh="此外，科學家把追蹤染料放入一個人工建造的瀑布池，瀑布池能促使溪水滲入伏流水層。然後監測往下游2.1公尺和4.5公尺處的出口點，以找出「某一批水」在重新回到地面逕流之前，停留了多長時間；結果發現，停留在下方的時間通常為30分鐘到三小時，或者更久。他們也採集溪流水樣，用質譜儀測量來自暴雨逕流的各種污染物，發現其數量近1900種。這群科學家針對不同批水流入伏流水層之前及重新回到地面之後進行採樣，並把它們與流至下游的水進行比較。地面逕流中大約17%化學物質的濃度降低了至少一半，2.1公尺長的伏流水層則是59%，4.5公尺長的伏流水層則是78%。由於水在這些短短的伏流水層中停留的時間太短，研究團隊認為多數的污染物應是卡在沉積物或生物膜上，而不是立即由微生物分解，不過時間稍久之後通常就會分解。這兩項都市溪流的小型整治計畫能有助重新啟動一個正常運作的生態系，科學家認為這在未來真的大有可為。" data-en="They also added tracer dye to an artificial pool that pushes stream water into the zone, and monitored outlets 2.1 m and 4.5 m downstream: a parcel of water usually stayed underground for 30 minutes to three hours or more. Mass spectrometry found nearly 1,900 storm-runoff pollutants. About 17% of chemicals fell by at least half in surface flow, 59% over the 2.1 m zone and 78% over the 4.5 m zone. The stay is so short that the team thinks most pollutants are first trapped in sediment or biofilm and broken down later. These two small urban stream projects can help restart a working ecosystem, which scientists see as very promising.">此外，科學家把追蹤染料放入一個人工建造的瀑布池，瀑布池能促使溪水滲入伏流水層。然後監測往下游2.1公尺和4.5公尺處的出口點，以找出「某一批水」在重新回到地面逕流之前，停留了多長時間；結果發現，停留在下方的時間通常為30分鐘到三小時，或者更久。他們也採集溪流水樣，用質譜儀測量來自暴雨逕流的各種污染物，發現其數量近1900種。這群科學家針對不同批水流入伏流水層之前及重新回到地面之後進行採樣，並把它們與流至下游的水進行比較。地面逕流中大約17%化學物質的濃度降低了至少一半，2.1公尺長的伏流水層則是59%，4.5公尺長的伏流水層則是78%。由於水在這些短短的伏流水層中停留的時間太短，研究團隊認為多數的污染物應是卡在沉積物或生物膜上，而不是立即由微生物分解，不過時間稍久之後通常就會分解。這兩項都市溪流的小型整治計畫能有助重新啟動一個正常運作的生態系，科學家認為這在未來真的大有可為。</p>
+    </article>
+    <a class="ref-link" href="biology_ecology_environment.html" data-zh="國中複習：生態系與人為影響 →" data-en="Junior review: ecosystems and human impact →">國中複習：生態系與人為影響 →</a>
+    <section class="exam" id="exam-tab5"></section>
+  </section>
+<script>
+  let LANG = 'zh';
+  function tr(zhText, enText) { return LANG === 'en' ? enText : zhText; }
+  function applyTranslations() {
+    document.querySelectorAll('[data-zh][data-en]').forEach(el => { el.innerHTML = el.getAttribute('data-' + LANG); });
+    document.querySelectorAll('.lang-btn').forEach(b => {
+      const on = b.dataset.lang === LANG;
+      b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on));
+    });
+  }
+  function setLanguage(lang) {
+    LANG = lang;
+    document.documentElement.lang = LANG === 'en' ? 'en' : 'zh-Hant';
+    document.title = LANG === 'en' ? "Plants and Ecology" : "植物與生態";
+    applyTranslations();
+    document.dispatchEvent(new Event('langchange'));
+  }
+  document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => setLanguage(b.dataset.lang)));
+
+  function switchTab(tab) {
+    document.querySelectorAll('.tab-view').forEach(v => v.classList.toggle('active', v.id === tab));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    document.dispatchEvent(new Event('motiontab'));
+  }
+  document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+  function dismissIntro() {
+    const el = document.getElementById('introScreen');
+    if (!el || el.classList.contains('exiting')) return;
+    el.classList.add('exiting');
+    setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 720);
+  }
+  document.getElementById('introScreen').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dismissIntro(); } });
+  applyTranslations();
+</script>
+<script src="hs_js/hs_bio_16_exam_1225_v1.js?v=20261225-a"></script>
+<script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
+<script defer src="assets/quiz/quiz_hs_bio_16_1225_v1.js?v=20261225-a"></script>
+<script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
+<script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
+<script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
+<script defer src="assets/visit_counter_1206_v1.js?v=20261207-b"></script>
+</body>
+</html>

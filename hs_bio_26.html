@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>病毒、細菌與共生</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-base: #11261f;
+    --bg-panel: #17332a;
+    --bg-panel-hover: #1e4236;
+    --chalk-white: #f6f3ea;
+    --chalk-muted: #a3b8b0;
+    --chalk-yellow: #ffe066;
+    --chalk-teal: #4dd2ff;
+    --chalk-coral: #ff8040;
+    --chalk-green: #33cc99;
+    --rule-color: rgba(246, 243, 234, 0.22);
+    --shadow-dark: rgba(9, 20, 16, 0.55);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; background-color: var(--bg-base); color: var(--chalk-white);
+    font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 22px; line-height: 1.7; overflow-x: hidden;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px 60px; }
+
+  /* ── 右上語言切換 ── */
+  .language-switch {
+    position: fixed; top: 16px; right: 16px; z-index: 1900;
+    display: flex; align-items: center; gap: 6px; padding: 6px 10px;
+    border-radius: 999px; background: rgba(17, 38, 31, 0.92);
+    border: 2px solid var(--rule-color); box-shadow: 0 6px 16px var(--shadow-dark);
+  }
+  .language-label { font-size: 17px; color: var(--chalk-muted); padding: 0 4px 0 6px; font-family: 'JetBrains Mono', monospace; }
+  .lang-btn {
+    border: 1.5px solid transparent; background: transparent; color: var(--chalk-muted);
+    font-family: 'Noto Sans TC', 'JetBrains Mono', sans-serif; font-size: 16px; font-weight: 700;
+    padding: 6px 14px; min-height: 44px; min-width: 44px; border-radius: 999px; cursor: pointer; transition: 0.2s;
+  }
+  .lang-btn:hover { color: var(--chalk-white); }
+  .lang-btn.active { background: var(--chalk-teal); color: var(--bg-base); border-color: var(--chalk-teal); }
+
+  /* ── 頁首（無底線、無底框） ── */
+  header { text-align: center; padding: 66px 200px 16px; margin-bottom: 18px; }
+  h1 {
+    margin: 0 0 10px; font-size: 48px; font-weight: 700; color: var(--chalk-yellow);
+    letter-spacing: 1px; line-height: 1.25; text-shadow: 2px 2px 6px var(--shadow-dark);
+  }
+  .subtitle { font-size: 24px; font-weight: 700; color: var(--chalk-teal); line-height: 1.5; }
+  @media (max-width: 1120px) { header { padding: 80px 16px 16px; } }
+
+  /* ── 五個分頁鈕（補充／超綱分頁採用 danger-tab 珊瑚色與 ★ 資優高中記號） ── */
+  .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 22px; }
+  .tab-btn {
+    min-height: 92px; padding: 14px 10px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    background: rgba(255, 255, 255, 0.05); color: var(--chalk-muted);
+    border: 2px dashed var(--rule-color); border-radius: 10px;
+    cursor: pointer; transition: all 0.2s ease; text-align: center; font-family: inherit;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .tab-hook { font-size: 22px; font-weight: 700; line-height: 1.38; text-wrap: balance; word-break: normal; overflow-wrap: anywhere; }
+  .tab-sub { font-size: 17px; font-weight: 700; line-height: 1.3; opacity: 0.85; overflow-wrap: anywhere; }
+  .tab-btn:hover { background: var(--bg-panel-hover); color: var(--chalk-white); border-color: var(--chalk-white); }
+  .tab-btn.active { background: var(--chalk-yellow); color: var(--bg-base); border: 3px solid var(--chalk-yellow); box-shadow: 0 0 15px #ffe06640; }
+  .tab-btn.active .tab-hook, .tab-btn.active .tab-sub { color: var(--bg-base); }
+  .tab-btn.active .tab-sub { opacity: 0.82; }
+  .tab-btn.danger-tab {
+    border: 2.5px solid rgba(255, 128, 64, 0.68);
+    background: rgba(255, 128, 64, 0.09);
+    color: var(--chalk-white);
+  }
+  .tab-btn.danger-tab .tab-sub { color: var(--chalk-coral); opacity: 1; }
+  .tab-btn.danger-tab:hover { background: rgba(255, 128, 64, 0.20); border-color: var(--chalk-coral); }
+  .tab-btn.danger-tab.active {
+    background: var(--chalk-coral); color: var(--bg-base);
+    border: 3px solid var(--chalk-coral); box-shadow: 0 0 22px rgba(255, 128, 64, 0.55);
+  }
+  .tab-btn.danger-tab.active .tab-hook, .tab-btn.danger-tab.active .tab-sub { color: var(--bg-base); }
+  .tab-btn, .tabs > * { min-width: 0; }
+
+  .panel { background: var(--bg-panel); border: 2px solid var(--rule-color); border-radius: 16px; padding: 26px; box-shadow: 0 10px 30px rgba(9, 20, 16, 0.55); }
+  .panel.elite-panel { border-color: rgba(255, 128, 64, 0.52); }
+  .tab-view { display: none; }
+  .tab-view.active { display: block; }
+  .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px dashed var(--rule-color); padding-bottom: 12px; flex-wrap: wrap; gap: 10px; }
+  h2 { margin: 0; font-size: 32px; color: var(--chalk-teal); line-height: 1.3; }
+  .tag-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .sub-tag { font-size: 22px; color: var(--bg-base); background: var(--chalk-green); padding: 7px 20px; border-radius: 999px; font-weight: 700; font-family: 'JetBrains Mono', 'Noto Sans TC', monospace; }
+  .sub-tag.elite {
+    background: linear-gradient(135deg, #ff8040, #ffe066);
+    color: #11261f; border: 2px solid #ffe066; box-shadow: 0 0 16px rgba(255, 128, 64, 0.42);
+  }
+
+  /* ── 曉臻老師 Hook（青色薄膜疊在抬起來的面板色上） ── */
+  .hook-box {
+    display: flex; align-items: flex-start; gap: 18px;
+    background: linear-gradient(rgba(77, 210, 255, 0.08), rgba(77, 210, 255, 0.08)), var(--bg-panel);
+    border: 2px solid rgba(77, 210, 255, 0.4); border-left: 6px solid var(--chalk-teal);
+    border-radius: 12px; padding: 18px 22px; margin-bottom: 22px;
+  }
+  .panel > .hook-box { margin-bottom: 22px; }
+  .xiaozhen-logo {
+    width: 88px; height: 88px; flex: 0 0 88px; overflow: hidden;
+    border: 4px solid #55e9ff; border-radius: 50%; background: rgba(11, 26, 21, 0.6);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .xiaozhen-logo img { width: 100%; height: 100%; object-fit: cover; }
+  .hook-content { flex: 1 1 auto; min-width: 0; }
+  .hook-box .hook-title { font-size: 26px; font-weight: 700; color: var(--chalk-teal); margin-bottom: 6px; }
+  .hook-box .hook-text { font-size: 22px; line-height: 1.75; color: var(--chalk-white); overflow-wrap: anywhere; }
+  .hook-box .hook-text b { color: var(--chalk-yellow); }
+  .hook-box .hook-text span, .hook-box .hook-text b { font-size: 22px; }
+
+  /* ── 動畫舞台與步驟鈕 ── */
+  .stage-container { width: 100%; border: 2px solid var(--chalk-yellow); border-radius: 12px; overflow: hidden; background: #0d201a; position: relative; box-shadow: 0 4px 15px var(--shadow-dark); }
+  canvas { display: block; width: 100%; height: auto; aspect-ratio: 960 / 540; }
+  .step-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; margin: 12px 0 20px; padding-bottom: 2px; }
+  .step-btn {
+    flex: 1 1 170px; max-width: 100%; min-height: 44px; padding: 6px 12px;
+    font-family: inherit; font-size: 18px; font-weight: 700; line-height: 1.3;
+    border: 2px solid var(--chalk-teal); border-radius: 8px; background: transparent; color: var(--chalk-teal);
+    cursor: pointer; transition: 0.2s; touch-action: manipulation; -webkit-tap-highlight-color: transparent; white-space: normal; text-align: center; overflow-wrap: anywhere;
+  }
+  .step-btn:hover { background: rgba(77, 210, 255, 0.16); }
+  .step-btn.active { background: var(--chalk-teal); color: var(--bg-base); }
+
+  /* ── 說明、收束與資優筆記 ── */
+  .note { font-size: 22px; color: var(--chalk-white); line-height: 1.85; background: rgba(9, 20, 16, 0.34); padding: 20px 24px; border-radius: 12px; border: 2px solid var(--rule-color); }
+  .note h4 { font-size: 28px; color: var(--chalk-teal); margin: 18px 0 4px; }
+  .note h4:first-child { margin-top: 0; }
+  .note p, .closure p, .lab-panel p { margin: 8px 0; overflow-wrap: anywhere; }
+  .note b, .closure b { color: var(--chalk-yellow); }
+  .closure { margin-top: 22px; border: 2px solid var(--chalk-green); border-radius: 12px; background: rgba(51, 204, 153, 0.09); padding: 16px 24px; line-height: 1.85; }
+  .closure h3 { margin: 0 0 6px; font-size: 28px; color: var(--chalk-green); }
+  .ref-link { display: inline-block; margin-top: 14px; margin-right: 18px; font-size: 20px; color: var(--chalk-teal); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+  .ref-link:hover { color: var(--chalk-yellow); }
+  details.v5-notes { margin-top: 18px; padding: 12px 18px; border-left: 4px solid var(--chalk-teal); background: #102820; border-radius: 8px; }
+  .v5-notes summary { cursor: pointer; color: #ffc26e; font-weight: 700; line-height: 2; min-height: 44px; }
+  .v5-notes p { margin: 8px 0; }
+
+  /* ── 電影式封面（點一下進入；封面上沒有任何文字） ── */
+  .intro-screen {
+    position: fixed; inset: 0; z-index: 20000; display: grid; place-items: center;
+    overflow: hidden; background: #11261f; cursor: pointer; isolation: isolate;
+    transition: opacity .7s ease, visibility .7s ease;
+  }
+  .intro-screen::before {
+    content: ""; position: absolute; inset: -3%; z-index: -4;
+    background: #11261f url("assets/hs_bio_26/hs_bio_26_cover.jpg") center/cover no-repeat;
+  }
+  .intro-screen::after {
+    content: ""; position: absolute; inset: 0; z-index: -2;
+    background: linear-gradient(180deg, rgba(1,11,11,.02) 34%, rgba(1,12,10,.22) 65%, rgba(1,12,10,.88) 100%);
+  }
+  .intro-screen.exiting { opacity: 0; visibility: hidden; pointer-events: none; }
+  @media (max-aspect-ratio: 5/4) { .intro-screen::before { inset: 0; background-size: contain; background-position: center; } }
+
+  /* ── 老師講解／學生操作 雙模式 ── */
+  .mode-bar { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0 0 20px; }
+  .mode-bar .mode-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .mode-pill { min-height: 52px; padding: 8px 26px; border-radius: 999px; cursor: pointer; font-size: 21px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: var(--chalk-muted); border: 2px dashed #3b6e52; touch-action: manipulation; transition: all .2s; overflow-wrap: anywhere; }
+  .mode-pill:hover:not(.active) { background: rgba(255,255,255,.08); color: var(--chalk-white); }
+  .mode-pill.active { background: var(--chalk-yellow); color: var(--bg-base); border: 2px solid var(--chalk-yellow); box-shadow: 0 0 14px rgba(255,224,102,.35); }
+  .mode-hint { font-size: 17px; color: var(--chalk-muted); text-align: center; line-height: 1.5; max-width: 900px; margin: auto; }
+  .teach-bar { display: none; width: 100%; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  body.mode-teacher .teach-bar { display: flex; }
+  .teach-btn { min-height: 44px; padding: 6px 18px; border-radius: 8px; cursor: pointer; font-size: 18px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: #33cc99; border: 2px solid #33cc99; touch-action: manipulation; transition: all .2s; }
+  .teach-btn:hover { background: #33cc99; color: var(--bg-base); }
+  .teach-track { flex: 1 1 180px; min-width: 120px; height: 10px; border-radius: 6px; background: rgba(255,255,255,.14); overflow: hidden; }
+  .teach-fill { height: 100%; width: 0; background: var(--chalk-yellow); border-radius: 6px; }
+  .teach-note { display: none; }
+
+  /* ── 數學式、分式、比較表 ── */
+  .math-text { font-family: 'JetBrains Mono', monospace; color: var(--chalk-yellow); font-weight: 700; white-space: nowrap; }
+  .fraction { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 2px 4px; line-height: 1.2; font-size: 22px; font-family: 'JetBrains Mono', monospace; white-space: nowrap; max-width: 100%; }
+  .fraction > span:first-child { width: 100%; text-align: center; border-bottom: 2px solid currentColor; padding: 0 5px 1px; }
+  .fraction > span:last-child { padding: 1px 5px 0; }
+  .eq { font-family: 'JetBrains Mono', 'Noto Sans TC', monospace; font-size: 24px; font-weight: 700; text-align: center; color: var(--chalk-white); background: rgba(255,224,102,0.08); border-radius: 8px; padding: 10px 12px; margin: 10px 0; line-height: 1.65; white-space: normal; overflow-wrap: anywhere; }
+  .eq .fraction { color: var(--chalk-yellow); }
+  .eq sub, .eq sup { font-size: 75%; }
+  .cmp-wrap { overflow-x: auto; margin: 12px 0; }
+  .cmp { width: 100%; border-collapse: collapse; font-size: 22px; line-height: 1.7; font-variant-numeric: tabular-nums; }
+  .cmp th, .cmp td { border: 2px solid var(--rule-color); padding: 10px 12px; text-align: center; }
+  .cmp th { color: var(--chalk-teal); background: rgba(77, 210, 255, 0.08); }
+
+  /* ── 動手做面板（AGENTS 3.5：畫面在上 → 結果框 → 說明 → 操作鈕最下） ── */
+  .lab-panel { margin-top: 25px; padding: 14px; border: 2px solid #4dd2ff66; border-radius: 14px; background: #102820; display: flex; flex-direction: column; }
+  .lab-panel h2 { margin-bottom: 10px; order: 1; }
+  .lab-panel canvas { order: 2; aspect-ratio: auto; background: #0d201a; border-radius: 10px; max-width: 910px; margin: auto; }
+  .lab-panel output { order: 3; display: block; color: var(--chalk-yellow); font-weight: 700; font-size: 22px; text-align: center; padding: 6px 4px; min-height: 2em; }
+  .lab-panel .guide { order: 4; line-height: 1.5; margin: 4px auto 8px; text-align: center; }
+  .lab-panel .lab-row { order: 5; display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0; }
+  .lab-row button { min-height: 44px; font-weight: 700; font-family: inherit; font-size: 18px; border-radius: 8px; padding: 6px 14px; border: 2px solid #4dd2ff; color: #4dd2ff; background: #11261f; cursor: pointer; touch-action: manipulation; }
+  .lab-row button:disabled { opacity: .52; cursor: default; }
+  .lab-row button[aria-pressed=true], .lab-row button:hover:not(:disabled) { background: #4dd2ff; color: #11261f; }
+  .lab-row strong { font-variant-numeric: tabular-nums; min-width: 8em; text-align: center; }
+  .lab-panel button:focus-visible { outline: 3px solid #ffe066; outline-offset: 3px; }
+  .quiz-block .quiz-options button, .quiz-block .quiz-stem, .quiz-block .quiz-feedback { font-size: 22px; line-height: 1.65; }
+  .quiz-block .quiz-options button { min-height: 46px; }
+
+  .wrap { width: calc(100% - 32px); padding-inline: 0; }
+  .stage-container, .lab-panel, .panel-header { scroll-margin-top: 86px; }
+  html.tv-on .stage-container { max-width: 898px; margin: auto; }
+  html.tv-on .lab-panel canvas { max-width: 806px; }
+
+  /* ── 窄螢幕與 iOS 直線防護 ── */
+  @media (max-width: 1100px) { .math-text { white-space: normal; } .panel, .note, .closure { min-width: 0; max-width: 100%; } }
+  @media (max-width: 1000px) { .tabs { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 900px) { .tabs { grid-template-columns: 1fr 1fr; } .tab-btn { min-height: 112px; padding: 14px 10px; } .step-btn { flex-basis: 40%; } }
+  @media (max-width: 720px) { .xiaozhen-logo { width: 72px; height: 72px; flex: 0 0 72px; } }
+  @media (max-width: 640px) { h1 { font-size: 36px; } .hook-box { flex-direction: column; gap: 14px; padding: 16px; } .lab-panel, .note, .closure, .panel { padding: 12px; } .eq { font-size: 20px; padding: 10px 6px; } .cmp { font-size: 18px; } }
+  @media (max-width: 520px) { .language-label { display: none; } .language-switch { top: 8px; right: 8px; padding: 6px; } .tabs { grid-template-columns: 1fr; } .lab-panel .lab-row strong { min-width: 6em; } }
+  @media (hover: none) and (pointer: coarse) {
+    html, body { background-image: none !important; }
+    .home-fab, .back-fab, a.home-fab, a.back-fab, #pt-fab, #pt-bar, #pt-menu { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  }
+</style>
+<link rel="stylesheet" href="assets/home_nav_1011_v1.css">
+<link rel="stylesheet" href="assets/back_nav_1025_v1.css">
+<link rel="stylesheet" href="assets/biology/lesson_quiz_static_1026_v1.css?v=20261028-q1">
+<style>
+  .tab-btn.danger-tab{border-style:dashed}
+  .exam{margin-top:22px;border:2px solid var(--rule-color);border-radius:12px;background:rgba(9,20,16,.34);padding:18px 22px;line-height:1.75;overflow-wrap:anywhere}
+  .exam>h3{margin:0 0 8px;font-size:28px;color:var(--chalk-yellow)}
+  .exam b{color:var(--chalk-yellow)}
+  .exq-hint{color:var(--chalk-muted);margin:8px 0}
+  .exq{border-top:2px dashed var(--rule-color);padding:18px 0 10px}
+  .exq p{margin:10px 0}
+  .exq-tag{display:inline-block;font-weight:700;background:#c084fc;color:#11261f;border-radius:16px;padding:1px 14px}
+  .exq-stem{border-left:4px solid var(--chalk-teal);padding-left:14px}
+  .exq-opts{display:grid;gap:8px;margin:12px 0}
+  .exq button{font:700 22px/1.6 'Noto Sans TC','JetBrains Mono',sans-serif;min-height:46px;border-radius:10px;border:2px solid var(--rule-color);background:transparent;color:var(--chalk-white);text-align:left;padding:6px 16px;cursor:pointer;touch-action:manipulation}
+  .exq button.sel{border-color:var(--chalk-yellow);background:rgba(255,224,102,.16)}
+  .exq button.right{border-color:var(--chalk-green);background:rgba(51,204,153,.22)}
+  .exq button.wrong{border-color:var(--chalk-coral);background:rgba(255,128,64,.2)}
+  .exq button.exq-check{border-color:var(--chalk-teal);color:var(--chalk-teal);text-align:center}
+  .exq-result{display:inline-block;margin-left:14px;font-weight:700;color:var(--chalk-yellow)}
+  .exq summary{color:var(--chalk-yellow);font-weight:700;min-height:44px;padding:5px 0;cursor:pointer}
+  .exq ol{padding-inline-start:1.4em}
+  .exq svg{display:block;width:100%;max-width:640px;height:auto;margin:12px auto;border-radius:12px;background:#102934}
+  .exq svg text{font:700 24px 'Noto Sans TC',sans-serif;fill:#f6f3ea;text-anchor:middle}
+  @media(max-width:640px){.exam{padding:14px 12px}.exq-result{display:block;margin:6px 0}}
+</style>
+<style>
+  .read{margin:0 0 22px;padding:18px 24px;border-radius:12px;border:2px solid var(--rule-color);border-left:6px solid var(--chalk-yellow);background:rgba(246,243,234,.05);line-height:1.95;overflow-wrap:anywhere}
+  .read h3{margin:0 0 8px;font-size:28px;color:var(--chalk-yellow)}
+  .read p{margin:10px 0}
+  .read ol{padding-inline-start:1.4em;margin:8px 0}
+  .term{font:700 22px/1.5 'Noto Sans TC',sans-serif;color:var(--chalk-teal);background:rgba(77,210,255,.1);border:0;border-bottom:3px dotted var(--chalk-teal);border-radius:6px;padding:6px 6px;min-height:44px;cursor:pointer;touch-action:manipulation}
+  .term[aria-expanded=true]{background:var(--chalk-teal);color:var(--bg-base)}
+  .term-def{display:block;margin:8px 0;padding:8px 14px;border-radius:8px;background:#102820;border:2px solid var(--chalk-teal);color:var(--chalk-white)}
+  .lab-panel .lab-view{order:2;display:block;width:100%;max-width:910px;height:auto;margin:0 auto;background:#0d201a;border-radius:10px;touch-action:pan-y}
+  .lab-panel div.lab-view{padding:14px;text-align:center}
+  .lab-view text{font-family:'Noto Sans TC',sans-serif;font-weight:700;fill:#f6f3ea}
+  .lab-view .cmp{font-size:22px}
+  .lab-row label{display:flex;align-items:center;gap:10px;font-weight:700;flex:1 1 340px;max-width:460px}
+  .lab-row input[type=range]{flex:1;min-width:120px;height:44px;accent-color:#ffe066;touch-action:pan-y}
+  .predict{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;margin:8px 0}
+  .predict>span{flex:1 1 100%;text-align:center;font-weight:700}
+  .exq img,.exam-fig img{display:block;max-width:100%;height:auto;margin:12px auto;border-radius:10px;background:#fff}
+  .exam-fig{border:2px solid var(--rule-color);border-radius:12px;padding:12px;margin:14px 0}
+  .exam-fig figcaption{font-size:20px;color:var(--chalk-muted);line-height:1.7}
+  figure{margin:0}
+  .exam-fig img.narrow{max-width:420px}
+  .exam-fig img.mid{max-width:700px}
+  .exam-fig svg{display:block;width:100%;max-width:760px;height:auto;margin:8px auto;border-radius:12px;background:#102934}
+  .exam-fig svg text{font:700 22px 'Noto Sans TC',sans-serif;fill:#f6f3ea;text-anchor:middle}
+  .cmp td.out{text-decoration:line-through;color:var(--chalk-muted)}
+  @media(max-width:640px){.read{padding:12px}.term-def{font-size:20px}}
+</style>
+</head>
+<body>
+<a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
+<a href="index_classic.html#advanced" class="back-fab" aria-label="回單元總覽" title="回單元總覽 Back to overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></a>
+
+<!-- 電影式封面：只有影像，沒有文字；點一下進入教材 -->
+<div class="intro-screen" id="introScreen" onclick="dismissIntro()" role="button" tabindex="0" aria-label="點一下進入教材"></div>
+
+<div class="wrap">
+  <div class="language-switch" role="group" aria-label="語言切換">
+    <span class="language-label" data-zh="語言" data-en="Language">語言</span>
+    <button class="lang-btn active" type="button" data-zh="中文" data-en="ZH" data-lang="zh" aria-pressed="true">中文</button>
+    <button class="lang-btn" type="button" data-lang="en" aria-pressed="false">EN</button>
+  </div>
+
+  <header>
+    <h1 data-zh="病毒、細菌與共生" data-en="Viruses, Bacteria and Symbiosis">病毒、細菌與共生</h1>
+    <div class="subtitle" data-zh="快篩、胃裡的細菌、潛伏的病毒、操控性別的寄生菌" data-en="Rapid tests, stomach bacteria, hiding viruses and sex-changing parasites">快篩、胃裡的細菌、潛伏的病毒、操控性別的寄生菌</div>
+  </header>
+
+  <nav class="tabs">
+    <button type="button" class="tab-btn active" data-tab="tab1">
+      <span class="tab-hook" data-zh="兩條線到底代表什麼？" data-en="What do two lines mean?">兩條線到底代表什麼？</span>
+      <span class="tab-sub" data-zh="新冠病毒與快篩" data-en="SARS-CoV-2 Tests">新冠病毒與快篩</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="tab2">
+      <span class="tab-hook" data-zh="胃這麼酸，細菌怎麼活？" data-en="How do bacteria survive acid?">胃這麼酸，細菌怎麼活？</span>
+      <span class="tab-sub" data-zh="幽門螺旋桿菌" data-en="Helicobacter pylori">幽門螺旋桿菌</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="tab3">
+      <span class="tab-hook" data-zh="水痘病毒躲去哪裡了？" data-en="Where does chickenpox hide?">水痘病毒躲去哪裡了？</span>
+      <span class="tab-sub" data-zh="水痘病毒 VZV" data-en="Varicella-Zoster Virus">水痘病毒 VZV</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="tab4">
+      <span class="tab-hook" data-zh="細菌也能決定性別？" data-en="Can a germ decide sex?">細菌也能決定性別？</span>
+      <span class="tab-sub" data-zh="沃爾巴克氏體" data-en="Wolbachia">沃爾巴克氏體</span>
+    </button>
+  </nav>
+
+  <section class="panel tab-view active" id="tab1">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="快篩是一場接力：檢體往前流，一路被不同的抗體抓住。把三種抗體各抓誰弄清楚，整組題就通了。" data-en="A rapid test is a relay: the sample flows along and different antibodies grab it. Work out what each of the three antibodies catches and the whole set opens up.">快篩是一場接力：檢體往前流，一路被不同的抗體抓住。把三種抗體各抓誰弄清楚，整組題就通了。</span></div>
+      </div>
+    </div>
+    <div class="panel-header"><h2 data-zh="SARS-CoV-2 與側向流體快篩" data-en="SARS-CoV-2 and lateral flow tests">SARS-CoV-2 與側向流體快篩</h2></div>
+    <article class="read">
+      <h3 data-zh="文章：新冠肺炎的快篩原理" data-en="Reading: How COVID-19 rapid tests work">文章：新冠肺炎的快篩原理</h3>
+      <p data-zh="新冠肺炎(COVID-19)的病毒是SARS-CoV-2，此病毒的核酸長約30千鹼基對，為&lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;本身就能當 mRNA，被宿主核糖體直接翻譯成蛋白質的單股 RNA。&quot; data-de=&quot;A single strand of RNA that can serve as mRNA and be translated directly by the host’s ribosomes.&quot;&gt;正單股RNA&lt;/button&gt;，意思是既可作為基因組又可作為mRNA起作用，使宿主細胞能夠將其mRNA直接翻譯為蛋白質。SARS-CoV-2在結構上由棘狀蛋白、包膜蛋白、跨膜蛋白和核衣殼蛋白組成（如下圖一），每種蛋白具有不同的功能。" data-en="The virus of COVID-19 is SARS-CoV-2. Its nucleic acid, about 30 kilobase pairs as the exam words it, is &lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;本身就能當 mRNA，被宿主核糖體直接翻譯成蛋白質的單股 RNA。&quot; data-de=&quot;A single strand of RNA that can serve as mRNA and be translated directly by the host’s ribosomes.&quot;&gt;positive-sense single-stranded RNA&lt;/button&gt;: it works both as the genome and as mRNA, so the host cell can translate it directly into protein. SARS-CoV-2 is built from spike, envelope, membrane and nucleocapsid proteins (Figure 1), each with its own job.">新冠肺炎(COVID-19)的病毒是SARS-CoV-2，此病毒的核酸長約30千鹼基對，為<button type="button" class="term" aria-expanded="false" data-dz="本身就能當 mRNA，被宿主核糖體直接翻譯成蛋白質的單股 RNA。" data-de="A single strand of RNA that can serve as mRNA and be translated directly by the host’s ribosomes.">正單股RNA</button>，意思是既可作為基因組又可作為mRNA起作用，使宿主細胞能夠將其mRNA直接翻譯為蛋白質。SARS-CoV-2在結構上由棘狀蛋白、包膜蛋白、跨膜蛋白和核衣殼蛋白組成（如下圖一），每種蛋白具有不同的功能。</p>
+      <p data-zh="大多數快篩廠商使用核衣殼蛋白作為側向流體免疫層析法(Lateral Flow Immunoassay；LFIA）的&lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;檢驗時想抓到的那個物質。&quot; data-de=&quot;The substance a test is designed to catch.&quot;&gt;目標分析物&lt;/button&gt;，因為此蛋白在受感染的人體細胞中含量最高，只需要低濃度的檢體即可檢測COVID-19感染，具有高靈敏度和低檢測限。核衣殼蛋白和棘狀蛋白都可以用作側向流動檢測目標。棘狀蛋白從包膜中突出，並負責與人類細胞受體血管張力素轉化酶2（ACE2）結合進入人細胞內部。由於棘狀蛋白在病毒表面的位置以及與人肺細胞的進入和感染直接相關，因此也可被用作目標分析物。這兩個目標都可檢測COVID-19感染，幫助減少偽陰性、偽陽性。" data-en="Most rapid-test makers use the nucleocapsid protein as the &lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;檢驗時想抓到的那個物質。&quot; data-de=&quot;The substance a test is designed to catch.&quot;&gt;target analyte&lt;/button&gt; of lateral flow immunoassay (LFIA), because it is the most abundant viral protein in infected human cells, so even a dilute sample can be detected, with high sensitivity and a low detection limit. Both nucleocapsid and spike proteins can be targets. The spike protein sticks out of the envelope and binds the human receptor angiotensin-converting enzyme 2 (ACE2) to enter cells. Being on the surface and directly tied to entry into lung cells, it is also used as a target. Either target can detect infection and helps reduce false negatives and false positives.">大多數快篩廠商使用核衣殼蛋白作為側向流體免疫層析法(Lateral Flow Immunoassay；LFIA）的<button type="button" class="term" aria-expanded="false" data-dz="檢驗時想抓到的那個物質。" data-de="The substance a test is designed to catch.">目標分析物</button>，因為此蛋白在受感染的人體細胞中含量最高，只需要低濃度的檢體即可檢測COVID-19感染，具有高靈敏度和低檢測限。核衣殼蛋白和棘狀蛋白都可以用作側向流動檢測目標。棘狀蛋白從包膜中突出，並負責與人類細胞受體血管張力素轉化酶2（ACE2）結合進入人細胞內部。由於棘狀蛋白在病毒表面的位置以及與人肺細胞的進入和感染直接相關，因此也可被用作目標分析物。這兩個目標都可檢測COVID-19感染，幫助減少偽陰性、偽陽性。</p>
+      <p data-zh="利用鼻咽拭子取得檢體之後，快篩用的試劑是利用LFIA的原理(如下圖二)。LFIA是單方向的，從檢體區開始流向另一端，結合區具有一種結合奈米金粒子的流動抗體(簡稱為抗體金共軛物)，若檢體區具有目標分析物，則目標分析物會與流動抗體結合。當檢驗開始，無論是否具有目標分析物，抗體金共軛物都會向後流動並與控制線(control line)上的固定抗體X結合，而奈米金聚集起來會出現線條，代表此測試有效。若檢體內含有目標分析物，則流過測試線(test line)時，會被能抓住目標分析物的固定抗體Y捕獲，呈現出第二條線，顯示結果為陽性；若檢體內無目標分析物，則只會被能抓住抗體金共軛物的抗體X捕獲，呈現出一條線，顯示結果為陰性，以上便為LFIA的篩檢原理。" data-en="A sample is taken with a nasopharyngeal swab and run on the LFIA principle (Figure 2). Flow goes one way, from the sample pad to the other end. The conjugate pad holds a mobile antibody linked to gold nanoparticles (the antibody–gold conjugate), which binds the target if present. Target or not, the conjugate flows on and binds the fixed antibody X on the control line; the gold gathers into a visible line, showing the test is valid. If the target is present, fixed antibody Y on the test line, which catches the target, traps it and a second line appears: positive. If not, only antibody X catches the conjugate, giving one line: negative.">利用鼻咽拭子取得檢體之後，快篩用的試劑是利用LFIA的原理(如下圖二)。LFIA是單方向的，從檢體區開始流向另一端，結合區具有一種結合奈米金粒子的流動抗體(簡稱為抗體金共軛物)，若檢體區具有目標分析物，則目標分析物會與流動抗體結合。當檢驗開始，無論是否具有目標分析物，抗體金共軛物都會向後流動並與控制線(control line)上的固定抗體X結合，而奈米金聚集起來會出現線條，代表此測試有效。若檢體內含有目標分析物，則流過測試線(test line)時，會被能抓住目標分析物的固定抗體Y捕獲，呈現出第二條線，顯示結果為陽性；若檢體內無目標分析物，則只會被能抓住抗體金共軛物的抗體X捕獲，呈現出一條線，顯示結果為陰性，以上便為LFIA的篩檢原理。</p>
+    </article>
+    <figure class="exam-fig"><img src="assets/hs_bio_26/fig_covid.png" alt="圖一：SARS-CoV-2 的結構示意圖（原試卷附圖）" class="narrow" loading="lazy"><figcaption data-zh="圖一：SARS-CoV-2 的結構示意圖（原試卷附圖）" data-en="Figure 1: structure of SARS-CoV-2 (from the exam)">圖一：SARS-CoV-2 的結構示意圖（原試卷附圖）</figcaption></figure>
+    <figure class="exam-fig"><img src="assets/hs_bio_26/fig_lfia.png" alt="圖二：快篩試劑作用示意圖（陽性；控制線為抗體 X，測試線為抗體 Y）" class="mid" loading="lazy"><figcaption data-zh="圖二：快篩試劑作用示意圖（陽性；控制線為抗體 X，測試線為抗體 Y）" data-en="Figure 2: the rapid test (positive; control line = antibody X, test line = antibody Y)">圖二：快篩試劑作用示意圖（陽性；控制線為抗體 X，測試線為抗體 Y）</figcaption></figure>
+    <div class="note">
+      <h4 data-zh="高中觀念小卡：病毒怎麼增殖" data-en="High-school card: how a virus multiplies">高中觀念小卡：病毒怎麼增殖</h4>
+      <p data-zh="吸附（蛋白質認受體）→ 進入 → &lt;b&gt;借用宿主的核糖體與原料&lt;/b&gt;合成蛋白質、複製核酸 → 組裝 → 釋出。" data-en="Attach (protein meets receptor) → enter → make proteins and copy nucleic acid &lt;b&gt;with the host’s ribosomes and materials&lt;/b&gt; → assemble → release.">吸附（蛋白質認受體）→ 進入 → <b>借用宿主的核糖體與原料</b>合成蛋白質、複製核酸 → 組裝 → 釋出。</p>
+      <p data-zh="病毒沒有自己的代謝酵素系統與核糖體，離開細胞就不能增殖。" data-en="A virus has no metabolic machinery or ribosomes of its own and cannot multiply outside a cell.">病毒沒有自己的代謝酵素系統與核糖體，離開細胞就不能增殖。</p>
+    </div>
+    <a class="ref-link" href="biology_immune_defense.html" data-zh="國中複習：抗原、抗體與免疫 →" data-en="Junior review: antigens, antibodies, immunity →">國中複習：抗原、抗體與免疫 →</a>
+    <section class="exam" id="exam-tab1"></section>
+  </section>
+  <section class="panel tab-view" id="tab2">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="這隻細菌自己造了一條「護城河」，還順便記錄了人類的遷徙史。讀後半段時，畫一張時間線會很有幫助。" data-en="This germ digs itself a moat, and it also records human migration. A quick timeline helps with the second half.">這隻細菌自己造了一條「護城河」，還順便記錄了人類的遷徙史。讀後半段時，畫一張時間線會很有幫助。</span></div>
+      </div>
+    </div>
+    <div class="panel-header"><h2 data-zh="護城河、呼氣檢測與人類遷徙" data-en="The moat, the breath test and human migration">護城河、呼氣檢測與人類遷徙</h2></div>
+    <article class="read">
+      <h3 data-zh="文章：胃裡的旅行者" data-en="Reading: A traveller in the stomach">文章：胃裡的旅行者</h3>
+      <p data-zh="幽門螺旋桿菌（Helicobacter pylori）是一種微嗜氧細菌，因首次在胃幽門處發現而得名。我們身體各處有許多微生物，但只有幽門螺旋桿菌住在胃的強酸環境中，除了人類之外沒有第二種宿主。為抵抗來自胃酸中氫離子所造成的傷害，幽門螺旋桿菌會藉由本身所具有的&lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;把尿素分解成氨和二氧化碳的酵素。&quot; data-de=&quot;An enzyme that splits urea into ammonia and carbon dioxide.&quot;&gt;尿素水解酶&lt;/button&gt;與尿素通道蛋白，在低pH值的酸性環境中開啟，尿素分子通過氫離子驅動的尿素通道蛋白進入菌體細胞質，被尿素水解酶轉變成鹼性氨分子及二氧化碳，並在周圍空間進行中和反應，形成自我保護的護城河。" data-en="Helicobacter pylori is a microaerophilic bacterium named for the pylorus of the stomach, where it was first found. Many microbes live on our bodies, but only H. pylori lives in the strongly acidic stomach, and it has no second host besides humans. To resist damage from the hydrogen ions of stomach acid it uses its own &lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;把尿素分解成氨和二氧化碳的酵素。&quot; data-de=&quot;An enzyme that splits urea into ammonia and carbon dioxide.&quot;&gt;urease&lt;/button&gt; and urea channel protein: the channel opens at low pH, urea enters the cytoplasm through this H&lt;sup&gt;+&lt;/sup&gt;-driven channel, and urease turns it into alkaline ammonia and carbon dioxide, which neutralise the surroundings and form a protective moat.">幽門螺旋桿菌（Helicobacter pylori）是一種微嗜氧細菌，因首次在胃幽門處發現而得名。我們身體各處有許多微生物，但只有幽門螺旋桿菌住在胃的強酸環境中，除了人類之外沒有第二種宿主。為抵抗來自胃酸中氫離子所造成的傷害，幽門螺旋桿菌會藉由本身所具有的<button type="button" class="term" aria-expanded="false" data-dz="把尿素分解成氨和二氧化碳的酵素。" data-de="An enzyme that splits urea into ammonia and carbon dioxide.">尿素水解酶</button>與尿素通道蛋白，在低pH值的酸性環境中開啟，尿素分子通過氫離子驅動的尿素通道蛋白進入菌體細胞質，被尿素水解酶轉變成鹼性氨分子及二氧化碳，並在周圍空間進行中和反應，形成自我保護的護城河。</p>
+      <p data-zh="2005年諾貝爾生理醫學獎得主馬歇爾及華倫兩位醫生提出幽門螺旋桿菌是潰瘍的致病因子，他們設計了一套簡單的「尿素呼氣測試法」，以檢查受試者的胃中是否有胃幽門螺旋桿菌。尿素呼氣測試法的過程包含下列四個步驟：一、喝試劑前，受試者先呼一口氣體封入第一個袋中。二、受試者喝下含有碳同位素(13C)之尿素試劑。三、經過15 ∼ 20分鐘後，受試者再呼一口氣體封入第二個袋中。四、檢驗兩袋氣體並比較其中13CO2含量，以判定受試者胃中是否有胃幽門螺旋桿菌。" data-en="Marshall and Warren, who won the 2005 Nobel Prize in Physiology or Medicine, proposed that H. pylori causes ulcers and designed a simple “urea breath test” to check the stomach for it. Four steps: (1) before drinking the reagent, the subject breathes into the first bag; (2) the subject drinks urea labelled with the isotope ¹³C; (3) after 15–20 minutes the subject breathes into the second bag; (4) the ¹³CO&lt;sub&gt;2&lt;/sub&gt; in the two bags is measured and compared.">2005年諾貝爾生理醫學獎得主馬歇爾及華倫兩位醫生提出幽門螺旋桿菌是潰瘍的致病因子，他們設計了一套簡單的「尿素呼氣測試法」，以檢查受試者的胃中是否有胃幽門螺旋桿菌。尿素呼氣測試法的過程包含下列四個步驟：一、喝試劑前，受試者先呼一口氣體封入第一個袋中。二、受試者喝下含有碳同位素(13C)之尿素試劑。三、經過15 ∼ 20分鐘後，受試者再呼一口氣體封入第二個袋中。四、檢驗兩袋氣體並比較其中13CO2含量，以判定受試者胃中是否有胃幽門螺旋桿菌。</p>
+      <p data-zh="由幽門螺旋桿菌與人類的緊密關係推斷，這種細菌的演化史，也反映了人類遷徙的歷史。比較DNA序列，能估計全球各地菌株&lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;後來分家的族群，往回追溯時所共有的祖先。&quot; data-de=&quot;The ancestor shared by lineages that later split.&quot;&gt;共同祖先&lt;/button&gt;的年代，大約介於8.8到11.6萬年前，早於人類祖先離開非洲的時間，可見人類共祖在非洲就已經感染這種細菌。演化上幽門螺旋桿菌最近的親戚是Helicobacter acinonychis，人類最近的親戚是黑猩猩，但是H. acinonychis的感染對象是貓科動物。與幽門螺旋桿菌和H. acinonychis最接近的親戚則是Helicobacter cetorum，而這種細菌的宿主是鯨豚。" data-en="Because the bacterium is so closely tied to humans, its evolution reflects human migration. DNA comparison dates the &lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;後來分家的族群，往回追溯時所共有的祖先。&quot; data-de=&quot;The ancestor shared by lineages that later split.&quot;&gt;common ancestor&lt;/button&gt; of strains worldwide to about 88,000–116,000 years ago, before human ancestors left Africa, so our common ancestors were already infected in Africa. Its closest relative is Helicobacter acinonychis; our closest relative is the chimpanzee, yet H. acinonychis infects cats. The closest relative of both is Helicobacter cetorum, whose hosts are whales and dolphins.">由幽門螺旋桿菌與人類的緊密關係推斷，這種細菌的演化史，也反映了人類遷徙的歷史。比較DNA序列，能估計全球各地菌株<button type="button" class="term" aria-expanded="false" data-dz="後來分家的族群，往回追溯時所共有的祖先。" data-de="The ancestor shared by lineages that later split.">共同祖先</button>的年代，大約介於8.8到11.6萬年前，早於人類祖先離開非洲的時間，可見人類共祖在非洲就已經感染這種細菌。演化上幽門螺旋桿菌最近的親戚是Helicobacter acinonychis，人類最近的親戚是黑猩猩，但是H. acinonychis的感染對象是貓科動物。與幽門螺旋桿菌和H. acinonychis最接近的親戚則是Helicobacter cetorum，而這種細菌的宿主是鯨豚。</p>
+      <p data-zh="人類發源於非洲，非洲的桑族人（San）親緣上與其他人類族群分開最久。如今全世界的幽門螺旋桿菌可分為七大群，與桑族人共生的是非洲一型（hpAfrica1）與非洲二型（hpAfrica2），其中非洲二型遺傳上分歧最大。歐洲型是Ancestral Europe 1（AE1）與Ancestral Europe 2（AE2）的合體。AE1後來演化為亞洲二型，目前地盤是南亞，AE2則演化為東北非型。根據各型菌株的分化年代，亞洲二型是約6萬年前離開非洲的一支後代，東北非型卻要到3.6到5.2萬年前才與非洲一型分家。據此推論的假說是：人類大舉離開非洲至少兩次，一次是約6萬年前的移民，衍生出亞洲二型、東亞型、與莎湖型；第二次則在5萬年內，產生了東北非型。AE1和AE2在中東相遇融合，最遲在一萬年前傳入歐洲，形成現在的歐洲型。" data-en="Humans arose in Africa, and the San people split earliest from other groups. H. pylori today falls into seven large groups; the San carry Africa 1 (hpAfrica1) and Africa 2 (hpAfrica2), and Africa 2 is the most divergent. The European type is a merger of Ancestral Europe 1 (AE1) and Ancestral Europe 2 (AE2). AE1 later evolved into Asia 2, now in South Asia, and AE2 into Northeast African. Divergence dates show Asia 2 descends from a branch that left Africa about 60,000 years ago, while Northeast African split from Africa 1 only 36,000–52,000 years ago. The hypothesis: humans left Africa in large numbers at least twice, about 60,000 years ago (giving Asia 2, East Asian and Sahul types) and again within the last 50,000 years (giving Northeast African). AE1 and AE2 met and fused in the Middle East and reached Europe at least 10,000 years ago, forming today’s European type.">人類發源於非洲，非洲的桑族人（San）親緣上與其他人類族群分開最久。如今全世界的幽門螺旋桿菌可分為七大群，與桑族人共生的是非洲一型（hpAfrica1）與非洲二型（hpAfrica2），其中非洲二型遺傳上分歧最大。歐洲型是Ancestral Europe 1（AE1）與Ancestral Europe 2（AE2）的合體。AE1後來演化為亞洲二型，目前地盤是南亞，AE2則演化為東北非型。根據各型菌株的分化年代，亞洲二型是約6萬年前離開非洲的一支後代，東北非型卻要到3.6到5.2萬年前才與非洲一型分家。據此推論的假說是：人類大舉離開非洲至少兩次，一次是約6萬年前的移民，衍生出亞洲二型、東亞型、與莎湖型；第二次則在5萬年內，產生了東北非型。AE1和AE2在中東相遇融合，最遲在一萬年前傳入歐洲，形成現在的歐洲型。</p>
+      <p data-zh="歐洲的「冰人奧茨」死於5300年前，海拔3000公尺高的阿爾卑斯山上，遺體冰存良好。研究冰人胃中幽門螺旋桿菌後發現，冰人胃裡住的是跟現在的亞洲二型十分相似的AE1。也許當時歐洲型與AE1共存，冰人屬於AE1；也很可能其實AE2進入歐洲的年代更晚。幽門螺旋桿菌的經歷，的確反映了人類遷徙的過往，而這些歷史，卻比預期的更加複雜。" data-en="“Ötzi the Iceman” died 5,300 years ago at 3,000 m in the Alps and was well preserved in ice. His stomach held AE1 very similar to today’s Asia 2. Perhaps European type and AE1 coexisted then and he carried AE1; or AE2 may in fact have entered Europe later. The history of H. pylori reflects human migration, and that history is more complex than expected.">歐洲的「冰人奧茨」死於5300年前，海拔3000公尺高的阿爾卑斯山上，遺體冰存良好。研究冰人胃中幽門螺旋桿菌後發現，冰人胃裡住的是跟現在的亞洲二型十分相似的AE1。也許當時歐洲型與AE1共存，冰人屬於AE1；也很可能其實AE2進入歐洲的年代更晚。幽門螺旋桿菌的經歷，的確反映了人類遷徙的過往，而這些歷史，卻比預期的更加複雜。</p>
+    </article>
+    <div class="note">
+      <h4 data-zh="時間線" data-en="Timeline">時間線</h4>
+      <p data-zh="約 8.8～11.6 萬年前：各地菌株的共同祖先（人類還在非洲）。" data-en="About 88,000–116,000 years ago: common ancestor of all strains (humans still in Africa).">約 8.8～11.6 萬年前：各地菌株的共同祖先（人類還在非洲）。</p>
+      <p data-zh="約 6 萬年前：第一波出走 → 亞洲二型、東亞型、莎湖型；5 萬年內：第二波 → 東北非型。" data-en="About 60,000 years ago: first exodus → Asia 2, East Asian, Sahul; within 50,000 years: second → Northeast African.">約 6 萬年前：第一波出走 → 亞洲二型、東亞型、莎湖型；5 萬年內：第二波 → 東北非型。</p>
+      <p data-zh="AE1＋AE2 → 歐洲型；5300 年前的冰人帶的是 AE1。" data-en="AE1 + AE2 → European; the Iceman of 5,300 years ago carried AE1.">AE1＋AE2 → 歐洲型；5300 年前的冰人帶的是 AE1。</p>
+    </div>
+    <a class="ref-link" href="biology_microorganisms.html" data-zh="國中複習：細菌的構造 →" data-en="Junior review: bacterial structure →">國中複習：細菌的構造 →</a>
+    <a class="ref-link" href="biology_digest_journey.html" data-zh="國中複習：胃與消化 →" data-en="Junior review: the stomach and digestion →">國中複習：胃與消化 →</a>
+    <section class="exam" id="exam-tab2"></section>
+  </section>
+  <section class="panel tab-view" id="tab3">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="水痘好了，病毒不一定走了。跟著它的路線走：皮膚、感覺神經、背根神經節，等你抵抗力變差再回來。" data-en="Chickenpox heals but the virus may stay. Follow its route: skin, sensory nerve, dorsal root ganglion, then back when your defences drop.">水痘好了，病毒不一定走了。跟著它的路線走：皮膚、感覺神經、背根神經節，等你抵抗力變差再回來。</span></div>
+      </div>
+    </div>
+    <div class="panel-header"><h2 data-zh="潛伏、復發與病毒的增殖" data-en="Latency, reactivation and replication">潛伏、復發與病毒的增殖</h2></div>
+    <article class="read">
+      <h3 data-zh="文章：水痘與帶狀皰疹" data-en="Reading: Chickenpox and shingles">文章：水痘與帶狀皰疹</h3>
+      <p data-zh="新冠肺炎的疫情讓人心惶惶，但你知道嗎？水痘的傳染力比新冠病毒還高很多！每個人一生感染水痘的機率高達95%，且傳染途徑除了接觸、飛沫還有空氣傳染。水痘帶狀皰疹病毒(Varicella-Zoster Virus)(VZV)會造成水痘與帶狀皰疹的病毒，它通過呼吸道粘膜進入人體，在皮膚上出現水痘，但大多數人感染後不出現水痘，是為隱性感染，成為帶病毒者。" data-en="The COVID-19 epidemic made people anxious, but did you know chickenpox is far more contagious? The lifetime chance of infection is as high as 95%, by contact, droplets and also through the air. Varicella-zoster virus (VZV) causes chickenpox and shingles. It enters through the respiratory mucosa and produces chickenpox on the skin, though most infected people show no chickenpox: a silent infection that leaves them carriers.">新冠肺炎的疫情讓人心惶惶，但你知道嗎？水痘的傳染力比新冠病毒還高很多！每個人一生感染水痘的機率高達95%，且傳染途徑除了接觸、飛沫還有空氣傳染。水痘帶狀皰疹病毒(Varicella-Zoster Virus)(VZV)會造成水痘與帶狀皰疹的病毒，它通過呼吸道粘膜進入人體，在皮膚上出現水痘，但大多數人感染後不出現水痘，是為隱性感染，成為帶病毒者。</p>
+      <p data-zh="此種病毒為嗜神經性，在侵入皮膚感覺神經末梢後可沿著神經移動到脊髓背根的神經節中，並&lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;病毒留在細胞裡但不大量增殖、沒有症狀的狀態。&quot; data-de=&quot;The virus stays in cells without multiplying much or causing symptoms.&quot;&gt;潛伏&lt;/button&gt;在該處，當宿主的細胞免疫功能低下時，如患感冒、發熱、系統性紅斑狼瘡以及惡性腫瘤時，病毒又被激發，致使神經節發炎、壞死，同時再次激活的病毒可以沿著周圍神經纖維再移動到皮膚發生皰疹。部分患者病毒可逆行感染至運動神經根、腦和脊髓、顱神經的小血管，從而出現顱神經麻痺、肢體無力、腦膜炎、腦炎、脊髓炎、腦血管病和多種眼部併發症等。" data-en="The virus is neurotropic. After invading sensory nerve endings in the skin it can move along the nerve to the dorsal root ganglia of the spinal cord and lie &lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;病毒留在細胞裡但不大量增殖、沒有症狀的狀態。&quot; data-de=&quot;The virus stays in cells without multiplying much or causing symptoms.&quot;&gt;latent&lt;/button&gt; there. When the host’s cellular immunity is low, as with a cold, fever, systemic lupus erythematosus or cancer, the virus is activated again, inflaming and destroying the ganglion, and the reactivated virus can travel back along peripheral nerve fibres to the skin and cause blisters. In some patients it spreads backwards to motor nerve roots, small vessels of the brain, spinal cord and cranial nerves, causing cranial nerve palsy, limb weakness, meningitis, encephalitis, myelitis, cerebrovascular disease and eye complications.">此種病毒為嗜神經性，在侵入皮膚感覺神經末梢後可沿著神經移動到脊髓背根的神經節中，並<button type="button" class="term" aria-expanded="false" data-dz="病毒留在細胞裡但不大量增殖、沒有症狀的狀態。" data-de="The virus stays in cells without multiplying much or causing symptoms.">潛伏</button>在該處，當宿主的細胞免疫功能低下時，如患感冒、發熱、系統性紅斑狼瘡以及惡性腫瘤時，病毒又被激發，致使神經節發炎、壞死，同時再次激活的病毒可以沿著周圍神經纖維再移動到皮膚發生皰疹。部分患者病毒可逆行感染至運動神經根、腦和脊髓、顱神經的小血管，從而出現顱神經麻痺、肢體無力、腦膜炎、腦炎、脊髓炎、腦血管病和多種眼部併發症等。</p>
+      <p data-zh="目前有&lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;把病原體弱化、但仍保持活性的疫苗製法。&quot; data-de=&quot;A vaccine made from a weakened but still living pathogen.&quot;&gt;活性減毒&lt;/button&gt;(將病毒弱化並保持活性)疫苗注射，可預防此疾病。" data-en="A &lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;把病原體弱化、但仍保持活性的疫苗製法。&quot; data-de=&quot;A vaccine made from a weakened but still living pathogen.&quot;&gt;live attenuated&lt;/button&gt; vaccine (the virus weakened but still active) can now prevent the disease.">目前有<button type="button" class="term" aria-expanded="false" data-dz="把病原體弱化、但仍保持活性的疫苗製法。" data-de="A vaccine made from a weakened but still living pathogen.">活性減毒</button>(將病毒弱化並保持活性)疫苗注射，可預防此疾病。</p>
+    </article>
+    <figure class="exam-fig"><img src="assets/hs_bio_26/fig_vzv.png" alt="VZV 的結構示意圖（原試卷附圖）" class="narrow" loading="lazy"><figcaption data-zh="VZV 的結構示意圖（原試卷附圖）" data-en="Structure of VZV (from the exam)">VZV 的結構示意圖（原試卷附圖）</figcaption></figure>
+    <figure class="exam-fig"><img src="assets/hs_bio_26/fig_vzvpath.png" alt="VZV 感染人體後的增殖過程（原試卷附圖）" class="mid" loading="lazy"><figcaption data-zh="VZV 感染人體後的增殖過程（原試卷附圖）" data-en="How VZV multiplies after infection (from the exam)">VZV 感染人體後的增殖過程（原試卷附圖）</figcaption></figure>
+    <div class="note">
+      <h4 data-zh="高中觀念小卡：背根神經節與反射路徑" data-en="High-school card: dorsal root ganglion and the reflex path">高中觀念小卡：背根神經節與反射路徑</h4>
+      <p data-zh="受器 → 感覺神經（細胞本體聚在&lt;b&gt;背根神經節&lt;/b&gt;）→ 背根 → 脊髓 → 腹根 → 運動神經 → 動器。" data-en="Receptor → sensory neuron (cell bodies gathered in the &lt;b&gt;dorsal root ganglion&lt;/b&gt;) → dorsal root → spinal cord → ventral root → motor neuron → effector.">受器 → 感覺神經（細胞本體聚在<b>背根神經節</b>）→ 背根 → 脊髓 → 腹根 → 運動神經 → 動器。</p>
+    </div>
+    <a class="ref-link" href="biology_brain_reflex.html" data-zh="國中複習：脊髓與反射弧 →" data-en="Junior review: spinal cord and reflex arc →">國中複習：脊髓與反射弧 →</a>
+    <section class="exam" id="exam-tab3"></section>
+  </section>
+  <section class="panel tab-view" id="tab4">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="這種菌只靠媽媽傳給下一代，所以它「喜歡」雌性。先記住 ZW 是雌、ZZ 是雄，和人類剛好反過來。" data-en="This germ passes only from mothers, so it “prefers” females. Remember first: ZW is female and ZZ male, the reverse of humans.">這種菌只靠媽媽傳給下一代，所以它「喜歡」雌性。先記住 ZW 是雌、ZZ 是雄，和人類剛好反過來。</span></div>
+      </div>
+    </div>
+    <div class="panel-header"><h2 data-zh="寄生菌、性別與族群" data-en="A parasite, sex and populations">寄生菌、性別與族群</h2></div>
+    <article class="read">
+      <h3 data-zh="文章：兩篇文章：鼠婦與蝴蝶" data-en="Reading: Two readings: pill bugs and butterflies">文章：兩篇文章：鼠婦與蝴蝶</h3>
+      <p data-zh="&lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;潮濕處常見的小型甲殼類，是節肢動物，不是昆蟲。&quot; data-de=&quot;Small crustaceans of damp places; arthropods but not insects.&quot;&gt;鼠婦&lt;/button&gt;的性別最初由兩條性染色體Z和W控制，有ZZ染色體的會發育成雄性，ZW染色體的會成為雌性。沃爾巴克氏體（Wolbachia）的細菌會感染鼠婦的細胞，並且僅通過雌性的卵傳遞這種細菌至後代。當沃爾巴克氏體傳到雄性身上，細菌會干擾產生荷爾蒙的腺體發育，結果，所有感染了沃爾巴克氏體的鼠婦幼體都會長成雌性，在此族群中，W染色體有全部消失的趨勢。最終，所有的鼠婦的性染色體皆變成了ZZ，得透過牠們體內是否出現了沃爾巴克氏體來判斷牠們將來會變成雌性還是雄性。" data-en="(111 exam) &lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;潮濕處常見的小型甲殼類，是節肢動物，不是昆蟲。&quot; data-de=&quot;Small crustaceans of damp places; arthropods but not insects.&quot;&gt;Pill bugs&lt;/button&gt;’ sex is first set by two sex chromosomes, Z and W: ZZ develops into a male and ZW into a female. The bacterium Wolbachia infects pill bug cells and is passed to offspring only through the female’s eggs. When Wolbachia reaches a male, it disrupts the development of the hormone-producing gland, so all infected young grow up female, and in such a population the W chromosome tends to disappear. Eventually all pill bugs are ZZ, and whether each becomes female or male depends on whether Wolbachia is in its body."><button type="button" class="term" aria-expanded="false" data-dz="潮濕處常見的小型甲殼類，是節肢動物，不是昆蟲。" data-de="Small crustaceans of damp places; arthropods but not insects.">鼠婦</button>的性別最初由兩條性染色體Z和W控制，有ZZ染色體的會發育成雄性，ZW染色體的會成為雌性。沃爾巴克氏體（Wolbachia）的細菌會感染鼠婦的細胞，並且僅通過雌性的卵傳遞這種細菌至後代。當沃爾巴克氏體傳到雄性身上，細菌會干擾產生荷爾蒙的腺體發育，結果，所有感染了沃爾巴克氏體的鼠婦幼體都會長成雌性，在此族群中，W染色體有全部消失的趨勢。最終，所有的鼠婦的性染色體皆變成了ZZ，得透過牠們體內是否出現了沃爾巴克氏體來判斷牠們將來會變成雌性還是雄性。</p>
+      <p data-zh="沃巴赫菌會&lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;一方住在另一方身上取得好處，並讓對方受害。&quot; data-de=&quot;One partner lives on the other, gaining at its expense.&quot;&gt;寄生&lt;/button&gt;在某些節肢動物，例如蝴蝶、鼠婦，而多數蝴蝶與鼠婦是由卵子決定性別，因此雌性個體有不成對的性染色體(一般標示為ZW型，雄性標示為ZZ型)，和人類決定性別的模式相反。沃巴赫菌存於在即將孵化成雄性蝴蝶幼蟲的受精卵內會和寄主一起死亡，對雌性昆蟲的健康則無顯著影響。因此帶菌的卵若受精之後會發育為雄性個體，則內含的沃巴赫菌並沒有繁衍機會，而不能孵化的蟲卵就讓一同孵化的雌性幼蟲飽餐一頓，使內含沃巴赫菌的雌蟲有更好的起點。但這樣一來，整個昆蟲族群就剩下少量未帶沃巴赫菌的雄蟲和大量的帶菌雌蟲。" data-en="(113 exam) Parasitism and changes in mating behaviour. Wolbachia &lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;一方住在另一方身上取得好處，並讓對方受害。&quot; data-de=&quot;One partner lives on the other, gaining at its expense.&quot;&gt;parasitises&lt;/button&gt; some arthropods, such as butterflies and pill bugs. In most of them the egg decides sex, so females have an unmatched pair of sex chromosomes (ZW; males ZZ), the reverse of humans. In a fertilised egg about to hatch into a male butterfly, Wolbachia dies together with its host, while female health is not noticeably affected. An infected egg that would develop into a male gives the bacterium no chance to reproduce, and the unhatched egg becomes a meal for the sisters hatching with it, giving infected females a better start. As a result the population is left with a few uninfected males and many infected females.">沃巴赫菌會<button type="button" class="term" aria-expanded="false" data-dz="一方住在另一方身上取得好處，並讓對方受害。" data-de="One partner lives on the other, gaining at its expense.">寄生</button>在某些節肢動物，例如蝴蝶、鼠婦，而多數蝴蝶與鼠婦是由卵子決定性別，因此雌性個體有不成對的性染色體(一般標示為ZW型，雄性標示為ZZ型)，和人類決定性別的模式相反。沃巴赫菌存於在即將孵化成雄性蝴蝶幼蟲的受精卵內會和寄主一起死亡，對雌性昆蟲的健康則無顯著影響。因此帶菌的卵若受精之後會發育為雄性個體，則內含的沃巴赫菌並沒有繁衍機會，而不能孵化的蟲卵就讓一同孵化的雌性幼蟲飽餐一頓，使內含沃巴赫菌的雌蟲有更好的起點。但這樣一來，整個昆蟲族群就剩下少量未帶沃巴赫菌的雄蟲和大量的帶菌雌蟲。</p>
+      <p data-zh="未受沃巴赫菌感染的蝴蝶族群原本是雄蝶大量群聚等待雌蝶挑選的求偶模式。而感染情況普遍時，族群反而呈現雌蝶聚集等待雄蝶挑選，雄蝶則不再聚集。" data-en="In uninfected butterfly populations, males gather in numbers and wait for females to choose. Where infection is widespread, the pattern flips: females gather and wait for males to choose, and males no longer gather.">未受沃巴赫菌感染的蝴蝶族群原本是雄蝶大量群聚等待雌蝶挑選的求偶模式。而感染情況普遍時，族群反而呈現雌蝶聚集等待雄蝶挑選，雄蝶則不再聚集。</p>
+      <p data-zh="沃巴赫菌改變寄主生理機制的顯著例子是發生在鼠婦身上。沃巴赫菌在鼠婦身上亦是由卵傳播，因為雄鼠婦身上原本就具有足以成為雌性的基因，發育成雄性的條件只是發育早期增加雄性激素的分泌，而沃巴赫菌能抑制雄性激素的分泌，使雄鼠婦變性，反而產下卵子。如此一來沃巴赫菌即能提高傳播機會。" data-en="A striking example of Wolbachia changing host physiology is in pill bugs. It is also passed through eggs. Male pill bugs already carry enough genes to be female; becoming male only needs a rise in male hormone early in development, which Wolbachia suppresses. The male changes sex and lays eggs instead, so the bacterium gains more chances to spread.">沃巴赫菌改變寄主生理機制的顯著例子是發生在鼠婦身上。沃巴赫菌在鼠婦身上亦是由卵傳播，因為雄鼠婦身上原本就具有足以成為雌性的基因，發育成雄性的條件只是發育早期增加雄性激素的分泌，而沃巴赫菌能抑制雄性激素的分泌，使雄鼠婦變性，反而產下卵子。如此一來沃巴赫菌即能提高傳播機會。</p>
+      <p data-zh="藉由上述敘述可得知，不論是蝴蝶或鼠婦被感染，雄蟲的比例均會下降。所以過度成功傳播的沃巴赫菌，造成雄蟲減少，極端情況下可能使得一群健康龐大的雌性族群和沃巴赫菌快速走向毀滅。然而此情況並不常發生。例如當鼠婦族群中雄蟲稀少時，沃巴赫菌會影響雌性個體染色體發育，將其轉變為雄性個體。" data-en="Whether in butterflies or pill bugs, infection lowers the share of males. An over-successful Wolbachia that leaves too few males could in the extreme drive a large healthy female population and itself to rapid extinction. This rarely happens: for example, when male pill bugs are scarce, Wolbachia affects chromosome development in female individuals and turns them into males.">藉由上述敘述可得知，不論是蝴蝶或鼠婦被感染，雄蟲的比例均會下降。所以過度成功傳播的沃巴赫菌，造成雄蟲減少，極端情況下可能使得一群健康龐大的雌性族群和沃巴赫菌快速走向毀滅。然而此情況並不常發生。例如當鼠婦族群中雄蟲稀少時，沃巴赫菌會影響雌性個體染色體發育，將其轉變為雄性個體。</p>
+    </article>
+    <div class="note">
+      <h4 data-zh="高中觀念小卡：性染色體不只 XY" data-en="High-school card: more than XY">高中觀念小卡：性染色體不只 XY</h4>
+      <p data-zh="人類：XX 女、XY 男，精子決定性別。" data-en="Humans: XX female, XY male; the sperm decides.">人類：XX 女、XY 男，精子決定性別。</p>
+      <p data-zh="蝴蝶、鳥類、鼠婦多為：ZW 雌、ZZ 雄，&lt;b&gt;卵&lt;/b&gt;決定性別。" data-en="Butterflies, birds and many pill bugs: ZW female, ZZ male; the &lt;b&gt;egg&lt;/b&gt; decides.">蝴蝶、鳥類、鼠婦多為：ZW 雌、ZZ 雄，<b>卵</b>決定性別。</p>
+    </div>
+    <a class="ref-link" href="biology_human_inheritance.html" data-zh="國中複習：性染色體與性別 →" data-en="Junior review: sex chromosomes →">國中複習：性染色體與性別 →</a>
+    <section class="exam" id="exam-tab4"></section>
+  </section>
+<script>
+  let LANG = 'zh';
+  function tr(zhText, enText) { return LANG === 'en' ? enText : zhText; }
+  function applyTranslations() {
+    document.querySelectorAll('[data-zh][data-en]').forEach(el => { el.innerHTML = el.getAttribute('data-' + LANG); });
+    document.querySelectorAll('.lang-btn').forEach(b => {
+      const on = b.dataset.lang === LANG;
+      b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on));
+    });
+  }
+  function setLanguage(lang) {
+    LANG = lang;
+    document.documentElement.lang = LANG === 'en' ? 'en' : 'zh-Hant';
+    document.title = LANG === 'en' ? "Viruses, Bacteria and Symbiosis" : "病毒、細菌與共生";
+    applyTranslations();
+    document.dispatchEvent(new Event('langchange'));
+  }
+  document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => setLanguage(b.dataset.lang)));
+
+  function switchTab(tab) {
+    document.querySelectorAll('.tab-view').forEach(v => v.classList.toggle('active', v.id === tab));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    document.dispatchEvent(new Event('motiontab'));
+  }
+  document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+  function dismissIntro() {
+    const el = document.getElementById('introScreen');
+    if (!el || el.classList.contains('exiting')) return;
+    el.classList.add('exiting');
+    setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 720);
+  }
+  document.getElementById('introScreen').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dismissIntro(); } });
+  applyTranslations();
+</script>
+<script src="hs_js/hs_bio_26_exam_1225_v1.js?v=20261225-a"></script>
+<script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
+<script defer src="assets/quiz/quiz_hs_bio_26_1225_v1.js?v=20261225-a"></script>
+<script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
+<script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
+<script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
+<script defer src="assets/visit_counter_1206_v1.js?v=20261207-b"></script>
+</body>
+</html>

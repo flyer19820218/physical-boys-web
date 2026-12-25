@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>能量與代謝</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-base: #11261f;
+    --bg-panel: #17332a;
+    --bg-panel-hover: #1e4236;
+    --chalk-white: #f6f3ea;
+    --chalk-muted: #a3b8b0;
+    --chalk-yellow: #ffe066;
+    --chalk-teal: #4dd2ff;
+    --chalk-coral: #ff8040;
+    --chalk-green: #33cc99;
+    --rule-color: rgba(246, 243, 234, 0.22);
+    --shadow-dark: rgba(9, 20, 16, 0.55);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; background-color: var(--bg-base); color: var(--chalk-white);
+    font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 22px; line-height: 1.7; overflow-x: hidden;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px 60px; }
+
+  /* ── 右上語言切換 ── */
+  .language-switch {
+    position: fixed; top: 16px; right: 16px; z-index: 1900;
+    display: flex; align-items: center; gap: 6px; padding: 6px 10px;
+    border-radius: 999px; background: rgba(17, 38, 31, 0.92);
+    border: 2px solid var(--rule-color); box-shadow: 0 6px 16px var(--shadow-dark);
+  }
+  .language-label { font-size: 17px; color: var(--chalk-muted); padding: 0 4px 0 6px; font-family: 'JetBrains Mono', monospace; }
+  .lang-btn {
+    border: 1.5px solid transparent; background: transparent; color: var(--chalk-muted);
+    font-family: 'Noto Sans TC', 'JetBrains Mono', sans-serif; font-size: 16px; font-weight: 700;
+    padding: 6px 14px; min-height: 44px; min-width: 44px; border-radius: 999px; cursor: pointer; transition: 0.2s;
+  }
+  .lang-btn:hover { color: var(--chalk-white); }
+  .lang-btn.active { background: var(--chalk-teal); color: var(--bg-base); border-color: var(--chalk-teal); }
+
+  /* ── 頁首（無底線、無底框） ── */
+  header { text-align: center; padding: 66px 200px 16px; margin-bottom: 18px; }
+  h1 {
+    margin: 0 0 10px; font-size: 48px; font-weight: 700; color: var(--chalk-yellow);
+    letter-spacing: 1px; line-height: 1.25; text-shadow: 2px 2px 6px var(--shadow-dark);
+  }
+  .subtitle { font-size: 24px; font-weight: 700; color: var(--chalk-teal); line-height: 1.5; }
+  @media (max-width: 1120px) { header { padding: 80px 16px 16px; } }
+
+  /* ── 五個分頁鈕（補充／超綱分頁採用 danger-tab 珊瑚色與 ★ 資優高中記號） ── */
+  .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 22px; }
+  .tab-btn {
+    min-height: 92px; padding: 14px 10px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    background: rgba(255, 255, 255, 0.05); color: var(--chalk-muted);
+    border: 2px dashed var(--rule-color); border-radius: 10px;
+    cursor: pointer; transition: all 0.2s ease; text-align: center; font-family: inherit;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .tab-hook { font-size: 22px; font-weight: 700; line-height: 1.38; text-wrap: balance; word-break: normal; overflow-wrap: anywhere; }
+  .tab-sub { font-size: 17px; font-weight: 700; line-height: 1.3; opacity: 0.85; overflow-wrap: anywhere; }
+  .tab-btn:hover { background: var(--bg-panel-hover); color: var(--chalk-white); border-color: var(--chalk-white); }
+  .tab-btn.active { background: var(--chalk-yellow); color: var(--bg-base); border: 3px solid var(--chalk-yellow); box-shadow: 0 0 15px #ffe06640; }
+  .tab-btn.active .tab-hook, .tab-btn.active .tab-sub { color: var(--bg-base); }
+  .tab-btn.active .tab-sub { opacity: 0.82; }
+  .tab-btn.danger-tab {
+    border: 2.5px solid rgba(255, 128, 64, 0.68);
+    background: rgba(255, 128, 64, 0.09);
+    color: var(--chalk-white);
+  }
+  .tab-btn.danger-tab .tab-sub { color: var(--chalk-coral); opacity: 1; }
+  .tab-btn.danger-tab:hover { background: rgba(255, 128, 64, 0.20); border-color: var(--chalk-coral); }
+  .tab-btn.danger-tab.active {
+    background: var(--chalk-coral); color: var(--bg-base);
+    border: 3px solid var(--chalk-coral); box-shadow: 0 0 22px rgba(255, 128, 64, 0.55);
+  }
+  .tab-btn.danger-tab.active .tab-hook, .tab-btn.danger-tab.active .tab-sub { color: var(--bg-base); }
+  .tab-btn, .tabs > * { min-width: 0; }
+
+  .panel { background: var(--bg-panel); border: 2px solid var(--rule-color); border-radius: 16px; padding: 26px; box-shadow: 0 10px 30px rgba(9, 20, 16, 0.55); }
+  .panel.elite-panel { border-color: rgba(255, 128, 64, 0.52); }
+  .tab-view { display: none; }
+  .tab-view.active { display: block; }
+  .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px dashed var(--rule-color); padding-bottom: 12px; flex-wrap: wrap; gap: 10px; }
+  h2 { margin: 0; font-size: 32px; color: var(--chalk-teal); line-height: 1.3; }
+  .tag-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .sub-tag { font-size: 22px; color: var(--bg-base); background: var(--chalk-green); padding: 7px 20px; border-radius: 999px; font-weight: 700; font-family: 'JetBrains Mono', 'Noto Sans TC', monospace; }
+  .sub-tag.elite {
+    background: linear-gradient(135deg, #ff8040, #ffe066);
+    color: #11261f; border: 2px solid #ffe066; box-shadow: 0 0 16px rgba(255, 128, 64, 0.42);
+  }
+
+  /* ── 曉臻老師 Hook（青色薄膜疊在抬起來的面板色上） ── */
+  .hook-box {
+    display: flex; align-items: flex-start; gap: 18px;
+    background: linear-gradient(rgba(77, 210, 255, 0.08), rgba(77, 210, 255, 0.08)), var(--bg-panel);
+    border: 2px solid rgba(77, 210, 255, 0.4); border-left: 6px solid var(--chalk-teal);
+    border-radius: 12px; padding: 18px 22px; margin-bottom: 22px;
+  }
+  .panel > .hook-box { margin-bottom: 22px; }
+  .xiaozhen-logo {
+    width: 88px; height: 88px; flex: 0 0 88px; overflow: hidden;
+    border: 4px solid #55e9ff; border-radius: 50%; background: rgba(11, 26, 21, 0.6);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .xiaozhen-logo img { width: 100%; height: 100%; object-fit: cover; }
+  .hook-content { flex: 1 1 auto; min-width: 0; }
+  .hook-box .hook-title { font-size: 26px; font-weight: 700; color: var(--chalk-teal); margin-bottom: 6px; }
+  .hook-box .hook-text { font-size: 22px; line-height: 1.75; color: var(--chalk-white); overflow-wrap: anywhere; }
+  .hook-box .hook-text b { color: var(--chalk-yellow); }
+  .hook-box .hook-text span, .hook-box .hook-text b { font-size: 22px; }
+
+  /* ── 動畫舞台與步驟鈕 ── */
+  .stage-container { width: 100%; border: 2px solid var(--chalk-yellow); border-radius: 12px; overflow: hidden; background: #0d201a; position: relative; box-shadow: 0 4px 15px var(--shadow-dark); }
+  canvas { display: block; width: 100%; height: auto; aspect-ratio: 960 / 540; }
+  .step-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; margin: 12px 0 20px; padding-bottom: 2px; }
+  .step-btn {
+    flex: 1 1 170px; max-width: 100%; min-height: 44px; padding: 6px 12px;
+    font-family: inherit; font-size: 18px; font-weight: 700; line-height: 1.3;
+    border: 2px solid var(--chalk-teal); border-radius: 8px; background: transparent; color: var(--chalk-teal);
+    cursor: pointer; transition: 0.2s; touch-action: manipulation; -webkit-tap-highlight-color: transparent; white-space: normal; text-align: center; overflow-wrap: anywhere;
+  }
+  .step-btn:hover { background: rgba(77, 210, 255, 0.16); }
+  .step-btn.active { background: var(--chalk-teal); color: var(--bg-base); }
+
+  /* ── 說明、收束與資優筆記 ── */
+  .note { font-size: 22px; color: var(--chalk-white); line-height: 1.85; background: rgba(9, 20, 16, 0.34); padding: 20px 24px; border-radius: 12px; border: 2px solid var(--rule-color); }
+  .note h4 { font-size: 28px; color: var(--chalk-teal); margin: 18px 0 4px; }
+  .note h4:first-child { margin-top: 0; }
+  .note p, .closure p, .lab-panel p { margin: 8px 0; overflow-wrap: anywhere; }
+  .note b, .closure b { color: var(--chalk-yellow); }
+  .closure { margin-top: 22px; border: 2px solid var(--chalk-green); border-radius: 12px; background: rgba(51, 204, 153, 0.09); padding: 16px 24px; line-height: 1.85; }
+  .closure h3 { margin: 0 0 6px; font-size: 28px; color: var(--chalk-green); }
+  .ref-link { display: inline-block; margin-top: 14px; margin-right: 18px; font-size: 20px; color: var(--chalk-teal); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+  .ref-link:hover { color: var(--chalk-yellow); }
+  details.v5-notes { margin-top: 18px; padding: 12px 18px; border-left: 4px solid var(--chalk-teal); background: #102820; border-radius: 8px; }
+  .v5-notes summary { cursor: pointer; color: #ffc26e; font-weight: 700; line-height: 2; min-height: 44px; }
+  .v5-notes p { margin: 8px 0; }
+
+  /* ── 電影式封面（點一下進入；封面上沒有任何文字） ── */
+  .intro-screen {
+    position: fixed; inset: 0; z-index: 20000; display: grid; place-items: center;
+    overflow: hidden; background: #11261f; cursor: pointer; isolation: isolate;
+    transition: opacity .7s ease, visibility .7s ease;
+  }
+  .intro-screen::before {
+    content: ""; position: absolute; inset: -3%; z-index: -4;
+    background: #11261f url("assets/hs_bio_17/hs_bio_17_cover.jpg") center/cover no-repeat;
+  }
+  .intro-screen::after {
+    content: ""; position: absolute; inset: 0; z-index: -2;
+    background: linear-gradient(180deg, rgba(1,11,11,.02) 34%, rgba(1,12,10,.22) 65%, rgba(1,12,10,.88) 100%);
+  }
+  .intro-screen.exiting { opacity: 0; visibility: hidden; pointer-events: none; }
+  @media (max-aspect-ratio: 5/4) { .intro-screen::before { inset: 0; background-size: contain; background-position: center; } }
+
+  /* ── 老師講解／學生操作 雙模式 ── */
+  .mode-bar { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0 0 20px; }
+  .mode-bar .mode-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .mode-pill { min-height: 52px; padding: 8px 26px; border-radius: 999px; cursor: pointer; font-size: 21px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: var(--chalk-muted); border: 2px dashed #3b6e52; touch-action: manipulation; transition: all .2s; overflow-wrap: anywhere; }
+  .mode-pill:hover:not(.active) { background: rgba(255,255,255,.08); color: var(--chalk-white); }
+  .mode-pill.active { background: var(--chalk-yellow); color: var(--bg-base); border: 2px solid var(--chalk-yellow); box-shadow: 0 0 14px rgba(255,224,102,.35); }
+  .mode-hint { font-size: 17px; color: var(--chalk-muted); text-align: center; line-height: 1.5; max-width: 900px; margin: auto; }
+  .teach-bar { display: none; width: 100%; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  body.mode-teacher .teach-bar { display: flex; }
+  .teach-btn { min-height: 44px; padding: 6px 18px; border-radius: 8px; cursor: pointer; font-size: 18px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: #33cc99; border: 2px solid #33cc99; touch-action: manipulation; transition: all .2s; }
+  .teach-btn:hover { background: #33cc99; color: var(--bg-base); }
+  .teach-track { flex: 1 1 180px; min-width: 120px; height: 10px; border-radius: 6px; background: rgba(255,255,255,.14); overflow: hidden; }
+  .teach-fill { height: 100%; width: 0; background: var(--chalk-yellow); border-radius: 6px; }
+  .teach-note { display: none; }
+
+  /* ── 數學式、分式、比較表 ── */
+  .math-text { font-family: 'JetBrains Mono', monospace; color: var(--chalk-yellow); font-weight: 700; white-space: nowrap; }
+  .fraction { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 2px 4px; line-height: 1.2; font-size: 22px; font-family: 'JetBrains Mono', monospace; white-space: nowrap; max-width: 100%; }
+  .fraction > span:first-child { width: 100%; text-align: center; border-bottom: 2px solid currentColor; padding: 0 5px 1px; }
+  .fraction > span:last-child { padding: 1px 5px 0; }
+  .eq { font-family: 'JetBrains Mono', 'Noto Sans TC', monospace; font-size: 24px; font-weight: 700; text-align: center; color: var(--chalk-white); background: rgba(255,224,102,0.08); border-radius: 8px; padding: 10px 12px; margin: 10px 0; line-height: 1.65; white-space: normal; overflow-wrap: anywhere; }
+  .eq .fraction { color: var(--chalk-yellow); }
+  .eq sub, .eq sup { font-size: 75%; }
+  .cmp-wrap { overflow-x: auto; margin: 12px 0; }
+  .cmp { width: 100%; border-collapse: collapse; font-size: 22px; line-height: 1.7; font-variant-numeric: tabular-nums; }
+  .cmp th, .cmp td { border: 2px solid var(--rule-color); padding: 10px 12px; text-align: center; }
+  .cmp th { color: var(--chalk-teal); background: rgba(77, 210, 255, 0.08); }
+
+  /* ── 動手做面板（AGENTS 3.5：畫面在上 → 結果框 → 說明 → 操作鈕最下） ── */
+  .lab-panel { margin-top: 25px; padding: 14px; border: 2px solid #4dd2ff66; border-radius: 14px; background: #102820; display: flex; flex-direction: column; }
+  .lab-panel h2 { margin-bottom: 10px; order: 1; }
+  .lab-panel canvas { order: 2; aspect-ratio: auto; background: #0d201a; border-radius: 10px; max-width: 910px; margin: auto; }
+  .lab-panel output { order: 3; display: block; color: var(--chalk-yellow); font-weight: 700; font-size: 22px; text-align: center; padding: 6px 4px; min-height: 2em; }
+  .lab-panel .guide { order: 4; line-height: 1.5; margin: 4px auto 8px; text-align: center; }
+  .lab-panel .lab-row { order: 5; display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0; }
+  .lab-row button { min-height: 44px; font-weight: 700; font-family: inherit; font-size: 18px; border-radius: 8px; padding: 6px 14px; border: 2px solid #4dd2ff; color: #4dd2ff; background: #11261f; cursor: pointer; touch-action: manipulation; }
+  .lab-row button:disabled { opacity: .52; cursor: default; }
+  .lab-row button[aria-pressed=true], .lab-row button:hover:not(:disabled) { background: #4dd2ff; color: #11261f; }
+  .lab-row strong { font-variant-numeric: tabular-nums; min-width: 8em; text-align: center; }
+  .lab-panel button:focus-visible { outline: 3px solid #ffe066; outline-offset: 3px; }
+  .quiz-block .quiz-options button, .quiz-block .quiz-stem, .quiz-block .quiz-feedback { font-size: 22px; line-height: 1.65; }
+  .quiz-block .quiz-options button { min-height: 46px; }
+
+  .wrap { width: calc(100% - 32px); padding-inline: 0; }
+  .stage-container, .lab-panel, .panel-header { scroll-margin-top: 86px; }
+  html.tv-on .stage-container { max-width: 898px; margin: auto; }
+  html.tv-on .lab-panel canvas { max-width: 806px; }
+
+  /* ── 窄螢幕與 iOS 直線防護 ── */
+  @media (max-width: 1100px) { .math-text { white-space: normal; } .panel, .note, .closure { min-width: 0; max-width: 100%; } }
+  @media (max-width: 1000px) { .tabs { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 900px) { .tabs { grid-template-columns: 1fr 1fr; } .tab-btn { min-height: 112px; padding: 14px 10px; } .step-btn { flex-basis: 40%; } }
+  @media (max-width: 720px) { .xiaozhen-logo { width: 72px; height: 72px; flex: 0 0 72px; } }
+  @media (max-width: 640px) { h1 { font-size: 36px; } .hook-box { flex-direction: column; gap: 14px; padding: 16px; } .lab-panel, .note, .closure, .panel { padding: 12px; } .eq { font-size: 20px; padding: 10px 6px; } .cmp { font-size: 18px; } }
+  @media (max-width: 520px) { .language-label { display: none; } .language-switch { top: 8px; right: 8px; padding: 6px; } .tabs { grid-template-columns: 1fr; } .lab-panel .lab-row strong { min-width: 6em; } }
+  @media (hover: none) and (pointer: coarse) {
+    html, body { background-image: none !important; }
+    .home-fab, .back-fab, a.home-fab, a.back-fab, #pt-fab, #pt-bar, #pt-menu { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  }
+</style>
+<link rel="stylesheet" href="assets/home_nav_1011_v1.css">
+<link rel="stylesheet" href="assets/back_nav_1025_v1.css">
+<link rel="stylesheet" href="assets/biology/lesson_quiz_static_1026_v1.css?v=20261028-q1">
+<style>
+  .tab-btn.danger-tab{border-style:dashed}
+  .exam{margin-top:22px;border:2px solid var(--rule-color);border-radius:12px;background:rgba(9,20,16,.34);padding:18px 22px;line-height:1.75;overflow-wrap:anywhere}
+  .exam>h3{margin:0 0 8px;font-size:28px;color:var(--chalk-yellow)}
+  .exam b{color:var(--chalk-yellow)}
+  .exq-hint{color:var(--chalk-muted);margin:8px 0}
+  .exq{border-top:2px dashed var(--rule-color);padding:18px 0 10px}
+  .exq p{margin:10px 0}
+  .exq-tag{display:inline-block;font-weight:700;background:#c084fc;color:#11261f;border-radius:16px;padding:1px 14px}
+  .exq-stem{border-left:4px solid var(--chalk-teal);padding-left:14px}
+  .exq-opts{display:grid;gap:8px;margin:12px 0}
+  .exq button{font:700 22px/1.6 'Noto Sans TC','JetBrains Mono',sans-serif;min-height:46px;border-radius:10px;border:2px solid var(--rule-color);background:transparent;color:var(--chalk-white);text-align:left;padding:6px 16px;cursor:pointer;touch-action:manipulation}
+  .exq button.sel{border-color:var(--chalk-yellow);background:rgba(255,224,102,.16)}
+  .exq button.right{border-color:var(--chalk-green);background:rgba(51,204,153,.22)}
+  .exq button.wrong{border-color:var(--chalk-coral);background:rgba(255,128,64,.2)}
+  .exq button.exq-check{border-color:var(--chalk-teal);color:var(--chalk-teal);text-align:center}
+  .exq-result{display:inline-block;margin-left:14px;font-weight:700;color:var(--chalk-yellow)}
+  .exq summary{color:var(--chalk-yellow);font-weight:700;min-height:44px;padding:5px 0;cursor:pointer}
+  .exq ol{padding-inline-start:1.4em}
+  .exq svg{display:block;width:100%;max-width:640px;height:auto;margin:12px auto;border-radius:12px;background:#102934}
+  .exq svg text{font:700 24px 'Noto Sans TC',sans-serif;fill:#f6f3ea;text-anchor:middle}
+  @media(max-width:640px){.exam{padding:14px 12px}.exq-result{display:block;margin:6px 0}}
+</style>
+<style>
+  .read{margin:0 0 22px;padding:18px 24px;border-radius:12px;border:2px solid var(--rule-color);border-left:6px solid var(--chalk-yellow);background:rgba(246,243,234,.05);line-height:1.95;overflow-wrap:anywhere}
+  .read h3{margin:0 0 8px;font-size:28px;color:var(--chalk-yellow)}
+  .read p{margin:10px 0}
+  .read ol{padding-inline-start:1.4em;margin:8px 0}
+  .term{font:700 22px/1.5 'Noto Sans TC',sans-serif;color:var(--chalk-teal);background:rgba(77,210,255,.1);border:0;border-bottom:3px dotted var(--chalk-teal);border-radius:6px;padding:6px 6px;min-height:44px;cursor:pointer;touch-action:manipulation}
+  .term[aria-expanded=true]{background:var(--chalk-teal);color:var(--bg-base)}
+  .term-def{display:block;margin:8px 0;padding:8px 14px;border-radius:8px;background:#102820;border:2px solid var(--chalk-teal);color:var(--chalk-white)}
+  .lab-panel .lab-view{order:2;display:block;width:100%;max-width:910px;height:auto;margin:0 auto;background:#0d201a;border-radius:10px;touch-action:pan-y}
+  .lab-panel div.lab-view{padding:14px;text-align:center}
+  .lab-view text{font-family:'Noto Sans TC',sans-serif;font-weight:700;fill:#f6f3ea}
+  .lab-view .cmp{font-size:22px}
+  .lab-row label{display:flex;align-items:center;gap:10px;font-weight:700;flex:1 1 340px;max-width:460px}
+  .lab-row input[type=range]{flex:1;min-width:120px;height:44px;accent-color:#ffe066;touch-action:pan-y}
+  .predict{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;margin:8px 0}
+  .predict>span{flex:1 1 100%;text-align:center;font-weight:700}
+  .exq img,.exam-fig img{display:block;max-width:100%;height:auto;margin:12px auto;border-radius:10px;background:#fff}
+  .exam-fig{border:2px solid var(--rule-color);border-radius:12px;padding:12px;margin:14px 0}
+  .exam-fig figcaption{font-size:20px;color:var(--chalk-muted);line-height:1.7}
+  figure{margin:0}
+  .exam-fig img.narrow{max-width:420px}
+  .exam-fig img.mid{max-width:700px}
+  .exam-fig svg{display:block;width:100%;max-width:760px;height:auto;margin:8px auto;border-radius:12px;background:#102934}
+  .exam-fig svg text{font:700 22px 'Noto Sans TC',sans-serif;fill:#f6f3ea;text-anchor:middle}
+  .cmp td.out{text-decoration:line-through;color:var(--chalk-muted)}
+  @media(max-width:640px){.read{padding:12px}.term-def{font-size:20px}}
+</style>
+</head>
+<body>
+<a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
+<a href="index_classic.html#advanced" class="back-fab" aria-label="回單元總覽" title="回單元總覽 Back to overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></a>
+
+<!-- 電影式封面：只有影像，沒有文字；點一下進入教材 -->
+<div class="intro-screen" id="introScreen" onclick="dismissIntro()" role="button" tabindex="0" aria-label="點一下進入教材"></div>
+
+<div class="wrap">
+  <div class="language-switch" role="group" aria-label="語言切換">
+    <span class="language-label" data-zh="語言" data-en="Language">語言</span>
+    <button class="lang-btn active" type="button" data-zh="中文" data-en="ZH" data-lang="zh" aria-pressed="true">中文</button>
+    <button class="lang-btn" type="button" data-lang="en" aria-pressed="false">EN</button>
+  </div>
+
+  <header>
+    <h1 data-zh="能量與代謝" data-en="Energy and Metabolism">能量與代謝</h1>
+    <div class="subtitle" data-zh="從毒素、酵素到光合作用：科學班的能量題組" data-en="Toxins, enzymes and photosynthesis: energy reading sets from the science-class exam">從毒素、酵素到光合作用：科學班的能量題組</div>
+  </header>
+
+  <nav class="tabs">
+    <button type="button" class="tab-btn active" data-tab="tab1">
+      <span class="tab-hook" data-zh="吃了毒素，細胞為何缺電？" data-en="Why does a toxin starve cells?">吃了毒素，細胞為何缺電？</span>
+      <span class="tab-sub" data-zh="邦克列酸與粒線體" data-en="Bongkrekic Acid">邦克列酸與粒線體</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="tab2">
+      <span class="tab-hook" data-zh="抑制劑卡在哪裡？" data-en="Where does the inhibitor sit?">抑制劑卡在哪裡？</span>
+      <span class="tab-sub" data-zh="酵素抑制作用" data-en="Enzyme Inhibition">酵素抑制作用</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="tab3">
+      <span class="tab-hook" data-zh="加強光就一定更快嗎？" data-en="Does more light always help?">加強光就一定更快嗎？</span>
+      <span class="tab-sub" data-zh="光合作用限制因子" data-en="Limiting Factors">光合作用限制因子</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="tab4">
+      <span class="tab-hook" data-zh="海洋怎麼不太綠？" data-en="Why is the sea not so green?">海洋怎麼不太綠？</span>
+      <span class="tab-sub" data-zh="生產量與綠世界" data-en="Productivity">生產量與綠世界</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="tab5">
+      <span class="tab-hook" data-zh="藻類也能當電池嗎？" data-en="Can algae be a battery?">藻類也能當電池嗎？</span>
+      <span class="tab-sub" data-zh="生物光伏電池" data-en="Biophotovoltaics">生物光伏電池</span>
+    </button>
+  </nav>
+
+  <section class="panel tab-view active" id="tab1">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="這個毒素沒有把發電廠炸掉，只是把「出貨的門」卡住。讀文章時，追蹤 ATP 從哪裡做出來、要怎麼送出去。" data-en="This toxin does not blow up the power plant. It only jams the exit door. As you read, follow where ATP is made and how it gets out.">這個毒素沒有把發電廠炸掉，只是把「出貨的門」卡住。讀文章時，追蹤 ATP 從哪裡做出來、要怎麼送出去。</span></div>
+      </div>
+    </div>
+    <div class="panel-header"><h2 data-zh="粒線體、ATP 與邦克列酸" data-en="Mitochondria, ATP and bongkrekic acid">粒線體、ATP 與邦克列酸</h2></div>
+    <article class="read">
+      <h3 data-zh="文章：邦克列酸中毒" data-en="Reading: Bongkrekic acid poisoning">文章：邦克列酸中毒</h3>
+      <p data-zh="2024年，台灣發生了嚴重的食物中毒事件，病患快速地出現肝臟和腎臟衰竭，還很特別的檢驗出乳酸堆積的現象。經過醫師與檢驗單位的通力合作，發現肇因是一種植物的病原菌-唐菖蒲柏克氏菌之致病變種，當此菌汙染了椰子、玉米、米以及木耳所製作的食品後，可能會產生致命毒素-邦克列酸(Bongkrekic acid；BA)。" data-en="In 2024 a serious food poisoning struck Taiwan. Patients quickly developed liver and kidney failure, and unusually, lactic acid had built up. Doctors and laboratories traced the cause to a pathovar of a plant pathogen, Burkholderia gladioli. When it contaminates food made from coconut, maize, rice or wood ear, it can produce a lethal toxin, bongkrekic acid (BA).">2024年，台灣發生了嚴重的食物中毒事件，病患快速地出現肝臟和腎臟衰竭，還很特別的檢驗出乳酸堆積的現象。經過醫師與檢驗單位的通力合作，發現肇因是一種植物的病原菌-唐菖蒲柏克氏菌之致病變種，當此菌汙染了椰子、玉米、米以及木耳所製作的食品後，可能會產生致命毒素-邦克列酸(Bongkrekic acid；BA)。</p>
+      <p data-zh="BA是一種含有三個羧酸的不飽和脂肪酸，此分子不易被熱破壞，正常烹煮過程均無法使其失去活性。萬一不幸攝食，BA會穿透生物膜，並進入粒線體基質，與內膜上的腺嘌呤核苷酸&lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;鑲在膜上、負責把分子從膜的一側搬到另一側的蛋白質。&quot; data-de=&quot;A membrane protein that carries molecules from one side of a membrane to the other.&quot;&gt;轉位酶&lt;/button&gt;(adenine nucleotide translocase；ANT)結合(如下圖)。ANT透過在兩種狀態之間進行循環來發揮其作用：細胞質開放態（c-狀態）和基質開放態（m-狀態）。在正常情況下，來自粒線體內外膜之間（來自細胞質）的游離ADP可以特異性地與c-狀態的ANT結合，而粒線體基質中的游離ADP可以與m-狀態的ANT結合。這些結合將導致ANT的c-狀態和m-狀態之間的轉換循環，因此可以進行ADP/ATP交換。當動物攝入BA時，由於其高親脂性，BA首先可以滲透到粒線體膜內，然後與m-狀態的ANT結合形成一個BA抑制的ANT結構。這個結構的形成將阻止m-狀態的ANT轉換為c-狀態，從而終止相應的ADP/ATP交換。" data-en="BA is an unsaturated fatty acid with three carboxyl groups. Heat does not destroy it easily, so normal cooking does not inactivate it. Once eaten, BA crosses biological membranes into the mitochondrial matrix and binds adenine nucleotide &lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;鑲在膜上、負責把分子從膜的一側搬到另一側的蛋白質。&quot; data-de=&quot;A membrane protein that carries molecules from one side of a membrane to the other.&quot;&gt;translocase&lt;/button&gt; (ANT) on the inner membrane. ANT works by cycling between two states: cytosol-open (c-state) and matrix-open (m-state). Normally, free ADP from the space between the two membranes (from the cytoplasm) binds the c-state, and free ADP in the matrix binds the m-state. These bindings drive the c ↔ m cycle that exchanges ADP and ATP. Being very lipophilic, BA enters the mitochondrial membrane and binds m-state ANT, forming a BA-inhibited structure that cannot switch back to the c-state, so ADP/ATP exchange stops.">BA是一種含有三個羧酸的不飽和脂肪酸，此分子不易被熱破壞，正常烹煮過程均無法使其失去活性。萬一不幸攝食，BA會穿透生物膜，並進入粒線體基質，與內膜上的腺嘌呤核苷酸<button type="button" class="term" aria-expanded="false" data-dz="鑲在膜上、負責把分子從膜的一側搬到另一側的蛋白質。" data-de="A membrane protein that carries molecules from one side of a membrane to the other.">轉位酶</button>(adenine nucleotide translocase；ANT)結合(如下圖)。ANT透過在兩種狀態之間進行循環來發揮其作用：細胞質開放態（c-狀態）和基質開放態（m-狀態）。在正常情況下，來自粒線體內外膜之間（來自細胞質）的游離ADP可以特異性地與c-狀態的ANT結合，而粒線體基質中的游離ADP可以與m-狀態的ANT結合。這些結合將導致ANT的c-狀態和m-狀態之間的轉換循環，因此可以進行ADP/ATP交換。當動物攝入BA時，由於其高親脂性，BA首先可以滲透到粒線體膜內，然後與m-狀態的ANT結合形成一個BA抑制的ANT結構。這個結構的形成將阻止m-狀態的ANT轉換為c-狀態，從而終止相應的ADP/ATP交換。</p>
+      <p data-zh="粒線體進行有氧呼吸作用時，產生於基質的ATP需透過ANT的結構改變，以送出粒線體並供細胞使用，但BA和ANT結合會使ANT的結構無法改變，因此阻斷ATP送出粒線體的途徑，此時細胞缺少能量，人體只好大量進行&lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;不用氧氣、把葡萄糖分解成乳酸的反應，只能產生少量 ATP。&quot; data-de=&quot;Breaking glucose down to lactic acid without oxygen; it yields only a little ATP.&quot;&gt;乳酸發酵&lt;/button&gt;以產生微薄的ATP，不過很快的肝臟和腎臟細胞便會大量死亡，並造成個體死亡。" data-en="In aerobic respiration, ATP made in the matrix leaves the mitochondrion through shape changes of ANT. Bound BA prevents these changes and blocks the exit. Short of energy, the cell relies heavily on &lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;不用氧氣、把葡萄糖分解成乳酸的反應，只能產生少量 ATP。&quot; data-de=&quot;Breaking glucose down to lactic acid without oxygen; it yields only a little ATP.&quot;&gt;lactic acid fermentation&lt;/button&gt; for a meagre supply of ATP, but liver and kidney cells soon die in large numbers, and the individual dies.">粒線體進行有氧呼吸作用時，產生於基質的ATP需透過ANT的結構改變，以送出粒線體並供細胞使用，但BA和ANT結合會使ANT的結構無法改變，因此阻斷ATP送出粒線體的途徑，此時細胞缺少能量，人體只好大量進行<button type="button" class="term" aria-expanded="false" data-dz="不用氧氣、把葡萄糖分解成乳酸的反應，只能產生少量 ATP。" data-de="Breaking glucose down to lactic acid without oxygen; it yields only a little ATP.">乳酸發酵</button>以產生微薄的ATP，不過很快的肝臟和腎臟細胞便會大量死亡，並造成個體死亡。</p>
+      <p data-zh="目前BA造成的中毒僅能進行支持性療法，無任何有效的藥物可供治療" data-en="Only supportive care is available for BA poisoning at present; no drug treats it.">目前BA造成的中毒僅能進行支持性療法，無任何有效的藥物可供治療</p>
+    </article>
+    <figure class="exam-fig"><img src="assets/hs_bio_17/fig_etc.png" alt="圖：粒線體內膜上的電子傳遞鏈與 ANT（原試卷附圖）" class="mid" loading="lazy"><figcaption data-zh="圖：粒線體內膜上的電子傳遞鏈與 ANT（原試卷附圖）" data-en="Figure: electron transport chain and ANT on the inner membrane (from the exam)">圖：粒線體內膜上的電子傳遞鏈與 ANT（原試卷附圖）</figcaption></figure>
+    <figure class="exam-fig"><img src="assets/hs_bio_17/fig_ant.png" alt="圖：ANT 在兩種狀態間轉換（原試卷附圖）" class="mid" loading="lazy"><figcaption data-zh="圖：ANT 在兩種狀態間轉換（原試卷附圖）" data-en="Figure: ANT switching between its two states (from the exam)">圖：ANT 在兩種狀態間轉換（原試卷附圖）</figcaption></figure>
+    <div class="note">
+      <h4 data-zh="高中觀念小卡：電子傳遞鏈怎麼做出 ATP" data-en="High-school card: how the electron transport chain makes ATP">高中觀念小卡：電子傳遞鏈怎麼做出 ATP</h4>
+      <p data-zh="&lt;b&gt;1. 電子接力&lt;/b&gt;：電子 e&lt;sup&gt;−&lt;/sup&gt; 沿內膜上的複合體傳遞，最後交給氧 O&lt;sub&gt;2&lt;/sub&gt;，生成水。" data-en="&lt;b&gt;1. Electron relay&lt;/b&gt;: electrons e&lt;sup&gt;−&lt;/sup&gt; pass along complexes in the inner membrane and finally reach O&lt;sub&gt;2&lt;/sub&gt;, forming water."><b>1. 電子接力</b>：電子 e<sup>−</sup> 沿內膜上的複合體傳遞，最後交給氧 O<sub>2</sub>，生成水。</p>
+      <p data-zh="&lt;b&gt;2. 打氫離子&lt;/b&gt;：複合體 I、III、IV 把 H&lt;sup&gt;+&lt;/sup&gt; 從基質打到膜間腔；&lt;b&gt;複合體 II 不打 H&lt;sup&gt;+&lt;/sup&gt;&lt;/b&gt;。" data-en="&lt;b&gt;2. Pumping protons&lt;/b&gt;: complexes I, III and IV pump H&lt;sup&gt;+&lt;/sup&gt; from the matrix to the intermembrane space; &lt;b&gt;complex II pumps none&lt;/b&gt;."><b>2. 打氫離子</b>：複合體 I、III、IV 把 H<sup>+</sup> 從基質打到膜間腔；<b>複合體 II 不打 H<sup>+</sup></b>。</p>
+      <p data-zh="&lt;b&gt;3. 流回來發電&lt;/b&gt;：H&lt;sup&gt;+&lt;/sup&gt; 經 ATP 合成酶流回基質，ATP 在&lt;b&gt;基質&lt;/b&gt;端做出來，再靠 ANT 運出去。" data-en="&lt;b&gt;3. Flowing back&lt;/b&gt;: H&lt;sup&gt;+&lt;/sup&gt; returns through ATP synthase, ATP is made on the &lt;b&gt;matrix&lt;/b&gt; side, and ANT exports it."><b>3. 流回來發電</b>：H<sup>+</sup> 經 ATP 合成酶流回基質，ATP 在<b>基質</b>端做出來，再靠 ANT 運出去。</p>
+    </div>
+    <a class="ref-link" href="biology_cells.html" data-zh="國中複習：細胞與粒線體的位置 →" data-en="Junior review: cells and organelles →">國中複習：細胞與粒線體的位置 →</a>
+    <section class="exam" id="exam-tab1"></section>
+  </section>
+  <section class="panel tab-view" id="tab2">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="抑制劑有三種「搗蛋位置」。判斷時只要問兩件事：最大速率變不變？達到一半速率需要的受質變多還是變少？" data-en="Inhibitors make trouble in three places. Ask two things: does the maximum rate change, and does the substrate needed for half that rate rise or fall?">抑制劑有三種「搗蛋位置」。判斷時只要問兩件事：最大速率變不變？達到一半速率需要的受質變多還是變少？</span></div>
+      </div>
+    </div>
+    <div class="panel-header"><h2 data-zh="競爭性、非競爭性、不競爭性" data-en="Competitive, noncompetitive, uncompetitive">競爭性、非競爭性、不競爭性</h2></div>
+    <article class="read">
+      <h3 data-zh="文章：酵素的抑制作用" data-en="Reading: How enzymes are inhibited">文章：酵素的抑制作用</h3>
+      <p data-zh="酵素是可催化特定化學反應的有機物。酵素的作用機制為酵素(E)加上受質（S）形成酵素受質複合物（ES），再轉化出產物（P），反應式為E＋S → ES → E＋P。細胞內常利用抑制分子來抑制酵素的活性，進而調節新陳代謝。酵素的抑制作用可分成不可逆性抑制與可逆性抑制兩類，其中的可逆性抑制可依抑制分子結合於酵素構造上的特性，再分成競爭性、非競爭性以及不競爭性等3種抑制類型。" data-en="Enzymes are organic molecules that catalyse particular reactions. An enzyme (E) joins a substrate (S) to form an enzyme–substrate complex (ES), which then yields product (P): E + S → ES → E + P. Cells often use inhibitor molecules to reduce enzyme activity and so regulate metabolism. Inhibition is irreversible or reversible, and reversible inhibition is divided by where the inhibitor binds: competitive, noncompetitive and uncompetitive.">酵素是可催化特定化學反應的有機物。酵素的作用機制為酵素(E)加上受質（S）形成酵素受質複合物（ES），再轉化出產物（P），反應式為E＋S → ES → E＋P。細胞內常利用抑制分子來抑制酵素的活性，進而調節新陳代謝。酵素的抑制作用可分成不可逆性抑制與可逆性抑制兩類，其中的可逆性抑制可依抑制分子結合於酵素構造上的特性，再分成競爭性、非競爭性以及不競爭性等3種抑制類型。</p>
+      <p data-zh="競爭性抑制的機制如下圖，因為抑制分子（I）的結構與受質相似，故可以和受質共同競爭酵素的&lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;酵素上和受質結合、進行反應的位置。&quot; data-de=&quot;The spot on an enzyme where the substrate binds and reacts.&quot;&gt;活化部位&lt;/button&gt;，但此抑制效果可藉由提升受質濃度來消除，隨著受質濃度的增加，反應速率仍可接近最大值。" data-en="In competitive inhibition the inhibitor (I) resembles the substrate and competes for the &lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;酵素上和受質結合、進行反應的位置。&quot; data-de=&quot;The spot on an enzyme where the substrate binds and reacts.&quot;&gt;active site&lt;/button&gt;. Raising the substrate concentration removes the effect, so the rate can still approach the maximum.">競爭性抑制的機制如下圖，因為抑制分子（I）的結構與受質相似，故可以和受質共同競爭酵素的<button type="button" class="term" aria-expanded="false" data-dz="酵素上和受質結合、進行反應的位置。" data-de="The spot on an enzyme where the substrate binds and reacts.">活化部位</button>，但此抑制效果可藉由提升受質濃度來消除，隨著受質濃度的增加，反應速率仍可接近最大值。</p>
+      <p data-zh="非競爭性抑制的機制如下圖，抑制分子藉由與酵素非活性部位結合，抑制其活性，因此反應速率會隨抑制分子濃度增加而明顯下降，但並不會干擾受質與酵素結合的&lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;酵素和受質結合的傾向；親合力越大，只要少量受質就能達到一半的最大速率。&quot; data-de=&quot;How readily an enzyme binds its substrate; the higher it is, the less substrate is needed for half the maximum rate.&quot;&gt;親合力&lt;/button&gt;。通常以達到最大反應速率一半時所需的受質濃度來作為受質與酵素親合力的指標，親合力愈大，所需受質濃度愈低。" data-en="In noncompetitive inhibition the inhibitor binds away from the active site. The rate falls clearly as inhibitor concentration rises, but binding between substrate and enzyme (&lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;酵素和受質結合的傾向；親合力越大，只要少量受質就能達到一半的最大速率。&quot; data-de=&quot;How readily an enzyme binds its substrate; the higher it is, the less substrate is needed for half the maximum rate.&quot;&gt;affinity&lt;/button&gt;) is not disturbed. The substrate concentration needed to reach half the maximum rate is usually used as the measure of affinity: the higher the affinity, the lower that concentration.">非競爭性抑制的機制如下圖，抑制分子藉由與酵素非活性部位結合，抑制其活性，因此反應速率會隨抑制分子濃度增加而明顯下降，但並不會干擾受質與酵素結合的<button type="button" class="term" aria-expanded="false" data-dz="酵素和受質結合的傾向；親合力越大，只要少量受質就能達到一半的最大速率。" data-de="How readily an enzyme binds its substrate; the higher it is, the less substrate is needed for half the maximum rate.">親合力</button>。通常以達到最大反應速率一半時所需的受質濃度來作為受質與酵素親合力的指標，親合力愈大，所需受質濃度愈低。</p>
+      <p data-zh="不競爭性抑制的機制如下圖，抑制分子僅會與酵素受質複合物結合並產生抑制效應，使最大反應速率的降低，但因為抑制分子會降低酵素受質複合物的濃度，反而導致酵素與受質親合力的提升。" data-en="In uncompetitive inhibition the inhibitor binds only the enzyme–substrate complex. The maximum rate falls, but because the inhibitor lowers the concentration of ES, the affinity between enzyme and substrate rises.">不競爭性抑制的機制如下圖，抑制分子僅會與酵素受質複合物結合並產生抑制效應，使最大反應速率的降低，但因為抑制分子會降低酵素受質複合物的濃度，反而導致酵素與受質親合力的提升。</p>
+    </article>
+    <figure class="exam-fig"><img src="assets/hs_bio_17/fig_comp.png" alt="競爭性抑制" class="mid" loading="lazy"><figcaption data-zh="競爭性抑制" data-en="Competitive inhibition">競爭性抑制</figcaption></figure>
+    <figure class="exam-fig"><img src="assets/hs_bio_17/fig_non.png" alt="非競爭性抑制" class="mid" loading="lazy"><figcaption data-zh="非競爭性抑制" data-en="Noncompetitive inhibition">非競爭性抑制</figcaption></figure>
+    <figure class="exam-fig"><img src="assets/hs_bio_17/fig_uncomp.png" alt="不競爭性抑制" class="mid" loading="lazy"><figcaption data-zh="不競爭性抑制" data-en="Uncompetitive inhibition">不競爭性抑制</figcaption></figure>
+    <div class="exam-fig"><div data-zh="&lt;div class=&quot;cmp-wrap&quot;&gt;&lt;table class=&quot;cmp&quot;&gt;&lt;tr&gt;&lt;th&gt;類型&lt;/th&gt;&lt;th&gt;抑制劑結合在&lt;/th&gt;&lt;th&gt;最大速率&lt;/th&gt;&lt;th&gt;半速受質濃度（親合力）&lt;/th&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;競爭性&lt;/td&gt;&lt;td&gt;活化部位&lt;/td&gt;&lt;td&gt;不變&lt;/td&gt;&lt;td&gt;變大（親合力下降）&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;非競爭性&lt;/td&gt;&lt;td&gt;活化部位以外&lt;/td&gt;&lt;td&gt;下降&lt;/td&gt;&lt;td&gt;不變&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;不競爭性&lt;/td&gt;&lt;td&gt;只結合 ES&lt;/td&gt;&lt;td&gt;下降&lt;/td&gt;&lt;td&gt;變小（親合力上升）&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/div&gt;" data-en="&lt;div class=&quot;cmp-wrap&quot;&gt;&lt;table class=&quot;cmp&quot;&gt;&lt;tr&gt;&lt;th&gt;Type&lt;/th&gt;&lt;th&gt;Inhibitor binds&lt;/th&gt;&lt;th&gt;Maximum rate&lt;/th&gt;&lt;th&gt;Half-rate [S] (affinity)&lt;/th&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Competitive&lt;/td&gt;&lt;td&gt;active site&lt;/td&gt;&lt;td&gt;unchanged&lt;/td&gt;&lt;td&gt;higher (affinity down)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Noncompetitive&lt;/td&gt;&lt;td&gt;elsewhere&lt;/td&gt;&lt;td&gt;lower&lt;/td&gt;&lt;td&gt;unchanged&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Uncompetitive&lt;/td&gt;&lt;td&gt;ES only&lt;/td&gt;&lt;td&gt;lower&lt;/td&gt;&lt;td&gt;lower (affinity up)&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/div&gt;"><div class="cmp-wrap"><table class="cmp"><tr><th>類型</th><th>抑制劑結合在</th><th>最大速率</th><th>半速受質濃度（親合力）</th></tr><tr><td>競爭性</td><td>活化部位</td><td>不變</td><td>變大（親合力下降）</td></tr><tr><td>非競爭性</td><td>活化部位以外</td><td>下降</td><td>不變</td></tr><tr><td>不競爭性</td><td>只結合 ES</td><td>下降</td><td>變小（親合力上升）</td></tr></table></div></div><div class="exq-hint" data-zh="三種可逆性抑制比一比（依本文整理）" data-en="The three reversible types compared (from the text)">三種可逆性抑制比一比（依本文整理）</div></div>
+    <a class="ref-link" href="biology_enzymes.html" data-zh="國中複習：酵素的專一性、溫度與酸鹼 →" data-en="Junior review: enzyme specificity, temperature and pH →">國中複習：酵素的專一性、溫度與酸鹼 →</a>
+    <section class="exam" id="exam-tab2"></section>
+  </section>
+  <section class="panel tab-view" id="tab3">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="一條生產線由最慢的那一站決定快慢。看圖時，曲線「還在爬」和「變平」代表不同的東西在拖後腿。" data-en="A production line runs at the speed of its slowest station. A rising curve and a flat one mean different things are holding it back.">一條生產線由最慢的那一站決定快慢。看圖時，曲線「還在爬」和「變平」代表不同的東西在拖後腿。</span></div>
+      </div>
+    </div>
+    <div class="panel-header"><h2 data-zh="布萊克曼的限制因子律" data-en="Blackman’s law of limiting factors">布萊克曼的限制因子律</h2></div>
+    <article class="read">
+      <h3 data-zh="文章：布萊克曼的伊樂藻實驗" data-en="Reading: Blackman’s experiment with Elodea">文章：布萊克曼的伊樂藻實驗</h3>
+      <p data-zh="二十世紀初英國植物生理學家布萊克曼(Frederick Frost Blackman, 1866-1947)，以控制燈的距離來改變光的強度，控制&lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;小蘇打；溶在水中能供應二氧化碳。&quot; data-de=&quot;Baking soda; dissolved in water it supplies carbon dioxide.&quot;&gt;碳酸氫鈉&lt;/button&gt;溶液(NaHCO3)的濃度來決定不同二氧化碳濃度，與控制不同溫度，探討光強度、二氧化碳濃度與溫度對一種水生植物－伊樂藻(Elodea canadensis)光合作用效率的效應，布萊克曼測量出伊樂藻產生氧氣氣泡的體積後計算出「產氧速率」，用來代表光合作用效率。" data-en="In the early 1900s the British plant physiologist Frederick Frost Blackman (1866–1947) changed light intensity by moving the lamp, set carbon dioxide levels with &lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;小蘇打；溶在水中能供應二氧化碳。&quot; data-de=&quot;Baking soda; dissolved in water it supplies carbon dioxide.&quot;&gt;sodium hydrogen carbonate&lt;/button&gt; (NaHCO3) solutions, and controlled temperature, to study how the three affect photosynthesis in the water plant Elodea canadensis. He measured the volume of oxygen bubbles and worked out the “rate of oxygen production” to represent photosynthetic efficiency.">二十世紀初英國植物生理學家布萊克曼(Frederick Frost Blackman, 1866-1947)，以控制燈的距離來改變光的強度，控制<button type="button" class="term" aria-expanded="false" data-dz="小蘇打；溶在水中能供應二氧化碳。" data-de="Baking soda; dissolved in water it supplies carbon dioxide.">碳酸氫鈉</button>溶液(NaHCO3)的濃度來決定不同二氧化碳濃度，與控制不同溫度，探討光強度、二氧化碳濃度與溫度對一種水生植物－伊樂藻(Elodea canadensis)光合作用效率的效應，布萊克曼測量出伊樂藻產生氧氣氣泡的體積後計算出「產氧速率」，用來代表光合作用效率。</p>
+      <p data-zh="下圖為布萊克曼所發表的實驗結果圖，橫軸為二氧化碳濃度，縱軸為產生氧氣的速率，ABC曲線為弱光強度、ABDE為中光強度、ABDFG為強光強度環境下的實驗結果。(引用自：Blackman, F. F. 1905. Optima and limiting factors. Ann. Bot. 19: 281–295.)" data-en="The figure shows his published results: carbon dioxide concentration on the x-axis, oxygen production rate on the y-axis. Curve ABC is weak light, ABDE medium light and ABDFG strong light. (Source: Blackman, F. F. 1905. Optima and limiting factors. Ann. Bot. 19: 281–295.)">下圖為布萊克曼所發表的實驗結果圖，橫軸為二氧化碳濃度，縱軸為產生氧氣的速率，ABC曲線為弱光強度、ABDE為中光強度、ABDFG為強光強度環境下的實驗結果。(引用自：Blackman, F. F. 1905. Optima and limiting factors. Ann. Bot. 19: 281–295.)</p>
+    </article>
+    <figure class="exam-fig"><img src="assets/hs_bio_17/fig_blackman.png" alt="圖：伊樂藻的產氧速率（Blackman, 1905）" class="mid" loading="lazy"><figcaption data-zh="圖：伊樂藻的產氧速率（Blackman, 1905）" data-en="Figure: oxygen production of Elodea (Blackman, 1905)">圖：伊樂藻的產氧速率（Blackman, 1905）</figcaption></figure>
+    <div class="note">
+      <h4 data-zh="高中觀念小卡：光合作用的兩段反應" data-en="High-school card: the two sets of reactions">高中觀念小卡：光合作用的兩段反應</h4>
+      <p data-zh="&lt;b&gt;光反應&lt;/b&gt;（需要光）：分解水，放出 O&lt;sub&gt;2&lt;/sub&gt;，同時做出 ATP 等「能量貨幣」。" data-en="&lt;b&gt;Light reactions&lt;/b&gt; (need light): split water, release O&lt;sub&gt;2&lt;/sub&gt; and make energy carriers such as ATP."><b>光反應</b>（需要光）：分解水，放出 O<sub>2</sub>，同時做出 ATP 等「能量貨幣」。</p>
+      <p data-zh="&lt;b&gt;固碳反應&lt;/b&gt;（暗反應）：用這些能量把 CO&lt;sub&gt;2&lt;/sub&gt; 做成醣，受 CO&lt;sub&gt;2&lt;/sub&gt; 濃度和溫度影響。" data-en="&lt;b&gt;Carbon fixation&lt;/b&gt; (the “dark” reactions): use that energy to turn CO&lt;sub&gt;2&lt;/sub&gt; into sugar; depends on CO&lt;sub&gt;2&lt;/sub&gt; and temperature."><b>固碳反應</b>（暗反應）：用這些能量把 CO<sub>2</sub> 做成醣，受 CO<sub>2</sub> 濃度和溫度影響。</p>
+    </div>
+    <a class="ref-link" href="biology_photosynthesis.html" data-zh="國中複習：光合作用的原料與產物 →" data-en="Junior review: what photosynthesis uses and makes →">國中複習：光合作用的原料與產物 →</a>
+    <section class="exam" id="exam-tab3"></section>
+  </section>
+  <section class="panel tab-view" id="tab4">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="生產量像薪水：總收入是粗初級生產量，扣掉自己吃飯的花費，剩下的才是淨初級生產量。單位裡有沒有「時間」，是第一個陷阱。" data-en="Productivity is like pay: gross production is the whole salary, and what is left after your own meals is net production. The first trap is whether the unit includes time.">生產量像薪水：總收入是粗初級生產量，扣掉自己吃飯的花費，剩下的才是淨初級生產量。單位裡有沒有「時間」，是第一個陷阱。</span></div>
+      </div>
+    </div>
+    <div class="panel-header"><h2 data-zh="初級生產量、補償點與生物量塔" data-en="Primary production, compensation point, biomass pyramids">初級生產量、補償點與生物量塔</h2></div>
+    <article class="read">
+      <h3 data-zh="文章：生產者在不同生態系的角色" data-en="Reading: Producers in different ecosystems">文章：生產者在不同生態系的角色</h3>
+      <p data-zh="植物的光合與呼吸作用速率常用二氧化碳(或其他反應物、產物)的吸收與釋放速率來進行偵測。測量一地區的粗初級生產量，則是估算單位時間、空間範圍內，所有生產者行光合作用時所製造的所有碳水化合物乾種(可視為葡萄糖的重量)，而「淨初級生產量=粗初級生產量–所有生產者行呼吸作用時所消耗之所有碳水化合物」。" data-en="Photosynthesis and respiration rates are often measured from the uptake and release of CO&lt;sub&gt;2&lt;/sub&gt; (or other reactants and products). Gross primary production of an area is the dry mass of all carbohydrate (counted as glucose) that all producers make by photosynthesis per unit time and space, and “net primary production = gross primary production − all carbohydrate the producers use up in respiration”.">植物的光合與呼吸作用速率常用二氧化碳(或其他反應物、產物)的吸收與釋放速率來進行偵測。測量一地區的粗初級生產量，則是估算單位時間、空間範圍內，所有生產者行光合作用時所製造的所有碳水化合物乾種(可視為葡萄糖的重量)，而「淨初級生產量=粗初級生產量–所有生產者行呼吸作用時所消耗之所有碳水化合物」。</p>
+      <p data-zh="一般而言，光照量越強植物光合作用速率越快，且幾乎呈線性關係。若某類植物在可存活的條件下(光強度、溫度、水量….等均適宜)，光強度越強光合作用速率越高，則被稱為陽性植物；若光強度達一定上限，則光合作用速率不再增加，且在弱光下有較佳的光合作用速率，則稱為陰性植物。達到光合作用上限時的最低光照量，則稱為&lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;光合作用速率達到上限時的最低光量。&quot; data-de=&quot;The lowest light level at which photosynthesis reaches its maximum.&quot;&gt;光飽和點&lt;/button&gt;。" data-en="In general, the stronger the light, the faster plants photosynthesise, almost linearly. A plant that, within survivable conditions, keeps photosynthesising faster as light grows is called a sun plant. If the rate stops rising past a certain light level, and the plant does better in weak light, it is a shade plant. The lowest light level giving the maximum rate is the &lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;光合作用速率達到上限時的最低光量。&quot; data-de=&quot;The lowest light level at which photosynthesis reaches its maximum.&quot;&gt;light saturation point&lt;/button&gt;.">一般而言，光照量越強植物光合作用速率越快，且幾乎呈線性關係。若某類植物在可存活的條件下(光強度、溫度、水量….等均適宜)，光強度越強光合作用速率越高，則被稱為陽性植物；若光強度達一定上限，則光合作用速率不再增加，且在弱光下有較佳的光合作用速率，則稱為陰性植物。達到光合作用上限時的最低光照量，則稱為<button type="button" class="term" aria-expanded="false" data-dz="光合作用速率達到上限時的最低光量。" data-de="The lowest light level at which photosynthesis reaches its maximum.">光飽和點</button>。</p>
+      <p data-zh="植物的呼吸作用速率主要和溫度有關，和光照量(地表環境光照量範圍內)無關，而光合作用CO2吸收速率與呼吸作用CO2釋放速率相等時的光照量，稱為&lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;光合作用吸收 CO₂ 的速率，剛好等於呼吸作用放出 CO₂ 速率時的光量。&quot; data-de=&quot;The light level at which CO₂ uptake by photosynthesis equals CO₂ release by respiration.&quot;&gt;光補償點&lt;/button&gt;。" data-en="A plant’s respiration rate depends mainly on temperature, not on light (within surface light levels). The light level at which CO&lt;sub&gt;2&lt;/sub&gt; uptake in photosynthesis equals CO&lt;sub&gt;2&lt;/sub&gt; release in respiration is the &lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;光合作用吸收 CO₂ 的速率，剛好等於呼吸作用放出 CO₂ 速率時的光量。&quot; data-de=&quot;The light level at which CO₂ uptake by photosynthesis equals CO₂ release by respiration.&quot;&gt;light compensation point&lt;/button&gt;.">植物的呼吸作用速率主要和溫度有關，和光照量(地表環境光照量範圍內)無關，而光合作用CO2吸收速率與呼吸作用CO2釋放速率相等時的光照量，稱為<button type="button" class="term" aria-expanded="false" data-dz="光合作用吸收 CO₂ 的速率，剛好等於呼吸作用放出 CO₂ 速率時的光量。" data-de="The light level at which CO₂ uptake by photosynthesis equals CO₂ release by respiration.">光補償點</button>。</p>
+      <p data-zh="在絕大多數的陸域生態系中可見到綠色植物覆蓋，這顯見有大量的生產量被累積，這看似很平常的現象卻存在著一個很不易解釋的現象：大量存於生產者身上的碳水化合物，為何不像人類耕作的農田，經常被消費者攝取(收成)至很低的數量？所有關於這現象的解釋均被稱之為「綠世界假說」。" data-en="Most land ecosystems are covered in green plants, so a great deal of production accumulates there. This ordinary sight is hard to explain: why is all that carbohydrate in producers not harvested down to very low levels by consumers, as happens on farms? All explanations of this are called the “green world hypothesis”.">在絕大多數的陸域生態系中可見到綠色植物覆蓋，這顯見有大量的生產量被累積，這看似很平常的現象卻存在著一個很不易解釋的現象：大量存於生產者身上的碳水化合物，為何不像人類耕作的農田，經常被消費者攝取(收成)至很低的數量？所有關於這現象的解釋均被稱之為「綠世界假說」。</p>
+      <p data-zh="相對於許多初級生產量旺盛的水域生態系，如河口沼澤、淺海珊瑚礁…等「看起來就沒這麼綠」。生態學家在計算單位面積之「綠世界」與「不綠世界」的生物量塔(簡化的生物量塔可視為：上層為消費者乾重，下層為生產者乾重)時發現，不綠世界的消費者乾重常多於生產者乾重，像是個倒置的塔，這顯示該類海洋生態系的物質循環效率較陸域生態系高。" data-en="In contrast, many highly productive aquatic ecosystems, such as estuarine marshes and shallow coral reefs, “do not look so green”. Comparing biomass pyramids per unit area (simplified: consumer dry mass on top, producer dry mass below), ecologists found that in the non-green world consumer dry mass often exceeds producer dry mass, like an upside-down pyramid, showing that materials cycle more efficiently in these marine ecosystems than on land.">相對於許多初級生產量旺盛的水域生態系，如河口沼澤、淺海珊瑚礁…等「看起來就沒這麼綠」。生態學家在計算單位面積之「綠世界」與「不綠世界」的生物量塔(簡化的生物量塔可視為：上層為消費者乾重，下層為生產者乾重)時發現，不綠世界的消費者乾重常多於生產者乾重，像是個倒置的塔，這顯示該類海洋生態系的物質循環效率較陸域生態系高。</p>
+    </article>
+    <div class="note">
+      <h4 data-zh="解題小卡" data-en="Exam card">解題小卡</h4>
+      <p data-zh="淨初級生產量＝粗初級生產量－生產者呼吸量；是「速率」，單位要有&lt;b&gt;面積和時間&lt;/b&gt;。" data-en="Net = gross − producer respiration; it is a rate, so the unit needs &lt;b&gt;area and time&lt;/b&gt;.">淨初級生產量＝粗初級生產量－生產者呼吸量；是「速率」，單位要有<b>面積和時間</b>。</p>
+      <p data-zh="生物量是某一刻的「存量」，只要&lt;b&gt;重量／面積&lt;/b&gt;。" data-en="Biomass is a stock at one moment: &lt;b&gt;mass / area&lt;/b&gt;.">生物量是某一刻的「存量」，只要<b>重量／面積</b>。</p>
+      <p data-zh="生物量塔可能倒置；&lt;b&gt;能量塔不會倒置&lt;/b&gt;，因為能量每往上一階都有損失。" data-en="A biomass pyramid can be inverted; an &lt;b&gt;energy pyramid cannot&lt;/b&gt;, because energy is lost at every step.">生物量塔可能倒置；<b>能量塔不會倒置</b>，因為能量每往上一階都有損失。</p>
+    </div>
+    <a class="ref-link" href="biology_ecology_energy.html" data-zh="國中複習：食物鏈、能量塔 →" data-en="Junior review: food chains and energy pyramids →">國中複習：食物鏈、能量塔 →</a>
+    <section class="exam" id="exam-tab4"></section>
+  </section>
+  <section class="panel tab-view" id="tab5">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="把微生物當成會漏電子的小電廠：陽極收電子，陰極收尾。這一題也考你能不能讀一段英文研究摘要。" data-en="Treat microbes as tiny plants that leak electrons: the anode collects them and the cathode finishes the job. You also get to read an English research abstract.">把微生物當成會漏電子的小電廠：陽極收電子，陰極收尾。這一題也考你能不能讀一段英文研究摘要。</span></div>
+      </div>
+    </div>
+    <div class="panel-header"><h2 data-zh="生物光伏電池（BPV）" data-en="Biophotovoltaics (BPV)">生物光伏電池（BPV）</h2></div>
+    <article class="read">
+      <h3 data-zh="文章：利用光合作用發電" data-en="Reading: Making electricity from photosynthesis">文章：利用光合作用發電</h3>
+      <p data-zh="生物光伏電池(Bio-photovoltaic, BPV)是一種利用生物進行太陽能光電轉換的發電裝置，其主要原理是收集&lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;能利用光能，自己把無機物做成有機物。&quot; data-de=&quot;Using light energy to build organic matter from inorganic matter.&quot;&gt;光自營性&lt;/button&gt;微生物在光合作用時細胞表面溢散的電子來發電(圖一)。由於能在光照減弱甚至夜間時依然能透過其他代謝途徑所產生的逸散電子代謝來持續發電，能彌補傳統光伏電池無法在黑暗中發電之缺點，且污染較矽晶片低而備受矚目。" data-en="A biophotovoltaic cell (BPV) is a device that uses living things to turn solar energy into electricity. It mainly collects the electrons that leak from the surface of &lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;能利用光能，自己把無機物做成有機物。&quot; data-de=&quot;Using light energy to build organic matter from inorganic matter.&quot;&gt;photoautotrophic&lt;/button&gt; microbes during photosynthesis (Figure 1). Because electrons from other metabolic pathways keep leaking when light weakens, even at night, it can keep generating power, making up for ordinary solar cells that cannot work in the dark, and it pollutes less than silicon chips, so it has drawn much attention.">生物光伏電池(Bio-photovoltaic, BPV)是一種利用生物進行太陽能光電轉換的發電裝置，其主要原理是收集<button type="button" class="term" aria-expanded="false" data-dz="能利用光能，自己把無機物做成有機物。" data-de="Using light energy to build organic matter from inorganic matter.">光自營性</button>微生物在光合作用時細胞表面溢散的電子來發電(圖一)。由於能在光照減弱甚至夜間時依然能透過其他代謝途徑所產生的逸散電子代謝來持續發電，能彌補傳統光伏電池無法在黑暗中發電之缺點，且污染較矽晶片低而備受矚目。</p>
+      <p data-zh="2021年，北一女的學姊，探討共生菌如何增加生物光伏電池的發電效能，榮獲臺灣國際科展二等獎，以下是她的論文摘要Solar Powering Day and Night with Boxed Micro-Biosphere In this study, nitrifying bacteria (&lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;能把含氮廢物氧化、放出電子的細菌。&quot; data-de=&quot;Bacteria that oxidise nitrogen waste and release electrons.&quot;&gt;硝化菌&lt;/button&gt;)which can oxidize nitrogenous waste and release electrons are added to the anode of Bio-photovoltaics (BPV), and anaerobic bacteria(厭氧菌) which can absorb electrons to reduce nitrate and sulfate to nitrogen and hydrogen sulfide are added to the cathode to establish a Boxed MicroBiosphere (BMB) without any external materials support. BMB can sustain itself and generate electricity. Results show that adding nitrifying bacteria to the anode can increase the power of BMB with Chlorella and symbiotic bacteria Sym1 by 38 times (99.46±9.31μW · m-2), and adding anaerobic bacteria to the cathode can further increase the power to 262.51±37.30 μW · m-2. The battery has been running for more than 4272 hours so far, and its power density is still 67.4% (176.98 μW · m-2). Adding Sym1 and Sym2 to the anode at the same time can increase the power density to 463.19±25.50 (μW · m-2), and the power at night is 93.1% during the day. However, the power generation capacity declined within a week in the field experiment. If the Chlorella BMB is replaced with hot spring algae (H) from high-temperature and strongacid environments, the power in the field experiments is 388.80±14.87 μW · m-2, and the power generation at night is 97.9% during the day. The life span of Hot spring algae BMB (currently still in operation) is much longer than Chlorella BMB." data-en="In 2021 students at Taipei First Girls High School studied how symbiotic bacteria raise BPV output and won second prize at the Taiwan International Science Fair. Their abstract (original English): “Solar Powering Day and Night with Boxed Micro-Biosphere.” &lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;能把含氮廢物氧化、放出電子的細菌。&quot; data-de=&quot;Bacteria that oxidise nitrogen waste and release electrons.&quot;&gt;Nitrifying bacteria&lt;/button&gt;, which oxidise nitrogen waste and release electrons, are added at the anode, and anaerobic bacteria, which take up electrons to reduce nitrate and sulfate to nitrogen and hydrogen sulfide, at the cathode, forming a self-sustaining Boxed Micro-Biosphere (BMB). With Chlorella and symbiotic bacteria, this raised power greatly; the battery had run for more than 4272 hours, but in the field its output fell within a week. The abstract then replaces Chlorella with a hot-spring alga (H) from a hot, strongly acidic environment.">2021年，北一女的學姊，探討共生菌如何增加生物光伏電池的發電效能，榮獲臺灣國際科展二等獎，以下是她的論文摘要Solar Powering Day and Night with Boxed Micro-Biosphere In this study, nitrifying bacteria (<button type="button" class="term" aria-expanded="false" data-dz="能把含氮廢物氧化、放出電子的細菌。" data-de="Bacteria that oxidise nitrogen waste and release electrons.">硝化菌</button>)which can oxidize nitrogenous waste and release electrons are added to the anode of Bio-photovoltaics (BPV), and anaerobic bacteria(厭氧菌) which can absorb electrons to reduce nitrate and sulfate to nitrogen and hydrogen sulfide are added to the cathode to establish a Boxed MicroBiosphere (BMB) without any external materials support. BMB can sustain itself and generate electricity. Results show that adding nitrifying bacteria to the anode can increase the power of BMB with Chlorella and symbiotic bacteria Sym1 by 38 times (99.46±9.31μW · m-2), and adding anaerobic bacteria to the cathode can further increase the power to 262.51±37.30 μW · m-2. The battery has been running for more than 4272 hours so far, and its power density is still 67.4% (176.98 μW · m-2). Adding Sym1 and Sym2 to the anode at the same time can increase the power density to 463.19±25.50 (μW · m-2), and the power at night is 93.1% during the day. However, the power generation capacity declined within a week in the field experiment. If the Chlorella BMB is replaced with hot spring algae (H) from high-temperature and strongacid environments, the power in the field experiments is 388.80±14.87 μW · m-2, and the power generation at night is 97.9% during the day. The life span of Hot spring algae BMB (currently still in operation) is much longer than Chlorella BMB.</p>
+    </article>
+    <figure class="exam-fig"><img src="assets/hs_bio_17/fig_bpv.png" alt="圖一：生物光伏電池（BPV）產電原理（原試卷附圖）" class="mid" loading="lazy"><figcaption data-zh="圖一：生物光伏電池（BPV）產電原理（原試卷附圖）" data-en="Figure 1: how a BPV makes electricity (from the exam)">圖一：生物光伏電池（BPV）產電原理（原試卷附圖）</figcaption></figure>
+    <a class="ref-link" href="biology_photosynthesis.html" data-zh="國中複習：光合作用 →" data-en="Junior review: photosynthesis →">國中複習：光合作用 →</a>
+    <a class="ref-link" href="galvanic_batteries_4.html" data-zh="國中複習：陽極、陰極與電子流 →" data-en="Junior review: electrodes and electron flow →">國中複習：陽極、陰極與電子流 →</a>
+    <section class="exam" id="exam-tab5"></section>
+  </section>
+<script>
+  let LANG = 'zh';
+  function tr(zhText, enText) { return LANG === 'en' ? enText : zhText; }
+  function applyTranslations() {
+    document.querySelectorAll('[data-zh][data-en]').forEach(el => { el.innerHTML = el.getAttribute('data-' + LANG); });
+    document.querySelectorAll('.lang-btn').forEach(b => {
+      const on = b.dataset.lang === LANG;
+      b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on));
+    });
+  }
+  function setLanguage(lang) {
+    LANG = lang;
+    document.documentElement.lang = LANG === 'en' ? 'en' : 'zh-Hant';
+    document.title = LANG === 'en' ? "Energy and Metabolism" : "能量與代謝";
+    applyTranslations();
+    document.dispatchEvent(new Event('langchange'));
+  }
+  document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => setLanguage(b.dataset.lang)));
+
+  function switchTab(tab) {
+    document.querySelectorAll('.tab-view').forEach(v => v.classList.toggle('active', v.id === tab));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    document.dispatchEvent(new Event('motiontab'));
+  }
+  document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+  function dismissIntro() {
+    const el = document.getElementById('introScreen');
+    if (!el || el.classList.contains('exiting')) return;
+    el.classList.add('exiting');
+    setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 720);
+  }
+  document.getElementById('introScreen').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dismissIntro(); } });
+  applyTranslations();
+</script>
+<script src="hs_js/hs_bio_17_exam_1225_v1.js?v=20261225-a"></script>
+<script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
+<script defer src="assets/quiz/quiz_hs_bio_17_1225_v1.js?v=20261225-a"></script>
+<script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
+<script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
+<script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
+<script defer src="assets/visit_counter_1206_v1.js?v=20261207-b"></script>
+</body>
+</html>

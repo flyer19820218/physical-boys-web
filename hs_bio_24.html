@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>神經與生理</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-base: #11261f;
+    --bg-panel: #17332a;
+    --bg-panel-hover: #1e4236;
+    --chalk-white: #f6f3ea;
+    --chalk-muted: #a3b8b0;
+    --chalk-yellow: #ffe066;
+    --chalk-teal: #4dd2ff;
+    --chalk-coral: #ff8040;
+    --chalk-green: #33cc99;
+    --rule-color: rgba(246, 243, 234, 0.22);
+    --shadow-dark: rgba(9, 20, 16, 0.55);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; background-color: var(--bg-base); color: var(--chalk-white);
+    font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 22px; line-height: 1.7; overflow-x: hidden;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px 60px; }
+
+  /* ── 右上語言切換 ── */
+  .language-switch {
+    position: fixed; top: 16px; right: 16px; z-index: 1900;
+    display: flex; align-items: center; gap: 6px; padding: 6px 10px;
+    border-radius: 999px; background: rgba(17, 38, 31, 0.92);
+    border: 2px solid var(--rule-color); box-shadow: 0 6px 16px var(--shadow-dark);
+  }
+  .language-label { font-size: 17px; color: var(--chalk-muted); padding: 0 4px 0 6px; font-family: 'JetBrains Mono', monospace; }
+  .lang-btn {
+    border: 1.5px solid transparent; background: transparent; color: var(--chalk-muted);
+    font-family: 'Noto Sans TC', 'JetBrains Mono', sans-serif; font-size: 16px; font-weight: 700;
+    padding: 6px 14px; min-height: 44px; min-width: 44px; border-radius: 999px; cursor: pointer; transition: 0.2s;
+  }
+  .lang-btn:hover { color: var(--chalk-white); }
+  .lang-btn.active { background: var(--chalk-teal); color: var(--bg-base); border-color: var(--chalk-teal); }
+
+  /* ── 頁首（無底線、無底框） ── */
+  header { text-align: center; padding: 66px 200px 16px; margin-bottom: 18px; }
+  h1 {
+    margin: 0 0 10px; font-size: 48px; font-weight: 700; color: var(--chalk-yellow);
+    letter-spacing: 1px; line-height: 1.25; text-shadow: 2px 2px 6px var(--shadow-dark);
+  }
+  .subtitle { font-size: 24px; font-weight: 700; color: var(--chalk-teal); line-height: 1.5; }
+  @media (max-width: 1120px) { header { padding: 80px 16px 16px; } }
+
+  /* ── 五個分頁鈕（補充／超綱分頁採用 danger-tab 珊瑚色與 ★ 資優高中記號） ── */
+  .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 22px; }
+  .tab-btn {
+    min-height: 92px; padding: 14px 10px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    background: rgba(255, 255, 255, 0.05); color: var(--chalk-muted);
+    border: 2px dashed var(--rule-color); border-radius: 10px;
+    cursor: pointer; transition: all 0.2s ease; text-align: center; font-family: inherit;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .tab-hook { font-size: 22px; font-weight: 700; line-height: 1.38; text-wrap: balance; word-break: normal; overflow-wrap: anywhere; }
+  .tab-sub { font-size: 17px; font-weight: 700; line-height: 1.3; opacity: 0.85; overflow-wrap: anywhere; }
+  .tab-btn:hover { background: var(--bg-panel-hover); color: var(--chalk-white); border-color: var(--chalk-white); }
+  .tab-btn.active { background: var(--chalk-yellow); color: var(--bg-base); border: 3px solid var(--chalk-yellow); box-shadow: 0 0 15px #ffe06640; }
+  .tab-btn.active .tab-hook, .tab-btn.active .tab-sub { color: var(--bg-base); }
+  .tab-btn.active .tab-sub { opacity: 0.82; }
+  .tab-btn.danger-tab {
+    border: 2.5px solid rgba(255, 128, 64, 0.68);
+    background: rgba(255, 128, 64, 0.09);
+    color: var(--chalk-white);
+  }
+  .tab-btn.danger-tab .tab-sub { color: var(--chalk-coral); opacity: 1; }
+  .tab-btn.danger-tab:hover { background: rgba(255, 128, 64, 0.20); border-color: var(--chalk-coral); }
+  .tab-btn.danger-tab.active {
+    background: var(--chalk-coral); color: var(--bg-base);
+    border: 3px solid var(--chalk-coral); box-shadow: 0 0 22px rgba(255, 128, 64, 0.55);
+  }
+  .tab-btn.danger-tab.active .tab-hook, .tab-btn.danger-tab.active .tab-sub { color: var(--bg-base); }
+  .tab-btn, .tabs > * { min-width: 0; }
+
+  .panel { background: var(--bg-panel); border: 2px solid var(--rule-color); border-radius: 16px; padding: 26px; box-shadow: 0 10px 30px rgba(9, 20, 16, 0.55); }
+  .panel.elite-panel { border-color: rgba(255, 128, 64, 0.52); }
+  .tab-view { display: none; }
+  .tab-view.active { display: block; }
+  .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px dashed var(--rule-color); padding-bottom: 12px; flex-wrap: wrap; gap: 10px; }
+  h2 { margin: 0; font-size: 32px; color: var(--chalk-teal); line-height: 1.3; }
+  .tag-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .sub-tag { font-size: 22px; color: var(--bg-base); background: var(--chalk-green); padding: 7px 20px; border-radius: 999px; font-weight: 700; font-family: 'JetBrains Mono', 'Noto Sans TC', monospace; }
+  .sub-tag.elite {
+    background: linear-gradient(135deg, #ff8040, #ffe066);
+    color: #11261f; border: 2px solid #ffe066; box-shadow: 0 0 16px rgba(255, 128, 64, 0.42);
+  }
+
+  /* ── 曉臻老師 Hook（青色薄膜疊在抬起來的面板色上） ── */
+  .hook-box {
+    display: flex; align-items: flex-start; gap: 18px;
+    background: linear-gradient(rgba(77, 210, 255, 0.08), rgba(77, 210, 255, 0.08)), var(--bg-panel);
+    border: 2px solid rgba(77, 210, 255, 0.4); border-left: 6px solid var(--chalk-teal);
+    border-radius: 12px; padding: 18px 22px; margin-bottom: 22px;
+  }
+  .panel > .hook-box { margin-bottom: 22px; }
+  .xiaozhen-logo {
+    width: 88px; height: 88px; flex: 0 0 88px; overflow: hidden;
+    border: 4px solid #55e9ff; border-radius: 50%; background: rgba(11, 26, 21, 0.6);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .xiaozhen-logo img { width: 100%; height: 100%; object-fit: cover; }
+  .hook-content { flex: 1 1 auto; min-width: 0; }
+  .hook-box .hook-title { font-size: 26px; font-weight: 700; color: var(--chalk-teal); margin-bottom: 6px; }
+  .hook-box .hook-text { font-size: 22px; line-height: 1.75; color: var(--chalk-white); overflow-wrap: anywhere; }
+  .hook-box .hook-text b { color: var(--chalk-yellow); }
+  .hook-box .hook-text span, .hook-box .hook-text b { font-size: 22px; }
+
+  /* ── 動畫舞台與步驟鈕 ── */
+  .stage-container { width: 100%; border: 2px solid var(--chalk-yellow); border-radius: 12px; overflow: hidden; background: #0d201a; position: relative; box-shadow: 0 4px 15px var(--shadow-dark); }
+  canvas { display: block; width: 100%; height: auto; aspect-ratio: 960 / 540; }
+  .step-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; margin: 12px 0 20px; padding-bottom: 2px; }
+  .step-btn {
+    flex: 1 1 170px; max-width: 100%; min-height: 44px; padding: 6px 12px;
+    font-family: inherit; font-size: 18px; font-weight: 700; line-height: 1.3;
+    border: 2px solid var(--chalk-teal); border-radius: 8px; background: transparent; color: var(--chalk-teal);
+    cursor: pointer; transition: 0.2s; touch-action: manipulation; -webkit-tap-highlight-color: transparent; white-space: normal; text-align: center; overflow-wrap: anywhere;
+  }
+  .step-btn:hover { background: rgba(77, 210, 255, 0.16); }
+  .step-btn.active { background: var(--chalk-teal); color: var(--bg-base); }
+
+  /* ── 說明、收束與資優筆記 ── */
+  .note { font-size: 22px; color: var(--chalk-white); line-height: 1.85; background: rgba(9, 20, 16, 0.34); padding: 20px 24px; border-radius: 12px; border: 2px solid var(--rule-color); }
+  .note h4 { font-size: 28px; color: var(--chalk-teal); margin: 18px 0 4px; }
+  .note h4:first-child { margin-top: 0; }
+  .note p, .closure p, .lab-panel p { margin: 8px 0; overflow-wrap: anywhere; }
+  .note b, .closure b { color: var(--chalk-yellow); }
+  .closure { margin-top: 22px; border: 2px solid var(--chalk-green); border-radius: 12px; background: rgba(51, 204, 153, 0.09); padding: 16px 24px; line-height: 1.85; }
+  .closure h3 { margin: 0 0 6px; font-size: 28px; color: var(--chalk-green); }
+  .ref-link { display: inline-block; margin-top: 14px; margin-right: 18px; font-size: 20px; color: var(--chalk-teal); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+  .ref-link:hover { color: var(--chalk-yellow); }
+  details.v5-notes { margin-top: 18px; padding: 12px 18px; border-left: 4px solid var(--chalk-teal); background: #102820; border-radius: 8px; }
+  .v5-notes summary { cursor: pointer; color: #ffc26e; font-weight: 700; line-height: 2; min-height: 44px; }
+  .v5-notes p { margin: 8px 0; }
+
+  /* ── 電影式封面（點一下進入；封面上沒有任何文字） ── */
+  .intro-screen {
+    position: fixed; inset: 0; z-index: 20000; display: grid; place-items: center;
+    overflow: hidden; background: #11261f; cursor: pointer; isolation: isolate;
+    transition: opacity .7s ease, visibility .7s ease;
+  }
+  .intro-screen::before {
+    content: ""; position: absolute; inset: -3%; z-index: -4;
+    background: #11261f url("assets/hs_bio_24/hs_bio_24_cover.jpg") center/cover no-repeat;
+  }
+  .intro-screen::after {
+    content: ""; position: absolute; inset: 0; z-index: -2;
+    background: linear-gradient(180deg, rgba(1,11,11,.02) 34%, rgba(1,12,10,.22) 65%, rgba(1,12,10,.88) 100%);
+  }
+  .intro-screen.exiting { opacity: 0; visibility: hidden; pointer-events: none; }
+  @media (max-aspect-ratio: 5/4) { .intro-screen::before { inset: 0; background-size: contain; background-position: center; } }
+
+  /* ── 老師講解／學生操作 雙模式 ── */
+  .mode-bar { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0 0 20px; }
+  .mode-bar .mode-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .mode-pill { min-height: 52px; padding: 8px 26px; border-radius: 999px; cursor: pointer; font-size: 21px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: var(--chalk-muted); border: 2px dashed #3b6e52; touch-action: manipulation; transition: all .2s; overflow-wrap: anywhere; }
+  .mode-pill:hover:not(.active) { background: rgba(255,255,255,.08); color: var(--chalk-white); }
+  .mode-pill.active { background: var(--chalk-yellow); color: var(--bg-base); border: 2px solid var(--chalk-yellow); box-shadow: 0 0 14px rgba(255,224,102,.35); }
+  .mode-hint { font-size: 17px; color: var(--chalk-muted); text-align: center; line-height: 1.5; max-width: 900px; margin: auto; }
+  .teach-bar { display: none; width: 100%; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  body.mode-teacher .teach-bar { display: flex; }
+  .teach-btn { min-height: 44px; padding: 6px 18px; border-radius: 8px; cursor: pointer; font-size: 18px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: #33cc99; border: 2px solid #33cc99; touch-action: manipulation; transition: all .2s; }
+  .teach-btn:hover { background: #33cc99; color: var(--bg-base); }
+  .teach-track { flex: 1 1 180px; min-width: 120px; height: 10px; border-radius: 6px; background: rgba(255,255,255,.14); overflow: hidden; }
+  .teach-fill { height: 100%; width: 0; background: var(--chalk-yellow); border-radius: 6px; }
+  .teach-note { display: none; }
+
+  /* ── 數學式、分式、比較表 ── */
+  .math-text { font-family: 'JetBrains Mono', monospace; color: var(--chalk-yellow); font-weight: 700; white-space: nowrap; }
+  .fraction { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 2px 4px; line-height: 1.2; font-size: 22px; font-family: 'JetBrains Mono', monospace; white-space: nowrap; max-width: 100%; }
+  .fraction > span:first-child { width: 100%; text-align: center; border-bottom: 2px solid currentColor; padding: 0 5px 1px; }
+  .fraction > span:last-child { padding: 1px 5px 0; }
+  .eq { font-family: 'JetBrains Mono', 'Noto Sans TC', monospace; font-size: 24px; font-weight: 700; text-align: center; color: var(--chalk-white); background: rgba(255,224,102,0.08); border-radius: 8px; padding: 10px 12px; margin: 10px 0; line-height: 1.65; white-space: normal; overflow-wrap: anywhere; }
+  .eq .fraction { color: var(--chalk-yellow); }
+  .eq sub, .eq sup { font-size: 75%; }
+  .cmp-wrap { overflow-x: auto; margin: 12px 0; }
+  .cmp { width: 100%; border-collapse: collapse; font-size: 22px; line-height: 1.7; font-variant-numeric: tabular-nums; }
+  .cmp th, .cmp td { border: 2px solid var(--rule-color); padding: 10px 12px; text-align: center; }
+  .cmp th { color: var(--chalk-teal); background: rgba(77, 210, 255, 0.08); }
+
+  /* ── 動手做面板（AGENTS 3.5：畫面在上 → 結果框 → 說明 → 操作鈕最下） ── */
+  .lab-panel { margin-top: 25px; padding: 14px; border: 2px solid #4dd2ff66; border-radius: 14px; background: #102820; display: flex; flex-direction: column; }
+  .lab-panel h2 { margin-bottom: 10px; order: 1; }
+  .lab-panel canvas { order: 2; aspect-ratio: auto; background: #0d201a; border-radius: 10px; max-width: 910px; margin: auto; }
+  .lab-panel output { order: 3; display: block; color: var(--chalk-yellow); font-weight: 700; font-size: 22px; text-align: center; padding: 6px 4px; min-height: 2em; }
+  .lab-panel .guide { order: 4; line-height: 1.5; margin: 4px auto 8px; text-align: center; }
+  .lab-panel .lab-row { order: 5; display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0; }
+  .lab-row button { min-height: 44px; font-weight: 700; font-family: inherit; font-size: 18px; border-radius: 8px; padding: 6px 14px; border: 2px solid #4dd2ff; color: #4dd2ff; background: #11261f; cursor: pointer; touch-action: manipulation; }
+  .lab-row button:disabled { opacity: .52; cursor: default; }
+  .lab-row button[aria-pressed=true], .lab-row button:hover:not(:disabled) { background: #4dd2ff; color: #11261f; }
+  .lab-row strong { font-variant-numeric: tabular-nums; min-width: 8em; text-align: center; }
+  .lab-panel button:focus-visible { outline: 3px solid #ffe066; outline-offset: 3px; }
+  .quiz-block .quiz-options button, .quiz-block .quiz-stem, .quiz-block .quiz-feedback { font-size: 22px; line-height: 1.65; }
+  .quiz-block .quiz-options button { min-height: 46px; }
+
+  .wrap { width: calc(100% - 32px); padding-inline: 0; }
+  .stage-container, .lab-panel, .panel-header { scroll-margin-top: 86px; }
+  html.tv-on .stage-container { max-width: 898px; margin: auto; }
+  html.tv-on .lab-panel canvas { max-width: 806px; }
+
+  /* ── 窄螢幕與 iOS 直線防護 ── */
+  @media (max-width: 1100px) { .math-text { white-space: normal; } .panel, .note, .closure { min-width: 0; max-width: 100%; } }
+  @media (max-width: 1000px) { .tabs { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 900px) { .tabs { grid-template-columns: 1fr 1fr; } .tab-btn { min-height: 112px; padding: 14px 10px; } .step-btn { flex-basis: 40%; } }
+  @media (max-width: 720px) { .xiaozhen-logo { width: 72px; height: 72px; flex: 0 0 72px; } }
+  @media (max-width: 640px) { h1 { font-size: 36px; } .hook-box { flex-direction: column; gap: 14px; padding: 16px; } .lab-panel, .note, .closure, .panel { padding: 12px; } .eq { font-size: 20px; padding: 10px 6px; } .cmp { font-size: 18px; } }
+  @media (max-width: 520px) { .language-label { display: none; } .language-switch { top: 8px; right: 8px; padding: 6px; } .tabs { grid-template-columns: 1fr; } .lab-panel .lab-row strong { min-width: 6em; } }
+  @media (hover: none) and (pointer: coarse) {
+    html, body { background-image: none !important; }
+    .home-fab, .back-fab, a.home-fab, a.back-fab, #pt-fab, #pt-bar, #pt-menu { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  }
+</style>
+<link rel="stylesheet" href="assets/home_nav_1011_v1.css">
+<link rel="stylesheet" href="assets/back_nav_1025_v1.css">
+<link rel="stylesheet" href="assets/biology/lesson_quiz_static_1026_v1.css?v=20261028-q1">
+<style>
+  .tab-btn.danger-tab{border-style:dashed}
+  .exam{margin-top:22px;border:2px solid var(--rule-color);border-radius:12px;background:rgba(9,20,16,.34);padding:18px 22px;line-height:1.75;overflow-wrap:anywhere}
+  .exam>h3{margin:0 0 8px;font-size:28px;color:var(--chalk-yellow)}
+  .exam b{color:var(--chalk-yellow)}
+  .exq-hint{color:var(--chalk-muted);margin:8px 0}
+  .exq{border-top:2px dashed var(--rule-color);padding:18px 0 10px}
+  .exq p{margin:10px 0}
+  .exq-tag{display:inline-block;font-weight:700;background:#c084fc;color:#11261f;border-radius:16px;padding:1px 14px}
+  .exq-stem{border-left:4px solid var(--chalk-teal);padding-left:14px}
+  .exq-opts{display:grid;gap:8px;margin:12px 0}
+  .exq button{font:700 22px/1.6 'Noto Sans TC','JetBrains Mono',sans-serif;min-height:46px;border-radius:10px;border:2px solid var(--rule-color);background:transparent;color:var(--chalk-white);text-align:left;padding:6px 16px;cursor:pointer;touch-action:manipulation}
+  .exq button.sel{border-color:var(--chalk-yellow);background:rgba(255,224,102,.16)}
+  .exq button.right{border-color:var(--chalk-green);background:rgba(51,204,153,.22)}
+  .exq button.wrong{border-color:var(--chalk-coral);background:rgba(255,128,64,.2)}
+  .exq button.exq-check{border-color:var(--chalk-teal);color:var(--chalk-teal);text-align:center}
+  .exq-result{display:inline-block;margin-left:14px;font-weight:700;color:var(--chalk-yellow)}
+  .exq summary{color:var(--chalk-yellow);font-weight:700;min-height:44px;padding:5px 0;cursor:pointer}
+  .exq ol{padding-inline-start:1.4em}
+  .exq svg{display:block;width:100%;max-width:640px;height:auto;margin:12px auto;border-radius:12px;background:#102934}
+  .exq svg text{font:700 24px 'Noto Sans TC',sans-serif;fill:#f6f3ea;text-anchor:middle}
+  @media(max-width:640px){.exam{padding:14px 12px}.exq-result{display:block;margin:6px 0}}
+</style>
+<style>
+  .read{margin:0 0 22px;padding:18px 24px;border-radius:12px;border:2px solid var(--rule-color);border-left:6px solid var(--chalk-yellow);background:rgba(246,243,234,.05);line-height:1.95;overflow-wrap:anywhere}
+  .read h3{margin:0 0 8px;font-size:28px;color:var(--chalk-yellow)}
+  .read p{margin:10px 0}
+  .read ol{padding-inline-start:1.4em;margin:8px 0}
+  .term{font:700 22px/1.5 'Noto Sans TC',sans-serif;color:var(--chalk-teal);background:rgba(77,210,255,.1);border:0;border-bottom:3px dotted var(--chalk-teal);border-radius:6px;padding:6px 6px;min-height:44px;cursor:pointer;touch-action:manipulation}
+  .term[aria-expanded=true]{background:var(--chalk-teal);color:var(--bg-base)}
+  .term-def{display:block;margin:8px 0;padding:8px 14px;border-radius:8px;background:#102820;border:2px solid var(--chalk-teal);color:var(--chalk-white)}
+  .lab-panel .lab-view{order:2;display:block;width:100%;max-width:910px;height:auto;margin:0 auto;background:#0d201a;border-radius:10px;touch-action:pan-y}
+  .lab-panel div.lab-view{padding:14px;text-align:center}
+  .lab-view text{font-family:'Noto Sans TC',sans-serif;font-weight:700;fill:#f6f3ea}
+  .lab-view .cmp{font-size:22px}
+  .lab-row label{display:flex;align-items:center;gap:10px;font-weight:700;flex:1 1 340px;max-width:460px}
+  .lab-row input[type=range]{flex:1;min-width:120px;height:44px;accent-color:#ffe066;touch-action:pan-y}
+  .predict{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;margin:8px 0}
+  .predict>span{flex:1 1 100%;text-align:center;font-weight:700}
+  .exq img,.exam-fig img{display:block;max-width:100%;height:auto;margin:12px auto;border-radius:10px;background:#fff}
+  .exam-fig{border:2px solid var(--rule-color);border-radius:12px;padding:12px;margin:14px 0}
+  .exam-fig figcaption{font-size:20px;color:var(--chalk-muted);line-height:1.7}
+  figure{margin:0}
+  .exam-fig img.narrow{max-width:420px}
+  .exam-fig img.mid{max-width:700px}
+  .exam-fig svg{display:block;width:100%;max-width:760px;height:auto;margin:8px auto;border-radius:12px;background:#102934}
+  .exam-fig svg text{font:700 22px 'Noto Sans TC',sans-serif;fill:#f6f3ea;text-anchor:middle}
+  .cmp td.out{text-decoration:line-through;color:var(--chalk-muted)}
+  @media(max-width:640px){.read{padding:12px}.term-def{font-size:20px}}
+</style>
+</head>
+<body>
+<a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
+<a href="index_classic.html#advanced" class="back-fab" aria-label="回單元總覽" title="回單元總覽 Back to overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></a>
+
+<!-- 電影式封面：只有影像，沒有文字；點一下進入教材 -->
+<div class="intro-screen" id="introScreen" onclick="dismissIntro()" role="button" tabindex="0" aria-label="點一下進入教材"></div>
+
+<div class="wrap">
+  <div class="language-switch" role="group" aria-label="語言切換">
+    <span class="language-label" data-zh="語言" data-en="Language">語言</span>
+    <button class="lang-btn active" type="button" data-zh="中文" data-en="ZH" data-lang="zh" aria-pressed="true">中文</button>
+    <button class="lang-btn" type="button" data-lang="en" aria-pressed="false">EN</button>
+  </div>
+
+  <header>
+    <h1 data-zh="神經與生理" data-en="Nerves and Physiology">神經與生理</h1>
+    <div class="subtitle" data-zh="象鼻魚的聽覺、神經快遞、大腦與小腦、反芻、腎臟" data-en="Fish hearing, nerve speed, cerebrum and cerebellum, rumination, kidneys">象鼻魚的聽覺、神經快遞、大腦與小腦、反芻、腎臟</div>
+  </header>
+
+  <nav class="tabs">
+    <button type="button" class="tab-btn active" data-tab="tab1">
+      <span class="tab-hook" data-zh="魚用什麼聽聲音？" data-en="How does a fish hear?">魚用什麼聽聲音？</span>
+      <span class="tab-sub" data-zh="象鼻魚與魚鰓" data-en="Fish Ears and Gills">象鼻魚與魚鰓</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="tab2">
+      <span class="tab-hook" data-zh="訊息跑多快？" data-en="How fast is a nerve?">訊息跑多快？</span>
+      <span class="tab-sub" data-zh="神經傳導速度" data-en="Conduction Speed">神經傳導速度</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="tab3">
+      <span class="tab-hook" data-zh="小腦只管平衡嗎？" data-en="Only for balance?">小腦只管平衡嗎？</span>
+      <span class="tab-sub" data-zh="大腦與小腦" data-en="Cerebrum and Cerebellum">大腦與小腦</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="tab4">
+      <span class="tab-hook" data-zh="牛為什麼一直嚼？" data-en="Why do cows keep chewing?">牛為什麼一直嚼？</span>
+      <span class="tab-sub" data-zh="反芻動物" data-en="Ruminants">反芻動物</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="tab5">
+      <span class="tab-hook" data-zh="泡水為什麼想上廁所？" data-en="Why pee after a swim?">泡水為什麼想上廁所？</span>
+      <span class="tab-sub" data-zh="腎臟與尿液濃縮" data-en="Kidney and Urine">腎臟與尿液濃縮</span>
+    </button>
+  </nav>
+
+  <section class="panel tab-view active" id="tab1">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="縱軸是「最小聽得到的音量」，越低代表耳朵越靈。很多人一看到曲線往下就以為聽力變差，剛好相反。" data-en="The y-axis is the quietest sound that can be heard, so lower means sharper hearing. Many read a dip as worse hearing; it is the opposite.">縱軸是「最小聽得到的音量」，越低代表耳朵越靈。很多人一看到曲線往下就以為聽力變差，剛好相反。</span></div>
+      </div>
+    </div>
+    <div class="panel-header"><h2 data-zh="聽覺閾值與鰓的對向流交換" data-en="Hearing thresholds and countercurrent exchange in gills">聽覺閾值與鰓的對向流交換</h2></div>
+    <article class="read">
+      <h3 data-zh="文章：象鼻魚的耳鰾" data-en="Reading: The elephantnose fish">文章：象鼻魚的耳鰾</h3>
+      <p data-zh="下圖左為狀象鼻魚&lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;象鼻魚緊鄰內耳的小氣囊，能幫忙傳遞聲音振動。&quot; data-de=&quot;Small gas sacs next to the inner ear of this fish that help pass on sound vibrations.&quot;&gt;耳鰾&lt;/button&gt;與腦的構造照片，正常的壯象鼻魚之耳鰾內是有氣體的。圖右為兩邊耳鰾有氣(黑圈實線)、單邊被抽氣(白圈虛線)、兩邊都被抽氣(倒三角)時的&lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;剛好聽得到的最小音量（分貝）；越低代表越靈敏。&quot; data-de=&quot;The quietest sound level (dB) that can just be heard; lower means more sensitive.&quot;&gt;音壓閾值&lt;/button&gt;(最小可聽到的分貝)曲線差異圖。" data-en="The left picture shows the &lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;象鼻魚緊鄰內耳的小氣囊，能幫忙傳遞聲音振動。&quot; data-de=&quot;Small gas sacs next to the inner ear of this fish that help pass on sound vibrations.&quot;&gt;swim bladders beside the ears&lt;/button&gt; and the brain of an elephantnose fish; a normal fish has gas inside these sacs. The right graph compares &lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;剛好聽得到的最小音量（分貝）；越低代表越靈敏。&quot; data-de=&quot;The quietest sound level (dB) that can just be heard; lower means more sensitive.&quot;&gt;threshold&lt;/button&gt; curves (the quietest audible level in decibels) when both sacs hold gas (filled circles, solid line), when one side has its gas removed (open circles, dashed line) and when both sides are emptied (inverted triangles).">下圖左為狀象鼻魚<button type="button" class="term" aria-expanded="false" data-dz="象鼻魚緊鄰內耳的小氣囊，能幫忙傳遞聲音振動。" data-de="Small gas sacs next to the inner ear of this fish that help pass on sound vibrations.">耳鰾</button>與腦的構造照片，正常的壯象鼻魚之耳鰾內是有氣體的。圖右為兩邊耳鰾有氣(黑圈實線)、單邊被抽氣(白圈虛線)、兩邊都被抽氣(倒三角)時的<button type="button" class="term" aria-expanded="false" data-dz="剛好聽得到的最小音量（分貝）；越低代表越靈敏。" data-de="The quietest sound level (dB) that can just be heard; lower means more sensitive.">音壓閾值</button>(最小可聽到的分貝)曲線差異圖。</p>
+    </article>
+    <figure class="exam-fig"><img src="assets/hs_bio_24/fig_fish.png" alt="耳鰾與聽覺閾值曲線（原試卷附圖）" class="mid" loading="lazy"><figcaption data-zh="耳鰾與聽覺閾值曲線（原試卷附圖）" data-en="Swim bladders and hearing thresholds (from the exam)">耳鰾與聽覺閾值曲線（原試卷附圖）</figcaption></figure>
+    <div class="note">
+      <h4 data-zh="高中觀念小卡：對向流交換" data-en="High-school card: countercurrent exchange">高中觀念小卡：對向流交換</h4>
+      <p data-zh="鰓裡血流方向和水流&lt;b&gt;相反&lt;/b&gt;：一路上水的氧分壓都比血高，氧能持續進入血液。" data-en="In gills blood flows &lt;b&gt;opposite&lt;/b&gt; to water: along the whole way water holds more O&lt;sub&gt;2&lt;/sub&gt; than blood, so O&lt;sub&gt;2&lt;/sub&gt; keeps entering.">鰓裡血流方向和水流<b>相反</b>：一路上水的氧分壓都比血高，氧能持續進入血液。</p>
+      <p data-zh="若同向流，兩邊很快達到平衡（約各一半），後段就換不到氧。" data-en="With flow in the same direction the two soon even out (about half each) and exchange stops.">若同向流，兩邊很快達到平衡（約各一半），後段就換不到氧。</p>
+    </div>
+    <a class="ref-link" href="biology_brain_reflex.html" data-zh="國中複習：中樞神經與反射 →" data-en="Junior review: central nervous system and reflex →">國中複習：中樞神經與反射 →</a>
+    <a class="ref-link" href="biology_animals_diversity.html" data-zh="國中複習：魚類的特徵 →" data-en="Junior review: features of fish →">國中複習：魚類的特徵 →</a>
+    <section class="exam" id="exam-tab1"></section>
+  </section>
+  <section class="panel tab-view" id="tab2">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="神經像網路線：粗一點快，有包絕緣（髓鞘）更快。看表格時，一次只比一個條件。" data-en="A nerve is like a cable: thicker is faster and insulation (myelin) is faster still. Compare one factor at a time in the table.">神經像網路線：粗一點快，有包絕緣（髓鞘）更快。看表格時，一次只比一個條件。</span></div>
+      </div>
+    </div>
+    <div class="panel-header"><h2 data-zh="直徑、髓鞘與傳導速度" data-en="Diameter, myelin and conduction speed">直徑、髓鞘與傳導速度</h2></div>
+    <article class="read">
+      <h3 data-zh="文章：不同動物的神經" data-en="Reading: Nerves of different animals">文章：不同動物的神經</h3>
+      <p data-zh="神經是動物用來快速傳遞訊息的主要構造，不同動物的神經具有不同特徵（表一）。" data-en="Nerves are the main structures animals use to pass messages quickly, and nerves of different animals have different features (Table 1).">神經是動物用來快速傳遞訊息的主要構造，不同動物的神經具有不同特徵（表一）。</p>
+      <p data-zh="哺乳動物皮膚中的感覺神經可以分爲四類，分別是Aα、Aβ、Aδ以及C&lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;神經元傳遞訊息的細長突起（主要是軸突）。&quot; data-de=&quot;The long thin process of a neuron, mainly the axon, that carries signals.&quot;&gt;神經纖維&lt;/button&gt;。其中觸覺主要來源於Aβ神經纖維，而痛覺主要來源於Aδ和C神經纖維。" data-en="Sensory nerves in mammalian skin fall into four kinds: Aα, Aβ, Aδ and C &lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;神經元傳遞訊息的細長突起（主要是軸突）。&quot; data-de=&quot;The long thin process of a neuron, mainly the axon, that carries signals.&quot;&gt;fibres&lt;/button&gt;. Touch mainly comes from Aβ fibres, while pain mainly comes from Aδ and C fibres.">哺乳動物皮膚中的感覺神經可以分爲四類，分別是Aα、Aβ、Aδ以及C<button type="button" class="term" aria-expanded="false" data-dz="神經元傳遞訊息的細長突起（主要是軸突）。" data-de="The long thin process of a neuron, mainly the axon, that carries signals.">神經纖維</button>。其中觸覺主要來源於Aβ神經纖維，而痛覺主要來源於Aδ和C神經纖維。</p>
+    </article>
+    <div class="exam-fig"><div data-zh="&lt;div class=&quot;cmp-wrap&quot;&gt;&lt;table class=&quot;cmp&quot;&gt;&lt;tr&gt;&lt;th&gt;動物&lt;/th&gt;&lt;th&gt;神經種類&lt;/th&gt;&lt;th&gt;直徑(μm)&lt;/th&gt;&lt;th&gt;髓鞘&lt;/th&gt;&lt;th&gt;傳導速度&lt;/th&gt;&lt;th&gt;體溫(℃)&lt;/th&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;烏賊&lt;/td&gt;&lt;td&gt;巨大神經元軸突&lt;/td&gt;&lt;td&gt;500&lt;/td&gt;&lt;td&gt;無&lt;/td&gt;&lt;td&gt;30&lt;/td&gt;&lt;td&gt;15&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;螯蝦&lt;/td&gt;&lt;td&gt;腿部運動神經&lt;/td&gt;&lt;td&gt;36&lt;/td&gt;&lt;td&gt;無&lt;/td&gt;&lt;td&gt;8&lt;/td&gt;&lt;td&gt;20&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;青蛙&lt;/td&gt;&lt;td&gt;A 型神經纖維&lt;/td&gt;&lt;td&gt;11～18&lt;/td&gt;&lt;td&gt;有&lt;/td&gt;&lt;td&gt;17～42&lt;/td&gt;&lt;td&gt;20&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;青蛙&lt;/td&gt;&lt;td&gt;B 型神經纖維&lt;/td&gt;&lt;td&gt;2&lt;/td&gt;&lt;td&gt;有&lt;/td&gt;&lt;td&gt;4&lt;/td&gt;&lt;td&gt;20&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;青蛙&lt;/td&gt;&lt;td&gt;C 型神經纖維&lt;/td&gt;&lt;td&gt;2.5&lt;/td&gt;&lt;td&gt;無&lt;/td&gt;&lt;td&gt;0.3&lt;/td&gt;&lt;td&gt;20&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;貓&lt;/td&gt;&lt;td&gt;Aα 型神經纖維&lt;/td&gt;&lt;td&gt;12～20&lt;/td&gt;&lt;td&gt;有&lt;/td&gt;&lt;td&gt;70～120&lt;/td&gt;&lt;td&gt;37&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;貓&lt;/td&gt;&lt;td&gt;Aβ 型神經纖維&lt;/td&gt;&lt;td&gt;5～12&lt;/td&gt;&lt;td&gt;有&lt;/td&gt;&lt;td&gt;30～70&lt;/td&gt;&lt;td&gt;37&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;貓&lt;/td&gt;&lt;td&gt;Aγ 型神經纖維&lt;/td&gt;&lt;td&gt;3～6&lt;/td&gt;&lt;td&gt;有&lt;/td&gt;&lt;td&gt;15～30&lt;/td&gt;&lt;td&gt;37&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;貓&lt;/td&gt;&lt;td&gt;Aδ 型神經纖維&lt;/td&gt;&lt;td&gt;2～5&lt;/td&gt;&lt;td&gt;有&lt;/td&gt;&lt;td&gt;3～15&lt;/td&gt;&lt;td&gt;37&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;貓&lt;/td&gt;&lt;td&gt;B 型神經纖維&lt;/td&gt;&lt;td&gt;3&lt;/td&gt;&lt;td&gt;有&lt;/td&gt;&lt;td&gt;3～15&lt;/td&gt;&lt;td&gt;37&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;貓&lt;/td&gt;&lt;td&gt;C 型神經纖維&lt;/td&gt;&lt;td&gt;1&lt;/td&gt;&lt;td&gt;無&lt;/td&gt;&lt;td&gt;2&lt;/td&gt;&lt;td&gt;37&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/div&gt;" data-en="&lt;div class=&quot;cmp-wrap&quot;&gt;&lt;table class=&quot;cmp&quot;&gt;&lt;tr&gt;&lt;th&gt;Animal&lt;/th&gt;&lt;th&gt;Nerve&lt;/th&gt;&lt;th&gt;Diameter (μm)&lt;/th&gt;&lt;th&gt;Myelin&lt;/th&gt;&lt;th&gt;Speed&lt;/th&gt;&lt;th&gt;Body temp (℃)&lt;/th&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Squid&lt;/td&gt;&lt;td&gt;giant axon&lt;/td&gt;&lt;td&gt;500&lt;/td&gt;&lt;td&gt;no&lt;/td&gt;&lt;td&gt;30&lt;/td&gt;&lt;td&gt;15&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Crayfish&lt;/td&gt;&lt;td&gt;leg motor nerve&lt;/td&gt;&lt;td&gt;36&lt;/td&gt;&lt;td&gt;no&lt;/td&gt;&lt;td&gt;8&lt;/td&gt;&lt;td&gt;20&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Frog&lt;/td&gt;&lt;td&gt;A fibre&lt;/td&gt;&lt;td&gt;11–18&lt;/td&gt;&lt;td&gt;yes&lt;/td&gt;&lt;td&gt;17–42&lt;/td&gt;&lt;td&gt;20&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Frog&lt;/td&gt;&lt;td&gt;B fibre&lt;/td&gt;&lt;td&gt;2&lt;/td&gt;&lt;td&gt;yes&lt;/td&gt;&lt;td&gt;4&lt;/td&gt;&lt;td&gt;20&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Frog&lt;/td&gt;&lt;td&gt;C fibre&lt;/td&gt;&lt;td&gt;2.5&lt;/td&gt;&lt;td&gt;no&lt;/td&gt;&lt;td&gt;0.3&lt;/td&gt;&lt;td&gt;20&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Cat&lt;/td&gt;&lt;td&gt;Aα fibre&lt;/td&gt;&lt;td&gt;12–20&lt;/td&gt;&lt;td&gt;yes&lt;/td&gt;&lt;td&gt;70–120&lt;/td&gt;&lt;td&gt;37&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Cat&lt;/td&gt;&lt;td&gt;Aβ fibre&lt;/td&gt;&lt;td&gt;5–12&lt;/td&gt;&lt;td&gt;yes&lt;/td&gt;&lt;td&gt;30–70&lt;/td&gt;&lt;td&gt;37&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Cat&lt;/td&gt;&lt;td&gt;Aγ fibre&lt;/td&gt;&lt;td&gt;3–6&lt;/td&gt;&lt;td&gt;yes&lt;/td&gt;&lt;td&gt;15–30&lt;/td&gt;&lt;td&gt;37&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Cat&lt;/td&gt;&lt;td&gt;Aδ fibre&lt;/td&gt;&lt;td&gt;2–5&lt;/td&gt;&lt;td&gt;yes&lt;/td&gt;&lt;td&gt;3–15&lt;/td&gt;&lt;td&gt;37&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Cat&lt;/td&gt;&lt;td&gt;B fibre&lt;/td&gt;&lt;td&gt;3&lt;/td&gt;&lt;td&gt;yes&lt;/td&gt;&lt;td&gt;3–15&lt;/td&gt;&lt;td&gt;37&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Cat&lt;/td&gt;&lt;td&gt;C fibre&lt;/td&gt;&lt;td&gt;1&lt;/td&gt;&lt;td&gt;no&lt;/td&gt;&lt;td&gt;2&lt;/td&gt;&lt;td&gt;37&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/div&gt;"><div class="cmp-wrap"><table class="cmp"><tr><th>動物</th><th>神經種類</th><th>直徑(μm)</th><th>髓鞘</th><th>傳導速度</th><th>體溫(℃)</th></tr><tr><td>烏賊</td><td>巨大神經元軸突</td><td>500</td><td>無</td><td>30</td><td>15</td></tr><tr><td>螯蝦</td><td>腿部運動神經</td><td>36</td><td>無</td><td>8</td><td>20</td></tr><tr><td>青蛙</td><td>A 型神經纖維</td><td>11～18</td><td>有</td><td>17～42</td><td>20</td></tr><tr><td>青蛙</td><td>B 型神經纖維</td><td>2</td><td>有</td><td>4</td><td>20</td></tr><tr><td>青蛙</td><td>C 型神經纖維</td><td>2.5</td><td>無</td><td>0.3</td><td>20</td></tr><tr><td>貓</td><td>Aα 型神經纖維</td><td>12～20</td><td>有</td><td>70～120</td><td>37</td></tr><tr><td>貓</td><td>Aβ 型神經纖維</td><td>5～12</td><td>有</td><td>30～70</td><td>37</td></tr><tr><td>貓</td><td>Aγ 型神經纖維</td><td>3～6</td><td>有</td><td>15～30</td><td>37</td></tr><tr><td>貓</td><td>Aδ 型神經纖維</td><td>2～5</td><td>有</td><td>3～15</td><td>37</td></tr><tr><td>貓</td><td>B 型神經纖維</td><td>3</td><td>有</td><td>3～15</td><td>37</td></tr><tr><td>貓</td><td>C 型神經纖維</td><td>1</td><td>無</td><td>2</td><td>37</td></tr></table></div></div><div class="exq-hint" data-zh="表一：不同動物神經的特徵（依原試卷）" data-en="Table 1: nerves of different animals (from the exam)">表一：不同動物神經的特徵（依原試卷）</div></div>
+    <div class="note">
+      <h4 data-zh="高中觀念小卡：跳躍傳導" data-en="High-school card: saltatory conduction">高中觀念小卡：跳躍傳導</h4>
+      <p data-zh="髓鞘由許旺細胞一圈圈包成，像絕緣層；訊息只在沒包住的&lt;b&gt;蘭氏結&lt;/b&gt;再生，像跳格子，所以快。" data-en="Myelin, wrapped layer on layer by Schwann cells, insulates; the signal is renewed only at the bare &lt;b&gt;nodes of Ranvier&lt;/b&gt;, leaping along, so it is fast.">髓鞘由許旺細胞一圈圈包成，像絕緣層；訊息只在沒包住的<b>蘭氏結</b>再生，像跳格子，所以快。</p>
+    </div>
+    <a class="ref-link" href="biology_nervous_signals.html" data-zh="國中複習：神經元與訊息傳遞 →" data-en="Junior review: neurons and signalling →">國中複習：神經元與訊息傳遞 →</a>
+    <section class="exam" id="exam-tab2"></section>
+  </section>
+  <section class="panel tab-view" id="tab3">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="長文章不要背，先標出「作者的主張」和「舉的證據」。題目多半只問文章說了什麼，先別急著用舊印象回答。" data-en="Do not memorise a long text: mark the author’s claims and evidence. Most questions ask what the text says, so do not answer from old habits.">長文章不要背，先標出「作者的主張」和「舉的證據」。題目多半只問文章說了什麼，先別急著用舊印象回答。</span></div>
+      </div>
+    </div>
+    <div class="panel-header"><h2 data-zh="兩腦分工、迷你腦與工具使用" data-en="Two brains, mini-brains and tool use">兩腦分工、迷你腦與工具使用</h2></div>
+    <article class="read">
+      <h3 data-zh="文章：兩腦學說與人類智慧" data-en="Reading: Two brains and human wisdom">文章：兩腦學說與人類智慧</h3>
+      <p data-zh="近年來神經語言學研究，解析人類智慧的定義，意即「問世間，智為何物」的大哉問。智是快速又正確的感知問題，慧是把累積的知識，適時、適地、適人的解決當前的問題，而且不產生後遺症；前者是純計算，後者是問題解決得恰到好處的算計。兩者結合，人類智慧的演化進展就是探索新知、深耕並疊積修正強化系統性的知識，同時創建工具，增進知識應用的效力（人工「助」慧），而這些成果都反映在腦神經整合互動的運作上。" data-en="Recent neurolinguistic research tries to explain human wisdom. Intelligence is perceiving problems quickly and correctly (pure computation); wisdom is using accumulated knowledge at the right time, place and person to solve them without side effects. Together they drive the evolution of human wisdom: exploring and deepening knowledge and building tools that extend it, all reflected in how brain networks interact.">近年來神經語言學研究，解析人類智慧的定義，意即「問世間，智為何物」的大哉問。智是快速又正確的感知問題，慧是把累積的知識，適時、適地、適人的解決當前的問題，而且不產生後遺症；前者是純計算，後者是問題解決得恰到好處的算計。兩者結合，人類智慧的演化進展就是探索新知、深耕並疊積修正強化系統性的知識，同時創建工具，增進知識應用的效力（人工「助」慧），而這些成果都反映在腦神經整合互動的運作上。</p>
+      <p data-zh="20世紀的腦科學研究，闡述並定調人類增強智慧的能量來自大腦左右半球的分工，確實是劃時代的論述；但很遺憾的，把小腦只定位為運動與平衡的操作單位，完全忽略了它應有的認知功能。何以見得？讓受試者在fMRI中做字音判斷、詞彙理解和語句理解的作業，但特別校正掃描的角度，同時掃描大、小腦的變化。（註功能性磁共振造影儀（fMRI）是一種神經影像學技術，其原理是利用磁振造影來測量神經元活動所引發之血液動力的改變。）結果如右圖，腦內不同的陰影變化，即血液動力的改變。過去重視的兩腦學說，指的是大腦左、右半球的分工和側化；現在的兩腦學說，指的是大腦（左、右半球）和小腦的分工和管理；未來的兩腦學說，將是人腦（包括大、小腦）和電腦的人工智慧（AI）的相輔相成，以提升人類更高明的智慧！看來，腦科學教科書需改寫了，你說是不是？" data-en="Twentieth-century brain science set out that human wisdom rests on the division of labour between the two cerebral hemispheres, a landmark, but it wrongly treated the cerebellum as only a unit for movement and balance and overlooked its cognitive role. Subjects did sound judgement, word understanding and sentence understanding in fMRI (which measures the blood-flow changes caused by neural activity), with the scan angle adjusted to cover cerebrum and cerebellum, and both showed changes. The old “two brains” meant left and right hemispheres; today’s means cerebrum and cerebellum; tomorrow’s will be the human brain working with computer AI.">20世紀的腦科學研究，闡述並定調人類增強智慧的能量來自大腦左右半球的分工，確實是劃時代的論述；但很遺憾的，把小腦只定位為運動與平衡的操作單位，完全忽略了它應有的認知功能。何以見得？讓受試者在fMRI中做字音判斷、詞彙理解和語句理解的作業，但特別校正掃描的角度，同時掃描大、小腦的變化。（註功能性磁共振造影儀（fMRI）是一種神經影像學技術，其原理是利用磁振造影來測量神經元活動所引發之血液動力的改變。）結果如右圖，腦內不同的陰影變化，即血液動力的改變。過去重視的兩腦學說，指的是大腦左、右半球的分工和側化；現在的兩腦學說，指的是大腦（左、右半球）和小腦的分工和管理；未來的兩腦學說，將是人腦（包括大、小腦）和電腦的人工智慧（AI）的相輔相成，以提升人類更高明的智慧！看來，腦科學教科書需改寫了，你說是不是？</p>
+      <p data-zh="研究者以&lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;把成熟細胞「重設」成能分化為多種細胞的幹細胞。&quot; data-de=&quot;A mature cell reset so that it can become many cell types.&quot;&gt;誘導多能性幹細胞&lt;/button&gt;（Induced pluripotent stem cell，iPSC）技術，從人類身上取下細胞，利用迷你腦（mini-brain）的實驗步驟，在小小的器皿中培養成腦皮質&lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;用幹細胞在培養皿中養出的、像某器官的小型組織。&quot; data-de=&quot;A small organ-like tissue grown from stem cells in a dish.&quot;&gt;類器官&lt;/button&gt;，再植入新生大鼠腦中的體感覺皮質區，以磁共振造影儀觀察。幾個月後，他們發現，這些由人類來的神經細胞，居然可以和大鼠的神經細胞安然結合，吸收大鼠腦裡的血液一起成長，而且移植的神經元還能成功發出訊號，指揮大鼠的觸鬚去因應周遭環境變化，表示人類的神經細胞和大鼠的神經細胞無縫接軌了！(註iPS細胞與胚胎幹細胞擁有相似的再生能力，理論上可以分化爲成體的所有器官、組織。)而相比胚胎幹細胞，iPS細胞面臨的倫理道德爭議較小，且應用該技術可以產生基因型與移植受體完全相同的幹細胞，規避了排異反應的風險，被認爲在再生醫學及組織工程方面擁有較爲廣闊的應用前景，有望爲治癒糖尿病、關節炎等疾病提供新的思路。往後科學家就可以同樣方式把人類不同疾病患者的神經細胞植入動物的腦中，透過相同的神經缺失，重複人類患者的症狀，建立各類病症的動物模型，進而研發出有效的醫療藥方。成功的創新研究，讓我們看到生物醫學的新希望。但類似將帶有缺失的人類神經元移植到動物腦中，不只挑戰了生物倫理，我們也不得不問：人類的神經細胞成功在大鼠腦中和牠的神經細胞一起成長，牠們會有意識嗎？" data-en="In a study in Nature, researchers took human cells, made &lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;把成熟細胞「重設」成能分化為多種細胞的幹細胞。&quot; data-de=&quot;A mature cell reset so that it can become many cell types.&quot;&gt;induced pluripotent stem cells&lt;/button&gt; (iPSC), grew them in small dishes into cortical &lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;用幹細胞在培養皿中養出的、像某器官的小型組織。&quot; data-de=&quot;A small organ-like tissue grown from stem cells in a dish.&quot;&gt;organoids&lt;/button&gt; (“mini-brains”) and implanted them into the somatosensory cortex of newborn rats. Months later the human neurons had joined the rat neurons, grown on the rat’s blood supply and could send signals directing the rat’s whiskers. iPS cells can form all adult tissues like embryonic stem cells, raise fewer ethical objections and can match the recipient’s genotype, avoiding rejection, so they are promising for regenerative medicine and disease models. But putting defective human neurons into animal brains challenges bioethics: could such animals have consciousness?">研究者以<button type="button" class="term" aria-expanded="false" data-dz="把成熟細胞「重設」成能分化為多種細胞的幹細胞。" data-de="A mature cell reset so that it can become many cell types.">誘導多能性幹細胞</button>（Induced pluripotent stem cell，iPSC）技術，從人類身上取下細胞，利用迷你腦（mini-brain）的實驗步驟，在小小的器皿中培養成腦皮質<button type="button" class="term" aria-expanded="false" data-dz="用幹細胞在培養皿中養出的、像某器官的小型組織。" data-de="A small organ-like tissue grown from stem cells in a dish.">類器官</button>，再植入新生大鼠腦中的體感覺皮質區，以磁共振造影儀觀察。幾個月後，他們發現，這些由人類來的神經細胞，居然可以和大鼠的神經細胞安然結合，吸收大鼠腦裡的血液一起成長，而且移植的神經元還能成功發出訊號，指揮大鼠的觸鬚去因應周遭環境變化，表示人類的神經細胞和大鼠的神經細胞無縫接軌了！(註iPS細胞與胚胎幹細胞擁有相似的再生能力，理論上可以分化爲成體的所有器官、組織。)而相比胚胎幹細胞，iPS細胞面臨的倫理道德爭議較小，且應用該技術可以產生基因型與移植受體完全相同的幹細胞，規避了排異反應的風險，被認爲在再生醫學及組織工程方面擁有較爲廣闊的應用前景，有望爲治癒糖尿病、關節炎等疾病提供新的思路。往後科學家就可以同樣方式把人類不同疾病患者的神經細胞植入動物的腦中，透過相同的神經缺失，重複人類患者的症狀，建立各類病症的動物模型，進而研發出有效的醫療藥方。成功的創新研究，讓我們看到生物醫學的新希望。但類似將帶有缺失的人類神經元移植到動物腦中，不只挑戰了生物倫理，我們也不得不問：人類的神經細胞成功在大鼠腦中和牠的神經細胞一起成長，牠們會有意識嗎？</p>
+      <p data-zh="達爾文在150年前提出了「棲位再造」（niche construction）的概念，指出了使用工具對人類由智能進展到智慧的意義。首先，有效的使用工具，讓人腦對外界環境的表徵發生了顯著的變化。例如一個人伸手上下左右揮動，他腦裡所表徵的空間範圍就是手臂能及的空間而已，但如果他手上有了一根棍子，他腦裡所表徵的空間就是手臂加上棍子的總長度所能及的範圍。這樣一步又一步向前演化，由腦的身體心像到自我覺識，到借由語言文字工具，成就抽象問題的解決能力，就是人類從智能提升到智慧的由來！日本理化學研究所做了一系列獼猴使用工具的實驗，觀察牠們在重複使用耙子去搆遠處不可及的食物之後的腦神經影像，發現電生理反應由使用工具前的頂葉區延伸到前腦前區。" data-en="Darwin’s idea of “niche construction” points to what tools meant for moving from intelligence to wisdom. Using tools visibly changes how the brain represents the world: waving an arm, the brain represents the space the arm reaches; holding a stick, it represents arm plus stick. Step by step, from body image to self-awareness to solving abstract problems with language, humans advanced.">達爾文在150年前提出了「棲位再造」（niche construction）的概念，指出了使用工具對人類由智能進展到智慧的意義。首先，有效的使用工具，讓人腦對外界環境的表徵發生了顯著的變化。例如一個人伸手上下左右揮動，他腦裡所表徵的空間範圍就是手臂能及的空間而已，但如果他手上有了一根棍子，他腦裡所表徵的空間就是手臂加上棍子的總長度所能及的範圍。這樣一步又一步向前演化，由腦的身體心像到自我覺識，到借由語言文字工具，成就抽象問題的解決能力，就是人類從智能提升到智慧的由來！日本理化學研究所做了一系列獼猴使用工具的實驗，觀察牠們在重複使用耙子去搆遠處不可及的食物之後的腦神經影像，發現電生理反應由使用工具前的頂葉區延伸到前腦前區。</p>
+      <p data-zh="四萬年前，當畜牧和農耕正在改變社會組織時，遠古祖先的大腦也由左右對稱演化成不對稱。從只能模仿演化成不同功能的互補，右腦保留空間定位的功能，而左腦則強化了時間順序的解析能力。左、右腦透過胼胝體的連結，在空間和時間上合作無間，人類的生命力，擴增到其他更抽象的面向上。也就在這個時期，遠古祖先有了作畫的衝動，他們在各地洞穴留下許多描繪生活的壁畫，科學家稱這些帶有傳承意義的畫作為「認知大爆炸」――展現意圖和打破時空限制的訊息交流。認知大爆炸的同一時期，現代人的祖先智人，其小腦加入了大腦的運作，增強了競爭求勝和困境突圍的能力，而得以在天災地變中存活下來。同一時期的尼安德塔人，因為沒有小腦配合，失去競爭能力，就在災難中從地球上消失了。更有趣的是，自小腦加入全腦運作後，至今其神經細胞總數有1010億之多，而大腦體積龐大，卻只有210億~250億個神經細胞，僅僅是小腦的1/5。" data-en="At the RIKEN institute in Japan, macaques repeatedly used a rake to reach food, and brain responses spread from the parietal lobe to the prefrontal area. About 40,000 years ago, as societies changed, our ancestors’ brains became asymmetric: the right kept spatial positioning, the left sharpened time-sequence analysis, linked by the corpus callosum. They began painting on cave walls, a “cognitive big bang”. In the same period the cerebellum of Homo sapiens joined the cerebrum’s work and helped them survive, while Neanderthals, lacking this cooperation, disappeared (the article’s claim). With the cerebellum included, the brain has about 101 billion neurons, yet the large cerebrum holds only 21–25 billion, which the article puts at one fifth.">四萬年前，當畜牧和農耕正在改變社會組織時，遠古祖先的大腦也由左右對稱演化成不對稱。從只能模仿演化成不同功能的互補，右腦保留空間定位的功能，而左腦則強化了時間順序的解析能力。左、右腦透過胼胝體的連結，在空間和時間上合作無間，人類的生命力，擴增到其他更抽象的面向上。也就在這個時期，遠古祖先有了作畫的衝動，他們在各地洞穴留下許多描繪生活的壁畫，科學家稱這些帶有傳承意義的畫作為「認知大爆炸」――展現意圖和打破時空限制的訊息交流。認知大爆炸的同一時期，現代人的祖先智人，其小腦加入了大腦的運作，增強了競爭求勝和困境突圍的能力，而得以在天災地變中存活下來。同一時期的尼安德塔人，因為沒有小腦配合，失去競爭能力，就在災難中從地球上消失了。更有趣的是，自小腦加入全腦運作後，至今其神經細胞總數有1010億之多，而大腦體積龐大，卻只有210億~250億個神經細胞，僅僅是小腦的1/5。</p>
+    </article>
+    <figure class="exam-fig"><img src="assets/hs_bio_24/fig_fmri.png" alt="fMRI：字音判斷、詞彙理解、語句理解時的腦部變化（原試卷附圖）" class="narrow" loading="lazy"><figcaption data-zh="fMRI：字音判斷、詞彙理解、語句理解時的腦部變化（原試卷附圖）" data-en="fMRI during sound, word and sentence tasks (from the exam)">fMRI：字音判斷、詞彙理解、語句理解時的腦部變化（原試卷附圖）</figcaption></figure>
+    <figure class="exam-fig"><img src="assets/hs_bio_24/fig_monkey.png" alt="獼猴使用工具前後的體覺接受範圍（原試卷附圖）" class="mid" loading="lazy"><figcaption data-zh="獼猴使用工具前後的體覺接受範圍（原試卷附圖）" data-en="Touch receptive range of a macaque before and after tool use (from the exam)">獼猴使用工具前後的體覺接受範圍（原試卷附圖）</figcaption></figure>
+    <div class="note">
+      <h4 data-zh="讀題提醒" data-en="Reading tip">讀題提醒</h4>
+      <p data-zh="文章中「尼安德塔人因沒有小腦配合而滅絕」是作者的說法，科學上還不是定論。" data-en="That Neanderthals died out for lack of cerebellar cooperation is the author’s claim, not settled science.">文章中「尼安德塔人因沒有小腦配合而滅絕」是作者的說法，科學上還不是定論。</p>
+    </div>
+    <a class="ref-link" href="biology_brain_reflex.html" data-zh="國中複習：大腦、小腦、腦幹 →" data-en="Junior review: cerebrum, cerebellum, brainstem →">國中複習：大腦、小腦、腦幹 →</a>
+    <section class="exam" id="exam-tab3"></section>
+  </section>
+  <section class="panel tab-view" id="tab4">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="牛消化不了草，是牠胃裡的微生物幫忙。所以餵牛，其實是在養瘤胃裡那一大群微生物。" data-en="A cow cannot digest grass itself; microbes in its stomach do. Feeding a cow really means feeding that crowd.">牛消化不了草，是牠胃裡的微生物幫忙。所以餵牛，其實是在養瘤胃裡那一大群微生物。</span></div>
+      </div>
+    </div>
+    <div class="panel-header"><h2 data-zh="瘤胃、微生物與酸鹼恆定" data-en="Rumen, microbes and pH balance">瘤胃、微生物與酸鹼恆定</h2></div>
+    <article class="read">
+      <h3 data-zh="文章：反芻動物與瘤胃" data-en="Reading: Ruminants and the rumen">文章：反芻動物與瘤胃</h3>
+      <p data-zh="植物體中含有結構複雜的碳水化合物(例如：纖維素)，單胃動物(例如：人、豬、雞等)沒辦法消化利用，但反芻動物卻可消化利用，這就是反芻動物對自然界的貢獻與重要性。在育種的過程中，我們並沒有改變反芻動物此一特性，所以必須對此特性做一番了解，並善加利用。" data-en="Plants contain complex carbohydrates such as cellulose. Animals with one stomach (humans, pigs, chickens) cannot digest them, but ruminants can; this is their contribution to nature and why they matter. Breeding has not changed this trait, so we should understand it and use it well.">植物體中含有結構複雜的碳水化合物(例如：纖維素)，單胃動物(例如：人、豬、雞等)沒辦法消化利用，但反芻動物卻可消化利用，這就是反芻動物對自然界的貢獻與重要性。在育種的過程中，我們並沒有改變反芻動物此一特性，所以必須對此特性做一番了解，並善加利用。</p>
+      <p data-zh="反芻動物能利用醱酵過程消化大部份的食物，因為反芻動物相對於單胃動物有三項不同的特點：一、消化道前端有一個大型的醱酵槽(&lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;反芻動物消化道前端的大型發酵槽。&quot; data-de=&quot;The large fermentation chamber at the front of a ruminant’s gut.&quot;&gt;瘤胃&lt;/button&gt;)，在那裡微生物能代謝複雜的碳水化合物、改變蛋白質的結構和合成水溶性維生素。二、為加速瘤胃的醱酵，反芻動物具有反芻的功能：反芻可以降低食糰顆粒的大小，和增加唾液的分泌，唾液可增加瘤胃中的酸鹼&lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;抵抗酸鹼值劇烈變化的能力。&quot; data-de=&quot;Resistance to sharp changes of pH.&quot;&gt;緩衝&lt;/button&gt;功能。三、反芻動物能利用「醱酵產物」作為營養的來源。" data-en="Ruminants digest most of their food by fermentation, thanks to three features. First, a large fermentation chamber at the front of the gut (the &lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;反芻動物消化道前端的大型發酵槽。&quot; data-de=&quot;The large fermentation chamber at the front of a ruminant’s gut.&quot;&gt;rumen&lt;/button&gt;), where microbes break down complex carbohydrates, change protein structure and make water-soluble vitamins. Second, rumination speeds fermentation: it reduces the size of food boluses and increases saliva, which adds acid–base &lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;抵抗酸鹼值劇烈變化的能力。&quot; data-de=&quot;Resistance to sharp changes of pH.&quot;&gt;buffering&lt;/button&gt; to the rumen. Third, ruminants use the fermentation products as nutrients.">反芻動物能利用醱酵過程消化大部份的食物，因為反芻動物相對於單胃動物有三項不同的特點：一、消化道前端有一個大型的醱酵槽(<button type="button" class="term" aria-expanded="false" data-dz="反芻動物消化道前端的大型發酵槽。" data-de="The large fermentation chamber at the front of a ruminant’s gut.">瘤胃</button>)，在那裡微生物能代謝複雜的碳水化合物、改變蛋白質的結構和合成水溶性維生素。二、為加速瘤胃的醱酵，反芻動物具有反芻的功能：反芻可以降低食糰顆粒的大小，和增加唾液的分泌，唾液可增加瘤胃中的酸鹼<button type="button" class="term" aria-expanded="false" data-dz="抵抗酸鹼值劇烈變化的能力。" data-de="Resistance to sharp changes of pH.">緩衝</button>功能。三、反芻動物能利用「醱酵產物」作為營養的來源。</p>
+      <p data-zh="瘤胃微生物的數量很大，在一般狀況下，每毫升的瘤胃液含有一百億的細菌數、一千萬的原蟲數(原蟲可以醱酵糧料和吞食細菌)，這些微生物總共約占瘤胃液的10％。瘤胃菌的族群和數目會因碳水化合物、有效蛋白、瘤胃液pH值的改變而改變。" data-en="Rumen microbes are very numerous: normally each millilitre of rumen fluid holds ten billion bacteria and ten million protozoa (which ferment feed and swallow bacteria), about 10% of the fluid in all. Their populations change with carbohydrate, available protein and rumen pH.">瘤胃微生物的數量很大，在一般狀況下，每毫升的瘤胃液含有一百億的細菌數、一千萬的原蟲數(原蟲可以醱酵糧料和吞食細菌)，這些微生物總共約占瘤胃液的10％。瘤胃菌的族群和數目會因碳水化合物、有效蛋白、瘤胃液pH值的改變而改變。</p>
+      <p data-zh="為了利用纖維，我們應特別照顧瘤胃中「能醱酵纖維的細菌」，讓它們的數目和生長能達到理想的狀況，因此必須：一、提供大量「容易醱酵的纖維」。二、將瘤胃pH值維持在6.0～6.8之間。三、提供適當的氮來源、必需的維生素及礦物質。四、糧料中「穀精料、穀粗料比例」對酸的產生與瘤胃pH值有直接之影響，亦應特別注意，而且這些變化對乳量、乳脂、體脂與健康有很大的影響。" data-en="To use fibre we must look after the fibre-fermenting bacteria so that they grow well: supply plenty of easily fermented fibre; keep rumen pH between 6.0 and 6.8; give proper nitrogen sources, vitamins and minerals; and watch the ratio of concentrate to roughage, which directly affects acid production and pH, with large effects on milk yield, milk fat, body fat and health.">為了利用纖維，我們應特別照顧瘤胃中「能醱酵纖維的細菌」，讓它們的數目和生長能達到理想的狀況，因此必須：一、提供大量「容易醱酵的纖維」。二、將瘤胃pH值維持在6.0～6.8之間。三、提供適當的氮來源、必需的維生素及礦物質。四、糧料中「穀精料、穀粗料比例」對酸的產生與瘤胃pH值有直接之影響，亦應特別注意，而且這些變化對乳量、乳脂、體脂與健康有很大的影響。</p>
+      <p data-zh="瘤胃液的pH值會嚴重影響纖維的消化，理想的pH值是在6.8附近。穀精料為是指較為精緻的穀料，澱粉含量較高，高產乳牛對穀精料的需求較高，因此想要維持這麼的高的pH值(6.8附近)會比較困難。所以應儘量降低穀精料與增加穀粗料(纖維素含料較高)之用量，並以少量多餐與TMR方式飼餵；TMR是完全混合日糧(total mixed ration)的縮寫，是將飼料原料預先秤重，然後把所有的飼料原料一起混合均勻後飼餵，以達營養均衡的目的。(以上內容修改自：台灣畜產種源資訊網https://kmweb.coa.gov.tw/subject/subject.php?id=47946)" data-en="Rumen pH strongly affects fibre digestion, ideally near 6.8. Concentrate is refined grain, rich in starch; high-yield dairy cows need more of it, so keeping such a high pH is hard. One should lower concentrate and raise roughage (rich in cellulose), and feed small frequent meals as TMR (total mixed ration: ingredients weighed, mixed evenly and fed together) for balanced nutrition. (Adapted from the Taiwan livestock germplasm information site.)">瘤胃液的pH值會嚴重影響纖維的消化，理想的pH值是在6.8附近。穀精料為是指較為精緻的穀料，澱粉含量較高，高產乳牛對穀精料的需求較高，因此想要維持這麼的高的pH值(6.8附近)會比較困難。所以應儘量降低穀精料與增加穀粗料(纖維素含料較高)之用量，並以少量多餐與TMR方式飼餵；TMR是完全混合日糧(total mixed ration)的縮寫，是將飼料原料預先秤重，然後把所有的飼料原料一起混合均勻後飼餵，以達營養均衡的目的。(以上內容修改自：台灣畜產種源資訊網https://kmweb.coa.gov.tw/subject/subject.php?id=47946)</p>
+    </article>
+    <div class="note">
+      <h4 data-zh="高中觀念小卡：反芻動物的四個胃" data-en="High-school card: the four stomach chambers">高中觀念小卡：反芻動物的四個胃</h4>
+      <p data-zh="瘤胃（發酵）→ 蜂巢胃 → 回嘴裡再嚼 → 重瓣胃（吸水）→ 皺胃（分泌胃酸，才是「真正的胃」）。" data-en="Rumen (fermentation) → reticulum → back to the mouth to be chewed → omasum (absorbs water) → abomasum (secretes acid; the “true” stomach).">瘤胃（發酵）→ 蜂巢胃 → 回嘴裡再嚼 → 重瓣胃（吸水）→ 皺胃（分泌胃酸，才是「真正的胃」）。</p>
+    </div>
+    <a class="ref-link" href="biology_digest_journey.html" data-zh="國中複習：消化與酵素 →" data-en="Junior review: digestion and enzymes →">國中複習：消化與酵素 →</a>
+    <section class="exam" id="exam-tab4"></section>
+  </section>
+  <section class="panel tab-view" id="tab5">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="腎臟做兩件事：先濾出很多，再把要的收回來。想「尿變濃」，就是多收回水，不是多丟鹽。" data-en="The kidney filters a lot and then takes back what it needs. Concentrated urine means reclaiming more water, not throwing out salt.">腎臟做兩件事：先濾出很多，再把要的收回來。想「尿變濃」，就是多收回水，不是多丟鹽。</span></div>
+      </div>
+    </div>
+    <div class="panel-header"><h2 data-zh="過濾、再吸收與血壓" data-en="Filtration, reabsorption and blood pressure">過濾、再吸收與血壓</h2></div>
+    <article class="read">
+      <h3 data-zh="文章：腎臟與體液恆定" data-en="Reading: The kidney and body-fluid balance">文章：腎臟與體液恆定</h3>
+      <p data-zh="人體的腎臟血管進入腎臟後，分支的血管會形成由微血管所構的&lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;腎臟中過濾血液的微血管球。&quot; data-de=&quot;The ball of capillaries in the kidney that filters blood.&quot;&gt;腎絲球&lt;/button&gt;，但進、出腎絲球的血管均為動脈。由於腎絲球微血管上皮的通透性較一般微血管高，在血壓的作用下，大量的液體會被液壓壓入腎臟的管路(腎小管)中形成濾液，最後經由&lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;收集濾液、最後調整水分回收的管子。&quot; data-de=&quot;Tubes that collect filtrate and make the final adjustment of water.&quot;&gt;集尿管&lt;/button&gt;匯集成尿液。一般而言，濾液是血液中除去血球和蛋白質以外的物質。" data-en="Blood vessels entering the kidney branch into glomeruli made of capillaries, and both the vessel entering and the one leaving a &lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;腎臟中過濾血液的微血管球。&quot; data-de=&quot;The ball of capillaries in the kidney that filters blood.&quot;&gt;glomerulus&lt;/button&gt; are arteries. Glomerular capillary walls are more permeable than ordinary ones, so blood pressure forces much fluid into the kidney tubules, forming filtrate, which finally collects in the &lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;收集濾液、最後調整水分回收的管子。&quot; data-de=&quot;Tubes that collect filtrate and make the final adjustment of water.&quot;&gt;collecting ducts&lt;/button&gt; as urine. Generally, filtrate is blood minus blood cells and protein.">人體的腎臟血管進入腎臟後，分支的血管會形成由微血管所構的<button type="button" class="term" aria-expanded="false" data-dz="腎臟中過濾血液的微血管球。" data-de="The ball of capillaries in the kidney that filters blood.">腎絲球</button>，但進、出腎絲球的血管均為動脈。由於腎絲球微血管上皮的通透性較一般微血管高，在血壓的作用下，大量的液體會被液壓壓入腎臟的管路(腎小管)中形成濾液，最後經由<button type="button" class="term" aria-expanded="false" data-dz="收集濾液、最後調整水分回收的管子。" data-de="Tubes that collect filtrate and make the final adjustment of water.">集尿管</button>匯集成尿液。一般而言，濾液是血液中除去血球和蛋白質以外的物質。</p>
+      <p data-zh="腎臟是身體調節水分的重要器官，腎絲球多壓出些液體，集尿管多回收一些水分，都是身體調節體液滲透壓和全身血量的方式。一般而言，全身血量高，血壓也就升高，因此腎臟是我們身上維持恆定的重要器官。" data-en="The kidney is an important organ for regulating water: squeezing out more fluid at the glomeruli or reclaiming more water in the collecting ducts are both ways of adjusting body-fluid osmotic pressure and total blood volume. When total blood volume is high, blood pressure rises, so the kidney is important for homeostasis.">腎臟是身體調節水分的重要器官，腎絲球多壓出些液體，集尿管多回收一些水分，都是身體調節體液滲透壓和全身血量的方式。一般而言，全身血量高，血壓也就升高，因此腎臟是我們身上維持恆定的重要器官。</p>
+      <p data-zh="在集尿管匯集濾液的過程中，管內液體的滲透壓不斷上升(溶質濃度升高)，最後於腎乳頭位置形成濃尿滴入腎盂，由腎門進入輸尿管、膀胱。腎可分為皮質(腎的外圍)和髓質，腎絲球位於皮質，集尿管(主要部份)和腎乳頭位於髓質。一般而言，集尿管長度越長，越可造成與體液滲透壓差距越高的濃尿，而體液的滲透壓主要由蛋白質、鹽類所維持。" data-en="As collecting ducts gather filtrate, the osmotic pressure inside keeps rising (solute concentration rises), and concentrated urine drips from the renal papilla into the renal pelvis, then leaves through the ureter to the bladder. The kidney has a cortex (outer part) and medulla; glomeruli lie in the cortex, while most of the collecting ducts and the papillae lie in the medulla. In general, the longer the collecting ducts, the more concentrated the urine relative to body fluid; body-fluid osmotic pressure is maintained mainly by protein and salts.">在集尿管匯集濾液的過程中，管內液體的滲透壓不斷上升(溶質濃度升高)，最後於腎乳頭位置形成濃尿滴入腎盂，由腎門進入輸尿管、膀胱。腎可分為皮質(腎的外圍)和髓質，腎絲球位於皮質，集尿管(主要部份)和腎乳頭位於髓質。一般而言，集尿管長度越長，越可造成與體液滲透壓差距越高的濃尿，而體液的滲透壓主要由蛋白質、鹽類所維持。</p>
+    </article>
+    <a class="ref-link" href="biology_excretion_water.html" data-zh="國中複習：泌尿系統與水分恆定 →" data-en="Junior review: urinary system and water balance →">國中複習：泌尿系統與水分恆定 →</a>
+    <section class="exam" id="exam-tab5"></section>
+  </section>
+<script>
+  let LANG = 'zh';
+  function tr(zhText, enText) { return LANG === 'en' ? enText : zhText; }
+  function applyTranslations() {
+    document.querySelectorAll('[data-zh][data-en]').forEach(el => { el.innerHTML = el.getAttribute('data-' + LANG); });
+    document.querySelectorAll('.lang-btn').forEach(b => {
+      const on = b.dataset.lang === LANG;
+      b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on));
+    });
+  }
+  function setLanguage(lang) {
+    LANG = lang;
+    document.documentElement.lang = LANG === 'en' ? 'en' : 'zh-Hant';
+    document.title = LANG === 'en' ? "Nerves and Physiology" : "神經與生理";
+    applyTranslations();
+    document.dispatchEvent(new Event('langchange'));
+  }
+  document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => setLanguage(b.dataset.lang)));
+
+  function switchTab(tab) {
+    document.querySelectorAll('.tab-view').forEach(v => v.classList.toggle('active', v.id === tab));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    document.dispatchEvent(new Event('motiontab'));
+  }
+  document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+  function dismissIntro() {
+    const el = document.getElementById('introScreen');
+    if (!el || el.classList.contains('exiting')) return;
+    el.classList.add('exiting');
+    setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 720);
+  }
+  document.getElementById('introScreen').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dismissIntro(); } });
+  applyTranslations();
+</script>
+<script src="hs_js/hs_bio_24_exam_1225_v1.js?v=20261225-a"></script>
+<script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
+<script defer src="assets/quiz/quiz_hs_bio_24_1225_v1.js?v=20261225-a"></script>
+<script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
+<script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
+<script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
+<script defer src="assets/visit_counter_1206_v1.js?v=20261207-b"></script>
+</body>
+</html>
