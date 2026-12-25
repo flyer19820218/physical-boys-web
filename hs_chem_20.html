@@ -270,6 +270,20 @@
     <div class="subtitle" data-zh="從質子轉移、水的解離，到 pH 與鹽類水解" data-en="From proton transfer and water ionization to pH and salt hydrolysis">從質子轉移、水的解離，到 pH 與鹽類水解</div>
   </header>
 
+  <div class="mode-bar" id="modeBar" role="group" aria-label="使用模式">
+    <div class="mode-row">
+      <button class="mode-pill active" id="mode-student" type="button" aria-pressed="true" data-zh="✋ 學生操作" data-en="✋ Student">✋ 學生操作</button>
+      <button class="mode-pill" id="mode-teacher" type="button" aria-pressed="false" data-zh="👩‍🏫 老師講解" data-en="👩‍🏫 Teacher">👩‍🏫 老師講解</button>
+    </div>
+    <div class="teach-bar" id="teachBar">
+      <button class="teach-btn" id="teach-pause" type="button" data-zh="⏸ 暫停" data-en="⏸ Pause">⏸ 暫停</button>
+      <button class="teach-btn" id="teach-replay" type="button" data-zh="↺ 從頭重播" data-en="↺ Replay">↺ 從頭重播</button>
+      <div class="teach-track"><div class="teach-fill" id="teach-fill"></div></div>
+      <div class="teach-note" id="teach-note"></div>
+    </div>
+    <div class="mode-hint" data-zh="學生操作每次播一步，點選步驟可重看。老師講解會連播本頁，可暫停或跳步。" data-en="Students play one step at a time. Teacher mode plays the whole tab. Pause or jump to any step.">學生操作每次播一步，點選步驟可重看。老師講解會連播本頁，可暫停或跳步。</div>
+  </div>
+
   <nav class="tabs">
     <button type="button" class="tab-btn active" data-tab="tab1"><span class="tab-hook" data-zh="一樣濃的酸，燈泡為何一亮一暗？" data-en="Same molarity, why unequal glow?">一樣濃的酸，燈泡為何一亮一暗？</span><span class="tab-sub" data-zh="酸鹼定義與強弱" data-en="Definitions &amp; Strength">酸鹼定義與強弱</span></button>
     <button type="button" class="tab-btn" data-tab="tab2"><span class="tab-hook" data-zh="pH 等於 7，就一定是中性嗎？" data-en="Is pH 7 always neutral?">pH 等於 7，就一定是中性嗎？</span><span class="tab-sub" data-zh="Kw 與溫度" data-en="Kw and Temperature">Kw 與溫度</span></button>
@@ -565,6 +579,7 @@
 </script>
 <script src="work_5_kit_1103_v1.js?v=20261118-a"></script>
 <script src="assets/anim_progress_bar_1105_v1.js"></script>
+<script src="hs_js/hs_chem_20_modes_1225_v1.js?v=20261225-a"></script>
 <script src="hs_js/hs_chem_20_art_1225_v1.js?v=20261225-a"></script>
 <script src="hs_js/hs_chem_20_def_1225_v1.js?v=20261225-a"></script>
 <script src="hs_js/hs_chem_20_strength_1225_v1.js?v=20261225-a"></script>
