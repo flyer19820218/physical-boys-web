@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>酸鹼、pH 與鹽類</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-base: #11261f;
+    --bg-panel: #17332a;
+    --bg-panel-hover: #1e4236;
+    --chalk-white: #f6f3ea;
+    --chalk-muted: #a3b8b0;
+    --chalk-yellow: #ffe066;
+    --chalk-teal: #4dd2ff;
+    --chalk-coral: #ff8040;
+    --chalk-green: #33cc99;
+    --rule-color: rgba(246, 243, 234, 0.22);
+    --shadow-dark: rgba(9, 20, 16, 0.55);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; background-color: var(--bg-base); color: var(--chalk-white);
+    font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 22px; line-height: 1.7; overflow-x: hidden;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px 60px; }
+
+  /* ── 右上語言切換 ── */
+  .language-switch {
+    position: fixed; top: 16px; right: 16px; z-index: 1900;
+    display: flex; align-items: center; gap: 6px; padding: 6px 10px;
+    border-radius: 999px; background: rgba(17, 38, 31, 0.92);
+    border: 2px solid var(--rule-color); box-shadow: 0 6px 16px var(--shadow-dark);
+  }
+  .language-label { font-size: 17px; color: var(--chalk-muted); padding: 0 4px 0 6px; font-family: 'JetBrains Mono', monospace; }
+  .lang-btn {
+    border: 1.5px solid transparent; background: transparent; color: var(--chalk-muted);
+    font-family: 'Noto Sans TC', 'JetBrains Mono', sans-serif; font-size: 16px; font-weight: 700;
+    padding: 6px 14px; min-height: 44px; min-width: 44px; border-radius: 999px; cursor: pointer; transition: 0.2s;
+  }
+  .lang-btn:hover { color: var(--chalk-white); }
+  .lang-btn.active { background: var(--chalk-teal); color: var(--bg-base); border-color: var(--chalk-teal); }
+
+  /* ── 頁首（無底線、無底框） ── */
+  header { text-align: center; padding: 66px 200px 16px; margin-bottom: 18px; }
+  h1 {
+    margin: 0 0 10px; font-size: 48px; font-weight: 700; color: var(--chalk-yellow);
+    letter-spacing: 1px; line-height: 1.25; text-shadow: 2px 2px 6px var(--shadow-dark);
+  }
+  .subtitle { font-size: 24px; font-weight: 700; color: var(--chalk-teal); line-height: 1.5; }
+  @media (max-width: 1120px) { header { padding: 80px 16px 16px; } }
+
+  /* ── 五個分頁鈕（補充／超綱分頁採用 danger-tab 珊瑚色與 ★ 資優高中記號） ── */
+  .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 22px; }
+  .tab-btn {
+    min-height: 92px; padding: 14px 10px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    background: rgba(255, 255, 255, 0.05); color: var(--chalk-muted);
+    border: 2px dashed var(--rule-color); border-radius: 10px;
+    cursor: pointer; transition: all 0.2s ease; text-align: center; font-family: inherit;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .tab-hook { font-size: 22px; font-weight: 700; line-height: 1.38; text-wrap: balance; word-break: normal; overflow-wrap: anywhere; }
+  .tab-sub { font-size: 17px; font-weight: 700; line-height: 1.3; opacity: 0.85; overflow-wrap: anywhere; }
+  .tab-btn:hover { background: var(--bg-panel-hover); color: var(--chalk-white); border-color: var(--chalk-white); }
+  .tab-btn.active { background: var(--chalk-yellow); color: var(--bg-base); border: 3px solid var(--chalk-yellow); box-shadow: 0 0 15px #ffe06640; }
+  .tab-btn.active .tab-hook, .tab-btn.active .tab-sub { color: var(--bg-base); }
+  .tab-btn.active .tab-sub { opacity: 0.82; }
+  .tab-btn.danger-tab {
+    border: 2.5px solid rgba(255, 128, 64, 0.68);
+    background: rgba(255, 128, 64, 0.09);
+    color: var(--chalk-white);
+  }
+  .tab-btn.danger-tab .tab-sub { color: var(--chalk-coral); opacity: 1; }
+  .tab-btn.danger-tab:hover { background: rgba(255, 128, 64, 0.20); border-color: var(--chalk-coral); }
+  .tab-btn.danger-tab.active {
+    background: var(--chalk-coral); color: var(--bg-base);
+    border: 3px solid var(--chalk-coral); box-shadow: 0 0 22px rgba(255, 128, 64, 0.55);
+  }
+  .tab-btn.danger-tab.active .tab-hook, .tab-btn.danger-tab.active .tab-sub { color: var(--bg-base); }
+  .tab-btn, .tabs > * { min-width: 0; }
+
+  .panel { background: var(--bg-panel); border: 2px solid var(--rule-color); border-radius: 16px; padding: 26px; box-shadow: 0 10px 30px rgba(9, 20, 16, 0.55); }
+  .panel.elite-panel { border-color: rgba(255, 128, 64, 0.52); }
+  .tab-view { display: none; }
+  .tab-view.active { display: block; }
+  .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px dashed var(--rule-color); padding-bottom: 12px; flex-wrap: wrap; gap: 10px; }
+  h2 { margin: 0; font-size: 32px; color: var(--chalk-teal); line-height: 1.3; }
+  .tag-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .sub-tag { font-size: 22px; color: var(--bg-base); background: var(--chalk-green); padding: 7px 20px; border-radius: 999px; font-weight: 700; font-family: 'JetBrains Mono', 'Noto Sans TC', monospace; }
+  .sub-tag.elite {
+    background: linear-gradient(135deg, #ff8040, #ffe066);
+    color: #11261f; border: 2px solid #ffe066; box-shadow: 0 0 16px rgba(255, 128, 64, 0.42);
+  }
+
+  /* ── 曉臻老師 Hook（青色薄膜疊在抬起來的面板色上） ── */
+  .hook-box {
+    display: flex; align-items: flex-start; gap: 18px;
+    background: linear-gradient(rgba(77, 210, 255, 0.08), rgba(77, 210, 255, 0.08)), var(--bg-panel);
+    border: 2px solid rgba(77, 210, 255, 0.4); border-left: 6px solid var(--chalk-teal);
+    border-radius: 12px; padding: 18px 22px; margin-bottom: 22px;
+  }
+  .panel > .hook-box { margin-bottom: 22px; }
+  .xiaozhen-logo {
+    width: 88px; height: 88px; flex: 0 0 88px; overflow: hidden;
+    border: 4px solid #55e9ff; border-radius: 50%; background: rgba(11, 26, 21, 0.6);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .xiaozhen-logo img { width: 100%; height: 100%; object-fit: cover; }
+  .hook-content { flex: 1 1 auto; min-width: 0; }
+  .hook-box .hook-title { font-size: 26px; font-weight: 700; color: var(--chalk-teal); margin-bottom: 6px; }
+  .hook-box .hook-text { font-size: 22px; line-height: 1.75; color: var(--chalk-white); overflow-wrap: anywhere; }
+  .hook-box .hook-text b { color: var(--chalk-yellow); }
+  .hook-box .hook-text span, .hook-box .hook-text b { font-size: 22px; }
+
+  /* ── 動畫舞台與步驟鈕 ── */
+  .stage-container { width: 100%; border: 2px solid var(--chalk-yellow); border-radius: 12px; overflow: hidden; background: #0d201a; position: relative; box-shadow: 0 4px 15px var(--shadow-dark); }
+  canvas { display: block; width: 100%; height: auto; aspect-ratio: 960 / 540; }
+  .step-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; margin: 12px 0 20px; padding-bottom: 2px; }
+  .step-btn {
+    flex: 1 1 170px; max-width: 100%; min-height: 44px; padding: 6px 12px;
+    font-family: inherit; font-size: 18px; font-weight: 700; line-height: 1.3;
+    border: 2px solid var(--chalk-teal); border-radius: 8px; background: transparent; color: var(--chalk-teal);
+    cursor: pointer; transition: 0.2s; touch-action: manipulation; -webkit-tap-highlight-color: transparent; white-space: normal; text-align: center; overflow-wrap: anywhere;
+  }
+  .step-btn:hover { background: rgba(77, 210, 255, 0.16); }
+  .step-btn.active { background: var(--chalk-teal); color: var(--bg-base); }
+
+  /* ── 說明、收束與資優筆記 ── */
+  .note { font-size: 22px; color: var(--chalk-white); line-height: 1.85; background: rgba(9, 20, 16, 0.34); padding: 20px 24px; border-radius: 12px; border: 2px solid var(--rule-color); }
+  .note h4 { font-size: 28px; color: var(--chalk-teal); margin: 18px 0 4px; }
+  .note h4:first-child { margin-top: 0; }
+  .note p, .closure p, .lab-panel p { margin: 8px 0; overflow-wrap: anywhere; }
+  .note b, .closure b { color: var(--chalk-yellow); }
+  .closure { margin-top: 22px; border: 2px solid var(--chalk-green); border-radius: 12px; background: rgba(51, 204, 153, 0.09); padding: 16px 24px; line-height: 1.85; }
+  .closure h3 { margin: 0 0 6px; font-size: 28px; color: var(--chalk-green); }
+  .ref-link { display: inline-block; margin-top: 14px; margin-right: 18px; font-size: 20px; color: var(--chalk-teal); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+  .ref-link:hover { color: var(--chalk-yellow); }
+  details.v5-notes { margin-top: 18px; padding: 12px 18px; border-left: 4px solid var(--chalk-teal); background: #102820; border-radius: 8px; }
+  .v5-notes summary { cursor: pointer; color: #ffc26e; font-weight: 700; line-height: 2; min-height: 44px; }
+  .v5-notes p { margin: 8px 0; }
+
+  /* ── 電影式封面（點一下進入；封面上沒有任何文字） ── */
+  .intro-screen {
+    position: fixed; inset: 0; z-index: 20000; display: grid; place-items: center;
+    overflow: hidden; background: #11261f; cursor: pointer; isolation: isolate;
+    transition: opacity .7s ease, visibility .7s ease;
+  }
+  .intro-screen::before {
+    content: ""; position: absolute; inset: -3%; z-index: -4;
+    background: #11261f url("assets/hs_chem_20/hs_chem_20_cover.jpg") center/cover no-repeat;
+  }
+  .intro-screen::after {
+    content: ""; position: absolute; inset: 0; z-index: -2;
+    background: linear-gradient(180deg, rgba(1,11,11,.02) 34%, rgba(1,12,10,.22) 65%, rgba(1,12,10,.88) 100%);
+  }
+  .intro-screen.exiting { opacity: 0; visibility: hidden; pointer-events: none; }
+  @media (max-aspect-ratio: 5/4) { .intro-screen::before { inset: 0; background-size: contain; background-position: center; } }
+
+  /* ── 老師講解／學生操作 雙模式 ── */
+  .mode-bar { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0 0 20px; }
+  .mode-bar .mode-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .mode-pill { min-height: 52px; padding: 8px 26px; border-radius: 999px; cursor: pointer; font-size: 21px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: var(--chalk-muted); border: 2px dashed #3b6e52; touch-action: manipulation; transition: all .2s; overflow-wrap: anywhere; }
+  .mode-pill:hover:not(.active) { background: rgba(255,255,255,.08); color: var(--chalk-white); }
+  .mode-pill.active { background: var(--chalk-yellow); color: var(--bg-base); border: 2px solid var(--chalk-yellow); box-shadow: 0 0 14px rgba(255,224,102,.35); }
+  .mode-hint { font-size: 17px; color: var(--chalk-muted); text-align: center; line-height: 1.5; max-width: 900px; margin: auto; }
+  .teach-bar { display: none; width: 100%; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  body.mode-teacher .teach-bar { display: flex; }
+  .teach-btn { min-height: 44px; padding: 6px 18px; border-radius: 8px; cursor: pointer; font-size: 18px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: #33cc99; border: 2px solid #33cc99; touch-action: manipulation; transition: all .2s; }
+  .teach-btn:hover { background: #33cc99; color: var(--bg-base); }
+  .teach-track { flex: 1 1 180px; min-width: 120px; height: 10px; border-radius: 6px; background: rgba(255,255,255,.14); overflow: hidden; }
+  .teach-fill { height: 100%; width: 0; background: var(--chalk-yellow); border-radius: 6px; }
+  .teach-note { display: none; }
+
+  /* ── 數學式、分式、比較表 ── */
+  .math-text { font-family: 'JetBrains Mono', monospace; color: var(--chalk-yellow); font-weight: 700; white-space: nowrap; }
+  .fraction { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 2px 4px; line-height: 1.2; font-size: 22px; font-family: 'JetBrains Mono', monospace; white-space: nowrap; max-width: 100%; }
+  .fraction > span:first-child { width: 100%; text-align: center; border-bottom: 2px solid currentColor; padding: 0 5px 1px; }
+  .fraction > span:last-child { padding: 1px 5px 0; }
+  .eq { font-family: 'JetBrains Mono', 'Noto Sans TC', monospace; font-size: 24px; font-weight: 700; text-align: center; color: var(--chalk-white); background: rgba(255,224,102,0.08); border-radius: 8px; padding: 10px 12px; margin: 10px 0; line-height: 1.65; white-space: normal; overflow-wrap: anywhere; }
+  .eq .fraction { color: var(--chalk-yellow); }
+  .eq sub, .eq sup { font-size: 75%; }
+  .cmp-wrap { overflow-x: auto; margin: 12px 0; }
+  .cmp { width: 100%; border-collapse: collapse; font-size: 22px; line-height: 1.7; font-variant-numeric: tabular-nums; }
+  .cmp th, .cmp td { border: 2px solid var(--rule-color); padding: 10px 12px; text-align: center; }
+  .cmp th { color: var(--chalk-teal); background: rgba(77, 210, 255, 0.08); }
+
+  /* ── 動手做面板（AGENTS 3.5：畫面在上 → 結果框 → 說明 → 操作鈕最下） ── */
+  .lab-panel { margin-top: 25px; padding: 14px; border: 2px solid #4dd2ff66; border-radius: 14px; background: #102820; display: flex; flex-direction: column; }
+  .lab-panel h2 { margin-bottom: 10px; order: 1; }
+  .lab-panel canvas { order: 2; aspect-ratio: auto; background: #0d201a; border-radius: 10px; max-width: 910px; margin: auto; }
+  .lab-panel output { order: 3; display: block; color: var(--chalk-yellow); font-weight: 700; font-size: 22px; text-align: center; padding: 6px 4px; min-height: 2em; }
+  .lab-panel .guide { order: 4; line-height: 1.5; margin: 4px auto 8px; text-align: center; }
+  .lab-panel .lab-row { order: 5; display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0; }
+  .lab-row button { min-height: 44px; font-weight: 700; font-family: inherit; font-size: 18px; border-radius: 8px; padding: 6px 14px; border: 2px solid #4dd2ff; color: #4dd2ff; background: #11261f; cursor: pointer; touch-action: manipulation; }
+  .lab-row button:disabled { opacity: .52; cursor: default; }
+  .lab-row button[aria-pressed=true], .lab-row button:hover:not(:disabled) { background: #4dd2ff; color: #11261f; }
+  .lab-row strong { font-variant-numeric: tabular-nums; min-width: 8em; text-align: center; }
+  .lab-panel button:focus-visible { outline: 3px solid #ffe066; outline-offset: 3px; }
+  .quiz-block .quiz-options button, .quiz-block .quiz-stem, .quiz-block .quiz-feedback { font-size: 22px; line-height: 1.65; }
+  .quiz-block .quiz-options button { min-height: 46px; }
+
+  .wrap { width: calc(100% - 32px); padding-inline: 0; }
+  .stage-container, .lab-panel, .panel-header { scroll-margin-top: 86px; }
+  html.tv-on .stage-container { max-width: 898px; margin: auto; }
+  html.tv-on .lab-panel canvas { max-width: 806px; }
+
+  /* ── 窄螢幕與 iOS 直線防護 ── */
+  @media (max-width: 1100px) { .math-text { white-space: normal; } .panel, .note, .closure { min-width: 0; max-width: 100%; } }
+  @media (max-width: 1000px) { .tabs { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 900px) { .tabs { grid-template-columns: 1fr 1fr; } .tab-btn { min-height: 112px; padding: 14px 10px; } .step-btn { flex-basis: 40%; } }
+  @media (max-width: 720px) { .xiaozhen-logo { width: 72px; height: 72px; flex: 0 0 72px; } }
+  @media (max-width: 640px) { h1 { font-size: 36px; } .hook-box { flex-direction: column; gap: 14px; padding: 16px; } .lab-panel, .note, .closure, .panel { padding: 12px; } .eq { font-size: 20px; padding: 10px 6px; } .cmp { font-size: 18px; } }
+  @media (max-width: 520px) { .language-label { display: none; } .language-switch { top: 8px; right: 8px; padding: 6px; } .tabs { grid-template-columns: 1fr; } .lab-panel .lab-row strong { min-width: 6em; } }
+  @media (hover: none) and (pointer: coarse) {
+    html, body { background-image: none !important; }
+    .home-fab, .back-fab, a.home-fab, a.back-fab, #pt-fab, #pt-bar, #pt-menu { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  }
+  .sub-tabs { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 18px; border-bottom:2px solid var(--rule-color); }
+  .sub-tab-btn { font:700 20px 'Noto Sans TC',sans-serif; background:none; border:0; border-bottom:4px solid transparent; color:var(--chalk-muted); min-height:44px; padding:6px 14px; cursor:pointer; }
+  .sub-tab-btn.active { color:var(--chalk-yellow); border-bottom-color:var(--chalk-yellow); }
+  .sub-view { display:none; } .sub-view.active { display:block; }
+  /* 考題卡（樣板：hs_chem_02） */
+  .exam{margin-top:22px;border:2px solid var(--rule-color);border-radius:12px;background:rgba(9,20,16,.34);padding:18px 22px;line-height:1.75;overflow-wrap:anywhere}
+  .exam>h3{margin:0 0 8px;font-size:28px;color:var(--chalk-yellow)}
+  .exam b{color:var(--chalk-yellow)}
+  .exq-hint{color:var(--chalk-muted);margin:8px 0}
+  .exq{border-top:2px dashed var(--rule-color);padding:18px 0 10px}
+  .exq p{margin:10px 0}
+  .exq-tag{display:inline-block;font-weight:700;background:#c084fc;color:#11261f;border-radius:16px;padding:1px 14px}
+  .exq-stem{border-left:4px solid var(--chalk-teal);padding-left:14px}
+  .exq-opts{display:grid;gap:8px;margin:12px 0}
+  .exq button{font:700 22px/1.6 'Noto Sans TC','JetBrains Mono',sans-serif;min-height:46px;border-radius:10px;border:2px solid var(--rule-color);background:transparent;color:var(--chalk-white);text-align:left;padding:6px 16px;cursor:pointer;touch-action:manipulation}
+  .exq button.sel{border-color:var(--chalk-yellow);background:rgba(255,224,102,.16)}
+  .exq button.right{border-color:var(--chalk-green);background:rgba(51,204,153,.22)}
+  .exq button.wrong{border-color:var(--chalk-coral);background:rgba(255,128,64,.2)}
+  .exq button.exq-check{border-color:var(--chalk-teal);color:var(--chalk-teal);text-align:center}
+  .exq-result{display:inline-block;margin-left:14px;font-weight:700;color:var(--chalk-yellow)}
+  .exq summary{color:var(--chalk-yellow);font-weight:700;min-height:44px;padding:5px 0;cursor:pointer}
+  .exq ol{padding-inline-start:1.4em}
+  .exq img{display:block;width:100%;max-width:440px;height:auto;margin:12px auto;border-radius:12px;background:#fff;padding:8px}
+  @media(max-width:640px){.exam{padding:14px 12px}.exq-result{display:block;margin:6px 0}}
+  h4{font-size:28px}
+</style>
+<link rel="stylesheet" href="assets/home_nav_1011_v1.css">
+<link rel="stylesheet" href="assets/back_nav_1025_v1.css">
+<link rel="stylesheet" href="assets/biology/lesson_quiz_static_1026_v1.css?v=20261028-q1">
+</head>
+<body>
+
+<a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
+<a href="index_classic.html#advanced" class="back-fab" aria-label="回單元總覽" title="回單元總覽 Back to overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></a>
+
+<!-- 電影式封面：只有影像，沒有文字；點一下進入教材 -->
+<div class="intro-screen" id="introScreen" onclick="dismissIntro()" role="button" tabindex="0" aria-label="點一下進入教材"></div>
+
+<div class="wrap">
+  <div class="language-switch" role="group" aria-label="語言切換">
+    <span class="language-label" data-zh="語言" data-en="Language">語言</span>
+    <button class="lang-btn active" type="button" data-zh="中文" data-en="ZH" data-lang="zh" aria-pressed="true">中文</button>
+    <button class="lang-btn" type="button" data-lang="en" aria-pressed="false">EN</button>
+  </div>
+
+  <header>
+    <h1 data-zh="酸鹼、pH 與鹽類" data-en="Acids, Bases, pH and Salts">酸鹼、pH 與鹽類</h1>
+    <div class="subtitle" data-zh="從質子轉移、水的解離，到 pH 與鹽類水解" data-en="From proton transfer and water ionization to pH and salt hydrolysis">從質子轉移、水的解離，到 pH 與鹽類水解</div>
+  </header>
+
+  <nav class="tabs">
+    <button type="button" class="tab-btn active" data-tab="tab1"><span class="tab-hook" data-zh="一樣濃的酸，燈泡為何一亮一暗？" data-en="Same molarity, why unequal glow?">一樣濃的酸，燈泡為何一亮一暗？</span><span class="tab-sub" data-zh="酸鹼定義與強弱" data-en="Definitions &amp; Strength">酸鹼定義與強弱</span></button>
+    <button type="button" class="tab-btn" data-tab="tab2"><span class="tab-hook" data-zh="pH 等於 7，就一定是中性嗎？" data-en="Is pH 7 always neutral?">pH 等於 7，就一定是中性嗎？</span><span class="tab-sub" data-zh="Kw 與溫度" data-en="Kw and Temperature">Kw 與溫度</span></button>
+    <button type="button" class="tab-btn" data-tab="tab3"><span class="tab-hook" data-zh="酸一直加水，最後會變成鹼嗎？" data-en="Can water turn acid into base?">酸一直加水，最後會變成鹼嗎？</span><span class="tab-sub" data-zh="pH、稀釋與混合" data-en="pH, Dilution, Mixing">pH、稀釋與混合</span></button>
+    <button type="button" class="tab-btn" data-tab="tab4"><span class="tab-hook" data-zh="鹽不是鹼，水溶液為何會偏鹼？" data-en="Why can a salt be basic?">鹽不是鹼，水溶液為何會偏鹼？</span><span class="tab-sub" data-zh="鹽類水解" data-en="Salt Hydrolysis">鹽類水解</span></button>
+    <button type="button" class="tab-btn" data-tab="tab5"><span class="tab-hook" data-zh="胃藥是鹼，為何不會燒傷喉嚨？" data-en="Why is an antacid safe to swallow?">胃藥是鹼，為何不會燒傷喉嚨？</span><span class="tab-sub" data-zh="生活中的酸與鹼" data-en="Acids &amp; Bases Around Us">生活中的酸與鹼</span></button>
+  </nav>
+
+  <section class="panel tab-view active" id="tab1">
+    <div class="sub-tabs">
+      <button type="button" class="sub-tab-btn active" data-sub="sub-def" data-zh="酸鹼的定義" data-en="Definitions">酸鹼的定義</button>
+      <button type="button" class="sub-tab-btn" data-sub="sub-strength" data-zh="強酸與弱酸" data-en="Strong and weak">強酸與弱酸</button>
+    </div>
+    <div class="sub-view active" id="sub-def">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="廚房的白醋是酸，清潔用的氨水是鹼，兩瓶聞起來都很嗆。" data-en="Vinegar is an acid and ammonia water is a base; both smell sharp. ">廚房的白醋是酸，清潔用的氨水是鹼，兩瓶聞起來都很嗆。</span><b data-zh="可是氨分子裡根本沒有 OH，它憑什麼算鹼？" data-en="But ammonia has no OH at all. What makes it a base?">可是氨分子裡根本沒有 OH，它憑什麼算鹼？</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="酸給出 H⁺，鹼收下 H⁺" data-en="Acids Give H⁺, Bases Take It">酸給出 H⁺，鹼收下 H⁺</h2>
+      <div class="tag-group"><span class="sub-tag" data-zh="質子轉移" data-en="Proton transfer">質子轉移</span></div>
+    </div>
+    <div class="stage-container"><canvas id="cvs-def" width="960" height="540" role="img" aria-label="酸給出 H⁺，鹼收下 H⁺"></canvas></div>
+    <div class="step-row">
+      <button type="button" class="step-btn active" id="btn-def-1" onclick="W5.go('def',1)" data-zh="1 給出 H⁺" data-en="1 Donate H⁺">1 給出 H⁺</button>
+      <button type="button" class="step-btn" id="btn-def-2" onclick="W5.go('def',2)" data-zh="2 收下 H⁺" data-en="2 Accept H⁺">2 收下 H⁺</button>
+      <button type="button" class="step-btn" id="btn-def-3" onclick="W5.go('def',3)" data-zh="3 酸和鹼" data-en="3 Acid and base">3 酸和鹼</button>
+      <button type="button" class="step-btn" id="btn-def-4" onclick="W5.go('def',4)" data-zh="4 共軛酸鹼對" data-en="4 Conjugate pairs">4 共軛酸鹼對</button>
+      <button type="button" class="step-btn" id="btn-def-5" onclick="W5.go('def',5)" data-zh="5 兩性物質" data-en="5 Amphiprotic">5 兩性物質</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="布忍斯特－洛瑞酸鹼學說" data-en="The Brønsted–Lowry model">布忍斯特－洛瑞酸鹼學說</h3>
+      <p data-zh="國中學的阿瑞尼斯定義看的是水中產生 H⁺ 或 OH⁻。這裡改看&lt;b&gt;質子（H⁺）往哪裡走&lt;/b&gt;：給出 H⁺ 的是酸，收下 H⁺ 的是鹼。" data-en="Junior high used Arrhenius: what an acid or base produces in water. Now we follow &lt;b&gt;where the proton (H⁺) goes&lt;/b&gt;: the donor is the acid, the acceptor is the base.">國中學的阿瑞尼斯定義看的是水中產生 H⁺ 或 OH⁻。這裡改看<b>質子（H⁺）往哪裡走</b>：給出 H⁺ 的是酸，收下 H⁺ 的是鹼。</p>
+      <div class="eq math-text" data-zh="HCl + H&lt;sub&gt;2&lt;/sub&gt;O → H&lt;sub&gt;3&lt;/sub&gt;O&lt;sup&gt;+&lt;/sup&gt; + Cl&lt;sup&gt;−&lt;/sup&gt;" data-en="HCl + H&lt;sub&gt;2&lt;/sub&gt;O → H&lt;sub&gt;3&lt;/sub&gt;O&lt;sup&gt;+&lt;/sup&gt; + Cl&lt;sup&gt;−&lt;/sup&gt;">HCl + H<sub>2</sub>O → H<sub>3</sub>O<sup>+</sup> + Cl<sup>−</sup></div>
+      <div class="eq math-text" data-zh="NH&lt;sub&gt;3&lt;/sub&gt; + H&lt;sub&gt;2&lt;/sub&gt;O ⇌ NH&lt;sub&gt;4&lt;/sub&gt;&lt;sup&gt;+&lt;/sup&gt; + OH&lt;sup&gt;−&lt;/sup&gt;" data-en="NH&lt;sub&gt;3&lt;/sub&gt; + H&lt;sub&gt;2&lt;/sub&gt;O ⇌ NH&lt;sub&gt;4&lt;/sub&gt;&lt;sup&gt;+&lt;/sup&gt; + OH&lt;sup&gt;−&lt;/sup&gt;">NH<sub>3</sub> + H<sub>2</sub>O ⇌ NH<sub>4</sub><sup>+</sup> + OH<sup>−</sup></div>
+      <p data-zh="第一式中水是鹼，第二式中水是酸。氨自己沒有 OH，是從水分子身上拿走 H⁺，才留下 OH⁻。" data-en="Water is a base in the first equation and an acid in the second. Ammonia has no OH; it takes H⁺ from water and leaves OH⁻ behind.">第一式中水是鹼，第二式中水是酸。氨自己沒有 OH，是從水分子身上拿走 H⁺，才留下 OH⁻。</p>
+      <h3 data-zh="共軛酸鹼對" data-en="Conjugate acid–base pairs">共軛酸鹼對</h3>
+      <p data-zh="只差一個 H⁺ 的兩個物種是一對：&lt;b&gt;酸給出 H⁺ 之後，就變成它的共軛鹼&lt;/b&gt;。例如 NH&lt;sub&gt;4&lt;/sub&gt;&lt;sup&gt;+&lt;/sup&gt; 與 NH&lt;sub&gt;3&lt;/sub&gt;、H&lt;sub&gt;2&lt;/sub&gt;O 與 OH&lt;sup&gt;−&lt;/sup&gt;。" data-en="Two species that differ by one H⁺ form a pair: &lt;b&gt;after donating H⁺ an acid becomes its conjugate base&lt;/b&gt;, e.g. NH&lt;sub&gt;4&lt;/sub&gt;&lt;sup&gt;+&lt;/sup&gt;/NH&lt;sub&gt;3&lt;/sub&gt; and H&lt;sub&gt;2&lt;/sub&gt;O/OH&lt;sup&gt;−&lt;/sup&gt;.">只差一個 H⁺ 的兩個物種是一對：<b>酸給出 H⁺ 之後，就變成它的共軛鹼</b>。例如 NH<sub>4</sub><sup>+</sup> 與 NH<sub>3</sub>、H<sub>2</sub>O 與 OH<sup>−</sup>。</p>
+      <h3 data-zh="兩性物質" data-en="Amphiprotic species">兩性物質</h3>
+      <p data-zh="能給也能收的物質叫兩性物質，例如 H&lt;sub&gt;2&lt;/sub&gt;O 與 HCO&lt;sub&gt;3&lt;/sub&gt;&lt;sup&gt;−&lt;/sup&gt;。" data-en="A species that can both donate and accept is amphiprotic, such as H&lt;sub&gt;2&lt;/sub&gt;O and HCO&lt;sub&gt;3&lt;/sub&gt;&lt;sup&gt;−&lt;/sup&gt;.">能給也能收的物質叫兩性物質，例如 H<sub>2</sub>O 與 HCO<sub>3</sub><sup>−</sup>。</p>
+      <div class="eq math-text" data-zh="HCO&lt;sub&gt;3&lt;/sub&gt;&lt;sup&gt;−&lt;/sup&gt; + H&lt;sub&gt;2&lt;/sub&gt;O ⇌ CO&lt;sub&gt;3&lt;/sub&gt;&lt;sup&gt;2−&lt;/sup&gt; + H&lt;sub&gt;3&lt;/sub&gt;O&lt;sup&gt;+&lt;/sup&gt;" data-en="HCO&lt;sub&gt;3&lt;/sub&gt;&lt;sup&gt;−&lt;/sup&gt; + H&lt;sub&gt;2&lt;/sub&gt;O ⇌ CO&lt;sub&gt;3&lt;/sub&gt;&lt;sup&gt;2−&lt;/sup&gt; + H&lt;sub&gt;3&lt;/sub&gt;O&lt;sup&gt;+&lt;/sup&gt;">HCO<sub>3</sub><sup>−</sup> + H<sub>2</sub>O ⇌ CO<sub>3</sub><sup>2−</sup> + H<sub>3</sub>O<sup>+</sup></div>
+      <div class="eq math-text" data-zh="HCO&lt;sub&gt;3&lt;/sub&gt;&lt;sup&gt;−&lt;/sup&gt; + H&lt;sub&gt;2&lt;/sub&gt;O ⇌ H&lt;sub&gt;2&lt;/sub&gt;CO&lt;sub&gt;3&lt;/sub&gt; + OH&lt;sup&gt;−&lt;/sup&gt;" data-en="HCO&lt;sub&gt;3&lt;/sub&gt;&lt;sup&gt;−&lt;/sup&gt; + H&lt;sub&gt;2&lt;/sub&gt;O ⇌ H&lt;sub&gt;2&lt;/sub&gt;CO&lt;sub&gt;3&lt;/sub&gt; + OH&lt;sup&gt;−&lt;/sup&gt;">HCO<sub>3</sub><sup>−</sup> + H<sub>2</sub>O ⇌ H<sub>2</sub>CO<sub>3</sub> + OH<sup>−</sup></div>
+      <a class="ref-link" href="electrolyte_2.html" target="_blank" rel="noopener" data-zh="先備複習｜常見的酸與鹼（國中）" data-en="Review · Common Acids and Bases (Junior High)">先備複習｜常見的酸與鹼（國中）</a>
+    </div>
+    <div class="closure"><h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3><p data-zh="判斷酸鹼要看 H⁺ 的去向。同一個物質遇到不同的對象，扮演的角色可以不一樣。" data-en="Follow the H⁺. The same substance can play different roles with different partners.">判斷酸鹼要看 H⁺ 的去向。同一個物質遇到不同的對象，扮演的角色可以不一樣。</p></div>
+    </div>
+    <div class="sub-view" id="sub-strength">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="兩杯都是 0.1 M 的酸，接上同一組電路。鹽酸那杯燈泡很亮，醋酸那杯只有微光。" data-en="Two 0.1 M acids in the same circuit: the bulb shines brightly in HCl but only faintly in acetic acid. ">兩杯都是 0.1 M 的酸，接上同一組電路。鹽酸那杯燈泡很亮，醋酸那杯只有微光。</span><b data-zh="濃度一樣，溶液裡的離子數目為什麼差這麼多？" data-en="Same concentration, so why are there so many fewer ions?">濃度一樣，溶液裡的離子數目為什麼差這麼多？</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="強弱看的是解離了多少" data-en="Strength Means How Much Ionizes">強弱看的是解離了多少</h2>
+      <div class="tag-group"><span class="sub-tag" data-zh="解離度" data-en="Degree of ionization">解離度</span></div>
+    </div>
+    <div class="stage-container"><canvas id="cvs-strength" width="960" height="540" role="img" aria-label="強弱看的是解離了多少"></canvas></div>
+    <div class="step-row">
+      <button type="button" class="step-btn active" id="btn-strength-1" onclick="W5.go('strength',1)" data-zh="1 同濃度兩杯" data-en="1 Same molarity">1 同濃度兩杯</button>
+      <button type="button" class="step-btn" id="btn-strength-2" onclick="W5.go('strength',2)" data-zh="2 鹽酸全解離" data-en="2 HCl ionizes">2 鹽酸全解離</button>
+      <button type="button" class="step-btn" id="btn-strength-3" onclick="W5.go('strength',3)" data-zh="3 醋酸解一點" data-en="3 Acetic acid">3 醋酸解一點</button>
+      <button type="button" class="step-btn" id="btn-strength-4" onclick="W5.go('strength',4)" data-zh="4 燈泡亮暗" data-en="4 The bulbs">4 燈泡亮暗</button>
+      <button type="button" class="step-btn" id="btn-strength-5" onclick="W5.go('strength',5)" data-zh="5 解離度與 Ka" data-en="5 α and Ka">5 解離度與 Ka</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="強酸、弱酸、強鹼、弱鹼" data-en="Strong and weak">強酸、弱酸、強鹼、弱鹼</h3>
+      <p data-zh="&lt;b&gt;強酸、強鹼在水中幾乎完全解離&lt;/b&gt;，如 HCl、HNO&lt;sub&gt;3&lt;/sub&gt;、NaOH、KOH。弱酸、弱鹼只有一小部分解離，如 CH&lt;sub&gt;3&lt;/sub&gt;COOH、H&lt;sub&gt;2&lt;/sub&gt;CO&lt;sub&gt;3&lt;/sub&gt;、NH&lt;sub&gt;3&lt;/sub&gt;。" data-en="&lt;b&gt;Strong acids and bases ionize almost completely&lt;/b&gt; (HCl, HNO&lt;sub&gt;3&lt;/sub&gt;, NaOH, KOH). Weak ones ionize only slightly (CH&lt;sub&gt;3&lt;/sub&gt;COOH, H&lt;sub&gt;2&lt;/sub&gt;CO&lt;sub&gt;3&lt;/sub&gt;, NH&lt;sub&gt;3&lt;/sub&gt;)."><b>強酸、強鹼在水中幾乎完全解離</b>，如 HCl、HNO<sub>3</sub>、NaOH、KOH。弱酸、弱鹼只有一小部分解離，如 CH<sub>3</sub>COOH、H<sub>2</sub>CO<sub>3</sub>、NH<sub>3</sub>。</p>
+      <div class="eq math-text" data-zh="CH&lt;sub&gt;3&lt;/sub&gt;COOH ⇌ CH&lt;sub&gt;3&lt;/sub&gt;COO&lt;sup&gt;−&lt;/sup&gt; + H&lt;sup&gt;+&lt;/sup&gt;" data-en="CH&lt;sub&gt;3&lt;/sub&gt;COOH ⇌ CH&lt;sub&gt;3&lt;/sub&gt;COO&lt;sup&gt;−&lt;/sup&gt; + H&lt;sup&gt;+&lt;/sup&gt;">CH<sub>3</sub>COOH ⇌ CH<sub>3</sub>COO<sup>−</sup> + H<sup>+</sup></div>
+      <h3 data-zh="解離度 α 與解離常數 Ka" data-en="Degree of ionization α and Ka">解離度 α 與解離常數 Ka</h3>
+      <div class="eq math-text" data-zh="α = 已解離的莫耳數 ÷ 原有的莫耳數" data-en="α = moles ionized ÷ moles dissolved">α = 已解離的莫耳數 ÷ 原有的莫耳數</div>
+      <div class="eq math-text" data-zh="K&lt;sub&gt;a&lt;/sub&gt; = &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;[H&lt;sup&gt;+&lt;/sup&gt;][CH&lt;sub&gt;3&lt;/sub&gt;COO&lt;sup&gt;−&lt;/sup&gt;]&lt;/span&gt;&lt;span&gt;[CH&lt;sub&gt;3&lt;/sub&gt;COOH]&lt;/span&gt;&lt;/span&gt; = 1.8 × 10&lt;sup&gt;−5&lt;/sup&gt;（25°C）" data-en="K&lt;sub&gt;a&lt;/sub&gt; = &lt;span class=&quot;fraction&quot;&gt;&lt;span&gt;[H&lt;sup&gt;+&lt;/sup&gt;][CH&lt;sub&gt;3&lt;/sub&gt;COO&lt;sup&gt;−&lt;/sup&gt;]&lt;/span&gt;&lt;span&gt;[CH&lt;sub&gt;3&lt;/sub&gt;COOH]&lt;/span&gt;&lt;/span&gt; = 1.8 × 10&lt;sup&gt;−5&lt;/sup&gt; (25°C)">K<sub>a</sub> = <span class="fraction"><span>[H<sup>+</sup>][CH<sub>3</sub>COO<sup>−</sup>]</span><span>[CH<sub>3</sub>COOH]</span></span> = 1.8 × 10<sup>−5</sup>（25°C）</div>
+      <p data-zh="0.1 M 醋酸設 [H&lt;sup&gt;+&lt;/sup&gt;] = x，x&lt;sup&gt;2&lt;/sup&gt; ÷ 0.1 ≈ 1.8 × 10&lt;sup&gt;−5&lt;/sup&gt;，得 x ≈ 1.3 × 10&lt;sup&gt;−3&lt;/sup&gt; M，&lt;b&gt;解離度約 1.3%&lt;/b&gt;。" data-en="For 0.1 M acetic acid let [H&lt;sup&gt;+&lt;/sup&gt;] = x: x&lt;sup&gt;2&lt;/sup&gt; ÷ 0.1 ≈ 1.8 × 10&lt;sup&gt;−5&lt;/sup&gt;, so x ≈ 1.3 × 10&lt;sup&gt;−3&lt;/sup&gt; M and &lt;b&gt;α ≈ 1.3%&lt;/b&gt;.">0.1 M 醋酸設 [H<sup>+</sup>] = x，x<sup>2</sup> ÷ 0.1 ≈ 1.8 × 10<sup>−5</sup>，得 x ≈ 1.3 × 10<sup>−3</sup> M，<b>解離度約 1.3%</b>。</p>
+      <p data-zh="「強弱」是解離的程度，「濃稀」是溶了多少，兩件事要分開看。" data-en="“Strong or weak” is how far it ionizes; “concentrated or dilute” is how much is dissolved.">「強弱」是解離的程度，「濃稀」是溶了多少，兩件事要分開看。</p>
+      <a class="ref-link" href="electrolyte_1.html" target="_blank" rel="noopener" data-zh="先備複習｜電解質與電離說（國中）" data-en="Review · Electrolytes (Junior High)">先備複習｜電解質與電離說（國中）</a>
+    </div>
+    <details class="v5-notes"><summary data-zh="★ 資優高中｜共軛酸鹼的強弱相反" data-en="★ Gifted HS · Conjugate strengths are inverse">★ 資優高中｜共軛酸鹼的強弱相反</summary><p data-zh="定溫下 K&lt;sub&gt;a&lt;/sub&gt; × K&lt;sub&gt;b&lt;/sub&gt; = K&lt;sub&gt;w&lt;/sub&gt;。酸越弱，它的共軛鹼搶 H&lt;sup&gt;+&lt;/sup&gt; 的能力越強。" data-en="At a given temperature K&lt;sub&gt;a&lt;/sub&gt; × K&lt;sub&gt;b&lt;/sub&gt; = K&lt;sub&gt;w&lt;/sub&gt;. The weaker the acid, the stronger its conjugate base.">定溫下 K<sub>a</sub> × K<sub>b</sub> = K<sub>w</sub>。酸越弱，它的共軛鹼搶 H<sup>+</sup> 的能力越強。</p></details>
+    <div class="closure"><h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3><p data-zh="弱酸不是濃度低，而是大部分還維持分子狀態，和少數離子保持動態平衡。" data-en="A weak acid is not a dilute one: most of it stays molecular, in dynamic equilibrium with a few ions.">弱酸不是濃度低，而是大部分還維持分子狀態，和少數離子保持動態平衡。</p></div>
+    </div>
+  </section>
+  <section class="panel tab-view" id="tab2">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="把純水加熱到 60°C，用校正好的儀器量 pH，讀數大約是 6.5。" data-en="Heat pure water to 60°C and a calibrated meter reads about 6.5. ">把純水加熱到 60°C，用校正好的儀器量 pH，讀數大約是 6.5。</span><b data-zh="什麼都沒有加，水難道一加熱就變成酸了嗎？" data-en="Nothing was added. Does hot water turn acidic?">什麼都沒有加，水難道一加熱就變成酸了嗎？</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="水自己也會解離" data-en="Water Ionizes by Itself">水自己也會解離</h2>
+      <div class="tag-group"><span class="sub-tag" data-zh="離子積 Kw" data-en="Ion product Kw">離子積 Kw</span></div>
+    </div>
+    <div class="stage-container"><canvas id="cvs-kw" width="960" height="540" role="img" aria-label="水自己也會解離"></canvas></div>
+    <div class="step-row">
+      <button type="button" class="step-btn active" id="btn-kw-1" onclick="W5.go('kw',1)" data-zh="1 水也會解離" data-en="1 Water ionizes">1 水也會解離</button>
+      <button type="button" class="step-btn" id="btn-kw-2" onclick="W5.go('kw',2)" data-zh="2 25°C 的 Kw" data-en="2 Kw at 25°C">2 25°C 的 Kw</button>
+      <button type="button" class="step-btn" id="btn-kw-3" onclick="W5.go('kw',3)" data-zh="3 加酸之後" data-en="3 Add acid">3 加酸之後</button>
+      <button type="button" class="step-btn" id="btn-kw-4" onclick="W5.go('kw',4)" data-zh="4 加熱之後" data-en="4 Heat it">4 加熱之後</button>
+      <button type="button" class="step-btn" id="btn-kw-5" onclick="W5.go('kw',5)" data-zh="5 中性怎麼看" data-en="5 What is neutral">5 中性怎麼看</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="水的離子積" data-en="The ion product of water">水的離子積</h3>
+      <p data-zh="極少數水分子之間會轉移 H&lt;sup&gt;+&lt;/sup&gt;，平常簡寫成下式：" data-en="A very few water molecules pass H&lt;sup&gt;+&lt;/sup&gt; to one another, usually written as:">極少數水分子之間會轉移 H<sup>+</sup>，平常簡寫成下式：</p>
+      <div class="eq math-text" data-zh="H&lt;sub&gt;2&lt;/sub&gt;O ⇌ H&lt;sup&gt;+&lt;/sup&gt; + OH&lt;sup&gt;−&lt;/sup&gt;" data-en="H&lt;sub&gt;2&lt;/sub&gt;O ⇌ H&lt;sup&gt;+&lt;/sup&gt; + OH&lt;sup&gt;−&lt;/sup&gt;">H<sub>2</sub>O ⇌ H<sup>+</sup> + OH<sup>−</sup></div>
+      <div class="eq math-text" data-zh="K&lt;sub&gt;w&lt;/sub&gt; = [H&lt;sup&gt;+&lt;/sup&gt;][OH&lt;sup&gt;−&lt;/sup&gt;] = 1.0 × 10&lt;sup&gt;−14&lt;/sup&gt;（25°C）" data-en="K&lt;sub&gt;w&lt;/sub&gt; = [H&lt;sup&gt;+&lt;/sup&gt;][OH&lt;sup&gt;−&lt;/sup&gt;] = 1.0 × 10&lt;sup&gt;−14&lt;/sup&gt; (25°C)">K<sub>w</sub> = [H<sup>+</sup>][OH<sup>−</sup>] = 1.0 × 10<sup>−14</sup>（25°C）</div>
+      <p data-zh="定溫下，酸、鹼、鹽的水溶液都遵守這個乘積：[H&lt;sup&gt;+&lt;/sup&gt;] 變大，[OH&lt;sup&gt;−&lt;/sup&gt;] 就變小。" data-en="At a given temperature every aqueous solution obeys it: as [H&lt;sup&gt;+&lt;/sup&gt;] rises, [OH&lt;sup&gt;−&lt;/sup&gt;] falls.">定溫下，酸、鹼、鹽的水溶液都遵守這個乘積：[H<sup>+</sup>] 變大，[OH<sup>−</sup>] 就變小。</p>
+      <h3 data-zh="溫度改變，Kw 跟著改變" data-en="Kw depends on temperature">溫度改變，Kw 跟著改變</h3>
+      <p data-zh="水的解離是吸熱反應，&lt;b&gt;升溫使 K&lt;sub&gt;w&lt;/sub&gt; 變大&lt;/b&gt;，H&lt;sup&gt;+&lt;/sup&gt; 和 OH&lt;sup&gt;−&lt;/sup&gt; 一起增加。" data-en="Ionization of water absorbs heat, so &lt;b&gt;heating raises K&lt;sub&gt;w&lt;/sub&gt;&lt;/b&gt;: H&lt;sup&gt;+&lt;/sup&gt; and OH&lt;sup&gt;−&lt;/sup&gt; increase together.">水的解離是吸熱反應，<b>升溫使 K<sub>w</sub> 變大</b>，H<sup>+</sup> 和 OH<sup>−</sup> 一起增加。</p>
+      <div class="cmp-wrap"><table class="cmp"><tr><th data-zh="溫度" data-en="T">溫度</th><th data-zh="K&lt;sub&gt;w&lt;/sub&gt;（約）" data-en="K&lt;sub&gt;w&lt;/sub&gt; (approx.)">K<sub>w</sub>（約）</th><th data-zh="中性的 pH" data-en="Neutral pH">中性的 pH</th></tr><tr><td data-zh="25°C" data-en="25°C">25°C</td><td data-zh="1.0 × 10&lt;sup&gt;−14&lt;/sup&gt;" data-en="1.0 × 10&lt;sup&gt;−14&lt;/sup&gt;">1.0 × 10<sup>−14</sup></td><td data-zh="7.0" data-en="7.0">7.0</td></tr><tr><td data-zh="60°C" data-en="60°C">60°C</td><td data-zh="1.0 × 10&lt;sup&gt;−13&lt;/sup&gt;" data-en="1.0 × 10&lt;sup&gt;−13&lt;/sup&gt;">1.0 × 10<sup>−13</sup></td><td data-zh="6.5" data-en="6.5">6.5</td></tr><tr><td data-zh="80°C" data-en="80°C">80°C</td><td data-zh="2.5 × 10&lt;sup&gt;−13&lt;/sup&gt;" data-en="2.5 × 10&lt;sup&gt;−13&lt;/sup&gt;">2.5 × 10<sup>−13</sup></td><td data-zh="6.3" data-en="6.3">6.3</td></tr></table></div>
+      <h3 data-zh="中性的判準" data-en="What neutral means">中性的判準</h3>
+      <p data-zh="&lt;b&gt;中性是 [H&lt;sup&gt;+&lt;/sup&gt;] = [OH&lt;sup&gt;−&lt;/sup&gt;]&lt;/b&gt;。pH = 7 只在 25°C 剛好是中性。" data-en="&lt;b&gt;Neutral means [H&lt;sup&gt;+&lt;/sup&gt;] = [OH&lt;sup&gt;−&lt;/sup&gt;]&lt;/b&gt;. pH 7 is neutral only at 25°C."><b>中性是 [H<sup>+</sup>] = [OH<sup>−</sup>]</b>。pH = 7 只在 25°C 剛好是中性。</p>
+      <a class="ref-link" href="electrolyte_3.html" target="_blank" rel="noopener" data-zh="先備複習｜莫耳濃度與 pH 值（國中）" data-en="Review · Molarity and pH (Junior High)">先備複習｜莫耳濃度與 pH 值（國中）</a>
+    </div>
+    <div class="closure"><h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3><p data-zh="熱水的 pH 變小，是因為 H⁺ 和 OH⁻ 同時變多；兩者仍然相等，所以還是中性。" data-en="Hot water has a lower pH because H⁺ and OH⁻ both increase; they stay equal, so it is still neutral.">熱水的 pH 變小，是因為 H⁺ 和 OH⁻ 同時變多；兩者仍然相等，所以還是中性。</p></div>
+  </section>
+  <section class="panel tab-view" id="tab3">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="一杯 pH 5 的稀鹽酸，加水稀釋一千倍，照直覺算會變成 pH 8。" data-en="Dilute pH 5 hydrochloric acid a thousandfold and naive arithmetic gives pH 8. ">一杯 pH 5 的稀鹽酸，加水稀釋一千倍，照直覺算會變成 pH 8。</span><b data-zh="只加了水，酸怎麼可能變成鹼性？" data-en="We only added water. How could an acid turn basic?">只加了水，酸怎麼可能變成鹼性？</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="pH 每差 1，濃度差 10 倍" data-en="One pH Unit Is a Factor of Ten">pH 每差 1，濃度差 10 倍</h2>
+      <div class="tag-group"><span class="sub-tag" data-zh="對數刻度" data-en="Log scale">對數刻度</span></div>
+    </div>
+    <div class="stage-container"><canvas id="cvs-ph" width="960" height="540" role="img" aria-label="pH 每差 1，濃度差 10 倍"></canvas></div>
+    <div class="step-row">
+      <button type="button" class="step-btn active" id="btn-ph-1" onclick="W5.go('ph',1)" data-zh="1 pH 的定義" data-en="1 Define pH">1 pH 的定義</button>
+      <button type="button" class="step-btn" id="btn-ph-2" onclick="W5.go('ph',2)" data-zh="2 差 1 是十倍" data-en="2 Factor of ten">2 差 1 是十倍</button>
+      <button type="button" class="step-btn" id="btn-ph-3" onclick="W5.go('ph',3)" data-zh="3 稀釋千倍" data-en="3 Dilute ×1000">3 稀釋千倍</button>
+      <button type="button" class="step-btn" id="btn-ph-4" onclick="W5.go('ph',4)" data-zh="4 稀釋不過 7" data-en="4 Stops at 7">4 稀釋不過 7</button>
+      <button type="button" class="step-btn" id="btn-ph-5" onclick="W5.go('ph',5)" data-zh="5 酸鹼混合" data-en="5 Mixing">5 酸鹼混合</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="定義" data-en="Definitions">定義</h3>
+      <div class="eq math-text" data-zh="pH = −log[H&lt;sup&gt;+&lt;/sup&gt;]　　pOH = −log[OH&lt;sup&gt;−&lt;/sup&gt;]" data-en="pH = −log[H&lt;sup&gt;+&lt;/sup&gt;]　　pOH = −log[OH&lt;sup&gt;−&lt;/sup&gt;]">pH = −log[H<sup>+</sup>]　　pOH = −log[OH<sup>−</sup>]</div>
+      <div class="eq math-text" data-zh="25°C：pH + pOH = 14" data-en="At 25°C: pH + pOH = 14">25°C：pH + pOH = 14</div>
+      <p data-zh="常用值：log 2 ≈ 0.30、log 3 ≈ 0.48、log 5 ≈ 0.70。" data-en="Useful values: log 2 ≈ 0.30, log 3 ≈ 0.48, log 5 ≈ 0.70.">常用值：log 2 ≈ 0.30、log 3 ≈ 0.48、log 5 ≈ 0.70。</p>
+      <h3 data-zh="稀釋" data-en="Dilution">稀釋</h3>
+      <p data-zh="強酸稀釋 10 倍，pH 增加 1；強鹼稀釋 10 倍，pH 減少 1。但&lt;b&gt;稀釋到極稀時只會趨近 7&lt;/b&gt;，因為水本身提供的 H&lt;sup&gt;+&lt;/sup&gt;、OH&lt;sup&gt;−&lt;/sup&gt; 不能再忽略。" data-en="Diluting a strong acid tenfold raises pH by 1; a strong base falls by 1. But &lt;b&gt;at extreme dilution the pH only approaches 7&lt;/b&gt;, because the ions from water also matter.">強酸稀釋 10 倍，pH 增加 1；強鹼稀釋 10 倍，pH 減少 1。但<b>稀釋到極稀時只會趨近 7</b>，因為水本身提供的 H<sup>+</sup>、OH<sup>−</sup> 不能再忽略。</p>
+      <p data-zh="pH 5 稀釋 1000 倍：酸只貢獻 10&lt;sup&gt;−8&lt;/sup&gt; M，加上水的解離，[H&lt;sup&gt;+&lt;/sup&gt;] ≈ 1.05 × 10&lt;sup&gt;−7&lt;/sup&gt; M，pH ≈ 6.98。" data-en="pH 5 diluted ×1000: the acid gives only 10&lt;sup&gt;−8&lt;/sup&gt; M; with water, [H&lt;sup&gt;+&lt;/sup&gt;] ≈ 1.05 × 10&lt;sup&gt;−7&lt;/sup&gt; M and pH ≈ 6.98.">pH 5 稀釋 1000 倍：酸只貢獻 10<sup>−8</sup> M，加上水的解離，[H<sup>+</sup>] ≈ 1.05 × 10<sup>−7</sup> M，pH ≈ 6.98。</p>
+      <h3 data-zh="混合：先算莫耳數，不能平均 pH" data-en="Mixing: work in moles, never average pH">混合：先算莫耳數，不能平均 pH</h3>
+      <p data-zh="&lt;b&gt;酸加酸&lt;/b&gt;：pH 3 與 pH 5 等體積混合，[H&lt;sup&gt;+&lt;/sup&gt;] = (10&lt;sup&gt;−3&lt;/sup&gt; + 10&lt;sup&gt;−5&lt;/sup&gt;) ÷ 2 ≈ 5 × 10&lt;sup&gt;−4&lt;/sup&gt; M，pH ≈ 3.3。" data-en="&lt;b&gt;Acid + acid&lt;/b&gt;: equal volumes of pH 3 and pH 5 give [H&lt;sup&gt;+&lt;/sup&gt;] = (10&lt;sup&gt;−3&lt;/sup&gt; + 10&lt;sup&gt;−5&lt;/sup&gt;) ÷ 2 ≈ 5 × 10&lt;sup&gt;−4&lt;/sup&gt; M, pH ≈ 3.3."><b>酸加酸</b>：pH 3 與 pH 5 等體積混合，[H<sup>+</sup>] = (10<sup>−3</sup> + 10<sup>−5</sup>) ÷ 2 ≈ 5 × 10<sup>−4</sup> M，pH ≈ 3.3。</p>
+      <p data-zh="&lt;b&gt;酸加鹼&lt;/b&gt;：先讓 H&lt;sup&gt;+&lt;/sup&gt; 和 OH&lt;sup&gt;−&lt;/sup&gt; 一比一中和，剩下的再除以總體積。pH 3 與 pH 12 等體積混合，[OH&lt;sup&gt;−&lt;/sup&gt;] = (10&lt;sup&gt;−2&lt;/sup&gt; − 10&lt;sup&gt;−3&lt;/sup&gt;) ÷ 2 = 4.5 × 10&lt;sup&gt;−3&lt;/sup&gt; M，pH ≈ 11.65。" data-en="&lt;b&gt;Acid + base&lt;/b&gt;: neutralize one for one, then divide what is left by the total volume. pH 3 with pH 12: [OH&lt;sup&gt;−&lt;/sup&gt;] = (10&lt;sup&gt;−2&lt;/sup&gt; − 10&lt;sup&gt;−3&lt;/sup&gt;) ÷ 2 = 4.5 × 10&lt;sup&gt;−3&lt;/sup&gt; M, pH ≈ 11.65."><b>酸加鹼</b>：先讓 H<sup>+</sup> 和 OH<sup>−</sup> 一比一中和，剩下的再除以總體積。pH 3 與 pH 12 等體積混合，[OH<sup>−</sup>] = (10<sup>−2</sup> − 10<sup>−3</sup>) ÷ 2 = 4.5 × 10<sup>−3</sup> M，pH ≈ 11.65。</p>
+      <a class="ref-link" href="electrolyte_3.html" target="_blank" rel="noopener" data-zh="先備複習｜稀釋與混合（國中）" data-en="Review · Dilution and Mixing (Junior High)">先備複習｜稀釋與混合（國中）</a>
+    </div>
+    <div class="closure"><h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3><p data-zh="pH 是對數刻度：計算時先換回濃度和莫耳數，算完再取 pH。" data-en="pH is logarithmic: convert back to concentrations and moles, calculate, then take pH again.">pH 是對數刻度：計算時先換回濃度和莫耳數，算完再取 pH。</p></div>
+    <div class="lab-panel">
+      <h2 data-zh="動手做｜兩杯混在一起，pH 是多少？" data-en="Lab · Mix Two Solutions">動手做｜兩杯混在一起，pH 是多少？</h2>
+      <canvas id="lab3" width="960" height="360" role="img" aria-label="動手做｜兩杯混在一起，pH 是多少？"></canvas>
+      <output id="out3" aria-live="polite"></output>
+      <p class="guide" data-zh="各選一杯溶液（25°C，體積各自可調），先猜混合後的 pH，再看結果。" data-en="Choose two solutions and volumes (25°C), predict the pH, then check.">各選一杯溶液（25°C，體積各自可調），先猜混合後的 pH，再看結果。</p>
+      <div id="ctl3" style="display:contents"></div>
+    </div>
+    <section class="exam" id="exam-tab3"></section>
+  </section>
+  <section class="panel tab-view" id="tab4">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="小蘇打和洗滌鹼都是鹽類，化學式裡找不到 OH。" data-en="Baking soda and washing soda are salts, with no OH in their formulas. ">小蘇打和洗滌鹼都是鹽類，化學式裡找不到 OH。</span><b data-zh="那它們的水溶液為什麼能讓紅色石蕊試紙變藍？" data-en="So why do their solutions turn red litmus blue?">那它們的水溶液為什麼能讓紅色石蕊試紙變藍？</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="鹽的離子會和水交換 H⁺" data-en="Salt Ions Trade H⁺ with Water">鹽的離子會和水交換 H⁺</h2>
+      <div class="tag-group"><span class="sub-tag" data-zh="鹽類水解" data-en="Salt hydrolysis">鹽類水解</span></div>
+    </div>
+    <div class="stage-container"><canvas id="cvs-hydro" width="960" height="540" role="img" aria-label="鹽的離子會和水交換 H⁺"></canvas></div>
+    <div class="step-row">
+      <button type="button" class="step-btn active" id="btn-hydro-1" onclick="W5.go('hydro',1)" data-zh="1 鹽先解離" data-en="1 Salt dissolves">1 鹽先解離</button>
+      <button type="button" class="step-btn" id="btn-hydro-2" onclick="W5.go('hydro',2)" data-zh="2 醋酸根收 H⁺" data-en="2 Acetate takes">2 醋酸根收 H⁺</button>
+      <button type="button" class="step-btn" id="btn-hydro-3" onclick="W5.go('hydro',3)" data-zh="3 銨根給 H⁺" data-en="3 Ammonium gives">3 銨根給 H⁺</button>
+      <button type="button" class="step-btn" id="btn-hydro-4" onclick="W5.go('hydro',4)" data-zh="4 兩種情況中性" data-en="4 Near neutral">4 兩種情況中性</button>
+      <button type="button" class="step-btn" id="btn-hydro-5" onclick="W5.go('hydro',5)" data-zh="5 四種鹽比一比" data-en="5 Compare salts">5 四種鹽比一比</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="誰會和水反應" data-en="Which ions react with water">誰會和水反應</h3>
+      <p data-zh="弱酸的陰離子（CH&lt;sub&gt;3&lt;/sub&gt;COO&lt;sup&gt;−&lt;/sup&gt;、CO&lt;sub&gt;3&lt;/sub&gt;&lt;sup&gt;2−&lt;/sup&gt;）會向水收 H&lt;sup&gt;+&lt;/sup&gt;，溶液偏鹼。" data-en="Anions of weak acids (CH&lt;sub&gt;3&lt;/sub&gt;COO&lt;sup&gt;−&lt;/sup&gt;, CO&lt;sub&gt;3&lt;/sub&gt;&lt;sup&gt;2−&lt;/sup&gt;) take H&lt;sup&gt;+&lt;/sup&gt; from water: basic.">弱酸的陰離子（CH<sub>3</sub>COO<sup>−</sup>、CO<sub>3</sub><sup>2−</sup>）會向水收 H<sup>+</sup>，溶液偏鹼。</p>
+      <div class="eq math-text" data-zh="CH&lt;sub&gt;3&lt;/sub&gt;COO&lt;sup&gt;−&lt;/sup&gt; + H&lt;sub&gt;2&lt;/sub&gt;O ⇌ CH&lt;sub&gt;3&lt;/sub&gt;COOH + OH&lt;sup&gt;−&lt;/sup&gt;" data-en="CH&lt;sub&gt;3&lt;/sub&gt;COO&lt;sup&gt;−&lt;/sup&gt; + H&lt;sub&gt;2&lt;/sub&gt;O ⇌ CH&lt;sub&gt;3&lt;/sub&gt;COOH + OH&lt;sup&gt;−&lt;/sup&gt;">CH<sub>3</sub>COO<sup>−</sup> + H<sub>2</sub>O ⇌ CH<sub>3</sub>COOH + OH<sup>−</sup></div>
+      <div class="eq math-text" data-zh="CO&lt;sub&gt;3&lt;/sub&gt;&lt;sup&gt;2−&lt;/sup&gt; + H&lt;sub&gt;2&lt;/sub&gt;O ⇌ HCO&lt;sub&gt;3&lt;/sub&gt;&lt;sup&gt;−&lt;/sup&gt; + OH&lt;sup&gt;−&lt;/sup&gt;" data-en="CO&lt;sub&gt;3&lt;/sub&gt;&lt;sup&gt;2−&lt;/sup&gt; + H&lt;sub&gt;2&lt;/sub&gt;O ⇌ HCO&lt;sub&gt;3&lt;/sub&gt;&lt;sup&gt;−&lt;/sup&gt; + OH&lt;sup&gt;−&lt;/sup&gt;">CO<sub>3</sub><sup>2−</sup> + H<sub>2</sub>O ⇌ HCO<sub>3</sub><sup>−</sup> + OH<sup>−</sup></div>
+      <p data-zh="弱鹼的陽離子（NH&lt;sub&gt;4&lt;/sub&gt;&lt;sup&gt;+&lt;/sup&gt;）會把 H&lt;sup&gt;+&lt;/sup&gt; 給水，溶液偏酸。" data-en="The cation of a weak base (NH&lt;sub&gt;4&lt;/sub&gt;&lt;sup&gt;+&lt;/sup&gt;) gives H&lt;sup&gt;+&lt;/sup&gt; to water: acidic.">弱鹼的陽離子（NH<sub>4</sub><sup>+</sup>）會把 H<sup>+</sup> 給水，溶液偏酸。</p>
+      <div class="eq math-text" data-zh="NH&lt;sub&gt;4&lt;/sub&gt;&lt;sup&gt;+&lt;/sup&gt; + H&lt;sub&gt;2&lt;/sub&gt;O ⇌ NH&lt;sub&gt;3&lt;/sub&gt; + H&lt;sub&gt;3&lt;/sub&gt;O&lt;sup&gt;+&lt;/sup&gt;" data-en="NH&lt;sub&gt;4&lt;/sub&gt;&lt;sup&gt;+&lt;/sup&gt; + H&lt;sub&gt;2&lt;/sub&gt;O ⇌ NH&lt;sub&gt;3&lt;/sub&gt; + H&lt;sub&gt;3&lt;/sub&gt;O&lt;sup&gt;+&lt;/sup&gt;">NH<sub>4</sub><sup>+</sup> + H<sub>2</sub>O ⇌ NH<sub>3</sub> + H<sub>3</sub>O<sup>+</sup></div>
+      <p data-zh="強酸的陰離子（Cl&lt;sup&gt;−&lt;/sup&gt;、NO&lt;sub&gt;3&lt;/sub&gt;&lt;sup&gt;−&lt;/sup&gt;）和強鹼的陽離子（Na&lt;sup&gt;+&lt;/sup&gt;、K&lt;sup&gt;+&lt;/sup&gt;）幾乎不和水反應。" data-en="Anions of strong acids (Cl&lt;sup&gt;−&lt;/sup&gt;, NO&lt;sub&gt;3&lt;/sub&gt;&lt;sup&gt;−&lt;/sup&gt;) and cations of strong bases (Na&lt;sup&gt;+&lt;/sup&gt;, K&lt;sup&gt;+&lt;/sup&gt;) essentially do not react.">強酸的陰離子（Cl<sup>−</sup>、NO<sub>3</sub><sup>−</sup>）和強鹼的陽離子（Na<sup>+</sup>、K<sup>+</sup>）幾乎不和水反應。</p>
+      <h3 data-zh="口訣要配上理由：誰強顯誰性" data-en="The stronger parent wins">口訣要配上理由：誰強顯誰性</h3>
+      <div class="cmp-wrap"><table class="cmp"><tr><th data-zh="鹽的來源" data-en="Parent acid + base">鹽的來源</th><th data-zh="例子" data-en="Example">例子</th><th data-zh="水溶液" data-en="Solution">水溶液</th></tr><tr><td data-zh="強酸＋強鹼" data-en="strong + strong">強酸＋強鹼</td><td data-zh="NaCl" data-en="NaCl">NaCl</td><td data-zh="中性" data-en="neutral">中性</td></tr><tr><td data-zh="弱酸＋強鹼" data-en="weak acid + strong base">弱酸＋強鹼</td><td data-zh="CH&lt;sub&gt;3&lt;/sub&gt;COONa" data-en="CH&lt;sub&gt;3&lt;/sub&gt;COONa">CH<sub>3</sub>COONa</td><td data-zh="鹼性" data-en="basic">鹼性</td></tr><tr><td data-zh="強酸＋弱鹼" data-en="strong acid + weak base">強酸＋弱鹼</td><td data-zh="NH&lt;sub&gt;4&lt;/sub&gt;Cl" data-en="NH&lt;sub&gt;4&lt;/sub&gt;Cl">NH<sub>4</sub>Cl</td><td data-zh="酸性" data-en="acidic">酸性</td></tr><tr><td data-zh="弱酸＋弱鹼" data-en="weak + weak">弱酸＋弱鹼</td><td data-zh="CH&lt;sub&gt;3&lt;/sub&gt;COONH&lt;sub&gt;4&lt;/sub&gt;" data-en="CH&lt;sub&gt;3&lt;/sub&gt;COONH&lt;sub&gt;4&lt;/sub&gt;">CH<sub>3</sub>COONH<sub>4</sub></td><td data-zh="比 K&lt;sub&gt;a&lt;/sub&gt; 與 K&lt;sub&gt;b&lt;/sub&gt;，本例約中性" data-en="compare K&lt;sub&gt;a&lt;/sub&gt;, K&lt;sub&gt;b&lt;/sub&gt;; here ≈ neutral">比 K<sub>a</sub> 與 K<sub>b</sub>，本例約中性</td></tr></table></div>
+      <p data-zh="NaHCO&lt;sub&gt;3&lt;/sub&gt; 的 HCO&lt;sub&gt;3&lt;/sub&gt;&lt;sup&gt;−&lt;/sup&gt; 能給也能收，收 H&lt;sup&gt;+&lt;/sup&gt; 的傾向較大，所以水溶液呈弱鹼性。" data-en="HCO&lt;sub&gt;3&lt;/sub&gt;&lt;sup&gt;−&lt;/sup&gt; in NaHCO&lt;sub&gt;3&lt;/sub&gt; can give or take; taking wins, so the solution is weakly basic.">NaHCO<sub>3</sub> 的 HCO<sub>3</sub><sup>−</sup> 能給也能收，收 H<sup>+</sup> 的傾向較大，所以水溶液呈弱鹼性。</p>
+      <a class="ref-link" href="electrolyte_4.html" target="_blank" rel="noopener" data-zh="先備複習｜酸鹼中和與鹽類（國中）" data-en="Review · Neutralization and Salts (Junior High)">先備複習｜酸鹼中和與鹽類（國中）</a>
+    </div>
+    <details class="v5-notes"><summary data-zh="★ 資優高中｜算出 0.1 M CH₃COONa 的 pH" data-en="★ Gifted HS · pH of 0.1 M CH₃COONa">★ 資優高中｜算出 0.1 M CH₃COONa 的 pH</summary><p data-zh="CH&lt;sub&gt;3&lt;/sub&gt;COO&lt;sup&gt;−&lt;/sup&gt; 的 K&lt;sub&gt;b&lt;/sub&gt; = K&lt;sub&gt;w&lt;/sub&gt; ÷ K&lt;sub&gt;a&lt;/sub&gt; = 5.6 × 10&lt;sup&gt;−10&lt;/sup&gt;。[OH&lt;sup&gt;−&lt;/sup&gt;] = √(K&lt;sub&gt;b&lt;/sub&gt; × 0.1) ≈ 7.5 × 10&lt;sup&gt;−6&lt;/sup&gt; M，pH ≈ 8.9。" data-en="K&lt;sub&gt;b&lt;/sub&gt; = K&lt;sub&gt;w&lt;/sub&gt; ÷ K&lt;sub&gt;a&lt;/sub&gt; = 5.6 × 10&lt;sup&gt;−10&lt;/sup&gt;; [OH&lt;sup&gt;−&lt;/sup&gt;] = √(K&lt;sub&gt;b&lt;/sub&gt; × 0.1) ≈ 7.5 × 10&lt;sup&gt;−6&lt;/sup&gt; M, pH ≈ 8.9.">CH<sub>3</sub>COO<sup>−</sup> 的 K<sub>b</sub> = K<sub>w</sub> ÷ K<sub>a</sub> = 5.6 × 10<sup>−10</sup>。[OH<sup>−</sup>] = √(K<sub>b</sub> × 0.1) ≈ 7.5 × 10<sup>−6</sup> M，pH ≈ 8.9。</p></details>
+    <div class="closure"><h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3><p data-zh="先把鹽拆成陽離子和陰離子，再逐一問：它會向水收 H⁺、給水 H⁺，還是不反應？" data-en="Split the salt into ions and ask of each: does it take H⁺ from water, give H⁺ to water, or neither?">先把鹽拆成陽離子和陰離子，再逐一問：它會向水收 H⁺、給水 H⁺，還是不反應？</p></div>
+    <div class="lab-panel">
+      <h2 data-zh="動手做｜自己配一種鹽" data-en="Lab · Build a Salt">動手做｜自己配一種鹽</h2>
+      <canvas id="lab4" width="960" height="360" role="img" aria-label="動手做｜自己配一種鹽"></canvas>
+      <output id="out4" aria-live="polite"></output>
+      <p class="guide" data-zh="選一個陽離子和一個陰離子（0.1 M，25°C），先猜酸性、中性或鹼性。" data-en="Pick a cation and an anion (0.1 M, 25°C), then predict acidic, neutral or basic.">選一個陽離子和一個陰離子（0.1 M，25°C），先猜酸性、中性或鹼性。</p>
+      <div id="ctl4" style="display:contents"></div>
+    </div>
+    <section class="exam" id="exam-tab4"></section>
+  </section>
+  <section class="panel tab-view" id="tab5">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="胃藥裡常見的氫氧化鎂，是貨真價實的鹼。" data-en="Magnesium hydroxide, common in antacids, is a genuine base. ">胃藥裡常見的氫氧化鎂，是貨真價實的鹼。</span><b data-zh="氫氧化鈉會灼傷食道，它為什麼卻能做成胃藥？" data-en="Sodium hydroxide burns the throat, so why can this one be medicine?">氫氧化鈉會灼傷食道，它為什麼卻能做成胃藥？</b></div>
+      </div>
+    </div>
+    <div class="panel-header">
+      <h2 data-zh="難溶的鹼，需要多少溶多少" data-en="A Sparingly Soluble Base Dissolves on Demand">難溶的鹼，需要多少溶多少</h2>
+      <div class="tag-group"><span class="sub-tag" data-zh="生活中的酸鹼" data-en="Everyday acids and bases">生活中的酸鹼</span></div>
+    </div>
+    <div class="stage-container"><canvas id="cvs-life" width="960" height="540" role="img" aria-label="難溶的鹼，需要多少溶多少"></canvas></div>
+    <div class="step-row">
+      <button type="button" class="step-btn active" id="btn-life-1" onclick="W5.go('life',1)" data-zh="1 胃液是酸" data-en="1 Stomach acid">1 胃液是酸</button>
+      <button type="button" class="step-btn" id="btn-life-2" onclick="W5.go('life',2)" data-zh="2 難溶的鹼" data-en="2 Barely soluble">2 難溶的鹼</button>
+      <button type="button" class="step-btn" id="btn-life-3" onclick="W5.go('life',3)" data-zh="3 邊用邊溶" data-en="3 Dissolves as used">3 邊用邊溶</button>
+      <button type="button" class="step-btn" id="btn-life-4" onclick="W5.go('life',4)" data-zh="4 小蘇打" data-en="4 Baking soda">4 小蘇打</button>
+      <button type="button" class="step-btn" id="btn-life-5" onclick="W5.go('life',5)" data-zh="5 酚酞變色" data-en="5 Phenolphthalein">5 酚酞變色</button>
+    </div>
+    <div class="note">
+      <h3 data-zh="制酸劑" data-en="Antacids">制酸劑</h3>
+      <p data-zh="胃液含鹽酸，pH 約 1.5～3.5。氫氧化鎂在水中溶解度很小（每 100 mL 水約溶 0.001 g），大部分以固體懸浮，&lt;b&gt;溶液裡的 OH&lt;sup&gt;−&lt;/sup&gt; 很少&lt;/b&gt;；遇到胃酸把 OH&lt;sup&gt;−&lt;/sup&gt; 用掉，固體才繼續溶解。" data-en="Stomach juice contains HCl, pH about 1.5–3.5. Mg(OH)&lt;sub&gt;2&lt;/sub&gt; barely dissolves (about 0.001 g per 100 mL), so most stays suspended and &lt;b&gt;there is little OH&lt;sup&gt;−&lt;/sup&gt; in solution&lt;/b&gt;. As acid uses up OH&lt;sup&gt;−&lt;/sup&gt;, more solid dissolves.">胃液含鹽酸，pH 約 1.5～3.5。氫氧化鎂在水中溶解度很小（每 100 mL 水約溶 0.001 g），大部分以固體懸浮，<b>溶液裡的 OH<sup>−</sup> 很少</b>；遇到胃酸把 OH<sup>−</sup> 用掉，固體才繼續溶解。</p>
+      <div class="eq math-text" data-zh="Mg(OH)&lt;sub&gt;2&lt;/sub&gt; + 2HCl → MgCl&lt;sub&gt;2&lt;/sub&gt; + 2H&lt;sub&gt;2&lt;/sub&gt;O" data-en="Mg(OH)&lt;sub&gt;2&lt;/sub&gt; + 2HCl → MgCl&lt;sub&gt;2&lt;/sub&gt; + 2H&lt;sub&gt;2&lt;/sub&gt;O">Mg(OH)<sub>2</sub> + 2HCl → MgCl<sub>2</sub> + 2H<sub>2</sub>O</div>
+      <p data-zh="1 mol 氫氧化鎂可中和 &lt;b&gt;2 mol&lt;/b&gt; 鹽酸。" data-en="1 mol Mg(OH)&lt;sub&gt;2&lt;/sub&gt; neutralizes &lt;b&gt;2 mol&lt;/b&gt; of HCl.">1 mol 氫氧化鎂可中和 <b>2 mol</b> 鹽酸。</p>
+      <h3 data-zh="小蘇打" data-en="Baking soda">小蘇打</h3>
+      <div class="eq math-text" data-zh="NaHCO&lt;sub&gt;3&lt;/sub&gt; + HCl → NaCl + H&lt;sub&gt;2&lt;/sub&gt;O + CO&lt;sub&gt;2&lt;/sub&gt;" data-en="NaHCO&lt;sub&gt;3&lt;/sub&gt; + HCl → NaCl + H&lt;sub&gt;2&lt;/sub&gt;O + CO&lt;sub&gt;2&lt;/sub&gt;">NaHCO<sub>3</sub> + HCl → NaCl + H<sub>2</sub>O + CO<sub>2</sub></div>
+      <p data-zh="小蘇打水溶液呈弱鹼性，遇酸放出二氧化碳。服用任何藥物都要照醫師或藥師的指示。" data-en="Its solution is weakly basic and releases CO&lt;sub&gt;2&lt;/sub&gt; with acid. Take any medicine only as a doctor or pharmacist directs.">小蘇打水溶液呈弱鹼性，遇酸放出二氧化碳。服用任何藥物都要照醫師或藥師的指示。</p>
+      <h3 data-zh="指示劑" data-en="Indicators">指示劑</h3>
+      <p data-zh="酚酞在 pH 約 8.2 以下無色，超過後漸漸變成粉紅到紅色。石蕊在酸中偏紅、鹼中偏藍。" data-en="Phenolphthalein is colorless below pH about 8.2 and turns pink to red above it. Litmus is red in acid and blue in base.">酚酞在 pH 約 8.2 以下無色，超過後漸漸變成粉紅到紅色。石蕊在酸中偏紅、鹼中偏藍。</p>
+      <a class="ref-link" href="electrolyte_4.html" target="_blank" rel="noopener" data-zh="先備複習｜生活中的酸鹼（國中）" data-en="Review · Acids and Bases in Daily Life (Junior High)">先備複習｜生活中的酸鹼（國中）</a>
+    </div>
+    <div class="closure"><h3 data-zh="概念收束" data-en="Takeaway">概念收束</h3><p data-zh="鹼傷不傷人，要看溶液裡實際有多少 OH⁻。難溶的鹼提供的 OH⁻ 少，卻能一直補充到酸用完。" data-en="What matters is how much OH⁻ is actually in solution. A barely soluble base offers little at once but keeps supplying it while acid remains.">鹼傷不傷人，要看溶液裡實際有多少 OH⁻。難溶的鹼提供的 OH⁻ 少，卻能一直補充到酸用完。</p></div>
+    <section class="exam" id="exam-tab5"></section>
+  </section>
+</div>
+
+<script>
+  let LANG = 'zh';
+  function tr(zhText, enText) { return LANG === 'en' ? enText : zhText; }
+  function applyTranslations() {
+    document.querySelectorAll('[data-zh][data-en]').forEach(el => { el.innerHTML = el.getAttribute('data-' + LANG); });
+    document.querySelectorAll('.lang-btn').forEach(b => {
+      const on = b.dataset.lang === LANG;
+      b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on));
+    });
+  }
+  function setLanguage(lang) {
+    LANG = lang;
+    document.documentElement.lang = LANG === 'en' ? 'en' : 'zh-Hant';
+    document.title = LANG === 'en' ? 'Acids, Bases, pH and Salts' : '酸鹼、pH 與鹽類';
+    applyTranslations();
+    document.dispatchEvent(new Event('langchange'));
+  }
+  document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => setLanguage(b.dataset.lang)));
+
+  /* 每個分頁一支步驟動畫 */
+  const TAB_ANIM = {tab1: 'def', tab2: 'kw', tab3: 'ph', tab4: 'hydro', tab5: 'life'};
+  let currentTab = 'tab1';
+  function startCurrent() { if (window.W5) W5.start(TAB_ANIM[currentTab]); }
+  function switchTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll('.tab-view').forEach(v => v.classList.toggle('active', v.id === tab));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    if (!document.getElementById('introScreen')) startCurrent();
+    document.dispatchEvent(new Event('motiontab'));
+  }
+  document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+  function switchSub(id) {
+    W5.stop(TAB_ANIM.tab1);
+    TAB_ANIM.tab1 = id.replace('sub-', '');
+    document.querySelectorAll('.sub-view').forEach(v => v.classList.toggle('active', v.id === id));
+    document.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.sub === id));
+    startCurrent();
+  }
+  document.querySelectorAll('.sub-tab-btn').forEach(b => b.addEventListener('click', () => switchSub(b.dataset.sub)));
+
+  function dismissIntro() {
+    const el = document.getElementById('introScreen');
+    if (!el || el.classList.contains('exiting')) return;
+    el.classList.add('exiting');
+    setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); startCurrent(); }, 720);
+  }
+  document.getElementById('introScreen').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dismissIntro(); } });
+  applyTranslations();
+</script>
+<script src="work_5_kit_1103_v1.js?v=20261118-a"></script>
+<script src="assets/anim_progress_bar_1105_v1.js"></script>
+<script src="hs_js/hs_chem_20_art_1225_v1.js?v=20261225-a"></script>
+<script src="hs_js/hs_chem_20_def_1225_v1.js?v=20261225-a"></script>
+<script src="hs_js/hs_chem_20_strength_1225_v1.js?v=20261225-a"></script>
+<script src="hs_js/hs_chem_20_kw_1225_v1.js?v=20261225-a"></script>
+<script src="hs_js/hs_chem_20_ph_1225_v1.js?v=20261225-a"></script>
+<script src="hs_js/hs_chem_20_hydro_1225_v1.js?v=20261225-a"></script>
+<script src="hs_js/hs_chem_20_life_1225_v1.js?v=20261225-a"></script>
+<script src="hs_js/hs_chem_20_labs_1225_v1.js?v=20261225-a"></script>
+<script src="hs_js/hs_chem_20_exam_1225_v1.js?v=20261225-a"></script>
+<script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
+<script defer src="assets/quiz/quiz_hs_chem_20_1225_v1.js?v=20261225-a"></script>
+<script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
+<script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
+<script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
+<script defer src="assets/visit_counter_1206_v1.js?v=20261207-b"></script>
+</body>
+</html>
