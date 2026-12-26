@@ -60,39 +60,45 @@ function shaped(key,warp){
 }
 
 /* ── 共用：分子熱運動的背景粒子、時間推進 ── */
-function clockOf(u,key,speed,jig,warpTarget,snap){
-  const now=u.clock||0,s=u[key]||(u[key]={last:now,rx:.04,mol:0,warp:warpTarget});
-  const dt=clamp(now-s.last,0,.2);s.last=now;s.rx+=dt*speed;s.mol+=dt*jig;
-  if(snap&&warpTarget<s.warp-.5)s.warp=warpTarget;else s.warp+=clamp(warpTarget-s.warp,-dt*.55,dt*.55);
+/* 規則：外形完整（intact）才能分解；外形一變就完全不分解。
+ * 外形切換時催化循環從頭開始，避免「切到一半」留在變形的酵素上。換另一種酵素＝換一份新的，直接用當下的外形。 */
+function clockOf(u,key,id,speed,jig,intact,fresh){
+  const now=u.clock||0,target=intact?0:1;let s=u[key];
+  if(!s||s.id!==id)s=u[key]={id,last:now,rx:.04,mol:s?s.mol:0,warp:target,intact};
+  const dt=clamp(now-s.last,0,.2);s.last=now;
+  if(s.intact!==intact){s.intact=intact;s.rx=.04;if(intact&&fresh)s.warp=0;}
+  s.rx+=dt*speed;s.mol+=dt*jig;s.warp+=clamp(target-s.warp,-dt*.9,dt*.9);
   return s;
+}
+/* 右側小圖：一群同樣的酵素裡，還有幾個能作用（定性示意） */
+function crowd(c,key,n,l){
+  capsule(c,l==='zh'?'還能作用的酵素':'Enzymes still working',812,236,230,n?GREEN:PINK,{size:22});
+  for(let i=0;i<5;i++){const x=730+i*41;c.save();if(i>=n)c.globalAlpha=.8;enzyme(c,shaped(key,i<n?0:1),x,272,.098,{});c.restore();}
 }
 function jiggle(c,t,n,x0,y0,w,h,amp,color,label){
   for(let i=0;i<n;i++){const bx=x0+((i*173.3)%w),by=y0+((i*97.7+i*i*13)%h),x=bx+Math.sin(t*(2.1+i%5*.4)+i*2.6)*amp+Math.sin(t*.9+i)*amp*.6,y=by+Math.cos(t*(1.7+i%7*.3)+i*1.3)*amp;
     if(label){c.fillStyle=color;c.font='700 22px "Noto Sans TC",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(label,x,y);}
     else{c.fillStyle=color;c.beginPath();c.arc(x,y,3.2+(i%3),0,TAU);c.fill();}}
 }
-/* 一次催化循環：受質進來 → 嵌入 → 斷開 → 產物離開；不合時碰一下就彈開。回傳是否吻合 */
-function cycle(c,key,warp,rx,site,s){
-  const fit=warp<.55,q=((rx%1)+1)%1,[sx,sy]=site,name=shaped(key,warp);
+/* 一次催化循環：完整的酵素：受質進來 → 嵌入 → 斷開 → 產物離開。變形的酵素：受質靠近後彈開，絕不分解。 */
+function cycle(c,key,s,site,sc){
+  const fit=s.intact&&s.warp<.02,q=((s.rx%1)+1)%1,[sx,sy]=site,name=shaped(key,s.warp);
   const glow=fit?ease(q,.30,.36)*(1-ease(q,.60,.68)):0;
-  enzyme(c,name,sx,sy,s,{glow,edge:warp>.3?(fit?ORANGE:PINK):YELLOW});
+  enzyme(c,name,sx,sy,sc,{glow,edge:s.warp>.3?PINK:YELLOW});
   const inX=sx-270,inY=sy-92;let x,y;
-  if(q<.34){x=mix(inX,sx,smooth(q/.26));y=mix(inY,sy,smooth((q-.14)/.20));}
-  else{x=sx;y=sy;}
-  if(!fit&&q>=.24){ // 對不上：停在活性區上方，彈開
-    const b=(q-.24)/.76;x=mix(sx,sx+300,smooth((b-.25)/.75));y=sy-70*s-22*Math.abs(Math.sin(Math.min(b,.45)*Math.PI*4.4))*(1-b)-48*smooth((b-.25)/.75);}
-  if(!fit&&q<.24){x=mix(inX,sx,smooth(q/.24));y=mix(inY,sy-70*s,smooth(q/.24));}
+  if(fit){x=mix(inX,sx,smooth(q/.26));y=mix(inY,sy,smooth((q-.14)/.20));}
+  else if(q<.30){x=mix(inX,sx,smooth(q/.30));y=mix(inY,sy-100*sc,smooth(q/.30));}
+  else{const b=(q-.30)/.70;x=mix(sx,sx+300,smooth((b-.2)/.8));y=sy-100*sc-26*Math.abs(Math.sin(Math.min(b,.4)*Math.PI*5))*(1-b)-30*smooth((b-.2)/.8);}
   const split=fit?ease(q,.50,.56):0,out=fit?ease(q,.62,.96):0,alpha=ease(q,0,.05)*(1-ease(q,.94,1));
   fade(c,alpha,()=>{
     if(BASE[key].id==='lipase'){const cy=SUB.fat.centre[1];
-      lipid(c,x+out*260,y-cy*s-out*92,s,fit?ease(q,.56,.80):0,split);}
-    else{const prot=BASE[key].id==='protease',units=prot?[-3,-2,-1,0,1,2].map(cleft):[-2,-1,0,1,2].map(groove),cut=prot?2:1,cy=prot?-35:0,sc=prot?.98:1;
-      const at=units.map((v,i)=>{const side=i<=cut?0:1,lift=ease(q,.60,.74);return[x+v[0]*sc*s+out*260+(side?1:-1)*(10*split+28*out),y+(v[1]-cy)*sc*s-lift*40*s-out*(side?70:92)];});
-      for(let i=0;i<at.length-1;i++)if(!(i===cut&&split>=1))stick(c,at[i],at[i+1],prot?'protein':'starch',sc*s,i===cut?split:0);
-      at.forEach((v,i)=>prot?amino(c,v[0],v[1],i,sc*s):glucose(c,v[0],v[1],s));
-      if(split>0&&q<.60)spark(c,(at[cut][0]+at[cut+1][0])/2,(at[cut][1]+at[cut+1][1])/2,q-.53,s);}
+      lipid(c,x+out*260,y-cy*sc-out*92,sc,fit?ease(q,.56,.80):0,split);}
+    else{const prot=BASE[key].id==='protease',units=prot?[-3,-2,-1,0,1,2].map(cleft):[-2,-1,0,1,2].map(groove),cut=prot?2:1,cy=prot?-35:0,k=prot?.98:1;
+      const at=units.map((v,i)=>{const side=i<=cut?0:1,lift=ease(q,.60,.74);return[x+v[0]*k*sc+out*260+(side?1:-1)*(10*split+28*out),y+(v[1]-cy)*k*sc-(fit?lift*40*sc:0)-out*(side?70:92)];});
+      for(let i=0;i<at.length-1;i++)if(!(i===cut&&split>=1))stick(c,at[i],at[i+1],prot?'protein':'starch',k*sc,i===cut?split:0);
+      at.forEach((v,i)=>prot?amino(c,v[0],v[1],i,k*sc):glucose(c,v[0],v[1],sc));
+      if(split>0&&q<.60)spark(c,(at[cut][0]+at[cut+1][0])/2,(at[cut][1]+at[cut+1][1])/2,q-.53,sc);}
   });
-  return fit;
 }
 function panel(c,paint){c.save();c.beginPath();c.roundRect(20,22,920,320,22);c.clip();paint();c.restore();c.beginPath();c.roundRect(20,22,920,320,22);c.strokeStyle='rgba(182,201,191,.45)';c.lineWidth=2;c.stroke();}
 function wash(c,top,bottom){const g=c.createLinearGradient(0,18,0,340);g.addColorStop(0,top);g.addColorStop(1,bottom);c.fillStyle=g;c.fillRect(20,22,920,320);}
@@ -122,37 +128,42 @@ function plot(c,u,l,ph){
 }
 function temperature(c,u,l){
   const zh=l==='zh',tr=(z,e)=>zh?z:e,t=u.temp,rate=u.damaged?0:M.tempRate(t);
-  const warp=u.damaged?1:clamp((t-40)/34,0,.4),s=clockOf(u,'_fxT',u.damaged?.2+t/260:Math.max(.035,rate*.3),.25+t/17,warp,!u.damaged);
+  // 低溫只是慢，外形不變；超過適溫才會有酵素變形，剩下能作用的比例隨活性下降
+  const working=u.damaged?0:t<=37?5:rate>=.1?Math.max(1,Math.round(rate*5)):0,intact=working>0;
+  const s=clockOf(u,'_fxT','temp',intact?Math.max(.045,rate*.3):.2+t/260,.25+t/17,intact,true);
   panel(c,()=>{
     const cold=clamp((37-t)/32),hot=clamp((t-37)/30);
     wash(c,tint(tint('#2b5a4c','#24536e',cold),'#6a3f2c',hot),tint(tint('#10261f','#0d2436',cold),'#2a1712',hot));
     jiggle(c,s.mol,46,30,70,900,236,1.5+t/7,'rgba(190,232,255,.42)');
     if(cold>.5)fade(c,(cold-.5)*2,()=>{c.strokeStyle='rgba(220,244,255,.6)';c.lineWidth=2;for(let i=0;i<14;i++){const x=150+(i*211)%760,y=80+(i*67)%220,r=6+i%3*3;for(let k=0;k<3;k++){const a=k*Math.PI/3+i;c.beginPath();c.moveTo(x-Math.cos(a)*r,y-Math.sin(a)*r);c.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r);c.stroke();}}});
-    cycle(c,'temp',s.warp,s.rx,[500,204],.68);
+    cycle(c,'temp',s,[500,196],.68);
+    crowd(c,'temp',working,l);
   });
   text(c,tr('溫度愈高，反應一定愈快？','Is hotter always faster?'),480,52,28,YELLOW,700);
   meter(c,70,(t-5)/65,[[0,'#5fc8ff'],[.45,'#4ade80'],[.7,'#fbbf24'],[1,'#f43f5e']],t+' °C',t>45?'#fb7185':t<25?'#7dd3fc':GREEN);
-  const state=u.damaged?[tr('形狀被破壞，接不上了','Shape destroyed: no fit'),PINK]:t<30?[tr('分子動得慢 → 反應慢','Slow motion → slow reaction'),'#9fdcff']:t<=42?[tr('接近體溫 → 反應最快','Near body heat → fastest'),GREEN]:[tr('形狀開始改變 → 活性下降','Shape changing → less active'),ORANGE];
+  const state=u.damaged?[tr('形狀被破壞，接不上了','Shape destroyed: no fit'),PINK]:t<30?[tr('分子動得慢 → 反應慢','Slow motion → slow reaction'),'#9fdcff']:t<=42?[tr('接近體溫 → 反應最快','Near body heat → fastest'),GREEN]:intact?[tr('部分酵素變形 → 反應變慢','Some enzymes deformed → slower'),ORANGE]:[tr('幾乎都變形了 → 接不上','Nearly all deformed → no fit'),PINK];
   capsule(c,state[0],520,318,520,state[1],{});
-  capsule(c,tr('唾液澱粉酶','Salivary amylase'),832,268,200,u.damaged?'#c9c6bb':TEAL,{size:22});
+  capsule(c,tr('唾液澱粉酶','Salivary amylase'),224,262,200,u.damaged?'#c9c6bb':TEAL,{size:22});
   plot(c,u,l,false);
 }
 function phScene(c,u,l){
   const zh=l==='zh',tr=(z,e)=>zh?z:e,v=u.ph,id=u.phEnzyme,sp=M.phSpecs.find(p=>p.id===id),rate=M.phRate(v,id);
-  const warp=clamp((.72-rate)/.66),s=clockOf(u,'_fxP',warp>=.55?.22:Math.max(.05,rate*.28),2.2,warp,false);
+  const working=rate>=.1?Math.max(1,Math.round(rate*5)):0,intact=working>0;
+  const s=clockOf(u,'_fxP',id,intact?Math.max(.06,rate*.28):.22,2.2,intact,false);
   panel(c,()=>{
     const acid=clamp((7-v)/6),base=clamp((v-7)/6);
     wash(c,tint(tint('#2b5a4c','#74402f',acid),'#3d3a78',base),tint(tint('#10261f','#2c1712',acid),'#17152f',base));
     jiggle(c,s.mol,30,30,70,900,236,5,'rgba(190,232,255,.32)');
     if(v<6)jiggle(c,s.mol+9,Math.round((6-v)*3.2),150,76,760,215,6,'#ffc9a3','H⁺');
     if(v>8)jiggle(c,s.mol+4,Math.round((v-8)*3.2),150,76,760,215,6,'#cbc8ff','OH⁻');
-    cycle(c,id,s.warp,s.rx,[500,204],id==='intestine'?.74:.68);
+    cycle(c,id,s,[500,196],id==='intestine'?.74:.68);
+    crowd(c,id,working,l);
   });
   text(c,tr('不同酵素，適合不同酸鹼環境','Different enzymes, different pH'),480,52,28,YELLOW,700);
   meter(c,70,v/14,[[0,'#f0603c'],[.3,'#fbbf24'],[.5,'#4ade80'],[.72,'#3aa0e8'],[1,'#7c5ce0']],'pH '+v.toFixed(1),v<6?'#fb8a5c':v<=8?GREEN:'#a99bff');
-  const state=rate>=.7?[tr('形狀吻合 → 活性高','Shape fits → high activity'),GREEN]:rate>=.25?[tr('形狀有點改變 → 活性下降','Shape changing → less active'),ORANGE]:[tr('很不合適 → 接不上，幾乎沒有活性','Very unsuitable → hardly any activity'),PINK];
+  const state=rate>=.7?[tr('形狀吻合 → 活性高','Shape fits → high activity'),GREEN]:intact?[tr('能作用的酵素變少 → 活性下降','Fewer working enzymes → less active'),ORANGE]:[tr('很不合適 → 接不上，幾乎沒有活性','Very unsuitable → hardly any activity'),PINK];
   capsule(c,state[0],520,318,560,state[1],{});
-  capsule(c,tr(sp.zh,id==='saliva'?'Salivary amylase':id==='stomach'?'Stomach protease':'Intestinal enzyme'),822,268,240,sp.color,{size:22});
+  capsule(c,tr(sp.zh,id==='saliva'?'Salivary amylase':id==='stomach'?'Stomach protease':'Intestinal enzyme'),224,262,220,sp.color,{size:22});
   plot(c,u,l,true);
 }
 function chart(c,u,l,ph=false){c.save();background(c,960,620);c.textBaseline='middle';(ph?phScene:temperature)(c,u,l);c.restore();}

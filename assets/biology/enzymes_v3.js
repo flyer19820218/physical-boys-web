@@ -94,7 +94,7 @@
   if(u.tab===0){u.mode=i<4?'break':'join';u.phase=STAGE[i%4];u.running=true;u.dragPoint=null;}
   else if(u.tab===1){[u.enzyme,u.substrate]=STEPS[1][i].pair;u.phase=0;u.running=true;u.dragPoint=null;}
   else if(u.tab===2){P.from=STEPS[2][(i+n-1)%n].to;u.temp=P.from;u.damaged=!!STEPS[2][i].dmg;}
-  else if(u.tab===3){P.from=STEPS[3][(i+n-1)%n].to;u.ph=P.from;u.phEnzyme=STEPS[3][i].enz;}
+  else if(u.tab===3){const prev=STEPS[3][(i+n-1)%n];/* 換另一種酵素時直接從它自己的 pH 開始，不從上一種酵素的數值滑過去 */P.from=prev.enz===STEPS[3][i].enz?prev.to:STEPS[3][i].to;u.ph=P.from;u.phEnzyme=STEPS[3][i].enz;}
   else labGo(i);}
  function advance(dt){if(P.held||P.paused)return;P.t+=dt;
   if(u.tab<2){if(u.running){if(u.tab===0&&P.stop==='step'){const k=G.scene(u).stage,edge=STAGE[k+1]-.002;M.tick(u,dt);if(k<3&&u.phase>=edge){u.phase=edge;P.held=true;}}else M.tick(u,dt);return;}P.hold+=dt;const wait=u.tab===1?1.8:u.mode==='join'?3:1.5;if(P.hold>=wait)stepEnd(u.tab===1?P.step+1:u.mode==='join'?0:4);return;}
