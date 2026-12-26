@@ -1,0 +1,32 @@
+/* 實驗三大變因：第一課說明＋會考解析卡、各單元加練（2026-12-26） */
+.var-block,.var-drill{margin:32px 0 8px;line-height:1.7;font-size:22px;clear:both;text-align:left}
+.var-block{border-top:3px solid var(--chalk-yellow,#fde047);padding-top:20px}
+.var-block h2{margin:0 0 14px}
+.var-block h3,.var-drill>h3{font-size:26px;margin:20px 0 10px;color:var(--chalk-teal,#55e9ff)}
+.var-defs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.var-def{border:2px solid var(--chalk-teal,#55e9ff);border-radius:12px;padding:12px 16px;background:rgba(255,255,255,.04)}
+.var-def b{display:block;font-size:26px;color:var(--chalk-yellow,#fde047)}
+.var-def p,.var-block p{margin:8px 0;font-size:22px}
+.var-motto{margin:14px 0;text-align:center;font-size:30px;font-weight:700;color:var(--chalk-yellow,#fde047)}
+.var-scroll{overflow-x:auto}
+.var-block table{width:100%;border-collapse:collapse;margin:10px 0;font-size:22px}
+.var-block th,.var-block td{border:1px solid rgba(246,243,234,.4);padding:6px 10px;text-align:center}
+.var-block th{background:rgba(255,255,255,.08);color:var(--chalk-yellow,#fde047)}
+.var-block ol{padding-inline-start:1.5em;margin:8px 0}
+.var-block li{margin-bottom:8px}
+.var-exq{border-top:2px dashed rgba(246,243,234,.3);padding:18px 0 6px}
+.var-tag{display:inline-block;font-weight:700;background:#c084fc;color:#11261f;border-radius:16px;padding:1px 14px}
+.var-tables{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.var-tables table{font-size:21px;margin:4px 0}
+.var-tables td,.var-tables th{padding:4px 6px}
+.var-exq svg{display:block;width:100%;max-width:560px;height:auto;margin:12px auto;background:#102934;border-radius:12px}
+.var-exq svg text{font:700 24px 'Noto Sans TC',sans-serif;fill:#f6f3ea;text-anchor:middle}
+.var-block .quiz-block,.var-drill .quiz-block{margin:10px 0}
+.var-block .quiz-block{padding:0;background:none;border:0}
+.var-block .quiz-block h3,.var-drill .quiz-block h3{display:none}
+.var-block .quiz-q{margin:0;padding:0;border:0}
+.var-block .quiz-options{grid-template-columns:repeat(2,minmax(0,1fr))}
+.var-drill .quiz-stem{white-space:pre-line}
+.var-block details{border-left:4px solid var(--chalk-green,#4ade80);padding:0 14px;background:rgba(51,204,153,.06)}
+.var-block summary{color:var(--chalk-yellow,#fde047);font-weight:700;min-height:48px;padding:6px 0;cursor:pointer}
+@media(max-width:820px){.var-defs,.var-tables,.var-block .quiz-options{grid-template-columns:1fr}}

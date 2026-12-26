@@ -295,6 +295,7 @@
 <link rel="stylesheet" href="assets/biology/lesson_quiz_static_1026_v1.css?v=20261028-q1">
 <link rel="stylesheet" href="assets/lesson_ui_organics_1207_v1.css?v=20261207-c">
 <link rel="stylesheet" href="assets/density_ui_1207_v1.css?v=20261208-b">
+<link rel="stylesheet" href="assets/variables_block_1226_v1.css?v=20261226-b">
 </head>
 <body class="intro-locked">
 <a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
@@ -346,7 +347,7 @@
         </button>
         <button type="button" class="tab-btn" onclick="switchTab('tab5', this)">
             <span class="tab-main" data-zh="離群值<wbr>還算嗎？" data-en="Does an outlier count?">離群值<wbr>還算嗎？</span>
-            <span class="tab-sub" data-zh="多次測量與平均值" data-en="Repeated measurements & averages">多次測量與平均值</span>
+            <span class="tab-sub" data-zh="多次測量・實驗三大變因" data-en="Repeated measurements & variables">多次測量・實驗三大變因</span>
         </button>
     </nav>
 
@@ -640,6 +641,103 @@
                     <button type="button" class="btn lab-btn" id="l5reset" onclick="lab5Reset()" data-zh="🔄 重設數據" data-en="🔄 Reset data">🔄 重設數據</button>
                 </div>
             </div>
+<div class="var-block" id="var-block">
+<h2 data-zh="🔑 會考超愛考：實驗的三大變因" data-en="🔑 Exam favourite: the three kinds of variables">🔑 會考超愛考：實驗的三大變因</h2>
+<div class="var-defs">
+<div class="var-def"><b data-zh="操縱變因（操作變因）" data-en="Independent variable">操縱變因（操作變因）</b><p data-zh="你「故意改變」的那一項。一次只改一個。" data-en="The one thing you change on purpose. Only one at a time.">你「故意改變」的那一項。一次只改一個。</p></div>
+<div class="var-def"><b data-zh="控制變因" data-en="Controlled variables">控制變因</b><p data-zh="其他會影響結果、要「保持相同」的項目，通常有好幾個。" data-en="Everything else that could affect the result, kept the same. Usually several.">其他會影響結果、要「保持相同」的項目，通常有好幾個。</p></div>
+<div class="var-def"><b data-zh="應變變因" data-en="Dependent variable">應變變因</b><p data-zh="跟著操縱變因改變、你要「觀察或測量」的結果。" data-en="The result that changes with it, which you observe or measure.">跟著操縱變因改變、你要「觀察或測量」的結果。</p></div>
+</div>
+<p class="var-motto" data-zh="改一個 ➜ 固定其他 ➜ 量結果" data-en="Change one ➜ fix the rest ➜ measure the result">改一個 ➜ 固定其他 ➜ 量結果</p>
+<h3 data-zh="例子：水量會不會影響把水加熱到沸騰的時間？" data-en="Example: Does the amount of water affect how long it takes to boil?">例子：水量會不會影響把水加熱到沸騰的時間？</h3>
+<div class="var-scroll"><table>
+<tr><th data-zh="變因" data-en="Variable">變因</th><th data-zh="在這個實驗裡是" data-en="In this experiment">在這個實驗裡是</th></tr>
+<tr><td data-zh="操縱變因" data-en="Independent">操縱變因</td><td data-zh="燒杯裡的水量" data-en="the amount of water in the beaker">燒杯裡的水量</td></tr>
+<tr><td data-zh="控制變因" data-en="Controlled">控制變因</td><td data-zh="燒杯大小、起始水溫、酒精燈火焰、燈與燒杯的距離" data-en="beaker size, starting temperature, flame, distance from lamp">燒杯大小、起始水溫、酒精燈火焰、燈與燒杯的距離</td></tr>
+<tr><td data-zh="應變變因" data-en="Dependent">應變變因</td><td data-zh="水開始沸騰需要的時間" data-en="the time taken to start boiling">水開始沸騰需要的時間</td></tr>
+</table></div>
+<h3 data-zh="看到實驗題，照三步做" data-en="Three steps for any experiment question">看到實驗題，照三步做</h3>
+<ol>
+<li data-zh="找目的：「甲對乙的影響」➜ 甲是操縱變因，乙是應變變因。" data-en="Find the aim: in “the effect of A on B”, A is independent and B is dependent.">找目的：「甲對乙的影響」➜ 甲是操縱變因，乙是應變變因。</li>
+<li data-zh="看表格：要互相比較的兩組，只能有「一項」不同。" data-en="Read the table: two groups can be compared only if exactly one thing differs.">看表格：要互相比較的兩組，只能有「一項」不同。</li>
+<li data-zh="不同的地方超過一項，就分不出結果是誰造成的。" data-en="If two or more things differ, you cannot tell which caused the result.">不同的地方超過一項，就分不出結果是誰造成的。</li>
+</ol>
+<p data-zh="作比較基準的那一組叫「對照組」；改變了操縱變因的叫「實驗組」。" data-en="The group used as the baseline is the control group; a group with the independent variable changed is an experimental group.">作比較基準的那一組叫「對照組」；改變了操縱變因的叫「實驗組」。</p>
+<h3 data-zh="會考題解析（先選答案，再看解析）" data-en="Past exam practice (answer first, then open the solution)">會考題解析（先選答案，再看解析）</h3>
+<article class="var-exq">
+<div class="var-tag" data-zh="105 年會考｜自然第 21 題改寫" data-en="2016 CAP · Science Q21 adapted">105 年會考｜自然第 21 題改寫</div>
+<p data-zh="老師要求同學設計一個「粉筆在水中浸泡時間與粉筆斷裂難易度關係」的實驗：先將粉筆浸泡水中一段時間，再以相同的方法量出折斷粉筆所需的最小外力。下列哪一張實驗紀錄表的設計最符合實驗目的？" data-en="Students study how soaking time affects how easily chalk breaks: soak the chalk, then measure in the same way the smallest force needed to break it. Which record table has the best design?">老師要求同學設計一個「粉筆在水中浸泡時間與粉筆斷裂難易度關係」的實驗：先將粉筆浸泡水中一段時間，再以相同的方法量出折斷粉筆所需的最小外力。下列哪一張實驗紀錄表的設計最符合實驗目的？</p>
+<div class="var-tables">
+<div class="var-scroll"><table>
+<tr><th data-zh="甲表" data-en="Table P">甲表</th><th data-zh="一" data-en="1">一</th><th data-zh="二" data-en="2">二</th><th data-zh="三" data-en="3">三</th><th data-zh="四" data-en="4">四</th></tr>
+<tr><td data-zh="顏色" data-en="Colour">顏色</td><td data-zh="白" data-en="White">白</td><td data-zh="白" data-en="White">白</td><td data-zh="白" data-en="White">白</td><td data-zh="白" data-en="White">白</td></tr>
+<tr><td data-zh="浸泡(秒)" data-en="Soak (s)">浸泡(秒)</td><td data-zh="20" data-en="20">20</td><td data-zh="40" data-en="40">40</td><td data-zh="60" data-en="60">60</td><td data-zh="80" data-en="80">80</td></tr>
+<tr><td data-zh="長度(cm)" data-en="Length (cm)">長度(cm)</td><td data-zh="8" data-en="8">8</td><td data-zh="8" data-en="8">8</td><td data-zh="8" data-en="8">8</td><td data-zh="8" data-en="8">8</td></tr>
+<tr><td data-zh="最小外力(kgw)" data-en="Min. force (kgw)">最小外力(kgw)</td><td data-zh="？" data-en="?">？</td><td data-zh="？" data-en="?">？</td><td data-zh="？" data-en="?">？</td><td data-zh="？" data-en="?">？</td></tr>
+</table></div>
+<div class="var-scroll"><table>
+<tr><th data-zh="乙表" data-en="Table Q">乙表</th><th data-zh="一" data-en="1">一</th><th data-zh="二" data-en="2">二</th><th data-zh="三" data-en="3">三</th><th data-zh="四" data-en="4">四</th></tr>
+<tr><td data-zh="顏色" data-en="Colour">顏色</td><td data-zh="白" data-en="White">白</td><td data-zh="紅" data-en="Red">紅</td><td data-zh="藍" data-en="Blue">藍</td><td data-zh="黃" data-en="Yellow">黃</td></tr>
+<tr><td data-zh="浸泡(秒)" data-en="Soak (s)">浸泡(秒)</td><td data-zh="20" data-en="20">20</td><td data-zh="40" data-en="40">40</td><td data-zh="60" data-en="60">60</td><td data-zh="80" data-en="80">80</td></tr>
+<tr><td data-zh="長度(cm)" data-en="Length (cm)">長度(cm)</td><td data-zh="5" data-en="5">5</td><td data-zh="6" data-en="6">6</td><td data-zh="7" data-en="7">7</td><td data-zh="8" data-en="8">8</td></tr>
+<tr><td data-zh="最小外力(kgw)" data-en="Min. force (kgw)">最小外力(kgw)</td><td data-zh="？" data-en="?">？</td><td data-zh="？" data-en="?">？</td><td data-zh="？" data-en="?">？</td><td data-zh="？" data-en="?">？</td></tr>
+</table></div>
+<div class="var-scroll"><table>
+<tr><th data-zh="丙表" data-en="Table R">丙表</th><th data-zh="一" data-en="1">一</th><th data-zh="二" data-en="2">二</th><th data-zh="三" data-en="3">三</th><th data-zh="四" data-en="4">四</th></tr>
+<tr><td data-zh="顏色" data-en="Colour">顏色</td><td data-zh="白" data-en="White">白</td><td data-zh="紅" data-en="Red">紅</td><td data-zh="藍" data-en="Blue">藍</td><td data-zh="黃" data-en="Yellow">黃</td></tr>
+<tr><td data-zh="浸泡(秒)" data-en="Soak (s)">浸泡(秒)</td><td data-zh="20" data-en="20">20</td><td data-zh="20" data-en="20">20</td><td data-zh="20" data-en="20">20</td><td data-zh="20" data-en="20">20</td></tr>
+<tr><td data-zh="長度(cm)" data-en="Length (cm)">長度(cm)</td><td data-zh="8" data-en="8">8</td><td data-zh="8" data-en="8">8</td><td data-zh="8" data-en="8">8</td><td data-zh="8" data-en="8">8</td></tr>
+<tr><td data-zh="最小外力(kgw)" data-en="Min. force (kgw)">最小外力(kgw)</td><td data-zh="？" data-en="?">？</td><td data-zh="？" data-en="?">？</td><td data-zh="？" data-en="?">？</td><td data-zh="？" data-en="?">？</td></tr>
+</table></div>
+<div class="var-scroll"><table>
+<tr><th data-zh="丁表" data-en="Table S">丁表</th><th data-zh="一" data-en="1">一</th><th data-zh="二" data-en="2">二</th><th data-zh="三" data-en="3">三</th><th data-zh="四" data-en="4">四</th></tr>
+<tr><td data-zh="顏色" data-en="Colour">顏色</td><td data-zh="紅" data-en="Red">紅</td><td data-zh="紅" data-en="Red">紅</td><td data-zh="紅" data-en="Red">紅</td><td data-zh="紅" data-en="Red">紅</td></tr>
+<tr><td data-zh="浸泡(秒)" data-en="Soak (s)">浸泡(秒)</td><td data-zh="40" data-en="40">40</td><td data-zh="40" data-en="40">40</td><td data-zh="40" data-en="40">40</td><td data-zh="40" data-en="40">40</td></tr>
+<tr><td data-zh="長度(cm)" data-en="Length (cm)">長度(cm)</td><td data-zh="5" data-en="5">5</td><td data-zh="6" data-en="6">6</td><td data-zh="7" data-en="7">7</td><td data-zh="8" data-en="8">8</td></tr>
+<tr><td data-zh="最小外力(kgw)" data-en="Min. force (kgw)">最小外力(kgw)</td><td data-zh="？" data-en="?">？</td><td data-zh="？" data-en="?">？</td><td data-zh="？" data-en="?">？</td><td data-zh="？" data-en="?">？</td></tr>
+</table></div>
+</div>
+<div id="var-cap-chalk"></div>
+<details>
+<summary><span data-zh="看解析" data-en="Show solution">看解析</span></summary>
+<ol>
+<li data-zh="目的是「浸泡時間」的影響：浸泡時間是操縱變因，必須不同。丙表、丁表的時間都一樣，先刪掉。" data-en="The aim concerns soaking time, so it must differ. Tables R and S use one time only.">目的是「浸泡時間」的影響：浸泡時間是操縱變因，必須不同。丙表、丁表的時間都一樣，先刪掉。</li>
+<li data-zh="顏色、長度是控制變因，必須相同。乙表連顏色、長度都變了，所以選甲表。" data-en="Colour and length are controlled. Table Q changes them too, so Table P is correct.">顏色、長度是控制變因，必須相同。乙表連顏色、長度都變了，所以選甲表。</li>
+</ol>
+</details>
+</article>
+<article class="var-exq">
+<div class="var-tag" data-zh="111 年會考｜自然第 12 題改寫" data-en="2022 CAP · Science Q12 adapted">111 年會考｜自然第 12 題改寫</div>
+<p data-zh="小蘭想了解山崩時，不同因素對建築物破壞程度的影響。她讓石塊從斜面滑落、撞擊下方的模型房屋，θ 為斜面與水平面的夾角。下表是 4 次實驗的參數。下列敘述何者正確？" data-en="Xiaolan studies what affects landslide damage. A rock slides down a slope into a model house; θ is the angle between slope and ground. Four runs are listed below. Which statement is correct?">小蘭想了解山崩時，不同因素對建築物破壞程度的影響。她讓石塊從斜面滑落、撞擊下方的模型房屋，θ 為斜面與水平面的夾角。下表是 4 次實驗的參數。下列敘述何者正確？</p>
+<svg viewBox="0 0 560 250" role="img" aria-label="slope model">
+<path d="M60 210 H520" stroke="#f6f3ea" stroke-width="4" fill="none"/>
+<path d="M60 210 L340 50" stroke="#fde047" stroke-width="8" fill="none"/>
+<path d="M340 50 V210" stroke="#f6f3ea" stroke-width="2" stroke-dasharray="8 8" fill="none"/>
+<path d="M126 210 A66 66 0 0 0 117 177" stroke="#55e9ff" stroke-width="4" fill="none"/>
+<text x="148" y="198">θ</text>
+<circle cx="300" cy="50" r="24" fill="#a8a29e"/>
+<path d="M410 210 V160 L445 130 L480 160 V210 Z" fill="#fb923c"/>
+<text x="240" y="40" data-zh="石塊" data-en="rock">石塊</text>
+<text x="445" y="110" data-zh="模型房屋" data-en="model house">模型房屋</text>
+<text x="160" y="120" data-zh="斜面" data-en="slope">斜面</text>
+</svg>
+<div class="var-scroll"><table>
+<tr><th data-zh="實驗編號" data-en="Run">實驗編號</th><th data-zh="1" data-en="1">1</th><th data-zh="2" data-en="2">2</th><th data-zh="3" data-en="3">3</th><th data-zh="4" data-en="4">4</th></tr>
+<tr><td data-zh="夾角 θ" data-en="Angle θ">夾角 θ</td><td data-zh="20°" data-en="20°">20°</td><td data-zh="20°" data-en="20°">20°</td><td data-zh="40°" data-en="40°">40°</td><td data-zh="40°" data-en="40°">40°</td></tr>
+<tr><td data-zh="斜面長度(cm)" data-en="Slope length (cm)">斜面長度(cm)</td><td data-zh="100" data-en="100">100</td><td data-zh="50" data-en="50">50</td><td data-zh="100" data-en="100">100</td><td data-zh="50" data-en="50">50</td></tr>
+<tr><td data-zh="石塊重量(kgw)" data-en="Rock weight (kgw)">石塊重量(kgw)</td><td data-zh="2" data-en="2">2</td><td data-zh="2" data-en="2">2</td><td data-zh="4" data-en="4">4</td><td data-zh="4" data-en="4">4</td></tr>
+</table></div>
+<div id="var-cap-slide"></div>
+<details>
+<summary><span data-zh="看解析" data-en="Show solution">看解析</span></summary>
+<ol>
+<li data-zh="想研究某個因素時，挑兩次「只有它不同」的實驗來比。" data-en="To study one factor, pick two runs that differ only in that factor.">想研究某個因素時，挑兩次「只有它不同」的實驗來比。</li>
+<li data-zh="編號 2、4 的角度和重量都不同；編號 1、3 的長度根本相同、角度和重量不同，都不能用。" data-en="Runs 2 and 4 differ in angle and weight. Runs 1 and 3 share the slope length and differ in angle and weight.">編號 2、4 的角度和重量都不同；編號 1、3 的長度根本相同、角度和重量不同，都不能用。</li>
+<li data-zh="編號 1、2 的石塊都是 2 kgw，重量確實控制不變。" data-en="Runs 1 and 2 both use 2 kgw, so weight is indeed controlled.">編號 1、2 的石塊都是 2 kgw，重量確實控制不變。</li>
+</ol>
+</details>
+</article>
+</div>
         </section>
     </div>
 
@@ -1647,6 +1745,7 @@
     </script>
 <script src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt" defer></script>
 <script src="assets/quiz/quiz_density_1_1028_v1.js?v=20261028-q1" defer></script>
+<script src="assets/quiz/quiz_variables_1226_v1.js?v=20261226-a" defer></script>
 <script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
 <script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
 <script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
