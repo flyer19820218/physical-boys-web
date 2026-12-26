@@ -19,7 +19,7 @@ async function syncUnits(){
         const q=k=>((a.querySelector(k)||{}).textContent||'').trim(),href=a.getAttribute('href'),title=q('.card-title');
         if(!title||!/^[\w\-./]+\.html(#[\w\-]*)?$/.test(href))continue;
         const known=UNITS.find(u=>u[2]===href); // 已經排好館別、頁籤的課沿用原本的分法（熱學獨立一頁籤）
-        list.push([known?known[0]:hall,known?known[1]:tab,href,title,q('.card-sub'),q('.elite-badge')]);
+        list.push([known?known[0]:hall,known?known[1]:tab,href,title,q('.card-sub'),q('.elite-badge'),a.classList.contains('card-tcfsh')]);
       }
     }
     if(list.length){UNITS.length=0;UNITS.push(...list)}
@@ -394,7 +394,7 @@ const lastTab={},scr=$('#scroll');
 const edge=()=>{const m=scr.scrollHeight-scr.clientHeight;scr.classList.toggle('more',m-scr.scrollTop>6);scr.classList.toggle('past',scr.scrollTop>6)};scr.addEventListener('scroll',edge,{passive:true});addEventListener('resize',edge);
 const phone=matchMedia('(max-width:600px)');let reshow=null;phone.addEventListener('change',()=>{if(openCity&&reshow)reshow()});
 function fillUnits(n,list,tab){const ul=$('#units'),mini=phone.matches;ul.className=mini?'mini':list.length<2?'few one':list.length<3?'few':list.length>6?'many':'';ul.textContent='';
-  const card=([,,href,title,sub,star])=>{const li=document.createElement('li'),a=document.createElement('a');a.className='unit';a.href=BASE+href;a.target='_blank';a.rel='noopener';a.innerHTML=`<svg class="ico" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+  const card=([,,href,title,sub,star,cap])=>{const li=document.createElement('li'),a=document.createElement('a');a.className=cap?'unit cap':'unit';a.href=BASE+href;a.target='_blank';a.rel='noopener';a.innerHTML=`<svg class="ico" aria-hidden="true"><use href="#i-${n}"/></svg>`;
     const h=document.createElement('h3'),s=document.createElement('span'),d=document.createElement('p');s.textContent=title.replace(/^[A-Z]\d+\s+/,'');h.append(s);if(star){const i=document.createElement('i');i.textContent=star;h.append(i)}d.textContent=sub;a.append(h,d);li.append(a);ul.append(li)};
   const groups=mini&&PHONE_GROUPS[tab?n+'/'+tab:n];
   if(!groups)list.forEach(card);

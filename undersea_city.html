@@ -80,6 +80,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .unit::before,.unit::after{content:"";position:absolute;inset:0;z-index:-1;clip-path:polygon(0 0,calc(100% - 20px) 0,100% 20px,100% 100%,20px 100%,0 calc(100% - 20px));background:var(--c);opacity:.5}
 .unit::after{inset:1.5px;opacity:1;background:linear-gradient(160deg,#0d3b47,#072731 70%)}
 .unit:hover::before,.unit:active::before{opacity:1}.unit:active::after{background:#115060}
+.unit.cap::before{inset:-1px;opacity:1;background:#4a9bff}.unit.cap::after{inset:4px}
 .unit .ico{grid-row:1/3;align-self:center;width:72px;height:72px;color:var(--c)}
 .unit h3{margin:0;font-size:27px;line-height:1.35;font-weight:700;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;letter-spacing:.01em}
 .unit h3 i{font-style:normal;font-size:18px;font-weight:600;color:var(--c);white-space:nowrap}
@@ -103,6 +104,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
   #units.mini .unit{display:flex;align-items:center;min-height:62px;padding:8px 10px 8px 12px}
   #units.mini .unit::before{clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px))}
   #units.mini .unit::after{clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px))}
+  #units.mini .unit.cap::before{clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px))}#units.mini .unit.cap::after{inset:4px}
   #units.mini .ico,#units.mini p,#units.mini h3 i{display:none}
   #units.mini h3{font-size:19px;line-height:1.35;text-wrap:balance;word-break:auto-phrase}
 }
@@ -780,7 +782,7 @@ async function syncUnits(){
         const q=k=>((a.querySelector(k)||{}).textContent||'').trim(),href=a.getAttribute('href'),title=q('.card-title');
         if(!title||!/^[\w\-./]+\.html(#[\w\-]*)?$/.test(href))continue;
         const known=UNITS.find(u=>u[2]===href); // 已經排好館別、頁籤的課沿用原本的分法（熱學獨立一頁籤）
-        list.push([known?known[0]:hall,known?known[1]:tab,href,title,q('.card-sub'),q('.elite-badge')]);
+        list.push([known?known[0]:hall,known?known[1]:tab,href,title,q('.card-sub'),q('.elite-badge'),a.classList.contains('card-tcfsh')]);
       }
     }
     if(list.length){UNITS.length=0;UNITS.push(...list)}
@@ -1155,7 +1157,7 @@ const lastTab={},scr=$('#scroll');
 const edge=()=>{const m=scr.scrollHeight-scr.clientHeight;scr.classList.toggle('more',m-scr.scrollTop>6);scr.classList.toggle('past',scr.scrollTop>6)};scr.addEventListener('scroll',edge,{passive:true});addEventListener('resize',edge);
 const phone=matchMedia('(max-width:600px)');let reshow=null;phone.addEventListener('change',()=>{if(openCity&&reshow)reshow()});
 function fillUnits(n,list,tab){const ul=$('#units'),mini=phone.matches;ul.className=mini?'mini':list.length<2?'few one':list.length<3?'few':list.length>6?'many':'';ul.textContent='';
-  const card=([,,href,title,sub,star])=>{const li=document.createElement('li'),a=document.createElement('a');a.className='unit';a.href=BASE+href;a.target='_blank';a.rel='noopener';a.innerHTML=`<svg class="ico" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+  const card=([,,href,title,sub,star,cap])=>{const li=document.createElement('li'),a=document.createElement('a');a.className=cap?'unit cap':'unit';a.href=BASE+href;a.target='_blank';a.rel='noopener';a.innerHTML=`<svg class="ico" aria-hidden="true"><use href="#i-${n}"/></svg>`;
     const h=document.createElement('h3'),s=document.createElement('span'),d=document.createElement('p');s.textContent=title.replace(/^[A-Z]\d+\s+/,'');h.append(s);if(star){const i=document.createElement('i');i.textContent=star;h.append(i)}d.textContent=sub;a.append(h,d);li.append(a);ul.append(li)};
   const groups=mini&&PHONE_GROUPS[tab?n+'/'+tab:n];
   if(!groups)list.forEach(card);
