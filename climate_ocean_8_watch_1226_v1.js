@@ -1,9 +1,9 @@
 /* climate_ocean_8 ｜替太平洋量體溫（n8watch，4 步）
-   ①一排海上浮標量海溫 ②衛星從太空看海面 ③Niño 3.4 區（5°N～5°S、170°W～120°W）④比常年高 0.5℃ 以上並持續好幾個月 → 聖嬰
+   ①一排海上浮標量海溫 ②衛星從太空看海面 ③監測區：Niño 1+2、3、4，再框出跨在 3、4 區之間的 Niño 3.4（5°N～5°S、170°W～120°W）④比常年高 0.5℃ 以上並持續好幾個月 → 聖嬰
    色彩圖與距平曲線都是示意資料，不是某一年的觀測值；海岸線：Natural Earth（公有領域） */
 (function () {
   'use strict';
-  const { ease, seg, lerp, hash, clamp01, rr } = W5, N = N8, TAU = Math.PI * 2, W = 960, H = 540;
+  const { ease, seg, lerp, hash, clamp01, rr, rgba } = W5, N = N8, TAU = Math.PI * 2, W = 960, H = 540;
   const PC = { x: 0, y: 0, w: 960, h: 540, lon0: 112, lon1: 290, lat0: -48, lat1: 52 };
 
   /* ── 浮標（原點＝水線中央） ── */
@@ -60,7 +60,7 @@
   const anom = m => g1(m, 0.72, 3.6, 0.95) + g1(m, 1.5, 15.2, 4.1) - g1(m, 0.32, 8, 1.7) - 0.06 + 0.05 * Math.sin(m * 2.1) + 0.03 * Math.sin(m * 4.7 + 1);
 
   W5.register('n8watch', {
-    canvas: 'cvs-n8watch', steps: [8, 8, 7, 9],
+    canvas: 'cvs-n8watch', steps: [8, 8, 11, 9],
     draw(c, s) {
       const n = s.n, u = s.u, t = s.t, A = (a, b) => ease(seg(u, a, b));
       if (n === 1) {
@@ -96,13 +96,32 @@
           sat(c, X, 66, 0.86, t); N.txt(c, '中、東太平洋偏暖', 'Central-east Pacific: warm', 600, eq + 66, '#fff1d6', 26, 'center', A(5.6, 6.6));
           legend(c, A(1, 2));
         } else {
-          /* 框出 Niño 3.4 區：北緯 5°～南緯 5°、西經 170°～120° */
-          const a = N.xy(PC, 190, 5), b = N.xy(PC, 240, -5), w = b[0] - a[0], h = b[1] - a[1], d = A(0.4, 2.6), dim = A(1.6, 3);
-          c.save(); c.fillStyle = 'rgba(9,26,34,' + (0.5 * dim).toFixed(3) + ')'; c.beginPath(); c.rect(0, 0, W, H); c.rect(a[0], a[1], w, h); c.fill('evenodd');
-          W5.glow(c, a[0] + w / 2, a[1] + h / 2, 10, '#ffe066', 0); c.strokeStyle = '#ffe066'; c.lineWidth = 5 + Math.sin(t * 3) * 0.8; c.lineJoin = 'round'; const per = 2 * (w + h); c.setLineDash([per * d, per]); c.strokeRect(a[0], a[1], w, h); c.restore();
-          const f = A(2.4, 3.6); c.save(); c.globalAlpha = f; c.strokeStyle = 'rgba(246,243,234,0.85)'; c.lineWidth = 2; c.setLineDash([5, 6]); c.beginPath(); [a[0], b[0]].forEach(x => { c.moveTo(x, b[1] + 4); c.lineTo(x, b[1] + 38); }); [a[1], b[1]].forEach(y => { c.moveTo(b[0] + 4, y); c.lineTo(b[0] + 30, y); }); c.stroke(); c.restore();
-          N.txt(c, 'Niño 3.4 區', 'Niño 3.4 region', a[0] + w / 2, a[1] - 34, '#ffe066', 32, 'center', A(1.4, 2.6));
-          N.txt(c, '170°W', '170°W', a[0], b[1] + 56, '#ffffff', 24, 'center', f); N.txt(c, '120°W', '120°W', b[0], b[1] + 56, '#ffffff', 24, 'center', f); N.txt(c, '5°N', '5°N', b[0] + 38, a[1] - 4, '#ffffff', 24, 'left', f); N.txt(c, '5°S', '5°S', b[0] + 38, b[1] + 4, '#ffffff', 24, 'left', f);
+          /* 監測區由東往西編號：1+2（0°～10°S、90°W～80°W）、3（5°N～5°S、150°W～90°W）、4（5°N～5°S、160°E～150°W）；
+             Niño 3.4 ＝ 5°N～5°S、170°W～120°W，左半在第 4 區、右半在第 3 區 */
+          const box = (w0, w1, n0, n1) => { const a = N.xy(PC, w0, n0), b = N.xy(PC, w1, n1); return [a[0], a[1], b[0] - a[0], b[1] - a[1]]; };
+          const Z4 = box(160, 210, 5, -5), Z3 = box(210, 270, 5, -5), Z12 = box(270, 280, 0, -10), M = box(190, 240, 5, -5), C4 = '#8fe3ff', C3 = '#ffb0dc', C12 = '#c8f08a', Y = '#ffe066', mid = Z3[0];
+          const dim = A(0.2, 1), foc = A(3.6, 4.8);
+          c.fillStyle = 'rgba(9,26,34,' + (0.5 * dim).toFixed(3) + ')'; c.fillRect(0, 0, W, H);
+          [[Z12, C12, 0.5], [Z3, C3, 1.4], [Z4, C4, 2.3]].forEach(q => { const k = A(q[2], q[2] + 0.7), b = q[0]; if (k <= 0) return; c.save(); c.globalAlpha = k; c.fillStyle = 'rgba(9,26,34,0.35)'; c.fillRect(...b); c.fillStyle = rgba(q[1], 0.26); c.fillRect(...b); c.strokeStyle = q[1]; c.lineWidth = 3; c.lineJoin = 'round'; c.strokeRect(...b); c.restore(); });
+          /* 3.4：左右兩半用各自所在區的顏色 */
+          if (foc > 0) {
+            c.save(); c.globalAlpha = foc; c.fillStyle = rgba(C4, 0.5); c.fillRect(M[0], M[1], mid - M[0], M[3]); c.fillStyle = rgba(C3, 0.5); c.fillRect(mid, M[1], M[0] + M[2] - mid, M[3]); c.restore();
+            const per = 2 * (M[2] + M[3]); c.save(); c.lineJoin = 'round'; c.setLineDash([per * foc, per]); [['rgba(13,32,26,0.85)', 11], [Y, 6 + Math.sin(t * 3) * 0.8]].forEach(q => { c.strokeStyle = q[0]; c.lineWidth = q[1]; c.strokeRect(...M); }); c.restore();
+            c.save(); c.globalAlpha = foc; c.setLineDash([6, 6]); c.strokeStyle = '#ffffff'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(mid, M[1] + 5); c.lineTo(mid, M[1] + M[3] - 5); c.stroke(); c.restore();
+          }
+          /* 區名與經緯度 */
+          const yT = Z4[1] - 28, yB = Z4[1] + Z4[3] + 30, n4 = A(2.4, 3), n3 = A(1.5, 2.1), n12 = A(0.6, 1.2), f = A(4.6, 5.4);
+          N.txt(c, 'Niño 4 區', 'Niño 4', Z4[0] + Z4[2] / 2, yT, C4, 24, 'center', n4); N.txt(c, 'Niño 3 區', 'Niño 3', Z3[0] + Z3[2] / 2, yT, C3, 24, 'center', n3);
+          N.txt(c, 'Niño 1+2 區', 'Niño 1+2', 872, Z12[1] + Z12[3] + 24, C12, 24, 'center', n12); N.txt(c, '秘魯沿岸', 'Peru coast', 872, Z12[1] + Z12[3] + 54, C12, 22, 'center', n12);
+          N.txt(c, '160°E', '160°E', Z4[0], yT, '#ffffff', 22, 'center', n4); N.txt(c, '150°W', '150°W', mid, yT, '#ffffff', 22, 'center', n3); N.txt(c, '90°W', '90°W', Z12[0], yT, '#ffffff', 22, 'center', n12);
+          N.txt(c, '5°N', '5°N', Z4[0] - 10, Z4[1] + 4, '#ffffff', 22, 'right', n4); N.txt(c, '5°S', '5°S', Z4[0] - 10, Z4[1] + Z4[3], '#ffffff', 22, 'right', n4);
+          N.txt(c, '170°W', '170°W', M[0], yB - 4, '#ffffff', 22, 'center', f); N.txt(c, '120°W', '120°W', M[0] + M[2], yB - 4, '#ffffff', 22, 'center', f);
+          N.txt(c, 'Niño 3.4 區', 'Niño 3.4', M[0] + M[2] / 2, yB + 6, Y, 32, 'center', f);
+          /* 名字怎麼來的 */
+          const L = [['Niño ＝ 聖嬰（El Niño）', 'Niño = the Christ child (El Niño)', 5.6, '#f6f3ea'], ['3.4 ＝ 區域編號：跨在 3 區和 4 區之間', '3.4 = region number: across 3 and 4', 6.8, Y], ['不是溫度，也不是版本號', 'Not a temperature, not a version number', 8, '#f6f3ea']];
+          const pw = Math.max(...L.map(q => W5.tw(c, N.T(q[0], q[1]), 24))) + 52, px = Math.min(M[0] + M[2] / 2 - pw / 2, 788 - pw), pa = A(5.3, 6);
+          if (pa > 0) { c.save(); c.globalAlpha = pa; c.fillStyle = 'rgba(11,26,21,0.9)'; rr(c, px, 372, pw, 110, 14); c.fill(); c.strokeStyle = 'rgba(255,224,102,0.7)'; c.lineWidth = 2; c.stroke(); c.restore(); }
+          L.forEach((q, i) => N.txt(c, q[0], q[1], px + 26, 393 + i * 34, q[3], 24, 'left', A(q[2], q[2] + 0.6)));
         }
       } else {
         /* 距平曲線 */
@@ -125,8 +144,8 @@
         N.txt(c, '時間（月）→', 'Time (months) →', X1, 462, '#a3b8b0', 22, 'right');
         const st = A(6.2, 7.2); N.txt(c, '聖嬰', 'El Niño', x(15.2), 196, '#ffffff', lerp(48, 34, st), 'center', st);
       }
-      N.cap(c, ['浮標從海面到深處量海溫', '衛星看海面：哪裡比平常暖？（示意）', '科學家盯住赤道中太平洋這一塊', '高 0.5℃ 以上並持續好幾個月 → 聖嬰'][n - 1],
-        ['Buoys measure from the surface down', 'Satellites see where the sea is warmer (schematic)', 'Scientists watch this patch of the Pacific', '+0.5℃ or more for months → El Niño'][n - 1], s.k);
+      N.cap(c, ['浮標從海面到深處量海溫', '衛星看海面：哪裡比平常暖？（示意）', 'Niño 3.4：判斷聖嬰時盯住的那一塊海', '高 0.5℃ 以上並持續好幾個月 → 聖嬰'][n - 1],
+        ['Buoys measure from the surface down', 'Satellites see where the sea is warmer (schematic)', 'Niño 3.4: the patch scientists watch for El Niño', '+0.5℃ or more for months → El Niño'][n - 1], s.k);
     }
   });
 })();
