@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>基因與醫學｜Physical-Boys</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-base: #11261f;
+    --bg-panel: #17332a;
+    --bg-panel-hover: #1e4236;
+    --chalk-white: #f6f3ea;
+    --chalk-muted: #a3b8b0;
+    --chalk-yellow: #ffe066;
+    --chalk-teal: #4dd2ff;
+    --chalk-coral: #ff8040;
+    --chalk-green: #33cc99;
+    --rule-color: rgba(246, 243, 234, 0.22);
+    --shadow-dark: rgba(9, 20, 16, 0.55);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; background-color: var(--bg-base); color: var(--chalk-white);
+    font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 22px; line-height: 1.7; overflow-x: hidden;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px 60px; }
+
+  /* ── 右上語言切換 ── */
+  .language-switch {
+    position: fixed; top: 16px; right: 16px; z-index: 1900;
+    display: flex; align-items: center; gap: 6px; padding: 6px 10px;
+    border-radius: 999px; background: rgba(17, 38, 31, 0.92);
+    border: 2px solid var(--rule-color); box-shadow: 0 6px 16px var(--shadow-dark);
+  }
+  .language-label { font-size: 17px; color: var(--chalk-muted); padding: 0 4px 0 6px; font-family: 'JetBrains Mono', monospace; }
+  .lang-btn {
+    border: 1.5px solid transparent; background: transparent; color: var(--chalk-muted);
+    font-family: 'Noto Sans TC', 'JetBrains Mono', sans-serif; font-size: 16px; font-weight: 700;
+    padding: 6px 14px; min-height: 44px; min-width: 44px; border-radius: 999px; cursor: pointer; transition: 0.2s;
+  }
+  .lang-btn:hover { color: var(--chalk-white); }
+  .lang-btn.active { background: var(--chalk-teal); color: var(--bg-base); border-color: var(--chalk-teal); }
+
+  /* ── 頁首（無底線、無底框） ── */
+  header { text-align: center; padding: 66px 200px 16px; margin-bottom: 18px; }
+  h1 {
+    margin: 0 0 10px; font-size: 48px; font-weight: 700; color: var(--chalk-yellow);
+    letter-spacing: 1px; line-height: 1.25; text-shadow: 2px 2px 6px var(--shadow-dark);
+  }
+  .subtitle { font-size: 24px; font-weight: 700; color: var(--chalk-teal); line-height: 1.5; }
+  @media (max-width: 1120px) { header { padding: 80px 16px 16px; } }
+
+  /* ── 五個分頁鈕（補充／超綱分頁採用 danger-tab 珊瑚色與 ★ 資優高中記號） ── */
+  .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 22px; }
+  .tab-btn {
+    min-height: 92px; padding: 14px 10px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    background: rgba(255, 255, 255, 0.05); color: var(--chalk-muted);
+    border: 2px dashed var(--rule-color); border-radius: 10px;
+    cursor: pointer; transition: all 0.2s ease; text-align: center; font-family: inherit;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .tab-hook { font-size: 22px; font-weight: 700; line-height: 1.38; text-wrap: balance; word-break: normal; overflow-wrap: anywhere; }
+  .tab-sub { font-size: 17px; font-weight: 700; line-height: 1.3; opacity: 0.85; overflow-wrap: anywhere; }
+  .tab-btn:hover { background: var(--bg-panel-hover); color: var(--chalk-white); border-color: var(--chalk-white); }
+  .tab-btn.active { background: var(--chalk-yellow); color: var(--bg-base); border: 3px solid var(--chalk-yellow); box-shadow: 0 0 15px #ffe06640; }
+  .tab-btn.active .tab-hook, .tab-btn.active .tab-sub { color: var(--bg-base); }
+  .tab-btn.active .tab-sub { opacity: 0.82; }
+  .tab-btn.danger-tab {
+    border: 2.5px solid rgba(255, 128, 64, 0.68);
+    background: rgba(255, 128, 64, 0.09);
+    color: var(--chalk-white);
+  }
+  .tab-btn.danger-tab .tab-sub { color: var(--chalk-coral); opacity: 1; }
+  .tab-btn.danger-tab:hover { background: rgba(255, 128, 64, 0.20); border-color: var(--chalk-coral); }
+  .tab-btn.danger-tab.active {
+    background: var(--chalk-coral); color: var(--bg-base);
+    border: 3px solid var(--chalk-coral); box-shadow: 0 0 22px rgba(255, 128, 64, 0.55);
+  }
+  .tab-btn.danger-tab.active .tab-hook, .tab-btn.danger-tab.active .tab-sub { color: var(--bg-base); }
+  .tab-btn, .tabs > * { min-width: 0; }
+
+  .panel { background: var(--bg-panel); border: 2px solid var(--rule-color); border-radius: 16px; padding: 26px; box-shadow: 0 10px 30px rgba(9, 20, 16, 0.55); }
+  .panel.elite-panel { border-color: rgba(255, 128, 64, 0.52); }
+  .tab-view { display: none; }
+  .tab-view.active { display: block; }
+  .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px dashed var(--rule-color); padding-bottom: 12px; flex-wrap: wrap; gap: 10px; }
+  h2 { margin: 0; font-size: 32px; color: var(--chalk-teal); line-height: 1.3; }
+  .tag-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .sub-tag { font-size: 22px; color: var(--bg-base); background: var(--chalk-green); padding: 7px 20px; border-radius: 999px; font-weight: 700; font-family: 'JetBrains Mono', 'Noto Sans TC', monospace; }
+  .sub-tag.elite {
+    background: linear-gradient(135deg, #ff8040, #ffe066);
+    color: #11261f; border: 2px solid #ffe066; box-shadow: 0 0 16px rgba(255, 128, 64, 0.42);
+  }
+
+  /* ── 曉臻老師 Hook（青色薄膜疊在抬起來的面板色上） ── */
+  .hook-box {
+    display: flex; align-items: flex-start; gap: 18px;
+    background: linear-gradient(rgba(77, 210, 255, 0.08), rgba(77, 210, 255, 0.08)), var(--bg-panel);
+    border: 2px solid rgba(77, 210, 255, 0.4); border-left: 6px solid var(--chalk-teal);
+    border-radius: 12px; padding: 18px 22px; margin-bottom: 22px;
+  }
+  .panel > .hook-box { margin-bottom: 22px; }
+  .xiaozhen-logo {
+    width: 88px; height: 88px; flex: 0 0 88px; overflow: hidden;
+    border: 4px solid #55e9ff; border-radius: 50%; background: rgba(11, 26, 21, 0.6);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .xiaozhen-logo img { width: 100%; height: 100%; object-fit: cover; }
+  .hook-content { flex: 1 1 auto; min-width: 0; }
+  .hook-box .hook-title { font-size: 26px; font-weight: 700; color: var(--chalk-teal); margin-bottom: 6px; }
+  .hook-box .hook-text { font-size: 22px; line-height: 1.75; color: var(--chalk-white); overflow-wrap: anywhere; }
+  .hook-box .hook-text b { color: var(--chalk-yellow); }
+  .hook-box .hook-text span, .hook-box .hook-text b { font-size: 22px; }
+
+  /* ── 動畫舞台與步驟鈕 ── */
+  .stage-container { width: 100%; border: 2px solid var(--chalk-yellow); border-radius: 12px; overflow: hidden; background: #0d201a; position: relative; box-shadow: 0 4px 15px var(--shadow-dark); }
+  canvas { display: block; width: 100%; height: auto; aspect-ratio: 960 / 540; }
+  .step-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; margin: 12px 0 20px; padding-bottom: 2px; }
+  .step-btn {
+    flex: 1 1 170px; max-width: 100%; min-height: 44px; padding: 6px 12px;
+    font-family: inherit; font-size: 18px; font-weight: 700; line-height: 1.3;
+    border: 2px solid var(--chalk-teal); border-radius: 8px; background: transparent; color: var(--chalk-teal);
+    cursor: pointer; transition: 0.2s; touch-action: manipulation; -webkit-tap-highlight-color: transparent; white-space: normal; text-align: center; overflow-wrap: anywhere;
+  }
+  .step-btn:hover { background: rgba(77, 210, 255, 0.16); }
+  .step-btn.active { background: var(--chalk-teal); color: var(--bg-base); }
+
+  /* ── 說明、收束與資優筆記 ── */
+  .note { font-size: 22px; color: var(--chalk-white); line-height: 1.85; background: rgba(9, 20, 16, 0.34); padding: 20px 24px; border-radius: 12px; border: 2px solid var(--rule-color); }
+  .note h4 { font-size: 28px; color: var(--chalk-teal); margin: 18px 0 4px; }
+  .note h4:first-child { margin-top: 0; }
+  .note p, .closure p, .lab-panel p { margin: 8px 0; overflow-wrap: anywhere; }
+  .note b, .closure b { color: var(--chalk-yellow); }
+  .closure { margin-top: 22px; border: 2px solid var(--chalk-green); border-radius: 12px; background: rgba(51, 204, 153, 0.09); padding: 16px 24px; line-height: 1.85; }
+  .closure h3 { margin: 0 0 6px; font-size: 28px; color: var(--chalk-green); }
+  .ref-link { display: inline-block; margin-top: 14px; margin-right: 18px; font-size: 20px; color: var(--chalk-teal); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+  .ref-link:hover { color: var(--chalk-yellow); }
+  details.v5-notes { margin-top: 18px; padding: 12px 18px; border-left: 4px solid var(--chalk-teal); background: #102820; border-radius: 8px; }
+  .v5-notes summary { cursor: pointer; color: #ffc26e; font-weight: 700; line-height: 2; min-height: 44px; }
+  .v5-notes p { margin: 8px 0; }
+
+  /* ── 電影式封面（點一下進入；封面上沒有任何文字） ── */
+  .intro-screen {
+    position: fixed; inset: 0; z-index: 20000; display: grid; place-items: center;
+    overflow: hidden; background: #11261f; cursor: pointer; isolation: isolate;
+    transition: opacity .7s ease, visibility .7s ease;
+  }
+  .intro-screen::before {
+    content: ""; position: absolute; inset: -3%; z-index: -4;
+    background: #11261f url("assets/hs_bio_13/hs_bio_13_cover.jpg") center/cover no-repeat;
+  }
+  .intro-screen::after {
+    content: ""; position: absolute; inset: 0; z-index: -2;
+    background: linear-gradient(180deg, rgba(1,11,11,.02) 34%, rgba(1,12,10,.22) 65%, rgba(1,12,10,.88) 100%);
+  }
+  .intro-screen.exiting { opacity: 0; visibility: hidden; pointer-events: none; }
+  @media (max-aspect-ratio: 5/4) { .intro-screen::before { inset: 0; background-size: contain; background-position: center; } }
+
+  /* ── 老師講解／學生操作 雙模式 ── */
+  .mode-bar { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0 0 20px; }
+  .mode-bar .mode-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .mode-pill { min-height: 52px; padding: 8px 26px; border-radius: 999px; cursor: pointer; font-size: 21px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: var(--chalk-muted); border: 2px dashed #3b6e52; touch-action: manipulation; transition: all .2s; overflow-wrap: anywhere; }
+  .mode-pill:hover:not(.active) { background: rgba(255,255,255,.08); color: var(--chalk-white); }
+  .mode-pill.active { background: var(--chalk-yellow); color: var(--bg-base); border: 2px solid var(--chalk-yellow); box-shadow: 0 0 14px rgba(255,224,102,.35); }
+  .mode-hint { font-size: 17px; color: var(--chalk-muted); text-align: center; line-height: 1.5; max-width: 900px; margin: auto; }
+  .teach-bar { display: none; width: 100%; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  body.mode-teacher .teach-bar { display: flex; }
+  .teach-btn { min-height: 44px; padding: 6px 18px; border-radius: 8px; cursor: pointer; font-size: 18px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: #33cc99; border: 2px solid #33cc99; touch-action: manipulation; transition: all .2s; }
+  .teach-btn:hover { background: #33cc99; color: var(--bg-base); }
+  .teach-track { flex: 1 1 180px; min-width: 120px; height: 10px; border-radius: 6px; background: rgba(255,255,255,.14); overflow: hidden; }
+  .teach-fill { height: 100%; width: 0; background: var(--chalk-yellow); border-radius: 6px; }
+  .teach-note { display: none; }
+
+  /* ── 數學式、分式、比較表 ── */
+  .math-text { font-family: 'JetBrains Mono', monospace; color: var(--chalk-yellow); font-weight: 700; white-space: nowrap; }
+  .fraction { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 2px 4px; line-height: 1.2; font-size: 22px; font-family: 'JetBrains Mono', monospace; white-space: nowrap; max-width: 100%; }
+  .fraction > span:first-child { width: 100%; text-align: center; border-bottom: 2px solid currentColor; padding: 0 5px 1px; }
+  .fraction > span:last-child { padding: 1px 5px 0; }
+  .eq { font-family: 'JetBrains Mono', 'Noto Sans TC', monospace; font-size: 24px; font-weight: 700; text-align: center; color: var(--chalk-white); background: rgba(255,224,102,0.08); border-radius: 8px; padding: 10px 12px; margin: 10px 0; line-height: 1.65; white-space: normal; overflow-wrap: anywhere; }
+  .eq .fraction { color: var(--chalk-yellow); }
+  .eq sub, .eq sup { font-size: 75%; }
+  .cmp-wrap { overflow-x: auto; margin: 12px 0; }
+  .cmp { width: 100%; border-collapse: collapse; font-size: 22px; line-height: 1.7; font-variant-numeric: tabular-nums; }
+  .cmp th, .cmp td { border: 2px solid var(--rule-color); padding: 10px 12px; text-align: center; }
+  .cmp th { color: var(--chalk-teal); background: rgba(77, 210, 255, 0.08); }
+
+  /* ── 動手做面板（AGENTS 3.5：畫面在上 → 結果框 → 說明 → 操作鈕最下） ── */
+  .lab-panel { margin-top: 25px; padding: 14px; border: 2px solid #4dd2ff66; border-radius: 14px; background: #102820; display: flex; flex-direction: column; }
+  .lab-panel h2 { margin-bottom: 10px; order: 1; }
+  .lab-panel canvas { order: 2; aspect-ratio: auto; background: #0d201a; border-radius: 10px; max-width: 910px; margin: auto; }
+  .lab-panel output { order: 3; display: block; color: var(--chalk-yellow); font-weight: 700; font-size: 22px; text-align: center; padding: 6px 4px; min-height: 2em; }
+  .lab-panel .guide { order: 4; line-height: 1.5; margin: 4px auto 8px; text-align: center; }
+  .lab-panel .lab-row { order: 5; display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0; }
+  .lab-row button { min-height: 44px; font-weight: 700; font-family: inherit; font-size: 18px; border-radius: 8px; padding: 6px 14px; border: 2px solid #4dd2ff; color: #4dd2ff; background: #11261f; cursor: pointer; touch-action: manipulation; }
+  .lab-row button:disabled { opacity: .52; cursor: default; }
+  .lab-row button[aria-pressed=true], .lab-row button:hover:not(:disabled) { background: #4dd2ff; color: #11261f; }
+  .lab-row strong { font-variant-numeric: tabular-nums; min-width: 8em; text-align: center; }
+  .lab-panel button:focus-visible { outline: 3px solid #ffe066; outline-offset: 3px; }
+  .quiz-block .quiz-options button, .quiz-block .quiz-stem, .quiz-block .quiz-feedback { font-size: 22px; line-height: 1.65; }
+  .quiz-block .quiz-options button { min-height: 46px; }
+
+  .wrap { width: calc(100% - 32px); padding-inline: 0; }
+  .stage-container, .lab-panel, .panel-header { scroll-margin-top: 86px; }
+  html.tv-on .stage-container { max-width: 898px; margin: auto; }
+  html.tv-on .lab-panel canvas { max-width: 806px; }
+
+  /* ── 窄螢幕與 iOS 直線防護 ── */
+  @media (max-width: 1100px) { .math-text { white-space: normal; } .panel, .note, .closure { min-width: 0; max-width: 100%; } }
+  @media (max-width: 1000px) { .tabs { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 900px) { .tabs { grid-template-columns: 1fr 1fr; } .tab-btn { min-height: 112px; padding: 14px 10px; } .step-btn { flex-basis: 40%; } }
+  @media (max-width: 720px) { .xiaozhen-logo { width: 72px; height: 72px; flex: 0 0 72px; } }
+  @media (max-width: 640px) { h1 { font-size: 36px; } .hook-box { flex-direction: column; gap: 14px; padding: 16px; } .lab-panel, .note, .closure, .panel { padding: 12px; } .eq { font-size: 20px; padding: 10px 6px; } .cmp { font-size: 18px; } }
+  @media (max-width: 520px) { .language-label { display: none; } .language-switch { top: 8px; right: 8px; padding: 6px; } .tabs { grid-template-columns: 1fr; } .lab-panel .lab-row strong { min-width: 6em; } }
+  @media (hover: none) and (pointer: coarse) {
+    html, body { background-image: none !important; }
+    .home-fab, .back-fab, a.home-fab, a.back-fab, #pt-fab, #pt-bar, #pt-menu { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  }
+</style>
+<link rel="stylesheet" href="assets/home_nav_1011_v1.css">
+<link rel="stylesheet" href="assets/back_nav_1025_v1.css">
+<link rel="stylesheet" href="assets/biology/lesson_quiz_static_1026_v1.css?v=20261028-q1">
+<style>
+  .tab-btn.danger-tab{border-style:dashed}
+  .exam{margin-top:22px;border:2px solid var(--rule-color);border-radius:12px;background:rgba(9,20,16,.34);padding:18px 22px;line-height:1.75;overflow-wrap:anywhere}
+  .exam>h3{margin:0 0 8px;font-size:28px;color:var(--chalk-yellow)}
+  .exam b{color:var(--chalk-yellow)}
+  .exq-hint{color:var(--chalk-muted);margin:8px 0}
+  .exq{border-top:2px dashed var(--rule-color);padding:18px 0 10px}
+  .exq p{margin:10px 0}
+  .exq-tag{display:inline-block;font-weight:700;background:#c084fc;color:#11261f;border-radius:16px;padding:1px 14px}
+  .exq-stem{border-left:4px solid var(--chalk-teal);padding-left:14px}
+  .exq-opts{display:grid;gap:8px;margin:12px 0}
+  .exq button{font:700 22px/1.6 'Noto Sans TC','JetBrains Mono',sans-serif;min-height:46px;border-radius:10px;border:2px solid var(--rule-color);background:transparent;color:var(--chalk-white);text-align:left;padding:6px 16px;cursor:pointer;touch-action:manipulation}
+  .exq button.sel{border-color:var(--chalk-yellow);background:rgba(255,224,102,.16)}
+  .exq button.right{border-color:var(--chalk-green);background:rgba(51,204,153,.22)}
+  .exq button.wrong{border-color:var(--chalk-coral);background:rgba(255,128,64,.2)}
+  .exq button.exq-check{border-color:var(--chalk-teal);color:var(--chalk-teal);text-align:center}
+  .exq-result{display:inline-block;margin-left:14px;font-weight:700;color:var(--chalk-yellow)}
+  .exq summary{color:var(--chalk-yellow);font-weight:700;min-height:44px;padding:5px 0;cursor:pointer}
+  .exq ol{padding-inline-start:1.4em}
+  .exq svg{display:block;width:100%;max-width:640px;height:auto;margin:12px auto;border-radius:12px;background:#102934}
+  .exq svg text{font:700 24px 'Noto Sans TC',sans-serif;fill:#f6f3ea;text-anchor:middle}
+  @media(max-width:640px){.exam{padding:14px 12px}.exq-result{display:block;margin:6px 0}}
+</style>
+<style>
+  .read{margin:0 0 22px;padding:18px 24px;border-radius:12px;border:2px solid var(--rule-color);border-left:6px solid var(--chalk-yellow);background:rgba(246,243,234,.05);line-height:1.95;overflow-wrap:anywhere}
+  .read h3{margin:0 0 8px;font-size:28px;color:var(--chalk-yellow)}
+  .read p{margin:10px 0}
+  .read ol{padding-inline-start:1.4em;margin:8px 0}
+  .term{font:700 22px/1.5 'Noto Sans TC',sans-serif;color:var(--chalk-teal);background:rgba(77,210,255,.1);border:0;border-bottom:3px dotted var(--chalk-teal);border-radius:6px;padding:6px 6px;min-height:44px;cursor:pointer;touch-action:manipulation}
+  .term[aria-expanded=true]{background:var(--chalk-teal);color:var(--bg-base)}
+  .term-def{display:block;margin:8px 0;padding:8px 14px;border-radius:8px;background:#102820;border:2px solid var(--chalk-teal);color:var(--chalk-white)}
+  .lab-panel .lab-view{order:2;display:block;width:100%;max-width:910px;height:auto;margin:0 auto;background:#0d201a;border-radius:10px;touch-action:pan-y}
+  .lab-panel div.lab-view{padding:14px;text-align:center}
+  .lab-view text{font-family:'Noto Sans TC',sans-serif;font-weight:700;fill:#f6f3ea}
+  .lab-view .cmp{font-size:22px}
+  .lab-row label{display:flex;align-items:center;gap:10px;font-weight:700;flex:1 1 340px;max-width:460px}
+  .lab-row input[type=range]{flex:1;min-width:120px;height:44px;accent-color:#ffe066;touch-action:pan-y}
+  .predict{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;margin:8px 0}
+  .predict>span{flex:1 1 100%;text-align:center;font-weight:700}
+  .exq img,.exam-fig img{display:block;max-width:100%;height:auto;margin:12px auto;border-radius:10px;background:#fff}
+  .exam-fig{border:2px solid var(--rule-color);border-radius:12px;padding:12px;margin:14px 0}
+  .exam-fig figcaption{font-size:20px;color:var(--chalk-muted);line-height:1.7}
+  figure{margin:0}
+  .exam-fig img.narrow{max-width:420px}
+  .exam-fig img.mid{max-width:700px}
+  .exam-fig svg{display:block;width:100%;max-width:760px;height:auto;margin:8px auto;border-radius:12px;background:#102934}
+  .exam-fig svg text{font:700 22px 'Noto Sans TC',sans-serif;fill:#f6f3ea;text-anchor:middle}
+  .cmp td.out{text-decoration:line-through;color:var(--chalk-muted)}
+  @media(max-width:640px){.read{padding:12px}.term-def{font-size:20px}}
+</style>
+<style>
+  .sub-tabs{display:flex;flex-wrap:wrap;border-bottom:2px solid var(--rule-color);margin-bottom:18px}
+  .sub-tab-btn{font:inherit;font-size:20px;font-weight:700;min-height:54px;padding:10px 20px;background:none;border:0;border-bottom:4px solid transparent;color:var(--chalk-muted);cursor:pointer;touch-action:manipulation}
+  .sub-tab-btn.active{color:var(--chalk-yellow);border-bottom-color:var(--chalk-yellow)}
+  .sub-view{display:none}
+  .sub-view.active{display:block}
+</style>
+</head>
+<body>
+<a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
+<a href="index_classic.html#advanced" class="back-fab" aria-label="回單元總覽" title="回單元總覽 Back to overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></a>
+
+<!-- 電影式封面：只有影像，沒有文字；點一下進入教材 -->
+<div class="intro-screen" id="introScreen" onclick="dismissIntro()" role="button" tabindex="0" aria-label="點一下進入教材"></div>
+
+<div class="wrap">
+  <div class="language-switch" role="group" aria-label="語言切換">
+    <span class="language-label" data-zh="語言" data-en="Language">語言</span>
+    <button class="lang-btn active" type="button" data-zh="中文" data-en="ZH" data-lang="zh" aria-pressed="true">中文</button>
+    <button class="lang-btn" type="button" data-lang="en" aria-pressed="false">EN</button>
+  </div>
+
+  <header>
+    <h1 data-zh="基因與醫學" data-en="Genes and Medicine">基因與醫學</h1>
+    <div class="subtitle" data-zh="從地中海型貧血到基因剪刀：科學班的基因題組" data-en="From thalassaemia to gene scissors: gene reading sets from the science-class exam">從地中海型貧血到基因剪刀：科學班的基因題組</div>
+  </header>
+  <nav class="tabs">
+    <button type="button" class="tab-btn active" data-tab="tab1">
+      <span class="tab-hook" data-zh="少了幾個基因，血紅素會怎樣？" data-en="Lose a few genes: then what?">少了幾個基因，血紅素會怎樣？</span>
+      <span class="tab-sub" data-zh="血紅素與地中海型貧血" data-en="Thalassaemia">血紅素與地中海型貧血</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="tab2">
+      <span class="tab-hook" data-zh="細菌的剪刀，怎麼拿來治病？" data-en="Can bacterial scissors heal?">細菌的剪刀，怎麼拿來治病？</span>
+      <span class="tab-sub" data-zh="CRISPR 基因編輯" data-en="CRISPR Editing">CRISPR 基因編輯</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="tab3">
+      <span class="tab-hook" data-zh="脂肪代謝，怎麼能指揮基因？" data-en="Can fat burning steer genes?">脂肪代謝，怎麼能指揮基因？</span>
+      <span class="tab-sub" data-zh="淋巴管與組蛋白乙醯化" data-en="Histone Acetylation">淋巴管與組蛋白乙醯化</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="tab4">
+      <span class="tab-hook" data-zh="染色體為什麼越複製越短？" data-en="Why do chromosomes shorten?">染色體為什麼越複製越短？</span>
+      <span class="tab-sub" data-zh="端粒與端粒酶" data-en="Telomeres">端粒與端粒酶</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="tab5">
+      <span class="tab-hook" data-zh="氧氣不夠時，細胞怎麼知道？" data-en="How do cells sense low oxygen?">氧氣不夠時，細胞怎麼知道？</span>
+      <span class="tab-sub" data-zh="缺氧訊號 HIF-1α" data-en="HIF-1α">缺氧訊號 HIF-1α</span>
+    </button>
+  </nav>
+  <section class="panel tab-view active" id="tab1">
+<div class="sub-tabs"><button type="button" class="sub-tab-btn active" data-sub="a" onclick="setSub('tab1','a')" data-zh="甲型：少了 α 鏈" data-en="α: missing α chains">甲型：少了 α 鏈</button><button type="button" class="sub-tab-btn" data-sub="b" onclick="setSub('tab1','b')" data-zh="乙型與基因治療" data-en="β and gene therapy">乙型與基因治療</button></div>
+<div class="sub-view active" id="tab1-a">
+<div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="一個血紅素要四條鏈湊在一起才能上工。" data-en="A haemoglobin needs four chains together to do its job.">一個血紅素要四條鏈湊在一起才能上工。</span><b data-zh="製造 α 鏈的基因你有四份，壞掉一份、兩份、三份，結果完全不一樣！" data-en="You have four copies of the α gene; losing one, two or three gives very different results!">製造 α 鏈的基因你有四份，壞掉一份、兩份、三份，結果完全不一樣！</b></div>
+      </div>
+    </div>
+<div class="panel-header"><h2 data-zh="血紅素與甲型地中海型貧血" data-en="Haemoglobin and α thalassaemia">血紅素與甲型地中海型貧血</h2></div>
+<article class="read">
+<h3 data-zh="閱讀一（前半）：血紅素的組成與甲型" data-en="Reading 1 (part one): haemoglobin and α thalassaemia">閱讀一（前半）：血紅素的組成與甲型</h3>
+<p data-zh="人類血液中血紅素為四顆血紅素單體聚合成的複合蛋白質，每個血紅素單體主要由一條&lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;胺基酸一個接一個串成的長鏈。&quot; data-de=&quot;A long chain of amino acids joined one after another.&quot;&gt;肽鏈&lt;/button&gt;(胺基酸串成的長鏈聚合物)纏繞所組成。構成單體的肽鏈主要有四種：分別為α、β、δ、γ鏈。16號染色體上有兩個製造α鏈的基因序列(可稱為&lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;基因在染色體上的固定位置。&quot; data-de=&quot;The fixed place of a gene on a chromosome.&quot;&gt;基因座&lt;/button&gt;)，製造β、δ、γ鏈的三種基因座均只有一個，且都位於11號染色體。" data-en="Haemoglobin in human blood is a protein complex built from four haemoglobin subunits. Each subunit is mainly one folded peptide chain (a polymer of amino acids). There are four main chains: α, β, δ and γ. Chromosome 16 carries two gene loci for the α chain; the β, δ and γ chains each have one locus, all on chromosome 11.">人類血液中血紅素為四顆血紅素單體聚合成的複合蛋白質，每個血紅素單體主要由一條<button type="button" class="term" aria-expanded="false" data-dz="胺基酸一個接一個串成的長鏈。" data-de="A long chain of amino acids joined one after another.">肽鏈</button>(胺基酸串成的長鏈聚合物)纏繞所組成。構成單體的肽鏈主要有四種：分別為α、β、δ、γ鏈。16號染色體上有兩個製造α鏈的基因序列(可稱為<button type="button" class="term" aria-expanded="false" data-dz="基因在染色體上的固定位置。" data-de="The fixed place of a gene on a chromosome.">基因座</button>)，製造β、δ、γ鏈的三種基因座均只有一個，且都位於11號染色體。</p>
+<p data-zh="上述血紅素單體可組合出三種類型血紅素，這三種血紅素在健康成人體中常見的比率為：血紅素A(HbA)：占成人血紅素的96%-98%，由一對α鏈和一對β鏈組成(2個α、2個β)，是攜帶氧氣最主要的血紅素；血紅素A2(HbA2)：由一對α鏈和一對δ鏈組成(2個α、2個δ)，占血紅素的2%～3%；胎兒血紅素(HbF)：由一對α鏈和一對γ鏈組成(2個α、2個γ)，主要於胎兒時期的血中，出生6個月後含量僅1%左右。這是由於人類出生後會啟動BCL11A基因，抑制γ鏈的製造。" data-en="These subunits make three haemoglobins. In healthy adults: HbA (96–98%) has two α and two β chains and carries most of the oxygen; HbA2 (2–3%) has two α and two δ chains; fetal haemoglobin, HbF, has two α and two γ chains, is found mainly before birth and is only about 1% by six months of age. This is because the BCL11A gene switches on after birth and suppresses the γ chain.">上述血紅素單體可組合出三種類型血紅素，這三種血紅素在健康成人體中常見的比率為：血紅素A(HbA)：占成人血紅素的96%-98%，由一對α鏈和一對β鏈組成(2個α、2個β)，是攜帶氧氣最主要的血紅素；血紅素A2(HbA2)：由一對α鏈和一對δ鏈組成(2個α、2個δ)，占血紅素的2%～3%；胎兒血紅素(HbF)：由一對α鏈和一對γ鏈組成(2個α、2個γ)，主要於胎兒時期的血中，出生6個月後含量僅1%左右。這是由於人類出生後會啟動BCL11A基因，抑制γ鏈的製造。</p>
+<p data-zh="上述血紅素單體若出現變異會產生或輕或重的貧血症狀，如鐮刀型、地中海(海洋性)甲型與乙型等多種貧血症狀。大約80%的鐮型紅血球疾病病例出現在撒哈拉沙漠以南的非洲。其餘則分布地中海沿岸、中東、印度、加勒比海、中美洲和南美洲等熱帶及亞熱帶地區。地中海型貧血主要分布在地中海沿岸、中東、印度、東南亞、中國大陸（長江以南）及台灣等熱帶和亞熱帶地區，全球約有5%至15%的人口帶有此類基因，在台灣約6%人口是&lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;身上帶著有問題的基因，但幾乎沒有症狀。&quot; data-de=&quot;Someone carrying a faulty gene with almost no symptoms.&quot;&gt;帶因者&lt;/button&gt;(帶有這類基因，但幾乎沒有貧血症狀)。這些貧血類型由於血紅素異常，不利於寄生在紅血球中的瘧原蟲，因此在瘧疾流行地區表現出較高的活率。" data-en="Variants of these subunits cause milder or severer anaemias, such as sickle-cell disease and α- and β-thalassaemia. About 80% of sickle-cell cases are in sub-Saharan Africa; the rest are around the Mediterranean, the Middle East, India, the Caribbean and Central and South America. Thalassaemia is found mainly around the Mediterranean, the Middle East, India, Southeast Asia, southern China and Taiwan. About 5–15% of people worldwide carry such genes; in Taiwan about 6% are carriers, with almost no symptoms. Because the haemoglobin is abnormal, it hampers the malaria parasite living in red cells, so these people survive better where malaria is common.">上述血紅素單體若出現變異會產生或輕或重的貧血症狀，如鐮刀型、地中海(海洋性)甲型與乙型等多種貧血症狀。大約80%的鐮型紅血球疾病病例出現在撒哈拉沙漠以南的非洲。其餘則分布地中海沿岸、中東、印度、加勒比海、中美洲和南美洲等熱帶及亞熱帶地區。地中海型貧血主要分布在地中海沿岸、中東、印度、東南亞、中國大陸（長江以南）及台灣等熱帶和亞熱帶地區，全球約有5%至15%的人口帶有此類基因，在台灣約6%人口是<button type="button" class="term" aria-expanded="false" data-dz="身上帶著有問題的基因，但幾乎沒有症狀。" data-de="Someone carrying a faulty gene with almost no symptoms.">帶因者</button>(帶有這類基因，但幾乎沒有貧血症狀)。這些貧血類型由於血紅素異常，不利於寄生在紅血球中的瘧原蟲，因此在瘧疾流行地區表現出較高的活率。</p>
+<p data-zh="&lt;b&gt;甲型地中海型貧血(α thalassemia)&lt;/b&gt;&lt;br&gt;人類的第16號染色體有兩段可製造α鏈血紅素單體的基因座，因為人為二倍體生物，因此正常者染色體上有四個位置製造α鏈血紅素單體，以αα/αα表示。若該基因座喪失功能(缺失)，則無法製造α鏈血紅素單體，稱為甲型地中海型貧血。依基因缺失程度可分為下列幾類：" data-en="&lt;b&gt;α thalassaemia&lt;/b&gt;&lt;br&gt;Chromosome 16 has two loci for the α chain, and humans are diploid, so a normal person has four positions making it, written αα/αα. If a locus loses its function (is deleted) it cannot make α chains: this is α thalassaemia. By how many are lost:"><b>甲型地中海型貧血(α thalassemia)</b><br>人類的第16號染色體有兩段可製造α鏈血紅素單體的基因座，因為人為二倍體生物，因此正常者染色體上有四個位置製造α鏈血紅素單體，以αα/αα表示。若該基因座喪失功能(缺失)，則無法製造α鏈血紅素單體，稱為甲型地中海型貧血。依基因缺失程度可分為下列幾類：</p>
+<p data-zh="(1) 單一α基因喪失功能(–α/αα)：屬於地中海型貧血典型的帶因者(carrier)，臨床上沒有任何症狀，血液學檢查血球大小接近正常值下限。" data-en="(1) One α gene lost (–α/αα): the typical carrier; no symptoms; red-cell size close to the lower limit of normal.">(1) 單一α基因喪失功能(–α/αα)：屬於地中海型貧血典型的帶因者(carrier)，臨床上沒有任何症狀，血液學檢查血球大小接近正常值下限。</p>
+<p data-zh="(2) 兩個α基因喪失功能(–α/–α或––/αα)：屬於輕型地中海型貧血，臨床上通常不會有症狀，血液學檢查顯示輕微貧血，血球大小低於正常值。患者可透過心肺功能鍛鍊，呈現好的體能表現。" data-en="(2) Two lost (–α/–α or ––/αα): mild form; usually no symptoms; slight anaemia and small red cells. With heart–lung training they can perform well physically.">(2) 兩個α基因喪失功能(–α/–α或––/αα)：屬於輕型地中海型貧血，臨床上通常不會有症狀，血液學檢查顯示輕微貧血，血球大小低於正常值。患者可透過心肺功能鍛鍊，呈現好的體能表現。</p>
+<p data-zh="(3) 三個α基因喪失功能(–α/––)：屬於中型地中海型貧血，臨床上出現貧血症狀。由於α鏈血紅素單體太少，血液中過剩的β蛋白鏈會形成四個β蛋白鏈的聚合體，略可協助攜帶氧氣。可能會出現胎兒骨骼異常、肝脾腫大。胎兒出生後依貧血程度可能需要定期輸血。" data-en="(3) Three lost (–α/––): intermediate form with anaemia. With too few α chains, spare β chains join in fours, which can help carry a little oxygen. Bone abnormalities and enlarged liver and spleen may occur; regular transfusion may be needed after birth.">(3) 三個α基因喪失功能(–α/––)：屬於中型地中海型貧血，臨床上出現貧血症狀。由於α鏈血紅素單體太少，血液中過剩的β蛋白鏈會形成四個β蛋白鏈的聚合體，略可協助攜帶氧氣。可能會出現胎兒骨骼異常、肝脾腫大。胎兒出生後依貧血程度可能需要定期輸血。</p>
+<p data-zh="(4) 四個α基因喪失功能(––/––)：屬於重型地中海型貧血，因完全無法產生α鏈血紅素單體，胎兒時期血液中會形成四個γ蛋白鏈，此為無法攜帶氧氣的異常血紅素。胎兒在子宮內因嚴重貧血，肝功能受影響，使白蛋白製造減少。最後導致胎兒水腫、心臟衰竭。這樣的寶寶通常無法活至生產，或在出生後不久即死亡。" data-en="(4) All four lost (––/––): severe form. No α chains at all, so in the fetus four γ chains join into an abnormal haemoglobin that cannot deliver oxygen. Severe anaemia harms the liver, less albumin is made, and hydrops and heart failure follow. Such babies usually die before or soon after birth.">(4) 四個α基因喪失功能(––/––)：屬於重型地中海型貧血，因完全無法產生α鏈血紅素單體，胎兒時期血液中會形成四個γ蛋白鏈，此為無法攜帶氧氣的異常血紅素。胎兒在子宮內因嚴重貧血，肝功能受影響，使白蛋白製造減少。最後導致胎兒水腫、心臟衰竭。這樣的寶寶通常無法活至生產，或在出生後不久即死亡。</p>
+</article>
+<div class="note">
+<h4 data-zh="高中觀念小卡：四條鏈、三種血紅素" data-en="High-school card: four chains, three haemoglobins">高中觀念小卡：四條鏈、三種血紅素</h4>
+<p data-zh="一個血紅素＝&lt;b&gt;2 條 α 鏈＋另外一對鏈&lt;/b&gt;。另外一對是 β、δ、γ 之中的哪一種，就決定它是 HbA、HbA2 還是 HbF。" data-en="One haemoglobin = &lt;b&gt;two α chains + one other pair&lt;/b&gt;. Whether that pair is β, δ or γ decides HbA, HbA2 or HbF.">一個血紅素＝<b>2 條 α 鏈＋另外一對鏈</b>。另外一對是 β、δ、γ 之中的哪一種，就決定它是 HbA、HbA2 還是 HbF。</p>
+<p data-zh="所以 &lt;b&gt;α 鏈三種都要用&lt;/b&gt;；少了 α，三種血紅素一起受影響。" data-en="So &lt;b&gt;all three need α&lt;/b&gt;: lose α and all three suffer.">所以 <b>α 鏈三種都要用</b>；少了 α，三種血紅素一起受影響。</p>
+<p data-zh="α 基因的影響是「份數越少，症狀越重」，屬於&lt;b&gt;基因劑量&lt;/b&gt;效應，不能只用「顯性／隱性」二分。" data-en="Fewer α copies mean worse symptoms: a &lt;b&gt;gene dosage&lt;/b&gt; effect, more than a simple dominant/recessive split.">α 基因的影響是「份數越少，症狀越重」，屬於<b>基因劑量</b>效應，不能只用「顯性／隱性」二分。</p>
+</div>
+<a class="ref-link" href="biology_human_inheritance.html" data-zh="國中複習：顯性、隱性與基因型 →" data-en="Junior review: dominant, recessive, genotype →">國中複習：顯性、隱性與基因型 →</a>
+<a class="ref-link" href="biology_human_transport.html" data-zh="國中複習：紅血球與血液（血液成分分頁）→" data-en="Junior review: blood cells (blood components tab) →">國中複習：紅血球與血液（血液成分分頁）→</a>
+<div class="lab-panel" id="labA">
+<h2 data-zh="動手做：拿掉幾個 α 基因？" data-en="Try it: remove α genes">動手做：拿掉幾個 α 基因？</h2>
+<svg class="lab-view" id="labA-view" viewBox="0 0 960 400" role="img" aria-label="alpha globin genes"></svg>
+<output id="labA-out" aria-live="polite"></output>
+<p class="guide" data-zh="先選要拿掉幾個，猜猜結果，再看答案。" data-en="Choose how many to remove, guess the outcome, then check.">先選要拿掉幾個，猜猜結果，再看答案。</p>
+<div class="lab-row" id="labA-ctl"><button type="button" data-n="0" aria-pressed="false" data-zh="拿掉 0 個" data-en="Remove 0">拿掉 0 個</button><button type="button" data-n="1" aria-pressed="true" data-zh="拿掉 1 個" data-en="Remove 1">拿掉 1 個</button><button type="button" data-n="2" aria-pressed="false" data-zh="拿掉 2 個" data-en="Remove 2">拿掉 2 個</button><button type="button" data-n="3" aria-pressed="false" data-zh="拿掉 3 個" data-en="Remove 3">拿掉 3 個</button><button type="button" data-n="4" aria-pressed="false" data-zh="拿掉 4 個" data-en="Remove 4">拿掉 4 個</button><span style="flex-basis:100%"></span><button type="button" data-guess="none" data-zh="沒有症狀" data-en="No symptoms">沒有症狀</button><button type="button" data-guess="mild" data-zh="輕微貧血" data-en="Mild anaemia">輕微貧血</button><button type="button" data-guess="mid" data-zh="明顯貧血" data-en="Clear anaemia">明顯貧血</button><button type="button" data-guess="severe" data-zh="胎兒難以存活" data-en="Fetus rarely survives">胎兒難以存活</button></div>
+</div>
+<section class="exam" id="exam-tab1-a"></section>
+<div class="closure"><h3 data-zh="把概念帶走" data-en="Take it with you">把概念帶走</h3><p data-zh="α 鏈由 16 號染色體上的 4 個基因製造；缺得越多，能用的血紅素越少。" data-en="Four genes on chromosome 16 make the α chain; the more are lost, the less working haemoglobin there is.">α 鏈由 16 號染色體上的 4 個基因製造；缺得越多，能用的血紅素越少。</p></div>
+</div>
+<div class="sub-view" id="tab1-b">
+<div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="出生後，身體會把胎兒用的 γ 鏈「關掉」，改用 β 鏈。" data-en="After birth the body switches the fetal γ chain off and uses β instead.">出生後，身體會把胎兒用的 γ 鏈「關掉」，改用 β 鏈。</span><b data-zh="如果 β 鏈壞了，能不能把胎兒那套重新打開？" data-en="If β is broken, can we switch the fetal version back on?">如果 β 鏈壞了，能不能把胎兒那套重新打開？</b></div>
+      </div>
+    </div>
+<div class="panel-header"><h2 data-zh="乙型地中海型貧血與基因治療" data-en="β thalassaemia and gene therapy">乙型地中海型貧血與基因治療</h2></div>
+<article class="read">
+<h3 data-zh="閱讀一（後半）：乙型與 CRISPR 治療" data-en="Reading 1 (part two): β thalassaemia and CRISPR">閱讀一（後半）：乙型與 CRISPR 治療</h3>
+<p data-zh="&lt;b&gt;乙型地中海型貧血(β thalassemia)&lt;/b&gt;&lt;br&gt;人類第11號染色體上有一段可製造β鏈血紅素單體的基因座，正常以β/β表示。乙型地中海型貧血為β基因變異，在轉譯修飾後造成β鏈血紅素單體數量減少(β&lt;sup&gt;+&lt;/sup&gt;)，或不製造(β&lt;sup&gt;0&lt;/sup&gt;)。" data-en="&lt;b&gt;β thalassaemia&lt;/b&gt;&lt;br&gt;Chromosome 11 has one locus for the β chain; normal is written β/β. In β thalassaemia the β gene is altered so that, after translation and modification, fewer β chains are made (β&lt;sup&gt;+&lt;/sup&gt;) or none (β&lt;sup&gt;0&lt;/sup&gt;)."><b>乙型地中海型貧血(β thalassemia)</b><br>人類第11號染色體上有一段可製造β鏈血紅素單體的基因座，正常以β/β表示。乙型地中海型貧血為β基因變異，在轉譯修飾後造成β鏈血紅素單體數量減少(β<sup>+</sup>)，或不製造(β<sup>0</sup>)。</p>
+<p data-zh="(1) 輕型地中海乙型貧血(β&lt;sup&gt;+&lt;/sup&gt;/β, β&lt;sup&gt;0&lt;/sup&gt;/β)：臨床上無症狀或輕度貧血，分析血紅素HbA2含量增高(3.5-7%)協助攜帶氧氣。" data-en="(1) Mild (β&lt;sup&gt;+&lt;/sup&gt;/β, β&lt;sup&gt;0&lt;/sup&gt;/β): no symptoms or slight anaemia; HbA2 rises (3.5–7%) and helps carry oxygen.">(1) 輕型地中海乙型貧血(β<sup>+</sup>/β, β<sup>0</sup>/β)：臨床上無症狀或輕度貧血，分析血紅素HbA2含量增高(3.5-7%)協助攜帶氧氣。</p>
+<p data-zh="(2) 中型地中海乙型貧血(β&lt;sup&gt;+&lt;/sup&gt;/β&lt;sup&gt;+&lt;/sup&gt;, β&lt;sup&gt;+&lt;/sup&gt;/β&lt;sup&gt;0&lt;/sup&gt;)：臨床上輕度至中度貧血，分析血紅素HbA2含量增高外，也可見增加HbF的&lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;身體用別的東西補上缺少的功能。&quot; data-de=&quot;The body making up for a missing function with something else.&quot;&gt;代償&lt;/button&gt;現象。" data-en="(2) Intermediate (β&lt;sup&gt;+&lt;/sup&gt;/β&lt;sup&gt;+&lt;/sup&gt;, β&lt;sup&gt;+&lt;/sup&gt;/β&lt;sup&gt;0&lt;/sup&gt;): mild to moderate anaemia; besides more HbA2, HbF also rises to compensate.">(2) 中型地中海乙型貧血(β<sup>+</sup>/β<sup>+</sup>, β<sup>+</sup>/β<sup>0</sup>)：臨床上輕度至中度貧血，分析血紅素HbA2含量增高外，也可見增加HbF的<button type="button" class="term" aria-expanded="false" data-dz="身體用別的東西補上缺少的功能。" data-de="The body making up for a missing function with something else.">代償</button>現象。</p>
+<p data-zh="(3) 重型地中海乙型貧血(β&lt;sup&gt;0&lt;/sup&gt;/β&lt;sup&gt;0&lt;/sup&gt;)：完全無法產生有功能的β鏈血紅素單體。胎兒出生後六個月出現貧血症狀，分析血色素大部分為HbF，且隨年齡增加HbF亦逐漸減少。嚴重貧血需要終身接受輸血，伴隨肝脾腫大、骨骼異常、生長發育不良。" data-en="(3) Severe (β&lt;sup&gt;0&lt;/sup&gt;/β&lt;sup&gt;0&lt;/sup&gt;): no working β chains. Anaemia appears by six months; most haemoglobin is HbF, which falls with age. Lifelong transfusion is needed, with enlarged liver and spleen, bone abnormalities and poor growth.">(3) 重型地中海乙型貧血(β<sup>0</sup>/β<sup>0</sup>)：完全無法產生有功能的β鏈血紅素單體。胎兒出生後六個月出現貧血症狀，分析血色素大部分為HbF，且隨年齡增加HbF亦逐漸減少。嚴重貧血需要終身接受輸血，伴隨肝脾腫大、骨骼異常、生長發育不良。</p>
+<p data-zh="CRISPR/Cas9基因編輯技術為治療乙型地中海型貧血帶來革命性突破，通過「基因剪刀」精準破壞BCL11A基因，有效提高胎兒血紅素（HbF）含量，以代償HbA血紅素的不足。目前接受這項基因治療的乙型地中海貧血患者，已明顯不需靠長期輸血延長壽命。" data-en="CRISPR/Cas9 gene editing has transformed treatment of β thalassaemia: the “gene scissors” precisely disrupt BCL11A, raising HbF to make up for the missing HbA. Patients given this therapy largely no longer depend on long-term transfusion.">CRISPR/Cas9基因編輯技術為治療乙型地中海型貧血帶來革命性突破，通過「基因剪刀」精準破壞BCL11A基因，有效提高胎兒血紅素（HbF）含量，以代償HbA血紅素的不足。目前接受這項基因治療的乙型地中海貧血患者，已明顯不需靠長期輸血延長壽命。</p>
+</article>
+<div class="note">
+<h4 data-zh="高中觀念小卡：γ 換成 β 的開關" data-en="High-school card: the γ-to-β switch">高中觀念小卡：γ 換成 β 的開關</h4>
+<p data-zh="&lt;b&gt;BCL11A&lt;/b&gt; 做出的蛋白質是一種轉錄因子，出生後把 γ 鏈基因壓下去。" data-en="The &lt;b&gt;BCL11A&lt;/b&gt; protein is a transcription factor that shuts the γ gene after birth."><b>BCL11A</b> 做出的蛋白質是一種轉錄因子，出生後把 γ 鏈基因壓下去。</p>
+<p data-zh="剪壞 BCL11A → 煞車失靈 → γ 鏈重新製造 → HbF（α&lt;sub&gt;2&lt;/sub&gt;γ&lt;sub&gt;2&lt;/sub&gt;）頂替缺少的 HbA。&lt;b&gt;它仍然需要 α 鏈&lt;/b&gt;。" data-en="Disrupt BCL11A → the brake fails → γ is made again → HbF (α&lt;sub&gt;2&lt;/sub&gt;γ&lt;sub&gt;2&lt;/sub&gt;) stands in for HbA. &lt;b&gt;It still needs α chains&lt;/b&gt;.">剪壞 BCL11A → 煞車失靈 → γ 鏈重新製造 → HbF（α<sub>2</sub>γ<sub>2</sub>）頂替缺少的 HbA。<b>它仍然需要 α 鏈</b>。</p>
+<p data-zh="補充：實際上市的療法是取出病人的造血幹細胞，只破壞 BCL11A 在紅血球系細胞裡的「加強開關」，再輸回體內。" data-en="Extra: the approved therapy edits the patient’s own blood stem cells, disrupting only the red-cell-specific enhancer of BCL11A, then returns them.">補充：實際上市的療法是取出病人的造血幹細胞，只破壞 BCL11A 在紅血球系細胞裡的「加強開關」，再輸回體內。</p>
+</div>
+<div class="note">
+<h4 data-zh="高中觀念小卡：天擇為什麼留下有缺陷的基因" data-en="High-school card: why selection keeps a faulty gene">高中觀念小卡：天擇為什麼留下有缺陷的基因</h4>
+<p data-zh="在瘧疾流行地區，&lt;b&gt;帶因者或輕症者&lt;/b&gt;比一般人不容易死於瘧疾，留下的後代較多，這個基因在族群中的比例就上升。" data-en="Where malaria is common, &lt;b&gt;carriers and mild cases&lt;/b&gt; die of it less often and leave more offspring, so the gene becomes more frequent.">在瘧疾流行地區，<b>帶因者或輕症者</b>比一般人不容易死於瘧疾，留下的後代較多，這個基因在族群中的比例就上升。</p>
+<p data-zh="重症者很難活到生育，天擇不會偏好重症。" data-en="Severe cases rarely reproduce, so selection does not favour severity.">重症者很難活到生育，天擇不會偏好重症。</p>
+<p data-zh="&lt;b&gt;趨同演化&lt;/b&gt;：來源不同的構造或基因變化，在相似的環境壓力下得到相似的功能。" data-en="&lt;b&gt;Convergent evolution&lt;/b&gt;: different origins, similar function under similar pressure."><b>趨同演化</b>：來源不同的構造或基因變化，在相似的環境壓力下得到相似的功能。</p>
+</div>
+<a class="ref-link" href="biology_mutations.html" data-zh="國中複習：突變與鐮形血球 →" data-en="Junior review: mutations and sickle cells →">國中複習：突變與鐮形血球 →</a>
+<a class="ref-link" href="hs_bio_12.html" data-zh="生2 複習：轉錄、轉譯與基因調控 →" data-en="Biology 2 review: transcription, translation, regulation →">生2 複習：轉錄、轉譯與基因調控 →</a>
+<a class="ref-link" href="biology_fossils_evolution.html" data-zh="國中複習：化石與演化 →" data-en="Junior review: fossils and evolution →">國中複習：化石與演化 →</a>
+<section class="exam" id="exam-tab1-b"></section>
+<div class="closure"><h3 data-zh="把概念帶走" data-en="Take it with you">把概念帶走</h3><p data-zh="乙型缺的是 β 鏈；把胎兒的 γ 鏈重新打開，就能用 HbF 補位。" data-en="β thalassaemia lacks β chains; reopening the fetal γ gene lets HbF fill in.">乙型缺的是 β 鏈；把胎兒的 γ 鏈重新打開，就能用 HbF 補位。</p></div>
+</div>
+  </section>
+  <section class="panel tab-view" id="tab2">
+<div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="細菌也會生病，也會「記仇」。" data-en="Bacteria get sick too, and they hold grudges.">細菌也會生病，也會「記仇」。</span><b data-zh="它把病毒的 DNA 剪下一小段存起來，下次同一種病毒再來，就照著比對、一刀剪斷。" data-en="They save a snip of virus DNA; next time they match it and cut.">它把病毒的 DNA 剪下一小段存起來，下次同一種病毒再來，就照著比對、一刀剪斷。</b></div>
+      </div>
+    </div>
+<div class="panel-header"><h2 data-zh="CRISPR/Cas：從細菌免疫到基因編輯" data-en="CRISPR/Cas: from bacterial immunity to gene editing">CRISPR/Cas：從細菌免疫到基因編輯</h2></div>
+<article class="read">
+<h3 data-zh="閱讀一：基因剪刀" data-en="Reading 1: gene scissors">閱讀一：基因剪刀</h3>
+<p data-zh="DNA是生命的藍圖，指揮細胞生產蛋白質，維持人體的生長與運作。當DNA的重要位置發生突變，「細胞工廠」運作失控，就可能造成生理失調，甚至產生白血病等重大遺傳疾病。生病了可以吃藥，但基因突變造成的疾病，藥物只能控制病情，想要根治，最好直接更正藍圖。" data-en="DNA is the blueprint of life: it directs cells to make proteins and keeps the body growing and working. A mutation at an important site can put the “cell factory” out of control and cause disorders, even serious genetic diseases such as leukaemia. Medicine can only control a disease caused by mutation; to cure it, it is best to correct the blueprint itself.">DNA是生命的藍圖，指揮細胞生產蛋白質，維持人體的生長與運作。當DNA的重要位置發生突變，「細胞工廠」運作失控，就可能造成生理失調，甚至產生白血病等重大遺傳疾病。生病了可以吃藥，但基因突變造成的疾病，藥物只能控制病情，想要根治，最好直接更正藍圖。</p>
+<p data-zh="2012年以前科學家進行基因編輯的工具主要有兩種：ZFN（Zinc Finger Nuclease）和TALEN（Transcription Activator-Like Effector Nuclease）。兩者都是利用蛋白質標定DNA的位置，然後利用FokI&lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;能切斷 DNA 或 RNA 的酵素。&quot; data-de=&quot;An enzyme that cuts DNA or RNA.&quot;&gt;核酸酶&lt;/button&gt;剪斷要編輯的基因，再進行插入或移除。不過ZFN和TALEN用來辨識DNA位置的蛋白質不容易製作，且ZFN對細胞有毒性，TALEN則因分子大不易高效導入，因此編輯一個基因十分困難，而這些困難在CRISPR/Cas得以解決。" data-en="Before 2012 there were two main editing tools, ZFN and TALEN. Both use a protein to find the place on DNA and the FokI nuclease to cut the gene, followed by insertion or removal. Their recognition proteins are hard to make, ZFN is toxic to cells and TALEN is too large to deliver efficiently, so editing even one gene was very difficult. CRISPR/Cas solved these problems.">2012年以前科學家進行基因編輯的工具主要有兩種：ZFN（Zinc Finger Nuclease）和TALEN（Transcription Activator-Like Effector Nuclease）。兩者都是利用蛋白質標定DNA的位置，然後利用FokI<button type="button" class="term" aria-expanded="false" data-dz="能切斷 DNA 或 RNA 的酵素。" data-de="An enzyme that cuts DNA or RNA.">核酸酶</button>剪斷要編輯的基因，再進行插入或移除。不過ZFN和TALEN用來辨識DNA位置的蛋白質不容易製作，且ZFN對細胞有毒性，TALEN則因分子大不易高效導入，因此編輯一個基因十分困難，而這些困難在CRISPR/Cas得以解決。</p>
+<p data-zh="CRISPR/Cas包括兩個部份：CRISPR（clustered regularly interspaced short palindromic repeats），一段排列奇特的DNA序列，第二個是Cas，一種核酸酶。2002年，科學家發現CRISPR經常和Cas基因連在一起，因此把這一段DNA合稱CRISPR/Cas。" data-en="CRISPR/Cas has two parts: CRISPR, a strangely arranged DNA sequence, and Cas, a nuclease. In 2002 scientists found that CRISPR is often linked to Cas genes, so the region is called CRISPR/Cas.">CRISPR/Cas包括兩個部份：CRISPR（clustered regularly interspaced short palindromic repeats），一段排列奇特的DNA序列，第二個是Cas，一種核酸酶。2002年，科學家發現CRISPR經常和Cas基因連在一起，因此把這一段DNA合稱CRISPR/Cas。</p>
+<p data-zh="CRISPR/Cas是細菌抵抗病毒攻擊的一套免疫系統。當病毒攻擊細菌，若細菌沒死，便會把病毒遺留下來的DNA片段加到自己的CRISPR中，成為一段&lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;插在重複序列之間的病毒 DNA 片段，像通緝照片。&quot; data-de=&quot;A piece of virus DNA stored between the repeats, like a wanted poster.&quot;&gt;spacer&lt;/button&gt;，如果一隻細菌曾遭受10種不同病毒攻擊，便會增加10個spacer。當遭受病毒攻擊時，細菌的CRISPR/Cas便會比對病毒的DNA序列，如果和某個spacer一樣，那就表示此病毒曾經來犯，Cas便會將這個病毒的DNA剪斷，使其失去攻擊能力。" data-en="CRISPR/Cas is a bacterial immune system against viruses. If a bacterium survives an attack, it adds a piece of the virus DNA to its CRISPR as a spacer; after ten different viruses it has ten more spacers. At the next attack it compares the virus DNA with the spacers; a match means an old enemy, and Cas cuts the virus DNA to disarm it.">CRISPR/Cas是細菌抵抗病毒攻擊的一套免疫系統。當病毒攻擊細菌，若細菌沒死，便會把病毒遺留下來的DNA片段加到自己的CRISPR中，成為一段<button type="button" class="term" aria-expanded="false" data-dz="插在重複序列之間的病毒 DNA 片段，像通緝照片。" data-de="A piece of virus DNA stored between the repeats, like a wanted poster.">spacer</button>，如果一隻細菌曾遭受10種不同病毒攻擊，便會增加10個spacer。當遭受病毒攻擊時，細菌的CRISPR/Cas便會比對病毒的DNA序列，如果和某個spacer一樣，那就表示此病毒曾經來犯，Cas便會將這個病毒的DNA剪斷，使其失去攻擊能力。</p>
+<p data-zh="目前CRISPR/Cas系統粗略分成三大類：Type I、II、III。其中Type I、III切斷病毒的DNA，需要八種Cas；而Type II只需要一種，即Cas9。因此，type II的CRISPR/Cas9特別受到科學家的青睞。2013年科學家將這套系統成功應用於哺乳動物多個基因的編修，以往ZFN和TALEN只能改變一個基因，但動物的表現型大多由多個基因控制，例如人類的身高、智商以及大部份的疾病，對於這些需求，ZFN和TALEN毫無用武之地，而CRISPR/Cas9系統則沒有這個限制，大幅放寬應用範圍。" data-en="CRISPR/Cas systems fall roughly into Types I, II and III. Types I and III need eight Cas proteins to cut virus DNA; Type II needs only one, Cas9, which is why CRISPR/Cas9 is favoured. In 2013 it was used to edit several genes in mammals. ZFN and TALEN could change only one gene, yet most animal traits (height, intelligence, most diseases) depend on many genes; CRISPR/Cas9 has no such limit.">目前CRISPR/Cas系統粗略分成三大類：Type I、II、III。其中Type I、III切斷病毒的DNA，需要八種Cas；而Type II只需要一種，即Cas9。因此，type II的CRISPR/Cas9特別受到科學家的青睞。2013年科學家將這套系統成功應用於哺乳動物多個基因的編修，以往ZFN和TALEN只能改變一個基因，但動物的表現型大多由多個基因控制，例如人類的身高、智商以及大部份的疾病，對於這些需求，ZFN和TALEN毫無用武之地，而CRISPR/Cas9系統則沒有這個限制，大幅放寬應用範圍。</p>
+<p data-zh="雖然現在CRISPR/Cas9使用在人類身上還有許多技術問題需要克服，如：效率太低、&lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;剪刀剪到不該剪的地方。&quot; data-de=&quot;The scissors cutting somewhere they should not.&quot;&gt;脫靶效應&lt;/button&gt;（off-target effect）等，各國法規和醫學倫理上也有諸多限制，但未來這些問題終將被解決。" data-en="CRISPR/Cas9 in humans still faces technical problems such as low efficiency and off-target effects, and legal and ethical limits in many countries, but these will eventually be solved.">雖然現在CRISPR/Cas9使用在人類身上還有許多技術問題需要克服，如：效率太低、<button type="button" class="term" aria-expanded="false" data-dz="剪刀剪到不該剪的地方。" data-de="The scissors cutting somewhere they should not.">脫靶效應</button>（off-target effect）等，各國法規和醫學倫理上也有諸多限制，但未來這些問題終將被解決。</p>
+</article>
+<div class="note">
+<h4 data-zh="高中觀念小卡：Cas9 靠什麼找到位置（補充，文章沒提）" data-en="High-school card: how Cas9 finds its target (extra, not in the text)">高中觀念小卡：Cas9 靠什麼找到位置（補充，文章沒提）</h4>
+<p data-zh="spacer 會先轉錄成一小段 &lt;b&gt;引導 RNA&lt;/b&gt;，Cas9 帶著它，沿著 DNA 找能&lt;b&gt;互補配對&lt;/b&gt;的地方。" data-en="A spacer is transcribed into a short &lt;b&gt;guide RNA&lt;/b&gt;; Cas9 carries it and looks for DNA that &lt;b&gt;base-pairs&lt;/b&gt; with it.">spacer 會先轉錄成一小段 <b>引導 RNA</b>，Cas9 帶著它，沿著 DNA 找能<b>互補配對</b>的地方。</p>
+<p data-zh="ZFN、TALEN 換目標要重做一個蛋白質；CRISPR 只要&lt;b&gt;換一段 RNA&lt;/b&gt;，所以便宜又快，還能一次放好幾段，同時改多個基因。" data-en="ZFN and TALEN need a new protein for each target; CRISPR only needs &lt;b&gt;a new RNA&lt;/b&gt;, so it is cheap and quick, and several guides can edit several genes at once.">ZFN、TALEN 換目標要重做一個蛋白質；CRISPR 只要<b>換一段 RNA</b>，所以便宜又快，還能一次放好幾段，同時改多個基因。</p>
+<div class="cmp-wrap"><table class="cmp"><tr><th data-zh="工具" data-en="Tool">工具</th><th data-zh="怎麼找位置" data-en="Finds the site with">怎麼找位置</th><th data-zh="誰來剪" data-en="Cutter">誰來剪</th></tr><tr><td>ZFN、TALEN</td><td data-zh="蛋白質" data-en="a protein">蛋白質</td><td>FokI</td></tr><tr><td>CRISPR/Cas9</td><td data-zh="RNA 配對" data-en="RNA pairing">RNA 配對</td><td>Cas9</td></tr></table></div>
+</div>
+<a class="ref-link" href="biology_biotechnology.html" data-zh="國中複習：基因轉殖（重組 DNA）→" data-en="Junior review: genetic engineering →">國中複習：基因轉殖（重組 DNA）→</a>
+<a class="ref-link" href="hs_bio_12.html" data-zh="生2 複習：鹼基配對與轉錄 →" data-en="Biology 2 review: base pairing and transcription →">生2 複習：鹼基配對與轉錄 →</a>
+<section class="exam" id="exam-tab2"></section>
+<div class="closure"><h3 data-zh="把概念帶走" data-en="Take it with you">把概念帶走</h3><p data-zh="CRISPR/Cas9＝用 RNA 認位置、用 Cas9 剪 DNA；好用，但效率、脫靶與倫理都還要把關。" data-en="CRISPR/Cas9 = RNA finds the site, Cas9 cuts. Powerful, but efficiency, off-target cuts and ethics need care.">CRISPR/Cas9＝用 RNA 認位置、用 Cas9 剪 DNA；好用，但效率、脫靶與倫理都還要把關。</p></div>
+  </section>
+  <section class="panel tab-view" id="tab3">
+<div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="燒脂肪不是只為了拿能量。" data-en="Burning fat is not only about energy.">燒脂肪不是只為了拿能量。</span><b data-zh="燒出來的小零件，還能拿去貼在纏 DNA 的蛋白質上，把某些基因打開！" data-en="A by-product can be stuck onto the proteins that wrap DNA and switch genes on!">燒出來的小零件，還能拿去貼在纏 DNA 的蛋白質上，把某些基因打開！</b></div>
+      </div>
+    </div>
+<div class="panel-header"><h2 data-zh="脂肪酸氧化、組蛋白乙醯化與淋巴管" data-en="Fatty acid oxidation, acetylation and lymphatics">脂肪酸氧化、組蛋白乙醯化與淋巴管</h2></div>
+<article class="read">
+<h3 data-zh="閱讀二：淋巴管怎麼長出來" data-en="Reading 2: how lymphatics grow">閱讀二：淋巴管怎麼長出來</h3>
+<p data-zh="由淋巴內皮細胞（簡稱LECs）排列所組成的淋巴管，對於&lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;身體裡液體的量和成分保持穩定。&quot; data-de=&quot;Keeping the amount and make-up of body fluids steady.&quot;&gt;體液恆定&lt;/button&gt;、免疫反應、脂質運送以及健康調控相當重要。過多的淋巴管生成有利於癌症轉移和發炎，而淋巴管生成不足則會導致淋巴水腫。" data-en="Lymphatic vessels, lined by lymphatic endothelial cells (LECs), matter for fluid balance, immunity, fat transport and health. Too much lymphatic growth favours cancer spread and inflammation; too little causes lymphoedema.">由淋巴內皮細胞（簡稱LECs）排列所組成的淋巴管，對於<button type="button" class="term" aria-expanded="false" data-dz="身體裡液體的量和成分保持穩定。" data-de="Keeping the amount and make-up of body fluids steady.">體液恆定</button>、免疫反應、脂質運送以及健康調控相當重要。過多的淋巴管生成有利於癌症轉移和發炎，而淋巴管生成不足則會導致淋巴水腫。</p>
+<p data-zh="2017年科學家發現，參與淋巴管發育過程的重要代謝路徑是脂肪酸β-氧化作用（fatty acid β-oxidation），在脂肪酸氧化分解的一系列反應後，最終會產生重要的代謝物－&lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;細胞分解養分時產生的小分子，帶著一個可以轉送的「乙醯基」。&quot; data-de=&quot;A small molecule made while breaking down food; it carries a transferable acetyl group.&quot;&gt;乙醯輔酶 A&lt;/button&gt;（acetyl CoA），進入TCA循環。" data-en="In 2017 scientists found that a key pathway in lymphatic development is fatty acid β-oxidation, which finally yields an important metabolite, acetyl CoA, that enters the TCA cycle.">2017年科學家發現，參與淋巴管發育過程的重要代謝路徑是脂肪酸β-氧化作用（fatty acid β-oxidation），在脂肪酸氧化分解的一系列反應後，最終會產生重要的代謝物－<button type="button" class="term" aria-expanded="false" data-dz="細胞分解養分時產生的小分子，帶著一個可以轉送的「乙醯基」。" data-de="A small molecule made while breaking down food; it carries a transferable acetyl group.">乙醯輔酶 A</button>（acetyl CoA），進入TCA循環。</p>
+<p data-zh="科學家利用基因轉殖的小鼠進行觀察，發現若LECs進行脂肪酸β-氧化作用，若無&lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;決定整條反應路徑快慢的那個酵素。&quot; data-de=&quot;The enzyme that sets the pace of a whole pathway.&quot;&gt;速率控制酶&lt;/button&gt;CPT1A參與，將會損害淋巴管發育；其後更發現，&lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;結合在 DNA 上、控制基因要不要轉錄的蛋白質。&quot; data-de=&quot;A protein that binds DNA and controls whether a gene is transcribed.&quot;&gt;轉錄因子&lt;/button&gt;PROX1可以促進CPT1A的表現，進而增加乙醯輔酶A的產量。由於組蛋白乙醯轉移酶p300（簡稱p300）可利用乙醯輔酶A，造成淋巴管生成基因的組蛋白（histone）乙醯化，進而可以增加淋巴管生成基因的表現，且此種特定區域組蛋白乙醯化的現象是由p300與PROX1相互作用而促成的。" data-en="Using transgenic mice they found that without CPT1A, the rate-limiting enzyme of fatty acid β-oxidation in LECs, lymphatic development is damaged. The transcription factor PROX1 boosts CPT1A expression and so raises acetyl CoA. The histone acetyltransferase p300 uses acetyl CoA to acetylate histones at lymphatic genes, increasing their expression; this region-specific acetylation depends on p300 interacting with PROX1.">科學家利用基因轉殖的小鼠進行觀察，發現若LECs進行脂肪酸β-氧化作用，若無<button type="button" class="term" aria-expanded="false" data-dz="決定整條反應路徑快慢的那個酵素。" data-de="The enzyme that sets the pace of a whole pathway.">速率控制酶</button>CPT1A參與，將會損害淋巴管發育；其後更發現，<button type="button" class="term" aria-expanded="false" data-dz="結合在 DNA 上、控制基因要不要轉錄的蛋白質。" data-de="A protein that binds DNA and controls whether a gene is transcribed.">轉錄因子</button>PROX1可以促進CPT1A的表現，進而增加乙醯輔酶A的產量。由於組蛋白乙醯轉移酶p300（簡稱p300）可利用乙醯輔酶A，造成淋巴管生成基因的組蛋白（histone）乙醯化，進而可以增加淋巴管生成基因的表現，且此種特定區域組蛋白乙醯化的現象是由p300與PROX1相互作用而促成的。</p>
+<p data-zh="在這研究中，科學家證明代謝物具有調節淋巴管發育的特性，未來或許可藉由脂肪酸的膳食調節或補充代謝物來改善淋巴管生成失衡所引起的疾病。" data-en="The study shows that metabolites can regulate lymphatic development; diet or metabolite supplements might one day treat diseases caused by unbalanced lymphatic growth.">在這研究中，科學家證明代謝物具有調節淋巴管發育的特性，未來或許可藉由脂肪酸的膳食調節或補充代謝物來改善淋巴管生成失衡所引起的疾病。</p>
+</article>
+<div class="note">
+<h4 data-zh="高中觀念小卡：組蛋白乙醯化" data-en="High-school card: histone acetylation">高中觀念小卡：組蛋白乙醯化</h4>
+<p data-zh="DNA 纏在&lt;b&gt;組蛋白&lt;/b&gt;上。纏得緊，轉錄的酵素靠不上去。" data-en="DNA is wound on &lt;b&gt;histones&lt;/b&gt;. Wound tightly, the transcription enzymes cannot get in.">DNA 纏在<b>組蛋白</b>上。纏得緊，轉錄的酵素靠不上去。</p>
+<p data-zh="在組蛋白上加&lt;b&gt;乙醯基&lt;/b&gt;，DNA 變鬆，基因比較容易轉錄。乙醯基的來源就是乙醯輔酶 A。" data-en="Adding &lt;b&gt;acetyl groups&lt;/b&gt; to histones loosens the DNA and eases transcription. Acetyl CoA supplies them.">在組蛋白上加<b>乙醯基</b>，DNA 變鬆，基因比較容易轉錄。乙醯基的來源就是乙醯輔酶 A。</p>
+<p data-zh="整條線：&lt;b&gt;PROX1 → CPT1A → 脂肪酸 β-氧化 → 乙醯輔酶 A →（p300＋PROX1）組蛋白乙醯化 → 淋巴管基因表現&lt;/b&gt;。" data-en="The chain: &lt;b&gt;PROX1 → CPT1A → β-oxidation → acetyl CoA → (p300 + PROX1) acetylation → lymphatic genes on&lt;/b&gt;.">整條線：<b>PROX1 → CPT1A → 脂肪酸 β-氧化 → 乙醯輔酶 A →（p300＋PROX1）組蛋白乙醯化 → 淋巴管基因表現</b>。</p>
+</div>
+<a class="ref-link" href="biology_human_transport.html" data-zh="國中複習：組織液與淋巴分頁 →" data-en="Junior review: tissue fluid and lymph tab →">國中複習：組織液與淋巴分頁 →</a>
+<a class="ref-link" href="hs_bio_12.html" data-zh="生2 複習：基因調控分頁 →" data-en="Biology 2 review: gene regulation tab →">生2 複習：基因調控分頁 →</a>
+<div class="lab-panel" id="labB">
+<h2 data-zh="動手做：切斷一環，後面會怎樣？" data-en="Try it: break one link">動手做：切斷一環，後面會怎樣？</h2>
+<svg class="lab-view" id="labB-view" viewBox="0 0 960 420" role="img" aria-label="CPT1A pathway"></svg>
+<output id="labB-out" aria-live="polite"></output>
+<p class="guide" data-zh="先選處理方式，猜淋巴管生成基因的表現，再看哪幾環亮起來。" data-en="Pick a treatment, predict the lymphatic gene expression, then see which links light up.">先選處理方式，猜淋巴管生成基因的表現，再看哪幾環亮起來。</p>
+<div class="lab-row" id="labB-ctl"><button type="button" data-case="normal" aria-pressed="true" data-zh="正常" data-en="Normal">正常</button><button type="button" data-case="block" aria-pressed="false" data-zh="抑制 CPT1A" data-en="Block CPT1A">抑制 CPT1A</button><button type="button" data-case="rescue" aria-pressed="false" data-zh="沒有 CPT1A，但補乙醯輔酶 A" data-en="No CPT1A, but add acetyl CoA">沒有 CPT1A，但補乙醯輔酶 A</button><span style="flex-basis:100%"></span><button type="button" data-guess="1" data-zh="基因表現高" data-en="Genes on">基因表現高</button><button type="button" data-guess="0" data-zh="基因表現低" data-en="Genes off">基因表現低</button></div>
+</div>
+<section class="exam" id="exam-tab3"></section>
+<div class="closure"><h3 data-zh="把概念帶走" data-en="Take it with you">把概念帶走</h3><p data-zh="代謝物不只是燃料，也能當訊號：脂肪酸氧化供應乙醯基，決定淋巴管基因開不開。" data-en="Metabolites are signals too: fat oxidation supplies the acetyl groups that open lymphatic genes.">代謝物不只是燃料，也能當訊號：脂肪酸氧化供應乙醯基，決定淋巴管基因開不開。</p></div>
+  </section>
+  <section class="panel tab-view" id="tab4">
+<div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="影印一次，邊緣就少一點點。" data-en="Each photocopy loses a bit of the margin.">影印一次，邊緣就少一點點。</span><b data-zh="染色體末端的端粒，就是那圈先讓人剪掉也沒關係的白邊。" data-en="Telomeres are the blank margin that can safely be trimmed first.">染色體末端的端粒，就是那圈先讓人剪掉也沒關係的白邊。</b></div>
+      </div>
+    </div>
+<div class="panel-header"><h2 data-zh="端粒、端粒酶與細胞衰老" data-en="Telomeres, telomerase and ageing cells">端粒、端粒酶與細胞衰老</h2></div>
+<article class="read">
+<h3 data-zh="第 2～3 題短文：端粒" data-en="Reading for Q2–3: telomeres">第 2～3 題短文：端粒</h3>
+<p data-zh="生物細胞在體內和體外的複製能力都有限，絕大部分的細胞經一定次數分裂後就不再具分裂能力，稱為&lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;細胞還活著，但不再分裂。&quot; data-de=&quot;The cell is still alive but no longer divides.&quot;&gt;細胞衰老&lt;/button&gt;，此狀況與細胞的端粒（telomeres）長短有關。端粒是一種真核細胞染色體末端的DNA片段，這個片段由富含G的重複序列和蛋白質組成，不同生物在這個片段上的組成不同，例如：人與老鼠的重複序列為TTAGGG，而蛔蟲為TTAGGC，但另外一種Tetrahymena（單細胞纖毛原生動物）的重複序列則為TTGGGG。不同生物的端粒核酸序列之重複數目均不相同，例如在Tetrahymena這個物種的重複為70，但人類的重複次數可達2,000；研究也發現人體內神經組織和皮膜組織的端粒核酸序列重複數目，也存在明顯的差異。" data-en="Cells have a limited ability to divide, both in the body and in culture; after a certain number of divisions most stop, which is called cell senescence and is linked to telomere length. A telomere is the DNA at the end of a eukaryotic chromosome, made of G-rich repeats plus proteins. The repeat differs between organisms: TTAGGG in humans and mice, TTAGGC in roundworms, TTGGGG in Tetrahymena (a ciliate). The number of repeats also differs: 70 in Tetrahymena, up to 2,000 in humans, and it differs clearly between human nervous and epithelial tissue.">生物細胞在體內和體外的複製能力都有限，絕大部分的細胞經一定次數分裂後就不再具分裂能力，稱為<button type="button" class="term" aria-expanded="false" data-dz="細胞還活著，但不再分裂。" data-de="The cell is still alive but no longer divides.">細胞衰老</button>，此狀況與細胞的端粒（telomeres）長短有關。端粒是一種真核細胞染色體末端的DNA片段，這個片段由富含G的重複序列和蛋白質組成，不同生物在這個片段上的組成不同，例如：人與老鼠的重複序列為TTAGGG，而蛔蟲為TTAGGC，但另外一種Tetrahymena（單細胞纖毛原生動物）的重複序列則為TTGGGG。不同生物的端粒核酸序列之重複數目均不相同，例如在Tetrahymena這個物種的重複為70，但人類的重複次數可達2,000；研究也發現人體內神經組織和皮膜組織的端粒核酸序列重複數目，也存在明顯的差異。</p>
+<p data-zh="DNA的複製過程中，端粒上會有一小段DNA無法被複製，使得端粒的長度會隨著細胞分裂次數的增加而縮短。當端粒縮短至一定長度時，細胞就不再分裂，即所謂衰老。端粒的序列中雖然沒有攜帶基因，但這個序列卻與細胞的存活有關。一般而言，細胞在經過幾代的分裂後，染色體會愈來愈短，終將趨於死亡。但若如此，單細胞生物豈不早就滅絕了？因此，科學家推測DNA複製中，除DNA聚合酶外，可能另有酶來協助端粒複製。" data-en="During DNA replication a short piece of the telomere cannot be copied, so telomeres shorten with each division. Below a certain length the cell stops dividing. Telomeres carry no genes, yet they matter for survival. If chromosomes only got shorter, single-celled organisms would long ago have died out, so scientists guessed that besides DNA polymerase another enzyme helps copy telomeres.">DNA的複製過程中，端粒上會有一小段DNA無法被複製，使得端粒的長度會隨著細胞分裂次數的增加而縮短。當端粒縮短至一定長度時，細胞就不再分裂，即所謂衰老。端粒的序列中雖然沒有攜帶基因，但這個序列卻與細胞的存活有關。一般而言，細胞在經過幾代的分裂後，染色體會愈來愈短，終將趨於死亡。但若如此，單細胞生物豈不早就滅絕了？因此，科學家推測DNA複製中，除DNA聚合酶外，可能另有酶來協助端粒複製。</p>
+<p data-zh="1985年，美國科學家格里德和布拉本在Tetrahymena中發現一種能在染色體3′端加入一小段DNA序列的酶，稱為&lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;能把端粒加長的酵素。&quot; data-de=&quot;The enzyme that lengthens telomeres.&quot;&gt;端粒酶&lt;/button&gt;（telomerase）。功能是使端粒長度得以維持甚或延長，在端粒酶蛋白的結構中，還包含一小段RNA作為模版，以合成端粒DNA，加到染色體末端。1990年，科學家提出假說，認為Tetrahymena依賴端粒酶得以維持生存，當端粒酶基因突變，細胞就會死亡。格里德後來又發現人類許多體細胞缺少端粒酶，體外培養時，一般只能分裂80〜90次；而年老人的細胞則只有20〜30次。顯示人類體細胞隨分裂次數增加，其後代細胞更顯衰老。" data-en="In 1985 Greider and Blackburn found in Tetrahymena an enzyme, telomerase, that adds DNA to the 3′ end of chromosomes and keeps or lengthens telomeres. Besides protein it contains a short RNA used as the template. In 1990 it was proposed that Tetrahymena depends on telomerase to survive: mutate its gene and the cells die. Many human body cells lack telomerase: in culture they usually divide 80–90 times, and cells from old people only 20–30 times.">1985年，美國科學家格里德和布拉本在Tetrahymena中發現一種能在染色體3′端加入一小段DNA序列的酶，稱為<button type="button" class="term" aria-expanded="false" data-dz="能把端粒加長的酵素。" data-de="The enzyme that lengthens telomeres.">端粒酶</button>（telomerase）。功能是使端粒長度得以維持甚或延長，在端粒酶蛋白的結構中，還包含一小段RNA作為模版，以合成端粒DNA，加到染色體末端。1990年，科學家提出假說，認為Tetrahymena依賴端粒酶得以維持生存，當端粒酶基因突變，細胞就會死亡。格里德後來又發現人類許多體細胞缺少端粒酶，體外培養時，一般只能分裂80〜90次；而年老人的細胞則只有20〜30次。顯示人類體細胞隨分裂次數增加，其後代細胞更顯衰老。</p>
+</article>
+<div class="note">
+<h4 data-zh="高中觀念小卡：為什麼末端補不滿" data-en="High-school card: why the very end is not filled">高中觀念小卡：為什麼末端補不滿</h4>
+<p data-zh="DNA 聚合酶&lt;b&gt;不能從零開始&lt;/b&gt;，要先有一小段引子；而且只能沿一個方向接長。" data-en="DNA polymerase &lt;b&gt;cannot start from nothing&lt;/b&gt;: it needs a short primer and extends in one direction only.">DNA 聚合酶<b>不能從零開始</b>，要先有一小段引子；而且只能沿一個方向接長。</p>
+<p data-zh="最末端那段引子拿掉以後，沒有地方可以接著補，新股就短了一截。" data-en="Once the last primer is removed there is nothing to extend from, so the new strand is a little short.">最末端那段引子拿掉以後，沒有地方可以接著補，新股就短了一截。</p>
+<p data-zh="&lt;b&gt;端粒酶＝蛋白質＋RNA&lt;/b&gt;：用自帶的 RNA 當模版，把 3′ 端的重複序列加長。" data-en="&lt;b&gt;Telomerase = protein + RNA&lt;/b&gt;: it uses its own RNA as a template to lengthen the 3′ end."><b>端粒酶＝蛋白質＋RNA</b>：用自帶的 RNA 當模版，把 3′ 端的重複序列加長。</p>
+<svg viewBox="0 0 900 250" role="img" aria-label="telomere shortening" style="display:block;width:100%;max-width:760px;height:auto;margin:10px auto;background:#102934;border-radius:12px" id="telo-fig"></svg>
+</div>
+<a class="ref-link" href="biology_cell_division.html" data-zh="國中複習：染色體與細胞分裂 →" data-en="Junior review: chromosomes and cell division →">國中複習：染色體與細胞分裂 →</a>
+<a class="ref-link" href="hs_bio_12.html" data-zh="生2 複習：DNA 複製分頁 →" data-en="Biology 2 review: DNA replication tab →">生2 複習：DNA 複製分頁 →</a>
+<section class="exam" id="exam-tab4"></section>
+<div class="closure"><h3 data-zh="把概念帶走" data-en="Take it with you">把概念帶走</h3><p data-zh="端粒隨分裂變短；端粒酶能把它補長。生殖細胞、幹細胞和多數癌細胞有較高的端粒酶活性。" data-en="Telomeres shorten with division; telomerase restores them. Germ cells, stem cells and most cancer cells have high activity.">端粒隨分裂變短；端粒酶能把它補長。生殖細胞、幹細胞和多數癌細胞有較高的端粒酶活性。</p></div>
+  </section>
+  <section class="panel tab-view" id="tab5">
+<div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="爬到高山上，身體會多做紅血球。" data-en="On a high mountain your body makes more red cells.">爬到高山上，身體會多做紅血球。</span><b data-zh="可是細胞沒有氧氣計，它怎麼「量」出氧氣不夠？" data-en="Cells have no oxygen meter, so how do they measure the shortage?">可是細胞沒有氧氣計，它怎麼「量」出氧氣不夠？</b></div>
+      </div>
+    </div>
+<div class="panel-header"><h2 data-zh="細胞怎麼感測氧氣" data-en="How cells sense oxygen">細胞怎麼感測氧氣</h2></div>
+<article class="read">
+<h3 data-zh="閱讀題五：HIF-1α" data-en="Reading 5: HIF-1α">閱讀題五：HIF-1α</h3>
+<p data-zh="2019年諾貝爾生理或醫學獎得主：William G. Kaelin Jr.、Sir Peter J. Ratcliffe和Gregg L. Semenza等三人，發現了細胞如何感測並且適應氧氣濃度變化，他們發現了一種分子機制，細胞能利用這個機制去改變基因的活性，以適應不同的氧氣濃度。研究發現HIF-1α蛋白質扮演重要角色，在正常氧氣濃度時，HIF-1α蛋白質會被&lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;蛋白質被拆解掉。&quot; data-de=&quot;The protein being broken down.&quot;&gt;降解&lt;/button&gt;。反之，當細胞處在缺氧環境時，HIF-1α濃度就會在細胞質裡逐漸攀高，HIF-1α便進入細胞核內，啟動跟缺氧調節有關的基因(如附圖)。" data-en="The 2019 Nobel Prize in Physiology or Medicine went to William G. Kaelin Jr., Sir Peter J. Ratcliffe and Gregg L. Semenza for discovering how cells sense and adapt to oxygen: a molecular mechanism that changes gene activity to suit the oxygen level. The protein HIF-1α is central. With normal oxygen it is degraded. In low oxygen it builds up in the cytoplasm, enters the nucleus and switches on genes for coping with hypoxia (see figure).">2019年諾貝爾生理或醫學獎得主：William G. Kaelin Jr.、Sir Peter J. Ratcliffe和Gregg L. Semenza等三人，發現了細胞如何感測並且適應氧氣濃度變化，他們發現了一種分子機制，細胞能利用這個機制去改變基因的活性，以適應不同的氧氣濃度。研究發現HIF-1α蛋白質扮演重要角色，在正常氧氣濃度時，HIF-1α蛋白質會被<button type="button" class="term" aria-expanded="false" data-dz="蛋白質被拆解掉。" data-de="The protein being broken down.">降解</button>。反之，當細胞處在缺氧環境時，HIF-1α濃度就會在細胞質裡逐漸攀高，HIF-1α便進入細胞核內，啟動跟缺氧調節有關的基因(如附圖)。</p>
+<p data-zh="當組織缺氧時，細胞微環境就會引發上述的缺氧相關訊號的啟動及活化，進而改變細胞膜的通透性，甚至誘導&lt;button type=&quot;button&quot; class=&quot;term&quot; aria-expanded=&quot;false&quot; data-dz=&quot;從原有血管長出新的血管。&quot; data-de=&quot;New blood vessels sprouting from existing ones.&quot;&gt;血管新生&lt;/button&gt;，給予更多的氧氣供給環境，因此抑制血管新生可作為癌症治療或其他與血管新生有關疾病的一個新策略。" data-en="When tissue lacks oxygen these signals are activated, changing membrane permeability and even inducing new blood vessels to supply more oxygen. Blocking new vessel growth is therefore a new strategy against cancer and other diseases that involve it.">當組織缺氧時，細胞微環境就會引發上述的缺氧相關訊號的啟動及活化，進而改變細胞膜的通透性，甚至誘導<button type="button" class="term" aria-expanded="false" data-dz="從原有血管長出新的血管。" data-de="New blood vessels sprouting from existing ones.">血管新生</button>，給予更多的氧氣供給環境，因此抑制血管新生可作為癌症治療或其他與血管新生有關疾病的一個新策略。</p>
+</article>
+<figure class="exam-fig"><img src="assets/hs_bio_13/fig_hif.jpg" alt="有氧與缺氧時 HIF-1α 的去向（原試卷附圖）" class="mid" loading="lazy"><figcaption data-zh="有氧與缺氧時 HIF-1α 的去向（原試卷附圖）" data-en="HIF-1α with and without oxygen (from the exam)">有氧與缺氧時 HIF-1α 的去向（原試卷附圖）</figcaption></figure>
+<div class="note">
+<h4 data-zh="高中觀念小卡：貼標籤，才拆得掉" data-en="High-school card: tag first, then destroy">高中觀念小卡：貼標籤，才拆得掉</h4>
+<p data-zh="有氧時：酵素用氧把 HIF-1α 掛上 &lt;b&gt;−OH&lt;/b&gt; → &lt;b&gt;VHL&lt;/b&gt; 認出它 → 送去分解。" data-en="With oxygen: an enzyme uses O&lt;sub&gt;2&lt;/sub&gt; to add &lt;b&gt;−OH&lt;/b&gt; to HIF-1α → &lt;b&gt;VHL&lt;/b&gt; recognises it → it is destroyed.">有氧時：酵素用氧把 HIF-1α 掛上 <b>−OH</b> → <b>VHL</b> 認出它 → 送去分解。</p>
+<p data-zh="缺氧時：掛不上 −OH → VHL 認不得 → HIF-1α 累積，進核和 &lt;b&gt;HIF-1β&lt;/b&gt; 一起啟動基因。" data-en="Without oxygen: no −OH → VHL misses it → HIF-1α builds up, joins &lt;b&gt;HIF-1β&lt;/b&gt; in the nucleus and switches genes on.">缺氧時：掛不上 −OH → VHL 認不得 → HIF-1α 累積，進核和 <b>HIF-1β</b> 一起啟動基因。</p>
+<p data-zh="補充：人體內紅血球生成素（EPO）主要由同一家族的 HIF-2α 調控；考題沿用 HIF-1α 的說法。" data-en="Extra: in the body erythropoietin (EPO) is mainly controlled by the related HIF-2α; the exam uses HIF-1α.">補充：人體內紅血球生成素（EPO）主要由同一家族的 HIF-2α 調控；考題沿用 HIF-1α 的說法。</p>
+</div>
+<a class="ref-link" href="biology_human_transport.html" data-zh="國中複習：紅血球運送氧氣（血液成分分頁）→" data-en="Junior review: red cells carry oxygen →">國中複習：紅血球運送氧氣（血液成分分頁）→</a>
+<a class="ref-link" href="hs_bio_12.html" data-zh="生2 動手做：O&lt;sub&gt;2&lt;/sub&gt;、VHL 與基因開關（基因調控分頁）→" data-en="Biology 2 lab: O&lt;sub&gt;2&lt;/sub&gt;, VHL and the gene switch (regulation tab) →">生2 動手做：O<sub>2</sub>、VHL 與基因開關（基因調控分頁）→</a>
+<section class="exam" id="exam-tab5"></section>
+<div class="closure"><h3 data-zh="把概念帶走" data-en="Take it with you">把概念帶走</h3><p data-zh="有氧就貼標籤拆掉，缺氧就留下來開基因：用「蛋白質留不留得住」來量氧氣。" data-en="With oxygen HIF is tagged and destroyed; without it HIF stays and opens genes: protein survival is the oxygen meter.">有氧就貼標籤拆掉，缺氧就留下來開基因：用「蛋白質留不留得住」來量氧氣。</p></div>
+  </section>
+</div>
+<script>
+  let LANG = 'zh';
+  function tr(zhText, enText) { return LANG === 'en' ? enText : zhText; }
+  function applyTranslations() {
+    document.querySelectorAll('[data-zh][data-en]').forEach(el => { el.innerHTML = el.getAttribute('data-' + LANG); });
+    document.querySelectorAll('.lang-btn').forEach(b => {
+      const on = b.dataset.lang === LANG;
+      b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on));
+    });
+  }
+  function setLanguage(lang) {
+    LANG = lang;
+    document.documentElement.lang = LANG === 'en' ? 'en' : 'zh-Hant';
+    document.title = LANG === 'en' ? "Genes and Medicine" : "基因與醫學";
+    applyTranslations();
+    document.dispatchEvent(new Event('langchange'));
+  }
+  document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => setLanguage(b.dataset.lang)));
+
+  function switchTab(tab) {
+    document.querySelectorAll('.tab-view').forEach(v => v.classList.toggle('active', v.id === tab));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    document.dispatchEvent(new Event('motiontab'));
+  }
+  document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+  function setSub(tab, sub) {
+    const host = document.getElementById(tab);
+    host.querySelectorAll('.sub-view').forEach(v => v.classList.toggle('active', v.id === tab + '-' + sub));
+    host.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.sub === sub));
+    document.dispatchEvent(new Event('motiontab'));
+  }
+
+  function dismissIntro() {
+    const el = document.getElementById('introScreen');
+    if (!el || el.classList.contains('exiting')) return;
+    el.classList.add('exiting');
+    setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 720);
+  }
+  document.getElementById('introScreen').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dismissIntro(); } });
+  applyTranslations();
+</script>
+<script src="hs_js/hs_bio_13_labs_1226_v1.js?v=20261226-a"></script>
+<script src="hs_js/hs_bio_13_exam_1226_v1.js?v=20261226-a"></script>
+<script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
+<script defer src="assets/quiz/quiz_hs_bio_13_1226_v1.js?v=20261226-a"></script>
+<script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
+<script defer src="assets/exam_mark_1226_v1.js?v=20261226-a"></script>
+<script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
+<script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
+<script defer src="assets/visit_counter_1206_v1.js?v=20261207-b"></script>
+</body>
+</html>
