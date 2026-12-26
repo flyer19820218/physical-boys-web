@@ -73,3 +73,7 @@
 `biology_reproduction_flowers.html` 的花、雌蕊、胚珠、百合、蜜蜂、玉米與玻片器材插圖改用 `assets/biology/flower_hand_1224_v1/`（程式手繪原創、透明背景，原始碼 `tools/art/flower_1224/`）；課本照片照舊保留。
 
 `biology_asexual_reproduction.html` 的草履蟲、酵母菌、海星、水綿、黑黴菌與青黴菌動畫改用 `assets/biology/asexual_art_1224_v1.js` 與 `assets/biology/asexual_hand_1224_v1/`（程式手繪原創，原始碼 `tools/art/asexual_1224/`）；左側課本照片照舊保留。說明見 [來源](biology/asexual_hand_1224_v1/sources.md)。
+
+## 歷屆會考附圖（climate_ocean_8 聖嬰現象）｜2026-12-26 開發登記
+
+`assets/climate/ocean8_cap107_44_v1.png`：107 年國中教育會考自然科（正考）第 44 題漫畫，由原卷裁出，未改動內容。來源同上一則「歷屆會考附圖」。會考屬依法令舉行之考試，依著作權法第 9 條第 1 項第 5 款，試題不得為著作權之標的；頁面仍註明年度與題號。逐張來源見該資料夾 `sources.md`。

@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>聖嬰現象（資優補充）｜互動黑板教學</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-base: #11261f;
+    --bg-panel: #17332a;
+    --bg-panel-hover: #1f4236;
+    --chalk-white: #f6f3ea;
+    --chalk-muted: #a3b8b0;
+    --chalk-yellow: #ffe066;
+    --chalk-teal: #4dd2ff;
+    --chalk-coral: #ff8040;
+    --chalk-green: #33cc99;
+    --rule-color: rgba(246, 243, 234, 0.22);
+    --shadow-dark: rgba(9, 20, 16, 0.9);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: max(20px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(60px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+    background-color: var(--bg-base);
+    background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 0), radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 0);
+    background-size: 24px 24px, 16px 16px;
+    background-position: 0 0, 8px 8px;
+    color: var(--chalk-white);
+    font-family: 'Noto Sans TC', sans-serif;
+    font-size: 22px;
+    line-height: 1.65;
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+  }
+  .wrap { width: 100%; max-width: 1080px; margin: 0 auto; }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+  .nw { white-space: nowrap; }
+
+  header { text-align: center; margin-bottom: 24px; padding-top: 40px; padding-bottom: 16px; }
+  h1 { font-size: 48px; margin: 0 0 8px 0; color: var(--chalk-yellow); letter-spacing: 2px; font-weight: 700; line-height: 1.25; }
+  .subtitle { margin: 0; color: var(--chalk-teal); font-size: 24px; font-weight: 700; }
+
+  .language-switch {
+    position: fixed; z-index: 3000;
+    top: max(16px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right));
+    display: flex; align-items: center; gap: 8px; padding: 8px 12px;
+    border: 2px solid var(--chalk-teal); border-radius: 12px;
+    background: rgba(17, 38, 31, 0.96); box-shadow: 0 8px 24px var(--shadow-dark), 0 0 16px rgba(77, 210, 255, 0.2);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  }
+  .language-label { color: var(--chalk-teal); font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 700; }
+  .lang-btn {
+    min-width: 58px; min-height: 48px; padding: 8px 12px;
+    border: 2px solid rgba(255, 255, 255, 0.35); border-radius: 9px;
+    background: var(--bg-base); color: var(--chalk-white);
+    font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 700;
+    cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .lang-btn.active { background: var(--chalk-teal); color: var(--bg-base); border-color: var(--chalk-teal); }
+  .lang-btn:focus-visible { outline: 3px solid rgba(255, 224, 102, 0.75); outline-offset: 3px; }
+
+  /* ── Hook 小單元（分頁鈕）：選中＝實心黃底＋深色字＋黃光；補充分頁換珊瑚色 ── */
+  .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 24px; }
+  .tab-btn {
+    min-height: 136px; padding: 20px 12px; gap: 6px; line-height: 1.4;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: rgba(255, 255, 255, 0.05); color: var(--chalk-muted);
+    border: 2px dashed var(--rule-color); border-radius: 10px;
+    cursor: pointer; transition: all 0.2s ease; text-align: center; font-family: inherit;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .tab-hook { font-size: 22px; font-weight: 700; line-height: 1.38; }
+  .tab-sub { font-size: 17px; font-weight: 700; line-height: 1.3; opacity: 0.82; }
+  .tab-btn:hover { background: var(--bg-panel-hover); color: var(--chalk-white); border-color: var(--chalk-white); }
+  .tab-btn.active { background: var(--chalk-yellow); color: var(--bg-base); border: 3px solid var(--chalk-yellow); box-shadow: 0 0 20px rgba(255, 224, 102, 0.5); }
+  .tab-btn.active .tab-hook, .tab-btn.active .tab-sub { color: var(--bg-base); }
+  .tab-btn.active .tab-sub { opacity: 0.78; }
+  .tab-btn.danger-tab.active { background: var(--chalk-coral); border-color: var(--chalk-coral); box-shadow: 0 0 20px rgba(255, 128, 64, 0.5); }
+
+  .panel { background: var(--bg-panel); border: 2px solid var(--rule-color); border-radius: 16px; padding: 26px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); }
+  .sub-tabs { display: flex; flex-wrap: wrap; border-bottom: 2px solid var(--rule-color); margin-bottom: 18px; }
+  .sub-tab-btn { font: inherit; font-size: 20px; font-weight: 700; min-height: 54px; padding: 10px 20px; background: none; border: 0; border-bottom: 4px solid transparent; color: var(--chalk-muted); cursor: pointer; }
+  .sub-tab-btn:hover { color: var(--chalk-white); background: rgba(255,255,255,0.05); }
+  .sub-tab-btn.active { color: var(--chalk-yellow); border-bottom-color: var(--chalk-yellow); }
+  .sub-view { display: none; }
+  .sub-view.active { display: block; }
+  .tab-view { display: none; }
+  .tab-view.active { display: block; }
+  .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px dashed var(--rule-color); padding-bottom: 12px; flex-wrap: wrap; gap: 10px; }
+  h2 { margin: 0; font-size: 32px; color: var(--chalk-teal); line-height: 1.3; }
+  .sub-tag { font-size: 22px; color: var(--bg-base); background: var(--chalk-green); padding: 7px 20px; border-radius: 999px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+  .sub-tag.coral { background: var(--chalk-coral); }
+
+  /* ── 曉臻老師 Hook ── */
+  .hook-box {
+    display: flex; align-items: flex-start; gap: 18px;
+    background: linear-gradient(rgba(77, 210, 255, 0.08), rgba(77, 210, 255, 0.08)), var(--bg-panel);
+    border: 2px solid rgba(77, 210, 255, 0.4); border-left: 6px solid var(--chalk-teal);
+    border-radius: 12px; padding: 18px 22px; margin-bottom: 22px;
+  }
+  .xiaozhen-logo {
+    width: 88px; height: 88px; flex: 0 0 88px; overflow: hidden;
+    border: 4px solid #55e9ff; border-radius: 50%; background: rgba(11, 26, 21, 0.6);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .xiaozhen-logo img { width: 100%; height: 100%; object-fit: cover; }
+  .hook-content { flex: 1 1 auto; min-width: 0; }
+  .hook-title { font-size: 26px; font-weight: 700; color: var(--chalk-teal); margin-bottom: 6px; }
+  .hook-text { font-size: 22px; line-height: 1.75; color: var(--chalk-white); }
+  .hook-text b { color: var(--chalk-yellow); }
+
+  /* ── 動畫舞台與步驟鈕 ── */
+  .stage-container { width: 100%; border: 2px solid var(--chalk-yellow); border-radius: 12px; overflow: hidden; background: #0d201a; position: relative; box-shadow: 0 4px 15px var(--shadow-dark); }
+  canvas { display: block; width: 100%; height: auto; aspect-ratio: 960 / 540; }
+  .step-row { display: flex; justify-content: center; gap: 8px; margin: 12px 0 20px; overflow-x: auto; padding-bottom: 2px; }
+  .step-btn {
+    flex: 0 0 auto; min-height: 44px; padding: 6px 14px;
+    font-family: inherit; font-size: 18px; font-weight: 700; line-height: 1.3;
+    border: 2px solid var(--chalk-teal); border-radius: 8px; background: transparent; color: var(--chalk-teal);
+    cursor: pointer; transition: 0.2s; touch-action: manipulation; -webkit-tap-highlight-color: transparent; white-space: nowrap;
+  }
+  .step-btn:hover { background: rgba(77, 210, 255, 0.16); }
+  .step-btn.active { background: var(--chalk-teal); color: var(--bg-base); }
+
+  /* ── 說明與收束 ── */
+  .note { font-size: 22px; color: var(--chalk-white); line-height: 1.85; background: rgba(0, 0, 0, 0.22); padding: 20px 24px; border-radius: 12px; border: 2px solid var(--rule-color); }
+  .note h3 { margin: 0 0 8px; font-size: 28px; color: var(--chalk-yellow); }
+  .note ul { margin: 6px 0 0; padding-left: 26px; }
+  .note li { margin-bottom: 10px; }
+  .note b { color: var(--chalk-yellow); }
+  .closure { margin-top: 22px; border: 2px solid var(--chalk-green); border-radius: 12px; background: rgba(51, 204, 153, 0.09); padding: 16px 24px; }
+  .closure h3 { margin: 0 0 6px; font-size: 28px; color: var(--chalk-green); }
+  .closure ul { margin: 0; padding-left: 26px; }
+  .closure li { margin: 6px 0; }
+  .formula-box { font-family: 'JetBrains Mono', monospace; background: rgba(0, 0, 0, 0.35); padding: 16px 24px; border-radius: 10px; border: 1px dashed var(--chalk-white); margin: 18px 0; text-align: center; font-size: 28px; color: var(--chalk-teal); }
+  .formula-box small { display: block; margin-top: 6px; font-family: 'Noto Sans TC', sans-serif; font-size: 22px; color: var(--chalk-white); font-weight: 500; }
+
+  .be-fig { margin: 0 0 18px; background: #0d201a; border: 2px solid var(--chalk-yellow); border-radius: 12px; padding: 10px 6px 4px; }
+  .be-svg { display: block; width: 100%; height: auto; }
+  .be-fig figcaption { text-align: center; color: var(--chalk-muted); font-size: 20px; padding: 2px 8px 8px; }
+
+  .table-wrap { overflow-x: auto; margin: 18px 0; }
+  .prop-table { width: 100%; min-width: 760px; border-collapse: collapse; background: rgba(255, 255, 255, 0.03); border-radius: 8px; overflow: hidden; }
+  .prop-table th, .prop-table td { padding: 12px 14px; text-align: left; vertical-align: top; border: 1px solid var(--rule-color); font-size: 21px; line-height: 1.6; }
+  .prop-table thead th { text-align: center; font-size: 24px; }
+  .prop-table thead th.fis { background: rgba(255, 128, 64, 0.2); color: var(--chalk-coral); }
+  .prop-table thead th.fus { background: rgba(77, 210, 255, 0.18); color: var(--chalk-teal); }
+  .prop-table tbody th { width: 17%; background: rgba(255, 255, 255, 0.06); color: var(--chalk-yellow); font-size: 21px; }
+
+  /* ── 補充：未來的新星 ── */
+  .fut-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 0 0 18px; }
+  .fut-card { background: rgba(0, 0, 0, 0.22); border: 2px solid var(--rule-color); border-top: 5px solid var(--chalk-coral); border-radius: 12px; padding: 16px 20px; }
+  .fut-card h3 { margin: 0 0 6px; font-size: 26px; color: var(--chalk-coral); }
+  .fut-card p { margin: 0; font-size: 22px; line-height: 1.7; }
+  .fut-card b { color: var(--chalk-yellow); }
+  .react { font-family: 'JetBrains Mono', monospace; font-size: 23px; color: var(--chalk-teal); background: rgba(0, 0, 0, 0.3); border: 1px dashed var(--chalk-teal); border-radius: 8px; padding: 6px 10px; display: inline-block; margin: 6px 0; line-height: 1.6; }
+  .timeline { list-style: none; margin: 0; padding: 0; }
+  .timeline li { display: flex; gap: 14px; align-items: flex-start; margin: 0 0 12px; font-size: 22px; line-height: 1.7; }
+  .tl-date { flex: 0 0 auto; min-width: 150px; text-align: center; font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 20px; color: var(--bg-base); background: var(--chalk-yellow); border-radius: 999px; padding: 3px 12px; margin-top: 3px; }
+  details.src { margin-top: 16px; border: 2px dashed var(--rule-color); border-radius: 10px; padding: 8px 16px; }
+  details.src summary { cursor: pointer; font-size: 22px; font-weight: 700; color: var(--chalk-muted); padding: 6px 0; }
+  details.src ul { margin: 6px 0 8px; padding-left: 24px; font-size: 20px; line-height: 1.7; color: var(--chalk-muted); }
+  details.src a { color: var(--chalk-teal); word-break: break-all; }
+
+  /* ── 電影式封面（點一下進入；封面上沒有任何文字）── */
+  .intro-screen {
+    position: fixed; inset: 0; z-index: 20000; display: grid; place-items: center;
+    overflow: hidden; background: #11261f; cursor: pointer; isolation: isolate;
+    transition: opacity .7s ease, visibility .7s ease;
+  }
+  .intro-screen::before {
+    content: ""; position: absolute; inset: -3%; z-index: -4;
+    background: #11261f url("assets/covers/kinematics_cover_v2.jpg") center/cover no-repeat;
+    animation: introZoom 14s ease-out both;
+  }
+  .intro-screen::after {
+    content: ""; position: absolute; inset: 0; z-index: -2;
+    background: linear-gradient(180deg, rgba(1,11,11,.02) 34%, rgba(1,12,10,.22) 65%, rgba(1,12,10,.88) 100%);
+  }
+  .intro-play {
+    align-self: end; justify-self: center; margin-bottom: 9vh; width: 84px; height: 84px; border-radius: 50%;
+    border: 3px solid rgba(255, 224, 102, .9); background: rgba(17, 38, 31, .55);
+    display: grid; place-items: center; animation: introPulse 2.2s ease-in-out infinite;
+  }
+  .intro-play svg { width: 38px; height: 38px; fill: #ffe066; margin-left: 5px; }
+  .intro-screen.exiting { opacity: 0; visibility: hidden; pointer-events: none; }
+  @keyframes introZoom { from { transform: scale(1); } to { transform: scale(1.06); } }
+  @keyframes introPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 224, 102, .45); } 50% { box-shadow: 0 0 0 16px rgba(255, 224, 102, 0); } }
+  @media (prefers-reduced-motion: reduce) { .intro-screen::before, .intro-play { animation: none; } }
+  @media (max-aspect-ratio: 5/4) { .intro-screen::before { inset: 0; background-size: contain; background-position: center; } }
+
+  /* ── 窄螢幕 ── */
+  @media (max-width: 1000px) { .tabs { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 900px) { .tabs { grid-template-columns: 1fr 1fr; } .tab-btn { min-height: 118px; padding: 16px 12px; } .fut-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 640px) {
+    h1 { font-size: 36px; }
+    .hook-box { gap: 14px; padding: 16px; }
+    .xiaozhen-logo { width: 72px; height: 72px; flex: 0 0 72px; }
+    .step-row { justify-content: flex-start; }
+    .timeline li { flex-direction: column; gap: 4px; }
+  }
+  @media (max-width: 520px) { .language-label { display: none; } .language-switch { top: 8px; right: 8px; padding: 6px; } .tabs { grid-template-columns: 1fr; } .panel { padding: 16px; } }
+
+/* 手機整頁直線防護（iOS）：觸控裝置（手機、平板）拿掉整頁點點背景，並關掉 fixed 浮動鈕的毛玻璃；桌面不受影響。 */
+@media (hover: none) and (pointer: coarse) {
+  html, body { background-image: none !important; }
+  .home-fab, .back-fab, a.home-fab, a.back-fab, .floating-lang-container, .language-switcher,
+  #pt-fab, #pt-bar, #pt-menu { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+}
+  /* 老師講解／學生操作 雙模式（外層加法；學生操作＝每步播完停住） */
+  .mode-bar { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0 0 20px; }
+  .mode-bar .mode-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .mode-pill { min-height: 52px; padding: 8px 26px; border-radius: 999px; cursor: pointer; font-size: 21px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: var(--chalk-muted); border: 2px dashed #3b6e52; touch-action: manipulation; transition: all .2s; }
+  .mode-pill:hover:not(.active) { background: rgba(255,255,255,.08); color: var(--chalk-white); }
+  .mode-pill.active { background: var(--chalk-yellow); color: var(--bg-base); border: 2px solid var(--chalk-yellow); box-shadow: 0 0 14px rgba(255,224,102,.35); }
+  .mode-hint { font-size: 17px; color: var(--chalk-muted); text-align: center; line-height: 1.5; max-width: 900px; }
+  .teach-bar { display: none; width: 100%; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  body.mode-teacher .teach-bar { display: flex; }
+  .teach-btn { min-height: 44px; padding: 6px 18px; border-radius: 8px; cursor: pointer; font-size: 18px; font-weight: 700; font-family: inherit; line-height: 1.3; background: transparent; color: #33cc99; border: 2px solid #33cc99; touch-action: manipulation; transition: all .2s; }
+  .teach-btn:hover { background: #33cc99; color: var(--bg-base); }
+  .teach-track { flex: 1 1 180px; min-width: 120px; height: 10px; border-radius: 6px; background: rgba(255,255,255,.14); overflow: hidden; }
+  .teach-fill { height: 100%; width: 0; background: var(--chalk-yellow); border-radius: 6px; }
+  .teach-note { flex: 1 1 100%; text-align: center; font-size: 18px; line-height: 1.5; color: var(--chalk-yellow); min-height: 1.5em; }
+
+  /* ── mechanics_2 專用：分式、公式、比較表 ── */
+  .math-text { font-family: 'JetBrains Mono', monospace; color: var(--chalk-yellow); font-weight: 700; white-space: nowrap; }
+  .fraction { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 4px; line-height: 1.25; }
+  .fraction > span:first-child { border-bottom: 2px solid currentColor; padding: 0 5px 1px; }
+  .fraction > span:last-child { padding: 1px 5px 0; }
+  .hook-box .hook-text span, .hook-box .hook-text b { font-size: 22px; }
+  .cmp-wrap { overflow-x: auto; margin: 4px 0 20px; }
+  .cmp-table { width: 100%; border-collapse: collapse; font-size: 22px; line-height: 1.6; }
+  .cmp-table th, .cmp-table td { border: 2px solid var(--rule-color); padding: 12px 16px; text-align: center; }
+  .cmp-table thead th { background: rgba(77, 210, 255, 0.12); color: var(--chalk-teal); font-size: 24px; }
+  .cmp-table tbody th { background: rgba(255, 224, 102, 0.08); color: var(--chalk-yellow); text-align: left; width: 28%; }
+  .cmp-table td b { color: var(--chalk-yellow); font-family: 'JetBrains Mono', monospace; font-size: 26px; }
+
+  /* ── organics_1：資優補充（紫色，沿用 optics_5 的 gifted 配色）── */
+  .tab-btn.gifted-tab { border: 3px solid #c084fc; background: rgba(88, 28, 135, 0.26); color: #f3e8ff; box-shadow: 0 0 18px rgba(192,132,252,.32), inset 0 0 16px rgba(192,132,252,.12); }
+  .tab-btn.gifted-tab:hover { background: rgba(88, 28, 135, 0.42); color: #fff; border-color: #e9d5ff; }
+  .tab-btn.gifted-tab.active { background: #c084fc; color: #1f102d; border-color: #e9d5ff; box-shadow: 0 0 30px rgba(192,132,252,.72); }
+  .tab-btn.gifted-tab.active .tab-hook, .tab-btn.gifted-tab.active .tab-sub { color: #1f102d; }
+  .sub-tag.gifted { background: #c084fc; color: #1f102d; }
+  .panel.gifted-panel { border-color: rgba(192,132,252,.55); }
+  .gifted-panel .sub-tab-btn.active { color: #e9d5ff; border-bottom-color: #c084fc; }
+  .gifted-panel .step-btn { border-color: #c084fc; color: #e9d5ff; }
+  .gifted-panel .step-btn:hover { background: rgba(192,132,252,.18); }
+  .gifted-panel .step-btn.active { background: #c084fc; color: #1f102d; }
+
+  .tab-hook { word-break: keep-all; overflow-wrap: anywhere; }
+  /* waves：分類卡 */
+  .two-col { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:0 0 20px; }
+  @media (max-width:760px){ .two-col{grid-template-columns:1fr;} }
+
+  /* kinematics：練習題、會考題卡、x-t 實驗室 */
+  .q-card { margin-top:22px; background:rgba(0,0,0,.22); border:2px solid var(--rule-color); border-left:6px solid var(--chalk-coral); border-radius:12px; padding:18px 22px; }
+  .q-card h3 { margin:0 0 8px; font-size:26px; color:var(--chalk-coral); }
+  .q-card .q-text { margin:0 0 12px; }
+  .q-opts { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .q-opt { min-height:52px; padding:10px 16px; text-align:left; font:inherit; font-size:22px; color:var(--chalk-white); background:rgba(255,255,255,.04); border:2px solid var(--rule-color); border-radius:10px; cursor:pointer; touch-action:manipulation; }
+  .q-opt.right { border-color:var(--chalk-green); background:rgba(51,204,153,.18); }
+  .q-opt.wrong { border-color:var(--chalk-coral); background:rgba(255,128,64,.16); }
+  .q-fb { display:none; margin-top:12px; padding:12px 16px; border-radius:10px; border:2px dashed var(--chalk-yellow); }
+  .q-fb.show { display:block; }
+  .q-card details { margin-top:10px; font-size:22px; color:var(--chalk-muted); }
+  .q-card summary { cursor:pointer; min-height:44px; }
+  .q-fig { display:block; width:100%; max-width:520px; height:auto; margin:0 auto 14px; background:#0d201a; border:2px solid var(--chalk-yellow); border-radius:12px; }
+  @media (max-width:760px){ .q-opts{grid-template-columns:1fr;} }
+  .lab-box { margin-top:22px; }
+  .lab-box h3 { margin:0 0 10px; font-size:28px; color:var(--chalk-yellow); }
+</style>
+<style>
+  #introScreen.n8-cover { position:fixed; inset:0; z-index:9999; background:#0d201a url('assets/covers/climate_ocean_8_cover_v1.jpg') center/cover no-repeat; cursor:pointer; }
+  #q-cap107 .q-fig { width:100%; max-width:760px; max-height:none; height:auto; }
+  #introScreen.n8-cover::before, #introScreen.n8-cover::after { display:none; }
+</style>
+<link rel="stylesheet" href="assets/home_nav_1011_v1.css">
+<link rel="stylesheet" href="assets/back_nav_1025_v1.css">
+<link rel="stylesheet" href="assets/biology/lesson_quiz_static_1026_v1.css?v=20261028-q1">
+</head>
+<body>
+<a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
+<a href="index.html#physics" class="back-fab" aria-label="回單元總覽" title="回單元總覽 Back to overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></a>
+<div id="introScreen" class="intro-screen n8-cover" role="button" tabindex="0" aria-label="點一下進入教材"></div>
+<div class="wrap">
+  <div class="language-switch" role="group" aria-label="語言切換">
+    <span class="language-label">Language</span>
+    <button class="lang-btn active" type="button" data-lang="zh" aria-pressed="true">中文</button>
+    <button class="lang-btn" type="button" data-lang="en" aria-pressed="false">EN</button>
+  </div>
+  <header>
+    <h1 data-zh="聖嬰現象" data-en="El Niño">聖嬰現象</h1>
+    <div class="subtitle" data-zh="資優補充：太平洋的暖水搬家，全世界的天氣跟著變" data-en="Extension: when the Pacific's warm water moves, the world's weather follows">資優補充：太平洋的暖水搬家，全世界的天氣跟著變</div>
+  </header>
+<div class="tabs"><button class="tab-btn active" data-tab="tab1" type="button"><span class="tab-hook" data-zh="太平洋的暖水，&lt;wbr&gt;平常堆在哪邊？" data-en="Where does the Pacific keep its warm water?">太平洋的暖水，<wbr>平常堆在哪邊？</span><span class="tab-sub" data-zh="信風與暖池" data-en="Trade winds">信風與暖池</span></button><button class="tab-btn" data-tab="tab2" type="button"><span class="tab-hook" data-zh="信風一變弱，&lt;wbr&gt;暖水跑去哪？" data-en="If the trade winds weaken, where does it go?">信風一變弱，<wbr>暖水跑去哪？</span><span class="tab-sub" data-zh="聖嬰與反聖嬰" data-en="El Niño and La Niña">聖嬰與反聖嬰</span></button><button class="tab-btn" data-tab="tab3" type="button"><span class="tab-hook" data-zh="秘魯漁夫&lt;wbr&gt;為什麼抓不到魚？" data-en="Why did Peru's fish vanish?">秘魯漁夫<wbr>為什麼抓不到魚？</span><span class="tab-sub" data-zh="湧升流與生態" data-en="Upwelling and life">湧升流與生態</span></button><button class="tab-btn" data-tab="tab4" type="button"><span class="tab-hook" data-zh="聖嬰一來，&lt;wbr&gt;臺灣有感嗎？" data-en="Does Taiwan feel it from so far away?">聖嬰一來，<wbr>臺灣有感嗎？</span><span class="tab-sub" data-zh="對臺灣與世界" data-en="Taiwan and the world">對臺灣與世界</span></button><button class="tab-btn" data-tab="tab5" type="button"><span class="tab-hook" data-zh="科學家怎麼知道&lt;wbr&gt;聖嬰來了？" data-en="How do we know El Niño is here?">科學家怎麼知道<wbr>聖嬰來了？</span><span class="tab-sub" data-zh="觀測與指數" data-en="Watching the sea">觀測與指數</span></button></div>
+<div class="panel tab-view active" id="tab1">
+<div class="hook-box">
+  <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+  <div class="hook-content">
+    <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+    <div class="hook-text"><span data-zh="太平洋赤道地區，寬得可以排下很多個臺灣。" data-en="The equatorial Pacific is enormously wide. ">太平洋赤道地區，寬得可以排下很多個臺灣。</span><b data-zh="可是兩邊的海水，一邊熱、一邊涼。" data-en="Yet one side is hot and the other cool. ">可是兩邊的海水，一邊熱、一邊涼。</b><span data-zh="是誰把熱水全推到同一邊？" data-en="Who pushes all the warm water to one side?">是誰把熱水全推到同一邊？</span></div>
+  </div>
+</div>
+<div class="panel-header"><h2 data-zh="平常年的太平洋" data-en="The Pacific in a normal year">平常年的太平洋</h2><span class="sub-tag" data-zh="正常狀態" data-en="Normal">正常狀態</span></div>
+<div class="stage-container"><canvas class="v5-cv" id="cvs-n8normal" width="960" height="540"></canvas></div>
+<div class="step-row"><button class="step-btn active" id="btn-n8normal-1" type="button" onclick="W5.go('n8normal',1)" data-zh="1 信風往西吹" data-en="1 Trade winds">1 信風往西吹</button><button class="step-btn" id="btn-n8normal-2" type="button" onclick="W5.go('n8normal',2)" data-zh="2 暖水堆西邊" data-en="2 Warm water west">2 暖水堆西邊</button><button class="step-btn" id="btn-n8normal-3" type="button" onclick="W5.go('n8normal',3)" data-zh="3 西邊雲雨多" data-en="3 Rain in the west">3 西邊雲雨多</button><button class="step-btn" id="btn-n8normal-4" type="button" onclick="W5.go('n8normal',4)" data-zh="4 東邊冷水湧升" data-en="4 Cold upwelling">4 東邊冷水湧升</button></div>
+<div class="note"><h3 data-zh="看剖面怎麼讀" data-en="Reading the cross-section">看剖面怎麼讀</h3><ul><li data-zh="左邊是&lt;b&gt;西太平洋&lt;/b&gt;（印尼、臺灣這一側），右邊是&lt;b&gt;東太平洋&lt;/b&gt;（秘魯這一側）。" data-en="Left is the &lt;b&gt;western&lt;/b&gt; Pacific (Indonesia, Taiwan); right is the &lt;b&gt;eastern&lt;/b&gt; Pacific (Peru).">左邊是<b>西太平洋</b>（印尼、臺灣這一側），右邊是<b>東太平洋</b>（秘魯這一側）。</li><li data-zh="赤道的&lt;b&gt;信風&lt;/b&gt;由東往西吹，把晒熱的表層海水推向西邊。" data-en="Equatorial &lt;b&gt;trade winds&lt;/b&gt; blow from east to west, pushing sun-warmed surface water west.">赤道的<b>信風</b>由東往西吹，把晒熱的表層海水推向西邊。</li><li data-zh="暖水上方空氣容易上升，形成&lt;b&gt;雲和雨&lt;/b&gt;。" data-en="Air rises easily over warm water, making &lt;b&gt;cloud and rain&lt;/b&gt;.">暖水上方空氣容易上升，形成<b>雲和雨</b>。</li><li data-zh="東邊表層海水被推走，下面的&lt;b&gt;冷水&lt;/b&gt;補上來，稱為&lt;b&gt;湧升流&lt;/b&gt;。" data-en="As surface water leaves the east, &lt;b&gt;cold water&lt;/b&gt; rises to replace it: &lt;b&gt;upwelling&lt;/b&gt;.">東邊表層海水被推走，下面的<b>冷水</b>補上來，稱為<b>湧升流</b>。</li></ul></div>
+<div class="closure"><h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3><ul><li data-zh="平常年：&lt;b&gt;西邊暖、多雨；東邊涼、乾燥&lt;/b&gt;。" data-en="Normally: &lt;b&gt;warm and wet in the west, cool and dry in the east&lt;/b&gt;.">平常年：<b>西邊暖、多雨；東邊涼、乾燥</b>。</li></ul></div>
+</div>
+<div class="panel tab-view" id="tab2">
+<div class="sub-tabs"><button class="sub-tab-btn active" type="button" data-sub="nino" data-zh="聖嬰" data-en="El Niño">聖嬰</button><button class="sub-tab-btn" type="button" data-sub="nina" data-zh="反聖嬰" data-en="La Niña">反聖嬰</button></div>
+<div class="sub-view active" data-sub="nino">
+<div class="hook-box">
+  <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+  <div class="hook-content">
+    <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+    <div class="hook-text"><span data-zh="想像一下：你一直對著浴缸的水吹氣，水會往另一頭堆。" data-en="Imagine blowing steadily across a bathtub: water piles up at the far end. ">想像一下：你一直對著浴缸的水吹氣，水會往另一頭堆。</span><b data-zh="如果突然不吹了呢？" data-en="What if you suddenly stop? ">如果突然不吹了呢？</b><span data-zh="堆高的水會往回流。" data-en="The piled-up water flows back.">堆高的水會往回流。</span></div>
+  </div>
+</div>
+<div class="panel-header"><h2 data-zh="聖嬰年" data-en="An El Niño year">聖嬰年</h2><span class="sub-tag" data-zh="聖嬰" data-en="El Niño">聖嬰</span></div>
+<div class="stage-container"><canvas class="v5-cv" id="cvs-n8nino" width="960" height="540"></canvas></div>
+<div class="step-row"><button class="step-btn active" id="btn-n8nino-1" type="button" onclick="W5.go('n8nino',1)" data-zh="1 信風變弱" data-en="1 Weak winds">1 信風變弱</button><button class="step-btn" id="btn-n8nino-2" type="button" onclick="W5.go('n8nino',2)" data-zh="2 暖水往東流" data-en="2 Warm water east">2 暖水往東流</button><button class="step-btn" id="btn-n8nino-3" type="button" onclick="W5.go('n8nino',3)" data-zh="3 雨區跟著走" data-en="3 Rain moves">3 雨區跟著走</button><button class="step-btn" id="btn-n8nino-4" type="button" onclick="W5.go('n8nino',4)" data-zh="4 湧升變弱" data-en="4 Less upwelling">4 湧升變弱</button></div>
+<div class="note"><h3 data-zh="聖嬰是什麼" data-en="What is El Niño?">聖嬰是什麼</h3><ul><li data-zh="赤道&lt;b&gt;中、東太平洋&lt;/b&gt;的海水溫度，比常年&lt;b&gt;明顯偏高&lt;/b&gt;，而且持續好幾個月。" data-en="The &lt;b&gt;central and eastern&lt;/b&gt; equatorial Pacific stays &lt;b&gt;much warmer than usual&lt;/b&gt; for months.">赤道<b>中、東太平洋</b>的海水溫度，比常年<b>明顯偏高</b>，而且持續好幾個月。</li><li data-zh="信風減弱和海水變暖會&lt;b&gt;互相加強&lt;/b&gt;。" data-en="Weaker winds and warmer water &lt;b&gt;feed each other&lt;/b&gt;.">信風減弱和海水變暖會<b>互相加強</b>。</li><li data-zh="大約每 &lt;b&gt;2～7 年&lt;/b&gt;出現一次，不是固定週期。" data-en="It returns every &lt;b&gt;2–7 years&lt;/b&gt; or so, not on a fixed schedule.">大約每 <b>2～7 年</b>出現一次，不是固定週期。</li></ul></div>
+<div class="closure"><h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3><ul><li data-zh="聖嬰：信風弱 → 暖水東移 → &lt;b&gt;雨區也東移&lt;/b&gt;。" data-en="El Niño: weak winds → warm water east → &lt;b&gt;rain moves east&lt;/b&gt;.">聖嬰：信風弱 → 暖水東移 → <b>雨區也東移</b>。</li></ul></div>
+<div class="q-card" id="q-cap105" data-ans="2"><h3 data-zh="105 年會考（正考）第 45 題" data-en="2016 national exam, Q45">105 年會考（正考）第 45 題</h3><p class="q-text" data-zh="聖嬰現象顯著時，在東太平洋赤道附近地區，有些原本降雨很少的海域，會因為獲得較平時更多的熱量而變成降雨區。上述降雨區的額外熱量之主要來源，最可能是由下列何者提供？" data-en="During a strong El Niño, some normally dry waters of the eastern equatorial Pacific become rainy because they receive more heat than usual. What mainly supplies the extra heat? (translated)">聖嬰現象顯著時，在東太平洋赤道附近地區，有些原本降雨很少的海域，會因為獲得較平時更多的熱量而變成降雨區。上述降雨區的額外熱量之主要來源，最可能是由下列何者提供？</p><div class="q-opts"><button class="q-opt" type="button" data-n="1" data-zh="由該季節垂直入射赤道地區的陽光提供" data-en="Sunlight falling vertically on the equator in that season">由該季節垂直入射赤道地區的陽光提供</button><button class="q-opt" type="button" data-n="2" data-zh="自當地高於正常時溫度的海水直接提供" data-en="The local seawater, which is warmer than normal">自當地高於正常時溫度的海水直接提供</button><button class="q-opt" type="button" data-n="3" data-zh="自東太平洋赤道附近深處湧升的海水提供" data-en="Water upwelling from the deep eastern Pacific">自東太平洋赤道附近深處湧升的海水提供</button><button class="q-opt" type="button" data-n="4" data-zh="由高空下沉並往西吹的太平洋赤道東風提供" data-en="Sinking equatorial easterlies blowing west">由高空下沉並往西吹的太平洋赤道東風提供</button></div><div class="q-fb ok" data-zh="答對了！海水比平常暖，直接把熱量和水氣交給上方的空氣，雨區就出現了。" data-en="Correct! The unusually warm sea hands heat and moisture to the air above.">答對了！海水比平常暖，直接把熱量和水氣交給上方的空氣，雨區就出現了。</div><div class="q-fb no" data-zh="再想想：聖嬰年的東太平洋，海水溫度和平常比起來如何？深處來的水是冷的還是熱的？" data-en="Think: how warm is the eastern Pacific in an El Niño year, and is deep water warm or cold?">再想想：聖嬰年的東太平洋，海水溫度和平常比起來如何？深處來的水是冷的還是熱的？</div></div>
+</div>
+<div class="sub-view" data-sub="nina">
+<div class="hook-box">
+  <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+  <div class="hook-content">
+    <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+    <div class="hook-text"><span data-zh="有時候信風不是變弱，而是吹得比平常更猛。" data-en="Sometimes the trade winds blow harder than usual instead. ">有時候信風不是變弱，而是吹得比平常更猛。</span><b data-zh="這就是反聖嬰。" data-en="That is La Niña. ">這就是反聖嬰。</b><span data-zh="猜猜看，雨會下在哪裡？" data-en="Guess where the rain goes.">猜猜看，雨會下在哪裡？</span></div>
+  </div>
+</div>
+<div class="panel-header"><h2 data-zh="反聖嬰年" data-en="A La Niña year">反聖嬰年</h2><span class="sub-tag" data-zh="反聖嬰" data-en="La Niña">反聖嬰</span></div>
+<div class="stage-container"><canvas class="v5-cv" id="cvs-n8nina" width="960" height="540"></canvas></div>
+<div class="step-row"><button class="step-btn active" id="btn-n8nina-1" type="button" onclick="W5.go('n8nina',1)" data-zh="1 信風變強" data-en="1 Strong winds">1 信風變強</button><button class="step-btn" id="btn-n8nina-2" type="button" onclick="W5.go('n8nina',2)" data-zh="2 暖水更靠西" data-en="2 Warmer west">2 暖水更靠西</button><button class="step-btn" id="btn-n8nina-3" type="button" onclick="W5.go('n8nina',3)" data-zh="3 東邊更冷" data-en="3 Colder east">3 東邊更冷</button><button class="step-btn" id="btn-n8nina-4" type="button" onclick="W5.go('n8nina',4)" data-zh="4 西邊雨更多" data-en="4 Wetter west">4 西邊雨更多</button></div>
+<div class="closure"><h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3><ul><li data-zh="反聖嬰像是&lt;b&gt;把平常年的樣子加強&lt;/b&gt;：西邊更暖更多雨，東邊更冷更乾。" data-en="La Niña &lt;b&gt;exaggerates a normal year&lt;/b&gt;: the west warmer and wetter, the east colder and drier.">反聖嬰像是<b>把平常年的樣子加強</b>：西邊更暖更多雨，東邊更冷更乾。</li></ul></div>
+</div>
+</div>
+<div class="panel tab-view" id="tab3">
+<div class="hook-box">
+  <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+  <div class="hook-content">
+    <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+    <div class="hook-text"><span data-zh="很久以前，秘魯的漁夫發現：有些年的耶誕節前後，海水特別暖。" data-en="Long ago, Peruvian fishers noticed unusually warm seas around some Christmases. ">很久以前，秘魯的漁夫發現：有些年的耶誕節前後，海水特別暖。</span><b data-zh="魚也跟著不見了。" data-en="And the fish disappeared. ">魚也跟著不見了。</b><span data-zh="他們把它叫做「El Niño」，意思是聖嬰。" data-en="They called it “El Niño”, the Christ child.">他們把它叫做「El Niño」，意思是聖嬰。</span></div>
+  </div>
+</div>
+<div class="panel-header"><h2 data-zh="海底下的養分電梯" data-en="The sea's nutrient lift">海底下的養分電梯</h2><span class="sub-tag" data-zh="湧升流" data-en="Upwelling">湧升流</span></div>
+<div class="stage-container"><canvas class="v5-cv" id="cvs-n8fish" width="960" height="540"></canvas></div>
+<div class="step-row"><button class="step-btn active" id="btn-n8fish-1" type="button" onclick="W5.go('n8fish',1)" data-zh="1 冷水帶養分" data-en="1 Nutrients rise">1 冷水帶養分</button><button class="step-btn" id="btn-n8fish-2" type="button" onclick="W5.go('n8fish',2)" data-zh="2 浮游生物多" data-en="2 Plankton bloom">2 浮游生物多</button><button class="step-btn" id="btn-n8fish-3" type="button" onclick="W5.go('n8fish',3)" data-zh="3 魚群聚集" data-en="3 Fish gather">3 魚群聚集</button><button class="step-btn" id="btn-n8fish-4" type="button" onclick="W5.go('n8fish',4)" data-zh="4 暖水蓋上來" data-en="4 Warm lid">4 暖水蓋上來</button><button class="step-btn" id="btn-n8fish-5" type="button" onclick="W5.go('n8fish',5)" data-zh="5 魚變少了" data-en="5 Fish leave">5 魚變少了</button></div>
+<div class="note"><h3 data-zh="一條食物鏈" data-en="A food chain">一條食物鏈</h3><ul><li data-zh="深層海水&lt;b&gt;冷&lt;/b&gt;，但含有豐富的&lt;b&gt;營養鹽&lt;/b&gt;。" data-en="Deep water is &lt;b&gt;cold&lt;/b&gt; but rich in &lt;b&gt;nutrients&lt;/b&gt;.">深層海水<b>冷</b>，但含有豐富的<b>營養鹽</b>。</li><li data-zh="營養鹽被帶到有陽光的表層，&lt;b&gt;浮游藻類&lt;/b&gt;大量生長，養活&lt;b&gt;鯷魚&lt;/b&gt;、海鳥和漁民。" data-en="Lifted into sunlight, they feed &lt;b&gt;plankton&lt;/b&gt;, then &lt;b&gt;anchovies&lt;/b&gt;, seabirds and fishers.">營養鹽被帶到有陽光的表層，<b>浮游藻類</b>大量生長，養活<b>鯷魚</b>、海鳥和漁民。</li><li data-zh="聖嬰年暖水蓋在上面，湧升的養分變少，整條食物鏈都受影響。" data-en="In El Niño years a warm lid cuts the supply, and the whole chain suffers.">聖嬰年暖水蓋在上面，湧升的養分變少，整條食物鏈都受影響。</li></ul></div>
+<div class="closure"><h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3><ul><li data-zh="漁獲變少的原因：&lt;b&gt;湧升流減弱 → 養分少 → 食物少&lt;/b&gt;。" data-en="Fewer fish because: &lt;b&gt;weak upwelling → fewer nutrients → less food&lt;/b&gt;.">漁獲變少的原因：<b>湧升流減弱 → 養分少 → 食物少</b>。</li></ul></div>
+<div class="q-card" id="q-cap107" data-ans="3"><h3 data-zh="107 年會考（正考）第 44 題" data-en="2018 national exam, Q44">107 年會考（正考）第 44 題</h3><img class="q-fig" src="assets/climate/ocean8_cap107_44_v1.png" alt="107年會考第44題漫畫：兩種漁獲情形"><p class="q-text" data-zh="東太平洋赤道附近的祕魯漁民，因應表層海水溫度的變化，發展出不同時間區段的不同生活型態，如圖(三十四)與圖(三十五)所示。根據漫畫中的內容判斷，下列關於二者海水溫度變化的敘述，何者正確？" data-en="Peruvian fishers live differently as the sea surface temperature changes (pictures 34 and 35). Which statement is correct? (translated)">東太平洋赤道附近的祕魯漁民，因應表層海水溫度的變化，發展出不同時間區段的不同生活型態，如圖(三十四)與圖(三十五)所示。根據漫畫中的內容判斷，下列關於二者海水溫度變化的敘述，何者正確？</p><div class="q-opts"><button class="q-opt" type="button" data-n="1" data-zh="圖(三十四)的沿岸湧升流增強，導致表層海水溫度上升" data-en="Picture 34: stronger upwelling warms the surface">圖(三十四)的沿岸湧升流增強，導致表層海水溫度上升</button><button class="q-opt" type="button" data-n="2" data-zh="圖(三十四)的沿岸湧升流減弱，導致表層海水溫度下降" data-en="Picture 34: weaker upwelling cools the surface">圖(三十四)的沿岸湧升流減弱，導致表層海水溫度下降</button><button class="q-opt" type="button" data-n="3" data-zh="圖(三十五)的沿岸湧升流增強，導致表層海水溫度下降" data-en="Picture 35: stronger upwelling cools the surface">圖(三十五)的沿岸湧升流增強，導致表層海水溫度下降</button><button class="q-opt" type="button" data-n="4" data-zh="圖(三十五)的沿岸湧升流減弱，導致表層海水溫度上升" data-en="Picture 35: weaker upwelling warms the surface">圖(三十五)的沿岸湧升流減弱，導致表層海水溫度上升</button></div><div class="q-fb ok" data-zh="答對了！圖(三十五)漁獲豐富，代表湧升流旺盛，冷水上來，表層水溫下降。" data-en="Correct! Plenty of fish means strong upwelling, which brings cold water up.">答對了！圖(三十五)漁獲豐富，代表湧升流旺盛，冷水上來，表層水溫下降。</div><div class="q-fb no" data-zh="再想想：哪一張圖魚很多？魚多代表湧升流變強還是變弱？上來的水是冷是熱？" data-en="Think: which picture has many fish, what does that say about upwelling, and is that water cold?">再想想：哪一張圖魚很多？魚多代表湧升流變強還是變弱？上來的水是冷是熱？</div></div>
+</div>
+<div class="panel tab-view" id="tab4">
+<div class="hook-box">
+  <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+  <div class="hook-content">
+    <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+    <div class="hook-text"><span data-zh="秘魯離臺灣，幾乎是半個地球遠。" data-en="Peru is nearly half a world away. ">秘魯離臺灣，幾乎是半個地球遠。</span><b data-zh="但大氣是連在一起的。" data-en="But the atmosphere is all connected. ">但大氣是連在一起的。</b><span data-zh="雨區一搬家，各地的風和雨都跟著調整。" data-en="When the rain moves, winds and rain shift elsewhere too.">雨區一搬家，各地的風和雨都跟著調整。</span></div>
+  </div>
+</div>
+<div class="panel-header"><h2 data-zh="臺灣和世界的反應" data-en="Taiwan and the world">臺灣和世界的反應</h2><span class="sub-tag" data-zh="影響" data-en="Impacts">影響</span></div>
+<div class="stage-container"><canvas class="v5-cv" id="cvs-n8tw" width="960" height="540"></canvas></div>
+<div class="step-row"><button class="step-btn active" id="btn-n8tw-1" type="button" onclick="W5.go('n8tw',1)" data-zh="1 暖冬機率高" data-en="1 Milder winter">1 暖冬機率高</button><button class="step-btn" id="btn-n8tw-2" type="button" onclick="W5.go('n8tw',2)" data-zh="2 春雨偏多" data-en="2 Wetter spring">2 春雨偏多</button><button class="step-btn" id="btn-n8tw-3" type="button" onclick="W5.go('n8tw',3)" data-zh="3 颱風偏東南" data-en="3 Typhoon births">3 颱風偏東南</button><button class="step-btn" id="btn-n8tw-4" type="button" onclick="W5.go('n8tw',4)" data-zh="4 世界旱澇" data-en="4 Floods, droughts">4 世界旱澇</button></div>
+<div class="note"><h3 data-zh="聖嬰年的傾向" data-en="Tendencies in El Niño years">聖嬰年的傾向</h3><ul><li data-zh="臺灣冬天&lt;b&gt;偏暖&lt;/b&gt;的機率較高，但&lt;b&gt;仍可能有寒流&lt;/b&gt;。" data-en="Taiwan's winter is &lt;b&gt;more likely mild&lt;/b&gt;, though &lt;b&gt;cold surges still happen&lt;/b&gt;.">臺灣冬天<b>偏暖</b>的機率較高，但<b>仍可能有寒流</b>。</li><li data-zh="隔年&lt;b&gt;春雨偏多&lt;/b&gt;的機率較高。" data-en="The following &lt;b&gt;spring tends to be wetter&lt;/b&gt;.">隔年<b>春雨偏多</b>的機率較高。</li><li data-zh="颱風生成位置常&lt;b&gt;偏東南&lt;/b&gt;，在海上走得久，容易增強。" data-en="Typhoons tend to form &lt;b&gt;farther southeast&lt;/b&gt;, travel longer over sea and strengthen.">颱風生成位置常<b>偏東南</b>，在海上走得久，容易增強。</li><li data-zh="印尼、澳洲常&lt;b&gt;偏乾&lt;/b&gt;；秘魯沿岸常有&lt;b&gt;豪雨&lt;/b&gt;。" data-en="Indonesia and Australia are often &lt;b&gt;drier&lt;/b&gt;; coastal Peru often gets &lt;b&gt;heavy rain&lt;/b&gt;.">印尼、澳洲常<b>偏乾</b>；秘魯沿岸常有<b>豪雨</b>。</li></ul></div>
+<div class="closure"><h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3><ul><li data-zh="聖嬰改變的是&lt;b&gt;機率&lt;/b&gt;，不代表每一次都一定發生。" data-en="El Niño shifts the &lt;b&gt;odds&lt;/b&gt;; nothing is guaranteed every time.">聖嬰改變的是<b>機率</b>，不代表每一次都一定發生。</li></ul></div>
+</div>
+<div class="panel tab-view" id="tab5">
+<div class="hook-box">
+  <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+  <div class="hook-content">
+    <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+    <div class="hook-text"><span data-zh="太平洋那麼大，不可能拿一支溫度計走一圈。" data-en="The Pacific is too big to walk round with a thermometer. ">太平洋那麼大，不可能拿一支溫度計走一圈。</span><b data-zh="科學家在海上放浮標，從太空用衛星看。" data-en="Scientists float buoys and watch from space. ">科學家在海上放浮標，從太空用衛星看。</b><span data-zh="他們盯的是中間那一塊海。" data-en="And they keep an eye on one patch in the middle.">他們盯的是中間那一塊海。</span></div>
+  </div>
+</div>
+<div class="panel-header"><h2 data-zh="替太平洋量體溫" data-en="Taking the ocean's temperature">替太平洋量體溫</h2><span class="sub-tag" data-zh="Niño 3.4" data-en="Niño 3.4">Niño 3.4</span></div>
+<div class="stage-container"><canvas class="v5-cv" id="cvs-n8watch" width="960" height="540"></canvas></div>
+<div class="step-row"><button class="step-btn active" id="btn-n8watch-1" type="button" onclick="W5.go('n8watch',1)" data-zh="1 海上浮標" data-en="1 Buoys">1 海上浮標</button><button class="step-btn" id="btn-n8watch-2" type="button" onclick="W5.go('n8watch',2)" data-zh="2 衛星看海面" data-en="2 Satellites">2 衛星看海面</button><button class="step-btn" id="btn-n8watch-3" type="button" onclick="W5.go('n8watch',3)" data-zh="3 盯住這塊海" data-en="3 The key box">3 盯住這塊海</button><button class="step-btn" id="btn-n8watch-4" type="button" onclick="W5.go('n8watch',4)" data-zh="4 偏高半度以上" data-en="4 Half a degree up">4 偏高半度以上</button></div>
+<div class="note"><h3 data-zh="怎麼判定" data-en="How it is decided">怎麼判定</h3><ul><li data-zh="常用指標看赤道中太平洋的「&lt;b&gt;Niño 3.4 區&lt;/b&gt;」海面溫度。" data-en="A common index uses sea temperature in the &lt;b&gt;Niño 3.4&lt;/b&gt; region of the central Pacific.">常用指標看赤道中太平洋的「<b>Niño 3.4 區</b>」海面溫度。</li><li data-zh="比常年平均高 &lt;b&gt;0.5 ℃&lt;/b&gt; 以上並持續好幾個月：聖嬰。低 0.5 ℃ 以上：反聖嬰。" data-en="&lt;b&gt;0.5 ℃&lt;/b&gt; or more above average for months: El Niño. Below by that much: La Niña.">比常年平均高 <b>0.5 ℃</b> 以上並持續好幾個月：聖嬰。低 0.5 ℃ 以上：反聖嬰。</li><li data-zh="聖嬰是&lt;b&gt;自然的循環&lt;/b&gt;，不等於全球暖化；兩者可能同時影響某一年的氣溫。" data-en="El Niño is a &lt;b&gt;natural cycle&lt;/b&gt;, not the same as global warming, though both can affect one year's temperature.">聖嬰是<b>自然的循環</b>，不等於全球暖化；兩者可能同時影響某一年的氣溫。</li></ul></div>
+<div class="note"><h3 data-zh="這個冬天（2026 年 12 月查詢）" data-en="This winter (checked December 2026)">這個冬天（2026 年 12 月查詢）</h3><ul><li data-zh="美國 NOAA 12 月 10 日預測：強到非常強的聖嬰持續到 2027 年 1～3 月的機率超過 &lt;b&gt;81%&lt;/b&gt;，春季起減弱。" data-en="NOAA, 10 December: over &lt;b&gt;81%&lt;/b&gt; chance of a strong to very strong El Niño through January–March 2027, then weakening in spring.">美國 NOAA 12 月 10 日預測：強到非常強的聖嬰持續到 2027 年 1～3 月的機率超過 <b>81%</b>，春季起減弱。</li><li data-zh="中央氣象署預估：今年 12 月到明年 2 月，臺灣氣溫正常至偏暖、雨量正常至偏多的機率較大。" data-en="Taiwan's weather agency: December to February is likely normal-to-warm and normal-to-wet.">中央氣象署預估：今年 12 月到明年 2 月，臺灣氣溫正常至偏暖、雨量正常至偏多的機率較大。</li></ul></div>
+<div class="closure"><h3 data-zh="概念收束" data-en="Wrap-up">概念收束</h3><ul><li data-zh="聖嬰是&lt;b&gt;海洋和大氣一起變化&lt;/b&gt;的現象，量得到，也能提早幾個月預報。" data-en="El Niño is &lt;b&gt;ocean and air changing together&lt;/b&gt;; it can be measured and forecast months ahead.">聖嬰是<b>海洋和大氣一起變化</b>的現象，量得到，也能提早幾個月預報。</li></ul></div>
+</div>
+</div>
+<script>
+  let LANG = 'zh';
+  function tr(zhText, enText) { return LANG === 'en' ? enText : zhText; }
+  function applyTranslations() {
+    document.querySelectorAll('[data-zh][data-en]').forEach(el => { el.innerHTML = el.getAttribute('data-' + LANG); });
+    document.querySelectorAll('.lang-btn').forEach(b => { const on = b.dataset.lang === LANG; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); });
+  }
+  function setLanguage(lang) { LANG = lang; document.documentElement.lang = LANG === 'en' ? 'en' : 'zh-Hant'; applyTranslations(); document.dispatchEvent(new Event('langchange')); }
+  document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => setLanguage(b.dataset.lang)));
+
+  const SUB_ANIM = { tab1: 'n8normal', nino: 'n8nino', nina: 'n8nina', tab3: 'n8fish', tab4: 'n8tw', tab5: 'n8watch' };
+  const CUR_SUB = { tab1: 'tab1', tab2: 'nino', tab3: 'tab3', tab4: 'tab4', tab5: 'tab5' };
+  let currentTab = 'tab1';
+  function startCurrent() { const a = SUB_ANIM[CUR_SUB[currentTab]]; if (window.W5) { W5.stopAll(); if (!document.getElementById('introScreen')) W5.start(a); else W5.seek(a, 0); } }
+  function switchTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll('.tab-view').forEach(v => v.classList.toggle('active', v.id === tab));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    startCurrent();
+  }
+  function setSub(tab, sub) {
+    CUR_SUB[tab] = sub;
+    const p = document.getElementById(tab);
+    p.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.sub === sub));
+    p.querySelectorAll('.sub-view').forEach(v => v.classList.toggle('active', v.dataset.sub === sub));
+    startCurrent();
+  }
+  document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+  document.querySelectorAll('.sub-tab-btn').forEach(b => b.addEventListener('click', () => setSub(b.closest('.tab-view').id, b.dataset.sub)));
+  document.querySelectorAll('.q-card').forEach(card => card.querySelectorAll('.q-opt').forEach(b => b.addEventListener('click', () => {
+    const ok = b.dataset.n === card.dataset.ans;
+    card.querySelectorAll('.q-opt').forEach(x => x.classList.remove('right', 'wrong'));
+    b.classList.add(ok ? 'right' : 'wrong');
+    card.querySelector('.q-fb.ok').classList.toggle('show', ok);
+    card.querySelector('.q-fb.no').classList.toggle('show', !ok);
+  })));
+  const intro = document.getElementById('introScreen');
+  const enter = () => { if (!intro.isConnected) return; intro.remove(); startCurrent(); };
+  intro.addEventListener('click', enter);
+  intro.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); enter(); } });
+  applyTranslations();
+</script>
+<script src="work_5_kit_1103_v1.js?v=20261118-a"></script>
+<script src="climate_ocean_8_common_1226_v1.js?v=20261226-a"></script>
+<script src="climate_ocean_8_normal_1226_v1.js?v=20261226-a"></script>
+<script src="climate_ocean_8_nino_1226_v1.js?v=20261226-a"></script>
+<script src="climate_ocean_8_nina_1226_v1.js?v=20261226-a"></script>
+<script src="climate_ocean_8_fish_1226_v1.js?v=20261226-a"></script>
+<script src="climate_ocean_8_tw_1226_v1.js?v=20261226-a"></script>
+<script src="climate_ocean_8_watch_1226_v1.js?v=20261226-a"></script>
+<script>
+  W5.mode = 'step';
+  if (!document.getElementById('introScreen')) startCurrent(); else W5.seek(SUB_ANIM[CUR_SUB[currentTab]], 0);
+</script>
+<script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
+<script defer src="assets/quiz/quiz_climate_ocean_8_1226_v1.js?v=20261226-a"></script>
+<script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
+<script defer src="assets/site_fabs_1203_v1.js?v=20261207-a"></script>
+<script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
+<script defer src="assets/visit_counter_1206_v1.js?v=20261207-b"></script>
+</body>
+</html>
