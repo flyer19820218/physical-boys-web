@@ -24,8 +24,8 @@
   })();
 
   var SCRIPT_SRC = (document.currentScript && document.currentScript.src) || location.href;
-  var DATA_URL = new URL('museum/data/lessons.json?v=20261203', SCRIPT_SRC).href;
-  var SCHEDULE_URL = new URL('museum/schedule.js?v=20261117e', SCRIPT_SRC).href;
+  var DATA_URL = new URL('museum/data/lessons.json?v=20261227', SCRIPT_SRC).href;
+  var SCHEDULE_URL = new URL('museum/schedule.js?v=202612241320', SCRIPT_SRC).href;
   var HOME_URL = new URL('../index.html', SCRIPT_SRC).href;
 
   var COPY = {
@@ -116,7 +116,9 @@
     '@media (max-width: 720px){}',
     '#scheduleModal .schedule-box{padding: 16px 14px 14px;}',
     '#scheduleModal .schedule-title{font-size: 20px;}',
-    ''
+    /* 手機：學期按鈕排兩欄、收起說明字，留空間給單元清單（2026-12-27，與首頁 museum.css 同步） */
+    '@media (max-width:520px),(max-height:520px){#scheduleModal .schedule-box{max-height:calc(100% - 4px);padding:12px 10px 10px}#scheduleModal .schedule-title{font-size:18px;margin:0 54px 8px 0;min-height:36px}#scheduleModal .schedule-sub{display:none}#scheduleModal .sf-close{top:6px;right:6px}#scheduleModal .schedule-tabs{gap:6px;margin-bottom:8px}#scheduleModal .sch-tab{min-height:36px;padding:4px 6px;font-size:13px;line-height:1.3}#scheduleModal .schedule-body{flex:1;min-height:0}#scheduleModal .sch-grade{padding:8px}}',
+    '@media (max-width:520px){#scheduleModal .schedule-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#scheduleModal .sch-tab{white-space:normal;word-break:keep-all}}'
   ].join('\n');
 
   var style = document.createElement('style');
