@@ -37,7 +37,7 @@ if SITE:
         global out
         assert out.count(a)==1,a
         out=out.replace(a,b)
-    out=re.sub(r'<meta name="claude:search"[^>]*>\n','<meta name="description" content="Physical-Boys 高中先修：潛到伽利略星球的海底古城，從物理館、化學館、生物館、地科館進去上課。">\n<link rel="apple-touch-icon" sizes="180x180" href="assets/icons/galileo_planet_180.png">\n<link rel="icon" type="image/png" sizes="512x512" href="assets/icons/galileo_planet_512.png">\n',out)
+    out=re.sub(r'<meta name="claude:search"[^>]*>\n','<meta name="description" content="Physical-Boys 高中先修：潛到伽利略星球的海底古城，從物理館、化學館、生物館、地科館進去上課。">\n<link rel="manifest" href="manifest.webmanifest">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-title" content="伽利略星球">\n<link rel="apple-touch-icon" sizes="180x180" href="assets/icons/galileo_planet_180.png">\n<link rel="icon" type="image/png" sizes="512x512" href="assets/icons/galileo_planet_512.png">\n',out)
     sub('<div id="tools" class="hud">\n','<div id="tools" class="hud">\n  <a class="btn" id="home" href="index.html?intro=0"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.9 5.2 3.9 8.5s-1.3 6.100-3.9 8.5c-2.6-2.4-3.9-5.2-3.9-8.5s1.3-6.100 3.9-8.5Z"/></svg>回星球</a>\n')
     sub('</style>','#home{text-decoration:none}\n@media (max-width:600px){#brand p{padding-right:60px}}\n</style>')
     sub('</script>\n</body>','</script>\n<script defer src="assets/visit_counter_1206_v1.js?v=20261207-b"></script>\n</body>')

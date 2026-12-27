@@ -5,8 +5,7 @@
 .gitignore
 .assetsignore
 .DS_Store
-Icon?
-**/Icon?
+# 不要加 Icon? 這類規則：Cloudflare 比對不分大小寫，會把 assets/icons/ 整個擋掉
 wrangler.jsonc
 AGENTS.md
 AGENTS_VOICE.md
