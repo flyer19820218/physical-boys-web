@@ -856,7 +856,7 @@
   .intro-screen::before { background-position: 50% center; }
 
   /* 全螢幕畫布長寬比（build 自動產生） */
-  #wr-stage { --ar: 1.7778; }
+  #wd-stage { --ar: 1.7778; }
   #tw-stage { --ar: 1.7778; }
   #rs-stage { --ar: 2.0870; }
   #li-stage { --ar: 1.7778; }
@@ -905,6 +905,12 @@
   .home-fab, .back-fab, a.home-fab, a.back-fab, .floating-lang-container, .language-switcher,
   #pt-fab, #pt-bar, #pt-menu { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 }
+  /* ── 動畫步驟鈕（同 work_5） ── */
+  .step-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 100%; }
+  .step-btn { flex: 0 0 auto; min-height: 44px; padding: 6px 14px; font-family: inherit; font-size: 18px; font-weight: 700; line-height: 1.3;
+    border: 2px solid var(--chalk-teal, #4dd2ff); border-radius: 8px; background: transparent; color: var(--chalk-teal, #4dd2ff);
+    cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .step-btn.active { background: var(--chalk-teal, #4dd2ff); color: #11261f; }
 </style>
 <link rel="stylesheet" href="assets/home_nav_1011_v1.css">
 <link rel="stylesheet" href="assets/back_nav_1025_v1.css">
@@ -963,7 +969,7 @@
       <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
       <div class="hook-content">
         <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
-        <div class="hook-text"><span data-zh="地球表面超過 70% 都是水——" data-en="More than 70% of Earth&#39;s surface is water — ">地球表面超過 70% 都是水——</span><b data-zh="為什麼還常聽到要珍惜水資源？" data-en="so why do we keep hearing &quot;save water&quot;?">為什麼還常聽到要珍惜水資源？</b><span data-zh="到實驗台用一公升的水，照地球上的比例分一分，看看人類真正能直接用的有多少。" data-en=" On the lab bench, split one litre of water in Earth&#39;s proportions and see how much people can really use.">到實驗台用一公升的水，照地球上的比例分一分，看看人類真正能直接用的有多少。</span></div>
+        <div class="hook-text"><span data-zh="地球表面超過 70% 都是水——" data-en="More than 70% of Earth&#39;s surface is water — ">地球表面超過 70% 都是水——</span><b data-zh="為什麼還常聽到要珍惜水資源？" data-en="so why do we keep hearing &quot;save water&quot;?">為什麼還常聽到要珍惜水資源？</b><span data-zh="把地球上所有的水想成 100 格，看看人類真正能直接用的有幾格。" data-en=" Picture all of Earth&#39;s water as 100 squares and see how many people can use directly.">把地球上所有的水想成 100 格，看看人類真正能直接用的有幾格。</span></div>
       </div>
     </div>
     <h2><span data-zh="地球的四大層圈" data-en="Earth&#39;s Four Spheres">地球的四大層圈</span></h2>
@@ -1005,30 +1011,17 @@
     <div class="note-box trap">
       <strong data-zh="⚠ 最常搞混：" data-en="⚠ Common mix-up: ">⚠ 最常搞混：</strong><span data-zh="「71%」回答的是「地球<b>表面</b>有多少被水蓋住」；「97%」回答的是「地球上所有的水，有多少是<b>海水</b>」。比的東西不一樣，不能互換。" data-en="&quot;71%&quot; answers &quot;how much of Earth&#39;s <b>surface</b> is covered by water&quot;; &quot;97%&quot; answers &quot;how much of all Earth&#39;s water is <b>seawater</b>&quot;. They compare different things and cannot be swapped.">「71%」回答的是「地球<b>表面</b>有多少被水蓋住」；「97%」回答的是「地球上所有的水，有多少是<b>海水</b>」。比的東西不一樣，不能互換。</span>
     </div>
-    <div class="v5-panel teal v5-full fs-stage" id="wr-stage">
-      <h2 data-zh="🧪 實驗台：一公升的地球水" data-en="🧪 Lab Bench: Earth&#39;s Water in One Litre">🧪 實驗台：一公升的地球水</h2>
-      <p data-zh="大燒杯裡的 <b>1000 mL</b> 水代表<b>地球上所有的水</b>。用<b>量筒</b>、<b>小量杯</b>和<b>冷凍庫</b>，照地球上的比例把它分成海水、冰、河流湖泊地下水。倒液體時，尖嘴靠著<b>玻棒</b>，水沿著玻棒流下去。" data-en="The <b>1000 mL</b> of water in the big beaker stands for <b>all the water on Earth</b>. With a <b>measuring cylinder</b>, a <b>small cup</b> and a <b>freezer</b>, split it into seawater, ice, and rivers-lakes-groundwater in Earth&#39;s proportions. When pouring, rest the spout on a <b>glass rod</b> and let the water run down the rod.">大燒杯裡的 <b>1000 mL</b> 水代表<b>地球上所有的水</b>。用<b>量筒</b>、<b>小量杯</b>和<b>冷凍庫</b>，照地球上的比例把它分成海水、冰、河流湖泊地下水。倒液體時，尖嘴靠著<b>玻棒</b>，水沿著玻棒流下去。</p>
-      <div class="fs-row"><button class="action-btn fs-btn" type="button" onclick="v5Full('wr-stage')" data-zh="⛶ 全螢幕操作" data-en="⛶ Full screen">⛶ 全螢幕操作</button></div>
-      <ol class="lab-steps" id="wr-steps"></ol>
-      <div class="v5-cv"><canvas id="wrCanvas" width="960" height="540"></canvas></div>
+    <div class="v5-panel teal v5-full fs-stage" id="wd-stage">
+      <h2 data-zh="🌍 地球上的水怎麼分？" data-en="🌍 How Is Earth&#39;s Water Shared Out?">🌍 地球上的水怎麼分？</h2>
+      <div class="fs-row"><button class="action-btn fs-btn" type="button" onclick="v5Full('wd-stage')" data-zh="⛶ 全螢幕操作" data-en="⛶ Full screen">⛶ 全螢幕操作</button></div>
+      <div class="v5-cv"><canvas id="wdCanvas" width="960" height="540"></canvas></div>
       <div class="controls">
-        <div class="ctrl-row" id="wr-guess" style="display: none;"></div>
-        <div class="ctrl-row">
-          <button class="action-btn btn-green lab-go" id="wr-go" type="button" onclick="labGo('wr')"></button>
-          <button class="action-btn" id="wr-reset" type="button" onclick="labReset('wr')" data-zh="🔄 再做一次" data-en="🔄 Try again">🔄 再做一次</button>
+        <div class="step-row">
+          <button class="step-btn active" id="btn-ewDist-1" type="button" onclick="W5.go('ewDist',1)" data-zh="1 地表：水占 71%" data-en="1 Surface: 71% water">1 地表：水占 71%</button>
+          <button class="step-btn" id="btn-ewDist-2" type="button" onclick="W5.go('ewDist',2)" data-zh="2 所有的水：97% 是海水" data-en="2 All water: 97% is seawater">2 所有的水：97% 是海水</button>
+          <button class="step-btn" id="btn-ewDist-3" type="button" onclick="W5.go('ewDist',3)" data-zh="3 淡水：大多是冰" data-en="3 Fresh water: mostly ice">3 淡水：大多是冰</button>
+          <button class="step-btn" id="btn-ewDist-4" type="button" onclick="W5.go('ewDist',4)" data-zh="4 能直接用：約 1%" data-en="4 Directly usable: about 1%">4 能直接用：約 1%</button>
         </div>
-        <div class="wb-status" id="wr-status"></div>
-      </div>
-      <div class="lab-tip">
-        <img id="wr-tip-img" src="assets/characters/xiaozhen/safety.png" alt="曉臻老師">
-        <div class="lab-tip-body">
-          <div class="lab-tip-who" data-zh="曉臻老師的實驗提示" data-en="Ms. Xiaozhen&#39;s lab tip">曉臻老師的實驗提示</div>
-          <div class="lab-tip-text" id="wr-tip-text"></div>
-        </div>
-      </div>
-      <div class="lab-note">
-        <h3 data-zh="📓 我的觀察紀錄" data-en="📓 My Observations">📓 我的觀察紀錄</h3>
-        <table class="lab-note-table two-col" id="wr-note"></table>
       </div>
     </div>
     <div class="note-box">
@@ -2203,202 +2196,6 @@
   function ewCorners(o, hw, H, C) { return [[-hw - 2, 2], [hw + 2, 2], [hw + 2, -H], [-hw - 2, -H]].map(p => labPt(o, p[0], p[1])).concat([ewLip(o, C)]); }
 
   /* ==================================================================
-     分頁一：實驗台「一公升的地球水」（960 × 540）
-       大燒杯（2000 mL）裡的 1000 mL 水＝地球上所有的水
-       ① 沿玻棒倒 30 mL 到 50 mL 量筒（淡水，約 3%）→ 大燒杯剩 970 mL＝海水（約 97%）
-       ② 量筒沿玻棒倒 20 mL 到小量杯 → ③ 放進冷凍庫結成冰（約 2%）
-       ④ 量筒剩 10 mL＝河流、湖泊、地下水（約 1%，人類能直接取用）
-       尺度：1.2 px／mm。大燒杯內徑 127 mm；量筒內徑 22 mm（50 mL 刻度高 132 mm）；小量杯內徑 35 mm
-     ================================================================== */
-  const WR = { W: 960, H: 540, B: 450,
-    BIG: { hw: 76, H: 216, hpm: 190 / 2000 }, CYL: { hw: 13, H: 170, hpm: 158 / 50 }, CUP: { hw: 21, H: 54, hpm: 25 / 20 },
-    HOME: { big: { x: 170, y: 447 }, cyl: { x: 400, y: 439 }, cup: { x: 560, y: 447 }, cupIn: { x: 835, y: 439 } },
-    FZ: { x0: 740, x1: 930, y0: 190 }, LOUPE: { x: 560, y: 170, r: 88 } };
-  ['BIG', 'CYL', 'CUP'].forEach(k => { const o = WR[k]; o.shape = [[-o.hw, 0], [o.hw, 0], [o.hw, -o.H], [-o.hw, -o.H]]; o.lip = [o.hw + 6, -o.H - 3]; o.dir = 1; o.k = o.hpm * 2 * o.hw; });
-  /* 玻棒：放在桌上、插在量筒裡、插在小量杯裡（長度都是 300 px） */
-  function wrRod(bx, by, slope) { const a = Math.atan(slope); return { bx, by, tx: bx + 300 * Math.sin(a), ty: by - 300 * Math.cos(a) }; }
-  WR.ROD = { rest: { tx: 250, ty: 459, bx: 550, by: 459 }, cyl: wrRod(391, 405, 0.11), cup: wrRod(548, 436, 0.36) };
-  function wrInit(L) {
-    L.big = 1000; L.cyl = 0; L.cup = 0; L.frz = 0; L.door = 0; L.read = 0; L.loupe = 0; L.fin = {};
-    L.bk = { ...WR.HOME.big, a: 0 }; L.cy = { ...WR.HOME.cyl, a: 0 }; L.cp = { ...WR.HOME.cup, a: 0 };
-    L.rod = { ...WR.ROD.rest }; L.flowP = null;
-  }
-  /* 倒之前的預先傾斜：比「液面碰到尖脣」的角度小一點，液體不會先流出來 */
-  const wrPre = (C, mL, cap) => Math.min(cap, labTiltFor(C, mL * C.k) - 0.07);
-  function wrPour1(L) {
-    const R = WR.ROD.cyl, P = labRodAtY(R, 150);
-    return ewRodVia(L.rod, [[ewRodShift(R, -175), 1.0, 'rodUp'], [R, 0.8, 'rodIn']]).concat(
-      ewPour(L, L.bk, WR.BIG, P, wrPre(WR.BIG, 1000, 0.785), () => L.big * WR.BIG.k, A => { const v = A / WR.BIG.k; L.cyl += L.big - v; L.big = v; }, 970 * WR.BIG.k, 2.2, WR.HOME.big),
-      [labSet(() => { L.big = 970; L.cyl = 30; L.read = 30; }), labWait(3.4, 'read'), labSet(() => { labSee(L, 'sea'); L.fin.s1 = true; })]);
-  }
-  function wrPour2(L) {
-    const R = WR.ROD.cup, P = labRodAtY(R, 300);
-    return ewRodVia(L.rod, [[ewRodShift(L.rod, -175), 0.9, 'rodUp'], [ewRodShift(R, -70), 1.0, 'rodOver'], [R, 0.6, 'rodIn']]).concat(
-      ewPour(L, L.cy, WR.CYL, P, wrPre(WR.CYL, 30, 1.2), () => L.cyl * WR.CYL.k, A => { const v = A / WR.CYL.k; L.cup += L.cyl - v; L.cyl = v; }, 10 * WR.CYL.k, 2.4, WR.HOME.cyl),
-      [labSet(() => { L.cyl = 10; L.cup = 20; })],
-      ewRodVia(L.rod, [[ewRodShift(R, -80), 0.6, 'rodUp'], [WR.ROD.rest, 1.1, 'rodRest']]), [labSet(() => { L.fin.s2 = true; })]);
-  }
-  function wrFreeze(L) {
-    const C = L.cp, up = y => ({ x: C.x, y }), IN = WR.HOME.cupIn;
-    return [
-      labTween(p => { L.door = p; }, 0.7, 'doorOpen'),
-      labMove(C, up(372), 0.6, 0, 'cupUp'), labMove(C, { x: IN.x, y: 372 }, 1.1, 0, 'cupOver'), labMove(C, IN, 0.6, 0, 'cupDown'),
-      labTween(p => { L.door = 1 - p; }, 0.7, 'doorClose'),
-      labTween(p => { L.frz = p; }, 2.6, 'freeze'),
-      labTween(p => { L.door = p; }, 0.7, 'doorOpen'),
-      labSet(() => { labSee(L, 'ice'); }),
-      labWait(1.6, 'iceShow'),
-      labMove(C, { x: IN.x, y: 372 }, 0.6, 0, 'cupUp'), labMove(C, up(372), 0.1, 0, 'x'), labMove(C, { x: WR.HOME.cup.x, y: 372 }, 1.1, 0, 'cupOver'), labMove(C, WR.HOME.cup, 0.6, 0, 'cupDown'),
-      labTween(p => { L.door = 1 - p; }, 0.7, 'doorClose'),
-      labSet(() => { L.fin.s3 = true; })
-    ];
-  }
-  function wrRead10(L) { return [labSet(() => { L.read = 10; }), labWait(3.6, 'read'), labSet(() => { labSee(L, 'fresh'); labSee(L, 'end'); L.fin.s4 = true; })]; }
-  const WR_TIP = {
-    guess: ['thinking', '大燒杯裡的 <b>1000 mL</b> 水，代表<b>地球上所有的水</b>。人類能直接取用的水（河流、湖泊、地下水），大約占多少？', 'The <b>1000 mL</b> of water in the big beaker stands for <b>all the water on Earth</b>. About how much of it is water people can use directly (rivers, lakes and groundwater)?'],
-    s1: ['experimenting', '先分出<b>淡水</b>：大燒杯的尖嘴靠在玻棒上，沿著玻棒倒 <b>30 mL</b> 到量筒裡。', 'First separate the <b>fresh water</b>: rest the beaker spout on the glass rod and pour <b>30 mL</b> down the rod into the measuring cylinder.'],
-    s1B: ['surprised', '只倒出一點點！大燒杯剩下 <b>970 mL（約 97%）</b>，代表<b>海水</b>。海水是鹹的：平均鹽度約 <b>35‰</b>，也就是每 1000 公克海水約有 35 公克鹽類，不能直接喝、也不能直接灌溉。', 'Only a little comes out! The beaker keeps <b>970 mL (about 97%)</b>: that is the <b>seawater</b>. Seawater is salty: its average salinity is about <b>35‰</b>, i.e. about 35 g of salts in every 1000 g of seawater, so we cannot drink it or water crops with it directly.'],
-    s2: ['experimenting', '量筒裡的 30 mL 是地球上所有的<b>淡水（約 3%）</b>。把其中 <b>20 mL</b> 沿玻棒倒進小量杯。', 'The 30 mL in the cylinder is all of Earth\'s <b>fresh water (about 3%)</b>. Pour <b>20 mL</b> of it down the rod into the small cup.'],
-    s2B: ['experimenting', '量筒又細又長，要傾斜很多才倒得出來：尖嘴一直靠在玻棒上，水沿著玻棒流進小量杯。', 'The cylinder is tall and narrow, so it must tip a long way before water comes out: the spout stays on the rod and the water runs down the rod into the cup.'],
-    s3: ['experimenting', '小量杯裡的 20 mL 代表地球上的<b>冰</b>。把它放進冷凍庫。', 'The 20 mL in the small cup stands for Earth\'s <b>ice</b>. Put it in the freezer.'],
-    s3B: ['surprised', '結成冰了！地球上約 <b>2%</b> 的水是冰，大多在<b>南極、格陵蘭和高山</b>上，人類沒辦法直接取用。', 'It has frozen! About <b>2%</b> of Earth\'s water is ice, mostly in <b>Antarctica, Greenland and high mountains</b>, where people cannot use it directly.'],
-    s4: ['thinking', '量筒裡還剩多少？剩下的就是<b>河流、湖泊和地下水</b>。讀刻度時，眼睛要跟凹液面的最低處一樣高。', 'How much is left in the cylinder? That is the <b>rivers, lakes and groundwater</b>. Read the scale with your eye level with the bottom of the curved surface.'],
-    s4B: ['surprised', '只剩 <b>10 mL（約 1%）</b>！人類能直接取用的水，就在這一點點裡面。', 'Only <b>10 mL (about 1%)</b> is left! All the water people can use directly is in this little bit.']
-  };
-  const wrLab = labMake({
-    id: 'wr', W: WR.W, H: WR.H, B: WR.B, init: wrInit,
-    flow: [
-      { step: ['先猜猜看', 'Predict'], guess: [['g71', ['約 71%', 'About 71%']], ['g30', ['約 30%', 'About 30%']], ['g10', ['約 10%', 'About 10%']], ['g1', ['約 1%', 'About 1%']]], ask: ['我猜', 'I predict'], tip: WR_TIP.guess },
-      { step: ['分出淡水', 'Fresh water'], btn: ['🧪 沿玻棒倒 30 mL 到量筒', '🧪 Pour 30 mL down the rod'], zone: { x: 90, y: 226, w: 162, h: 224 }, tip: WR_TIP.s1, busy: WR_TIP.s1B, run: wrPour1 },
-      { step: ['分出冰', 'Ice'], btn: ['🧊 從量筒倒 20 mL 到小量杯', '🧊 Pour 20 mL into the small cup'], zone: { x: 374, y: 262, w: 52, h: 188 }, tip: WR_TIP.s2, busy: WR_TIP.s2B, run: wrPour2 },
-      { step: ['放進冷凍庫', 'Freeze it'], btn: ['❄️ 放進冷凍庫', '❄️ Put it in the freezer'], zone: { x: 530, y: 384, w: 60, h: 66 }, tip: WR_TIP.s3, busy: WR_TIP.s3B, run: wrFreeze },
-      { step: ['剩下多少？', 'What is left?'], btn: ['🔍 看看量筒剩多少', '🔍 Read the cylinder'], zone: { x: 374, y: 262, w: 52, h: 188 }, tip: WR_TIP.s4, busy: WR_TIP.s4B, run: wrRead10 }
-    ],
-    notes: [
-      ['sea', ['海水', 'Seawater'], ['大燒杯剩 <b>970 mL</b>：約 <b>97%</b>，是鹹的（平均鹽度約 35‰）', 'The beaker keeps <b>970 mL</b>: about <b>97%</b>, and it is salty (average salinity about 35‰)']],
-      ['ice', ['冰', 'Ice'], ['<b>20 mL</b> 結成冰：約 <b>2%</b>，大多在南極、格陵蘭和高山上', '<b>20 mL</b> frozen: about <b>2%</b>, mostly in Antarctica, Greenland and high mountains']],
-      ['fresh', ['河流、湖泊、地下水', 'Rivers, lakes, groundwater'], ['量筒只剩 <b>10 mL</b>：約 <b>1%</b>，人類能直接取用的就是這些', 'Only <b>10 mL</b> is left in the cylinder: about <b>1%</b>, the water people can use directly']],
-      ['end', ['結論', 'Conclusion'], ['地球的水 <b>97%</b> 是海水、<b>2%</b> 是冰，人類能直接取用的只有約 <b>1%</b>', 'Of Earth\'s water <b>97%</b> is seawater and <b>2%</b> is ice; only about <b>1%</b> can be used directly']]
-    ],
-    end: L => ['celebrating', '地球的水很多，可是 <b>97%</b> 是海水、<b>2%</b> 是冰，人類能直接取用的河流、湖泊、地下水只有約 <b>1%</b>。所以就算地表 71% 是水，還是要珍惜水資源。', 'Earth has plenty of water, but <b>97%</b> is seawater and <b>2%</b> is ice; the rivers, lakes and groundwater people can use directly are only about <b>1%</b>. So even though water covers 71% of the surface, we still need to save water.'],
-    status: L => L.seen.fresh ? labJudge(L, 'g1', '人類能直接取用的水只有約 <b>1%</b>。「71%」是地球<b>表面</b>被水蓋住的比例，說的是面積，不是能用的水量。', 'Water people can use directly is only about <b>1%</b>. "71%" is how much of Earth\'s <b>surface</b> is covered by water: an area, not the amount of usable water.') : '',
-    draw: wrDraw
-  });
-  /* 大燒杯、量筒、小量杯的液體面積 */
-  const wrA = (C, mL) => mL * C.k;
-  function wrMarks(C, list) { return list.map(([mL, len, s]) => [mL * C.hpm, len, s]); }
-  const WR_MK = {
-    big: wrMarks(WR.BIG, [[500, 16, '500'], [1000, 16, '1000'], [1500, 16, '1500'], [2000, 16, '2000'], [250, 8], [750, 8], [1250, 8], [1750, 8]]),
-    cyl: wrMarks(WR.CYL, Array.from({ length: 51 }, (_, i) => [i, i % 10 === 0 ? 11 : (i % 5 === 0 ? 8 : 4), i % 10 === 0 && i ? String(i) : null]).slice(1)),
-    cup: wrMarks(WR.CUP, [[10, 7, '10'], [20, 7, '20'], [30, 7, '30']])
-  };
-  /* 冷凍庫：門的鉸鏈在右邊；door 0＝關、1＝打開 */
-  function wrFreezer(c, t, L, front) {
-    const F = WR.FZ, B = WR.B, x0 = F.x0, x1 = F.x1, y0 = F.y0;
-    if (!front) {
-      const g = c.createLinearGradient(x0, 0, x1, 0); g.addColorStop(0, '#d8e1de'); g.addColorStop(1, '#b9c5c1');
-      c.fillStyle = g; e_rr(c, x0, y0, x1 - x0, B - y0, 10); c.fill();
-      c.fillStyle = '#9fb7c2'; c.fillRect(x0 + 10, y0 + 10, x1 - x0 - 20, B - y0 - 18);
-      const ig = c.createLinearGradient(0, y0 + 10, 0, B - 8); ig.addColorStop(0, '#cfe3ea'); ig.addColorStop(1, '#a9c6d2');
-      c.fillStyle = ig; c.fillRect(x0 + 16, y0 + 16, x1 - x0 - 32, B - y0 - 26);
-      c.fillStyle = 'rgba(255,255,255,0.55)'; for (let i = 0; i < 18; i++) { c.beginPath(); c.arc(x0 + 22 + labH(i) * (x1 - x0 - 44), y0 + 20 + labH(i + 40) * 30, 1.6, 0, Math.PI * 2); c.fill(); }
-      c.fillStyle = '#e8f0f2'; c.fillRect(x0 + 16, B - 11, x1 - x0 - 32, 3);
-      return;
-    }
-    const W = x1 - x0 - 12, d = kClamp(L.door, 0, 1), w = W * Math.cos(d * Math.PI / 2), sk = 22 * Math.sin(d * Math.PI / 2);
-    const hx = x1 - 6;
-    if (w > 1) {
-      c.fillStyle = '#e6ecea'; c.beginPath(); c.moveTo(hx - w, y0 + 6 - sk * 0.3); c.lineTo(hx, y0 + 6); c.lineTo(hx, B - 6); c.lineTo(hx - w, B - 6 + sk * 0.3); c.closePath(); c.fill();
-      c.strokeStyle = 'rgba(120,140,135,0.8)'; c.lineWidth = 2; c.stroke();
-      c.fillStyle = '#8f9c98'; e_rr(c, hx - w + 10, y0 + 40, 7 * Math.max(0.3, Math.cos(d * Math.PI / 2)), 70, 3); c.fill();
-      if (d < 0.2 && L.cur && L.cur.n === 'freeze') {
-        const cx = (x0 + x1) / 2, cy = y0 + 110, r = 34;
-        c.fillStyle = 'rgba(13,32,26,0.85)'; c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.fill();
-        c.strokeStyle = '#55e9ff'; c.lineWidth = 3; c.stroke();
-        const a = t * 5; c.strokeStyle = '#f6f3ea'; c.lineWidth = 3; c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + Math.cos(a) * r * 0.75, cy + Math.sin(a) * r * 0.75); c.stroke();
-        c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + Math.cos(a / 12) * r * 0.5, cy + Math.sin(a / 12) * r * 0.5); c.stroke();
-        e_label(c, tr('結冰中…', 'Freezing…'), cx, cy + r + 30, '#55e9ff', 17, 'center', true, 150);
-      }
-    }
-    if (sk > 1) { c.fillStyle = '#c9d3d0'; c.beginPath(); c.moveTo(hx, y0 + 6); c.lineTo(hx + sk, y0 + 6 - sk * 0.3); c.lineTo(hx + sk, B - 6 + sk * 0.3); c.lineTo(hx, B - 6); c.closePath(); c.fill(); }
-  }
-  /* 小量杯裡結成的冰：水結冰體積變大約 9%，冰面比原本的水面高一點 */
-  function wrIce(c, o, k) {
-    const C = WR.CUP, h = 20 * C.hpm * (1 + 0.09 * k);
-    c.save(); c.translate(o.x, o.y); c.rotate(o.a || 0);
-    c.fillStyle = `rgba(${Math.round(kLerp(110, 222, k))},${Math.round(kLerp(185, 238, k))},${Math.round(kLerp(235, 250, k))},${kLerp(0.58, 0.92, k)})`;
-    c.beginPath(); c.moveTo(-C.hw, 0); c.lineTo(C.hw, 0); c.lineTo(C.hw, -h + 2); c.quadraticCurveTo(0, -h - 3 * k, -C.hw, -h + 2); c.closePath(); c.fill();
-    if (k > 0.5) { c.strokeStyle = `rgba(255,255,255,${(k - 0.5) * 1.4})`; c.lineWidth = 1.2; c.beginPath(); c.moveTo(-12, -4); c.lineTo(-4, -14); c.lineTo(6, -9); c.moveTo(4, -20); c.lineTo(12, -12); c.stroke();
-      c.fillStyle = `rgba(255,255,255,${(k - 0.5) * 1.2})`; [[-8, -18], [9, -5], [-2, -8]].forEach(([x, y]) => { c.beginPath(); c.arc(x, y, 1.5, 0, Math.PI * 2); c.fill(); }); }
-    c.restore();
-  }
-  /* 放大鏡：量筒的刻度與凹液面（眼睛要跟凹液面最低處一樣高） */
-  function wrReadLoupe(c, t, O, mL) {
-    const m = 10.2, lv = O.y + 6, x0 = O.x - 58, x1 = O.x + 30;
-    c.fillStyle = '#10251e'; c.fillRect(O.x - O.r, O.y - O.r, O.r * 2, O.r * 2);
-    c.fillStyle = 'rgba(110,185,235,0.6)'; c.beginPath(); c.moveTo(x0, lv - 10); c.quadraticCurveTo(O.x, lv + 9, x1, lv - 10); c.lineTo(x1, O.y + O.r); c.lineTo(x0, O.y + O.r); c.closePath(); c.fill();
-    c.strokeStyle = 'rgba(210,240,255,0.9)'; c.lineWidth = 2; c.beginPath(); c.moveTo(x0, lv - 10); c.quadraticCurveTo(O.x, lv + 9, x1, lv - 10); c.stroke();
-    c.strokeStyle = EW.glass; c.lineWidth = 4; c.beginPath(); c.moveTo(x0 - 2, O.y - O.r); c.lineTo(x0 - 2, O.y + O.r); c.moveTo(x1 + 2, O.y - O.r); c.lineTo(x1 + 2, O.y + O.r); c.stroke();
-    c.strokeStyle = 'rgba(246,243,234,0.85)'; c.fillStyle = '#f6f3ea';
-    for (let v = mL - 9; v <= mL + 9; v++) { if (v < 0) continue; const y = lv - (v - mL) * m, len = v % 10 === 0 ? 30 : (v % 5 === 0 ? 20 : 10);
-      c.lineWidth = v % 5 === 0 ? 2 : 1.2; c.beginPath(); c.moveTo(x1, y); c.lineTo(x1 - len, y); c.stroke();
-      if (v % 10 === 0) { c.font = 'bold 18px "JetBrains Mono"'; c.textAlign = 'left'; c.fillText(String(v), x1 + 8, y + 6); } }
-    c.save(); c.setLineDash([6, 5]); c.strokeStyle = '#ffe066'; c.lineWidth = 2; c.beginPath(); c.moveTo(O.x - O.r, lv); c.lineTo(O.x + O.r, lv); c.stroke(); c.restore();
-    const ex = O.x - O.r + 18; c.fillStyle = '#f6f3ea'; c.beginPath(); c.ellipse(ex, lv, 11, 7, 0, 0, Math.PI * 2); c.fill(); c.fillStyle = '#1c3d34'; c.beginPath(); c.arc(ex + 3, lv, 4, 0, Math.PI * 2); c.fill();
-  }
-  function wrDraw(c, t, dt, L) {
-    const B = WR.B, BIG = WR.BIG, CYL = WR.CYL, CUP = WR.CUP;
-    wrFreezer(c, t, L, false);
-    /* 大燒杯 */
-    labLiquidIn(c, L.bk, BIG.shape, wrA(BIG, L.big), EW.water);
-    ewGlass(c, L.bk, BIG.hw, BIG.H, 1, WR_MK.big);
-    /* 小量杯：水或冰 */
-    if (L.frz > 0) wrIce(c, L.cp, L.frz); else labLiquidIn(c, L.cp, CUP.shape, wrA(CUP, L.cup), EW.water);
-    ewGlass(c, L.cp, CUP.hw, CUP.H, 1, WR_MK.cup);
-    /* 量筒 */
-    labLiquidIn(c, L.cy, CYL.shape, wrA(CYL, L.cyl), EW.water);
-    /* 玻棒上的水流：從尖脣流到接收容器的液面 */
-    const pour1 = L.flowP && L.cyl < 30.5 && L.bk.a > 0.1, pour2 = L.flowP && L.cy.a > 0.3;
-    if (L.flowP) {
-      const surf = pour2 ? WR.HOME.cup.y - L.cup * CUP.hpm : WR.HOME.cyl.y - L.cyl * CYL.hpm;
-      labRodFlow(c, L.rod, L.flowP, surf, 'rgba(140,205,245,0.9)', t);
-    }
-    labRodDraw(c, L.rod);
-    ewGlass(c, L.cy, CYL.hw, CYL.H, 1, WR_MK.cyl, 20);
-    wrFreezer(c, t, L, true);
-    /* 放大鏡：讀量筒 */
-    const show = L.cur && L.cur.n === 'read' ? 1 : 0;
-    L.loupe = kClamp(L.loupe + (show ? dt * 2.5 : -dt * 2.5), 0, 1);
-    if (L.loupe > 0 && L.read) {
-      const O = WR.LOUPE, ly = WR.HOME.cyl.y - L.read * CYL.hpm;
-      c.save(); c.globalAlpha = L.loupe; e_dash(c, O.x - O.r * 0.7, O.y + O.r * 0.7, WR.HOME.cyl.x + CYL.hw + 4, ly, 'rgba(255,224,102,0.8)', 2, [5, 5]); c.restore();
-      labLoupe(c, O.x, O.y, O.r, L.loupe, cc => wrReadLoupe(cc, t, O, L.read));
-      if (L.loupe > 0.5) e_label(c, L.read + ' mL', O.x + O.r + 14, O.y + 12, '#ffe066', 24, 'left', true, 110);
-    }
-    /* 標籤：器材名稱（第一行）、量到的結果（第二行） */
-    const col = EW.label, row2 = B + 64;
-    e_txt(c, tr('大燒杯', 'Large beaker'), WR.HOME.big.x, B + 34, col, 17, 'center', 170);
-    e_txt(c, tr('量筒', 'Cylinder'), WR.HOME.cyl.x, B + 34, col, 17, 'center', 120);
-    e_txt(c, tr('小量杯', 'Small cup'), WR.HOME.cup.x, B + 34, col, 17, 'center', 120);
-    e_txt(c, tr('冷凍庫', 'Freezer'), (WR.FZ.x0 + WR.FZ.x1) / 2, B + 34, col, 17, 'center', 150);
-    const homeBig = !L.cur || L.bk.a === 0 && L.bk.x === WR.HOME.big.x;
-    e_txt(c, L.fin.s1 ? tr('海水 970 mL（約 97%）', 'Seawater 970 mL (≈97%)') : tr('地球上所有的水 1000 mL', 'All Earth\'s water 1000 mL'), WR.HOME.big.x, row2, L.fin.s1 ? '#55e9ff' : '#ffe066', 17, 'center', 250);
-    if (L.fin.s4) e_txt(c, tr('河湖、地下水 10 mL（約 1%）', 'Rivers, lakes, groundwater 10 mL (≈1%)'), WR.HOME.cyl.x + 40, row2, '#4ade80', 17, 'center', 250);
-    else if (L.fin.s1) e_txt(c, L.fin.s2 ? tr('量筒剩下的水', 'Left in cylinder') : tr('淡水 30 mL（約 3%）', 'Fresh water 30 mL (≈3%)'), WR.HOME.cyl.x + 40, row2, '#f6f3ea', 17, 'center', 250);
-    if (L.fin.s3 || (L.seen.ice && L.frz >= 1)) e_txt(c, tr('冰 20 mL（約 2%）', 'Ice 20 mL (≈2%)'), (WR.HOME.cup.x + WR.FZ.x0) / 2 + 50, row2, '#dff3ff', 17, 'center', 200);
-    if (!homeBig) return;
-    /* 做完：97%／2%／1% 長條 */
-    if (L.fin.s4 && !L.cur) {
-      const x0 = 60, x1 = 900, y = 30, h = 26, W = x1 - x0, seg = [[0.97, '#3f9fd8'], [0.02, '#dff3ff'], [0.01, '#4ade80']];
-      let x = x0; seg.forEach(([f, col]) => { c.fillStyle = col; c.fillRect(x, y, W * f, h); x += W * f; });
-      c.strokeStyle = 'rgba(246,243,234,0.7)'; c.lineWidth = 1.5; c.strokeRect(x0, y, W, h);
-      e_txt(c, tr('海水 約 97%', 'Seawater ≈97%'), x0 + W * 0.45, y + 20, '#0b1a15', 18, 'center', 300);
-      e_ln(c, x0 + W * 0.98, y + h, x0 + W * 0.98 - 70, y + h + 22, '#dff3ff', 1.5); e_label(c, tr('冰 約 2%', 'Ice ≈2%'), x0 + W * 0.98 - 76, y + h + 30, '#dff3ff', 16, 'right', true, 130);
-      e_ln(c, x0 + W * 0.995, y + h, x0 + W * 0.995, y + h + 44, '#4ade80', 1.5); e_label(c, tr('河湖、地下水 約 1%', 'Rivers, lakes, groundwater ≈1%'), x1, y + h + 64, '#4ade80', 16, 'right', true, 290);
-    }
-  }
-
-  /* ==================================================================
      分頁二：實驗台「河短流急：雨水留得住嗎？」（960 × 540）
        兩個一樣的沙盤，上端墊得一樣高（山一樣高）
          A：短而陡（山離海近，像臺灣的河）  B：長而緩（山離海遠）
@@ -3417,7 +3214,6 @@
     draw(c, t, dt);
   }
   function v5Loop() {
-    if (v5Panel(0)) labDraw(LABS.wr);
     if (v5Panel(1)) { labDraw(LABS.tw); v5Canvas('rsCanvas', RS.W, RS.H, rsDraw); }
     if (v5Panel(2)) labDraw(LABS.li);
     if (v5Panel(3)) { labDraw(LABS.gw); v5Canvas('ssCanvas', SS.W, SS.H, ssDraw); labDraw(LABS.aw); }
@@ -3464,7 +3260,7 @@
    老師講解模式（外層加法）
      ・學生操作＝原本的互動，上面的實驗台引擎與六張畫布完全沒動
      ・老師講解：按下去就自動連續播放
-         五個實驗台（一公升的地球水、河短流急、海冰與陸冰、砂箱地下水、自流井）和兩個動畫（水庫一年、超抽地下水）：把原本一步一步的流程自動接起來；
+         四個實驗台（河短流急、海冰與陸冰、砂箱地下水、自流井）和三個動畫（地球水的分布、水庫一年、超抽地下水）：把原本一步一步的流程自動接起來；
            「先猜猜看」停幾秒（同學回答）再公布；每一步開始前停一下，讓大家讀曉臻老師的提示
                   可以暫停、從頭重播，也可以點上方步驟編號跳到那一步
      ・怎麼接：直接呼叫原本的 labGo，不改任何動畫的畫法與節奏
@@ -3479,9 +3275,10 @@
   const CHAIN_GAP = 2.5;    // 一個動畫播完，到接下一個之前（秒）
 
   /* 每個分頁依序要播哪些動畫 */
-  const TAB_STAGES = [['wr'], ['tw', 'rs'], ['li'], ['gw', 'ss', 'aw']];
+  const TAB_STAGES = [['wd'], ['tw', 'rs'], ['li'], ['gw', 'ss', 'aw']];
   /* 兩個不是實驗台引擎的動畫（水庫一年、超抽地下水）：照原本的按鈕一站一站播 */
   const TOUR = {
+    wd: { stops: [1, 2, 3, 4], dwell: [8, 9, 8, 9.5], go: n => W5.go('ewDist', n) },
     rs: { stops: ['n', 'c', 's'], dwell: [13, 13, 13], go: reg => { rsReset(reg); rsPlay(); } },
     ss: { stops: ['p', 'p', 'p', 'p', 'r'], dwell: [3.5, 3.5, 3.5, 3.5, 9], go: k => { if (k === 'p') ssPump(); else ssRest(); } }
   };
@@ -3563,8 +3360,10 @@
     if (T.paused) {                                                   // 暫停：把水庫的播放、抽水的動畫一起凍住
       if (st.id === 'rs' && RSS.play) { RSS.play = false; st.held = true; rsUI(); }
       if (st.id === 'ss' && st.heldDt === undefined && SSS.D !== SSS.Dt) { st.heldDt = SSS.Dt; SSS.Dt = SSS.D; }
+      if (st.id === 'wd') { W5.pause('ewDist'); st.w5Held = true; }
       return;
     }
+    if (st.w5Held) { st.w5Held = false; W5.resume('ewDist'); }
     if (st.held) { st.held = false; RSS.play = true; rsUI(); }
     if (st.heldDt !== undefined) { SSS.Dt = st.heldDt; st.heldDt = undefined; SSS.busy = true; ssUI(); }
     if (st.done) { chain(st, dt); return; }
@@ -3639,6 +3438,13 @@
     labJump(L, idx);
     paint();
   }
+  /* ── 老師講解時點水量動畫的步驟鈕：導覽從那一步接著播 ── */
+  document.querySelectorAll('#wd-stage .step-btn').forEach((b, i) => b.addEventListener('click', () => {
+    if (!T.on) return;
+    const si = T.stages.findIndex(s => s.id === 'wd'); if (si < 0) return;
+    const st = T.stages[si]; freshStage(st); st.w5Held = false; st.idx = i; T.si = si; T.paused = false; T.wait = TOUR.wd.dwell[i];
+    paint();
+  }));
   /* ── 切換模式 ── */
   window.setMode = function (m) {
     const teacher = m === 'teacher';
@@ -3659,23 +3465,25 @@
   window.teachOnTab = function (idx) { if (T.on) enterTab(idx); };
 
   /* ── 一次性的準備：每個舞台加一條控制列，學生專用的那一列在老師模式收起來 ── */
-  ['wr', 'tw', 'rs', 'li', 'gw', 'ss', 'aw'].forEach(id => {
+  ['wd', 'tw', 'rs', 'li', 'gw', 'ss', 'aw'].forEach(id => {
     const stage = $(id + '-stage'), ctrls = stage && stage.querySelector('.controls'); if (!ctrls) return;
     const bar = document.createElement('div');
     bar.className = 'teach-bar'; bar.dataset.stage = id;
     bar.innerHTML = '<button type="button" class="teach-btn" data-act="pause"></button><button type="button" class="teach-btn" data-act="replay"></button><div class="teach-track"><div class="teach-fill"></div></div><div class="teach-note" aria-live="polite"></div>';
     bar.addEventListener('click', onBar);
-    ctrls.insertBefore(bar, ctrls.firstChild);
+    if (id === 'wd') ctrls.appendChild(bar); else ctrls.insertBefore(bar, ctrls.firstChild);   // wd：步驟鈕留在上面，老師也能點
     const ol = $(id + '-steps'); if (ol) ol.addEventListener('click', onChip);
   });
-  ['wr', 'tw', 'li', 'gw', 'aw'].forEach(id => { const go = $(id + '-go'); if (go && go.parentElement) go.parentElement.classList.add('std-only'); });
+  ['tw', 'li', 'gw', 'aw'].forEach(id => { const go = $(id + '-go'); if (go && go.parentElement) go.parentElement.classList.add('std-only'); });
   document.querySelectorAll('#rs-stage .ctrl-row, #ss-stage .ctrl-row').forEach(r => r.classList.add('std-only'));
 })();
 </script>
 <script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
 <script defer src="assets/quiz/quiz_earth_water_1_1028_v1.js?v=20261028-q1"></script>
 <script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
-<script defer src="earth_water_1_voice_v1.js?v=20261121-auto"></script>
+<script defer src="work_5_kit_1103_v1.js?v=20261229-ew"></script>
+<script defer src="earth_water_1_dist_1229_v1.js?v=20261229-a"></script>
+<script defer src="earth_water_view_1229_v1.js?v=20261229-a"></script>
 <script defer src="assets/site_fabs_1203_v1.js?v=20261227-a"></script>
 <script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
 <script defer src="assets/visit_counter_1206_v1.js?v=20261207-b"></script>
