@@ -1,0 +1,23 @@
+/* 會考考題卡（板塊運動與地球的歷史 4 課）— 版型沿用 waves_3 的會考題解析卡。 */
+.exam{margin-top:24px;border:2px solid var(--rule-color,rgba(246,243,234,.22));border-radius:12px;background:rgba(9,20,16,.34);padding:18px 22px;font-size:22px;line-height:1.75;overflow-wrap:anywhere;clear:both}
+.exam>h3{margin:0 0 4px;font-size:28px;color:var(--chalk-yellow,#ffe066)}
+.exam p{margin:8px 0}
+.exq-hint{color:var(--chalk-muted,#b9c9bf)}
+.exq{border-top:2px dashed var(--rule-color,rgba(246,243,234,.22));padding:18px 0 10px}
+.exq-tag{display:inline-block;font-weight:700;background:#c084fc;color:#11261f;border-radius:16px;padding:1px 14px;max-width:100%}
+.exq-stem{font-weight:700;margin:10px 0}
+.exq-passage{border-left:4px solid var(--chalk-teal,#55e9ff);padding:2px 14px;margin:10px 0}
+.exq-fig{display:block;box-sizing:border-box;max-width:100%;height:auto;margin:12px auto;background:#f6f3ea;border-radius:10px;padding:10px;mix-blend-mode:normal}
+.exq .quiz-options{grid-template-columns:repeat(2,minmax(0,1fr))}
+.exq .quiz-options.letters{grid-template-columns:repeat(4,minmax(0,1fr))}
+.exq .quiz-options.letters button{text-align:center}
+.exq .quiz-options button{min-width:0;overflow-wrap:anywhere}
+.exq .quiz-feedback:empty{display:none}
+.exq summary{color:var(--chalk-yellow,#ffe066);font-weight:700;min-height:44px;padding:5px 0;cursor:pointer}
+.exq details{border-left:4px solid var(--chalk-green,#4ade80);padding:0 14px;background:rgba(51,204,153,.06)}
+.exq ol{padding-inline-start:1.5em;margin:8px 0}
+.exq li{margin-bottom:8px}
+@media(max-width:680px){
+  .exam{padding:14px 12px}
+  .exq .quiz-options:not(.letters){grid-template-columns:1fr}
+}
