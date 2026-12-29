@@ -135,9 +135,9 @@
     g.fillStyle = 'rgba(18,11,6,0.5)'; g.fillRect(XA + 4, 470, 94, 10);
     wood(XA + 6, base(XA) + 6, 84, 472 - base(XA) - 6, 6);
     /* 放水桶的高木架 */
-    g.fillStyle = 'rgba(18,11,6,0.5)'; g.beginPath(); g.ellipse(62, 404, 62, 12, 0, 0, TAU); g.fill();
-    [[14, 0], [92, 0]].forEach(([x]) => { g.fillStyle = grad(g, x, x + 14, [[0, '#b98850'], [1, '#855c30']], 1); g.fillRect(x, 170, 14, 232); });
-    g.fillStyle = '#96693a'; g.fillRect(28, 300, 64, 12); wood(4, 168, 112, 16, 18);
+    g.fillStyle = 'rgba(18,11,6,0.5)'; g.beginPath(); g.ellipse(66, 404, 60, 12, 0, 0, TAU); g.fill();
+    [[20, 0], [98, 0]].forEach(([x]) => { g.fillStyle = grad(g, x, x + 14, [[0, '#b98850'], [1, '#855c30']], 1); g.fillRect(x, 148, 14, 254); });
+    g.fillStyle = '#96693a'; g.fillRect(34, 290, 64, 12); wood(10, 146, 112, 16, 18);
     /* 水槽：底板、後壁、側壁 */
     const F = (X, h, z) => P(X, base(X) - h, z);
     g.fillStyle = 'rgba(198,230,238,0.20)'; poly(g, [F(XA, 0, 0), F(XB, 0, 0), F(XB, 0, 1), F(XA, 0, 1)]); g.fill();
@@ -161,30 +161,48 @@
     g.fillStyle = 'rgba(255,255,255,0.10)'; [[590, 34], [640, 12]].forEach(([X, q]) => { poly(g, [F(X + 40, GH - 3, 0), F(X + 40 + q, GH - 3, 0), F(X + q, 2, 0), F(X, 2, 0)]); g.fill(); });
   });
 
-  /* 水桶、開關、水管 */
-  const OUT = P(XS, land(XS) - 30, 0.5), HIT = P(XS + 3, land(XS) + 6, 0.5);
+  /* ═══ 水桶、開關、出水口 ═══ 水從出口水平流出，只往下掉（x 等速、y 加速），落在河道的起點 */
+  const TAP = [146, 121], HIT = P(XS + 8, land(XS) + 13, 0.5), fall = s => [lerp(TAP[0], HIT[0], s), lerp(TAP[1], HIT[1], s * s)];
+  const LAND = 0.4;                                                                       /* flow 到 0.4 水柱落到沙面；draw 裡的 f 從那時才開始算，溝頭不會比水先出現 */
+  function stream(c, t, f) {
+    const e = clamp01(f / LAND); if (e <= 0) return; const n = 22, a = [], b = [];
+    for (let i = 0; i <= n; i++) { const s = e * i / n, [x, y] = fall(s), dx = HIT[0] - TAP[0], dy = 2 * s * (HIT[1] - TAP[1]), d = Math.hypot(dx, dy), w = lerp(5.2, 3.2, Math.sqrt(s)) + 0.35 * s * Math.sin(s * 26 - t * 17); a.push([x - dy / d * w, y + dx / d * w]); b.push([x + dy / d * w, y - dx / d * w]); }
+    c.save(); c.lineJoin = c.lineCap = 'round';
+    c.fillStyle = grad(c, TAP[1], HIT[1], [[0, 'rgba(120,206,242,0.95)'], [1, 'rgba(150,218,246,0.88)']]); poly(c, [...a, ...b.reverse()]); c.fill(); b.reverse();
+    c.strokeStyle = 'rgba(40,118,168,0.55)'; c.lineWidth = 1.2; line(c, a); c.strokeStyle = 'rgba(244,253,255,0.95)'; c.lineWidth = 1.8; line(c, b);
+    for (let i = 0; i < 4; i++) { const s = (t * 1.9 + i / 4) % 1; if (s + 0.07 > e) continue; c.strokeStyle = 'rgba(255,255,255,0.85)'; c.lineWidth = 1.8; line(c, [fall(s), fall(s + 0.035), fall(s + 0.07)]); }
+    if (e >= 1) {                                                                          /* 落點：漣漪和小水花 */
+      for (let i = 0; i < 3; i++) { const u = (t * 1.3 + i / 3) % 1; c.strokeStyle = `rgba(240,252,255,${0.85 * (1 - u)})`; c.lineWidth = 2; c.beginPath(); c.ellipse(HIT[0], HIT[1], 4 + 13 * u, 2 + 5.5 * u, 0, 0, TAU); c.stroke(); }
+      c.fillStyle = 'rgba(246,253,255,0.9)'; c.beginPath(); c.ellipse(HIT[0], HIT[1], 6, 2.8, 0, 0, TAU); c.fill();
+      for (let i = 0; i < 8; i++) { const u = (t * 2.3 + hash(i + 71)) % 1, v = (hash(i + 81) - 0.5) * 30; c.globalAlpha = 1 - u * u; c.beginPath(); c.arc(HIT[0] + v * u, HIT[1] - (3 + 4 * hash(i + 91)) * 4 * u * (1 - u), 1.5, 0, TAU); c.fill(); }
+    }
+    c.restore();
+  }
   function bucket(c, t, L) {
-    const x = 60, y0 = 62, y1 = 160, lv = 84 + 12 * L.f, w = y => lerp(48, 39, (y - y0) / (y1 - y0));
-    if (L.flow > 0) { const e = clamp01(L.flow * 1.6); c.lineCap = 'round'; c.strokeStyle = 'rgba(130,212,246,0.9)'; c.lineWidth = 9 * e; line(c, [OUT, [OUT[0] + 2, lerp(OUT[1], HIT[1], e)]]); c.strokeStyle = 'rgba(240,252,255,0.9)'; c.lineWidth = 2.5; c.setLineDash([9, 8]); c.lineDashOffset = -t * 90; line(c, [OUT, [OUT[0] + 2, lerp(OUT[1], HIT[1], e)]]); c.setLineDash([]);
-      for (let i = 0; i < 2; i++) { const u = (t * 1.5 + i / 2) % 1; c.strokeStyle = `rgba(240,252,255,${0.8 * (1 - u) * L.flow})`; c.lineWidth = 2; c.beginPath(); c.ellipse(HIT[0] + 2, HIT[1], 4 + 13 * u, 2 + 6 * u, 0, 0, TAU); c.stroke(); } }
-    const tube = q => { c.beginPath(); c.moveTo(98, 148); c.bezierCurveTo(124, 148, 132, 116, 152, 116); c.bezierCurveTo(OUT[0] + 1, 116, OUT[0], 130, OUT[0], OUT[1]); c.strokeStyle = q[0]; c.lineWidth = q[1]; c.stroke(); };
-    c.lineCap = 'butt'; [['#3c6470', 14], ['#bfe2ea', 10], [L.flow > 0 ? '#5fbfe8' : '#8fc3d2', 5]].forEach(tube);
+    const f = L.flow;
+    const x = 66, y0 = 40, y1 = 138, [tx, ty] = TAP, h = 7.5;
     /* 桶身 */
     const body = [[x - 48, y0], [x + 48, y0], [x + 39, y1], [x - 39, y1]];
     c.fillStyle = grad(c, x - 48, x + 48, [[0, '#2a86a8'], [0.3, '#7fd0e6'], [0.6, '#4aa9c8'], [1, '#1f6582']], 1); poly(c, body); c.fill(); c.beginPath(); c.ellipse(x, y1, 39, 9, 0, 0, TAU); c.fill();
     c.fillStyle = '#1b566e'; c.beginPath(); c.ellipse(x, y0, 48, 15, 0, 0, TAU); c.fill();
-    c.save(); c.beginPath(); c.ellipse(x, y0, 46, 13.5, 0, 0, TAU); c.clip(); c.fillStyle = '#7cd3f5'; c.beginPath(); c.ellipse(x, lv - 16, w(lv) - 1, 12, 0, 0, TAU); c.fill(); c.strokeStyle = 'rgba(255,255,255,0.7)'; c.lineWidth = 2; c.stroke(); c.restore();
+    c.save(); c.beginPath(); c.ellipse(x, y0, 46, 13.5, 0, 0, TAU); c.clip(); c.fillStyle = '#7cd3f5'; c.beginPath(); c.ellipse(x, y0 + 5 + 8 * L.f, 44, 11, 0, 0, TAU); c.fill(); c.restore();
     c.strokeStyle = '#c9f0fa'; c.lineWidth = 3.5; c.beginPath(); c.ellipse(x, y0, 48, 15, 0, 0, TAU); c.stroke();
-    /* 開關 */
-    c.fillStyle = '#c8a24a'; W5.rr(c, 94, 140, 18, 16, 3); c.fill(); c.strokeStyle = '#6d5220'; c.lineWidth = 1.5; c.stroke();
-    c.save(); c.translate(103, 140); c.rotate(lerp(0, Math.PI / 2, clamp01(L.flow))); c.fillStyle = '#ef5b4a'; W5.rr(c, -4, -18, 8, 20, 3); c.fill(); c.strokeStyle = '#8e2a20'; c.stroke(); c.restore();
-    T(c, L_('水桶', 'Bucket'), x, 116, C.white, 26, 88);
+    /* 桶子下側的短出水口：水從管口流出 */
+    const brass = [[0, '#f0d58a'], [0.4, '#c8a24a'], [1, '#7c5e22']]; c.strokeStyle = '#5f4718'; c.lineWidth = 1.5;
+    c.fillStyle = grad(c, ty - h, ty + h, brass); c.fillRect(104, ty - h, tx - 104, h * 2); c.strokeRect(104, ty - h, tx - 104, h * 2);
+    c.fillStyle = grad(c, ty - 12, ty + 12, brass); W5.rr(c, 101, ty - 12, 8, 24, 3); c.fill(); c.stroke(); W5.rr(c, 117, ty - 10, 16, 20, 4); c.fill(); c.stroke();
+    c.fillStyle = '#e4c673'; c.beginPath(); c.ellipse(tx, ty, 3.4, h, 0, 0, TAU); c.fill(); c.stroke(); c.fillStyle = '#4a3614'; c.beginPath(); c.ellipse(tx + 0.4, ty, 2.2, h - 2, 0, 0, TAU); c.fill();
+    stream(c, t, f);
+    /* 開關把手：直立＝關，順著管子＝開 */
+    c.save(); c.translate(125, ty - 11); c.rotate(Math.PI / 2 * clamp01(f / LAND * 1.4)); c.fillStyle = '#ef5b4a'; W5.rr(c, -4, -23, 8, 26, 3.5); c.fill(); c.strokeStyle = '#8e2a20'; c.lineWidth = 1.5; c.stroke(); c.restore();
+    c.fillStyle = '#d9b864'; c.beginPath(); c.arc(125, ty - 11, 3.4, 0, TAU); c.fill();
+    T(c, L_('水桶', 'Bucket'), x, 92, C.white, 26, 88);
   }
 
   /* ═══ 水流、被帶走的沙泥 ═══ */
   const uAt = q => (1 - Math.exp(-0.72 * q)) / 0.72, QM = -Math.log(1 - 0.72) / 0.72;       /* 上端快、下端慢 */
-  function flow(c, t, L) {
-    if (L.flow <= 0 || L.f <= 0) return; const f = L.f, at = (u, o) => { const X = XS + LEN * u; return P(X, surf(X, f), zc(X) + o * hw(X)); };
+  function flow(c, t, L, f) {
+    if (L.flow <= 0 || f <= 0) return; const at = (u, o) => { const X = XS + LEN * u; return P(X, surf(X, f), zc(X) + o * hw(X)); };
     c.save(); c.globalAlpha *= L.flow; c.lineCap = 'round';
     for (let i = 0; i < 34; i++) {                                                       /* 水紋：越往下越短、越慢 */
       const q = (t * 0.42 + hash(i + 3)) % 1 * QM, u = uAt(q), u2 = uAt(q + 0.06); if (u2 > f || u2 > 1) continue;
@@ -274,8 +292,8 @@
   function draw(c, t, dt, L) {
     const n = L.cur && L.cur.n, want = n === 'up' || n === 'down';
     L.loupe = clamp01(L.loupe + (want ? 2.5 : -2.5) * dt);
-    const lk = L.loupe > 0 && L.lk, free = 1 - clamp01(L.loupe * 1.6), f = L.f;
-    c.save(); back(c); field(f, L.fan); c.drawImage(HC, 0, 0); ripples(c, t); flow(c, t, L); front(c);
+    const lk = L.loupe > 0 && L.lk, free = 1 - clamp01(L.loupe * 1.6), f = clamp01((L.f - 0.044) / 0.956);
+    c.save(); back(c); field(f, L.fan); c.drawImage(HC, 0, 0); ripples(c, t); flow(c, t, L, f); front(c);
     if (L.fan > 0) { c.fillStyle = grad(c, 700, 934, [[0, `rgba(166,124,78,${0.42 * kEase(L.fan)})`], [1, `rgba(166,124,78,${0.1 * kEase(L.fan)})`]], 1); poly(c, WF); c.fill(); }
     bucket(c, t, L);
     /* 位置的名稱（水槽前面的桌面） */
@@ -310,7 +328,7 @@
   }
   field(0, 0);
   const cfg = LABS.st.cfg; cfg.draw = draw;
-  cfg.flow[1].zone = { x: 4, y: 42, w: 118, h: 124 };      /* 水桶和開關 */
+  cfg.flow[1].zone = { x: 10, y: 14, w: 150, h: 138 };     /* 水桶、開關、出水口 */
   cfg.flow[2].zone = { x: 200, y: 176, w: 126, h: 80 };    /* 上端的溝 */
   cfg.flow[3].zone = { x: 680, y: 168, w: 168, h: 138 };   /* 出口的扇形堆積 */
 })();

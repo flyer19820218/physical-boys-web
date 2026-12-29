@@ -1136,7 +1136,7 @@
     </div>
     <div class="v5-panel teal v5-full fs-stage" id="st-stage">
       <h2 data-zh="🚰 實驗台：流水槽，水把沙土帶到哪裡？" data-en="🚰 Lab Bench: Stream Tray — Where Does the Water Take the Sediment?">🚰 實驗台：流水槽，水把沙土帶到哪裡？</h2>
-      <p data-zh="長方形的盤子裡鋪滿混合均勻的<b>礫石、粗沙、細沙和泥</b>，上端墊高，下端有一灘水（像海或湖）。水桶用水管在上端慢慢放水，從斜上方往下看，水怎麼侵蝕、搬運、沉積。（動畫依照這個實驗會看到的趨勢畫。）" data-en="A long tray is filled with evenly mixed <b>gravel, coarse sand, fine sand and mud</b>, raised at the top end, with a pool of water (like a sea or lake) at the bottom. A tube from a bucket lets water run in slowly at the top; looking down at an angle, watch the water erode, transport and deposit. (The animation follows the trend this experiment shows.)">長方形的盤子裡鋪滿混合均勻的<b>礫石、粗沙、細沙和泥</b>，上端墊高，下端有一灘水（像海或湖）。水桶用水管在上端慢慢放水，從斜上方往下看，水怎麼侵蝕、搬運、沉積。（動畫依照這個實驗會看到的趨勢畫。）</p>
+      <p data-zh="長方形的盤子裡鋪滿混合均勻的<b>礫石、粗沙、細沙和泥</b>，上端墊高，下端有一灘水（像海或湖）。水桶的水龍頭在上端慢慢放水，從斜上方往下看，水怎麼侵蝕、搬運、沉積。（動畫依照這個實驗會看到的趨勢畫。）" data-en="A long tray is filled with evenly mixed <b>gravel, coarse sand, fine sand and mud</b>, raised at the top end, with a pool of water (like a sea or lake) at the bottom. A tap on a bucket lets water run in slowly at the top; looking down at an angle, watch the water erode, transport and deposit. (The animation follows the trend this experiment shows.)">長方形的盤子裡鋪滿混合均勻的<b>礫石、粗沙、細沙和泥</b>，上端墊高，下端有一灘水（像海或湖）。水桶的水龍頭在上端慢慢放水，從斜上方往下看，水怎麼侵蝕、搬運、沉積。（動畫依照這個實驗會看到的趨勢畫。）</p>
       <div class="fs-row"><button class="action-btn fs-btn" type="button" onclick="v5Full('st-stage')" data-zh="⛶ 全螢幕操作" data-en="⛶ Full screen">⛶ 全螢幕操作</button></div>
       <ol class="lab-steps" id="st-steps"></ol>
       <div class="v5-cv"><canvas id="stCanvas" width="960" height="540"></canvas></div>
@@ -2260,7 +2260,7 @@
   function stInit(L) { L.f = 0; L.fan = 0; L.flow = 0; L.loupe = 0; L.lk = null; L.fin = {}; }
   const ST_TIP = {
     guess: ['thinking', '盤子裡的礫石、粗沙、細沙和泥一開始<b>混得很均勻</b>。放水一段時間以後，<b>大顆的礫石</b>多半會留在哪裡？', 'The gravel, coarse sand, fine sand and mud in the tray start <b>evenly mixed</b>. After the water runs for a while, where will most of the <b>big gravel</b> be?'],
-    s1: ['experimenting', '打開水管，讓水桶裡的水從盤子<b>上端</b>慢慢流下來。注意水流過的地方，還有水變成什麼顏色。', 'Open the tube and let the water run slowly from the <b>top end</b> of the tray. Watch where it flows and what colour it turns.'],
+    s1: ['experimenting', '打開水龍頭，讓水桶裡的水從盤子<b>上端</b>慢慢流下來。注意水流過的地方，還有水變成什麼顏色。', 'Open the tap and let the water run slowly from the <b>top end</b> of the tray. Watch where it flows and what colour it turns.'],
     s1B: ['surprised', '水在上端切出一條溝，把沙和泥帶著走，水變得<b>混濁</b>；流進下端的水裡以後，沙土<b>堆成扇形</b>！', 'The water cuts a channel at the top and carries sand and mud away, turning <b>muddy</b>; where it enters the water at the bottom, the sediment <b>piles into a fan</b>!'],
     s2: ['thinking', '用放大鏡看<b>上端</b>那一段溝的剖面，溝長什麼樣子？溝底剩下什麼？', 'Magnify a slice across the channel near the <b>top</b>. What shape is it, and what is left on its floor?'],
     s2B: ['surprised', '上端坡陡、流速快，溝被往下切得<b>又窄又深</b>（向下侵蝕）；大顆、有稜角的礫石水搬不動，<b>留在溝底</b>。', 'At the steep top the water is fast and cuts the channel <b>narrow and deep</b> (downward erosion); the big, angular gravel is too heavy to move and <b>stays on the channel floor</b>.'],
@@ -2271,7 +2271,7 @@
     id: 'st', W: ST.W, H: ST.H, B: ST.B, init: stInit,
     flow: [
       { step: ['先猜猜看', 'Predict'], guess: [['up', ['上端（水流進來的地方）', 'The top (where the water comes in)']], ['down', ['下端（流進水裡的地方）', 'The bottom (where it enters the water)']], ['all', ['到處都一樣', 'Everywhere equally']]], ask: ['大顆礫石會留在', 'The big gravel will stay at'], tip: ST_TIP.guess },
-      { step: ['放水', 'Let the water run'], btn: ['🚰 打開水管，讓水慢慢流', '🚰 Open the tube and let it flow'], zone: { x: 10, y: 180, w: 100, h: 70 }, tip: ST_TIP.s1, busy: ST_TIP.s1B, run: L => [
+      { step: ['放水', 'Let the water run'], btn: ['🚰 打開水龍頭，讓水慢慢流', '🚰 Open the tap and let it flow'], zone: { x: 10, y: 180, w: 100, h: 70 }, tip: ST_TIP.s1, busy: ST_TIP.s1B, run: L => [
         labTween(p => { L.flow = kClamp(p / 0.06, 0, 1); L.f = kClamp(p / 0.55, 0, 1); L.fan = kClamp((p - 0.45) / 0.55, 0, 1);
           if (L.f > 0.35) labSee(L, 'cut'); if (L.f > 0.7) labSee(L, 'carry'); if (L.fan > 0.5) labSee(L, 'fan'); }, 10, 'flow')] },
       { step: ['看上端', 'The top'], btn: ['🔍 看上端那一段溝', '🔍 Look at the channel near the top'], zone: { x: 150, y: 180, w: 120, h: 70 }, tip: ST_TIP.s2, busy: ST_TIP.s2B, run: L => [
@@ -2544,7 +2544,7 @@
 <script defer src="earth_landforms_2_wind_1229_v1.js?v=20261229-a"></script>
 <script defer src="earth_landforms_2_wave_1229_v1.js?v=20261229-a"></script>
 <script defer src="earth_landforms_2_up_1229_v1.js?v=20261229-a"></script>
-<script defer src="earth_landforms_2_st_1229_v1.js?v=20261229-a"></script>
+<script defer src="earth_landforms_2_st_1229_v1.js?v=20261230-b"></script>
 <script defer src="earth_landforms_2_sg_1229_v1.js?v=20261229-a"></script>
 <script defer src="earth_water_view_1229_v1.js?v=20261229-c"></script>
 <script defer src="assets/site_fabs_1203_v1.js?v=20261227-a"></script>

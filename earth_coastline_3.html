@@ -1042,7 +1042,7 @@
     </div>
     <div class="v5-panel orange v5-full fs-stage" id="ra-stage">
       <h2 data-zh="🏖️ 實驗台：河口沙盤（一）河流帶很多沙" data-en="🏖️ Lab Bench: River-Mouth Tray (1) — Lots of River Sand">🏖️ 實驗台：河口沙盤（一）河流帶很多沙</h2>
-      <p data-zh="透明沙盤從斜上方看：左邊鋪沙（陸地），一條河道通到右邊的一池水（海），最右邊有<b>造浪板</b>一推一推做出海浪。水桶用水管從河道上端放水、帶沙；<b>紅線</b>是原本的海岸線，一把<b>尺</b>平放在河口旁邊。（動畫依照這個實驗會看到的趨勢畫。）" data-en="A clear tank seen from above at an angle: sand (land) on the left, a channel running to a pool of water (the sea) on the right, and a <b>wave paddle</b> at the far right pushing out waves. A tube from a bucket runs sandy water down the channel; the <b>red line</b> marks the original coastline, and a <b>ruler</b> lies beside the river mouth. (The animation follows the trend this experiment shows.)">透明沙盤從斜上方看：左邊鋪沙（陸地），一條河道通到右邊的一池水（海），最右邊有<b>造浪板</b>一推一推做出海浪。水桶用水管從河道上端放水、帶沙；<b>紅線</b>是原本的海岸線，一把<b>尺</b>平放在河口旁邊。（動畫依照這個實驗會看到的趨勢畫。）</p>
+      <p data-zh="透明沙盤從斜上方看：左邊鋪沙（陸地），一條河道通到右邊的一池水（海），最右邊有<b>造浪板</b>一推一推做出海浪。水桶的水龍頭從河道上端放水、帶沙；<b>紅線</b>是原本的海岸線，一把<b>尺</b>平放在河口旁邊。（動畫依照這個實驗會看到的趨勢畫。）" data-en="A clear tank seen from above at an angle: sand (land) on the left, a channel running to a pool of water (the sea) on the right, and a <b>wave paddle</b> at the far right pushing out waves. A tap on a bucket runs sandy water down the channel; the <b>red line</b> marks the original coastline, and a <b>ruler</b> lies beside the river mouth. (The animation follows the trend this experiment shows.)">透明沙盤從斜上方看：左邊鋪沙（陸地），一條河道通到右邊的一池水（海），最右邊有<b>造浪板</b>一推一推做出海浪。水桶的水龍頭從河道上端放水、帶沙；<b>紅線</b>是原本的海岸線，一把<b>尺</b>平放在河口旁邊。（動畫依照這個實驗會看到的趨勢畫。）</p>
       <div class="fs-row"><button class="action-btn fs-btn" type="button" onclick="v5Full('ra-stage')" data-zh="⛶ 全螢幕操作" data-en="⛶ Full screen">⛶ 全螢幕操作</button></div>
       <ol class="lab-steps" id="ra-steps"></ol>
       <div class="v5-cv"><canvas id="raCanvas" width="960" height="540"></canvas></div>
@@ -2086,7 +2086,7 @@
   /* ==================================================================
      分頁二、三：實驗台「河口沙盤」（960 × 540，從上面往下看）
        長方形水槽：上面是沙（陸地），一條河道通到下面的一池水（海）；最下面有造浪板一推一推做出海浪
-       水桶用水管從河道上端放水、帶沙；紅線是原本的海岸線；一把尺平放在河口旁邊量海岸線
+       水桶的水龍頭從河道上端放水、帶沙；紅線是原本的海岸線；一把尺平放在河口旁邊量海岸線
        ra（分頁二 海退）：河流帶很多沙、浪小 → 海岸線往海裡長 → 量 → 浪加大到「帶走＝帶來」→ 海岸線不動（平衡）
        rd（分頁三 海進）：先平衡 → 猜 → 在上游放擋沙板（像水庫、攔沙壩）→ 河口沒有沙來、浪照樣帶走 → 海岸線往陸地退 → 量
        尺度 20 px／cm；動畫依照這個實驗會看到的趨勢畫
@@ -2099,7 +2099,7 @@
   function rmSteps(kind) {
     if (kind === 'a') return [
       { step: ['先猜猜看', 'Predict'], guess: [['out', ['往海裡長', 'It grows out to sea']], ['stay', ['不動', 'It stays put']], ['in', ['往陸地退', 'It moves inland']]], ask: ['海岸線會', 'The coastline will'], tip: RM_TIP.a.guess },
-      { step: ['河流帶很多沙', 'Lots of river sand'], btn: ['🚰 打開水管（河流帶很多沙、浪小）', '🚰 Open the tube (lots of sand, small waves)'], zone: { x: RM.RX - 60, y: 0, w: 120, h: 80 }, tip: RM_TIP.a.s1, busy: RM_TIP.a.s1B, run: L => [
+      { step: ['河流帶很多沙', 'Lots of river sand'], btn: ['🚰 打開水龍頭（河流帶很多沙、浪小）', '🚰 Open the tap (lots of sand, small waves)'], zone: { x: RM.RX - 60, y: 0, w: 120, h: 80 }, tip: RM_TIP.a.s1, busy: RM_TIP.a.s1B, run: L => [
         labSet(() => { L.read0 = rmRead(L); }),
         labTween(p => { L.flow = kClamp(p / 0.08, 0, 1); L.S = 3; L.R = 1; L.D = RM.GROW * kEase(p); if (p > 0.5) labSee(L, 'out'); }, 9, 'grow')] },
       { step: ['量海岸線', 'Measure'], btn: ['📏 用尺量海岸線', '📏 Measure with the ruler'], zone: { x: RM.RUL.x - 10, y: RM.RUL.top - 10, w: 46, h: 300 }, tip: RM_TIP.a.s2, busy: RM_TIP.a.s2B, run: L => [
@@ -2108,7 +2108,7 @@
         labTween(p => { L.S = 3; L.R = 3; }, 7, 'eq'), labSet(() => { labSee(L, 'eq'); labSee(L, 'end'); })] }
     ];
     return [
-      { step: ['先放水、造浪', 'Water and waves'], btn: ['🚰 打開水管、開始造浪', '🚰 Open the tube and start the waves'], zone: { x: RM.RX - 60, y: 0, w: 120, h: 80 }, tip: RM_TIP.d.s1, busy: RM_TIP.d.s1B, run: L => [
+      { step: ['先放水、造浪', 'Water and waves'], btn: ['🚰 打開水龍頭、開始造浪', '🚰 Open the tap and start the waves'], zone: { x: RM.RX - 60, y: 0, w: 120, h: 80 }, tip: RM_TIP.d.s1, busy: RM_TIP.d.s1B, run: L => [
         labTween(p => { L.flow = kClamp(p / 0.12, 0, 1); L.S = 2; L.R = 2; }, 5, 'steady'), labSet(() => { labSee(L, 'steady'); L.read0 = rmRead(L); })] },
       { step: ['先猜猜看', 'Predict'], guess: [['out', ['往海裡長', 'It grows out to sea']], ['stay', ['不動', 'It stays put']], ['in', ['往陸地退', 'It moves inland']]], ask: ['放了擋沙板，海岸線會', 'With the sand barrier, the coastline will'], tip: RM_TIP.d.guess },
       { step: ['放擋沙板', 'Add the barrier'], btn: ['🧱 在上游放一片擋沙板', '🧱 Put a sand barrier upstream'], zone: { x: RM.X1 - 10, y: 40, w: 80, h: 60 }, tip: RM_TIP.d.s2, busy: RM_TIP.d.s2B, run: L => [
@@ -2121,7 +2121,7 @@
   const RM_TIP = {
     a: {
       guess: ['thinking', '河流一直把<b>很多沙</b>帶到河口，造浪板只輕輕推（浪小）。水流一段時間以後，海岸線會怎樣？', 'The river keeps bringing <b>lots of sand</b> to its mouth, and the wave paddle only pushes gently (small waves). After a while, what happens to the coastline?'],
-      s1: ['experimenting', '打開水管，水帶著沙從河道流下來。紅線是原本的海岸線。', 'Open the tube: water carries sand down the channel. The red line marks the original coastline.'],
+      s1: ['experimenting', '打開水龍頭，水帶著沙從河道流下來。紅線是原本的海岸線。', 'Open the tap: water carries sand down the channel. The red line marks the original coastline.'],
       s1B: ['surprised', '沙在河口越堆越多，海岸線<b>越過紅線、往海裡長</b>！', 'Sand keeps piling up at the mouth, and the coastline <b>crosses the red line and grows out to sea</b>!'],
       s2: ['thinking', '用尺量一量：海岸線往海的方向移動了多少？', 'Use the ruler: how far has the coastline moved toward the sea?'],
       s2B: ['surprised', '帶來的沙比浪帶走的多，陸地變多、海岸線<b>向外擴張</b>，這就是<b>海退</b>。', 'More sand arrives than the waves carry off, so the land grows and the coastline <b>moves out</b>: this is <b>regression</b>.'],
@@ -2129,7 +2129,7 @@
       s3B: ['surprised', '沙還是一直被帶來、帶走，可是海岸線<b>停住不動</b>了：這是<b>動態平衡</b>。', 'Sand is still arriving and leaving, but the coastline <b>stops moving</b>: <b>dynamic equilibrium</b>.']
     },
     d: {
-      s1: ['experimenting', '打開水管、開始造浪。現在河流帶來的沙，跟浪帶走的一樣多。紅線是現在的海岸線。', 'Open the tube and start the waves. Right now the river brings as much sand as the waves carry away. The red line marks the coastline.'],
+      s1: ['experimenting', '打開水龍頭、開始造浪。現在河流帶來的沙，跟浪帶走的一樣多。紅線是現在的海岸線。', 'Open the tap and start the waves. Right now the river brings as much sand as the waves carry away. The red line marks the coastline.'],
       s1B: ['surprised', '沙一直在動，海岸線卻停在紅線上：帶來＝帶走，<b>近乎平衡</b>。', 'Sand is always moving, yet the coastline stays on the red line: in = out, <b>nearly balanced</b>.'],
       guess: ['thinking', '在河道<b>上游</b>放一片擋沙板（像水庫、攔沙壩），水還能流過去，沙會被擋住。河口的海岸線會怎樣？', 'Put a sand barrier <b>upstream</b> in the channel (like a dam or check dam): water still gets through but sand is held back. What happens to the coastline at the mouth?'],
       s2: ['experimenting', '把擋沙板放進河道上游，造浪板照樣推。', 'Place the barrier upstream in the channel; the paddle keeps pushing.'],
@@ -2594,7 +2594,7 @@
 })();
 </script>
 <script defer src="earth_coastline_3_sb_1229_v1.js?v=20261230-a"></script>
-<script defer src="earth_coastline_3_rm_1229_v1.js?v=20261230-a"></script>
+<script defer src="earth_coastline_3_rm_1229_v1.js?v=20261230-b"></script>
 <script defer src="earth_coastline_3_jt_1229_v1.js?v=20261230-a"></script>
 <script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
 <script defer src="assets/quiz/quiz_earth_coastline_3_1028_v1.js?v=20261028-q1"></script>

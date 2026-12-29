@@ -124,9 +124,9 @@
     g.fillStyle = grad(g, 122, 540, [[0, '#553c27'], [0.45, '#6d4e33'], [1, '#46311f']]); g.fillRect(0, 122, 960, 418); g.fillStyle = 'rgba(255,226,180,0.25)'; g.fillRect(0, 122, 960, 2);
     for (let i = 0; i < 120; i++) { const y = 128 + 412 * Math.pow(hash(i), 0.9), x = hash(i + 50) * 960, w = 90 + hash(i + 90) * 300; g.strokeStyle = `rgba(32,20,11,${0.1 + 0.14 * hash(i + 7)})`; g.lineWidth = 1 + hash(i + 3); g.beginPath(); g.moveTo(x - w / 2, y); g.quadraticCurveTo(x, y + 5 * (hash(i + 5) - 0.5), x + w / 2, y); g.stroke(); }
     g.fillStyle = 'rgba(18,11,6,0.45)'; poly(g, [[XA - 4, 490], [XB + 16, 490], [sx(XB, 1) + 16, 266], [sx(XA, 1), 266]]); g.fill();
-    g.fillStyle = 'rgba(18,11,6,0.5)'; g.beginPath(); g.ellipse(58, 404, 58, 11, 0, 0, TAU); g.fill();
-    [12, 88].forEach(x => { g.fillStyle = grad(g, x, x + 14, [[0, '#b98850'], [1, '#855c30']], 1); g.fillRect(x, 170, 14, 232); }); g.fillStyle = '#96693a'; g.fillRect(26, 300, 62, 12);
-    g.fillStyle = grad(g, 4, 112, [[0, '#c4935a'], [1, '#a87843']], 1); g.fillRect(4, 168, 106, 16); g.fillStyle = '#ddb27a'; poly(g, [[4, 168], [110, 168], [115, 152], [9, 152]]); g.fill();
+    g.fillStyle = 'rgba(18,11,6,0.5)'; g.beginPath(); g.ellipse(66, 404, 58, 11, 0, 0, TAU); g.fill();
+    [18, 94].forEach(x => { g.fillStyle = grad(g, x, x + 14, [[0, '#b98850'], [1, '#855c30']], 1); g.fillRect(x, 148, 14, 254); }); g.fillStyle = '#96693a'; g.fillRect(32, 290, 62, 12);
+    g.fillStyle = grad(g, 10, 118, [[0, '#c4935a'], [1, '#a87843']], 1); g.fillRect(10, 146, 106, 16); g.fillStyle = '#ddb27a'; poly(g, [[10, 146], [116, 146], [121, 130], [15, 130]]); g.fill();
     g.fillStyle = 'rgba(190,228,238,0.20)'; poly(g, [P(XA, FL, 1), P(XB, FL, 1), P(XB, RIM, 1), P(XA, RIM, 1)]); g.fill(); poly(g, [P(XA, FL, 0), P(XA, RIM, 0), P(XA, RIM, 1), P(XA, FL, 1)]); g.fill();
     g.strokeStyle = 'rgba(222,244,250,0.8)'; g.lineWidth = 3; line(g, [P(XA, 0, 1), P(XA, RIM, 1), P(XB, RIM, 1), P(XB, 0, 1)]);
   });
@@ -184,17 +184,41 @@
     c.restore();
   }
 
-  /* ═══ 水桶、開關、水管 ═══ */
-  const OUT = [M(RM.RX, 53, 0)[0], M(RM.RX, 53, land(53) + 20)[1]], HIT = M(rx(56), 56, land(56) - 5);
+  /* ═══ 水桶、開關、出水口 ═══ 水從出口水平流出，只往下掉（x 等速、y 加速），落在河道的起點 */
+  const TAP = [146, 121], HIT = M(rx(56), 56, land(56) - 5), fall = s => [lerp(TAP[0], HIT[0], s), lerp(TAP[1], HIT[1], s * s)];
+  const LAND = 0.4, landed = v => cl((v - LAND) / (1 - LAND));                          /* 開關打開後，水柱先落到沙面，河道才開始有水 */
+  function stream(c, t, f) {
+    const e = cl(f / LAND); if (e <= 0) return; const n = 22, a = [], b = [];
+    for (let i = 0; i <= n; i++) { const s = e * i / n, [x, y] = fall(s), dx = HIT[0] - TAP[0], dy = 2 * s * (HIT[1] - TAP[1]), d = Math.hypot(dx, dy), w = lerp(5.2, 3.2, Math.sqrt(s)) + 0.35 * s * Math.sin(s * 26 - t * 17); a.push([x - dy / d * w, y + dx / d * w]); b.push([x + dy / d * w, y - dx / d * w]); }
+    c.save(); c.lineJoin = c.lineCap = 'round';
+    c.fillStyle = grad(c, TAP[1], HIT[1], [[0, 'rgba(120,206,242,0.95)'], [1, 'rgba(150,218,246,0.88)']]); poly(c, [...a, ...b.reverse()]); c.fill(); b.reverse();
+    c.strokeStyle = 'rgba(40,118,168,0.55)'; c.lineWidth = 1.2; line(c, a); c.strokeStyle = 'rgba(244,253,255,0.95)'; c.lineWidth = 1.8; line(c, b);
+    for (let i = 0; i < 4; i++) { const s = (t * 1.9 + i / 4) % 1; if (s + 0.07 > e) continue; c.strokeStyle = 'rgba(255,255,255,0.85)'; c.lineWidth = 1.8; line(c, [fall(s), fall(s + 0.035), fall(s + 0.07)]); }
+    if (e >= 1) {                                                                          /* 落點：漣漪和小水花 */
+      for (let i = 0; i < 3; i++) { const u = (t * 1.3 + i / 3) % 1; c.strokeStyle = `rgba(240,252,255,${0.85 * (1 - u)})`; c.lineWidth = 2; c.beginPath(); c.ellipse(HIT[0], HIT[1], 4 + 13 * u, 2 + 5.5 * u, 0, 0, TAU); c.stroke(); }
+      c.fillStyle = 'rgba(246,253,255,0.9)'; c.beginPath(); c.ellipse(HIT[0], HIT[1], 6, 2.8, 0, 0, TAU); c.fill();
+      for (let i = 0; i < 8; i++) { const u = (t * 2.3 + hash(i + 71)) % 1, v = (hash(i + 81) - 0.5) * 30; c.globalAlpha = 1 - u * u; c.beginPath(); c.arc(HIT[0] + v * u, HIT[1] - (3 + 4 * hash(i + 91)) * 4 * u * (1 - u), 1.5, 0, TAU); c.fill(); }
+    }
+    c.restore();
+  }
   function bucket(c, t, f) {
-    const x = 58, y0 = 62, y1 = 158;
-    if (f > 0) { c.lineCap = 'round'; c.strokeStyle = 'rgba(130,212,246,0.92)'; c.lineWidth = 9 * cl(f * 1.6); line(c, [OUT, HIT]); c.strokeStyle = 'rgba(240,252,255,0.9)'; c.lineWidth = 2.5; c.setLineDash([9, 8]); c.lineDashOffset = -t * 90; line(c, [OUT, HIT]); c.setLineDash([]);
-      for (let i = 0; i < 2; i++) { const u = (t * 1.5 + i / 2) % 1; c.strokeStyle = `rgba(240,252,255,${0.8 * (1 - u) * f})`; c.lineWidth = 2; c.beginPath(); c.ellipse(HIT[0], HIT[1], 4 + 11 * u, 2 + 6 * u, 0, 0, TAU); c.stroke(); } }
-    c.lineCap = 'butt'; [['#3c6470', 14], ['#bfe2ea', 10], [f > 0 ? '#5fbfe8' : '#8fc3d2', 5]].forEach(q => { c.beginPath(); c.moveTo(96, 146); c.bezierCurveTo(130, 146, 136, 122, 160, 124); c.bezierCurveTo(OUT[0] + 2, 126, OUT[0], 150, OUT[0], OUT[1]); c.strokeStyle = q[0]; c.lineWidth = q[1]; c.stroke(); });
-    const body = [[x - 48, y0], [x + 48, y0], [x + 39, y1], [x - 39, y1]]; c.fillStyle = grad(c, x - 48, x + 48, [[0, '#2a86a8'], [0.3, '#7fd0e6'], [0.6, '#4aa9c8'], [1, '#1f6582']], 1); poly(c, body); c.fill(); c.beginPath(); c.ellipse(x, y1, 39, 9, 0, 0, TAU); c.fill();
-    c.fillStyle = '#1b566e'; c.beginPath(); c.ellipse(x, y0, 48, 15, 0, 0, TAU); c.fill(); c.fillStyle = '#7cd3f5'; c.beginPath(); c.ellipse(x, y0 + 5, 43, 9, 0, 0, TAU); c.fill(); c.strokeStyle = '#c9f0fa'; c.lineWidth = 3.5; c.beginPath(); c.ellipse(x, y0, 48, 15, 0, 0, TAU); c.stroke();
-    c.fillStyle = '#c8a24a'; e_rr(c, 92, 138, 18, 16, 3); c.fill(); c.strokeStyle = '#6d5220'; c.lineWidth = 1.5; c.stroke(); c.save(); c.translate(101, 138); c.rotate(Math.PI / 2 * cl(f)); c.fillStyle = '#ef5b4a'; e_rr(c, -4, -18, 8, 20, 3); c.fill(); c.strokeStyle = '#8e2a20'; c.stroke(); c.restore();
-    T(c, L_('水桶', 'Bucket'), x, 114, C.white, 26, 88);
+    const x = 66, y0 = 40, y1 = 138, [tx, ty] = TAP, h = 7.5;
+    /* 桶身 */
+    const body = [[x - 48, y0], [x + 48, y0], [x + 39, y1], [x - 39, y1]];
+    c.fillStyle = grad(c, x - 48, x + 48, [[0, '#2a86a8'], [0.3, '#7fd0e6'], [0.6, '#4aa9c8'], [1, '#1f6582']], 1); poly(c, body); c.fill(); c.beginPath(); c.ellipse(x, y1, 39, 9, 0, 0, TAU); c.fill();
+    c.fillStyle = '#1b566e'; c.beginPath(); c.ellipse(x, y0, 48, 15, 0, 0, TAU); c.fill();
+    c.save(); c.beginPath(); c.ellipse(x, y0, 46, 13.5, 0, 0, TAU); c.clip(); c.fillStyle = '#7cd3f5'; c.beginPath(); c.ellipse(x, y0 + 5 + 0, 44, 11, 0, 0, TAU); c.fill(); c.restore();
+    c.strokeStyle = '#c9f0fa'; c.lineWidth = 3.5; c.beginPath(); c.ellipse(x, y0, 48, 15, 0, 0, TAU); c.stroke();
+    /* 桶子下側的短出水口：水從管口流出 */
+    const brass = [[0, '#f0d58a'], [0.4, '#c8a24a'], [1, '#7c5e22']]; c.strokeStyle = '#5f4718'; c.lineWidth = 1.5;
+    c.fillStyle = grad(c, ty - h, ty + h, brass); c.fillRect(104, ty - h, tx - 104, h * 2); c.strokeRect(104, ty - h, tx - 104, h * 2);
+    c.fillStyle = grad(c, ty - 12, ty + 12, brass); e_rr(c, 101, ty - 12, 8, 24, 3); c.fill(); c.stroke(); e_rr(c, 117, ty - 10, 16, 20, 4); c.fill(); c.stroke();
+    c.fillStyle = '#e4c673'; c.beginPath(); c.ellipse(tx, ty, 3.4, h, 0, 0, TAU); c.fill(); c.stroke(); c.fillStyle = '#4a3614'; c.beginPath(); c.ellipse(tx + 0.4, ty, 2.2, h - 2, 0, 0, TAU); c.fill();
+    stream(c, t, f);
+    /* 開關把手：直立＝關，順著管子＝開 */
+    c.save(); c.translate(125, ty - 11); c.rotate(Math.PI / 2 * cl(f / LAND * 1.4)); c.fillStyle = '#ef5b4a'; e_rr(c, -4, -23, 8, 26, 3.5); c.fill(); c.strokeStyle = '#8e2a20'; c.lineWidth = 1.5; c.stroke(); c.restore();
+    c.fillStyle = '#d9b864'; c.beginPath(); c.arc(125, ty - 11, 3.4, 0, TAU); c.fill();
+    T(c, L_('水桶', 'Bucket'), x, 92, C.white, 26, 88);
   }
 
   /* ═══ 紅線、尺 ═══ */
@@ -212,12 +236,12 @@
 
   /* ═══ 沙粒：河流帶來的（多少跟 S 成正比）、浪帶走的（跟 R 成正比） ═══ */
   function grain(c, p, a, r) { c.globalAlpha = cl(a); c.fillStyle = '#f7d592'; c.beginPath(); c.arc(p[0], p[1], r || 2.7, 0, TAU); c.fill(); c.strokeStyle = 'rgba(92,56,24,0.85)'; c.lineWidth = 0.9; c.stroke(); }
-  function grains(c, t, L, R) {
+  function grains(c, t, L, R, fl) {
     c.save(); const cr = rmCoast(L, RM.RX), dam = L.damIn ? 1 : 0, hs = y => Math.max(0, hgt(y - Y0, y - cr, L.D, y) - 4);
     const bank = L.D > 1 ? 0.8 : 0;
-    if (L.flow > 0 && L.S > 0) for (let i = 0; i < L.S * 13; i++) { const u = (t * 0.22 + hash(i + 3)) % 1, end = cr + 6 + 26 * hash(i + 5), y = 56 + u * (end - 56); if (y > 56 + L.flow * 330) continue; const fan = [0, 1, -1][i % 3] * bank * Math.max(0, y - YF), x = rx(y) + (hash(i + 4) - 0.5) * 24 * (y > YF && bank ? 0.6 : 1) - fan; grain(c, M(x, y, hs(y)), Math.min(u * 12, (1 - u) * 9)); }
+    if (fl > 0 && L.S > 0) for (let i = 0; i < L.S * 13; i++) { const u = (t * 0.22 + hash(i + 3)) % 1, end = cr + 6 + 26 * hash(i + 5), y = 56 + u * (end - 56); if (y > 56 + fl * 330) continue; const fan = [0, 1, -1][i % 3] * bank * Math.max(0, y - YF), x = rx(y) + (hash(i + 4) - 0.5) * 24 * (y > YF && bank ? 0.6 : 1) - fan; grain(c, M(x, y, hs(y)), Math.min(u * 12, (1 - u) * 9)); }
     if (dam && L.pile > 0) for (let i = 0; i < 80 * L.pile; i++) { const y = RM.DAM.y - 5 - (10 + 56 * L.pile) * Math.pow(hash(i + 700), 1.3); grain(c, M(rx(y) + (hash(i + 800) - 0.5) * 34, y, land(y) + 1.5), 1, 1.9 + 0.8 * hash(i + 60)); }     /* 停下來的沙粒 */
-    if (dam && L.flow > 0) for (let i = 0; i < 22; i++) { const stop = RM.DAM.y - 8 - 52 * L.pile * hash(i + 93), u = (t * 0.45 + hash(i + 90)) % 1, y = 56 + u * (stop - 56); grain(c, M(rx(y) + (hash(i + 91) - 0.5) * 30, y, land(y) - 4), Math.min(u * 10, (1 - u) * 6)); }
+    if (dam && fl > 0) for (let i = 0; i < 22; i++) { const stop = RM.DAM.y - 8 - 52 * L.pile * hash(i + 93), u = (t * 0.45 + hash(i + 90)) % 1, y = 56 + u * (stop - 56); grain(c, M(rx(y) + (hash(i + 91) - 0.5) * 30, y, land(y) - 4), Math.min(u * 10, (1 - u) * 6)); }
     if (R > 0.05) for (let i = 0; i < 42; i++) { const a = cl(R * 14 - i); if (a <= 0) continue; const u = (t * 0.17 + hash(i + 40)) % 1, x0 = 205 + 390 * hash(i + 41), x = x0 + (hash(i + 42) - 0.5) * 50 * u, y = rmCoast(L, x0) + 4 + u * (70 + 40 * hash(i + 44)); if (y > PY - 8) continue; grain(c, M(Math.max(200, Math.min(600, x)), y, -1), a * Math.min(u * 10, (1 - u) * 2.2), 2.4); }
     c.restore();
   }
@@ -245,13 +269,13 @@
   const RR = {};
   function draw(c, t, dt, L) {
     const want = L.cur && L.cur.n === 'meas' ? 1 : 0; L.loupe = cl(L.loupe + (want ? 2.5 : -2.5) * dt);
-    const old = RR[L.id] || 0, R = RR[L.id] = L.R === 0 ? 0 : old + (L.R - old) * Math.min(1, dt * 2.6), free = 1 - cl(L.loupe * 2), f = L.flow;     /* 浪慢慢變大，不會突然跳 */
+    const old = RR[L.id] || 0, R = RR[L.id] = L.R === 0 ? 0 : old + (L.R - old) * Math.min(1, dt * 2.6), free = 1 - cl(L.loupe * 2), f = landed(L.flow);     /* 浪慢慢變大，不會突然跳 */
     const mudU = f > 0 ? 0.5 : 0, mudD = f <= 0 ? 0 : L.damIn ? 0.45 * (1 - cl(L.pile * 9)) : 0.14 + 0.15 * L.S;
     boxes.length = 0; c.save(); c.drawImage(back, 0, 0, 960, 540); field(L.D, L.pile, f); water(t, R, mudD, mudU, f);
     c.fillStyle = grad(c, 200, 470, [[0, '#2d7fac'], [1, '#1b5f90']]); poly(c, [P(XB, 0, 0), P(XB, 0, 1), P(XB, FL, 1), P(XB, FL, 0)]); c.fill(); c.drawImage(HC, 0, 0);
-    grains(c, t, L, R); redLine(c); const X = paddle(c, t, R);
+    grains(c, t, L, R, f); redLine(c); const X = paddle(c, t, R);
     if (L.kind === 'd') { if (L.damIn) board(c, HOME[0], HOME[1], 1, t, f); }
-    front(c, t, L, R); paddleFront(c, X); c.strokeStyle = '#ff4a3d'; c.lineWidth = 3.5; line(c, [[X_(Y0), WY - RIM], [X_(Y0), 490]]); ruler(c, L.loupe); glass(c); bucket(c, t, f);
+    front(c, t, L, R); paddleFront(c, X); c.strokeStyle = '#ff4a3d'; c.lineWidth = 3.5; line(c, [[X_(Y0), WY - RIM], [X_(Y0), 490]]); ruler(c, L.loupe); glass(c); bucket(c, t, L.flow);
     if (L.kind === 'd' && !L.damIn) { const p = cl((RM.X1 + 30 - L.dam.x) / (RM.X1 + 30 - RM.RX)); board(c, lerp(REST[0], HOME[0], p), lerp(REST[1], HOME[1], p) - 130 * Math.sin(Math.PI * p) * (1 - 0.3 * p), 0, t, 0); if (p < 0.02) T(c, L_('擋沙板', 'Barrier'), 56, 514, C.sand, 26, 100); }
     /* 桌面上的名稱 */
     T(c, L_('沙（陸地）', 'Sand (land)'), 232, 514, C.white, 26, 160); T(c, L_('紅線＝原本的海岸線', 'Red = original coastline'), X_(Y0), 514, C.red, 26, 320); T(c, L_('水（海）', 'Water (sea)'), 736, 514, C.cyan, 26, 136); T(c, L_('造浪板', 'Paddle'), 876, 514, C.white, 26, 120);
@@ -266,7 +290,7 @@
     c.restore();
   }
   draw.boxes = boxes; field(0, 0, 0);
-  const Zb = { x: 4, y: 40, w: 116, h: 126 }, Zr = (() => { const a = P(X_(108), RHt(110), RZ), b = P(X_(392), RHt(392), RZ); return { x: a[0] - 12, y: a[1] - 24, w: b[0] - a[0] + 24, h: b[1] - a[1] + 48 }; })();
+  const Zb = { x: 10, y: 14, w: 150, h: 138 }, Zr = (() => { const a = P(X_(108), RHt(110), RZ), b = P(X_(392), RHt(392), RZ); return { x: a[0] - 12, y: a[1] - 24, w: b[0] - a[0] + 24, h: b[1] - a[1] + 48 }; })();
   LABS.ra.cfg.draw = draw; LABS.rd.cfg.draw = draw;
   const A = LABS.ra.cfg.flow, B = LABS.rd.cfg.flow;
   A[1].zone = Zb; A[2].zone = Zr; A[3].zone = { x: 838, y: 118, w: 92, h: 366 }; B[0].zone = Zb; B[2].zone = { x: 8, y: 408, w: 98, h: 124 }; B[3].zone = Zr;
