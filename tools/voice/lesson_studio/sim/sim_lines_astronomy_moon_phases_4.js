@@ -53,7 +53,7 @@ function expect(n) {
         step = k === 'origin' ? 1 : k === 'daily' ? 2 : k === 'sync' ? 3 : k === 'exam' ? 8 : k === 'anchors' ? 4 + Math.max(0, act('#phase1Btns .phase-btn').i) : 0;
       } else if (tabI === 1) step = act('#solar2Btns .phase-btn').i + 1;
       else if (tabI === 2) step = act('#lunarLessonTabs .lesson-subtab').i + 1;
-      else if (tabI === 3) step = act('#tideLessonTabs .lesson-subtab').i + 1;
+      else if (tabI === 3) step = act('#tideLessonTabs .lesson-subtab').i; /* 第 0 顆是潮間帶（無旁白） */
       const cv = document.getElementById('c' + (tabI + 1)), bub = document.querySelector('.vx-bub');
       let canvasOk = null;
       if (cv && bub) { const r = cv.getBoundingClientRect(), b = bub.getBoundingClientRect(), pin = document.querySelector('.vx-pin.show'); const top = pin ? Math.min(b.top, pin.getBoundingClientRect().top) : b.top; canvasOk = r.top >= 0 && r.bottom <= top + 2; }
