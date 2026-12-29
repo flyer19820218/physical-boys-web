@@ -5,7 +5,7 @@
   if (typeof W5 === 'undefined') return;
   W5.mode = 'step';
   const ANIMS = [...document.querySelectorAll('canvas[data-w5]')].map(c => [c.dataset.w5, c.id]);
-  let cur = null, queued = false;
+  let cur = null, queued = false, seen = false;
   const shown = id => {
     const r = document.getElementById(id).getBoundingClientRect(); if (!r.height) return 0;
     return Math.max(0, Math.min(r.bottom, innerHeight) - Math.max(r.top, 0)) / Math.min(r.height, innerHeight);
@@ -21,7 +21,10 @@
       const v = shown(id); if (v > bv) { bv = v; best = name; }
       if (v > 0 && !drawn.has(name) && name !== cur) { drawn.add(name); W5.seek(name, 0.8); }
     });
-    if (teaching()) { if (cur && !shown(ANIMS.find(a => a[0] === cur)[1])) { W5.stop(cur); cur = null; } return; }
+    if (teaching()) {   /* 捲動途中畫面還沒到不算離開：看得到過、又看不到了才停 */
+      if (cur) { const v = shown(ANIMS.find(a => a[0] === cur)[1]); if (v) seen = true; else if (seen) { W5.stop(cur); cur = null; } }
+      return;
+    }
     if (best === cur) return;
     if (cur) { const now = shown(ANIMS.find(a => a[0] === cur)[1]); if (now > 0.35 && bv - now < 0.2) return; if (!best && now > 0) return; W5.stop(cur); }
     cur = best;
@@ -38,5 +41,5 @@
     setTimeout(() => ANIMS.forEach(([name]) => { if (name !== cur && drawn.has(name)) W5.seek(name, 0.8); }), 0);
   });
   const go = W5.go;
-  W5.go = function (name, n) { cur = name; drawn.add(name); go(name, n); };
+  W5.go = function (name, n) { cur = name; seen = false; drawn.add(name); go(name, n); };
 })();

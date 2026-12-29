@@ -11,15 +11,16 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const tr = (zh, en) => (typeof currentLang !== 'undefined' && currentLang === 'en') ? en : zh;
-  const RIGHT = { fw: 'ab', st: 'up', sg: 'round', gl: 'b' };
-  const STAGE = { up: 'up-stage', fw: 'fw-stage', st: 'st-stage', sg: 'sg-stage', gl: 'gl-stage' };
+  const RIGHT = { st: 'up', sg: 'round' };
+  const STAGE = { up: 'up-stage', fw: 'fw-stage', st: 'st-stage', sg: 'sg-stage', gl: 'gl-stage', wind: 'wind-stage', wave: 'wave-stage' };
 
   /* ---------- 可凍結的時鐘：頁面所有動畫都用 kNow()，凍住它＝全部動畫停住 ---------- */
   const CLK = { off: 0, frozen: null };
   const realNow = () => performance.now() / 1000;
   window.kNow = function () { return (CLK.frozen !== null ? CLK.frozen : realNow()) - CLK.off; };
-  function freeze() { if (CLK.frozen === null) CLK.frozen = realNow(); }
-  function thaw() { if (CLK.frozen !== null) { CLK.off += realNow() - CLK.frozen; CLK.frozen = null; } }
+  let w5Held = null;
+  function freeze() { if (CLK.frozen === null) CLK.frozen = realNow(); if (window.W5) W5.names().forEach(n => { const i = W5.info(n); if (i.running && !W5.isPaused(n)) { W5.pause(n); w5Held = n; } }); }
+  function thaw() { if (CLK.frozen !== null) { CLK.off += realNow() - CLK.frozen; CLK.frozen = null; } if (w5Held) { W5.resume(w5Held); w5Held = null; } }
 
   /* ---------- 實驗台小工具 ---------- */
   function fin(L) { let n = 0; while (L.cur && n++ < 600) kTick(L, L.cur.t0 + L.cur.d + 1, () => labUI(L)); }
@@ -44,6 +45,13 @@
     }));
   }
 
+  /* 實景動畫（W5）：一步一站，播完那一步自己停住 */
+  const mkW5 = (name, sid) => [...$(sid + '-stage').querySelectorAll('.step-btn')].map((b, i) => ({
+    lab: sid, step: i, stage: STAGE[sid], label: [b.dataset.zh.replace(/^\d+ /, ''), b.dataset.en.replace(/^\d+ /, '')],
+    pre: 0, hold: 4, go: () => W5.go(name, i + 1), fast: () => W5.seek(name, W5.info(name).bounds[i + 1] - 0.05), done: () => W5.isPaused(name)
+  }));
+  const W5_OF = [[], [['ewWeather', 'fw']], [], [['ewGlacier', 'gl'], ['ewWind', 'wind'], ['ewWave', 'wave']]];
+
   /* 分頁一：地貌拉鋸（三種情況，各自從頭播 10 秒） */
   function upFast(m) { upReset(m); UPS.play = true; let n = 0; while (UPS.play && n++ < 1000) upTick(0.05); upUI(); }
   const UPL = { up: ['抬升比侵蝕快', 'Uplift faster'], eq: ['一樣快（動態平衡）', 'Equal (dynamic equilibrium)'], down: ['抬升停了', 'Uplift stops'] };
@@ -52,18 +60,19 @@
   /* 各分頁的站（label、pre＝動作前先停幾秒讓學生看題目、go、done、hold＝做完停幾秒、fast＝快轉做完） */
   const TABS = [
     () => ['up', 'eq', 'down'].map(mkUp),
-    () => mkLab('fw'),
+    () => mkW5('ewWeather', 'fw'),
     () => mkLab('st').concat(mkLab('sg')),
-    () => mkLab('gl')
+    () => W5_OF[3].flatMap(a => mkW5(a[0], a[1]))
   ];
   let STOPS = null;
   function stops(tab) { if (!STOPS) STOPS = TABS.map(f => f()); return STOPS[tab]; }
 
   /* 把整個分頁退回剛進來的樣子 */
-  const LABS_OF = [[], ['fw'], ['st', 'sg'], ['gl']];
+  const LABS_OF = [[], [], ['st', 'sg'], []];
   function resetTab(tab) {
     (LABS_OF[tab] || []).forEach(labResetAll);
     if (tab === 0) upReset('up');
+    (W5_OF[tab] || []).forEach(a => { W5.stop(a[0]); W5.seek(a[0], 0.8); });
   }
   const NT = 4;
   function resetAll() { for (let i = 0; i < NT; i++) resetTab(i); }
@@ -197,6 +206,13 @@
     bar.innerHTML = '<button type="button" class="teach-btn" data-act="pause"></button><button type="button" class="teach-btn" data-act="replay"></button><div class="teach-track"><div class="teach-fill"></div></div><div class="teach-note"></div>';
     bar.addEventListener('click', onBar);
     ctrls.insertBefore(bar, ctrls.firstChild);
+    const row = ctrls.querySelector('.step-row');
+    if (row) row.addEventListener('click', e => {
+      const b = e.target.closest('.step-btn'); if (!b || !T.on) return;
+      e.stopPropagation();
+      const idx = stops(T.tab).findIndex(s => s.lab === k && s.step === [...row.children].indexOf(b));
+      if (idx >= 0) { thaw(); T.paused = false; begin(idx, false); paint(); }
+    }, true);
     ctrls.querySelectorAll('.ctrl-row').forEach(r => r.classList.add('std-only'));
     const ol = $(k + '-steps'); if (ol) ol.addEventListener('click', onStepClick(k));
   });

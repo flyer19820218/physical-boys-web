@@ -852,6 +852,8 @@
   #st-stage { --ar: 1.7778; }
   #sg-stage { --ar: 1.7778; }
   #gl-stage { --ar: 1.7778; }
+  #wind-stage { --ar: 1.7778; }
+  #wave-stage { --ar: 1.7778; }
 
   /* ==================================================================
      老師講解／學生操作 雙模式（外層加法：學生操作＝原本的樣子，沒有改任何一個原有規則）
@@ -895,6 +897,12 @@
   .home-fab, .back-fab, a.home-fab, a.back-fab, .floating-lang-container, .language-switcher,
   #pt-fab, #pt-bar, #pt-menu { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 }
+  /* ── 動畫步驟鈕（同 work_5） ── */
+  .step-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 100%; }
+  .step-btn { flex: 0 0 auto; min-height: 44px; padding: 6px 14px; font-family: inherit; font-size: 18px; font-weight: 700; line-height: 1.3;
+    border: 2px solid var(--chalk-teal, #4dd2ff); border-radius: 8px; background: transparent; color: var(--chalk-teal, #4dd2ff);
+    cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .step-btn.active { background: var(--chalk-teal, #4dd2ff); color: #11261f; }
 </style>
 <link rel="stylesheet" href="assets/home_nav_1011_v1.css">
 <link rel="stylesheet" href="assets/back_nav_1025_v1.css">
@@ -1030,7 +1038,7 @@
       <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
       <div class="hook-content">
         <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
-        <div class="hook-text"><span data-zh="把一塊大石頭放在野外一萬年，都不去碰它——" data-en="Leave a big rock outdoors for 10,000 years and never touch it — ">把一塊大石頭放在野外一萬年，都不去碰它——</span><b data-zh="它會自己慢慢碎掉嗎？" data-en="will it slowly fall apart by itself?">它會自己慢慢碎掉嗎？</b><span data-zh="用三塊一樣的石膏塊和兩罐鋼絲絨做一個星期的實驗，看看水、生物和空氣怎麼讓「石頭」碎掉、變質。" data-en=" Run a one-week experiment with three identical plaster blocks and two jars of steel wool, and see how water, living things and air break &quot;rock&quot; apart or change it.">用三塊一樣的石膏塊和兩罐鋼絲絨做一個星期的實驗，看看水、生物和空氣怎麼讓「石頭」碎掉、變質。</span></div>
+        <div class="hook-text"><span data-zh="把一塊大石頭放在野外一萬年，都不去碰它——" data-en="Leave a big rock outdoors for 10,000 years and never touch it — ">把一塊大石頭放在野外一萬年，都不去碰它——</span><b data-zh="它會自己慢慢碎掉嗎？" data-en="will it slowly fall apart by itself?">它會自己慢慢碎掉嗎？</b><span data-zh="到野外看四個場景：太陽、水、生物和空氣，怎麼讓「石頭」碎掉、變質。" data-en=" Visit four outdoor scenes and see how sun, water, living things and air break rock apart or change it.">到野外看四個場景：太陽、水、生物和空氣，怎麼讓「石頭」碎掉、變質。</span></div>
       </div>
     </div>
     <h2><span data-zh="風化作用：石頭在原地慢慢碎掉" data-en="Weathering: Rock Breaking Down Where It Is">風化作用：石頭在原地慢慢碎掉</span></h2>
@@ -1063,30 +1071,18 @@
         <p data-zh="岩石裡的<b>礦物或化學成分改變</b>了，例如含鐵的礦物和氧、水反應變成氧化鐵。<b>溫暖潮溼</b>的地區常見。" data-en="The <b>minerals or chemical make-up</b> of the rock change, e.g. iron minerals reacting with oxygen and water to form iron oxide. Common in <b>warm, humid</b> places.">岩石裡的<b>礦物或化學成分改變</b>了，例如含鐵的礦物和氧、水反應變成氧化鐵。<b>溫暖潮溼</b>的地區常見。</p>
       </div>
     </div>
-    <div class="v5-panel teal v5-full fs-stage" id="fw-stage">
-      <h2 data-zh="🧪 實驗台：石膏塊的一個星期" data-en="🧪 Lab Bench: A Week in the Life of Plaster Blocks">🧪 實驗台：石膏塊的一個星期</h2>
-      <p data-zh="石膏跟很多岩石一樣有許多小孔隙。三塊一樣的石膏：<b>A</b> 泡水後冷凍、每天拿出來退冰；<b>B</b> 裡面埋了綠豆；<b>C</b> 什麼都不做。再加兩罐<b>鋼絲絨</b>（鐵）：一罐乾的、一罐溼的。過一個星期，看看誰碎了、誰變了。（動畫依照這個實驗會看到的趨勢畫。）" data-en="Like many rocks, plaster is full of tiny pores. Three identical plaster blocks: <b>A</b> is soaked, frozen, and taken out to thaw every day; <b>B</b> has mung beans buried in it; <b>C</b> is left alone. Two jars of <b>steel wool</b> (iron) join them: one dry, one wet. After a week, see what broke and what changed. (The animation follows the trend this experiment shows.)">石膏跟很多岩石一樣有許多小孔隙。三塊一樣的石膏：<b>A</b> 泡水後冷凍、每天拿出來退冰；<b>B</b> 裡面埋了綠豆；<b>C</b> 什麼都不做。再加兩罐<b>鋼絲絨</b>（鐵）：一罐乾的、一罐溼的。過一個星期，看看誰碎了、誰變了。（動畫依照這個實驗會看到的趨勢畫。）</p>
+    <div class="v5-panel orange v5-full fs-stage" id="fw-stage">
+      <h2 data-zh="🪨 石頭在原地怎麼碎掉、變質？" data-en="🪨 How Do Rocks Break Down Right Where They Are?">🪨 石頭在原地怎麼碎掉、變質？</h2>
+      <p data-zh="四個野外常見的場景：太陽曬、水結冰、樹根鑽、鐵生鏽。按數字一步一步看，邊看邊想：岩石只是變小塊，還是成分也變了？" data-en="Four scenes from the outdoors: sun, freezing water, tree roots and rusting. Tap the numbers to watch each one, and ask: did the rock just break into pieces, or did its make-up change too?">四個野外常見的場景：太陽曬、水結冰、樹根鑽、鐵生鏽。按數字一步一步看，邊看邊想：岩石只是變小塊，還是成分也變了？</p>
       <div class="fs-row"><button class="action-btn fs-btn" type="button" onclick="v5Full('fw-stage')" data-zh="⛶ 全螢幕操作" data-en="⛶ Full screen">⛶ 全螢幕操作</button></div>
-      <ol class="lab-steps" id="fw-steps"></ol>
-      <div class="v5-cv"><canvas id="fwCanvas" width="960" height="540"></canvas></div>
+      <div class="v5-cv"><canvas id="fwCanvas" data-w5="ewWeather" width="960" height="540"></canvas></div>
       <div class="controls">
-        <div class="ctrl-row" id="fw-guess" style="display: none;"></div>
-        <div class="ctrl-row">
-          <button class="action-btn btn-green lab-go" id="fw-go" type="button" onclick="labGo('fw')"></button>
-          <button class="action-btn" id="fw-reset" type="button" onclick="labReset('fw')" data-zh="🔄 再做一次" data-en="🔄 Try again">🔄 再做一次</button>
+        <div class="step-row">
+          <button class="step-btn active" id="btn-ewWeather-1" type="button" onclick="W5.go('ewWeather',1)" data-zh="1 熱脹冷縮" data-en="1 Heating and cooling">1 熱脹冷縮</button>
+          <button class="step-btn" id="btn-ewWeather-2" type="button" onclick="W5.go('ewWeather',2)" data-zh="2 水結冰" data-en="2 Freezing water">2 水結冰</button>
+          <button class="step-btn" id="btn-ewWeather-3" type="button" onclick="W5.go('ewWeather',3)" data-zh="3 樹根撐開" data-en="3 Tree roots">3 樹根撐開</button>
+          <button class="step-btn" id="btn-ewWeather-4" type="button" onclick="W5.go('ewWeather',4)" data-zh="4 生鏽（化學）" data-en="4 Rusting (chemical)">4 生鏽（化學）</button>
         </div>
-        <div class="wb-status" id="fw-status"></div>
-      </div>
-      <div class="lab-tip">
-        <img id="fw-tip-img" src="assets/characters/xiaozhen/safety.png" alt="曉臻老師">
-        <div class="lab-tip-body">
-          <div class="lab-tip-who" data-zh="曉臻老師的實驗提示" data-en="Ms. Xiaozhen&#39;s lab tip">曉臻老師的實驗提示</div>
-          <div class="lab-tip-text" id="fw-tip-text"></div>
-        </div>
-      </div>
-      <div class="lab-note">
-        <h3 data-zh="📓 我的觀察紀錄" data-en="📓 My Observations">📓 我的觀察紀錄</h3>
-        <table class="lab-note-table two-col" id="fw-note"></table>
       </div>
     </div>
     <div class="v5-panel teal v5-full v5-notes">
@@ -1223,7 +1219,7 @@
       <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
       <div class="hook-content">
         <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
-        <div class="hook-text"><span data-zh="冰川、風和海浪就像看不見的雕刻家——" data-en="Glaciers, wind and waves are like invisible sculptors — ">冰川、風和海浪就像看不見的雕刻家——</span><b data-zh="看到一個地形，怎麼知道是誰刻的？" data-en="looking at a landform, how can we tell who carved it?">看到一個地形，怎麼知道是誰刻的？</b><span data-zh="先用冰塊在黏土上刮一刮，找出冰川留下的線索；再比一比風和海浪的作品。" data-en=" Scrape some ice across clay to find the clues a glacier leaves, then compare the work of wind and waves.">先用冰塊在黏土上刮一刮，找出冰川留下的線索；再比一比風和海浪的作品。</span></div>
+        <div class="hook-text"><span data-zh="冰川、風和海浪就像看不見的雕刻家——" data-en="Glaciers, wind and waves are like invisible sculptors — ">冰川、風和海浪就像看不見的雕刻家——</span><b data-zh="看到一個地形，怎麼知道是誰刻的？" data-en="looking at a landform, how can we tell who carved it?">看到一個地形，怎麼知道是誰刻的？</b><span data-zh="到冰川、沙漠和海邊，看看它們各自留下什麼線索。" data-en=" Visit a glacier, a sandy land and a rocky coast, and see what clues each one leaves.">到冰川、沙漠和海邊，看看它們各自留下什麼線索。</span></div>
       </div>
     </div>
     <h2><span data-zh="冰川、風與海浪的作用" data-en="Glaciers, Wind and Waves at Work">冰川、風與海浪的作用</span></h2>
@@ -1242,29 +1238,44 @@
       </div>
     </div>
     <div class="v5-panel teal v5-full fs-stage" id="gl-stage">
-      <h2 data-zh="🧊 實驗台：冰塊刮黏土，冰川怎麼刮出 U 形谷？" data-en="🧊 Lab Bench: Ice on Clay — How Does a Glacier Carve a U-Valley?">🧊 實驗台：冰塊刮黏土，冰川怎麼刮出 U 形谷？</h2>
-      <p data-zh="木板上鋪一片黏土。兩塊一樣大的冰：<b>A</b> 是乾淨的冰，<b>B</b> 冷凍時底部凍進了沙和小石子。戴手套壓著冰從黏土上推過去，再讓 B 融化。（真正的冰川靠重力慢慢往低處移動；動畫依照這個實驗會看到的趨勢畫。）" data-en="A slab of clay lies on a board. Two equal ice blocks: <b>A</b> is clean ice, <b>B</b> was frozen with sand and small stones in its base. Wearing a glove, press each across the clay, then let B melt. (Real glaciers are moved slowly downhill by gravity; the animation follows the trend this experiment shows.)">木板上鋪一片黏土。兩塊一樣大的冰：<b>A</b> 是乾淨的冰，<b>B</b> 冷凍時底部凍進了沙和小石子。戴手套壓著冰從黏土上推過去，再讓 B 融化。（真正的冰川靠重力慢慢往低處移動；動畫依照這個實驗會看到的趨勢畫。）</p>
+      <h2 data-zh="🧊 冰川怎麼刮出 U 形谷？" data-en="🧊 How Does a Glacier Carve a U-Valley?">🧊 冰川怎麼刮出 U 形谷？</h2>
+      <p data-zh="冰川是很厚的冰，靠自己的重量慢慢往低處移動。看它一路做了什麼。（示意：時間快轉了很多很多倍。）" data-en="A glacier is a very thick mass of ice that creeps downhill under its own weight. Watch what it does along the way. (Time is sped up enormously.)">冰川是很厚的冰，靠自己的重量慢慢往低處移動。看它一路做了什麼。（示意：時間快轉了很多很多倍。）</p>
       <div class="fs-row"><button class="action-btn fs-btn" type="button" onclick="v5Full('gl-stage')" data-zh="⛶ 全螢幕操作" data-en="⛶ Full screen">⛶ 全螢幕操作</button></div>
-      <ol class="lab-steps" id="gl-steps"></ol>
-      <div class="v5-cv"><canvas id="glCanvas" width="960" height="540"></canvas></div>
+      <div class="v5-cv"><canvas id="glCanvas" data-w5="ewGlacier" width="960" height="540"></canvas></div>
       <div class="controls">
-        <div class="ctrl-row" id="gl-guess" style="display: none;"></div>
-        <div class="ctrl-row">
-          <button class="action-btn btn-green lab-go" id="gl-go" type="button" onclick="labGo('gl')"></button>
-          <button class="action-btn" id="gl-reset" type="button" onclick="labReset('gl')" data-zh="🔄 再做一次" data-en="🔄 Try again">🔄 再做一次</button>
-        </div>
-        <div class="wb-status" id="gl-status"></div>
-      </div>
-      <div class="lab-tip">
-        <img id="gl-tip-img" src="assets/characters/xiaozhen/safety.png" alt="曉臻老師">
-        <div class="lab-tip-body">
-          <div class="lab-tip-who" data-zh="曉臻老師的實驗提示" data-en="Ms. Xiaozhen&#39;s lab tip">曉臻老師的實驗提示</div>
-          <div class="lab-tip-text" id="gl-tip-text"></div>
+        <div class="step-row">
+          <button class="step-btn active" id="btn-ewGlacier-1" type="button" onclick="W5.go('ewGlacier',1)" data-zh="1 冰川往下移動" data-en="1 Ice creeps downhill">1 冰川往下移動</button>
+          <button class="step-btn" id="btn-ewGlacier-2" type="button" onclick="W5.go('ewGlacier',2)" data-zh="2 挾著石頭刮磨" data-en="2 Rocks scrape the valley">2 挾著石頭刮磨</button>
+          <button class="step-btn" id="btn-ewGlacier-3" type="button" onclick="W5.go('ewGlacier',3)" data-zh="3 冰融化：U 形谷" data-en="3 Ice melts: U-valley">3 冰融化：U 形谷</button>
+          <button class="step-btn" id="btn-ewGlacier-4" type="button" onclick="W5.go('ewGlacier',4)" data-zh="4 大小混雜的堆積" data-en="4 Mixed-size deposits">4 大小混雜的堆積</button>
         </div>
       </div>
-      <div class="lab-note">
-        <h3 data-zh="📓 我的觀察紀錄" data-en="📓 My Observations">📓 我的觀察紀錄</h3>
-        <table class="lab-note-table two-col" id="gl-note"></table>
+    </div>
+    <div class="v5-panel orange v5-full fs-stage" id="wind-stage">
+      <h2 data-zh="🌬️ 風搬走了什麼、留下了什麼？" data-en="🌬️ What Does the Wind Carry and Leave Behind?">🌬️ 風搬走了什麼、留下了什麼？</h2>
+      <p data-zh="乾燥、沒什麼植物遮蓋的地方，風能把沙子帶著走。看沙子停在哪裡、又把岩石磨成什麼樣子。" data-en="Where the ground is dry and bare, wind can carry sand along. See where the sand ends up and what it does to rocks.">乾燥、沒什麼植物遮蓋的地方，風能把沙子帶著走。看沙子停在哪裡、又把岩石磨成什麼樣子。</p>
+      <div class="fs-row"><button class="action-btn fs-btn" type="button" onclick="v5Full('wind-stage')" data-zh="⛶ 全螢幕操作" data-en="⛶ Full screen">⛶ 全螢幕操作</button></div>
+      <div class="v5-cv"><canvas id="windCanvas" data-w5="ewWind" width="960" height="540"></canvas></div>
+      <div class="controls">
+        <div class="step-row">
+          <button class="step-btn active" id="btn-ewWind-1" type="button" onclick="W5.go('ewWind',1)" data-zh="1 風吹起沙子" data-en="1 Wind lifts sand">1 風吹起沙子</button>
+          <button class="step-btn" id="btn-ewWind-2" type="button" onclick="W5.go('ewWind',2)" data-zh="2 堆成沙丘" data-en="2 Sand piles into dunes">2 堆成沙丘</button>
+          <button class="step-btn" id="btn-ewWind-3" type="button" onclick="W5.go('ewWind',3)" data-zh="3 磨出風稜石" data-en="3 Sand blasts ventifacts">3 磨出風稜石</button>
+        </div>
+      </div>
+    </div>
+    <div class="v5-panel teal v5-full fs-stage" id="wave-stage">
+      <h2 data-zh="🌊 海浪怎麼雕刻海岸？" data-en="🌊 How Do Waves Sculpt the Coast?">🌊 海浪怎麼雕刻海岸？</h2>
+      <p data-zh="海浪日夜拍打海岸：有些地方被挖掉，有些地方被堆起來。（示意：時間快轉了很多很多倍。）" data-en="Waves strike the coast day and night: some places are dug away and others are built up. (Time is sped up enormously.)">海浪日夜拍打海岸：有些地方被挖掉，有些地方被堆起來。（示意：時間快轉了很多很多倍。）</p>
+      <div class="fs-row"><button class="action-btn fs-btn" type="button" onclick="v5Full('wave-stage')" data-zh="⛶ 全螢幕操作" data-en="⛶ Full screen">⛶ 全螢幕操作</button></div>
+      <div class="v5-cv"><canvas id="waveCanvas" data-w5="ewWave" width="960" height="540"></canvas></div>
+      <div class="controls">
+        <div class="step-row">
+          <button class="step-btn active" id="btn-ewWave-1" type="button" onclick="W5.go('ewWave',1)" data-zh="1 海浪拍打岩岸" data-en="1 Waves strike the cliff">1 海浪拍打岩岸</button>
+          <button class="step-btn" id="btn-ewWave-2" type="button" onclick="W5.go('ewWave',2)" data-zh="2 海蝕洞與海蝕平臺" data-en="2 Sea cave and platform">2 海蝕洞與海蝕平臺</button>
+          <button class="step-btn" id="btn-ewWave-3" type="button" onclick="W5.go('ewWave',3)" data-zh="3 海拱" data-en="3 Sea arch">3 海拱</button>
+          <button class="step-btn" id="btn-ewWave-4" type="button" onclick="W5.go('ewWave',4)" data-zh="4 沙灘、沙洲" data-en="4 Beach and sandbar">4 沙灘、沙洲</button>
+        </div>
       </div>
     </div>
     <h2><span data-zh="外營力和它們留下的地形" data-en="The Agents and the Landforms They Leave">外營力和它們留下的地形</span></h2>
@@ -2234,250 +2245,6 @@
   }
 
   /* ==================================================================
-     分頁二：實驗台「石膏塊的一個星期」（960 × 540）
-       石膏塊像多孔的岩石。三塊一樣的石膏：
-         A 泡水後放進冷凍庫，每天拿出來退冰、再放回去（水結冰膨脹）
-         B 裡面埋了泡過水的綠豆，盤子裡放一點水（植物的根）
-         C 對照組，什麼都不做
-       另外兩罐鋼絲絨（鐵）：D 乾的、E 溼的（空氣＋水 → 氧化）
-       過一個星期（時間快轉）→ 放大鏡看 A 的裂縫、B 的根、鋼絲絨
-       動畫依照這個實驗會看到的趨勢畫
-     ================================================================== */
-  const FW = { W: 960, H: 540, B: 450, BW: 116, BH: 76, K: 1.2,
-    DISH: { a: 262, b: 548, c: 700 }, BASIN: { x: 405, hw: 62, h: 100 }, FRZ: { x: 20, w: 150, top: 170, shelf: 330 }, JAR: { d: 818, e: 900, hw: 34, h: 122 },
-    CAL: { x: 470, y: 30 } };
-  const fwDishY = FW.B - 8;
-  function fwInit(L) {
-    L.a = { x: FW.DISH.a, y: fwDishY }; L.day = 0; L.door = 0; L.bub = 0; L.wetA = 0; L.inFrz = 0;
-    L.fA = 0; L.fB = 0; L.fR = 0; L.loupe = 0; L.lk = null; L.fin = {};
-  }
-  /* A 在一天裡的位置：前半天在冷凍庫、後半天拿出來退冰 */
-  function fwWeek(L, d) {
-    L.day = d; const n = Math.floor(d), ph = d - n, F = { x: FW.FRZ.x + FW.FRZ.w / 2, y: FW.FRZ.shelf }, D = { x: FW.DISH.a, y: fwDishY };
-    let e = 0;
-    if (d >= 7) { e = 0; L.door = 0; }
-    else if (ph < 0.1) { e = kEase(ph / 0.1); L.door = 1; }
-    else if (ph < 0.42) { e = 1; L.door = ph < 0.16 ? 1 - (ph - 0.1) / 0.06 : 0; }
-    else if (ph < 0.52) { e = 1 - kEase((ph - 0.42) / 0.1); L.door = 1; }
-    else { e = 0; L.door = ph < 0.58 ? 1 - (ph - 0.52) / 0.06 : 0; }
-    L.a.x = kLerp(D.x, F.x, e); L.a.y = kLerp(D.y, F.y, e) - Math.sin(Math.PI * e) * 26; L.inFrz = e;
-    /* 裂縫：每一次結冰都讓裂縫大一點 */
-    L.fA = Math.min(1, (Math.min(n, 7) + (d >= 7 ? 0 : kClamp((ph - 0.1) / 0.3, 0, 1))) / 7);
-    L.fB = kClamp((d - 1.5) / 5.3, 0, 1); L.fR = kClamp(d / 6.5, 0, 1); L.wetA = 1;
-  }
-  const FW_TIP = {
-    s1: ['experimenting', '三塊一樣的石膏塊（石膏跟很多岩石一樣，有很多小孔隙）。先把 <b>A</b> 泡進水裡，再放進冷凍庫。', 'Three identical plaster blocks (like many rocks, plaster is full of tiny pores). First soak block <b>A</b> in water, then put it in the freezer.'],
-    s1B: ['surprised', 'A 冒出好多小氣泡！石膏裡有很多<b>小孔隙</b>，水跑進去，把空氣擠出來了。', 'Block A gives off lots of tiny bubbles! The plaster is full of <b>tiny pores</b>; water gets in and pushes the air out.'],
-    guess: ['thinking', '<b>B</b> 裡面埋了泡過水的綠豆，盤子裡放一點水；<b>C</b> 什麼都不做。一個星期後，哪一塊石膏會碎裂？', 'Block <b>B</b> has soaked mung beans buried in it and a little water in its dish; block <b>C</b> is left alone. After one week, which blocks will crack?'],
-    s2: ['experimenting', '過一個星期：A 每天從冷凍庫拿出來退冰、再放回去；B、C 和兩罐鋼絲絨放在桌上。（時間快轉）', 'One week passes: every day A comes out of the freezer to thaw and goes back in; B, C and the two jars of steel wool stay on the bench. (Time is sped up.)'],
-    s2B: ['surprised', 'A 和 B 都裂開了，C 一點都沒變！溼的鋼絲絨也慢慢變成褐色。', 'A and B are both cracking, while C has not changed at all! The wet steel wool is slowly turning brown too.'],
-    s3: ['thinking', '用放大鏡看 A 的裂縫：水在縫裡結冰的時候，發生了什麼事？', 'Use the magnifier on A\'s crack: what happens when the water in it freezes?'],
-    s3B: ['surprised', '水結成冰，體積<b>變大約 9%</b>，像楔子一樣把縫撐開；退冰後水再流進更深的地方，下一次結冰又撐得更開。', 'Water turning to ice <b>grows about 9%</b> and wedges the crack open; after thawing the water runs in deeper, and the next freeze pushes further.'],
-    s4: ['thinking', '再看 B：綠豆發芽了，它的根跑到哪裡去了？', 'Now look at B: the beans have sprouted. Where did their roots go?'],
-    s4B: ['surprised', '根沿著縫往下鑽、越長越粗，把石膏<b>撐開</b>——植物的根也會讓岩石碎裂。', 'The roots push down into the cracks and thicken, <b>forcing the plaster apart</b> — plant roots can break rock too.'],
-    s5: ['thinking', '最後看鋼絲絨（就是鐵）：D 是乾的，E 是溼的。', 'Finally, the steel wool (it is iron): D is dry, E is wet.'],
-    s5B: ['surprised', '溼的 E 跟空氣中的<b>氧</b>和<b>水</b>反應，變成褐色的<b>氧化鐵</b>，成分改變了；乾的 D 幾乎沒變。岩石裡含鐵的礦物也會這樣。', 'Wet E reacted with <b>oxygen</b> from the air and <b>water</b> to form brown <b>iron oxide</b>: its substance changed. Dry D barely changed. Iron-bearing minerals in rock do the same.']
-  };
-  const fwLab = labMake({
-    id: 'fw', W: FW.W, H: FW.H, B: FW.B, init: fwInit,
-    flow: [
-      { step: ['A 泡水、放進冷凍庫', 'Soak A, then freeze'], btn: ['💧 A 泡水，再放進冷凍庫', '💧 Soak A, then into the freezer'], zone: { x: FW.DISH.a - 68, y: FW.B - 92, w: 136, h: 92 }, tip: FW_TIP.s1, busy: FW_TIP.s1B, run: L => [
-        labMove(L.a, { x: FW.BASIN.x, y: FW.B - 4 }, 1.2, 70, 'toBasin'),
-        labTween(p => { L.bub = p; L.wetA = p; }, 2.6, 'soak', () => { L.bub = 0; }),
-        labSet(() => { labSee(L, 'soak'); }),
-        labTween(p => { L.door = p; }, 0.4, 'doorOpen'),
-        labMove(L.a, { x: FW.FRZ.x + FW.FRZ.w / 2, y: FW.FRZ.shelf }, 1.4, 60, 'toFrz'),
-        labTween(p => { L.door = 1 - p; L.inFrz = 1; }, 0.4, 'doorClose')] },
-      { step: ['先猜猜看', 'Predict'], guess: [['a', ['只有 A', 'Only A']], ['b', ['只有 B', 'Only B']], ['ab', ['A 和 B 都會', 'Both A and B']], ['none', ['都不會', 'Neither']]], ask: ['會碎裂的是', 'Cracks will appear in'], tip: FW_TIP.guess },
-      { step: ['過一個星期', 'One week later'], btn: ['📅 過一個星期（時間快轉）', '📅 Let a week pass (sped up)'], zone: { x: FW.CAL.x - 10, y: FW.CAL.y - 6, w: 250, h: 62 }, tip: FW_TIP.s2, busy: FW_TIP.s2B, run: L => [
-        labTween(p => { fwWeek(L, p * 7); }, 10, 'week'), labSet(() => { fwWeek(L, 7); L.inFrz = 0; labSee(L, 'ctrl'); })] },
-      { step: ['看 A 的裂縫', 'A\'s cracks'], btn: ['🔍 用放大鏡看 A 的裂縫', '🔍 Magnify A\'s cracks'], zone: { x: FW.DISH.a - 66, y: fwDishY - 84, w: 132, h: 88 }, tip: FW_TIP.s3, busy: FW_TIP.s3B, run: L => [
-        labSet(() => { L.lk = 'frost'; }), labWait(4.8, 'frost'), labSet(() => { labSee(L, 'frost'); })] },
-      { step: ['看 B 的根', 'B\'s roots'], btn: ['🔍 用放大鏡看 B', '🔍 Magnify B'], zone: { x: FW.DISH.b - 66, y: fwDishY - 126, w: 132, h: 130 }, tip: FW_TIP.s4, busy: FW_TIP.s4B, run: L => [
-        labSet(() => { L.lk = 'root'; }), labWait(4, 'root'), labSet(() => { labSee(L, 'root'); })] },
-      { step: ['看鋼絲絨', 'Steel wool'], btn: ['🔍 比一比乾的和溼的鋼絲絨', '🔍 Compare dry and wet steel wool'], zone: { x: FW.JAR.d - 42, y: FW.B - FW.JAR.h - 8, w: FW.JAR.e - FW.JAR.d + 84, h: FW.JAR.h + 8 }, tip: FW_TIP.s5, busy: FW_TIP.s5B, run: L => [
-        labSet(() => { L.lk = 'rust'; }), labWait(4, 'rust'), labSet(() => { labSee(L, 'rust'); labSee(L, 'end'); })] }
-    ],
-    notes: [
-      ['soak', ['A 泡水', 'Soaking A'], ['冒出一串串氣泡：石膏裡有很多<b>小孔隙</b>，空氣被水擠出來', 'Streams of bubbles: the plaster has many <b>tiny pores</b> and water pushes the air out']],
-      ['frost', ['A 冷凍、退冰 7 天', 'A: freeze and thaw for 7 days'], ['裂縫越來越大、邊角剝落：水結冰<b>膨脹</b>把縫撐開', 'The cracks grow and corners flake off: freezing water <b>expands</b> and wedges them open']],
-      ['root', ['B 埋綠豆', 'B: buried beans'], ['綠豆發芽，<b>根</b>沿著縫往下長，把石膏撐裂', 'The beans sprout and their <b>roots</b> grow down the cracks, splitting the plaster']],
-      ['ctrl', ['C 對照組', 'C: control'], ['一個星期都<b>沒有變化</b>', '<b>No change</b> all week']],
-      ['rust', ['鋼絲絨（鐵）', 'Steel wool (iron)'], ['溼的 E 變成<b>褐色的氧化鐵</b>，乾的 D 幾乎沒變', 'Wet E turned into <b>brown iron oxide</b>; dry D barely changed']],
-      ['end', ['結論', 'Conclusion'], ['A、B 碎掉但還是石膏＝<b>物理風化</b>；鐵變成氧化鐵、成分改變＝<b>化學風化</b>', 'A and B broke but are still plaster = <b>physical weathering</b>; iron became iron oxide, a new substance = <b>chemical weathering</b>']]
-    ],
-    end: L => ['celebrating', 'A、B 碎掉了，可是還是石膏，成分沒變＝<b>物理風化</b>；鋼絲絨變成氧化鐵，成分改變＝<b>化學風化</b>。大自然裡，陽光、水、生物、空氣每天都在這樣慢慢改變岩石。', 'A and B broke apart but are still plaster, the same substance = <b>physical weathering</b>; the steel wool became iron oxide, a new substance = <b>chemical weathering</b>. In nature, sunlight, water, living things and air slowly work on rock like this every day.'],
-    status: L => L.seen.ctrl ? labJudge(L, 'ab', '<b>A 和 B</b> 都碎裂了：A 是縫裡的水結冰膨脹撐開的，B 是綠豆的根長進縫裡撐開的；C 沒有水結冰、也沒有根，一星期都沒變。', '<b>Both A and B</b> cracked: in A, water in the cracks froze and expanded; in B, bean roots grew into the cracks and pushed them apart. C had neither ice nor roots, so it did not change.') : '',
-    draw: fwDraw
-  });
-  /* ── 石膏塊：局部座標原點在底邊中央，寬 BW、高 BH ── */
-  const FW_CA = [[[-18, -62], [-12, -48], [-20, -34], [-10, -18], [-16, -4]], [[-12, -48], [6, -40], [14, -26]], [[26, -62], [30, -50], [22, -38]], [[-48, -30], [-34, -26], [-24, -30]], [[48, -22], [36, -18], [30, -8]]];
-  const FW_CB = [[2, -62], [-4, -50], [4, -38], [-2, -24], [3, -10], [-1, 0]];
-  function fwSpeck(c, x0, y0, w, h, seed) { c.fillStyle = 'rgba(120,115,105,0.35)'; for (let i = 0; i < 26; i++) c.fillRect(x0 + labH(i + seed) * w, y0 + labH(i + seed + 50) * h, 1.8, 1.8); }
-  function fwCrackPath(c, pts, f) {
-    const segs = pts.length - 1, n = f * segs; c.beginPath(); c.moveTo(pts[0][0], pts[0][1]);
-    for (let i = 1; i <= segs; i++) { const u = kClamp(n - (i - 1), 0, 1); if (u <= 0) break; c.lineTo(kLerp(pts[i - 1][0], pts[i][0], u), kLerp(pts[i - 1][1], pts[i][1], u)); }
-    c.stroke();
-  }
-  function fwBlockA(c, o, f, wet, frost) {
-    const w = 48, h = 62, chip = 10 * kClamp((f - 0.45) / 0.55, 0, 1);
-    c.save(); c.translate(o.x, o.y); c.scale(FW.K, FW.K);
-    c.fillStyle = '#ebe7de'; c.beginPath(); c.moveTo(-w, 0); c.lineTo(-w, -h + chip); c.lineTo(-w + chip * 1.3, -h); c.lineTo(w - chip, -h); c.lineTo(w, -h + chip * 1.4); c.lineTo(w, 0); c.closePath(); c.fill();
-    c.save(); c.clip(); fwSpeck(c, -w, -h, 2 * w, h, 11);
-    if (wet > 0) { c.fillStyle = `rgba(120,140,150,${0.28 * wet})`; c.fillRect(-w, -h, 2 * w, h); }
-    if (frost > 0) { c.fillStyle = `rgba(210,240,255,${0.45 * frost})`; c.fillRect(-w, -h, 2 * w, h); c.fillStyle = `rgba(255,255,255,${0.8 * frost})`; for (let i = 0; i < 18; i++) c.fillRect(-w + labH(i + 90) * 2 * w, -h + labH(i + 91) * h, 2, 2); }
-    c.strokeStyle = 'rgba(70,62,52,0.9)'; c.lineCap = 'round';
-    FW_CA.forEach((pts, i) => { const g = kClamp(f * 1.6 - i * 0.18, 0, 1); if (g <= 0) return; c.lineWidth = 1.2 + 2.6 * g * (i === 0 ? 1 : 0.6); fwCrackPath(c, pts, g); });
-    c.restore(); c.lineCap = 'butt'; c.restore();
-    /* 剝落的碎屑 */
-    const nChip = Math.round(9 * kClamp((f - 0.4) / 0.6, 0, 1)); c.fillStyle = '#e2ddd2';
-    for (let i = 0; i < nChip; i++) { const x = o.x + (labH(i + 7) - 0.5) * 2 * (w + 18) * FW.K, s = 3 + labH(i + 8) * 4; if (Math.abs(x - o.x) < (w - 2) * FW.K) continue; c.beginPath(); c.moveTo(x, o.y); c.lineTo(x + s, o.y); c.lineTo(x + s * 0.4, o.y - s * 0.8); c.closePath(); c.fill(); }
-  }
-  function fwBlockB(c, o0, f, t) {
-    c.save(); c.translate(o0.x, o0.y); c.scale(FW.K, FW.K); const o = { x: 0, y: 0 };
-    const w = 48, h = 62, split = kClamp((f - 0.55) / 0.45, 0, 1);
-    const half = (side) => { c.save(); c.translate(o.x + side * 3.5 * split, o.y); c.rotate(side * 0.05 * split);
-      c.fillStyle = '#ebe7de'; c.beginPath(); c.moveTo(side * w, 0); c.lineTo(side * w, -h);
-      FW_CB.forEach(p => c.lineTo(p[0], p[1])); c.closePath(); c.fill();
-      c.save(); c.clip(); fwSpeck(c, -w, -h, 2 * w, h, side > 0 ? 30 : 20); c.fillStyle = 'rgba(120,140,150,0.18)'; c.fillRect(-w, -18, 2 * w, 18); c.restore(); c.restore(); };
-    half(-1); half(1);
-    /* 還沒裂開以前：髮絲般的細縫 */
-    if (f > 0.25 && split < 0.05) { c.save(); c.translate(o.x, o.y); c.strokeStyle = 'rgba(70,62,52,0.8)'; c.lineWidth = 1.4; fwCrackPath(c, FW_CB, kClamp((f - 0.25) / 0.3, 0, 1)); c.restore(); }
-    /* 綠豆與芽 */
-    [-24, 2, 26].forEach((bx, i) => { const x = o.x + bx + (bx < 0 ? -3.5 : bx > 0 ? 3.5 : 0) * split, y = o.y - h + 3 - (i === 1 ? 2 * split : 0);
-      const g = kClamp(f * 1.4 - i * 0.12, 0, 1);
-      if (g > 0.05) { c.strokeStyle = '#7bc86c'; c.lineWidth = 3; c.lineCap = 'round'; c.beginPath(); c.moveTo(x, y - 3); c.quadraticCurveTo(x + 6 * Math.sin(i), y - 20 * g, x + 3, y - 34 * g); c.stroke(); c.lineCap = 'butt';
-        if (g > 0.5) { c.fillStyle = '#9be07f'; const s = (g - 0.5) * 2; c.beginPath(); c.ellipse(x - 7 * s, y - 34 * g, 8 * s, 4 * s, -0.5, 0, Math.PI * 2); c.fill(); c.beginPath(); c.ellipse(x + 11 * s, y - 34 * g - 2, 8 * s, 4 * s, 0.5, 0, Math.PI * 2); c.fill(); } }
-      c.fillStyle = '#3f8f45'; c.beginPath(); c.ellipse(x, y, 7, 5, 0.2, 0, Math.PI * 2); c.fill(); c.fillStyle = 'rgba(255,255,255,0.35)'; c.fillRect(x - 3, y - 3, 3, 1.5); });
-    /* 裂開後看得到縫裡的根 */
-    if (split > 0.1) { c.save(); c.translate(o.x, o.y); c.strokeStyle = `rgba(240,225,180,${split})`; c.lineWidth = 2.5; c.beginPath(); c.moveTo(1, -h + 6); FW_CB.slice(1).forEach(p => c.lineTo(p[0] * 0.8, p[1] + 4)); c.stroke(); c.restore(); }
-    c.restore();
-  }
-  function fwBlockC(c, o) { const w = FW.BW / 2, h = FW.BH; c.fillStyle = '#ebe7de'; c.fillRect(o.x - w, o.y - h, 2 * w, h); c.save(); c.beginPath(); c.rect(o.x - w, o.y - h, 2 * w, h); c.clip(); fwSpeck(c, o.x - w, o.y - h, 2 * w, h, 40); c.restore(); }
-  function fwDish(c, x, water) {
-    if (water) { c.fillStyle = 'rgba(110,185,235,0.55)'; c.fillRect(x - 64, FW.B - 9, 128, 4); }
-    c.fillStyle = '#7f9c96'; e_rr(c, x - 68, FW.B - 8, 136, 8, 3); c.fill(); c.fillStyle = 'rgba(255,255,255,0.25)'; c.fillRect(x - 64, FW.B - 8, 128, 2);
-  }
-  /* 冷凍庫：上層是玻璃門的冷凍室（看得到裡面），下層是冷藏室的門 */
-  function fwFreezer(c, t, L) {
-    const F = FW.FRZ, x0 = F.x, x1 = F.x + F.w, top = F.top, mid = F.shelf + 8, B = FW.B;
-    c.fillStyle = '#d9e2e0'; e_rr(c, x0, top, F.w, B - top, 8); c.fill();
-    c.fillStyle = '#1d3f58'; c.fillRect(x0 + 10, top + 10, F.w - 20, mid - top - 12);
-    c.fillStyle = 'rgba(200,235,255,0.5)'; for (let i = 0; i < 16; i++) { const x = x0 + 14 + labH(i + 400) * (F.w - 28), y = top + 14 + labH(i + 401) * (mid - top - 24); c.fillRect(x, y, 2, 2); }
-    c.fillStyle = '#8fa39d'; c.fillRect(x0 + 10, F.shelf, F.w - 20, 4);
-    c.fillStyle = '#c3cfcc'; c.fillRect(x0 + 6, mid + 4, F.w - 12, 3);
-    c.fillStyle = '#b9c6c3'; e_rr(c, x1 - 20, mid + 24, 8, 44, 3); c.fill();
-    e_txt(c, tr('冷凍庫', 'Freezer'), (x0 + x1) / 2, B + 34, '#f6f3ea', 16, 'center', 140);
-  }
-  function fwFreezerDoor(c, L) {
-    const F = FW.FRZ, x0 = F.x, top = F.top, mid = F.shelf + 8, k = kClamp(L.door, 0, 1), w = (F.w - 12) * (1 - 0.86 * k);
-    c.fillStyle = `rgba(200,230,245,${0.22 + 0.2 * k})`; c.fillRect(x0 + 6, top + 6, w, mid - top - 4);
-    c.strokeStyle = '#eef3f2'; c.lineWidth = 3; c.strokeRect(x0 + 6, top + 6, w, mid - top - 4);
-    c.fillStyle = 'rgba(255,255,255,0.25)'; c.fillRect(x0 + 12, top + 14, Math.max(2, w * 0.08), mid - top - 24);
-    c.fillStyle = '#9fb1ad'; c.fillRect(x0 + 6 + w - 10, top + 40, 5, 40);
-  }
-  function fwBasin(c, L) {
-    const X = FW.BASIN, x0 = X.x - X.hw, x1 = X.x + X.hw, y0 = FW.B - X.h;
-    c.fillStyle = 'rgba(80,160,220,0.5)'; c.fillRect(x0, y0 + 10, x1 - x0, FW.B - y0 - 10); c.fillStyle = 'rgba(210,240,255,0.8)'; c.fillRect(x0, y0 + 9, x1 - x0, 2);
-  }
-  function fwBasinGlass(c) {
-    const X = FW.BASIN, x0 = X.x - X.hw, x1 = X.x + X.hw, y0 = FW.B - X.h;
-    c.strokeStyle = EW.glass; c.lineWidth = 3; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x0, FW.B); c.lineTo(x1, FW.B); c.lineTo(x1, y0); c.stroke();
-    c.fillStyle = 'rgba(255,255,255,0.12)'; c.fillRect(x1 - 10, y0 + 12, 4, X.h - 20);
-    e_txt(c, tr('水盆', 'Water tub'), X.x, FW.B + 34, '#f6f3ea', 16, 'center', 110);
-  }
-  /* 鋼絲絨：一團捲曲的細鐵絲；生鏽程度 r（0～1）從灰色變褐色 */
-  function fwWool(c, x, y, r, seed) {
-    const col = (k) => { const g = [184, 190, 196], b = [166, 86, 40]; return `rgb(${g.map((v, i) => Math.round(kLerp(v, b[i], k))).join(',')})`; };
-    c.lineWidth = 1.3;
-    for (let i = 0; i < 30; i++) { const a = labH(i + seed) * Math.PI * 2, rr = 8 + labH(i + seed + 3) * 18, cx = x + Math.cos(a) * rr * 0.7, cy = y + Math.sin(a) * rr * 0.45;
-      const k = kClamp(r * (0.7 + labH(i + seed + 5) * 0.6), 0, 1); c.strokeStyle = col(k); c.beginPath(); c.ellipse(cx, cy, 7 + labH(i + seed + 7) * 6, 4, a, 0, Math.PI * 2); c.stroke(); }
-    if (r > 0.3) { c.fillStyle = `rgba(150,70,30,${0.5 * r})`; for (let i = 0; i < 20; i++) c.fillRect(x - 18 + labH(i + seed + 9) * 36, y + 24, 2.5, 2); }
-  }
-  function fwJar(c, x, wet, r, name, seed) {
-    const J = FW.JAR, y0 = FW.B - J.h;
-    if (wet) { c.fillStyle = `rgba(${Math.round(kLerp(110, 160, r))},${Math.round(kLerp(185, 120, r))},${Math.round(kLerp(235, 80, r))},0.55)`; c.fillRect(x - J.hw, FW.B - 12, J.hw * 2, 11); }
-    fwWool(c, x, FW.B - 46, r, seed);
-    c.strokeStyle = EW.glass; c.lineWidth = 3; c.beginPath(); c.moveTo(x - J.hw, y0 + 10); c.lineTo(x - J.hw, FW.B); c.lineTo(x + J.hw, FW.B); c.lineTo(x + J.hw, y0 + 10); c.stroke();
-    c.fillStyle = 'rgba(220,240,255,0.3)'; c.fillRect(x - J.hw - 3, y0 + 2, J.hw * 2 + 6, 8);
-    e_txt(c, name, x, FW.B + 34, '#f6f3ea', 16, 'center', 90);
-  }
-  function fwCalendar(c, L) {
-    const X = FW.CAL, d = L.day;
-    c.fillStyle = 'rgba(13,32,26,0.88)'; e_rr(c, X.x - 10, X.y - 6, 250, 62, 10); c.fill();
-    e_txt(c, tr(`第 ${Math.min(7, Math.floor(d + 1e-6))} 天`, `Day ${Math.min(7, Math.floor(d + 1e-6))}`), X.x + 4, X.y + 22, '#ffe066', 20, 'left', 90);
-    for (let i = 0; i < 7; i++) { const x = X.x + 100 + i * 19, y = X.y + 6; c.fillStyle = d >= i + 1 - 1e-6 ? '#ffe066' : 'rgba(246,243,234,0.2)'; c.fillRect(x, y, 15, 15); }
-    const ph = d - Math.floor(d), cyc = L.cur && L.cur.n === 'week';
-    e_txt(c, cyc ? (ph < 0.47 ? tr('❄ A 在冷凍庫', '❄ A in the freezer') : tr('💧 A 拿出來退冰', '💧 A out to thaw')) : tr('一格＝一天', 'One box = one day'), X.x + 100, X.y + 44, EW.label, 14, 'left', 136);
-  }
-  /* ── 放大鏡 ── */
-  function fwLoupeFrost(c, O, t) {
-    /* 裂縫的剖面：兩邊是石膏，中間是 V 字形的縫；一個循環：水 → 結冰膨脹撐開 → 退冰、水往更深流 */
-    const u = (t * 0.45) % 1, ice = u < 0.5 ? kClamp(u / 0.2, 0, 1) : kClamp(1 - (u - 0.5) / 0.2, 0, 1), open = 1 + 0.35 * ice, top = O.y - O.r, bot = O.y + O.r;
-    c.fillStyle = '#e6e1d6'; c.fillRect(O.x - O.r, top, O.r * 2, O.r * 2);
-    fwSpeck(c, O.x - O.r, top, O.r * 2, O.r * 2, 60);
-    const tip = O.y + 40 + 14 * ice, hw = 22 * open;
-    c.fillStyle = '#243b33'; c.beginPath(); c.moveTo(O.x - hw, top); c.lineTo(O.x, tip); c.lineTo(O.x + hw, top); c.closePath(); c.fill();
-    const wy = O.y - 6 - 10 * ice; c.fillStyle = ice > 0.5 ? 'rgba(215,242,255,0.95)' : 'rgba(90,170,230,0.9)';
-    c.beginPath(); const kx = (wy - top) / (tip - top); c.moveTo(O.x - hw * (1 - kx), wy); c.lineTo(O.x, tip); c.lineTo(O.x + hw * (1 - kx), wy); c.closePath(); c.fill();
-    if (ice > 0.6) { e_arrow(c, O.x - 10, O.y + 10, O.x - 44, O.y + 10, '#ffe066', 4, 10); e_arrow(c, O.x + 10, O.y + 10, O.x + 44, O.y + 10, '#ffe066', 4, 10); }
-    return ice;
-  }
-  function fwLoupeRoot(c, O, t) {
-    const top = O.y - O.r, g = (Math.sin(t * 1.2) * 0.5 + 0.5);
-    c.fillStyle = '#e6e1d6'; c.fillRect(O.x - O.r, top, O.r * 2, O.r * 2); fwSpeck(c, O.x - O.r, top, O.r * 2, O.r * 2, 70);
-    const hw = 10 + 8 * g; c.fillStyle = '#243b33'; c.beginPath(); c.moveTo(O.x - hw, top); c.lineTo(O.x - 3, O.y + O.r); c.lineTo(O.x + 3, O.y + O.r); c.lineTo(O.x + hw, top); c.closePath(); c.fill();
-    c.strokeStyle = '#efe0b0'; c.lineCap = 'round'; c.lineWidth = 6 + 8 * g; c.beginPath(); c.moveTo(O.x, top); c.lineTo(O.x - 1, O.y + 30 + 20 * g); c.stroke();
-    c.lineWidth = 2; c.beginPath(); c.moveTo(O.x, O.y); c.lineTo(O.x + 12, O.y + 22); c.moveTo(O.x - 1, O.y + 20); c.lineTo(O.x - 12, O.y + 40); c.stroke(); c.lineCap = 'butt';
-    e_arrow(c, O.x - 14, O.y - 20, O.x - 46, O.y - 20, '#ffe066', 4, 10); e_arrow(c, O.x + 14, O.y - 20, O.x + 46, O.y - 20, '#ffe066', 4, 10);
-  }
-  function fwLoupeWool(c, O, r) {
-    c.fillStyle = '#1b2b25'; c.fillRect(O.x - O.r, O.y - O.r, O.r * 2, O.r * 2);
-    for (let i = 0; i < 9; i++) { const y = O.y - 60 + i * 15; c.strokeStyle = r > 0.5 ? '#9a4a22' : '#c7ccd1'; c.lineWidth = 5; c.beginPath(); c.moveTo(O.x - O.r, y); c.bezierCurveTo(O.x - 30, y - 10, O.x + 30, y + 12, O.x + O.r, y - 2); c.stroke();
-      if (r > 0.5) { c.fillStyle = '#c0692f'; for (let k = 0; k < 6; k++) c.fillRect(O.x - O.r + 10 + labH(i * 7 + k) * (O.r * 2 - 20), y - 4 + labH(i * 7 + k + 3) * 6, 4, 3); } else { c.fillStyle = 'rgba(255,255,255,0.7)'; c.fillRect(O.x - 50 + i * 9, y - 2, 10, 1.5); } }
-  }
-  function fwDraw(c, t, dt, L) {
-    const B = FW.B;
-    fwFreezer(c, t, L);
-    fwBasin(c, L);
-    fwDish(c, FW.DISH.a, false); fwDish(c, FW.DISH.b, true); fwDish(c, FW.DISH.c, false);
-    fwBlockB(c, { x: FW.DISH.b, y: fwDishY }, L.fB, t); fwBlockC(c, { x: FW.DISH.c, y: fwDishY });
-    /* A：在冷凍庫裡的時候結霜 */
-    const frost = L.inFrz > 0.99 && L.door < 0.5 ? 1 : 0;
-    fwBlockA(c, L.a, L.fA, L.wetA, frost);
-    if (L.bub > 0) { c.fillStyle = 'rgba(235,250,255,0.9)'; for (let i = 0; i < 16; i++) { const u = (t * 1.1 + labH(i + 5)) % 1, x = L.a.x - 50 + labH(i + 6) * 100, y = kLerp(L.a.y - 60, FW.B - FW.BASIN.h + 12, u); if (u < 0.97) { c.beginPath(); c.arc(x + Math.sin(t * 5 + i) * 2, y, 1.8 + labH(i + 9) * 1.6, 0, Math.PI * 2); c.fill(); } } }
-    fwBasinGlass(c);
-    fwFreezerDoor(c, L);
-    fwJar(c, FW.JAR.d, false, L.fR * 0.06, tr('D 乾的', 'D dry'), 500); fwJar(c, FW.JAR.e, true, L.fR, tr('E 溼的', 'E wet'), 600);
-    e_txt(c, tr('鋼絲絨（鐵）', 'Steel wool (iron)'), (FW.JAR.d + FW.JAR.e) / 2, B + 62, EW.label, 15, 'center', 170);
-    e_txt(c, tr('A 泡水、冷凍', 'A: soak, freeze'), FW.DISH.a, B + 34, '#f6f3ea', 16, 'center', 130);
-    e_txt(c, tr('B 埋綠豆', 'B: beans'), FW.DISH.b, B + 34, '#f6f3ea', 16, 'center', 130);
-    e_txt(c, tr('C 對照組', 'C: control'), FW.DISH.c, B + 34, '#f6f3ea', 16, 'center', 130);
-    e_txt(c, tr('三塊一樣的石膏塊', 'Three identical plaster blocks'), FW.DISH.b - 70, B + 62, EW.label, 15, 'center', 320);
-    fwCalendar(c, L);
-    /* 放大鏡 */
-    const want = L.cur && ['frost', 'root', 'rust'].includes(L.cur.n) ? 1 : 0;
-    L.loupe = kClamp(L.loupe + (want ? dt * 2.5 : -dt * 2.5), 0, 1);
-    if (L.loupe > 0 && L.lk) {
-      if (L.lk === 'rust') {
-        const O1 = { x: 560, y: 190, r: 78 }, O2 = { x: 760, y: 190, r: 78 };
-        c.save(); c.globalAlpha = L.loupe; e_dash(c, O1.x + 30, O1.y + 70, FW.JAR.d - 10, B - 60, 'rgba(255,224,102,0.85)', 2, [5, 5]); e_dash(c, O2.x + 20, O2.y + 76, FW.JAR.e, B - 60, 'rgba(255,224,102,0.85)', 2, [5, 5]); c.restore();
-        labLoupe(c, O1.x, O1.y, O1.r, L.loupe, cc => fwLoupeWool(cc, O1, 0)); labLoupe(c, O2.x, O2.y, O2.r, L.loupe, cc => fwLoupeWool(cc, O2, 1));
-        if (L.loupe > 0.5) { e_label(c, tr('D 乾的：還是亮亮的鐵', 'D dry: still shiny iron'), O1.x, O1.y - O1.r - 14, '#f6f3ea', 15, 'center', true, 190); e_label(c, tr('E 溼的：褐色的氧化鐵', 'E wet: brown iron oxide'), O2.x, O2.y - O2.r - 14, '#ffb347', 15, 'center', true, 190);
-          e_label(c, tr('鐵 ＋ 氧 ＋ 水 → 氧化鐵（成分改變了）', 'Iron + oxygen + water → iron oxide (a new substance)'), 660, 312, '#ffe066', 16, 'center', true, 400); }
-      } else {
-        const O = { x: 560, y: 190, r: 92 }, tx = L.lk === 'frost' ? FW.DISH.a - 16 : FW.DISH.b, ty = L.lk === 'frost' ? fwDishY - 52 : fwDishY - 48;
-        c.save(); c.globalAlpha = L.loupe; e_dash(c, O.x - O.r * 0.8, O.y + O.r * 0.6, tx, ty, 'rgba(255,224,102,0.85)', 2, [5, 5]); c.restore();
-        let ice = 0; labLoupe(c, O.x, O.y, O.r, L.loupe, cc => { if (L.lk === 'frost') ice = fwLoupeFrost(cc, O, t); else fwLoupeRoot(cc, O, t); });
-        if (L.loupe > 0.5) {
-          if (L.lk === 'frost') e_label(c, ice > 0.5 ? tr('結冰：體積變大，把縫撐開', 'Frozen: it expands and wedges the crack') : tr('退冰：水流進更深的縫', 'Thawed: water runs deeper'), O.x + O.r + 16, O.y - 10, ice > 0.5 ? '#bfefff' : '#55e9ff', 16, 'left', true, 240);
-          else e_label(c, tr('根越長越粗，把石膏撐開', 'Roots thicken and split the plaster'), O.x + O.r + 16, O.y - 10, '#efe0b0', 16, 'left', true, 240);
-        }
-      }
-    }
-  }
-
-  /* ==================================================================
      分頁三：實驗台「流水槽：水把沙土帶到哪裡？」（960 × 540，從上面往下看）
        長方形的盤子鋪滿混合均勻的礫石、粗沙、細沙和泥，上端墊高、下端有一灘水（像海或湖）
        水桶用水管從上端慢慢放水：
@@ -2713,134 +2480,6 @@
   }
 
   /* ==================================================================
-     分頁四：實驗台「冰塊刮黏土：冰川怎麼刮出 U 形谷？」（960 × 540，從上面往下看）
-       木板上鋪一片黏土。兩塊一樣大的冰：A 乾淨的冰；B 冷凍時底部凍進了沙和小石子
-       戴手套壓著冰，從黏土上推過去 → A 只把表面磨平；B 刮出又寬、底又平的溝，溝底有一條條擦痕
-       看剖面：谷底寬、兩側陡（U 形）→ 把 B 留在溝尾端等它融化：沙和石子大小混雜留在原地
-       真正的冰川是靠重力慢慢往低處移動；動畫依照這個實驗會看到的趨勢畫
-     ================================================================== */
-  const GL = { W: 960, H: 540, B: 520, X0: 100, X1: 860, Y0: 96, Y1: 364, LA: 170, LB: 290, IW: 92, IH: 70, S: 164, E: 776 };
-  function glInit(L) { L.ax = GL.S; L.bx = GL.S; L.hand = null; L.melt = 0; L.loupe = 0; L.lk = null; L.fin = {}; }
-  const GL_TIP = {
-    guess: ['thinking', '兩塊一樣大的冰：<b>A</b> 是乾淨的冰；<b>B</b> 冷凍的時候，底部凍進了<b>沙和小石子</b>。壓著冰從黏土上推過去，哪一塊刮出的痕跡比較深、比較寬？', 'Two ice blocks of the same size: <b>A</b> is clean ice; <b>B</b> was frozen with <b>sand and small stones</b> in its base. Pressing down, we slide each across the clay. Which leaves the deeper, wider mark?'],
-    s1: ['experimenting', '戴上手套，壓著 <b>A</b>，從黏土上慢慢推過去。', 'Wearing a glove, press down on <b>A</b> and slide it slowly across the clay.'],
-    s1B: ['surprised', 'A 只把黏土表面磨得平平亮亮的，留下一點水痕，<b>幾乎沒有刮痕</b>。', 'A just smooths and polishes the clay and leaves a little water — <b>hardly any scratches</b>.'],
-    s2: ['experimenting', '再用一樣的力氣，壓著 <b>B</b> 推過去。', 'Now press on <b>B</b> just as hard and slide it across.'],
-    s2B: ['surprised', 'B 刮出一條<b>又寬、底又平</b>的溝，溝底還有一條條平行的<b>擦痕</b>：凍在冰裡的沙石就像砂紙。', 'B gouges a <b>wide, flat-floored</b> groove with parallel <b>scratches</b> along the bottom: the sand and stones frozen in the ice act like sandpaper.'],
-    s3: ['thinking', '用放大鏡看 B 刮出來的溝，切開來的剖面長什麼樣子？', 'Magnify the groove B made. What does a slice across it look like?'],
-    s3B: ['surprised', '谷底寬、兩側陡，像英文字母 <b>U</b>。冰川整片刮過山谷，就會形成 <b>U 形谷</b>；流水切出來的是比較窄的 V 形。', 'A wide floor with steep sides, like the letter <b>U</b>. A glacier scraping a whole valley makes a <b>U-shaped valley</b>; running water cuts a narrower V.'],
-    s4: ['experimenting', '把 B 留在溝的尾端，放著等它融化。（時間快轉）', 'Leave B at the end of its groove and let it melt. (Time is sped up.)'],
-    s4B: ['surprised', '冰融化了，夾在冰裡的沙和石子<b>大大小小混在一起</b>留在原地——跟河流「大的先沉、細的飄遠」不一樣。', 'The ice has melted and the sand and stones it held are left in place, <b>big and small all mixed together</b> — unlike a river, which drops big grains first and carries fine ones further.']
-  };
-  const glLab = labMake({
-    id: 'gl', W: GL.W, H: GL.H, B: GL.B, init: glInit,
-    flow: [
-      { step: ['先猜猜看', 'Predict'], guess: [['a', ['A 乾淨的冰', 'A: clean ice']], ['b', ['B 凍著沙石的冰', 'B: ice with sand and stones']], ['same', ['一樣', 'The same']]], ask: ['刮得比較深、比較寬的是', 'The deeper, wider mark comes from'], tip: GL_TIP.guess },
-      { step: ['推 A', 'Slide A'], btn: ['🧊 壓著 A 推過去', '🧊 Press and slide A'], zone: { x: GL.S - 50, y: GL.LA - 38, w: 100, h: 76 }, tip: GL_TIP.s1, busy: GL_TIP.s1B, run: L => [
-        labSet(() => { L.hand = 'a'; }), labTween(p => { L.ax = kLerp(GL.S, GL.E, kEase(p)); }, 3.4, 'pushA', () => { L.hand = null; }), labSet(() => { labSee(L, 'a'); })] },
-      { step: ['推 B', 'Slide B'], btn: ['🧊 壓著 B 推過去', '🧊 Press and slide B'], zone: { x: GL.S - 50, y: GL.LB - 38, w: 100, h: 76 }, tip: GL_TIP.s2, busy: GL_TIP.s2B, run: L => [
-        labSet(() => { L.hand = 'b'; }), labTween(p => { L.bx = kLerp(GL.S, GL.E, kEase(p)); }, 3.8, 'pushB', () => { L.hand = null; }), labSet(() => { labSee(L, 'b'); })] },
-      { step: ['看剖面', 'Cross-section'], btn: ['🔍 看 B 刮出來的溝', '🔍 Look at B\'s groove'], zone: { x: 380, y: GL.LB - 34, w: 180, h: 68 }, tip: GL_TIP.s3, busy: GL_TIP.s3B, run: L => [
-        labSet(() => { L.lk = 'u'; }), labWait(4.2, 'u'), labSet(() => { labSee(L, 'u'); })] },
-      { step: ['等冰融化', 'Let it melt'], btn: ['☀️ 放著等 B 融化', '☀️ Leave B to melt'], zone: { x: GL.E - 50, y: GL.LB - 38, w: 100, h: 76 }, tip: GL_TIP.s4, busy: GL_TIP.s4B, run: L => [
-        labTween(p => { L.melt = p; }, 5, 'melt'), labSet(() => { L.lk = 'till'; }), labWait(3.8, 'till'), labSet(() => { labSee(L, 'till'); labSee(L, 'end'); })] }
-    ],
-    notes: [
-      ['a', ['A 乾淨的冰', 'A: clean ice'], ['黏土表面被磨平、有一點水痕，<b>幾乎沒有刮痕</b>', 'The clay is smoothed with a little water on it — <b>hardly any scratches</b>']],
-      ['b', ['B 凍著沙石的冰', 'B: ice with sand and stones'], ['刮出<b>又寬、底又平</b>的溝，溝底有一條條<b>擦痕</b>', 'A <b>wide, flat-floored</b> groove with <b>scratches</b> along it']],
-      ['u', ['溝的剖面', 'Cross-section'], ['谷底寬、兩側陡，像 <b>U</b>', 'Wide floor, steep sides: a <b>U</b>']],
-      ['till', ['冰融化以後', 'After melting'], ['沙和石子<b>大小混雜</b>留在原地', 'Sand and stones left in place, <b>big and small mixed</b>']],
-      ['end', ['結論', 'Conclusion'], ['冰川挾帶岩屑刮磨 → <b>U 形谷</b>；融化後留下<b>大小顆粒混雜</b>的沉積物', 'A glacier scrapes with the debris it carries → <b>U-shaped valley</b>; melting leaves <b>unsorted</b> debris']]
-    ],
-    end: L => ['celebrating', '冰川移動時挾帶岩屑一路刮磨，侵蝕力很強，形成 <b>U 形谷</b>；冰川融化後，留下<b>大小顆粒混雜</b>的沉積物。真正的冰川是靠<b>重力</b>慢慢往低處移動的。', 'A moving glacier scrapes along with the rock debris it carries; it erodes strongly and carves a <b>U-shaped valley</b>. When it melts it leaves debris of <b>all sizes mixed together</b>. Real glaciers are moved slowly downhill by <b>gravity</b>.'],
-    status: L => L.seen.b ? labJudge(L, 'b', '<b>B</b> 刮得比較深、比較寬：凍在冰底的沙石像砂紙一樣刮磨黏土。冰川也是靠挾帶的岩屑刮磨山谷。', '<b>B</b> made the deeper, wider groove: the sand and stones frozen in its base scrape the clay like sandpaper. Glaciers scour valleys with the debris they carry, too.') : '',
-    draw: glDraw
-  });
-  function glIce(c, x, y, sandy, k) {
-    const w = GL.IW * k, h = GL.IH * k; if (w < 3) return;
-    c.fillStyle = 'rgba(214,240,252,0.82)'; e_rr(c, x - w / 2, y - h / 2, w, h, 8 * k); c.fill();
-    c.strokeStyle = 'rgba(255,255,255,0.95)'; c.lineWidth = 2; c.stroke();
-    if (sandy) for (let i = 0; i < 26; i++) { const px = x + (labH(i + 20) - 0.5) * (w - 8), py = y + (labH(i + 21) - 0.5) * (h - 8), s = labH(i + 22) < 0.25 ? 4 : 1.8; c.fillStyle = labH(i + 22) < 0.25 ? 'rgba(110,105,98,0.85)' : 'rgba(140,110,70,0.7)'; c.fillRect(px, py, s, s); }
-    c.fillStyle = 'rgba(255,255,255,0.7)'; c.fillRect(x - w * 0.34, y - h * 0.34, w * 0.25, 3);
-  }
-  /* 手套：從上面看，手掌壓在冰上、手指朝前 */
-  function glGlove(c, x, y) {
-    c.fillStyle = '#7c8cd8'; c.strokeStyle = '#5b69b5'; c.lineWidth = 2;
-    c.beginPath(); c.ellipse(x - 6, y, 24, 20, 0, 0, Math.PI * 2); c.fill(); c.stroke();
-    [-14, -5, 4, 13].forEach((dy, i) => { e_rr(c, x + 10, y + dy - 4, 26 - Math.abs(i - 1.5) * 3, 8, 4); c.fill(); c.stroke(); });
-    e_rr(c, x - 12, y - 30, 8, 18, 4); c.fill(); c.stroke();
-    c.fillStyle = '#7c8cd8'; c.fillRect(x - 60, y - 12, 34, 24);
-  }
-  function glTrackA(c, L) {
-    if (L.ax <= GL.S + 1) return;
-    c.fillStyle = 'rgba(200,215,220,0.22)'; c.fillRect(GL.S - GL.IW / 2, GL.LA - GL.IH / 2 + 3, L.ax - GL.S, GL.IH - 6);
-    c.fillStyle = 'rgba(160,200,225,0.25)'; for (let i = 0; i < 8; i++) { const x = GL.S + labH(i + 60) * (L.ax - GL.S); c.beginPath(); c.ellipse(x, GL.LA + (labH(i + 61) - 0.5) * 30, 6, 3, 0, 0, Math.PI * 2); c.fill(); }
-  }
-  function glTrackB(c, L) {
-    if (L.bx <= GL.S + 1) return;
-    const x0 = GL.S - GL.IW / 2 + 6, x1 = L.bx, y0 = GL.LB - GL.IH / 2 + 2, y1 = GL.LB + GL.IH / 2 - 2;
-    /* 被擠到兩邊的黏土（亮邊）、溝底（暗）、兩側陡壁的陰影 */
-    c.fillStyle = 'rgba(190,178,160,0.9)'; c.fillRect(x0, y0 - 6, x1 - x0, 6); c.fillRect(x0, y1, x1 - x0, 6);
-    c.fillStyle = '#6a6052'; c.fillRect(x0, y0, x1 - x0, y1 - y0);
-    c.fillStyle = 'rgba(40,34,28,0.55)'; c.fillRect(x0, y0, x1 - x0, 6);
-    c.fillStyle = 'rgba(255,255,255,0.08)'; c.fillRect(x0, y1 - 6, x1 - x0, 6);
-    /* 擦痕：一條條平行的細溝 */
-    c.strokeStyle = 'rgba(35,30,25,0.7)'; c.lineWidth = 1.3;
-    for (let i = 0; i < 9; i++) { const y = y0 + 9 + i * (y1 - y0 - 18) / 8 + (labH(i + 80) - 0.5) * 3, a = x0 + labH(i + 81) * 40; if (x1 - a < 10) continue; c.beginPath(); c.moveTo(a, y); c.lineTo(x1 - 10 - labH(i + 82) * 30, y + (labH(i + 83) - 0.5) * 2); c.stroke(); }
-  }
-  /* 冰融化後留下的沙石：大大小小混在一起 */
-  function glTill(c, L) {
-    const k = kClamp((L.melt - 0.25) / 0.75, 0, 1); if (k <= 0) return;
-    for (let i = 0; i < 150; i++) { const u = labH(i + 120), px = GL.E + (labH(i + 121) - 0.5) * GL.IW * 0.9, py = GL.LB + (labH(i + 122) - 0.5) * GL.IH * 0.85, s = u < 0.15 ? 8 + labH(i + 123) * 6 : u < 0.4 ? 4 : 2.2;
-      if (labH(i + 124) > k) continue; c.fillStyle = u < 0.15 ? '#8b8a86' : u < 0.4 ? '#9c8a6e' : 'rgba(170,140,95,0.9)';
-      if (s > 5) { c.beginPath(); c.moveTo(px - s / 2, py); c.lineTo(px, py - s / 2); c.lineTo(px + s / 2, py + s * 0.1); c.lineTo(px + s * 0.1, py + s / 2); c.closePath(); c.fill(); } else c.fillRect(px, py, s, s); }
-  }
-  function glLoupeU(c, O) {
-    c.fillStyle = '#10251e'; c.fillRect(O.x - O.r, O.y - O.r, O.r * 2, O.r * 2);
-    const top = O.y - 18, bot = O.y + 22;
-    c.fillStyle = '#9a8f7c'; c.beginPath(); c.moveTo(O.x - O.r, top); c.lineTo(O.x - 50, top); c.quadraticCurveTo(O.x - 44, top - 6, O.x - 40, top);
-    c.bezierCurveTo(O.x - 38, bot, O.x - 34, bot, O.x - 20, bot); c.lineTo(O.x + 20, bot); c.bezierCurveTo(O.x + 34, bot, O.x + 38, bot, O.x + 40, top);
-    c.quadraticCurveTo(O.x + 44, top - 6, O.x + 50, top); c.lineTo(O.x + O.r, top); c.lineTo(O.x + O.r, O.y + O.r); c.lineTo(O.x - O.r, O.y + O.r); c.closePath(); c.fill();
-    c.strokeStyle = 'rgba(60,52,40,0.5)'; c.lineWidth = 1; for (let y = top + 12; y < O.y + O.r; y += 12) { c.beginPath(); c.moveTo(O.x - O.r, y); c.lineTo(O.x + O.r, y); c.stroke(); }
-    c.strokeStyle = '#ffe066'; c.lineWidth = 3; c.setLineDash([6, 4]); c.beginPath(); c.moveTo(O.x - 40, top - 2); c.bezierCurveTo(O.x - 38, bot + 2, O.x - 34, bot + 2, O.x - 20, bot + 2); c.lineTo(O.x + 20, bot + 2); c.bezierCurveTo(O.x + 34, bot + 2, O.x + 38, bot + 2, O.x + 40, top - 2); c.stroke(); c.setLineDash([]);
-  }
-  function glLoupeTill(c, O) {
-    c.fillStyle = '#9a8f7c'; c.fillRect(O.x - O.r, O.y - O.r, O.r * 2, O.r * 2);
-    for (let i = 0; i < 220; i++) { const u = labH(i + 200), px = O.x + (labH(i + 201) - 0.5) * O.r * 1.8, py = O.y + (labH(i + 202) - 0.5) * O.r * 1.8, s = u < 0.12 ? 14 + labH(i + 203) * 10 : u < 0.35 ? 6 : 2.5;
-      c.fillStyle = u < 0.12 ? '#7d7c77' : u < 0.35 ? '#a08c6c' : '#c8aa78';
-      if (s > 10) { c.beginPath(); c.moveTo(px - s / 2, py); c.lineTo(px - s * 0.1, py - s / 2); c.lineTo(px + s / 2, py - s * 0.1); c.lineTo(px + s * 0.2, py + s / 2); c.closePath(); c.fill(); } else c.fillRect(px, py, s, s); }
-  }
-  function glDraw(c, t, dt, L) {
-    /* 木板與黏土 */
-    c.fillStyle = '#9b7550'; e_rr(c, GL.X0 - 22, GL.Y0 - 22, GL.X1 - GL.X0 + 44, GL.Y1 - GL.Y0 + 44, 8); c.fill();
-    const g = c.createLinearGradient(0, GL.Y0, 0, GL.Y1); g.addColorStop(0, '#a79c88'); g.addColorStop(1, '#978c78');
-    c.fillStyle = g; c.fillRect(GL.X0, GL.Y0, GL.X1 - GL.X0, GL.Y1 - GL.Y0);
-    c.fillStyle = 'rgba(80,70,55,0.25)'; for (let i = 0; i < 120; i++) c.fillRect(GL.X0 + labH(i + 900) * (GL.X1 - GL.X0), GL.Y0 + labH(i + 901) * (GL.Y1 - GL.Y0), 2, 2);
-    glTrackA(c, L); glTrackB(c, L);
-    /* B 融化時的水（慢慢滲進黏土、蒸發，最後剩一圈溼痕）；留下的沙石畫在水上面才看得到 */
-    if (L.melt > 0) { const wk = Math.min(1, L.melt * 2) * (L.melt > 0.7 ? 1 - (L.melt - 0.7) / 0.3 * 0.6 : 1); c.fillStyle = `rgba(110,185,235,${0.4 * wk})`; c.beginPath(); c.ellipse(GL.E + 6, GL.LB, GL.IW * (0.5 + 0.35 * L.melt), GL.IH * (0.5 + 0.25 * L.melt), 0, 0, Math.PI * 2); c.fill(); }
-    glTill(c, L);
-    glIce(c, L.ax, GL.LA, false, 1); glIce(c, L.bx, GL.LB, true, 1 - L.melt);
-    if (L.hand === 'a') glGlove(c, L.ax, GL.LA); if (L.hand === 'b') glGlove(c, L.bx, GL.LB);
-    if (L.hand) { const y = (L.hand === 'a' ? GL.LA : GL.LB) - GL.IH / 2 - 16, x = L.hand === 'a' ? L.ax : L.bx; e_arrow(c, x + 36, y, x + 86, y, '#ffe066', 4, 10); }
-    e_label(c, tr('A 乾淨的冰', 'A: clean ice'), GL.S, GL.LA - GL.IH / 2 - 18, '#f6f3ea', 15, 'center', true, 140);
-    e_label(c, tr('B 凍著沙和小石子', 'B: frozen-in sand and stones'), GL.S + 30, GL.LB + GL.IH / 2 + 30, '#f6f3ea', 15, 'center', true, 230);
-    e_txt(c, tr('從上面往下看：木板上鋪一片黏土', 'Top view: a slab of clay on a board'), 480, GL.Y0 - 34, EW.label, 15, 'center', 600);
-    /* 放大鏡 */
-    const want = L.cur && (L.cur.n === 'u' || L.cur.n === 'till') ? 1 : 0;
-    L.loupe = kClamp(L.loupe + (want ? dt * 2.5 : -dt * 2.5), 0, 1);
-    if (L.loupe > 0 && L.lk) {
-      const u = L.lk === 'u', O = u ? { x: 400, y: 450, r: 68 } : { x: 620, y: 450, r: 68 }, tx = u ? 470 : GL.E, ty = GL.LB + (u ? 0 : 10);
-      c.save(); c.globalAlpha = L.loupe; e_dash(c, O.x + (u ? 30 : 10), O.y - O.r + 4, tx, ty, 'rgba(255,224,102,0.85)', 2, [5, 5]); c.restore();
-      labLoupe(c, O.x, O.y, O.r, L.loupe, cc => u ? glLoupeU(cc, O) : glLoupeTill(cc, O));
-      if (L.loupe > 0.5) {
-        if (u) { e_label(c, tr('剖面：谷底寬、兩側陡 → U 形', 'Cross-section: wide floor, steep sides → U'), O.x + O.r + 16, O.y - 12, '#ffe066', 15, 'left', true, 330); e_label(c, tr('（流水切出的溝比較像 V）', '(A water-cut channel is more like a V)'), O.x + O.r + 16, O.y + 20, EW.label, 14, 'left', true, 330); }
-        else e_label(c, tr('大大小小混在一起（冰川沉積物）', 'Big and small all mixed (glacial deposit)'), O.x - O.r - 16, O.y, '#ffe066', 15, 'right', true, 320);
-      }
-    }
-  }
-
-  /* ==================================================================
      V5 外層：語言、分頁、常駐動畫迴圈、觀念挑戰、封面
      （這一頁是依老師授權重做的，tr、currentLang、switchTab、setLang 都是全域的）
      ================================================================== */
@@ -2869,9 +2508,9 @@
   }
   function v5Loop() {
     if (v5Panel(0)) v5Canvas('upCanvas', UP.W, UP.H, upDraw);
-    if (v5Panel(1)) labDraw(LABS.fw);
+    
     if (v5Panel(2)) { labDraw(LABS.st); labDraw(LABS.sg); }
-    if (v5Panel(3)) labDraw(LABS.gl);
+    
     requestAnimationFrame(v5Loop);
   }
   function v5Redraw() { Object.keys(LABS).forEach(labRefresh); upUI(); }
@@ -2899,7 +2538,12 @@
 <script defer src="assets/quiz/quiz_earth_landforms_2_1028_v1.js?v=20261028-q1"></script>
 <script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
 <script src="earth_landforms_2_teach_1121_v1.js?v=20261121-a" defer></script>
-<script src="earth_landforms_2_voice_v1.js?v=20261121-auto" defer></script>
+<script defer src="work_5_kit_1103_v1.js?v=20261229-a"></script>
+<script defer src="earth_landforms_2_weather_1229_v1.js?v=20261229-a"></script>
+<script defer src="earth_landforms_2_glacier_1229_v1.js?v=20261229-a"></script>
+<script defer src="earth_landforms_2_wind_1229_v1.js?v=20261229-a"></script>
+<script defer src="earth_landforms_2_wave_1229_v1.js?v=20261229-a"></script>
+<script defer src="earth_water_view_1229_v1.js?v=20261229-c"></script>
 <script defer src="assets/site_fabs_1203_v1.js?v=20261227-a"></script>
 <script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
 <script defer src="assets/visit_counter_1206_v1.js?v=20261207-b"></script>
