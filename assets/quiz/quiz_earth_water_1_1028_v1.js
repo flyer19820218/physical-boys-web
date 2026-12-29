@@ -71,7 +71,7 @@ LQ.addStatic('earth_water_1',{
    P(`海冰本來就浮在海上，融化後水位幾乎不變。`,`Sea ice already floats, so melting hardly changes the level.`),
    P(`類似杯中的冰塊融化。`,`Like ice melting in a glass.`))],
  '.panel:nth-child(6)':[
-  Q(P(`連續好幾個月沒下雨，砂箱實驗中的地下水面和山邊泉水會怎樣？`,`After months without rain, what happens to the sandbox water table and the spring?`),
+  Q(P(`連續好幾個月沒下雨，山坡底下的地下水面和山邊泉水會怎樣？`,`After months without rain, what happens to the water table under the hillside and the spring?`),
    [P(`水面下降，泉水可能停止`,`Table drops; spring may dry up`),P(`水面上升，泉水變得更多`,`Table rises; spring flows more`),P(`水面不變，與雨完全無關`,`Table unchanged; unrelated to rain`),P(`水面上升，但泉水不會改變`,`Table rises; spring stays same`)],0,
    P(`地下水主要靠雨水滲入補充，旱季補充變少，水面下降，泉水和淺井也可能乾掉。`,`Groundwater is recharged mainly by seeping rain, so in the dry season the table falls and springs and shallow wells may dry up.`),
    P(`補充變少又持續流出，水面往哪邊走？`,`Less recharge but continuous outflow: which way?`)),
