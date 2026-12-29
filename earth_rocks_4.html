@@ -1313,7 +1313,7 @@
     </table>
     <div class="v5-panel green v5-full fs-stage" id="cy-stage">
       <h2 data-zh="🔄 互動：岩石的循環" data-en="🔄 Interactive: The Rock Cycle">🔄 互動：岩石的循環</h2>
-      <p data-zh="打開這一頁會先<b>自動示範</b>，岩石從<b>岩漿</b>出發走遍每一條箭頭。按下面任何一個「作用」或直接點格子，就換你自己操作；發光的箭頭是現在可以走的路，走不通的會告訴你原因。每種作用一個顏色，按鈕和箭頭同色。" data-en="When the tab opens, an <b>auto demo</b> sends a rock from <b>magma</b> along every arrow. Press any process below or tap a box to take over yourself; glowing arrows are the moves available now, and blocked moves tell you why. Each process has its own colour, shared by its button and its arrows.">打開這一頁會先<b>自動示範</b>，岩石從<b>岩漿</b>出發走遍每一條箭頭。按下面任何一個「作用」或直接點格子，就換你自己操作；發光的箭頭是現在可以走的路，走不通的會告訴你原因。每種作用一個顏色，按鈕和箭頭同色。</p>
+      <p data-zh="打開這一頁會先<b>自動示範</b>，岩石從<b>岩漿</b>出發走遍每一條箭頭。按下面任何一個「作用」或直接點岩石，就換你自己操作；發光的箭頭是現在可以走的路，走不通的會告訴你原因。每種作用一個顏色，按鈕和箭頭同色。" data-en="When the tab opens, an <b>auto demo</b> sends a rock from <b>magma</b> along every arrow. Press any process below or tap a rock to take over yourself; glowing arrows are the moves available now, and blocked moves tell you why. Each process has its own colour, shared by its button and its arrows.">打開這一頁會先<b>自動示範</b>，岩石從<b>岩漿</b>出發走遍每一條箭頭。按下面任何一個「作用」或直接點岩石，就換你自己操作；發光的箭頭是現在可以走的路，走不通的會告訴你原因。每種作用一個顏色，按鈕和箭頭同色。</p>
       <div class="fs-row"><button class="action-btn fs-btn" type="button" onclick="v5Full('cy-stage')" data-zh="⛶ 全螢幕操作" data-en="⛶ Full screen">⛶ 全螢幕操作</button></div>
       <div class="v5-cv"><canvas id="cyCanvas" width="960" height="540"></canvas></div>
       <div class="controls">
@@ -2868,7 +2868,7 @@
        五個狀態：岩漿（下）、火成岩（左）、沉積物（上）、沉積岩（右）、變質岩（中）
        外圈順時針是主要路線；內圈是捷徑；變質岩右下角有一條「再變質」的迴圈箭頭
        每一種作用一個顏色（按鈕同色），箭頭加粗、線不交叉
-       打開分頁就自動示範一圈（走遍 11 條箭頭）；按作用或點格子就換學生操作
+       打開分頁就自動示範一圈（走遍 11 條箭頭）；按作用或點岩石就換學生操作
        講義 p.162 圖 1 岩石循環圖（冷卻結晶、風化侵蝕、壓密膠結、變質作用、熔融）
      ================================================================== */
   const CY = { W: 960, H: 540, BW: 176, BH: 70, MOVE: 1.25, WAIT: 1.0 };
@@ -2982,7 +2982,7 @@
     const rk = CYS.cur === 'MET' && CYS.rock && !CYS.mv ? tr(`，例如<b>${CY_ROCK[CYS.rock][0]}</b>`, `, e.g. <b>${CY_ROCK[CYS.rock][1]}</b>`) : '';
     const now = CYS.mv ? tr(`正在進行：<b style="color:${CY_C[CYS.mv.e[2]]}">${p(CYS.mv.e[2])}</b>${CYS.mv.e[0] === 'MET' && CYS.mv.e[1] === 'MET' ? '（變質岩再變質）' : ''}…`, `In progress: <b style="color:${CY_C[CYS.mv.e[2]]}">${p(CYS.mv.e[2])}</b>${CYS.mv.e[0] === 'MET' && CYS.mv.e[1] === 'MET' ? ' (metamorphic rock metamorphosed again)' : ''}…`)
       : tr(`現在是：<b>${n(CYS.cur)}</b>（${CY_N[CYS.cur].sub[0]}）`, `Now: <b>${n(CYS.cur)}</b> (${CY_N[CYS.cur].sub[1]})`) + rk;
-    const auto = CYS.auto ? `<span class="good">▶ ${tr('自動示範中：按任何作用或點格子，就換你操作。', 'Auto demo: press any process or tap a box to take over.')}</span><br>` : '';
+    const auto = CYS.auto ? `<span class="good">▶ ${tr('自動示範中：按任何作用或點岩石，就換你操作。', 'Auto demo: press any process or tap a rock to take over.')}</span><br>` : '';
     const msg = CYS.msg ? `<br><span class="bad">✘ ${tr(CYS.msg[0], CYS.msg[1])}</span>` : '';
     const fl = CYS.flash && !CYS.mv ? `<br><span class="good">🔥 ${tr('變質：', 'Metamorphism: ')}${tr(CYS.flash[0], CYS.flash[1])}</span>` : '';
     const lap = CYS.lap ? `<br><span class="good">✔ ${tr('三大岩類都走過，又回到岩漿：完成一整圈岩石的循環！', 'All three rock families visited and back to magma: a full trip around the rock cycle!')}</span>` : '';
@@ -3336,6 +3336,7 @@
 <script defer src="earth_rocks_4_cr_1229_v1.js?v=20261230-a"></script>
 <script defer src="earth_rocks_4_sd_1229_v1.js?v=20261230-a"></script>
 <script defer src="earth_rocks_4_mt_1229_v1.js?v=20261230-a"></script>
+<script defer src="earth_rocks_4_cy_1229_v1.js?v=20261230-a"></script>
 <script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
 <script defer src="assets/quiz/quiz_earth_rocks_4_1028_v1.js?v=20261028-q1"></script>
 <script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
