@@ -4,7 +4,7 @@
   'use strict';
   if (typeof W5 === 'undefined') return;
   W5.mode = 'step';
-  const ANIMS = [['ewDist', 'wdCanvas']].filter(a => document.getElementById(a[1]));
+  const ANIMS = [...document.querySelectorAll('canvas[data-w5]')].map(c => [c.dataset.w5, c.id]);
   let cur = null, queued = false;
   const shown = id => {
     const r = document.getElementById(id).getBoundingClientRect(); if (!r.height) return 0;
