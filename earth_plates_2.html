@@ -1105,7 +1105,7 @@
     </div>
     <div class="v5-panel cyan v5-full fs-stage" id="dv-stage">
       <h2 data-zh="🌊 互動：海底擴張實驗" data-en="🌊 Interactive: Seafloor Spreading">🌊 互動：海底擴張實驗</h2>
-      <p data-zh="拖曳<b>分離程度</b>，或按「自動拉開」，看中央如何長出新地殼，以及離中洋脊越遠地殼越老。再切到<b>冰島案例</b>，對照真實的岩石年齡。" data-en="Drag the <b>separation</b> slider, or press &quot;Auto pull&quot;, to see new crust form in the middle and crust get older farther from the ridge. Then switch to the <b>Iceland case</b> to compare with real rock ages.">拖曳<b>分離程度</b>，或按「自動拉開」，看中央如何長出新地殼，以及離中洋脊越遠地殼越老。再切到<b>冰島案例</b>，對照真實的岩石年齡。</p>
+      <p data-zh="在圖上<b>左右拖曳</b>改變分離程度，或按「自動拉開」，看中央如何長出新地殼，以及離中洋脊越遠地殼越老。再切到<b>冰島案例</b>，對照真實的岩石年齡。" data-en="<b>Drag sideways</b> on the picture to change the separation, or press &quot;Auto pull&quot;, to see new crust form in the middle and crust get older farther from the ridge. Then switch to the <b>Iceland case</b> to compare with real rock ages.">在圖上<b>左右拖曳</b>改變分離程度，或按「自動拉開」，看中央如何長出新地殼，以及離中洋脊越遠地殼越老。再切到<b>冰島案例</b>，對照真實的岩石年齡。</p>
       <div class="fs-row"><button class="action-btn fs-btn" type="button" onclick="v5Full('dv-stage')" data-zh="⛶ 全螢幕操作" data-en="⛶ Full screen">⛶ 全螢幕操作</button></div>
       <div class="v5-cv"><canvas id="dvCanvas" width="960" height="540"></canvas></div>
       <div class="controls">
@@ -1115,7 +1115,6 @@
           <button class="action-btn btn-green" id="dv-play" type="button" onclick="dvPlay()" data-zh="▶️ 自動拉開" data-en="▶️ Auto pull">▶️ 自動拉開</button>
           <button class="action-btn " id="dv-reset" type="button" onclick="dvReset()" data-zh="↻ 重置" data-en="↻ Reset">↻ 重置</button>
         </div>
-        <div class="ctrl-row" id="dv-srow"><div class="ctrl-slider"><span class="ctrl-name" data-zh="分離程度" data-en="Separation">分離程度</span><input type="range" id="dv-slider" min="0" max="100" value="45" oninput="dvSlide(this.value)" aria-label="Separation"><output id="dv-val">45%</output></div></div>
         <div class="wb-status" id="dv-status"></div>
       </div>
     </div>
@@ -1247,7 +1246,7 @@
     </div>
     <div class="v5-panel green v5-full fs-stage" id="cl-stage">
       <h2 data-zh="⛰️ 互動：造山壓縮機" data-en="⛰️ Interactive: The Mountain-Building Press">⛰️ 互動：造山壓縮機</h2>
-      <p data-zh="底下的<b>地函熱對流</b>把兩塊板塊往中間推。拖曳<b>擠壓程度</b>，或按「自動推擠」，看近乎水平的岩層如何彎曲、增厚並向上隆起；按「原始地表」可以和一開始的樣子比較。" data-en="<b>Mantle convection</b> below pushes the two plates together. Drag the <b>squeeze</b> slider, or press &quot;Auto push&quot;, to watch nearly flat layers bend, thicken and rise. Press &quot;Original ground&quot; to compare with the starting shape.">底下的<b>地函熱對流</b>把兩塊板塊往中間推。拖曳<b>擠壓程度</b>，或按「自動推擠」，看近乎水平的岩層如何彎曲、增厚並向上隆起；按「原始地表」可以和一開始的樣子比較。</p>
+      <p data-zh="底下的<b>地函熱對流</b>把兩塊板塊往中間推。在圖上<b>左右拖曳</b>改變擠壓程度，或按「自動推擠」，看近乎水平的岩層如何彎曲、增厚並向上隆起；按「原始地表」可以和一開始的樣子比較。" data-en="<b>Mantle convection</b> below pushes the two plates together. <b>Drag sideways</b> on the picture to change the squeeze, or press &quot;Auto push&quot;, to watch nearly flat layers bend, thicken and rise. Press &quot;Original ground&quot; to compare with the starting shape.">底下的<b>地函熱對流</b>把兩塊板塊往中間推。在圖上<b>左右拖曳</b>改變擠壓程度，或按「自動推擠」，看近乎水平的岩層如何彎曲、增厚並向上隆起；按「原始地表」可以和一開始的樣子比較。</p>
       <div class="fs-row"><button class="action-btn fs-btn" type="button" onclick="v5Full('cl-stage')" data-zh="⛶ 全螢幕操作" data-en="⛶ Full screen">⛶ 全螢幕操作</button></div>
       <div class="v5-cv"><canvas id="clCanvas" width="960" height="540"></canvas></div>
       <div class="controls">
@@ -1256,7 +1255,6 @@
           <button class="action-btn mode-btn" id="cl-ghost" type="button" onclick="clGhost()" data-zh="👻 原始地表" data-en="👻 Original ground">👻 原始地表</button>
           <button class="action-btn " id="cl-reset" type="button" onclick="clReset()" data-zh="↻ 重置" data-en="↻ Reset">↻ 重置</button>
         </div>
-        <div class="ctrl-row"><div class="ctrl-slider"><span class="ctrl-name" data-zh="擠壓程度" data-en="Squeeze">擠壓程度</span><input type="range" id="cl-slider" min="0" max="100" value="35" oninput="clSlide(this.value)" aria-label="Squeeze"><output id="cl-val">35%</output></div></div>
         <div class="wb-status" id="cl-status"></div>
       </div>
     </div>
@@ -2375,7 +2373,7 @@
     glUI();
   }
   function glAutoStart() { GLS.auto = true; GLS.vl = GLS.vp = 0; glAutoStage(0); }
-  function glAutoToggle() { if (GLS.auto) { glTouch(); glUI(); } else glAutoStart(); }
+  function glAutoToggle() { glAutoStart(); }
   function glEnter() { glPointer(); if (!GLS.touched) glAutoStart(); else glUI(); }
   function glAutoTick(dt) {
     if (!GLS.auto) return;
@@ -2587,7 +2585,7 @@
     GL_MODES.forEach(m => { const b = document.getElementById('gl-' + m); if (b) b.classList.toggle('active', GLS.mode === m); });
     const tb = document.getElementById('gl-tw'); if (tb) tb.classList.toggle('active', GLS.tw);
     const ab = document.getElementById('gl-auto');
-    if (ab) { ab.innerHTML = GLS.auto ? tr('⏸ 暫停示範', '⏸ Pause demo') : tr('▶ 自動示範', '▶ Auto demo'); ab.classList.toggle('active', GLS.auto); }
+    if (ab) { ab.innerHTML = tr('▶ 自動示範', '▶ Auto demo'); ab.classList.toggle('active', GLS.auto); }
     const st = document.getElementById('gl-status'); if (!st) return;
     const nm = { coast: tr('海陸', 'Land & sea'), plates: tr('板塊交界', 'Plate boundaries'), act: tr('地震火山', 'Quakes & volcanoes') }[GLS.mode];
     const auto = GLS.auto ? `<span class="good">▶ ${tr(`自動示範中（第 ${GLS.stage + 1}／${GL_AUTO.length} 步）：拖曳地球或按任何按鈕，就換你操作。`, `Auto demo (step ${GLS.stage + 1} of ${GL_AUTO.length}): drag the globe or press any button to take over.`)}</span><br>` : '';
@@ -2638,8 +2636,8 @@
   function dvMode(m) { dvTouch(); DVS.mode = m; DVS.play = false; dvUI(); }
   function dvPlay() {
     dvTouch();
-    if (DVS.play) DVS.play = false;
-    else { DVS.mode = 'ocean'; if (DVS.amt >= 99.5) DVS.amt = 0; DVS.play = true; }
+    if (DVS.play || DVS.amt >= 99.5) DVS.amt = 0;   /* 播放中再按＝從頭播 */
+    DVS.mode = 'ocean'; DVS.play = true;
     dvUI();
   }
   function dvReset() { dvTouch(); DVS.play = false; DVS.amt = 0; dvUI(); }
@@ -2963,12 +2961,12 @@
     const bo = document.getElementById('dv-ocean'), bi = document.getElementById('dv-ice');
     if (bo) bo.classList.toggle('active', ocean); if (bi) bi.classList.toggle('active', !ocean);
     const pb = document.getElementById('dv-play');
-    if (pb) { pb.innerHTML = run ? tr('⏸ 暫停', '⏸ Pause') : tr('▶️ 自動拉開', '▶️ Auto pull'); pb.classList.toggle('active', run); }
+    if (pb) { pb.innerHTML = tr('▶️ 自動拉開', '▶️ Auto pull'); pb.classList.toggle('active', run); }
     const sl = document.getElementById('dv-slider'); if (sl && +sl.value !== DVS.pct) sl.value = DVS.pct;
     const vv = document.getElementById('dv-val'); if (vv) vv.textContent = ocean ? DVS.pct + '%' : '—';
     const row = document.getElementById('dv-srow'); if (row) row.style.display = ocean ? '' : 'none';
     const st = document.getElementById('dv-status'); if (!st) return;
-    const auto = DVS.auto ? `<span class="good">▶ ${tr('自動示範中：分離程度從 0% 慢慢拉到 100%，再重新開始。拖曳滑桿、按任何按鈕或點畫布，就換你操作。', 'Auto demo: the separation grows slowly from 0% to 100%, then starts again. Drag the slider, press any button or tap the picture to take over.')}</span><br>` : '';
+    const auto = DVS.auto ? `<span class="good">▶ ${tr('自動示範中：分離程度從 0% 慢慢拉到 100%，再重新開始。在圖上左右拖、按任何按鈕或點畫布，就換你操作。', 'Auto demo: the separation grows slowly from 0% to 100%, then starts again. Drag sideways on the picture, press any button or tap it to take over.')}</span><br>` : '';
     const line = ocean
       ? tr(`模式：<b>海底擴張</b>　｜　分離程度：<b>${DVS.pct}%</b>　｜　交界地形：<b>中洋脊</b>　｜　中央地殼：<b>最新</b>　｜　板塊方向：<b>向兩側</b>`,
         `Mode: <b>Seafloor spreading</b>　|　Separation: <b>${DVS.pct}%</b>　|　Landform: <b>mid-ocean ridge</b>　|　Crust in the middle: <b>newest</b>　|　Plate motion: <b>apart, to both sides</b>`)
@@ -3541,8 +3539,8 @@
   function clGhost() { clTouch(); CLS.ghost = !CLS.ghost; clUI(); }
   function clReset() { clTouch(); clSet(0); clUI(); }
   function clPlay() {
-    if (CLS.auto) clTouch();
-    else { CLS.touched = true; CLS.auto = true; CLS.dir = CLS.s >= 99.5 ? -1 : 1; CLS.hold = 0; }
+    if (CLS.auto) clSet(0);   /* 播放中再按＝從頭播 */
+    CLS.touched = true; CLS.auto = true; CLS.dir = CLS.s >= 99.5 ? -1 : 1; CLS.hold = 0;
     clUI();
   }
   function clAutoStart() { CLS.auto = true; CLS.dir = 1; CLS.hold = 0.6; clSet(0); clUI(); }
@@ -3819,14 +3817,14 @@
   function clUI() {
     const p = Math.round(CLS.s); CLS.pct = p;
     const pb = document.getElementById('cl-play');
-    if (pb) { pb.innerHTML = CLS.auto ? tr('⏸ 暫停', '⏸ Pause') : tr('▶️ 自動推擠', '▶️ Auto push'); pb.classList.toggle('active', CLS.auto); }
+    if (pb) { pb.innerHTML = tr('▶️ 自動推擠', '▶️ Auto push'); pb.classList.toggle('active', CLS.auto); }
     const gb = document.getElementById('cl-ghost'); if (gb) gb.classList.toggle('active', CLS.ghost);
     const sl = document.getElementById('cl-slider'); if (sl && +sl.value !== p) sl.value = p;
     const vv = document.getElementById('cl-val'); if (vv) vv.textContent = p + '%';
     const st = document.getElementById('cl-status'); if (!st) return;
     const G = clGeo(), k = clStage(p);
     const wid = Math.round(100 * G.L / CL.L0), thk = ((CL.H0 + G.A) / CL.H0).toFixed(1);
-    const auto = CLS.auto ? `<span class="good">▶ ${tr('自動示範中：擠壓程度從 0% 慢慢推到 100%，停一下再退回 0%，然後循環。拖曳滑桿、按任何按鈕或在畫布上左右拖，就換你操作。', 'Auto demo: the squeeze grows slowly from 0% to 100%, pauses, goes back to 0% and repeats. Drag the slider, press any button or drag sideways on the picture to take over.')}</span><br>` : '';
+    const auto = CLS.auto ? `<span class="good">▶ ${tr('自動示範中：擠壓程度從 0% 慢慢推到 100%，停一下再退回 0%，然後循環。按任何按鈕或在圖上左右拖，就換你操作。', 'Auto demo: the squeeze grows slowly from 0% to 100%, pauses, goes back to 0% and repeats. Press any button or drag sideways on the picture to take over.')}</span><br>` : '';
     const surf = [tr('平坦', 'flat'), tr('小起伏', 'gentle bumps'), tr('隆起變高', 'rising'), tr('山脈', 'mountain range')][k];
     const line = tr(`擠壓程度：<b>${p}%</b>　｜　水平寬度：<b>${p < 5 ? '原本' : '縮短'}</b>（約原本的 ${wid}%）　｜　地殼厚度：<b>${p < 5 ? '原本' : '增加'}</b>（最厚處約原本的 ${thk} 倍）　｜　地表：<b>${surf}</b>`,
       `Squeeze: <b>${p}%</b>　|　Width: <b>${p < 5 ? 'unchanged' : 'shorter'}</b> (about ${wid}% of the original)　|　Crust thickness: <b>${p < 5 ? 'unchanged' : 'greater'}</b> (thickest part about ${thk}× the original)　|　Surface: <b>${surf}</b>`);
@@ -4073,8 +4071,7 @@
   function evTouch() { EVS.touched = true; EVS.auto = false; }
   function evMode(m) { evTouch(); evSet(m); evUI(); }
   function evAuto() {
-    if (EVS.auto) evTouch();
-    else { EVS.touched = true; EVS.auto = true; EVS.hold = 0; }
+    EVS.touched = true; evAutoStart();   /* 播放中再按＝從頭播 */
     evUI();
   }
   function evAutoStart() { EVS.auto = true; EVS.hold = 0; EVS.mode = 'all'; EVS.from = 'all'; EVS.p = 1; evUI(); }
@@ -4087,7 +4084,7 @@
   function evUI() {
     EV.ORDER.forEach(k => { const b = document.getElementById('ev-' + k); if (b) b.classList.toggle('active', EVS.mode === k); });
     const ab = document.getElementById('ev-auto');
-    if (ab) { ab.innerHTML = EVS.auto ? tr('⏸ 暫停', '⏸ Pause') : tr('▶️ 自動示範', '▶️ Auto demo'); ab.classList.toggle('active', EVS.auto); }
+    if (ab) { ab.innerHTML = tr('▶️ 自動示範', '▶️ Auto demo'); ab.classList.toggle('active', EVS.auto); }
     const st = document.getElementById('ev-status'); if (!st) return;
     const auto = EVS.auto ? `<span class="good">▶ ${tr('自動示範中：綜合圖 → 聚焦地震 → 聚焦火山 → 聚焦交界，每張約 4～5 秒，然後循環。按任何按鈕或點一下地圖，就換你操作。', 'Auto demo: combined → earthquakes → volcanoes → boundaries, about 4 to 5 seconds each, then it repeats. Press any button or tap the map to take over.')}</span><br>` : '';
     const msg = {
@@ -4175,6 +4172,11 @@
 <script defer src="assets/quiz/exam_cards_1229_v1.js?v=20261229-a"></script>
 <script defer src="assets/quiz/quiz_earth_plates_2_exam_1229_v1.js?v=20261229-a"></script>
 <script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
+<script defer src="earth_plates_2_spread_1229_v1.js?v=20261229-b"></script>
+<script defer src="earth_plates_2_subduct_1229_v1.js?v=20261229-b"></script>
+<script defer src="earth_plates_2_collide_1229_v1.js?v=20261229-b"></script>
+<script defer src="earth_plates_2_globe_1229_v1.js?v=20261229-b"></script>
+<script defer src="earth_plates_2_world_1229_v1.js?v=20261229-b"></script>
 <script defer src="earth_plates_2_modes_1120_v1.js?v=20261120-b"></script>
 <script defer src="earth_plates_2_voice_v1.js?v=20261121-auto"></script>
 <script defer src="assets/site_fabs_1203_v1.js?v=20261227-a"></script>
