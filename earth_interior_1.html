@@ -1416,7 +1416,7 @@
     </div>
     <div class="v5-panel yellow v5-full fs-stage" id="pg-stage">
       <h2 data-zh="🧩 互動：把大陸拼回去（大陸漂移的證據）" data-en="🧩 Interactive: Fit the Continents Back Together">🧩 互動：把大陸拼回去（大陸漂移的證據）</h2>
-      <p data-zh="「大陸漂移學說」：南美洲和非洲隔著大西洋，海岸線卻很像可以拼起來。拖動時間軸，把南美洲移回約 2 億年前的位置，再看看兩岸的<b>古生物化石</b>接不接得上（水龍的化石在非洲、印度、南極洲，這張圖沒有畫）。" data-en="Continental drift: South America and Africa lie across the Atlantic, yet their coastlines look as if they could fit. Drag the time slider to move South America back to where it was about 200 million years ago, and check whether the <b>fossils</b> on the two sides line up (Lystrosaurus fossils from Africa, India and Antarctica are not shown here).">「大陸漂移學說」：南美洲和非洲隔著大西洋，海岸線卻很像可以拼起來。拖動時間軸，把南美洲移回約 2 億年前的位置，再看看兩岸的<b>古生物化石</b>接不接得上（水龍的化石在非洲、印度、南極洲，這張圖沒有畫）。</p>
+      <p data-zh="「大陸漂移學說」：南美洲和非洲隔著大西洋，海岸線卻很像可以拼起來。按「倒轉」，把南美洲移回約 2 億年前的位置，再看看兩岸的<b>古生物化石</b>接不接得上（水龍的化石在非洲、印度、南極洲，這張圖沒有畫）。" data-en="Continental drift: South America and Africa lie across the Atlantic, yet their coastlines look as if they could fit. Press Rewind to move South America back to where it was about 200 million years ago, and check whether the <b>fossils</b> on the two sides line up (Lystrosaurus fossils from Africa, India and Antarctica are not shown here).">「大陸漂移學說」：南美洲和非洲隔著大西洋，海岸線卻很像可以拼起來。按「倒轉」，把南美洲移回約 2 億年前的位置，再看看兩岸的<b>古生物化石</b>接不接得上（水龍的化石在非洲、印度、南極洲，這張圖沒有畫）。</p>
       <div class="fs-row"><button class="action-btn fs-btn" type="button" onclick="v5Full('pg-stage')" data-zh="⛶ 全螢幕操作" data-en="⛶ Full screen">⛶ 全螢幕操作</button></div>
       <div class="v5-cv"><canvas id="pgCanvas" width="960" height="540"></canvas></div>
       <div class="controls">
@@ -1425,7 +1425,6 @@
           <button class="action-btn" id="pg-now" type="button" onclick="pgGo(0)" data-zh="⏩ 回到現在" data-en="⏩ Back to today">⏩ 回到現在</button>
           <button class="action-btn mode-btn active" id="pg-fos" type="button" onclick="pgFos()" data-zh="🦴 顯示化石" data-en="🦴 Show fossils">🦴 顯示化石</button>
         </div>
-        <div class="ctrl-row"><div class="ctrl-slider"><span class="ctrl-name" data-zh="現在" data-en="Today">現在</span><input type="range" id="pg-slider" min="0" max="100" value="0" oninput="pgSlide(this.value)" aria-label="time"><span class="ctrl-name" data-zh="約 2 億年前" data-en="~200 Myr ago">約 2 億年前</span></div></div>
         <div class="ctrl-row"><output id="pg-age" class="pg-age">現在</output></div>
         <div class="wb-status" id="pg-status"></div>
       </div>
@@ -3295,7 +3294,7 @@
     const st = document.getElementById('pg-status'); if (!st) return;
     st.innerHTML = PGS.k > 0.97 ? tr('<b>拼起來了！</b>南美洲東岸剛好貼著非洲西岸，兩岸的<b>化石分布也接得上</b>。韋格納就是用這些證據，提出大陸曾經連在一起、後來才漂開。', '<b>They fit!</b> South America\'s east coast meets Africa\'s west coast, and the <b>fossil zones line up</b> too. Wegener used evidence like this to argue that the continents were once joined and later drifted apart.')
       : PGS.k > 0.02 ? tr('時間往過去倒轉：南美洲慢慢往非洲靠過去……', 'Running time backwards: South America slowly moves back toward Africa…')
-      : tr('今天的南美洲和非洲隔著大西洋。拖動時間軸（或按「倒轉」），把南美洲移回約 2 億年前的位置。', 'Today South America and Africa are separated by the Atlantic. Drag the time slider (or press Rewind) to move South America back to where it was about 200 million years ago.');
+      : tr('今天的南美洲和非洲隔著大西洋。按「倒轉」，把南美洲移回約 2 億年前的位置。', 'Today South America and Africa are separated by the Atlantic. Press Rewind to move South America back to where it was about 200 million years ago.');
   }
   function pgDraw(c, t, dt) {
     if (PGS.to !== null) { const d = PGS.to - PGS.k, step = dt * 0.35; PGS.k = Math.abs(d) <= step ? PGS.to : PGS.k + Math.sign(d) * step; if (PGS.k === PGS.to) PGS.to = null; pgUI(); }
@@ -3399,6 +3398,15 @@
 <script defer src="assets/quiz/quiz_earth_interior_1_exam_1229_v1.js?v=20261229-a"></script>
 <script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
 <script src="earth_interior_1_teach_1120_v1.js?v=20261120-b" defer></script>
+<script defer src="earth_strata_3_art_1229_v1.js?v=20261229-b"></script>
+<script defer src="earth_interior_1_art_1229_v1.js?v=20261229-b"></script>
+<script defer src="earth_interior_1_wave_1229_v1.js?v=20261229-b"></script>
+<script defer src="earth_interior_1_layers_1229_v1.js?v=20261229-b"></script>
+<script defer src="earth_interior_1_rocks_1229_v1.js?v=20261229-b"></script>
+<script defer src="earth_interior_1_litho_1229_v1.js?v=20261229-b"></script>
+<script defer src="earth_interior_1_pitch_1229_v1.js?v=20261229-b"></script>
+<script defer src="earth_interior_1_convect_1229_v1.js?v=20261229-b"></script>
+<script defer src="earth_interior_1_drift_1229_v1.js?v=20261229-b"></script>
 <script src="earth_interior_1_voice_v1.js?v=20261121-auto" defer></script>
 <script defer src="assets/site_fabs_1203_v1.js?v=20261227-a"></script>
 <script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
