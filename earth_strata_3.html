@@ -1321,11 +1321,10 @@
     </div>
     <div class="v5-panel green v5-full fs-stage" id="pe-stage">
       <h2 data-zh="🏞️ 互動：古環境探測器" data-en="🏞️ Interactive: Ancient-Environment Probe">🏞️ 互動：古環境探測器</h2>
-      <p data-zh="一張從高山、河流、海岸、珊瑚礁淺海到深海的地形剖面。河水一直把礫石、砂、泥往下游搬：能量變低的地方，顆粒照大小依序沉下來。拉動滑桿或按按鈕移動探測器，讀出那裡的搬運能量、沉積物和將來變成的岩石。" data-en="A cross-section from the mountains through a river, the coast and a coral reef to the deep sea. The river keeps carrying gravel, sand and mud downstream; where the energy drops, the grains settle out by size. Use the slider or the buttons to move the probe and read the energy, the sediment and the rock it will become.">一張從高山、河流、海岸、珊瑚礁淺海到深海的地形剖面。河水一直把礫石、砂、泥往下游搬：能量變低的地方，顆粒照大小依序沉下來。拉動滑桿或按按鈕移動探測器，讀出那裡的搬運能量、沉積物和將來變成的岩石。</p>
+      <p data-zh="一張從高山、河流、海岸、珊瑚礁淺海到深海的地形剖面。河水一直把礫石、砂、泥往下游搬：能量變低的地方，顆粒照大小依序沉下來。按按鈕移動探測器，讀出那裡的搬運能量、沉積物和將來變成的岩石。" data-en="A cross-section from the mountains through a river, the coast and a coral reef to the deep sea. The river keeps carrying gravel, sand and mud downstream; where the energy drops, the grains settle out by size. Use the buttons to move the probe and read the energy, the sediment and the rock it will become.">一張從高山、河流、海岸、珊瑚礁淺海到深海的地形剖面。河水一直把礫石、砂、泥往下游搬：能量變低的地方，顆粒照大小依序沉下來。按按鈕移動探測器，讀出那裡的搬運能量、沉積物和將來變成的岩石。</p>
       <div class="fs-row"><button class="action-btn fs-btn" type="button" onclick="v5Full('pe-stage')" data-zh="⛶ 全螢幕操作" data-en="⛶ Full screen">⛶ 全螢幕操作</button></div>
       <div class="v5-cv"><canvas id="peCanvas" width="960" height="540"></canvas></div>
       <div class="controls">
-        <div class="ctrl-row"><div class="ctrl-slider"><span class="ctrl-name" data-zh="探測位置" data-en="Probe position">探測位置</span><input type="range" id="pe-pos" min="0" max="100" value="42" aria-label="探測位置" oninput="peSlide(this.value)"><output id="pe-out">海岸</output></div></div>
         <div class="ctrl-row">
           <button class="action-btn mode-btn" id="pe-river" type="button" onclick="peGo('river')" data-zh="🏔️ 河流上游" data-en="🏔️ Upper river">🏔️ 河流上游</button>
           <button class="action-btn mode-btn active" id="pe-coast" type="button" onclick="peGo('coast')" data-zh="🏖️ 海岸" data-en="🏖️ Coast">🏖️ 海岸</button>
@@ -3617,6 +3616,13 @@
 <script defer src="assets/quiz/exam_cards_1229_v1.js?v=20261229-a"></script>
 <script defer src="assets/quiz/quiz_earth_strata_3_exam_1229_v1.js?v=20261229-a"></script>
 <script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
+<script defer src="earth_strata_3_art_1229_v1.js?v=20261229-b"></script>
+<script defer src="earth_strata_3_fold_1229_v1.js?v=20261229-b"></script>
+<script defer src="earth_strata_3_fault_1229_v1.js?v=20261229-b"></script>
+<script defer src="earth_strata_3_events_1229_v1.js?v=20261229-b"></script>
+<script defer src="earth_strata_3_env_1229_v1.js?v=20261229-b"></script>
+<script defer src="earth_strata_3_fossil_1229_v1.js?v=20261229-b"></script>
+<script defer src="earth_strata_3_correl_1229_v1.js?v=20261229-b"></script>
 <script defer src="earth_strata_3_voice_v1.js?v=20261121-auto"></script>
 <script defer src="assets/site_fabs_1203_v1.js?v=20261227-a"></script>
 <script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
