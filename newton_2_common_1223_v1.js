@@ -1,15 +1,14 @@
 /* ==================================================================
    newton_2_common_1223_v1.js ｜ newton_2 牛頓第二運動定律 共用畫法（window.N2，只有本課用）
    依賴：work_5_kit_1103_v1.js（W5）→ 本檔 → newton_2_<key>_1223_v1.js
-   全部是純函式：給一樣的參數就畫一樣的東西，不累積狀態、不開 RAF。圖片沒載入完就先不畫，不報錯。
+   全部是純函式：給一樣的參數就畫一樣的東西，不累積狀態、不開 RAF。
 
    N2.C 顏色語意：F 施力橘　net 合力黃　f 摩擦力粉　v 速度紅　a 加速度綠　m 質量藍
    文字  N2.L(zh,en)　N2.T(c,a,字,x,y,色,級,對齊)　N2.P(…) 圓角底板　N2.cap(c,a,字,色,y) 底部結論　N2.frac 分數
    時間  N2.fin(u,t0,d) 淡入　N2.seg(u,a,b) 0..1
    力    N2.force(c,x,y,len,色,字,o) 粗箭頭，尾端在 (x,y)，len 正＝向右；N2.vel 速度箭頭（細、紅）
-   人物  N2.march(c,pose,x,gy,o)　N2.push(c,faceX,gy,o) 伸手推（walk＝走了幾 px，兩腿會邁步）　N2.pull(c,ropeX,gy,o) 拉繩
-   手    N2.hand(c,pose,錨點名,x,y,sc)（assets/hands/hands_1128_v1 側視）
-   器材  N2.ground　N2.shop 購物車　N2.trolley 平板車＋貨箱　N2.wheel 輪子　N2.scale 磅秤　N2.cabin 太空站艙內　N2.axes 座標軸　N2.brace 大括號
+   人物  在 newton_2_march_1231_v1.js（N2M，程式手繪；本檔不載入任何圖片）
+   器材  N2.ground　N2.rope 繩子　N2.shop 購物車　N2.trolley 平板車＋貨箱　N2.wheel 輪子　N2.scale 磅秤　N2.cabin 太空站艙內　N2.axes 座標軸　N2.brace 大括號
    ================================================================== */
 (function (root) {
   'use strict';
@@ -69,69 +68,11 @@
     }
   };
 
-  /* ── 圖片 ── */
-  const IMG = {};
-  function img(src) { let im = IMG[src]; if (!im) { im = IMG[src] = new Image(); im.src = src; } return im.complete && im.naturalWidth ? im : null; }
-  N2.img = img;
-  const MD = 'assets/characters/march/';
-  const PO = N2.POSE = {
-    touch_ready: { src: MD + 'touch_ready.png', h: 472, sole: 469, cx: 70, hand: [199, 176] },
-    normal: { src: MD + 'normal.png', h: 316, sole: 315, cx: 103 },
-    tug: { src: 'assets/characters/tug/tug_march_left.png', h: 572, sole: 562, cx: 160, hand: [350, 285] }
-  };
-  Object.keys(PO).forEach(k => img(PO[k].src));
   function shadow(c, x, gy, w) { c.fillStyle = 'rgba(5,16,12,0.45)'; c.beginPath(); c.ellipse(x, gy + 2, w, 6, 0, 0, TAU); c.fill(); }
 
-  /* 站著的 March：x 身體中線、gy 地面、o { sc, flip, shadow } */
-  N2.march = function (c, pose, x, gy, o) {
-    o = o || {}; const p = PO[pose], im = img(p.src), sc = o.sc || 0.5;
-    if (o.shadow !== false) shadow(c, x, gy, p.h * sc * 0.16);
-    if (!im) return;
-    c.save(); c.translate(x, gy); c.scale(o.flip ? -sc : sc, sc); c.imageSmoothingQuality = 'high';
-    c.drawImage(im, -p.cx, -p.sole); c.restore();
-  };
-  /* 伸手推的 March，手掌貼在 faceX；o { sc, walk 走過的 px（null＝站定）, th 直接指定兩腿張開角度, shadow } → 手的畫布座標
-     touch_ready 圖沿褲襠切成左腿、右腿、上半身三塊，兩腿繞髖部前後擺 */
-  N2.push = function (c, faceX, gy, o) {
-    o = o || {}; const p = PO.touch_ready, sc = o.sc || 0.52, im = img(p.src), x = faceX - (p.hand[0] - p.cx) * sc;
-    if (o.shadow !== false) shadow(c, x, gy, 60 * sc + 6);
-    const amp = 0.24, LEG = 168;
-    const th = o.th != null ? o.th : o.walk == null ? 0 : Math.sin(o.walk / (2 * LEG * Math.sin(0.24) * sc) * Math.PI) * amp;
-    const drop = LEG * (1 - Math.cos(th));
-    if (im) {
-      c.save(); c.translate(x, gy); c.scale(sc, sc); c.translate(-p.cx, -p.sole + drop); c.imageSmoothingQuality = 'high';
-      if (Math.abs(th) < 0.004) c.drawImage(im, 0, 0);
-      else {
-        const leg = (px, ang, poly) => {
-          c.save(); c.translate(px, 300); c.rotate(ang); c.translate(-px, -300);
-          c.beginPath(); poly.forEach((q, i) => (i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]))); c.closePath(); c.clip();
-          c.drawImage(im, 0, 0); c.restore();
-        };
-        leg(88, -th, [[65, 290], [107, 290], [107, 330], [112, 415], [145, 440], [145, 472], [81, 472], [79, 452], [70, 444], [67, 420], [65, 330]]);
-        leg(42, th, [[10, 290], [64, 290], [64, 330], [61, 420], [68, 440], [80, 452], [81, 472], [5, 472]]);
-        c.beginPath(); c.rect(0, 0, 208, 303); c.rect(107, 302, 40, 28); c.clip(); c.drawImage(im, 0, 0);
-      }
-      c.restore();
-    }
-    return { x, hx: faceX, hy: gy - (p.sole - p.hand[1] - drop) * sc };
-  };
-  /* 拉繩的 March：繩子出手處在 ropeX（圖右緣）；flip＝往右拉（繩在左） */
-  N2.pull = function (c, ropeX, gy, o) {
-    o = o || {}; const p = PO.tug, sc = o.sc || 0.4, d = o.flip ? -1 : 1, x = ropeX - d * (p.hand[0] - p.cx) * sc;
-    N2.march(c, 'tug', x, gy, { sc, flip: o.flip });
-    return { x, hy: gy - (p.sole - p.hand[1]) * sc };
-  };
   N2.rope = function (c, x0, y0, x1, y1) {
     N2.line(c, [[x0, y0], [x1, y1]], '#4a3017', 7); N2.line(c, [[x0, y0], [x1, y1]], '#c9a06a', 4.5);
     N2.line(c, [[x0, y0], [x1, y1]], 'rgba(90,58,26,0.7)', 4.5, [2, 9]);
-  };
-
-  /* 手部姿勢庫（側視，手指朝右）：錨點對到 (x,y) */
-  const HA = { push: [461.5, 389.3] };
-  img('assets/hands/hands_1128_v1/push_side.png');
-  N2.hand = function (c, pose, x, y, sc) {
-    const im = img('assets/hands/hands_1128_v1/' + pose + '_side.png'), h = HA[pose]; if (!im) return;
-    c.save(); c.imageSmoothingQuality = 'high'; c.drawImage(im, x - h[0] * sc, y - h[1] * sc, 800 * sc, 800 * sc); c.restore();
   };
 
   /* ── 輪子：中心、半徑、走過的 px ── */

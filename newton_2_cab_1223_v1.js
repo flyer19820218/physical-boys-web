@@ -5,7 +5,7 @@
   'use strict';
   if (typeof W5 === 'undefined' || !window.N2) return;
   const { L, T, P, C, A, fin, seg } = N2;
-  const GY = 392, X0 = 226, W = 160, H = 236, K = 1.2, SC = 0.5, GX = 636;
+  const GY = 392, X0 = 226, W = 160, H = 236, K = 1.2, GX = 636;
   const BC = ['#e0665a', '#5b9bd5', '#e8a13c', '#6cc07a', '#b48be0', '#d9d2bd', '#4fb3b0'];
 
   /* 書櫃：left＝左側面 x；out 0..1＝書被拿走的進度 */
@@ -43,10 +43,22 @@
     });
   }
 
+  /* ── March（N2M 程式手繪）：face＝書櫃左側面 x，d＝走過 px，k 用力 0..1，u 給發抖用 ── */
+  const MS = 0.95, ss = k => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
+  function lean(face, d, k, u) {
+    const D = d / MS, f = face / MS, g = N2M.gait(D, { S: 167, beta: 0.62, reach: 34, phase: 0.6, lift: 9, push: 0.5 }), b = f - D - 100, q = k * (Math.sin(u * 27) * 0.9 + Math.sin(u * 41) * 0.5);
+    g.n.x += b; g.f.x += b;
+    return {
+      x: 0, y: GY, sc: MS, hip: [f - 100 - 2 * k + q * 0.6, -98 + 3 * k + q * 0.4 + 1.5 * Math.cos(D / 167 * 4 * Math.PI)], lean: 0.38 + 0.36 * k + q * 0.006, curve: 0.1 + 0.08 * k, head: 0.04 + 0.16 * k + q * 0.01,
+      footN: g.n, footF: g.f, shN: [0, 5], shF: [0, 2], handN: { x: f - 1.5, y: -140, type: 'palm', a: 0 }, handF: { x: f - 1.5, y: -157, type: 'palm', a: 0 },
+      face: k > 0.25 ? 'effort' : 'calm', sweat: ss((k - 0.6) / 0.4), blink: 0
+    };
+  }
+
   function step1(c, s) {
-    const u = s.u, F = 100 * W5.ease(seg(u, 1, 3)), sh = F > 5 ? Math.sin(u * 26) * 0.8 : 0;
+    const u = s.u, F = 100 * W5.ease(seg(u, 1, 3));
     P(c, 1, L('March 用力推裝滿書的書櫃', 'March pushes a bookcase full of books'), 480, 40, C.white, 24);
-    N2.ground(c, GY); cabinet(c, X0, 0); N2.push(c, X0 + 2 + sh, GY, { sc: SC }); forces(c, X0, F, F);
+    N2.ground(c, GY); cabinet(c, X0, 0); N2M.draw(c, lean(X0, 0, F / 100, u)); forces(c, X0, F, F);
     gauge(c, 230, 150, F, 60, fin(u, 0.4));
     T(c, fin(u, 3.4), L('100 N 還沒到上限', '100 N is under the limit'), GX, 282, C.white, 24, 'left');
     N2.cap(c, fin(u, 4.4), L('推 100 N，地面就給 100 N 的摩擦力', 'Push 100 N: the floor gives 100 N of friction'));
@@ -55,7 +67,7 @@
   function step2(c, s) {
     const u = s.u;
     P(c, 1, L('把兩個力合起來看', 'Add the two forces'), 480, 40, C.white, 24);
-    N2.ground(c, GY); cabinet(c, X0, 0); N2.push(c, X0 + 2 + Math.sin(u * 26) * 0.8, GY, { sc: SC }); forces(c, X0, 100, 100);
+    N2.ground(c, GY); cabinet(c, X0, 0); N2M.draw(c, lean(X0, 0, 1, u)); forces(c, X0, 100, 100);
     T(c, fin(u, 0.6), L('合力', 'Net force'), GX, 150, C.net, 28, 'left');
     T(c, fin(u, 0.9), '100 − 100 ＝ 0', GX, 194, C.net, 32, 'left');
     T(c, fin(u, 2.2), L('加速度', 'Acceleration'), GX, 262, C.a, 28, 'left');
@@ -63,10 +75,22 @@
     N2.cap(c, fin(u, 4), L('有推力，但合力是 0，所以不動', 'There is a push, but net force is 0: no motion'));
   }
 
+  /* 第 3 步：鬆手、站直，兩腳各退一步站好（離開書櫃，看書被拿走） */
+  function stop(u) {
+    const p0 = lean(X0, 0, 1 - ss(u / 0.35), u), X = 116, q = N2M.stand(X, u), k = ss((u - 0.25) / 1.1), p = N2M.mix(p0, q, k);
+    const w1 = Math.max(0, Math.min(1, (u - 0.45) / 0.6)), w2 = Math.max(0, Math.min(1, (u - 1.05) / 0.55));
+    p.y = GY; p.sc = MS;
+    p.footF = { x: p0.footF.x + (X + 6 - p0.footF.x) * ss(w1), a: 0.25 * Math.sin(Math.PI * w1), lift: 7 * Math.sin(Math.PI * w1) };
+    p.footN = { x: p0.footN.x + (X - 5 - p0.footN.x) * ss(w2), a: p0.footN.a * (1 - ss(w2 * 1.3)), lift: 7 * Math.sin(Math.PI * w2) };
+    if (u > 0.32) p.handN.type = p.handF.type = 'relax'; else { p.handN.a = p.handF.a = 0; }
+    p.face = u < 0.3 ? 'effort' : 'calm'; p.blink = u < 1.5 ? 0 : N2M.blink(u); p.gaze = [0.5 * k, -0.35 * k]; p.sweat = 1 - ss((u - 0.8) / 1.5);
+    return p;
+  }
+
   function step3(c, s) {
     const u = s.u, q = seg(u, 0.8, 3.6), e = W5.ease(seg(u, 1, 3.4)), done = e >= 1;
     P(c, 1, L('先停手，把書拿走', 'Stop pushing and take the books out'), 480, 40, C.white, 24);
-    N2.ground(c, GY); cabinet(c, X0, q); N2.push(c, X0 - 46, GY, { sc: SC });
+    N2.ground(c, GY); cabinet(c, X0, q); N2M.draw(c, stop(u));
     T(c, fin(u, 1.2), L('原本上限 150 N', 'Limit was 150 N'), GX, 330, C.dim, 22, 'left');
     A(c, fin(u, 1.2), () => { c.save(); c.setLineDash([7, 6]); c.strokeStyle = C.f; c.globalAlpha *= 0.6; c.lineWidth = 2; W5.rr(c, GX, 216, 285, 32, 6); c.stroke(); c.restore(); });
     gauge(c, 230, 150 - 100 * e, 0, Math.round(60 - 40 * e), 1);
@@ -79,7 +103,7 @@
     const t = Math.min(1.2, Math.max(0, (u - 1.7) * 0.5)), d = 1.5 * t * t * 110, x = 190 + d;
     P(c, 1, L('一樣推 100 N', 'Push with the same 100 N'), 480, 40, C.white, 24);
     N2.ground(c, GY, { tick: 110 });
-    cabinet(c, x, 1); N2.push(c, x + 2, GY, { sc: SC, walk: d }); forces(c, x, F, f);
+    cabinet(c, x, 1); N2M.draw(c, lean(x, d, Math.min(1, F / 100) * (1 - 0.35 * ss((u - 1.9) / 1.2)), mv ? 0 : u)); forces(c, x, F, f);
     if (mv) { const v = 3 * t; N2.vel(c, x + W + 8, GY - 110, v * 12); }
     const X = 690;
     T(c, fin(u, 0.4), L('書櫃 20 kg', 'Mass 20 kg'), X, 104, C.m, 26, 'left');

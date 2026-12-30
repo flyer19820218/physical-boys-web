@@ -11,23 +11,42 @@
     const g = c.createLinearGradient(0, RY, 0, RY + 16); g.addColorStop(0, '#dbe6ec'); g.addColorStop(1, '#6d8390');
     c.fillStyle = g; W5.rr(c, 40, RY, 880, 14, 6); c.fill();
   }
-  /* 座椅＋綁好安全帶的 March；x＝座椅中心 */
+  /* 座椅（側面）＋綁好安全帶、雙手放扶手的 March（N2M 程式手繪）；x＝座椅中心，回傳左右緣 */
+  const LINE = '#2b3943';
+  function part(c, x, y, w, h, r, col, lw) { c.fillStyle = col; W5.rr(c, x, y, w, h, r); c.fill(); c.strokeStyle = LINE; c.lineWidth = lw || 2.5; c.stroke(); }
+  function armrest(c, x, dy, far) { part(c, x - 6, 284 + dy, 8, 36, 3, far ? '#3f525e' : '#5d7381', 2); part(c, x - 44, 276 + dy, 64, 11, 5.5, far ? '#40525e' : '#33424d', 2); }
   function seat(c, x) {
-    const bw = 172, L0 = x - bw / 2, bot = RY - 4;
+    const L0 = x - 86, R0 = x + 86, bot = RY - 4;
     c.fillStyle = '#33424d'; [-52, 52].forEach(d => { W5.rr(c, x + d - 20, bot - 12, 40, 26, 6); c.fill(); });
-    const g = c.createLinearGradient(L0, 0, L0 + bw, 0); g.addColorStop(0, '#5a6f7d'); g.addColorStop(0.5, '#8299a8'); g.addColorStop(1, '#4b5f6c');
-    c.fillStyle = g; W5.rr(c, L0 + 8, 150, bw - 16, bot - 160, 34); c.fill(); c.strokeStyle = '#2b3943'; c.lineWidth = 3; c.stroke();
-    N2.march(c, 'normal', x, 344, { sc: 0.62, shadow: false });
-    c.strokeStyle = '#ff9d3d'; c.lineWidth = 8; c.lineCap = 'round';
-    [-1, 1].forEach(d => { c.beginPath(); c.moveTo(x + d * 27, 254); c.lineTo(x + d * 22, 322); c.stroke(); });
-    const h = c.createLinearGradient(0, 316, 0, bot); h.addColorStop(0, '#7f97a6'); h.addColorStop(1, '#40525e');
-    c.fillStyle = h; W5.rr(c, L0, 322, bw, bot - 330, 18); c.fill(); c.strokeStyle = '#2b3943'; c.lineWidth = 3; c.stroke();
-    c.fillStyle = '#ff9d3d'; W5.rr(c, L0 + 10, 328, bw - 20, 10, 5); c.fill(); c.fillStyle = '#e9eef1'; W5.rr(c, x - 13, 324, 26, 18, 4); c.fill();
-    return { l: L0, r: L0 + bw };
+    part(c, x - 46, 328, 34, 40, 5, '#4b5f6c');
+    /* 椅背：下端接到底座，推桿頂在它的左側面 */
+    c.beginPath(); c.moveTo(L0, 366); c.lineTo(L0, 190); c.quadraticCurveTo(L0, 160, L0 + 16, 160); c.quadraticCurveTo(L0 + 28, 160, L0 + 28, 188); c.lineTo(L0 + 32, 366); c.closePath();
+    c.fillStyle = '#6d8493'; c.fill(); c.strokeStyle = LINE; c.lineWidth = 3; c.stroke();
+    c.fillStyle = '#8fa6b4'; W5.rr(c, L0 + 5, 200, 7, 150, 3); c.fill();
+    armrest(c, x + 12, -7, true);
+    part(c, L0 + 18, 318, 100, 15, 7, '#7f97a6');
+    part(c, L0, 364, R0 - L0, 18, 7, '#5a6f7d');
+    const hx = x - 36, hy = 303;
+    N2M.draw(c, {
+      x: 0, y: 0, shadow: false, hem: 1, hip: [hx, hy], lean: -0.05, curve: 0.06, head: 0, footN: { at: [x + 28, 352], a: 0 }, footF: { at: [x + 40, 352], a: 0 },
+      handN: { x: x + 10, y: 271, type: 'relax', a: 0.12 }, handF: { x: x + 24, y: 264, type: 'relax', a: 0.12 }, face: 'calm'
+    }, cc => {
+      const strap = (pts, w) => { N2.line(cc, pts, '#7a4210', w + 2.6); N2.line(cc, pts, '#ff9d3d', w); };
+      strap([[hx - 1, hy - 76], [hx + 3, hy - 50], [hx + 11, hy - 6]], 6); strap([[hx - 18, hy - 1], [hx - 2, hy - 3], [hx + 15, hy - 11]], 7);
+      cc.fillStyle = '#e9eef1'; W5.rr(cc, hx + 2, hy - 11, 14, 12, 3); cc.fill(); cc.strokeStyle = LINE; cc.lineWidth = 1.6; cc.stroke();
+      armrest(cc, x, 0, false);
+    });
+    return { l: L0, r: R0 };
   }
-  function pushSeat(c, x, F, on) {
-    const e = seat(c, x); if (!on) return e;
-    N2.hand(c, 'push', e.l + 1, 350, 0.19);
+  /* 定力推桿：底座固定在滑軌左端，三節伸縮桿頂著椅背，跟著椅子伸長；gap＝桿頭離椅背幾 px */
+  function rod(c, tip) {
+    const y = 350, x0 = 52, L = tip - 8 - x0;
+    [[1, 5, '#e3ebef'], [0.68, 8, '#b7c6cf'], [0.36, 11, '#8ea2af']].forEach(q => part(c, x0 - 8, y - q[1], 8 + L * q[0], q[1] * 2, 3, q[2], 2));
+    part(c, tip - 8, y - 17, 7, 34, 3, '#ff9d3d', 2);
+    part(c, 20, y - 24, 36, 62, 6, '#4b5f6c'); part(c, 26, y - 16, 24, 14, 3, '#0b1a15', 1.5); c.fillStyle = C.a; c.beginPath(); c.arc(38, y + 14, 5, 0, 7); c.fill();
+  }
+  function pushSeat(c, x, F, on, gap) {
+    rod(c, x - 85 - (gap || 0)); const e = seat(c, x); if (!on) return e;
     N2.force(c, e.r + 8, 350, F * 2, C.F, F + ' N', { size: 28 }); return e;
   }
 
@@ -35,7 +54,12 @@
     const u = s.u, y = 338 + Math.sin(u * 1.5) * 7;
     room(c); c.fillStyle = '#8ea6b4'; W5.rr(c, 90, 430, 380, 10, 4); c.fill();
     N2.scale(c, 280, 430, 190, '0', C.key);
-    c.save(); c.translate(280, y - 120); c.rotate(-0.13 + Math.sin(u * 0.9) * 0.06); N2.push(c, 68, 120, { sc: 0.53, th: 0.17 + Math.sin(u * 1.3) * 0.05, shadow: false }); c.restore();
+    const hy = y - 338 + 214, w = q => Math.sin(u * 0.8 + q);   /* 失重：四肢放鬆微彎、慢慢飄 */
+    N2M.draw(c, {
+      x: 0, y: 0, shadow: false, rot: -0.1 + Math.sin(u * 0.9) * 0.06, pivot: [280, hy - 20], hip: [272, hy], lean: 0.12, curve: 0.3, head: 0.12 + 0.03 * w(1),
+      footN: { at: [272 + 4 * w(0), hy + 90], a: 0.45 + 0.08 * w(2) }, footF: { at: [298 - 4 * w(0.6), hy + 80], a: 0.4 + 0.08 * w(3) },
+      handN: { x: 324 + 3 * w(1.5), y: hy - 40 + 5 * w(0.4), type: 'relax' }, handF: { x: 342 + 3 * w(2.4), y: hy - 58 + 5 * w(1.7), type: 'relax' }, face: 'smile', blink: N2M.blink(u)
+    });
     P(c, 1, L('太空站裡', 'Inside the space station'), 640, 60, C.white, 24);
     T(c, fin(u, 1), L('人和磅秤一起失重', 'Both are weightless'), 510, 300, C.white, 26, 'left');
     T(c, fin(u, 2), L('腳壓不到磅秤', 'Feet do not press the scale'), 510, 344, C.white, 26, 'left');
@@ -45,7 +69,7 @@
 
   function step2(c, s) {
     const u = s.u, t = Math.min(2, Math.max(0, (u - 2) * 0.6)), x = 290 + 0.25 * t * t * M;
-    room(c); rail(c); pushSeat(c, x, 30, u > 1);
+    room(c); rail(c); pushSeat(c, x, 30, u > 1, 34 * (1 - W5.ease((u - 0.2) / 0.8)));
     P(c, 1, L('慣性秤（示意）：推座椅，看它怎麼加速', 'Inertia scale (sketch): push, then watch it speed up'), 480, 60, C.white, 24);
     T(c, 1, L('座椅的質量已經扣除', 'Seat mass already subtracted'), 480, 430, C.dim, 22);
     T(c, fin(u, 0.6), L('安全帶把人固定住', 'Strapped in'), 590, 170, '#ff9d3d', 24, 'left');

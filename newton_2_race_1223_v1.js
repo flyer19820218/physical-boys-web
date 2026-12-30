@@ -4,17 +4,27 @@
   'use strict';
   if (typeof W5 === 'undefined' || !window.N2) return;
   const { L, T, P, C, A, fin, seg } = N2;
-  const M = 84, X0 = 210, SC = 0.165;
+  const M = 84, X0 = 210, MS = 0.46;
   const B = [{ y: 218, r: 27, m: 3, a: 14, col: '#59b7ff' }, { y: 392, r: 38, m: 7, a: 6, col: '#c08bff' }];
 
+  /* 低姿勢雙手推球跑（N2M 程式手繪，全身約 90 px 高）：bx 球左緣一帶、d 走過 px。步伐隨速度加大，落腳點寫死，腳不滑 */
+  const STEP = [-50, 15, 90, 180, 290, 425, 575, 790, 1015, 1235, 1450];
+  function runner(c, b, x, d) {
+    const D = d / MS, R = b.r / MS, tall = b.r > 30, hx = x / MS, at = q => ({ x: hx - (R + 1) * Math.cos(q), y: -R - (R + 1) * Math.sin(q) });
+    const h1 = at(tall ? 0.12 : 0.3), h2 = at(tall ? 0.42 : 0.72), hip = h1.x - (tall ? 100 : 97), g = N2M.steps(D, STEP, { front: 34, back: 62, lift: 9 }), fast = Math.min(1, D / 500);
+    g.n.x += hip - D; g.f.x += hip - D;
+    N2M.draw(c, {
+      x: 0, y: b.y, sc: MS, hip: [hip, (tall ? -98 : -94) - 3 * fast * Math.sin(D / 60)], lean: tall ? 0.82 : 1.0, curve: 0.16, head: 0.12, footN: g.n, footF: g.f, shN: [0, 4], shF: [0, 2],
+      handN: { x: h1.x, y: h1.y, type: 'palm', a: 0.1 }, handF: { x: h2.x, y: h2.y, type: 'palm', a: 0.25 }, face: 'effort'
+    });
+  }
   function lane(c, b, t, o) {
     o = o || {}; const x = X0 + 0.5 * b.a * t * t * M, cy = b.y - b.r;
     const g = c.createLinearGradient(0, b.y, 0, b.y + 12); g.addColorStop(0, '#d7eef2'); g.addColorStop(1, '#6f97a0');
     c.fillStyle = g; c.fillRect(0, b.y, 960, 11);
     for (let k = 0; k <= 8; k++) { c.fillStyle = 'rgba(246,243,234,0.6)'; c.fillRect(X0 + k * M - 1, b.y + 13, 2, 9); if (o.nums !== false) T(c, 1, k + (k === 8 ? ' m' : ''), X0 + k * M, b.y + 36, C.dim, 20); }
     (o.ghost || []).forEach(tt => { if (t > tt + 0.01) A(c, 0.28, () => W5.ball(c, X0 + 0.5 * b.a * tt * tt * M, cy, b.r, b.col)); });
-    c.save(); c.beginPath(); c.rect(0, 0, 960, b.y); c.clip(); N2.hand(c, 'push', x - b.r + 3, cy, SC); c.restore();
-    W5.ball(c, x, cy, b.r, b.col);
+    W5.ball(c, x, cy, b.r, b.col); runner(c, b, x, x - X0);
     W5.label(c, b.m + ' kg', x, cy, C.white, 22);
     return { x, cy };
   }
