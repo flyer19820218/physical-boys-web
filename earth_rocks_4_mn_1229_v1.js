@@ -128,11 +128,19 @@
     for (let i = 0; i < 90; i++) { const k = i / 90; if (k > u) break; const p = mapB(lerp(S[0], F[0], k), lerp(S[1], F[1], k)), y = p[1] + (hash(i) - 0.5) * 2.4; c.strokeStyle = hash(i + 8) < 0.7 ? 'rgba(66,74,80,0.85)' : 'rgba(140,150,156,0.9)'; c.lineWidth = 1.4 + 1.6 * hash(i + 4); line(c, [[p[0], y], [p[0] + 1.6, y + 0.3]]); } c.restore();
   }
 
-  /* ═══ 用指甲刮的手：貼姿勢庫 PNG（(x, y)＝指尖碰到礦物的那一點）；手腕接一截實驗衣袖子，一直伸到畫面外 ═══ */
-  const HAND = { src: 'assets/hands/hands_1128_v1/push_fingertip_three.png', tip: [729.2, 473.6], s: 0.55, rot: 0.12, wr: [205, 334], wa: 0.46, wh: 62 }, handIm = new Image(); handIm.src = HAND.src;   /* tip：anchors.json 的 index_tip；wr／wa／wh：圖中手腕切口的中心、手臂方向、半寬 */
+  /* ═══ 用指甲刮的手：貼姿勢庫 PNG（(x, y)＝加長的指甲尖碰到礦物的那一點，指腹懸空）；手腕接一截實驗衣袖子，一直伸到畫面外 ═══ */
+  const HAND = { src: 'assets/hands/hands_1128_v1/push_fingertip_three.png', tip: [754.7, 485.2], s: 0.6, rot: 0.45, wr: [205, 334], wa: 0.46, wh: 62 }, handIm = new Image(); handIm.src = HAND.src;   /* tip：加長後的指甲尖（圖片像素）；wr／wa／wh：圖中手腕切口的中心、手臂方向、半寬 */
+  /* 接著圖上原本的指甲往前加長一段（老師指定；配色與外框同原圖）：原點＝原指甲前緣中點，x 朝指尖方向 */
+  function longNail(c) {
+    c.save(); c.translate(721, 455.5); c.rotate(0.52); c.lineCap = 'round'; c.lineJoin = 'round';
+    const top = () => { c.moveTo(-15, -16.2); c.quadraticCurveTo(-8, -14.2, 0, -13.4); c.bezierCurveTo(12, -12.8, 30, -12.6, 40, -6); c.bezierCurveTo(48, 0, 47, 12, 38, 13.6); c.bezierCurveTo(30, 14.6, 22, 13.4, 13, 12.6); };
+    c.beginPath(); top(); c.lineTo(-14, 11.6); c.closePath(); const g = c.createLinearGradient(16, 0, 40, 3); g.addColorStop(0, 'rgb(255,212,188)'); g.addColorStop(1, '#fff0e4'); c.fillStyle = g; c.fill();
+    c.strokeStyle = '#8f4436'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(-12, 11.8); c.lineTo(13, 12.6); c.stroke(); c.strokeStyle = '#57231b'; c.lineWidth = 4; c.beginPath(); top(); c.stroke();
+    c.strokeStyle = 'rgba(255,255,255,0.75)'; c.lineWidth = 3; c.beginPath(); c.moveTo(4, -6); c.quadraticCurveTo(20, -7, 31, -3); c.stroke(); c.restore();
+  }
   function hand(c, x, y) {
     if (!handIm.complete || !handIm.naturalWidth) return;
-    c.save(); c.translate(x, y); c.rotate(HAND.rot); c.scale(HAND.s, HAND.s); c.translate(-HAND.tip[0], -HAND.tip[1]); c.imageSmoothingQuality = 'high'; c.drawImage(handIm, 0, 0, 800, 800);
+    c.save(); c.translate(x, y); c.rotate(HAND.rot); c.scale(HAND.s, HAND.s); c.translate(-HAND.tip[0], -HAND.tip[1]); c.imageSmoothingQuality = 'high'; c.drawImage(handIm, 0, 0, 800, 800); longNail(c);
     c.translate(HAND.wr[0], HAND.wr[1]); c.rotate(HAND.wa); const h = HAND.wh, ink = '#54606a'; c.lineJoin = 'round'; c.strokeStyle = ink; c.lineWidth = 5;
     const arm = () => { c.beginPath(); c.moveTo(-20, -h - 8); c.bezierCurveTo(-160, -h - 12, -300, -h - 14, -1300, -h - 14); c.lineTo(-1300, h + 40); c.bezierCurveTo(-300, h + 34, -160, h + 20, -20, h + 8); c.closePath(); };
     arm(); c.fillStyle = '#f4f7f5'; c.fill(); c.save(); c.clip(); c.fillStyle = '#c9d6d8'; c.beginPath(); c.moveTo(0, h * 0.5); c.bezierCurveTo(-160, h * 0.62, -300, h * 0.8, -1300, h * 0.8); c.lineTo(-1300, h + 60); c.lineTo(0, h + 60); c.closePath(); c.fill(); c.restore(); arm(); c.stroke();
@@ -227,7 +235,7 @@
     /* 工具 */
     const kt = mnKtip(L.knife), kp = knifePt(kt.x, kt.y), lift = cl((KH[1] - kp[1]) / 60) * (1 - sm(150, 285, kt.x)); if (kp[0] < 190 && lift < 0.9) { c.fillStyle = `rgba(16,10,6,${0.5 * (1 - lift)})`; e_rr(c, kp[0] - 138, kp[1] - 4 + (KH[1] - kp[1]), 134, 12, 6); c.fill(); }
     knife(c, kp[0], kp[1], (L.knife.a || 0) * 0.8);
-    const np = toolPt(L.nail.x, L.nail.y); if (np[1] > -120) { hand(c, np[0], np[1]); if (np[1] > 130) T(c, L_('指甲', 'Fingernail'), np[0] + (currentLang === 'en' ? 92 : 54), np[1] - 40, C.coral, 26); }
+    const np = toolPt(L.nail.x, L.nail.y); if (np[1] > -120) { const [P, Q] = L.nail.x < 480 ? MN_PATH.nailA : MN_PATH.nailB, near = 1 - cl((lerp(P[1], Q[1], cl((L.nail.x - P[0]) / (Q[0] - P[0]))) - L.nail.y) / 24); if (near > 0) { c.fillStyle = `rgba(22,40,42,${0.42 * near})`; c.beginPath(); c.ellipse(np[0] + 7, np[1] + 2, 13, 4, 0.1, 0, TAU); c.fill(); } hand(c, np[0], np[1]); if (np[1] > 130) T(c, L_('指甲', 'Fingernail'), np[0] + (currentLang === 'en' ? 92 : 54), np[1] - 40, C.coral, 26); }
     if (L.rub && n === 'rub') { const isN = L.nail.y > 0, q = isN ? np : kp; c.save(); c.strokeStyle = C.yellow; c.lineWidth = 3; c.lineCap = 'round'; [-1, 1].forEach(s => { const x = q[0] + s * (isN ? 26 : 44) + 6, y = q[1] + (isN ? 34 : 0) - s * (isN ? 0.6 : 1) * (kp && np && (isN ? np[0] : kp[0]) < 450 ? 9 : -5); const ar = () => { line(c, [[x - s * 13, y], [x + s * 7, y]]); line(c, [[x, y - 6], [x + s * 7, y], [x, y + 6]]); }; if (isN) { c.strokeStyle = 'rgba(13,32,26,0.85)'; c.lineWidth = 7; ar(); c.strokeStyle = C.yellow; c.lineWidth = 3; } ar(); }); c.restore(); }
     /* 礦物名稱：做完才揭曉 */
     const end = L.seen.end; T(c, end ? L_('A：方解石', 'A: calcite') : L_('礦物 A', 'Mineral A'), GA.x, 500, end ? C.yellow : C.white, 30); T(c, end ? L_('B：石英', 'B: quartz') : L_('礦物 B', 'Mineral B'), GB.x, 500, end ? C.cyan : C.white, 30);
@@ -246,7 +254,7 @@
     if (k <= 0 && L.gog <= 0 || (end && k <= 0)) {
       let s = null, col = C.yellow; if (n === 'rub') s = L.nail.y > 0 ? L_('用指甲來回刮（硬度約 2.5）', 'Scratch with a fingernail (~2.5)') : L_('用小刀片來回刻劃（硬度約 5.5）', 'Scratch with the blade (~5.5)');
       else if (!L.cur) { col = C.white; if (end) s = L_('較軟、滴酸會冒泡的是方解石', 'The softer one that fizzes is calcite'); else if (L.seen.knife) s = L_('小刀片：A 有刮痕，B 沒有', 'Blade: A is scratched, B is not'); else if (L.seen.nail) s = L_('指甲：兩塊都沒有刮痕', 'Fingernail: no mark on either'); else s = L_('哪一塊是方解石？哪一塊是石英？', 'Which is calcite? Which is quartz?'); }
-      if (s) T(c, s, 420, 42, col, 32, 720);
+      if (s) T(c, s, 420, 42, col, 32, 720, n === 'rub' && L.nail.y > 0);
     }
   }
   const cfg = LABS.mn.cfg; cfg.draw = draw;
