@@ -1154,7 +1154,7 @@
       <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
       <div class="hook-content">
         <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
-        <div class="hook-text"><span data-zh="北極海上的浮冰、南極大陸上的冰層——" data-en="The floating ice of the Arctic Ocean, the ice sheet on Antarctica — ">北極海上的浮冰、南極大陸上的冰層——</span><b data-zh="哪一種融化會讓海平面上升？" data-en="which one raises sea level when it melts?">哪一種融化會讓海平面上升？</b><span data-zh="照 NASA 的做法，用兩個一樣的盒子、黏土和冰塊比一比，再用尺量水面有沒有變高。" data-en=" Follow NASA&#39;s activity: compare two identical boxes with clay and ice cubes, then measure the water with a ruler.">照 NASA 的做法，用兩個一樣的盒子、黏土和冰塊比一比，再用尺量水面有沒有變高。</span></div>
+        <div class="hook-text"><span data-zh="北極海上的浮冰、南極大陸上的冰層——" data-en="The floating ice of the Arctic Ocean, the ice sheet on Antarctica — ">北極海上的浮冰、南極大陸上的冰層——</span><b data-zh="哪一種融化會讓海平面上升？" data-en="which one raises sea level when it melts?">哪一種融化會讓海平面上升？</b><span data-zh="到北極和南極看一看：冰融化以後，海面會不會變高？" data-en=" Visit the Arctic and Antarctica: does the sea get higher after the ice melts?">到北極和南極看一看：冰融化以後，海面會不會變高？</span></div>
       </div>
     </div>
     <h2><span data-zh="冰在哪裡？" data-en="Where Is the Ice?">冰在哪裡？</span></h2>
@@ -1173,29 +1173,17 @@
       <strong data-zh="⚠ 不要說成：" data-en="⚠ Don&#39;t say: ">⚠ 不要說成：</strong><span data-zh="「所有的冰融化，都會讓海平面上升。」要先看冰原本在<b>海上</b>，還是在<b>陸地上</b>。" data-en="&quot;All melting ice raises sea level.&quot; First ask whether the ice was <b>on the sea</b> or <b>on land</b>.">「所有的冰融化，都會讓海平面上升。」要先看冰原本在<b>海上</b>，還是在<b>陸地上</b>。</span>
     </div>
     <div class="v5-panel teal v5-full fs-stage" id="li-stage">
-      <h2 data-zh="🧊 實驗台：海冰和陸冰，哪一種會讓海面上升？" data-en="🧊 Lab Bench: Sea Ice or Land Ice — Which Raises the Sea?">🧊 實驗台：海冰和陸冰，哪一種會讓海面上升？</h2>
-      <p data-zh="照 NASA 噴射推進實驗室（JPL）的教學實驗：兩個一樣的透明盒，左邊壓一塊一樣的<b>黏土</b>當陸地，右邊是<b>水</b>（海）。左盒的冰塊放進水裡（<b>海冰</b>），右盒的冰塊放在黏土上（<b>陸冰</b>）。兩盒水面一樣高以後，開檯燈等冰融化，再用<b>尺</b>量水位。" data-en="Following NASA JPL&#39;s classroom activity: two identical clear boxes each have the same lump of <b>clay</b> as land on the left and <b>water</b> (the sea) on the right. The left box gets ice cubes in the water (<b>sea ice</b>), the right box on the clay (<b>land ice</b>). Once both water levels match, switch on a lamp, let the ice melt, then measure the water with a <b>ruler</b>.">照 NASA 噴射推進實驗室（JPL）的教學實驗：兩個一樣的透明盒，左邊壓一塊一樣的<b>黏土</b>當陸地，右邊是<b>水</b>（海）。左盒的冰塊放進水裡（<b>海冰</b>），右盒的冰塊放在黏土上（<b>陸冰</b>）。兩盒水面一樣高以後，開檯燈等冰融化，再用<b>尺</b>量水位。</p>
+      <h2 data-zh="🧊 海冰和陸冰，哪一種會讓海面上升？" data-en="🧊 Sea Ice or Land Ice: Which Raises the Sea?">🧊 海冰和陸冰，哪一種會讓海面上升？</h2>
+      <p data-zh="左邊是北極：冰<b>本來就浮在海上</b>。右邊是南極、格陵蘭：冰<b>壓在陸地上</b>。先猜猜看，兩邊的冰融化後，哪一邊的海面會上升？（示意圖，冰和海面變化的大小沒有照比例。）" data-en="Left, the Arctic: the ice is <b>already floating on the sea</b>. Right, Antarctica and Greenland: the ice <b>rests on land</b>. Guess first: when each melts, which one raises the sea? (Illustration: ice and sea-level changes are not to scale.)">左邊是北極：冰<b>本來就浮在海上</b>。右邊是南極、格陵蘭：冰<b>壓在陸地上</b>。先猜猜看，兩邊的冰融化後，哪一邊的海面會上升？（示意圖，冰和海面變化的大小沒有照比例。）</p>
       <div class="fs-row"><button class="action-btn fs-btn" type="button" onclick="v5Full('li-stage')" data-zh="⛶ 全螢幕操作" data-en="⛶ Full screen">⛶ 全螢幕操作</button></div>
-      <ol class="lab-steps" id="li-steps"></ol>
-      <div class="v5-cv"><canvas id="liCanvas" width="960" height="540"></canvas></div>
+      <div class="v5-cv"><canvas id="ewIceCanvas" data-w5="ewIce" width="960" height="540"></canvas></div>
       <div class="controls">
-        <div class="ctrl-row" id="li-guess" style="display: none;"></div>
-        <div class="ctrl-row">
-          <button class="action-btn btn-green lab-go" id="li-go" type="button" onclick="labGo('li')"></button>
-          <button class="action-btn" id="li-reset" type="button" onclick="labReset('li')" data-zh="🔄 再做一次" data-en="🔄 Try again">🔄 再做一次</button>
+        <div class="step-row">
+          <button class="step-btn active" id="btn-ewIce-1" type="button" onclick="W5.go('ewIce',1)" data-zh="兩種冰" data-en="Two kinds of ice">兩種冰</button>
+          <button class="step-btn" id="btn-ewIce-2" type="button" onclick="W5.go('ewIce',2)" data-zh="海冰融化" data-en="Sea ice melts">海冰融化</button>
+          <button class="step-btn" id="btn-ewIce-3" type="button" onclick="W5.go('ewIce',3)" data-zh="陸冰融化" data-en="Land ice melts">陸冰融化</button>
+          <button class="step-btn" id="btn-ewIce-4" type="button" onclick="W5.go('ewIce',4)" data-zh="比一比" data-en="Compare">比一比</button>
         </div>
-        <div class="wb-status" id="li-status"></div>
-      </div>
-      <div class="lab-tip">
-        <img id="li-tip-img" src="assets/characters/xiaozhen/safety.png" alt="曉臻老師">
-        <div class="lab-tip-body">
-          <div class="lab-tip-who" data-zh="曉臻老師的實驗提示" data-en="Ms. Xiaozhen&#39;s lab tip">曉臻老師的實驗提示</div>
-          <div class="lab-tip-text" id="li-tip-text"></div>
-        </div>
-      </div>
-      <div class="lab-note">
-        <h3 data-zh="📓 我的觀察紀錄" data-en="📓 My Observations">📓 我的觀察紀錄</h3>
-        <table class="lab-note-table two-col" id="li-note"></table>
       </div>
     </div>
     <div class="v5-panel teal v5-full v5-notes">
@@ -2446,211 +2434,6 @@
   }
 
   /* ==================================================================
-     分頁三：實驗台「海冰和陸冰，哪一種會讓海面上升？」（960 × 540）
-       照 NASA JPL「What\'s Causing Sea-Level Rise? Land Ice vs. Sea Ice」的做法：
-       兩個一樣的透明盒（內寬 15 cm、深 15 cm），左邊壓一塊一樣的黏土當陸地，右邊是水（海）
-       左盒：冰塊放進水裡（海冰）；右盒：冰塊放在黏土上（陸冰）
-       放好冰以後，用洗瓶把右盒加水到跟左盒一樣高，貼膠帶做記號 → 開檯燈等冰融化 → 用尺量水位
-       尺度 20 px／cm。每盒 2 顆 3 cm 冰塊（54 cm³，約 49.5 公克 → 融成約 49.5 cm³ 的水）
-       水面的高度用立體的體積算（盒子前後也有 15 cm），不是用畫面上的面積
-     ================================================================== */
-  const LI = { W: 960, H: 540, B: 450, PX: 20, YB: 446, IN: 300, DEPTH: 15, CLAY: { bot: 7.5, top: 6.5, h: 5 },
-    X0: { sea: 90, land: 560 }, CUBE: 3, NC: 2, RHO: 0.917, H1: 3.5, LAMP: { x: 475 }, BOWL: { x: 475 }, BOT: { x: 930 } };
-  LI.ICE_V = LI.NC * LI.CUBE ** 3;              /* 冰的體積 cm³ */
-  LI.MELT_V = LI.ICE_V * LI.RHO;                /* 融化成水的體積 cm³（等於浮冰排開的水） */
-  /* 水深 h（cm）時的水體積：水面寬 = 盒寬 − 黏土在這個高度的寬度 */
-  const liClayW = h => LI.CLAY.bot - (LI.CLAY.bot - LI.CLAY.top) * h / LI.CLAY.h;
-  const liVol = h => LI.DEPTH * ((LI.IN / LI.PX - LI.CLAY.bot) * h + (LI.CLAY.bot - LI.CLAY.top) / LI.CLAY.h * h * h / 2);
-  function liH(V) { let lo = 0, hi = 10; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (liVol(m) < V) lo = m; else hi = m; } return (lo + hi) / 2; }
-  LI.H0 = liH(liVol(LI.H1) - LI.MELT_V);        /* 放冰前的水深（兩盒一樣） */
-  LI.H2 = liH(liVol(LI.H1) + LI.MELT_V);        /* 陸冰全部融化後，右盒的水深 */
-  const liY = h => LI.YB - h * LI.PX;
-  function liInit(L) {
-    L.hS = LI.H0; L.hL = LI.H0; L.pS = 0; L.pL = 0; L.m = 0; L.lamp = 0; L.tape = 0; L.why = 0; L.read = 0; L.loupe = 0; L.ff = 0;
-    L.bt = { x: LI.BOT.x, y: LI.B, sq: 0 }; L.pourB = 0; L.fin = {};
-  }
-  /* 冰塊的位置：碗裡 → 左盒水面（浮著）／右盒黏土上 */
-  function liCubePos(L, key, i) {
-    const s = LI.CUBE * LI.PX * Math.cbrt(1 - L.m), X0 = LI.X0[key], p = key === 'sea' ? L.pS : L.pL;
-    const bowl = { x: LI.BOWL.x - 16 + i * 32 + (key === 'land' ? 0 : 0), y: LI.B - 22 - (key === 'land' ? 26 : 0) };
-    let to;
-    if (key === 'sea') { const cx = X0 + 200 + i * 68, wl = liY(L.hS); to = { x: cx, y: wl + s * LI.RHO - s / 2 }; }
-    else to = { x: X0 + 32 + i * 64, y: liY(LI.CLAY.h) - s / 2 };
-    if (p <= 0) return { x: bowl.x, y: bowl.y, s: 26 };
-    const e = kEase(kClamp(p, 0, 1)), arc = Math.sin(Math.PI * kClamp(p, 0, 1)) * 150;
-    return { x: kLerp(bowl.x, to.x, e), y: kLerp(bowl.y, to.y, e) - arc, s: p < 1 ? kLerp(26, s, e) : s };
-  }
-  const LI_TIP = {
-    s1: ['experimenting', '兩個一樣的透明盒，黏土一樣大、水一樣多。把冰塊放進<b>左盒的水裡</b>（像<b>海冰</b>），另外一樣多的冰塊放在<b>右盒的黏土上</b>（像<b>陸冰</b>）。', 'Two identical clear boxes with the same clay and the same water. Put ice cubes <b>into the water</b> of the left box (like <b>sea ice</b>) and the same amount <b>on the clay</b> of the right box (like <b>land ice</b>).'],
-    s1B: ['surprised', '左盒的冰<b>浮在水上</b>，水面立刻升高一點：冰把水排開了。右盒的冰在陸地上，水面不變。', 'The ice in the left box <b>floats</b> and the water rises a little right away: the ice pushes water aside. The ice on the right sits on land, so that water stays put.'],
-    s2: ['experimenting', '要公平比較，兩盒一開始的水面要一樣高：用洗瓶把<b>右盒</b>加水，水沿著盒壁流下去。', 'For a fair test the two water levels must start equal: add water to the <b>right box</b> with the wash bottle, letting it run down the side.'],
-    s2B: ['experimenting', '一樣高了！在兩盒的水面各貼一條<b>紅色膠帶</b>做記號。', 'Now they match! Stick a <b>red tape</b> line at each water level as a marker.'],
-    guess: ['thinking', '冰<b>全部融化</b>以後，哪一盒的水面會比紅色膠帶<b>高</b>？', 'When the ice has <b>completely melted</b>, which box\'s water will be <b>above</b> its red tape?'],
-    s3: ['experimenting', '打開檯燈，兩盒照到一樣的光，等冰慢慢融化。', 'Switch on the lamp: both boxes get the same light. Wait for the ice to melt.'],
-    s3B: ['surprised', '右盒：融化的水從黏土<b>流進海裡</b>。左盒：冰越來越小，水面卻一直貼著膠帶——融化的水剛好補滿冰原本在水面下占的空間。', 'Right box: meltwater <b>runs off the clay into the sea</b>. Left box: the ice shrinks, yet the water stays on the tape — the meltwater exactly fills the space the ice took up under water.'],
-    s4: ['thinking', '冰都融化了。用尺量一量兩盒的水位，跟紅色膠帶比一比。', 'All the ice has melted. Measure both water levels with the rulers and compare them with the red tape.'],
-    s4B: ['surprised', '左盒（海冰）還在 <b>3.5 cm</b>，沒有上升；右盒（陸冰）變成約 <b>3.9 cm</b>，上升了約 <b>4 mm</b>。', 'The left box (sea ice) is still at <b>3.5 cm</b>; the right box (land ice) is now about <b>3.9 cm</b>, about <b>4 mm</b> higher.']
-  };
-  const liLab = labMake({
-    id: 'li', W: LI.W, H: LI.H, B: LI.B, init: liInit,
-    flow: [
-      { step: ['放冰塊', 'Add the ice'], btn: ['🧊 放冰塊：左盒放水裡、右盒放黏土上', '🧊 Ice into the left water, onto the right clay'], zone: { x: 420, y: 396, w: 110, h: 54 }, tip: LI_TIP.s1, busy: LI_TIP.s1B, run: L => [
-        labTween(p => { L.pS = p; L.hS = kLerp(LI.H0, LI.H1, kClamp((p - 0.85) / 0.15, 0, 1)); }, 1.6, 'toSea'),
-        labTween(p => { L.pL = p; }, 1.6, 'toLand'), labSet(() => { labSee(L, 'ice'); })] },
-      { step: ['加水到一樣高', 'Match the levels'], btn: ['💧 用洗瓶把右盒加到一樣高', '💧 Top up the right box'], zone: { x: 896, y: 350, w: 62, h: 100 }, tip: LI_TIP.s2, busy: LI_TIP.s2B, run: L => [
-        labMove(L.bt, { x: 922, y: 344 }, 1.0, 30, 'btUp'),
-        labTween(p => { L.pourB = 1; L.bt.sq = Math.sin(p * Math.PI * 7) * 0.5 + 0.5; L.hL = kLerp(LI.H0, LI.H1, p); }, 2.4, 'wash', () => { L.pourB = 0; L.bt.sq = 0; }),
-        labMove(L.bt, { x: LI.BOT.x, y: LI.B }, 1.0, 30, 'btDown'),
-        labTween(p => { L.tape = p; }, 0.8, 'tape'), labSet(() => { labSee(L, 'same'); })] },
-      { step: ['先猜猜看', 'Predict'], guess: [['sea', ['左盒（海冰）', 'Left (sea ice)']], ['land', ['右盒（陸冰）', 'Right (land ice)']], ['both', ['兩盒都會', 'Both']], ['none', ['兩盒都不會', 'Neither']]], ask: ['水面會上升的是', 'The water rises in'], tip: LI_TIP.guess },
-      { step: ['開燈等融化', 'Melt'], btn: ['💡 打開檯燈，等冰融化', '💡 Lamp on, let the ice melt'], zone: { x: 430, y: 86, w: 90, h: 60 }, tip: LI_TIP.s3, busy: LI_TIP.s3B, run: L => [
-        labTween(p => { L.lamp = p; }, 0.6, 'lampOn'),
-        labTween(p => { L.m = p; L.ff = 1; L.hL = liH(liVol(LI.H1) + LI.MELT_V * p); }, 9, 'melt', () => { L.ff = 0; }),
-        labSet(() => { L.m = 1; labSee(L, 'melt'); }), labTween(p => { L.lamp = 1 - p; }, 0.5, 'lampOff')] },
-      { step: ['量水位', 'Measure'], btn: ['📏 用尺量水位', '📏 Read the rulers'], zone: { x: 392, y: 236, w: 30, h: 214 }, tip: LI_TIP.s4, busy: LI_TIP.s4B, run: L => [
-        labWait(3.8, 'read'), labSet(() => { labSee(L, 'sea'); labSee(L, 'land'); labSee(L, 'end'); })] }
-    ],
-    notes: [
-      ['ice', ['放冰塊', 'Adding the ice'], ['左盒的冰<b>浮在水上</b>，水面立刻升高一點；右盒的冰在<b>黏土（陸地）</b>上', 'The left ice <b>floats</b> and the water rises a little at once; the right ice sits on the <b>clay (land)</b>']],
-      ['same', ['開始之前', 'Before melting'], ['右盒加水到跟左盒<b>一樣高</b>，兩盒都貼上紅色膠帶', 'The right box is topped up to the <b>same level</b>; both get a red tape line']],
-      ['melt', ['融化的時候', 'While melting'], ['右盒：融化的水從黏土流進水裡；左盒：冰變小，水面一直貼著膠帶', 'Right: meltwater runs off the clay into the water; left: the ice shrinks but the water stays on the tape']],
-      ['sea', ['左盒（海冰）', 'Left box (sea ice)'], ['水面<b>還在膠帶</b>那條線，沒有上升', 'The water is <b>still on the tape</b>: no rise']],
-      ['land', ['右盒（陸冰）', 'Right box (land ice)'], ['水面比膠帶<b>高了約 4 mm</b>', 'The water is <b>about 4 mm above</b> the tape']],
-      ['end', ['結論', 'Conclusion'], ['<b>陸冰</b>融化流進海裡，海平面會上升；本來就浮在海上的<b>海冰</b>融化，海平面幾乎不變', 'Melting <b>land ice</b> flows into the sea and raises sea level; melting <b>sea ice</b>, already floating, hardly changes it']]
-    ],
-    end: L => ['celebrating', '會讓海平面上升的是<b>陸地上的冰</b>（南極大陸、格陵蘭、高山冰川）融化流進海裡；北極海上本來就浮著的<b>海冰</b>融化，海平面幾乎不變。', 'What raises sea level is <b>ice on land</b> (Antarctica, Greenland, mountain glaciers) melting into the sea; the <b>sea ice</b> already floating on the Arctic Ocean hardly changes sea level when it melts.'],
-    status: L => L.seen.end ? labJudge(L, 'land', '只有<b>右盒（陸冰）</b>的水面上升：融化的水是從陸地「新加進」海裡的。浮著的海冰早就排開了跟自己一樣重的水，融化後剛好補回來。', 'Only the <b>right box (land ice)</b> rose: its meltwater is water "added" to the sea from land. Floating sea ice had already pushed aside its own weight of water, and its meltwater just fills that space back.') : '',
-    draw: liDraw
-  });
-  function liBox(c, key, h, t, L) {
-    const X0 = LI.X0[key], X1 = X0 + LI.IN, YB = LI.YB, top = YB - 200, P = LI.PX, cw = liClayW;
-    /* 黏土（陸地）：靠海那一面是斜的 */
-    const clay = [[X0, YB], [X0 + cw(0) * P, YB], [X0 + cw(LI.CLAY.h) * P, liY(LI.CLAY.h)], [X0, liY(LI.CLAY.h)]];
-    const g = c.createLinearGradient(0, liY(LI.CLAY.h), 0, YB); g.addColorStop(0, '#9a9a93'); g.addColorStop(1, '#6f706a');
-    c.fillStyle = g; c.beginPath(); clay.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); c.fill();
-    c.fillStyle = 'rgba(255,255,255,0.12)'; c.fillRect(X0, liY(LI.CLAY.h), cw(LI.CLAY.h) * P, 3);
-    c.fillStyle = 'rgba(60,60,55,0.35)'; for (let i = 0; i < 40; i++) c.fillRect(X0 + 4 + labH(i + (key === 'sea' ? 0 : 70)) * (cw(LI.CLAY.h) * P - 8), liY(LI.CLAY.h) + 6 + labH(i + 200) * 90, 2, 2);
-    /* 冰塊（先畫，水再疊上去，水面下的部分就會帶一點水色） */
-    if (L.m < 0.999) for (let i = 0; i < LI.NC; i++) { const q = liCubePos(L, key, i), s = q.s;
-      c.fillStyle = 'rgba(228,244,252,0.92)'; e_rr(c, q.x - s / 2, q.y - s / 2, s, s, Math.min(6, s * 0.12)); c.fill();
-      c.strokeStyle = 'rgba(255,255,255,0.95)'; c.lineWidth = 1.5; c.stroke();
-      c.fillStyle = 'rgba(255,255,255,0.6)'; c.fillRect(q.x - s * 0.3, q.y - s * 0.34, s * 0.18, s * 0.08); }
-    /* 陸冰融化的水：沿著黏土頂面、斜面流進海裡 */
-    if (key === 'land' && L.m > 0.01 && L.m < 0.999 && L.cur && L.cur.n === 'melt') {
-      const fx = X0 + cw(LI.CLAY.h) * P, wl = liY(h), bx = X0 + cw(h) * P;
-      c.fillStyle = 'rgba(110,185,235,0.55)'; c.fillRect(X0 + 6, liY(LI.CLAY.h) - 2, fx - X0 - 6, 3);
-      c.strokeStyle = 'rgba(140,205,245,0.9)'; c.lineWidth = 3; c.beginPath(); c.moveTo(fx - 4, liY(LI.CLAY.h) - 1); c.lineTo(bx + 1, wl); c.stroke();
-      c.strokeStyle = 'rgba(235,250,255,0.9)'; c.lineWidth = 1.5; c.setLineDash([4, 8]); c.lineDashOffset = -t * 40; c.beginPath(); c.moveTo(X0 + 8, liY(LI.CLAY.h) - 1); c.lineTo(fx - 4, liY(LI.CLAY.h) - 1); c.lineTo(bx + 1, wl); c.stroke(); c.setLineDash([]);
-    }
-    /* 水（海）：從黏土斜面到右邊盒壁 */
-    const wl = liY(h), bx0 = X0 + cw(h) * P, bxB = X0 + cw(0) * P;
-    c.fillStyle = 'rgba(80,160,220,0.5)'; c.beginPath(); c.moveTo(bx0, wl); c.lineTo(X1, wl); c.lineTo(X1, YB); c.lineTo(bxB, YB); c.closePath(); c.fill();
-    c.fillStyle = 'rgba(210,240,255,0.85)'; c.fillRect(bx0, wl - 1, X1 - bx0, 2);
-    /* 紅色膠帶：貼在剛開始一樣高的水面 */
-    if (L.tape > 0) { c.fillStyle = `rgba(230,70,60,${0.9 * L.tape})`; c.fillRect(X1 - 70, liY(LI.H1) - 2, 70 * L.tape, 4); }
-    /* 盒子 */
-    c.strokeStyle = 'rgba(220,240,255,0.8)'; c.lineWidth = 4; c.beginPath(); c.moveTo(X0 - 2, top); c.lineTo(X0 - 2, YB + 2); c.lineTo(X1 + 2, YB + 2); c.lineTo(X1 + 2, top); c.stroke();
-    c.fillStyle = 'rgba(255,255,255,0.1)'; c.fillRect(X1 - 14, top + 10, 5, 180);
-    /* 尺：立在盒子右邊外面，0 對齊盒子的內底 */
-    liRuler(c, X1 + 8, YB, top - 6);
-  }
-  function liRuler(c, x, yb, ytop) {
-    c.fillStyle = 'rgba(235,245,250,0.28)'; c.fillRect(x, ytop, 22, yb - ytop + 4);
-    c.strokeStyle = 'rgba(246,243,234,0.75)'; c.lineWidth = 1;
-    for (let mm = 0; mm <= 100; mm++) { const y = yb - mm * 2; const len = mm % 10 === 0 ? 12 : (mm % 5 === 0 ? 8 : 4); c.beginPath(); c.moveTo(x, y + 0.5); c.lineTo(x + len, y + 0.5); c.stroke(); }
-    c.fillStyle = '#f6f3ea'; c.font = 'bold 11px "JetBrains Mono"'; c.textAlign = 'right';
-    for (let cm = 0; cm <= 10; cm += 2) c.fillText(String(cm), x + 21, yb - cm * 20 + 4);
-    c.textAlign = 'left';
-  }
-  /* 放大鏡：尺上的刻度、紅色膠帶、水面 */
-  function liReadLoupe(c, O, h) {
-    const m = 5 * LI.PX / 10, cy = O.y, ref = LI.H1;   /* 放大 5 倍：1 mm = 10 px */
-    const yOf = v => cy + 16 - (v - ref) * 10 * 10;    /* v 是 cm */
-    c.fillStyle = '#10251e'; c.fillRect(O.x - O.r, O.y - O.r, O.r * 2, O.r * 2);
-    const wl = yOf(h);
-    c.fillStyle = 'rgba(80,160,220,0.55)'; c.fillRect(O.x - O.r, wl, O.r * 2, O.r * 2);
-    c.fillStyle = 'rgba(210,240,255,0.9)'; c.fillRect(O.x - O.r, wl - 1.5, O.r * 2, 3);
-    c.fillStyle = 'rgba(230,70,60,0.9)'; c.fillRect(O.x - O.r, yOf(ref) - 3, O.r * 0.9, 6);
-    const rx = O.x + 8;
-    c.fillStyle = 'rgba(235,245,250,0.25)'; c.fillRect(rx, O.y - O.r, 60, O.r * 2);
-    c.strokeStyle = '#f6f3ea'; c.fillStyle = '#f6f3ea';
-    for (let mm = Math.round(ref * 10) - 10; mm <= Math.round(ref * 10) + 16; mm++) { const y = yOf(mm / 10); const len = mm % 10 === 0 ? 26 : (mm % 5 === 0 ? 18 : 10);
-      c.lineWidth = mm % 5 === 0 ? 2 : 1.2; c.beginPath(); c.moveTo(rx, y); c.lineTo(rx + len, y); c.stroke();
-      if (mm % 10 === 0 && Math.abs(y - O.y) < O.r - 16) { c.font = 'bold 17px "JetBrains Mono"'; c.fillText(String(mm / 10), rx + 30, y + 6); } }
-  }
-  /* 放大鏡：為什麼海冰融化水面不變——融化的水剛好補滿冰在水面下占的空間 */
-  function liWhyLoupe(c, O, m) {
-    c.fillStyle = '#10251e'; c.fillRect(O.x - O.r, O.y - O.r, O.r * 2, O.r * 2);
-    const wl = O.y - 18, S = 70, sub = S * LI.RHO;
-    c.fillStyle = 'rgba(80,160,220,0.5)'; c.fillRect(O.x - O.r, wl, O.r * 2, O.r * 2);
-    c.fillStyle = 'rgba(210,240,255,0.9)'; c.fillRect(O.x - O.r, wl - 1, O.r * 2, 2);
-    /* 冰原本在水面下的空間（虛線框） */
-    c.save(); c.setLineDash([5, 4]); c.strokeStyle = '#ffe066'; c.lineWidth = 2; c.strokeRect(O.x - S / 2, wl, S, sub); c.restore();
-    /* 融化的水：從框的底部往上補 */
-    const fill = sub * m; c.fillStyle = 'rgba(140,235,255,0.55)'; c.fillRect(O.x - S / 2 + 1, wl + sub - fill, S - 2, fill);
-    /* 還沒融化的冰：一樣浮著、水面下占 91.7% */
-    const s = S * Math.cbrt(1 - m);
-    if (s > 2) { c.fillStyle = 'rgba(228,244,252,0.9)'; c.fillRect(O.x - s / 2, wl - s * (1 - LI.RHO), s, s); c.fillStyle = 'rgba(80,160,220,0.45)'; c.fillRect(O.x - s / 2, wl, s, s * LI.RHO); }
-  }
-  function liLamp(c, t, k) {
-    const x = LI.LAMP.x, B = LI.B, hy = 108;
-    if (k > 0.01) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.16 * k;
-      c.fillStyle = '#ffd68a'; c.beginPath(); c.moveTo(x - 40, hy + 18); c.lineTo(x + 40, hy + 18); c.lineTo(870, 440); c.lineTo(80, 440); c.closePath(); c.fill(); c.restore(); }
-    c.fillStyle = '#4a5a5f'; e_rr(c, x - 34, B - 12, 68, 12, 5); c.fill();
-    c.strokeStyle = '#6d7d82'; c.lineWidth = 6; c.beginPath(); c.moveTo(x, B - 12); c.lineTo(x, 70); c.lineTo(x, hy - 4); c.stroke();
-    c.fillStyle = '#5f7a8a'; c.beginPath(); c.moveTo(x - 42, hy + 18); c.lineTo(x - 22, hy - 10); c.lineTo(x + 22, hy - 10); c.lineTo(x + 42, hy + 18); c.closePath(); c.fill();
-    c.fillStyle = k > 0.05 ? `rgba(255,236,170,${0.5 + 0.5 * k})` : 'rgba(200,210,205,0.6)'; c.beginPath(); c.ellipse(x, hy + 18, 30, 6, 0, 0, Math.PI * 2); c.fill();
-  }
-  function liBowl(c, L) {
-    const x = LI.BOWL.x, B = LI.B;
-    c.fillStyle = 'rgba(200,225,240,0.25)'; c.beginPath(); c.moveTo(x - 50, B - 40); c.quadraticCurveTo(x - 46, B, x, B); c.quadraticCurveTo(x + 46, B, x + 50, B - 40); c.closePath(); c.fill();
-    c.strokeStyle = 'rgba(220,240,255,0.8)'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(x - 50, B - 40); c.quadraticCurveTo(x - 46, B, x, B); c.quadraticCurveTo(x + 46, B, x + 50, B - 40); c.stroke();
-  }
-  function liBottle(c, t, L) {
-    const b = L.bt, w = 54 - b.sq * 6, y0 = b.y - 88;
-    c.fillStyle = 'rgba(235,240,238,0.55)'; e_rr(c, b.x - w / 2, y0, w, 86, 12); c.fill();
-    c.strokeStyle = 'rgba(246,243,234,0.8)'; c.lineWidth = 2; e_rr(c, b.x - w / 2, y0, w, 86, 12); c.stroke();
-    c.fillStyle = 'rgba(160,210,240,0.35)'; c.fillRect(b.x - w / 2 + 4, y0 + 26, w - 8, 56);
-    c.fillStyle = '#e04f5f'; e_rr(c, b.x - 12, y0 - 12, 24, 14, 4); c.fill();
-    const up = b.y < LI.B - 20;   /* 拿起來的時候，彎管伸進盒子裡，貼著內壁 */
-    const nz = up ? [[b.x, y0 - 12], [b.x, 226], [852, 226], [852, 252]] : [[b.x, y0 - 12], [b.x, y0 - 34], [b.x - 20, y0 - 44]];
-    c.strokeStyle = 'rgba(235,240,238,0.9)'; c.lineWidth = 5; c.lineCap = 'round'; c.lineJoin = 'round';
-    c.beginPath(); nz.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.stroke(); c.lineCap = 'butt'; c.lineJoin = 'miter';
-    if (up && L.pourB) { const wl = liY(L.hL); c.strokeStyle = 'rgba(150,210,245,0.85)'; c.lineWidth = 3; c.beginPath(); c.moveTo(853, 254); c.quadraticCurveTo(858, 262, 858, 272); c.lineTo(858, wl); c.stroke();
-      c.fillStyle = 'rgba(235,250,255,0.9)'; for (let i = 0; i < 3; i++) { const u = (t * 1.6 + i / 3) % 1; c.beginPath(); c.arc(858, kLerp(270, wl, u), 1.8, 0, Math.PI * 2); c.fill(); } }
-  }
-  function liDraw(c, t, dt, L) {
-    const B = LI.B;
-    liLamp(c, t, L.lamp);
-    liBowl(c, L);
-    liBox(c, 'sea', L.hS, t, L); liBox(c, 'land', L.hL, t, L);
-    /* 碗裡還沒放的冰（放出去的那幾顆畫在盒子裡） */
-    ['sea', 'land'].forEach(k => { if ((k === 'sea' ? L.pS : L.pL) <= 0) for (let i = 0; i < LI.NC; i++) { const q = liCubePos(L, k, i); c.fillStyle = 'rgba(228,244,252,0.92)'; e_rr(c, q.x - 13, q.y - 13, 26, 26, 4); c.fill(); c.strokeStyle = 'rgba(255,255,255,0.9)'; c.lineWidth = 1.2; c.stroke(); } });
-    liBottle(c, t, L);
-    if (L.ff) e_label(c, tr('⏩ 時間快轉', '⏩ Fast-forward'), LI.LAMP.x, 40, '#ffe066', 18, 'center', true, 170);
-    /* 放大鏡：融化時看左盒「為什麼水面不變」；量水位時看兩把尺 */
-    const melting = L.cur && L.cur.n === 'melt', reading = L.cur && L.cur.n === 'read';
-    L.why = kClamp(L.why + (melting ? dt * 2.5 : -dt * 2.5), 0, 1);
-    L.loupe = kClamp(L.loupe + (reading ? dt * 2.5 : -dt * 2.5), 0, 1);
-    if (L.why > 0) { const O = { x: 240, y: 134, r: 80 };
-      labLoupe(c, O.x, O.y, O.r, L.why, cc => liWhyLoupe(cc, O, L.m));
-      if (L.why > 0.5) e_label(c, tr('虛線框＝冰在水面下占的空間', 'Dashed box = the ice\'s space under water'), O.x, O.y + O.r + 24, '#ffe066', 16, 'center', true, 320); }
-    if (L.loupe > 0) [['sea', L.hS, 150], ['land', L.hL, 620]].forEach(([k, h, ox]) => { const O = { x: ox, y: 128, r: 78 }, X1 = LI.X0[k] + LI.IN;
-      c.save(); c.globalAlpha = L.loupe; e_dash(c, O.x + O.r * 0.75, O.y + O.r * 0.66, X1 + 12, liY(h), 'rgba(255,224,102,0.8)', 2, [5, 5]); c.restore();
-      labLoupe(c, O.x, O.y, O.r, L.loupe, cc => liReadLoupe(cc, O, h));
-      if (L.loupe > 0.5) { const d = Math.round((h - LI.H1) * 10);
-        e_label(c, d > 0 ? tr(`約 ${h.toFixed(1)} cm（比膠帶高約 ${d} mm）`, `≈${h.toFixed(1)} cm (≈${d} mm above tape)`) : tr(`${h.toFixed(1)} cm（還在膠帶上）`, `${h.toFixed(1)} cm (still on the tape)`), O.x + (k === 'sea' ? 90 : 90), O.y + O.r + 26, d > 0 ? '#ffe066' : '#55e9ff', 17, 'center', true, 300); } });
-    /* 名稱 */
-    const col = EW.label;
-    e_txt(c, tr('左盒：海冰（冰浮在水上）', 'Left: sea ice (floating)'), LI.X0.sea + 150, B + 34, '#f6f3ea', 17, 'center', 300);
-    e_txt(c, tr('右盒：陸冰（冰在黏土上）', 'Right: land ice (on the clay)'), LI.X0.land + 150, B + 34, '#f6f3ea', 17, 'center', 300);
-    e_txt(c, tr('黏土＝陸地', 'Clay = land'), LI.X0.sea + 70, B + 62, col, 15, 'center', 140);
-    e_txt(c, tr('水＝海', 'Water = sea'), LI.X0.sea + 230, B + 62, col, 15, 'center', 140);
-    e_txt(c, tr('檯燈', 'Lamp'), LI.LAMP.x, B + 62, col, 15, 'center', 100);
-    e_txt(c, tr('洗瓶', 'Wash bottle'), 954, B + 62, col, 15, 'right', 120);
-  }
-
-  /* ==================================================================
      分頁四：實驗台「砂箱裡的地下水」（960 × 540）
        參考 Earth Learning Idea「From rain to spring」：透明箱子裡，下面一層黏土（不透水層），
        上面鋪沙（透水層）堆成山坡，右邊低處是河流；插兩根透明井管（淺井、深井，下段有小孔）
@@ -3215,7 +2998,6 @@
   }
   function v5Loop() {
     if (v5Panel(1)) { labDraw(LABS.tw); v5Canvas('rsCanvas', RS.W, RS.H, rsDraw); }
-    if (v5Panel(2)) labDraw(LABS.li);
     if (v5Panel(3)) { labDraw(LABS.gw); v5Canvas('ssCanvas', SS.W, SS.H, ssDraw); labDraw(LABS.aw); }
     requestAnimationFrame(v5Loop);
   }
@@ -3260,7 +3042,7 @@
    老師講解模式（外層加法）
      ・學生操作＝原本的互動，上面的實驗台引擎與六張畫布完全沒動
      ・老師講解：按下去就自動連續播放
-         四個實驗台（河短流急、海冰與陸冰、山坡地下水、自流井）和三個動畫（地球水的分布、水庫一年、超抽地下水）：把原本一步一步的流程自動接起來；
+         三個實驗台（河短流急、山坡地下水、自流井）和四個動畫（地球水的分布、海冰與陸冰、水庫一年、超抽地下水）：把原本一步一步的流程自動接起來；
            「先猜猜看」停幾秒（同學回答）再公布；每一步開始前停一下，讓大家讀曉臻老師的提示
                   可以暫停、從頭重播，也可以點上方步驟編號跳到那一步
      ・怎麼接：直接呼叫原本的 labGo，不改任何動畫的畫法與節奏
@@ -3276,9 +3058,10 @@
 
   /* 每個分頁依序要播哪些動畫 */
   const TAB_STAGES = [['wd'], ['tw', 'rs'], ['li'], ['gw', 'ss', 'aw']];
-  /* 兩個不是實驗台引擎的動畫（水庫一年、超抽地下水）：照原本的按鈕一站一站播 */
+  /* 不是實驗台引擎的動畫（水量、海冰陸冰、水庫一年、超抽地下水）：照原本的按鈕一站一站播 */
   const TOUR = {
     wd: { stops: [1, 2, 3, 4], dwell: [8, 9, 8, 9.5], go: n => W5.go('ewDist', n) },
+    li: { stops: [1, 2, 3, 4], dwell: [8, 9, 10, 9], go: n => W5.go('ewIce', n) },
     rs: { stops: ['n', 'c', 's'], dwell: [13, 13, 13], go: reg => { rsReset(reg); rsPlay(); } },
     ss: { stops: ['p', 'p', 'p', 'p', 'r'], dwell: [3.5, 3.5, 3.5, 3.5, 9], go: k => { if (k === 'p') ssPump(); else ssRest(); } }
   };
@@ -3439,12 +3222,12 @@
     paint();
   }
   /* ── 老師講解時點水量動畫的步驟鈕：導覽從那一步接著播 ── */
-  document.querySelectorAll('#wd-stage .step-btn').forEach((b, i) => b.addEventListener('click', () => {
+  ['wd', 'li'].forEach(sid => document.querySelectorAll('#' + sid + '-stage .step-btn').forEach((b, i) => b.addEventListener('click', () => {
     if (!T.on) return;
-    const si = T.stages.findIndex(s => s.id === 'wd'); if (si < 0) return;
-    const st = T.stages[si]; freshStage(st); st.w5Held = false; st.idx = i; T.si = si; T.paused = false; T.wait = TOUR.wd.dwell[i];
+    const si = T.stages.findIndex(s => s.id === sid); if (si < 0) return;
+    const st = T.stages[si]; freshStage(st); st.w5Held = false; st.idx = i; T.si = si; T.paused = false; T.wait = TOUR[sid].dwell[i];
     paint();
-  }));
+  })));
   /* ── 切換模式 ── */
   window.setMode = function (m) {
     const teacher = m === 'teacher';
@@ -3471,10 +3254,10 @@
     bar.className = 'teach-bar'; bar.dataset.stage = id;
     bar.innerHTML = '<button type="button" class="teach-btn" data-act="pause"></button><button type="button" class="teach-btn" data-act="replay"></button><div class="teach-track"><div class="teach-fill"></div></div><div class="teach-note" aria-live="polite"></div>';
     bar.addEventListener('click', onBar);
-    if (id === 'wd') ctrls.appendChild(bar); else ctrls.insertBefore(bar, ctrls.firstChild);   // wd：步驟鈕留在上面，老師也能點
+    if (id === 'wd' || id === 'li') ctrls.appendChild(bar); else ctrls.insertBefore(bar, ctrls.firstChild);   // wd、li：步驟鈕留在上面，老師也能點
     const ol = $(id + '-steps'); if (ol) ol.addEventListener('click', onChip);
   });
-  ['tw', 'li', 'gw', 'aw'].forEach(id => { const go = $(id + '-go'); if (go && go.parentElement) go.parentElement.classList.add('std-only'); });
+  ['tw', 'gw', 'aw'].forEach(id => { const go = $(id + '-go'); if (go && go.parentElement) go.parentElement.classList.add('std-only'); });
   document.querySelectorAll('#rs-stage .ctrl-row, #ss-stage .ctrl-row').forEach(r => r.classList.add('std-only'));
 })();
 </script>
@@ -3483,10 +3266,10 @@
 <script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
 <script defer src="work_5_kit_1103_v1.js?v=20261229-ew"></script>
 <script defer src="earth_water_1_dist_1229_v1.js?v=20261229-a"></script>
+<script defer src="earth_water_1_ice_1230_v1.js?v=20261230-a"></script>
 <script defer src="earth_water_view_1229_v1.js?v=20261229-c"></script>
 <script defer src="earth_water_1_tw_1229_v1.js?v=20261229-a"></script>
 <script defer src="earth_water_1_rs_1229_v1.js?v=20261229-a"></script>
-<script defer src="earth_water_1_li_1229_v1.js?v=20261229-a"></script>
 <script defer src="earth_water_1_gw_1229_v1.js?v=20261229-a"></script>
 <script defer src="earth_water_1_ss_1229_v1.js?v=20261229-a"></script>
 <script defer src="earth_water_1_aw_1229_v1.js?v=20261229-a"></script>
