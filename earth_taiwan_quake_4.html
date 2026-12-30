@@ -3066,7 +3066,7 @@
     notes: [
       ['pws', ['兩種地震波', 'Two waves'], ['<b>P 波</b>快、搖得小；<b>S 波</b>慢、主要的搖晃', '<b>P waves</b>: fast, gentle; <b>S waves</b>: slower, the main shaking']],
       ['alert', ['地震警報', 'The alert'], ['測站收到 P 波、電腦計算後發出：<b>地震已經發生</b>，不是預測', 'sent after stations detect the P wave: <b>the quake has already happened</b> — not a prediction']],
-      ['lead', ['準備時間', 'Time to act'], ['離震央越遠，警報後的準備時間<b>越多</b>（臺北約 26 秒）', 'the further away, the <b>more</b> time after the alert (Taipei about 26 s)']],
+      ['lead', ['準備時間', 'Time to act'], ['離震央越遠，警報後的準備時間<b>越多</b>（臺中約 16 秒）', 'the further away, the <b>more</b> time after the alert (Taichung about 16 s)']],
       ['blind', ['來不及的地方', 'Too close'], ['花蓮離震央太近，警報到以前就在搖了', 'Hualien is so close that it shakes before the alert']],
       ['act', ['怎麼做', 'What to do'], ['保護頭頸：<b>趴下、掩護、穩住</b>', 'protect head and neck: <b>drop, cover, hold on</b>']],
       ['end', ['結論', 'Conclusion'], ['目前無法精準預測地震；警報是發生後的快速提醒', 'earthquakes cannot yet be predicted precisely; alerts are rapid warnings after they start']]
@@ -3086,7 +3086,7 @@
     c.save(); tqClip(c, mx, my, mw, mh); tqSea(c, M, mx, my, mw, mh); tqGrid(c, M, lo0, lo1, la0, la1, 1); tqLand(c, M, '#cbb98d');
     const ring = (v, col, w) => { const R = Math.sqrt(Math.max(0, Math.pow(T * v, 2) - E.d * E.d)); if (R <= 0 || T >= WN.TMAX) return; c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.arc(M.x(E.lo), M.y(E.la), R / 111.32 * M.k, 0, Math.PI * 2); c.stroke(); };
     if (T > 0) { ring(WN.VP, '#55c8ff', 2.4); ring(WN.VS, '#ff8a3d', 4); }
-    WN_ST.forEach(s => { const hit = T >= s.ts && T > 0, x = M.x(s.lo), y = M.y(s.la); c.fillStyle = hit ? '#ff4d4d' : (T >= WN.TA ? '#ffe066' : 'rgba(246,243,234,0.6)'); c.beginPath(); c.arc(x, y, hit ? 7 + Math.sin(t * 20) : 5, 0, Math.PI * 2); c.fill(); });
+    WN_ST.forEach(s => { const hit = T >= s.ts && T > 0, x = M.x(s.lo), y = M.y(s.la); c.fillStyle = hit ? '#ff4d4d' : (T >= WN.TA && !/^(tp|hc|ks)$/.test(s.k) ? '#ffe066' : 'rgba(246,243,234,0.6)'); c.beginPath(); c.arc(x, y, hit ? 7 + Math.sin(t * 20) : 5, 0, Math.PI * 2); c.fill(); });
     esStar(c, M.x(E.lo), M.y(E.la), 11, '#ff4d4d');
     c.restore(); c.strokeStyle = 'rgba(246,243,234,0.55)'; c.lineWidth = 1.5; c.strokeRect(mx, my, mw, mh);
     WN_ST.forEach(s => { const lf = s.k === 'hl' || s.k === 'yl' || s.k === 'hc'; e_label(c, tr(s.zh, s.en), M.x(s.lo) + (lf ? -11 : 11), M.y(s.la) + 5, '#f6f3ea', 13, lf ? 'right' : 'left', true, 70); });
@@ -3108,8 +3108,8 @@
       WN_ST.forEach((s, i) => { const y = 200 + i * 32, lead = s.ts - WN.TA;
         e_txt(c, tr(s.zh, s.en), rx, y, '#f6f3ea', 15, 'left', 80);
         if (T >= WN.TA || T >= s.ts) e_txt(c, tr(`第 ${s.ts.toFixed(0)} 秒`, `${s.ts.toFixed(0)} s`), rx + 90, y, '#f6f3ea', 14, 'left', 120);
-        if (T >= WN.TA) { const left = s.ts - T, txt = lead < 0 ? tr('警報前就在搖了（太近）', 'Shaking before the alert (too close)') : left > 0 ? tr(`還有 ${left.toFixed(0)} 秒！`, `${left.toFixed(0)} s left!`) : tr(`搖了！（多了 ${lead.toFixed(0)} 秒準備）`, `Shaking! (had ${lead.toFixed(0)} s)`);
-          e_txt(c, txt, rx + 330, y, lead < 0 ? '#ff9a9a' : left > 0 ? '#ffe066' : '#bfefff', 14, 'left', 270); } else if (T >= s.ts) e_txt(c, tr('搖了！', 'Shaking!'), rx + 330, y, '#ff9a9a', 14, 'left', 200); }); }
+        if (T >= WN.TA) { const left = s.ts - T, none = /^(tp|hc|ks)$/.test(s.k), txt = none ? tr('當天沒收到國家級警報', 'No national alert that day') : lead < 0 ? tr('警報前就在搖了（太近）', 'Shaking before the alert (too close)') : left > 0 ? tr(`還有 ${left.toFixed(0)} 秒！`, `${left.toFixed(0)} s left!`) : tr(`搖了！（多了 ${lead.toFixed(0)} 秒準備）`, `Shaking! (had ${lead.toFixed(0)} s)`);
+          e_txt(c, txt, rx + 330, y, none ? '#cfdad5' : lead < 0 ? '#ff9a9a' : left > 0 ? '#ffe066' : '#bfefff', 14, 'left', 270); } else if (T >= s.ts) e_txt(c, tr('搖了！', 'Shaking!'), rx + 330, y, '#ff9a9a', 14, 'left', 200); }); }
     /* 趴下、掩護、穩住 */
     if (L.act > 0) { c.save(); c.globalAlpha = L.act;
       [['① 趴下', '1 Drop', '降低重心，避免被震倒', ['Get low so you are', 'not knocked over']], ['② 掩護', '2 Cover', '躲到桌下，保護頭頸', ['Get under a table;', 'protect head and neck']], ['③ 穩住', '3 Hold on', '抓穩桌腳，直到搖晃停止', ['Hold the table leg', 'until the shaking stops']]].forEach(([a, b, d, e], i) => {
@@ -3409,7 +3409,7 @@
 <script defer src="earth_taiwan_quake_4_quakes_1229_v1.js?v=20261230-a"></script>
 <script defer src="earth_taiwan_quake_4_focus_1229_v1.js?v=20261229-b"></script>
 <script defer src="earth_taiwan_quake_4_intensity_1229_v1.js?v=20261229-b"></script>
-<script defer src="earth_taiwan_quake_4_warning_1229_v1.js?v=20261229-b"></script>
+<script defer src="earth_taiwan_quake_4_warning_1229_v1.js?v=20261230-a"></script>
 <script defer src="earth_taiwan_quake_4_voice_v1.js?v=20261121-auto"></script>
 <script defer src="assets/site_fabs_1203_v1.js?v=20261227-a"></script>
 <script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>

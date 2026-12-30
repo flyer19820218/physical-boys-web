@@ -3,13 +3,15 @@
    只換畫面：地震 WN.EQ、波速 WN.VP／VS、警報時間 WN.TA、WN.TMAX、各城市 S 波抵達 WN_ST.ts、步驟、按鈕、狀態欄位（L.t／act）、點擊區、節奏全部沿用原檔；圖沒載到或畫錯時自動退回原本的 wnDraw。
    教室與示範動作：Blender 離線渲染的原創圖（assets/earth/taiwan_quake_4/，來源見 assets/earth/sources.md），手用站內手部姿勢庫的 3D 模型。
    搖晃的時刻：教室所在城市的震源距離 ÷ VP＝P 波到（小幅上下抖）；÷ VS＝S 波到（大幅左右搖）。搖多大是示意。
-   教室：發布警報以前＝花蓮（警報前就在搖）；跟 S 波賽跑＝臺北（倒數約 26 秒）。步驟五以前教室裡不放人，避免先洩漏答案，也避免示範「搖了卻沒躲」。
+   教室：發布警報以前＝花蓮（警報前就在搖）；跟 S 波賽跑＝臺中（倒數約 16 秒）。
+   2024/4/3 當天臺北、新竹市、高雄沒收到國家級警報（預估震度未達 4 級），表格照實標示。步驟五以前教室裡不放人，避免先洩漏答案，也避免示範「搖了卻沒躲」。
    ================================================================== */
 (function () {
   'use strict';
   if (typeof LABS === 'undefined' || !LABS.wn || typeof WN === 'undefined' || typeof WN_ST === 'undefined' || typeof WN_P1 === 'undefined') return;
   const W = WN.W, H = WN.H, TAU = Math.PI * 2, M = WN.M, EQ = WN.EQ;
   const WHT = '#f6f3ea', YEL = '#ffe066', RED = '#ffd0d0', DIM = '#cfdad5', BLU = '#55c8ff', ORG = '#ff8a3d';
+  const NONE = { tp: 1, hc: 1, ks: 1 };   /* 4/3 當天沒發國家級警報的城市 */
   const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, p) => a + (b - a) * p;
   const smooth = (a, b, v) => { const p = clamp((v - a) / (b - a), 0, 1); return p * p * (3 - 2 * p); };
   const en = () => tr('zh', 'en') === 'en';
@@ -19,7 +21,7 @@
   /* 貼圖：[圖集 x, y, 寬, 高, 在原畫面的 x, y] */
   const SP = { hl_d2: [0, 0, 105, 144, 277, 179], hl_d3: [107, 0, 125, 144, 497, 179], hl_d1: [234, 0, 129, 144, 33, 179], tp_d1: [365, 0, 106, 144, 99, 179], kid3: [473, 0, 170, 135, 36, 67], kid2: [0, 146, 170, 135, 36, 67], kid1: [172, 146, 236, 101, 0, 84], hl_l1: [410, 146, 57, 49, 141, 0], tp_l1: [469, 146, 54, 49, 175, 0], hl_l2: [525, 146, 57, 48, 485, 0], hl_plant: [584, 146, 40, 38, 592, 35], tp_plant: [626, 146, 36, 38, 293, 89], hl_globe: [664, 146, 27, 36, 494, 38], tp_globe: [693, 146, 27, 35, 231, 92], hl_b3: [722, 146, 15, 32, 550, 41], hl_b1: [739, 146, 14, 32, 538, 42], tp_b1: [0, 283, 11, 30, 268, 97], hl_b2: [13, 283, 15, 28, 544, 45], tp_b2: [30, 283, 11, 27, 275, 100] };
   let left = 5;
-  ['map', 'room_hl', 'room_tp', 'drill_bg', 'sprites'].forEach(k => { const i = new Image(); i.onload = () => { IMG[k] = i; if (!--left) SG.stat = 'new'; }; i.onerror = () => { SG.stat = 'old'; }; i.src = DIR + k + '_1229_v1.webp'; });
+  ['map', 'room_hl', 'room_tc', 'drill_bg', 'sprites'].forEach(k => { const i = new Image(); i.onload = () => { IMG[k] = i; if (!--left) SG.stat = 'new'; }; i.onerror = () => { SG.stat = 'old'; }; i.src = DIR + k + (k === 'room_tc' ? '_1230_v1' : '_1229_v1') + '.webp'; });
   /* 貼一塊：繞 (px, py) 轉 a、平移 (dx, dy)；座標＝房間原畫面 */
   function sp(c, k, dx, dy, a, px, py) { const s = SP[k]; if (!a) { c.drawImage(IMG.sprites, s[0], s[1], s[2], s[3], s[4] + dx, s[5] + dy, s[2], s[3]); return; } c.save(); c.translate(px + dx, py + dy); c.rotate(a); c.drawImage(IMG.sprites, s[0], s[1], s[2], s[3], s[4] - px, s[5] - py, s[2], s[3]); c.restore(); }
 
@@ -51,7 +53,7 @@
     esStar(c, ex, ey, 12, '#ff4d4d');
     WN_ST.forEach(s => { const x = M.x(s.lo), y = M.y(s.la), hit = T > 0 && T >= s.ts, u = T - s.ts;
       if (hit && u < 14) { c.fillStyle = `rgba(255,110,60,${0.45 * (1 - u / 14)})`; c.beginPath(); c.arc(x, y, 9 + 9 * smooth(0, 2, u) + Math.sin(t * 9), 0, TAU); c.fill(); }
-      c.fillStyle = 'rgba(8,18,26,0.92)'; c.beginPath(); c.arc(x, y, hit || T >= WN.TA ? 9 : 6, 0, TAU); c.fill(); c.fillStyle = hit ? '#ff5a48' : T >= WN.TA ? YEL : 'rgba(226,226,216,0.95)'; c.beginPath(); c.arc(x, y, hit || T >= WN.TA ? 7 : 4, 0, TAU); c.fill(); });
+      const al = T >= WN.TA && !NONE[s.k]; c.fillStyle = 'rgba(8,18,26,0.92)'; c.beginPath(); c.arc(x, y, hit || al ? 9 : 6, 0, TAU); c.fill(); c.fillStyle = hit ? '#ff5a48' : al ? YEL : 'rgba(226,226,216,0.95)'; c.beginPath(); c.arc(x, y, hit || al ? 7 : 4, 0, TAU); c.fill(); });
     if (T > 0 && T < WN.TMAX) { text(c, tr('P 波', 'P wave'), MX + 12, MY + MH - 14, BLU, 'left', B); text(c, tr('S 波', 'S wave'), MX + (en() ? 112 : 82), MY + MH - 14, ORG, 'left', B); }
     text(c, tr('規模 7.2、深度 15.5 公里', 'M 7.2, depth 15.5 km'), MX, 56, YEL, 'left', N);
   }
@@ -80,7 +82,7 @@
   }
 
   /* ══════════ 三、教室 ══════════ */
-  const RX = 304, RY = 166, RW = 646, RH = 312, NX = 660, st = k => { const s = WN_ST.find(q => q.k === k); return { ts: s.ts, tp: s.ts * WN.VS / WN.VP }; }, HL = st('hl'), TP = st('tp');
+  const RX = 304, RY = 166, RW = 646, RH = 312, NX = 660, st = k => { const s = WN_ST.find(q => q.k === k); return { ts: s.ts, tp: s.ts * WN.VS / WN.VP }; }, HL = st('hl'), TC = st('tc');   /* 貼圖名稱的 tp_ 是第二間教室（圖集舊名），時間用臺中 */
   let hT = 0, h0 = 0;   /* 時間停在同一秒多久了（畫面秒） */
   function amp(q, T, k) {   /* [P 的上下抖, S 的左右搖] */
     if (T <= 0 || T < q.tp) return [0, 0]; const u = T - q.ts, hold = h0, rest = T >= WN.TMAX ? Math.exp(-hold / 2.6) : Math.max(0.35, Math.exp(-hold / 7));
@@ -91,8 +93,8 @@
     const s = SP[k], cx = s[4] + s[2] / 2, cy = s[5] + s[3] / 2; if (u <= 0) return false; const p = clamp(u / 1.5, 0, 1), q = p * p; sp(c, k, (x1 - cx) * p + dx, (y1 - cy) * q - Math.sin(Math.PI * p) * 7 * (1 - p) + dy, a1 * p, cx, cy); return true;
   }
   function room(c, k, T, t) {   /* k：hl／tp；c 的原點＝房間原畫面左上角 */
-    const hl = k === 'hl', q = hl ? HL : TP, [p, s] = amp(q, T, hl ? 1 : 0.72), dx = sway(t, s), dy = jolt(t, p, s), u = T - q.ts;
-    c.translate(dx, dy); c.drawImage(IMG[hl ? 'room_hl' : 'room_tp'], 0, 0);
+    const hl = k === 'hl', q = hl ? HL : TC, [p, s] = amp(q, T, hl ? 1 : 0.72), dx = sway(t, s), dy = jolt(t, p, s), u = T - q.ts;
+    c.translate(dx, dy); c.drawImage(IMG[hl ? 'room_hl' : 'room_tc'], 0, 0);
     const J = i => s * Math.sin(t * (21 + i * 3) + i * 2) + p * 0.18 * Math.sin(t * 43 + i), ry = hl ? 72 : 126, R = i => { const s0 = SP[k + '_' + i]; return s0[4] + s0[2] / 2; };
     sp(c, k + '_globe', J(1) * 2.2, 0, J(1) * 0.1, R('globe'), ry); sp(c, k + '_plant', J(2) * 2.4, 0, J(2) * 0.09, R('plant'), ry);
     if (!hl || !fall(c, 'hl_b1', u - 1.6, 0, 0, 474, 268, -Math.PI / 2 - 0.05)) sp(c, k + '_b1', J(3) * 1.4, 0, J(3) * 0.12, R('b1'), ry);
@@ -102,15 +104,15 @@
     const Lp = (n, x, i) => sp(c, k + '_' + n, 0, 0, s * 0.3 * Math.sin(t * 5.3 + i) + s * 0.07 * Math.sin(t * 9.1 + i) + p * 0.012 * Math.sin(t * 8 + i), x, -62); if (hl) { Lp('l1', 170, 0); Lp('l2', 513, 0.7); } else Lp('l1', 202, 0.3);
   }
   function frame(c, x, y, w, h, col) { c.strokeStyle = col; c.lineWidth = 2; e_rr(c, x, y, w, h, 10); c.stroke(); }
-  let nar = 0, city = 0;   /* 0＝整間花蓮教室，1＝縮到右邊；0＝花蓮，1＝臺北 */
+  let nar = 0, city = 0;   /* 0＝整間花蓮教室，1＝縮到右邊；0＝花蓮，1＝臺中 */
   function rooms(c, T, t) {
     const x0 = lerp(RX, NX, nar), w = RX + RW - x0, mid = x0 + w / 2, B = { lo: x0 + 2, hi: RX + RW - 2 }; c.save(); e_rr(c, x0, RY, w, RH, 10); c.clip();
     if (city < 1) { c.save(); c.translate(RX - 22, RY - 16); room(c, 'hl', T, t); c.restore(); }
     if (city > 0) { c.save(); c.globalAlpha *= city; c.translate(NX - 22, RY - 16); room(c, 'tp', T, t); c.restore(); }
     c.restore();
-    const tp = city > 0.5, q = tp ? TP : HL, hit = T > 0 && T >= q.ts, pw = T > 0 && T >= q.tp;
+    const tp = city > 0.5, q = tp ? TC : HL, hit = T > 0 && T >= q.ts, pw = T > 0 && T >= q.tp;
     frame(c, x0, RY, w, RH, hit ? ORG : pw ? BLU : 'rgba(207,218,213,0.55)');
-    text(c, tp ? tr('臺北教室', 'In Taipei') : tr('花蓮教室', 'In Hualien'), x0 + 14, RY + 30, WHT, 'left', B);
+    text(c, tp ? tr('臺中教室', 'In Taichung') : tr('花蓮教室', 'In Hualien'), x0 + 14, RY + 30, WHT, 'left', B);
     let S, C;
     if (T <= 0) { S = [tr('地震還沒發生', 'No earthquake yet')]; C = [WHT]; }
     else if (hit) { S = [tr('S 波到了：用力搖晃', 'S wave: strong shaking')]; C = ['#ffb98a']; if (!tp && T < WN.TA) { S.push(tr('警報還沒發出來', 'No alert yet')); C.push(RED); } else if (T >= WN.TMAX && h0 > 7) { S = [tr('S 波到過了', 'The S wave has passed')]; C = [WHT]; } }
@@ -122,11 +124,11 @@
   function table(c, T) {
     const E = en(), a = 312, b = E ? 436 : 372, d = E ? 530 : 476, R = 31, y0 = 197;
     text(c, tr('城市', 'City'), a, 189, DIM, 'left', N); text(c, tr('S 波抵達', 'S wave'), b, 189, ORG, 'left', N); text(c, tr('警報後還有', 'After alert'), d, 189, YEL, 'left', N);
-    WN_ST.forEach((s, i) => { const y = y0 + i * R, lead = s.ts - WN.TA, rest = s.ts - T, hit = rest <= 0;
+    WN_ST.forEach((s, i) => { const y = y0 + i * R, lead = s.ts - WN.TA, rest = s.ts - T, hit = rest <= 0, none = !!NONE[s.k];
       c.fillStyle = hit ? 'rgba(255,120,60,0.2)' : i % 2 ? 'rgba(255,255,255,0.03)' : 'rgba(255,255,255,0.075)'; c.fillRect(304, y, 346, R - 1);
-      if (s.k === (city > 0.5 ? 'tp' : 'hl')) { c.fillStyle = YEL; c.fillRect(304, y, 3, R - 1); }
+      if (s.k === (city > 0.5 ? 'tc' : 'hl')) { c.fillStyle = YEL; c.fillRect(304, y, 3, R - 1); }
       text(c, tr(s.zh, s.en), a, y + 23, WHT, 'left', N); text(c, tr(`第 ${s.ts.toFixed(0)} 秒`, `${s.ts.toFixed(0)} s`), b, y + 23, WHT, 'left', N);
-      text(c, lead < 0 ? tr('太近，早就在搖', 'too close') : hit ? tr(`搖了（多 ${lead.toFixed(0)} 秒）`, `had ${lead.toFixed(0)} s`) : tr(`還有 ${rest.toFixed(0)} 秒`, `${rest.toFixed(0)} s left`), d, y + 23, lead < 0 ? '#ff9a9a' : hit ? '#bfefff' : YEL, 'left', N); });
+      text(c, none ? tr('沒收到警報', 'no alert') : lead < 0 ? tr('太近，早就在搖', 'too close') : hit ? tr(`搖了（多 ${lead.toFixed(0)} 秒）`, `had ${lead.toFixed(0)} s`) : tr(`還有 ${rest.toFixed(0)} 秒`, `${rest.toFixed(0)} s left`), d, y + 23, none ? DIM : lead < 0 ? '#ff9a9a' : hit ? '#bfefff' : YEL, 'left', N); });
   }
 
   /* ══════════ 五、趴下、掩護、穩住 ══════════ */
@@ -151,8 +153,8 @@
     const k = 1 - smooth(0, 0.2, L.act), n = nar; nar = smooth(0, 1, n);
     if (k > 0) { c.save(); c.globalAlpha = k; if (n > 0) { c.save(); c.beginPath(); c.rect(300, 160, lerp(RX, NX, nar) - 304, 324); c.clip(); table(c, T); c.restore(); } rooms(c, T, t); c.restore(); } nar = n;
     if (L.act > 0) drill(c, L.act, t);
-    text(c, tr('地震：中央氣象署 2024/4/3 花蓮地震（規模 7.2、深度 15.5 公里）', 'Quake: CWA, Hualien 3 Apr 2024 (M 7.2, 15.5 km deep)'), 480, 508, '#b9c9c3', 'center', N);
-    text(c, tr('波速、警報時間、搖晃大小、地形起伏都是示意', 'Wave speeds, alert time, shaking and relief are illustrative'), 480, 534, '#b9c9c3', 'center', N);
+    text(c, tr('中央氣象署 2024/4/3 花蓮地震；波速、警報時間、搖晃、地形是示意', 'CWA Hualien quake, 3 Apr 2024; speeds, timing, shaking: illustrative'), 480, 508, '#b9c9c3', 'center', N);
+    text(c, tr('當天臺北、新竹市、高雄沒收到國家級警報（預估震度未達 4 級）', 'No national alert in Taipei, Hsinchu City, Kaohsiung (est. below 4)'), 480, 534, '#b9c9c3', 'center', N);
   }
 
   /* ══════════ 接上原檔（labDraw 每格呼叫 L.cfg.draw）══════════ */
