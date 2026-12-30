@@ -3208,8 +3208,8 @@
     const st = document.getElementById('cv-status'); if (!st) return;
     const km = Math.round(CVS.myr * 100) * CV.CMY / 10 * 10;
     st.innerHTML = CVS.t <= 0 ? tr('地球內部越深越熱：靠近地核的物質比較熱、上方比較冷。按「開始對流」。', 'The Earth gets hotter with depth: material near the core is hotter, material near the top is cooler. Press Start convection.')
-      : tr(`熱的物質從<b>中央上升</b>，到上方往兩邊流，帶著板塊<b>分開</b>；冷卻後在<b>兩側下沉</b>，板塊在那裡<b>互相推擠</b>。<br>經過約 <b>${Math.round(CVS.myr * 100)} 萬年</b>，每個板塊移動了約 <b>${Math.round(CVS.myr * 50)} 公里</b>（假設每年 5 公分）。`,
-           `Hot material <b>rises in the middle</b> and spreads both ways at the top, carrying the plates <b>apart</b>; cooled material <b>sinks at the sides</b>, where plates <b>push together</b>.<br>After about <b>${(CVS.myr).toFixed(1)} million years</b>, each plate has moved about <b>${Math.round(CVS.myr * 50)} km</b> (at 5 cm a year).`);
+      : tr(`熱的物質從<b>中央上升</b>，到上方往兩邊流，帶著板塊<b>分開</b>，中間的海洋越來越寬；冷卻後在<b>兩側下沉</b>，板塊在那裡<b>互相推擠</b>。<br>經過約 <b>${Math.round(CVS.myr * 100)} 萬年</b>，每個板塊移動了約 <b>${Math.round(CVS.myr * 50)} 公里</b>（假設每年 5 公分）。`,
+           `Hot material <b>rises in the middle</b> and spreads both ways at the top, carrying the plates <b>apart</b> so the ocean between widens; cooled material <b>sinks at the sides</b>, where plates <b>push together</b>.<br>After about <b>${(CVS.myr).toFixed(1)} million years</b>, each plate has moved about <b>${Math.round(CVS.myr * 50)} km</b> (at 5 cm a year).`);
   }
   let cvLastUI = 0;
   function cvDraw(c, t, dt) {
@@ -3405,7 +3405,7 @@
 <script defer src="earth_interior_1_rocks_1229_v1.js?v=20261229-b"></script>
 <script defer src="earth_interior_1_litho_1229_v1.js?v=20261229-b"></script>
 <script defer src="earth_interior_1_pitch_1229_v1.js?v=20261229-b"></script>
-<script defer src="earth_interior_1_convect_1229_v1.js?v=20261229-b"></script>
+<script defer src="earth_interior_1_convect_1229_v1.js?v=20261230-a"></script>
 <script defer src="earth_interior_1_drift_1229_v1.js?v=20261229-b"></script>
 <script src="earth_interior_1_voice_v1.js?v=20261121-auto" defer></script>
 <script defer src="assets/site_fabs_1203_v1.js?v=20261227-a"></script>

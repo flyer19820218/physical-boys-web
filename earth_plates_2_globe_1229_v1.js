@@ -209,7 +209,7 @@
   }
 
   /* ══════════ 整個畫面 ══════════ */
-  const FADE = {}, EURO = ['eu', 'ph'], HL = (() => { const o = [], L = GL_LINES[0], k = Math.cos(16 * GL_D); for (let i = 0; i < L.length; i += 3) if (L[i] * GL_TWV[0] + L[i + 1] * GL_TWV[1] + L[i + 2] * GL_TWV[2] > k) o.push(L[i], L[i + 1], L[i + 2]); return [new Float32Array(o)]; })();
+  const FADE = {}, EURO = ['eu', 'ph'], HL = GL_NEAR_TW;
   function draw(c, t, dt) {
     const Q = glRot(), showB = GLS.mode !== 'coast', act = GLS.mode === 'act', E = en();
     c.drawImage(space(), 0, 0); c.drawImage(globe(Q, showB), CX - LS / 2, CY - LS / 2);
@@ -217,7 +217,7 @@
     if (GLS.tw) { const q = 0.5 + 0.5 * Math.sin(t * 3); c.save(); c.translate(CX, CY); c.lineCap = c.lineJoin = 'round'; lines(c, HL, Q); for (const [k, w] of [[`rgba(255,170,90,${0.2 + 0.2 * q})`, 17], ['rgba(70,28,12,0.8)', 9], ['#ffb670', 5.8], ['#fff0d2', 1.8]]) { c.strokeStyle = k; c.lineWidth = w; c.stroke(); } c.restore(); }
     if (act) {
       const pts = (L, k, s) => { const im = dot(k), a = Q.cp * Q.cl, b = Q.cp * Q.sl; for (const v of L) { const d = v[0] * a + v[1] * b + v[2] * Q.sp; if (d <= 0.04) continue; const p = glPt(Q, v[0], v[1], v[2]); c.globalAlpha = clamp(d * 4, 0, 1) * (k === 'qk' ? 0.8 + 0.2 * Math.sin(t * 2.4 + v[3] * 40) : 1); c.drawImage(im, CX + R * p.e - s / 2, CY - R * p.u - s / 2, s, s); } c.globalAlpha = 1; };
-      pts(GL_QK, 'qk', 19); pts(GL_VO, 'vo', 14.5);
+      pts(GL_QK, 'qk', 11); pts(GL_VO, 'vo', 10.5);
     }
 
     /* 標籤：重要的先占位，後面的放不下就不標 */
@@ -247,7 +247,7 @@
       if (!on) FADE[id] = 0;
     });
     jobs.forEach(f => f()); legend(c);
-    say(c, tr('示意圖：交界線與地震、火山點為簡化示意', 'Schematic: boundaries, quakes and volcanoes simplified'), 16, H - 11, 'rgba(246,243,234,0.88)');
+    say(c, tr('資料：USGS・Smithsonian GVP・Bird 2003', 'Data: USGS · Smithsonian GVP · Bird 2003'), 16, H - 11, 'rgba(246,243,234,0.88)');
     say(c, tr('拖曳可轉動地球', 'Drag to spin the globe'), W - 16, H - 11, CYAN, 'right');
     ST.boxes = taken;
   }

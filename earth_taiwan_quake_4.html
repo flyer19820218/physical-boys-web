@@ -1189,7 +1189,7 @@
           <ul>
             <li data-zh="USGS 地震目錄：2000～2023 年、規模 4.5 以上，臺灣附近共一千多次" data-en="USGS catalogue: 2000–2023, magnitude 4.5+, over a thousand near Taiwan">USGS 地震目錄：2000～2023 年、規模 4.5 以上，臺灣附近共一千多次</li>
             <li data-zh="三個區的範圍是為了數數畫的長方形，不是正式的分界" data-en="The three zones are rectangles drawn for counting, not official borders">三個區的範圍是為了數數畫的長方形，不是正式的分界</li>
-            <li data-zh="深度沒有精確測定的地震（USGS 先填 10 或 35 公里）不畫進剖面" data-en="Quakes without a measured depth (USGS fills in 10 or 35 km) are left out of the profile">深度沒有精確測定的地震（USGS 先填 10 或 35 公里）不畫進剖面</li>
+            <li data-zh="深度沒有精確測定的地震（USGS 先填 10、33 或 35 公里）不畫進剖面" data-en="Quakes without a measured depth (USGS fills in 10, 33 or 35 km) are left out of the profile">深度沒有精確測定的地震（USGS 先填 10、33 或 35 公里）不畫進剖面</li>
           </ul>
         </div>
       </div>
@@ -2731,7 +2731,7 @@
     PF: { x: 440, y: 168, w: 480, h: 250, lo0: 119.8, lo1: 122.8, d1: 100, la0: 23.0, la1: 24.3 } };
   const qmIn = (q, b) => q.lo >= b[0] && q.lo <= b[1] && q.la >= b[2] && q.la <= b[3];
   const qmCount = () => { const n = { w: 0, e: 0, ne: 0 }; TQ.eq.forEach(q => { for (const k in QM.Z) if (qmIn(q, QM.Z[k])) n[k]++; }); return n; };
-  const qmMed = k => { const d = TQ.eq.filter(q => qmIn(q, QM.Z[k])).map(q => q.d).sort((a, b) => a - b); return d.length ? d[Math.floor(d.length / 2)] : 0; };
+  const qmMed = k => { const d = TQ.eq.filter(q => qmIn(q, QM.Z[k]) && q.d !== 10 && q.d !== 33 && q.d !== 35).map(q => q.d).sort /* 不算 USGS 先填的深度 */((a, b) => a - b); return d.length ? d[Math.floor(d.length / 2)] : 0; };
   function qmInit(L) { L.yr = 1999; L.zn = 0; L.pf = 0; L.pl = 0; }
   const QM_TIP = {
     s1: ['experimenting', '把 2000～2023 年發生在臺灣附近、規模 4.5 以上的<b>真實地震</b>一年一年點上去。', 'Plot every <b>real earthquake</b> of magnitude 4.5 or more near Taiwan from 2000 to 2023, year by year.'],
@@ -2814,10 +2814,10 @@
     /* 陸地（臺灣的東西寬度） */
     c.fillStyle = '#cbb98d'; c.fillRect(X(120.15), P.y - 6, X(121.55) - X(120.15), 6);
     const n = Math.floor(TQ.eq.length * Math.min(1, L.pf * 1.3));
-    TQ.eq.slice(0, n).forEach(q => { if (q.la < P.la0 || q.la > P.la1 || q.lo < P.lo0 || q.lo > P.lo1 || q.d > P.d1 || q.d === 10 || q.d === 35) return; c.fillStyle = tqDepthCol(q.d); c.beginPath(); c.arc(X(q.lo), Y(q.d), 1.4 + (q.m - 4.5) * 1.4, 0, Math.PI * 2); c.fill(); });
+    TQ.eq.slice(0, n).forEach(q => { if (q.la < P.la0 || q.la > P.la1 || q.lo < P.lo0 || q.lo > P.lo1 || q.d > P.d1 || q.d === 10 || q.d === 33 || q.d === 35) return; c.fillStyle = tqDepthCol(q.d); c.beginPath(); c.arc(X(q.lo), Y(q.d), 1.4 + (q.m - 4.5) * 1.4, 0, Math.PI * 2); c.fill(); });
     e_txt(c, tr('← 西　臺灣　東 →', '← west　Taiwan　east →'), X(120.85), P.y - 12, '#f6f3ea', 13, 'center', 200);
     e_txt(c, tr('深度', 'Depth'), P.x - 6, P.y + 14, '#cfdad5', 13, 'right', 40);
-    e_txt(c, tr('深度沒有精確測定的地震（USGS 先填 10 或 35 km）不畫進剖面', 'Quakes without a measured depth (USGS fills in 10 or 35 km) are left out'), P.x, P.y + P.h + 15, '#9fb3ab', 12, 'left', P.w);
+    e_txt(c, tr('深度沒有精確測定的地震（USGS 先填 10、33 或 35 km）不畫進剖面', 'Quakes without a measured depth (USGS fills in 10, 33 or 35 km) are left out'), P.x, P.y + P.h + 15, '#9fb3ab', 12, 'left', P.w);
     if (L.pf > 0.8) { e_label(c, tr(`西部中位數 ${qmMed('w')} km：很淺`, `West median ${qmMed('w')} km: shallow`), P.x + 10, P.y + P.h - 40, '#ffb347', 14, 'left', true, 230);
       e_label(c, tr('往東越來越深', 'Deeper to the east'), P.x + P.w - 10, P.y + P.h - 40, '#55c8ff', 14, 'right', true, 200); }
     c.restore();
@@ -3406,7 +3406,7 @@
 <script defer src="assets/quiz/quiz_earth_taiwan_quake_4_exam_1229_v1.js?v=20261229-a"></script>
 <script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
 <script defer src="earth_taiwan_quake_4_island_1229_v1.js?v=20261229-b"></script>
-<script defer src="earth_taiwan_quake_4_quakes_1229_v1.js?v=20261229-b"></script>
+<script defer src="earth_taiwan_quake_4_quakes_1229_v1.js?v=20261230-a"></script>
 <script defer src="earth_taiwan_quake_4_focus_1229_v1.js?v=20261229-b"></script>
 <script defer src="earth_taiwan_quake_4_intensity_1229_v1.js?v=20261229-b"></script>
 <script defer src="earth_taiwan_quake_4_warning_1229_v1.js?v=20261229-b"></script>

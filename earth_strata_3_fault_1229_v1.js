@@ -183,7 +183,7 @@
     const M = block(c, m, L.d, E, t, sh, L.cr);
     if (L.ld > 0) stress(c, m, kEase(Math.min(1, L.ld)) * (1 - q), L.cr, M, t);
     if (L.cr > 0) faultLine(c, m, L.d, L.cr, D);
-    const F = P(xf(g, FT.FOC), FT.FOC, 0), Q = P(xf(g, FT.FOC), 0, 0, m === 's' ? null : D);
+    const F = P(xf(g, FT.FOC), FT.FOC, 0), Q = P(xf(g, FT.FOC), 0, 0, m === 's' ? null : { x: 0, y: D.y, z: 0 });   /* 震央＝震源正上方：只跟著地面升降 */
     if (L.eq > 0 && L.eq < 1) { waves(c, m, L.eq, M, D); dust(c, m, L.eq, D); }
     if (L.d > 0) { c.save(); c.setLineDash([5, 4]); [[4, 'rgba(20,20,20,0.55)'], [2, '#ffffff']].forEach(([w, col]) => { c.lineWidth = w; c.strokeStyle = col; c.beginPath(); c.moveTo(F[0], F[1] - 11); c.lineTo(Q[0], Q[1] + 5); c.stroke(); }); c.restore();
       esStar(c, F[0], F[1], 12); c.fillStyle = '#ff4d4d'; c.strokeStyle = '#fff4dd'; c.lineWidth = 1.6; c.beginPath(); c.arc(Q[0], Q[1], 5.5, 0, 6.3); c.fill(); c.stroke(); }

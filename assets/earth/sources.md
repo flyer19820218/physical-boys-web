@@ -16,3 +16,15 @@
 | `wn_map_1229_v1.webp` | 由 `earth_taiwan_quake_4_intensity_1229_v1.js` 算出的地圖存成圖；海岸線 Natural Earth（公有領域） | 山與海底起伏是示意，不是實測網格 |
 
 - 使用處：`earth_taiwan_quake_4_warning_1229_v1.js`。
+
+## plates_2/（板塊、地震、火山世界圖與地球儀，2026-12-30）
+
+| 檔案／資料 | 作者／來源 | 修改 |
+|---|---|---|
+| `earth_plates_2_evidence_{all,quakes,volcanoes,boundaries}_1230_v1.png` | 本站用真實資料繪製（`tools/geo/plates_maps_1230.py`） | 世界圖只畫規模 5.8 以上地震（去掉核子試爆區）與有全新世紀錄的火山 |
+| 地震資料 | USGS 1965–2016 地震目錄（經 [plotly/datasets](https://github.com/plotly/datasets) `earthquakes-23k.csv`） | 地球儀取規模 6.5 以上 |
+| 火山資料 | Smithsonian Global Volcanism Program 全新世火山名錄（經 plotly/datasets `volcano_db.csv`） | 地球儀只取有歷史紀錄的火山 |
+| 板塊交界 | Bird, P. (2003) PB2002（[fraxen/tectonicplates](https://github.com/fraxen/tectonicplates)，ODC-By） | 小板塊併入課本的大板塊、線條簡化 |
+| 海岸線 | Natural Earth（公有領域） | — |
+
+- 使用處：`earth_plates_2.html`、`earth_plates_2_globe_1229_v1.js`、`earth_plates_2_world_1229_v1.js`。

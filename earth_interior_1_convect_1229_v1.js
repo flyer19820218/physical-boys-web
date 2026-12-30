@@ -158,14 +158,28 @@
   const mount = () => cached('cvM', () => { const q = 3, w = 76, h = 34, T = canvas(w * q, h * q), k = T.getContext('2d'); k.scale(q, q);
     const HT = x => { const e = smooth(0, 16, x) * smooth(76, 56, x); let v = 0; for (const [cx, a, s] of [[14, 13, 12], [28, 24, 15], [43, 29, 16], [58, 19, 14], [70, 10, 11]]) v = Math.max(v, a * (1 - Math.abs(x - cx) / s)); return Math.max(0, v + NZ(x * 3, 40, 14, 14, 311) * 4 + NZ(x * 3, 40, 5, 5, 313) * 2) * e; };
     for (let x = 0; x < w; x += 0.34) { const z = HT(x), sl = HT(x + 1.6) - HT(x - 1.6); for (let y = 0; y < z; y += 0.34) { const r = NZ(x * 4 + y * 3, y * 4 + 60, 11, 11, 315) + NZ(x * 4 - y * 3, y * 5 + 60, 4, 4, 317) * 0.6, li = clamp(0.92 + sl * 0.09 + r * 0.7, 0.62, 1.25), sn = y > 14 + r * 7 && z > 15; const C = sn ? [240, 245, 250] : mix([88, 118, 68], [140, 122, 104], smooth(3, 10, y + r * 5)); k.fillStyle = css(C.map(v => v * (sn ? lerp(li, 1, 0.45) : li))); k.fillRect(x, h - y, 0.5, 0.5); } } return T; });
-  /* 海底火山與小島：跟著板塊走（原檔的小三角形，同樣 7 個、同樣速度） */
-  /* wet＝水面以下看到的樣子（泡在海水裡的深色岩石），水面以上才有沙灘和綠色植被 */
-  const IW = 60, IH = 32, isle = (big, wet) => cached('cvI' + big + wet, () => { const q = 3, w = IW, h = IH, T = canvas(w * q, h * q), k = T.getContext('2d'); k.scale(q, q); const z0 = big ? 28 : 10.5, hw = big ? 27 : 17, HT = x => { const d = Math.abs(x - w / 2) / hw; return d < 1 ? Math.min(z0 * 0.9, z0 * Math.pow(1 - d, big ? 1.12 : 0.9)) + NZ(x * 4, 90, 14, 14, 319) * 1.6 * (1 - d) : 0; };
-    for (let x = 0; x < w; x += 0.34) { const z = HT(x), sl = HT(x + 1.2) - HT(x - 1.2); for (let y = 0; y < z; y += 0.34) { const r = NZ(x * 4, y * 4 + 90, 9, 9, 321) + NZ(x * 4, y * 4 + 90, 24, 8, 323) * 0.6, li = clamp(0.95 + sl * 0.11 + r * 0.4, 0.55, 1.3) * (z - y < 0.9 && wet ? 0.6 : 1), C = wet ? mix([66, 74, 84], [88, 104, 114], y / 13) : y < 15 ? [232, 212, 158] : r > 0.42 ? [124, 104, 84] : y > z - 2.2 ? [124, 186, 82] : [66, 132, 62]; k.fillStyle = css(C.map(v => v * li)); k.fillRect(x, h - y, 0.5, 0.5); } } return T; });
   const WL = 13; /* 海水深（加高畫） */
-  function sea(c, t, m, wet) {
-    c.save(); c.beginPath(); if (wet) c.arc(O.x, O.y, R + WL, -PI, 0); else { c.arc(O.x, O.y, R + 60, -PI, 0); c.arc(O.x, O.y, R + WL, 0, -PI, true); } c.clip(); const L = U1 + 22;
-    for (let k = 0; k < 7; k++) { const u = mod((k + (m > 0 ? 0.55 : 0.2)) / 7 * L + VP * t, L), s = smooth(8, 62, u) * smooth(L, L - 34, u); if (s < 0.04) continue; const p = at(u), cs = Math.cos(p[2]), sn = Math.sin(p[2]), w = IW * (0.6 + 0.4 * s), h = IH * s; c.setTransform(m * cs, sn, -m * sn, cs, O.x + m * (p[0] - O.x), p[1]); c.drawImage(isle(k === 0 || k === 2 || k === 5 ? 1 : 0, wet), -w / 2, -h + 0.8, w, h); }
+  /* 海底擴張：兩塊大陸一開始靠得很近，跟著板塊往兩側漂開，中間的海洋越來越寬。
+     前段速度＝板塊速度 VP，接近推擠處時慢慢放緩；分離處只有低矮的中洋脊，不冒出任何山 */
+  const U0 = 62, UMAX = 300, spread = T => { const D = UMAX - U0, k = 0.72 * D, x = VP * T; return x < k ? x : k + (D - k) * (1 - Math.exp(-(x - k) / (D - k))); };
+  const UT = 20; /* 大陸頂面高出海底幾像素（比海面高） */
+  function continent(c, s, m) {
+    const S = land(), uc = U0 + s, a0 = uc / R, a1 = COAST + 0.004, mir = () => c.setTransform(m, 0, 0, 1, m < 0 ? 2 * O.x : 0, 0);
+    const shape = () => { c.beginPath(); c.moveTo(...pt(a0, R - 2)); c.lineTo(...pt(a0 + 0.022, R + UT)); c.arc(O.x, O.y, R + UT, -PI / 2 + a0 + 0.022, -PI / 2 + a1); c.lineTo(...pt(a1, R - 9)); c.arc(O.x, O.y, R - 9, -PI / 2 + a1, -PI / 2 + a0 + 0.012, true); c.closePath(); };
+    c.save(); mir(); shape(); c.clip();
+    for (let u = uc - 4; u < a1 * R + 3; u += 4) { const th = u / R, q = pt(th, R + UT), cs = Math.cos(th), sn = Math.sin(th); c.setTransform(m * cs, sn, -m * sn, cs, O.x + m * (q[0] - O.x), q[1]); c.drawImage(S, mod(u - uc + 90, TW) * TQ, 0, 5 * TQ, 31 * TQ, 0, 0, 5, 31); }
+    c.restore(); c.save(); mir(); shape(); c.strokeStyle = 'rgba(40,24,18,0.75)'; c.lineWidth = 1.6; c.lineJoin = 'round'; c.stroke();
+    /* 推擠處的山：大陸擠向旁邊的板塊，越擠越高 */
+    const g = 0.3 + 0.9 * clamp(s / (UMAX - U0), 0, 1), th = COAST - 0.012, q = pt(th, R + UT - 1); c.translate(q[0], q[1]); c.rotate(th); c.drawImage(mount(), -34, -32 * g, 68, 32 * g); c.restore();
+  }
+  /* 海洋寬度：兩岸之間的雙箭頭 */
+  function span(c, s) {
+    const a = (U0 + s) / R, r = R - 40;
+    c.save(); c.lineCap = c.lineJoin = 'round';
+    for (const [w, k] of [[7, 'rgba(10,28,40,0.75)'], [3, '#bfefff']]) {
+      c.strokeStyle = k; c.lineWidth = w; c.beginPath(); c.arc(O.x, O.y, r, -PI / 2 - a, -PI / 2 + a); c.stroke();
+      for (const m of [-1, 1]) { const q = pt(m * a, r); c.save(); c.translate(q[0], q[1]); c.rotate(m * a); c.beginPath(); c.moveTo(-m * 12, -8); c.lineTo(0, 0); c.lineTo(-m * 12, 8); c.stroke(); c.beginPath(); c.moveTo(0, -12); c.lineTo(0, 12); c.stroke(); c.restore(); }
+    }
     c.restore();
   }
   const waterPath = c => { const P = route(), j = Math.ceil((U1 + 34) / DU); c.beginPath(); c.arc(O.x, O.y, R + WL, -PI / 2 - COAST, -PI / 2 + COAST); for (let i = j; i >= 0; i--) c.lineTo(P[i][0], P[i][1]); for (let i = 0; i <= j; i++) c.lineTo(2 * O.x - P[i][0], P[i][1]); c.closePath(); };
@@ -189,9 +203,11 @@
   }
   function text(c, heat) {
     const Z = zh(), two = (s, x, y, col, al, o) => lines(c, s, x, y, col, al, o);
-    label(c, tr('分離處', 'Moving apart'), O.x, 78, YEL, 'center');
-    for (const m of [-1, 1]) { const x = O.x + m * 462; if (Z) label(c, '推擠處', x, 172, YEL, m < 0 ? 'left' : 'right'); else two(['Pushing', 'together'], x, 146, YEL, m < 0 ? 'left' : 'right', { lh: 25 });
-      const p = pt(m * 0.385, R + 40); label(c, tr('板塊', 'Plate'), p[0], p[1], WHT, 'center');
+    label(c, tr('分離處', 'Moving apart'), O.x, 46, YEL, 'center');
+    const sp = spread(CVS.t), uc = U0 + sp; label(c, CVS.t > 0 ? tr('海洋越來越寬', 'The ocean widens') : tr('海洋', 'Ocean'), O.x, 196, '#bfefff', 'center');
+    for (const m of [-1, 1]) { const x = O.x + m * 462; if (Z) label(c, '推擠處', x, 92, YEL, m < 0 ? 'left' : 'right'); else two(['Pushing', 'together'], x, 78, YEL, m < 0 ? 'left' : 'right', { lh: 25 });
+      const p = pt(m * 0.42, R - 70); label(c, tr('板塊', 'Plate'), p[0], p[1], WHT, 'center');
+      const d = pt(m * ((uc + COAST * R) / 2 + 14) / R, R + 56); label(c, tr('大陸', 'Continent'), d[0], d[1], '#ffe9c4', 'center');
       const q = pt(m * 0.345, 572); if (Z) label(c, '冷卻後下沉', q[0], q[1], heat ? '#a9d6ff' : WHT, 'center'); else two(['Cooled', 'material sinks'], q[0], q[1] - 12, heat ? '#a9d6ff' : WHT, 'center', { lh: 25 }); }
     if (Z) label(c, '熱的物質上升', O.x, 292, '#ffd98a', 'center'); else two(['Hot material', 'rises'], O.x, 280, '#ffd98a', 'center', { lh: 25 });
     label(c, tr('地核（最熱）', 'Core (hottest)'), O.x, 518, '#4a2608', 'center', NP);
@@ -205,15 +221,15 @@
     mantle(c, T, heat); c.drawImage(core(), 170, 464); c.save(); c.beginPath(); c.arc(O.x, O.y, RC, -PI / 2 - SP, -PI / 2 + SP); c.lineTo(O.x, O.y); c.closePath(); c.clip(); E.flow(c, 200, 470, 560, 70, t, 0.3, 4, 0); c.restore();
     c.strokeStyle = 'rgba(255,232,160,0.85)'; c.lineWidth = 2; c.beginPath(); c.arc(O.x, O.y, RC, -PI / 2 - SP, -PI / 2 + SP); c.stroke();
     c.save(); c.beginPath(); c.moveTo(O.x, O.y); c.lineTo(...pt(-SP, 1100)); c.lineTo(...pt(SP, 1100)); c.closePath(); c.clip();
-    for (const m of [1, -1]) { neighbour(c, T, m); plate(c, T, m); } ridge(c, t, CVS.run); water(c, t); for (const m of [1, -1]) { sea(c, T, m, 1); sea(c, T, m, 0); } c.restore();
-    c.drawImage(hills(), 0, 0); arrows(c, T);
+    const sp = spread(T), Te = sp / VP; for (const m of [1, -1]) { neighbour(c, Te, m); plate(c, Te, m); } ridge(c, t, CVS.run); water(c, t); for (const m of [1, -1]) continent(c, sp, m); c.restore();
+    c.drawImage(hills(), 0, 0); arrows(c, T); span(c, sp);
     c.save(); c.lineCap = 'round'; for (const m of [-1, 1]) for (const [w, k] of [[3.4, 'rgba(24,14,12,0.45)'], [1.4, 'rgba(255,240,214,0.7)']]) { c.strokeStyle = k; c.lineWidth = w; c.beginPath(); c.moveTo(...pt(m * SP, 400)); c.lineTo(...pt(m * SP, R + 9)); c.stroke(); } c.restore();
-    for (const m of [-1, 1]) { yArrow(c, [0.13, R + 40], [0.29, R + 40], m); yArrow(c, [0.601, R + 53], [0.55, R + 45], m); }
+    for (const m of [-1, 1]) { yArrow(c, [(U0 + sp - 46) / R, R + 40], [(U0 + sp + 26) / R, R + 40], m); yArrow(c, [0.615, R + 62], [0.57, R + 54], m); }
     text(c, heat);
   }
 
   /* 貼圖趁空檔一張一張先算好，打開這個分頁時才不會卡 */
-  const WARM = [world, () => atlas(true), () => atlas(false), ocean, land, back, core, hills, () => isle(0, 1), () => isle(1, 1), () => isle(1, 0), () => isle(0, 0), () => E.flow(canvas(4, 4).getContext('2d'), 0, 0, 4, 4, 0, 1, 1, 0)];
+  const WARM = [world, () => atlas(true), () => atlas(false), ocean, land, back, core, hills, mount, () => E.flow(canvas(4, 4).getContext('2d'), 0, 0, 4, 4, 0, 1, 1, 0)];
   const warm = i => { if (i < WARM.length) setTimeout(() => { try { WARM[i](); warm(i + 1); } catch (e) { /* 真的畫的時候會退回原本的畫法 */ } }, i ? 60 : 1800); };
   window.addEventListener('load', () => warm(0));
 

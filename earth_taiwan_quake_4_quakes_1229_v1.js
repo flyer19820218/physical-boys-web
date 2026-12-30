@@ -144,7 +144,7 @@
     c.drawImage(DC, MX, MY); const p = yr - Math.floor(yr);
     for (let i = upto; i < E.length && E[i].y <= yr; i++) { const q = E[i], x = M.x(q.lo), y = M.y(q.la), r = rad(q.m), col = tqDepthCol(q.d); dot(c, x, y, r + 1.5, col); const a = c.globalAlpha; c.globalAlpha = a * 0.9 * (1 - p); c.strokeStyle = col; c.lineWidth = 1.8; c.beginPath(); c.arc(x, y, r + 2 + (6 + r * 2) * p, 0, TAU); c.stroke(); c.globalAlpha = a; }
   }
-  const prof = TQ.eq.map((q, i) => [q, i]).filter(([q]) => !(q.la < P.la0 || q.la > P.la1 || q.lo < P.lo0 || q.lo > P.lo1 || q.d > P.d1 || q.d === 10 || q.d === 35));   /* 篩選條件照原檔 */
+  const prof = TQ.eq.map((q, i) => [q, i]).filter(([q]) => !(q.la < P.la0 || q.la > P.la1 || q.lo < P.lo0 || q.lo > P.lo1 || q.d > P.d1 || q.d === 10 || q.d === 33 || q.d === 35));   /* 篩選條件照原檔 */
   const CNT = qmCount(), MED = qmMed('w');
 
   /* ══════════ 三、文字與版面（一律 22px 以上）══════════ */
@@ -202,8 +202,8 @@
     text(c, tr('← 西', '← West'), P.x + 2, P.y - 14, WHT, 'left', N); text(c, tr('東 →', 'East →'), P.x + P.w - 2, P.y - 14, WHT, 'right', N); text(c, tr('臺灣', 'Taiwan'), E ? 532 : 516, P.y - 14, YEL, 'left', N);
     if (L.pf > 0.8) { c.globalAlpha = a * smooth(0.8, 0.92, L.pf); text(c, tr(`西部中位數 ${MED} km：很淺`, `West median ${MED} km: shallow`), P.x + 10, P.y + P.h - 9, '#ffb347', 'left'); text(c, tr('往東越來越深', 'Deeper to the east'), P.x + P.w - 10, P.y + P.h - 40, '#55c8ff', 'right'); c.globalAlpha = a; }
     const k1 = 1 - smooth(0, 0.45, L.pl), k2 = smooth(0.45, 1, L.pl);   /* 說明：最後一步縮成一行，讓出結論的位置 */
-    if (k1 > 0) { c.globalAlpha = a * k1; text(c, E ? ['Quakes without a measured depth (USGS fills', 'in 10 or 35 km) are left out. Heights exaggerated.'] : ['深度沒有精確測定的地震（USGS 先填 10 或', '35 km）不畫進剖面；地表的山高是放大的示意'], RX, 446, '#cfdad5', 'left', N); }
-    if (k2 > 0) { c.globalAlpha = a * k2; text(c, tr('深度沒測準的（先填 10 或 35 km）不畫；山高放大', 'Unmeasured depths (10, 35 km) left out'), RX, 442, '#cfdad5', 'left', N); text(c, tr('地震集中在兩板塊推擠的交界附近', 'Quakes cluster where the plates collide'), RX, 470, YEL, 'left', N); text(c, tr('推擠方向西北—東南 → 山脈、斷層大多南北向', 'Push is NW–SE → mountains, faults run N–S'), RX, 497, WHT, 'left', N); }
+    if (k1 > 0) { c.globalAlpha = a * k1; text(c, E ? ['Quakes without a measured depth (USGS fills', 'in 10, 33 or 35 km) are left out. Heights exaggerated.'] : ['深度沒有精確測定的地震（USGS 先填 10、33', '或 35 km）不畫進剖面；地表的山高是放大的示意'], RX, 446, '#cfdad5', 'left', N); }
+    if (k2 > 0) { c.globalAlpha = a * k2; text(c, tr('深度沒測準的（先填 10、33、35 km）不畫；山高放大', 'Unmeasured depths (10, 33, 35 km) left out'), RX, 442, '#cfdad5', 'left', N); text(c, tr('地震集中在兩板塊推擠的交界附近', 'Quakes cluster where the plates collide'), RX, 470, YEL, 'left', N); text(c, tr('推擠方向西北—東南 → 山脈、斷層大多南北向', 'Push is NW–SE → mountains, faults run N–S'), RX, 497, WHT, 'left', N); }
     c.restore();
   }
 
