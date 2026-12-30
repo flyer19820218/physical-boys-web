@@ -4711,28 +4711,29 @@
     return (PN.L = L);
   }
 
-  /* ── 車流：兩線道，車輛數與速度連動（車越多越塞，開得越慢）
-       每線道 6 個固定車位、間隔 200 px（不會撞在一起）；要幾台就平均挑幾個車位上路，車位只在畫面外才換狀態 ── */
+  /* ── 車流：兩線道，車流量越大車越多、車速固定（2026-12-31：舊版「越塞越慢」學生看起來像車沒變多）
+       每線道 10 個固定車位、間隔 120 px（不會撞在一起）；依固定順序上路，滑桿往上只會加車，0.3 秒淡入淡出 ── */
+  const PN_SLOTS = 10, PN_ORDER = [0, 5, 2, 7, 4, 9, 1, 6, 3, 8];
+  const pnNCar = () => Math.round(2 * PN_SLOTS * PN.car);
+  const PN_SPEED = 105;
+  const pnLaneN = k => { const n = pnNCar(); return k ? Math.floor(n / 2) : Math.ceil(n / 2); };
+  const pnSlotOn = (k, j) => PN_ORDER.indexOf(j) < pnLaneN(k);
   function pnLanes() {
     if (PN.lanes) return PN.lanes;
     const cols = ['#e05a4f', '#4d8fd6', '#f2f0ea', '#ffd166', '#6fbf73', '#9b7fd1', '#e8964a', '#5ec4c4'];
     const types = ['car', 'van', 'bus', 'car', 'truck', 'car'];
-    PN.lanes = [0, 1].map(k => ({ d: k ? -1 : 1, y: k ? 478 : 454, off: k * 100,
-      car: [...Array(6)].map((_, j) => ({ type: types[(j + k * 3) % 6], col: cols[(j * 3 + k * 5) % 8], on: true, ex: labH(j * 7 + k) })) }));
+    PN.lanes = [0, 1].map(k => ({ d: k ? -1 : 1, y: k ? 478 : 454, off: k * 60,
+      car: [...Array(PN_SLOTS)].map((_, j) => ({ type: types[(j + k * 3) % 6], col: cols[(j * 3 + k * 5) % 8], on: pnSlotOn(k, j), a: pnSlotOn(k, j) ? 1 : 0, ex: labH(j * 7 + k) })) }));
     return PN.lanes;
   }
-  const pnNCar = () => Math.round(2 + 10 * PN.car);
-  const pnSpeed = () => 135 - 75 * PN.car;
-  const pnLaneN = k => { const n = pnNCar(); return k ? Math.floor(n / 2) : Math.ceil(n / 2); };
-  const pnSlotOn = (k, j) => { const n = pnLaneN(k); for (let i = 0; i < n; i++) if (Math.round(i * 6 / n) % 6 === j) return true; return false; };
   function pnCarStep(dt) {
-    const v = pnSpeed(), span = PN.W + 240, gap = span / 6;
+    const span = PN.W + 240, gap = span / PN_SLOTS;
     pnLanes().forEach((ln, k) => {
-      ln.off = (ln.off + v * dt) % span;
+      ln.off = (ln.off + PN_SPEED * dt) % span;
       ln.car.forEach((q, j) => {
         let x = ((ln.off + j * gap) % span + span) % span - 120; if (ln.d < 0) x = PN.W - x;
         q.x = x; q.vis = x > -70 && x < PN.W + 70;
-        if (!q.vis) q.on = pnSlotOn(k, j);       /* 只在畫面外才上路／下路，不會憑空出現 */
+        q.on = pnSlotOn(k, j); q.a = kClamp(q.a + (q.on ? dt : -dt) / 0.3, 0, 1);   /* 拉滑桿馬上增減車 */
         if (q.on && q.vis) { q.ex -= dt; if (q.ex <= 0) { q.ex = 0.32 + 0.2 * labH(j + PN.t); const half = q.type === 'bus' ? 46 : q.type === 'truck' ? 34 : 24;
           pnPuff(x - ln.d * half, ln.y - 7, -ln.d * 12 + 6, -10, 3, 13, 1.5, 'ex');
           if (labH(PN.t * 3.1 + j) < 0.45) pnDot(x - ln.d * half, ln.y - 8, ['co', 'nox', 'pm'][Math.floor(labH(PN.t * 7.3 + j) * 3)], -ln.d * 10 + 10, -18); } }
@@ -4977,7 +4978,7 @@
     pnStatue(c, 836, 420, PN.cor, t);
     /* 道路、車輛、排氣 */
     c.drawImage(L.road, 0, 0);
-    pnLanes().forEach(ln => ln.car.forEach(q => { if (q.on && q.vis) pnCarDraw(c, q.x, ln.y, ln.d, q.type, q.col, t); }));
+    pnLanes().forEach(ln => ln.car.forEach(q => { if (q.a > 0 && q.vis) { c.save(); c.globalAlpha = q.a; pnCarDraw(c, q.x, ln.y, ln.d, q.type, q.col, t); c.restore(); } }));
     PN.puffs.forEach(p => { if (p.kind !== 'ex') return; const u = p.age / p.life; kBlob(c, '#a7a39c', p.x, p.y, kLerp(p.r0, p.r1, u), 0.5 * (1 - u)); });
     c.fillStyle = haze; c.globalAlpha = Math.min(0.2, 0.15 * pm); c.fillRect(0, 432, PN.W, 56); c.globalAlpha = 1;
     /* 雨：雨雲、雨絲、水花；酸雨偏黃綠 */
