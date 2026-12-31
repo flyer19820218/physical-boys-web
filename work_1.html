@@ -1090,7 +1090,7 @@
         <button class="action-btn btn-pink" onclick="drawWorkScene('neg', this)" data-zh="🔴 摩擦力煞車 (作負功)" data-en="🔴 Friction Braking (Negative Work)">🔴 摩擦力煞車 (作負功)</button>
       </div>
       <div class="stage-container">
-        <canvas id="workCanvas" width="1000" height="360"></canvas>
+        <canvas id="workCanvas" width="1000" height="420" style="aspect-ratio: 1000 / 420;"></canvas>
       </div>
       <div id="workExplain" class="explain-box"></div>
     <div class="btn-group" style="margin-top: 4px;">
@@ -1164,7 +1164,7 @@
         <button class="action-btn btn-green" onclick="drawBagScene('up', this)" data-zh="2. 爬樓梯上樓 (有垂直分量)" data-en="2. Climbing Stairs (Vertical h)">2. 爬樓梯上樓 (有垂直分量)</button>
       </div>
       <div class="stage-container">
-        <canvas id="bagCanvas" width="1000" height="360"></canvas>
+        <canvas id="bagCanvas" width="1000" height="420" style="aspect-ratio: 1000 / 420;"></canvas>
       </div>
       <div id="bagExplain" class="explain-box"></div>
     </div>
@@ -1628,6 +1628,12 @@
   <div class="page-foot" data-zh="物理黑板教室 ｜ 功的定義、正負功與功率 ｜ V5 互動教材" data-en="Physics Chalkboard | Work, Positive/Negative Work &amp; Power | V5 Interactive Unit">物理黑板教室 ｜ 功的定義、正負功與功率 ｜ V5 互動教材</div>
 </div>
 
+<script src="newton_2_march_1231_v1.js?v=20261231-e"></script>
+<script src="work_1_common_0101_v1.js?v=20270101-a"></script>
+<script src="work_1_march_0101_v1.js?v=20270101-a"></script>
+<script src="work_1_push_0101_v1.js?v=20270101-a"></script>
+<script src="work_1_bag_0101_v1.js?v=20270101-a"></script>
+<script src="work_1_climb_0101_v1.js?v=20270101-a"></script>
 <script>
   // --- 雙語系統 ---
   let LANG = 'zh';
@@ -1711,7 +1717,7 @@
     ctx.restore();
   }
 
-  // --- 分頁二：正負功互動畫布 (1000 x 360 高畫質佈局) ---
+  // --- 分頁二：正負功互動畫布 (1000 x 420) ---
   let currentWorkType = 'pos';
   function drawWorkScene(type, btn, offset) {
     currentWorkType = type;
@@ -1723,46 +1729,13 @@
     const canvas = document.getElementById('workCanvas');
     if(!canvas) return;
     const ctx = canvas.getContext('2d');
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-
     const exp = document.getElementById('workExplain');
 
-    // 地面 (亮黃虛線)
-    ctx.save();
-    ctx.strokeStyle = '#ffe066';
-    ctx.lineWidth = 4;
-    ctx.setLineDash([10, 10]);
-    ctx.beginPath();
-    ctx.moveTo(80, 260);
-    ctx.lineTo(920, 260);
-    ctx.stroke();
-    ctx.restore();
-
-    // V5 新增：整組（木箱＋箭頭）沿地面平移，原座標完全不變
-    ctx.save();
-    ctx.translate(offset || 0, 0);
-
-    // 木箱 (居中偏左 x: 440, y: 150, w: 140, h: 110)
-    ctx.save();
-    ctx.fillStyle = 'rgba(77, 210, 255, 0.2)';
-    ctx.strokeStyle = '#4dd2ff';
-    ctx.lineWidth = 4;
-    ctx.fillRect(430, 150, 140, 110);
-    ctx.strokeRect(430, 150, 140, 110);
-    
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 22px "Noto Sans TC"';
-    ctx.textAlign = 'center';
-    ctx.fillText(tr("木箱", "Crate"), 500, 212);
-    ctx.restore();
-
-    // 位移方向 S (永遠向右，草綠色)
-    drawArrow(ctx, 430, 100, 590, 100, '#33cc99', 5, tr("S (位移向右)", "S (Displacement Right)"), 0, -18, "center");
+    // 畫面（work_1_push_0101_v1.js）：數值沿用 WK_DATA 與 wkHud 的算式
+    const wd = WK_DATA[type] || WK_DATA.pos, wp = (offset || 0) / WK.SPAN, wW = wd.sign * wd.F * wd.S * wp;
+    W1.work(ctx, { type, off: offset || 0, p: wp, F: wd.F, S: wd.S * wp, W: wW, ke: wd.ke0 + wW });
 
     if(type === 'pos') {
-      // 施力 F 向右 (亮黃色，起點拉開)
-      drawArrow(ctx, 220, 205, 420, 205, '#ffe066', 6, tr("F (推力 20 N)", "F (Push 20 N)"), -20, -18, "center");
-
       exp.innerHTML = tr(
         `<strong class="hl-green">🟢 狀態判定：作正功 <span class="mono nw">(W > 0)</span></strong><br>
         施力方向 <span class="mono nw">F</span> 向右，位移方向 <span class="mono nw">S</span> 也向右，兩者<strong class="hl-yellow">方向相同</strong>。<br>
@@ -1773,9 +1746,6 @@
       );
       exp.style.borderColor = 'var(--chalk-green)';
     } else {
-      // 摩擦力 f 向左 (亮粉紅，起點拉開)
-      drawArrow(ctx, 600, 255, 430, 255, '#ff66b2', 6, tr("f (摩擦力 4 N)", "f (Friction 4 N)"), 40, -18, "center");
-
       exp.innerHTML = tr(
         `<strong class="hl-pink">🔴 狀態判定：作負功 <span class="mono nw">(W < 0)</span></strong><br>
         摩擦力 <span class="mono nw">f</span> 向左阻止滑動，但木箱位移 <span class="mono nw">S</span> 向右，兩者<strong class="hl-yellow">方向相反</strong>。<br>
@@ -1786,10 +1756,9 @@
       );
       exp.style.borderColor = 'var(--chalk-pink)';
     }
-    ctx.restore();
   }
 
-  // --- 分頁三：手提書包走動畫布 (1000 x 360 高畫質佈局) ---
+  // --- 分頁三：手提書包走動畫布 (1000 x 420) ---
   let currentBagType = 'flat';
   function drawBagScene(type, btn) {
     currentBagType = type;
@@ -1801,43 +1770,10 @@
     const canvas = document.getElementById('bagCanvas');
     if(!canvas) return;
     const ctx = canvas.getContext('2d');
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-
     const exp = document.getElementById('bagExplain');
+    W1.bagScene(ctx, type);   // 畫面（work_1_bag_0101_v1.js）
 
     if(type === 'flat') {
-      // 水平地面
-      ctx.save();
-      ctx.strokeStyle = '#ffe066'; ctx.lineWidth = 4; ctx.setLineDash([10, 10]);
-      ctx.beginPath(); ctx.moveTo(80, 260); ctx.lineTo(920, 260); ctx.stroke();
-      ctx.restore();
-
-      // 書包 (居中 x: 440, y: 160, w: 100, h: 90)
-      ctx.save();
-      ctx.fillStyle = 'rgba(255, 128, 64, 0.25)';
-      ctx.strokeStyle = '#ff8040';
-      ctx.lineWidth = 4;
-      ctx.fillRect(440, 160, 100, 90);
-      ctx.strokeRect(440, 160, 100, 90);
-      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 20px "Noto Sans TC"';
-      ctx.textAlign = 'center';
-      ctx.fillText(tr("書包", "Bag"), 490, 212);
-      ctx.restore();
-
-      // 提力向上 (亮青色)
-      drawArrow(ctx, 490, 160, 490, 50, '#4dd2ff', 6, tr("F (提力向上)", "F (Lift Up)"), 0, -20, "center");
-
-      // 位移向右 (草綠色)
-      drawArrow(ctx, 560, 205, 760, 205, '#33cc99', 6, tr("S (水平位移)", "S (Displacement)"), 0, -18, "center");
-
-      // 90度直角標記
-      ctx.save();
-      ctx.strokeStyle = '#ffe066'; ctx.lineWidth = 3;
-      ctx.strokeRect(490, 175, 25, -25);
-      ctx.fillStyle = '#ffe066'; ctx.font = 'bold 20px "JetBrains Mono"';
-      ctx.fillText("90°", 525, 165);
-      ctx.restore();
-
       exp.innerHTML = tr(
         `<strong class="hl-orange">🟧 狀態判定：不作功 <span class="mono nw">(W = 0)</span></strong><br>
         手提書包的力 <span class="mono nw">F</span> 垂直向上，但在水平平路上前進的位移 <span class="mono nw">S</span> 是水平向前，夾角為 <span class="mono nw">90°</span>。<br>
@@ -1848,38 +1784,6 @@
       );
       exp.style.borderColor = 'var(--chalk-orange)';
     } else {
-      // 畫階梯
-      ctx.save();
-      ctx.strokeStyle = '#ffe066'; ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.moveTo(100, 270); 
-      ctx.lineTo(340, 270); ctx.lineTo(340, 180);
-      ctx.lineTo(580, 180); ctx.lineTo(580, 90);
-      ctx.lineTo(840, 90);
-      ctx.stroke();
-      ctx.restore();
-
-      // 書包在中間階梯 (x: 420, y: 90, w: 100, h: 90)
-      ctx.save();
-      ctx.fillStyle = 'rgba(255, 128, 64, 0.25)';
-      ctx.strokeStyle = '#ff8040';
-      ctx.lineWidth = 4;
-      ctx.fillRect(420, 90, 100, 90);
-      ctx.strokeRect(420, 90, 100, 90);
-      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 20px "Noto Sans TC"';
-      ctx.textAlign = 'center';
-      ctx.fillText(tr("書包", "Bag"), 470, 142);
-      ctx.restore();
-
-      // 提力向上 (亮青色)
-      drawArrow(ctx, 470, 90, 470, 20, '#4dd2ff', 6, tr("F (向上)", "F (Up)"), -75, 0, "center");
-
-      // 實際斜向位移 (黃色虛線箭頭)
-      drawArrow(ctx, 220, 230, 410, 120, '#ffe066', 4, tr("實際斜向位移", "Actual Path"), -20, -18, "center");
-
-      // 垂直分量位移 h (草綠色)
-      drawArrow(ctx, 550, 270, 550, 180, '#33cc99', 6, tr("h (垂直向上高度)", "h (Vertical Height)"), 110, 0, "center");
-
       exp.innerHTML = tr(
         `<strong class="hl-green">🟢 狀態判定：有作正功 <span class="mono nw">(W > 0)</span></strong><br>
         爬樓梯時，書包除了向前移動，也伴隨著<strong class="hl-green">「垂直向上的位移 <span class="mono nw">h</span>」</strong>。<br>
@@ -1911,11 +1815,10 @@
     im.onload = () => { IMG[key] = im; redrawAll(); };
     im.src = src;
   }
-  loadChar('marchRun', 'assets/characters/march/running.png');
   loadChar('marchNormal', 'assets/characters/march/normal.png');
-  loadChar('marchPush', 'assets/characters/march/struggling.png');
-  loadChar('aprilRun', 'assets/characters/april/running.png');
-  loadChar('aprilNormal', 'assets/characters/april/normal.png');
+  // 人物的手（N2M 的姿勢圖集）載入後重畫一次；圖集載入前會先用程式畫的手
+  loadChar('n2mHands', 'assets/newton_2_march_1231/contact.webp');
+  window.addEventListener('load', () => redrawAll());
 
   function drawChar(ctx, key, cx, yBottom, h, fallbackColor) {
     const im = IMG[key];
@@ -1972,19 +1875,6 @@
     ctx.restore();
     if (label) chalkText(ctx, label, x, y - 10, '#d1ded9', 18, 'left');
     if (valTxt) chalkText(ctx, valTxt, x + w, y - 10, color, 20, 'right');
-  }
-  function vMeter(ctx, x, yBot, w, hMax, frac, color, label, valTxt) {
-    ctx.save();
-    ctx.strokeStyle = 'rgba(255,255,255,0.32)'; ctx.lineWidth = 2;
-    roundRect(ctx, x, yBot - hMax, w, hMax, 8); ctx.stroke();
-    const f = Math.max(0, Math.min(1, frac));
-    if (f > 0.002) {
-      ctx.fillStyle = color;
-      roundRect(ctx, x + 2, yBot - hMax * f + 2, w - 4, hMax * f - 4, 6); ctx.fill();
-    }
-    ctx.restore();
-    if (label) chalkText(ctx, label, x + w / 2, yBot - hMax - 26, '#d1ded9', 18, 'center');
-    if (valTxt) chalkText(ctx, valTxt, x + w / 2, yBot - hMax - 6, color, 20, 'center');
   }
   function dashLine(ctx, x1, y1, x2, y2, color, w, dash) {
     ctx.save();
@@ -2049,89 +1939,7 @@
   function jmDraw() {
     const cv = document.getElementById('jmCanvas'); if (!cv) return;
     const ctx = cv.getContext('2d');
-    ctx.clearRect(0, 0, cv.width, cv.height);
-    const GY = 330, CW = 110, CH = 88;
-
-    // 焦耳計長條
-    const maxW = 500;
-    meterBar(ctx, 150, 34, 700, 26, jmW() / maxW, '#ffe066',
-      tr('焦耳計 W', 'Joule meter W'), Math.round(jmW()) + ' J');
-
-    // 地面
-    ctx.save();
-    ctx.strokeStyle = '#ffe066'; ctx.lineWidth = 4; ctx.setLineDash([10, 10]);
-    ctx.beginPath(); ctx.moveTo(60, GY); ctx.lineTo(960, GY); ctx.stroke();
-    ctx.restore();
-
-    // 公尺刻度
-    for (let m = 0; m <= 10; m++) {
-      const x = JM.X0 + m * JM.PXM;
-      dashLine(ctx, x, GY, x, GY + (m % 5 === 0 ? 16 : 9), 'rgba(77,210,255,0.75)', 2, []);
-      if (m % 5 === 0) chalkText(ctx, m + ' m', x, GY + 38, '#4dd2ff', 17, 'center');
-    }
-
-    const cl = JM.X0 + JM.p * JM.SPAN;
-    const cy = GY - CH;
-
-    // 木箱
-    crate(ctx, cl, cy, CW, CH, '#4dd2ff', 'rgba(77,210,255,0.2)', tr('木箱', 'Crate'));
-
-    // 繩子與拉力
-    const A = { x: cl + CW, y: cy + 14 };
-    const rad = JM.ang * Math.PI / 180, L = 168;
-    const T = { x: A.x + L * Math.cos(rad), y: A.y - L * Math.sin(rad) };
-    const hx = A.x + L * Math.cos(rad);
-
-    // 繩索
-    ctx.save();
-    ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(T.x, T.y); ctx.stroke();
-    ctx.fillStyle = '#f2ecd9';
-    ctx.beginPath(); ctx.arc(T.x, T.y, 11, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-
-    // 分量的輔助虛線（平行四邊形）
-    if (JM.ang > 2 && JM.ang < 88) {
-      dashLine(ctx, hx, A.y, T.x, T.y, 'rgba(255,255,255,0.45)', 2, [6, 6]);
-      rightAngle(ctx, hx, A.y, -16, -16, 'rgba(255,255,255,0.5)');
-    }
-
-    // 拉力 F（沿繩，亮黃）
-    drawArrow(ctx, A.x, A.y, T.x, T.y, '#ffe066', 4 + JM.F / 12, '', 0, 0);
-    // 標籤壓不到上方的焦耳計長條（y ≤ 76 一律往下拉）
-    chalkText(ctx, 'F = ' + JM.F + ' N',
-      T.x + (JM.ang > 60 ? 34 : 14), Math.max(84, T.y - 20), '#ffe066', 21, 'left');
-
-    // 沿位移方向的分量（草綠）
-    const compLen = L * Math.cos(rad);
-    if (compLen > 6) {
-      drawArrow(ctx, A.x, A.y, hx, A.y, '#33cc99', 7, '', 0, 0);
-      // 數值和說明併成一行放在箭頭下方，避開角度弧的標籤
-      chalkText(ctx, jmComp().toFixed(1) + ' N', (A.x + hx) / 2, A.y - 18, '#33cc99', 20, 'center');
-    } else {
-      chalkText(ctx, tr('沿位移方向的分量 = 0', 'component along S = 0'), A.x + 20, A.y + 30, '#ff8040', 19, 'left');
-    }
-
-    // 垂直分量（暗色虛線，不作功）
-    if (JM.ang > 2) {
-      dashLine(ctx, hx, A.y, hx, T.y, 'rgba(209,222,217,0.75)', 5, [9, 7]);
-      chalkText(ctx, tr('（垂直分量不作功）', '(vertical part: no work)'), hx + 12, (A.y + T.y) / 2, '#d1ded9', 17, 'left');
-    }
-
-    // 角度弧
-    if (JM.ang > 2) {
-      ctx.save();
-      ctx.strokeStyle = '#ff8040'; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.arc(A.x, A.y, 46, -rad, 0); ctx.stroke();
-      ctx.restore();
-      chalkText(ctx, JM.ang + '°', A.x + 54, A.y + 26, '#ff8040', 19, 'left');
-    }
-
-    // 位移 S
-    if (JM.p > 0.01) {
-      drawArrow(ctx, JM.X0 + 6, GY - 128, cl + 6, GY - 128, '#4dd2ff', 5,
-        tr('S = ', 'S = ') + (10 * JM.p).toFixed(1) + ' m', 0, -16, 'center');
-    }
+    W1.jm(ctx, { F: JM.F, ang: JM.ang, p: JM.p, comp: jmComp(), W: jmW() });   // 畫面（work_1_push_0101_v1.js）
   }
   function jmRun() {
     if (JM.running) return;
@@ -2265,145 +2073,11 @@
     p.innerHTML = tr(zh, en);
   }
 
-  // 焦耳計固定畫在畫布最上緣，場景一律從 y = 90 以下開始，兩者永不打架
-  function bgMeter(ctx, frac, color, note, valTxt) {
-    meterBar(ctx, 60, 30, 360, 24, frac, color,
-      tr('焦耳計 W', 'Joule meter W'), valTxt || '0 J');
-    chalkText(ctx, note, 438, 48, color, 19, 'left');
-  }
-
   function bgDraw() {
     const cv = document.getElementById('bagLabCanvas'); if (!cv) return;
-    const ctx = cv.getContext('2d');
-    ctx.clearRect(0, 0, cv.width, cv.height);
-    const W = cv.width;
-    const BX = 430;                 // 書包固定在畫面上的 x（鏡頭跟著走）
-
-    if (BG.mode === 'flat') {
-      const GY = 330;
-      ctx.save();
-      ctx.strokeStyle = '#ffe066'; ctx.lineWidth = 4; ctx.setLineDash([10, 10]);
-      ctx.beginPath(); ctx.moveTo(0, GY); ctx.lineTo(W, GY); ctx.stroke();
-      ctx.restore();
-      const off = BG.scroll % 90;
-      for (let x = -off; x < W + 90; x += 90) {
-        dashLine(ctx, x, GY, x + 26, GY + 20, 'rgba(209,222,217,0.3)', 2, []);
-      }
-      const m0 = Math.floor(BG.scroll / BG.PXM);
-      for (let k = 0; k <= Math.ceil(W / BG.PXM) + 1; k++) {
-        const m = m0 + k, x = m * BG.PXM - BG.scroll;
-        if (x < -30 || x > W + 30) continue;
-        dashLine(ctx, x, GY, x, GY + (m % 5 === 0 ? 16 : 8), 'rgba(77,210,255,0.7)', 2, []);
-        if (m % 5 === 0 && x > 40 && x < W - 40) chalkText(ctx, m + ' m', x, GY + 40, '#4dd2ff', 17, 'center');
-      }
-      drawChar(ctx, 'marchNormal', BX - 124, GY, 164, '#ff8040');
-      const by = GY - 140;
-      crate(ctx, BX, by, 96, 84, '#ff8040', 'rgba(255,128,64,0.25)', tr('書包', 'Bag'));
-      drawArrow(ctx, BX + 48, by, BX + 48, by - 84, '#4dd2ff', 6, '', 0, 0);
-      chalkText(ctx, tr('F 提力 50 N（向上）', 'F = 50 N (up)'), BX + 48, by - 96, '#4dd2ff', 20, 'center');
-      drawArrow(ctx, BX + 118, by + 42, BX + 300, by + 42, '#33cc99', 6, '', 0, 0);
-      chalkText(ctx, tr('S 位移（向前）', 'S (forward)'), BX + 209, by + 74, '#33cc99', 20, 'center');
-      rightAngle(ctx, BX + 48, by - 2, 26, -26, '#ffe066');
-      chalkText(ctx, '90°', BX + 82, by - 32, '#ffe066', 19, 'left');
-      bgMeter(ctx, 0, '#ff8040', tr('← 不管走多遠，它都不會動', '← however far you walk, it never moves'));
-
-    } else if (BG.mode === 'stair') {
-      // 鏡頭跟著書包：書包螢幕位置固定，樓梯往左往下捲
-      const footY = 322;
-      const n = Math.min(BG.MAXSTEP, Math.floor(BG.scroll / BG.RUN));   // 腳下是第幾階
-      ctx.save();
-      ctx.strokeStyle = '#ffe066'; ctx.lineWidth = 5;
-      ctx.beginPath();
-      for (let k = -3; k <= BG.MAXSTEP + 3; k++) {
-        const kk = Math.max(0, Math.min(BG.MAXSTEP, k));
-        // -160：把「腳下這一階」的左緣往左推，March 和書包才會站在同一階上
-        const x0 = BX - 160 + (k * BG.RUN - BG.scroll);
-        const y0 = footY + (n - kk) * BG.RISE;
-        if (k === -3) ctx.moveTo(x0, y0); else ctx.lineTo(x0, y0);
-        ctx.lineTo(x0 + BG.RUN, y0);
-      }
-      ctx.stroke();
-      ctx.restore();
-
-      drawChar(ctx, 'marchNormal', BX - 124, footY, 164, '#ff8040');
-      const by = footY - 140;
-      crate(ctx, BX, by, 96, 84, '#ff8040', 'rgba(255,128,64,0.25)', tr('書包', 'Bag'));
-      drawArrow(ctx, BX + 48, by, BX + 48, by - 84, '#4dd2ff', 6, '', 0, 0);
-      chalkText(ctx, tr('F 提力 50 N（向上）', 'F = 50 N (up)'), BX + 48, by - 96, '#4dd2ff', 20, 'center');
-
-      // 高度尺（畫在右側，標籤靠左對齊，不會被畫布邊緣切掉）
-      const hPix = bgHeight() * BG.PXM, rx = 906;
-      dashLine(ctx, 760, footY + 30, rx + 24, footY + 30, 'rgba(255,255,255,0.35)', 2, [6, 6]);
-      dashLine(ctx, 760, footY + 30 - hPix, rx + 24, footY + 30 - hPix, 'rgba(51,204,153,0.75)', 2, [6, 6]);
-      if (hPix > 8) {
-        drawArrow(ctx, rx, footY + 30, rx, footY + 30 - hPix, '#33cc99', 6, '', 0, 0);
-        chalkText(ctx, 'h = ' + bgHeight().toFixed(2) + ' m', rx - 14, footY + 30 - hPix / 2 + 7, '#33cc99', 20, 'right');
-      }
-      bgMeter(ctx, bgW() / 150, '#33cc99',
-        tr('← 這次它會動！', '← this time it moves!'), Math.round(bgW()) + ' J');
-
-    } else if (BG.mode === 'ice') {
-      const GY = 336;
-      ctx.save();
-      ctx.strokeStyle = '#4dd2ff'; ctx.lineWidth = 5;
-      ctx.beginPath(); ctx.moveTo(0, GY); ctx.lineTo(W, GY); ctx.stroke();
-      ctx.globalAlpha = 0.4; ctx.lineWidth = 2;
-      const off = BG.scroll % 70;
-      for (let x = -off; x < W + 70; x += 70) {
-        ctx.beginPath(); ctx.moveTo(x, GY + 12); ctx.lineTo(x + 34, GY + 12); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(x + 16, GY + 24); ctx.lineTo(x + 50, GY + 24); ctx.stroke();
-      }
-      ctx.restore();
-      const m0 = Math.floor(BG.scroll / BG.PXM);
-      for (let k = 0; k <= Math.ceil(W / BG.PXM) + 1; k++) {
-        const m = m0 + k, x = m * BG.PXM - BG.scroll;
-        if (m % 5 === 0 && x > 40 && x < W - 40) chalkText(ctx, m + ' m', x, GY + 48, '#4dd2ff', 17, 'center');
-      }
-      const by = GY - 92;
-      crate(ctx, BX, by, 108, 92, '#4dd2ff', 'rgba(77,210,255,0.2)', tr('冰塊', 'Block'));
-      drawArrow(ctx, BX + 130, by + 46, BX + 320, by + 46, '#33cc99', 6, '', 0, 0);
-      chalkText(ctx, tr('S 位移（等速滑行）', 'S (gliding at constant speed)'), BX + 225, by + 78, '#33cc99', 20, 'center');
-      // F = 0 標記
-      ctx.save();
-      ctx.strokeStyle = '#ff8040'; ctx.lineWidth = 5;
-      ctx.beginPath(); ctx.arc(BX - 140, by + 46, 38, 0, Math.PI * 2); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(BX - 167, by + 19); ctx.lineTo(BX - 113, by + 73); ctx.stroke();
-      ctx.restore();
-      chalkText(ctx, tr('合力 F = 0', 'net force F = 0'), BX - 140, by - 6, '#ff8040', 20, 'center');
-      chalkText(ctx, tr('（沒有力在推它，靠慣性）', '(nothing pushes it - inertia)'), BX - 140, by - 34, '#d1ded9', 18, 'center');
-      bgMeter(ctx, 0, '#ff8040', tr('← 有位移，但沒有力', '← displacement, but no force'));
-
-    } else {  // wall
-      const GY = 348;
-      ctx.save();
-      ctx.strokeStyle = '#ffe066'; ctx.lineWidth = 4; ctx.setLineDash([10, 10]);
-      ctx.beginPath(); ctx.moveTo(0, GY); ctx.lineTo(W, GY); ctx.stroke();
-      ctx.restore();
-      ctx.save();
-      ctx.fillStyle = 'rgba(209,222,217,0.12)'; ctx.strokeStyle = '#d1ded9'; ctx.lineWidth = 3;
-      ctx.fillRect(700, 96, 200, GY - 96); ctx.strokeRect(700, 96, 200, GY - 96);
-      ctx.lineWidth = 2; ctx.globalAlpha = 0.55;
-      for (let y = 96; y < GY; y += 34) {
-        ctx.beginPath(); ctx.moveTo(700, y); ctx.lineTo(900, y); ctx.stroke();
-        const sh = ((y - 96) / 34) % 2 === 0 ? 0 : 50;
-        for (let x = 700 + sh; x < 900; x += 100) {
-          ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, Math.min(y + 34, GY)); ctx.stroke();
-        }
-      }
-      ctx.restore();
-      const shake = Math.sin(BG.push * 14) * 4;
-      drawChar(ctx, 'marchPush', 512 + shake, GY, 186, '#ff8040');
-      drawArrow(ctx, 600 + shake, GY - 104, 694, GY - 104, '#ffe066', 8, '', 0, 0);
-      chalkText(ctx, 'F = 300 N', 650 + shake, GY - 124, '#ffe066', 20, 'center');
-      ctx.save();
-      ctx.strokeStyle = '#ff8040'; ctx.lineWidth = 5;
-      ctx.beginPath(); ctx.moveTo(250, GY - 104); ctx.lineTo(380, GY - 104); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(290, GY - 140); ctx.lineTo(342, GY - 68); ctx.stroke();
-      ctx.restore();
-      chalkText(ctx, tr('位移 S = 0', 'displacement S = 0'), 315, GY - 158, '#ff8040', 20, 'center');
-      chalkText(ctx, tr('（牆一動也不動）', '(the wall never moves)'), 315, GY - 40, '#ff8040', 19, 'center');
-      bgMeter(ctx, 0, '#ff8040', tr('← 有力，但沒有位移', '← force, but no displacement'));
-    }
+    // 畫面（work_1_bag_0101_v1.js）
+    W1.bagLab(cv.getContext('2d'), { mode: BG.mode, scroll: BG.scroll, push: BG.push, running: BG.running,
+      PXM: BG.PXM, RUN: BG.RUN, MAXSTEP: BG.MAXSTEP, h: bgHeight(), W: bgW() });
   }
 
   function bagRun() {
@@ -2471,99 +2145,11 @@
   function rpDraw() {
     const cv = document.getElementById('rpCanvas'); if (!cv) return;
     const ctx = cv.getContext('2d');
-    ctx.clearRect(0, 0, cv.width, cv.height);
-    const g = rpGeom(RP.route), S = RP.PXM;
-
-    const F = rpF(RP.route), Wnow = F * RP_ROUTES[RP.route].L * RP.p;
-
-    // 左上：施力計／焦耳計（橫向長條，避開斜面區）
-    meterBar(ctx, 60, 34, 300, 24, F / WEIGHT, RP_ROUTES[RP.route].color,
-      tr('施力計', 'Force meter'), Math.round(F) + ' N');
-    meterBar(ctx, 60, 92, 300, 24, Wnow / 900, '#ffe066',
-      tr('焦耳計', 'Joule meter'), Math.round(Wnow) + ' J');
-
-    // 右下（地面線以下）：三條路線圖例
-    // 放在地面線下方，右上角就完全空出來給「直接舉起」那支很高的箭頭
-    ['lift', 'steep', 'gentle'].forEach((k, i) => {
-      const y = 382 + i * 26, act = (k === RP.route);
-      ctx.save();
-      ctx.strokeStyle = RP_ROUTES[k].color;
-      ctx.globalAlpha = act ? 1 : 0.4;
-      ctx.lineWidth = act ? 6 : 3;
-      ctx.beginPath(); ctx.moveTo(600, y); ctx.lineTo(646, y); ctx.stroke();
-      ctx.restore();
-      ctx.save();
-      ctx.globalAlpha = act ? 1 : 0.5;
-      chalkText(ctx, tr(RP_ROUTES[k].zh, RP_ROUTES[k].en), 658, y + 7, RP_ROUTES[k].color, 18, 'left');
-      chalkText(ctx, Math.round(rpF(k)) + ' N', 962, y + 7, RP_ROUTES[k].color, 18, 'right');
-      ctx.restore();
-    });
-
-    // 地面
-    ctx.save();
-    ctx.strokeStyle = '#ffe066'; ctx.lineWidth = 4; ctx.setLineDash([10, 10]);
-    ctx.beginPath(); ctx.moveTo(40, g.GY); ctx.lineTo(980, g.GY); ctx.stroke();
-    ctx.restore();
-
-    // 平台（斜線填充，不做大塊實心）
-    ctx.save();
-    ctx.beginPath(); ctx.rect(g.PLX, g.TOP, 215, g.GY - g.TOP); ctx.clip();
-    ctx.strokeStyle = 'rgba(209,222,217,0.35)'; ctx.lineWidth = 2;
-    for (let x = g.PLX - 160; x < g.PLX + 220; x += 16) {
-      ctx.beginPath(); ctx.moveTo(x, g.GY); ctx.lineTo(x + 160, g.TOP); ctx.stroke();
-    }
-    ctx.restore();
-    ctx.save();
-    ctx.strokeStyle = '#d1ded9'; ctx.lineWidth = 3;
-    ctx.strokeRect(g.PLX, g.TOP, 215, g.GY - g.TOP);
-    ctx.restore();
-
-    // 高度 h（放在 March 與最緩斜面之間的空檔，不壓任何線）
-    dashLine(ctx, 404, g.TOP, g.PLX, g.TOP, 'rgba(255,255,255,0.3)', 2, [8, 8]);
-    drawArrow(ctx, 424, g.GY, 424, g.TOP, '#ff66b2', 5, '', 0, 0);
-    chalkText(ctx, 'h = 3 m', 438, (g.GY + g.TOP) / 2 + 6, '#ff66b2', 20, 'left');
-
-    // 三條路線（未選的變暗）
-    ['gentle', 'steep', 'lift'].forEach(k => {
-      const gg = rpGeom(k), act = (k === RP.route);
-      ctx.save();
-      ctx.strokeStyle = RP_ROUTES[k].color;
-      ctx.globalAlpha = act ? 1 : 0.25;
-      ctx.lineWidth = act ? 7 : 4;
-      ctx.setLineDash(act ? [] : [10, 8]);
-      ctx.beginPath(); ctx.moveTo(gg.x0, gg.y0); ctx.lineTo(gg.x1, gg.y1); ctx.stroke();
-      ctx.restore();
-    });
-
-    // 操作員（固定在左側地面，完全避開三條斜面的起點 x ≥ 485）
-    drawChar(ctx, 'marchPush', 170, g.GY, 150, '#ff8040');
-
-    // 貨物
-    const cx = g.x0 + (g.x1 - g.x0) * RP.p;
-    const cy = g.y0 + (g.y1 - g.y0) * RP.p;
-    const CW = 62, CH = 50;
-    crate(ctx, cx - CW / 2, cy - CH, CW, CH, '#ff8040', 'rgba(255,128,64,0.28)', '');
-    chalkText(ctx, '300 N', cx, cy - CH - 14, '#ff8040', 19, 'center');
-
-    // 施力箭頭：從貨物「後方」沿運動方向推進去，長度和 F 成比例。
-    // 從後方畫，箭頭永遠不會伸進右上角的圖例區。
-    const dx = g.x1 - g.x0, dy = g.y1 - g.y0, len = Math.hypot(dx, dy) || 1;
-    const ux = dx / len, uy = dy / len;
-    const alen = 34 + 84 * (F / WEIGHT);
-    let stX, stY, tipX, tipY, lx, ly, lalign;
-    if (RP.route === 'lift') {
-      // 垂直舉起：箭頭畫在貨物左側向上，不會穿過地面線
-      tipX = cx - CW / 2 - 24; tipY = cy - CH;
-      stX = tipX; stY = tipY + alen;
-      lx = tipX - 12; ly = (stY + tipY) / 2 + 7; lalign = 'right';
-    } else {
-      // 斜面：從貨物後方沿斜面推上去
-      tipX = cx - ux * (CW / 2 + 4); tipY = cy - CH / 2 - uy * (CW / 2 + 4);
-      stX = tipX - ux * alen; stY = tipY - uy * alen;
-      lx = (stX + tipX) / 2 + uy * 40; ly = (stY + tipY) / 2 - ux * 40 + 7; lalign = 'center';
-    }
-    drawArrow(ctx, stX, stY, tipX, tipY, '#ffe066', 6, '', 0, 0);
-    chalkText(ctx, 'F = ' + Math.round(F) + ' N', lx, ly, '#ffe066', 19, lalign);
+    const routes = {};
+    for (const k in RP_ROUTES) routes[k] = Object.assign({ F: rpF(k) }, RP_ROUTES[k]);
+    const F = rpF(RP.route);
+    // 畫面（work_1_climb_0101_v1.js）
+    W1.ramp(ctx, { route: RP.route, p: RP.p, F, W: F * RP_ROUTES[RP.route].L * RP.p, WEIGHT, HGT, done: RP.done, routes, geom: rpGeom });
   }
   function rpRun() {
     if (RP.running) return;
@@ -2640,54 +2226,10 @@
     set('pw-sP1', Math.round(pwP(PW.t1)) + ' W');
     set('pw-sP2', Math.round(pwP(PW.t2)) + ' W');
   }
-  function pwLane(ctx, x0, yBot, w, hPix, prog, color, name, charKey, t, isDone) {
-    const N = 5, run = w / N, rise = hPix / N;
-    // 樓梯
-    ctx.save();
-    ctx.strokeStyle = color; ctx.globalAlpha = 0.85; ctx.lineWidth = 5;
-    ctx.beginPath(); ctx.moveTo(x0, yBot);
-    let sx = x0, sy = yBot;
-    for (let i = 0; i < N; i++) { ctx.lineTo(sx + run, sy); ctx.lineTo(sx + run, sy - rise); sx += run; sy -= rise; }
-    ctx.stroke(); ctx.restore();
-    // 跑者（沿階梯路徑）
-    const seg = prog * N, i = Math.min(N - 1, Math.floor(seg)), f = seg - i;
-    const px = x0 + (i + f) * run;
-    const py = yBot - i * rise;
-    drawChar(ctx, isDone ? charKey.n : charKey.r, px, py, 108, color);
-    // 名字
-    chalkText(ctx, name, x0 + w / 2, yBot + 36, color, 22, 'center');
-    chalkText(ctx, t + ' s', x0 + w / 2, yBot + 60, '#d1ded9', 19, 'center');
-  }
   function pwDraw() {
     const cv = document.getElementById('pwCanvas'); if (!cv) return;
-    const ctx = cv.getContext('2d');
-    ctx.clearRect(0, 0, cv.width, cv.height);
-    const yBot = 366, hPix = 200, w = 300;
-    const p1 = Math.min(1, PW.tSim / PW.t1), p2 = Math.min(1, PW.tSim / PW.t2);
-
-    // 共同高度線
-    dashLine(ctx, 60, yBot - hPix, 950, yBot - hPix, 'rgba(255,255,255,0.32)', 2, [8, 8]);
-    chalkText(ctx, 'h = ' + PW.h + ' m', 62, yBot - hPix - 10, '#d1ded9', 19, 'left');
-
-    pwLane(ctx, 120, yBot, w, hPix, p1, '#ff8040', 'March',
-      { r: 'marchRun', n: 'marchNormal' }, PW.t1, p1 >= 1);
-    pwLane(ctx, 560, yBot, w, hPix, p2, '#ff66b2', 'April',
-      { r: 'aprilRun', n: 'aprilNormal' }, PW.t2, p2 >= 1);
-
-    // 碼錶
-    chalkText(ctx, tr('計時', 'clock') + '  ' + PW.tSim.toFixed(1) + ' s', 500, 42, '#ffe066', 26, 'center');
-    // 共同的 W
-    chalkText(ctx, tr('兩人作的功 W = ', 'work done by both, W = ') + Math.round(pwW()) + ' J',
-      500, 74, '#4dd2ff', 21, 'center');
-
-    // 功率計
-    const pmax = Math.max(pwP(PW.t1), pwP(PW.t2), 1);
-    vMeter(ctx, 448, yBot, 30, hPix, (p1 > 0 ? pwP(PW.t1) : 0) / pmax, '#ff8040',
-      '', Math.round(pwP(PW.t1)) + ' W');
-    vMeter(ctx, 890, yBot, 30, hPix, (p2 > 0 ? pwP(PW.t2) : 0) / pmax, '#ff66b2',
-      '', Math.round(pwP(PW.t2)) + ' W');
-    chalkText(ctx, tr('功率', 'power'), 463, yBot + 24, '#ff8040', 18, 'center');
-    chalkText(ctx, tr('功率', 'power'), 905, yBot + 24, '#ff66b2', 18, 'center');
+    // 畫面（work_1_climb_0101_v1.js）
+    W1.race(cv.getContext('2d'), { m: PW.m, h: PW.h, t1: PW.t1, t2: PW.t2, tSim: PW.tSim, W: pwW(), P1: pwP(PW.t1), P2: pwP(PW.t2) });
   }
   function pwRun() {
     if (PW.running) return;
