@@ -1019,15 +1019,16 @@
     <p data-zh="氣象雷達遙測是利用<b>電磁波反射</b>的原理：雷達主動發射電磁波，電磁波碰到雲中的<b>水滴、冰晶</b>會反射回來，再被雷達接收。由<b>回波的強弱</b>可以推知水滴、冰晶的多寡，掌握惡劣天氣發生的<b>位置及規模</b>，彌補地面及高空觀測的不足。" data-en="Weather radar uses <b>reflected radio waves</b>: the radar sends out waves that bounce off the <b>water drops and ice crystals</b> in clouds and return to it. The <b>strength of the echo</b> tells how many drops there are, revealing the <b>position and size</b> of bad weather and filling the gaps between surface and upper-air observations.">氣象雷達遙測是利用<b>電磁波反射</b>的原理：雷達主動發射電磁波，電磁波碰到雲中的<b>水滴、冰晶</b>會反射回來，再被雷達接收。由<b>回波的強弱</b>可以推知水滴、冰晶的多寡，掌握惡劣天氣發生的<b>位置及規模</b>，彌補地面及高空觀測的不足。</p>
     <div class="v5-panel green v5-full fs-stage" id="rd-stage">
       <h2 data-zh="📡 互動：雷達回波" data-en="📡 Interactive: radar echoes">📡 互動：雷達回波</h2>
-      <p data-zh="左邊是雷達發射電磁波、雲雨反射回波的樣子；右邊是雷達回波圖。切換雨勢：水滴、冰晶越多、越大，回波越強，顏色就從綠變黃、橘、紅、紫。" data-en="On the left the radar sends out waves and the rain cloud reflects echoes; on the right is the radar echo map. Change the rain: the more drops and ice, the stronger the echo, and the colours go from green to yellow, orange, red and purple.">左邊是雷達發射電磁波、雲雨反射回波的樣子；右邊是雷達回波圖。切換雨勢：水滴、冰晶越多、越大，回波越強，顏色就從綠變黃、橘、紅、紫。</p>
+      <p data-zh="按步驟看雷達怎麼「看見」遠方的雨：發射電磁波（不是聲波）、碰到水滴和冰晶反射、接收回波算出距離，再轉一圈拼成圖。左右兩邊是<b>同一批雲</b>。水滴、冰晶越多、越大，回波越強。" data-en="Follow the steps to see how radar “sees” distant rain: it sends out electromagnetic waves (not sound), drops and ice crystals reflect them, the echo gives the distance, and one full turn builds the map. Both sides show the <b>same clouds</b>. The more and larger the drops and ice crystals, the stronger the echo.">按步驟看雷達怎麼「看見」遠方的雨：發射電磁波（不是聲波）、碰到水滴和冰晶反射、接收回波算出距離，再轉一圈拼成圖。左右兩邊是<b>同一批雲</b>。水滴、冰晶越多、越大，回波越強。</p>
       <div class="fs-row"><button class="action-btn fs-btn" type="button" onclick="v5Full('rd-stage')" data-zh="⛶ 全螢幕操作" data-en="⛶ Full screen">⛶ 全螢幕操作</button></div>
       <div class="v5-cv"><canvas id="rdCanvas" width="960" height="540"></canvas></div>
       <div class="controls">
+        <div class="ctrl-row"><button class="action-btn mode-btn active" id="rd-s1" type="button" onclick="rdStep(1)" data-zh="① 發射電磁波" data-en="① Send waves">① 發射電磁波</button><button class="action-btn mode-btn" id="rd-s2" type="button" onclick="rdStep(2)" data-zh="② 碰到水滴反射" data-en="② Reflect off drops">② 碰到水滴反射</button><button class="action-btn mode-btn" id="rd-s3" type="button" onclick="rdStep(3)" data-zh="③ 接收回波" data-en="③ Receive the echo">③ 接收回波</button><button class="action-btn mode-btn" id="rd-s4" type="button" onclick="rdStep(4)" data-zh="④ 轉一圈拼成圖" data-en="④ Turn to build the map">④ 轉一圈拼成圖</button></div>
         <div class="ctrl-row"><button class="action-btn mode-btn" id="rd-l0" type="button" onclick="rdGo(0)" data-zh="🌦️ 小雨" data-en="🌦️ Light rain">🌦️ 小雨</button><button class="action-btn mode-btn active" id="rd-l1" type="button" onclick="rdGo(1)" data-zh="🌧️ 大雨" data-en="🌧️ Heavy rain">🌧️ 大雨</button><button class="action-btn mode-btn" id="rd-l2" type="button" onclick="rdGo(2)" data-zh="⛈️ 雷雨" data-en="⛈️ Thunderstorm">⛈️ 雷雨</button></div>
         <div class="wb-status" id="rd-status"></div>
       </div>
     </div>
-    <div class="note-box concept"><strong data-zh="核心：" data-en="Core idea: ">核心：</strong><span data-zh="<b>回波強＝水滴、冰晶又多又大</b>，可能有比較強的降水；回波弱＝水滴、冰晶比較少或比較小。" data-en="<b>A strong echo means more drops and ice crystals</b>, so heavy rain is likely; a weak echo means fewer."><b>回波強＝水滴、冰晶又多又大</b>，可能有比較強的降水；回波弱＝水滴、冰晶比較少或比較小。</span></div>
+    <div class="note-box concept"><strong data-zh="核心：" data-en="Core idea: ">核心：</strong><span data-zh="<b>回波強＝水滴、冰晶又多又大</b>，可能有比較強的降水；回波弱＝水滴、冰晶比較少或比較小。" data-en="<b>A strong echo means more and larger drops and ice crystals</b>, so heavy rain is likely; a weak echo means fewer."><b>回波強＝水滴、冰晶又多又大</b>，可能有比較強的降水；回波弱＝水滴、冰晶比較少或比較小。</span></div>
     <div class="v5-panel green v5-full v5-notes">
       <h2 data-zh="🎓 資優補充：雷達" data-en="🎓 Extension: Radar">🎓 資優補充：雷達</h2>
       <div class="notes-grid">
@@ -2508,85 +2509,6 @@
   }
   waReg({ id: 'rs', tab: 0, cv: 'rsCanvas', W: 960, H: 540, draw: rsDraw, ui: rsUI });
 
-  /* ==================================================================
-     分頁二：氣象雷達（rdCanvas 960 × 540）
-       左：側面看。雷達主動發射電磁波（黃），碰到雲裡的水滴、冰晶反射回來（藍）；水滴越多，回波越強（藍線越粗越亮）
-       右：雷達回波圖（從上往下看，示意）。回波強度用 dBZ 分色：綠＝弱、黃橘＝中、紅紫＝強
-           三個雨胞（示意）緩慢移動；雨勢按鈕改變雨胞的強度：小雨 ≤ 30、大雨 ≤ 45、雷雨 ≤ 58 dBZ
-       掃描線每 4 秒轉一圈
-     ================================================================== */
-  const RD = { W: 960, H: 540, lv: 1, PX: 722, PY: 276, PR: 210, img: null,
-    MAX: [30, 45, 58], CELLS: [{ x: 0.35, y: -0.2, s: 0.16, k: 1 }, { x: -0.25, y: 0.3, s: 0.22, k: 0.8 }, { x: 0.05, y: 0.55, s: 0.12, k: 0.65 }],
-    COL: [[15, 'rgba(0,0,0,0)'], [20, '#2f9e44'], [30, '#69db7c'], [35, '#ffe066'], [40, '#ffa94d'], [45, '#ff6b6b'], [50, '#c92a2a'], [55, '#d0bfff'], [60, '#e64980']] };
-  function rdCol(dbz) { let col = null; RD.COL.forEach(([v, cc]) => { if (dbz >= v) col = cc; }); return col; }
-  function rdDBZ(u, v, t) {
-    let z = 0;
-    RD.CELLS.forEach((o, i) => { const cx = o.x + 0.06 * Math.sin(t * 0.15 + i), cy = o.y + 0.05 * Math.cos(t * 0.12 + i * 2), d2 = (u - cx) ** 2 + (v - cy) ** 2; z = Math.max(z, RD.MAX[RD.lv] * o.k * Math.exp(-d2 / (2 * o.s * o.s))); });
-    return z;
-  }
-  function rdPPI(c, t) {
-    const { PX, PY, PR } = RD, N = 128;
-    if (!RD.img) { RD.img = document.createElement('canvas'); RD.img.width = RD.img.height = N; }
-    const g = RD.img.getContext('2d'), d = g.createImageData(N, N);
-    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
-      const u = i / (N - 1) * 2 - 1, v = j / (N - 1) * 2 - 1; if (u * u + v * v > 1) continue;
-      const col = rdCol(rdDBZ(u, v, t)); if (!col || col.startsWith('rgba')) continue;
-      const [r, gg, b] = kRGB(col), o = (j * N + i) * 4; d.data[o] = r; d.data[o + 1] = gg; d.data[o + 2] = b; d.data[o + 3] = 220;
-    }
-    g.putImageData(d, 0, 0);
-    c.fillStyle = 'rgba(12,30,26,0.95)'; c.beginPath(); c.arc(PX, PY, PR, 0, Math.PI * 2); c.fill();
-    c.save(); c.beginPath(); c.arc(PX, PY, PR, 0, Math.PI * 2); c.clip(); c.imageSmoothingEnabled = true; c.drawImage(RD.img, PX - PR, PY - PR, PR * 2, PR * 2);
-    /* 掃描線 */
-    const a = (t * Math.PI / 2) % (Math.PI * 2);
-    c.fillStyle = 'rgba(85,233,255,0.12)'; c.beginPath(); c.moveTo(PX, PY); c.arc(PX, PY, PR, a - 0.5, a); c.closePath(); c.fill();
-    e_ln(c, PX, PY, PX + Math.cos(a) * PR, PY + Math.sin(a) * PR, 'rgba(85,233,255,0.8)', 2);
-    c.restore();
-    c.strokeStyle = 'rgba(246,243,234,0.35)'; c.lineWidth = 1; [0.33, 0.66, 1].forEach(f => { c.beginPath(); c.arc(PX, PY, PR * f, 0, Math.PI * 2); c.stroke(); });
-    e_ln(c, PX - PR, PY, PX + PR, PY, 'rgba(246,243,234,0.2)', 1); e_ln(c, PX, PY - PR, PX, PY + PR, 'rgba(246,243,234,0.2)', 1);
-    c.fillStyle = '#f2ecd9'; c.beginPath(); c.arc(PX, PY, 5, 0, Math.PI * 2); c.fill();
-    wwTxt(c, tr('雷達回波圖（從上往下看，示意）', 'Radar echo map (from above, schematic)'), PX, 34, WW.WHITE, 17, 'center', 420);
-    /* 色標 */
-    const lx = PX - 196, ly = 508, cols = RD.COL.slice(1);
-    cols.forEach(([v, cc], i) => { c.fillStyle = cc; c.fillRect(lx + i * 44, ly, 44, 12); wwTxt(c, String(v), lx + i * 44, ly - 4, WW.DIM, 12, 'center'); });
-    wwTxt(c, tr('弱', 'Weak'), lx - 6, ly + 11, WW.DIM, 13, 'right'); wwTxt(c, 'dBZ', lx - 6, ly - 4, WW.DIM, 12, 'right'); wwTxt(c, tr('強', 'Strong'), lx + cols.length * 44 + 6, ly + 11, WW.DIM, 13, 'left');
-  }
-  function rdSide(c, t) {
-    const G = 470, rx = 60, ry = G - 30;
-    c.fillStyle = 'rgba(70,130,170,0.2)'; e_rr(c, 16, 40, 470, G - 40, 10); c.fill();
-    c.fillStyle = '#4a6a42'; c.fillRect(16, G, 470, 30);
-    wwTxt(c, tr('從側面看', 'Seen from the side'), 250, 30, WW.WHITE, 17, 'center', 300);
-    /* 雷達 */
-    c.fillStyle = '#9aa7a2'; c.fillRect(rx - 8, ry, 16, 30); c.fillStyle = '#f2ecd9'; c.beginPath(); c.arc(rx, ry, 24, Math.PI, 0); c.fill();
-    /* 兩朵雨雲，水滴數量∝強度 */
-    const cl = [[260, 210, 1.0], [400, 250, 0.65]];
-    cl.forEach(([x, y, k], ci) => {
-      [[-40, 0, 46], [0, -20, 54], [40, 0, 46], [0, 18, 50]].forEach(([dx, dy, r]) => kBlob(c, '#dfe6ea', x + dx, y + dy, r * (0.9 + 0.2 * k), 0.75));
-      const n = Math.round([10, 26, 46][RD.lv] * k);
-      for (let i = 0; i < n; i++) { const px = x - 50 + labH(i * 2.3 + ci) * 100, py = y - 30 + labH(i * 5.7 + ci) * 60; c.fillStyle = '#4dc3ff'; c.beginPath(); c.arc(px, py, 2.6, 0, Math.PI * 2); c.fill(); }
-      const nr = Math.round([4, 12, 24][RD.lv] * k);
-      c.strokeStyle = 'rgba(150,205,255,0.8)'; c.lineWidth = 2;
-      for (let i = 0; i < nr; i++) { const px = x - 45 + labH(i * 3.1 + ci) * 90, py = y + 40 + ((t * 150 + labH(i * 6.3) * 200) % (G - y - 40)); c.beginPath(); c.moveTo(px, py); c.lineTo(px - 2, py + 9); c.stroke(); }
-    });
-    /* 電磁波：發射（黃）→ 碰到雲 → 回波（藍，強度∝水滴量） */
-    const ang = Math.atan2(225 - ry, 330 - rx), ph = (t * 0.6) % 1, L = Math.hypot(330 - rx, 225 - ry);
-    for (let k = 0; k < 3; k++) {
-      const d = ((ph + k / 3) % 1) * L;
-      c.strokeStyle = `rgba(255,224,102,${0.85 * (1 - d / L * 0.6)})`; c.lineWidth = 3; c.beginPath(); c.arc(rx, ry, d + 26, ang - 0.15, ang + 0.15); c.stroke();
-      const e = ((ph + k / 3 + 0.5) % 1) * L, w = [1.5, 3.5, 6][RD.lv];
-      c.strokeStyle = `rgba(77,210,255,${[0.35, 0.65, 0.95][RD.lv] * (1 - e / L * 0.6)})`; c.lineWidth = w; c.beginPath(); c.arc(330, 225, e + 10, ang + Math.PI - 0.12, ang + Math.PI + 0.12); c.stroke();
-    }
-    e_label(c, tr('發射電磁波', 'Sends radio waves'), rx + 10, ry - 60, WW.WIND, 15, 'left', true, 150);
-    e_label(c, tr('回波：水滴、冰晶越多越強', 'Echo: more drops → stronger'), 250, 120, '#4dd2ff', 15, 'center', true, 260);
-  }
-  function rdDraw(c, t) { rdSide(c, t); rdPPI(c, t); }
-  function rdGo(k) { RD.lv = k; rdUI(); }
-  function rdUI() {
-    for (let i = 0; i < 3; i++) wwOn('rd-l' + i, RD.lv === i);
-    const n = [['小雨', 'light rain'], ['大雨', 'heavy rain'], ['雷雨', 'a thunderstorm']][RD.lv];
-    wwStatus('rd-status', `<b>${n[0]}</b>：雲裡的水滴、冰晶${['不多，回波弱，回波圖大多是綠色', '變多，回波變強，出現黃色、橘色', '很多，回波很強，出現紅色、紫色，可能有<b>較強降水</b>'][RD.lv]}。`,
-      `<b>${n[1].charAt(0).toUpperCase() + n[1].slice(1)}</b>: ${['few drops and ice crystals, weak echoes, mostly green on the map', 'more drops, stronger echoes, with yellow and orange', 'lots of drops, very strong echoes in red and purple: <b>heavy rain</b> is likely'][RD.lv]}.`);
-  }
-  waReg({ id: 'rd', tab: 1, cv: 'rdCanvas', W: 960, H: 540, draw: rdDraw, ui: rdUI });
 
   /* ==================================================================
      分頁三：換你當預報員（wpCanvas 960 × 540）
@@ -2811,6 +2733,7 @@
   });
 
 </script>
+<script defer src="weather_forecast_5_radar_1231_v1.js?v=20261231-a"></script>
 <script defer src="weather_forecast_5_sat_1231_v1.js?v=20261231-a"></script>
 <script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
 <script defer src="assets/quiz/quiz_weather_forecast_5_1028_v1.js?v=20261231-a"></script>
