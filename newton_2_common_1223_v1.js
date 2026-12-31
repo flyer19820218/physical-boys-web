@@ -87,6 +87,13 @@
   };
 
   /* ── 購物車（側視）：hx 把手 x、gy 地面、hh 把手高、dist 走過 px；車身往右約 190 px ── */
+  function shopGrip(c,hx,y) {
+    c.save();c.translate(hx,y);
+    N2.line(c,[[12,-7],[-3,4]],'#802d28',11);
+    N2.line(c,[[12,-8],[-3,3]],'#ea5b49',8);
+    c.fillStyle='#f48769';c.beginPath();c.arc(-3,4,4.4,0,2*Math.PI);c.fill();c.restore();
+  }
+  N2.shopGrip=shopGrip;
   N2.shop = function (c, hx, gy, hh, dist) {
     const y = v => gy - v;
     shadow(c, hx + 105, gy, 92);
@@ -110,7 +117,7 @@
     c.strokeStyle = '#9fb1bd'; c.lineWidth = 6;
     c.beginPath(); c.moveTo(p[3][0], p[3][1]); c.lineTo(hx + 34, y(30)); c.lineTo(hx + 180, y(24)); c.stroke();
     c.beginPath(); c.moveTo(p[0][0], p[0][1]); c.lineTo(hx + 6, y(hh)); c.stroke();
-    c.strokeStyle = '#d8473b'; c.lineWidth = 12; c.beginPath(); c.moveTo(hx + 6, y(hh + 7)); c.lineTo(hx + 6, y(hh - 7)); c.stroke();
+    shopGrip(c,hx+6,y(hh));
     c.restore();
     N2.wheel(c, hx + 44, gy - 13, 13, dist); N2.wheel(c, hx + 174, gy - 13, 13, dist);
   };
@@ -182,3 +189,4 @@
     if (o.yl) W5.label(c, o.yl, o.x0 - 34, o.y0 - o.h - 18, C.white, 22, 'left');
   };
 })(window);
+

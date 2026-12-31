@@ -7,24 +7,43 @@
   const M = 84, X0 = 210, MS = 0.46;
   const B = [{ y: 218, r: 27, m: 3, a: 14, col: '#59b7ff' }, { y: 392, r: 38, m: 7, a: 6, col: '#c08bff' }];
 
-  /* 低姿勢雙手推球跑（N2M 程式手繪，全身約 90 px 高）：bx 球左緣一帶、d 走過 px。步伐隨速度加大，落腳點寫死，腳不滑 */
-  const STEP = [-50, 15, 90, 180, 290, 425, 575, 790, 1015, 1235, 1450];
-  function runner(c, b, x, d) {
-    const D = d / MS, R = b.r / MS, tall = b.r > 30, hx = x / MS, at = q => ({ x: hx - (R + 1) * Math.cos(q), y: -R - (R + 1) * Math.sin(q) });
-    const h1 = at(tall ? 0.12 : 0.3), h2 = at(tall ? 0.42 : 0.72), hip = h1.x - (tall ? 100 : 97), g = N2M.steps(D, STEP, { front: 34, back: 62, lift: 9 }), fast = Math.min(1, D / 500);
-    g.n.x += hip - D; g.f.x += hip - D;
-    N2M.draw(c, {
-      x: 0, y: b.y, sc: MS, hip: [hip, (tall ? -98 : -94) - 3 * fast * Math.sin(D / 60)], lean: tall ? 0.82 : 1.0, curve: 0.16, head: 0.12, footN: g.n, footF: g.f, shN: [0, 4], shF: [0, 2],
-      handN: { x: h1.x, y: h1.y, type: 'palm', a: 0.1 }, handF: { x: h2.x, y: h2.y, type: 'palm', a: 0.25 }, face: 'effort'
+  // The screen shows one second in two successive steps. Strides, contacts and
+  // hair motion therefore depend on physical time and distance, not the step.
+  const STEP = [-49,16,89,187,302,442,610,803,1014,1235,1450];
+  function runner(c,b,x,d,t,prep) {
+    const april=b.m===7, scale=april?.507:.515, D=d/scale, R=b.r/scale;
+    const fast=W5.clamp01(D/320),rest=prep==null?0:1-W5.ease((prep-4.9)/1.45);
+    const pulse=rest*Math.sin((prep||0)*2.9);
+    const g=N2M.steps(D,STEP,{front:34,back:60,lift:12});
+    const phase=(()=>{
+      let j=1;
+      while(j<STEP.length-2&&D>STEP[j+1]-34)j++;
+      return Math.PI*(j+(D-STEP[j]+34)/(STEP[j+1]-STEP[j]));
+    })();
+    const flex=Math.sin(phase),kick=Math.sin(2*phase-.32);
+    const sway=2.2*flex,hop=(2.3+3.2*fast)*kick;
+    const bx=x/scale,base=bx-R-(april?100:102);
+    g.n.x+=base-D;g.f.x+=base-D;
+    const at=(a,far)=>N2M.palm(bx-R*Math.cos(a),-R-R*Math.sin(a),a,true,far);
+    const hn=at(april?.255:.379,false),hf=at(april?.61:.842,true);
+    hn.contact.at[0]=3.25;hn.contact.angle-=.052;
+    N2M.draw(c,{
+      x:0,y:b.y,sc:scale,april,tail:-.23-.35*fast+.17*Math.sin(phase-1.2)+.08*pulse,
+      hip:[base+sway-2*rest,(april?-88:-77)+hop+1.3*pulse],
+      lean:(april?.92:1.09)+.04*fast+.025*flex-.05*rest,curve:.14,head:.11+.026*Math.sin(phase-.33),
+      footN:g.n,footF:g.f,shN:[-.088+.015*flex,9+2.9*flex],shF:[-.015*flex,4-2.9*flex],
+      handN:hn,handF:hf,gaze:[.58,.25],face:rest>.56?'calm':'effort',sweat:.33*fast,
+      blink:prep==null?0:N2M.blink(prep+(april?.86:.21)) * rest
     });
   }
+
   function lane(c, b, t, o) {
     o = o || {}; const x = X0 + 0.5 * b.a * t * t * M, cy = b.y - b.r;
     const g = c.createLinearGradient(0, b.y, 0, b.y + 12); g.addColorStop(0, '#d7eef2'); g.addColorStop(1, '#6f97a0');
     c.fillStyle = g; c.fillRect(0, b.y, 960, 11);
     for (let k = 0; k <= 8; k++) { c.fillStyle = 'rgba(246,243,234,0.6)'; c.fillRect(X0 + k * M - 1, b.y + 13, 2, 9); if (o.nums !== false) T(c, 1, k + (k === 8 ? ' m' : ''), X0 + k * M, b.y + 36, C.dim, 20); }
-    (o.ghost || []).forEach(tt => { if (t > tt + 0.01) A(c, 0.28, () => W5.ball(c, X0 + 0.5 * b.a * tt * tt * M, cy, b.r, b.col)); });
-    W5.ball(c, x, cy, b.r, b.col); runner(c, b, x, x - X0);
+    (o.ghost || []).forEach(tt => { if (t > tt + 0.01) A(c, 0.19, () => W5.ball(c, X0 + 0.5 * b.a * tt * tt * M, cy, b.r, b.col)); });
+    W5.ball(c, x, cy, b.r, b.col); runner(c, b, x, x - X0, t, o.prep);
     W5.label(c, b.m + ' kg', x, cy, C.white, 22);
     return { x, cy };
   }
@@ -33,7 +52,7 @@
   function step1(c, s) {
     const u = s.u;
     P(c, 1, L('兩顆球都用 42 N 水平往前推（忽略摩擦）', 'Push both balls forward with 42 N (no friction)'), 480, 46, C.white, 24);
-    B.forEach((b, i) => { const q = lane(c, b, 0, { hand: true }); push(c, q, b, fin(u, 0.8 + i * 0.9)); });
+    B.forEach((b, i) => { const q = lane(c, b, 0, { prep:u }); push(c, q, b, fin(u, 0.8 + i * 0.9)); });
     T(c, fin(u, 2.8), L('輕球 3 kg', 'Light: 3 kg'), 640, 170, C.m, 28); T(c, fin(u, 3.3), L('重球 7 kg', 'Heavy: 7 kg'), 640, 338, C.m, 28);
     N2.cap(c, fin(u, 4.4), L('推力一樣大，只有質量不同', 'Same push. Only the mass differs'));
   }

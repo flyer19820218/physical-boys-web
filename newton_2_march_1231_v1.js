@@ -1,5 +1,5 @@
 /* ==================================================================
-   newton_2_march_1231_v1.js ｜ 程式手繪的 March（window.N2M）：身體以 Canvas 繪製，投球手型使用 3D 關節模型的姿勢圖集
+   newton_2_march_1231_v1.js ｜ March 與 April（window.N2M）：身體以 Canvas 繪製，手型使用 3D 關節模型的姿勢圖集
    依賴：無（放在 newton_2_common 之後、各動畫檔之前）。純函式：同樣的姿勢一定畫出同樣的畫面，不累積狀態、不開 RAF。
 
    N2M.draw(c, pose, mid)
@@ -210,25 +210,73 @@
       if (G.h) { c.beginPath(); smooth(c, G.h); c.strokeStyle = K.out; c.lineWidth = 1 / k; c.stroke(); }
     });
   }
+  // Contact points use the unscaled coordinates of the articulated hand, in cm.
+  // The target belongs to the prop. Solve the wrist from that point before the elbow.
+  const contacts = new Image();
+  contacts.src = 'assets/newton_2_march_1231/contact.webp';
+  function contactWrist(h) {
+    const {cel,angle,size,at} = h.contact, [u,v] = at;
+    const scale=size||1.68, cs=cos(angle), sn=sin(angle);
+    return {
+      wx:h.x-scale*(u*cs-v*sn), wy:h.y-scale*(u*sn+v*cs),
+      ga:angle, r:scale, advance:cel
+    };
+  }
+  M.palm = function(x,y,angle,round=false,far=false) {
+    return {x,y,type:'palm',a:angle,contact: {
+      cel:round?(far?21:17):(far?22:16),angle:-PI/2+angle,
+      size:far?1.57:1.64,at: [5.5,round?(far?2.65:2.86):(far?2.65:2.91)]
+    }};
+  };
+  M.loose = function(x,y,angle,far=false) {
+    return {x,y,type:'relax',a:angle,contact:{cel:far?23:15,angle,size:1.64,at:[5,0]}};
+  };
+  // The head and hair share a pivot. The trailing ponytail lags the head turn.
+  function pony(c,angle){
+    c.save();c.translate(47,251);c.rotate(angle||0);
+    const draw=(path,col,stroke,w)=>{
+      const p=new Path2D(path);c.fillStyle=col;c.fill(p);
+      if(stroke){c.lineWidth=w;c.strokeStyle=stroke;c.stroke(p)}
+    };
+    draw('M36 -37C-58 -162 -278 -126 -326 44Q-289 15 -258 14C-349 111 -229 236 -395 280Q-279 328 -197 262Q-158 238 -133 188Q-122 247 -176 280C-40 256 0 103 -2 42Z','#342726',K.out,31);
+    draw('M-16 -17Q-151 -81 -247 42C-197 8 -145 10 -131 30Q-181 -8 -241 148Q-220 32 -257 50Q-223 -55 -122 -64Z','#675050');
+    draw('M-25 42Q-29 166 -128 226L-99 151Q-190 248 -275 269Q-185 249 -168 96Q-145 172 -25 42Z','#231a1e');
+    draw('M-39 -32Q-76 4 -55 60Q-38 91 -6 79Q-25 16 16 -3Z','#f4a351',K.out,14);
+    c.restore();
+  }
+  function aprilHair(c){
+    const p=new Path2D('M47 426 C-26 321 3 130 154 48 Q317 -50 496 42 C627 82 699 242 616 429 Q592 300 515 210 Q444 303 288 328 Q313 314 338 277 Q238 320 180 363 L165 496 Q136 421 47 426 Z');
+    c.lineWidth=36;c.strokeStyle=K.out;c.stroke(p);c.fillStyle='#372a29';c.fill(p);
+    c.fillStyle='#493532';
+    c.fill(new Path2D('M39 278Q109 25 353 48Q479 58 511 141Q311 90 162 253Q172 186 208 151Q98 207 39 278'));
+    c.fillStyle='#725654';
+    c.fill(new Path2D('M115 150Q250 13 431 93Q232 60 135 180L122 185Z M526 91Q624 153 612 265Q590 174 511 142Z'));
+    c.lineWidth=12;c.strokeStyle='#251c20';
+    c.stroke(new Path2D('M127 304Q169 229 255 189 M296 273Q430 212 463 148 M543 227Q601 303 599 374'));
+    c.strokeStyle=K.out;
+  }
+
   // Glove-free pitch, baked from the articulated right hand. The wrist is the pivot.
-  // The first seven frames share the actual sphere centre with the lesson.
+  // The first nineteen frames share the actual sphere centre with the lesson.
   const atlas = new Image();
-  atlas.src = 'assets/newton_2_march_1231/pitch.webp';
-  const contact=[[9.35,6.151559],[10.6,7.083534],[12.2,7.608656],[13.85,7.535028],[15.5,6.969332],[17,5.976038],[18.25,4.690974]];
+  atlas.src = 'assets/newton_2_march_1231/pitch.webp?v=20261231-e';
+  const contact=[[9.35,6.151559],[9.766667,6.601741],[10.183333,6.888597],[10.6,7.083534],[11.133333,7.349498],[11.666667,7.517492],[12.2,7.608656],[12.75,7.644752],[13.3,7.618501],[13.85,7.535028],[14.4,7.397693],[14.95,7.208685],[15.5,6.969332],[16,6.67967],[16.5,6.348751],[17,5.976038],[17.416667,5.579183],[17.833333,5.151271],[18.25,4.690974]];
   function pitchWrist(h,S){
     const {effort:k,follow:f,bx,by}=h.pitch;
-    const cel=Math.round(cl((k-.906)/.094,0,1)*6);
-    const advance=f?6+Math.round(6*sm(f/.15)+8*sm((f-.12)/.52)):cel;
-    const line=key([[0,-2.18],[.52,-2.27],[.74,-2.04],[.86,-1.64],[.93,-1.09],[1,-.51]],k);
+    const cel=Math.round(cl((k-.886)/.114,0,1)*18);
+    const advance=f?18+Math.round(6*sm(f/.15)+8*sm((f-.12)/.52)):cel;
+    const line=key([[0,-2.08],[.52,-2.03],[.74,-1.94],[.86,-1.64],[.93,-1.09],[1,-.51]],k);
     const [a,b]=contact[cel],ang=line-Math.atan2(b,a);
     const r=h.pitch.radius/3.75;
     const wx=bx-r*(a*cos(ang)-b*sin(ang)),wy=by-r*(a*sin(ang)+b*cos(ang));
     if(!f)return {wx,wy,ga:ang,r,advance};
     const theta=Math.atan2(wy-S[1],wx-S[0]);
     const t=sm(f),turn=sm(f/.46);
-    const a0=theta+(1.39-theta)*(1-(1-cl(f/.59,0,1))**1.52)+.21*t;
+    // Ease the hand under the free ball before completing the wrist snap.
+    const sweep=f-.042*(1-Math.exp(-f/.09))*(1-sm(f/.49));
+    const a0=theta+(1.39-theta)*(1-(1-cl(sweep/.59,0,1))**1.52)+.21*t;
     const reach=hyp(wy-S[1],wx-S[0])*(1-turn)+(67+3.55*Math.sin(Math.min(1,f/.54)*PI))*turn;
-    const palm=key([[0,ang],[.07,-.39],[.16,.23],[.29,.92],[.55,1.48],[.75,1.52],[1,1.34]],f);
+    const palm=key([[0,ang],[.085,-.4],[.175,.21],[.29,.9],[.55,1.48],[.75,1.52],[1,1.34]],f);
     return {wx:S[0]+reach*cos(a0),wy:S[1]+reach*sin(a0),ga:palm,r,advance};
   }
   function pitchHand(c,e,h,far){
@@ -237,7 +285,7 @@
     const q=(k,d)=>[e[0]+k*dx+nx*d,e[1]+k*dy+ny*d];
     const end=(x,y)=>[wx+r*(x*cos(ga)-y*sin(ga)),wy+r*(x*sin(ga)+y*cos(ga))];
     const skin=far?'#efb98e':K.skin;
-    const left=end(1.2,-2.1),right=end(1.2,2.14);
+    const left=h.contact?q(1,3.95):end(1.2,-2.1),right=h.contact?q(1,-3.95):end(1.2,2.14);
     c.save();c.lineJoin='round';c.lineCap='round';
     c.beginPath();c.arc(wx,wy,3.92,0,TAU);c.lineWidth=1.55;c.strokeStyle=K.out;c.stroke();c.fillStyle=skin;c.fill();
     c.beginPath();c.moveTo(...q(0,6));c.bezierCurveTo(...q(.45,6.4),...q(.75,4.1),...left);
@@ -247,14 +295,19 @@
     c.beginPath();c.arc(wx,wy,3.9,0,TAU);c.fillStyle=skin;c.fill();
     c.translate(wx,wy);c.rotate(ga);c.scale(r,r);
     c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
-    c.drawImage(atlas,Math.floor(advance%5)*336,Math.floor(advance/5)*280,336,280,-4,-8,24,20);
+    const cols=h.contact?5:6;
+    c.drawImage(h.contact?contacts:atlas,(advance%cols)*336,Math.floor(advance/cols)*280+(far&&h.contact?1400:0),336,280,-4,-8,24,20);
     c.restore();
   }
 
   function arm(c, S, h0, far) {
     const h = Object.assign({}, h0), pb = h.elbow == null ? -1 : -h.elbow, ty = h.type || 'relax', G = glyph(h, far); let e;
+    const touch=h.contact && contacts.complete && (contacts.naturalWidth||contacts.width);
     const special=(h.pitch || h.offHand)&&atlas.complete&&(atlas.naturalWidth||atlas.width);
-    if(special&&h.pitch){
+    if(touch){
+      Object.assign(h,contactWrist(h));
+      e=ik(S[0],S[1],h.wx,h.wy,Z.upper,Z.fore,pb);
+    }else if(special&&h.pitch){
       Object.assign(h,pitchWrist(h,S));
       e=ik(S[0],S[1],h.wx,h.wy,Z.upper,Z.fore,pb);
     }else if (ty === 'relax' && h.a == null) {
@@ -266,8 +319,8 @@
       h.wx = h.x + cos(h.ga) * ox - sin(h.ga) * oy; h.wy = h.y + sin(h.ga) * ox + cos(h.ga) * oy;
       e = ik(S[0], S[1], h.wx, h.wy, Z.upper, Z.fore, pb);
     }
-    if(special){
-      if(far){h.r=1.73;h.advance=21;h.ga+=.06}
+    if(touch || special){
+      if(far&&!touch){h.r=1.73;h.advance=33;h.ga+=.06}
       pitchHand(c,e,h,far)
     }else drawForeHand(c, e, h, far);
     /* 袖子：肩 → 肘 → 前臂前段，一條連續的管子；肩頭不描邊，和襯衫接成一片 */
@@ -301,15 +354,22 @@
       c.bezierCurveTo(505, 275, 455, 312, 398, 322); c.lineTo(436, 232); c.bezierCurveTo(390, 290, 325, 332, 254, 338); c.lineTo(282, 268); c.bezierCurveTo(250, 315, 215, 345, 188, 366);
       c.bezierCurveTo(178, 410, 180, 460, 172, 505); c.lineTo(142, 450); c.bezierCurveTo(115, 432, 85, 430, 62, 455); c.closePath();
     };
-    c.lineWidth = 62; c.beginPath(); face(); ear(); hair(); c.stroke();
+    if (o.april) pony(c,o.tail);
+    c.lineWidth = 62; c.beginPath(); face(); ear(); if(!o.april)hair(); c.stroke();
     c.fillStyle = K.skin; c.beginPath(); face(); c.fill(); 
     c.fillStyle = K.skinS; c.globalAlpha *= 0.55; c.beginPath(); c.moveTo(165, 590); c.bezierCurveTo(215, 700, 330, 740, 420, 738); c.bezierCurveTo(330, 700, 240, 650, 215, 520); c.closePath(); c.fill();
     c.beginPath(); c.moveTo(185, 370); c.lineTo(260, 345); c.lineTo(405, 330); c.lineTo(540, 225); c.lineTo(600, 330); c.lineTo(540, 262); c.lineTo(410, 365); c.lineTo(262, 372); c.lineTo(188, 400); c.fill(); c.globalAlpha /= 0.55;
     c.fillStyle = K.skin; c.beginPath(); ear(); c.fill(); c.lineWidth = 15; c.beginPath(); c.moveTo(150, 455); c.bezierCurveTo(95, 415, 45, 440, 48, 500); c.bezierCurveTo(52, 570, 110, 610, 172, 582); c.stroke();
     c.lineWidth = 12; c.beginPath(); c.moveTo(84, 486); c.bezierCurveTo(110, 460, 135, 485, 136, 520); c.moveTo(134, 510); c.bezierCurveTo(100, 505, 105, 545, 134, 552); c.stroke();
+    if(o.april)aprilHair(c);else {
     c.fillStyle = K.hair; c.beginPath(); hair(); c.fill(); c.lineWidth = 14; c.stroke();
     c.strokeStyle = K.hairH; c.lineWidth = 26; c.beginPath(); c.moveTo(150, 135); c.bezierCurveTo(220, 72, 320, 58, 405, 80); c.stroke();
     c.lineWidth = 12; c.beginPath(); c.moveTo(95, 330); c.bezierCurveTo(75, 280, 85, 215, 115, 180); c.stroke(); c.strokeStyle = K.out;
+    }
+    if(o.april){
+      c.fillStyle='#f8a37f';for(const x of [292,554]){c.beginPath();c.ellipse(x,550,38,19,-.08,0,TAU);c.fill()}
+      c.fillStyle='#fac279';c.beginPath();c.arc(132,564,15,0,TAU);c.fill();c.strokeStyle=K.out;c.lineWidth=8;c.stroke();
+    }
     /* 眼 */
     const E = [[348, 468, 1], [540, 466, 0.86]];
     E.forEach((e, i) => {
@@ -333,6 +393,7 @@
     c.lineWidth = 21; c.beginPath(); c.moveTo(140, 440); c.lineTo(245, 432);
     const box = (x0, y0, x1, y1, r) => { c.moveTo(x0 + r, y0); c.lineTo(x1 - r, y0); c.quadraticCurveTo(x1, y0, x1, y0 + r); c.lineTo(x1 - r * 0.4, y1 - r); c.quadraticCurveTo(x1 - r * 0.6, y1, x1 - r * 1.6, y1); c.lineTo(x0 + r * 1.6, y1); c.quadraticCurveTo(x0 + r * 0.5, y1, x0 + r * 0.4, y1 - r); c.lineTo(x0, y0 + r); c.quadraticCurveTo(x0, y0, x0 + r, y0); };
     box(242, 404, 430, 534, 30); box(480, 404, 636, 534, 28); c.moveTo(430, 440); c.quadraticCurveTo(455, 428, 480, 440); c.stroke();
+    c.save();c.strokeStyle='rgba(230,253,255,.45)';c.lineWidth=12;c.beginPath();c.moveTo(278,424);c.lineTo(263,462);c.moveTo(515,425);c.lineTo(505,451);c.stroke();c.restore();
     /* 鼻、嘴 */
     c.lineWidth = 14; c.beginPath(); c.moveTo(466, 518); c.lineTo(488, 552); c.lineTo(466, 572); c.stroke();
     if (eff) {
@@ -451,8 +512,8 @@
     const l = key([[0, -0.12], [0.5, -0.1], [0.7, 0.06], [0.85, 0.2], [1, 0.34]], k), a = key([[0, -2.3], [0.6, -2.4], [0.74, -2.2], [0.85, -1.65], [1, -0.7]], k), tn = sm((k - 0.6) / 0.36);
     const n0 = B + 72, n1 = B + 132, f0 = B + 102, f1 = B + 261, v = cl((k - 0.06) / 0.34, 0, 1), w = cl((k - 0.4) / 0.33, 0, 1);
     const p = { x: 0, y: 0, headTop: true, hip: [hx, hy], lean: l, curve: 0.04 + 0.16 * tn, head: 0.03 + 0.07 * tn,
-      footN: { x: n0 + (n1 - n0) * sm(v), a: v < 1 ? 0.3 * sin(PI * v) : 0.75 * sm((k - 0.56) / 0.4), lift: 8 * sin(PI * v) },
-      footF: { x: f0 + (f1 - f0) * sm(w), a: w < 0.6 ? 0.35 * sin(PI * w / 0.6) : -0.24 * sm((w - 0.6) / 0.3) * (1 - sm((k - 0.73) / 0.06)), lift: 20 * sin(PI * Math.pow(w, 0.8)) },
+      footN: { x: n0 + (n1 - n0) * sm(v), a: v < 1 ? 0.25 * sin(PI * v) : 0.75 * sm((k - 0.56) / 0.4), lift: 8 * sin(PI * v) },
+      footF: { x: f0 + (f1 - f0) * sm(w), a: w < 0.6 ? 0.35 * sin(PI * w / 0.6) : -0.24 * sm((w - 0.6) / 0.3) * (1 - sm((k - 0.73) / 0.06)), lift: 37 * sin(PI * Math.pow(w, 0.76)) },
       shN: [0.07, -8 + 23 * tn], shF: [0, 3 - 16 * tn],
       handN: { x: bx - r * cos(a), y: o.y - r * sin(a), type: 'hold', a, elbow: key([[0, -1], [0.5, -1], [0.8, 0.6], [1, 1]], k) },
       handF: { x: hx + key([[0, 70], [0.6, 74], [0.75, 60], [0.9, 34], [1, 26]], k), y: hy - key([[0, 60], [0.6, 60], [0.75, 52], [0.9, 38], [1, 32]], k), type: 'relax' },
@@ -475,6 +536,18 @@
     p.shN[0]+=.084*coil;
     p.shN[1]+=5*coil;
     p.headTop=true;
+    // Turn from the hips, brace on the stride leg and fold the free arm at the ribs.
+    const stride=sm((k-.36)/.38), recover=sm((f-.29)/.64);
+    const counter=sin(PI*stride);
+    p.shF[1]+=3.5*counter;
+    p.shN[1]-=3.2*counter;
+    p.handF.x+=8*counter-7*recover;
+    p.handF.y-=14*counter+6.2*sin(PI*f);
+    p.head+=.043*counter+.086*sin(PI*cl(f/.72,0,1))-.065*recover;
+    p.gaze=[.47+.48*stride,-.06-.42*sm(f/.22)+.17*recover];
+    p.blink=sin(PI*cl((f-.52)/.085,0,1));
+    p.sweat=.35*sm((k-.68)/.23)*(1-sm(f/.65));
+    if(f>.42&&f<.98)p.face='calm';
     p.handN.pitch={effort:k,follow:f,bx,by:o.y,radius:r};
     p.handF.offHand=true;
     return p;

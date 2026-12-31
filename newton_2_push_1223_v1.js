@@ -28,15 +28,23 @@
   const ss = k => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); }, HY = -HH;
   const march = (c, p, mid) => { p.y = GY; N2M.draw(c, p, mid); };
   /* 推車：hx 把手中心 x、d 走過 px、k 用力前傾 0..1（起步大、之後小）；兩步一循環 123.75 px，走完 247.5 px 剛好兩腳都著地 */
-  const bar = hx => c => N2.line(c, [[hx, HY - 7], [hx, HY + 7]], '#d8473b', 12);   /* 把手疊回遠側手前面、近側手後面，看得出是被握住 */
-  function pushPose(hx, d, k) {
-    const g = N2M.gait(d, { S: 123.75, beta: 0.64, reach: 32, phase: 0.103, lift: 9, push: 0.62 }), b = hx - d - 81;
-    g.n.x += b; g.f.x += b;
+  // Grip positions are projections of two different points on the same handle.
+  function grasp(hx,far,open=0,dx=0,dy=0,turn=0){
     return {
-      hip: [hx - 83 - 4 * k, -109 + 3 * k + 1.6 * Math.cos(d / 123.75 * 4 * Math.PI - 2.4)], lean: 0.2 + 0.2 * k, curve: 0.12, head: 0.1 + 0.05 * k,
-      footN: g.n, footF: g.f, shN: [0, 4], shF: [0, 2],
-      handN: { x: hx, y: HY + 1, type: 'wrap' }, handF: { x: hx + 4, y: HY - 3, type: 'wrap' },
-      face: 'effort', blink: 0, sweat: 0
+      x:hx+(far?11:-3)+dx, y:HY+(far?-6:4)+dy, type:'wrap', a:turn,
+      contact:{cel:Math.round(9*open),angle:turn,size:1.81,at:[7,4.9]}
+    };
+  }
+  const bar=hx=>c=>N2.shopGrip(c,hx,HY);
+  function pushPose(hx,d,k) {
+    const g=N2M.gait(d,{S:123.75,beta:.64,reach:32,phase:.103,lift:10,push:.58}),b=hx-d-81;
+    g.n.x+=b;g.f.x+=b;
+    const phase=d*Math.PI*2/123.75,roll=Math.sin(phase);
+    return {
+      hip:[hx-83-4*k+1.1*roll,-109+3*k+2*Math.cos(2*phase-2.4)],lean:.22+.18*k+.012*roll,
+      curve:.12,head:.08+.05*k+.014*Math.sin(phase-.34),gaze:[.45,.14],
+      footN:g.n,footF:g.f,shN:[-.013*roll,4+2*roll],shF:[.013*roll,2-2*roll],
+      handN:grasp(hx,false),handF:grasp(hx,true),face:'effort',blink:0,sweat:0
     };
   }
 
@@ -45,7 +53,12 @@
     title(c, L('沒有推力，合力是 0', 'No push: net force is 0'));
     N2.ground(c, GY, { tick: M });
     N2.shop(c, x, GY, HH, 0);
-    march(c, N2M.stand(x - 165, u));
+    const standing=N2M.stand(x-165,u);
+    for (const side of ['handN','handF']) {
+      const h=standing[side],far=side==='handF';
+      standing[side]=N2M.loose(h.x,h.y,1.38+.04*Math.sin(u*1.9+(far?1:0)),far);
+    }
+    standing.gaze=[.45,.13];march(c,standing);
     hud(c, 0, 0, L('加速度 0', 'Acceleration 0'));
     T(c, fin(u, 0.8), L('沒有人推', 'Nobody pushes'), mid(x), GY - 186, C.F, 24);
     T(c, fin(u, 2.2), L('過了 ' + Math.min(3, Math.max(0, Math.floor(u - 2))) + ' 秒，位置沒變', Math.min(3, Math.max(0, Math.floor(u - 2))) + ' s later: same place'), mid(x), MY, C.white, 24);
@@ -60,9 +73,19 @@
     sec(c);
     for (let k = 0; k <= 3; k++) mark(c, mid(X0 + 0.25 * k * k * M), 0.5 * k, k, t >= k ? fin(u, 1 + k / 0.6, 0.35) : 0);
     N2.shop(c, x, GY, HH, d * M);
-    march(c, pushPose(x + 6, d * M, 0.25 * ss(u / 0.9) + 0.75 * ss((u - 0.3) / 0.7) * (1 - 0.8 * ss((u - 2.2) / 2.6))), bar(x + 6));
+    const load=ss((u-.57)/.45)*(1-.64*ss((u-2.2)/2.6));
+    const pose=pushPose(x+6,d*M,load);
+    // Approach from behind and above the handle, thumb last.
+    const reach=ss((u-.05)/.56);
+    pose.hip[0]-=6*(1-reach);pose.lean-=.10*(1-reach);pose.head+=.09*(1-reach);
+    pose.face=u<.82?'calm':'effort';pose.blink=N2M.blink(u+.22);
+    for(const far of [false,true]){
+      const q=ss((u-(far?.02:.11))/.5),fingers=ss((u-(far?.43:.52))/.36);
+      pose[far?'handF':'handN']=grasp(x+6,far,1-fingers,-27*(1-q),7*(1-q)-9*Math.sin(q*Math.PI),.23*(1-q));
+    }
+    march(c,pose,bar(x+6));
     hud(c, v, 1, L('加速度向右', 'Acceleration: right'));
-    N2.force(c, x + 4, GY - 200, 120, C.F, L('推力', 'Push'));
+    A(c,fin(u,.88,.18),()=>N2.force(c, x + 4, GY - 200, 120, C.F, L('推力', 'Push')));
     N2.vel(c, x + 214, GY - 90, v * VP);
     N2.cap(c, fin(u, 6.3), L('力和運動同方向：速度越來越大', 'Force along the motion: speed goes up'));
   }
@@ -74,14 +97,30 @@
     sec(c);
     for (let k = 0; k <= 3; k++) mark(c, mid(X0 + 1.5 * k * M) - 60, 1.5, k, t >= k ? fin(u, 1 + k / 0.6, 0.35) : 0);
     N2.shop(c, x, GY, HH, 1.5 * t * M);
-    /* 放手：手鬆開、順勢往前送一點再放下；後腳跟上併步，站直目送 */
-    const p0 = pushPose(X0 + 6, 0, 0.1), q = N2M.stand(X0 - 62, u), k = ss((u - 1.05) / 1.15), w = Math.max(0, Math.min(1, (u - 1.15) / 0.85)), p = N2M.mix(p0, q, k), dx = 9 * ss((u - 1) / 0.25) * (1 - k);
-    p.footN = { x: p0.footN.x, a: p0.footN.a * (1 - ss((u - 1) / 0.2)), lift: 0 };
-    p.footF = { x: p0.footF.x + (p0.footN.x + 11 - p0.footF.x) * ss(w), a: p0.footF.a * (1 - ss(w * 1.25)), lift: 7 * Math.sin(Math.PI * w) };
-    p.hip[0] += (p0.footN.x + 5 - (X0 - 62)) * k;
-    ['handN', 'handF'].forEach(h => { p[h].x += dx + (p0.footN.x + 5 - (X0 - 62)) * k; if (u > 1.03) p[h].type = 'relax'; });
-    p.face = u < 1.03 ? 'effort' : u < 2.4 ? 'calm' : 'smile'; p.blink = u < 2.4 ? 0 : N2M.blink(u); p.gaze = [0.35 * k, 0];
-    march(c, p, u <= 1.03 ? bar(x + 6) : null);
+    // First uncurl over the moving bar, then the wrist trails the elbow as the arm falls.
+    const start=pushPose(X0+6,0,.36), endX=start.footN.x+5;
+    const stand=N2M.stand(endX,u), rise=ss((u-1.07)/1.07);
+    const p=N2M.mix(start,stand,rise), step=Math.max(0,Math.min(1,(u-1.11)/.84));
+    p.footN={x:start.footN.x,a:0,lift:0};
+    p.footF={x:start.footF.x+(endX+6-start.footF.x)*ss(step),a:start.footF.a*(1-ss(step*1.6)),lift:10*Math.sin(Math.PI*step)};
+    p.hip[1]-=1.3*Math.sin(Math.PI*step);
+    for(const far of [false,true]){
+      const rel=u-(far?.96:1.01),open=ss((rel+.17)/.32),drop=ss((rel-.08)/.88);
+      const relax=ss((rel-.38)/.68),pivot=ss((rel-.07)/.93),kick=Math.sin(Math.PI*drop);
+      const sway=Math.sin((rel-1)*7)*Math.exp(-4*Math.max(0,rel-1))*ss((rel-.84)/.16);
+      const target=stand[far?'handF':'handN'],pull=grasp(X0+6,far,open);
+      const mix=(a,b,q)=>a+(b-a)*q;
+      const dx=Math.min(4,Math.max(0,(u-1)*58));
+      pull.x=mix(pull.x+dx,target.x,drop)-4*sway;
+      pull.y=mix(pull.y,target.y,drop)-15*open*(1-drop)+5*kick;
+      pull.type='relax';pull.a=1.39*pivot;
+      pull.contact={cel:Math.round(9*open+6*relax),angle:1.4*pivot-.12*open*(1-pivot)+.08*sway,
+        size:mix(1.81,1.64,drop),at:[mix(7,5,drop),4.9*(1-.48*open-.52*drop)]};
+      p[far?'handF':'handN']=pull;
+    }
+    p.face=u<.97?'effort':u<2.28?'calm':'smile';p.blink=N2M.blink(u+.37);p.gaze=[.3+.46*rise,.12];
+    march(c,p,u<1.03?bar(x+6):null);
+
     hud(c, 1.5, 0, L('加速度 0', 'Acceleration 0'));
     N2.vel(c, x + 74, GY - 172, 1.5 * VP);
     T(c, fin(u, 3), L('手已離開', 'Hands off'), X0 + 12, GY - 152, C.F, 24, 'left');
@@ -96,13 +135,13 @@
     for (let k = 0; k <= 2; k++) mark(c, mid(X4 + (1.5 * k - 0.25 * k * k) * M) - 60, 1.5 - 0.5 * k, k, t >= k ? fin(u, 1 + k / 0.42, 0.35) : 0);
     N2.shop(c, x, GY, HH, d * M);
     /* March 往左拉：身體後仰、腳跟蹬地，被車帶著小碎步往右；繩子由車架接到兩手，手後面留一段繩尾 */
-    const D = d * M, e = ss((u - 0.1) / 0.8), hp = x - 142 - 4 * e, g = N2M.gait(D, { S: 88, beta: 0.7, reach: 73, phase: 0.113, lift: 6, strike: 0.34, push: 0.12 });
+    const D = d * M, e = ss((u - 0.1) / 0.8), hp = x - 142 - 4*e + 1.3*Math.sin(D/88*2*Math.PI), g = N2M.gait(D, { S: 88, beta: 0.7, reach: 73, phase: 0.113, lift: 6, strike: 0.34, push: 0.12 });
     g.n.x += X4 - 142; g.f.x += X4 - 142;   /* 腳的位置只跟 D 有關，著地就不動 */
-    const hf = [x - 77, GY - 121], hn = [x - 113, GY - 117], sw = Math.sin(u * 2.6) * 2;
+    const hf = [x - 77, GY - 121 + 1.2*Math.sin(2*Math.PI*D/88)], hn = [x - 113, GY - 123 + 1.65*Math.sin(2*Math.PI*D/88)], sw = Math.sin(u * 2.6) * 2;
     N2.rope(c, hn[0], hn[1], hf[0], hf[1]); N2.rope(c, hf[0], hf[1], x + 33, GY - 111);
     march(c, {
       hip: [hp, -93 + Math.cos(D / 88 * 4 * Math.PI) * 1.2], lean: -0.27 - 0.09 * e, curve: 0.2, head: -0.12, footN: g.n, footF: g.f, shN: [0, 2], shF: [0, 5],
-      handF: { x: hf[0], y: hf[1] - GY, type: 'grip', bar: 0.08 }, handN: { x: hn[0], y: hn[1] - GY, type: 'grip', bar: 0.1 }, face: 'effort', sweat: 0.9 * e
+      handF: { x: hf[0], y: hf[1] - GY, type: 'grip', bar: 0.08, contact: {cel:20,angle:-.01,size:1.82,at:[6,1]} }, handN: { x: hn[0], y: hn[1] - GY, type: 'grip', bar: 0.1, contact: {cel:19,angle:.13,size:1.82,at:[6,1]} }, gaze:[.56,.2], blink:N2M.blink(u),face: 'effort', sweat: .72 * e
     }, cc => {
       cc.translate(0, -GY);
       const tl = [hn, [hn[0] - 13, hn[1] + 3], [hn[0] - 21, hn[1] + 13], [hn[0] - 24 + sw * 0.5, hn[1] + 27], [hn[0] - 23 + sw, hn[1] + 42]];

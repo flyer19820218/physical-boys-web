@@ -74,13 +74,13 @@
     for (let k = 0; k <= 4; k++) {
       const q = k / 10, a = t >= q - 1e-9 ? fin(u, 0.8 + k, 0.3) : 0;
       if (t > q + 0.046) A(c, 0.4, () => baseball(c, X(q), Y(q), BALL, q * 40));
-      T(c, a, q.toFixed(1) + ' s', X(q), 300, C.white, 22);
-      if (k) { A(c, a, () => N2.brace(c, X(q - 0.1) + 5, X(q) - 5, 322, 1, C.key, 3)); T(c, a, '4 m', X(q - 0.05), 354, C.key, 24); }
+      T(c, a, q.toFixed(1) + ' s', X(q), 408, C.white, 22);
+      if (k) { A(c, a, () => N2.brace(c, X(q - 0.1) + 5, X(q) - 5, 430, 1, C.key, 3)); T(c, a, '4 m', X(q - 0.05), 452, C.key, 24); }
     }
     if (t > 0) baseball(c, X(t), Y(t), BALL, t * 40);
     N2.vel(c, X(t) - 22, Y(t) - 36, 74);
-    T(c, fin(u, 1.4), L('手離開球，水平推力 0', 'Hand is off: horizontal push 0'), 480, 90, C.F, 24);
-    T(c, 1, L('只看水平方向，忽略空氣阻力', 'Horizontal motion only, no air drag'), 480, 444, C.dim, 22);
+    T(c, fin(u, 1.4), L('球離手後，水平推力 0 N', 'After release, horizontal push is 0 N'), 608, 246, C.F, 24);
+    T(c, 1, L('只看水平方向，忽略空氣阻力', 'Horizontal motion only, no air drag'), 608, 291, C.dim, 22);
     N2.cap(c, fin(u, 5.4), L('沒有推力就沒有水平加速度，速度不再增加', 'No push, no horizontal acceleration: speed stays'), C.key, 502);
   }
 
