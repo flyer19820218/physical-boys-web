@@ -940,11 +940,11 @@
     <p data-zh="觀測天氣的方式包含<b>地面觀測</b>、<b>高空觀測</b>、<b>氣象雷達</b>及<b>氣象衛星遙測</b>等，所蒐集的資料都是<b>天氣預報的依據</b>。" data-en="Weather is observed by <b>surface observation</b>, <b>upper-air observation</b>, <b>weather radar</b> and <b>weather satellites</b>, and everything they collect is <b>the basis for weather forecasts</b>.">觀測天氣的方式包含<b>地面觀測</b>、<b>高空觀測</b>、<b>氣象雷達</b>及<b>氣象衛星遙測</b>等，所蒐集的資料都是<b>天氣預報的依據</b>。</p>
     <div class="v5-panel teal v5-full fs-stage" id="ob-stage">
       <h2 data-zh="🔭 互動：四種觀測在哪裡？" data-en="🔭 Interactive: where does each kind of observation happen?">🔭 互動：四種觀測在哪裡？</h2>
-      <p data-zh="點下面的按鈕，看看每一種觀測方法在哪裡進行、量的是什麼。（畫面不按比例：衛星其實在約 36,000 公里高的地方）" data-en="Press the buttons to see where each kind of observation takes place and what it measures. (Not to scale: the satellite is really about 36,000 km up.)">點下面的按鈕，看看每一種觀測方法在哪裡進行、量的是什麼。（畫面不按比例：衛星其實在約 36,000 公里高的地方）</p>
+      <p data-zh="按一種觀測方法，鏡頭會飛過去，看它在哪裡、用什麼儀器、量什麼。（示意圖不按比例：衛星其實在約 36,000 公里高的地方）" data-en="Pick a method and the camera flies in to show where it happens, what instruments it uses and what they measure. (Not to scale: the satellite is really about 36,000 km up.)">按一種觀測方法，鏡頭會飛過去，看它在哪裡、用什麼儀器、量什麼。（示意圖不按比例：衛星其實在約 36,000 公里高的地方）</p>
       <div class="fs-row"><button class="action-btn fs-btn" type="button" onclick="v5Full('ob-stage')" data-zh="⛶ 全螢幕操作" data-en="⛶ Full screen">⛶ 全螢幕操作</button></div>
       <div class="v5-cv"><canvas id="obCanvas" width="960" height="540"></canvas></div>
       <div class="controls">
-        <div class="ctrl-row"><button class="action-btn mode-btn" id="ob-k0" type="button" onclick="obGo(0)" data-zh="🌡️ 地面觀測" data-en="🌡️ Surface">🌡️ 地面觀測</button><button class="action-btn mode-btn" id="ob-k1" type="button" onclick="obGo(1)" data-zh="🎈 高空觀測" data-en="🎈 Upper air">🎈 高空觀測</button><button class="action-btn mode-btn" id="ob-k2" type="button" onclick="obGo(2)" data-zh="📡 氣象雷達" data-en="📡 Radar">📡 氣象雷達</button><button class="action-btn mode-btn" id="ob-k3" type="button" onclick="obGo(3)" data-zh="🛰️ 氣象衛星" data-en="🛰️ Satellite">🛰️ 氣象衛星</button></div>
+        <div class="ctrl-row"><button class="action-btn mode-btn active" id="ob-all" type="button" onclick="obSet(-1)" data-zh="🏞️ 全景" data-en="🏞️ Overview">🏞️ 全景</button><button class="action-btn mode-btn" id="ob-k0" type="button" onclick="obSet(0)" data-zh="🌡️ 地面觀測" data-en="🌡️ Surface">🌡️ 地面觀測</button><button class="action-btn mode-btn" id="ob-k1" type="button" onclick="obSet(1)" data-zh="🎈 高空觀測" data-en="🎈 Upper air">🎈 高空觀測</button><button class="action-btn mode-btn" id="ob-k2" type="button" onclick="obSet(2)" data-zh="📡 氣象雷達" data-en="📡 Radar">📡 氣象雷達</button><button class="action-btn mode-btn" id="ob-k3" type="button" onclick="obSet(3)" data-zh="🛰️ 氣象衛星" data-en="🛰️ Satellite">🛰️ 氣象衛星</button></div>
         <div class="wb-status" id="ob-status"></div>
       </div>
     </div>
@@ -968,11 +968,11 @@
     <p data-zh="把<b>無線電探空儀</b>掛在探空氣球下，讓它升到高空，就能得到<b>從地面到高空</b>的<b>氣溫、氣壓、溼度、風向及風速</b>等天氣要素。" data-en="Hang a <b>radiosonde</b> under a sounding balloon and let it rise, and you get the <b>temperature, pressure, humidity and wind</b> <b>from the ground to high altitude</b>.">把<b>無線電探空儀</b>掛在探空氣球下，讓它升到高空，就能得到<b>從地面到高空</b>的<b>氣溫、氣壓、溼度、風向及風速</b>等天氣要素。</p>
     <div class="v5-panel yellow v5-full fs-stage" id="rs-stage">
       <h2 data-zh="🎈 互動：施放探空氣球" data-en="🎈 Interactive: launch a sounding balloon">🎈 互動：施放探空氣球</h2>
-      <p data-zh="按「🎈 施放」：看氣球一路往上時，氣溫、氣壓怎麼變，氣球為什麼越脹越大，最後在約 30 公里高空爆破、開傘落下。右邊會畫出探空儀量到的氣溫變化。" data-en="Press &quot;🎈 Launch&quot;: watch how temperature and pressure change as the balloon climbs, why it swells bigger and bigger, and how it bursts at about 30 km and parachutes down. The panel plots the temperatures the radiosonde measures.">按「🎈 施放」：看氣球一路往上時，氣溫、氣壓怎麼變，氣球為什麼越脹越大，最後在約 30 公里高空爆破、開傘落下。右邊會畫出探空儀量到的氣溫變化。</p>
+      <p data-zh="按步驟跟著氣球往上飛：氣溫、氣壓怎麼變？氣球為什麼越脹越大，最後在約 30 公里高破裂？右邊是探空儀沿路傳回的資料。" data-en="Follow the balloon step by step: how do temperature and pressure change? Why does the balloon keep swelling until it bursts at about 30 km? The panel shows the data the radiosonde sends back.">按步驟跟著氣球往上飛：氣溫、氣壓怎麼變？氣球為什麼越脹越大，最後在約 30 公里高破裂？右邊是探空儀沿路傳回的資料。</p>
       <div class="fs-row"><button class="action-btn fs-btn" type="button" onclick="v5Full('rs-stage')" data-zh="⛶ 全螢幕操作" data-en="⛶ Full screen">⛶ 全螢幕操作</button></div>
       <div class="v5-cv"><canvas id="rsCanvas" width="960" height="540"></canvas></div>
       <div class="controls">
-        <div class="ctrl-row"><button class="action-btn btn-green" id="rs-go" type="button" onclick="rsGo()" data-zh="🎈 施放" data-en="🎈 Launch">🎈 施放</button><button class="action-btn" id="rs-reset" type="button" onclick="rsReset()" data-zh="🔄 重來" data-en="🔄 Reset">🔄 重來</button></div>
+        <div class="ctrl-row"><button class="action-btn mode-btn active" id="rs-s1" type="button" onclick="rsStep(1)" data-zh="① 施放" data-en="① Launch">① 施放</button><button class="action-btn mode-btn" id="rs-s2" type="button" onclick="rsStep(2)" data-zh="② 穿過對流層" data-en="② Through the troposphere">② 穿過對流層</button><button class="action-btn mode-btn" id="rs-s3" type="button" onclick="rsStep(3)" data-zh="③ 越脹越大" data-en="③ Swelling">③ 越脹越大</button><button class="action-btn mode-btn" id="rs-s4" type="button" onclick="rsStep(4)" data-zh="④ 破裂" data-en="④ Burst">④ 破裂</button><button class="action-btn mode-btn" id="rs-s5" type="button" onclick="rsStep(5)" data-zh="⑤ 降落傘落下" data-en="⑤ Parachute down">⑤ 降落傘落下</button></div>
         <div class="wb-status" id="rs-status"></div>
       </div>
     </div>
@@ -2335,179 +2335,6 @@
   /* 溫度 → 顏色（−30 °C 藍 → 30 °C 紅） */
   const tCol = T => { const f = kClamp((T + 30) / 60, 0, 1); return f < 0.5 ? kMix('#4dd2ff', '#f6f3ea', f * 2) : kMix('#f6f3ea', '#ff6b6b', (f - 0.5) * 2); };
 
-  /* ==================================================================
-     分頁一：觀測天氣的四種方法（obCanvas 960 × 540）——側面全景，不按比例
-       地面觀測（觀測坪：百葉箱、雨量筒、風向風速計；氣壓計在室內）、高空觀測（探空氣球）、
-       氣象雷達（發射電磁波、接收雲雨的回波）、氣象衛星（數萬公里高空拍雲圖）
-       按鈕選一種：那一種亮起來、其他變暗，左上角寫它量什麼
-     ================================================================== */
-  const OB = { W: 960, H: 540, G: 468, k: -1, t0: 0,
-    INFO: [
-      ['🌡️ 地面觀測', '🌡️ Surface observation', '在觀測坪架設儀器，量當地的氣溫、溼度、降雨量、風向風速；氣壓計放在室內。', 'Instruments on an observing field measure local temperature, humidity, rainfall and wind; the barometer is kept indoors.'],
-      ['🎈 高空觀測', '🎈 Upper-air observation', '探空氣球帶著無線電探空儀升空，量從地面到高空的氣溫、氣壓、溼度、風向與風速。', 'A sounding balloon carries a radiosonde aloft, measuring temperature, pressure, humidity and wind from the ground up.'],
-      ['📡 氣象雷達', '📡 Weather radar', '主動發射電磁波，碰到雲裡的水滴、冰晶會反射回來；由回波強弱推知雲雨的分布。', 'It sends out radio waves that bounce off water drops and ice in clouds; the strength of the echoes reveals where the rain is.'],
-      ['🛰️ 氣象衛星', '🛰️ Weather satellite', '在數萬公里高的太空拍攝衛星雲圖，看得到大範圍的雲系，海上也看得到。', 'From tens of thousands of kilometres up it takes satellite images of whole cloud systems, even far out at sea.']
-    ] };
-  const obA = k => OB.k < 0 || OB.k === k ? 1 : 0.28;
-  function obDraw(c, t) {
-    const G = OB.G;
-    /* 天空與地面 */
-    const sky = c.createLinearGradient(0, 0, 0, G); sky.addColorStop(0, 'rgba(10,30,60,0.6)'); sky.addColorStop(0.35, 'rgba(40,90,140,0.35)'); sky.addColorStop(1, 'rgba(110,170,200,0.25)');
-    c.fillStyle = sky; c.fillRect(0, 0, OB.W, G);
-    c.fillStyle = '#4a6a42'; c.fillRect(0, G, OB.W, OB.H - G);
-    /* 太空與大氣的分界（示意） */
-    e_dash(c, 0, 120, OB.W, 120, 'rgba(246,243,234,0.25)', 1.5, [6, 8]);
-    wwTxt(c, tr('↑ 太空（不按比例）', '↑ Space (not to scale)'), 14, 112, WW.DIM, 14, 'left', 220);
-    /* ── 衛星 ── */
-    c.globalAlpha = obA(3);
-    const sx = 760, sy = 58;
-    c.fillStyle = '#3b6fa8'; c.fillRect(sx - 54, sy - 9, 38, 18); c.fillRect(sx + 16, sy - 9, 38, 18);
-    c.strokeStyle = 'rgba(246,243,234,0.5)'; c.lineWidth = 1; for (let i = 0; i < 4; i++) { c.beginPath(); c.moveTo(sx - 54 + i * 10, sy - 9); c.lineTo(sx - 54 + i * 10, sy + 9); c.stroke(); c.beginPath(); c.moveTo(sx + 16 + i * 10, sy - 9); c.lineTo(sx + 16 + i * 10, sy + 9); c.stroke(); }
-    c.fillStyle = '#d9cbb0'; e_rr(c, sx - 14, sy - 14, 28, 28, 4); c.fill();
-    if (OB.k === 3) { c.fillStyle = 'rgba(255,224,102,0.12)'; c.beginPath(); c.moveTo(sx, sy + 14); c.lineTo(sx - 260, G - 260); c.lineTo(sx + 160, G - 260); c.closePath(); c.fill(); }
-    e_label(c, tr('約 36,000 公里高空', 'About 36,000 km up'), sx - 66, sy + 6, WW.WHITE, 15, 'right', true, 170);
-    c.globalAlpha = 1;
-    /* ── 雲（雷達與衛星都看它） ── */
-    [[760, 200, 60], [820, 190, 70], [880, 210, 56], [800, 160, 50], [700, 215, 46]].forEach(([x, y, r]) => kBlob(c, '#e3e9ec', x, y, r * 1.2, 0.95));
-    [[790, 230, 50], [860, 236, 46]].forEach(([x, y, r]) => kBlob(c, '#8d9aa1', x, y, r * 1.2, 0.85));
-    c.strokeStyle = 'rgba(150,205,255,0.8)'; c.lineWidth = 2;
-    for (let i = 0; i < 28; i++) { const x = 720 + labH(i * 2.1) * 200, y = 250 + ((t * 160 + labH(i * 4.7) * 200) % (G - 250)); c.beginPath(); c.moveTo(x, y); c.lineTo(x - 2, y + 10); c.stroke(); }
-    /* ── 雷達 ── */
-    c.globalAlpha = obA(2);
-    const rx = 560, ry = G - 70;
-    c.fillStyle = '#9aa7a2'; c.fillRect(rx - 10, ry + 20, 20, 50);
-    c.fillStyle = '#f2ecd9'; c.beginPath(); c.arc(rx, ry + 20, 30, Math.PI, 0); c.fill();
-    if (OB.k < 0 || OB.k === 2) {
-      const ang = Math.atan2(200 - ry, 800 - rx), ph = (t * 0.7) % 1;
-      for (let k = 0; k < 3; k++) {
-        const d = ((ph + k / 3) % 1) * 300;
-        c.strokeStyle = `rgba(255,224,102,${0.8 * (1 - d / 300)})`; c.lineWidth = 3; c.beginPath(); c.arc(rx, ry, d + 30, ang - 0.12, ang + 0.12); c.stroke();
-        const e = ((ph + k / 3 + 0.5) % 1) * 300, ex = 800 - Math.cos(ang) * e, ey = 200 - Math.sin(ang) * e;
-        c.strokeStyle = `rgba(77,210,255,${0.6 * (1 - e / 300)})`; c.lineWidth = 2; c.beginPath(); c.arc(800, 200, e + 10, ang + Math.PI - 0.1, ang + Math.PI + 0.1); c.stroke();
-      }
-    }
-    c.globalAlpha = 1;
-    /* ── 探空氣球 ── */
-    c.globalAlpha = obA(1);
-    const bh = ((t * 26) % (G - 160)), bx = 330 + bh * 0.25, by = G - 40 - bh, br = 14 + bh * 0.03;
-    c.strokeStyle = 'rgba(246,243,234,0.7)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(bx, by + br); c.lineTo(bx, by + br + 34); c.stroke();
-    c.fillStyle = '#f2ecd9'; c.beginPath(); c.ellipse(bx, by, br, br * 1.15, 0, 0, Math.PI * 2); c.fill();
-    c.fillStyle = '#ff8040'; c.fillRect(bx - 6, by + br + 34, 12, 10);
-    c.globalAlpha = 1;
-    /* ── 地面觀測坪 ── */
-    c.globalAlpha = obA(0);
-    const fx = 120;
-    c.fillStyle = '#f2ecd9'; c.fillRect(fx - 26, G - 92, 52, 46);                          /* 百葉箱 */
-    c.strokeStyle = '#9aa7a2'; c.lineWidth = 1.5; for (let y = G - 86; y < G - 50; y += 6) { c.beginPath(); c.moveTo(fx - 22, y); c.lineTo(fx + 22, y + 3); c.stroke(); }
-    c.fillStyle = '#d9cbb0'; c.beginPath(); c.moveTo(fx - 32, G - 92); c.lineTo(fx, G - 108); c.lineTo(fx + 32, G - 92); c.closePath(); c.fill();
-    c.fillStyle = '#9aa7a2'; c.fillRect(fx - 20, G - 46, 6, 46); c.fillRect(fx + 14, G - 46, 6, 46);
-    c.fillStyle = '#c8d0d6'; c.fillRect(fx + 56, G - 40, 22, 40); c.fillStyle = '#9aa7a2'; c.fillRect(fx + 52, G - 44, 30, 6);   /* 雨量筒 */
-    e_ln(c, fx + 120, G, fx + 120, G - 120, '#c8d0d6', 4);                                          /* 風杆 */
-    c.save(); c.translate(fx + 120, G - 120); c.rotate(Math.sin(t) * 0.3); e_ln(c, -24, 0, 24, 0, '#ff8040', 4); c.fillStyle = '#ff8040'; c.beginPath(); c.moveTo(30, 0); c.lineTo(20, -6); c.lineTo(20, 6); c.closePath(); c.fill(); c.restore();
-    c.globalAlpha = 1;
-    /* 名稱 */
-    [[0, fx + 40, G + 34], [1, 330, G + 34], [2, rx, G + 34], [3, sx, 26]].forEach(([k, x, y]) => {
-      const n = OB.INFO[k]; e_label(c, tr(n[0], n[1].replace(' observation', '')), x, y, OB.k === k ? WW.WIND : WW.WHITE, 17, 'center', true, 200);
-    });
-    /* 說明卡 */
-    if (OB.k >= 0) {
-      const n = OB.INFO[OB.k];
-      wwSide(c, 16, 136, 400, 120);
-      wwTxt(c, tr(n[0], n[1]), 32, 166, WW.WIND, 20, 'left', 360);
-      wwPara(c, tr(n[2], n[3]), 32, 196, 368, 3, 16);
-    }
-  }
-  function obGo(k) { OB.k = OB.k === k ? -1 : k; obUI(); }
-  function obUI() {
-    for (let i = 0; i < 4; i++) wwOn('ob-k' + i, OB.k === i);
-    if (OB.k < 0) wwStatus('ob-status', '點下面的按鈕，看看每一種觀測方法在哪裡、量什麼。所有資料都會交給預報員，作為天氣預報的依據。', 'Press a button below to see where each kind of observation happens and what it measures. All the data go to forecasters as the basis for weather forecasts.');
-    else { const n = OB.INFO[OB.k]; wwStatus('ob-status', `<b>${n[0]}</b>：${n[2]}`, `<b>${n[1]}</b>: ${n[3]}`); }
-  }
-  waReg({ id: 'ob', tab: 0, cv: 'obCanvas', W: 960, H: 540, draw: obDraw, ui: obUI });
-
-  /* ==================================================================
-     分頁一：施放探空氣球（rsCanvas 960 × 540）
-       高度 0～35 km（y 490 → 50，每 km 12.57 px）。氣溫、氣壓用標準大氣（wxT、wxP，第一單元的共用模組）
-       氣球體積 ∝ T／P（理想氣體），直徑 ∝ 體積的立方根；地面直徑約 1.5 m（示意），約 30 km 爆破後開傘落下
-       水平漂移：示意的西風，風速隨高度先增後減（地面 5 m/s，12 km 約 29 m/s）——風向風速就是由漂移算出來的
-       動畫時間：上升每秒 1.5 km、下降每秒 3 km（真實上升約每秒 5 公尺，全程一個多小時）
-     ================================================================== */
-  const RS = { W: 960, H: 540, Y0: 490, Y1: 50, ZMAX: 35, z: 0, ph: 'idle', drift: 0, rec: [], BURST: 30.5, D0: 1.5 };
-  const rsY = z => RS.Y0 - z / RS.ZMAX * (RS.Y0 - RS.Y1);
-  const rsU = z => z < 12 ? 5 + 2 * z : Math.max(8, 29 - 1.6 * (z - 12));      /* m/s，西風（示意） */
-  const rsD = z => RS.D0 * Math.cbrt((wxP(0) / wxP(z)) * (wxT(z) + 273.15) / (wxT(0) + 273.15));
-  function rsStep(dt) {
-    if (RS.ph === 'up') {
-      const dz = 1.5 * dt; RS.drift += rsU(RS.z) * (dz * 1000 / 5) / 1000 * 2.4; RS.z += dz;
-      if (!RS.rec.length || RS.z - RS.rec[RS.rec.length - 1].z > 0.25) RS.rec.push({ z: RS.z, T: wxT(RS.z), P: wxP(RS.z) });
-      if (RS.z >= RS.BURST) { RS.z = RS.BURST; RS.ph = 'pop'; RS.pt = 0; rsUI(); }
-    } else if (RS.ph === 'pop') { RS.pt += dt; if (RS.pt > 0.8) { RS.ph = 'down'; rsUI(); } }
-    else if (RS.ph === 'down') { RS.z = Math.max(0, RS.z - 3 * dt); RS.drift += 0.6 * dt * 10; if (RS.z <= 0) { RS.ph = 'land'; rsUI(); } }
-  }
-  function rsDraw(c, t, dt) {
-    rsStep(dt);
-    /* 天空（越高越暗） */
-    const g = c.createLinearGradient(0, RS.Y1, 0, RS.Y0); g.addColorStop(0, 'rgba(8,16,40,0.85)'); g.addColorStop(0.65, 'rgba(30,70,120,0.5)'); g.addColorStop(1, 'rgba(110,170,210,0.35)');
-    c.fillStyle = g; c.fillRect(16, RS.Y1 - 30, 560, RS.Y0 - RS.Y1 + 30);
-    c.fillStyle = '#4a6a42'; c.fillRect(16, RS.Y0, 560, 34);
-    /* 高度尺 */
-    for (let z = 0; z <= 35; z += 5) { const y = rsY(z); e_ln(c, 60, y, 72, y, 'rgba(246,243,234,0.6)', 2); wwTxt(c, z + ' km', 54, y + 5, WW.DIM, 14, 'right'); }
-    e_ln(c, 66, RS.Y0, 66, RS.Y1, 'rgba(246,243,234,0.4)', 2);
-    e_dash(c, 72, rsY(11), 576, rsY(11), 'rgba(85,233,255,0.5)', 1.5, [8, 6]);
-    wwTxt(c, tr('對流層頂（約 11 km）', 'Tropopause (~11 km)'), 570, rsY(11) - 6, '#55e9ff', 14, 'right', 200);
-    /* 飛行軌跡 */
-    const bx = 150 + RS.drift, by = rsY(RS.z);
-    if (RS.rec.length > 1) { c.strokeStyle = 'rgba(255,224,102,0.45)'; c.lineWidth = 2; c.setLineDash([4, 5]); c.beginPath(); RS.rec.forEach((r, i) => { const x = 150 + rsDrift(r.z), y = rsY(r.z); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.stroke(); c.setLineDash([]); }
-    /* 氣球或降落傘 */
-    if (RS.ph === 'down' || RS.ph === 'land') {
-      c.fillStyle = '#ff8040'; c.beginPath(); c.arc(bx, by - 30, 18, Math.PI, 0); c.fill();
-      c.strokeStyle = 'rgba(246,243,234,0.7)'; c.lineWidth = 1; [-18, 0, 18].forEach(dx => { c.beginPath(); c.moveTo(bx + dx, by - 30); c.lineTo(bx, by - 6); c.stroke(); });
-      c.fillStyle = '#d9cbb0'; c.fillRect(bx - 6, by - 6, 12, 10);
-    } else if (RS.ph === 'pop') {
-      for (let i = 0; i < 10; i++) { const a = i * 0.628, r = 20 + RS.pt * 60; c.fillStyle = '#f2ecd9'; c.beginPath(); c.arc(bx + Math.cos(a) * r, by - 40 + Math.sin(a) * r, 4, 0, Math.PI * 2); c.fill(); }
-      e_label(c, tr('砰！爆破', 'Pop! It bursts'), bx + 40, by - 50, WW.WIND, 18, 'left', true, 160);
-    } else {
-      const r = 10 * rsD(RS.z) / RS.D0;
-      c.strokeStyle = 'rgba(246,243,234,0.7)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(bx, by - 10); c.lineTo(bx, by - 2); c.stroke();
-      const gg = c.createRadialGradient(bx - r * 0.3, by - 10 - r * 1.3, r * 0.1, bx, by - 10 - r, r * 1.1); gg.addColorStop(0, '#ffffff'); gg.addColorStop(1, '#c9d2d8');
-      c.fillStyle = gg; c.beginPath(); c.ellipse(bx, by - 10 - r, r, r * 1.12, 0, 0, Math.PI * 2); c.fill();
-      c.fillStyle = '#ff8040'; c.fillRect(bx - 6, by - 2, 12, 10);
-    }
-    rsSide(c, t);
-  }
-  /* 某高度時已經漂了多遠（用紀錄點累加，畫軌跡用） */
-  function rsDrift(z) { let d = 0, last = 0; for (const r of RS.rec) { if (r.z > z) break; d += rsU(last) * ((r.z - last) * 1000 / 5) / 1000 * 2.4; last = r.z; } return d; }
-  function rsSide(c, t) {
-    const x = 600, y = 18, w = 344, h = 504, L = x + 16, R = x + w - 16;
-    wwSide(c, x, y, w, h);
-    wwTxt(c, tr('無線電探空儀傳回的資料', 'Data sent back by the radiosonde'), L, y + 32, WW.WIND, 19, 'left', w - 32);
-    const z = RS.z;
-    wwRow(c, tr('高度', 'Height'), wwF(z, 1) + ' km', L, R, y + 72, WW.WHITE, 120, 170);
-    wwRow(c, tr('氣溫', 'Temperature'), wwF(wxT(z), 1) + ' °C', L, R, y + 108, tCol(wxT(z)), 120, 170);
-    wwRow(c, tr('氣壓', 'Pressure'), wwF(wxP(z), z > 20 ? 1 : 0) + ' hPa', L, R, y + 144, WW.WHITE, 120, 170);
-    wwRow(c, tr('風（由漂移算出）', 'Wind (from drift)'), tr(`西風 ${Math.round(rsU(z))} m/s`, `W ${Math.round(rsU(z))} m/s`), L, R, y + 180, WW.WIND, 150, 150);
-    wwRow(c, tr('氣球直徑', 'Balloon width'), RS.ph === 'up' || RS.ph === 'idle' ? wwF(rsD(z), 1) + ' m' : '—', L, R, y + 216, '#f2ecd9', 120, 170);
-    /* 氣溫—高度小圖 */
-    const gx = L + 30, gy = y + 248, gw = R - L - 40, gh = 200, Tm = -70, TM = 30;
-    c.strokeStyle = 'rgba(246,243,234,0.3)'; c.lineWidth = 1; c.strokeRect(gx, gy, gw, gh);
-    const px = T => gx + (T - Tm) / (TM - Tm) * gw, py = zz => gy + gh - zz / RS.ZMAX * gh;
-    [-60, -30, 0, 30].forEach(T => wwTxt(c, T + '°', px(T), gy + gh + 16, WW.DIM, 13, 'center'));
-    wwTxt(c, tr('氣溫隨高度的變化', 'Temperature vs height'), gx + gw / 2, gy - 8, WW.DIM, 14, 'center', gw);
-    if (RS.rec.length > 1) { c.strokeStyle = WW.ORANGE; c.lineWidth = 3; c.beginPath(); RS.rec.forEach((r, i) => i ? c.lineTo(px(r.T), py(r.z)) : c.moveTo(px(r.T), py(r.z))); c.stroke(); }
-    wwTxt(c, tr('標準大氣（示意）', 'Standard atmosphere (model)'), R, y + h - 14, WW.DIM, 13, 'right', w - 32);
-  }
-  function rsGo() { if (RS.ph === 'up') return; RS.z = 0; RS.drift = 0; RS.rec = [{ z: 0, T: wxT(0), P: wxP(0) }]; RS.ph = 'up'; rsUI(); }
-  function rsReset() { RS.z = 0; RS.drift = 0; RS.rec = []; RS.ph = 'idle'; rsUI(); }
-  function rsUI() {
-    const s = { idle: ['按「🎈 施放」讓探空氣球升空。', 'Press "🎈 Launch" to send the balloon up.'],
-      up: ['氣球上升中：越往上氣壓越小，氣球就越脹越大；探空儀一路把氣溫、氣壓、溼度傳回地面。', 'Rising: the higher it goes, the lower the pressure and the bigger the balloon swells; the radiosonde radios back temperature, pressure and humidity all the way.'],
-      pop: ['升到約 30 公里，氣球脹到原來的好幾倍大，終於爆破。', 'At about 30 km the balloon has swollen to several times its size and finally bursts.'],
-      down: ['爆破後探空儀打開降落傘，慢慢落回地面。', 'After the burst the radiosonde opens a parachute and drifts back down.'],
-      land: ['落地了！這一趟量到了從地面到 30 公里高空的完整資料。', 'Landed! This flight measured the whole atmosphere from the ground to 30 km.'] }[RS.ph];
-    wwStatus('rs-status', s[0], s[1]);
-    const b = document.getElementById('rs-go'); if (b) b.disabled = RS.ph === 'up' || RS.ph === 'pop' || RS.ph === 'down';
-  }
-  waReg({ id: 'rs', tab: 0, cv: 'rsCanvas', W: 960, H: 540, draw: rsDraw, ui: rsUI });
 
 
   /* ==================================================================
@@ -2733,6 +2560,7 @@
   });
 
 </script>
+<script defer src="weather_forecast_5_obs_1231_v1.js?v=20261231-a"></script>
 <script defer src="weather_forecast_5_radar_1231_v1.js?v=20261231-a"></script>
 <script defer src="weather_forecast_5_sat_1231_v1.js?v=20261231-a"></script>
 <script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
