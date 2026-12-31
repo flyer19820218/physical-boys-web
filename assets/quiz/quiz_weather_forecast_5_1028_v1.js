@@ -19,8 +19,17 @@ LQ.addStatic('weather_forecast_5',{
  '.panel:nth-child(4)':[
   Q(P(`雷達回波圖上，一片區域顯示紅色、紫色，代表什麼？`,`An area on the radar echo map shows red and purple. What does that mean?`),
    [P(`回波很強，可能有強降水`,`Strong echo; heavy rain likely`),P(`回波很弱，可能是晴朗天`,`Weak echo; clear sky is likely`),P(`回波很強，可能是晴朗天`,`Strong echo; clear sky is likely`),P(`回波很弱，可能有強降水`,`Weak echo; heavy rain is likely`)],0,
-   P(`那裡回波很強，雲中的水滴、冰晶很多，可能有比較強的降水（大雨或雷雨）。`,`The echo is strong there, with lots of drops and ice crystals, so heavy rain or thunderstorms are likely.`),
+   P(`那裡回波很強，雲中的水滴、冰晶又多又大，可能有比較強的降水（大雨或雷雨）。`,`The echo is strong there, with lots of drops and ice crystals, so heavy rain or thunderstorms are likely.`),
    P(`回波強弱跟雲裡的什麼有關？`,`What in the cloud does echo strength depend on?`)),
+  Q(P(`氣象雷達是怎麼知道遠方雨區位置的？`,`How does a weather radar find a distant rain area?`),
+   [P(`發出電磁波，接收雨滴反射波`,`Sends waves and receives the reflection`),P(`接收陽光後，拍下雲反射的光`,`Takes a picture of sunlight off clouds`),P(`發出超聲波，接收地面反射波`,`Sends ultrasound and hears the ground`),P(`接收紅外線，量出雲頂的溫度`,`Reads infrared for cloud-top temperature`)],0,
+   P(`雷達主動發射電磁波，碰到水滴、冰晶反射回來。由回波回來的時間知道距離，由天線方向知道方位。`,`The radar sends electromagnetic waves that drops and ice reflect. The echo time gives the distance and the antenna gives the direction.`),
+   P(`雷達是自己發出訊號，還是只接收別人的？`,`Does a radar send its own signal or only receive?`)),
+  Q(P(`臺灣要在好幾個地方設雷達，主要原因是什麼？`,`Why does Taiwan need radars in several places?`),
+   [P(`一座雷達只能看一種顏色的雨`,`One radar sees only one colour of rain`),P(`高山會擋住電磁波，山後掃不到`,`Mountains block the waves from reaching behind`),P(`雷達白天和晚上要分開來使用`,`Different radars are used for day and for night`),P(`每座雷達量的是不同的氣象要素`,`Each radar measures a different element`)],1,
+   P(`電磁波大致直線前進，高山後面和遠方低空掃不到，所以要多座雷達互相補。`,`The waves travel nearly straight, so areas behind mountains and low levels far away are hidden; several radars fill the gaps.`),
+   P(`想想臺灣的地形，電磁波碰到高山會怎樣？`,`Think of Taiwan's terrain: what do mountains do to the waves?`))],
+ '.panel:nth-child(5)':[
   Q(P(`半夜想看颱風雲系的位置，應該看哪一種衛星雲圖？`,`In the middle of the night, which satellite image shows where the typhoon's clouds are?`),
    [P(`紅外線雲圖，量溫度晝夜皆可`,`Infrared; it senses heat day or night`),P(`可見光雲圖，靠陽光晝夜皆可`,`Visible; it uses sunlight day or night`),P(`可見光雲圖，量溫度晝夜皆可`,`Visible; it senses heat day or night`),P(`紅外線雲圖，靠陽光白天才行`,`Infrared; it needs sunlight in daytime`)],0,
    P(`紅外線雲圖量的是溫度，白天晚上都能拍；可見光雲圖要靠陽光，晚上一片黑。`,`The infrared image measures temperature so it works day and night; the visible image needs sunlight and is black at night.`),
@@ -29,7 +38,7 @@ LQ.addStatic('weather_forecast_5',{
    [P(`低雲或霧，溫度與地面相近`,`Low cloud or fog, near the ground temp`),P(`高雲或卷雲，溫度比地面低`,`High cirrus cloud, colder than ground`),P(`低雲或霧，溫度比地面低很多`,`Low cloud or fog, far colder than ground`),P(`高雲或卷雲，溫度與地面相近`,`High cirrus cloud, near ground temp`)],0,
    P(`低雲或霧很厚、反射陽光，所以可見光很白；但離地面很近、溫度與地面差不多，所以紅外線雲圖上不明顯。`,`Low cloud or fog is thick and reflects sunlight, so it is white on the visible image, but it sits near the ground at similar temperature so it barely shows on infrared.`),
    P(`紅外線雲圖上越白代表雲頂越高越冷。看不出來，表示溫度跟什麼差不多？`,`On infrared, whiter means higher and colder. Not showing means its temperature is close to what?`))],
- '.panel:nth-child(5)':[
+ '.panel:nth-child(6)':[
   Q(P(`天氣預報通常會包含哪些內容？`,`What does a weather forecast usually include?`),
    [P(`最高低氣溫、降雨機率、天氣狀況`,`Highest and lowest temp, rain chance, sky`),P(`地震規模、海嘯高度、火山噴發量`,`Quake size, tsunami height, eruption volume`),P(`每日漲潮時間、月相、日出時刻`,`Daily tide times, moon phase, sunrise time`),P(`土壤成分、植物種類、河川長度`,`Soil makeup, plant species, river length`)],0,
    P(`天氣預報包含各地的最高氣溫、最低氣溫、降雨機率以及天氣狀況（晴、多雲、陰、雨等）。`,`A forecast gives each place's highest and lowest temperature, chance of rain and expected weather (sunny, cloudy, overcast, rain…).`),
@@ -42,7 +51,7 @@ LQ.addStatic('weather_forecast_5',{
    [P(`這個地方下雨機會只有 20 %`,`Only a 20 % chance of rain at this place`),P(`全臺只有 20 % 的地區會下雨`,`Only 20 % of Taiwan's area gets some rain`),P(`這個地方只會下 20 % 的時間`,`It rains for only 20 % of the time here`),P(`這個地方會下 20 毫米的雨`,`It rains for twenty millimetres in total`)],0,
    P(`降雨機率說的是這個地方在預報時段內下雨的機會只有 20 %，不太會下雨，但不能保證一定不下。`,`The rain chance means that during the forecast period there is only a 20 % chance of rain at that place: unlikely, but not impossible.`),
    P(`降雨機率說的是「某個地方」還是「多大的面積」？`,`Is rain chance about "one place" or "how large an area"?`))],
- '.panel:nth-child(6)':[
+ '.panel:nth-child(7)':[
   Q(P(`某天的舒適度指數是 28，大家會覺得怎樣？`,`One day the comfort index is 28. How will people feel?`),
    [P(`寒冷，要多穿保暖衣物`,`Cold; wear extra warm clothes`),P(`舒適，不需要特別注意`,`Comfortable; no special care`),P(`悶熱，要多補充些水分`,`Muggy; drink plenty of water`),P(`稍寒，要多穿一件外套`,`Slightly cool; add a jacket on`)],2,
    P(`舒適度 28 屬於「悶熱」（27～30），要多補充水分，穿通風的衣服。`,`A comfort index of 28 is "muggy" (27–30): drink plenty and wear breathable clothes.`),

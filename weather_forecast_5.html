@@ -45,7 +45,7 @@
 
   /* 🌟 規範：右上角橫向懸浮切換器 (完美對齊第三單元深色底與青色邊框) */
   .floating-lang-container {
-    position: fixed;
+    position: absolute;
     top: 20px;
     right: 20px;
     z-index: 9999;
@@ -451,7 +451,7 @@
   /* ── 第五定律：分頁鈕＝Hook 小單元，四格一排、雙行主副標題 ──
      選中的那一格是「整塊實心黃 ＋ 深色字 ＋ 外圈黃光」，不是「深底配黃字」。 */
   .tabs {
-    display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;
     background: transparent; border: none; padding: 0; margin: 24px 0;
   }
   .tab-btn {
@@ -703,7 +703,7 @@
   .fs-row { display: flex; justify-content: flex-end; }
   .fs-btn { border-color: var(--chalk-teal) !important; color: var(--chalk-teal) !important; }
   .grid-layout > * { min-width: 0; }
-  .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; background: transparent; border: none; padding: 0; margin: 24px 0; }
+  .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; background: transparent; border: none; padding: 0; margin: 24px 0; }
   .tabs .tab-btn { flex: none; min-width: 0; }
   .tab-btn.special-tab { border-color: rgba(255, 128, 64, 0.65); color: var(--chalk-coral); }
   .tab-btn.special-tab.active { background: var(--chalk-coral); color: var(--bg-base); border-color: var(--chalk-coral); box-shadow: 0 0 20px rgba(255, 128, 64, 0.5); }
@@ -747,7 +747,7 @@
   @media (max-width: 900px) { .header-container h1 { font-size: 36px; } }
   @media (max-width: 720px) { .header-container h1 { font-size: 30px; } }
   .grid-2col > * { min-width: 0; }
-  .tabs { grid-template-columns: repeat(4, 1fr); }
+  .tabs { grid-template-columns: repeat(5, 1fr); }
   @media (max-width: 900px) { .tabs { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 480px) { .tabs { grid-template-columns: 1fr; } }
   /* 觀察紀錄表 */
@@ -854,7 +854,7 @@
   .note-box.concept strong { color: var(--chalk-green); }
 
   /* 四個分頁：一排四格；平板直放以下兩欄；手機一欄 */
-  .tabs { grid-template-columns: repeat(4, 1fr); }
+  .tabs { grid-template-columns: repeat(5, 1fr); }
   .tab-btn .tab-main { word-break: keep-all; }
   @media (max-width: 900px) { .tabs { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 480px) { .tabs { grid-template-columns: 1fr; } }
@@ -882,6 +882,7 @@
 <link rel="stylesheet" href="assets/home_nav_1011_v1.css">
 <link rel="stylesheet" href="assets/back_nav_1025_v1.css">
 <link rel="stylesheet" href="assets/biology/lesson_quiz_static_1026_v1.css?v=20261028-q1">
+<link rel="stylesheet" href="assets/quiz/exam_cards_1229_v1.css?v=20261229-a">
 </head>
 <body>
 <a href="index.html" class="home-fab" aria-label="回首頁" title="回首頁 Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg></a>
@@ -909,15 +910,19 @@
       <span class="tab-sub" data-zh="📡 地面與高空觀測" data-en="📡 Ground &amp; Upper Air">📡 地面與高空觀測</span>
     </button>
     <button class="tab-btn" id="btn-tab-1" type="button" onclick="switchTab(1)">
-      <span class="tab-main" data-zh="從天上看天氣" data-en="Weather from above">從天上看天氣</span>
-      <span class="tab-sub" data-zh="🛰️ 雷達與衛星" data-en="🛰️ Radar &amp; Satellites">🛰️ 雷達與衛星</span>
+      <span class="tab-main" data-zh="看不見的遠方，怎麼知道在下雨？" data-en="How do we spot distant rain?">看不見的遠方，怎麼知道在下雨？</span>
+      <span class="tab-sub" data-zh="📡 氣象雷達" data-en="📡 Weather Radar">📡 氣象雷達</span>
     </button>
     <button class="tab-btn" id="btn-tab-2" type="button" onclick="switchTab(2)">
-      <span class="tab-main" data-zh="預報怎麼做？" data-en="How is a forecast made?">預報怎麼做？</span>
-      <span class="tab-sub" data-zh="🗺️ 天氣圖與預報" data-en="🗺️ Charts &amp; Forecasts">🗺️ 天氣圖與預報</span>
+      <span class="tab-main" data-zh="同一朵雲，兩張照片為何不同？" data-en="One cloud, two pictures?">同一朵雲，兩張照片為何不同？</span>
+      <span class="tab-sub" data-zh="🛰️ 衛星雲圖" data-en="🛰️ Satellite Images">🛰️ 衛星雲圖</span>
     </button>
     <button class="tab-btn" id="btn-tab-3" type="button" onclick="switchTab(3)">
-      <span class="tab-main" data-zh="氣象資訊怎麼用？" data-en="Using weather information">氣象資訊怎麼用？</span>
+      <span class="tab-main" data-zh="明天會不會下雨？" data-en="Will it rain tomorrow?">明天會不會下雨？</span>
+      <span class="tab-sub" data-zh="🗺️ 天氣圖與預報" data-en="🗺️ Charts &amp; Forecasts">🗺️ 天氣圖與預報</span>
+    </button>
+    <button class="tab-btn" id="btn-tab-4" type="button" onclick="switchTab(4)">
+      <span class="tab-main" data-zh="出門前看什麼？" data-en="What to check before going out?">出門前看什麼？</span>
       <span class="tab-sub" data-zh="☀️ 指數與警特報" data-en="☀️ Indices &amp; Warnings">☀️ 指數與警特報</span>
     </button>
   </div>
@@ -1007,14 +1012,14 @@
       <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
       <div class="hook-content">
         <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
-        <div class="hook-text"><span data-zh="颱風夜，氣象主播指著一張五顏六色的圖說：「紅色的地方雨最大！」" data-en="On a typhoon night the weather presenter points to a colourful map: &quot;the heaviest rain is in the red areas!&quot; ">颱風夜，氣象主播指著一張五顏六色的圖說：「紅色的地方雨最大！」</span><b data-zh="另一張黑白的圖上，颱風像一個大漩渦。" data-en="On another black-and-white image the typhoon is a giant swirl. ">另一張黑白的圖上，颱風像一個大漩渦。</b><span data-zh="這兩張圖是怎麼拍出來的？一張靠電磁波，一張來自太空。" data-en="How are these pictures made? One uses radio waves, the other comes from space.">這兩張圖是怎麼拍出來的？一張靠電磁波，一張來自太空。</span></div>
+        <div class="hook-text"><span data-zh="颱風夜，氣象主播指著一張五顏六色的圖說：「紅色的地方雨最大！」" data-en="On a typhoon night the presenter points at a colourful map: “The red area has the heaviest rain!”">颱風夜，氣象主播指著一張五顏六色的圖說：「紅色的地方雨最大！」</span><b data-zh="雷達站在陸地上，怎麼知道很遠的地方正在下雨？" data-en="A radar stands on land. How can it tell that it is raining far away?">雷達站在陸地上，怎麼知道很遠的地方正在下雨？</b><span data-zh="原來雷達會自己發出電磁波，再接收雨滴反射回來的訊號。" data-en="The radar sends out its own electromagnetic waves and catches what the raindrops reflect back.">原來雷達會自己發出電磁波，再接收雨滴反射回來的訊號。</span></div>
       </div>
     </div>
     <h2 data-zh="📡 氣象雷達：看雲裡的水滴" data-en="📡 Weather Radar: Seeing the Drops Inside Clouds">📡 氣象雷達：看雲裡的水滴</h2>
     <p data-zh="氣象雷達遙測是利用<b>電磁波反射</b>的原理：雷達主動發射電磁波，電磁波碰到雲中的<b>水滴、冰晶</b>會反射回來，再被雷達接收。由<b>回波的強弱</b>可以推知水滴、冰晶的多寡，掌握惡劣天氣發生的<b>位置及規模</b>，彌補地面及高空觀測的不足。" data-en="Weather radar uses <b>reflected radio waves</b>: the radar sends out waves that bounce off the <b>water drops and ice crystals</b> in clouds and return to it. The <b>strength of the echo</b> tells how many drops there are, revealing the <b>position and size</b> of bad weather and filling the gaps between surface and upper-air observations.">氣象雷達遙測是利用<b>電磁波反射</b>的原理：雷達主動發射電磁波，電磁波碰到雲中的<b>水滴、冰晶</b>會反射回來，再被雷達接收。由<b>回波的強弱</b>可以推知水滴、冰晶的多寡，掌握惡劣天氣發生的<b>位置及規模</b>，彌補地面及高空觀測的不足。</p>
     <div class="v5-panel green v5-full fs-stage" id="rd-stage">
       <h2 data-zh="📡 互動：雷達回波" data-en="📡 Interactive: radar echoes">📡 互動：雷達回波</h2>
-      <p data-zh="左邊是雷達發射電磁波、雲雨反射回波的樣子；右邊是雷達回波圖。切換雨勢：水滴、冰晶越多，回波越強，顏色就從綠變黃、橘、紅、紫。" data-en="On the left the radar sends out waves and the rain cloud reflects echoes; on the right is the radar echo map. Change the rain: the more drops and ice, the stronger the echo, and the colours go from green to yellow, orange, red and purple.">左邊是雷達發射電磁波、雲雨反射回波的樣子；右邊是雷達回波圖。切換雨勢：水滴、冰晶越多，回波越強，顏色就從綠變黃、橘、紅、紫。</p>
+      <p data-zh="左邊是雷達發射電磁波、雲雨反射回波的樣子；右邊是雷達回波圖。切換雨勢：水滴、冰晶越多、越大，回波越強，顏色就從綠變黃、橘、紅、紫。" data-en="On the left the radar sends out waves and the rain cloud reflects echoes; on the right is the radar echo map. Change the rain: the more drops and ice, the stronger the echo, and the colours go from green to yellow, orange, red and purple.">左邊是雷達發射電磁波、雲雨反射回波的樣子；右邊是雷達回波圖。切換雨勢：水滴、冰晶越多、越大，回波越強，顏色就從綠變黃、橘、紅、紫。</p>
       <div class="fs-row"><button class="action-btn fs-btn" type="button" onclick="v5Full('rd-stage')" data-zh="⛶ 全螢幕操作" data-en="⛶ Full screen">⛶ 全螢幕操作</button></div>
       <div class="v5-cv"><canvas id="rdCanvas" width="960" height="540"></canvas></div>
       <div class="controls">
@@ -1022,7 +1027,37 @@
         <div class="wb-status" id="rd-status"></div>
       </div>
     </div>
-    <div class="note-box concept"><strong data-zh="核心：" data-en="Core idea: ">核心：</strong><span data-zh="<b>回波強＝水滴、冰晶比較多</b>，可能有比較強的降水；回波弱＝水滴、冰晶比較少。" data-en="<b>A strong echo means more drops and ice crystals</b>, so heavy rain is likely; a weak echo means fewer."><b>回波強＝水滴、冰晶比較多</b>，可能有比較強的降水；回波弱＝水滴、冰晶比較少。</span></div>
+    <div class="note-box concept"><strong data-zh="核心：" data-en="Core idea: ">核心：</strong><span data-zh="<b>回波強＝水滴、冰晶又多又大</b>，可能有比較強的降水；回波弱＝水滴、冰晶比較少或比較小。" data-en="<b>A strong echo means more drops and ice crystals</b>, so heavy rain is likely; a weak echo means fewer."><b>回波強＝水滴、冰晶又多又大</b>，可能有比較強的降水；回波弱＝水滴、冰晶比較少或比較小。</span></div>
+    <div class="v5-panel green v5-full v5-notes">
+      <h2 data-zh="🎓 資優補充：雷達" data-en="🎓 Extension: Radar">🎓 資優補充：雷達</h2>
+      <div class="notes-grid">
+        <div class="note-card">
+          <h3 data-zh="雷達回波的單位：dBZ" data-en="The radar echo unit: dBZ">雷達回波的單位：dBZ</h3>
+          <ul>
+            <li data-zh="回波強度常用 dBZ 表示，數字越大代表雨滴越多越大" data-en="Echo strength is usually given in dBZ; the bigger the number, the more and larger the drops">回波強度常用 dBZ 表示，數字越大代表雨滴越多越大</li>
+            <li data-zh="大約 40 dBZ 以上常是大雨，50 dBZ 以上可能是雷雨甚至冰雹" data-en="Around 40 dBZ or more often means heavy rain; 50 dBZ or more can mean thunderstorms or even hail">大約 40 dBZ 以上常是大雨，50 dBZ 以上可能是雷雨甚至冰雹</li>
+          </ul>
+        </div>
+        <div class="note-card">
+          <h3 data-zh="雷達也有看不到的地方" data-en="Radar has blind spots">雷達也有看不到的地方</h3>
+          <ul>
+            <li data-zh="地球是圓的、又有高山擋住，遠方或山後的低空雨雲雷達掃不到" data-en="Earth curves and mountains block the beam, so low rain clouds far away or behind mountains go unseen">地球是圓的、又有高山擋住，遠方或山後的低空雨雲雷達掃不到</li>
+            <li data-zh="所以臺灣在不同地方設了好幾座雷達，再加上衛星一起看" data-en="That is why Taiwan has several radars in different places, used together with satellites">所以臺灣在不同地方設了好幾座雷達，再加上衛星一起看</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 分頁 3 ================= -->
+  <div class="panel">
+    <div class="hook-box">
+      <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
+      <div class="hook-content">
+        <div class="hook-title" data-zh="曉臻老師說" data-en="Ms. Xiaozhen says">曉臻老師說</div>
+        <div class="hook-text"><span data-zh="電視上的衛星雲圖，有時候像一張照片，有時候半夜也看得到雲。" data-en="Satellite pictures on TV sometimes look like photos, and sometimes show clouds at midnight.">電視上的衛星雲圖，有時候像一張照片，有時候半夜也看得到雲。</span><b data-zh="晚上沒有太陽，衛星是怎麼拍到雲的？" data-en="With no Sun at night, how does the satellite still see clouds?">晚上沒有太陽，衛星是怎麼拍到雲的？</b><span data-zh="衛星接收兩種電磁波：雲反射的陽光，還有雲和地面自己發出的紅外線。" data-en="It receives two kinds of electromagnetic waves: sunlight reflected by clouds, and infrared given off by clouds and the ground.">衛星接收兩種電磁波：雲反射的陽光，還有雲和地面自己發出的紅外線。</span></div>
+      </div>
+    </div>
     <h2 data-zh="🛰️ 氣象衛星：從太空拍雲圖" data-en="🛰️ Weather Satellites: Cloud Images from Space">🛰️ 氣象衛星：從太空拍雲圖</h2>
     <p data-zh="氣象衛星遙測是把衛星發射到<b>數萬公里的高空</b>，用來拍攝<b>衛星雲圖</b>，可以輔助地面觀測，使預報更準確。中央氣象署主要接收位於<b>赤道上空</b>的日本氣象衛星資料。衛星雲圖常見兩種：<b>可見光</b>與<b>紅外線</b>。" data-en="Weather satellites are launched <b>tens of thousands of kilometres up</b> to take <b>satellite cloud images</b> that support surface observations and make forecasts more accurate. Taiwan's Central Weather Administration mainly receives data from a Japanese weather satellite <b>above the equator</b>. There are two common kinds of image: <b>visible</b> and <b>infrared</b>.">氣象衛星遙測是把衛星發射到<b>數萬公里的高空</b>，用來拍攝<b>衛星雲圖</b>，可以輔助地面觀測，使預報更準確。中央氣象署主要接收位於<b>赤道上空</b>的日本氣象衛星資料。衛星雲圖常見兩種：<b>可見光</b>與<b>紅外線</b>。</p>
     <div class="v5-panel teal v5-full fs-stage" id="sa-stage">
@@ -1044,7 +1079,7 @@
       <tr><td data-zh="低雲、霧" data-en="Low cloud and fog">低雲、霧</td><td class="c" data-zh="看得清楚" data-en="Clearly visible">看得清楚</td><td class="c" data-zh="跟地面溫度相近，不明顯" data-en="Close to ground temperature, hard to see">跟地面溫度相近，不明顯</td></tr>
     </table></div>
     <div class="v5-panel green v5-full v5-notes">
-      <h2 data-zh="🎓 資優補充：雷達與衛星" data-en="🎓 Extension: Radar and Satellites">🎓 資優補充：雷達與衛星</h2>
+      <h2 data-zh="🎓 資優補充：衛星" data-en="🎓 Extension: Satellites">🎓 資優補充：衛星</h2>
       <div class="notes-grid">
         <div class="note-card">
           <h3 data-zh="衛星為什麼「停」在同一個地方" data-en="Why the satellite seems to stay still">衛星為什麼「停」在同一個地方</h3>
@@ -1053,25 +1088,11 @@
             <li data-zh="從地面看它好像不動，所以能一直盯著同一片地區，每隔幾分鐘就拍一張" data-en="From the ground it seems not to move, so it can watch the same region and take a new image every few minutes">從地面看它好像不動，所以能一直盯著同一片地區，每隔幾分鐘就拍一張</li>
           </ul>
         </div>
-        <div class="note-card">
-          <h3 data-zh="雷達回波的單位：dBZ" data-en="The radar echo unit: dBZ">雷達回波的單位：dBZ</h3>
-          <ul>
-            <li data-zh="回波強度常用 dBZ 表示，數字越大代表雨滴越多越大" data-en="Echo strength is usually given in dBZ; the bigger the number, the more and larger the drops">回波強度常用 dBZ 表示，數字越大代表雨滴越多越大</li>
-            <li data-zh="大約 40 dBZ 以上常是大雨，50 dBZ 以上可能是雷雨甚至冰雹" data-en="Around 40 dBZ or more often means heavy rain; 50 dBZ or more can mean thunderstorms or even hail">大約 40 dBZ 以上常是大雨，50 dBZ 以上可能是雷雨甚至冰雹</li>
-          </ul>
-        </div>
-        <div class="note-card">
-          <h3 data-zh="雷達也有看不到的地方" data-en="Radar has blind spots">雷達也有看不到的地方</h3>
-          <ul>
-            <li data-zh="地球是圓的、又有高山擋住，遠方或山後的低空雨雲雷達掃不到" data-en="Earth curves and mountains block the beam, so low rain clouds far away or behind mountains go unseen">地球是圓的、又有高山擋住，遠方或山後的低空雨雲雷達掃不到</li>
-            <li data-zh="所以臺灣在不同地方設了好幾座雷達，再加上衛星一起看" data-en="That is why Taiwan has several radars in different places, used together with satellites">所以臺灣在不同地方設了好幾座雷達，再加上衛星一起看</li>
-          </ul>
-        </div>
       </div>
     </div>
   </div>
 
-  <!-- ================= 分頁 3 ================= -->
+  <!-- ================= 分頁 4 ================= -->
   <div class="panel">
     <div class="hook-box">
       <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
@@ -1119,14 +1140,14 @@
           <h3 data-zh="同時算好幾次" data-en="Running it many times">同時算好幾次</h3>
           <ul>
             <li data-zh="把初始資料稍微改一改、算很多次，看結果分散得多開，就知道預報有多確定，叫做系集預報" data-en="Running the model many times with slightly changed starting data, and seeing how far the results spread, shows how certain the forecast is: ensemble forecasting">把初始資料稍微改一改、算很多次，看結果分散得多開，就知道預報有多確定，叫做系集預報</li>
-            <li data-zh="颱風路徑預報的「潛勢範圍」就是這樣來的" data-en="The cone of possible typhoon tracks comes from this">颱風路徑預報的「潛勢範圍」就是這樣來的</li>
+            <li data-zh="颱風路徑潛勢圖上 70 % 機率的範圍，則是用過去幾年的預報誤差統計出來的" data-en="The cone of possible typhoon tracks comes from this">颱風路徑潛勢圖上 70 % 機率的範圍，則是用過去幾年的預報誤差統計出來的</li>
           </ul>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- ================= 分頁 4 ================= -->
+  <!-- ================= 分頁 5 ================= -->
   <div class="panel">
     <div class="hook-box">
       <div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div>
@@ -1198,7 +1219,7 @@
         <div class="note-card">
           <h3 data-zh="為什麼中午紫外線最強" data-en="Why UV peaks at midday">為什麼中午紫外線最強</h3>
           <ul>
-            <li data-zh="太陽越高，陽光斜斜穿過的大氣越短，被臭氧和空氣吸收得越少" data-en="The higher the Sun, the shorter its slanted path through the air, so less UV is absorbed by ozone and air">太陽越高，陽光斜斜穿過的大氣越短，被臭氧和空氣吸收得越少</li>
+            <li data-zh="太陽越高，陽光越接近直射，穿過大氣的路越短，被臭氧和空氣擋掉的越少" data-en="The higher the Sun, the shorter its slanted path through the air, so less UV is absorbed by ozone and air">太陽越高，陽光越接近直射，穿過大氣的路越短，被臭氧和空氣擋掉的越少</li>
             <li data-zh="臺灣夏天中午太陽幾乎在頭頂，紫外線指數常達危險級" data-en="At midday in Taiwan's summer the Sun is almost overhead, and the UV index often reaches the extreme level">臺灣夏天中午太陽幾乎在頭頂，紫外線指數常達危險級</li>
           </ul>
         </div>
@@ -2568,104 +2589,6 @@
   waReg({ id: 'rd', tab: 1, cv: 'rdCanvas', W: 960, H: 540, draw: rdDraw, ui: rdUI });
 
   /* ==================================================================
-     分頁二：衛星雲圖——可見光 vs 紅外線（saCanvas 960 × 540）
-       同一片示意雲系（不是某一天的實況）：
-         颱風（128°E 18°N，厚、雲頂約 14 km）、鋒面雲帶（110°E 28°N → 150°E 38°N，雲頂約 9 km）、
-         東海的低雲與霧（123°E 32°N，雲頂約 1 km）、蒙古上空的薄卷雲（105°E 42°N，很薄、雲頂約 11 km）
-       可見光：像拍照，靠反射的陽光——雲越厚越白；晚上沒有陽光就一片黑
-       紅外線：量溫度——雲頂越高越冷、畫得越白；白天晚上都能拍；低雲與霧跟地面溫度差不多，不明顯
-       拖動橘點看那裡的雲：厚薄（光學厚度）與雲頂高度
-     ================================================================== */
-  const SA = { W: 960, H: 540, m: 0, night: false, img: null, key: '', land: null, px: 0, py: 0,
-    C: [{ k: 'ty', ll: [128, 18], r: 4.2, tau: 9, top: 14 }, { k: 'fr', a: [110, 28], b: [150, 38], r: 2.2, tau: 4, top: 9 },
-        { k: 'fog', ll: [123, 32], r: 3, tau: 3, top: 1 }, { k: 'ci', ll: [105, 42], r: 4.5, tau: 0.45, top: 11 }] };
-  SA.box = mapBox(MAPS.ea, 16, 4, 600);
-  /* 某經緯度的雲：回傳 { tau 光學厚度, top 雲頂 km } */
-  function saCloud(lon, lat) {
-    let tau = 0, top = 0;
-    SA.C.forEach(o => {
-      let d;
-      if (o.k === 'fr') { const ax = o.b[0] - o.a[0], ay = o.b[1] - o.a[1], u = kClamp(((lon - o.a[0]) * ax + (lat - o.a[1]) * ay) / (ax * ax + ay * ay), 0, 1); d = Math.hypot(lon - (o.a[0] + ax * u), lat - (o.a[1] + ay * u)); }
-      else d = Math.hypot(lon - o.ll[0], lat - o.ll[1]);
-      let f = Math.exp(-(d * d) / (2 * o.r * o.r * 0.35));
-      if (o.k === 'ty') { const a = Math.atan2(lat - o.ll[1], lon - o.ll[0]), arm = 0.5 + 0.5 * Math.cos(2 * a + d * 0.7); f = d < 0.5 ? 0.15 : Math.max(f, Math.exp(-d / 3.2) * arm * 0.9); }
-      const t2 = o.tau * f; if (t2 > 0.02) { tau += t2; top = Math.max(top, o.top * Math.min(1, f * 1.6)); }
-    });
-    return { tau, top };
-  }
-  function saLand() {
-    if (SA.land) return SA.land;
-    const b = SA.box, S = 5, w = Math.ceil(b.w / S), h = Math.ceil(b.h / S), cv = document.createElement('canvas'); cv.width = w; cv.height = h;
-    const g = cv.getContext('2d'); g.fillStyle = '#fff';
-    mapRings(b.m).forEach(r => { g.beginPath(); r.forEach(([x, y], i) => { const X = x * b.k / S, Y = y * b.k / S; i ? g.lineTo(X, Y) : g.moveTo(X, Y); }); g.closePath(); g.fill(); });
-    const d = g.getImageData(0, 0, w, h).data; SA.land = { w, h, S, at: (i, j) => d[(j * w + i) * 4 + 3] > 128 };
-    return SA.land;
-  }
-  function saPaint() {
-    const key = SA.m + '/' + SA.night; if (SA.key === key) return; SA.key = key;
-    const L = saLand(), b = SA.box;
-    if (!SA.img) { SA.img = document.createElement('canvas'); SA.img.width = L.w; SA.img.height = L.h; }
-    const g = SA.img.getContext('2d'), d = g.createImageData(L.w, L.h);
-    for (let j = 0; j < L.h; j++) for (let i = 0; i < L.w; i++) {
-      const [lon, lat] = mapLL(b, b.x + i * L.S, b.y + j * L.S), cl = saCloud(lon, lat), a = 1 - Math.exp(-cl.tau), land = L.at(i, j);
-      let v;
-      if (SA.m === 0) { const ground = land ? 0.24 : 0.07; v = SA.night ? 0.05 : ground * (1 - a) + 0.97 * a; }
-      else { const ground = land ? (lat > 38 ? 0.42 : 0.22) : 0.12, cloud = 0.12 + 0.88 * cl.top / 14; v = ground * (1 - a) + cloud * a; }
-      const o = (j * L.w + i) * 4, c8 = Math.round(v * 255);
-      d.data[o] = c8; d.data[o + 1] = c8; d.data[o + 2] = c8; d.data[o + 3] = 255;
-    }
-    g.putImageData(d, 0, 0);
-  }
-  function saDraw(c, t) {
-    const b = SA.box; saPaint();
-    if (!SA.px) [SA.px, SA.py] = mapXY(b, 129.6, 19.2);
-    c.save(); c.beginPath(); c.rect(b.x, b.y, b.w, b.h); c.clip();
-    c.imageSmoothingEnabled = true; c.drawImage(SA.img, b.x, b.y, SA.img.width * 5, SA.img.height * 5);
-    c.strokeStyle = 'rgba(255,224,102,0.45)'; c.lineWidth = 1;
-    mapRings(b.m).forEach(r => { c.beginPath(); r.forEach(([x, y], i) => i ? c.lineTo(b.x + x * b.k, b.y + y * b.k) : c.moveTo(b.x + x * b.k, b.y + y * b.k)); c.closePath(); c.stroke(); });
-    c.restore();
-    mapFrame(c, b);
-    const [tx, ty] = mapXY(b, 121, 23.7); e_label(c, tr('臺灣', 'Taiwan'), tx - 14, ty + 4, WW.WIND, 15, 'right', true, 80);
-    /* 探針 */
-    e_glow(c, '#ffffff', 8 + 4 * Math.sin(t * 5)); c.strokeStyle = '#ff8040'; c.lineWidth = 3; c.beginPath(); c.arc(SA.px, SA.py, 13, 0, Math.PI * 2); c.stroke(); e_noglow(c);
-    c.fillStyle = '#ff8040'; c.beginPath(); c.arc(SA.px, SA.py, 4, 0, Math.PI * 2); c.fill();
-    saSide(c, t);
-  }
-  function saAt() { const [lon, lat] = mapLL(SA.box, SA.px, SA.py); return saCloud(lon, lat); }
-  function saSide(c, t) {
-    const x = 632, y = 18, w = 312, h = 504, L = x + 16, R = x + w - 16, vis = SA.m === 0;
-    wwSide(c, x, y, w, h);
-    wwTxt(c, vis ? tr('可見光雲圖', 'Visible image') : tr('紅外線雲圖', 'Infrared image'), L, y + 34, WW.WIND, 22, 'left', w - 32);
-    wwTxt(c, SA.night ? tr('🌙 夜晚', '🌙 Night') : tr('☀️ 白天', '☀️ Day'), R, y + 34, WW.WHITE, 18, 'right', 100);
-    const s = vis
-      ? (SA.night ? tr('晚上沒有陽光可以反射，可見光雲圖一片黑，什麼雲都看不到！', 'At night there is no sunlight to reflect, so the visible image is black and shows no clouds at all!')
-                  : tr('像用相機拍照，靠雲反射的陽光：雲越厚越白。低雲、霧也看得很清楚。', 'Like a photograph, using sunlight reflected by clouds: the thicker the cloud, the whiter. Low cloud and fog show up clearly.'))
-      : tr('量的是溫度：雲頂越高越冷，畫得越白，白天晚上都能拍。低雲、霧的溫度跟地面差不多，所以幾乎看不出來。', 'It measures temperature: the higher and colder the cloud top, the whiter it is drawn, day or night. Low cloud and fog are about as warm as the ground, so they barely show.');
-    wwPara(c, s, L, y + 70, w - 32, 6, 17);
-    wwSep(c, L, R, y + 214);
-    const cl = saAt(), a = 1 - Math.exp(-cl.tau);
-    wwTxt(c, tr('橘點這裡的雲', 'Cloud at the orange dot'), L, y + 244, WW.WIND, 18, 'left', w - 32);
-    wwRow(c, tr('雲的厚薄', 'Thickness'), a < 0.1 ? tr('沒有雲', 'None') : a < 0.45 ? tr('薄', 'Thin') : a < 0.85 ? tr('中等', 'Medium') : tr('很厚', 'Thick'), L, R, y + 284, WW.WHITE, 110, 160);
-    wwRow(c, tr('雲頂高度', 'Cloud top'), a < 0.1 ? '—' : tr(`約 ${Math.round(cl.top)} 公里`, `about ${Math.round(cl.top)} km`), L, R, y + 322, WW.WHITE, 110, 160);
-    const judge = a < 0.1 ? tr('晴朗，沒有雲', 'Clear sky') : a > 0.85 && cl.top > 8 ? tr('又厚又高的雲：可能下大雨', 'Thick, tall cloud: heavy rain likely') : cl.top < 3 ? tr('低雲或霧', 'Low cloud or fog') : a < 0.45 && cl.top > 8 ? tr('高而薄的卷雲，不太會下雨', 'High, thin cirrus: little rain') : tr('雲層，可能有雨', 'Cloud layer, some rain possible');
-    wwPara(c, judge, L, y + 362, w - 32, 2, 18, '#ff8040');
-    wwSep(c, L, R, y + 418);
-    wwPara(c, tr('示意雲系（不是某一天的實況）。拖動橘點看看颱風、鋒面、霧和卷雲。', 'Illustrative cloud scene, not a real day. Drag the orange dot over the typhoon, the front, the fog and the cirrus.'), L, y + 446, w - 32, 3, 15, WW.DIM);
-  }
-  function saSet(k, v) { SA[k] = v; saUI(); }
-  function saUI() {
-    wwOn('sa-m0', SA.m === 0); wwOn('sa-m1', SA.m === 1); wwOn('sa-d0', !SA.night); wwOn('sa-d1', SA.night);
-    wwStatus('sa-status', SA.m === 0 ? (SA.night ? '可見光雲圖在<b>晚上</b>一片黑：沒有陽光可以反射。' : '<b>可見光雲圖</b>：雲越<b>厚</b>越白，看得清楚雲的形狀和低雲、霧。') : '<b>紅外線雲圖</b>：雲頂越<b>高</b>（越冷）越白；<b>白天晚上都能拍</b>，但低雲和霧不明顯。',
-      SA.m === 0 ? (SA.night ? 'The visible image is black at <b>night</b>: there is no sunlight to reflect.' : '<b>Visible image</b>: the <b>thicker</b> the cloud, the whiter; cloud shapes, low cloud and fog show clearly.') : '<b>Infrared image</b>: the <b>higher</b> (colder) the cloud top, the whiter; it <b>works day and night</b>, but low cloud and fog barely show.');
-  }
-  wwBind('saCanvas', () => {
-    const b = SA.box, inMap = p => p.x > b.x && p.x < b.x + b.w && p.y > b.y && p.y < b.y + b.h, near = (p, touch) => Math.hypot(p.x - SA.px, p.y - SA.py) < (touch ? 40 : 28);
-    const to = p => { SA.px = kClamp(p.x, b.x + 6, b.x + b.w - 6); SA.py = kClamp(p.y, b.y + 6, b.y + b.h - 6); };
-    wwDrag('saCanvas', SA.W, SA.H, { hit: near, area: inMap, start: to, move: to });
-  });
-  waReg({ id: 'sa', tab: 1, cv: 'saCanvas', W: 960, H: 540, draw: saDraw, ui: saUI });
-
-  /* ==================================================================
      分頁三：換你當預報員（wpCanvas 960 × 540）
        四張示意地面天氣圖（不是某一天的實況）：等壓線、高低氣壓、鋒面、颱風。學生看圖選出臺灣明天的天氣
          0 冬季寒流：大陸冷高壓南下，臺灣附近等壓線密 → 北部東北部陰雨、西部多雲、氣溫低
@@ -2677,7 +2600,7 @@
   const WP = { W: 960, H: 540, s: 0, ans: -1, iso: {},
     SC: [
       { zh: '冬季寒流', en: 'Winter cold surge', C: [{ k: 'H', ll: [112, 40], a: 26, s: 150 }, { k: 'L', ll: [152, 45], a: -14, s: 110 }], ok: 1, card: ['12', '15', '70 %', '🌧️ 北部陰雨、寒冷', 'Rain in the north, cold'] },
-      { zh: '冷鋒接近', en: 'Cold front approaching', C: [{ k: 'H', ll: [112, 38], a: 16, s: 120 }, { k: 'L', ll: [142, 40], a: -10, s: 110 }], front: [[108, 26.5], [118, 27.5], [128, 28.8], [138, 31.5]], ok: 2, card: ['18', '25', '80 %', '🌦️ 鋒面通過、轉雨降溫', 'Front passes: rain, cooler'] },
+      { zh: '冷鋒接近', en: 'Cold front approaching', C: [{ k: 'H', ll: [112, 38], a: 16, s: 120 }, { k: 'L', ll: [142, 40], a: -10, s: 110 }], front: [[108, 26], [118, 27.5], [128, 29.5], [136, 34], [142, 40]], ok: 2, card: ['18', '25', '80 %', '🌦️ 鋒面通過、轉雨降溫', 'Front passes: rain, cooler'] },
       { zh: '夏季太平洋高壓', en: 'Summer Pacific high', C: [{ k: 'H', ll: [142, 28], a: 12, s: 210 }], ok: 0, card: ['27', '34', '30 %', '☀️ 晴熱、午後雷陣雨', 'Hot, afternoon storms'] },
       { zh: '颱風接近', en: 'Typhoon approaching', C: [{ k: 'L', ll: [125.5, 20.5], a: -48, s: 32 }, { k: 'H', ll: [148, 30], a: 8, s: 150 }], ty: [125.5, 20.5], ok: 3, card: ['25', '28', '100 %', '🌀 強風豪雨', 'Gales and torrential rain'] }
     ],
@@ -2689,7 +2612,16 @@
   };
   WP.box = mapBox(MAPS.ea, 16, 4, 600);
   WP.SC.forEach(s => s.C.forEach(o => { [o.x, o.y] = mapXY(WP.box, o.ll[0], o.ll[1]); }));
-  function wpP(x, y) { let p = 1010; WP.SC[WP.s].C.forEach(o => { p += o.a * Math.exp(-((x - o.x) ** 2 + (y - o.y) ** 2) / (2 * o.s * o.s)); }); return p; }
+  function wpP(x, y) {
+    const S = WP.SC[WP.s]; let p = 1010; S.C.forEach(o => { p += o.a * Math.exp(-((x - o.x) ** 2 + (y - o.y) ** 2) / (2 * o.s * o.s)); });
+    /* 鋒面位在低壓槽裡，等壓線在鋒面上轉折 */
+    if (S.front) {
+      const q = S.front.map(([lo, la]) => mapXY(WP.box, lo, la)); let d = 1e9;
+      for (let i = 1; i < q.length; i++) { const [ax, ay] = q[i - 1], bx = q[i][0] - ax, by = q[i][1] - ay, u = kClamp(((x - ax) * bx + (y - ay) * by) / (bx * bx + by * by), 0, 1); d = Math.min(d, Math.hypot(x - ax - bx * u, y - ay - by * u)); }
+      p -= 2.5 * Math.exp(-(d * d) / (2 * 20 * 20));
+    }
+    return p;
+  }
   function wpDraw(c, t) {
     const b = WP.box, S = WP.SC[WP.s];
     mapDraw(c, b);
@@ -2698,35 +2630,43 @@
     c.save(); c.beginPath(); c.rect(b.x, b.y, b.w, b.h); c.clip();
     c.strokeStyle = 'rgba(246,243,234,0.8)'; c.lineWidth = 1.8;
     for (const lv in iso) iso[lv].forEach(line => { wwPoly(c, line); c.stroke(); });
-    for (const lv in iso) iso[lv].forEach(line => { if (line.length > 24 && +lv % 8 === 4) wwIsoLabel(c, line, lv, WW.WHITE, 13, 0.5); });
     if (S.front) frontSym(c, S.front.map(([lo, la]) => mapXY(b, lo, la)), 'cold', -1, 10, 40);
     if (S.ty) { const [x, y] = mapXY(b, ...S.ty); c.save(); c.translate(x, y); c.rotate(-t * 1.5); c.strokeStyle = '#ff6b6b'; c.lineWidth = 4; for (let k = 0; k < 2; k++) { c.beginPath(); for (let a = 0; a < 2.4; a += 0.1) { const r = 6 + a * 9; c.lineTo(Math.cos(a + k * Math.PI) * r, Math.sin(a + k * Math.PI) * r); } c.stroke(); } c.restore(); }
+    /* 標數字：避開彼此、高低壓字母與臺灣 */
+    const used = S.C.map(o => [o.x, o.y]).concat([mapXY(b, 121, 23.7), mapXY(b, 118, 23.7)]);
+    if (S.ty) used.push(mapXY(b, ...S.ty));
+    for (const lv in iso) if (+lv % 8 === 4) iso[lv].forEach(line => {
+      if (line.length <= 24) return;
+      const at = [0.5, 0.3, 0.7, 0.15, 0.85, 0.4, 0.6].find(f => { const q = line[Math.floor(line.length * f)]; return q[0] > b.x + 34 && q[0] < b.x + b.w - 34 && q[1] > b.y + 18 && q[1] < b.y + b.h - 18 && used.every(u => Math.abs(u[0] - q[0]) > 62 || Math.abs(u[1] - q[1]) > 30); });
+      if (at === undefined) return;
+      used.push(line[Math.floor(line.length * at)]); wwIsoLabel(c, line, lv, WW.WHITE, 22, at);
+    });
     c.restore();
     mapFrame(c, b);
     S.C.forEach(o => { if (!S.ty || o.k === 'H') wwHL(c, o.k, o.x, o.y, 40, 12); });
     const [tx, ty] = mapXY(b, 121, 23.7);
     e_glow(c, '#ffffff', 10 + 4 * Math.sin(t * 4)); c.strokeStyle = '#ffffff'; c.lineWidth = 3; c.beginPath(); c.arc(tx, ty, 10, 0, Math.PI * 2); c.stroke(); e_noglow(c);
-    e_label(c, tr('臺灣', 'Taiwan'), tx - 16, ty + 5, WW.WHITE, 15, 'right', true, 80);
-    e_label(c, tr('示意天氣圖', 'Illustrative chart'), b.x + 10, b.y + b.h - 12, WW.DIM, 13, 'left', true, 140);
+    e_label(c, tr('臺灣', 'Taiwan'), tx - 16, ty + 7, WW.WHITE, 22, 'right', true, 90);
+    e_label(c, tr('示意天氣圖', 'Illustrative chart'), b.x + 10, b.y + b.h - 14, WW.DIM, 22, 'left', true, 220);
     wpSide(c, t);
   }
   function wpSide(c, t) {
     const x = 632, y = 18, w = 312, h = 504, L = x + 16, R = x + w - 16, S = WP.SC[WP.s];
     wwSide(c, x, y, w, h);
-    wwTxt(c, tr(`情境：${S.zh}`, `Scenario: ${S.en}`), L, y + 34, WW.WIND, 20, 'left', w - 32);
+    wwTxt(c, tr(`情境：${S.zh}`, `Scenario: ${S.en}`), L, y + 36, WW.WIND, 24, 'left', w - 32);
     if (WP.ans < 0) {
-      wwPara(c, tr('看左邊的天氣圖：高低氣壓在哪裡？臺灣附近的等壓線密不密？有沒有鋒面或颱風？想好之後，用下面的按鈕選出臺灣明天的天氣。', 'Study the chart: where are the highs and lows? Are the isobars near Taiwan tight? Is there a front or a typhoon? Then pick tomorrow\'s weather for Taiwan with the buttons below.'), L, y + 74, w - 32, 8, 18);
+      wwPara(c, tr('看左邊的天氣圖：高、低氣壓在哪裡？臺灣附近的等壓線密不密？有沒有鋒面或颱風？再用下面的按鈕選出明天的天氣。', 'Read the chart: where are the highs and lows? Are the isobars near Taiwan tight? Any front or typhoon? Then choose tomorrow\'s weather below.'), L, y + 80, w - 32, 10, 22);
       return;
     }
     const ok = WP.ans === S.ok;
-    wwTxt(c, ok ? tr('✅ 預報正確！', '✅ Spot on!') : tr('🤔 再想想看', '🤔 Not quite'), L, y + 72, ok ? WW.GREEN : '#ff8040', 22, 'left', w - 32);
-    wwPara(c, tr(...WP.WHY[WP.s]), L, y + 104, w - 32, 7, 16);
+    wwTxt(c, ok ? tr('✅ 預報正確！', '✅ Spot on!') : tr('🤔 再想想看', '🤔 Not quite'), L, y + 74, ok ? WW.GREEN : '#ff8040', 24, 'left', w - 32);
+    wwPara(c, tr(...WP.WHY[WP.s]), L, y + 108, w - 32, 7, 22, WW.WHITE, 29);
     /* 預報單 */
-    const cy = y + 300; c.fillStyle = 'rgba(246,243,234,0.08)'; e_rr(c, L, cy, R - L, 170, 10); c.fill();
-    wwTxt(c, tr('臺北明天的預報（示意）', 'Taipei tomorrow (example)'), L + 12, cy + 26, WW.WIND, 16, 'left', R - L - 24);
-    wwRow(c, tr('最低／最高溫', 'Low / high'), `${S.card[0]}／${S.card[1]} °C`, L + 12, R - 12, cy + 62, WW.WHITE, 120, 140);
-    wwRow(c, tr('降雨機率', 'Chance of rain'), S.card[2], L + 12, R - 12, cy + 98, '#8fe3ff', 120, 140);
-    wwRow(c, tr('天氣', 'Weather'), tr(S.card[3], S.card[4]), L + 12, R - 12, cy + 134, '#ff8040', 70, 200);
+    const cy = y + 318; c.fillStyle = 'rgba(246,243,234,0.08)'; e_rr(c, L - 6, cy, R - L + 12, 176, 10); c.fill();
+    wwTxt(c, tr('臺北明天（示意）', 'Taipei tomorrow'), L + 4, cy + 30, WW.WIND, 22, 'left', R - L - 8);
+    wwRow(c, tr('氣溫', 'Temp.'), `${S.card[0]}～${S.card[1]} °C`, L + 4, R - 4, cy + 72, WW.WHITE, 90, 170);
+    wwRow(c, tr('降雨機率', 'Rain'), S.card[2], L + 4, R - 4, cy + 112, '#8fe3ff', 100, 160);
+    wwTxt(c, tr(S.card[3], S.card[4]), L + 4, cy + 156, '#ff8040', 22, 'left', R - L - 8);
   }
   function wpGo(s) { WP.s = s; WP.ans = -1; wpUI(); }
   function wpAns(a) { WP.ans = a; wpUI(); }
@@ -2737,7 +2677,7 @@
     const ok = WP.ans === S.ok;
     wwStatus('wp-status', ok ? `✅ 正確！答案是「<b>${WP.OPT[S.ok][0]}</b>」。` : `🤔 這張圖比較像「<b>${WP.OPT[S.ok][0]}</b>」，看看右邊的說明。`, ok ? `✅ Correct! The answer is "<b>${WP.OPT[S.ok][1]}</b>".` : `🤔 This chart points to "<b>${WP.OPT[S.ok][1]}</b>"; see the explanation on the right.`);
   }
-  waReg({ id: 'wp', tab: 2, cv: 'wpCanvas', W: 960, H: 540, draw: wpDraw, ui: wpUI });
+  waReg({ id: 'wp', tab: 3, cv: 'wpCanvas', W: 960, H: 540, draw: wpDraw, ui: wpUI });
 
   /* ==================================================================
      分頁四：一天裡的紫外線指數（uvCanvas 960 × 540）
@@ -2759,48 +2699,51 @@
   const uvLv = v => { let k = 0; UV.LV.forEach((o, i) => { if (Math.round(v) >= o.lo) k = i; }); return k; };
   function uvDraw(c, t) {
     /* 左：天空與太陽 */
-    const G = 400, cx = 250, R = 210, mu = uvMu(UV.h), el = Math.asin(kClamp(mu, -1, 1)), az = (UV.h - 6) / 12 * Math.PI;
+    const G = 392, cx = 250, mu = uvMu(UV.h), el = Math.asin(kClamp(mu, -1, 1));
     const sky = c.createLinearGradient(0, 30, 0, G); sky.addColorStop(0, mu > 0 ? 'rgba(60,140,210,0.5)' : 'rgba(10,20,50,0.7)'); sky.addColorStop(1, mu > 0 ? 'rgba(150,200,230,0.3)' : 'rgba(20,40,70,0.5)');
     c.fillStyle = sky; e_rr(c, 16, 30, 470, G - 30, 10); c.fill();
     c.fillStyle = '#4a6a42'; c.fillRect(16, G, 470, 120);
-    c.strokeStyle = 'rgba(246,243,234,0.3)'; c.setLineDash([6, 6]); c.lineWidth = 2; c.beginPath();
-    for (let h = 5; h <= 19; h += 0.25) { const m = uvMu(h); if (m < 0) continue; const e = Math.asin(m), a = (h - 6) / 12 * Math.PI, x = cx - Math.cos(a) * R * Math.cos(e) * 1.05, y = G - Math.sin(e) * R * 1.4; h === 5 || uvMu(h - 0.25) < 0 ? c.moveTo(x, y) : c.lineTo(x, y); }
+    /* 橫軸是時刻、高度是太陽高度：日出在左（東）、日落在右（西） */
+    const half = Math.acos(kClamp(-Math.tan(uvRad(UV.LAT)) * Math.tan(uvRad(UV.s === 0 ? 23.4 : -23.4)), -1, 1)) * 12 / Math.PI;
+    const sx = h => 46 + (h - (12 - half)) / (2 * half) * 410, sy = h => G - kClamp(uvMu(h), 0, 1) * 290;
+    c.strokeStyle = 'rgba(246,243,234,0.4)'; c.setLineDash([6, 6]); c.lineWidth = 2; c.beginPath();
+    for (let i = 0; i <= 80; i++) { const h = 12 - half + i / 40 * half; i ? c.lineTo(sx(h), sy(h)) : c.moveTo(sx(h), sy(h)); }
     c.stroke(); c.setLineDash([]);
     if (mu > 0) {
-      const x = cx - Math.cos(az) * R * Math.cos(el) * 1.05, y = G - Math.sin(el) * R * 1.4;
+      const x = sx(UV.h), y = sy(UV.h);
       e_glow(c, '#ffd23f', 24 + 6 * Math.sin(t * 3)); c.fillStyle = '#ffd23f'; c.beginPath(); c.arc(x, y, 22, 0, Math.PI * 2); c.fill(); e_noglow(c);
-      wwTxt(c, tr(`太陽高度 ${Math.round(el * 180 / Math.PI)}°`, `Sun ${Math.round(el * 180 / Math.PI)}° up`), x, y - 34, WW.WIND, 15, 'center', 160);
-    } else wwTxt(c, tr('太陽還在地平線下', 'The Sun is below the horizon'), cx, 200, WW.DIM, 18, 'center', 300);
+      wwTxt(c, tr(`太陽高度 ${Math.round(el * 180 / Math.PI)}°`, `Sun ${Math.round(el * 180 / Math.PI)}° up`), kClamp(x, 110, 390), y - 36, WW.WIND, 22, 'center', 200);
+    } else wwTxt(c, tr('太陽還在地平線下', 'The Sun is below the horizon'), cx, 200, WW.DIM, 22, 'center', 400);
     if (UV.cl > 0) [[160, 110, 50], [210, 95, 60], [270, 115, 52], [330, 100, 48], [380, 120, 44]].slice(0, UV.cl === 1 ? 3 : 5).forEach(([x, y, r]) => kBlob(c, UV.cl === 1 ? '#eef2f5' : '#aab4ba', x, y, r * 1.3, 0.9));
-    wwTxt(c, tr('東', 'E'), 30, G - 8, WW.WHITE, 18, 'left'); wwTxt(c, tr('西', 'W'), 472, G - 8, WW.WHITE, 18, 'right');
+    wwTxt(c, tr('東', 'E'), 26, G - 10, WW.WHITE, 22, 'left'); wwTxt(c, tr('西', 'W'), 476, G - 10, WW.WHITE, 22, 'right');
     /* 一天的紫外線曲線 */
-    const gx = 40, gy = 416, gw = 420, gh = 92, tx = h => gx + (h - 6) / 12 * gw, ty = v => gy + gh - v / 14 * gh;
+    const gx = 46, gy = 408, gw = 410, gh = 80, tx = h => gx + (h - 6) / 12 * gw, ty = v => gy + gh - v / 14 * gh;
     UV.LV.forEach((o, i) => { const hi = i < 4 ? UV.LV[i + 1].lo : 14; c.fillStyle = o.col; c.globalAlpha = 0.14; c.fillRect(gx, ty(hi), gw, ty(o.lo) - ty(hi)); c.globalAlpha = 1; });
     c.strokeStyle = WW.WHITE; c.lineWidth = 2.5; c.beginPath(); for (let h = 6; h <= 18.01; h += 0.1) { const v = uvI(h); h === 6 ? c.moveTo(tx(h), ty(v)) : c.lineTo(tx(h), ty(v)); } c.stroke();
     c.fillStyle = UV.LV[uvLv(uvI(UV.h))].col; c.beginPath(); c.arc(tx(UV.h), ty(uvI(UV.h)), 6, 0, Math.PI * 2); c.fill();
-    [6, 9, 12, 15, 18].forEach(h => wwTxt(c, h + tr(' 時', ':00'), tx(h), gy + gh + 18, WW.DIM, 14, 'center'));
+    [6, 9, 12, 15, 18].forEach(h => wwTxt(c, h + tr(' 時', ':00'), tx(h), gy + gh + 28, WW.WHITE, 22, 'center', 90));
     uvSide(c, t);
   }
   function uvSide(c, t) {
     const x = 520, y = 18, w = 424, h = 504, L = x + 18, R = x + w - 18, v = uvI(UV.h), k = uvLv(v), o = UV.LV[k];
     wwSide(c, x, y, w, h);
     const hh = Math.floor(UV.h), mm = Math.round((UV.h - hh) * 60);
-    wwTxt(c, tr(`${UV.s === 0 ? '夏天' : '冬天'}　${hh}:${String(mm).padStart(2, '0')}`, `${UV.s === 0 ? 'Summer' : 'Winter'}  ${hh}:${String(mm).padStart(2, '0')}`), L, y + 36, WW.WIND, 22, 'left', w - 36);
-    wwTxt(c, tr('紫外線指數', 'UV index'), L, y + 82, WW.DIM, 17, 'left', 160);
+    wwTxt(c, tr(`${UV.s === 0 ? '夏天' : '冬天'}　${hh}:${String(mm).padStart(2, '0')}`, `${UV.s === 0 ? 'Summer' : 'Winter'}  ${hh}:${String(mm).padStart(2, '0')}`), L, y + 40, WW.WIND, 26, 'left', w - 36);
+    wwTxt(c, tr('紫外線指數', 'UV index'), L, y + 80, WW.DIM, 22, 'left', 200);
     wwTxt(c, String(Math.round(v)), L + 4, y + 150, o.col, 64, 'left', 140);
-    wwTxt(c, tr(o.zh, o.en), L + 120, y + 146, o.col, 30, 'left', 240);
+    wwTxt(c, tr(o.zh, o.en), L + 120, y + 146, o.col, 32, 'left', 260);
     /* 五級色條 */
-    const bw = (R - L - 16) / 5;
+    const bw = (R - L - 16) / 5, short = ['Low', 'Mod.', 'High', 'V.high', 'Ext.'];
     UV.LV.forEach((q, i) => {
-      c.globalAlpha = i === k ? 1 : 0.35; c.fillStyle = q.col; e_rr(c, L + i * (bw + 4), y + 176, bw, 16, 5); c.fill(); c.globalAlpha = 1;
-      wwTxt(c, i < 4 ? `${q.lo}–${UV.LV[i + 1].lo - 1}` : '11+', L + i * (bw + 4) + bw / 2, y + 214, i === k ? q.col : WW.DIM, 14, 'center', bw);
-      wwTxt(c, tr(q.zh.replace('級', ''), q.en), L + i * (bw + 4) + bw / 2, y + 236, i === k ? q.col : WW.DIM, 14, 'center', bw);
+      c.globalAlpha = i === k ? 1 : 0.35; c.fillStyle = q.col; e_rr(c, L + i * (bw + 4), y + 170, bw, 16, 5); c.fill(); c.globalAlpha = 1;
+      wwTxt(c, i < 4 ? `${q.lo}–${UV.LV[i + 1].lo - 1}` : '11+', L + i * (bw + 4) + bw / 2, y + 214, i === k ? q.col : WW.DIM, 22, 'center', bw);
+      wwTxt(c, tr(q.zh.replace('級', ''), short[i]), L + i * (bw + 4) + bw / 2, y + 242, i === k ? q.col : WW.DIM, 22, 'center', bw);
     });
-    wwSep(c, L, R, y + 256);
-    wwTxt(c, tr('防護建議', 'What to do'), L, y + 286, WW.WIND, 18, 'left', w - 36);
-    wwPara(c, tr(o.az, o.ae), L, y + 318, w - 36, 3, 18);
-    wwSep(c, L, R, y + 400);
-    wwPara(c, tr('太陽越高，陽光穿過的大氣越短，紫外線越強：一天中中午最強，夏天比冬天強，雲會擋掉一部分。（示意的近似公式）', 'The higher the Sun, the less air its light crosses and the stronger the UV: strongest at midday, stronger in summer than winter, and partly blocked by cloud. (Approximate model)'), L, y + 428, w - 36, 4, 15, WW.DIM);
+    wwSep(c, L, R, y + 262);
+    wwTxt(c, tr('防護建議', 'What to do'), L, y + 294, WW.WIND, 22, 'left', w - 36);
+    wwPara(c, tr(o.az, o.ae), L, y + 328, w - 36, 3, 22, WW.WHITE, 30);
+    wwSep(c, L, R, y + 420);
+    wwPara(c, tr('太陽越高，紫外線越強；雲會擋掉一部分。（示意估算）', 'Higher Sun, stronger UV; clouds block part of it. (Estimate)'), L, y + 454, w - 36, 2, 22, WW.DIM, 30);
   }
   function uvSlide(v) { UV.h = +v; uvUI(); }
   function uvSet(k, v) { UV[k] = v; uvUI(); }
@@ -2810,7 +2753,7 @@
     const v = uvI(UV.h), q = UV.LV[uvLv(v)];
     wwStatus('uv-status', `紫外線指數 <b>${Math.round(v)}</b>，屬於<b>${q.zh}</b>：${q.az}`, `UV index <b>${Math.round(v)}</b>, <b>${q.en.toLowerCase()}</b>: ${q.ae}`);
   }
-  waReg({ id: 'uv', tab: 3, cv: 'uvCanvas', W: 960, H: 540, draw: uvDraw, ui: uvUI });
+  waReg({ id: 'uv', tab: 4, cv: 'uvCanvas', W: 960, H: 540, draw: uvDraw, ui: uvUI });
 
   /* ==================================================================
      V5 外層：語言、分頁、常駐動畫迴圈、練習三部曲、封面
@@ -2868,8 +2811,11 @@
   });
 
 </script>
+<script defer src="weather_forecast_5_sat_1231_v1.js?v=20261231-a"></script>
 <script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
-<script defer src="assets/quiz/quiz_weather_forecast_5_1028_v1.js?v=20261028-q1"></script>
+<script defer src="assets/quiz/quiz_weather_forecast_5_1028_v1.js?v=20261231-a"></script>
+<script defer src="assets/quiz/exam_cards_1229_v1.js?v=20261229-a"></script>
+<script defer src="assets/quiz/quiz_weather_forecast_5_exam_1231_v1.js?v=20261231-a"></script>
 <script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
 <script defer src="assets/site_fabs_1203_v1.js?v=20261227-a"></script>
 <script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>
