@@ -4,7 +4,7 @@
    介面依 work_5_kit_1103_v1.js：W5.register + 純函式 draw(c, s)；共用畫法在 mechanics_3_common_1126_v1.js（M3）。
 
    版面（下一支 kinetic 沿用同樣的版面與比例）：
-   ・左半：衣櫃 M3.wardrobe（中線 WD.cx、寬 WD.w、高 WD.h，放在地面線 GY＝455）＋ March（M3.marchPush，手貼衣櫃左面往右推）。
+   ・左半：衣櫃（中線 WD.cx、寬 WD.w、高 WD.h，放在地面線 GY＝455）＋ March（M3.pushWardrobe，手貼衣櫃左面往右推）。
    ・右半：f–F 小圖 M3.fFGraph(c, {...})，位置大小用預設 M3.FF_STD（原點 (610,420)、兩軸 260 px、0～100 gw）。
        用法：M3.fFGraph(c, { staticTo: 斜線畫到 F, dot: {F,f}, markF: 目前推力, dotLabel: '(30, 30)',
                              maxLine: 虛線透明度, maxLabel: 「最大靜摩擦力 60 gw」透明度,
@@ -18,7 +18,7 @@
    ================================================================== */
 (function () {
   'use strict';
-  if (typeof W5 === 'undefined' || typeof M3 === 'undefined' || !M3.fFGraph || !M3.marchPush) return;
+  if (typeof W5 === 'undefined' || typeof M3 === 'undefined' || !M3.fFGraph || !M3.pushWardrobe) return;
 
   const COL = W5.COL, seg = W5.seg, ease = W5.ease, lerp = W5.lerp, clamp01 = W5.clamp01;
   const L = (zh, en) => (typeof tr === 'function' ? tr(zh, en) : zh);
@@ -29,9 +29,9 @@
   const K = 2, CELL = 40;            /* 2 px／gw；1 格＝20 gw */
   const GY = M3.GY;                  /* 地面線 455 */
   const FR_DY = 18;                  /* 摩擦力箭頭在地面線下 18 px */
-  const WD = { cx: 245, w: 170, h: 250 };
+  const WD = { cx: 296, w: 170, h: 250 };
   const SCENE_X = 235;               /* 左半場景的中線（結論字卡） */
-  const NET = { x: 398, y: 500 };    /* 合力標籤（和摩擦力標籤同一列） */
+  const NET = { x: 355, y: 500 };    /* 合力標籤（和摩擦力標籤同一列） */
   const SLIDE = 46;                  /* 第 4 步衣櫃滑出去的距離 px */
   const F_END = [10, 30, 60, 65];    /* 每一步結束時的推力 */
   const RAMP = [[1.4, 3.4], [1.0, 4.0], [1.0, 5.6], [0.8, 2.0]];   /* 每一步推力變化的起訖秒 */
@@ -52,16 +52,15 @@
       shake = 2.8 * (1 - ease(seg(u, SLIDE_T[0], SLIDE_T[0] + 0.6))) * (0.6 + 0.4 * ease(seg(u, 0, 1.5)));
       f = lerp(60, 46, ease(seg(u, SLIDE_T[0] + 0.2, 5.0)));  /* 開始縮短（不標數字） */
     }
-    const sx = M3.shake(u, shake, 38, 1.3);
-    return { F, f, dx, sx, shake };
+    return { F, f, dx, shake };
   }
 
   /* ═══════════ 左半：衣櫃＋March＋力 ═══════════ */
   function scene(c, s, st, a) {
     const n = s.n, u = s.u;
-    const cx = WD.cx + st.dx + st.sx, face = cx - WD.w / 2;
+    const cx = WD.cx + st.dx, face = cx - WD.w / 2;
     withA(c, a, () => {
-      M3.wardrobe(c, cx, GY, WD.w, WD.h, { seed: 31, contact: st.f > 0.5 ? 0.9 : 0, contactCol: FR });
+      const hy = M3.pushWardrobe.draw(c, { face, gy: GY, w: WD.w, h: WD.h, F: st.F, f: st.f, distance: st.dx, t: s.t, short: true });
       /* 顫抖：衣櫃兩側的短弧線 */
       const qa = clamp01(st.shake / 2.2);
       if (qa > 0.05) withA(c, qa * (0.6 + 0.4 * Math.sin(u * 18)), () => {
@@ -72,18 +71,14 @@
         });
         c.restore();
       });
-      /* 滑動中：速度線 */
-      if (n === 4) M3.speedLines(c, face - 6, GY - 40, 50, 36, fin(s, 4, SLIDE_T[0] + 0.8, 0.5), -1);
-      const mp = M3.marchPush(c, face, GY, 'right', {});
-      const hy = mp.hand ? mp.hand.y : GY - 150;
       /* 推力（青）：手掌出發，標籤放在衣櫃上方 */
       if (st.F > 0.3) M3.force(c, { x: face, y: hy, dir: 'right', val: st.F, k: K, tick: 10, col: PUSH, la: 1,
-        text: L('推力 ', 'Push ') + Math.round(st.F) + ' gw', lab: 'above', dy: 176 - (hy - 31) });
+        text: L('推力 ', 'Push ') + Math.round(st.F) + ' gw', lab: 'above', dx: (WD.w - K * st.F) / 2, dy: 176 - (hy - 31) });
       /* 摩擦力（珊瑚）：接觸處向左 */
       if (st.f > 0.3) {
-        const unknown = n === 4 && u > SLIDE_T[0] + 0.2;
+        const unknown = st.F > 60;
         M3.force(c, { x: cx, y: GY + FR_DY, dir: 'left', val: st.f, k: K, tick: 10, col: FR, la: 1,
-          text: unknown ? L('摩擦力 ？', 'Friction ?') : L('摩擦力 ', 'Friction ') + Math.round(st.f) + ' gw', lab: 'below', dx: -20, dy: -4 });
+          text: unknown ? L('摩擦力 ？', 'Friction ?') : L('摩擦力 ', 'Friction ') + Math.round(st.f) + ' gw', lab: 'below', dx: 124 - cx + K * st.f / 2, dy: -4 });
       }
     });
   }
@@ -120,7 +115,7 @@
     const n = s.n, u = s.u;
     /* 頂端步驟標題 */
     if (n === 3) {
-      P(c, a * fout(s, 3, 6.0, 0.4), TITLES[2](), 480, M3.KEY_Y, WHITE, 24);
+      P(c, a * fout(s, 3, 6.0, 0.2), TITLES[2](), 480, M3.KEY_Y, WHITE, 24);
       P(c, a * fin(s, 3, 6.2, 0.4), L('推到 60 gw：快動了！', 'Push to 60 gw: about to move!'), 480, M3.KEY_Y, WHITE, 24);
     } else P(c, a * fin(s, n, 0.2, 0.5), TITLES[n - 1](), 480, M3.KEY_Y, WHITE, 24);
     M3.legend(c, 28, M3.KEY_Y, CELL, 20, a);
@@ -136,16 +131,17 @@
       if (na > 0.02) W5.glow(c, NET.x, NET.y, 80, YEL, 0.12 * na);
       P(c, na, L('合力 ＝ 0', 'Net force = 0'), NET.x, NET.y, YEL, 22);
     } else {
-      P(c, fout(s, 4, 1.6, 0.4), L('合力 ＝ 0', 'Net force = 0'), NET.x, NET.y, YEL, 22);
-      const na = fin(s, 4, SLIDE_T[0] + 0.6, 0.5);
+      P(c, fout(s, 4, RAMP[3][0] - 0.3, 0.3), L('合力 ＝ 0', 'Net force = 0'), NET.x, NET.y, YEL, 22);
+      const na = fin(s, 4, RAMP[3][0] + 0.25, 0.5);
       if (na > 0.02) W5.glow(c, NET.x, NET.y, 80, YEL, 0.12 * na);
-      P(c, na, L('合力 ≠ 0 → 滑動', 'Net ≠ 0 → slides'), NET.x, NET.y, YEL, 22);
+      P(c, na, u < SLIDE_T[0] ? L('合力 ≠ 0', 'Net force ≠ 0') : L('合力 ≠ 0 → 滑動', 'Net ≠ 0 → slides'), NET.x, NET.y, YEL, 22);
     }
   }
 
   /* ═══════════ draw ═══════════ */
   function draw(c, s) {
     const a = s.n === 1 ? s.k : 1;   /* 每輪開頭淡入；之後同一個場景延續 */
+    M3.pushWardrobe.roomLayer(c, GY, 0);
     M3.backdrop(c, { gy: GY, cell: CELL, ox: WD.cx - WD.w / 2, glow: COL.teal, gx: 260 });
     M3.ground(c, GY);
     const st = state(s);

@@ -4,7 +4,7 @@
          → 4 看折線圖（f–F 圖放大、衣櫃縮成左下角小圖、紅點沿折線掃一遍）
    介面依 work_5_kit_1103_v1.js：W5.register + 純函式 draw(c, s)；共用畫法在 mechanics_3_common_1126_v1.js（M3）。
 
-   版面與 static 相同：左半衣櫃（WD）＋ March（M3.marchPush）、右半 f–F 小圖（M3.fFGraph，預設 M3.FF_STD）。
+   版面與 static 相同：左半衣櫃（WD）＋ March（M3.pushWardrobe）、右半 f–F 小圖（M3.fFGraph，預設 M3.FF_STD）。
    比例尺：K＝2 px／gw，整支不變；背景方格 1 格＝40 px＝20 gw；力箭頭每 10 gw 一道刻痕。
    數字（照簡報）：最大靜摩擦力 60 gw、動摩擦力 40 gw（固定）；第 3 步先推 60 gw（合力 20 gw），再推 40 gw（合力 0）。
    滑動：衣櫃的「世界位置」xw(s) 由分段的等加速度／等速公式算出（純函式）；畫面上衣櫃只往右漂一點（DRIFT），
@@ -13,7 +13,7 @@
    ================================================================== */
 (function () {
   'use strict';
-  if (typeof W5 === 'undefined' || typeof M3 === 'undefined' || !M3.fFGraph || !M3.marchPush) return;
+  if (typeof W5 === 'undefined' || typeof M3 === 'undefined' || !M3.fFGraph || !M3.pushWardrobe) return;
 
   const COL = W5.COL, seg = W5.seg, ease = W5.ease, lerp = W5.lerp, clamp01 = W5.clamp01;
   const L = (zh, en) => (typeof tr === 'function' ? tr(zh, en) : zh);
@@ -24,9 +24,9 @@
   const K = 2, CELL = 40;            /* 2 px／gw；1 格＝20 gw */
   const GY = M3.GY;                  /* 地面線 455 */
   const FR_DY = 18;                  /* 摩擦力箭頭在地面線下 18 px */
-  const WD = { cx: 245, w: 170, h: 250 };
+  const WD = { cx: 296, w: 170, h: 250 };
   const SCENE_X = 235;               /* 左半場景的中線（結論字卡） */
-  const NET = { x: 392, y: 500 };    /* 合力標籤（和摩擦力標籤同一列） */
+  const NET = { x: 355, y: 500 };    /* 合力標籤（和摩擦力標籤同一列） */
   const DRIFT = 34;                  /* 衣櫃在畫面上最多往右漂多少 px，其餘由鏡頭捲動 */
 
   /* 時間點 */
@@ -75,7 +75,7 @@
       F = 40; f = 40; xw = X3 + VC * u; v = VC;
     }
     const drift = DRIFT * (1 - Math.exp(-xw / 90));
-    return { F, f, xw, v, cam: xw - drift, drift, shake, sx: M3.shake(u, shake, 38, 1.3) };
+    return { F, f, xw, v, cam: xw - drift, drift, shake };
   }
 
   /* ═══════════ 地板接縫（跟著鏡頭往左捲，讓滑動看得出來） ═══════════ */
@@ -117,10 +117,10 @@
   /* ═══════════ 左半：衣櫃＋March＋力（labels＝false 時不寫字，給第 4 步縮圖用） ═══════════ */
   function scene(c, s, st, a, labels) {
     const n = s.n, u = s.u;
-    const cx = WD.cx + st.drift + st.sx, face = cx - WD.w / 2;
+    const cx = WD.cx + st.drift, face = cx - WD.w / 2;
     const la = labels ? 1 : 0;
     withA(c, a, () => {
-      M3.wardrobe(c, cx, GY, WD.w, WD.h, { seed: 31, contact: st.f > 0.5 ? 0.9 : 0, contactCol: FR });
+      const hy = M3.pushWardrobe.draw(c, { face, gy: GY, w: WD.w, h: WD.h, F: st.F, f: st.f, distance: st.xw, t: s.t });
       /* 顫抖：衣櫃兩側的短弧線（碰之前） */
       const qa = (n === 1 || (n === 2 && u < TB + 0.2)) ? clamp01(st.shake / 2.2) : 0;
       if (qa > 0.05) withA(c, qa * (0.6 + 0.4 * Math.sin(u * 18)), () => {
@@ -131,26 +131,23 @@
         });
         c.restore();
       });
-      /* 滑動中：速度線（長短跟著速度） */
-      const va = clamp01(st.v / 60);
-      if (va > 0.02) {
-        const len = 20 + 0.32 * st.v;
-        M3.speedLines(c, face - 6, GY - 40, 50, len, va, -1);
-      }
-      const mp = M3.marchPush(c, face, GY, 'right', {});
-      const hy = mp.hand ? mp.hand.y : GY - 150;
       /* 推力（青）：手掌出發，標籤放在衣櫃上方 */
+      const crossing = n === 2 && u >= TB && u < TB + 0.35;
       if (st.F > 0.3) M3.force(c, { x: face, y: hy, dir: 'right', val: st.F, k: K, tick: 10, col: PUSH, la,
-        lab: labels ? 'above' : null, text: L('推力 ', 'Push ') + Math.round(st.F) + ' gw', dy: 176 - (hy - 31) });
+        lab: labels ? 'above' : null, text: crossing ? L('剛超過 60 gw', 'Just over 60 gw') : L('推力 ', 'Push ') + Math.round(st.F) + ' gw', dx: (WD.w - K * st.F) / 2, dy: 176 - (hy - 31) });
       /* 摩擦力（珊瑚）：接觸處向左 */
       if (st.f > 0.3) M3.force(c, { x: cx, y: GY + FR_DY, dir: 'left', val: st.f, k: K, tick: 10, col: FR, la,
-        lab: labels ? 'below' : null, text: L('摩擦力 ', 'Friction ') + Math.round(st.f) + ' gw', dx: -30, dy: -4 });
+        lab: labels ? 'below' : null, text: crossing ? L('摩擦力下降', 'Friction drops') : L('摩擦力 ', 'Friction ') + Math.round(st.f) + ' gw', dx: 124 - cx + K * st.f / 2, dy: -4 });
       /* 合力（黃）：第 3 步，畫在衣櫃中心往右 */
       const net = st.F - st.f;
-      if (n >= 3 && net > 0.5) M3.force(c, { x: cx, y: GY - WD.h + 78, dir: 'right', val: net, k: K, tick: 10, col: YEL,
+      if (n >= 3 && net > 0.5) M3.force(c, { x: cx, y: GY - WD.h + 56, dir: 'right', val: net, k: K, tick: 10, col: YEL,
         a: fin(s, 3, 0.4, 0.5), grow: grow(s, 3, 0.4, 1.4), lab: null });
       /* 碰！ */
-      if (n === 2) bang(c, cx + WD.w / 2 - 10, GY - 30, u - TB);
+      if (n === 2 && u >= TB && u < TB + 1.4) {
+        c.save(); c.translate(cx + WD.w / 2 - 16, GY - 37); c.scale(.4, .4);
+        bang(c, 0, 0, u - TB);
+        c.restore();
+      }
     });
   }
 
@@ -173,9 +170,9 @@
       o = { staticTo: Fs, dot: Fs > 0.3 ? { F: Fs, f: Fs } : null, markF: st.F, dotLabel: Fs > 0.3 ? '(' + r + ', ' + r + ')' : null,
         pulse: pk * (0.5 + 0.5 * Math.sin(u * 5)), maxLine: 0.45 + 0.55 * pk, maxLabel: fin(s, 1, 8.2, 0.6) };
     } else if (n === 2 || n === 3) {
-      const dr = n === 2 ? ease(seg(u, TB, TB + 0.45)) : 1;
-      const lab = n === 2 ? (dr < 0.5 ? '(60, 60)' : '(60, 40)') : null;
-      o = { staticTo: 60, drop: dr, dot: { F: 60, f: lerp(60, 40, dr) }, markF: n === 3 ? null : 60, dotLabel: lab,
+      const dr = clamp01((60 - st.f) / 20);
+      const lab = n === 2 && dr === 0 ? '(60, 60)' : null;
+      o = { staticTo: 60, drop: dr, dot: { F: st.F, f: st.f }, markF: st.F, dotLabel: lab,
         pulse: n === 2 && u < TB ? 0.5 + 0.5 * Math.sin(u * 6) : 0, maxLine: 1, maxLabel: 1 };
     } else {
       const sw = seg(u, SWEEP[0], SWEEP[1]);
@@ -183,23 +180,28 @@
       const dotA = u < 1.0 ? fout(s, 4, 0, 0.4) : fin(s, 4, 2.0, 0.4);
       const atPeak = Math.abs(p.F - 60) < 0.5 && p.f > 59 ? 1 : 0;
       o = { staticTo: 60, drop: 1, kinTo: lerp(60, 100, grow(s, 4, 1.8, 2.6)),
-        dot: u < 1.0 ? { F: 60, f: 40 } : p, dotA, maxLine: 1, maxLabel: 1, kinLabel: 0,
+        dot: u < 1.0 ? { F: st.F, f: st.f } : p, dotA, maxLine: 1, maxLabel: 1, kinLabel: 0,
         pulse: atPeak };
     }
     o.a = a; Object.assign(o, geo);
     const g = M3.fFGraph(c, o);
+    // Only after sliding has begun can the push return below the static limit.
+    if (n === 3 && st.F < 56) withA(c, a, () => {
+      c.setLineDash([4, 5]); c.strokeStyle = FR; c.lineWidth = 2.5;
+      c.beginPath(); c.moveTo(g.X(60), g.Y(40)); c.lineTo(g.X(st.F) + 9, g.Y(40)); c.stroke();
+    });
     /* 斜線的名字 */
     T(c, a, L('靜摩擦力 f ＝ F', 'Static: f = F'), g.X(29), g.Y(73), FR, sz);
     /* 掉下來！（第 2 步碰之後；第 4 步紅點經過時再出現一次） */
     const dropA = n === 2 ? fin(s, 2, TB + 0.4, 0.4) : n === 3 ? 1 : n === 4 ? (u < 1 ? fout(s, 4, 0, 0.3) : fin(s, 4, SWEEP[0] + 3.4, 0.4)) : 0;
     if (dropA > 0.02) {
       withA(c, a * dropA, () => {
-        const bx = g.X(60) + 12;
+        const bx = g.X(60) + 14;
         c.save(); c.strokeStyle = YEL; c.lineWidth = 3; c.lineCap = 'round';
         c.beginPath(); c.moveTo(bx, g.Y(60)); c.lineTo(bx + 7, g.Y(60)); c.lineTo(bx + 7, g.Y(40)); c.lineTo(bx, g.Y(40)); c.stroke();
         c.restore();
       });
-      T(c, a * dropA, L('掉下來！', 'Drops!'), g.X(60) + 26, g.Y(52), YEL, sz, 'left');
+      T(c, a * dropA, L('掉下來！', 'Drops!'), g.X(60) + 28, g.Y(52), YEL, sz, 'left');
     }
     /* 第 3 步：滑動中 f 固定 40 */
     if (n === 3) P(c, a * fin(s, 3, 1.6, 0.5), L('滑動中 f ＝ 40 gw', 'Sliding: f = 40 gw'), g.X(80), g.Y(26), FR, 20);
@@ -215,10 +217,10 @@
   }
 
   /* ═══════════ 文字 ═══════════ */
-  function texts(c, s, a) {
+  function texts(c, s, st, a) {
     const n = s.n, u = s.u;
     const swap = (str1, str2, t, col, x, y, size, isCap) => {
-      const f1 = n === s.n ? fin(s, n, n === 1 ? 0.2 : 0.2, 0.5) * fout(s, n, t, 0.35) : 0, f2 = fin(s, n, t + 0.2, 0.45);
+      const f1 = fin(s, n, 0.2, 0.5) * fout(s, n, t, 0.2), f2 = fin(s, n, t + 0.2, 0.45);
       if (isCap) { M3.caption(c, a * f1, str1, col, x, y, size); M3.caption(c, a * f2, str2, col, x, y, size); }
       else { P(c, a * f1, str1, x, y, col, size); P(c, a * f2, str2, x, y, col, size); }
     };
@@ -234,21 +236,22 @@
     /* 左半結論字卡 */
     const cy = M3.Q_Y + 6;
     if (n === 1) {
-      M3.caption(c, a * fin(s, 1, 3.0, 0.5) * fout(s, 1, 8.2, 0.35), L('衣櫃不動：f ＝ 推力', 'No motion: f = push'), FR, SCENE_X, cy, 24);
+      M3.caption(c, a * fin(s, 1, 3.0, 0.5) * fout(s, 1, 8.2, 0.2), L('衣櫃不動：f ＝ 推力', 'No motion: f = push'), FR, SCENE_X, cy, 24);
       M3.caption(c, a * fin(s, 1, 8.4, 0.45), L('f 到達最大：60 gw', 'f hits its max: 60 gw'), FR, SCENE_X, cy, 24);
     }
     if (n === 2) {
       M3.caption(c, fin(s, 2, 0.4, 0.5) * fout(s, 2, TB, 0.25), L('推力一超過 60 gw……', 'Push just past 60 gw...'), FR, SCENE_X, cy, 24);
-      M3.caption(c, fin(s, 2, TB + 1.0, 0.45), L('f 立刻掉到 40 gw', 'f drops to 40 gw at once'), FR, SCENE_X, cy, 24);
+      M3.caption(c, fin(s, 2, TB + .45, 0.45), L('f 立刻掉到 40 gw', 'f drops to 40 gw at once'), FR, SCENE_X, cy, 24);
       /* 碰！大字 */
       const ba = fin(s, 2, TB, 0.12) * fout(s, 2, TB + 2.4, 0.5);
       const sc = 1 + 0.25 * (1 - ease(seg(u, TB, TB + 0.3)));
-      if (ba > 0.02) W5.glow(c, 410, 250, 90, YEL, 0.25 * ba);
-      P(c, ba, L('碰！', 'Bang!'), 410, 250, YEL, Math.round(40 * sc));
+      if (ba > 0.02) W5.glow(c, 343, 239, 90, YEL, 0.25 * ba);
+      P(c, ba, L('碰！', 'Bang!'), 343, 239, YEL, Math.round(29 * sc));
     }
     if (n === 3) {
-      M3.caption(c, fin(s, 3, 0.6, 0.5) * fout(s, 3, R3[1] - 0.2, 0.35), L('合力 ＝ 60 − 40 ＝ 20 gw', 'Net = 60 − 40 = 20 gw'), YEL, SCENE_X, cy, 24);
-      M3.caption(c, fin(s, 3, R3[1] + 0.1, 0.45), L('合力 ＝ 40 − 40 ＝ 0', 'Net = 40 − 40 = 0'), YEL, SCENE_X, cy, 24);
+      const push = Math.round(st.F);
+      const formula = L('合力 ＝ ', 'Net = ') + push + ' − 40 = ' + (push - 40) + ' gw';
+      M3.caption(c, fin(s, 3, 0.6, 0.5), formula, YEL, SCENE_X, cy, 24);
     }
     /* 合力（底部） */
     if (n === 1) {
@@ -256,7 +259,7 @@
       if (na > 0.02) W5.glow(c, NET.x, NET.y, 80, YEL, 0.12 * na);
       P(c, na, L('合力 ＝ 0', 'Net force = 0'), NET.x, NET.y, YEL, 22);
     } else if (n === 2) {
-      P(c, fout(s, 2, TB, 0.3), L('合力 ＝ 0', 'Net force = 0'), NET.x, NET.y, YEL, 22);
+      P(c, fout(s, 2, TB - 0.3, 0.3), L('合力 ＝ 0', 'Net force = 0'), NET.x, NET.y, YEL, 22);
       const na = fin(s, 2, TB + 1.6, 0.5);
       if (na > 0.02) W5.glow(c, NET.x, NET.y, 80, YEL, 0.12 * na);
       P(c, na, L('滑出去了', 'It slides'), NET.x, NET.y, YEL, 22);
@@ -270,6 +273,7 @@
 
   /* ═══════════ 整個左半世界（背景＋地面＋場景） ═══════════ */
   function world(c, s, st, a, labels) {
+    M3.pushWardrobe.roomLayer(c, GY, st.cam);
     M3.backdrop(c, { gy: GY, cell: CELL, ox: WD.cx - WD.w / 2 - st.cam, glow: COL.teal, gx: 260 });
     M3.ground(c, GY);
     floorSeams(c, st.cam);
@@ -277,7 +281,7 @@
   }
 
   /* 第 4 步：左半縮成左下角小圖（來源區域 SRC → 目的 DST） */
-  const SRC = { x: 30, y: 150, w: 460, h: 380 };
+  const SRC = { x: 2, y: 150, w: 460, h: 380 };
   const DST = { x: 12, y: 384, w: 156, h: 129 };
 
   /* ═══════════ draw ═══════════ */
@@ -308,7 +312,7 @@
       });
     }
     graph(c, s, st, a);
-    texts(c, s, a);
+    texts(c, s, st, a);
   }
 
   W5.register('kinetic', { canvas: 'cvs-kinetic', steps: DUR, draw });
