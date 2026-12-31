@@ -5,14 +5,14 @@
   'use strict';
   if (typeof W5 === 'undefined' || !window.N2) return;
   const { L, T, P, C, A, fin, seg } = N2;
-  const GY = 384, HY = 152;   /* HY 球心高：跨步時的頭頂上方，球不會被頭擋住 */
+  const GY = 384, HY = 152, BALL = 7.28;   /* HY 球心高：跨步時的頭頂上方，球不會被頭擋住 */
   /* March 投球（N2M 程式手繪）：o 給 N2M.pitch。球要先畫，人再畫上去，手指才會扣住球 */
-  const thrower = (c, o) => { const p = N2M.pitch(Object.assign({ y: HY - GY, r: 18 }, o)); p.y = GY; if (o.back) { p.hip[0] -= o.back * 6; p.lean -= o.back * 0.05; } N2M.draw(c, p); };
+  const thrower = (c, o) => { const p = N2M.pitch(Object.assign({ y: HY - GY, r: BALL }, o)); p.y = GY; if (o.back) { p.hip[0] -= o.back * 6; p.lean -= o.back * 0.05; } N2M.draw(c, p); };
 
   function baseball(c, x, y, r, rot) {
     W5.ball(c, x, y, r, '#efe9dc');
     c.save(); c.translate(x, y); c.rotate(rot || 0); c.beginPath(); c.arc(0, 0, r, 0, 7); c.clip();
-    c.strokeStyle = '#d0403a'; c.lineWidth = Math.max(1.6, r * 0.07);
+    c.strokeStyle = '#d0403a'; c.lineWidth = Math.max(.68, r * .07);
     [-1, 1].forEach(d => {
       c.beginPath(); c.arc(d * r * 1.25, 0, r * 0.85, 0, 7); c.stroke();
       for (let i = -3; i <= 3; i++) { const q = i * 0.24 + (d > 0 ? Math.PI : 0), ex = d * r * 1.25 + Math.cos(q) * r * 0.85, ey = Math.sin(q) * r * 0.85, k = r * 0.11; c.beginPath(); c.moveTo(ex - Math.cos(q) * k, ey - k * 0.8); c.lineTo(ex + Math.cos(q) * k, ey + k * 0.3); c.stroke(); }
@@ -38,7 +38,7 @@
     const u = s.u;
     P(c, 1, L('手往前推球，水平推力 30 N', 'The hand pushes the ball with 30 N'), 480, 46, C.white, 24);
     N2.ground(c, GY); const h = 270;
-    baseball(c, h + 14, HY, 18, 0); thrower(c, { bx0: h + 14 - 300, k: 1, back: 1 - W5.ease(seg(u, 0.1, 1)) });
+    baseball(c, h + 14, HY, BALL, 0); thrower(c, { bx0: h + 14 - 300, k: 1, back: 1 - W5.ease(seg(u, 0.1, 1)) });
     N2.force(c, h + 38, HY, 110, C.F, '30 N', { a: fin(u, 0.6), size: 28 });
     T(c, 1, '0.15 kg', h + 60, HY + 44, C.m, 26, 'left');
     const a = fin(u, 1.6), b = fin(u, 2.6);
@@ -52,7 +52,7 @@
     P(c, 1, L('慢動作：', 'Slow motion: ') + t.toFixed(2) + ' s', 300, 46, C.key, 26);
     P(c, 1, L('速度 ', 'Speed ') + Math.round(v) + ' m/s', 660, 46, C.v, 28);
     N2.ground(c, GY, { tick: M });
-    baseball(c, h + 14, HY, 18, 0); thrower(c, { bx0: X0 + 14, k: t / 0.2 });
+    baseball(c, h + 14, HY, BALL, 0); thrower(c, { bx0: X0 + 14, k: t / 0.2 });
     N2.force(c, h + 40, HY - 38, 84, C.F, '30 N', { ly: -30 }); N2.vel(c, h + 40, HY - 8, v * 3);
     [0, 0.1, 0.2].forEach((q, i) => {
       const x = X0 + 14 + 100 * q * q * M, a = t >= q - 1e-9 ? fin(u, 0.8 + q / 0.05, 0.3) : 0;
@@ -69,15 +69,15 @@
     const u = s.u, t = Math.min(0.4, Math.max(0, (u - 0.8) * 0.1)), M = 40, h = 205, X = q => h + 14 + 40 * q * M, Y = q => HY + 4.9 * q * q * M;
     P(c, 1, L('慢動作：', 'Slow motion: ') + t.toFixed(2) + ' s', 300, 46, C.key, 26);
     P(c, 1, L('水平速度 40 m/s', 'Horizontal speed 40 m/s'), 660, 46, C.v, 26);
-    N2.ground(c, GY, { tick: M * 4 }); if (t <= 0) baseball(c, X(0), Y(0), 18, 0);
+    N2.ground(c, GY, { tick: M * 4 }); if (t <= 0) baseball(c, X(0), Y(0), BALL, 0);
     thrower(c, { bx0: h + 14 - 300, k: 1, f: seg(u, 0.8, 2.6) });
     for (let k = 0; k <= 4; k++) {
       const q = k / 10, a = t >= q - 1e-9 ? fin(u, 0.8 + k, 0.3) : 0;
-      if (t > q + 0.004) A(c, 0.4, () => baseball(c, X(q), Y(q), 18, q * 40));
+      if (t > q + 0.046) A(c, 0.4, () => baseball(c, X(q), Y(q), BALL, q * 40));
       T(c, a, q.toFixed(1) + ' s', X(q), 300, C.white, 22);
       if (k) { A(c, a, () => N2.brace(c, X(q - 0.1) + 5, X(q) - 5, 322, 1, C.key, 3)); T(c, a, '4 m', X(q - 0.05), 354, C.key, 24); }
     }
-    if (t > 0) baseball(c, X(t), Y(t), 18, t * 40);
+    if (t > 0) baseball(c, X(t), Y(t), BALL, t * 40);
     N2.vel(c, X(t) - 22, Y(t) - 36, 74);
     T(c, fin(u, 1.4), L('手離開球，水平推力 0', 'Hand is off: horizontal push 0'), 480, 90, C.F, 24);
     T(c, 1, L('只看水平方向，忽略空氣阻力', 'Horizontal motion only, no air drag'), 480, 444, C.dim, 22);
@@ -86,3 +86,4 @@
 
   W5.register('n2pitch', { canvas: 'cvs-n2pitch', steps: [7, 6.5, 8.5, 8], draw(c, s) { [step1, step2, step3, step4][s.n - 1](c, s); } });
 })();
+

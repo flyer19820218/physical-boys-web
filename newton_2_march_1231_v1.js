@@ -1,5 +1,5 @@
 /* ==================================================================
-   newton_2_march_1231_v1.js ｜ 程式手繪的 March（window.N2M）：全部用 Canvas 路徑，不貼任何人物圖
+   newton_2_march_1231_v1.js ｜ 程式手繪的 March（window.N2M）：身體以 Canvas 繪製，投球手型使用 3D 關節模型的姿勢圖集
    依賴：無（放在 newton_2_common 之後、各動畫檔之前）。純函式：同樣的姿勢一定畫出同樣的畫面，不累積狀態、不開 RAF。
 
    N2M.draw(c, pose, mid)
@@ -210,9 +210,54 @@
       if (G.h) { c.beginPath(); smooth(c, G.h); c.strokeStyle = K.out; c.lineWidth = 1 / k; c.stroke(); }
     });
   }
+  // Glove-free pitch, baked from the articulated right hand. The wrist is the pivot.
+  // The first seven frames share the actual sphere centre with the lesson.
+  const atlas = new Image();
+  atlas.src = 'assets/newton_2_march_1231/pitch.webp';
+  const contact=[[9.35,6.151559],[10.6,7.083534],[12.2,7.608656],[13.85,7.535028],[15.5,6.969332],[17,5.976038],[18.25,4.690974]];
+  function pitchWrist(h,S){
+    const {effort:k,follow:f,bx,by}=h.pitch;
+    const cel=Math.round(cl((k-.906)/.094,0,1)*6);
+    const advance=f?6+Math.round(6*sm(f/.15)+8*sm((f-.12)/.52)):cel;
+    const line=key([[0,-2.18],[.52,-2.27],[.74,-2.04],[.86,-1.64],[.93,-1.09],[1,-.51]],k);
+    const [a,b]=contact[cel],ang=line-Math.atan2(b,a);
+    const r=h.pitch.radius/3.75;
+    const wx=bx-r*(a*cos(ang)-b*sin(ang)),wy=by-r*(a*sin(ang)+b*cos(ang));
+    if(!f)return {wx,wy,ga:ang,r,advance};
+    const theta=Math.atan2(wy-S[1],wx-S[0]);
+    const t=sm(f),turn=sm(f/.46);
+    const a0=theta+(1.39-theta)*(1-(1-cl(f/.59,0,1))**1.52)+.21*t;
+    const reach=hyp(wy-S[1],wx-S[0])*(1-turn)+(67+3.55*Math.sin(Math.min(1,f/.54)*PI))*turn;
+    const palm=key([[0,ang],[.07,-.39],[.16,.23],[.29,.92],[.55,1.48],[.75,1.52],[1,1.34]],f);
+    return {wx:S[0]+reach*cos(a0),wy:S[1]+reach*sin(a0),ga:palm,r,advance};
+  }
+  function pitchHand(c,e,h,far){
+    const {wx,wy,r,ga,advance}=h,dx=wx-e[0],dy=wy-e[1],len=hyp(dx,dy)||1;
+    const nx=dy/len,ny=-dx/len;
+    const q=(k,d)=>[e[0]+k*dx+nx*d,e[1]+k*dy+ny*d];
+    const end=(x,y)=>[wx+r*(x*cos(ga)-y*sin(ga)),wy+r*(x*sin(ga)+y*cos(ga))];
+    const skin=far?'#efb98e':K.skin;
+    const left=end(1.2,-2.1),right=end(1.2,2.14);
+    c.save();c.lineJoin='round';c.lineCap='round';
+    c.beginPath();c.arc(wx,wy,3.92,0,TAU);c.lineWidth=1.55;c.strokeStyle=K.out;c.stroke();c.fillStyle=skin;c.fill();
+    c.beginPath();c.moveTo(...q(0,6));c.bezierCurveTo(...q(.45,6.4),...q(.75,4.1),...left);
+    c.lineTo(...right);c.bezierCurveTo(...q(.74,-4.25),...q(.38,-6.4),...q(0,-6));c.closePath();
+    c.lineWidth=1.65;c.strokeStyle=K.out;c.stroke();c.fillStyle=skin;c.fill();
+    c.beginPath();c.moveTo(...q(0,-2));c.quadraticCurveTo(...q(.36,-4.2),...q(.88,-3.75));c.quadraticCurveTo(...q(.38,-6.45),...q(0,-5.84));c.closePath();c.fillStyle=far?'#d08e66':K.skinS;c.fill();
+    c.beginPath();c.arc(wx,wy,3.9,0,TAU);c.fillStyle=skin;c.fill();
+    c.translate(wx,wy);c.rotate(ga);c.scale(r,r);
+    c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+    c.drawImage(atlas,Math.floor(advance%5)*336,Math.floor(advance/5)*280,336,280,-4,-8,24,20);
+    c.restore();
+  }
+
   function arm(c, S, h0, far) {
     const h = Object.assign({}, h0), pb = h.elbow == null ? -1 : -h.elbow, ty = h.type || 'relax', G = glyph(h, far); let e;
-    if (ty === 'relax' && h.a == null) {
+    const special=(h.pitch || h.offHand)&&atlas.complete&&(atlas.naturalWidth||atlas.width);
+    if(special&&h.pitch){
+      Object.assign(h,pitchWrist(h,S));
+      e=ik(S[0],S[1],h.wx,h.wy,Z.upper,Z.fore,pb);
+    }else if (ty === 'relax' && h.a == null) {
       e = ik(S[0], S[1], h.x, h.y, Z.upper, Z.fore + Z.palm, pb);
       h.ga = Math.atan2(h.y - e[1], h.x - e[0]); h.wx = h.x - cos(h.ga) * Z.palm; h.wy = h.y - sin(h.ga) * Z.palm;
     } else {
@@ -221,7 +266,10 @@
       h.wx = h.x + cos(h.ga) * ox - sin(h.ga) * oy; h.wy = h.y + sin(h.ga) * ox + cos(h.ga) * oy;
       e = ik(S[0], S[1], h.wx, h.wy, Z.upper, Z.fore, pb);
     }
-    drawForeHand(c, e, h, far);
+    if(special){
+      if(far){h.r=1.73;h.advance=21;h.ga+=.06}
+      pitchHand(c,e,h,far)
+    }else drawForeHand(c, e, h, far);
     /* 袖子：肩 → 肘 → 前臂前段，一條連續的管子；肩頭不描邊，和襯衫接成一片 */
     const W = [h.wx, h.wy], t = tube(S, e, W, 9, k => { const w = 10.4 - 2.3 * sm(k * 1.3); return [w, w]; }, hyp(e[0] - S[0], e[1] - S[1]) + 5);
     const base = far ? K.shirtF : K.shirt;
@@ -398,7 +446,7 @@
   /* 高壓投球（近側手，球走 300 px、高度固定在跨步時的頭頂上方）：球在頭後上方舉起 → 近側腳墊步 → 遠側腳跨大步、重心壓低
      → 轉體、手肘領先、球從頭頂上方越過 → 前上方出手 → 手臂斜向下收到對側。球要在 N2M.draw 之前畫，手指才會扣在球上。 */
   M.pitch = function (o) {
-    const k = cl(o.k, 0, 1), f = cl(o.f || 0, 0, 1), r = o.r || 18, B = o.bx0, bx = B + 300 * k * k;
+    const k = cl(o.k, 0, 1), f = cl(o.f || 0, 0, 1), r = o.r || 7.28, B = o.bx0, bx = B + 300 * k * k;
     const hx = B + key([[0, 86], [0.2, 100], [0.4, 129], [0.6, 168], [0.72, 190], [0.85, 206], [1, 215]], k), hy = -key([[0, 112], [0.2, 109], [0.4, 100], [0.6, 87], [0.72, 84], [1, 85]], k);
     const l = key([[0, -0.12], [0.5, -0.1], [0.7, 0.06], [0.85, 0.2], [1, 0.34]], k), a = key([[0, -2.3], [0.6, -2.4], [0.74, -2.2], [0.85, -1.65], [1, -0.7]], k), tn = sm((k - 0.6) / 0.36);
     const n0 = B + 72, n1 = B + 132, f0 = B + 102, f1 = B + 261, v = cl((k - 0.06) / 0.34, 0, 1), w = cl((k - 0.4) / 0.33, 0, 1);
@@ -420,6 +468,15 @@
       const q = cl((f - 0.2) / 0.65, 0, 1); p.footN = { x: n1 + (f1 - 34 - n1) * sm(q), a: 0.75 * (1 - sm(q * 1.1)), lift: 9 * sin(PI * q) };
       p.head = 0.1 - 0.08 * e; p.face = f < 0.35 ? 'effort' : 'calm';
     }
+    // The elbow leads the wrist. Keep the face behind the line of release.
+    const coil=sm((k-.75)/.245)*(1-sm(f/.47));
+    p.hip[0]-=10*coil;
+    p.handF.x-=10*coil;
+    p.shN[0]+=.084*coil;
+    p.shN[1]+=5*coil;
+    p.headTop=true;
+    p.handN.pitch={effort:k,follow:f,bx,by:o.y,radius:r};
+    p.handF.offHand=true;
     return p;
   };
 
@@ -438,3 +495,4 @@
     return k < 0.5 ? p : q;
   };
 })(window);
+
