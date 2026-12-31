@@ -387,7 +387,7 @@
   }
 
   #inclineCanvas, #wheelCanvas { aspect-ratio: 760 / 320; }
-  #shmCanvas { aspect-ratio: 760 / 280; }
+  #shmCanvas { aspect-ratio: 760 / 320; }
   #vSpringCanvas { aspect-ratio: 760 / 340; }
 
   .explain-box {
@@ -917,7 +917,7 @@
           <button class="action-btn btn-cyan" onclick="setShmState('center', this)" data-zh="⏸️ 暫停於：平衡衝刺點 (x = 0)" data-en="⏸️ Pause: Equilibrium (x = 0)">⏸️ 暫停於：平衡衝刺點 (x = 0)</button>
         </div>
         <div class="stage-container">
-          <canvas id="shmCanvas" width="760" height="280"></canvas>
+          <canvas id="shmCanvas" width="760" height="320"></canvas>
         </div>
         <div id="shmExplain" class="explain-box"></div>
       </div>
@@ -1225,6 +1225,12 @@
   </div>
 </div>
 
+<script src="newton_2_march_1231_v1.js?v=20261231-e"></script>
+<script src="work_3_common_0101_v1.js?v=20270101-a"></script>
+<script src="work_3_incline_0101_v1.js?v=20270101-a"></script>
+<script src="work_3_springs_0101_v1.js?v=20270101-a"></script>
+<script src="work_3_wheel_0101_v1.js?v=20270101-a"></script>
+<script src="work_3_joule_0101_v1.js?v=20270101-b"></script>
 <script>
   // --- 雙語系統引擎 ---
   let LANG = 'zh';
@@ -1498,112 +1504,11 @@
 
   function drawJouleFrame() {
     const canvas = document.getElementById('jouleCanvas');
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    penInit(ctx);
-
-    const DIM = '#d1ded9', CORD = '#ffe066', HEAT = '#ff8040', COLD = '#4dd2ff';
-    /* 溫度計刻度「跟著這次實驗自動縮放」：
-       固定 20～50 °C 的話，升溫不到 1 度的實驗根本看不出動靜，學生會以為壞了。
-       改成整根管子剛好等於這次的升溫幅度——柱子會走完全程，
-       但刻度上寫的是 25.0 → 26.0，那個落差才是熱功當量真正震撼的地方。 */
-    const span = Math.max(1, jouleDT());                      // 這次實驗的滿刻度（°C）
-    const warm = Math.min(1, (jouleDT() * jouleProg) / span); // 溫度計柱：跟著自動縮放
-    /* 水的顏色用「絕對刻度」（0～25 °C 對應冷→熱），不跟著縮放。
-       否則升溫 1 度的水會被畫成滾燙的橘色，那是用畫面說謊。 */
-    const wwarm = Math.min(1, (jouleDT() * jouleProg) / 25);
-
-    /* 桌面與支架 */
-    penLine(ctx, 20, 318, 740, 318, DIM, 4);
-    penLine(ctx, 62, 318, 62, 40, DIM, 5);
-    penLine(ctx, 62, 40, 215, 40, DIM, 5);
-
-    /* 滑輪 */
-    ctx.strokeStyle = DIM; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.arc(215, 40, 16, 0, Math.PI * 2); ctx.stroke();
-    ctx.fillStyle = DIM;
-    ctx.beginPath(); ctx.arc(215, 40, 4, 0, Math.PI * 2); ctx.fill();
-
-    /* 繩：橫過去帶動捲筒，再往下吊著重物 */
-    const wTop = 70 + jouleProg * 180;
-    penLine(ctx, 215, 24, 470, 24, CORD, 3);
-    penLine(ctx, 199, 40, 199, wTop, CORD, 3);
-
-    /* 捲筒（轉軸留到「水」畫完之後再畫，否則泡在水裡的那一段會被水蓋掉）*/
-    ctx.strokeStyle = DIM; ctx.lineWidth = 3;
-    roundRect3(ctx, 458, 16, 24, 18, 4); ctx.stroke();
-
-    /* 重物 */
-    glowOn(ctx, HEAT, 16);
-    ctx.fillStyle = HEAT; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
-    roundRect3(ctx, 174, wTop, 50, 44, 7); ctx.fill(); ctx.stroke();
-    glowOff(ctx);
-    penLabel(ctx, jouleMass + ' kg', 199, wTop + 29, '#11261f', 19, 'center');
-
-    /* 下落高度標示 */
-    penDash(ctx, 130, 70, 174, 70, DIM, 2);
-    penDash(ctx, 130, 250, 174, 250, DIM, 2);
-    penArrow(ctx, 140, 74, 140, 246, CORD, 2);
-    penArrow(ctx, 140, 246, 140, 74, CORD, 2);
-    ctx.save(); ctx.translate(122, 160); ctx.rotate(-Math.PI / 2);
-    penLabel(ctx, tr(`落下 ${jouleDrop} m`, `drop ${jouleDrop} m`), 0, 0, CORD, 19, 'center');
-    ctx.restore();
-
-    /* 燒杯與水 */
-    const wallL = 350, wallR = 600, wTopY = 112, wBot = 306;
-    const surf = 150;
-    ctx.fillStyle = mix3('#123a4d', '#4d2a18', wwarm);
-    ctx.fillRect(wallL + 4, surf, wallR - wallL - 8, wBot - surf - 4);
-    ctx.fillStyle = mix3(COLD, HEAT, wwarm); ctx.globalAlpha = 0.45;
-    ctx.fillRect(wallL + 4, surf, wallR - wallL - 8, wBot - surf - 4);
-    ctx.globalAlpha = 1;
-    penLine(ctx, wallL + 4, surf, wallR - 4, surf, mix3(COLD, HEAT, wwarm), 3);
-    ctx.strokeStyle = DIM; ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.moveTo(wallL, wTopY); ctx.lineTo(wallL, wBot); ctx.lineTo(wallR, wBot); ctx.lineTo(wallR, wTopY);
-    ctx.stroke();
-    penLabel(ctx, tr(`${jouleWater} g 水`, `${jouleWater} g water`), 475, 296, '#ffffff', 19, 'center');
-
-    /* 轉軸：水畫完之後才畫，才會一路接到葉片上 */
-    penLine(ctx, 470, 34, 470, 215, DIM, 4);
-
-    /* 葉片 */
-    const bladeC = mix3('#d1ded9', HEAT, wwarm);
-    for (let i = 0; i < 4; i++) {
-      const a = jouleSpin + i * Math.PI / 2;
-      const ex = 470 + 48 * Math.cos(a), ey = 215 + 16 * Math.sin(a);
-      penLine(ctx, 470, 215, ex, ey, bladeC, 5);
-      ctx.save();
-      ctx.translate(ex, ey);
-      ctx.rotate(Math.sin(a) * 0.5);
-      ctx.fillStyle = bladeC;
-      roundRect3(ctx, -7, -13, 14, 26, 4); ctx.fill();
-      ctx.restore();
-    }
-
-    /* 溫度計（滿刻度 = 這次的升溫幅度） */
-    const tubeX = 644, tubeW = 26, tTop = 96, tBot = 284;
-    ctx.strokeStyle = DIM; ctx.lineWidth = 3;
-    roundRect3(ctx, tubeX, tTop, tubeW, tBot - tTop, 12); ctx.stroke();
-    ctx.beginPath(); ctx.arc(tubeX + tubeW / 2, 300, 17, 0, Math.PI * 2); ctx.stroke();
-    const colTop = tBot - (tBot - tTop - 8) * warm;
-    glowOn(ctx, HEAT, 12);
-    ctx.fillStyle = HEAT;
-    roundRect3(ctx, tubeX + 7, colTop, tubeW - 14, tBot - colTop, 6); ctx.fill();
-    ctx.beginPath(); ctx.arc(tubeX + tubeW / 2, 300, 12, 0, Math.PI * 2); ctx.fill();
-    glowOff(ctx);
-    for (let i = 0; i <= 4; i++) {
-      const y = tBot - (tBot - tTop - 8) * (i / 4);
-      penLine(ctx, tubeX + tubeW, y, tubeX + tubeW + 8, y, DIM, 2);
-      penLabel(ctx, (T0 + span * i / 4).toFixed(1) + '°', tubeX + tubeW + 12, y + 6, DIM, 16);
-    }
-    penLabel(ctx, (T0 + jouleDT() * jouleProg).toFixed(2) + ' °C',
-             tubeX + tubeW / 2 + 12, 336, HEAT, 21, 'center');
-
-    /* 標題：放在右上角的空白區，避開滑輪、繩子與桌面線 */
-    penLabel(ctx, tr('焦耳熱功當量實驗 (1843)', "Joule's paddle experiment (1843)"),
-             740, 32, '#33cc99', 20, 'right');
+    if(!canvas) return;
+    /* 刻度「跟著這次實驗自動縮放」（整根管子＝這次的升溫幅度）；水的顏色用絕對刻度，不跟著縮放 */
+    const span = Math.max(1, jouleDT()), dT = jouleDT();
+    W3.joule(canvas.getContext('2d'), { mass: jouleMass, drop: jouleDrop, water: jouleWater, prog: jouleProg, spin: jouleSpin,
+      T0, span, dT, warm: Math.min(1, dT * jouleProg / span), wwarm: Math.min(1, dT * jouleProg / 25) });
   }
 
   /* ══════════════════════════════════════════════════════════════
@@ -2009,51 +1914,7 @@
   function drawInclineFrame(startX, heightY, bottomY, flatStartX, flatEndX, endX, bx, by, heightH) {
     const canvas = document.getElementById('inclineCanvas');
     if(!canvas) return;
-    const ctx = canvas.getContext('2d');
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    penInit(ctx);
-
-    ctx.strokeStyle = '#ffe066'; ctx.lineWidth = 3; ctx.setLineDash([8, 8]);
-    ctx.beginPath(); ctx.moveTo(30, heightY); ctx.lineTo(730, heightY); ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle = '#ffe066'; ctx.font = 'bold 20px "JetBrains Mono", "Noto Sans TC"';
-    ctx.fillText(tr("高度等位線 (h = 1.5 m)", "Height Level Line (h = 1.5 m)"), 440, heightY - 10);
-
-    ctx.strokeStyle = '#33cc99'; ctx.lineWidth = 5;
-    ctx.beginPath(); ctx.moveTo(startX, heightY); ctx.lineTo(flatStartX, bottomY);
-    ctx.lineTo(flatEndX, bottomY); ctx.lineTo(endX, heightY); ctx.stroke();
-
-    glowOn(ctx, '#4dd2ff', 22);
-    ctx.fillStyle = '#4dd2ff';
-    ctx.beginPath(); ctx.arc(bx, by - 14, 14, 0, Math.PI*2); ctx.fill();
-    glowOff(ctx);
-    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
-
-    ctx.fillStyle = '#ff66b2'; ctx.font = 'bold 22px "JetBrains Mono"';
-    ctx.fillText(`θ = ${inclineAngle}°`, flatEndX + 20, bottomY - 15);
-    ctx.fillStyle = '#33cc99'; ctx.font = 'bold 20px "Noto Sans TC"';
-    ctx.fillText(tr("光滑水平平路", "Smooth Level Track"), flatStartX + 20, bottomY + 25);
-
-    const ratioU = (bottomY - by) / heightH; 
-    const ratioK = 1 - ratioU;                
-    const maxBar = 220;
-
-    ctx.font = 'bold 19px "JetBrains Mono", "Noto Sans TC"';
-    ctx.fillStyle = '#ffe066';
-    fitText(ctx, tr("動能 K", "Kinetic K"), 130 - 40 - 6, 13);
-    ctx.fillText(tr("動能 K", "Kinetic K"), 40, 265);
-    energyBar(ctx, 130, 250, maxBar * ratioK, maxBar, 18, '#ffe066');
-
-    ctx.fillStyle = '#ff8040';
-    fitText(ctx, tr("位能 U", "Potential U"), 130 - 40 - 6, 13);
-    ctx.fillText(tr("位能 U", "Potential U"), 40, 295);
-    energyBar(ctx, 130, 280, maxBar * ratioU, maxBar, 18, '#ff8040');
-
-    ctx.fillStyle = '#33cc99'; ctx.fillText(tr("總能 E", "Total E"), 400, 280);
-    energyBar(ctx, 470, 265, maxBar, maxBar, 26, '#33cc99');
-    ctx.fillStyle = '#11261f';
-    fitText(ctx, tr("E = K + U (守恆)", "E = K + U (Const)"), 470 + maxBar - 485 - 3, 14);
-    ctx.fillText(tr("E = K + U (守恆)", "E = K + U (Const)"), 485, 283);
+    W3.incline(canvas.getContext('2d'), { startX, heightY, bottomY, flatStartX, flatEndX, endX, bx, by, heightH, deg: inclineAngle, dir: ballDir });
   }
 
   // ================= 子分頁 2-1：水平簡諧運動 =================
@@ -2102,56 +1963,7 @@
   function drawShmFrame() {
     const canvas = document.getElementById('shmCanvas');
     if(!canvas) return;
-    const ctx = canvas.getContext('2d');
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    penInit(ctx);
-
-    const centerX = 350, amp = 140, currentX = centerX + amp * Math.cos(shmTime);
-
-    ctx.strokeStyle = '#ffe066'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(40, 160); ctx.lineTo(660, 160); ctx.stroke();
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.05)'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4;
-    ctx.fillRect(40, 60, 20, 100); ctx.strokeRect(40, 60, 20, 100);
-
-    ctx.strokeStyle = '#33cc99'; ctx.lineWidth = 2; ctx.setLineDash([6, 6]);
-    ctx.beginPath(); ctx.moveTo(centerX, 30); ctx.lineTo(centerX, 170); ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle = '#33cc99'; ctx.font = 'bold 19px "JetBrains Mono"';
-    ctx.fillText("x = 0", centerX - 20, 25);
-
-    ctx.strokeStyle = '#4dd2ff'; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.moveTo(60, 110);
-    let coils = 12, step = (currentX - 60) / coils;
-    for(let i=1; i<=coils; i++) {
-      ctx.lineTo(60 + i * step - step/2, i%2===0 ? 90 : 130);
-      ctx.lineTo(60 + i * step, 110);
-    }
-    ctx.stroke();
-
-    glowOn(ctx, '#ff8040', 18);
-    ctx.fillStyle = '#ff8040'; ctx.strokeStyle = '#ff8040'; ctx.lineWidth = 4;
-    roundRect3(ctx, currentX, 90, 60, 70, 8); ctx.fill(); ctx.stroke();
-    glowOff(ctx);
-    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 20px "Noto Sans TC"';
-    ctx.fillText(tr("木塊", "Block"), currentX + 12, 132);
-
-    const ratioU = Math.pow(Math.cos(shmTime), 2), ratioK = Math.pow(Math.sin(shmTime), 2), maxBar = 200;
-    ctx.font = 'bold 19px "JetBrains Mono", "Noto Sans TC"';
-    ctx.fillStyle = '#ffe066';
-    fitText(ctx, tr("動能 K", "Kinetic K"), 140 - 50 - 6, 13);
-    ctx.fillText(tr("動能 K", "Kinetic K"), 50, 205);
-    energyBar(ctx, 140, 190, maxBar * ratioK, maxBar, 18, '#ffe066');
-
-    ctx.fillStyle = '#ff8040';
-    fitText(ctx, tr("位能 U", "Potential U"), 140 - 50 - 6, 13);
-    ctx.fillText(tr("位能 U", "Potential U"), 50, 235);
-    energyBar(ctx, 140, 220, maxBar * ratioU, maxBar, 18, '#ff8040');
-
-    ctx.fillStyle = '#33cc99'; ctx.fillText(tr("總能 E", "Total E"), 400, 220);
-    energyBar(ctx, 470, 205, maxBar, maxBar, 26, '#33cc99');
-    ctx.fillStyle = '#11261f';
-    fitText(ctx, tr("E = K + U (守恆)", "E = K + U (Const)"), 470 + maxBar - 485 - 3, 14);
-    ctx.fillText(tr("E = K + U (守恆)", "E = K + U (Const)"), 485, 223);
+    W3.shm(canvas.getContext('2d'), { t: shmTime, state: shmState });
   }
 
   // ================= 子分頁 2-2：鉛直彈簧振盪 =================
@@ -2218,11 +2030,6 @@
   function drawVSpringFrame() {
     const canvas = document.getElementById('vSpringCanvas');
     if(!canvas) return;
-    const ctx = canvas.getContext('2d');
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    penInit(ctx);
-
-    const topY = 30;     
     const freeY = 120;   
     const eqY = 180;     
     const amp = 105;     
@@ -2236,46 +2043,6 @@
     else if(vSpringState === 'maxV') currentY = eqY;
     else if(vSpringState === 'bottom') currentY = bottomY;
 
-    // 支點
-    ctx.strokeStyle = '#ffe066'; ctx.lineWidth = 6;
-    ctx.beginPath(); ctx.moveTo(40, topY); ctx.lineTo(240, topY); ctx.stroke();
-    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 20px "Noto Sans TC"';
-    ctx.fillText(tr("懸掛支點", "Support"), 95, topY - 8);
-
-    // 參考虛線
-    ctx.strokeStyle = '#ff8040'; ctx.lineWidth = 2; ctx.setLineDash([6, 6]);
-    ctx.beginPath(); ctx.moveTo(130, maxY); ctx.lineTo(360, maxY); ctx.stroke();
-    ctx.fillStyle = '#ff8040'; ctx.font = 'bold 19px "JetBrains Mono", "Noto Sans TC"';
-    ctx.fillText(tr("最高轉折 (v=0)", "Top (v=0)"), 220, maxY - 5);
-
-    ctx.strokeStyle = '#ffe066'; ctx.beginPath(); ctx.moveTo(130, freeY); ctx.lineTo(360, freeY); ctx.stroke();
-    ctx.fillStyle = '#ffe066'; ctx.fillText(tr("原長點 (L0)", "Natural (L₀)"), 250, freeY - 5);
-
-    ctx.strokeStyle = '#4dd2ff'; ctx.beginPath(); ctx.moveTo(130, eqY); ctx.lineTo(360, eqY); ctx.stroke();
-    ctx.fillStyle = '#4dd2ff'; ctx.fillText(tr("平衡位置 (v最大)", "Equilibrium (Max v)"), 185, eqY - 5);
-
-    ctx.strokeStyle = '#ff66b2'; ctx.beginPath(); ctx.moveTo(130, bottomY); ctx.lineTo(360, bottomY); ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle = '#ff66b2'; ctx.fillText(tr("最低轉折 (v=0)", "Bottom (v=0)"), 220, bottomY - 5);
-
-    // 彈簧繪製
-    ctx.strokeStyle = currentY > freeY ? '#ff66b2' : (currentY < freeY ? '#ff8040' : '#ffffff');
-    ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.moveTo(140, topY);
-    let coils = 14, step = (currentY - topY) / coils;
-    for(let i=1; i<=coils; i++) {
-      ctx.lineTo(140 + (i%2===0 ? 10 : -10), topY + i * step);
-    }
-    ctx.stroke();
-
-    // 木塊
-    glowOn(ctx, '#ff8040', 18);
-    ctx.fillStyle = '#ff8040'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
-    roundRect3(ctx, 115, currentY, 50, 40, 7); ctx.fill(); ctx.stroke();
-    glowOff(ctx);
-    ctx.fillStyle = '#11261f'; ctx.font = 'bold 20px "Noto Sans TC"';
-    ctx.fillText("2kg", 125, currentY + 26);
-
     let h_phys = (285 - currentY) / 300; 
     let x_phys = Math.abs(currentY - 120) / 300;
     
@@ -2287,24 +2054,9 @@
     let rUg = Ug_val / totalE;
     let rUe = Ue_val / totalE;
     let rK = K_val / totalE;
-    const maxBar = 160;
-
-    ctx.font = 'bold 19px "JetBrains Mono", "Noto Sans TC"';
-    
-    ctx.fillStyle = '#ff8040'; ctx.fillText(tr("重力位能 Ug", "Gravity Ug"), 390, 80);
-    energyBar(ctx, 520, 65, maxBar * rUg, maxBar, 18, '#ff8040');
-
-    ctx.fillStyle = '#ffe066'; ctx.fillText(tr("動能 K", "Kinetic K"), 390, 130);
-    energyBar(ctx, 520, 115, maxBar * rK, maxBar, 18, '#ffe066');
-
-    ctx.fillStyle = '#ff66b2'; ctx.fillText(tr("彈力位能 Ue", "Elastic Ue"), 390, 180);
-    energyBar(ctx, 520, 165, maxBar * rUe, maxBar, 18, '#ff66b2');
-
-    ctx.fillStyle = '#33cc99'; ctx.fillText(tr("總能 E", "Total E"), 390, 245);
-    energyBar(ctx, 520, 230, maxBar, maxBar, 26, '#33cc99');
-    ctx.fillStyle = '#11261f';
-    fitText(ctx, "E = Ug + K + Ue", 520 + maxBar - 535 - 3, 14);
-    ctx.fillText("E = Ug + K + Ue", 535, 248);
+    /* 彈力 k·x（k = 100 N/m，向上為正）、重力 20 N：與上面能量用同一組數字 */
+    W3.vspring(canvas.getContext('2d'), { y: currentY, state: vSpringState, max: maxY, free: freeY, eq: eqY, bottom: bottomY,
+      rUg, rK, rUe, Fs: 100 * (currentY - freeY) / 300, Fg: 20 });
   }
 
   // ================= 分頁三：摩天輪情境判定 =================
@@ -2353,54 +2105,7 @@
   function drawWheelFrame() {
     const canvas = document.getElementById('wheelCanvas');
     if(!canvas) return;
-    const ctx = canvas.getContext('2d');
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    penInit(ctx);
-
-    const cx = 240, cy = 160, r = 110;
-    ctx.strokeStyle = '#ffe066'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(30, 290); ctx.lineTo(450, 290); ctx.stroke();
-    ctx.strokeStyle = '#d1ded9'; ctx.lineWidth = 6;
-    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx - 70, 290); ctx.moveTo(cx, cy); ctx.lineTo(cx + 70, 290); ctx.stroke();
-
-    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2); ctx.stroke();
-    for(let i=0; i<8; i++) {
-      let a = wheelAngle + i * (Math.PI / 4);
-      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + r*Math.cos(a), cy + r*Math.sin(a)); ctx.stroke();
-    }
-
-    for(let i=0; i<8; i++) {
-      let a = wheelAngle + i * (Math.PI / 4);
-      let px = cx + r * Math.cos(a), py = cy + r * Math.sin(a);
-      if(i === 0) {
-        glowOn(ctx, '#ffe066', 16);
-        ctx.fillStyle = '#ffe066'; ctx.beginPath(); ctx.arc(px, py - 20, 8, 0, Math.PI*2); ctx.fill();
-        glowOff(ctx);
-        glowOn(ctx, '#4dd2ff', 18);
-        ctx.fillStyle = '#4dd2ff'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
-        roundRect3(ctx, px - 22, py - 12, 44, 32, 7); ctx.fill(); ctx.stroke();
-        glowOff(ctx);
-        ctx.fillStyle = '#11261f'; ctx.font = 'bold 19px "Noto Sans TC"'; ctx.fillText(tr("乘客", "Rider"), px - 15, py + 10);
-      } else {
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.1)'; ctx.strokeStyle = '#d1ded9'; ctx.lineWidth = 2;
-        roundRect3(ctx, px - 12, py - 8, 24, 22, 5); ctx.fill(); ctx.stroke();
-      }
-    }
-
-    let sinVal = Math.sin(wheelAngle), ratioU = (1 - sinVal) / 2, ratioK = 0.3, ratioE = ratioK + ratioU, maxBar = 170;
-    ctx.font = 'bold 19px "JetBrains Mono", "Noto Sans TC"';
-    ctx.fillStyle = '#ffe066'; ctx.fillText(tr("動能 K (定速固定)", "Kinetic K (Const)"), 470, 70);
-    energyBar(ctx, 470, 85, maxBar * ratioK, maxBar * 0.3, 18, '#ffe066');
-
-    ctx.fillStyle = '#ff8040'; ctx.fillText(tr("位能 U (隨高升降)", "Potential U (Varying)"), 470, 140);
-    energyBar(ctx, 470, 155, maxBar * ratioU, maxBar, 18, '#ff8040');
-
-    ctx.fillStyle = '#33cc99'; ctx.fillText(tr("總力學能 E (變動)", "Mechanical E (Changing)"), 470, 210);
-    energyBar(ctx, 470, 225, maxBar * (ratioE / 1.3), maxBar, 26, '#33cc99');
-
-    ctx.fillStyle = '#ff66b2'; ctx.font = 'bold 19px "Noto Sans TC"';
-    ctx.fillText(tr("⚠️ 總和 E 持續變動 ➔ 不守恆", "⚠️ E varies ➔ Non-conserved"), 470, 280);
+    W3.wheel(canvas.getContext('2d'), { angle: wheelAngle });
   }
 
   // --- 初始化系統 ---
