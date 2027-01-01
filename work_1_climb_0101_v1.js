@@ -9,7 +9,7 @@
   /* s = { route, p, F, W, WEIGHT, HGT, done, routes:{key:{L,color,zh,en,F}}, geom(key) } */
   W1.ramp = function (c, s) {
     c.clearRect(0, 0, c.canvas.width, c.canvas.height);
-    const g = s.geom(s.route), GY = g.GY, TOP = g.TOP, PL = g.PLX, SC = 0.54, CW = 84, CH = 54, lift = s.route === 'lift', R = s.routes[s.route];
+    const g = s.geom(s.route), GY = g.GY, TOP = g.TOP, PL = g.PLX, CW = 84, CH = 54, lift = s.route === 'lift', R = s.routes[s.route];
     W1.meter(c, 40, 40, 290, s.F / s.WEIGHT, R.color, L('施力計', 'Force meter'), Math.round(s.F) + ' N');
     W1.meter(c, 372, 40, 290, s.W / 900, COL.yellow, L('焦耳計', 'Joule meter'), Math.round(s.W) + ' J');
 
@@ -33,18 +33,11 @@
 
     const alen = 34 + 84 * (s.F / s.WEIGHT), fl = 'F = ' + Math.round(s.F) + ' N';
     if (lift) {
-      /* March 站在平台上，用繩子一把一把把貨物直直拉上來；拉起的高度＝貨物底部離地的高度 */
-      const x = PL - CW / 2 - 6, y = GY - s.HGT * 50 * s.p, rise = s.HGT * 50 * s.p, hy0 = TOP - 66;
-      const px0 = PL + 10, ST = 30, u = rise / ST, hand = o => { const q = ((u + o) % 2 + 2) % 2; return q < 1 ? lerp(10, -ST + 10, q) : lerp(-ST + 10, 10, ss(q - 1)); };
-      const far = [x, hy0 + hand(1)], near = [x, hy0 + hand(0)], out = q => ((u + q) % 2 + 2) % 2 >= 1 ? Math.sin(Math.PI * (((u + q) % 2 + 2) % 2 - 1)) * 5 : 0;
-      const rope = (cc, P) => { W1.line(cc, P, '#4a3017', 6); W1.line(cc, P, '#d0a870', 3.6); W1.line(cc, P, 'rgba(90,58,26,0.7)', 3.6, [2, 6]); };
-      const hb = y - CH - 12, ytop = Math.min(near[1], far[1]);
-      if (hb > ytop) rope(c, [[x, hb], [x, ytop]]);
-      W1.March.hoist(c, { px0, TOP, SC, near, far, u, out, on: s.p > 0 && s.p < 1 }, cc => { if (hb > ytop) rope(cc, [[x, Math.max(near[1], far[1])], [x, ytop - 4]]); rope(cc, [[x, ytop - 4], [x + 10, ytop - 8], [px0 - 6, TOP - 40], [px0 - 4, TOP - 4], ...(s.p > 0.01 ? [[px0 + 28, TOP - 3]] : [])]); for (let i = 0; i < Math.ceil(s.p * 4); i++) { cc.strokeStyle = '#4a3017'; cc.lineWidth = 5; cc.beginPath(); cc.ellipse(px0 + 44, TOP - 4 - i * 4, 17, 4, 0, 0, W1.TAU); cc.stroke(); cc.strokeStyle = '#d0a870'; cc.lineWidth = 3; cc.stroke(); } });
+      /* 直接舉起：不畫人和繩，貨物由向上的力箭頭帶上去；拉起的高度＝貨物底部離地的高度 */
+      const x = PL - CW / 2 - 6, y = GY - s.HGT * 50 * s.p;
       if (s.p > 0.01) W1.line(c, [[x, GY], [x, y]], R.color, 4, [8, 7]);
-      rope(c, [[x - 26, y - CH], [x, hb], [x + 26, y - CH]]);
       W1.crate(c, x - CW / 2, y, CW, CH, 0, s.WEIGHT + ' N');
-      const ax = x - CW / 2 - 18; W1.arrow(c, ax, y - 2, ax, y - 2 - alen, COL.yellow, 8); W1.text(c, fl, ax - 16, y - alen / 2, COL.yellow, 24, 'right');
+      W1.arrow(c, x, y - CH - 2, x, y - CH - 2 - alen, COL.yellow, 8); W1.text(c, fl, x - 18, y - CH - 2 - alen / 2, COL.yellow, 24, 'right');
     } else {
       const th = Math.atan2(GY - TOP, PL - g.x0), Lp = g.L, S = Lp * s.p, ct = Math.cos(th), st = Math.sin(th);
       const at = q => q < 0 ? [g.x0 + q, GY] : q > Lp ? [PL + q - Lp, TOP] : [g.x0 + q * ct, GY - q * st];
@@ -54,11 +47,11 @@
       W1.line(c, [[g.x0, GY], [PL, TOP]], R.color, 5); for (let q = 14; q < Lp - 6; q += 20) { const a = at(q); W1.line(c, [[a[0] + st * 1, a[1] + ct * 6], [a[0] + st * 5, a[1] + ct * 12]], '#5b3a18', 3); }
       /* 貨物：以後緣為準走完整條斜面；重心過了平台邊緣才翻平 */
       const o = S + CW - Lp, a = o <= CW / 2 ? th : th * (1 - ss((o - CW / 2) / (CW / 2))), rear = o <= CW / 2 ? at(S) : [PL - (CW - o) * Math.cos(a), TOP + (CW - o) * Math.sin(a)];
-      W1.March.rampPush(c, { GY, SC, th, a, S, rear, at, sweat: s.F / 300 });
       W1.crate(c, rear[0], rear[1], CW, CH, a, s.WEIGHT + ' N');
-      const fx = rear[0] + Math.cos(a) * (CW + 6) - Math.sin(a) * CH * 0.5, fy = rear[1] - Math.sin(a) * (CW + 6) - Math.cos(a) * CH * 0.5, ex = fx + Math.cos(a) * alen, ey = fy - Math.sin(a) * alen;
-      W1.arrow(c, fx, fy, ex, ey, COL.yellow, 8);
-      W1.text(c, fl, Math.min(ex, 915), ey - 24, COL.yellow, 24);
+      /* 推力箭頭頂在貨物後面，沿斜面往上 */
+      const fx = rear[0] - Math.sin(a) * CH * 0.5, fy = rear[1] - Math.cos(a) * CH * 0.5, sx = fx - Math.cos(a) * alen, sy = fy + Math.sin(a) * alen;
+      W1.arrow(c, sx, sy, fx, fy, COL.yellow, 8);
+      W1.text(c, fl, Math.max(96, sx - 8), sy - 30, COL.yellow, 24);
     }
     const eq = Math.round(s.F) + ' N × ' + R.L + ' m = ' + Math.round(s.F * R.L) + ' J';
     W1.cap(c, s.p > 0.999 ? (lift ? L('直接舉起：', 'Straight up: ') : L('沿斜面推：', 'Along the ramp: ')) + eq

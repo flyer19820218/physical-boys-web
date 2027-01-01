@@ -1,14 +1,14 @@
 /* ==================================================================
    work_2_gravity_0101_v1.js ｜ 分頁二「抬書包」的畫面（window.W2Gravity.draw）
-   依賴：work_2_common_0101_v1.js、work_2_person_0101_v1.js。
-   瑪爾斯站在高 h 的木平台上，用繩子把書包等速拉上來（底部升到和平台同高），再從那裡放手。
+   依賴：work_2_common_0101_v1.js。
+   不畫人和繩：書包由向上的力箭頭等速抬到和平台同高（高度 h），再從那裡放手。
    只負責畫：高度、速率、U、K、形變量全部由 work_2.html 的 currentH／currentV／curU／curK／squashOffset 給。
    畫布 1000×470，地面 y＝408，每公尺 58 px（書包放大畫）。
    ================================================================== */
 (function (root) {
   'use strict';
   const A = root.W2A, { COL, TAU, cl, ease, lerp, hash, rr } = A;
-  const G = 408, PPM = 58, BX = 462, EDGE = 498, SC = 0.42, BH = 58, BW = 54, HK = 64;   /* HK＝書包底到提把 */
+  const G = 408, PPM = 58, BX = 462, EDGE = 498;
 
   function backdrop(c) {
     const g = c.createLinearGradient(0, 0, 0, G); g.addColorStop(0, '#0f2723'); g.addColorStop(1, '#183a32'); c.fillStyle = g; c.fillRect(0, 0, 1000, G);
@@ -38,7 +38,7 @@
 
   /* s：{ type, H, v, U, K, Emax, m, h, squash, lifting } */
   function draw(c, s) {
-    const tr = root.tr, py = G - s.h * PPM, by = G - s.H * PPM, drop = s.type === 'drop', hy = by - HK; A.clear(c, 1000, 470); backdrop(c);
+    const tr = root.tr, py = G - s.h * PPM, by = G - s.H * PPM, drop = s.type === 'drop'; A.clear(c, 1000, 470); backdrop(c);
     /* 零位能參考面 */
     platform(c, s.h); A.dash(c, 14, G, 748, G, COL.yellow, 4, [12, 9]); A.pill(c, tr('零位能參考面 (地面 U = 0)', 'Zero Potential Level (Ground U = 0)'), 16, G + 36, COL.yellow, 22, 'left');
     /* 公尺尺 */
@@ -47,26 +47,17 @@
     if (s.H > 0.05) { A.dash(c, RX - 14, by, BX - 34, by, 'rgba(255,224,102,.55)', 2, [6, 6]); A.arrow(c, RX - 16, G, RX - 16, by, COL.yellow, 5, 15); }
     A.pill(c, 'h = ' + s.H.toFixed(1) + ' m', RX - 24, Math.min(G - 26, (G + by) / 2), COL.yellow, 22, 'right', 4);
     A.pill(c, 'm = ' + s.m + ' kg', 14, 26, COL.white, 22, 'left');
-    /* 繩子：手 → 書包提把；拉上來的繩子盤在平台上 */
-    const MX = EDGE + 26, U = s.H * PPM, stroke = 30;
-    const grip = ph => { const q = (((U / (2 * stroke) + ph) % 1) + 1) % 1, k = q < 0.5 ? q * 2 : 1 - ease((q - 0.5) * 2); return { y: Math.min(hy, py - 50 - stroke * k * 0.72), away: q < 0.5 ? 0 : Math.sin((q - 0.5) * TAU) * 7 }; };
-    const pulled = s.H / s.h, a = grip(0), b = grip(0.5), near = ease((U - (s.h * PPM - 34)) / 34);
-    c.save(); c.lineCap = 'round'; const coil = drop ? 1 : pulled; for (let i = 0; i < Math.ceil(coil * 4); i++) { c.strokeStyle = '#2a1d12'; c.lineWidth = 6; c.beginPath(); c.ellipse(MX + 62, py - 4 - i * 4, 22, 5, 0, 0, TAU); c.stroke(); c.strokeStyle = '#d9b98a'; c.lineWidth = 3.2; c.stroke(); } c.restore();
-    if (!drop) { c.save(); c.lineCap = 'round'; const tp = Math.min(a.y, b.y); const rope = () => { c.beginPath(); c.moveTo(BX, hy + 2); c.lineTo(BX, tp - 4); if (near < 1) c.bezierCurveTo(BX + 6, tp - 16, MX - 4, py - 40, MX + 42, py - 6); c.stroke(); }; c.strokeStyle = '#2a1d12'; c.lineWidth = 6; rope(); c.strokeStyle = '#d9b98a'; c.lineWidth = 3.4; rope(); c.restore(); }
     const fallen = s.h - s.H, shock = drop && s.H <= 0.02;
     /* 撞擊地面 */
     if (s.squash > 1) { c.save(); const k = s.squash / 42; for (let i = 0; i < 12; i++) { const sd = i % 2 ? 1 : -1, u = hash(i); c.fillStyle = 'rgba(206,190,160,' + (0.16 + 0.3 * k) + ')'; c.beginPath(); c.arc(BX + sd * (34 + u * 46 * (0.4 + k)), G - 4 - hash(i + 5) * 16 * k, 5 + 9 * hash(i + 3), 0, TAU); c.fill(); } c.strokeStyle = COL.yellow; c.lineWidth = 4; c.lineCap = 'round'; [-1, 1].forEach(q => [[46, -12, 76, -26], [48, -2, 86, -6]].forEach(l => { c.beginPath(); c.moveTo(BX + q * l[0], G + l[1]); c.lineTo(BX + q * lerp(l[0], l[2], k), G + lerp(l[1], l[3], k)); c.stroke(); })); c.restore(); }
     c.save(); c.fillStyle = 'rgba(0,0,0,' + (0.4 - 0.05 * s.H) + ')'; c.beginPath(); c.ellipse(BX, G + 5, 30 + s.squash * 0.5, 5, 0, 0, TAU); c.fill(); c.restore();
     bag(c, BX, by, s.squash, tr('書包', 'Bag'));
-    /* 瑪爾斯（面向左，站在平台邊） */
-    const hold = drop ? 1 : near, hand = (g, dx) => [BX + (drop ? 0 : g.away) + (drop ? 0 : dx * hold), drop ? py - 64 : g.y];
-    root.W2Person.haul(c, { x: MX, y: py, sc: SC, drop, k: ease(fallen / 0.22), near, sway: 0.03 * Math.sin(U / stroke * Math.PI), start: s.H < 0.02, lifting: s.lifting, shock, a: hand(a, 5), b: hand(b, -5) });
     /* 力與速度 */
-    const cy = by - 27 * (1 - s.squash / 90), F = 30 + 8 * s.m, tight = s.H < 0.75;
+    const cy = by - 27 * (1 - s.squash / 90), F = 30 + 8 * s.m, tight = s.H < 0.75, held = !drop && !s.lifting && s.H > 0.02;
     A.arrow(c, BX - 40, cy, BX - 40, cy + F, COL.orange, 6, 16);
     const mgY = Math.min(cy + F * 0.62 + (drop ? 8 : 4), G + 8);
     A.pill(c, 'mg = ' + (s.m * 9.8).toFixed(1) + ' N', BX - 54, tight ? Math.min(mgY, G - 20) : mgY, COL.orange, 22, 'right', 200);
-    if (s.lifting) { A.arrow(c, BX - 40, cy - 2, BX - 40, cy - 2 - F, COL.green, 6, 16); A.pill(c, tr('F (抬升施力)', 'F (Lifting Force)'), BX - 54, cy - F * 0.62 - 8 - (tight ? 12 : 0), COL.green, 22, 'right', 176); }
+    if (s.lifting || held) { A.arrow(c, BX - 40, cy - 2, BX - 40, cy - 2 - F, COL.green, 6, 16); A.pill(c, held ? tr('F (支撐力)', 'F (Holding Force)') : tr('F (抬升施力)', 'F (Lifting Force)'), BX - 54, cy - F * 0.62 - 8 - (tight ? 12 : 0), COL.green, 22, 'right', 176); }
     if (drop) {
       const v = s.v, vl = Math.min(118, v * 9.5 + 14), vx = BX + 48, vy = Math.max(cy - 14, py + 18);
       if (v > 0.2) A.arrow(c, vx, Math.min(vy, G - vl - 6), vx, Math.min(vy + vl, G - 6), COL.teal, 7, 18);

@@ -1,7 +1,7 @@
 /* ==================================================================
    work_2_spring_0101_v1.js ｜ 分頁三「彈簧彈射」的畫面（window.W2Spring.draw）
-   依賴：work_2_common_0101_v1.js、work_2_person_0101_v1.js。
-   瑪爾斯站在工作桌後面，用手掌把木塊往左推、壓緊彈簧；放手後木塊滑過桌面，滑進右端的緩衝箱。
+   依賴：work_2_common_0101_v1.js。
+   不畫人：推力箭頭頂在木塊右側，把木塊往左推、壓緊彈簧；放手後木塊滑過桌面，滑進右端的緩衝箱。
    只負責畫：木塊位置 blockX（左緣，平衡點 460、每單位 45 px）、壓縮量、速率由 work_2.html 給。
    能量條依「彈力位能與形變量平方成正比、放手後總和不變」由木塊位置換算，滿格＝壓縮 5 單位。
    畫布 1000×440。
@@ -39,10 +39,7 @@
   function draw(c, s) {
     const tr = root.tr, press = s.state === 'compress', x = s.x, end = Math.min(x, EQ), rem = Math.max(0, (EQ - x) / U), tot = s.comp * s.comp / 25, ue = Math.min(tot, rem * rem / 25), k = press ? 0 : tot - ue, face = x + BW;
     A.clear(c, 1000, 440); bench(c);
-    /* 瑪爾斯：在桌子後面，面向左 */
-    const x0 = EQ - s.comp * U + BW, back = press ? 0 : ease((x - (EQ - s.comp * U)) / 70), who = { face: x0, floor: FL, back };
     A.dash(c, EQ, 44, EQ, T, COL.green, 3, [9, 8]);
-    root.W2Person.push(c, who);
     table(c);
     /* 牆座與彈簧 */
     c.fillStyle = '#0b1512'; c.fillRect(42, T - 104, 52, 105); let g = c.createLinearGradient(44, 0, 92, 0); g.addColorStop(0, '#59666d'); g.addColorStop(0.5, '#a3afb5'); g.addColorStop(1, '#59666d'); c.fillStyle = g; c.fillRect(45, T - 101, 45, 101); c.fillStyle = '#333d42'; [[56, -88], [79, -88], [56, -14], [79, -14]].forEach(b => { c.beginPath(); c.arc(b[0], T + b[1], 4.5, 0, TAU); c.fill(); });
@@ -54,14 +51,14 @@
     c.fillStyle = '#10201c'; c.fillRect(BOX, T - 98, 95, 98);
     if (!press && x > EQ + 6 && x < BOX) { c.save(); c.lineCap = 'round'; c.lineWidth = 3; for (let i = 0; i < 4; i++) { c.strokeStyle = 'rgba(246,243,234,' + (0.5 - i * 0.09) + ')'; c.beginPath(); c.moveTo(x - 10, T - 66 + i * 17); c.lineTo(Math.max(EQ + 4, x - 14 - s.v * (3.4 - i * 0.5)), T - 66 + i * 17); c.stroke(); } c.restore(); }
     if (x < BOX) wood(c, x, tr('木塊', 'Block'));
-    if (press) { c.save(); c.beginPath(); c.rect(0, 0, 1000, T); c.clip(); root.W2Person.push(c, who); c.restore(); }   /* 手掌貼在木塊右側面，要畫在木塊前面 */
     c.fillStyle = '#0b1512'; c.fillRect(BOX, T - 100, 95, 101); c.fillStyle = '#3f6b5b'; c.fillRect(BOX + 3, T - 97, 97, 97); c.fillStyle = '#2f5548'; for (let i = 0; i < 4; i++) c.fillRect(BOX + 3, T - 97 + 12 + i * 24, 97, 9); A.label(c, tr('緩衝箱', 'Catch'), BOX + 50, T - 50, COL.white, 22);
     /* 標籤 */
     A.pill(c, tr('自然原長平衡點 (x = 0)', 'Equilibrium Position (x = 0)'), EQ, 26, COL.green, 22);
     if (press) {
       const y = 100; A.dash(c, x, y - 14, x, T - 74, 'rgba(255,224,102,.6)', 2, [6, 6]); A.arrow(c, EQ, y, x, y, COL.yellow, 5, 16);
       A.pill(c, tr('壓縮量 x = ' + s.comp, 'Compression x = ' + s.comp), Math.min(EQ - 14, Math.max(x + (EQ - x) / 2, 130)), y - 34, COL.yellow, 22, s.comp > 2 ? 'center' : 'right', 8, EQ - 8);
-      A.arrow(c, face - 4, T - BH - 18, face - 76, T - BH - 18, COL.teal, 7, 20); A.pill(c, tr('F (壓縮施力)', 'F (push)'), x + 24, T - BH - 18 - 32, COL.teal, 22, 'center', 8);
+      /* 推力：箭頭頂在木塊右側面 */
+      A.arrow(c, face + 104, T - BH / 2, face + 3, T - BH / 2, COL.teal, 9, 22); A.pill(c, tr('F (壓縮施力)', 'F (push)'), face + 72, T - BH / 2 - 36, COL.teal, 22, 'center', 8);
     } else if (x < 850) { const L = Math.min(s.v * 6, 120), y = T - BH - 20; A.arrow(c, x + 45, y, x + 45 + L, y, COL.teal, 7, 20); A.pill(c, tr('v (高速飛出！)', 'v (launched!)'), x + 45 + L / 2, y - 32, COL.teal, 22, 'center', 8, 990); }
     /* 能量長條 */
     const px = 742; A.panel(c, px, 8, 248, 150);

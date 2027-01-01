@@ -30,22 +30,17 @@
     W4.line(c, [[x0, GY], [PL, TOP]], COL.yellow, 5);
     W4.text(c, `L = ${s.L} m`, Math.min((x0 + PL) / 2, PL - 60), GY + 30, COL.yellow, 24);
 
-    /* 箱子：以後緣為準走完整條斜面，重心過了平台邊緣才翻平；March 在後面推 */
+    /* 箱子：以後緣為準走完整條斜面，重心過了平台邊緣才翻平；推力只用箭頭表示 */
     const S = Lp * s.pP, o = S + CW - Lp, a = o <= CW / 2 ? th : th * (1 - ss((o - CW / 2) / (CW / 2))), rear = o <= CW / 2 ? at(S) : [PL - (CW - o) * Math.cos(a), TOP + (CW - o) * Math.sin(a)];
-    W4.Person.rampPush(c, { GY, SC, th, a, S, rear, at, sweat: s.pP > 0 && s.pP < 1 ? s.F / 160 : 0 });
     W4.crate(c, rear[0], rear[1], CW, CH, a, '120 N', COL.cyan);
     const cs = Math.cos(a), sn = Math.sin(a), fl = 26 + s.F * 0.5, fx = rear[0] + cs * (CW + 5) - sn * CH * 0.5, fy = rear[1] - sn * (CW + 5) - cs * CH * 0.5;
     W4.arrow(c, fx, fy, fx + cs * fl, fy - sn * fl, COL.green, 8);
     W4.text(c, `F${L('推', 'push')} = ${s.F.toFixed(0)} N`, rear[0] - sn * CH + 20, Math.min(rear[1] - cs * CH, fy - sn * fl - 6) - 22, COL.green, 24, 'left');
 
-    /* 右：March 站在平台上，用繩子把箱子直直拉上來 */
-    const x = PR + CW / 2 + 8, rise = s.h * M * s.lP, y = GY - rise, px0 = PR - 10, hy0 = TOP - 33 * 1.85, ST = 28, u = rise / ST, on = s.lP > 0 && s.lP < 1;
-    const hand = q => { const v = ((u + q) % 2 + 2) % 2; return v < 1 ? lerp(9, -ST + 9, v) : lerp(-ST + 9, 9, ss(v - 1)); }, out = q => { const v = ((u + q) % 2 + 2) % 2; return v >= 1 ? Math.sin(Math.PI * (v - 1)) * 5 : 0; };
-    const far = [x, hy0 + hand(1)], near = [x, hy0 + hand(0)], hb = y - CH - 13, yt = Math.min(near[1], far[1]);
+    /* 右：同一個箱子直直抬上平台（不畫人和繩，只畫抬升的力） */
+    const x = PR + CW / 2 + 8, rise = s.h * M * s.lP, y = GY - rise;
     if (s.lP > 0.01) W4.dash(c, x, GY, x, y, COL.coral, 4, [8, 7]);
-    if (hb > yt) W4.rope(c, [[x, hb], [x, yt]], 4);
-    W4.Person.hoist(c, { px0, TOP, SC, near, far, u, out, on }, cc => { if (hb > yt) W4.rope(cc, [[x, Math.max(near[1], far[1])], [x, yt - 3]], 4); W4.rope(cc, [[x, yt - 3], [x - 9, yt - 6], [px0 - 2, TOP - 30], [px0 - 14, TOP - 3]], 4); });
-    W4.rope(c, [[x - 20, y - CH], [x, hb], [x + 20, y - CH]], 4); W4.crate(c, x - CW / 2, y, CW, CH, 0, '120 N', COL.coral);
+    W4.crate(c, x - CW / 2, y, CW, CH, 0, '120 N', COL.coral);
     const ax = x + CW / 2 + 20, al = 26 + s.W * 0.5; W4.arrow(c, ax, y - 2, ax, y - 2 - al, COL.coral, 8); W4.text(c, `F${L('抬', 'lift')} = ${s.W} N`, ax + 18, y - al / 2 - 6, COL.coral, 24, 'left');
 
     W4.fit(c, L(`兩邊做的功都是 ${s.work} J —— 省下來的力，用長度補回去了`, `Both do ${s.work} J of work: the force you save is paid back in length`), 480, 418, COL.green, 24, 'center', 912);

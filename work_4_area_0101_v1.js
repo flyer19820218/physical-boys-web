@@ -25,7 +25,6 @@
 
     const g = s.alpha < 1 ? layer(660, 440) : c;
     W4.crate(g, bx, GY, CW, CH, 0, L('重物', 'Load'), COL.cyan);
-    W4.Person.push(g, { face: bx, gy: GY, s: 0.56, d: travel * s.prog, t: s.t, strain: 0.35 + 0.65 * (s.F - 20) / 80 });
     /* 施力箭頭：長度跟著 F 走，畫在箱子上方 */
     const len = 60 + s.F * 0.56, ax = bx + CW / 2 - len / 2, ay = GY - CH - 20;
     W4.arrow(g, ax, ay, ax + len, ay, COL.coral, 8); W4.text(g, `F = ${s.F} N`, bx + CW / 2, ay - 26, COL.coral, 24);

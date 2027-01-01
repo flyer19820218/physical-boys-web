@@ -8,15 +8,18 @@
   'use strict';
   const { COL, L, lerp } = W4, GRY = '#9fb0aa', H2 = Math.PI / 2, K = 0.40;
 
+  /* 不畫人（老師 2027-01-01）：繩端是一個黃色拉環＝施力的地方 */
+  function ring(c, x, y) { c.save(); c.beginPath(); c.arc(x, y, 11, 0, W4.TAU); c.strokeStyle = COL.line; c.lineWidth = 10; c.stroke(); c.strokeStyle = COL.yellow; c.lineWidth = 5; c.stroke(); c.restore(); }
+
   /* s = { onAxle, ang 已轉角度, rot 有號角度, AMAX, R, r, ratio, W_N } */
   W4.wheelAxle = function (c, s) {
-    const { onAxle, ang, rot, R, r, ratio, W_N } = s, AY = 176, FL = 424, WX = 154, TH = 15, DX1 = WX + 148, DRX = WX + 116, rx = R * K, SC = 0.72;
+    const { onAxle, ang, rot, R, r, ratio, W_N } = s, AY = 176, FL = 424, WX = 154, TH = 15, DX1 = WX + 148, DRX = WX + 116, rx = R * K;
     W4.fit(c, L('① 基本構造：大輪和小軸鎖在同一根軸上，一起轉', '① Structure: wheel and axle fixed on ONE shaft, turning together'), 24, 26, COL.white, 24, 'left', 912);
     W4.fit(c, onAxle ? L(`施力在軸上：F = W × R/r = ${W_N} × ${ratio} = ${W_N * ratio} N（費力、省距離）`, `Effort on the AXLE: F = W × R/r = ${W_N} × ${ratio} = ${W_N * ratio} N (more force, less distance)`)
       : L(`施力在輪上：F = W × r/R = ${W_N} × 1/${ratio} = ${W_N / ratio} N（省力、費距離）`, `Effort on the WHEEL: F = W × r/R = ${W_N} × 1/${ratio} = ${W_N / ratio} N (less force, more distance)`), 24, 58, onAxle ? COL.coral : COL.yellow, 22, 'left', 912);
     W4.floor(c, FL, 14, 372);
 
-    /* 屋梁與吊架：把整根軸吊在半空，下面才有地方站人、掛重物 */
+    /* 屋梁與吊架：把整根軸吊在半空，下面才有地方掛重物 */
     W4.beam(c, 34, 80, 352, 16);
     const hang = x => { W4.steel(c, [[x, 94], [x, AY - 14]], '#6d7f79', 12); c.beginPath(); c.arc(x, AY, 18, 0, W4.TAU); c.fillStyle = '#6d7f79'; c.fill(); c.strokeStyle = COL.line; c.lineWidth = 3; c.stroke(); };
     hang(66); cyl25(c, 58, WX - TH, AY, 9, GRY, rot, 0); cyl25(c, WX - TH - 14, WX - TH, AY, 17, '#a3b8b0', rot, 0);
@@ -26,20 +29,18 @@
     /* 繞在輪緣上的那條繩，在最左邊離開輪子往下垂 */
     /* 垂繩要畫在輪子之後（蓋在輪緣上），否則中段被輪面遮住、看起來像斷掉 */
     disc25(c, WX, AY, R, TH, COL.cyan, rot, 8);
-    W4.rope(c, [[WX - TH / 2 - rx, AY], [WX - TH / 2 - rx, onAxle ? top : handY - 10]], 4);
+    W4.rope(c, [[WX - TH / 2 - rx, AY], [WX - TH / 2 - rx, onAxle ? top : handY - 8]], 4);
     W4.ropeOver(c, WX - TH / 2, AY, R + 1, Math.PI, Math.PI * 1.5, 4, rx + 1);
     cyl25(c, WX, DX1, AY, r, COL.coral, rot, 4); helix25(c, DRX - 42, AY, r, 14, 3, '#dcb67c', rot, -1);
     cyl25(c, DX1, 346, AY, 9, GRY, rot, 0); hang(350);
-    W4.rope(c, [[DRX + r * K, AY], [DRX + r * K, onAxle ? handY - 10 : top]], 4); W4.ropeOver(c, DRX, AY, r + 1, -H2, 0, 4, r * K + 1);
+    W4.rope(c, [[DRX + r * K, AY], [DRX + r * K, onAxle ? handY - 8 : top]], 4); W4.ropeOver(c, DRX, AY, r + 1, -H2, 0, 4, r * K + 1);
 
     /* 重物：照真實比例升 */
     W4.rope(c, [[loadX - 15, BOT - BX], [loadX, top], [loadX + 15, BOT - BX]], 4); W4.crate(c, loadX - BX / 2, BOT, BX, BX, 0, 'W', COL.green);
     if (lift > 1) { const d = onAxle ? -1 : 1, X = loadX + d * 40; W4.dash(c, loadX + d * 25, BOT, X + d * 8, BOT, 'rgba(51,204,153,0.7)'); if (lift > 20) { W4.dim(c, X, FL - 2, X, BOT, COL.green); W4.text(c, onAxle ? 'Rθ' : 'rθ', X + d * 12, (FL + BOT) / 2, COL.green, 22, onAxle ? 'right' : 'left'); } }
 
-    /* March 站在地上往下拉；手抓著繩子一起往下 */
-    const tail = cc => W4.rope(cc, [[pullX, handY - 34], [pullX, handY + 16]], 4), F = onAxle ? W_N * ratio : W_N / ratio;
-    W4.rope(c, [[pullX, handY], [pullX, Math.min(FL - 3, handY + 60)]], 4);
-    W4.Person.ropeDown(c, { rx: pullX, floor: FL, sc: SC, dir: onAxle ? -1 : 1, hy: handY, hard: onAxle ? 1 : 0, tail });
+    /* 繩端拉環跟著一起往下 */
+    const F = onAxle ? W_N * ratio : W_N / ratio; ring(c, pullX, handY + 2);
     const ax = pullX + (onAxle ? -18 : 24), len = onAxle ? 62 : 40; W4.arrow(c, ax, handY - 14, ax, handY - 14 + len, COL.coral, 8);
     if (onAxle) W4.text(c, `F = ${F} N`, ax - 13, handY + 20, COL.coral, 22, 'right'); else W4.text(c, `F = ${F} N`, ax + 16, handY + 6, COL.coral, 22, 'left');
 
@@ -185,30 +186,28 @@
 
   /* ── 滑輪 ── s = { D 行程, d 重物目前升高 }；輪子的轉角由繩長算：定滑輪 d/R、動滑輪沿左股繩往上滾 −d/R，繩子往回走就跟著反轉 */
   W4.pulleys = function (c, s) {
-    const { D, d } = s, FL = 396, SC = 0.72, BX = 50;
+    const { D, d } = s, FL = 396, BX = 50;
     W4.fit(c, L('定滑輪只轉方向，動滑輪才省力 —— 但省下來的力，全部由繩長補回去', 'A fixed pulley turns the force; a movable one halves it but doubles the rope'), 24, 28, COL.white, 24, 'left', 912);
     W4.floor(c, FL, 14, 462); W4.floor(c, FL, 500, 946); W4.divider(c, 481, 66, 430);
     const load = (x, top) => { W4.crate(c, x - BX / 2, top + BX, BX, BX, 0, 'W', COL.green); };
 
-    /* 左：定滑輪——March 站在地上往下拉 */
+    /* 左：定滑輪——往下拉 */
     { const px = 214, py = 150, R = 46, l = px - R, r = px + R, top = 300 - d, hy = 244 + d;
       W4.beam(c, 100, 66, 228, 18); W4.steel(c, [[px, 84], [px, py]], '#6d7f79', 12);
       W4.sheave(c, px, py, R, COL.cyan, d / R); W4.steel(c, [[px, 104], [px, py]], '#8d9c95', 8); c.beginPath(); c.arc(px, py, 7, 0, W4.TAU); c.fillStyle = COL.white; c.fill(); c.strokeStyle = COL.line; c.lineWidth = 2; c.stroke();
-      W4.rope(c, [[l, py], [l, top - 12]], 5); W4.rope(c, [[l - 16, top], [l, top - 13], [l + 16, top]], 4); W4.rope(c, [[r, py], [r, hy + 74]], 5); W4.ropeOver(c, px, py, R, Math.PI, W4.TAU, 5); load(l, top);
-      W4.Person.ropeDown(c, { rx: r, floor: FL, sc: SC, dir: -1, hy, hard: 0.6, tail: cc => W4.rope(cc, [[r, hy - 36], [r, hy + 16]], 5) });
+      W4.rope(c, [[l, py], [l, top - 12]], 5); W4.rope(c, [[l - 16, top], [l, top - 13], [l + 16, top]], 4); W4.rope(c, [[r, py], [r, hy + 2]], 5); W4.ropeOver(c, px, py, R, Math.PI, W4.TAU, 5); load(l, top);
+      ring(c, r, hy + 12);
       W4.arrow(c, r - 24, hy - 8, r - 24, hy + 46, COL.yellow, 7); W4.text(c, 'F = W', r - 8, hy - 30 - d / 4, COL.yellow, 24, 'right');
       const x1 = l - 52; [300, 300 - D].forEach(y => W4.dash(c, x1 - 10, y + BX, l - 27, y + BX, 'rgba(51,204,153,0.65)')); W4.dim(c, x1, 300 + BX, x1, 300 - D + BX, COL.green); W4.text(c, L('升 d', 'rise d'), x1 - 14, 300 - D / 2 + BX, COL.green, 24, 'right');
       const x2 = r + 114; [244, 244 + D].forEach(y => W4.dash(c, r + 92, y, x2 + 10, y, 'rgba(77,210,255,0.65)')); W4.dim(c, x2, 244, x2, 244 + D, COL.cyan); W4.text(c, L('拉 d', 'pull d'), x2 + 14, 244 + D / 2, COL.cyan, 24, 'left');
       W4.fit(c, L('定滑輪：力不變、距離也不變', 'Fixed: same force, same distance'), 238, 424, COL.cyan, 24, 'center', 450); }
 
-    /* 右：動滑輪——繩子一端綁在橫梁，March 站在平台上往上拉另一端 */
-    { const px = 694, R = 60, py = 274 - d, l = px - R, r = px + R, hy = 236 - 2 * d, top = py + R + 12, PT = 286;
+    /* 右：動滑輪——繩子一端綁在橫梁，另一端往上拉 */
+    { const px = 694, R = 60, py = 274 - d, l = px - R, r = px + R, hy = 236 - 2 * d, top = py + R + 12;
       W4.beam(c, 548, 66, 224, 18); W4.rope(c, [[l, 84], [l, py]], 5); c.beginPath(); c.arc(l, 86, 7, 0, W4.TAU); c.fillStyle = GRY; c.fill(); c.strokeStyle = COL.line; c.lineWidth = 2; c.stroke();
-      /* 平台 */
-      [792, 916].forEach(x => W4.line(c, [[x, PT + 14], [x, FL]], COL.line, 15)); [792, 916].forEach(x => W4.line(c, [[x, PT + 14], [x, FL]], '#7a5429', 10)); W4.line(c, [[794, FL - 6], [914, PT + 18]], '#5f411f', 7); W4.plank(c, 763, PT, 175, 16);
       W4.sheave(c, px, py, R, COL.green, -d / R); W4.ropeOver(c, px, py, R, 0, Math.PI, 5); W4.steel(c, [[px, py], [px, top - 6]], '#8d9c95', 9); c.beginPath(); c.arc(px, py, 7, 0, W4.TAU); c.fillStyle = COL.white; c.fill(); c.strokeStyle = COL.line; c.lineWidth = 2; c.stroke(); load(px, top);
       W4.rope(c, [[r, py], [r, hy]], 5);
-      W4.Person.ropeUp(c, { rx: r, floor: PT, sc: 0.62, dir: -1, hy, hard: 0.2, tail: cc => W4.rope(cc, [[r, hy + 16], [r, hy - 22]], 5) });
+      ring(c, r, hy - 10);
       const x1 = l - 42, b = 274 + R + 12 + BX; [b, b - D].forEach(y => W4.dash(c, x1 - 10, y, px - 28, y, 'rgba(51,204,153,0.65)')); W4.dim(c, x1, b, x1, b - D, COL.green); W4.text(c, L('升 d', 'rise d'), x1 - 14, b - D / 2, COL.green, 24, 'right');
       [236, 236 - 2 * D].forEach(y => W4.dash(c, x1 - 10, y, r - 8, y, 'rgba(77,210,255,0.65)')); W4.dim(c, x1, 236, x1, 236 - 2 * D, COL.cyan); W4.text(c, L('拉 2d', 'pull 2d'), x1 - 14, 236 - D, COL.cyan, 24, 'right');
       W4.arrow(c, r - 21, hy + 2, r - 21, hy - 48, COL.yellow, 7); W4.text(c, 'F = W/2', r - 34, hy - 36, COL.yellow, 22, 'right');

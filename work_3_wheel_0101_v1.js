@@ -1,4 +1,4 @@
-/* work_3 分頁三：等速率摩天輪（只畫一格）。車廂吊在輪緣的轉軸上，永遠保持直立；乘客用 newton_2_march 的 N2M。
+/* work_3 分頁三：等速率摩天輪（只畫一格）。車廂吊在輪緣的轉軸上，永遠保持直立；不畫人：小明坐的那一格用亮色車廂＋質量球 m 表示。
    三條能量條共用同一比例尺（K＝0.3、U＝0～1、E＝K＋U），所以上緣的黃＋橘永遠和綠條一樣長。 */
 (function (W) {
   'use strict';
@@ -10,22 +10,19 @@
     c.fillStyle = 'rgba(190,225,235,.16)'; c.fillRect(x - 18, y + 19, 36, 14); c.fillStyle = C.steelD; c.fillRect(x - 19, y + 19, 3, 15); c.fillRect(x + 16, y + 19, 3, 15);
     c.fillStyle = HUE[i]; W.rr(c, x - 21, y + 32, 42, 17, 6); c.fill(); c.fillStyle = 'rgba(255,255,255,.3)'; c.fillRect(x - 18, y + 34, 36, 3);
   }
-  function hero(c, x, y, t) {            /* 亮青色車廂＋乘客 */
+  function hero(c, x, y) {               /* 亮青色車廂（小明坐的那一格） */
     W.glow(c, x, y + 32, 58, '77,210,255', .38);
     c.fillStyle = C.steel; c.fillRect(x - 2.5, y, 5, 10);
     c.fillStyle = 'rgba(77,210,255,.16)'; c.fillRect(x - 27, y + 12, 54, 38); c.fillStyle = '#1c6f8e'; W.rr(c, x - 27, y + 26, 8, 28, 3); c.fill();
-    if (window.N2M) {
-      c.save(); c.beginPath(); c.rect(x - 30, y + 4, 60, 56); c.clip();
-      N2M.draw(c, { x: x - 5, y: y + 99, sc: .34, shadow: false, hem: 1, hip: [0, -117], lean: -.03, curve: .05, head: -.04, footN: { at: [44, -62], a: 0 }, footF: { at: [52, -62], a: 0 },
-        handN: N2M.loose(42, -126, .1), handF: N2M.loose(48, -132, .1, true), face: 'smile', gaze: [.4, -.1], blink: N2M.blink(t) });
-      c.restore();
-    }
+    /* 不畫人（老師 2027-01-01）：車廂裡放一顆代表質量的球 */
+    c.fillStyle = '#f6f3ea'; c.beginPath(); c.arc(x, y + 34, 13, 0, TAU); c.fill(); c.strokeStyle = '#0b1512'; c.lineWidth = 2.5; c.stroke();
+    W.text(c, 'm', x, y + 33, '#0b1512', 22);
     c.fillStyle = C.v; c.beginPath(); c.moveTo(x - 31, y + 14); c.quadraticCurveTo(x, y - 4, x + 31, y + 14); c.closePath(); c.fill();
     c.fillRect(x - 28, y + 13, 3.5, 40); c.fillRect(x + 24.5, y + 13, 3.5, 40);
     W.rr(c, x - 29, y + 48, 58, 15, 6); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke();
   }
   W.wheel = function (c, o) {
-    W.bg(c); const A = o.angle, T = A / 1.5, px = i => cx + R * Math.cos(A + i * TAU / 8), py = i => cy + R * Math.sin(A + i * TAU / 8);
+    W.bg(c); const A = o.angle, px = i => cx + R * Math.cos(A + i * TAU / 8), py = i => cy + R * Math.sin(A + i * TAU / 8);
     /* 地面 */
     c.fillStyle = '#24483a'; c.fillRect(0, GY, 442, 14); c.fillStyle = '#4c8a6c'; c.fillRect(0, GY, 442, 3);
     /* 高度刻度 h：最低點 → 現在的高度 */
@@ -46,9 +43,9 @@
     W.text(c, W.L('馬達', 'Motor'), mx, my + 27, C.K);
     /* 車廂：吊在轉軸下方、保持直立 */
     for (let i = 1; i < 8; i++) { cabin(c, px(i), py(i), i); }
-    const X = px(0), Y = py(0), ca = Math.cos(A), sa = Math.sin(A); hero(c, X, Y, T);
+    const X = px(0), Y = py(0), ca = Math.cos(A), sa = Math.sin(A); hero(c, X, Y);
     for (let i = 0; i < 8; i++) { c.fillStyle = '#f6f3ea'; c.beginPath(); c.arc(px(i), py(i), 4, 0, TAU); c.fill(); }
-    W.pill(c, W.L('乘客', 'Rider'), X - ca * 74, Y + 32 - sa * 52, C.v);
+    W.pill(c, W.L('小明的車廂', "Ming's cabin"), X - ca * 106, Y + 32 - sa * 54, C.v);
     if (h0 - hy > 14) W.arrow(c, 40, h0, 40, hy, C.U, 5, 14); W.text(c, h0 - hy > 14 ? 'h' : 'h = 0', h0 - hy > 14 ? 22 : 48, h0 - hy > 14 ? (h0 + hy) / 2 : h0 - 18, C.U);
     /* 能量面板：同一比例尺 */
     const u = (1 - sa) / 2, k = .3, x = 462, w = 284, f = 1 / 1.3;

@@ -1630,10 +1630,10 @@
 
 <script src="newton_2_march_1231_v1.js?v=20261231-e"></script>
 <script src="work_1_common_0101_v1.js?v=20270101-a"></script>
-<script src="work_1_march_0101_v1.js?v=20270101-a"></script>
-<script src="work_1_push_0101_v1.js?v=20270101-c"></script>
-<script src="work_1_bag_0101_v1.js?v=20270101-a"></script>
-<script src="work_1_climb_0101_v1.js?v=20270101-c"></script>
+<script src="work_1_march_0101_v1.js?v=20270101-d"></script>
+<script src="work_1_push_0101_v1.js?v=20270101-d"></script>
+<script src="work_1_bag_0101_v1.js?v=20270101-d"></script>
+<script src="work_1_climb_0101_v1.js?v=20270101-d"></script>
 <script>
   // --- 雙語系統 ---
   let LANG = 'zh';
@@ -1808,40 +1808,16 @@
     for (const k in RAF) { if (RAF[k]) { cancelAnimationFrame(RAF[k]); RAF[k] = null; } }
   }
 
-  // ── 角色圖載入（含火柴人後備）──
+  // ── 圖檔載入 ──
   const IMG = {};
   function loadChar(key, src) {
     const im = new Image();
     im.onload = () => { IMG[key] = im; redrawAll(); };
     im.src = src;
   }
-  loadChar('marchNormal', 'assets/characters/march/normal.png');
   // 人物的手（N2M 的姿勢圖集）載入後重畫一次；圖集載入前會先用程式畫的手
   loadChar('n2mHands', 'assets/newton_2_march_1231/contact.webp');
   window.addEventListener('load', () => redrawAll());
-
-  function drawChar(ctx, key, cx, yBottom, h, fallbackColor) {
-    const im = IMG[key];
-    if (im && im.complete && im.naturalWidth) {
-      const w = h * im.naturalWidth / im.naturalHeight;
-      ctx.drawImage(im, cx - w / 2, yBottom - h, w, h);
-      return;
-    }
-    // 後備火柴人（不使用純黑）
-    const c = fallbackColor || '#d1ded9';
-    ctx.save();
-    ctx.strokeStyle = c; ctx.fillStyle = c; ctx.lineWidth = Math.max(3, h / 26);
-    const head = h * 0.17, topY = yBottom - h;
-    ctx.beginPath(); ctx.arc(cx, topY + head, head, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(cx, topY + head * 2); ctx.lineTo(cx, yBottom - h * 0.33);
-    ctx.moveTo(cx, yBottom - h * 0.33); ctx.lineTo(cx - h * 0.16, yBottom);
-    ctx.moveTo(cx, yBottom - h * 0.33); ctx.lineTo(cx + h * 0.16, yBottom);
-    ctx.moveTo(cx, topY + h * 0.34); ctx.lineTo(cx - h * 0.20, yBottom - h * 0.40);
-    ctx.moveTo(cx, topY + h * 0.34); ctx.lineTo(cx + h * 0.20, yBottom - h * 0.40);
-    ctx.stroke();
-    ctx.restore();
-  }
 
   // ── 共用：粉筆風格小工具 ──
   function chalkText(ctx, txt, x, y, color, size, align, weight) {
@@ -2299,7 +2275,6 @@
     ctx.strokeStyle = '#ffe066'; ctx.lineWidth = 4; ctx.setLineDash([10, 10]);
     ctx.beginPath(); ctx.moveTo(40, GY); ctx.lineTo(860, GY); ctx.stroke();
     ctx.restore();
-    drawChar(ctx, 'marchNormal', 270, GY, 150, '#ff8040');
     crate(ctx, BX, BY, 84, 74, '#ff8040', 'rgba(255,128,64,0.25)', tr('書包', 'Bag'));
     chalkText(ctx, '50 N', BX + 42, BY + 96, '#ff8040', 18, 'center');
     drawArrow(ctx, BX + 42, BY, BX + 42, 46, '#4dd2ff', 6, '', 0, 0);
@@ -2324,7 +2299,6 @@
     ctx.strokeStyle = '#ffe066'; ctx.lineWidth = 4; ctx.setLineDash([10, 10]);
     ctx.beginPath(); ctx.moveTo(40, GY); ctx.lineTo(860, GY); ctx.stroke();
     ctx.restore();
-    drawChar(ctx, 'marchNormal', CX, GY, 162, '#ff8040');
     // 槓鈴
     ctx.save();
     ctx.strokeStyle = '#d1ded9'; ctx.lineWidth = 8;
