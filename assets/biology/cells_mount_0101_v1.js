@@ -250,6 +250,7 @@ function create(cv,opt={}){
     const s=c.createRadialGradient(x,y,r*.66,x,y,r);s.addColorStop(0,'rgba(11,26,21,0)');s.addColorStop(1,'rgba(11,26,21,.45)');c.fillStyle=s;c.fillRect(x-r,y-r,2*r,2*r);c.restore();
     c.strokeStyle='#8da99e';c.lineWidth=8;c.beginPath();c.arc(x,y,r+4,0,TAU);c.stroke();
     if(S.focus>=1){
+      if(S.material==='onion')tag(c,tr('照片的染液未註明，顏色和亞甲藍不同','Photo stain not stated; color differs from methylene blue'),x,y+r-34,fs*.9,{W:L.W,H:L.H,col:'#f6f3ea',bg:'rgba(11,26,21,.9)',maxW:L.id==='wide'?440:520});
       const mark=(zh,en,px,py,tx,ty)=>{c.strokeStyle='#ffe066';c.lineWidth=3;c.beginPath();c.moveTo(tx,ty);c.lineTo(px,py);c.stroke();c.fillStyle='#ffe066';c.beginPath();c.arc(px,py,5,0,TAU);c.fill();tag(c,tr(zh,en),tx,ty,fs,{W:L.W,H:L.H,col:'#ffe066',bg:'rgba(11,26,21,.92)',edge:'#ffe066',maxW:L.id==='wide'?210:480});};
       const at=(u,w)=>[x+(u-.5)*2*r,y+(w-.5)*2*r],wd=L.id==='wide';
       if(S.bubbles){const p=at(.66,.28);mark('氣泡，不是細胞','Air bubbles, not cells',p[0],p[1],wd?860:470,wd?210:y-r-34);}

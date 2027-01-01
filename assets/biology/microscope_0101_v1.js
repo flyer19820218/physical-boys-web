@@ -10,7 +10,7 @@
   const tr=(zh,en)=>lang==='en'?en:zh;
   const keys=['scopeLab','scopeInversion','scopeTracking'];
   let specimen='plant',glyph='F',toolIndex=0,toolAnswer=null;
-  const states=Object.fromEntries(keys.map(id=>[id,{objective:4,lamp:80,coarse:id==='scopeLab'?2:0,fine:0,x:0,y:0,time:0,paused:false}]));
+  const states=Object.fromEntries(keys.map(id=>[id,{objective:4,lamp:50,coarse:id==='scopeLab'?2:0,fine:0,x:0,y:0,time:0,paused:false}]));
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   const scale=s=>s.objective/4*2.7;
   const imagePoint=(s,x,y)=>({x:320-(x+s.x)*scale(s),y:320-(y+s.y)*scale(s)});
@@ -76,7 +76,7 @@
     labels(b,states.scopeTracking.paused?'繼續游動':'暫停游動',states.scopeTracking.paused?'Resume swimming':'Pause swimming');
   }
   function reset(id){
-    const s=states[id];Object.assign(s,{objective:4,lamp:80,coarse:id==='scopeLab'?2:0,fine:0,x:0,y:0,time:0,paused:false});
+    const s=states[id];Object.assign(s,{objective:4,lamp:50,coarse:id==='scopeLab'?2:0,fine:0,x:0,y:0,time:0,paused:false});
     ['Objective','Lamp','Coarse','Fine'].forEach(name=>{const el=$(id+name);el.value=s[name.toLowerCase()];});syncLock(id);s.arrow=null;
     if(id==='scopeTracking'){syncPause();stopTracking();startTracking();}draw(id);
   }
