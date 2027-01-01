@@ -1,6 +1,7 @@
 /* ==================================================================
    biology_cells｜老師講解／學生操作（2026-10-30）
-   外層加法：不改 cells_*.js 與頁面任何原有程式；老師模式＝替老師操作原本的按鈕。
+   外層加法：老師模式＝替老師操作原本的按鈕；
+   玻片製作（2027-01-01 新實驗桌）＝用和學生相同的拖曳路徑示範，學生做到一半的玻片會先存起來，離開後還原。
      細胞為什麼長得不一樣？ 神經細胞（本體、細胞核、神經纖維）→ 肌肉細胞 → 紅血球 → 保衛細胞 → 表皮細胞
      細胞裡有什麼？         植物細胞各構造 → 動物細胞各構造
      玻片怎麼做？           選標本 → 滴液 → 放標本 → 斜放蓋玻片 → 吸去多餘液體 → 低倍觀察 → 比較直接平放
@@ -26,14 +27,14 @@
   qa(typeSel).forEach((tb, i) => {
     shapeSteps.push({
       hold: i === 0 ? 5 : 8,
-      run: () => { if (i === 0) pressNth('#neuronMediaChoices button', 0); pressNth(typeSel, i); },
+      run: () => { if (i === 0) pressNth('#shapeAnimMode button', 0); pressNth(typeSel, i); },
       note: label(tb)
     });
     if (i === 0) qa(partSel).forEach((pb, j) => shapeSteps.push({ hold: 5, run: () => pressNth(partSel, j), note: [label(tb)[0] + '：' + label(pb)[0], label(tb)[1] + ': ' + label(pb)[1]] }));
   });
   const cellShapes = TM.sequence({
     mount: afterHead('cellShapes'),
-    reset() { pressNth('#neuronMediaChoices button', 0); pressNth(typeSel, 0); },
+    reset() { pressNth('#shapeAnimMode button', 0); pressNth(typeSel, 0); },
     doneNote: DONE, steps: shapeSteps
   });
 
@@ -59,14 +60,17 @@
 
   /* ── 玻片怎麼做？ ── */
   const mountNames = [['① 滴液', '① Add a drop of liquid'], ['② 放置薄標本', '② Place the thin specimen'], ['③ 斜放蓋玻片', '③ Lower the cover slip at an angle'], ['④ 吸去多餘液體', '④ Blot off extra liquid'], ['⑤ 低倍開始觀察', '⑤ Observe at low power']];
+  const bench = () => root.CellsCore.mount;
   const cellSlides = TM.sequence({
     mount: afterHead('cellSlides'),
-    reset() { press('#mountReset'); pressNth('#mountChoices button', 0); },
+    reset() { bench().beginTeach(); root.CellsCore.wake(); },
+    setPaused(p) { bench().pause(p); },
     doneNote: DONE,
-    steps: [{ hold: 3, run: () => { press('#mountReset'); pressNth('#mountChoices button', 0); }, note: ['先選標本，再依序做出一片玻片', 'Choose a specimen, then make the slide step by step'] }]
-      .concat(mountNames.map(n => ({ hold: 7, run: () => press('#mountNext'), note: n })))
-      .concat([{ hold: 9, run: () => press('#mountBadCover'), note: ['比較：直接平放蓋玻片，容易產生氣泡', 'Compare: laying the cover slip flat traps air bubbles'] }])
+    steps: [{ hold: 2.5, note: ['先選標本，再依序做出一片玻片', 'Choose a specimen, then make the slide step by step'] }]
+      .concat(mountNames.map((n, i) => ({ hold: [4.6, 14, 9, 4.4, 7][i], run: () => bench().teach(i), note: n })))
+      .concat([{ hold: 10, run: () => bench().teachFlat(), note: ['比較：直接平放蓋玻片，容易產生氣泡', 'Compare: laying the cover slip flat traps air bubbles'] }])
   });
+  cellSlides.exit = () => { bench().endTeach(); root.CellsCore.wake(); };   // 還原學生自己的玻片
 
   /* ── 用顯微鏡觀察（虛擬顯微鏡：七個階段，每階段按「確認這一步」） ── */
   const nextBtn = () => qa('#cellObserve .bio-main-actions button').find(b => /裝上玻片|確認這一步|Place slide|Confirm/.test(b.textContent) && !b.disabled);

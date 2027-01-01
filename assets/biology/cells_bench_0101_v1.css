@@ -1,0 +1,48 @@
+/* 細胞與玻片製作｜動態示意與玻片實驗桌的版面（2027-01-01）
+   只管本課新畫布；載入在 cells_compact_1030_v1.css 之後。--cells-vh 由 cells_core 寫入（已除以電視倍率）。 */
+.cells-page #neuronMediaChoices{display:none!important}
+.cells-page #shapeBench[data-anim=on] :is(.cell-photo-figure,.cell-photo-controls,.bio-photo-tools,.lens-title:not(.cell-anim-title)){display:none!important}
+.cells-page #shapeBench:not([data-anim=on]) :is(.cell-anim-canvas,.cell-anim-title){display:none!important}
+.cell-anim-canvas{display:block;width:100%;aspect-ratio:900/520;margin:0 auto;border-radius:12px;touch-action:manipulation;cursor:pointer}
+.cells-page #shapeBench #muscleControl{width:min(100%,560px);margin:10px auto 0;padding:0 8px}
+.cells-page #shapeBench #muscleControl .cell-control{margin:0;font-size:20px}
+.cells-page #structureCanvas{border-radius:12px}
+
+/* 實驗桌：畫面 → 結果 → 步驟 → 操作鈕（AGENTS 3.5），畫布用滿 1080 欄 */
+.cells-page #mountCanvas{display:block;border-radius:12px;touch-action:pan-y pinch-zoom;aspect-ratio:var(--mount-ar,1.6129);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body.bio-compact-v1[data-biology-unit="cells"] #mountBench.scope-workbench:not(.scope-full){display:flex;flex-direction:column;gap:10px;align-items:stretch}
+#mountBench:not(.scope-full)>.scope-head{order:0}
+#mountBench:not(.scope-full)>.teach-bar{order:1}
+body.bio-compact-v1 #mountBench:not(.scope-full) :is(.scope-view,.bio-figure-notes){display:contents}
+#mountBench:not(.scope-full) .lens-wrap{order:2}
+body.bio-compact-v1 #mountBench:not(.scope-full) #mountInfo{order:3;margin:0;border-left:5px solid var(--teal);border-radius:10px;padding:10px 14px;background:#1c3d34;font-size:22px;line-height:1.55}
+body.bio-compact-v1 #mountBench #mountInfo.needs-action{border-left-color:var(--yellow);color:var(--yellow)}
+body.bio-compact-v1 #mountBench:not(.scope-full) #mountSteps{order:4;margin:0}
+#mountBench:not(.scope-full)>.scope-sidebar{order:5}
+body.bio-compact-v1 #mountBench:not(.scope-full) #mountMaterial{order:6;margin:0;font-size:20px}
+#mountBench:not(.scope-full) .bio-compact-help{order:7;margin:0}
+body.bio-compact-v1[data-biology-unit="cells"] #mountBench:not(.scope-full) .bio-control-groups{display:flex;flex-flow:row wrap;gap:8px 16px;align-items:flex-start}
+body.bio-compact-v1[data-biology-unit="cells"] #mountBench:not(.scope-full) .bio-control-group{flex:1 1 320px;width:auto;min-width:0}
+body.bio-compact-v1[data-biology-unit="cells"] #mountBench:not(.scope-full) .bio-control-group.bio-specimen{flex-basis:500px}
+body.bio-compact-v1[data-biology-unit="cells"] #mountBench:not(.scope-full) .bio-control-group.bio-main-actions{flex-basis:420px;display:flex;flex-flow:row wrap;gap:4px 8px}
+#mountBench:not(.scope-full) .bio-main-actions>.bio-group-label{flex:1 0 100%}
+#mountBench .bio-main-actions .control-row{flex:2 1 240px;display:flex;flex-wrap:wrap;gap:8px;margin:0}
+#mountBench #mountNext:not([hidden]){flex:1 1 170px;width:auto;margin:0}
+#mountBench.scope-full .bio-main-actions .control-row{flex:0 0 auto}
+#mountBench.scope-full #mountNext:not([hidden]){margin-bottom:8px;width:100%}
+#mountBench :is(.choice,.action-btn):not(.scope-language):not(.cell-full){font-size:18px;min-height:44px}
+body.bio-compact-v1[data-biology-unit="cells"] .scope-workbench#mountBench:not(.scope-full) canvas#mountCanvas{
+  width:min(100%,calc(max(var(--cells-vh,100vh) - 258px,450px)*var(--mount-ar,1.6129)));min-width:min(100%,560px);margin-inline:auto}
+@media (max-width:640px){
+  body.bio-compact-v1[data-biology-unit="cells"] .scope-workbench#mountBench:not(.scope-full) canvas#mountCanvas{width:100%}
+  #mountBench:not(.scope-full) .lens-wrap{padding:4px!important}
+  body.bio-compact-v1 #mountBench #mountSteps{display:flex;gap:5px}
+  body.bio-compact-v1 #mountBench #mountSteps li:not(.current){flex:0 0 32px;height:42px;overflow:hidden;white-space:nowrap}
+  body.bio-compact-v1 #mountBench #mountSteps li.current{flex:1 1 auto;min-height:42px}
+  body.bio-compact-v1[data-biology-unit="cells"] #mountBench:not(.scope-full) .bio-control-group:is(.bio-specimen,.bio-main-actions){flex-basis:100%}
+}
+body.bio-compact-v1 #mountBench.scope-full canvas#mountCanvas{width:min(100%,calc(var(--bio-visual-h,380px)*var(--mount-ar,1.6129)))}
+body.bio-compact-v1 #shapeBench.scope-full .cell-anim-canvas{flex:0 0 auto;width:min(100%,calc(var(--bio-visual-h,380px)*1.7308));height:auto}
+body.bio-compact-v1 #shapeBench.scope-full[data-shape=muscle] .cell-anim-canvas{width:min(100%,calc((var(--bio-visual-h,380px) - 90px)*1.7308))}
+/* 提示文字變長時，不讓瀏覽器自動捲頁（拖到一半畫布會跑掉） */
+.cells-page #cellSlides,.cells-page #cellSlides *{overflow-anchor:none}
