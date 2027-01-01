@@ -1,11 +1,11 @@
 /* ==================================================================
    biology_intro｜老師講解／學生操作（2026-10-30）
-   外層加法：不改頁面原有的任何程式；老師模式＝替老師點原本的按鈕。
-     麵團怎麼膨起來？  自動示範：先看「改水」「改糖」為什麼不行，再改「酵母菌」並開始觀察
+   外層加法：不改頁面原有的任何程式；老師模式＝替老師點原本的按鈕或播放動畫。
+     麵團怎麼膨起來？  只播「科學探究五步」動畫（2027-01-01）；實驗台留給學生自己操作，老師模式不碰它
      生命靠什麼撐下去？ 依序點陽光、空氣、水、養分
      地球那麼大，生命住哪？ 鏡頭拉遠動畫自動從頭播；點鏡頭編號跳到那一段並接著播
      不會跑，也是活的？ 是問答題，老師模式不自動作答（留給同學討論）
-   必須放在 BiosphereCinema.mount() 之後載入。
+   必須放在 biology_intro_explore_0101_v1.js、BiosphereCinema.mount() 之後載入。
    ================================================================== */
 (function (root) {
   'use strict';
@@ -16,18 +16,18 @@
   const inlineBar = id => b => { b.classList.add('teach-inline'); const h = $('#' + id + ' h2'); (h || $('#' + id)).after(b); };
 
   /* ── 麵團怎麼膨起來？ ── */
-  const method = TM.sequence({
-    mount: inlineBar('method'),
-    reset() { click('#resetExperiment'); },
-    doneNote: ['✔ 示範完畢；按「從頭重播」可再看一次', '✔ Done. Press Replay to watch again'],
-    steps: [
-      { hold: 2,  note: ['💬 想一想：要知道酵母菌有沒有造成氣泡，該改變哪一個變因？', '💬 Which variable should we change to test yeast?'] },
-      { hold: 7,  run: () => click('[data-choice="water"]'), note: ['先試試改變「水量」…', 'Try changing the amount of water first…'] },
-      { hold: 7,  run: () => click('[data-choice="sugar"]'), note: ['再試試改變「糖量」…', 'Now try changing the amount of sugar…'] },
-      { hold: 6,  run: () => click('[data-choice="yeast"]'), note: ['改成「有沒有酵母菌」，兩組只差這一項', 'Change only “yeast or no yeast”'] },
-      { hold: 12, run: () => click('#runExperiment'), note: ['觀察氣球：哪一組膨脹？', 'Watch the balloons: which one inflates?'] }
-    ]
-  });
+  const method = {
+    mount(b) { b.classList.add('teach-inline'); $('#exploreCanvas').after(b); },
+    enter() { root.BioExplore.tour(); },
+    exit() { root.BioExplore.student(); },
+    restart() { root.BioExplore.tour(); },
+    tick() { /* 動畫自己有時間軸 */ },
+    togglePause() { root.BioExplore.toggle(); },
+    isPaused() { return root.BioExplore.paused(); },
+    done() { return root.BioExplore.over(); },
+    progress() { return root.BioExplore.progress(); },
+    note() { return ''; }
+  };
 
   /* ── 生命靠什麼撐下去？ ── */
   const needs = TM.sequence({

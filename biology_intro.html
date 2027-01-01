@@ -174,6 +174,7 @@
 <link rel="stylesheet" href="assets/biology/biosphere_cinema_1224_v1.css?v=20261224-a">
 <link rel="stylesheet" href="assets/biology/teach_mode_1030_v1.css?v=20261030-v1">
 <link rel="stylesheet" href="assets/biology/lesson_quiz_static_1026_v1.css">
+<link rel="stylesheet" href="assets/biology/biology_intro_0101_v1.css?v=20270101-a">
 <script defer src="assets/biology/lesson_quiz_inject_1026_v1.js?v=20261029-opt"></script>
 <script defer src="assets/biology/lesson_quiz_static_1026_v1.js?v=20261029-opt"></script>
 <script defer src="assets/biology/quiz_intro_1026_v1.js?v=20261224-a"></script>
@@ -203,35 +204,23 @@
     <h2 data-zh="一個洞，能問出多少科學問題？" data-en="How many questions can one air pocket raise?">一個洞，能問出多少科學問題？</h2>
     <p class="lead" data-zh="先觀察，再猜測；讓兩組只差一個條件，結果才有得比較。" data-en="Observe, propose an explanation, then change just one condition so the two groups can be compared.">先觀察，再猜測；讓兩組只差一個條件，結果才有得比較。</p>
     <div class="hook-box"><div class="xiaozhen-logo"><img src="assets/characters/xiaozhen/teaching.png" alt="曉臻老師"></div><div><div class="hook-title" data-zh="曉臻老師說：" data-en="Teacher Xiaozhen asks:">曉臻老師說：</div><div class="hook-text" data-zh="麵團裡的小洞真的是酵母菌造成的嗎？你會怎麼設計一個公平的實驗？" data-en="Did yeast really make the little holes in the dough? How would you design a fair test?">麵團裡的小洞真的是酵母菌造成的嗎？你會怎麼設計一個公平的實驗？</div></div></div>
-    <div class="board">
-      <h3 data-zh="🧪 先找出唯一要改變的條件" data-en="🧪 Choose the one condition to change">🧪 先找出唯一要改變的條件</h3>
-      <p data-zh="兩瓶都有水、糖與麵粉；如果要驗證『酵母菌會產生氣體』，兩組應該只差什麼？" data-en="Both flasks have water, sugar, and flour. To test whether yeast produces gas, what should be the only difference?">兩瓶都有水、糖與麵粉；如果要驗證『酵母菌會產生氣體』，兩組應該只差什麼？</p>
-      <div class="choice-row" id="variableChoices">
-        <button class="choice" type="button" data-choice="yeast" data-zh="酵母菌" data-en="Yeast">酵母菌</button>
-        <button class="choice" type="button" data-choice="sugar" data-zh="糖的量" data-en="Amount of sugar">糖的量</button>
-        <button class="choice" type="button" data-choice="water" data-zh="水的量" data-en="Amount of water">水的量</button>
-      </div>
-      <svg class="scene" viewBox="0 0 960 430" role="img" aria-label="兩組酵母菌發酵實驗的錐形瓶與氣球示意圖">
-        <defs><linearGradient id="glass" x1="0" x2="1"><stop stop-color="#80e4ed" stop-opacity=".12"/><stop offset=".5" stop-color="#f2fffb" stop-opacity=".04"/><stop offset="1" stop-color="#9cebef" stop-opacity=".14"/></linearGradient><linearGradient id="liquid" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d6ad62" stop-opacity=".75"/><stop offset="1" stop-color="#84633e" stop-opacity=".9"/></linearGradient></defs>
-        <ellipse cx="480" cy="387" rx="420" ry="25" fill="#76cbb8" opacity=".09"/>
-        <path d="M30 380H930" stroke="#b0e6d5" stroke-opacity=".55" stroke-width="5"/>
-        <g fill="url(#glass)" stroke="#c6f5f4" stroke-width="6" stroke-linejoin="round">
-          <path d="M209 131V196L128 349Q117 373 146 378H334Q363 373 352 349L271 196V131"/>
-          <path d="M689 131V196L608 349Q597 373 626 378H814Q843 373 832 349L751 196V131"/>
-        </g>
-        <g fill="url(#liquid)"><path d="M158 315H322L341 356Q347 367 332 368H148Q133 367 139 356Z"/><path d="M638 315H802L821 356Q827 367 812 368H628Q613 367 619 356Z"/></g>
-        <path d="M168 281L145 353" stroke="#e3ffff" stroke-opacity=".52" stroke-width="8" stroke-linecap="round"/><path d="M648 281L625 353" stroke="#e3ffff" stroke-opacity=".52" stroke-width="8" stroke-linecap="round"/>
-        <path d="M209 132H271M689 132H751" stroke="#c6f5f4" stroke-width="7"/>
-        <path d="M240 125V135M720 125V135" stroke="#ffdb9f" stroke-width="5"/>
-        <ellipse id="controlBalloon" cx="240" cy="115" rx="12" ry="10" fill="#f4ba7b" stroke="#ffdb9f" stroke-width="5"/>
-        <ellipse id="testBalloon" cx="720" cy="115" rx="12" ry="10" fill="#f4ba7b" stroke="#ffdb9f" stroke-width="5"/>
-        <g id="yeastBubbles" opacity="0" fill="#ffefbd"><circle cx="682" cy="317" r="5"/><circle cx="711" cy="338" r="4"/><circle cx="750" cy="301" r="6"/><circle cx="772" cy="333" r="4"/><circle cx="724" cy="310" r="3"/></g>
-      </svg>
+    <div class="board bi-panel" id="explorePanel">
+      <h3 data-zh="🔎 從一個洞，走到一個結論" data-en="🔎 From one hole to a conclusion">🔎 從一個洞，走到一個結論</h3>
+      <div class="bi-steps" id="exploreSteps" role="group" aria-label="科學探究步驟 Steps of inquiry"><button class="bi-step" type="button" aria-pressed="false" data-zh="1 觀察" data-en="1 Observe">1 觀察</button><button class="bi-step" type="button" aria-pressed="false" data-zh="2 提出問題" data-en="2 Ask">2 提出問題</button><button class="bi-step" type="button" aria-pressed="false" data-zh="3 提出假說" data-en="3 Hypothesis">3 提出假說</button><button class="bi-step" type="button" aria-pressed="false" data-zh="4 設計實驗" data-en="4 Design">4 設計實驗</button><button class="bi-step" type="button" aria-pressed="false" data-zh="5 結果與結論" data-en="5 Conclusion">5 結果與結論</button></div>
+      <canvas class="bi-canvas" id="exploreCanvas" width="960" height="540" role="img" aria-label="科學探究五個步驟的動畫：觀察麵團的小洞、提出問題、提出假說、設計實驗、得到結論"></canvas>
+      <p class="bi-caption" id="exploreCaption"></p>
       <div class="experiment-key"><div><b data-zh="對照組" data-en="Control group">對照組</b><span data-zh="水＋糖＋麵粉；不加酵母菌" data-en="Water + sugar + flour; no yeast">水＋糖＋麵粉；不加酵母菌</span></div><div><b data-zh="實驗組" data-en="Experimental group">實驗組</b><span data-zh="水＋糖＋麵粉；加入酵母菌" data-en="Water + sugar + flour; with yeast">水＋糖＋麵粉；加入酵母菌</span></div></div>
-      <div class="control-row"><button id="runExperiment" class="action-btn primary" type="button" disabled data-zh="開始觀察" data-en="Run the test">開始觀察</button><button id="resetExperiment" class="action-btn" type="button" data-zh="重置" data-en="Reset">重置</button></div>
-      <p id="experimentStatus" class="status" role="status" aria-live="polite">先選出操作變因，再開始實驗。</p>
     </div>
     <div class="concept"><strong data-zh="概念收束｜" data-en="Takeaway | ">概念收束｜</strong><span data-zh="操作變因是「有沒有酵母菌」；水、糖、麵粉等條件保持相同；觀察氣球膨脹程度，才知道結果與哪個條件有關。" data-en="The manipulated variable is whether yeast is added. Keep water, sugar, flour, and other conditions the same; then compare balloon inflation.">操作變因是「有沒有酵母菌」；水、糖、麵粉等條件保持相同；觀察氣球膨脹程度，才知道結果與哪個條件有關。</span></div>
+    <div class="board bi-panel" id="yeastLabPanel">
+      <h3 data-zh="🧪 換你動手：設計一個公平的實驗" data-en="🧪 Your turn: design a fair test">🧪 換你動手：設計一個公平的實驗</h3>
+      <p data-zh="兩瓶都有水、糖與麵粉；如果要驗證『酵母菌會產生氣體』，兩組應該只差什麼？" data-en="Both flasks have water, sugar, and flour. To test whether yeast produces gas, what should be the only difference?">兩瓶都有水、糖與麵粉；如果要驗證『酵母菌會產生氣體』，兩組應該只差什麼？</p>
+      <canvas class="bi-canvas" id="yeastLab" width="960" height="540" role="img" aria-label="實驗台：兩個錐形瓶，以及水、糖、麵粉、酵母菌、氣球，可以拖曳"></canvas>
+      <div class="bi-readout"><div class="bi-result" id="labResult" role="status" aria-live="polite"><b></b><span></span></div>
+      <table class="bi-table" id="labTable"></table></div>
+      <div class="bi-lab-btns"><button class="bi-lab-btn primary" id="labRun" type="button" data-zh="▶ 靜置觀察（時間快轉）" data-en="▶ Wait and observe (time-lapse)">▶ 靜置觀察（時間快轉）</button><button class="bi-lab-btn" id="labClearL" type="button" data-zh="清空左瓶" data-en="Empty left">清空左瓶</button><button class="bi-lab-btn" id="labClearR" type="button" data-zh="清空右瓶" data-en="Empty right">清空右瓶</button><button class="bi-lab-btn" id="labReset" type="button" data-zh="↺ 全部重做" data-en="↺ Start over">↺ 全部重做</button></div>
+      <p class="bi-hint" data-zh="黃色格子＝兩瓶不同的條件。水、糖、麵粉每瓶最多加 2 份；兩瓶放在同一張桌上、觀察一樣久。點一下套著氣球的瓶子，可以把氣球拿下來。" data-en="Yellow cells mark what differs between the flasks. Each flask holds up to 2 portions of water, sugar and flour. Both stand on the same table for the same time. Tap a capped flask to take its balloon off.">黃色格子＝兩瓶不同的條件。水、糖、麵粉每瓶最多加 2 份；兩瓶放在同一張桌上、觀察一樣久。點一下套著氣球的瓶子，可以把氣球拿下來。</p>
+    </div>
   </section>
 
   <section id="phenomena" class="lesson" hidden>
@@ -379,18 +368,9 @@
 </main>
 <script>
 (()=>{
-  let lang='zh',currentTab='method',experimentRaf=0,selectedVariable='',experimentProgress=0,quizIndex=0,quizAnswered=false,selectedNeed='';
+  let lang='zh',currentTab='method',quizIndex=0,quizAnswered=false,selectedNeed='';
   const $=id=>document.getElementById(id);
   const tr=(zh,en)=>lang==='en'?en:zh;
-  const experimentStatus=$('experimentStatus');
-  const experimentMessages={choose:['先選出操作變因，再開始實驗。','Choose the manipulated variable, then run the test.'],wrong:['若同時改變水或糖的量，就無法確定結果是不是酵母菌造成的。','If water or sugar changes too, you cannot tell whether yeast caused the result.'],ready:['正確！兩組只差「是否加入酵母菌」。現在觀察氣球。','Correct! The only difference is whether yeast is added. Now watch the balloons.'],running:['正在觀察：實驗組產生氣體，氣球慢慢膨脹。','Observing: the experimental group produces gas and its balloon slowly inflates.'],done:['實驗組氣球膨脹，對照組沒有。這個結果支持「酵母菌參與產生氣體」的假說。','The experimental balloon inflates while the control does not. This result supports the hypothesis that yeast contributes to gas production.']};
-  let experimentState='choose';
-  function paintExperimentStatus(){experimentStatus.textContent=tr(...experimentMessages[experimentState]);}
-  function drawBalloon(progress){const b=$('testBalloon');b.setAttribute('rx',String(12+52*progress));b.setAttribute('ry',String(10+60*progress));b.setAttribute('cy',String(115-45*progress));$('yeastBubbles').setAttribute('opacity',progress>0&&progress<1?'0.85':'0');}
-  function resetExperiment(){if(experimentRaf)cancelAnimationFrame(experimentRaf);experimentRaf=0;experimentProgress=0;selectedVariable='';experimentState='choose';drawBalloon(0);$('runExperiment').disabled=true;document.querySelectorAll('[data-choice]').forEach(b=>b.classList.remove('active'));paintExperimentStatus();}
-  $('variableChoices').addEventListener('click',e=>{const b=e.target.closest('[data-choice]');if(!b)return;if(experimentRaf)cancelAnimationFrame(experimentRaf);experimentRaf=0;experimentProgress=0;drawBalloon(0);selectedVariable=b.dataset.choice;document.querySelectorAll('[data-choice]').forEach(x=>x.classList.toggle('active',x===b));const correct=selectedVariable==='yeast';$('runExperiment').disabled=!correct;experimentState=correct?'ready':'wrong';paintExperimentStatus();});
-  $('runExperiment').addEventListener('click',()=>{if(selectedVariable!=='yeast')return;if(experimentRaf)cancelAnimationFrame(experimentRaf);experimentState='running';paintExperimentStatus();$('runExperiment').disabled=true;const start=performance.now();function frame(now){experimentProgress=Math.min((now-start)/4600,1);drawBalloon(experimentProgress);if(experimentProgress<1&&currentTab==='method')experimentRaf=requestAnimationFrame(frame);else{experimentRaf=0;if(experimentProgress>=1){experimentState='done';paintExperimentStatus();}}}experimentRaf=requestAnimationFrame(frame);});
-  $('resetExperiment').addEventListener('click',resetExperiment);
   const phenomena=[
     {zh:'國中生身高漸漸增加',en:'A student grows taller',answer:'growth',explain:['身高增加表示原本個體的大小增加，最直接呈現生長；並沒有產生另一個新個體。','Increasing height shows growth of the existing individual; it does not produce a new individual.'],hint:['留意題目說的是同一個人變大，還是產生新的個體。','Notice whether the same individual becomes larger or a new individual is produced.']},
     {zh:'狗媽媽生下一窩小狗',en:'A dog gives birth to puppies',answer:'reproduction',explain:['小狗是新產生的個體，所以是生殖。小狗之後身體變大，才是在描述牠的生長。','The puppies are new individuals, so this shows reproduction. Their later increase in size shows growth.'],hint:['這個事件有沒有產生新的個體？','Does this event produce new individuals?']},
@@ -432,15 +412,15 @@
   function paintBio(){const n=Number($('bioRange').value);$('bioProbe').style.top=`${50-n/220}%`;document.querySelectorAll('[data-alt]').forEach(b=>b.classList.toggle('active',Number(b.dataset.alt)===n));const sign=n>0?'+':'';let zone;if(n>0)zone=tr('大氣側','Air side');else if(n<0)zone=tr('海洋側','Ocean side');else zone=tr('海平面','Sea level');$('bioStatus').textContent=tr(`探測點：${zone} ${sign}${n.toLocaleString('zh-TW')} 公尺。注意：圖示不是生物分布的硬邊界。`,`Probe: ${zone}, ${sign}${n.toLocaleString('en-US')} m. The diagram does not show a hard boundary for life.`);}
   $('bioRange').addEventListener('input',paintBio);
   document.querySelectorAll('[data-alt]').forEach(b=>b.addEventListener('click',()=>{$('bioRange').value=b.dataset.alt;paintBio();}));
-  document.querySelectorAll('.tab-btn').forEach(btn=>btn.addEventListener('click',()=>{const target=btn.dataset.tab;if(target===currentTab)return;if(experimentRaf){cancelAnimationFrame(experimentRaf);experimentRaf=0;if(experimentState==='running'){experimentState='ready';$('runExperiment').disabled=false;paintExperimentStatus();}}currentTab=target;document.querySelectorAll('.tab-btn').forEach(b=>{const active=b===btn;b.classList.toggle('active',active);b.setAttribute('aria-selected',String(active));});document.querySelectorAll('.lesson').forEach(p=>p.hidden=p.id!==target);btn.scrollIntoView({block:'nearest',inline:'nearest'});}));
-  function setLang(next){lang=next;document.documentElement.lang=next==='en'?'en':'zh-Hant';document.title=tr('生命與科學方法｜Physical-Boys','Life and Scientific Method | Physical-Boys');document.querySelectorAll('[data-zh][data-en]').forEach(el=>{el.textContent=el.dataset[next];});document.querySelectorAll('[data-alt-zh][data-alt-en]').forEach(el=>{el.alt=next==='en'?el.dataset.altEn:el.dataset.altZh;});$('langZh').classList.toggle('active',next==='zh');$('langEn').classList.toggle('active',next==='en');$('langZh').setAttribute('aria-pressed',String(next==='zh'));$('langEn').setAttribute('aria-pressed',String(next==='en'));$('introScreen').setAttribute('aria-label',tr('進入生命科學緒論','Enter Introduction to Life Science'));paintExperimentStatus();paintNeed();paintBio();renderQuiz();}
+  document.querySelectorAll('.tab-btn').forEach(btn=>btn.addEventListener('click',()=>{const target=btn.dataset.tab;if(target===currentTab)return;currentTab=target;document.querySelectorAll('.tab-btn').forEach(b=>{const active=b===btn;b.classList.toggle('active',active);b.setAttribute('aria-selected',String(active));});document.querySelectorAll('.lesson').forEach(p=>p.hidden=p.id!==target);btn.scrollIntoView({block:'nearest',inline:'nearest'});}));
+  function setLang(next){lang=next;document.documentElement.lang=next==='en'?'en':'zh-Hant';document.title=tr('生命與科學方法｜Physical-Boys','Life and Scientific Method | Physical-Boys');document.querySelectorAll('[data-zh][data-en]').forEach(el=>{el.textContent=el.dataset[next];});document.querySelectorAll('[data-alt-zh][data-alt-en]').forEach(el=>{el.alt=next==='en'?el.dataset.altEn:el.dataset.altZh;});$('langZh').classList.toggle('active',next==='zh');$('langEn').classList.toggle('active',next==='en');$('langZh').setAttribute('aria-pressed',String(next==='zh'));$('langEn').setAttribute('aria-pressed',String(next==='en'));$('introScreen').setAttribute('aria-label',tr('進入生命科學緒論','Enter Introduction to Life Science'));paintNeed();paintBio();renderQuiz();}
   $('langZh').addEventListener('click',()=>setLang('zh'));
   $('langEn').addEventListener('click',()=>setLang('en'));
   function closeIntro(){$('introScreen').hidden=true;document.body.style.overflow='';$('langZh').focus();}
   $('introScreen').addEventListener('click',closeIntro);
   $('introScreen').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();closeIntro();}});
   document.body.style.overflow='hidden';
-  drawBalloon(0);setLang('zh');
+  setLang('zh');
 })();
 </script>
 <script src="assets/biology/chapter1_compact_1008_v1.js"></script>
@@ -450,8 +430,14 @@
 <script>
 window.biosphereJourney = BiosphereCinema.mount();
 </script>
+<script src="assets/anim_progress_bar_1105_v1.js"></script>
+<script src="assets/chem_pour_rod_1207_v1.js"></script>
+<script src="assets/biology/biology_intro_kit_0101_v1.js?v=20270101-a"></script>
+<script src="assets/biology/biology_intro_explore_0101_v1.js?v=20270101-a"></script>
+<script src="assets/biology/biology_intro_yeastlab_0101_v1.js?v=20270101-a"></script>
+<script src="assets/biology/biology_intro_needs_0101_v1.js?v=20270101-a"></script>
 <script src="assets/biology/teach_core_1030_v1.js?v=20261030-v1"></script>
-<script src="assets/biology/biology_intro_teach_1030_v1.js?v=20261030-v1"></script>
+<script src="assets/biology/biology_intro_teach_1030_v1.js?v=20270101-a"></script>
 <script src="assets/pen_tool_1031_v1.js?v=20261102-p4" defer></script>
 <script defer src="assets/site_fabs_1203_v1.js?v=20261227-a"></script>
 <script defer src="assets/tv_mode_1203_v1.js?v=20261203-a"></script>

@@ -1,0 +1,42 @@
+/* biology_intro｜探究動畫、學生實驗台、池塘疊加動畫的版面（2027-01-01） */
+#method .bi-panel{display:flex;flex-direction:column;gap:12px;padding:16px;margin:18px 0}
+#method .bi-panel h3{margin:0}
+#method .bi-panel p{margin:0}
+.bi-canvas{display:block;width:100%;height:auto;aspect-ratio:960/540;border-radius:12px;border:2px solid rgba(253,224,71,.55);background:#12302a}
+#exploreCanvas{touch-action:manipulation}
+#yeastLab{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+@media(max-width:600px){.bi-canvas{aspect-ratio:600/700}#method .bi-panel{padding:10px}}
+.bi-steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+body.bio-atomics .bi-step,body.bio-atomics .bi-lab-btn{appearance:none;-webkit-appearance:none;min-height:44px;padding:6px 8px;border:2px solid rgba(85,233,255,.46);border-radius:10px;background:#23483d;color:var(--white);font:700 18px/1.3 'Noto Sans TC',sans-serif;touch-action:manipulation}
+body.bio-atomics .bi-step.active{background:var(--yellow);border-color:var(--yellow);color:var(--bg-deep)}
+.bi-caption{min-height:3.3em;padding:10px 14px;border-left:5px solid var(--teal);border-radius:6px;background:rgba(85,233,255,.08);font-size:22px;line-height:1.6;font-weight:700}
+body.mode-teacher .bi-caption{display:none}
+.bi-readout{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:10px;align-items:start}
+.bi-result{min-height:112px;padding:10px 14px;border:2px solid rgba(85,233,255,.5);border-left-width:7px;border-radius:10px;background:rgba(85,233,255,.08);font-size:20px;line-height:1.5}
+.bi-result b{display:block;color:var(--yellow);font-size:22px;line-height:1.4}.bi-result b:empty{display:none}
+.bi-result.good{border-color:var(--green);background:rgba(74,222,128,.12)}.bi-result.good b{color:var(--green)}
+.bi-result.bad,.bi-result.warn{border-color:var(--orange);background:rgba(251,146,60,.11)}.bi-result.bad b,.bi-result.warn b{color:#ffb27a}
+.bi-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:20px;line-height:1.35;text-align:center}
+.bi-table th,.bi-table td{padding:6px 4px;border:1px solid var(--rule)}
+.bi-table tr:first-child th,.bi-table th:first-child{color:var(--teal);background:rgba(255,255,255,.04)}
+.bi-table .diff,.bi-table tr:first-child th.diff{background:rgba(253,224,71,.2);color:var(--yellow);font-weight:900}
+.bi-table .obs{font-weight:900}
+.bi-lab-btns{display:grid;grid-template-columns:1.7fr 1fr 1fr 1fr;gap:8px}
+body.bio-atomics .bi-lab-btn.primary{background:var(--yellow);border-color:var(--yellow);color:var(--bg-deep)}
+body.bio-atomics .bi-lab-btn:disabled{opacity:.48;cursor:not-allowed}
+.bi-hint{font-size:18px!important;line-height:1.5!important;color:var(--muted)}
+html.tv-on #yeastLab{max-width:840px;margin:0 auto}
+#yeastLab,#exploreCanvas{scroll-margin:8px}
+.bi-table tr>:first-child{width:13%}.bi-table tr>:last-child{width:21%}
+@media(max-width:940px){.bi-readout{grid-template-columns:1fr}}
+@media(max-width:600px){
+ .bi-steps{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.bi-step{grid-column:span 2}.bi-step:nth-child(n+4){grid-column:span 3}#yeastLab,#exploreCanvas{scroll-margin-top:66px}body.bio-atomics .bi-step{font-size:15px;padding:4px 2px}
+ .bi-lab-btns{grid-template-columns:repeat(3,minmax(0,1fr))}.bi-lab-btns .primary{grid-column:1/-1}body.bio-atomics .bi-lab-btn{font-size:15px;padding:6px 2px;white-space:nowrap}
+ .bi-caption,.bi-result{font-size:19px}.bi-result b{font-size:21px}.bi-table{font-size:15px}.bi-table th,.bi-table td{padding:5px 2px}
+}
+/* 池塘：照片與疊加畫布同一格，大小與原本的照片相同 */
+.bi-pond{position:relative;width:100%;max-width:907px;margin:0 auto;aspect-ratio:1672/940;overflow:hidden;border-radius:13px}
+body.bio-atomics.bio-explain-v2 .bio-needs-view .bi-pond .habitat-image{position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:cover;margin:0}
+.bi-pond canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.bio-needs-workbench.scope-full .bi-pond{max-width:none;width:min(100%,calc(var(--bio-needs-h,360px) * var(--ar)))}
+body.bio-atomics.bio-explain-v2 .bio-needs-workbench.scope-full .bi-pond .habitat-image{width:100%;height:100%;max-height:none}
