@@ -1,6 +1,7 @@
 /* ==================================================================
    biology_matter_transport｜老師講解／學生操作（2026-10-30）
    外層加法：不改 matter_transport_v5.js 與頁面任何原有程式；老師模式＝替老師點原本的按鈕。
+     材料從哪來？   從原子到細胞五步動畫自動連播（2027-01-01）
      小的變成大的   分散的葡萄糖 → 連接成長鏈
      是牆，還是門？ 氧氣 → 水 → 葡萄糖 → 澱粉 → 蛋白質
      沒攪拌也散開   清水重置 → 加入一滴色素（正常速度）→ 加速觀察
@@ -28,16 +29,24 @@
   }
 
   TM.whenReady(() => q('#lessonTabs .tab-btn') && q('#diffusionLab') && q('#osmosisLab') && q('#chainSeparate'), () => {
+    /* 分頁1：動畫自己有時間軸，老師模式＝從頭連播 */
+    const LV = () => root.MatterArt.levels;
+    const levels = {
+      mount(b) { b.classList.add('teach-inline'); q('#levelsCanvas').after(b); },
+      enter() { LV().tour(); }, exit() { LV().student(); }, tick() {}, togglePause() { LV().toggle(); },
+      isPaused() { return LV().paused(); }, done() { return LV().over(); }, progress() { return LV().progress(); }, note() { return ''; }
+    };
+    const freeze = p => root.MatterTransport.setFrozen(p);
     const chain = TM.sequence({
-      mount: afterH3('lesson1'), reset() { press('#chainSeparate'); }, doneNote: DONE,
+      mount: afterH3('lesson1'), setPaused: freeze, reset() { freeze(false); press('#chainSeparate'); }, doneNote: DONE,
       steps: [
-        { hold: 7, run: () => press('#chainSeparate'), note: L('分散的葡萄糖小分子', 'Separate glucose molecules') },
+        { hold: 7, run: () => press('#chainSeparate'), note: L('分散的小分子：葡萄糖和胺基酸', 'Separate small molecules: glucose and amino acids') },
         { hold: 9, run: () => press('#chainJoin'), note: L('連接成長鏈：多個小分子接成大分子', 'Joined into a long chain: small molecules become a large one') }
       ]
     });
     const mem = [['#memOxygen', '氧氣 O₂', 'Oxygen O₂'], ['#memWater', '水', 'Water'], ['#memGlucose', '葡萄糖', 'Glucose'], ['#memStarch', '澱粉', 'Starch'], ['#memProtein', '蛋白質', 'Protein']];
     const membrane = TM.sequence({
-      mount: afterH3('lesson2'), reset() { press('#memOxygen'); }, doneNote: DONE,
+      mount: afterH3('lesson2'), setPaused: freeze, reset() { freeze(false); press('#memOxygen'); }, doneNote: DONE,
       steps: mem.map(m => ({ hold: 8, run: () => press(m[0]), note: L(m[1] + '：能不能通過細胞膜？', m[2] + ': can it cross the membrane?') }))
     });
     const diffusion = TM.sequence({
@@ -62,7 +71,7 @@
       insertBefore: q('#lessonTabs'),
       getTab: tabOf,
       tabButtons: Array.from(doc.querySelectorAll('#lessonTabs .tab-btn')),
-      drivers: { '1': chain, '2': membrane, '3': diffusion, '4': osmosis }
+      drivers: { '0': levels, '1': chain, '2': membrane, '3': diffusion, '4': osmosis }
     });
   });
 })(window);

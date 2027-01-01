@@ -1,0 +1,15 @@
+/* 生命的材料與細胞膜｜新動畫版面（2027-01-01）：只管畫布大小與分頁1的步驟鈕。
+   --tvz＝電視模式的放大倍率（沒開＝1），高度要先除掉，畫布才不會超出電視畫面。 */
+body.matter-page .lesson .board canvas.chain-canvas{aspect-ratio:900/480;width:min(100%,max(420px,calc((100dvh / var(--tvz,1) - 190px) * 1.875)))}
+body.matter-page.mode-teacher .lesson .board canvas.chain-canvas{width:min(100%,max(420px,calc((100dvh / var(--tvz,1) - 250px) * 1.875)))}
+body.matter-page .bio2-bench:not(.is-expanded) .bio2-media canvas{width:min(100%,max(420px,calc((100dvh / var(--tvz,1) - 300px) * 1.66667)))}
+body.matter-page.mode-teacher .bio2-bench:not(.is-expanded) .bio2-media canvas{width:min(100%,max(420px,calc((100dvh / var(--tvz,1) - 400px) * 1.66667)))}
+.mt-levels{display:flex;flex-direction:column;gap:12px;padding:16px;margin:18px 0}
+.mt-levels>*{margin:0!important}
+#levelsCanvas{display:block;margin-inline:auto!important;width:min(100%,max(420px,calc((100dvh / var(--tvz,1) - 250px) * 1.66667)));aspect-ratio:900/540;border-radius:12px;border:2px solid rgba(253,224,71,.55);box-sizing:border-box;touch-action:manipulation;scroll-margin:76px}
+.mt-steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+body.bio-atomics .mt-step{appearance:none;-webkit-appearance:none;min-height:44px;padding:6px 6px;border:2px solid rgba(85,233,255,.46);border-radius:10px;background:#23483d;color:var(--white);font:700 18px/1.3 'Noto Sans TC',sans-serif;touch-action:manipulation}
+body.bio-atomics .mt-step.active{background:var(--yellow);border-color:var(--yellow);color:var(--bg-deep)}
+.mt-caption{min-height:3.4em;padding:10px 14px;border-left:5px solid var(--teal);border-radius:6px;background:rgba(85,233,255,.08);font-size:22px;line-height:1.6;font-weight:700}
+body.mode-teacher .mt-caption{display:none}
+@media(max-width:600px){.mt-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.mt-levels{padding:10px}}

@@ -184,8 +184,10 @@
       else oxygenMolecule(c,x,y);
     }
   }
-  Object.assign(api, { drawDiffusion, drawOsmosis, drawChain, drawMembrane,drawRedCell,waterMolecule,plantGeometry,redCellGeometry,starchGeometry,advanceWater,insideOutline,outlineArea,oxygenMolecule,proteinGeometry,drawProtein });
+  Object.assign(api, { deformPlantPoint, drawDiffusion, drawOsmosis, drawChain, drawMembrane,drawRedCell,waterMolecule,plantGeometry,redCellGeometry,starchGeometry,advanceWater,insideOutline,outlineArea,oxygenMolecule,proteinGeometry,drawProtein });
   if (typeof document === 'undefined') return;
+  // 2027-01-01 老師授權重畫：畫面改由 MatterArt（matter_transport_*_0101_v1.js）繪製；上方模型與舊畫法保留，MatterArt 沒載入時仍用舊畫法。
+  const art = root.MatterArt && root.MatterArt.chain && root.MatterArt.levels ? root.MatterArt : null;
   const $ = id => document.getElementById(id);
   const bi = (zh, en, tag = 'p', cls = '') => `<${tag}${cls ? ` class="${cls}"` : ''} data-zh="${zh}" data-en="${en}">${zh}</${tag}>`;
   const btn = (id, zh, en, cls = 'action-btn') => `<button type="button" id="${id}" class="${cls}" data-zh="${zh}" data-en="${en}">${zh}</button>`;
@@ -203,18 +205,19 @@
   const bodies = [
     hook('樹葉、你的手和一杯水，看起來不同，會不會用了相同的材料？','A leaf, your hand, and water look different. Can they share the same building materials?') +
     bi('生命是用什麼組成的？','What is life made of?','h2') + bi('先把層次分清楚：原子不是細胞，小分子也不是一個小生物。','Keep the levels distinct: an atom is not a cell, and a small molecule is not a tiny organism.','p','lead') +
+    (art ? `<div class="board mt-levels" id="levelsPanel">${bi('從原子到細胞：一步一步看','From atoms to a cell, step by step','h3')}<canvas id="levelsCanvas" width="900" height="540" role="img" aria-label="從原子到細胞的五步動畫"></canvas><p class="mt-caption" id="levelsCaption" aria-live="polite"></p><div class="mt-steps" role="group" aria-label="動畫步驟 Animation steps">${art.levels.STEPS.map(t=>`<button type="button" class="mt-step" aria-pressed="false" data-zh="${t[0]}" data-en="${t[1]}">${t[0]}</button>`).join('')}</div>${bi('原創示意動畫：原子、分子與細胞沒有按同一比例畫；顏色只是方便辨認，真正的原子沒有這些顏色。','Original illustrative animation: atoms, molecules, and cells are not drawn to one scale. Colors only help identification; real atoms do not have these colors.','p','model-note')}</div>` : '') +
     `<div class="material-path"><article class="material-card">${bi('原子','Atoms','h3')}<div class="atomic-set atomic-elements"><span>C</span><span>H</span><span>O</span><span>N</span></div>${bi('碳、氫、氧、氮等原子，是生命物質的重要材料。','Carbon, hydrogen, oxygen, and nitrogen atoms are important components of biological matter.')}</article><article class="material-card">${bi('小分子','Small molecules','h3')}<div class="atomic-set"><span>H₂O</span><span>O₂</span></div>${bi('例如水、氧氣、二氧化碳與葡萄糖；原子依特定方式連接。','Examples include water, oxygen, carbon dioxide, and glucose: atoms joined in specific arrangements.')}</article><article class="material-card">${bi('大分子','Macromolecules','h3')}${bi('澱粉、蛋白質、核酸等，含有許多原子；部分由小分子單元連接而成。','Starch, proteins, and nucleic acids contain many atoms; some are built from linked smaller units.')}</article><article class="material-card">${bi('細胞','Cells','h3')}${bi('物質組成膜與胞器等構造，形成能表現生命現象的基本單位。','Materials form membranes and organelles within cells, the basic units capable of life processes.')}</article></div>` +
     photo('assets/biology/photos/elodea_clear_v2.jpg','水蘊草葉細胞｜真實光學顯微照片','Elodea leaf cells | real light micrograph','Juan Carlos Fonseca Mata','https://commons.wikimedia.org/wiki/File:Chloroplasts_-_Microscopic_view_of_Elodea_canadensis.jpg','CC BY-SA 4.0','https://creativecommons.org/licenses/by-sa/4.0/','細胞壁圍起的一整格才是一個細胞；綠色小顆粒是葉綠體，不是小分子。','An entire walled compartment is a cell; the green granules are chloroplasts, not small molecules.') +
     closure('原子 → 分子 → 細胞構造 → 細胞。不同層次不能混稱；細胞才是生命的基本單位。','Atoms → molecules → cellular structures → cells. These levels are not interchangeable; the cell is the basic unit of life.'),
     hook('白飯和葡萄糖都和醣類有關，為什麼一個能組成很長的分子？','Rice and glucose both involve carbohydrates. How can small units form a long molecule?') +
     bi('小分子如何變成大分子？','How do small units form large molecules?','h2') +
     `<div class="flow-compare"><article>${bi('葡萄糖 → 澱粉','Glucose → starch','h3')}${bi('許多葡萄糖單元可連接成澱粉。消化時，大分子分解成較小的分子，才方便吸收。','Many glucose units can join to form starch. Digestion breaks macromolecules into smaller molecules suitable for absorption.')}</article><article>${bi('胺基酸 → 蛋白質','Amino acids → proteins','h3')}${bi('蛋白質的基本小單元是胺基酸，不是葡萄糖；不同材料形成不同的大分子。','Proteins are built from amino acids, not glucose. Different building units form different macromolecules.')}</article></div>` +
-    `<div class="board">${bi('用手切換：分散的小單元／連接的長鏈','Switch between separate units and a connected chain','h3')}<div class="molecule-tools">${btn('chainSeparate','分散的葡萄糖','Separate glucose units')}${btn('chainJoin','連接成長鏈','Join a long chain')}</div><canvas id="chainCanvas" class="chain-canvas" width="900" height="360" aria-label="葡萄糖單元與長鏈教學模型"></canvas><p id="chainStatus" class="status" aria-live="polite"></p>${bi('原創概念模型：六角形代表葡萄糖單元，不是完整化學結構；只畫長鏈的一小段。按鈕不是實際合成反應。','Original concept model: hexagons stand for glucose units, not full chemical structures. Only a short chain segment is shown; the button is not a real synthesis reaction.','p','model-note')}</div>` +
+    `<div class="board">${bi('用手切換：分散的小單元／連接的長鏈','Switch between separate units and a connected chain','h3')}<div class="molecule-tools">${btn('chainSeparate','分散的小單元','Separate units')}${btn('chainJoin','連接成長鏈','Join a long chain')}</div><canvas id="chainCanvas" class="chain-canvas" width="900" height="480" aria-label="葡萄糖單元與長鏈教學模型"></canvas><p id="chainStatus" class="status" aria-live="polite"></p>${bi('原創概念模型：六角形代表葡萄糖單元，彩色圓珠代表不同的胺基酸，都不是完整化學結構；澱粉只畫一小段，蛋白質也畫得比真的短。按鈕不是實際合成反應。','Original concept model: hexagons stand for glucose units and colored beads for different amino acids, not full chemical structures. The starch is one short segment and the protein is shorter than real ones; the button is not a real synthesis reaction.','p','model-note')}</div>` +
     closure('「小分子」和「大分子」是相對的材料層次，不是小細胞和大細胞；連接方式也影響物質的性質。','Small molecules and macromolecules are material levels, not small and large cells. Their linkage also affects their properties.'),
     hook('細胞沒有嘴巴，怎麼讓需要的物質進來，又不讓所有東西隨便穿過？','Without a mouth, how does a cell admit useful materials without letting everything pass freely?') +
     bi('細胞膜是牆，還是門？','Is a cell membrane a wall or a gateway?','h2') +
     bi('細胞膜包圍細胞，具有選擇性通透性。能不能通過，不只看大小，也和物質性質、膜上的運輸構造有關。','A cell membrane encloses the cell and is selectively permeable. Passage depends on more than size: chemical properties and membrane transport structures matter.') +
-    `<div class="board">${bi('選一種物質，看看通過方式','Choose a material and explore its route','h3')}<div class="molecule-tools">${btn('memOxygen','氧氣 O₂','Oxygen O₂')}${btn('memWater','水','Water')}${btn('memGlucose','葡萄糖','Glucose')}${btn('memStarch','澱粉','Starch')}${btn('memProtein','蛋白質','Protein')}</div><canvas id="membraneCanvas" class="chain-canvas" width="900" height="360" aria-label="細胞膜選擇性通透模型"></canvas><p id="membraneStatus" class="status" aria-live="polite"></p>${bi('原創膜剖面示意，不按真實比例。水的通道與葡萄糖的運輸蛋白在此以簡化通路表示；不是所有小分子都能直接穿膜。','Original membrane cross-section, not to scale. Water channels and glucose transport proteins are simplified pathways here; not every small molecule freely crosses the membrane.','p','model-note')}</div>` +
+    `<div class="board">${bi('選一種物質，看看通過方式','Choose a material and explore its route','h3')}<div class="molecule-tools">${btn('memOxygen','氧氣 O₂','Oxygen O₂')}${btn('memWater','水','Water')}${btn('memGlucose','葡萄糖','Glucose')}${btn('memStarch','澱粉','Starch')}${btn('memProtein','蛋白質','Protein')}</div><canvas id="membraneCanvas" class="chain-canvas" width="900" height="480" aria-label="細胞膜選擇性通透模型"></canvas><p id="membraneStatus" class="status" aria-live="polite"></p>${bi('原創膜剖面示意，不按真實比例。水的通道與葡萄糖的運輸蛋白在此以簡化通路表示；不是所有小分子都能直接穿膜。','Original membrane cross-section, not to scale. Water channels and glucose transport proteins are simplified pathways here; not every small molecule freely crosses the membrane.','p','model-note')}</div>` +
     closure('細胞膜控制物質進出；不是完全密封，也不是只按分子大小篩選的網子。','The membrane regulates exchange: it is neither sealed shut nor a simple size-only sieve.'),
     hook('一滴顏色放進水裡，沒有攪拌，為什麼最後連遠處也變色？','A drop of dye is added to water without stirring. Why can distant regions eventually become colored?') +
     bi('沒有攪拌，為什麼也會散開？','Why does a substance spread without stirring?','h2') +
@@ -234,7 +237,7 @@
       <div class="control-row">${btn('osmPause','暫停','Pause')}${btn('osmReset','重做本條件','Repeat this condition')}${btn('osmFullscreen','⛶ 全螢幕操作','⛶ Expand lab')}</div>
       <div class="readouts"><div class="readout">${bi('細胞內相對水量','Relative cell water content','span')}<b id="osmVolume">100%</b></div><div class="readout">${bi('目前淨移動','Current net movement','span')}<b id="osmDirection"></b></div></div><p id="osmStatus" class="status" aria-live="polite"></p></div>
       <div class="lab-view"><div class="membrane-key"><span id="osmLegend"></span>${bi('橘點：不透膜的溶質示意','Orange: impermeant solute symbols','span')}</div>
-      <div class="water-key"><svg viewBox="0 0 80 58" width="80" height="58" role="img" aria-label="水分子示意"><circle cx="19" cy="17" r="12" fill="#f2ecd9"/><circle cx="61" cy="17" r="12" fill="#f2ecd9"/><circle cx="40" cy="34" r="21" fill="#f472b6"/></svg>${bi('米老鼠水分子：粉紅球是氧，兩顆白球是氫。青色粗箭頭只表示方向，不是水管。','Water molecule: pink oxygen with two white hydrogens. Thick cyan arrows indicate direction, not literal pipes.','span')}</div>
+      <div class="water-key"><svg viewBox="0 0 80 58" width="80" height="58" role="img" aria-label="水分子示意"><defs><radialGradient id="mtH" cx=".34" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".4" stop-color="#f2ecd9"/><stop offset="1" stop-color="#9a937f"/></radialGradient><radialGradient id="mtO" cx=".34" cy=".3" r=".8"><stop offset="0" stop-color="#ffe0ee"/><stop offset=".4" stop-color="#f472b6"/><stop offset="1" stop-color="#8f1f55"/></radialGradient></defs><circle cx="20.7" cy="20.3" r="12" fill="url(#mtH)"/><circle cx="59.3" cy="20.3" r="12" fill="url(#mtH)"/><circle cx="40" cy="35" r="20" fill="url(#mtO)"/></svg>${bi('米老鼠水分子：粉紅球是氧，兩顆白球是氫。青色箭頭表示方向，箭頭越粗表示那個方向的水越多；不是水管。','Water molecule: pink oxygen with two white hydrogens. Cyan arrows show direction, and a thicker arrow means more water that way; they are not literal pipes.','span')}</div>
       <canvas id="osmosisCanvas" width="900" height="540" aria-label="植物細胞與紅血球滲透比較"></canvas><p id="osmCaption" class="lab-caption"></p><div class="cell-parts" id="osmParts"></div></div></section>` +
     bi('成熟植物細胞：大型中央液胞可佔細胞體積約80～90%，細胞質是周邊薄層，細胞核位在細胞質內，不在液胞中。','Mature plant cells can have a central vacuole occupying about 80–90% of cell volume. Cytoplasm forms a thin peripheral layer, with the nucleus outside the vacuole.','p','exam-callout') +
     bi('原創定性模型、非實拍：這是二維剖面，不能用面積測真實體積。水分子與器官構造不按同一比例。細胞壁只有限度伸展；液胞形變不與水量讀數等比。紅血球模型的破膜門檻與秒數不是生理量測；兩種細胞的顯示比例不同。','Original qualitative model, not a photograph: this two-dimensional section is not a volume measurement. Molecules and organelles are not at one scale. Wall extension is limited; vacuole deformation is not proportional to the water readout. RBC lysis thresholds and timing are not physiological measurements; the two cells use different display scales.','p','model-note') +
@@ -261,14 +264,14 @@
     reset.addEventListener('click',()=>{zoom=1;x=0;y=0;points.clear();paint();});
     view.addEventListener('keydown',e=>{if(e.key==='+'||e.key==='='){zoom=clamp(zoom+.25,1,4);paint();}if(e.key==='-'){zoom=clamp(zoom-.25,1,4);paint();}if(e.key==='Home'){zoom=1;x=0;y=0;paint();}});
   });
-  let lang = 'zh', current = 0, raf = 0, last = 0, linked = false, species = 'oxygen', memTime = 0;
+  let lang = 'zh', current = 0, raf = 0, last = 0, linked = false, species = 'oxygen', memTime = 0, chainP = 0, chainTime = 0, diffTime = 0, frozen = false;
   let diff = makeDiffusion(), diffAdded = false, diffPaused = false, speed = 1;
   let osm = makeOsmosis(1), osmPaused = false, expanded = null, cellType='plant';
   const tr = (zh,en) => lang === 'zh' ? zh : en;
   function text(id, zh, en) { $(id).textContent = tr(zh,en); }
   function active(ids, chosen) { ids.forEach(id => { $(id).classList.toggle('active', id === chosen); $(id).setAttribute('aria-pressed', String(id === chosen)); }); }
   function updateStatus() {
-    const counts = diffusionCounts(diff); $('diffLeft').textContent = diffAdded ? counts.left : 0; $('diffRight').textContent = diffAdded ? counts.right : 0;
+    const landed = diffAdded && !(art && diff.fall < art.FALL), counts = diffusionCounts(diff); $('diffLeft').textContent = landed ? counts.left : 0; $('diffRight').textContent = landed ? counts.right : 0;
     const difference = Math.abs(counts.left - counts.right);
     text('diffStatus', !diffAdded ? '目前是清水。請加入色素。' : difference < 40 ? '分布已較均勻，粒子仍在運動；瞬間數量仍會起伏。' : '觀察兩邊的粒子數量；擴散不需要攪拌。', !diffAdded ? 'Clear water. Add dye to begin.' : difference < 40 ? 'The distribution is more uniform, but particles still move and counts fluctuate.' : 'Compare particle counts on the two sides. Diffusion needs no stirring.');
     $('osmVolume').textContent = osm.lysed?tr('已破膜','Lysed'):`${Math.round(osm.volume * 100)}%`;
@@ -278,7 +281,7 @@
     text('osmLegend',plant?'淡綠：細胞壁 · 青色：細胞膜':'紅色：紅血球 · 淡紅邊界：細胞膜（沒有細胞壁）',plant?'Pale green: wall · Cyan: membrane':'Red: RBC · Pale red boundary: membrane (no wall)');
     text('osmCaption',plant?(osm.external===0?'看淡紫液胞超過內側起始虛線：吸水會膨大，但細胞壁支撐，植物細胞不脹破。':osm.external===1?'等濃度：液胞維持接近起始虛線；切清水可看吸水膨大但不脹破，切較濃外液可看失水縮小。':'較濃外液：淡紫液胞縮到內側起始虛線以內，膜與細胞壁分開；細胞壁不跟著縮。')+'外側虛線是起始細胞壁。米老鼠水分子持續雙向穿過細胞壁、細胞膜。':'完整膜時，米老鼠水分子雙向跨膜。破膜後不再畫正常滲透箭頭，而顯示血紅素擴散及膜殘影。',plant?(osm.external===0?'The pale vacuole expands beyond its inner dashed starting outline. The wall supports swelling without bursting. ':osm.external===1?'The vacuole stays near its starting outline. Choose fresh water for swelling without bursting, or concentrated solution for shrinking. ':'The vacuole shrinks inside its starting outline; membrane separates from wall, which does not shrink. ')+'Outer dashes mark the starting wall. Water moves both ways through wall and membrane.':'Across an intact membrane, water moves both ways. After rupture, arrows stop and hemoglobin disperses around a membrane ghost.');
     text('osmParts',plant?'紫色圓體：細胞核（在細胞質內） · 淡紫大區：液胞 · 綠色橢圓：葉綠體':'人類成熟紅血球：無細胞核、無細胞壁、無葉綠體、無植物式大液胞。',plant?'Purple oval: nucleus in cytoplasm · Large pale violet region: vacuole · Green ovals: chloroplasts':'Mature human RBC: no nucleus, wall, chloroplasts, or large plant vacuole.');
-    text('chainStatus', linked ? '連接的葡萄糖單元：示意澱粉長鏈的一小段。' : '分散的葡萄糖單元：每一個六角形是一個小分子符號。', linked ? 'Linked glucose units: a short segment of a starch chain.' : 'Separate glucose units: each hexagon represents a small molecule.');
+    text('chainStatus', linked ? '連接起來：葡萄糖接成澱粉的一小段；胺基酸接成長鏈、再摺成蛋白質。' : '分散的小單元：每一個六角形是一個葡萄糖，每一顆圓珠是一個胺基酸。', linked ? 'Linked: glucose units form a segment of starch; amino acids form a chain that folds into a protein.' : 'Separate units: each hexagon is one glucose; each bead is one amino acid.');
     const messages = { oxygen: ['氧氣 O₂：兩顆氧原子相連，可透過膜脂質層擴散，雙向移動。','Oxygen O₂: two joined oxygen atoms; it diffuses through the lipid layer in both directions.'], water: ['水可通過細胞膜；許多細胞利用水通道加快通過。','Water crosses membranes; many cells use water channels to speed passage.'], glucose: ['葡萄糖通常需要膜上的運輸蛋白協助，不能只因為是小分子就直接穿過。','Glucose usually needs a transport protein; being small does not guarantee free passage.'], starch: ['澱粉不能像氧氣一樣直接穿過這個膜模型；通常須先分解成較小單元。','Starch cannot simply pass through this membrane model like oxygen; digestion first breaks it into smaller units.'], protein: ['蛋白質：許多胺基酸串連、摺疊的大分子，不能直接穿過此膜；圖中長鏈留在膜外。','Protein: a folded chain of many amino acids, too large to cross this membrane directly; the chains remain outside.'] };
     text('membraneStatus', ...messages[species]);
     if(species==='starch')text('membraneStatus','大型澱粉由大量葡萄糖單元相連，不能直接穿過此膜。這裡畫支鏈澱粉局部結構，澱粉也含直鏈成分；不是幾顆獨立小粒子，也不是完整分子的真實比例。','Large starch polymers contain many linked glucose units and cannot cross this membrane directly. This branched fragment represents amylopectin; starch also contains amylose. It is neither separate small particles nor a complete molecule drawn to scale.');
@@ -286,6 +289,14 @@
     text('osmPause',osmPaused ? '繼續' : '暫停',osmPaused ? 'Resume' : 'Pause');
   }
   function draw() {
+    if (art) {
+      const id = ['', 'chainCanvas', 'membraneCanvas', 'diffusionCanvas', 'osmosisCanvas'][current], c = id && art.begin($(id), 900, current < 3 ? 480 : 540);
+      if (current === 1) art.chain(c, chainP, chainTime);
+      if (current === 2) art.membrane(c, species, memTime);
+      if (current === 3) art.diffusion(c, diffAdded ? diff : { particles: [] }, diffTime);
+      if (current === 4) (cellType === 'plant' ? art.plant : art.redcell)(c, osm);
+      updateStatus(); return;
+    }
     if (current === 1) drawChain($('chainCanvas').getContext('2d'), linked);
     if (current === 2) drawMembrane($('membraneCanvas').getContext('2d'), species, memTime);
     if (current === 3) { if (diffAdded) drawDiffusion($('diffusionCanvas').getContext('2d'), diff); else drawDiffusion($('diffusionCanvas').getContext('2d'), {particles:[]}); }
@@ -294,30 +305,34 @@
   }
   function tick(now) {
     raf = 0; const dt = last ? Math.min(.05, Math.max(0, (now - last) / 1000)) : 0; last = now;
-    if (current === 2) memTime += dt;
-    if (current === 3 && diffAdded && !diffPaused) stepDiffusion(diff, dt * speed);
-    if (current === 4 && !osmPaused){const rates=cellType==='plant'?osmoticRates(osm):redCellRates(osm);advanceWater(osm,dt,rates);(cellType==='plant'?stepOsmosis:stepRedCell)(osm,dt);}
-    draw(); if (!document.hidden && current >= 2) raf = requestAnimationFrame(tick);
+    if (art && current === 0) { const more = art.levels.frame(dt); updateStatus(); if (!document.hidden && more) raf = requestAnimationFrame(tick); else last = 0; return; }
+    if (current === 1 && !frozen) { chainTime += dt; chainP = linked ? Math.min(1, chainP + dt / 4.2) : Math.max(0, chainP - dt / 1.6); }
+    if (current === 2 && !frozen) memTime += dt;
+    if (current === 3 && !diffPaused) diffTime += dt;
+    if (current === 3 && diffAdded && !diffPaused) { if (art && diff.fall < art.FALL) diff.fall += dt; else stepDiffusion(diff, dt * speed); }
+    if (current === 4 && !osmPaused){const rates=cellType==='plant'?osmoticRates(osm):redCellRates(osm);advanceWater(osm,dt,rates);if(art)art.stepWater(osm,dt,rates);(cellType==='plant'?stepOsmosis:stepRedCell)(osm,dt);}
+    draw(); if (!document.hidden && current >= (art ? 1 : 2)) raf = requestAnimationFrame(tick);
   }
-  function schedule() { if (raf) cancelAnimationFrame(raf); raf = 0; last = 0; draw(); if (current >= 2 && !document.hidden) raf = requestAnimationFrame(tick); }
+  function schedule() { if (raf) cancelAnimationFrame(raf); raf = 0; last = 0; if (art && current === 0) { if (!document.hidden) raf = requestAnimationFrame(tick); return; } draw(); if (current >= (art ? 1 : 2) && !document.hidden) raf = requestAnimationFrame(tick); }
+  function wake() { if (!raf && !document.hidden) raf = requestAnimationFrame(tick); }
   function exitLab() { if (expanded) { expanded.classList.remove('is-expanded'); expanded = null; document.body.classList.remove('lab-open'); updateFullButtons(); } }
   function updateFullButtons() { for (const [id, labID] of [['diffFullscreen','diffusionLab'],['osmFullscreen','osmosisLab']]) { const open = expanded === $(labID); text(id, open ? '⛶ 返回頁面' : '⛶ 全螢幕操作', open ? '⛶ Return to page' : '⛶ Expand lab'); $(id).setAttribute('aria-expanded', String(open)); } }
   function full(labID) { const lab = $(labID); if (expanded === lab) return exitLab(); exitLab(); expanded = lab; lab.classList.add('is-expanded'); document.body.classList.add('lab-open'); updateFullButtons(); }
-  function switchTab(k) { exitLab(); current = k; bodies.forEach((_,i) => { $('lesson' + i).hidden = i !== k; }); document.querySelectorAll('[data-tab]').forEach((b,i) => { b.classList.toggle('active', i === k); b.setAttribute('aria-pressed', String(i === k)); }); schedule(); }
+  function switchTab(k) { exitLab(); frozen = false; if (art && k === 0 && current !== 0) art.levels.enter(); current = k; bodies.forEach((_,i) => { $('lesson' + i).hidden = i !== k; }); document.querySelectorAll('[data-tab]').forEach((b,i) => { b.classList.toggle('active', i === k); b.setAttribute('aria-pressed', String(i === k)); }); schedule(); }
   function setLang(next) {
     lang = next; document.documentElement.lang = next === 'zh' ? 'zh-Hant' : 'en';
     document.querySelectorAll('[data-zh][data-en]').forEach(el => { el.textContent = el.dataset[next]; });
     document.querySelectorAll('[data-alt-zh]').forEach(el => { el.alt = next === 'zh' ? el.dataset.altZh : el.dataset.altEn; });
     document.querySelectorAll('img').forEach(el=>{if(!el.dataset.altZh)el.alt=tr('曉臻老師','Ms. Xiaozhen');});
-    const canvasLabels={chainCanvas:['葡萄糖單元與長鏈教學模型','Glucose units and a molecular-chain concept model'],membraneCanvas:['細胞膜選擇性通透模型','Selective membrane permeability model'],diffusionCanvas:['擴散的巨觀與微觀畫面','Macro and micro diffusion views'],osmosisCanvas:['植物細胞膨脹不脹破與紅血球溶血比較模型','Plant swelling without bursting and RBC hemolysis comparison']};
-    for(const [id,labels] of Object.entries(canvasLabels))$(id).setAttribute('aria-label',tr(...labels));
+    const canvasLabels={levelsCanvas:['從原子到細胞的五步動畫','Five-step animation from atoms to a cell'],chainCanvas:['葡萄糖、胺基酸單元與長鏈教學模型','Glucose and amino-acid units and a molecular-chain concept model'],membraneCanvas:['細胞膜選擇性通透模型','Selective membrane permeability model'],diffusionCanvas:['擴散的巨觀與微觀畫面','Macro and micro diffusion views'],osmosisCanvas:['植物細胞膨脹不脹破與紅血球溶血比較模型','Plant swelling without bursting and RBC hemolysis comparison']};
+    for(const [id,labels] of Object.entries(canvasLabels))if($(id))$(id).setAttribute('aria-label',tr(...labels));
     document.querySelectorAll('.water-key').forEach(el=>el.querySelector('svg').setAttribute('aria-label',tr('水分子示意','Water molecule symbol')));
     document.querySelectorAll('[data-language]').forEach(b => { const on = b.dataset.language === next; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); });
     $('introScreen').setAttribute('aria-label',tr('進入生命的材料與細胞膜教材','Enter the materials-of-life lesson'));
     $('lessonTabs').setAttribute('aria-label',tr('五個主分頁','Five main lesson tabs'));
     document.querySelectorAll('.floating-lang-container').forEach(el=>el.setAttribute('aria-label',tr('語言切換','Language selection')));
     document.title = tr('生命的材料與細胞膜｜Physical-Boys','The materials of life and cell membranes | Physical-Boys');
-    updateFullButtons(); schedule();
+    if (art) art.levels.lang(); updateFullButtons(); schedule();
   }
   const on = (id, fn) => $(id).addEventListener('click',fn);
   $('introScreen').addEventListener('click', () => { $('introScreen').hidden = true; });
@@ -326,12 +341,12 @@
   on('chainSeparate',()=>{linked=false;active(['chainSeparate','chainJoin'],'chainSeparate');draw();});
   on('chainJoin',()=>{linked=true;active(['chainSeparate','chainJoin'],'chainJoin');draw();});
   for (const [id,value] of [['memOxygen','oxygen'],['memWater','water'],['memGlucose','glucose'],['memStarch','starch'],['memProtein','protein']]) on(id,()=>{species=value;active(['memOxygen','memWater','memGlucose','memStarch','memProtein'],id);draw();});
-  function addDye(x=.16,y=.48) { diff=makeDiffusion(x,y);diffAdded=true;diffPaused=false;schedule(); }
+  function addDye(x=.16,y=.48) { diff=makeDiffusion(x,y);if(art){diff.fall=0;diff.x0=x;diff.y0=y;}diffAdded=true;diffPaused=false;schedule(); }
   on('diffAdd',()=>addDye()); on('diffReset',()=>{diff=makeDiffusion();diffAdded=false;diffPaused=false;draw();});
   on('diffPause',()=>{diffPaused=!diffPaused;draw();});
   on('diffNormal',()=>{speed=1;active(['diffNormal','diffFast'],'diffNormal');});
   on('diffFast',()=>{speed=4;active(['diffNormal','diffFast'],'diffFast');});
-  $('diffusionCanvas').addEventListener('pointerdown',e=>{const r=$('diffusionCanvas').getBoundingClientRect(),x=(e.clientX-r.left)*900/r.width,y=(e.clientY-r.top)*540/r.height;if(x>=109&&x<=369&&y>=204&&y<=429)addDye(clamp((x-109)/260,.05,.95),clamp((y-204)/225,.05,.95));});
+  $('diffusionCanvas').addEventListener('pointerdown',e=>{const r=$('diffusionCanvas').getBoundingClientRect(),x=(e.clientX-r.left)*900/r.width,y=(e.clientY-r.top)*540/r.height;const B=art?art.BOX:{x:109,y:204,w:260,h:225};if(x>=B.x&&x<=B.x+B.w&&y>=B.y&&y<=B.y+B.h)addDye(clamp((x-B.x)/B.w,.05,.95),clamp((y-B.y)/B.h,.05,.95));});
   function newOsm(value){return cellType==='plant'?makeOsmosis(value):makeRedCell(value);}
   function selectOsm(value,id) { osm=newOsm(value);osmPaused=false;active(['osmPure','osmSame','osmSalt'],id);schedule(); }
   function selectCell(type){cellType=type;osm=newOsm(osm.external);osmPaused=false;active(['osmPlant','osmRedCell'],type==='plant'?'osmPlant':'osmRedCell');schedule();}
@@ -343,6 +358,7 @@
   document.addEventListener('visibilitychange',schedule);
   active(['chainSeparate','chainJoin'],'chainSeparate');active(['memOxygen','memWater','memGlucose','memStarch','memProtein'],'memOxygen');active(['diffNormal','diffFast'],'diffNormal');active(['osmPure','osmSame','osmSalt'],'osmSame');
   active(['osmPlant','osmRedCell'],'osmPlant');
-  Object.assign(api,{switchTab,setLang,addDye,getState:()=>({current,lang,diff,osm,diffAdded,diffPaused,osmPaused,raf,linked,species,cellType}),setOsmosis:selectOsm,selectCell,exitLab});
+  Object.assign(api,{switchTab,setLang,addDye,getState:()=>({current,lang,diff,osm,diffAdded,diffPaused,osmPaused,raf,linked,species,cellType}),setOsmosis:selectOsm,selectCell,exitLab,wake,setFrozen:v=>{frozen=!!v;}});
+  if (art) art.levels.mount();
   schedule();
 })(typeof globalThis !== 'undefined' ? globalThis : window);
