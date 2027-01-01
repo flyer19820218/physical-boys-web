@@ -1,21 +1,16 @@
 /* 會考原題區（2027-01-01）：接在各課分頁內容下方，跟著目前分頁換題；題目用原卷圖呈現。
+ * 2027-01-02：字卡加全國答對率（資料在 cap_data 的 r）；沒有分頁題目的課只幫舊題卡補答對率。
  * 掛法：三支共用腳本之前
  *   <script defer src="assets/cap/cap_data_0101_v1.js?v=…"></script>
  *   <script defer src="assets/cap/cap_cards_0101_v1.js?v=…" data-lesson="<課名>"></script>
  * 只做外加：不改原有動畫、題目、計分與有聲講解。所有 class 用 cap- 前綴。 */
 (()=>{'use strict';
 const me=document.currentScript,lesson=me&&me.dataset.lesson,D=window.CAP_DATA;
-const tabs=D&&D.lessons[lesson];if(!tabs)return;
+const tabs=D&&D.lessons[lesson],R=D&&D.r||{};if(!D)return;
 const BASE=me.src.replace(/[^/]*$/,''),L='ABCD';
 const picked=new Map(),cur={};
 const css=document.createElement('link');css.rel='stylesheet';
 css.href=me.src.replace('cap_cards_0101_v1.js','cap_cards_0101_v1.css');document.head.append(css);
-
-const old=document.querySelector('nav.tab-container > .tab-button');
-const first=old||document.querySelector('.tab-btn');if(!first)return;
-const nav=first.parentElement,sel=old?'tab-button':'tab-btn';
-const buttons=()=>[...nav.children].filter(b=>b.classList.contains(sel));
-const activeTab=()=>Math.max(0,buttons().findIndex(b=>b.classList.contains('active')))+1;
 
 const isEn=()=>{const b=document.getElementById('btn-lang-en');
   if(b&&(b.classList.contains('active')||b.getAttribute('aria-pressed')==='true'))return true;
@@ -23,6 +18,40 @@ const isEn=()=>{const b=document.getElementById('btn-lang-en');
 const tr=(zh,en)=>isEn()?en:zh;
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
 const btn=(cls,text,fn)=>{const b=el('button',cls,text);b.type='button';b.addEventListener('click',fn);return b;};
+
+/* 全國答對率（＝心測中心公布的通過率）：本課原有的手做會考題卡，在標題後面補一個標籤。
+   用 data 屬性＋CSS 顯示，不改原文字；補考／試辦題沒有可套用的數字，略過；改寫題標「原題」。 */
+const OLD='.exq-tag,.var-tag,h3,p.quiz-stem';
+function oldRate(n){
+  const s=(n.dataset.zh||n.textContent).replace(/<[^>]*>/g,'').replace(/\s+/g,' ');
+  if(!/會考|CAP/i.test(s)||/補考|試辦|make-?up|pilot/i.test(s))return '';
+  let m=s.match(/(?<!\d)(1[01]\d)\s*年?[^0-9。]{0,18}?第\s*(\d{1,2})\s*題/)||
+    s.match(/(?<!\d)(20[12]\d|1[01]\d)(?!\d)[^。.]{0,40}?Q\s*(\d{1,2})(?!\d)/);
+  if(!m)return '';
+  const v=R[(m[1]>1911?m[1]-1911:+m[1])+'-'+(+m[2])];if(v===undefined)return '';
+  const adapted=/改寫|改編|adapted/i.test(s);
+  return tr(`${adapted?'原題':''}全國答對率 ${v}%`,`${adapted?'Original question: n':'N'}ational pass rate ${v}%`);
+}
+function tagOld(){
+  document.querySelectorAll(OLD).forEach(n=>{
+    if(n.closest('div.cap-exam'))return;
+    const t=oldRate(n);
+    if(!t)delete n.dataset.capRate;else if(n.dataset.capRate!==t)n.dataset.capRate=t;
+  });
+}
+let timer=0;
+const tagSoon=()=>{if(!timer)timer=setTimeout(()=>{timer=0;tagOld();},200);};
+tagOld();
+new MutationObserver(tagSoon).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','data-zh']});
+new MutationObserver(tagSoon).observe(document.documentElement,{attributes:true,attributeFilter:['lang','class']});
+document.addEventListener('click',tagSoon);
+if(!tabs)return;
+
+const old=document.querySelector('nav.tab-container > .tab-button');
+const first=old||document.querySelector('.tab-btn');if(!first)return;
+const nav=first.parentElement,sel=old?'tab-button':'tab-btn';
+const buttons=()=>[...nav.children].filter(b=>b.classList.contains(sel));
+const activeTab=()=>Math.max(0,buttons().findIndex(b=>b.classList.contains('active')))+1;
 
 const host=el('div','cap-exam');host.setAttribute('role','region');host.setAttribute('aria-label','會考原題');
 const parent=nav.parentElement;
@@ -61,7 +90,9 @@ function draw(){
   });
 
   const title=tr(`${q.y} 年國中教育會考自然科｜第 ${q.n} 題`,`${q.y+1911} CAP Science · Question ${q.n}`);
-  const art=el('article','cap-q');art.append(el('div','cap-title',title));
+  const art=el('article','cap-q'),top=el('div','cap-top');top.append(el('div','cap-title',title));
+  if(R[k]!==undefined)top.append(el('span','cap-rate',tr(`全國答對率 ${R[k]}%`,`National pass rate ${R[k]}%`)));
+  art.append(top);
   if(isEn())art.append(el('p','cap-note','The question is shown as printed in the original Chinese paper.'));
   if(q.g){
     const [gy,a,b]=q.g.split('-'),[gw,gh]=D.g[q.g];

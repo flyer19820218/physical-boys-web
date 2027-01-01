@@ -13,6 +13,7 @@ y=sys.argv[1]; crops=Path(sys.argv[2]); clsfile=sys.argv[3]
 cat=json.load(open(HERE/'catalog.json',encoding='utf-8'))
 meta=json.load(open(crops/'meta.json',encoding='utf-8'))
 dp=R/'assets/cap/cap_data_0101_v1.js'; D=dp.read_text(encoding='utf-8')
+rs=json.loads(D.split('\nr:')[1].split(',\nq:')[0])
 qs=json.loads(D.split('\nq:')[1].split(',\ng:')[0]); gs=json.loads(D.split(',\ng:')[1].split(',\nlessons:')[0])
 L=json.loads('{'+D.split('lessons:{\n')[1].split('\n}};')[0]+'}')
 assert not any(k.startswith(y+'-') for k in qs), f'{y} 年已經加過了，不要重做'
@@ -48,7 +49,7 @@ dump=lambda o:json.dumps(o,ensure_ascii=False,separators=(',',':'))
 head=D.split('window.CAP_DATA=')[0]
 head=re.sub(r'\d+–\d+ 年自然科正考，\d+ 題',f'{span} 年自然科正考，{len(qs)} 題',head)
 order=[s for s in cat if s in L]
-dp.write_text(head+'window.CAP_DATA={\nq:'+dump(qs)+',\ng:'+dump(gs)+',\nlessons:{\n'
+dp.write_text(head+'window.CAP_DATA={\nr:'+dump(rs)+',\nq:'+dump(qs)+',\ng:'+dump(gs)+',\nlessons:{\n'
     +',\n'.join(f'{dump(s)}:{dump(dict(sorted(L[s].items(),key=lambda x:int(x[0]))))}' for s in order)+'\n}};\n',encoding='utf-8')
 
 # 掛到還沒掛的課、換版號

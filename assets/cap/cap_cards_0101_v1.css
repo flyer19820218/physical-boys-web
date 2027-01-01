@@ -18,6 +18,10 @@
 .cap-exam button.cap-chip.right[aria-pressed="true"],.cap-exam button.cap-chip.wrong[aria-pressed="true"]{outline:3px solid #ffe066;outline-offset:2px}
 .cap-title{display:inline-block;max-width:100%;padding:3px 16px;border-radius:18px;background:#c084fc;color:#11261f;font-weight:700;font-size:24px}
 .cap-sub{margin-top:12px;color:#55e9ff;font-weight:700}
+.cap-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.cap-rate,[data-cap-rate]::after{display:inline-block;padding:2px 14px;border:2px solid #ffe066;border-radius:18px;background:#11261f;color:#ffe066;
+  font-size:20px;font-weight:700;line-height:1.4;letter-spacing:0;white-space:nowrap;vertical-align:middle}
+[data-cap-rate]::after{content:attr(data-cap-rate);margin:4px 0 4px 10px}
 .cap-note{margin:8px 0;color:#b9c9bf}
 .cap-exam img.cap-img{display:block;max-width:100%;height:auto;margin:12px auto;padding:10px;background:#fff;border:0;border-radius:10px;box-shadow:none;filter:none;transform:none}
 .cap-opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
