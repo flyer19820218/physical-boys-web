@@ -1,0 +1,29 @@
+/* 會考原題區：寬度跟著 1080px 版心，圖為原卷掃描（淺底黑字）。 */
+.cap-exam{display:block!important;box-sizing:border-box;width:100%;max-width:1080px;margin:28px auto;padding:18px 20px;clear:both;
+  border:2px solid rgba(246,243,234,.28);border-radius:14px;background:#14302a;color:#f6f3ea;font-size:22px;line-height:1.6;text-align:left}
+.cap-exam[hidden],body.intro-locked .cap-exam{display:none!important}
+.cap-exam *{box-sizing:border-box}
+.cap-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px}
+.cap-exam h3{margin:0;padding:0;border:0;font-size:28px;line-height:1.4;color:#ffe066}
+.cap-count{color:#b9c9bf}
+.cap-chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.cap-exam button{font:inherit;font-size:22px;line-height:1.3;width:auto;margin:0;min-height:48px;min-width:48px;padding:8px 16px;cursor:pointer;
+  border:2px solid rgba(246,243,234,.35);border-radius:10px;background:#1d4037;color:#f6f3ea;box-shadow:none;transform:none;touch-action:manipulation}
+.cap-exam button:hover{border-color:#ffe066}
+.cap-exam button:focus-visible{outline:3px solid #55e9ff;outline-offset:2px}
+.cap-exam button.cap-chip{border-radius:24px}
+.cap-exam button.cap-chip[aria-pressed="true"]{background:#ffe066;border-color:#ffe066;color:#11261f;font-weight:700}
+.cap-exam button.right{background:#4ade80;border-color:#4ade80;color:#11261f;font-weight:700}
+.cap-exam button.wrong{background:#fca5a5;border-color:#fca5a5;color:#11261f;font-weight:700}
+.cap-exam button.cap-chip.right[aria-pressed="true"],.cap-exam button.cap-chip.wrong[aria-pressed="true"]{outline:3px solid #ffe066;outline-offset:2px}
+.cap-title{display:inline-block;max-width:100%;padding:3px 16px;border-radius:18px;background:#c084fc;color:#11261f;font-weight:700;font-size:24px}
+.cap-sub{margin-top:12px;color:#55e9ff;font-weight:700}
+.cap-note{margin:8px 0;color:#b9c9bf}
+.cap-exam img.cap-img{display:block;max-width:100%;height:auto;margin:12px auto;padding:10px;background:#fff;border:0;border-radius:10px;box-shadow:none;filter:none;transform:none}
+.cap-opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.cap-exam .cap-opts button{font-size:28px;font-weight:700;min-height:60px}
+.cap-fb{min-height:1.6em;margin:10px 0;font-weight:700}
+.cap-fb.right{color:#4ade80}
+.cap-fb.wrong{color:#fca5a5}
+.cap-nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+@media(max-width:680px){.cap-exam{padding:12px 10px}.cap-exam img.cap-img{padding:4px}}

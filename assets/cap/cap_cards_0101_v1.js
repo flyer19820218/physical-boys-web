@@ -1,0 +1,100 @@
+/* 會考原題區（2027-01-01）：接在各課分頁內容下方，跟著目前分頁換題；題目用原卷圖呈現。
+ * 掛法：三支共用腳本之前
+ *   <script defer src="assets/cap/cap_data_0101_v1.js?v=…"></script>
+ *   <script defer src="assets/cap/cap_cards_0101_v1.js?v=…" data-lesson="<課名>"></script>
+ * 只做外加：不改原有動畫、題目、計分與有聲講解。所有 class 用 cap- 前綴。 */
+(()=>{'use strict';
+const me=document.currentScript,lesson=me&&me.dataset.lesson,D=window.CAP_DATA;
+const tabs=D&&D.lessons[lesson];if(!tabs)return;
+const BASE=me.src.replace(/[^/]*$/,''),L='ABCD';
+const picked=new Map(),cur={};
+const css=document.createElement('link');css.rel='stylesheet';
+css.href=me.src.replace('cap_cards_0101_v1.js','cap_cards_0101_v1.css');document.head.append(css);
+
+const old=document.querySelector('nav.tab-container > .tab-button');
+const first=old||document.querySelector('.tab-btn');if(!first)return;
+const nav=first.parentElement,sel=old?'tab-button':'tab-btn';
+const buttons=()=>[...nav.children].filter(b=>b.classList.contains(sel));
+const activeTab=()=>Math.max(0,buttons().findIndex(b=>b.classList.contains('active')))+1;
+
+const isEn=()=>{const b=document.getElementById('btn-lang-en');
+  if(b&&(b.classList.contains('active')||b.getAttribute('aria-pressed')==='true'))return true;
+  return (document.documentElement.lang||'').toLowerCase().startsWith('en')||document.body.classList.contains('lang-en');};
+const tr=(zh,en)=>isEn()?en:zh;
+const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
+const btn=(cls,text,fn)=>{const b=el('button',cls,text);b.type='button';b.addEventListener('click',fn);return b;};
+
+const host=el('div','cap-exam');host.setAttribute('role','region');host.setAttribute('aria-label','會考原題');
+const parent=nav.parentElement;
+if(parent===document.body){
+  const box=document.querySelector('body > .container');
+  box?box.after(host):document.body.append(host);
+}else{
+  const tail=parent.querySelector(':scope > footer, :scope > .chapter-nav, :scope > .page-foot, :scope > details.source-board, :scope > details.notes');
+  parent.insertBefore(host,tail);
+}
+
+function parts(k){const [y,n]=k.split('-').map(Number),[ans,file,w,h,g]=D.q[k];return {y,n,ans,file,w,h,g};}
+function figure(src,w,h,alt){
+  const img=el('img','cap-img');img.loading='lazy';img.decoding='async';img.alt=alt;
+  img.width=w;img.height=h;img.style.width=Math.round(w*.8)+'px';img.src=BASE+src;
+  return img;
+}
+let shown='';
+function draw(){
+  const tab=activeTab(),list=tabs[tab];
+  shown=tab+'|'+isEn();
+  host.hidden=!list;if(!list){host.replaceChildren();return;}
+  const i=Math.min(cur[tab]||0,list.length-1),k=list[i],q=parts(k);
+  const go=j=>{cur[tab]=(j+list.length)%list.length;draw();};
+
+  const head=el('div','cap-head');
+  head.append(el('h3','',tr('會考原題','Past CAP exam questions')),
+    el('span','cap-count',tr(`本分頁 ${list.length} 題`,`${list.length} on this tab`)));
+  const chips=el('div','cap-chips');
+  list.forEach((id,j)=>{
+    const c=parts(id),p=picked.get(id);
+    const b=btn('cap-chip'+(p===undefined?'':p===c.ans?' right':' wrong'),`${c.y}-${c.n}`,()=>go(j));
+    b.setAttribute('aria-pressed',j===i?'true':'false');
+    b.setAttribute('aria-label',tr(`${c.y} 年第 ${c.n} 題`,`Year ${c.y}, question ${c.n}`)+(p===undefined?'':p===c.ans?' ✓':' ✗'));
+    chips.append(b);
+  });
+
+  const title=tr(`${q.y} 年國中教育會考自然科｜第 ${q.n} 題`,`${q.y+1911} CAP Science · Question ${q.n}`);
+  const art=el('article','cap-q');art.append(el('div','cap-title',title));
+  if(isEn())art.append(el('p','cap-note','The question is shown as printed in the original Chinese paper.'));
+  if(q.g){
+    const [gy,a,b]=q.g.split('-'),[gw,gh]=D.g[q.g];
+    art.append(el('div','cap-sub',tr(`題組引文（第 ${a}～${b} 題）`,`Shared passage (Q${a}–${b})`)),
+      figure(`${gy}/g${a}-${b}.webp`,gw,gh,title+tr(' 題組引文',' passage')));
+  }
+  art.append(figure(`${q.y}/${q.file}.webp`,q.w,q.h,title));
+
+  const p=picked.get(k),opts=el('div','cap-opts');opts.setAttribute('role','group');opts.setAttribute('aria-label',title);
+  [...L].forEach((ch,j)=>{
+    const b=btn('cap-opt'+(p===j?(j===q.ans?' right':' wrong'):p!==undefined&&j===q.ans&&p===-1?' right':''),ch,()=>{picked.set(k,j);draw();});
+    b.setAttribute('aria-pressed',p===j?'true':'false');opts.append(b);
+  });
+  const fb=el('p','cap-fb');fb.setAttribute('aria-live','polite');
+  if(p===q.ans){fb.classList.add('right');fb.textContent=tr('✓ 答對了！','✓ Correct!');}
+  else if(p===-1){fb.classList.add('right');fb.textContent=tr(`答案：${L[q.ans]}`,`Answer: ${L[q.ans]}`);}
+  else if(p!==undefined){fb.classList.add('wrong');fb.textContent=tr('✗ 再想想。','✗ Not quite. Try again.');}
+
+  const row=el('div','cap-nav');
+  row.append(btn('cap-move',tr('← 上一題','← Previous'),()=>go(i-1)),
+    btn('cap-move cap-show',tr('看答案','Show answer'),()=>{picked.set(k,-1);draw();}),
+    el('span','cap-pos',`${i+1} / ${list.length}`),
+    btn('cap-move',tr('下一題 →','Next →'),()=>go(i+1)));
+  art.append(opts,fb,row);
+  const keep=host.offsetHeight;host.style.minHeight=keep?keep+'px':'';
+  host.replaceChildren(head,chips,art);
+  requestAnimationFrame(()=>{host.style.minHeight='';});
+}
+const refresh=()=>{if(shown!==activeTab()+'|'+isEn())draw();};
+draw();
+const watch=new MutationObserver(refresh);
+watch.observe(nav,{attributes:true,attributeFilter:['class'],subtree:true});
+watch.observe(document.documentElement,{attributes:true,attributeFilter:['lang','class']});
+watch.observe(document.body,{attributes:true,attributeFilter:['class']});
+document.addEventListener('click',()=>setTimeout(refresh,0));
+})();
