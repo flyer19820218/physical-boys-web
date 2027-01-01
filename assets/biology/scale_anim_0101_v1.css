@@ -1,0 +1,38 @@
+/* 生命的尺度｜新動畫版面（2027-01-01）：只管動畫板與畫布大小。載入在 scale_compact_1030_v1.css 之後。
+   --tvz＝電視模式的放大倍率（沒開＝1），高度要先除掉，畫布才不會超出電視畫面。 */
+body.scale-page .scale-anim{display:flex;flex-direction:column;gap:10px;padding:14px 16px;margin:14px 0 18px;scroll-margin-top:8px}
+.scale-anim>*{margin:0!important}
+.scale-anim>h3{text-align:center}
+.scale-anim .sa-canvas{--cut:290px;display:block;margin-inline:auto!important;width:min(100%,max(420px,calc((100dvh / var(--tvz,1) - var(--cut)) * 1.6)));aspect-ratio:1.6;border-radius:12px;border:2px solid rgba(253,224,71,.55);box-sizing:border-box;touch-action:manipulation}
+html.tv-on .scale-anim .sa-canvas{--cut:238px}
+body.mode-teacher .scale-anim .sa-canvas{--cut:210px}
+body.bio-atomics .lesson .sa-caption{min-height:3.4em;padding:10px 14px;border-left:5px solid var(--teal);border-radius:6px;background:rgba(85,233,255,.08);font-size:22px;line-height:1.55;font-weight:700}
+body.mode-teacher .lesson .sa-caption{display:none}
+.sa-steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+body.bio-atomics .sa-step{appearance:none;-webkit-appearance:none;min-height:44px;padding:6px;border:2px solid rgba(85,233,255,.46);border-radius:10px;background:#23483d;color:var(--white);font:700 18px/1.3 'Noto Sans TC',sans-serif;touch-action:manipulation;cursor:pointer}
+body.bio-atomics .sa-step.active{background:var(--yellow);border-color:var(--yellow);color:var(--bg-deep)}
+body.bio-atomics .lesson .sa-note{font-size:17px;color:var(--muted,#b6c9bf);line-height:1.5}
+/* 科學記號畫布 */
+#scienceCanvas{display:block;width:min(100%,max(420px,calc((100dvh / var(--tvz,1) - 380px) * 2.2857)));aspect-ratio:960/420;margin:12px auto;border-radius:12px;border:2px solid rgba(253,224,71,.55);box-sizing:border-box;touch-action:manipulation}
+/* 這行說明原本只指照片；現在動畫和照片並排，改用 #toolsNote 說清楚哪邊是哪邊 */
+body.scale-page #toolsCaption{display:none}
+body.scale-page #toolsNote{font-size:18px;color:var(--muted);margin:4px 0}
+.bio2-bench:not(.is-expanded) :is(#toolsCard,#travelCard){min-width:0}
+@media (min-width:900px) and (min-height:540px){
+  /* 分頁1、4：動畫大、照片小，放在同一個畫面裡比較；照片可雙指放大，全螢幕可看大圖 */
+  body.scale-page :is(#travelLab,#toolsLab):not(.is-expanded) .bio2-media{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(0,1fr);gap:10px;align-items:center;width:min(100%,max(700px,calc((100dvh / var(--tvz,1) - 250px) * 2.3)));margin-inline:auto}
+  html.tv-on body.scale-page:not(.mode-teacher) :is(#travelLab,#toolsLab):not(.is-expanded) .bio2-media{width:min(100%,max(700px,calc((100dvh / var(--tvz,1) - 295px) * 2.3)))}
+  body.scale-page #travelLab:not(.is-expanded) .bio2-media:has(#travelCard[hidden]){grid-template-columns:minmax(0,70%);justify-content:center}
+  body.scale-page.mode-teacher :is(#travelLab,#toolsLab):not(.is-expanded) .bio2-media{width:min(100%,max(700px,calc((100dvh / var(--tvz,1) - 330px) * 2.3)))}
+  body.scale-page :is(#travelLab,#toolsLab):not(.is-expanded) .bio2-media>*{min-width:0;width:100%}
+  body.scale-page #toolsLab:not(.is-expanded) .bio2-media .bio2-photo-slot{width:100%}
+  body.scale-page #unitsLab:not(.is-expanded) .bio2-media canvas{width:min(100%,max(480px,calc((100dvh / var(--tvz,1) - 200px) * 1.6)))}
+  body.scale-page.mode-teacher #unitsLab:not(.is-expanded) .bio2-media canvas{width:min(100%,max(480px,calc((100dvh / var(--tvz,1) - 262px) * 1.6)))}
+}
+body.scale-page :is(#travelLab,#toolsLab):not(.is-expanded) .photo-card:has(p:not([hidden]) svg) .photo-window{height:340px;aspect-ratio:auto}
+body.bio-compact-v2 #toolsLab.is-expanded[data-sa-view=anim] .bio2-photo-slot{display:none}
+body.bio-compact-v2 #toolsLab.is-expanded[data-sa-view=photo] .bio2-media canvas{display:none}
+@media(max-width:600px){.sa-steps{grid-template-columns:repeat(2,minmax(0,1fr))}body.scale-page .scale-anim{padding:10px}}
+/* 成人示意圖：整個人都要看得到，不可只露上半身 */
+body.scale-page #travelLab:not(.is-expanded) .photo-window p:not([hidden]){height:336px;grid-template-rows:336px}
+body.scale-page #travelLab:not(.is-expanded) .photo-window p svg{height:336px;max-height:336px;width:auto}
