@@ -3,6 +3,7 @@
    外層加法：不改 organization_v3.js 與頁面任何原有程式；老師模式＝替老師點原本的按鈕。
      一個細胞就夠？   草履蟲 → 新月藻 → 眼蟲
      同一個身體，不同工作 肌肉 → 神經 → 紅血球 → 保衛細胞
+     （2027-01-01 起：每個分頁先連播新動畫，再接上面這串原本的照片／層次圖講解）
      合作，就叫組織？  血液組織 → 肌肉組織 → 皮膜組織
      胃不是一種細胞   細胞 → 組織 → 器官 → 器官系統 → 個體（人）
      根與果實，各忙什麼？ 葉：細胞 → 組織 → 器官 → 個體；再看根、莖、葉、花、果實、種子
@@ -29,7 +30,31 @@
     });
   }
 
-  TM.whenReady(() => q('#lessonTabs .tab-btn') && q('#humanLevel0') && q('#plantLevel0') && q('[data-group="plantOrgans"][data-pick]'), () => {
+  /* 先連播動畫板，播完再接原本的講解；seq＝原本那串步驟，home＝它原本放控制列的位置 */
+  function withAnim(i, view, seq, home, secs) {
+    const ST = root.OrgStage; let phase = 0, paused = false;
+    const inAnim = () => { const b = d.bar; b.classList.add('teach-inline'); q('#orgCanvas' + i).after(b); };
+    const show = (s, smooth) => { const n = q(s); if (n && n.scrollIntoView) n.scrollIntoView({ block: 'start', behavior: smooth ? 'smooth' : 'auto' }); };
+    const stageDone = () => ST.over(i);
+    const d = {
+      bar: null,
+      mount(b) { d.bar = b; inAnim(); },
+      enter() { paused = false; phase = 0; seq.exit(); inAnim(); ST.tour(i); show('#orgAnim' + i); },
+      tick(dt) {
+        if (phase === 0) { if (stageDone()) { phase = 1; ST.follow(false); home(d.bar); show(view, true); seq.enter(); } return; }
+        if (!stageDone()) { phase = 0; ST.follow(true); inAnim(); return; }        /* 講解照片時點了動畫步驟：回去播動畫 */
+        seq.tick(dt);
+      },
+      exit() { paused = false; phase = 0; seq.exit(); inAnim(); ST.leave(i); },
+      togglePause() { if (phase === 0) ST.pause(i, !ST.boards[i].paused); else paused = !paused; },
+      isPaused: () => (phase === 0 ? ST.boards[i].paused && !ST.over(i) : paused && ST.over(i)),
+      done: () => phase === 1 && seq.done(), note: () => (phase ? seq.note() : ''),
+      progress() { const a = ST.total(i), b = secs; return phase ? (a + b * seq.progress()) / (a + b) : ST.at(i) / (a + b); }
+    };
+    return d;
+  }
+
+  TM.whenReady(() => q('#lessonTabs .tab-btn') && q('#humanLevel0') && q('#plantLevel0') && q('[data-group="plantOrgans"][data-pick]') && root.OrgStage, () => {
     const single = picks('single', afterHead('singleViewer'));
     const work = picks('work', afterHead('workViewer'));
     const tissues = picks('tissues', afterHead('tissuesViewer'));
@@ -73,7 +98,10 @@
       insertBefore: q('#lessonTabs'),
       getTab: tabOf,
       tabButtons: qa('#lessonTabs .tab-btn'),
-      drivers: { '0': single, '1': work, '2': tissues, '3': humanFlow, '4': plantFlow }
+      drivers: {
+        '0': withAnim(0, '#singleViewer', single, afterHead('singleViewer'), 27), '1': withAnim(1, '#workViewer', work, afterHead('workViewer'), 36), '2': withAnim(2, '#tissuesViewer', tissues, afterHead('tissuesViewer'), 27),
+        '3': withAnim(3, '#humanViewer', humanFlow, afterTool('humanViewer'), 51), '4': withAnim(4, '#plantViewer', plantFlow, afterTool('plantViewer'), 78)
+      }
     });
   });
 })(window);
