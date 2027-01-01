@@ -1,0 +1,58 @@
+/* 顯微鏡與微小世界｜操作區與步驟動畫樣式（2027-01-01）。只管本課，載入在 microscope_compact 之後。 */
+body[data-biology-unit="microscope"]{--ms-dark:#11261f}
+/* 載物臺畫布 */
+.slide-control.has-canvas{background:#20282a;border-color:rgba(198,244,224,.34);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.slide-control.has-canvas::before,.slide-control.has-canvas::after{display:none}
+.slide-control.has-canvas .glass-slide{display:none}
+.stage-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+body.bio-compact-v1[data-biology-unit="microscope"] .stage-panel .slide-control{height:236px}
+body.bio-compact-v1[data-biology-unit="microscope"] .scope-full .stage-panel .slide-control{height:216px}
+.stage-legend{font-size:17px;line-height:1.45;color:var(--yellow);margin-top:6px}
+/* 物鏡轉換盤：色環沿用常見物鏡標示（低倍紅、中倍黃、高倍藍） */
+.scope-objective-select{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;padding:0!important;border:0!important;opacity:0;pointer-events:none;overflow:hidden}
+.scope-control-objective{position:relative}
+.scope-objectives{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
+.scope-objectives .scope-obj{position:relative;min-height:48px;padding:12px 4px 4px;border:2px solid var(--rule);border-radius:9px;background:#23483d;color:var(--white);font:700 20px/1.2 'JetBrains Mono',monospace;cursor:pointer;touch-action:manipulation;overflow:hidden}
+.scope-obj i{position:absolute;left:0;right:0;top:0;height:7px;background:#e2574c}.scope-obj.obj-10 i{background:#f2c83a}.scope-obj.obj-40 i{background:#3f9be8}
+.scope-objectives .scope-obj.active{background:var(--yellow);border-color:var(--yellow);color:var(--ms-dark)}
+/* 調節輪：−／滑桿／＋ */
+.scope-knob-row{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center}
+.scope-knob-row button{min-width:44px;min-height:44px;padding:0!important;border:2px solid var(--teal);border-radius:50%;background:#23483d;color:var(--white);font:700 24px/1 'JetBrains Mono',monospace!important;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.scope-knob-row button:disabled{opacity:.35;cursor:not-allowed}
+.scope-control input[type=range]{touch-action:pan-y}
+.scope-control.is-locked label::after{content:" 🔒"}
+.move-buttons button{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+body.bio-compact-v1[data-biology-unit="microscope"] .move-buttons button{min-height:48px}
+body.bio-compact-v1[data-biology-unit="microscope"] .scope-workbench .bio-dials .scope-controls{grid-template-columns:minmax(0,1fr)!important;gap:7px}
+body.bio-compact-v1[data-biology-unit="microscope"] .scope-control{padding:6px 10px}
+body.bio-compact-v1[data-biology-unit="microscope"] :is(.scope-objectives,.scope-knob-row) button{font-size:20px}
+.scope-readouts .is-focus{background:#1f5a3c;border-color:var(--green)}.scope-readouts .is-blur{background:#5a4a1c;border-color:var(--yellow)}
+/* 目鏡 */
+body[data-biology-unit="microscope"] canvas.scope-lens{border-radius:14px;background:#0b1a15}
+.specimen-card img{object-fit:cover!important;background:#cfcdc0!important}
+/* 步驟動畫 */
+.steps-anim{margin:0 0 12px}
+.steps-anim canvas{display:block;width:100%;aspect-ratio:5/3;border-radius:14px;background:#11261f}
+.steps-anim.is-tall canvas{aspect-ratio:2/3}
+.steps-anim-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:10px}
+body.bio-compact-v1 .steps-anim-row .step-btn{min-height:48px;padding:6px 4px;border:2px dashed var(--rule);border-radius:10px;background:#17332a;color:var(--white);font-size:18px;font-weight:700;line-height:1.3;cursor:pointer;touch-action:manipulation}
+body.bio-compact-v1 .steps-anim-row .step-btn.active{background:var(--yellow);border:2px solid var(--yellow);color:var(--ms-dark)}
+body.bio-compact-v1 .steps-anim-row .step-btn.next{border:2px solid var(--yellow);box-shadow:0 0 12px rgba(253,224,71,.35)}
+.scope-procedure li.now{color:var(--yellow)}
+/* 老師講解播到步驟動畫時會捲到下方：控制列黏在上緣，避開左右上角的固定鈕 */
+body.mode-teacher #scopeTypes>.teach-bar{position:sticky;top:78px;z-index:40;background:#17332a}
+@media(min-width:900px){body.mode-teacher #scopeTypes>.teach-bar{top:6px;padding-left:176px;padding-right:128px}}
+@media(max-width:700px){.steps-anim-row{grid-template-columns:repeat(5,minmax(44px,1fr));gap:6px}.steps-anim-row .step-btn span{display:none}
+ body.bio-compact-v1 .steps-anim-row .step-btn{font-size:22px}}
+/* 一般畫面：標籤和滑桿排同一列，整個操作區一屏看得完 */
+@media(min-width:360px){
+ .scope-workbench:not(.scope-full) .scope-control:not(.scope-control-objective){display:grid;grid-template-columns:84px minmax(0,1fr);gap:8px;align-items:center}
+ .scope-workbench:not(.scope-full) .scope-control:not(.scope-control-objective):not(.scope-knob){grid-template-columns:148px minmax(0,1fr)}
+}
+/* 手機直式：目鏡在上、載物臺緊接在下，拖玻片時兩邊同時看得到；解說放最後 */
+@media(max-width:700px){
+ body.bio-compact-v1[data-biology-unit="microscope"] :is(#scopeLabWorkbench,#scopeInversionWorkbench,#scopeTrackingWorkbench):not(.scope-full) .scope-view{display:contents}
+ body.bio-compact-v1[data-biology-unit="microscope"] :is(#scopeLabWorkbench,#scopeInversionWorkbench,#scopeTrackingWorkbench):not(.scope-full) .lens-wrap{order:1}
+ body.bio-compact-v1[data-biology-unit="microscope"] :is(#scopeLabWorkbench,#scopeInversionWorkbench,#scopeTrackingWorkbench):not(.scope-full) .scope-sidebar{order:2}
+ body.bio-compact-v1[data-biology-unit="microscope"] :is(#scopeLabWorkbench,#scopeInversionWorkbench,#scopeTrackingWorkbench):not(.scope-full) .bio-figure-notes{order:3}
+}

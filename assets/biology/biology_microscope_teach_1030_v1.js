@@ -1,7 +1,7 @@
 /* ==================================================================
    biology_microscope｜老師講解／學生操作（2026-10-30）
    外層加法：不改 microscope.js 與頁面任何原有程式；老師模式＝替老師操作原本的控制項。
-     該選哪一種鏡？      依序點開顯微鏡各部位的說明
+     該選哪一種鏡？      依序點開顯微鏡各部位的說明 → 連播五步操作動畫（2027-01-01）
      放大後，看到更多嗎？ 4 倍對焦 → 10 倍 → 40 倍（粗調鎖住）→ 增加光源
      玻片右移，影像去哪？ 玻片向右／上／左移動，再看電子數字轉半圈
      小生物跑掉了！      低倍找 → 暫停置中 → 換高倍追丟 → 回低倍找回
@@ -24,13 +24,18 @@
   const partBtns = Array.from(doc.querySelectorAll('#partButtons button'));
   const scopeTypes = TM.sequence({
     mount: b => { b.classList.add('teach-inline'); const h = q('#scopeTypes h2'); if (h) h.after(b); },
-    reset() { const f = $('partButtons') && $('partButtons').querySelector('button'); if (f) f.click(); },
+    reset() { const f = $('partButtons') && $('partButtons').querySelector('button'); if (f) f.click(); if (root.ScopeSteps) root.ScopeSteps.reset(); },
+    setPaused(p) { if (root.ScopeSteps) root.ScopeSteps.pause(p); },
     doneNote: ['✔ 各部位都看過了；按「從頭重播」可再看一次', '✔ All parts covered. Press Replay to watch again'],
     steps: partBtns.map((btn, i) => ({
       hold: 8,
       run: () => { const b = doc.querySelectorAll('#partButtons button')[i]; if (b) b.click(); },
       note: [btn.dataset.zh || btn.textContent, btn.dataset.en || btn.textContent]
-    }))
+    })).concat(root.ScopeSteps ? root.ScopeSteps.durations.map((sec, i) => ({   // 接著連播「先低倍找，再高倍看」五步動畫
+      hold: sec + 1.2,
+      run: () => { if (i === 0) root.ScopeSteps.host.scrollIntoView({ block: 'center', behavior: 'smooth' }); root.ScopeSteps.play(i); },
+      note: ['', '']
+    })) : [])
   });
 
   /* ── 放大後，看到更多嗎？ ── */
