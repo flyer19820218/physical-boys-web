@@ -40,7 +40,7 @@
       const rope = (cc, P) => { W1.line(cc, P, '#4a3017', 6); W1.line(cc, P, '#d0a870', 3.6); W1.line(cc, P, 'rgba(90,58,26,0.7)', 3.6, [2, 6]); };
       const hb = y - CH - 12, ytop = Math.min(near[1], far[1]);
       if (hb > ytop) rope(c, [[x, hb], [x, ytop]]);
-      W1.March.hoist(c, { px0, TOP, SC, near, far, u, out, on: s.p > 0 && s.p < 1 }, cc => { if (hb > ytop) rope(cc, [[x, Math.max(near[1], far[1])], [x, ytop - 4]]); rope(cc, [[x, ytop - 4], [x + 10, ytop - 8], [px0 - 6, TOP - 40], [px0 - 4, TOP - 4]]); for (let i = 0; i < Math.ceil(s.p * 4); i++) { cc.strokeStyle = '#4a3017'; cc.lineWidth = 5; cc.beginPath(); cc.ellipse(px0 + 44, TOP - 4 - i * 4, 17, 4, 0, 0, W1.TAU); cc.stroke(); cc.strokeStyle = '#d0a870'; cc.lineWidth = 3; cc.stroke(); } });
+      W1.March.hoist(c, { px0, TOP, SC, near, far, u, out, on: s.p > 0 && s.p < 1 }, cc => { if (hb > ytop) rope(cc, [[x, Math.max(near[1], far[1])], [x, ytop - 4]]); rope(cc, [[x, ytop - 4], [x + 10, ytop - 8], [px0 - 6, TOP - 40], [px0 - 4, TOP - 4], ...(s.p > 0.01 ? [[px0 + 28, TOP - 3]] : [])]); for (let i = 0; i < Math.ceil(s.p * 4); i++) { cc.strokeStyle = '#4a3017'; cc.lineWidth = 5; cc.beginPath(); cc.ellipse(px0 + 44, TOP - 4 - i * 4, 17, 4, 0, 0, W1.TAU); cc.stroke(); cc.strokeStyle = '#d0a870'; cc.lineWidth = 3; cc.stroke(); } });
       if (s.p > 0.01) W1.line(c, [[x, GY], [x, y]], R.color, 4, [8, 7]);
       rope(c, [[x - 26, y - CH], [x, hb], [x + 26, y - CH]]);
       W1.crate(c, x - CW / 2, y, CW, CH, 0, s.WEIGHT + ' N');

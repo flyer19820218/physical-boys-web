@@ -22,6 +22,8 @@
     W.line(c, [[PX, cy0], [SX - 4, cyD]], CORD, 3); W.line(c, [[wx, py], [wx, wy + 2]], CORD, 3);
     c.save(); c.translate(PX, py); c.rotate(-o.spin * 1.1); c.fillStyle = '#8397a0'; c.beginPath(); c.arc(0, 0, pr, 0, TAU); c.fill(); c.strokeStyle = '#dfe9ec'; c.lineWidth = 3; c.stroke();
     for (let i = 0; i < 4; i++) { c.rotate(TAU / 4); c.fillStyle = C.bg; c.beginPath(); c.arc(9, 0, 3.4, 0, TAU); c.fill(); } c.restore();
+    /* 繞過滑輪上緣的那一段繩（畫在輪子之後，兩段繩才接得起來） */
+    c.save(); c.strokeStyle = CORD; c.lineWidth = 3; c.beginPath(); c.arc(PX, py, pr, Math.PI, Math.PI * 1.5); c.stroke(); c.restore();
     W.line(c, [[PX, 38], [PX, py]], C.steelD, 5); c.fillStyle = '#f6f3ea'; c.beginPath(); c.arc(PX, py, 3.5, 0, TAU); c.fill();
     /* 重物：鐵鉤＋砝碼 */
     c.strokeStyle = C.steel; c.lineWidth = 4; c.beginPath(); c.arc(wx, wy + 8, 6, 0, TAU); c.stroke();

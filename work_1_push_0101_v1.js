@@ -29,17 +29,18 @@
     W1.crate(c, cx, GY, CW, CH, 0, L('木箱', 'Crate'));
     c.fillStyle = '#c9d6cf'; c.strokeStyle = COL.line; c.lineWidth = 2; c.beginPath(); c.arc(A.x, A.y, 6, 0, W1.TAU); c.fill(); c.stroke();
 
-    /* 分解：順著地面的分量（綠）＋垂直分量（虛線） */
-    const hx = A.x + FL * ux, ty = A.y + FL * uy, off = s.ang < 12 ? 16 : 0;
-    if (s.ang > 2) W1.line(c, [[hx, A.y], [hx, ty]], 'rgba(246,243,234,0.8)', 4, [8, 6]);
-    if (s.F > 0 && FL * ux > 6) { W1.arrow(c, A.x, A.y + off, hx, A.y + off, COL.green, 7); W1.text(c, s.comp.toFixed(1) + ' N', Math.max(A.x + 46, (A.x + hx) / 2), A.y + off + 26, COL.green, 22); }
-    if (s.F > 0) W1.arrow(c, A.x, A.y, hx, ty, COL.yellow, 4 + s.F / 12);
+    /* 分解：順著地面的分量（綠）＋垂直分量（虛線）。力的箭頭整組往繩子上方平移 18 px，
+       繩子才看得到從木箱一路接到手上（箭頭蓋在繩子上會像繩子斷掉） */
+    const Ox = A.x + uy * 18, Oy = A.y - ux * 18, hx = Ox + FL * ux, ty = Oy + FL * uy, gy = A.y + 18;
+    if (s.ang > 2) W1.line(c, [[hx, gy], [hx, ty]], 'rgba(246,243,234,0.8)', 4, [8, 6]);
+    if (s.F > 0 && FL * ux > 6) { W1.arrow(c, Ox, gy, hx, gy, COL.green, 7); W1.text(c, s.comp.toFixed(1) + ' N', Math.max(Ox + 46, (Ox + hx) / 2), gy + 26, COL.green, 22); }
+    if (s.F > 0) W1.arrow(c, Ox, Oy, hx, ty, COL.yellow, 4 + s.F / 12);
     if (s.ang > 12 && s.ang < 88) {
       c.save(); c.strokeStyle = COL.coral; c.lineWidth = 3; c.beginPath(); c.arc(A.x, A.y, 28, -rad, 0); c.stroke(); c.restore();
     }
     if (s.ang > 88) W1.rightAngle(c, A.x, A.y, 20, COL.coral);
     const fl = 'F = ' + s.F + ' N';
-    if (s.ang < 22) W1.text(c, fl, A.x + 54, A.y - (s.ang > 2 ? 58 : 28), COL.yellow, 24);
+    if (s.ang < 22) W1.text(c, fl, A.x + 54, A.y - (s.ang > 2 ? 70 : 46), COL.yellow, 24);
     else W1.text(c, fl, hx - 16, ty - 4, COL.yellow, 24, 'right');
     if (s.ang > 2) W1.text(c, s.ang + '°', s.ang > 88 ? A.x - 56 : A.x + 33 * Math.cos(rad / 2), s.ang > 88 ? A.y - 26 : s.ang < 22 ? A.y - 26 : Math.min(A.y - 14, A.y - 36 * Math.sin(rad / 2)), COL.coral, 22, 'left');
     if (s.p > 0.01) {
