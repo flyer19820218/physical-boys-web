@@ -13,6 +13,5 @@
 6. 上傳後告訴老師。音檔只放 Drive，不用推 git。
 
 ## 進度
-| 課 | 檔數 | Drive 資料夾 | 狀態 |
-|---|---:|---|---|
-| earth_water_1（地球上的水與地下水） | 231 | [earth_water_1](https://drive.google.com/drive/folders/1U_Mn2F_mqef3_cySkPuN5bBXo_kxtzT1) | ✅ 第 2 版可錄 |
+每一課的狀態寫在 `<課名>/狀態.md`。資料夾裡有 `給Muse.md`、狀態是「待錄音」的，就是可以錄的課。
+多個對話的分工見 `分工作業.md`。

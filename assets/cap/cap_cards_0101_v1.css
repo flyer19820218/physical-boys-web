@@ -31,3 +31,15 @@
 .cap-fb.wrong{color:#fca5a5}
 .cap-nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
 @media(max-width:680px){.cap-exam{padding:12px 10px}.cap-exam img.cap-img{padding:4px}}
+/* 有聲講解在原題圖上的記號（CapCards） */
+.cap-q{position:relative}
+.cap-layer{position:absolute;pointer-events:none}
+.cap-mark{position:absolute;display:block;box-sizing:border-box;border-radius:8px}
+.cap-m-hl{background:rgba(255,224,0,.45);mix-blend-mode:multiply;animation:cap-sweep .9s ease-out both;transform-origin:left}
+.cap-m-ring{border:4px solid #e11d48;background:rgba(255,224,0,.22);animation:cap-pop .35s ease-out both}
+.cap-m-line{background:#f59e0b;opacity:.9;animation:cap-sweep 1s ease-out both;transform-origin:left}
+.cap-m-x{background:linear-gradient(to top right,transparent calc(50% - 3px),#e11d48 50%,transparent calc(50% + 3px)),
+  linear-gradient(to bottom right,transparent calc(50% - 3px),#e11d48 50%,transparent calc(50% + 3px)),rgba(255,255,255,.55)}
+.cap-exam .cap-opts button.cap-out{opacity:.35;text-decoration:line-through}
+@keyframes cap-sweep{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes cap-pop{from{transform:scale(1.35);opacity:0}to{transform:none;opacity:1}}

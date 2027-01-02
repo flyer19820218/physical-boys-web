@@ -119,8 +119,47 @@ function draw(){
   art.append(opts,fb,row);
   const keep=host.offsetHeight;host.style.minHeight=keep?keep+'px':'';
   host.replaceChildren(head,chips,art);
+  paint();
   requestAnimationFrame(()=>{host.style.minHeight='';});
 }
+/* 有聲講解用（2027-01-02）：指定題目、公布／收起答案、在原題圖上畫記號。學生自己操作時完全不受影響。
+ * 記號座標＝原圖像素 [種類, x, y, 寬, 高]；種類 hl＝螢光筆、ring＝圈起來、line＝描線、x＝刪掉。 */
+let marks=[],outs=[],ro=null;
+const paint=()=>{
+  host.querySelectorAll('.cap-layer').forEach(n=>n.remove());
+  const art=host.querySelector('.cap-q');if(!art)return;
+  const img=[...art.querySelectorAll('img.cap-img')].pop();
+  art.querySelectorAll('.cap-opts button').forEach(b=>b.classList.toggle('cap-out',outs.includes(b.textContent)));
+  if(!marks.length||!img)return;
+  const cs=getComputedStyle(img),pl=parseFloat(cs.paddingLeft),pt=parseFloat(cs.paddingTop);
+  const w=img.clientWidth-pl*2,h=img.clientHeight-pt*2,nw=+img.getAttribute('width'),nh=+img.getAttribute('height');
+  const layer=el('div','cap-layer');
+  layer.style.cssText=`left:${img.offsetLeft+pl}px;top:${img.offsetTop+pt}px;width:${w}px;height:${h}px`;
+  marks.forEach(([t,x,y,mw,mh])=>{
+    const m=el('i','cap-mark cap-m-'+t);
+    m.style.cssText=`left:${x/nw*100}%;top:${y/nh*100}%;width:${mw/nw*100}%;height:${mh/nh*100}%`;
+    layer.append(m);
+  });
+  art.append(layer);
+};
+window.CapCards={
+  show(key,{reveal=false,out=[],mark=[]}={}){
+    const tab=activeTab(),list=tabs[tab];if(!list||!list.includes(key))return null;
+    const same=cur[tab]===list.indexOf(key)&&(picked.get(key)===-1)===reveal;
+    cur[tab]=list.indexOf(key);
+    if(reveal)picked.set(key,-1);else picked.delete(key);
+    marks=mark;outs=out;
+    if(!same||shown!==tab+'|'+isEn()||!host.querySelector('.cap-q'))draw();else paint();
+    const art=host.querySelector('.cap-q'),img=art&&[...art.querySelectorAll('img.cap-img')].pop();
+    if(img&&!ro&&window.ResizeObserver){ro=new ResizeObserver(()=>paint());}
+    if(ro&&img){ro.disconnect();ro.observe(img);}
+    return art?{img,opts:art.querySelector('.cap-opts')}:null;
+  },
+  clear(){marks=[];outs=[];paint();},
+  snapshot(){return {p:new Map(picked),c:Object.assign({},cur)};},
+  restore(s){if(!s)return;marks=[];outs=[];picked.clear();s.p.forEach((v,k)=>picked.set(k,v));
+    Object.keys(cur).forEach(k=>delete cur[k]);Object.assign(cur,s.c);draw();}
+};
 const refresh=()=>{if(shown!==activeTab()+'|'+isEn())draw();};
 draw();
 const watch=new MutationObserver(refresh);
