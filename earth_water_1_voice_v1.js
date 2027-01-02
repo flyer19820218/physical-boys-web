@@ -5,7 +5,7 @@
  */
 (function () {
   'use strict';
-  var FILE_V = '?v=20261121-6';   // 重錄過音檔就換版本號，舊快取才不會唸到舊的
+  var FILE_V = '?v=20270102-1';   // 重錄過音檔就換版本號，舊快取才不會唸到舊的
   var MANIFEST_URL = 'audio/earth_water_1/manifest.json';
   var STAGE_URL = 'audio/earth_water_1/stage.json';
   // 音檔與網頁同一個網域（audio/earth_water_1/mp3/）：iPad Safari 對 GitHub Release 的下載網址（octet-stream＋attachment）常常無法播放。
@@ -50,6 +50,8 @@
       '.vx-pin.show{display:block}',
       'body.vx-show{padding-bottom:280px}',
       'section.lesson canvas,.ps-hook-slot{scroll-margin-top:60px}',
+      // 播放中收起固定在角落的按鈕，動畫才不會被蓋住（暫停／停止就出現）
+      'body.vx-playing .home-fab,body.vx-playing .back-fab,body.vx-playing .floating-lang-container,body.vx-playing .language-switcher,body.vx-playing .language-switch,body.vx-playing .sf-fab,body.vx-playing .tv-fab,body.vx-playing #pt-fab{visibility:hidden!important}',
       '@media (max-width:620px){.vx-av{height:78px}.vx-txt{font-size:17px}.vx-bub{padding:8px 10px 12px}body.vx-show{padding-bottom:240px}}'
     ].join('\n');
     document.head.appendChild(s);
@@ -174,7 +176,9 @@
     step();
   }
 
+  function topPad() { return state === 'playing' ? 6 : 56; }   // 播放中角落按鈕收起來，畫面可以貼到頂端
   function refresh() {
+    document.body.classList.toggle('vx-playing', state === 'playing');
     ui.start.disabled = state === 'playing';
     ui.pause.disabled = state !== 'playing';
     ui.stop.disabled = state === 'idle';
@@ -199,23 +203,24 @@
   var pauseSaved = null;
   function $(id) { return document.getElementById(id); }
   function clearTimers() {}
-  function unfitWire() {}
   function tabIdx(tab) { return +String(tab).replace('btn-tab-', ''); }
 
-  // ACTS[分頁][步驟編號-1]＝這一步要做的動作：
-  //   view p a b＝只把第 p 個面板的第 a～b 個子元素對齊到字幕框上方（說明文字、卡片、補充）
-  //   fresh id＝實驗台回到剛開始；go id i＝按下第 i 步（動畫現場播）；show id i＝停在第 i 步（「先猜猜看」題目）；pick id i＝選答案
-  //   rsfresh／rsplay 地區＝水庫一年；ssfresh／sspump n／ssrest＝超抽地下水（n＝第幾個五年）
-  var LABIDS = ['wr', 'tw', 'li', 'gw', 'aw'];
-  var GUESSKEY = { wr: 'g1', tw: 'a', li: 'land', gw: 'both', aw: 'gush' };
+  // ACTS[分頁][步驟編號-1]＝這一步要做的動作（由 tools/voice/lesson_studio/story/earth_water_1_story.py 產生，不要手改）：
+  //   view p a b＝第 p 個面板的第 a～b 個子元素；dist n／ice n＝頁面的兩支步驟動畫播第 n 步；cap 題號＝會考原題（含畫線）
+  //   fresh／go／show／pick＝實驗台（tw 兩條河、gw 山坡地下水、aw 自流井）；rsfresh／rsplay＝水庫一年；ssfresh／sspump／ssrest＝超抽
+  var LABIDS = ['tw', 'gw', 'aw'];
+  var GUESSKEY = { tw: 'a', gw: 'both', aw: 'gush' };
+  var W5ID = { dist: 'ewDist', ice: 'ewIce' };
+  var CANVAS = { dist: 'wdCanvas', ice: 'ewIceCanvas' };
+  /* ACTS-BEGIN（產生區） */
   var ACTS = [
-    [['view', 0, 0, 3], ['view', 0, 5, 7], ['fresh', 'wr'], ['pick', 'wr', 0], ['go', 'wr', 1], ['go', 'wr', 2], ['go', 'wr', 3], ['go', 'wr', 4], ['view', 0, 10, 10]],
-    [['view', 1, 0, 2], ['fresh', 'tw'], ['pick', 'tw', 0], ['go', 'tw', 1], ['go', 'tw', 2], ['rsfresh'], ['rsplay', 'n'], ['rsplay', 'c'], ['rsplay', 's'], ['view', 1, 5, 5]],
-    [['view', 2, 0, 3], ['fresh', 'li'], ['go', 'li', 0], ['go', 'li', 1], ['show', 'li', 2], ['pick', 'li', 2], ['go', 'li', 3], ['go', 'li', 4], ['view', 2, 6, 6]],
-    [['view', 3, 0, 3], ['fresh', 'gw'], ['go', 'gw', 0], ['go', 'gw', 1], ['show', 'gw', 2], ['pick', 'gw', 2], ['go', 'gw', 3], ['go', 'gw', 4],
-     ['ssfresh'], ['sspump', 1], ['sspump', 2], ['sspump', 3], ['sspump', 4], ['ssrest'],
-     ['fresh', 'aw'], ['go', 'aw', 0], ['go', 'aw', 1], ['show', 'aw', 2], ['pick', 'aw', 2], ['go', 'aw', 3], ['go', 'aw', 4], ['go', 'aw', 5], ['view', 3, 14, 14]]
+    [["view",0,0,0],["view",0,1,3],["view",0,4,4],["view",0,5,6],["dist",1],["dist",2],["dist",3],["dist",4],["view",0,10,10]],
+    [["view",1,0,1],["view",1,2,2],["fresh","tw"],["show","tw",0],["pick","tw",0],["go","tw",1],["go","tw",2],["rsfresh"],["rsplay","n"],["rsplay","c"],["rsplay","s"],["view",1,5,5],["view",1,5,5,"bottom"]],
+    [["view",2,0,0],["view",2,1,3],["ice",1],["ice",2],["ice",3],["ice",4],["view",2,6,6]],
+    [["view",3,0,0],["view",3,1,3],["view",3,3,4],["fresh","gw"],["go","gw",0],["go","gw",1],["show","gw",2],["pick","gw",2],["go","gw",3],["go","gw",4],["view",3,6,7],["ssfresh"],["sspump",1],["sspump",2],["sspump",3],["sspump",4],["ssrest"],["view",3,9,10],["fresh","aw"],["go","aw",0],["go","aw",1],["show","aw",2],["pick","aw",2],["go","aw",3],["go","aw",4],["go","aw",5],["view",3,11,12],["view",3,14,14],["cap","111-15",{"mark":[],"out":[],"reveal":false}],["cap","111-15",{"mark":[["ring",603,55,132,82]],"out":[],"reveal":false}],["cap","111-15",{"mark":[["ring",603,55,132,82],["ring",630,160,124,80]],"out":[],"reveal":false}],["cap","111-15",{"mark":[["ring",603,55,132,82],["ring",630,160,124,80],["ring",928,6,38,42]],"out":[],"reveal":false}],["cap","111-15",{"mark":[["hl",862,168,256,64]],"out":[],"reveal":false}],["cap","111-15",{"mark":[["hl",862,168,256,64],["hl",84,106,520,40]],"out":[],"reveal":false}],["cap","111-15",{"mark":[["hl",84,106,520,40],["ring",1134,8,40,42],["ring",938,318,42,44],["ring",1177,100,40,42],["ring",1088,318,42,44]],"out":[],"reveal":false}],["cap","111-15",{"mark":[["hl",84,153,360,40],["ring",1134,8,40,42],["ring",938,318,42,44],["ring",1177,100,40,42],["ring",1088,318,42,44]],"out":[],"reveal":false}],["cap","111-15",{"mark":[["hl",84,106,520,40],["hl",84,153,360,40]],"out":[],"reveal":false}],["cap","111-15",{"mark":[["ring",1088,318,42,44],["line",862,228,256,8]],"out":[],"reveal":false}],["cap","111-15",{"mark":[["ring",1088,318,42,44],["line",862,228,256,8],["hl",862,168,256,64]],"out":[],"reveal":false}],["cap","111-15",{"mark":[["ring",1088,318,42,44],["line",862,228,256,8]],"out":["D"],"reveal":false}],["cap","111-15",{"mark":[["ring",1134,8,40,42]],"out":["D"],"reveal":false}],["cap","111-15",{"mark":[["ring",1134,8,40,42],["ring",1070,92,60,34]],"out":["D"],"reveal":false}],["cap","111-15",{"mark":[["ring",1134,8,40,42],["ring",1070,92,60,34]],"out":["A","D"],"reveal":false}],["cap","111-15",{"mark":[["ring",938,318,42,44],["ring",936,166,60,32]],"out":["A","D"],"reveal":false}],["cap","111-15",{"mark":[["ring",938,318,42,44],["ring",936,166,60,32]],"out":["A","B","D"],"reveal":false}],["cap","111-15",{"mark":[["hl",862,168,256,64]],"out":["A","B","D"],"reveal":false}],["cap","111-15",{"mark":[["hl",862,168,256,64],["ring",1177,100,40,42],["line",862,163,255,8]],"out":["A","B","D"],"reveal":false}],["cap","111-15",{"mark":[["ring",1177,100,40,42],["line",862,163,255,8]],"out":["A","B","D"],"reveal":true}],["cap","111-15",{"mark":[["line",862,163,255,8],["ring",928,6,38,42]],"out":["A","B","D"],"reveal":true}],["cap","114-6",{"mark":[],"out":[],"reveal":false}],["cap","114-6",{"mark":[["hl",548,58,330,38]],"out":[],"reveal":false}],["cap","114-6",{"mark":[["hl",548,58,330,38],["hl",86,102,330,38]],"out":[],"reveal":false}],["cap","114-6",{"mark":[["ring",92,200,276,74]],"out":[],"reveal":false}],["cap","114-6",{"mark":[["ring",404,200,278,74]],"out":[],"reveal":false}],["cap","114-6",{"mark":[["ring",712,200,304,74]],"out":[],"reveal":false}],["cap","114-6",{"mark":[["ring",1052,200,250,74]],"out":[],"reveal":false}],["cap","114-6",{"mark":[["x",398,195,290,284]],"out":["B"],"reveal":false}],["cap","114-6",{"mark":[["x",398,195,290,284],["ring",712,200,304,74]],"out":["B"],"reveal":false}],["cap","114-6",{"mark":[["x",398,195,290,284],["x",702,195,322,284]],"out":["B","C"],"reveal":false}],["cap","114-6",{"mark":[["x",398,195,290,284],["x",702,195,322,284],["ring",1052,200,250,74]],"out":["B","C"],"reveal":false}],["cap","114-6",{"mark":[["x",398,195,290,284],["x",702,195,322,284],["x",1042,195,270,284]],"out":["B","C","D"],"reveal":false}],["cap","114-6",{"mark":[["x",398,195,290,284],["x",702,195,322,284],["x",1042,195,270,284],["ring",92,200,276,74]],"out":["B","C","D"],"reveal":false}],["cap","114-6",{"mark":[["x",398,195,290,284],["x",702,195,322,284],["x",1042,195,270,284],["ring",92,200,276,74]],"out":["B","C","D"],"reveal":true}]]
   ];
+  /* ACTS-END */
+  var capEls = null;
   function actOf(ti, n) { return (ACTS[ti] || [])[(n || 1) - 1] || null; }
   function hardReset(L) { L.cur = null; L.q = []; L.done = null; labReset(L.id); }
   // 同頁面老師講解的 labJump：把前面的步驟「瞬間跑完」，狀態跟真的播過一樣（猜猜看步驟順便選好正確答案）
@@ -263,6 +268,13 @@
     var a = actOf(ti, n); if (!a) return;
     clearPend();
     var k = a[0], L = LABS[a[1]];
+    if (k === 'cap') { capEls = window.CapCards && CapCards.show(a[1], a[2]); return; }
+    if (window.CapCards) { CapCards.clear(); capEls = null; }
+    if (W5ID[k]) {   // 步驟動畫：anim＝現場播這一步；否則停在這一步播完的樣子
+      W5.go(W5ID[k], a[1]);
+      if (!anim) W5.seek(W5ID[k], W5.info(W5ID[k]).bounds[a[1]] - 0.01);
+      return;
+    }
     if (k === 'fresh') { hardReset(L); }
     else if (k === 'go') { if (anim) whenReady(L, a[2], function () { labGo(L.id); }); else jumpTo(L, a[2] + 1); }
     else if (k === 'show') { if (L.i !== a[2] || L.cur) jumpTo(L, a[2]); }
@@ -285,16 +297,20 @@
     if (tab == null) return null;
     var ti = tabIdx(tab), a = actOf(ti, step);
     if (!a) return null;
+    if (a[0] === 'cap') {   // 原題圖要整張在字幕框上方，放得下再連選項一起露出
+      return capEls && capEls.img && capEls.img.isConnected ? { k: tab + ':cap' + a[1], topEl: capEls.img, botEl: capEls.opts || capEls.img, anchor: 'top', fit: capEls.img } : null;
+    }
+    if (W5ID[a[0]]) { var w = $(CANVAS[a[0]]); return w ? { k: tab + ':' + a[0], topEl: w, botEl: w, anchor: 'top', fit: w } : null; }
     if (a[0] === 'view') {
       var t = panelKid(a[1], a[2]), b = panelKid(a[1], a[3]);
-      return t ? { k: tab + ':v' + step, topEl: t, botEl: b || t, anchor: 'top' } : null;
+      return t ? { k: tab + ':v' + step, topEl: t, botEl: b || t, anchor: a[4] || 'top' } : null;
     }
     var id = a[0].indexOf('rs') === 0 ? 'rs' : a[0].indexOf('ss') === 0 ? 'ss' : a[1];
     var c = $(id + 'Canvas');
     // 「先猜猜看」：畫布＋下方的題目與選項一起放到字幕框上方；放不下時對齊下緣（選項優先，畫布上緣的空白可以被切掉）
     var g = a[0] === 'show' && $(id + '-guess');
-    if (c && g && g.offsetHeight) return { k: tab + ':guess' + step, topEl: c, botEl: g, anchor: 'bottom' };
-    return c ? { k: tab + ':' + id, topEl: c, botEl: c, anchor: 'top' } : null;
+    if (c && g && g.offsetHeight) return { k: tab + ':guess' + step, topEl: c, botEl: g, anchor: 'bottom', fit: c };
+    return c ? { k: tab + ':' + id, topEl: c, botEl: c, anchor: 'top', fit: c } : null;
   }
   function sceneOf(tab, sub, stepNo, anim, seg) {
     stepNo = stepNo || 1;
@@ -303,6 +319,11 @@
     var prev = cur;
     try {
       if (changedTab) btn.click();
+      var a0 = actOf(ti, stepNo);
+      if (a0 && W5ID[a0[0]]) {   // 步驟動畫要先捲到位再按：不然頁面的「看得到才自動播」會搶去從第 1 步重播
+        cur = { tab: tab, sub: sub, step: stepNo, seg: 0 };
+        var v0 = viewOf(tab, sub, stepNo); if (v0) bringIntoView(v0, true);
+      }
       runAct(ti, stepNo, anim);
     } catch (e) { if (window.console) console.warn('[有聲講解] 場景失敗', tab, stepNo, e); }
     cur = { tab: tab, sub: sub, step: stepNo, seg: 0 };
@@ -316,6 +337,7 @@
   function freezeRun() {
     if (frozen) return;
     frozenLast = kNow();
+    if (window.W5) W5.pause();
     if (RSS.play) { heldRs = true; RSS.play = false; rsUI(); }
     if (SSS.D !== SSS.Dt) { heldDt = SSS.Dt; SSS.Dt = SSS.D; }
     frozen = setInterval(function () {
@@ -326,6 +348,7 @@
   function thawRun() {
     if (!frozen) return;
     clearInterval(frozen); frozen = 0;
+    if (window.W5) W5.resume();
     if (heldRs) { heldRs = false; RSS.play = true; rsUI(); }
     if (heldDt !== null) { SSS.Dt = heldDt; heldDt = null; SSS.busy = true; ssUI(); }
   }
@@ -334,6 +357,7 @@
     try {
       LABIDS.forEach(function (id) { m[id] = { i: LABS[id].i, g: LABS[id].guess }; });
       m.rs = { reg: RSS.reg }; m.ss = Object.assign({}, SSS);
+      m.cap = window.CapCards && CapCards.snapshot();
     } catch (e) {}
     saved = m; pauseSaved = null;
   }
@@ -344,6 +368,7 @@
     try {
       LABIDS.forEach(function (id) { var L = LABS[id], s = m[id]; if (!L || !s) return; jumpTo(L, s.i); L.guess = s.g; L.key = ''; labUI(L); });
       if (m.rs) rsReset(m.rs.reg);
+      if (window.CapCards) CapCards.restore(m.cap);
       if (m.ss) { Object.assign(SSS, m.ss); ssUI(); }
     } catch (e) {}
   }
@@ -360,21 +385,43 @@
     goalY = Math.max(0, y); goalT = Date.now();
     try { window.scrollTo({ top: y, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, y); }
   }
-  function bringIntoView(v) {
+  // 畫布／原題圖比「字幕框上方的空間」高時，播放中先縮小（停止時還原）：動畫一定要整張看得到
+  var fitted = [];
+  function unfitAll() { fitted.forEach(function (e) { e.style.width = e.style.height = e.style.marginLeft = e.style.marginRight = ''; }); fitted = []; }
+  function fitEl(v) {
+    var e = v.fit; if (!e) return;
+    var ratio = e.tagName === 'IMG' ? (e.naturalWidth / e.naturalHeight) : (e.width / e.height);
+    if (!ratio || !isFinite(ratio)) return;
+    var extra = 0;   // 猜猜看：畫布下面的選項也要一起放得下
+    if (v.anchor === 'bottom' && v.botEl !== e) extra = Math.max(0, v.botEl.getBoundingClientRect().bottom - e.getBoundingClientRect().bottom);
+    var pin = ui.pin.classList.contains('show') ? 0 : 56;   // 先替釘選黃條留位置，黃條出現時畫面不跳
+    var room = visBottom() - pin - topPad() - extra - 14;
+    e.style.width = ''; e.style.height = ''; e.style.marginLeft = ''; e.style.marginRight = '';
+    var r = e.getBoundingClientRect();
+    if (r.height <= room + 1) return;
+    var h = Math.max(room, window.innerHeight * 0.42);
+    e.style.width = Math.round(h * ratio) + 'px'; e.style.height = Math.round(h) + 'px';
+    e.style.marginLeft = 'auto'; e.style.marginRight = 'auto';
+    if (fitted.indexOf(e) < 0) fitted.push(e);
+  }
+  function bringIntoView(v, instant) {
     var a = v && (v.topEl || $(v.top)), b = v && (v.botEl || (v.bot ? $(v.bot) : a));
     if (!a || !b || !a.getBoundingClientRect) return;
+    fitEl(v);
     var ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
     var base = (goalY != null && Date.now() - goalT < 900) ? goalY : window.pageYOffset;
     var dy = base - window.pageYOffset; // 捲動完成後，元素會再往上移 dy
     var top = ra.top - dy, bot = Math.max(ra.bottom, rb.bottom) - dy;
     var panelTop = visBottom();
-    if (top >= 56 && bot <= panelTop - 8) return; // 已完整在畫面內（以捲動目的地計），不動
-    var room = panelTop - 8 - 56 - (bot - top);
+    var TP = topPad();
+    if (top >= TP && bot <= panelTop - 8) return; // 已完整在畫面內（以捲動目的地計），不動
+    var room = panelTop - 8 - TP - (bot - top);
     var y;
-    if (room >= 0) y = base + top - 56 - room / 2;
+    if (room >= 0) y = base + top - TP - room / 2;
     else if (bot - top <= panelTop - 8) y = base + bot - (panelTop - 8); // 上方留白不夠 56 但整段放得下：貼齊字幕框上緣（上方按鈕列可以蓋在畫布頂端的空白）
     else if (v.anchor === 'bottom') y = base + bot - (panelTop - 8);
-    else y = base + top - 56;
+    else y = base + top - TP;
+    if (instant) { goalY = null; window.scrollTo({ top: Math.max(0, y), behavior: 'instant' }); return; }
     scrollGoal(y);
   }
 
@@ -417,9 +464,16 @@
   function txt(root, re) { return function () { var r = typeof root === 'function' ? root() : document.querySelector(root); return textRect(r, re)(); }; }
   // 螢光筆只框「字」本身（用文字範圍量）；五處標記都在各分頁的講解文字（.lesson-step）裡
   function stepTxt(sel, re) { return txt(function () { return document.querySelector(sel); }, re); }
-  var RECT = {};
+  function kid(p, i, re) { return txt(function () { return document.querySelectorAll('.panel')[p].children[i]; }, re); }
+  var RECT = { air: kid(0, 3, /大氣圈/), water: kid(0, 3, /水圈/), rock: kid(0, 3, /岩石圈/), bio: kid(0, 3, /生物圈/),
+    r1: kid(1, 2, /雨下得多/), r2: kid(1, 2, /雨下得很集中/), r3: kid(1, 2, /河短流急/), r4: kid(1, 2, /人口多/) };
   // 每句要畫的標記：{ 句號: [{ s, e, k }] }；s、e 是這句台詞裡的位置，唸到那裡才畫
-  var HLSPEC = {};   // 本課沒有可畫線的 DOM 公式（算式都在 canvas 裡）：不畫螢光筆
+  var HLSPEC = {
+    '09': [{ s: '大氣圈', e: '空氣', k: 'air' }],
+    '11': [{ s: '海水', e: '水圈', k: 'water' }],
+    '12': [{ s: '岩石圈', e: '土壤', k: 'rock' }, { s: '生物圈', e: '範圍', k: 'bio' }],
+    '46': [{ s: '雨下得多', e: '雨下得多', k: 'r1' }, { s: '下得很集中', e: '下得很集中', k: 'r2' }, { s: '河短流急', e: '河短流急', k: 'r3' }, { s: '人口多', e: '人口多', k: 'r4' }]
+  };
 
   var HL = {};
   var LINE_TEXT = {};   // 句號 → 台詞（init 時填入），用來換算 s、e 的位置
@@ -551,7 +605,9 @@
     return String(t || '').replace(/恩極/g, 'N極').replace(/艾斯極/g, 'S極').replace(/批波/g, 'P 波').replace(/艾斯波/g, 'S 波');
   }
 
+  var pinAt = 0, PIN_LINES = 2;   // 黃條留兩句就收掉，不一直占畫面
   function setPin(text) {
+    if (text) pinAt = lineNo();
     text = (stage.pins && stage.pins[text]) || displayText(text);   // 釘選黃條的數字也轉阿拉伯數字（stage.pins）
     ui.pin.textContent = text || '';
     ui.pin.classList.toggle('show', !!text);
@@ -610,6 +666,7 @@
   function playLine(it, my) {
     var at = stage.at[it.id];
     stopActs();
+    if (ui.pin.classList.contains('show') && lineNo() - pinAt >= PIN_LINES) setPin('');
     if (at) goto(at.tab, at.sub, at.step, true, at.seg);
     showSub(it);
     if (cur.tab != null) { var lv = viewOf(cur.tab, cur.sub, cur.step); if (lv) bringIntoView(lv); } // 字幕變成兩行時字幕框會長高：重新確認畫面仍在字幕框上方
@@ -678,14 +735,15 @@
 
   // 跳句子（快轉／倒退）後，把畫面還原成「這一句之前最後一次的設定」：切頁、動畫步驟、釘選
   function syncTo(upto) {
-    var want = null, pin = '';
+    var want = null, pin = '', since = 0;
     for (var i = 0; i < upto && i < items.length; i++) {
       var it = items[i];
       if (it.kind === 'marker') {
         var m = /^[＊*]\s*(切頁|停|釘選)\s*[：:]\s*(.+)$/.exec(it.text || '');
         if (m && m[1] === '切頁') { var c = stage.cuts[m[2].trim()]; if (c) want = { tab: c.tab, sub: c.sub, step: 1 }; pin = ''; }
-        else if (m && m[1] === '釘選') pin = m[2].trim();
+        else if (m && m[1] === '釘選') { pin = m[2].trim(); since = 0; }
       } else if (it.kind === 'line') {
+        if (pin && ++since > PIN_LINES) pin = '';
         var a = stage.at[it.id];
         if (a) want = { tab: a.tab, sub: a.sub, step: a.step };
         var ac = stage.acts && stage.acts[it.id]; // 前面的句子已經播完，句中換的畫面也都換過了
@@ -693,6 +751,7 @@
       }
     }
     setPin(pin);
+    if (pin) pinAt = lineNo() - since;
     stopActs();
     if (want) goto(want.tab, want.sub, want.step, false, want.seg);
   }
@@ -731,14 +790,14 @@
   }
 
   function stop() {
-    halt(); state = 'idle'; idx = 0; unfitWire(); restoreLive();
+    halt(); state = 'idle'; idx = 0; unfitAll(); restoreLive();
     setPin(''); progress(0);
     if (ui.sub) ui.sub.textContent = '按 ▶ 聽彥君老師與曉臻助教講解。';
     refresh();
   }
 
   function finish() {
-    halt(); state = 'idle'; idx = 0; setPin(''); unfitWire(); restoreLive();
+    halt(); state = 'idle'; idx = 0; setPin(''); unfitAll(); restoreLive();
     progress(total);
     ui.sub.textContent = '講解結束，可以按 ▶ 重聽。';
     refresh();
