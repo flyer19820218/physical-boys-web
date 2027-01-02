@@ -28,7 +28,9 @@ def load(y,name): return Image.open(R/f'assets/cap/{y}/{name}.webp').convert('RG
 def card(k):
     y,n=k.split('-'); v=q[k]
     ims=([load(y,'g'+v[4].split('-',1)[1])] if len(v)>4 else [])+[load(y,v[1])]
-    W=max(i.width for i in ims)+60; H=120+sum(i.height for i in ims)+24*(len(ims)-1)+30
+    m=ImageDraw.Draw(Image.new('RGB',(1,1)))   # 窄圖：寬度至少放得下標題＋答對率標籤，避免重疊
+    head=68+m.textlength(f'{y} 年國中教育會考 自然科　第 {n} 題',font=F1)+(m.textlength(f'全國答對率 {rates[k]}%',font=F2)+48+30 if k in rates else 0)
+    W=max(max(i.width for i in ims)+60,int(head)+1); H=120+sum(i.height for i in ims)+24*(len(ims)-1)+30
     c=Image.new('RGB',(W,H),'white'); d=ImageDraw.Draw(c)
     d.text((34,58),f'{y} 年國中教育會考 自然科　第 {n} 題',font=F1,fill='#111111',anchor='lm')
     if k in rates:
