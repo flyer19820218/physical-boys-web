@@ -123,6 +123,16 @@ if True:
             name=f'g{a}-{b}' if a else f'g_p{pg}_{int(t)}'
             save(im,f'{d}/{name}.webp')
 json.dump(meta,open(f'{d}/meta.json','w'),ensure_ascii=False)
+# 檢查：題目底部若有一小塊和內文分開、又不靠左，多半是下一題圖上的標籤被切錯邊（要人工看圖）
+def stray_tail(p):
+    a=np.array(Image.open(p).convert('L'))<200; H,W=a.shape
+    rows=np.where(a.any(axis=1))[0]
+    if len(rows)<2: return False
+    cut=np.where(np.diff(rows)>9)[0]
+    if len(cut)==0: return False
+    xs=np.where(a[rows[cut[-1]+1]:].any(axis=0))[0]
+    return xs.min()>0.3*W
+print('底部有分離小塊（多數是圖說，逐張確認）',[f[:-5] for f in sorted(os.listdir(d)) if f.endswith('.webp') and f[0]!='g' and stray_tail(f'{d}/{f}')])
 print(len(meta),'questions, groups',sorted(f[:-5] for f in os.listdir(d) if f.startswith('g')))
 print('flags',flags)
 from itertools import groupby
