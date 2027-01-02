@@ -32,14 +32,14 @@ d = f'{root}/tools/voice/muse/{lesson}/'
 os.makedirs(d, exist_ok=True)
 json.dump({'lesson': lesson, 'drive_folder': drive, 'zip_name': f'{lesson}_audio_partN.zip', 'lines': out},
           open(d + 'lines.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-md = [f'# {title}｜Muse 配音稿', '', '## 交檔規格',
+md = [f'# {title}｜Muse 配音稿', '', '## 交檔規格（完整規範見 `../錄音規範.md`）',
       f'- 一句一個 MP3，共 {len(out)} 檔；檔名照下面清單，一字不改（播放器靠檔名對畫面）。',
       '- 單聲道 44100 Hz、128 kbps 以上，約 -16 LUFS；兩位老師音量一致，無配樂、無混響。',
       '- 彥君＝Helio 原聲；曉臻＝曉臻老師女聲。這是上課，語速比會考短片慢一點、講清楚。',
       '- 只念「配音文字」欄。停頓不用自己加，播放器會處理。',
       f'- 第 {"、".join("%03d" % c for c in chorus) or "（無）"} 句是兩人合聲：兩人各錄一檔，之後由程式混音。',
       '- 含「轉」的字照老師規定直接剪接正確讀音。',
-      f'- 打包成多個 zip，**每個不超過 9 MB**：`{lesson}_audio_part1.zip`、`part2`…（MP3 放在 zip 最外層），上傳到 Drive（flyer19820218@gmail.com）：',
+      f'- 打包成多個 zip，**每個抓 9 MB 以內，絕不可超過 10 MB**：`{lesson}_audio_part1.zip`、`part2`…（MP3 放在 zip 最外層），上傳到 Drive（flyer19820218@gmail.com）：',
       f'  **Physical-Boys 短片庫 / 網課配音_Muse / {lesson} /**', f'  {drive}', '',
       '| 檔名 | 聲音 | 配音文字 |', '|---|---|---|']
 md += [f"| {r['file']} | {r['speaker']} | {r['tts_text']} |" for r in out]
