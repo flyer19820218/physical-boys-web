@@ -73,6 +73,9 @@ def to_arabic(text):
     out = text.replace("鈾二三五", "鈾-235").replace("鈽二三九", "鈽-239")  # 老師指示（2026-11-18）：同位素編號字幕用阿拉伯數字
     for i, w in enumerate(PROTECT):
         out = out.replace(w, "\ue000%d\ue001" % i)
+    out = out.replace("三百60 ÷ 2十四", "360 除以 24")   # astronomy_earth_motion_2：SUB_MAP 的「六十除以二」會切壞「三百六十除以二十四」
+    out = re.sub("(?P<n>十[三四五六七八九]|二十[一二三四]?)(?=點[，。！？、])", lambda m: val(m.group("n")), out)   # 二十四時制：十八點→18 點
+    out = re.sub("(?P<n>[二三]?十[一二三四五六七八九]?)(?=日(?:到|之間))", lambda m: val(m.group("n")) or m.group("n"), out)   # 二十日到二十四日
     # 0. 百分之 N → N%
     out = re.sub("百分之(?P<n>%s)" % NUMD, lambda m: (val(m.group("n")) + "%") if val(m.group("n")) else m.group(0), out)
     # 1. N 分之 M → M/N（整數）

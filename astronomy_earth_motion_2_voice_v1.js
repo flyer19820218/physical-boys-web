@@ -38,7 +38,7 @@
       '.vx-av.on{opacity:1;filter:none}',
       '.vx-bub{pointer-events:auto;flex:1 1 auto;min-width:0;margin-bottom:14px;padding:10px 14px 20px;border-radius:14px;background:rgba(17,38,31,.94);border:2px solid #55e9ff;color:#f2ecd9;box-shadow:0 6px 18px rgba(0,0,0,.55);font-family:inherit;position:relative}',
       '.vx-who{display:inline-block;margin-bottom:4px;padding:0 10px;border-radius:999px;font-size:14px;font-weight:700;color:#11261f;background:#6db3ff}',
-      '.vx-txt{font-size:21px;line-height:1.55;min-height:2.4em;padding-top:2px}',
+      '.vx-txt{font-size:21px;line-height:1.55;min-height:3.1em;padding-top:2px}',
       '.vx-txt span{color:rgba(242,236,217,.55);transition:color .12s}',
       '.vx-txt span.on{color:#fff}',
       '.vx-ctl{position:absolute;top:2px;right:4px;display:flex;gap:0}',
@@ -192,19 +192,20 @@
   // ─── 切頁與畫面場景（本課專用）───
   // 本課（astronomy_earth_motion_2）頁面的分頁用 switchTab(idx)（按鈕 .tab-btn[data-tab=tab1…tab5]）。各畫面的狀態照頁面「老師講解模式」
   // TOUR 每一站的做法設定（呼叫頁面原本的全域狀態與函式：dn/dnUI、ck/ckSlide/ckPick/ckReveal、sv/svUI、ob/obUI、ss/stageA/stageB/ssAngleSet/ssSeason/ssTiltZero、g3d），
-  // 不改任何畫法與節奏；「猜答案」與「公布答案」拆成兩站，讓語音唸到才公布。步驟對照（與 lessons/astronomy_earth_motion_2.json 的 _note 相同）：
-  //   tab1：1＝自轉、2＝北極俯視、3＝太陽光照亮半球（定格）、4＝地表點轉入轉出、5＝晝夜交替（較快）
-  //   tab2：1＝先猜、2＝選 A（未公布）、3＝公布 A、4＝選 C、5＝公布 C、6＝選 B、7＝公布 B、8＝選 D、9＝公布 D、10＝觀測點轉一圈（從 6 點起、每秒 2 小時）
-  //   tab3：1＝9 點運轉、2＝6 點、3＝12 點、4＝18 點（皆定格）、5＝從 6 點連續運轉
-  //   tab4：1＝春分運轉、2＝春分定格、3＝夏至、4＝秋分、5＝冬至、6＝從冬至起運轉（看地軸平行）
-  //   tab5：1＝入射角 90、2＝入射角由 90 慢慢放斜到 60、3＝45、4＝公轉運轉（春分起）、5＝夏至、6＝冬至、7＝夏至並地軸改 0 度、8＝捲到「正午太陽仰角」表
+  // 不改任何畫法。每一步的內容見下面 DN／CK／SV／OB／SS 五張表（與 lessons/astronomy_earth_motion_2.json 的 _note 相同）；
+  // 「接續」＝前一步剛好是指定的那一步時不重設起點，只換速度，畫面不會跳。會考題的步驟接在各分頁一般步驟後面（CAPS）。
   var cur = { tab: null, sub: null, step: 0 };
   function $(id) { return document.getElementById(id); }
   var CVS = { tab1: 'dayCanvas', tab2: 'clockCanvas', tab3: 'sunCanvas', tab4: 'orbitCanvas', tab5: 'seasonCanvas' };
   var drive = null;                       // 播放器自己推動的動畫（時鐘轉一圈、入射角放斜）；暫停時不推
-  function panelEl(i) { return document.querySelectorAll('.panel')[i] || null; }
   // 頁面上方 ①～⑤ 的亮格（頁面老師模式的 mark）：每一站對應到哪一格
-  var MARK = { tab1: [0, 1, 2, 3, 4], tab2: [0, 1, 1, 2, 2, 3, 3, 3, 3, 4], tab3: [0, 1, 1, 3, 4], tab4: [0, 2, 4, 4, 4, 3], tab5: [0, 1, 2, 3, 4, 4, 4, 4] };
+  var MARK = {
+    tab1: [0, 0, 2, 3, 3, 4, 1, 2, 4, 3, 3],
+    tab2: [0, 1, 3, 2, 3, 1, 2, 2, 3, 3, 3, 4, 3, 3, 3, 3, 4, 4, 4, 4, 1, 4, 2, 4],
+    tab3: [0, 0, 1, 1, 1, 3, 3, 3],
+    tab4: [0, 2, 4, 4, 4, 3, 2, 2],
+    tab5: [3, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 2, 2]
+  };
   function mark(tabNo, idx) {
     document.querySelectorAll('.panel').forEach(function (p, pi) {
       p.querySelectorAll('.mission-step').forEach(function (s, si) { s.classList.toggle('scale-active', si === (pi === tabNo ? idx : 0)); });
@@ -220,50 +221,127 @@
   function ckSet(h) { ckSlide(h); var r = $('clock-range'); if (r) r.value = h; }
   var ssAng = -1;
 
-  // 會考題畫面（tools 的分鏡維護）：{ 分頁: { 步驟: [題號, {mark:[[種類,x,y,寬,高]], out:['A'], reveal:false}] } }
-  var CAPS = {};
+  // 分頁一：[起始角度, 速度（度／毫秒）, 轉動, 顯示日夜分界, 接續哪一步]
+  var DN_S = [
+    [25, .035, true, false],        // 1 開場：自轉（先不顯示日夜分界）
+    [25, .035, false, false],       // 2 認識畫面＋猜一猜：定格、不顯示日夜分界（不先露答案）
+    [25, .035, false, true],        // 3 公布：顯示日夜分界，照亮半個地球
+    [25, .008, true, true, 3],      // 4 按播放：台灣由亮面慢慢轉進暗面
+    [195, .018, true, true, 4],     // 5 台灣由暗面轉回亮面
+    [87, .06, true, true, 5],       // 6 晝夜交替（較快）
+    [25, .018, true, true],         // 7 右上小窗：北極俯視，逆時鐘
+    [25, .035, true, true, 7],      // 8 永夜／永晝：轉整圈看北極圈
+    [79, .035, false, true],        // 9 晨昏線：台灣正好在分界線上（定格）
+    [245, .018, true, true],        // 10 黑夜轉進白天：越過晨線
+    [45, .018, true, true]          // 11 白天轉進黑夜：越過昏線
+  ];
+  // 分頁二：[觀測點時刻, 選的位置, 公布四個時刻, 每秒走幾小時, 接續哪一步]
+  var CK_S = [
+    [3, null, false], [3, 'A', false], [3, 'B', false], [3, 'C', false], [3, 'D', false],            // 1 先猜、2～5 指出 A B C D
+    [12, 'A', false], [12, 'C', false], [0, 'C', false],                                             // 6 A 中午、7 問 C、8 C 午夜
+    [0, 'B', false], [0, 'D', false], [0, null, false],                                              // 9 指 B、10 指 D、11 猜日出日落
+    [8, null, false, 1.2], [17, 'B', false, .6], [18, 'B', false], [5, 'D', false, .6], [6, 'D', true], // 12 看自轉方向、13 B 轉進暗面、14 B 日落、15 D 轉進亮面、16 D 日出（公布全部）
+    [0, null, true, 1], [6, null, true, 3.2, 17], [12, null, true, 3.6], [12, null, true, 1],        // 17 觀測點開始轉、18 日出到午夜、19 一圈、20 每小時 15 度
+    [12, 'A', true], [13, null, true], [0, 'C', true], [2, null, true, 2, 18]                        // 21 中午、22 下午一點、23 午夜、24 繼續轉
+  ];
+  // 分頁三：[時刻, 運轉]
+  var SV_S = [[9, false], [9, true], [6, false], [12, false], [18, false], [6, true], [19, true], [21, false]];
+  // 分頁四：[公轉角度, 運轉, 地軸改 0 度]
+  var OB_S = [[270, true], [270, false], [0, false], [90, false], [180, false], [180, true], [270, false, true], [270, true, true]];
+  // 分頁五 A 階段：{步驟: [起始入射角, 結束入射角, 每秒幾度, 接續哪一步]}；B 階段：{步驟: [節氣, 起始公轉角或 null（定格）, 地軸改 0 度]}
+  var SS_A = { 2: [90], 3: [90, 60, 5], 4: [60, 45, 7.5, 3], 5: [66.5], 6: [43], 14: [90, 30, 10], 15: [30] };
+  var SS_B = { 1: ['spring', 270], 7: ['spring', 330], 8: ['autumn', null], 9: ['summer', null], 10: ['winter', null], 11: ['spring', null], 12: ['summer', 0], 13: ['summer', 0, true] };
 
+  // 會考題畫面：{ 分頁: { 步驟: [題號, {mark:[[種類,x,y,寬,高]], out:['A'], reveal:false}] } }（座標＝原題圖像素）
+  var CAPS = { tab1: {}, tab3: {}, tab4: {} };
+  (function () {
+    // 113-8（答案 C）
+    var US = ['hl', 845, 95, 300, 32], FR = ['hl', 545, 135, 334, 32], ASK = ['hl', 122, 296, 594, 38];
+    var XA = ['x', 84, 455, 180, 180], XB = ['x', 397, 455, 180, 180], XD = ['x', 1034, 445, 180, 180];
+    function sun(x) { return ['ring', x, 424, 92, 210]; }
+    var t1 = {
+      12: [[]], 13: [[US]], 14: [[US, FR]], 15: [[US, FR, ASK]],
+      16: [[sun(272), sun(587), sun(897), sun(1219)]],
+      17: [[['ring', 204, 508, 60, 74], ['ring', 517, 508, 60, 74], ['ring', 832, 508, 58, 74], ['ring', 1154, 508, 58, 74]]],
+      18: [[US, ['ring', 204, 508, 60, 74], ['ring', 517, 508, 60, 74]]],
+      19: [[US, XA, XB], 'AB'],
+      20: [[XA, XB, ['ring', 744, 510, 66, 42], ['ring', 1072, 510, 66, 42]], 'AB'],
+      21: [[XA, XB, XD, ['ring', 744, 510, 66, 42]], 'ABD'],
+      22: [[XA, XB, XD, ['ring', 698, 385, 202, 252]], 'ABD'],
+      23: [[FR, XA, XB, XD, ['ring', 748, 444, 74, 50]], 'ABD'],
+      24: [[XA, XB, XD, ['ring', 698, 385, 202, 252]], 'ABD', true]
+    };
+    Object.keys(t1).forEach(function (k) { CAPS.tab1[k] = ['113-8', { mark: t1[k][0], out: (t1[k][1] || '').split(''), reveal: !!t1[k][2] }]; });
+    // 110-14（答案 A）
+    var TOP = ['hl', 484, 12, 616, 34], H4 = ['hl', 1136, 12, 134, 34], GONE = ['hl', 622, 58, 340, 34], WAY = ['hl', 300, 105, 436, 34];
+    var B = ['x', 84, 200, 700, 36], C = ['x', 84, 248, 808, 36], D = ['x', 84, 296, 808, 36];
+    var t3 = {
+      9: [[]], 10: [[TOP]], 11: [[TOP, H4, GONE]], 12: [[H4, WAY]],
+      13: [[['ring', 204, 152, 76, 38], ['ring', 204, 248, 76, 38]]],
+      14: [[B, D, ['ring', 204, 152, 76, 38], ['ring', 204, 248, 76, 38]], 'BD'],
+      15: [[B, D, ['ring', 530, 152, 156, 38], ['ring', 530, 248, 260, 38]], 'BD'],
+      16: [[H4, B, D, ['ring', 530, 248, 260, 38]], 'BD'],
+      17: [[H4, B, C, D], 'BCD'],
+      18: [[H4, B, C, D, ['ring', 78, 150, 712, 42]], 'BCD', true]
+    };
+    Object.keys(t3).forEach(function (k) { CAPS.tab3[k] = ['110-14', { mark: t3[k][0], out: (t3[k][1] || '').split(''), reveal: !!t3[k][2] }]; });
+    // 104-33（答案 D）
+    var ICE = ['hl', 150, 12, 356, 34], AREA1 = ['hl', 538, 12, 140, 34], AREA2 = ['hl', 88, 60, 484, 34], YL = ['ring', 704, 16, 38, 278];
+    var Q1 = ['hl', 574, 106, 104, 34], Q2 = ['hl', 88, 154, 484, 34], XAX = ['ring', 798, 288, 508, 82];
+    var L1 = ['ring', 858, 194, 38, 38], L2 = ['ring', 970, 194, 38, 38], GAP = ['line', 877, 238, 113, 7];
+    var A4 = ['x', 84, 200, 192, 38], B4 = ['x', 84, 248, 192, 38], C4 = ['x', 84, 297, 296, 38], D4 = ['ring', 78, 342, 306, 42];
+    var t4 = {
+      9: [[]], 10: [[ICE]], 11: [[ICE, AREA1, AREA2, YL]], 12: [[Q1, Q2]],
+      13: [[XAX]], 14: [[XAX, L1, L2]], 15: [[L1, L2, GAP]],
+      16: [[L1, L2, GAP, A4], 'A'], 17: [[L1, L2, GAP, A4, B4], 'AB'], 18: [[L1, L2, GAP, A4, B4, C4], 'ABC'],
+      19: [[L1, L2, GAP, A4, B4, C4, D4], 'ABC', true], 20: [[XAX, D4], 'ABC', true]
+    };
+    Object.keys(t4).forEach(function (k) { CAPS.tab4[k] = ['104-33', { mark: t4[k][0], out: (t4[k][1] || '').split(''), reveal: !!t4[k][2] }]; });
+  })();
+
+  // 接續：正常播放、同一分頁、前一步剛好是 from，就不重設起點
+  function follows(tab, from, anim) { return !!from && anim && cur.tab === tab && cur.step === from; }
   var SCENES = {
-    tab1: function (step) {
-      var S = [[25, .035, true], [25, .018, true], [0, .035, false], [250, .018, true], [25, .075, true]][step - 1] || [25, .035, true];
-      dn.angle = S[0]; dn.speed = S[1]; dn.running = S[2]; dn.axis = true; dn.term = true; dn.last = 0; dnUI();
+    tab1: function (step, anim) {
+      var S = DN_S[step - 1];
+      if (!follows('tab1', S[4], anim)) dn.angle = S[0];
+      dn.speed = S[1]; dn.running = S[2]; dn.axis = true; dn.term = S[3]; dn.last = 0; dnUI();
     },
-    tab2: function (step, anim, changedTab, same) {
-      var S = [[12, null, false], [12, 'A', false], [12, 'A', true], [0, 'C', false], [0, 'C', true], [18, 'B', false], [18, 'B', true], [6, 'D', false], [6, 'D', true], [6, null, true]][step - 1] || [12, null, false];
+    tab2: function (step, anim) {
+      var S = CK_S[step - 1], go = follows('tab2', S[4], anim);
       ckClear();
-      if (!(step === 10 && same)) ckSet(S[0]);
+      if (!go) ckSet(S[0]);
       if (S[1]) ckPick(S[1]);
       if (S[2]) ckReveal();
-      if (step === 10) {                                                  // 觀測點轉一圈：一圈 12 秒（與頁面老師模式相同）
-        drive = function (dt) { var h = (ck.time + dt * 2) % 24; ckSet(h); };
-      }
+      if (S[3]) drive = function (dt) { ckSet((ck.time + dt * S[3]) % 24); };   // 觀測點跟著地球轉（同頁面拖曳「轉動模式」滑桿）
     },
     tab3: function (step) {
-      var S = [[9, true], [6, false], [12, false], [18, false], [6, true]][step - 1] || [9, true];
+      var S = SV_S[step - 1];
       sv.time = S[0]; sv.running = S[1]; sv.last = 0; svUI();
     },
     tab4: function (step) {
-      var S = [[270, true], [270, false], [0, false], [90, false], [180, false], [180, true]][step - 1] || [270, true];
-      ob.zeroTilt = false; ob.labels = true; ob.last = 0; ob.deg = S[0]; ob.running = S[1]; obUI();
+      var S = OB_S[step - 1];
+      ob.zeroTilt = !!S[2]; ob.labels = true; ob.last = 0; ob.deg = S[0]; ob.running = S[1]; obUI();
     },
-    tab5: function (step, anim, changedTab, same) {
+    tab5: function (step, anim) {
+      var A = SS_A[step], B = SS_B[step];
       ss.tilt0 = false; g3d.last = 0;
-      if (step <= 3) {
+      if (A) {
         g3d.isPlaying = false; stageA();
-        if (step === 2) {                                                 // 入射角由 90 慢慢放斜到 60（每秒 5 度）
-          if (!same) { ssAng = 90; ssAngleSet(90); }
-          drive = function (dt) { if (ss.stage !== 'A' || ssAng <= 60) return; ssAng = Math.max(60, ssAng - dt * 5); ssAngleSet(Math.round(ssAng)); };
-        } else ssAngleSet(step === 1 ? 90 : 45);
-      } else if (step === 4) { ss.season = 'spring'; stageB(); g3d.isPlaying = true; g3d.last = 0; ssUI(); }
-      else if (step === 6) { stageB(); ssSeason('winter'); }
-      else { stageB(); ssSeason('summer'); if (step === 7) ssTiltZero(); }   // 5、8＝夏至；7＝夏至並把地軸改成 0 度
+        if (!follows('tab5', A[3], anim)) ssAng = A[0];
+        ssAngleSet(A[2] ? Math.round(ssAng) : ssAng);
+        if (A[2]) drive = function (dt) { if (ssAng > A[1]) { ssAng = Math.max(A[1], ssAng - dt * A[2]); ssAngleSet(Math.round(ssAng)); } };   // 入射角慢慢放斜
+      } else {
+        stageB(); ssSeason(B[0]);
+        if (B[2]) ssTiltZero();
+        if (B[1] !== null) { g3d.orbitDeg = B[1]; g3d.isPlaying = true; ssUI(); }
+      }
     }
   };
 
   function viewOf(key, step) {
     if (!key) return null;
     if (capOf(key, step)) return capView(key, step);
-    if (key === 'tab5' && step === 8) { var p = panelEl(4), t = p && p.querySelector('.table-wrap'); return t ? { k: 'tab5-table', a: t, b: t, anchor: 'top' } : null; }
     var e = CVS[key] && $(CVS[key]);
     return e ? { k: CVS[key], a: e, b: e, anchor: 'top' } : null;
   }
@@ -287,7 +365,7 @@
     try { mark(+tab.slice(3) - 1, (MARK[tab] || [])[stepNo - 1] || 0); } catch (e) {}
     cur = { tab: tab, sub: null, step: stepNo };
     var nv = viewOf(tab, stepNo), pv = viewOf(prev.tab, prev.step);
-    if (nv && (changedTab || !pv || pv.k !== nv.k)) bringIntoView(nv);
+    if (nv && (isCap || changedTab || !pv || pv.k !== nv.k)) bringIntoView(nv, changedTab || !pv || pv.k !== nv.k);   // 會考題公布答案時整張卡會重畫，要重新縮放
   }
   var goto = sceneOf;
 
@@ -326,18 +404,17 @@
 
   // 畫布／原題圖一定要整張在字幕框（含釘選黃條）上方：放不下就縮小（停止時還原），不是捲動遷就
   function topPad() { return state === 'playing' ? 6 : 56; }   // 播放中角落按鈕收起來，畫面可以貼到頂端
+  // 畫布可用區的下緣：字幕框上緣，再固定替釘選黃條留一條（黃條出現、消失時畫面不跳）
   function visBottom() {
-    var t = ui.panel.querySelector('.vx-bub').getBoundingClientRect().top;
-    if (ui.pin.classList.contains('show')) t = Math.min(t, ui.pin.getBoundingClientRect().top);
-    return t;
+    var t = ui.panel.querySelector('.vx-cap').getBoundingClientRect().top;   // 含兩側頭像（可能比字幕框高）
+    return t - (ui.pin.classList.contains('show') ? Math.max(56, ui.pin.offsetHeight + 12) : 56);
   }
   var fitted = [], goalY = null, goalT = 0;
   function unfitAll() { fitted.forEach(function (e) { e.style.width = e.style.height = e.style.marginLeft = e.style.marginRight = e.style.maxWidth = ''; }); fitted = []; }
   function fitEl(e) {
     if (!e || (e.tagName !== 'CANVAS' && e.tagName !== 'IMG')) return;
     e.style.width = e.style.height = e.style.marginLeft = e.style.marginRight = e.style.maxWidth = '';
-    var pin = ui.pin.classList.contains('show') ? 0 : 56;   // 先替釘選黃條留位置，黃條出現時畫面不跳
-    var room = visBottom() - pin - topPad() - 14;
+    var room = visBottom() - topPad() - 14;
     var r = e.getBoundingClientRect();
     if (!r.height || r.height <= room + 1) return;
     var h = Math.max(room, window.innerHeight * 0.4), ratio = r.width / r.height;
@@ -346,13 +423,13 @@
     if (fitted.indexOf(e) < 0) fitted.push(e);
     window.dispatchEvent(new Event('vx-fit'));
   }
-  function bringIntoView(v) {
+  function bringIntoView(v, now) {   // now＝換了分頁或換了主畫面：直接到位，不要慢慢捲（捲動途中畫布會露不完整）
     var a = v && v.a, b = v && (v.b || a);
     if (!a || !b || !a.getBoundingClientRect) return;
     if (v.fit) v.fit();
     fitEl(a);
     var ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
-    var base = (goalY != null && Date.now() - goalT < 900) ? goalY : window.pageYOffset; // 平滑捲動半路上時用目的地判斷
+    var base = !now && (goalY != null && Date.now() - goalT < 900) ? goalY : window.pageYOffset; // 平滑捲動半路上時用目的地判斷
     var dy = base - window.pageYOffset;
     var top = ra.top - dy, bot = Math.max(ra.bottom, rb.bottom) - dy;
     var panelTop = visBottom(), TP = topPad();
@@ -363,7 +440,7 @@
     else if (bot - top <= panelTop - 8 || v.anchor === 'bottom') y = base + bot - (panelTop - 8);
     else y = base + top - TP;
     goalY = Math.max(0, y); goalT = Date.now();
-    try { window.scrollTo({ top: goalY, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, goalY); }
+    try { window.scrollTo({ top: goalY, behavior: now ? 'instant' : 'smooth' }); } catch (e) { window.scrollTo(0, goalY); }
   }
 
   // ─── 會考原題卡（window.CapCards）：CAPS[分頁][步驟]＝[題號, {mark, out, reveal}] ───
@@ -420,7 +497,12 @@
     if (avs) { if (avs['彥君']) ui.avL.src = avs['彥君']; if (avs['曉臻']) ui.avR.src = avs['曉臻']; }
     ui.avL.classList.toggle('on', who === '彥君' || who === '合聲');
     ui.avR.classList.toggle('on', who === '曉臻' || who === '合聲');
+    keepInView();
   }
+
+  // 字幕行數會讓字幕框變高：每一句的字幕放好後，再確認一次畫布整張都在字幕框上方
+  function keepInView() { if (state === 'playing' && cur.tab) { var v = viewOf(cur.tab, cur.step); if (v) bringIntoView(v); } }
+  window.addEventListener('resize', function () { keepInView(); });
 
   function trackChars(a) {
     cancelAnimationFrame(raf);
@@ -442,7 +524,7 @@
     text = (stage.pins && stage.pins[text]) || displayText(text);   // 釘選黃條的數字也轉阿拉伯數字（stage.pins）
     ui.pin.textContent = text || '';
     ui.pin.classList.toggle('show', !!text);
-    if (text && cur.tab) bringIntoView(viewOf(cur.sub || cur.tab, cur.step));   // 釘選條出現後，畫面若被它擋到就再往上捲
+    if (text && cur.tab) bringIntoView(viewOf(cur.tab, cur.step));   // 釘選條出現後，畫面若被它擋到就再往上捲
   }
 
   // ─── 計時（＊停）可暫停 ───
