@@ -15,4 +15,4 @@
 ## 進度
 | 課 | 檔數 | Drive 資料夾 | 狀態 |
 |---|---:|---|---|
-| earth_water_1（地球上的水與地下水） | 214 | [earth_water_1](https://drive.google.com/drive/folders/1U_Mn2F_mqef3_cySkPuN5bBXo_kxtzT1) | **⛔ 暫停，勿錄**（稿子對應舊動畫，重寫中） |
+| earth_water_1（地球上的水與地下水） | 231 | [earth_water_1](https://drive.google.com/drive/folders/1U_Mn2F_mqef3_cySkPuN5bBXo_kxtzT1) | ✅ 第 2 版可錄 |
