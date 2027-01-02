@@ -812,7 +812,6 @@
   }
 
   function init() {
-    if (!/[?&]preview=1(&|$)/.test(location.search)) return;   // 試聽中：網址加 ?preview=1 才出現按鈕；老師說 OK 後拿掉這一行
     Promise.all([getJSON(MANIFEST_URL + FILE_V), getJSON(STAGE_URL + FILE_V)]).then(function (r) {
       items = (r[0].items || []).filter(function (i) {
         return i.kind === 'marker' || (i.kind === 'line' && i.file);
