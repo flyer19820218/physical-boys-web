@@ -7,7 +7,7 @@
 2. 一句一個 MP3，檔名照清單，一字不改。念「配音文字」（`tts_text`），不是字幕。
 3. 彥君＝Helio 原聲，曉臻＝曉臻老師女聲。上課用，語速比會考短片慢一點。
 4. 單聲道 44100 Hz、128 kbps 以上、約 -16 LUFS，無配樂、無混響。
-5. 一課打包成一個 zip，上傳到 Drive（flyer19820218@gmail.com）：
+5. 打包上傳到 Drive（flyer19820218@gmail.com）。**每個 zip 不可超過 9 MB**（Claude 的 Drive 連接器上限 10 MB），超過就分成 `<課名>_audio_part1.zip`、`part2`…，MP3 放在 zip 最外層：
    **Physical-Boys 短片庫 / 網課配音_Muse / <課名> /**
    總資料夾：https://drive.google.com/drive/folders/1VN6KmS05EI8a6clY0iXMbvcpGB-Ft9vP
 6. 上傳後告訴老師。音檔只放 Drive，不用推 git。

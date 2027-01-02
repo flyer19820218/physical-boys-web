@@ -9,7 +9,7 @@
 - 只念「配音文字」欄。停頓不用自己加，播放器會處理。
 - 第 007、229 句是兩人合聲：兩人各錄一檔，之後由程式混音。
 - 含「轉」的字照老師規定直接剪接正確讀音。
-- 全部打包成一個 `earth_water_1_audio.zip`（MP3 直接放在 zip 最外層），上傳到 Drive（flyer19820218@gmail.com）：
+- 分成多個 zip，**每個不超過 9 MB**：`earth_water_1_audio_part1.zip`、`part2`、`part3`…（MP3 直接放在 zip 最外層），上傳到 Drive（flyer19820218@gmail.com）：
   **我的雲端硬碟 / Physical-Boys 短片庫 / 網課配音_Muse / earth_water_1 /**
   https://drive.google.com/drive/folders/1U_Mn2F_mqef3_cySkPuN5bBXo_kxtzT1
 
